@@ -6,6 +6,7 @@ record must be listed below (the MEMORY-ARCH doctrine check enforces it). New re
 
 | Record | Type | One-line hook |
 | --- | --- | --- |
+| [2026-10-27 Startup source receipt owns the native FD delta](2026-10-27_startup-source-receive-owns-the-native-fd-delta.md) | startup quiescence; complete native ownership | R0900 owns hidden imports around actual receive, reserves census capacity and retains protocol role order; the mechanism is forbidden on concurrent control reads. |
 | [2026-10-27 Local broker copies and source leases](2026-10-27_local-broker-copies-and-source-owned-leases.md) | ownership fact | Joined broker I/O and consumed VM cleanup permit local descriptor close; actual transferred source descriptors and original Node loans remain separately owned, with staged files unchanged. |
 | [2026-10-27 Streamlined delivery](2026-10-27_streamlined-delivery.md) | director-approved workflow | Single leaf record, generated book review, focused affected gates, bounded prose batches and full pre-push verification. |
 | [2026-10-27 Original fixed reply-pipe role transfer](2026-10-27_original-fixed-reply-pipe-role-transfer.md) | original paired ends; matching fixed roles | R0886 connects Node custody, typed mains and post-cleanup source pipe publication; bounded broker receipt/VM remain future, workflow streamlining approved next. |

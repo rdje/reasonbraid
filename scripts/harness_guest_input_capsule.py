@@ -5,12 +5,15 @@ alone authenticates neither that launcher nor its peer. Source comparison and
 original Node admission remain separate prerequisites.
 """
 import array
+from contextlib import contextmanager
+import errno
 import fcntl
 import json
 import os
 import selectors
 import signal
 import socket
+import sys
 import threading
 import time
 import warnings
@@ -107,6 +110,70 @@ def _raise_cleanup(failures):
         raise failures[0]
     if failures:
         raise BaseExceptionGroup('input source cleanup failures', failures)
+
+
+def _descriptor_snapshot(directory):
+    """Kernel names from an original held directory; startup quiescence only."""
+    _startup()
+    result = set()
+    for name in os.listdir(directory):
+        if not name.isascii() or not name.isdecimal():
+            raise store.Refused('kernel descriptor inventory required')
+        fd = int(name)
+        try:
+            fcntl.fcntl(fd, fcntl.F_GETFD)
+        except OSError as error:
+            if error.errno == errno.EBADF:
+                continue  # os.listdir's own transient duplicate has closed.
+            raise
+        result.add(fd)
+    return result
+
+
+@contextmanager
+def _receive_descriptors(owned):
+    """Claim the actual native FD delta before interpreting ancillary labels.
+
+    Only the fixed startup phase is supported: one main Python thread, blocked
+    signals, before any runtime, watcher, exec or other FD-mutating actor. This
+    must never become a concurrent table sweep. Reserve a directory and spare
+    before recvmsg; releasing our spare makes post-receive inspection possible
+    even if incoming rights fill the table. Unknown reported integers confer no
+    ownership. Every auxiliary close is claimed once; failures remain visible.
+    """
+    directory = spare = before = None
+    added, failures = [], []
+    try:
+        _startup()
+        if sys.platform not in ('darwin', 'linux'):
+            raise store.Refused('source descriptor inventory host unqualified')
+        directory = os.open('/dev/fd', os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+        spare = os.dup(directory)
+        before = _descriptor_snapshot(directory)
+        yield added
+    except BaseException as error:
+        failures.append(error)
+    finally:
+        if before is not None:
+            closing, spare = spare, None
+            try:
+                os.close(closing)
+            except BaseException as error:
+                failures.append(error)
+            try:
+                added.extend(sorted(_descriptor_snapshot(directory)-before))
+                owned.extend(added)  # Claim every actual import before any mark.
+                for fd in added:
+                    try:
+                        os.set_inheritable(fd, False)
+                    except BaseException as error:
+                        failures.append(error)
+            except BaseException as error:
+                failures.append(error)
+        closing = tuple(fd for fd in (spare, directory) if fd is not None)
+        spare = directory = None
+        failures.extend(_drain(closing))
+        _raise_cleanup(failures)
 
 
 class _PrivateOwner:
@@ -238,27 +305,35 @@ class GuestInputReceiver(_PrivateOwner):
             mask = signal.valid_signals()-{signal.SIGKILL, signal.SIGSTOP}
             previous = signal.pthread_sigmask(signal.SIG_BLOCK, mask)
             try:
+                prior_count = len(owned)
                 try:
                     with warnings.catch_warnings(record=True) as notices:
                         warnings.simplefilter('always', RuntimeWarning)
-                        data, ancillary, flags, _ = self._channel.recvmsg(
-                            count, socket.CMSG_SPACE(len(ROLES)*INT_BYTES),
-                            getattr(socket, 'MSG_CMSG_CLOEXEC', 0))
-                except (BlockingIOError, InterruptedError):
+                        with _receive_descriptors(owned) as imported:
+                            data, ancillary, flags, _ = self._channel.recvmsg(
+                                count, socket.CMSG_SPACE(len(ROLES)*INT_BYTES),
+                                getattr(socket, 'MSG_CMSG_CLOEXEC', 0))
+                except (BlockingIOError, InterruptedError) as error:
+                    if len(owned) != prior_count:
+                        raise store.Refused('source imports on incomplete receive') from error
                     continue
                 invalid = bool(notices) or flags & ~getattr(socket, 'MSG_CMSG_CLOEXEC', 0)
+                reported = []
                 for level, kind, control in ancillary:
                     if level == socket.SOL_SOCKET and kind == socket.SCM_RIGHTS:
                         rights = array.array('i')
                         rights.frombytes(control[:len(control)-len(control) % INT_BYTES])
-                        owned.extend(rights)
+                        reported.extend(rights)
                         invalid = invalid or len(control) % INT_BYTES != 0
                     else:
                         invalid = True
-                for fd in owned:
-                    os.set_inheritable(fd, False)
+                if len(reported) != len(set(reported)) or set(reported) != set(imported):
+                    invalid = True
                 if invalid:
                     raise store.Refused('complete source ancillary data required')
+                # Numeric table order is ownership evidence, never role order.
+                # Only complete reported rights may select protocol positions.
+                owned[prior_count:] = reported
                 return data, bool(ancillary)
             finally:
                 signal.pthread_sigmask(signal.SIG_SETMASK, previous)

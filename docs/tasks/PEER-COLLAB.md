@@ -23118,7 +23118,7 @@ silently promoted.
                       TLS teardown, zero POSTs and full root hold are consumed
                       before the refusal assertion. No source grant was issued.
                   - ID: `PEER-COLLAB.4.3.2.2.2.4.4.4.2`
-                    Status: `pending`
+                    Status: `done`
                     Goal: native source adoption rejects excess/truncated/later
                       ancillary rights, drains actual delivered handles before
                       threads/exec, preserves originals and imports no hidden FDs.
@@ -23127,6 +23127,50 @@ silently promoted.
                       process cleanup; qualify any raw syscall blind spot before
                       selecting a repair. Do not equate reported rights with all
                       imported rights or run a concurrent closing table sweep.
+                    Activation: clean900cb085/R0899. Original startup-only
+                      GuestInputReceiver._piece, both adoption modes, existing
+                      ancillary/refusal controls and R0882 native probe reviewed.
+                    Plan: a tracked isolated native control bounds its own FD
+                      table, holds original sources and compares complete kernel
+                      snapshots before/after actual receiver adoption. Exercise
+                      valid8, excess9, truncated64 and later64 rights in both
+                      adoption modes. Independently identify/dispose only its
+                      actual known source duplicates; report hidden leftovers
+                      separately from Python-reported rights. No Node/VM/provider
+                      or production safety claim from probe exit alone.
+                    Captured: baseline-1 rc1, six failing subcases in the one
+                      native control. Actual Darwin/Python3.14.7 source receiver
+                      refuses excess9 but leaves1 hidden inheritable FD; truncated
+                      and later64 leave56 each, both adoption modes. Original
+                      held sources remain unchanged; isolated observer identifies
+                      and drains only actual duplicates. Raw/status under
+                      target/native_source_rights_2026-10-27/baseline-1/ and
+                      failure-3list4fa. Add actual table-exhaustion case before
+                      selecting repair; never attribute counts to OS internals.
+                    Pressure baseline-2 initially reaches actual EMFILE before
+                      callback return; retained failure-778w5_1i. Refined native
+                      scheduling in baseline-3 publishes exactly remaining table
+                      capacity immediately before actual recvmsg. Peak64/limit64
+                      and41 hidden inheritable leftovers reproduce both modes;
+                      all eight negative cases red, valid cases positive. Raw/
+                      status baseline-3 and failure-i9tacf0_ retained.
+                    Repair owned before mutation: startup-only descriptor receive
+                      window around native recvmsg while original main/Python
+                      single-thread and blocked-signal premises hold, before any
+                      runtime/exec/watcher/other FD actor. Snapshot kernel FD names,
+                      own all newly installed descriptors before interpreting
+                      ancillary labels, mark all noninheritable and require exact
+                      agreement with reported rights. Reserve original directory
+                      and spare handles before receive; free only the held spare
+                      before post-census so full-table inspection remains possible.
+                      Never sweep a concurrent table or close a reported-but-not-
+                      owned integer. Preserve all native/mark/close failure causes;
+                      unsupported/uncertain startup never becomes readiness.
+                    Documentation scope: correct affected book's stale planning
+                      sentences against existing R0893/R0897/R0899 implementation
+                      and actual native evidence. Preserve historical helper limits
+                      as those controls' limits. Record quiescence versus concurrent
+                      control-channel ownership once as a cross-cutting decision.
                   - ID: `PEER-COLLAB.4.3.2.2.2.4.4.4.3`
                     Status: `pending`
                     Goal: qualify unexpected rights at original data-only control
@@ -24100,7 +24144,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.4.2` | `pending` | Qualify excess/truncated/later source ancillary rights and actual hidden descriptor disposition before threads |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.4.3` | `pending` | Qualify unexpected rights on original data-only controls; the startup FD-delta window cannot be reused with active threads |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -25780,5 +25824,83 @@ silently promoted.
   isolated canaries and remaining transport limits. Macro qualification snapshot
   and README objective/layout/commands stay unchanged. Generated review derives
   from this record; no duplicate routine live-ledger or decision entry.
+  build_book_pages.py rc0 and make book rc0 (book-1/result.json); normal
+  hooks retain mandatory integrity and fresh affected Python controls.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.4.4.2
+
+- Change record: 2026-10-27 | REASONBRAID-REPAIR-0900 | Own hidden source imports across startup native receive
+- Behavior: A private quiescent receive window claims the actual new kernel
+  descriptors around recvmsg before interpreting ancillary labels, including
+  exceptions after native receipt. It holds a descriptor directory and spare,
+  releases only its own spare before post-census, claims every import before
+  marking, and compares the complete set with unique reported rights. Reported
+  order alone selects successful protocol roles. Refusal drains all claimed
+  imports; original native/mark/auxiliary-close errors remain visible together.
+- Limits: Startup-only main Python thread, blocked signals, original FD owners
+  held, before runtime/exec/watchers or any other FD-mutating actor. R0899's
+  actual fixed prelude supplies this supported context; thread count alone is
+  not proof for arbitrary/native-background callers. No concurrent table sweep
+  or reuse on active controls. Native Darwin kernel27.0.0/macOS27.0.1 arm64,
+  Python3.14.7 only; Linux/current-profile/remaining native/outer proof/full CI
+  keep their owners. No model/key use in the isolated probe, new production
+  limit, SDK/default activation, or root settlement. Data controls4.4.4.3 and
+  boundary reconciliation4.4.4.4 remain before trusted opt-in.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — baseline-1 rc1 exposes excess9 leaving1 hidden
+  inheritable FD and truncated/later64 leaving56 after refusal, both adoption
+  modes. Existing reported-FD controls had closed their visible subset.
+  Independent fstat256-slot census preserves held originals and drains only
+  duplicates matching those live originals. Baseline-2 retains initial native
+  EMFILE before callback return; baseline-3 schedules actual rights at recvmsg's
+  remaining capacity, reaches64/64 and leaves41 hidden in both pressure cases.
+  All negative cases go red while valid8 is positive. Full output/status:
+  target/native_source_rights_2026-10-27/baseline-{1,2,3}/; first failures
+  failure-3list4fa, failure-778w5_1i, failure-i9tacf0_ remain archived.
+- [x] **ROOT CAUSE** — harness_guest_input_capsule._piece previously added only
+  SCM_RIGHTS integers reported by Python to owned. The actual selected native
+  receive installed an unreported tail. Truncation refusal could therefore drain
+  every reported handle and still leak. An arbitrary larger buffer or a later
+  concurrent table sweep supplies no ownership proof. The original source
+  pre-thread/exec boundary permits a quiescent syscall-specific ownership window.
+- [x] **FIX** — _receive_descriptors reserves original directory/spare before
+  receive, snapshots via the kernel directory under original blocked-signal/
+  main-thread startup, then closes only its own spare to guarantee census room
+  when the table is full. All actual imports are claimed before marking any;
+  every mark is attempted and all failure objects survive. Only exact complete
+  reported data can reorder those owned handles into semantic source roles.
+  Unknown reported integers never become close authority. Unsupported/unreadable
+  or uncertain startup never produces a usable capsule/readiness. Fixed process
+  finish remains the physical cleanup boundary. A no-op import-context patch
+  preflight refused before any code mutation; correction used actual file imports.
+- [x] **ADDRESSED** — check_script_controls.py --run
+  test_harness_guest_input_capsule_native.py rc0, one test0.164s and both modes
+  of valid/excess/truncated/later/full-table/post-syscall-error controls. Final
+  fixed-2/result.json/output.log: zero hidden/live leftovers after each refusal;
+  valid8 retained noninheritable then closed. Pressure still peaks64/limit64.
+  A controlled EIO raised after actual native receipt returns original errno5
+  and zero imports despite no reported ancillary result. Original descriptors
+  and source data stay unchanged. Test-only limits256/64 never alter production.
+  Independent observer iterates fstat; production snapshots directory names, so
+  the claim and its census do not share a parser. Initial fixed-1 already passes
+  original leak/pressure cases; final control adds independent adopted flags and
+  error preservation without relaxing original cases.
+- [x] **NO REGRESSION** — existing --run test_harness_guest_input_capsule.py rc0,
+  eight tests0.171s, preserves actual role/pin checks, both modes, partial cut,
+  final-shutdown failure, interrupted marking/mask restoration, original close
+  ownership and before-thread refusal. Existing actual cargo test -p
+  reasonbraid-node --test worker_delivery -- --exact
+  guest_native::bound_guest_native_original_vm_source_exchange_and_stopped_fact
+  --ignored --nocapture rc0, one passed/45filtered5.99s; original Node/VM/Call/
+  eight-source/TLS/response/fact/direct waits and full root hold pass unchanged.
+  Actual receipt node-positive-1/. No broad manual unchanged suite/full CI.
+- [x] **LOCKSTEP** — this single record, MEMORY.md, task frontier/index and book
+  state startup quiescence, reserved capacity, semantic order, actual commands,
+  native limits and active-control exclusion. Correct affected old planning
+  sentences against existing R0893/R0897/R0899 facts without relabeling helper
+  evidence. The cross-cutting decision and its index retain the no-concurrent-
+  sweep distinction. Macro qualification status and README objective/layout/
+  commands stay unchanged; no duplicate routine live-ledger entry.
   build_book_pages.py rc0 and make book rc0 (book-1/result.json); normal
   hooks retain mandatory integrity and fresh affected Python controls.

@@ -3197,8 +3197,9 @@ resource controls qualify no actual runtime/VM. Details:
 Exact opened-input handoff remains in progress. The selected native runtime can
 receive an inheritable source handle even when the sender's handle is marked
 noninheritable. The owned plan adopts handles before producer threads/exec and
-keeps descriptor receipt outside the multithreaded Node process; no bridge or
-provider integration is claimed yet. Plan and qualification limits:
+keeps descriptor receipt outside the multithreaded Node process. That plan alone
+supplies no creator or provider authority; current fixed bridge/producer wiring
+and its qualification are described below. Plan and qualification limits:
 `docs/decisions/2026-10-27_original-opened-input-capsule-plan.md`.
 
 ### Startup-only opened-input capsule receipt
@@ -3209,8 +3210,8 @@ provider profile, profile folder, credential folder, attempts folder and reposit
 root. It transfers no credential key. The frame contains bounded scope/sequence
 and source-version metadata; material bytes and native descriptor numbers stay
 out of it. Guarded publication and actual protected producer-input comparison are
-implemented below; fixed Node bridge and worker-entrypoint integration remain
-separate steps.
+implemented below. The fixed Node bridge and worker entrypoints are also wired
+below, with independent origin and admission requirements.
 
 The receiver must run in the main Python thread before watcher threads, runtime
 queries or exec. It claims one receive attempt, with all reads sharing one cut
@@ -3245,9 +3246,63 @@ Six focused real socket/file controls pass on the selected macOS runtime,
 including initially inheritable received rights, refusal cleanup, source-version
 change, short expiry and injected close/interruption failures. The fixed source
 worker now invokes this receiver before threads; original Node bridge and fixed
-producer launch are implemented below. Positive original VM/provider integration
-and complete native qualification remain pending. Details and limits:
+producer launch are implemented below. The selected original Node/VM/source/TLS
+fixture is exercised below; real-provider and complete native qualification
+remain pending. Details and limits:
 `docs/decisions/2026-10-27_startup-only-opened-input-capsule-receiver.md`.
+
+### Own every descriptor installed during startup receipt
+
+On the selected macOS/Python runtime, ancillary truncation can hide installed
+handles. The original receiver rejected an excess-rights message and closed the
+reported handles while an unreported inheritable tail stayed alive. A native
+control reproduced one leftover from nine transferred rights and56 from64,
+in both adoption modes. Refusal alone did not establish cleanup.
+
+Source receipt now uses a private descriptor window around each actual native
+receive. This is restricted to the original quiescent startup: the main Python
+thread, no other Python thread, blockable signals masked, before any runtime,
+watcher, exec or other descriptor-mutating actor. The fixed entry guard and
+retained original owners provide the supported prelude. An arbitrary caller's
+thread count alone supplies no origin or proof of native quiescence.
+
+The window opens the kernel descriptor directory and a spare before receiving.
+It records live descriptors, performs the receive, then frees only its own spare
+before inspecting the held directory again. That leaves room for the listing's
+transient duplicate even when incoming rights fill the table. Every newly
+installed descriptor is claimed before any is marked noninheritable, including
+when the receive raises before returning its ancillary result.
+
+Reported rights must agree exactly with that owned set, without repetitions.
+A hidden, missing, foreign or truncated result refuses. A reported integer never
+authorizes closing an unowned descriptor. On success, the reported sequence
+preserves source-role order; numeric descriptor order does not assign roles.
+Refusal drains all claimed imports. Primary, marking and auxiliary-close errors
+remain available; an unavailable inventory or uncertain cleanup produces no
+usable capsule or readiness. Original process finish remains necessary.
+
+The independent control enumerates its own bounded table using fstat rather
+than the receiver's directory census. Valid adoption retains eight
+noninheritable handles and closes them explicitly. Excess, truncated, later and
+actual table-filling messages leave zero handles after refusal. The table-filling
+case reaches64/64 descriptors, and a controlled error after the real syscall
+retains its cause while leaving zero imports. Originals remain held and unchanged.
+The limits belong only to the test process; production limits are unchanged.
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py \
+  --run test_harness_guest_input_capsule_native.py
+```
+
+The existing original Node/VM/Call/source/TLS positive also passes with this
+receiver, preserving exact roles, response, completion, direct waits and the full
+outer charge. These are selected macOS/arm64 synthetic results. This window is
+not a concurrent descriptor-closing sweep and must not be reused on active
+control channels with parent/VM threads. Their qualification remains separate;
+no real-provider, outer settlement or trusted opt-in follows. The quiescence
+boundary is recorded in
+`docs/decisions/2026-10-27_startup-source-receive-owns-the-native-fd-delta.md`;
+actual checks and limitations are owned by `docs/tasks/PEER-COLLAB.md`, R0900.
 
 ### Explicit response-capable input adoption
 
@@ -3321,7 +3376,8 @@ it from the original bytes. It carries no usage, new lifetime or outer outcome.
 Matching labels alone authenticate no creator. Native receipt qualification
 below disqualifies the candidate socket route for the running broker. The fixed
 route now uses the original Node-created pipe. The bounded original-Call receipt
-is available below; exchange/VM coordination remains pending. Each send claims
+is available below; original exchange and VM coordination are now wired below.
+Each send claims
 once, uses original Event/time with at most five seconds
 for I/O and checks the held writer. The owned duplicate closes once; original
 stdio2 stays physically held until process exit. Failure cannot retry or close
@@ -3338,13 +3394,14 @@ attempts each direction separately, retaining interruption causes and all rights
 drains. Six publisher, eight affected receiver and eight fixed-source controls
 pass, including actual post-cleanup body transport, count/error separation,
 descriptor replacement and six reaped CLI startup/refusal children. Runtime,
-issuer and engine evidence for library success is simulated. No positive actual
-Node/provider/VM/native lifecycle is qualified. Details and first failed receipts:
+issuer and engine evidence for these library controls is simulated. The native
+Node/VM/source/TLS fixture below supplies its own separate synthetic evidence.
+Details and first failed receipts:
 `docs/decisions/2026-10-27_original-protected-source-response-publication.md`.
 
 ### Reply transport qualification before broker wiring
 
-The response reader is not implemented yet. A native probe found that ordinary
+Before the original reply-pipe reader was wired, a native probe found that ordinary
 socket reads and `recvmsg` with no ancillary space can silently install unexpected
 inheritable descriptors on this selected macOS/Python runtime. Sending two actual
 controlled descriptors produced no new descriptors before receiving; receiving
@@ -4012,9 +4069,8 @@ restored after the original spawn; the original file bytes remain unchanged.
 
 This qualifies initial inheritance for these fixed source families on the
 selected macOS/arm64 profile. Other internal worker families are unchanged and
-not qualified by this result. Unexpected ancillary rights during source
-adoption and data-only control reads remain separately owned before trusted
-opt-in. The reply uses its separate original anonymous pipe; neither stdio
+not qualified by this result. Startup ancillary-rights adoption is qualified
+separately above; data-only control reads remain owned before trusted opt-in. The reply uses its separate original anonymous pipe; neither stdio
 inspection nor a plain socket read proves that later descriptor transfer is
 safe. Evidence: `docs/tasks/PEER-COLLAB.md`, R0899.
 

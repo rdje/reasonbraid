@@ -37,7 +37,7 @@ impl HostGuestWorker {
         let prior = self.notice_attempted.swap(true, Ordering::SeqCst);
         let result = (|| {
             if prior
-                || !matches!(&self.mode, GuestLaunch::Broker { .. })
+                || self.mode.broker_policy().is_none()
                 || self.ready.get().is_none()
                 || self.child.is_none()
                 || self.wait_lost

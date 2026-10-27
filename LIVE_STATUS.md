@@ -32,6 +32,18 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-27 — Original Node source bridge and launch family (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.2.2`)
+
+R0862 explicitly holds/launches the fixed source-broker family. Original Node
+creates both anonymous endpoints, moves publisher once to fixed stdout, checks
+held CLOEXEC flags and retains exact producer endpoint through successful direct
+cleanup; errors retain original owner. Existing modes stay separate. Selected
+actual Node control passes four cases, including pending-turn loan, one fixed
+missing-input child and three family mismatches. No rights received by Node,
+producer handoff, positive protected readiness, VM/provider or new budget facts.
+Original handoff under loans follows; wire/SDK/macros stable. Details:
+docs/decisions/2026-10-27_original-node-source-bridge-and-launch-family.md.
+
 ## 2026-10-27 — Fixed source-bridge broker bootstrap (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.2.1`)
 
 R0861 adds an explicit isolated argument-free Python entrypoint requiring a

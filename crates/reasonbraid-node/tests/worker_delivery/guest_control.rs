@@ -4,6 +4,93 @@ use reasonbraid_node::{HostBudgetLimits, HostGuestCallPolicy, HostGuestConfig};
 use std::os::unix::fs::{MetadataExt, PermissionsExt};
 
 #[tokio::test]
+async fn bound_guest_source_broker_keeps_original_root_and_refuses_foreign_families() {
+    for case in [
+        "source",
+        "broker-as-source",
+        "source-as-broker",
+        "source-as-legacy",
+    ] {
+        let stub = StubControlPlane::start().await;
+        let (fixture, node, local, active) = host_calls::active(&stub, case).await;
+        let original = active.scope().clone();
+        let config = missing_guest_config(&fixture);
+        let sources = if case == "broker-as-source" {
+            config.prepare_broker_sources().unwrap()
+        } else {
+            config.prepare_source_broker_sources().unwrap()
+        };
+        sources.check().unwrap();
+        let prepared = active
+            .prepare_guest_control()
+            .unwrap()
+            .prepare_guest_worker(sources)
+            .unwrap();
+        let deadline = std::time::Instant::now() + Duration::from_secs(5);
+        let root = reasonbraid_core::repository_root().unwrap();
+        let profile = fixture.join("missing-source-provider.json");
+        assert!(!profile.exists());
+        let policy = HostGuestCallPolicy::new(
+            profile.strip_prefix(&root).unwrap().to_str().unwrap(),
+            23456,
+            host_calls::one(),
+            1000,
+        )
+        .unwrap();
+        let result = match case {
+            "source-as-legacy" => prepared.launch(deadline).await,
+            "source-as-broker" => {
+                prepared
+                    .launch_broker(policy, "target/private/certificate.pem".into(), deadline)
+                    .await
+            }
+            _ => {
+                prepared
+                    .launch_source_broker(policy, "target/private/certificate.pem".into(), deadline)
+                    .await
+            }
+        };
+        let (launched, owner) = match result {
+            Ok(owner) => (true, owner),
+            Err(error) => (false, error.into_parts().1),
+        };
+        if launched {
+            // Keep the original pending turn loan while source-mode control
+            // refuses missing inputs. No new producer or source lease is minted.
+            let pending = owner.turn().reserve_call(host_calls::one()).await.unwrap();
+            assert!(owner.receive_ready().is_err());
+            owner.cancel_guest();
+            assert_eq!(pending.hold().scope_id, original.scope_id);
+            assert!(node
+                .journal()
+                .host_call_facts(&pending.hold().call_id)
+                .await
+                .unwrap()
+                .is_empty());
+            drop(pending);
+        }
+        let stopped = owner.finish().unwrap();
+        assert_eq!(launched, case == "source", "{case}");
+        assert_eq!(stopped.was_started(), launched);
+        if launched {
+            assert_eq!(stopped.exit_status().unwrap().code(), Some(1));
+        } else {
+            assert!(stopped.exit_status().is_none());
+        }
+        assert!(stopped.readiness().is_none());
+        let turn = stopped.into_turn();
+        assert_eq!(turn.scope().scope_id, original.scope_id);
+        assert_eq!(turn.scope().attempt_id, original.attempt_id);
+        assert_eq!(turn.scope().binding, original.binding);
+        assert_eq!(turn.scope().deadline, original.deadline);
+        drop(turn);
+        assert_eq!(local.consumed().await, host_calls::parent());
+        assert!(node.journal().pending_events().await.unwrap().is_empty());
+        assert!(stub.events().is_empty());
+    }
+}
+
+#[tokio::test]
 async fn guest_control_remains_usable_during_original_pending_call_loan() {
     let stub = StubControlPlane::start().await;
     let (fixture, node, local, active) = host_calls::active(&stub, "guest-control-loan").await;

@@ -21342,11 +21342,51 @@ silently promoted.
                               No feature implementation/check change.
                             Completion: REASONBRAID-REPAIR-0861; exact commit via Git.
                           - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.2.2`
-                            Status: `pending`
+                            Status: `done`
                             Goal: Node-created pair before original broker launch,
                               explicit held source/launch family, consume only
                               publisher endpoint into fixed stdout slot and retain
                               exact producer endpoint through direct cleanup.
+                            - [x] ROOT CAUSE — original source/launch/process/codec
+                              contracts3ad6db/239624/5b1ded/3b8f4e/b9f7b7 read;
+                              existing families have null stdout. Actual Node must
+                              create private pair, no caller FD/labels as origin.
+                            - [x] FIX — explicit fixed source/family and original
+                              Node pair, CLOEXEC/source guards; publisher consumed
+                              once into stdout, exact producer retained through
+                              successful direct wait/errors keep original owner.
+                              Shared control remains usable under original loans;
+                              no Node rights receive/producer handoff/grant.
+                            - [x] ADDRESSED — cargo test -p reasonbraid-node --test
+                              worker_delivery bound_guest_source_broker_keeps_original_root_and_refuses_foreign_families
+                              -- --nocapture,c54c01/a25152 exit=0/full;1passed/
+                              0failed,4cases,compile1m06s/test0.24s. Actual original
+                              Node/fixed missing-input child reaped, three family
+                              mismatches before child, original pending-turn loan.
+                            - [x] NO REGRESSION — original scope/attempt/binding/
+                              deadline and parent consumption unchanged; no call
+                              facts/pending/stub events, key/query/VM/provider.
+                              Unique absent fixture profile checked. Formatting
+                              2fc0e0/a99e56 exit=1, apply97e760/d315dd exit=0.
+                              No broad manual/repeated unchanged checks; actual
+                              positive/source/inheritance/native4.4 remains open.
+                            - [x] LOCKSTEP — canonical+INDEX/book/derived pages,
+                              MEMORY.md/CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/
+                              tree/frontier/index sync. README/product wire/SDK/
+                              schema/macros stable. Scoped endpoint/family fact
+                              promoted, no general lesson. Original handoff3,
+                              hold/fixed producer/native4.4/full CI/fresh API38.3 open.
+                            Targeted changed-ledger preflight6ca1d3 finds changelog
+                              runway458B <836B p90 before full normal hooks. Own
+                              standard lossless changelog rotation here, preserving
+                              Git retrieval/no threshold/code/check changes; avoids
+                              repeating normal hooks just for a known ledger limit.
+                              Pagesdd074a/book84ccff/cache1471cf exit=0, historical
+                              API cache only; complete fresh Rust API38.3 pending.
+                            Public changelog rotation5bcad4/9263c9 exit=0:
+                              ninety-first,6 retired/113 kept,86,722B with9,278B
+                              headroom >=8,360B target; Git retrieval retained.
+                            Completion: REASONBRAID-REPAIR-0862; exact commit via Git.
                           - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.2.3`
                             Status: `pending`
                             Goal: original once producer-end handoff with original
@@ -22304,7 +22344,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.2.2` | `pending` | Original Node pair and explicit source launch family |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.2.3` | `pending` | Original once producer handoff under worker/turn loans |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -22727,6 +22767,7 @@ silently promoted.
 
 ## Commit Log
 
+- `REASONBRAID-REPAIR-0862` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.2.2`): original Node source pair/explicit launch family; selected four-case Node control passes with original pending loan and exact child cleanup, producer handoff next; exact commit via Git.
 - `REASONBRAID-REPAIR-0861` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.2.1`): fixed source-bridge bootstrap/stdio ownership; six focused controls and six actual CLI children pass, original Node pair next; exact commit via Git.
 - `REASONBRAID-REPAIR-0860` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.1.2.2.3`): actual protected producer sources match before queries/key and later use; five focused controls pass, capsule library complete within scope; original Node bridge next, exact commit via Git.
 - `REASONBRAID-REPAIR-0859` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.1.2.2.2`): original call source publication once under retained locks/version/cut; six focused actual-rights controls pass; producer matching separate, exact commit via Git.

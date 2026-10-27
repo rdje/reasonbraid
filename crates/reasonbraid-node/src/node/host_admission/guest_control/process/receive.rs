@@ -57,7 +57,7 @@ impl HostGuestWorker {
         let prior = self.call_attempted.swap(true, Ordering::SeqCst);
         let result = (|| {
             if prior
-                || !matches!(&self.mode, GuestLaunch::Broker { .. })
+                || self.mode.broker_policy().is_none()
                 || self.ready.get().is_none()
                 || self.child.is_none()
                 || self.wait_lost
@@ -68,9 +68,7 @@ impl HostGuestWorker {
             let cut = self.check_call_time()?;
             let data = read_frame(self.channel()?, cut)?;
             self.check_call_sources()?;
-            let GuestLaunch::Broker { policy, .. } = &self.mode else {
-                return Err(refused());
-            };
+            let policy = self.mode.broker_policy().ok_or_else(refused)?;
             let offer = policy.parse_call_offer(&self.turn().scope().scope_id, 1, &data)?;
             self.check_call_sources()?;
             Ok(offer)

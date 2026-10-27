@@ -13,13 +13,16 @@ use super::{
     GuestCallNoticeKind, GuestCallOffer, GuestControlReady, HostGuestCallPolicy, PreparedHostGuest,
 };
 use crate::node::host_admission::control::{
-    write_until, GuestWork, GUEST_BROKER_SCRIPT, GUEST_SCRIPT, HOST_CONTROL_FRAME_BYTES,
+    write_until, GuestWork, GUEST_BROKER_SCRIPT, GUEST_SCRIPT, GUEST_SOURCE_BROKER_SCRIPT,
+    HOST_CONTROL_FRAME_BYTES,
 };
 use crate::{ActiveHostTurn, HostBudgetScope};
 
 mod publish;
 mod receive;
+mod source_bridge;
 mod stream;
+use source_bridge::GuestSourceBridge;
 use stream::read_piece as read_control_piece;
 
 fn refused() -> io::Error {
@@ -35,12 +38,24 @@ enum GuestLaunch {
         policy: HostGuestCallPolicy,
         certificate: String,
     },
+    SourceBroker {
+        policy: HostGuestCallPolicy,
+        certificate: String,
+    },
 }
 impl GuestLaunch {
     fn script(&self) -> &'static str {
         match self {
             Self::Preparation => GUEST_SCRIPT,
             Self::Broker { .. } => GUEST_BROKER_SCRIPT,
+            Self::SourceBroker { .. } => GUEST_SOURCE_BROKER_SCRIPT,
+        }
+    }
+
+    fn broker_policy(&self) -> Option<&HostGuestCallPolicy> {
+        match self {
+            Self::Broker { policy, .. } | Self::SourceBroker { policy, .. } => Some(policy),
+            Self::Preparation => None,
         }
     }
 }
@@ -52,6 +67,7 @@ impl GuestLaunch {
 pub struct HostGuestWorker {
     prepared: Option<PreparedHostGuest>,
     controller: Option<UnixStream>,
+    source_bridge: Option<GuestSourceBridge>,
     control_open: AtomicBool,
     mode: GuestLaunch,
     work: Option<GuestWork>,
@@ -163,6 +179,26 @@ impl PreparedHostGuest {
         .await
     }
 
+    /// Launch only the explicitly held source-broker entrypoint. This Node
+    /// creates the private source pair, transfers its publisher to fixed stdout
+    /// and retains its exact producer endpoint through direct child cleanup.
+    /// No rights receive, producer handoff, VM/provider or dispatch is enabled.
+    pub async fn launch_source_broker(
+        self,
+        policy: HostGuestCallPolicy,
+        fixture_certificate: String,
+        deadline: Instant,
+    ) -> Result<HostGuestWorker, HostGuestProcessError> {
+        self.launch_selected(
+            GuestLaunch::SourceBroker {
+                policy,
+                certificate: fixture_certificate,
+            },
+            deadline,
+        )
+        .await
+    }
+
     async fn launch_selected(
         mut self,
         mode: GuestLaunch,
@@ -173,6 +209,7 @@ impl PreparedHostGuest {
         let mut owner = HostGuestWorker {
             prepared: Some(self),
             controller,
+            source_bridge: None,
             control_open,
             mode,
             work: None,
@@ -218,7 +255,11 @@ impl HostGuestWorker {
         self.clock.check_at(Instant::now())
     }
     fn check_work(&self) -> io::Result<()> {
-        self.work.as_ref().ok_or_else(refused)?.check()
+        self.work.as_ref().ok_or_else(refused)?.check()?;
+        if matches!(&self.mode, GuestLaunch::SourceBroker { .. }) {
+            self.source_bridge.as_ref().ok_or_else(refused)?.check()?;
+        }
+        Ok(())
     }
     fn channel(&self) -> io::Result<&UnixStream> {
         if !self.control_open.load(Ordering::SeqCst) {
@@ -250,11 +291,18 @@ impl HostGuestWorker {
             GuestLaunch::Broker {
                 policy,
                 certificate,
+            }
+            | GuestLaunch::SourceBroker {
+                policy,
+                certificate,
             } => self
                 .prepared()
                 .broker_preparation_frame(policy, certificate)?,
         };
         self.work = Some(GuestWork::create()?);
+        if matches!(&self.mode, GuestLaunch::SourceBroker { .. }) {
+            self.source_bridge = Some(GuestSourceBridge::create()?);
+        }
         self.prepared().check_startup_admission().await?;
         self.check_deadline()?;
         self.check_work()?;
@@ -285,6 +333,10 @@ impl HostGuestWorker {
             .worker
             .take()
             .ok_or_else(refused)?;
+        let output = match self.source_bridge.as_mut() {
+            Some(bridge) => Stdio::from(OwnedFd::from(bridge.take_publisher()?)),
+            None => Stdio::null(),
+        };
         let child = Command::new(path)
             .args(["-I", "-B", "-S"])
             .arg(script)
@@ -295,7 +347,7 @@ impl HostGuestWorker {
             .env("HOME", &work)
             .env("TMPDIR", &work)
             .stdin(Stdio::from(OwnedFd::from(endpoint)))
-            .stdout(Stdio::null())
+            .stdout(output)
             .stderr(Stdio::null())
             .process_group(0)
             .spawn()?;
@@ -333,7 +385,9 @@ impl HostGuestWorker {
             };
             let ready = match &self.mode {
                 GuestLaunch::Preparation => self.prepared().parse_readiness(&data)?,
-                GuestLaunch::Broker { .. } => self.prepared().parse_broker_readiness(&data)?,
+                GuestLaunch::Broker { .. } | GuestLaunch::SourceBroker { .. } => {
+                    self.prepared().parse_broker_readiness(&data)?
+                }
             };
             self.check_work()?;
             self.check_deadline()?;
@@ -392,6 +446,9 @@ impl HostGuestWorker {
                 }
             }
         }
+        // Keep the original other endpoint until direct cleanup succeeds. A
+        // wait error returns the original owner with this endpoint still held.
+        self.source_bridge.take();
         Ok(())
     }
 }

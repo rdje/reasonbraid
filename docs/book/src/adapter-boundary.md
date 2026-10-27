@@ -3260,11 +3260,45 @@ Diagnostics use stderr only.
 Six focused controls pass, including six real fixed CLI children, control-alias/
 pipe/family/flag refusal, actual source lifetime and injected main success/error
 ownership. They execute no VM/provider or source export. The new entrypoint
-still performs preparation only; it accepts no execution grant or call. Node
-creation/retention of the bridge endpoints, held source-family selection and
-original producer-end handoff remain separate work. Anonymous socket shape
+still performs preparation only; it accepts no execution grant or call. Node endpoint creation/retention and held source-family selection are implemented
+below; original producer-end handoff remains separate work. Anonymous socket shape
 alone supplies no Node/peer origin. Details:
 `docs/decisions/2026-10-27_fixed-source-bridge-broker-bootstrap.md`.
+
+### Node-created source bridge and explicit launch family
+
+Node can now explicitly hold and launch the fixed source-broker entrypoint:
+
+```rust
+let sources = config.prepare_source_broker_sources()?;
+let prepared = active.prepare_guest_control()?.prepare_guest_worker(sources)?;
+let worker = prepared.launch_source_broker(policy, certificate, deadline).await?;
+// Retain original worker/turn custody through its actual consumer lifecycle.
+```
+
+The source and launch families must agree. Legacy or ordinary-broker sources
+cannot select this flow, and its held source cannot silently use either older
+launcher. Node creates the anonymous source pair itself, checks noninheritability
+of its retained handles, consumes the publisher once into fixed stdout, and
+keeps the exact producer endpoint private. It accepts no arbitrary FD/command
+and receives no descriptor rights. Python source-broker startup retains and
+marks its fixed bridge before watchers or runtime queries.
+
+Original policy, scope/control, installed interpreter, private environment and
+fresh startup checks remain held. Source mode uses the protocol2 broker codecs;
+it grants no call/VM/provider execution. Cancellation preserves the source bridge
+while shutting down control. Exclusive direct-child finish closes the retained
+producer endpoint after successful wait; wait failure retains it in the returned
+original owner. That endpoint's lifecycle proves no producer/descendant cleanup,
+usage or budget release.
+
+One focused Node test passes four cases: an actual fixed missing-input child,
+three family mismatches and original pending-turn loan/cancellation custody.
+The child is reaped and the original turn returns without call/event/debit
+changes. This qualifies creation and refusal, with actual held descriptor flag
+checks; positive protected readiness, source export/adoption, original producer
+handoff and VM/provider/native qualification remain pending. Details:
+`docs/decisions/2026-10-27_original-node-source-bridge-and-launch-family.md`.
 
 ### Retained original Node call reception
 

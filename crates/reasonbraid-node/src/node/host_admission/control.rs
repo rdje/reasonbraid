@@ -26,7 +26,9 @@ mod source;
 pub use offer::HostFixtureConfig;
 pub use prepared::{HostFixturePrepareError, PreparedHostFixture};
 pub use process::{HostFixtureProcessError, HostFixtureWorker, StoppedHostFixture};
-pub(super) use source::{GuestWork, WorkerSource, GUEST_BROKER_SCRIPT, GUEST_SCRIPT};
+pub(super) use source::{
+    GuestWork, WorkerSource, GUEST_BROKER_SCRIPT, GUEST_SCRIPT, GUEST_SOURCE_BROKER_SCRIPT,
+};
 
 pub(super) const MAX_WAIT: Duration = Duration::from_secs(5);
 

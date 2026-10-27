@@ -11,6 +11,8 @@ pub(super) const SCRIPT: &str = "harness_fixture_worker.py";
 pub(in crate::node::host_admission) const GUEST_SCRIPT: &str = "harness_guest_worker.py";
 pub(in crate::node::host_admission) const GUEST_BROKER_SCRIPT: &str =
     "harness_guest_broker_worker.py";
+pub(in crate::node::host_admission) const GUEST_SOURCE_BROKER_SCRIPT: &str =
+    "harness_guest_source_broker_worker.py";
 const DIRECTORY: OFlags = OFlags::RDONLY
     .union(OFlags::DIRECTORY)
     .union(OFlags::NOFOLLOW)
@@ -45,6 +47,7 @@ enum FixedScript {
     Fixture,
     Guest,
     GuestBroker,
+    GuestSourceBroker,
 }
 impl FixedScript {
     fn name(self) -> &'static str {
@@ -52,6 +55,7 @@ impl FixedScript {
             Self::Fixture => SCRIPT,
             Self::Guest => GUEST_SCRIPT,
             Self::GuestBroker => GUEST_BROKER_SCRIPT,
+            Self::GuestSourceBroker => GUEST_SOURCE_BROKER_SCRIPT,
         }
     }
 }
@@ -105,6 +109,10 @@ impl WorkerSource {
 
     pub(in crate::node::host_admission) fn guest_broker() -> io::Result<Self> {
         Self::open(FixedScript::GuestBroker)
+    }
+
+    pub(in crate::node::host_admission) fn guest_source_broker() -> io::Result<Self> {
+        Self::open(FixedScript::GuestSourceBroker)
     }
 
     pub(in crate::node::host_admission) fn script(&self) -> &'static str {

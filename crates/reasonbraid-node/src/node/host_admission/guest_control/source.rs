@@ -54,6 +54,16 @@ impl HostGuestConfig {
             source,
         })
     }
+
+    /// Explicitly hold the fixed source-bridge broker entrypoint. No alternative
+    /// script/descriptor is accepted; this starts no child or spending authority.
+    pub fn prepare_source_broker_sources(self) -> io::Result<GuestWorkerSources> {
+        let source = WorkerSource::guest_source_broker()?;
+        Ok(GuestWorkerSources {
+            config: self,
+            source,
+        })
+    }
 }
 
 #[cfg(test)]

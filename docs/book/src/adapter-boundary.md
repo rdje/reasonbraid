@@ -3902,6 +3902,41 @@ The owning turn joins the reader; v1 and the fixture parent remain unchanged.
 No actual VM/provider/Node/native qualification follows. Details:
 `docs/decisions/2026-10-27_original-parent-and-terminal-call-notice-slot.md`.
 
+### One execution grant on the original parent reader
+
+The parent library can now receive an execution grant before its original Call
+notice, without starting a second reader:
+
+```python
+parent.arm_execution(prepared)  # exact original GuestBrokerInputs
+# Later coordinator publishes readiness and waits on execution_available.
+parent.take_execution(prepared)  # consume once; returns no copied permit
+parent.arm_notice(call)           # same original inputs, Event, channel and cut
+```
+
+The frame is a four-byte length followed by strict JSON:
+
+```json
+{"protocol":2,"kind":"execute_guest","scope_id":"original-scope"}
+```
+
+The payload is limited to 1–4096 bytes and must match the original scope. It
+accepts no command, port, new deadline or allowance. Parsing returns data only;
+actual origin and fresh Node admission require the separately owned publisher.
+The exact original inputs arm and consume the slot once. Duplicate grants,
+duplicate arm/take, foreign inputs, malformed frames or a call armed before
+consumption cancel. Partial frames and EOF retain their original bounded wait.
+No step renews time or closes original Call/input resources. The same reader and
+cancellation Event handle the later terminal notice. The notice-only library
+flow remains available without supplying any VM permission.
+
+Twelve focused actual socket/FIFO/file/thread controls pass, including the seven
+existing parent controls. The peer and runtime qualification are simulated; no
+Node/provider/VM execution is qualified. The fixed broker remains preparation-only
+until fresh Node publication, protected response and actual VM/broker cleanup
+are composed. Details:
+`docs/decisions/2026-10-27_original-parent-execution-grant-slot.md`.
+
 ### Retained original call exchange
 
 `GuestCallExchange(prepared, parent)` composes those original inputs and the

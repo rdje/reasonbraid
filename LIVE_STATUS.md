@@ -32,6 +32,16 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-27 — Original parent execution grant (`PEER-COLLAB.4.3.2.2.2.4.3.4.4.1`)
+
+R0877 adds one original execution slot before the Call notice on the same parent
+reader. Exact Inputs/Event/channel/cut and strict execute_guest scope labels;
+consume once, no transferred permit or renewed time. Duplicate/early/malformed
+transitions cancel while original resources remain held. Twelve focused controls
+pass, including seven existing notice controls. Fresh Node publication is next;
+fixed broker still prepares only. No Node/provider/VM/native claim. Macros stable.
+Details: docs/decisions/2026-10-27_original-parent-execution-grant-slot.md.
+
 ## 2026-10-27 — Original stopped fact retained across await (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.3.1`)
 
 R0876 records only actual stopped per-call evidence with no caller usage/receipt.

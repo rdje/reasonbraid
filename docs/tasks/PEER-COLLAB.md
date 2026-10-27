@@ -22208,14 +22208,76 @@ silently promoted.
                             preserve first evidence/time/private clock/local root;
                             no console outcome, copied receipt or snapshot ctor.
                   - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4`
-                    Status: `pending`
+                    Status: `in progress`
                     Goal: original guest execution grant/broker response and
                       outer lifecycle join using host-only observations before
                       trusted turn settlement; no raw console outcome/usage.
-                    Acceptance: split original execution/grant/reply/cleanup/
-                      accounting slices before code; actual original session/
-                      Node/broker completion/unknown and no premature settlement,
-                      positive native/process-tree/issuer gates remain4.4.
+                    Split before code2026-10-27: original sole-reader grant
+                      receipt first, then fresh Node publication, protected reply,
+                      fixed VM/broker join and host-only outer observations.
+                      No preparation CLI opt-in before that composition exists.
+                    - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4.1`
+                      Status: `done`
+                      Goal: original parent can arm one execution slot with exact
+                        original Inputs/Event/channel/cut, consume strict bounded
+                        execute_guest scope labels once, then arm the original
+                        Call. Keep same reader, cut and all resources; reject
+                        duplicate/early/malformed frames without retry/reset.
+                      Scope: original parent/exchange/broker call and preparation
+                        loop read97cdb0/8c7e1e/83c36e; book original parent section
+                        0db85c. Legacy notice-only API remains, no VM permission
+                        from parsed/copied labels. Fixed CLI remains preparation.
+                      Check: selected actual socket/FIFO/file/thread parent bank;
+                        synthetic parent, no actual Node/provider/VM qualification.
+                      - [x] ROOT CAUSE — original parent/broker/exchange reads
+                        97cdb0/8c7e1e/83c36e and book0db85c; one terminal slot
+                        needs explicit pre-Call execution receipt without a second
+                        reader or copied labels becoming original permission.
+                      - [x] FIX — exact original Inputs arm/take once, strict
+                        execute_guest parser, retained reader/Event/cut; later
+                        Call must share Inputs and follow consumption. Fixed
+                        CLI remains preparation; no new deadline or VM route.
+                      - [x] ADDRESSED — python3 -B -m unittest discover -s
+                        scripts/tests -p test_harness_guest_notice_parent.py -v
+                        1837b5/db6090 exit=0/full:12tests5.833s, raw/native
+                        target/guest_execution_grant_2026-10-27/parent-1.
+                      - [x] NO REGRESSION — five new/seven existing actual
+                        socket/FIFO/file/thread controls pass; same original
+                        reader/Event/cut/Inputs and FDs, notice behavior retained,
+                        duplicate/early/foreign/malformed/EOF/expiry refuse.
+                        Joined readers; simulated peer/runtime qualification,
+                        no actual Node/provider/key/VM/native claim. No broad
+                        manual unchanged suite; native/P1 clock stays4.4.
+                      - [x] LOCKSTEP — canonical+INDEX/book/derived pages,
+                        MEMORY.md/CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/
+                        tree/frontier/index sync. Scoped slot contract promoted,
+                        no general lesson. README/product wire/SDK/schema/macros
+                        stable; fresh Node publisher next, full CI/fresh API38.3
+                        and remote38.4 later, no trusted opt-in.
+                      Completion: REASONBRAID-REPAIR-0877; exact commit via Git.
+                    - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4.2`
+                      Status: `pending`
+                      Goal: one original fresh Node execution-grant publication,
+                        no caller labels/deadline/command; claim before await,
+                        cancellation closes control and keeps actual root/child.
+                    - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3`
+                      Status: `pending`
+                      Goal: original protected source response delivery to exact
+                        Call and inference channel, bounded validated bytes only;
+                        retain original source/cleanup causes, no console outcome.
+                    - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4.4`
+                      Status: `pending`
+                      Goal: wire explicit original execution grant into fixed
+                        broker, run original VM with broker/source exchange,
+                        propagate cancellation and join all original lifecycle
+                        owners before input scopes close; no implicit CLI opt-in.
+                    - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4.5`
+                      Status: `pending`
+                      Goal: bounded original host observations and stopped outer
+                        custody; compose original per-call facts/uncertainty,
+                        no console usage/outcome or premature root settlement.
+                      Native positive/process-tree/issuer/P1 clock gates stay4.4;
+                        outer proof3.5.3.2 depends on actual execution/reply here.
               - ID: `PEER-COLLAB.4.3.2.2.2.4.4`
                 Status: `pending`
                 Goal: later actual fixed guest-session startup/refusal/cancel/
@@ -23150,7 +23212,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.4` | `pending` | Actual guest execution/grant/reply dependency before outer proof |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.4.2` | `pending` | Fresh original Node execution-grant publication |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |

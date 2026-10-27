@@ -54,6 +54,12 @@ async fn guest_source_call_controller_retains_original_reservation_failure_witho
         assert_eq!(attempt.launch(), GuestSourceCallPhase::NotStarted);
         assert_eq!(attempt.receive_ready(), GuestSourceCallPhase::NotStarted);
         assert_eq!(attempt.grant().await, GuestSourceCallPhase::NotStarted);
+        assert_eq!(
+            attempt.receive_completion(),
+            GuestSourceCallPhase::NotStarted
+        );
+        assert_eq!(attempt.finish(), GuestSourceCallPhase::NotStarted);
+        assert!(attempt.completion().is_none());
         assert!(attempt.readiness().is_none());
         assert!(
             matches!(attempt.custody(),GuestSourceCallCustody::NotStarted(owner) if std::ptr::eq(*owner,&worker))
@@ -83,6 +89,12 @@ async fn guest_source_call_controller_retains_original_reservation_failure_witho
                 attempt.grant().await,
                 GuestSourceCallPhase::ReservationFailed
             );
+            assert_eq!(
+                attempt.receive_completion(),
+                GuestSourceCallPhase::ReservationFailed
+            );
+            assert_eq!(attempt.finish(), GuestSourceCallPhase::ReservationFailed);
+            assert!(attempt.completion().is_none());
             assert!(attempt.readiness().is_none());
             assert_eq!(
                 attempt.reservation_error().unwrap() as *const _,

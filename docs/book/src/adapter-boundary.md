@@ -3502,6 +3502,38 @@ by the helper controls. Completion, explicit finish/late proof and native
 cancellation/fault/provider/VM qualification remain separate. Details:
 `docs/decisions/2026-10-27_contained-grant-clock-and-retained-dispatch.md`.
 
+### Collect original completion and finish the retained producer
+
+The retained controller now has explicit collection and cleanup steps:
+
+```rust,ignore
+call.receive_completion(); // only actual Granted; finite metadata read
+call.finish();             // only actual process states; exact child wait
+// Inspect call.custody(); original fact/root resolution is still separate.
+```
+
+`CompletionReceived` keeps the original producer and collected data.
+`CompletionFailed` keeps the actual io error and producer. Collection accepts no
+caller receipt/usage/deadline and starts no new work; it is a finite read of the
+existing original completion path. `completion()` is a readonly view of already
+received metadata, not a provider or accounting capability.
+
+Finish closes original control and waits for that exact child. It retains the
+actual stopped owner and any previous readiness/grant/completion/launch error.
+If wait fails, `FinishFailed` retains both that original wait-error owner and the
+earlier io error. It never retries a lost wait. Wrong-order, no-process and
+repeated finished steps leave custody unchanged; pre-launch preparation is not
+invented child ownership.
+
+Stopped/received phases prove no usage, global cleanup, unused call or root
+settlement. Transfer actual `into_custody()` owners for original bound resolution
+and trusted late proof after cleanup. The selected two-case Node control passes
+wrong-order/repeated collection/finish, unchanged original error/hold and no new
+producer/facts, with both guest children reaped. Positive source/VM/provider/
+wait-fault and cross-process clock qualification remain native work before
+opt-in. Details:
+`docs/decisions/2026-10-27_retained-original-completion-and-finish.md`.
+
 ### Source-bound producer preparation data
 
 The next fixed producer has a separate bounded `prepare_source_fixture` data

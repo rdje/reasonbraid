@@ -169,6 +169,10 @@ impl<'turn> HostFixtureWorker<'turn> {
     pub fn readiness(&self) -> Option<&HostControlReady> {
         self.ready.as_ref()
     }
+    /// Already collected original data, not a call fact or root settlement.
+    pub fn completion(&self) -> Option<&super::HostFixtureCompletion> {
+        self.completion.as_ref()
+    }
 
     fn start(&mut self) -> io::Result<()> {
         let remaining = self

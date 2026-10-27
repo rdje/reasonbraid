@@ -1,6 +1,16 @@
 # CHANGELOG.md
 
 
+## 2026-10-27 — Retained original completion/finish (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.2.3.2`)
+
+R0875 collects original completion and explicitly finishes exact producer in the
+retained controller. Keep actual stopped/wait-error owner plus any earlier IO
+cause; no lost wait retry, usage/root fact from phase or caller receipt. Selected
+two-case Node control passes wrong-order/repeated collection/finish, same error/
+hold, empty metadata and child reaping. Positive source/wait-fault/native remains
+later4.4; original late-fact/root proof follows. Macro/wire/schema stable.
+Details: docs/decisions/2026-10-27_retained-original-completion-and-finish.md.
+
 ## 2026-10-27 — Contained grant clock/retained Dispatch (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.2.3.1`)
 
 R0874 retains actual producer through fresh marker await and derives original

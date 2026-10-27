@@ -1,6 +1,10 @@
 //! Original call controller returned before any async reservation or launch.
 use super::*;
-use crate::node::host_admission::control::{HostControlReady, HostFixtureWorker};
+use crate::node::host_admission::control::{
+    HostControlReady, HostFixtureCompletion, HostFixtureProcessError, HostFixtureWorker,
+    StoppedHostFixture,
+};
+mod completion;
 mod grant;
 
 /// Read-only stage data, not a pending call, provider grant or cleanup proof.
@@ -22,6 +26,10 @@ pub enum GuestSourceCallPhase {
     Dispatching,
     Granted,
     GrantFailed,
+    CompletionReceived,
+    CompletionFailed,
+    Stopped,
+    FinishFailed,
 }
 
 /// Exact original owners retained by this controller and transferable for
@@ -48,6 +56,19 @@ pub enum GuestSourceCallCustody<'turn> {
     GrantFailed {
         error: io::Error,
         owner: Box<HostFixtureWorker<'turn>>,
+    },
+    CompletionReceived(Box<HostFixtureWorker<'turn>>),
+    CompletionFailed {
+        error: io::Error,
+        owner: Box<HostFixtureWorker<'turn>>,
+    },
+    Stopped {
+        owner: Box<StoppedHostFixture<'turn>>,
+        prior: Option<io::Error>,
+    },
+    FinishFailed {
+        error: Box<HostFixtureProcessError<'turn>>,
+        prior: Option<io::Error>,
     },
 }
 
@@ -80,6 +101,14 @@ impl<'turn> GuestSourceCall<'turn> {
             GuestSourceCallCustody::Dispatching(_) => GuestSourceCallPhase::Dispatching,
             GuestSourceCallCustody::Granted(_) => GuestSourceCallPhase::Granted,
             GuestSourceCallCustody::GrantFailed { .. } => GuestSourceCallPhase::GrantFailed,
+            GuestSourceCallCustody::CompletionReceived(_) => {
+                GuestSourceCallPhase::CompletionReceived
+            }
+            GuestSourceCallCustody::CompletionFailed { .. } => {
+                GuestSourceCallPhase::CompletionFailed
+            }
+            GuestSourceCallCustody::Stopped { .. } => GuestSourceCallPhase::Stopped,
+            GuestSourceCallCustody::FinishFailed { .. } => GuestSourceCallPhase::FinishFailed,
         }
     }
 
@@ -103,8 +132,20 @@ impl<'turn> GuestSourceCall<'turn> {
             | GuestSourceCallCustody::Ready(owner)
             | GuestSourceCallCustody::Dispatching(owner)
             | GuestSourceCallCustody::Granted(owner)
+            | GuestSourceCallCustody::CompletionReceived(owner)
             | GuestSourceCallCustody::GrantFailed { owner, .. }
+            | GuestSourceCallCustody::CompletionFailed { owner, .. }
             | GuestSourceCallCustody::ReadinessFailed { owner, .. } => owner.readiness(),
+            GuestSourceCallCustody::Stopped { owner, .. } => owner.readiness(),
+            _ => None,
+        }
+    }
+
+    /// Original collected metadata only; no new receive or usage authority.
+    pub fn completion(&self) -> Option<&HostFixtureCompletion> {
+        match &self.custody {
+            GuestSourceCallCustody::CompletionReceived(owner) => owner.completion(),
+            GuestSourceCallCustody::Stopped { owner, .. } => owner.completion(),
             _ => None,
         }
     }

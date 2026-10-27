@@ -21852,7 +21852,7 @@ silently promoted.
                           and Git retrieval retained; focused results unchanged.
                         Completion: REASONBRAID-REPAIR-0871; exact commit via Git.
                       - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.2`
-                        Status: `in progress`
+                        Status: `done`
                         Goal: compose actual source call attempts across reserve,
                           preparation/launch/fresh marker/transport/cleanup errors
                           while retaining every original owner; no automatic
@@ -21980,7 +21980,7 @@ silently promoted.
                             remote38.4 remain owned, no grant/cleanup from phases.
                           Completion: REASONBRAID-REPAIR-0873; exact commit via Git.
                         - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.2.3`
-                          Status: `in progress`
+                          Status: `done`
                           Goal: keep actual running producer through marker
                             await/grant/completion/explicit finish; cancellation
                             preserves original dispatching/child/late facts.
@@ -22081,11 +22081,65 @@ silently promoted.
                               history retained through Git, source results valid.
                             Completion: REASONBRAID-REPAIR-0874; exact commit via Git.
                           - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.2.3.2`
-                            Status: `pending`
+                            Status: `done`
                             Goal: collect original completion and exact-child
                               finish in retained controller, preserve previous IO
                               and wait errors/stopped owner for original bound
                               facts/late proof, no root settlement from phase.
+                            Scope before code2026-10-27: actual original collector/
+                              resolution33cc15, retained grant/current controller
+                              R0874, HostFixtureWorker.finish9aedd0/396520 and book.
+                              Collect metadata only after actual Granted; finite
+                              read may outlive spending cut but grants no work.
+                              Finish actual owned process states including failed
+                              readiness/grant/completion/launch Process; preserve
+                              earlier IO and exact stopped/wait-failure owner.
+                              Never retry lost wait or infer known/unused from
+                              phase. P1 native clock-origin qualifier stays4.4.
+                            Focused selected public Node controller case: wrong-
+                              order/repeated collection/finish leave reservation
+                              custody/hold unchanged, no actual producer to fake.
+                              Positive source collection/finish and wait faults
+                              remain4.4 until real broker-call path, no private
+                              ready/producer construction from labels.
+                            Patch preflight rejected a one-line test grant
+                              assertion now formatted over multiple lines.94f366
+                              confirms no partial source/new-file changes. Apply
+                              source and exact observed test context separately;
+                              no verification ran on a presumed edit.
+                            - [x] ROOT CAUSE — actual collection/resolution
+                              33cc15, original finish/source396520 and retained
+                              grant/controller/book read. Preserve exact producer
+                              and prior errors, no facts from phase/receipt;
+                              original lost wait must not retry.
+                            - [x] FIX — original Granted metadata collection,
+                              CompletionReceived/Failed actual owner; explicit
+                              process finish retains actual Stopped/FinishFailed
+                              with prior IO. Readonly metadata, no selectors or
+                              root settlement; repeated/early steps preserve state.
+                            - [x] ADDRESSED — cargo test -p reasonbraid-node
+                              --test worker_delivery
+                              guest_source_call_controller_retains_original_reservation_failure_without_retry
+                              -- --nocapture c49677/3f9ea7 exit=0/full:1pass,
+                              40filtered0.30s/1m11s compile; cargo fmt --all
+                              d57683 exit=0. Raw/native
+                              target/source_attempt_2026-10-27/completion-1.
+                            - [x] NO REGRESSION — two actual Node cases,
+                              repeated/misordered collection/finish before reserve
+                              and after refusal preserve phase/error/hold, no new
+                              producer/facts/events/metadata; children reaped.
+                              No key/query/provider/VM; positive original source
+                              completion/wait faults stay4.4. Own diff2b98ca read;
+                              no private readiness spoof or broad unchanged suite.
+                            - [x] LOCKSTEP — canonical+INDEX/book/derived pages,
+                              MEMORY.md/CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/
+                              tree/frontier/index sync. Scoped collection/error/
+                              finish contract promoted; no general lesson.
+                              Parent choreography2/running3 close scoped code
+                              children only. README/product wire/SDK/schema/
+                              macros stable. Late proof3/execution/native4.4/
+                              P1 clock/full CI/fresh API38.3/remote38.4 open.
+                            Completion: REASONBRAID-REPAIR-0875; exact commit via Git.
                       - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.3`
                         Status: `pending`
                         Goal: bind late stopped per-call facts and outer original
@@ -23035,7 +23089,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.2.3.2` | `pending` | Retained original completion collection and exact-child finish |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.3` | `pending` | Original stopped call facts and outer late-proof custody |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |

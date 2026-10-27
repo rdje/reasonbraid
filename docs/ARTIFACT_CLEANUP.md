@@ -9,4 +9,4 @@ How a cleanup runs, and what it must never touch: `SIGNOFF-REPAIR.11.4.3.1.10`. 
 clusters are retired only through `scripts/census_pg_test_clusters.py --retire --confirm`, never
 by hand, and `cargo clean` is prohibited because it would take cited evidence under `target/`.
 
-Last cleanup: 2026-10-26T16:29:21.913841+00:00 — guarded sweep removed 0 clusters/bytes; all 304 retained directory identities verified. Named Rust roots checked: 10,044 incremental cache bins kept, no release/deps bins or logs; 2,610 top-level log/bin candidates kept without a qualified individual deletion rule. No evidence/cache/other-repository deletion. Evidence: `target/cleanup_2026-10-26/`.
+Last cleanup: 2026-10-27T16:53:17.146751+00:00 — guarded sweep removed 0 clusters/bytes and verified all 304 retained directory identities; removed two empty completed FIFO-probe directories only. Kept 10,056 incremental compiler cache bins and 2,610 top-level log/bin candidates without qualified individual deletion; release/deps had no bin/log matches. No evidence/cache/source-file/other-repository deletion. Evidence: `target/cleanup_2026-10-27/`.

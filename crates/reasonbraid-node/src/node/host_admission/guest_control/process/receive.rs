@@ -42,11 +42,17 @@ impl HostGuestWorker {
         self.check_call_time()?;
         // The full requested preparation duration is a pre-launch predicate;
         // live inspection uses original remaining time, never another lifetime.
-        self.prepared().sources.check()?;
-        self.prepared().program.check()?;
-        self.check_work()?;
+        self.check_source_custody()?;
         self.check_call_time()?;
         Ok(())
+    }
+
+    // Late receipts inspect the same original files/namespace without renewing
+    // time or requiring live control. This is never a work/admission predicate.
+    pub(super) fn check_source_custody(&self) -> io::Result<()> {
+        self.prepared().sources.check()?;
+        self.prepared().program.check()?;
+        self.check_work()
     }
 
     /// Receive one first-call offer only from this original selected broker.

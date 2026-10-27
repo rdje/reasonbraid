@@ -2,15 +2,17 @@
 use std::io;
 
 use super::{refused, source::WorkerFiles, HostCallControl, HostFixtureConfig};
+use crate::node::host_admission::guest_control::SourceFixtureBinding;
 use crate::HostCallHold;
 
 /// Non-clone/non-serialized launch preparation, not a process or provider permit.
 /// Host source/OS administrators remain trusted. Drop retains conservative holds.
 #[must_use = "retain original fixture preparation custody until resolved"]
 pub struct PreparedHostFixture<'turn> {
-    pub(super) control: HostCallControl<'turn>,
-    pub(super) config: HostFixtureConfig,
-    pub(super) files: WorkerFiles,
+    pub(in crate::node::host_admission) control: HostCallControl<'turn>,
+    pub(in crate::node::host_admission) config: HostFixtureConfig,
+    pub(in crate::node::host_admission) files: WorkerFiles,
+    pub(in crate::node::host_admission) source: Option<SourceFixtureBinding<'turn>>,
 }
 impl std::fmt::Debug for PreparedHostFixture<'_> {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -28,7 +30,11 @@ impl PreparedHostFixture<'_> {
     /// policy/admission and authenticates no process, import graph or runtime.
     pub fn check(&self) -> io::Result<()> {
         self.control.fixture_preparation_state(&self.config)?;
-        self.files.check()
+        self.files.check()?;
+        if let Some(source) = &self.source {
+            source.check_prepared(&self.control)?;
+        }
+        Ok(())
     }
 }
 
@@ -69,6 +75,7 @@ impl<'turn> HostCallControl<'turn> {
                 control: self,
                 config,
                 files,
+                source: None,
             }),
             Err(error) => Err(HostFixturePrepareError {
                 error,

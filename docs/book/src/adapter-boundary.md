@@ -3157,9 +3157,10 @@ Node admission, Dispatch, provider permission, usage or cleanup.
 
 Six focused real socket/file controls pass on the selected macOS runtime,
 including initially inheritable received rights, refusal cleanup, source-version
-change, short expiry and injected close/interruption failures. The current fixed
-worker does not invoke this library. Node bridge, fixed producer startup
-and positive VM/provider integration remain pending. Details and limits:
+change, short expiry and injected close/interruption failures. The fixed source
+worker now invokes this receiver before threads; original Node bridge and fixed
+producer launch are implemented below. Positive original VM/provider integration
+and complete native qualification remain pending. Details and limits:
 `docs/decisions/2026-10-27_startup-only-opened-input-capsule-receiver.md`.
 
 ### Original-call opened-input publication
@@ -3398,8 +3399,8 @@ The result is frozen private-repr data; a copy creates no resource or permission
 Two focused data controls pass. The parser opens no protected input or channel
 and starts no query, worker or provider. Actual fixed receipt of original source
 handles, protected input matching and fresh Node Dispatch are still necessary.
-The fixed receiver/producer is implemented below; Rust launch wiring follows
-separately. Details:
+The fixed receiver/producer and original Rust launch wiring are implemented
+below; positive original Node/VM/provider qualification remains separate. Details:
 `docs/decisions/2026-10-27_source-fixture-preparation-data-contract.md`.
 
 ### Fixed source producer receives before threads and closes before completion
@@ -3431,7 +3432,8 @@ simulated runtime/issuer/response evidence. Six real CLI children cover refusal
 and fixed slots. A reproduced closed-peer OS error and invalid-argument cleanup
 masking were fixed before signoff. The positive library flow demonstrates cleanup
 ordering; it is not actual Node marker, provider/VM, process-tree or native usage
-qualification. Original Rust preparation/launch and broker publication follow.
+qualification. Original Rust preparation/launch are implemented below; broker
+publication and actual positive integration follow.
 Details: `docs/decisions/2026-10-27_fixed-source-producer-receipt-and-cleanup-order.md`.
 
 ### Original input prepares a fixed source fixture
@@ -3443,7 +3445,7 @@ configuration, paths, descriptors, command or replacement deadline:
 let input = worker.reserve_producer_input().await?;
 let prepared = input.prepare_fixture()?;
 prepared.check()?;
-// This is held preparation only; fixed source launch follows separately.
+// Held preparation only; launch() below consumes this same original owner.
 ```
 
 `PreparedGuestSourceFixture` retains the whole original input, including the
@@ -3464,8 +3466,9 @@ creates no Dispatch/usage/cleanup fact. Two focused library controls pass time/d
 actual held source/family/work replacement and symlink checks. One selected Node
 control passes premature and foreign-turn custody recovery, with two children
 reaped and no call facts/events. Actual positive Node preparation remains
-unqualified while the fixed broker is preparation-only. Frame generation is implemented below; controller allocation, fixed source
-launch and actual native qualification follow separately. Details:
+unqualified while the fixed broker is preparation-only. Frame generation,
+controller allocation and fixed source launch are implemented below; actual
+native qualification remains separate. Details:
 `docs/decisions/2026-10-27_original-input-fixed-source-preparation.md`.
 
 ### Source preparation frame retains original elapsed time
@@ -3484,11 +3487,55 @@ original input/source/work/time are rechecked after encoding.
 The returned bytes copy data. They send nothing, move no source handles and
 start no worker or provider. Repeated encoding cannot renew the cut, and an old
 frame cannot replace the original preparation in fixed launch. Control
-allocation, pending/source handoff and launch remain separate work; the original
+allocation, pending/source handoff and launch are implemented below; the original
 input stays whole until that boundary succeeds. One focused Rust control passes
 actual isolated Python parsing/legacy refusal and association/cap/size checks.
 Those data controls do not qualify actual Node/VM/provider execution. Details:
 `docs/decisions/2026-10-27_original-source-preparation-frame.md`.
+
+### Fixed source launch retains original input custody
+
+The prepared original source input now has a fixed launch route with no caller
+program, descriptor, labels or renewed deadline:
+
+```rust,ignore
+let prepared = worker.reserve_producer_input().await?.prepare_fixture()?;
+let mut producer = prepared.launch()?;
+producer.receive_ready()?;
+// Fresh original Node grant, completion and explicit finish use this same owner.
+```
+
+Launch claims once, allocates Node control before splitting the actual input,
+and retains the original pending call plus a private original worker/call/source
+binding. `GuestSourceLaunchError::BeforeLaunch` keeps the whole preparation;
+`Process` keeps the actual process owner for explicit finish. Recovery grants no
+retry, new time, unused-work proof or refund.
+
+The held fixed source worker receives Node control at stdin and the original
+source bridge at stdout. Command/environment remain host-selected and work stays
+on the repository volume. A failed spawn keeps actual stdio in its retained
+Command until cleanup; successful spawn installs the exact child then releases
+parent copies, so child EOF remains observable. Finish closes control and reaps
+that direct child before releasing failed-command resources or original loans.
+
+Preparation is sent with life recomputed from the retained absolute cut. Startup
+is bounded by that cut and five seconds. Readiness request/output extents must
+match the original call, within original hold caps. Live original sources and
+remaining time are checked before and after fresh Node Dispatch and before the
+one private grant. Legacy fixture launch remains its existing fixed family.
+
+Completion checks retained source custody without requiring a live spending
+cut: collecting a late receipt starts no new work. The original guest worker
+stays borrowed through producer finish and stopped resolution. Python completion
+still follows actual Session and received source-lease cleanup. No receipt or
+exit alone supplies root settlement/usage authority.
+
+Positive original source launch is not yet qualified: the fixed broker remains
+preparation-only. Broker publication, actual VM execution/reply and the complete
+native/cancellation/expiry/process-tree/fault bank remain separate work. A focused
+actual socket/spawn-error control and selected legacy Node refusal control pass;
+they do not qualify a successful original source launch. Details:
+`docs/decisions/2026-10-27_fixed-original-source-fixture-launch.md`.
 
 ### Retained original Node call reception
 

@@ -21660,7 +21660,7 @@ silently promoted.
                             native4.4/full CI/fresh API38.3 remain owned.
                           Completion: REASONBRAID-REPAIR-0868; exact commit via Git.
                       - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.4.4`
-                        Status: `pending`
+                        Status: `done`
                         Goal: allocate original control before consuming source
                           input; retain exact pending/endpoint/worker/offer/cut on
                           every setup/launch error. Fixed held producer accepts
@@ -21668,6 +21668,60 @@ silently promoted.
                           exact child/source loan, fresh actual Node Dispatch
                           before private grant and original completion/cleanup
                           before accounting. Preserve existing fixture mode.
+                        Implementation scope before code2026-10-27: R0867/68
+                          actual input/preparation/data, shared fixture control/
+                          prepared/process and grant/completion/resolution read
+                          346a1d/debd1d/9aedd0/be317f/dc61d2. Allocate pair while
+                          input intact; only then split pending into original
+                          control and private borrowed source binding. One source
+                          launch attempt, fixed source/stdin0/stdout1, readiness
+                          exact original extents; live source/cut before/after
+                          fresh marker, custody-only checks for late completion.
+                          Retain Command on spawn error so stdio owners survive
+                          until explicit cleanup; no source/FD/command injection.
+                        Verification scope: actual small kernel socket/spawn-error
+                          custody and selected existing Node fixture refusal;
+                          type/metadata source controls. Positive original source
+                          launch cannot precede actual broker-call/VM wiring;
+                          remains actual4.4, no fabricated private ready/call.
+                        - [x] ROOT CAUSE — actual input/config/control/source/
+                          process and grant/completion/resolution read per scope
+                          above. Pair allocation must precede pending move, source
+                          cut must bracket fresh grant, late receipt needs custody
+                          only. Module header contradicted existing grant API
+                          (9aedd0); corrected misleading summary. Book's earlier
+                          pending forward references now match implemented path.
+                        - [x] FIX — no-argument one-attempt source launch, whole
+                          input through pair/recheck, private original binding,
+                          fixed source/stdin0/stdout1, original cut/config at send,
+                          exact readiness and live guards before/after marker.
+                          Original loan retained through cleanup/resolution;
+                          failed Command owns stdio until explicit finish.
+                        - [x] ADDRESSED — cargo test -p reasonbraid-node --lib
+                          source_launch_spawn_error_retains_actual_stdio_until_explicit_cleanup
+                          -- --nocapture:1pass71filtered0.07s; selected
+                          --test worker_delivery
+                          bound_host_fixture_process_refusal_and_prestart_error_keep_original_custody
+                          -- --nocapture:1pass38filtered0.15s. Wrapper1f6df0/
+                          0595c3 exit=0/full; cargo fmt --all f15233 exit=0.
+                          Raw/native result target/source_fixture_2026-10-27/
+                          spawn-1 and legacy-launch-1. Own diff396520/b0f8b9 read.
+                        - [x] NO REGRESSION — actual missing-program spawn keeps
+                          both kernel socket endpoints until builder drop/EOF,
+                          no child; selected legacy missing-profile child reaped,
+                          pre-start expiry/pending custody, no Dispatch/facts/
+                          events/key/runtime/VM/provider and conservative root.
+                          Source positive readiness/fresh-grant/cancel/completion/
+                          allocation recovery unqualified until actual4.4;
+                          no private ready/call fabrication or broad manual gate.
+                        - [x] LOCKSTEP — canonical+INDEX/book/derived pages,
+                          MEMORY.md/CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/
+                          tree/frontier/index sync. Scoped launch/custody/cut
+                          contract promoted, no general lesson. README/product
+                          wire/SDK/schema/macros stable. Broker publication5/
+                          actual VM execution4.3.4.4/native4.4/full CI/fresh API
+                          38.3/remote38.4 retain owners; no trusted opt-in claim.
+                        Completion: REASONBRAID-REPAIR-0869; exact commit via Git.
                       - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.4.5`
                         Status: `pending`
                         Goal: publish original Call capsule through its fixed
@@ -22615,7 +22669,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.4.4` | `pending` | Fixed source controller allocation, launch and original call gates |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.4.5` | `pending` | Original broker source publication before terminal wait |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |

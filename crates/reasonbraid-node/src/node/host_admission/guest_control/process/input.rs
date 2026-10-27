@@ -6,7 +6,8 @@ use rustix::io::{fcntl_getfd, FdFlags};
 mod reserve;
 pub use reserve::GuestProducerReserveError;
 mod prepared;
-pub use prepared::PreparedGuestSourceFixture;
+pub(in crate::node::host_admission) use prepared::SourceFixtureBinding;
+pub use prepared::{GuestSourceLaunchError, PreparedGuestSourceFixture};
 
 // An actual once claim. Abandoning an async reservation cancels original
 // control while keeping root custody; its flag is never a spending permit.

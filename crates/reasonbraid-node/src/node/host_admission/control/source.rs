@@ -144,6 +144,10 @@ pub(in crate::node::host_admission) struct WorkerFiles {
     work_relative: String,
 }
 impl WorkerFiles {
+    pub(in crate::node::host_admission) fn script(&self) -> &'static str {
+        self.source.script()
+    }
+
     pub(super) fn open(work_relative: &str) -> io::Result<Self> {
         Self::open_kind(work_relative, FixedScript::Fixture)
     }

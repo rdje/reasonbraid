@@ -18,7 +18,7 @@ impl PreparedGuestSourceFixture<'_> {
     }
 }
 
-fn source_frame(
+pub(super) fn source_frame(
     config: &HostFixtureConfig,
     offer: &GuestCallOffer,
     hold: &HostCallHold,

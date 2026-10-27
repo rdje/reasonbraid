@@ -53,7 +53,19 @@ impl HostFixtureWorker<'_> {
         self.program
             .as_ref()
             .ok_or_else(|| refused("held interpreter missing"))?
-            .check()
+            .check()?;
+        if let Some(source) = &self.source {
+            if deadline > source.deadline() {
+                return Err(refused("grant exceeds original source cut"));
+            }
+            source.check_live(&self.control)?;
+            source.check_ready(
+                self.ready
+                    .as_ref()
+                    .ok_or_else(|| refused("owned readiness missing"))?,
+            )?;
+        }
+        Ok(())
     }
 
     async fn grant_once(&mut self, deadline: Instant, prior: bool) -> io::Result<()> {

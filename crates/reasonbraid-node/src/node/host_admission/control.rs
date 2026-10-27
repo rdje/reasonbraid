@@ -110,19 +110,31 @@ impl<'turn> PendingHostCall<'turn> {
     /// actual-boundary checks and a durable Dispatch are separate requirements.
     pub fn prepare_control(self) -> Result<HostCallControl<'turn>, HostControlCreateError<'turn>> {
         match UnixStream::pair() {
-            Ok((controller, worker)) => Ok(HostCallControl {
-                turn: self.bound_turn(),
-                custody: custody::ControlCustody::Pending(self),
-                controller: Some(controller),
-                worker: Some(worker),
-                received: false,
-                offered: false,
-            }),
+            Ok(pair) => Ok(HostCallControl::from_pending_pair(self, pair)),
             Err(error) => Err(HostControlCreateError {
                 error,
                 pending: Box::new(self),
             }),
         }
+    }
+}
+impl<'turn> HostCallControl<'turn> {
+    pub(in crate::node::host_admission) fn from_pending_pair(
+        pending: PendingHostCall<'turn>,
+        (controller, worker): (UnixStream, UnixStream),
+    ) -> Self {
+        Self {
+            turn: pending.bound_turn(),
+            custody: custody::ControlCustody::Pending(pending),
+            controller: Some(controller),
+            worker: Some(worker),
+            received: false,
+            offered: false,
+        }
+    }
+
+    pub(in crate::node::host_admission) fn bound_turn(&self) -> &super::ActiveHostTurn {
+        self.turn
     }
 }
 impl HostCallControl<'_> {

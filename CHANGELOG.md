@@ -1,6 +1,16 @@
 # CHANGELOG.md
 
 
+## 2026-10-27 — Fixed original source launch (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.4.4`)
+
+R0869 consumes original preparation into fixed source launch/control. Allocate
+pair before moving pending; retain original worker/call/endpoint/cut and failed
+Command stdio. Original extents/live source checks bracket fresh Dispatch;
+late completion checks custody without renewing spending time. Focused actual
+socket/spawn-error and legacy Node refusal controls pass. Actual positive source
+ready/call/VM/provider remains unqualified under4.4; broker publication5 follows.
+Wire/SDK/schema/macros stable. Details: docs/decisions/2026-10-27_fixed-original-source-fixture-launch.md.
+
 ## 2026-10-27 — Original source preparation frame (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.4.3.2`)
 
 R0868 encodes strict bounded source preparation from retained input/policy/call/

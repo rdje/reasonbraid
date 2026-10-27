@@ -1,4 +1,4 @@
-//! Fixed child/original endpoint custody. No grant or provider dispatch API.
+//! Fixed child/original endpoint custody through grant, completion and cleanup.
 use std::io;
 use std::os::unix::process::CommandExt;
 use std::process::{Child, Command, ExitStatus, Stdio};
@@ -8,11 +8,14 @@ use super::{
     program::WorkerProgram, refused, source::WorkerFiles, HostCallControl, HostControlReady,
     HostFixtureConfig, PreparedHostFixture, MAX_WAIT,
 };
+use crate::node::host_admission::guest_control::SourceFixtureBinding;
 use crate::{HostCallFact, HostCallHold};
 
 mod completion;
 mod grant;
 mod resolution;
+#[cfg(test)]
+mod tests;
 
 /// Original Node control/source/config and exact fixed child until reaped.
 /// This synchronous owner belongs on a blocking turn thread. No clone/serde or
@@ -23,7 +26,11 @@ pub struct HostFixtureWorker<'turn> {
     control: HostCallControl<'turn>,
     config: HostFixtureConfig,
     files: WorkerFiles,
+    source: Option<SourceFixtureBinding<'turn>>,
     program: Option<WorkerProgram>,
+    // On spawn error Command still owns original stdio. Drop only after exact
+    // child cleanup (or confirmed no child), not by unwinding a local builder.
+    launch_command: Option<Command>,
     child: Option<Child>,
     status: Option<ExitStatus>,
     started: bool,
@@ -118,12 +125,15 @@ impl<'turn> PreparedHostFixture<'turn> {
             control,
             config,
             files,
+            source,
         } = self;
         let mut owner = HostFixtureWorker {
             control,
             config,
             files,
+            source,
             program: None,
+            launch_command: None,
             child: None,
             status: None,
             started: false,
@@ -165,6 +175,12 @@ impl<'turn> HostFixtureWorker<'turn> {
         }
         self.control.fixture_preparation_state(&self.config)?;
         self.files.check()?;
+        if let Some(source) = &self.source {
+            source.check_prepared(&self.control)?;
+            if self.ready_deadline > source.deadline() {
+                return Err(refused("source startup exceeds original cut"));
+            }
+        }
         self.program = Some(WorkerProgram::find()?);
         let program = self
             .program
@@ -174,10 +190,12 @@ impl<'turn> HostFixtureWorker<'turn> {
         // project base selects cwd/HOME/TMP. Config paths are already canonical.
         let root = reasonbraid_core::repository_root()?;
         let work = root.join(self.config.work());
-        let script = root.join("scripts").join(super::source::SCRIPT);
+        let script = root.join("scripts").join(self.files.script());
         program.check()?;
-        let endpoint = self.control.take_worker_fd()?;
-        let child = Command::new(&program.path)
+        // Install the builder in the owner before moving either original
+        // endpoint. Every subsequent failure retains their actual stdio owner.
+        let mut command = Command::new(&program.path);
+        command
             .args(["-I", "-B", "-S"])
             .arg(script)
             .current_dir(&work)
@@ -186,14 +204,44 @@ impl<'turn> HostFixtureWorker<'turn> {
             .env("LANG", "C")
             .env("HOME", &work)
             .env("TMPDIR", &work)
-            .stdin(Stdio::from(endpoint))
             .stdout(Stdio::null())
             .stderr(Stdio::null())
-            .process_group(0)
-            .spawn()?;
-        self.child = Some(child);
+            .process_group(0);
+        self.launch_command = Some(command);
+        let endpoint = self.control.take_worker_fd()?;
+        self.launch_command
+            .as_mut()
+            .expect("owned builder installed")
+            .stdin(Stdio::from(endpoint));
+        if let Some(source) = self.source.as_mut() {
+            let endpoint = source.take_endpoint()?;
+            self.launch_command
+                .as_mut()
+                .expect("owned builder installed")
+                .stdout(Stdio::from(std::os::fd::OwnedFd::from(endpoint)));
+        }
+        spawn_command(&mut self.launch_command, &mut self.child)?;
         self.started = true;
-        self.control.send_prepare(&self.config, self.ready_deadline)
+        self.send_preparation()
+    }
+
+    fn send_preparation(&mut self) -> io::Result<()> {
+        let Some(source) = &self.source else {
+            return self.control.send_prepare(&self.config, self.ready_deadline);
+        };
+        let prior = std::mem::replace(&mut self.control.offered, true);
+        if prior || self.control.received || self.control.worker.is_some() {
+            return Err(refused("original source prepare state required"));
+        }
+        let (config, frame) = source.frame(&self.control)?;
+        self.config = config;
+        let stream = self
+            .control
+            .controller
+            .as_mut()
+            .ok_or_else(|| refused("closed original source controller"))?;
+        super::offer::write_until(stream, &frame, self.ready_deadline)?;
+        source.check_live(&self.control)
     }
 
     /// Read original readiness once within the same startup deadline, checking
@@ -205,6 +253,9 @@ impl<'turn> HostFixtureWorker<'turn> {
                 return Err(refused("original running fixture readiness required"));
             }
             self.files.check()?;
+            if let Some(source) = &self.source {
+                source.check_live(&self.control)?;
+            }
             let program = self
                 .program
                 .as_ref()
@@ -213,6 +264,10 @@ impl<'turn> HostFixtureWorker<'turn> {
             let ready = self.control.receive_ready(self.ready_deadline)?;
             self.files.check()?;
             program.check()?;
+            if let Some(source) = &self.source {
+                source.check_ready(&ready)?;
+                source.check_live(&self.control)?;
+            }
             Ok(ready)
         })();
         match result {
@@ -261,8 +316,22 @@ impl<'turn> HostFixtureWorker<'turn> {
                 }
             }
         }
+        self.launch_command.take();
         Ok(())
     }
+}
+
+fn spawn_command(command: &mut Option<Command>, child: &mut Option<Child>) -> io::Result<()> {
+    if child.is_some() {
+        return Err(refused("original child already present"));
+    }
+    let spawned = command
+        .as_mut()
+        .ok_or_else(|| refused("owned launch builder missing"))?
+        .spawn()?;
+    *child = Some(spawned);
+    command.take();
+    Ok(())
 }
 impl Drop for HostFixtureWorker<'_> {
     fn drop(&mut self) {

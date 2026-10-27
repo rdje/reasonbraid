@@ -25,6 +25,9 @@ impl HostFixtureWorker<'_> {
                 return Err(refused("original granted worker completion required"));
             }
             self.files.check()?;
+            if let Some(source) = &self.source {
+                source.check_custody(&self.control)?;
+            }
             let program = self
                 .program
                 .as_ref()
@@ -40,6 +43,9 @@ impl HostFixtureWorker<'_> {
             let completion = read_completion(stream, &scope, &call, deadline)?;
             self.files.check()?;
             program.check()?;
+            if let Some(source) = &self.source {
+                source.check_custody(&self.control)?;
+            }
             Ok(completion)
         })();
         match result {

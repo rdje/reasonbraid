@@ -50,6 +50,11 @@ impl StoppedHostFixture<'_> {
                         .map_err(|_| {
                             HostBudgetError::Refused("stopped interpreter custody changed")
                         })?;
+                    if let Some(source) = &self.owner.source {
+                        source.check_custody(&self.owner.control).map_err(|_| {
+                            HostBudgetError::Refused("stopped original source custody changed")
+                        })?;
+                    }
                 }
                 self.resolution = Some(Box::new(FrozenResolution {
                     usage,

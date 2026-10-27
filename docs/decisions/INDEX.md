@@ -6,6 +6,7 @@ record must be listed below (the MEMORY-ARCH doctrine check enforces it). New re
 
 | Record | Type | One-line hook |
 | --- | --- | --- |
+| [2026-10-27 Fixed original source fixture launch](2026-10-27_fixed-original-source-fixture-launch.md) | actual source loan; fixed process | R0869 allocates control before moving actual pending, retains source binding/failed stdio owner and checks live original time before fresh grant; positive native qualification remains later. |
 | [2026-10-27 Original source preparation frame](2026-10-27_original-source-preparation-frame.md) | original metadata; elapsed life | R0868 encodes bounded source preparation from retained input/hold/call and original cut; data copies transfer no handles or authority. |
 | [2026-10-27 Original input fixed source preparation](2026-10-27_original-input-fixed-source-preparation.md) | original input; absolute time | No-argument preparation retains original input, held fixed family/work and one absolute cut; recovery does not renew. |
 | [2026-10-27 Fixed source producer receipt and cleanup order](2026-10-27_fixed-source-producer-receipt-and-cleanup-order.md) | adopt before threads; completion after leases | R0866 reuses original protected dispatch loop with source leases outer to cleanup; seven source plus focused legacy/bridge controls pass, simulated issuer/runtime does not qualify actual Node/provider. |

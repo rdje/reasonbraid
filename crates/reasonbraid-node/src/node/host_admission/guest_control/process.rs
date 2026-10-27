@@ -19,11 +19,12 @@ use crate::node::host_admission::control::{
 use crate::{ActiveHostTurn, HostBudgetScope};
 
 mod input;
+pub(in crate::node::host_admission) use input::SourceFixtureBinding;
 mod publish;
 mod receive;
 mod source_bridge;
 pub use input::{
-    GuestProducerInput, GuestProducerInputError, GuestProducerReserveError,
+    GuestProducerInput, GuestProducerInputError, GuestProducerReserveError, GuestSourceLaunchError,
     PreparedGuestSourceFixture,
 };
 mod stream;

@@ -3,6 +3,9 @@ use super::*;
 use crate::node::host_admission::control::{HostFixtureConfig, WorkerFiles};
 
 mod frame;
+mod launch;
+pub use launch::GuestSourceLaunchError;
+pub(in crate::node::host_admission) use launch::SourceFixtureBinding;
 
 /// Original input and read-only fixed source/work custody, not execution authority.
 /// No caller paths, descriptors, command, copied offer or renewed deadline enter.
@@ -13,6 +16,7 @@ pub struct PreparedGuestSourceFixture<'turn> {
     config: HostFixtureConfig,
     files: WorkerFiles,
     deadline: Instant,
+    launch_attempted: bool,
 }
 impl std::fmt::Debug for PreparedGuestSourceFixture<'_> {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -78,6 +82,7 @@ impl<'turn> GuestProducerInput<'turn> {
                 config,
                 files,
                 deadline,
+                launch_attempted: false,
             }),
             Err(error) => {
                 self.worker.close_channel();

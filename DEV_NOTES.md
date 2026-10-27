@@ -1,6 +1,18 @@
 # DEV_NOTES.md
 
 
+## 2026-10-27 — Fixed source producer receipt/cleanup (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.4.2`)
+
+R0866 adds fixed isolated source producer startup: bounded prepare data and
+actual source rights before watcher/exec, paired protected input matching before
+key/runtime, original dispatch/response-bound completion loop. Session then source
+leases close before completion; parent survives both, borrowed stdio wrapper
+detaches. Seven source controls and3legacy+3bridge controls pass, including six
+actual CLI refusals and synthetic issuer/runtime/response flow. Closed-peer OS
+refusal and invalid-argument cleanup masking reproduced/fixed before signoff.
+No actual Node marker/provider/VM qualification. Rust original source preparation
+follows; wire/SDK/macros stable. Details: docs/decisions/2026-10-27_fixed-source-producer-receipt-and-cleanup-order.md.
+
 ## 2026-10-27 — Source fixture preparation data (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.4.1`)
 
 R0865 adds strict bounded protocol2 prepare_source_fixture data nesting the

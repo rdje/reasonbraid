@@ -3398,8 +3398,41 @@ The result is frozen private-repr data; a copy creates no resource or permission
 Two focused data controls pass. The parser opens no protected input or channel
 and starts no query, worker or provider. Actual fixed receipt of original source
 handles, protected input matching and fresh Node Dispatch are still necessary.
-The fixed receiver/producer and Rust launch wiring follow separately. Details:
+The fixed receiver/producer is implemented below; Rust launch wiring follows
+separately. Details:
 `docs/decisions/2026-10-27_source-fixture-preparation-data-contract.md`.
+
+### Fixed source producer receives before threads and closes before completion
+
+`harness_source_fixture_worker.py` is a separate fixed isolated/no-site/no-bytecode,
+argument-free entrypoint. Node control is stdin and the original source bridge is
+stdout's fixed slot. It accepts no alternative descriptor/command. Startup captures
+its earliest clock before bridge checks or first read, parses the bounded source
+prepare frame, and adopts all eight source handles before watcher threads,
+runtime queries or exec. Received scope/sequence must agree with preparation.
+
+Then the protected Session compares actual profile/work/body/CA/directories with
+the original source leases before querying runtimes or reading the key. The same
+original fixture loop arms its sole parent reader before readiness and accepts
+one exact private dispatch for that actual protected invocation. Source-data and
+socket shape alone grant no Node authority; the fixed original Node launcher,
+actual pending hold and fresh Dispatch remain mandatory before provider bytes.
+
+Cleanup order is explicit: actual Session and pending child cleanup, received
+source leases, then sanitized response-bound completion. The parent watcher stays
+alive through both cleanup and completion publication. Source-close failure
+prevents publication. The fixed main detaches its socket wrapper borrowed from
+stdout so the existing FileIO remains physical owner. Default fixture CLI behavior
+is preserved; no new source mode is selected automatically.
+
+Seven focused source controls and three selected legacy plus three bridge controls
+pass. They use actual file/rights/lifetime checks, one local synthetic key and
+simulated runtime/issuer/response evidence. Six real CLI children cover refusal
+and fixed slots. A reproduced closed-peer OS error and invalid-argument cleanup
+masking were fixed before signoff. The positive library flow demonstrates cleanup
+ordering; it is not actual Node marker, provider/VM, process-tree or native usage
+qualification. Original Rust preparation/launch and broker publication follow.
+Details: `docs/decisions/2026-10-27_fixed-source-producer-receipt-and-cleanup-order.md`.
 
 ### Retained original Node call reception
 

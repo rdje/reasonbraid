@@ -21524,12 +21524,46 @@ silently promoted.
                           exchange5/native4.4/full CI/fresh API38.3 open.
                         Completion: REASONBRAID-REPAIR-0865; exact commit via Git.
                       - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.4.2`
-                        Status: `pending`
+                        Status: `done`
                         Goal: fixed isolated source producer receives source rights
                           before watcher/query/exec, compares actual protected
                           inputs before key/runtime preparation, reuses original
                           dispatch gate and completion after all input cleanup;
                           borrowed stdio1 wrapper detached on every exit.
+                        Own startup refusal issues before signoff: actual closed
+                          peer produces Darwin getpeername EINVAL; normalize only
+                          bridge prelude OSError, preserve session cleanup causes.
+                          Inspection also finds unconditional finally close/
+                          shutdown masks non-socket refusal with AttributeError;
+                          reproduce/fix typed cleanup before this leaf completes.
+                        - [x] ROOT CAUSE — actual fixture loop/parent/completion/
+                          Session/source contracts d58f3a/f4a88c/bc618c read;
+                          source receipt must precede watchers and completion
+                          must follow session then source-lease cleanup.
+                        - [x] FIX — fixed stdio0/1 isolated source entry, earliest
+                          bounded frame/receipt, exact scope/sequence and paired
+                          Session. Reuse protected loop via ExitStack, parent
+                          alive through cleanup/send, detach borrowed wrapper.
+                        - [x] ADDRESSED — python3 -B -m unittest discover -s
+                          scripts/tests -p test_harness_source_fixture_worker.py;
+                          firstfbbef8 exit=1:6tests1error closed-peer EINVAL.
+                          Prelude normalization,226230 exit=0:6tests2.152s;
+                          selected legacy3tests0.319s/bridge3tests0.047s pass.
+                          New non_socket edd859 exit=1:1test2errors masks Refused;
+                          typed cleanup,final732907 exit=0/full:7tests2.547s.
+                        - [x] NO REGRESSION — actual rights before threads,
+                          pending fake query/source lifetime, session/lease close
+                          before completion, scoped actual key + simulated issuer/
+                          runtime/stream only. Six real CLI children and helper
+                          watchers drained. No actual Node marker/provider/VM
+                          claim or broad manual/repeated unchanged collection.
+                        - [x] LOCKSTEP — canonical+INDEX/book/derived pages,
+                          MEMORY.md/CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/
+                          tree/frontier/index sync. README/product wire/SDK/
+                          schema/macros stable. Scoped receipt/cleanup/refusal
+                          facts promoted, no general lesson. Rust3/launch4/
+                          exchange5/actual4.4/full CI/fresh API38.3 remain open.
+                        Completion: REASONBRAID-REPAIR-0866; exact commit via Git.
                       - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.4.3`
                         Status: `pending`
                         Goal: consume actual GuestProducerInput into fixed source
@@ -22490,7 +22524,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.4.2` | `pending` | Fixed source producer receipt/binding/cleanup entrypoint |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.4.3` | `pending` | Original Rust source fixture preparation and error custody |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -22913,6 +22947,7 @@ silently promoted.
 
 ## Commit Log
 
+- `REASONBRAID-REPAIR-0866` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.4.2`): fixed source producer/shared protected lifecycle; startup refusal issues reproduced/fixed, seven source plus selected legacy/bridge controls pass, Rust preparation next; exact commit via Git.
 - `REASONBRAID-REPAIR-0865` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.4.1`): strict bounded source fixture preparation data; two focused schema/family controls pass, fixed receiver next; exact commit via Git.
 - `REASONBRAID-REPAIR-0864` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.3`): no-argument original fresh Node reserve/input factory; borrowed error-source lifetime corrected, same selected two controls pass; fixed producer next, exact commit via Git.
 - `REASONBRAID-REPAIR-0863` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.2.3`): actual pending/worker/endpoint custody under shared turn loan; focused endpoint and two-case original Node refusal controls pass, library parents complete within scope; fresh hold binding next, exact commit via Git.

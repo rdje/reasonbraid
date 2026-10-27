@@ -1,0 +1,238 @@
+"""Actual source rights/lifetimes and CLI slots; runtime/issuer evidence synthetic."""
+from contextlib import redirect_stderr
+import io
+import json
+import os
+from pathlib import Path
+import socket
+import subprocess
+import sys
+import threading
+import unittest
+from unittest.mock import patch
+from types import SimpleNamespace
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import harness_source_fixture_worker as worker
+import harness_fixture_worker as base
+from harness_guest_input_sender import GuestInputSender
+import harness_monitored_worker as monitor
+import harness_private_store as store
+import harness_provider_fixture as transport
+import harness_runtime_dependencies as dependencies
+from test_harness_command_cleanup import child
+from test_harness_fixture_worker import completed_result, send
+from test_harness_guest_input_capsule import pair, observe_rights
+from test_harness_guest_input_sender import original
+from test_harness_guest_input_match import key, synthetic_runtimes
+from test_harness_source_fixture_offer import offer as data_offer
+from test_harness_worker_control import read
+from test_harness_worker_session import PublicPython
+
+
+def message(call, inputs):
+    call_data = json.loads(call.offer_frame()[4:])
+    return {'protocol': 2, 'kind': 'prepare_source_fixture', 'call': call_data,
+            'fixture': {'protocol': 1, 'kind': 'prepare', 'scope_id': call_data['scope_id'],
+                        'call_id': 'original-node-call', 'profile': inputs._profile.relative,
+                        'work': call_data['work'], 'port': 12345, 'lifetime_ms': 2000}}
+
+
+class SourceFixtureWorkerControls(unittest.TestCase):
+    def assert_closed(self, descriptors):
+        for fd in descriptors:
+            with self.assertRaises(OSError): os.fstat(fd)
+
+    def test_non_socket_startup_refusal_does_not_get_masked_by_cleanup(self):
+        for invalid_channel in (False, True):
+            with self.subTest(invalid_channel=invalid_channel), pair() as (channel, _), \
+                    pair() as (bridge, peer):
+                with self.assertRaises(store.Refused):
+                    worker.run_worker(None if invalid_channel else channel,
+                                      bridge if invalid_channel else None)
+                if invalid_channel:
+                    self.assertGreaterEqual(bridge.fileno(), 0)
+                    self.assertEqual(peer.recv(1), b'')
+                else:
+                    self.assertEqual(channel.fileno(), -1)
+
+    def test_received_before_watcher_and_completion_after_session_and_capsule_cleanup(self):
+        with original() as (call, inputs, _), pair() as (channel, parent), \
+                pair() as (sender, bridge), synthetic_runtimes(), \
+                patch.object(monitor, '_run') as run:
+            key(inputs._profile)
+            GuestInputSender(call, sender).publish()
+            send(parent, message(call, inputs)); parent.settimeout(2)
+            native_watch, native_announce = base.ParentWatch, base.FixtureWorkerControl.announce
+            native_close, native_send = base.FixtureWorkerSession.close, base.WorkerCompletion.send
+            order = []; sessions = []; dispatched = []
+            with observe_rights() as (received, _):
+                def watch(*args, **kwargs):
+                    self.assertEqual(len(received), 8)
+                    self.assertEqual(threading.active_count(), 1)
+                    self.assertTrue(all(not os.get_inheritable(fd) for fd in received))
+                    order.append('adopted-before-watcher')
+                    return native_watch(*args, **kwargs)
+                def announce(control):
+                    native_announce(control)
+                    ready = json.loads(read(parent, int.from_bytes(read(parent, 4), 'big')))
+                    send(parent, {**ready, 'kind': 'dispatch'})  # simulated private issuer
+                def completed(lease, source, runtime, body, ca, port, work):
+                    lease.check(); body.check(); ca.check()
+                    self.assertEqual(lease.reads, 1)  # actual local synthetic key
+                    self.assertEqual(port, 12345)
+                    dispatched.append(lease)
+                    return completed_result(lease)
+                def close(session):
+                    for fd in received: os.fstat(fd)
+                    native_close(session); sessions.append(session)
+                    for fd in received: os.fstat(fd)
+                    order.append('session-cleaned-leases-held')
+                def publish(completion, control, *, deadline):
+                    self.assert_closed(received)
+                    self.assertTrue(sessions[-1]._closed)
+                    order.append('leases-cleaned-before-completion')
+                    return native_send(completion, control, deadline=deadline)
+                with patch.object(base, 'ParentWatch', side_effect=watch), \
+                        patch.object(base.FixtureWorkerControl, 'announce', announce), \
+                        patch.object(transport, 'dispatch_completed', side_effect=completed) as dispatch, \
+                        patch.object(base.FixtureWorkerSession, 'close', close), \
+                        patch.object(base.WorkerCompletion, 'send', publish):
+                    self.assertEqual(worker.run_worker(channel, bridge), 'provider_completed')
+                self.assertEqual(order, ['adopted-before-watcher', 'session-cleaned-leases-held',
+                                         'leases-cleaned-before-completion'])
+                self.assert_closed(received)
+            completion = json.loads(read(parent, int.from_bytes(read(parent, 4), 'big')))
+            self.assertEqual(completion, {'protocol': 1, 'kind': 'completed',
+                'scope_id': inputs.offer.guest.scope_id, 'call_id': 'original-node-call',
+                'calls': 1, 'input_tokens': 1, 'output_tokens': 1})
+            self.assertEqual(parent.recv(1), b'')
+            self.assertGreaterEqual(bridge.fileno(), 0)
+            dispatch.assert_called_once(); run.assert_not_called(); call.check_preparation()
+            self.assertEqual(len(dispatched), 1)
+        self.assertFalse(any(t.name == 'reasonbraid-fixture-parent' for t in threading.enumerate()))
+
+    def test_missing_or_foreign_sources_refuse_before_key_runtime_or_parent_where_possible(self):
+        for case in ('missing', 'scope', 'copied-work'):
+            with self.subTest(case=case), original() as (call, inputs, _), \
+                    pair() as (channel, parent), pair() as (sender, bridge), \
+                    patch.object(base, 'WorkerCompletion') as completion, \
+                    patch.object(sys.modules['harness_worker_session'], 'WorkerPythonRuntime') as runtime, \
+                    patch.object(sys.modules['harness_worker_session'], 'CredentialLease') as lease:
+                value = message(call, inputs)
+                if case == 'missing': sender.close()
+                else: GuestInputSender(call, sender).publish()
+                if case == 'scope':
+                    value['fixture']['scope_id'] = value['call']['scope_id'] = 'foreign'
+                elif case == 'copied-work':
+                    with inputs._profile.attempts.walk('source-copy', create=True, private=True) as copy:
+                        copy.create_file('request.json', call._staged._body.expected)
+                        copy.create_file('certificate.pem', call._certificate.expected)
+                        value['fixture']['work'] = value['call']['work'] = copy.relative
+                send(parent, value)
+                with observe_rights() as (received, _):
+                    if case == 'copied-work':
+                        with self.assertRaises(store.Refused): worker.run_worker(channel, bridge)
+                    else:
+                        with patch.object(base, 'ParentWatch') as watch:
+                            with self.assertRaises(store.Refused): worker.run_worker(channel, bridge)
+                            watch.assert_not_called()
+                    self.assert_closed(received)
+                runtime.assert_not_called(); lease.assert_not_called(); completion.assert_not_called()
+                call.check_preparation()
+        self.assertFalse(any(t.name == 'reasonbraid-fixture-parent' for t in threading.enumerate()))
+
+    def test_original_pending_query_cleanup_keeps_received_source_leases_until_consumed(self):
+        process = child()
+        try:
+            with original() as (call, inputs, _), pair() as (channel, parent), \
+                    pair() as (sender, bridge), synthetic_runtimes():
+                GuestInputSender(call, sender).publish(); send(parent, message(call, inputs))
+                pending = monitor.CleanupPending(process, {'outcome': 'cleanup_unknown'})
+                with observe_rights() as (received, _):
+                    def consumed(actual):
+                        self.assertIs(actual, process)
+                        for fd in received: os.fstat(fd)
+                        self.assertEqual(len(received), 8)
+                        runtime = PublicPython.instances[-1]
+                        self.assertFalse(runtime.closed); runtime.work.check()
+                        call.check_preparation(); actual.returncode = -9
+                    with patch.object(transport, 'qualify_runtime', side_effect=pending), \
+                            patch.object(dependencies, 'kill_and_reap', side_effect=consumed) as cleanup, \
+                            patch.object(sys.modules['harness_worker_session'], 'CredentialLease') as lease:
+                        with self.assertRaisesRegex(store.Refused, 'preparation had uncertain cleanup'):
+                            worker.run_worker(channel, bridge)
+                        cleanup.assert_called_once_with(process); lease.assert_not_called()
+                    self.assert_closed(received)
+                self.assertTrue(PublicPython.instances[-1].closed)
+                self.assertTrue(process.stdout.closed and process.stderr.closed)
+                call.check_preparation()
+        finally:
+            process.stdout.close(); process.stderr.close()
+
+    def test_original_clock_expires_before_receipt_or_watcher_without_renewal(self):
+        value = data_offer(); value['fixture']['lifetime_ms'] = 1000
+        with pair() as (channel, parent), pair() as (sender, bridge):
+            send(parent, value)
+            ticks = [100.0]
+            def clock(): return ticks.pop() if ticks else 102.0
+            with patch.object(worker.time, 'monotonic', side_effect=clock), \
+                    patch.object(worker, 'GuestInputReceiver', side_effect=AssertionError('no late adoption')) as receive, \
+                    patch.object(base, 'ParentWatch') as watcher:
+                with self.assertRaises(store.Refused): worker.run_worker(channel, bridge)
+                receive.assert_not_called(); watcher.assert_not_called()
+
+    def test_fixed_CLI_flags_bridge_alias_and_frame_families_no_stdout_error(self):
+        script = Path(worker.__file__).resolve()
+        for flags, extra, status in ((['-I', '-B', '-S'], [], 1), (['-B'], [], 2),
+                                     (['-I', '-B', '-S'], ['foreign'], 2)):
+            result = subprocess.run([sys.executable, *flags, str(script), *extra],
+                input=b'not sockets', stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=3)
+            self.assertEqual(result.returncode, status); self.assertEqual(result.stdout, b'')
+            self.assertNotIn(b'Traceback', result.stderr)
+        for legacy in (False, True):
+            with pair() as (channel, parent), pair() as (bridge, sender):
+                parent.settimeout(3)
+                process = subprocess.Popen([sys.executable, '-I', '-B', '-S', str(script)],
+                    stdin=channel, stdout=bridge, stderr=subprocess.PIPE)
+                channel.close(); bridge.close()
+                try:
+                    value = data_offer(); send(parent, value['fixture'] if legacy else value)
+                    sender.close()  # no actual source rights; reject before protected opens
+                    _, diagnostic = process.communicate(timeout=3)
+                    self.assertEqual(process.returncode, 1)
+                    self.assertEqual(diagnostic, b'fixed private source producer refused\n')
+                    self.assertEqual(parent.recv(1), b'')
+                finally:
+                    if process.poll() is None: process.kill(); process.communicate()
+        with pair() as (shared, parent):
+            parent.settimeout(3)
+            process = subprocess.Popen([sys.executable, '-I', '-B', '-S', str(script)],
+                stdin=shared, stdout=shared, stderr=subprocess.PIPE)
+            shared.close()
+            try:
+                _, diagnostic = process.communicate(timeout=3)
+                self.assertEqual(process.returncode, 1)
+                self.assertEqual(diagnostic, b'fixed private source producer refused\n')
+                self.assertEqual(parent.recv(1), b'')
+            finally:
+                if process.poll() is None: process.kill(); process.communicate()
+
+    def test_main_detaches_borrowed_stdio_wrapper_on_success_and_error(self):
+        for failure in (False, True):
+            with self.subTest(failure=failure), pair() as (channel, _), pair() as (bridge, peer):
+                borrowed = socket.socket(fileno=bridge.fileno())
+                options = {'side_effect': store.Refused('controlled refusal')} if failure else \
+                          {'return_value': 'parent_closed'}
+                with patch.object(worker.socket, 'socket', side_effect=[borrowed, channel]), \
+                        patch.object(worker, 'run_worker', **options), \
+                        patch.object(worker.sys, 'argv', ['fixed']), \
+                        patch.object(worker.sys, 'flags', SimpleNamespace(isolated=1, no_site=1, ignore_environment=1)), \
+                        patch.object(worker.sys, 'dont_write_bytecode', True), redirect_stderr(io.StringIO()):
+                    self.assertEqual(worker.main(), 1 if failure else 0)
+                self.assertEqual(borrowed.fileno(), -1); self.assertEqual(channel.fileno(), -1)
+                bridge.sendall(b'physical owner'); self.assertEqual(peer.recv(64), b'physical owner')
+
+
+if __name__ == '__main__':
+    unittest.main()

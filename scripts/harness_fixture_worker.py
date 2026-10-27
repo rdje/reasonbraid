@@ -1,4 +1,5 @@
 """Fixed private preparation and one protected dispatch; no guest selectors."""
+from contextlib import ExitStack
 from dataclasses import dataclass
 import math
 from pathlib import Path
@@ -90,22 +91,33 @@ def read_offer(channel, *, deadline):
 
 
 def run_worker(channel):
-    """Prepare/announce, then accept one exact original private dispatch frame.
+    """Existing fixed fixture flow; transfer channel and join its sole reader."""
+    try:
+        offer = read_offer(channel, deadline=time.monotonic()+5)
+        return _run_prepared_worker(channel, offer, started=time.monotonic())
+    finally:
+        if type(channel) is socket.socket:
+            channel.close()
 
-    The sole parent reader cancels the original lease on EOF/extra input, also
-    during transport. Labels are lifecycle data, never Node accounting proof,
-    measured usage, known unused work or refunds.
-    The caller transfers this channel. All paths close it and join the watcher.
+
+def _run_prepared_worker(channel, offer, *, started, input_capsule=None, call_offer=None):
+    """One original session/dispatch/completion loop; exact source leases optional.
+
+    Source bootstrap receives rights before calling this helper. Keep source
+    leases outer to protected Session cleanup, and keep the parent reader alive
+    through both cleanup and completion publication. No caller callback is used.
     """
     watcher = control = completion = None
     try:
-        offer = read_offer(channel, deadline=time.monotonic()+5)
-        started = time.monotonic()
         deadline = started + offer.lifetime_ms/1000
         ready_deadline = min(deadline, started+5)
-        watcher = ParentWatch(channel, deadline=deadline)
-        with FixtureWorkerSession(offer.profile, offer.work, offer.port,
-                                  deadline=deadline, cancel=watcher.cancel) as session:
+        with ExitStack() as inputs:
+            if input_capsule is not None:
+                inputs.enter_context(input_capsule)
+            watcher = ParentWatch(channel, deadline=deadline)
+            session = inputs.enter_context(FixtureWorkerSession(
+                offer.profile, offer.work, offer.port, deadline=deadline,
+                cancel=watcher.cancel, input_capsule=input_capsule, call_offer=call_offer))
             control = FixtureWorkerControl(channel, session.call, offer.scope_id, offer.call_id,
                                            deadline=ready_deadline)
             # Arm before bytes are announced: an immediate valid Node reply
@@ -137,7 +149,7 @@ def run_worker(channel):
                     break
             else:
                 return 'deadline'
-        # Publish only after the original input/key/work ExitStack has closed.
+        # Publish only after session inputs and any source leases have closed.
         # The sole parent watcher stays alive through cleanup and this write.
         completion.send(channel, deadline=min(deadline, time.monotonic()+5))
         return 'provider_completed'

@@ -17,8 +17,11 @@ def prepare_bridge(control, bridge):
             or threading.active_count() != 1
             or type(control) is not socket.socket or type(bridge) is not socket.socket):
         raise store.Refused('single-threaded original source bridge startup required')
-    left, right = os.fstat(control.fileno()), os.fstat(bridge.fileno())
-    if (control.fileno() == bridge.fileno()
-            or (left.st_dev, left.st_ino) == (right.st_dev, right.st_ino)):
-        raise store.Refused('source bridge must differ from parent control')
-    prepare_channel(bridge)
+    try:
+        left, right = os.fstat(control.fileno()), os.fstat(bridge.fileno())
+        if (control.fileno() == bridge.fileno()
+                or (left.st_dev, left.st_ino) == (right.st_dev, right.st_ino)):
+            raise store.Refused('source bridge must differ from parent control')
+        prepare_channel(bridge)
+    except OSError:
+        raise store.Refused('private source bridge unavailable') from None

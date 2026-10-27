@@ -21083,12 +21083,76 @@ silently promoted.
                               API cache retained without fresh API qualification.
                             Completion: REASONBRAID-REPAIR-0856; exact commit via Git.
                           - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.1.2`
-                            Status: `pending`
+                            Status: `in_progress`
                             Goal: implement complete original input capsule and
                               actual-source comparison from owned plan, after
                               close safety1. Bounded single-threaded adoption,
                               descriptor cleanup/source guards and focused bank;
                               no Node/producer default integration or grant.
+                            Split2026-10-27 after dependent source inspection:
+                              remaining named protected-resource close safety1;
+                              complete capsule implementation2. No API handoff
+                              is claimed before these source dependencies.
+                            - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.1.2.1`
+                              Status: `done`
+                              Priority: P1 same source-integrity family as R0856.
+                              Goal: reproduce/fix retained raw-fd retry in named
+                                dependent owners: CredentialLease, CredentialStdin,
+                                PinnedAsset, PreparedSource, Executable, VM Images;
+                                preserve original pending cleanup before release
+                                and drain sibling image resources after close error.
+                              Evidence: scoped rg os.close(self.) in owned scripts
+                                2f72b9 and b53000/675663/b04e9c/f0519f/38ec21 show
+                                stored fd cleared after native close. Credential
+                                stdin constructor also explicitly closes writer
+                                before clearing its finally retry integer.
+                              Acceptance: actual small fd-slot/foreign-reuse bank
+                                on concrete close methods (no constructor/native
+                                VM claim), ctor pipe cleanup fault and targeted
+                                existing image pending-lifetime control. Preserve
+                                native exception and cleanup-before-source ordering.
+                              - [x] ROOT CAUSE —baseline2d313f native1/full:
+                                six named owner retries and ctor writer finally
+                                close destroy unrelated reused fd after native
+                                release+EIO. Actual small fd slots/pipe, no runtime
+                                constructor/VM source qualification asserted.
+                              - [x] FIX —claim descriptor/closed state before
+                                native close; ctor writer consumed before close;
+                                image sibling/stack drain preserves single or
+                                all grouped exceptions, pending prelude unchanged.
+                              - [x] ADDRESSED —python3 -B -m unittest discover -s
+                                scripts/tests -p test_harness_descriptor_family_close.py
+                                finalb92be0 exit=0/full,3tests0.010s. Existing
+                                test_harness_guest_cleanup.pya2c713 exit=0/full,
+                                4tests0.017s. Raw/results target/
+                                source_descriptor_family_2026-10-27/final-2 and
+                                cleanup-1. FD reuse/ctor writer/all error objects
+                                and original pending-child source retention pass.
+                              - [x] NO REGRESSION —same focused final native0,
+                                no raw-fd retry/reopen or sibling skip. Added
+                                group baselined51d12 native1,2pass/1error pinned
+                                discarded secondary failures; all retained after
+                                fix, no assertion/timeout weakening. Existing
+                                pending cleanup order unchanged, resources remain
+                                held through original reaper. No query/key/VM/
+                                provider/full native claim; required hooks retain
+                                first failure and run relevant source controls.
+                              - [x] LOCKSTEP —book/canonical/INDEX, CHANGELOG.md,
+                                DEV_NOTES.md/LIVE_STATUS.md/MEMORY.md/tree/frontier/
+                                index/derived pages sync. README commands/product
+                                wire/SDK/schema/macros stable. Scoped fd/error
+                                fact promoted, no new general lesson. Capsule2
+                                follows; bridge/hold/producer/native4.4/full CI/
+                                fresh API38.3 remain scheduled.
+                              Pages6cb4b3/d0d838/bookb54fa9 exit=0; historical
+                                API cache retained, no fresh API qualification.
+                              Completion: REASONBRAID-REPAIR-0857; exact commit via Git.
+                            - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.1.2.2`
+                              Status: `pending`
+                              Goal: complete original capsule implementation from
+                                recorded plan after protected-resource close1;
+                                scoped handles/pins, bounded single-thread adoption,
+                                actual source comparison and focused adverse bank.
                         - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.2`
                           Status: `pending`
                           Goal: original Node-created direct private input bridge
@@ -22047,7 +22111,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.1.2` | `pending` | Implement owned original input capsule from recorded native plan |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.1.2.2` | `pending` | Implement original opened-input capsule after source close repairs |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -22470,6 +22534,7 @@ silently promoted.
 
 ## Commit Log
 
+- `REASONBRAID-REPAIR-0857` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.1.2.1`): named dependency fd/pipe retry hazards and discarded secondary errors reproduced/fixed; final focused bank and existing pending-image bank pass; exact commit via Git.
 - `REASONBRAID-REPAIR-0856` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.1.1`): P1 ambiguous source-close fd reuse reproduced/fixed; same focused actual-fd control passes; capsule/native plan captured, implementation remains next; exact commit via Git.
 - `REASONBRAID-REPAIR-0855` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.1`): original-turn loan control, reproduced E0502 then actual Node and three affected stream controls pass; exact commit via Git.
 - `REASONBRAID-REPAIR-0854` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.4.2.3`): original terminal notice publication, unchanged focused backpressure control passes after bounded-writer correction; exact commit via Git.

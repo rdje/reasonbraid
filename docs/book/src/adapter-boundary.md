@@ -3099,6 +3099,16 @@ supplies no usage or budget-release fact. A focused real private-file/descriptor
 reuse control reproduced the defect in both wrappers and now passes unchanged.
 Details: `docs/decisions/2026-10-27_claim-source-descriptors-before-ambiguous-close.md`.
 
+The same rule covers credential leases/stdin, pinned assets, prepared sources
+and held executables. Credential pipe construction also consumes its writer
+before closing, so failure cleanup cannot retry a released number. VM image
+cleanup drains both disk descriptors and its source stack after any close error;
+a single failure is preserved directly, and multiple failures are grouped with
+the original exceptions. Pending child cleanup still precedes source release.
+The named-owner/pipe controls and existing pending-image bank pass; these small
+resource controls qualify no actual runtime/VM. Details:
+`docs/decisions/2026-10-27_dependent-source-close-custody-and-error-draining.md`.
+
 Exact opened-input handoff remains in progress. The selected native runtime can
 receive an inheritable source handle even when the sender's handle is marked
 noninheritable. The owned plan adopts handles before producer threads/exec and

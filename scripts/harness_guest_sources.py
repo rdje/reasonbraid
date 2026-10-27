@@ -105,8 +105,9 @@ class PreparedSource:
                 'image_qualified':False,'launch_qualified':False}
 
     def close(self):
-        if self.fd >= 0:
-            os.close(self.fd);self.fd=-1
+        fd,self.fd=self.fd,-1
+        if fd >= 0:
+            os.close(fd)
 
     def __enter__(self):return self
 

@@ -148,10 +148,26 @@ class Images:
                 'source_artifact_disk_modified': False, 'image_qualified': False, 'launch_qualified': False}
 
     def close(self):
-        if not self.closed:
-            if self.disk_fd >= 0: os.close(self.disk_fd); self.disk_fd = -1
-            if self.disk_read_fd >= 0: os.close(self.disk_read_fd); self.disk_read_fd = -1
-            self.stack.close(); self.closed = True
+        if self.closed:
+            return
+        self.closed = True
+        descriptors = (self.disk_fd, self.disk_read_fd)
+        self.disk_fd = self.disk_read_fd = -1
+        errors = []
+        for fd in descriptors:
+            try:
+                if fd >= 0:
+                    os.close(fd)
+            except BaseException as failure:
+                errors.append(failure)
+        try:
+            self.stack.close()
+        except BaseException as failure:
+            errors.append(failure)
+        if len(errors) == 1:
+            raise errors[0]
+        if errors:
+            raise BaseExceptionGroup('VM input cleanup failures', errors)
 
     def __enter__(self): return self
     def __exit__(self, kind, error, traceback):

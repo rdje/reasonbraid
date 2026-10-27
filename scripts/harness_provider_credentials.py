@@ -149,8 +149,9 @@ class CredentialLease:
 
     def close(self):
         self._value=None
-        if self.fd>=0:os.close(self.fd);self.fd=-1
         self.closed=True
+        fd,self.fd=self.fd,-1
+        if fd>=0:os.close(fd)
 
     def __repr__(self):return '<CredentialLease closed redacted>' if self.closed else '<CredentialLease held redacted>'
     def __enter__(self):return self

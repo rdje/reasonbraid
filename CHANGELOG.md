@@ -1,6 +1,17 @@
 # CHANGELOG.md
 
 
+## 2026-10-27 — Dependent source close custody (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.1.2.1`)
+
+R0857 reproduces the same released-fd retry in six named dependent owners and
+credential-stdin constructor writer cleanup. Claim descriptors/closed state
+before native close; VM Images drains both disk slots/stack and retains every
+failure. Same fd-reuse bank passes all named cases; added multiple-error control
+passes after preserving the group, and four existing pending-image lifetime
+controls pass. No key read/query/VM/provider. Capsule implementation remains next;
+product wire/SDK/macros stable. Details:
+docs/decisions/2026-10-27_dependent-source-close-custody-and-error-draining.md.
+
 ## 2026-10-27 — Claim source descriptors before ambiguous close (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.1.1`)
 
 R0856 reproduces a P1 source-integrity hazard: HeldBytes/Directory leave their fd

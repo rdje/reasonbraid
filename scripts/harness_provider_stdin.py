@@ -39,8 +39,8 @@ class CredentialStdin:
                 if written <= 0:
                     raise store.Refused('credential pipe write refused')
                 self.count += written
-            os.close(writer)
-            writer = -1
+            closing, writer = writer, -1
+            os.close(closing)
             metadata = os.fstat(self.fd)
             self.identity = (metadata.st_dev, metadata.st_ino)
             self.check()
@@ -76,10 +76,10 @@ class CredentialStdin:
                 'transport_qualified':False, 'launch_qualified':False}
 
     def close(self):
-        if self.fd >= 0:
-            os.close(self.fd)
-            self.fd = -1
         self.closed = True
+        fd, self.fd = self.fd, -1
+        if fd >= 0:
+            os.close(fd)
 
     def __repr__(self):
         return '<CredentialStdin closed redacted>' if self.closed else '<CredentialStdin held redacted>'

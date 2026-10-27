@@ -3596,6 +3596,69 @@ or provider usage, and activates no fixed main. VM composition and fixed-main
 wiring follow in their owning leaves. Evidence: `docs/tasks/PEER-COLLAB.md`,
 change record for `REASONBRAID-REPAIR-0890`.
 
+### Original VM and broker lifecycle composition
+
+After the sole parent watcher has received its matching execution frame, the
+retained coordinator composes the original owners:
+
+```python
+execution = GuestBrokerExecution(inputs, parent, source_bridge=bridge)
+observed = execution.run()       # no caller port, command, body or new deadline
+host_data = observed.data()     # bounded observations, no provider/goal authority
+```
+
+Construction starts nothing. `run()` consumes the actual execution receipt
+through its retained broker turn, then invokes the exact original GuestSession
+once with the host control port already in its original offer. That Session's
+profile/work/runtime, Event and deadline remain the inputs to the fixed VM
+producer. Foreign or unstarted coordinators refuse before consuming the
+Session's VM attempt.
+The public low-level `GuestSession.execute(port)` retains its existing behavior:
+it closes itself, and a duplicate call cannot close a live first execution.
+
+The coordinator retains `result`, `vm_error`, `errors` and the original `turn`
+for inspection. On normal VM return it joins the original broker under the
+existing cut before requesting cancellation: the guest may consume all reply
+bytes just before the writer's final guard finishes. Cancellation at that point
+would manufacture a delivery failure. On startup/VM error it cancels/wakes work,
+then joins before closing guest input scopes. Cleanup may outlive work expiry;
+it cannot start another VM, publication or deadline. Unconfirmed native startup
+holds the scopes pending acknowledgement/join or termination by the original
+outer process owner.
+
+After broker join, the exact pending VM exception, when present, goes through
+the original Session/Images exception-aware cleanup. Original image/disk/FIFO,
+work/runtime and outer profile/CA descriptors remain held until that child is
+consumed. Broker-owned FIFO copies may already have drained after its I/O stops;
+the VM's original Session FIFOs remain held. If SIGINT interrupts the initial
+error capture, the original pending owner is recovered from the actual exception
+chain rather than replaced by the interrupt. The Call stays held after VM
+cleanup and after `run()` returns or raises. The caller must catch errors inside
+the original input scope and retain that Call through actual source/producer
+cleanup, then explicitly call `execution.close()` before closing outer Inputs.
+Reply/EOF never authorizes that release. `close()` refuses while execution is
+running and confirms broker join before releasing its local exchange. Outer
+Inputs, parent watcher and physical source socket remain with the caller.
+
+Successful VM return retains only bounded original observations. Console text,
+including apparent usage/outcome JSON, supplies neither provider counts nor a
+goal outcome; those fields remain unknown. Source children and original Node
+loans have their separate owners. A returned observation or local cleanup is
+not Node settlement, original creator/admission proof or cross-process source
+cleanup permission.
+
+Six focused controls use actual grant bytes, source-right transfers, controlled
+source children, pipes and guest FIFOs. VM production and pending-child reaping
+are simulated, with exact owner/cut/Event and descriptor/order assertions. They
+cover no-grant refusal, normal/failed production, pending cleanup, actual SIGINT
+during pending-owner capture, and a deterministic final-write-guard race. A
+controlled source remains alive after reply EOF and VM return; its Call stays
+held until the caller consumes the actual source process and explicitly closes.
+Existing low-level execution controls pass. No actual VM/provider/Node positive
+qualification follows. Fixed-main wiring is still pending; existing fixed
+entrypoints continue to prepare only. Evidence: `docs/tasks/PEER-COLLAB.md`,
+change record for `REASONBRAID-REPAIR-0891`.
+
 ### Original-call opened-input publication
 
 The sender library exports the exact original staged call's eight source handles.

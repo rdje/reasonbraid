@@ -134,19 +134,9 @@ class GuestSession:
         producer remain mandatory; child/console observations grant no usage,
         task completion or Node permission. Native qualification is separate.
         """
-        with self._inference_lock:
-            if self._used or self._closed:
-                raise store.Refused('original guest execution already consumed or closed')
-            self._used = True
+        self._claim_execution()  # duplicate calls must not close a live first run
         try:
-            self.check()
-            self._guard()
-            signal = _OriginalCancellation(self._cancel)
-            stdout, stderr, report = vm.run(
-                self._qemu, self._images, self._work, host_control_port,
-                cancel=signal, deadline=self._deadline)
-            self._check(consumed=True)
-            return GuestExecutionResult._observed(self, stdout, stderr, report)
+            return self._execute_body(host_control_port)
         except BaseException as error:
             # Even a call made outside `with session` retains original pending
             # cleanup before any held input/channel/runtime scope can close.
@@ -155,6 +145,38 @@ class GuestSession:
         finally:
             self.close()
 
+    def _claim_execution(self):
+        with self._inference_lock:
+            if self._used or self._closed:
+                raise store.Refused('original guest execution already consumed or closed')
+            self._used = True
+
+    def _execute_body(self, host_control_port):
+        self.check()
+        self._guard()
+        signal = _OriginalCancellation(self._cancel)
+        stdout, stderr, report = vm.run(
+            self._qemu, self._images, self._work, host_control_port,
+            cancel=signal, deadline=self._deadline)
+        self._check(consumed=True)
+        return GuestExecutionResult._observed(self, stdout, stderr, report)
+
+    def _execute_for_broker(self, execution):
+        """Borrow custody only to the exact running coordinator; no new permit."""
+        from harness_guest_broker_execution import GuestBrokerExecution
+        if (type(execution) is not GuestBrokerExecution
+                or execution._inputs._guest is not self
+                or execution._turn._inputs is not execution._inputs
+                or execution._running_thread != threading.get_ident()
+                or not execution._parent._execution_taken
+                or execution._parent._execution_inputs is not execution._inputs):
+            raise store.Refused('exact original running broker coordinator required')
+        execution._parent._check_execution_inputs(execution._inputs)
+        self._claim_execution()
+        # The coordinator joins its original broker before exception-aware VM
+        # cleanup and Session close. The legacy execute() still closes itself.
+        return self._execute_body(execution._inputs.offer.guest.port)
+
     def receipt(self):
         self.check()
         return {**self._owner, 'state': 'protected-guest-prepared',
@@ -162,7 +184,7 @@ class GuestSession:
                 'vm_starts': 0, 'provider_requests': 0}
 
     def prepare_inference_channel(self, max_request_bytes):
-        """Claim one original read-channel owner before execution; no grant."""
+        """Claim one original inference-channel owner before execution; no grant."""
         from harness_guest_channel import GuestInferenceChannel
         return GuestInferenceChannel(self, max_request_bytes)
 

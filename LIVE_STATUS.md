@@ -32,6 +32,16 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-27 — Original Node execution grant (`PEER-COLLAB.4.3.2.2.2.4.3.4.4.2`)
+
+R0878 adds no-argument original execution publication after fresh actual Node
+admission, held-source/time checks and a once claim before await. Cancellation
+closes control and retains original root/child; full-send state is diagnostic.
+Original Call/producer binding also requires that original send. Actual Rust→
+Python frame and selected two-case Node refusal/custody controls pass. Positive
+VM coordination/native stay later; protected reply is next. Macros unchanged.
+Details: docs/decisions/2026-10-27_original-node-execution-grant-publication.md.
+
 ## 2026-10-27 — Original parent execution grant (`PEER-COLLAB.4.3.2.2.2.4.3.4.4.1`)
 
 R0877 adds one original execution slot before the Call notice on the same parent

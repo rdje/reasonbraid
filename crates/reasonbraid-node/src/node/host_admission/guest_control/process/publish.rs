@@ -4,7 +4,11 @@ use crate::node::host_admission::control::MAX_WAIT;
 use std::io::Write;
 use std::os::unix::net::UnixStream;
 
-fn publish_frame(mut stream: &UnixStream, mut frame: &[u8], work_cut: Instant) -> io::Result<()> {
+pub(super) fn publish_frame(
+    mut stream: &UnixStream,
+    mut frame: &[u8],
+    work_cut: Instant,
+) -> io::Result<()> {
     stream.set_nonblocking(true)?;
     let send_cut = work_cut.min(Instant::now() + MAX_WAIT);
     while !frame.is_empty() {

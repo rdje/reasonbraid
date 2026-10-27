@@ -22256,10 +22256,57 @@ silently promoted.
                         and remote38.4 later, no trusted opt-in.
                       Completion: REASONBRAID-REPAIR-0877; exact commit via Git.
                     - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4.2`
-                      Status: `pending`
+                      Status: `done`
                       Goal: one original fresh Node execution-grant publication,
                         no caller labels/deadline/command; claim before await,
                         cancellation closes control and keeps actual root/child.
+                      Scope before code: guest_control process original worker/
+                        clock/source, prepared.check_startup_admission, actual
+                        ActiveHostTurn custody and original frame→Python test
+                        pattern ce719b; book original parent slotR0877. Fresh admission
+                        reuses original Node Schedulable/canonical startup query;
+                        live source/time checks use original work cut, never the
+                        full requested preparation duration after elapsed time.
+                      Focused controls: actual Rust frame→Python parser data;
+                        selected original Node premature/wrong-family grant and
+                        retained hold/child cleanup. Positive granted VM remains
+                        after fixed coordinator and native4.4, no forged Ready.
+                      - [x] ROOT CAUSE — actual original worker/clock/source,
+                        prepared canonical startup admission, original root and
+                        book read; ce719b private frame→Python contract pattern.
+                        Child startup admission cannot stand in for execution
+                        admission; original live remaining time must not renew.
+                      - [x] FIX — no-argument fresh Node execution publication,
+                        claim/borrowed cancellation guard before await, original
+                        source/time gates and scope-only frame. Call/producer
+                        require this original full send; diagnostics grant no
+                        peer/VM/usage/cleanup fact. Fixed broker still prepares.
+                      - [x] ADDRESSED — cargo test -p reasonbraid-node --lib
+                        original_execution_frame_matches_actual_python_scope_only_parser
+                        -- --nocapture b95172/caf1f8 exit=0/full:1pass75filtered
+                        0.08s/25.83s compile; selected actual Node command below
+                        b95172/438583 exit=0/full:1pass40filtered0.31s/1m02s.
+                        cargo fmt --all510db9/aaa898 exit=0; raw/native
+                        target/guest_execution_grant_2026-10-27/frame-1/node-1.
+                        Node command: cargo test -p reasonbraid-node --test
+                        worker_delivery
+                        guest_source_call_controller_retains_original_reservation_failure_without_retry
+                        -- --nocapture.
+                      - [x] NO REGRESSION — exact actual Rust→isolated Python
+                        frame and oversize refusal; two actual Node cases add
+                        unpolled/repeated premature/wrong-family grants, same
+                        original hold/no pending events and both child reaps.
+                        Existing order/error custody assertions pass. No actual
+                        positive ready/fresh grant/provider/VM fabricated; those
+                        and canceled admission/partial consumption stay native4.4
+                        with P1 clock/profile gates. No broad manual suite.
+                      - [x] LOCKSTEP — canonical+INDEX/book/derived pages,
+                        MEMORY.md/CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/
+                        tree/frontier/index sync. Scoped original publisher
+                        contract promoted, no general lesson. README/product
+                        wire/SDK/schema/macros stable; protected reply next,
+                        full CI/fresh API38.3/remote38.4 later, no opt-in.
+                      Completion: REASONBRAID-REPAIR-0878; exact commit via Git.
                     - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3`
                       Status: `pending`
                       Goal: original protected source response delivery to exact
@@ -23212,7 +23259,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.4.2` | `pending` | Fresh original Node execution-grant publication |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3` | `pending` | Protected original source response delivery |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |

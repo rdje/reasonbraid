@@ -55,7 +55,8 @@ impl HostGuestWorker {
         self.check_work()
     }
 
-    /// Receive one first-call offer only from this original selected broker.
+    /// Receive one first-call offer only from this original selected broker,
+    /// after this owner's own execution grant was fully published.
     /// Exact scope/sequence/policy comparisons produce data, not authenticated
     /// body custody, a Node hold, Dispatch, provider permission or cleanup proof.
     /// Failure closes control while retaining this original child/root owner.
@@ -65,6 +66,7 @@ impl HostGuestWorker {
             if prior
                 || self.mode.broker_policy().is_none()
                 || self.ready.get().is_none()
+                || !self.execution_grant_published()
                 || self.child.is_none()
                 || self.wait_lost
             {

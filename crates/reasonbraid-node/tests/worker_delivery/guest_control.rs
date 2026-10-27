@@ -143,6 +143,24 @@ async fn guest_source_call_controller_retains_original_reservation_failure_witho
         };
         assert!(std::ptr::eq(error.worker(), &worker));
         drop(error);
+        assert!(!worker.execution_grant_attempted());
+        assert!(!worker.execution_grant_published());
+        let unpolled = worker.grant_execution();
+        drop(unpolled);
+        assert!(!worker.execution_grant_attempted());
+        for _ in 0..2 {
+            assert!(worker.grant_execution().await.is_err());
+            assert!(worker.execution_grant_attempted());
+            assert!(!worker.execution_grant_published());
+        }
+        assert_eq!(
+            node.journal()
+                .host_budget_held(&original.scope_id)
+                .await
+                .unwrap(),
+            held
+        );
+        assert!(node.journal().pending_events().await.unwrap().is_empty());
         drop(pending);
         let stopped = worker.finish().unwrap();
         assert!(stopped.was_started());

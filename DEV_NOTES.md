@@ -1,6 +1,16 @@
 # DEV_NOTES.md
 
 
+## 2026-10-27 — Original Node execution grant (`PEER-COLLAB.4.3.2.2.2.4.3.4.4.2`)
+
+R0878 adds no-argument original execution publication after fresh actual Node
+admission, held-source/time checks and a once claim before await. Cancellation
+closes control and retains original root/child; full-send state is diagnostic.
+Original Call/producer binding also requires that original send. Actual Rust→
+Python frame and selected two-case Node refusal/custody controls pass. Positive
+VM coordination/native stay later; protected reply is next. Macros unchanged.
+Details: docs/decisions/2026-10-27_original-node-execution-grant-publication.md.
+
 ## 2026-10-27 — Original parent execution grant (`PEER-COLLAB.4.3.2.2.2.4.3.4.4.1`)
 
 R0877 adds one original execution slot before the Call notice on the same parent

@@ -3937,6 +3937,41 @@ until fresh Node publication, protected response and actual VM/broker cleanup
 are composed. Details:
 `docs/decisions/2026-10-27_original-parent-execution-grant-slot.md`.
 
+### Fresh original Node execution-grant publisher
+
+The original source-broker worker exposes `grant_execution().await` with no
+arguments. The host sequence being composed is original readiness, this one
+fresh execution grant, then the first broker call. The fixed Python broker still
+only prepares inputs; it does not yet arm execution or run the VM, so this API
+alone does not provide a working VM/provider turn.
+
+The method claims its one attempt before checks or admission await. It requires
+the original source-broker family, received readiness, held child, no previous
+call/producer attempt, live original control, held sources and original remaining
+time. At this boundary it queries the original Node's current Schedulable state
+and canonical admitted-scope startup checks. Earlier child startup admission is
+insufficient. Live checks use the original work cut rather than demanding the
+entire original preparation duration again after time has elapsed.
+
+Only then can the original channel send the scope-only `execute_guest` frame.
+The send is bounded by original work time and at most five seconds; sources and
+time are checked again afterwards. There is no caller-selected command, scope,
+channel, port or new lifetime. Receiving the broker call and attaching a producer
+now also require this original owner's full-send diagnostic. Per-call reservation
+and fresh provider Dispatch remain separate gates.
+
+`execution_grant_attempted()` and `execution_grant_published()` expose local
+state only. Full send does not prove peer consumption, VM completion or cleanup;
+absence after failure does not prove no bytes arrived. An error or canceled
+admission future closes control and leaves the actual root/child with the caller.
+The attempt is never reset, and no hold, usage, refund or settlement is created.
+An unpolled future has no effect.
+
+Focused verification is recorded with its exact scope in:
+`docs/decisions/2026-10-27_original-node-execution-grant-publication.md`.
+Positive original grant consumption/VM execution still requires the fixed
+coordinator and native qualification, including the owned clock-origin gate.
+
 ### Retained original call exchange
 
 `GuestCallExchange(prepared, parent)` composes those original inputs and the

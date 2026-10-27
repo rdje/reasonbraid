@@ -29,6 +29,7 @@ pub use input::{
     PreparedGuestSourceFixture,
 };
 mod attempt;
+mod execution;
 mod stream;
 mod uncertainty;
 pub use attempt::{GuestSourceCall, GuestSourceCallCustody, GuestSourceCallPhase};
@@ -89,6 +90,8 @@ pub struct HostGuestWorker {
     wait_lost: bool,
     ready_attempted: AtomicBool,
     ready: OnceLock<GuestControlReady>,
+    execution_attempted: AtomicBool,
+    execution_published: AtomicBool,
     call_attempted: AtomicBool,
     call: OnceLock<GuestCallOffer>,
     notice_attempted: AtomicBool,
@@ -234,6 +237,8 @@ impl PreparedHostGuest {
             wait_lost: false,
             ready_attempted: AtomicBool::new(false),
             ready: OnceLock::new(),
+            execution_attempted: AtomicBool::new(false),
+            execution_published: AtomicBool::new(false),
             call_attempted: AtomicBool::new(false),
             call: OnceLock::new(),
             notice_attempted: AtomicBool::new(false),

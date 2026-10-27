@@ -170,6 +170,7 @@ impl HostGuestWorker {
     fn current_producer_call(&self) -> io::Result<&GuestCallOffer> {
         if !matches!(&self.mode, GuestLaunch::SourceBroker { .. })
             || self.ready.get().is_none()
+            || !self.execution_grant_published()
             || self.child.is_none()
             || self.wait_lost
         {

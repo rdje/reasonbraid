@@ -4074,6 +4074,50 @@ separately above; data-only control reads remain owned before trusted opt-in. Th
 inspection nor a plain socket read proves that later descriptor transfer is
 safe. Evidence: `docs/tasks/PEER-COLLAB.md`, R0899.
 
+### Data-only control readers still import unexpected rights
+
+The selected native runtime also imports hidden rights through the actual
+preparation `_read`, source `ParentWatch` and broker `GuestNoticeParent` socket
+readers. An isolated control sends one test-owned file descriptor with ordinary
+bytes. Preparation returns those bytes; each unarmed watcher refuses the input;
+an armed source watcher frames the bytes as data. In all four measured cases,
+one hidden inheritable descriptor remains and survives a normal isolated exec.
+Frame rejection therefore does not establish descriptor cleanup.
+
+Run the bounded observer through the normal controls runner:
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py \
+  --run test_harness_data_control_native.py
+```
+
+This test pauses only entry into the actual native receive, after the original
+watcher's selector exists. It measures before/after-send and after-receive
+descriptor identities independently with `fstat`, keeps originals held, joins
+watchers and drains only known test duplicates. Its exec observer neither uses
+`pass_fds` nor changes the received flags. Successful collection means the
+observations are available; it does **not** mean these socket readers are safe.
+There is no actual Node launch, protected preparation, valid dispatch or VM in
+this observer. It measures Darwin27.0.0/arm64, Python3.14.7; Linux is not implied.
+
+The owned repair replaces data control with two original Node-created anonymous
+pipes. Node will transfer exactly the two original child pipe ends through the
+existing fixed startup socket0, under a literal bootstrap preface and the
+quiescent native-delta ownership window. Both sides then retire that socket's
+directions before active readers start; its physical stdio owner remains held.
+The rights bridge1 and reply pipe2 retain their roles. Neither active control
+direction can carry ancillary rights. The plan requires actual original endpoint
+custody, exact startup roles/retirement and cancellation that retains a read
+descriptor until its readers finish. It must preserve the
+original source-clock preface, cuts and one-shot frames. Foundation and wiring
+are pending; the current fixed mains still use their existing socket layout.
+
+The startup source FD-delta window cannot repair these active readers: watcher
+and VM actors invalidate its quiescence premise. The rights/inheritance lane and
+trusted adapter opt-in remain open until the original pipe integration and its
+native controls pass. Plan: `docs/decisions/2026-10-27_original-data-control-pipe-plan.md`.
+Measurements and repair owners: `docs/tasks/PEER-COLLAB.md`, R0901.
+
 ### Original-call opened-input publication
 
 The sender library exports the exact original staged call's eight source handles.

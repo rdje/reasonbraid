@@ -23172,13 +23172,48 @@ silently promoted.
                       as those controls' limits. Record quiescence versus concurrent
                       control-channel ownership once as a cross-cutting decision.
                   - ID: `PEER-COLLAB.4.3.2.2.2.4.4.4.3`
-                    Status: `pending`
+                    Status: `active`
                     Goal: qualify unexpected rights at original data-only control
                       reads, before and after watcher startup, including inheritance.
                     Acceptance: actual original channel/read mechanisms, independent
                       native hidden-handle census in owned isolated cases, fixed-peer
                       trust and adversarial limits stated. Own/repair unsafe seams
                       before opt-in; no plain recv/zero-buffer safety assumption.
+                    Activation: clean48c970a2/R0900. Original preparation _read,
+                      ParentWatch, GuestNoticeParent, Rust control/guest readers,
+                      fixed source mains/stdio and R0882/R0900/book reviewed.
+                      This lane needs a transport repair if native readers import
+                      rights: source startup's ownership window cannot run with
+                      active VM/parent actors. Preserve actual fixed-peer scope.
+                    - ID: `PEER-COLLAB.4.3.2.2.2.4.4.4.3.1`
+                      Status: `done`
+                      Goal: measure actual preparation and threaded parent readers
+                        with native rights and independent FD/inheritance oracle;
+                        select an owned repair without speculative safety claims.
+                      Plan before code: isolated exact Python child owns controlled
+                        sources/channel and bounded FD table. Invoke actual _read,
+                        ParentWatch and GuestNoticeParent; synchronize only entry
+                        into actual recv so census excludes selector creation.
+                        Preserve held originals, join watchers before test-owned
+                        duplicate disposal, and observe normal exec inheritance
+                        without pass_fds or clearing any received descriptor flag.
+                        Probe collection success never means safe receipt. Record
+                        actual root cause and a bounded original-channel plan.
+                    - ID: `PEER-COLLAB.4.3.2.2.2.4.4.4.3.2`
+                      Status: `pending`
+                      Goal: implement a data-only control transport foundation that
+                        cannot carry SCM_RIGHTS, with original directional endpoint
+                        ownership and bounded I/O; no arbitrary channel selectors.
+                      Acceptance: focused exact bytes/deadline/EOF/ownership and
+                        native ancillary-inapplicability controls, before wiring.
+                    - ID: `PEER-COLLAB.4.3.2.2.2.4.4.4.3.3`
+                      Status: `pending`
+                      Goal: wire both original fixed source launch/control paths to
+                        the selected data-only mechanism, preserve stdio/custody,
+                        cancellation, source clock and original native exchange.
+                      Acceptance: actual original native Node/VM/source/TLS plus
+                        scoped inheritance/refusal controls; fix fixture assumptions
+                        under this leaf without qualifying legacy families broadly.
                   - ID: `PEER-COLLAB.4.3.2.2.2.4.4.4.4`
                     Status: `pending`
                     Goal: close this rights/inheritance lane only with all actual
@@ -24144,7 +24179,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.4.3` | `pending` | Qualify unexpected rights on original data-only controls; the startup FD-delta window cannot be reused with active threads |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.4.3.2` | `pending` | Build original directional data-control pipe foundations, including fixed child transfer and bounded cancellation |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -25904,3 +25939,67 @@ silently promoted.
   commands stay unchanged; no duplicate routine live-ledger entry.
   build_book_pages.py rc0 and make book rc0 (book-1/result.json); normal
   hooks retain mandatory integrity and fresh affected Python controls.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.4.4.3.1
+
+- Change record: 2026-10-27 | REASONBRAID-REPAIR-0901 | Measure actual data-control rights and own original pipe repair
+- Behavior: A bounded isolated observer invokes actual preparation _read,
+  ParentWatch unarmed/framed and GuestNoticeParent unarmed. It measures actual
+  imported identities and normal exec inheritance, keeps original sources held,
+  joins each watcher and drains only exact known test duplicates. Collection
+  success never certifies receipt safety. Production is unchanged in this leaf.
+- Limits: Selected native Darwin27.0.0 arm64/Python3.14.7 only. This is actual
+  reader-mechanism evidence, not original Node launch/VM, protected preparation,
+  valid dispatch, provider or settlement proof. No concurrent production sweep;
+  observer synchronization controls scheduling only. Foundation3.2 and original
+  integration3.3 own the P1 repair before boundary4.4.4.4/trusted opt-in. Full
+  CI/API38.3/remote38.4 stay later; Linux and legacy families remain unqualified.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — unexpected SCM_RIGHTS on original data-only Unix
+  reads can install hidden inheritable FDs despite frame refusal. Actual
+  --run test_harness_data_control_native.py rc0, one observation test0.274s;
+  all four cases collect one imported/inheritable descriptor, one survives a
+  normal -I -B -S exec with close_fds=False and no pass_fds/flag change. Actual
+  Node-side reads are not exercised by this Python observer; their migration
+  and qualification remain explicitly owned. Native receipt/output retained:
+  target/native_data_control_2026-10-27/baseline-1/.
+- [x] **ROOT CAUSE** — original _read and both active watcher implementations
+  call plain socket recv. The measured native receive installs rights without
+  returning ownership; refusing unexpected bytes or checking a frame later
+  cannot drain them. R0882's raw probe predicted this seam; actual reader and
+  exec observations now establish it for selected controls, without attributing
+  uninspected runtime/kernel internals. R0900 startup quiescence is unavailable
+  while these watcher/VM actors run.
+- [x] **FIX OWNED / PLAN** — accepted original control pipe design in
+  docs/decisions/2026-10-27_original-data-control-pipe-plan.md. Two original
+  Node-created anonymous directions, fixed two-right bootstrap on original slot0,
+  existing rights1/reply2. Argument-free typed factory, R0900 quiescent complete
+  receive ownership and retirement before watchers, held directional endpoints
+  and original failed-builder custody,
+  nonblocking original cuts and safe EOF/cancellation ownership. Do not close
+  a borrowed numeric read FD concurrently or introduce arbitrary peer selectors.
+  Launch review selects existing startup adoption rather than adding a post-fork
+  slot remap; the primary Rust CommandExt safety contract is linked in the decision.
+  No measured standard-library launch defect is claimed. Foundation3.2 and integration3.3 stay pending; no repair claimed implemented.
+- [x] **ADDRESSED** — the one focused observer covers actual preparation bytes,
+  refusal in each unarmed reader and framed source data. Test synchronization
+  waits for actual selector registration and pauses immediately before native
+  recv, with no fake result/frame/grant. After-send creates zero new handles;
+  fstat128-slot census finds the actual post-receive duplicate and live original
+  file identity; originals are unchanged and every test duplicate is drained.
+  The bounded limit belongs only to an exact isolated child, never production.
+- [x] **NO REGRESSION** — no product code changed. The selected focused collection
+  passes and each original reader still delivers/refuses the expected bytes;
+  no broad unchanged native/VM collection or full CI run between slices.
+- [x] **LOCKSTEP** — this single record, MEMORY.md, frontier/index and book name
+  the remaining unsafe scope and P1 owners rather than promoting observer success.
+  Architecture decision/index records only mechanism/constraints and links here
+  for evidence. README objective/layout/commands and macro status are unchanged.
+  build_book_pages.py rc0 and make book rc0 (book-1/result.json); normal
+  commit hooks retain mandatory integrity and fresh selected script controls.
+  Final bootstrap-plan book build also rc0 (book-2). First staging was
+  sandbox-denied; an incorrectly launched unstaged commit attempt was interrupted
+  as its verified original group8183, wrapper exit130, group confirmed absent and
+  HEAD48c970a2/index empty. commit-1/output.log is retained; no commit or gate
+  pass is claimed for that attempt. Retry stages the complete leaf with access.

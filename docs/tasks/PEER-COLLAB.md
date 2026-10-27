@@ -22141,11 +22141,72 @@ silently promoted.
                               P1 clock/full CI/fresh API38.3/remote38.4 open.
                             Completion: REASONBRAID-REPAIR-0875; exact commit via Git.
                       - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.3`
-                        Status: `pending`
+                        Status: `in progress`
                         Goal: bind late stopped per-call facts and outer original
                           uncertainty/known proof after actual cleanup, preserve
                           original measured clock/local root and terminal data;
                           qualify caller transitions without snapshot authority.
+                        Split before code2026-10-27: record original stopped fact
+                          with actual owner retained during await first. Outer
+                          original known/unknown proof composition requires actual
+                          guest VM host observations, dependency execution/reply
+                          4.3.4.4; keep that qualification pending, no exit/console
+                          or data receipt becomes an outer trusted outcome.
+                        - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.3.1`
+                          Status: `done`
+                          Goal: no-input original stopped fact step, retained
+                            owner/frozen evidence across canceled metadata await,
+                            actual storage error/prior IO and actual fact views;
+                            no work retry, caller usage, or local/root settlement.
+                          Scope:33cc15 original StoppedHostFixture.resolve and
+                            frozen resolution/journal, R0875 actual Stopped/
+                            FinishFailed states, original borrowed/owned root
+                            uncertainty and finisher fad72a/a0eb8c plus book.
+                            Canceled RecordingFact can resume same frozen intent;
+                            failed storage retains actual error/owner for explicit
+                            into_custody recovery, no silently replaced cause.
+                          Focused selected actual Node controller wrong-order/
+                            repeated fact steps, no added facts/hold or producer.
+                            Positive original source fact path/canceled commit
+                            remains native4.4; no fake private stopped producer.
+                          - [x] ROOT CAUSE — actual original stopped evidence/
+                            journal33cc15, retained controllerR0875, root recovery
+                            fad72a/a0eb8c and book read. Frozen original owner must
+                            stay outside metadata future, no reconstructed receipt
+                            or phase becoming usage/root settlement authority.
+                          - [x] FIX — Stopped→RecordingFact with actual owner/
+                            prior IO in place during await, original frozen
+                            resolve, FactRecorded or actual BudgetError/owner.
+                            Canceled metadata resumes same intent; failed storage
+                            stays for explicit original recovery, no cause loss.
+                          - [x] ADDRESSED — cargo test -p reasonbraid-node
+                            --test worker_delivery
+                            guest_source_call_controller_retains_original_reservation_failure_without_retry
+                            -- --nocapture1c9b43/b53f7c exit=0/full:1pass,
+                            40filtered0.55s/1m31s compile; cargo fmt --all0410ab
+                            exit=0; raw/native target/source_attempt_2026-10-27/fact-1.
+                          - [x] NO REGRESSION — two actual Node cases add wrong-
+                            order/repeated fact, same phase/error/hold and no
+                            facts/events/metadata; children reaped. No added root
+                            debit/key/query/provider/VM, no private stopped/ready
+                            producer spoof. Positive source/canceled storage/late
+                            proof stay4.4. No broad manual unchanged suite.
+                          - [x] LOCKSTEP — canonical+INDEX/book/derived pages,
+                            MEMORY.md/CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/
+                            tree/frontier/index sync. Scoped original fact/owner
+                            contract promoted, no general lesson. README/product
+                            wire/SDK/schema/macros stable. Outer proof2 depends
+                            on actual VM execution/reply; native4.4/P1 clock/full
+                            CI/fresh API38.3/remote38.4 remain owned, no opt-in.
+                          Completion: REASONBRAID-REPAIR-0876; exact commit via Git.
+                        - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.3.2`
+                          Status: `pending`
+                          Priority: P1 before trusted source opt-in, after actual
+                            guest execution/reply4.3.4.4 supplies host observations.
+                          Goal: qualify original per-call facts and outer root
+                            uncertainty/known proof after actual source/VM cleanup,
+                            preserve first evidence/time/private clock/local root;
+                            no console outcome, copied receipt or snapshot ctor.
                   - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4`
                     Status: `pending`
                     Goal: original guest execution grant/broker response and
@@ -23089,7 +23150,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.3` | `pending` | Original stopped call facts and outer late-proof custody |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.4` | `pending` | Actual guest execution/grant/reply dependency before outer proof |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |

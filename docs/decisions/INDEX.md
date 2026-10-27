@@ -6,6 +6,7 @@ record must be listed below (the MEMORY-ARCH doctrine check enforces it). New re
 
 | Record | Type | One-line hook |
 | --- | --- | --- |
+| [2026-10-27 Retained original stopped call fact](2026-10-27_retained-original-stopped-call-fact.md) | original frozen fact; retained stopped owner | R0876 retains actual stopped evidence across storage await/cancellation and original error on failure; FactRecorded grants no known outer outcome or root settlement. |
 | [2026-10-27 Retained original completion and finish](2026-10-27_retained-original-completion-and-finish.md) | original receipt; retained finish/errors | R0875 collects original metadata and retains actual stopped/wait-error owner plus previous IO error; phases grant no accounting/cleanup authority. |
 | [2026-10-27 Contained grant clock and retained Dispatch](2026-10-27_contained-grant-clock-and-retained-dispatch.md) | original absolute time; retained producer | R0874 owns reproduced sampling/origin false refusals, uses one original cut and retains actual producer through marker await; positive source/native remains later. |
 | [2026-10-27 Retained original source setup and readiness](2026-10-27_retained-original-source-setup-and-readiness.md) | actual setup/process owners; no retries | R0873 keeps original input/preparation/process errors through fixed setup/readiness; wrong-order/repeated steps preserve custody and readiness stays data. |

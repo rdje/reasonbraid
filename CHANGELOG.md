@@ -1,6 +1,16 @@
 # CHANGELOG.md
 
 
+## 2026-10-27 — Original stopped fact retained across await (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.3.1`)
+
+R0876 records only actual stopped per-call evidence with no caller usage/receipt.
+Keep owner/frozen intent through storage await/cancel; preserve actual storage
+error and prior IO for explicit recovery. FactRecorded may be Unknown, no outer
+outcome/root settlement. Selected two-case Node control passes wrong-order/repeat,
+same error/hold, no facts/events and child reaping. Positive source/late proof
+remains later; actual VM execution/reply dependency is next. Macros stable.
+Details: docs/decisions/2026-10-27_retained-original-stopped-call-fact.md.
+
 ## 2026-10-27 — Retained original completion/finish (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.2.3.2`)
 
 R0875 collects original completion and explicitly finishes exact producer in the

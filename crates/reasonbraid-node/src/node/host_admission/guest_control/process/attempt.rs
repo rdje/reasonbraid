@@ -5,7 +5,9 @@ use crate::node::host_admission::control::{
     StoppedHostFixture,
 };
 mod completion;
+mod fact;
 mod grant;
+use crate::{HostBudgetError, HostCallFact};
 
 /// Read-only stage data, not a pending call, provider grant or cleanup proof.
 /// Reserving after an abandoned future is uncertain and cannot be retried.
@@ -30,6 +32,9 @@ pub enum GuestSourceCallPhase {
     CompletionFailed,
     Stopped,
     FinishFailed,
+    RecordingFact,
+    FactRecorded,
+    FactRecordFailed,
 }
 
 /// Exact original owners retained by this controller and transferable for
@@ -68,6 +73,19 @@ pub enum GuestSourceCallCustody<'turn> {
     },
     FinishFailed {
         error: Box<HostFixtureProcessError<'turn>>,
+        prior: Option<io::Error>,
+    },
+    RecordingFact {
+        owner: Box<StoppedHostFixture<'turn>>,
+        prior: Option<io::Error>,
+    },
+    FactRecorded {
+        owner: Box<StoppedHostFixture<'turn>>,
+        prior: Option<io::Error>,
+    },
+    FactRecordFailed {
+        error: HostBudgetError,
+        owner: Box<StoppedHostFixture<'turn>>,
         prior: Option<io::Error>,
     },
 }
@@ -109,6 +127,11 @@ impl<'turn> GuestSourceCall<'turn> {
             }
             GuestSourceCallCustody::Stopped { .. } => GuestSourceCallPhase::Stopped,
             GuestSourceCallCustody::FinishFailed { .. } => GuestSourceCallPhase::FinishFailed,
+            GuestSourceCallCustody::RecordingFact { .. } => GuestSourceCallPhase::RecordingFact,
+            GuestSourceCallCustody::FactRecorded { .. } => GuestSourceCallPhase::FactRecorded,
+            GuestSourceCallCustody::FactRecordFailed { .. } => {
+                GuestSourceCallPhase::FactRecordFailed
+            }
         }
     }
 
@@ -136,7 +159,10 @@ impl<'turn> GuestSourceCall<'turn> {
             | GuestSourceCallCustody::GrantFailed { owner, .. }
             | GuestSourceCallCustody::CompletionFailed { owner, .. }
             | GuestSourceCallCustody::ReadinessFailed { owner, .. } => owner.readiness(),
-            GuestSourceCallCustody::Stopped { owner, .. } => owner.readiness(),
+            GuestSourceCallCustody::Stopped { owner, .. }
+            | GuestSourceCallCustody::RecordingFact { owner, .. }
+            | GuestSourceCallCustody::FactRecorded { owner, .. }
+            | GuestSourceCallCustody::FactRecordFailed { owner, .. } => owner.readiness(),
             _ => None,
         }
     }
@@ -145,7 +171,19 @@ impl<'turn> GuestSourceCall<'turn> {
     pub fn completion(&self) -> Option<&HostFixtureCompletion> {
         match &self.custody {
             GuestSourceCallCustody::CompletionReceived(owner) => owner.completion(),
-            GuestSourceCallCustody::Stopped { owner, .. } => owner.completion(),
+            GuestSourceCallCustody::Stopped { owner, .. }
+            | GuestSourceCallCustody::RecordingFact { owner, .. }
+            | GuestSourceCallCustody::FactRecorded { owner, .. }
+            | GuestSourceCallCustody::FactRecordFailed { owner, .. } => owner.completion(),
+            _ => None,
+        }
+    }
+
+    /// Actual canonical per-call record, possibly Unknown; no root settlement,
+    /// known outcome or permission follows from a copied fact or phase.
+    pub fn recorded_fact(&self) -> Option<&HostCallFact> {
+        match &self.custody {
+            GuestSourceCallCustody::FactRecorded { owner, .. } => owner.resolved_fact(),
             _ => None,
         }
     }

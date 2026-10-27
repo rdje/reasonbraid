@@ -3534,6 +3534,31 @@ wait-fault and cross-process clock qualification remain native work before
 opt-in. Details:
 `docs/decisions/2026-10-27_retained-original-completion-and-finish.md`.
 
+### Record the original stopped per-call fact
+
+After actual producer finish, `call.record_fact().await` records only that
+original stopped owner. It accepts no caller usage, receipt, reason, timestamp
+or snapshot. The exact stopped owner and earlier io error remain in RecordingFact
+through storage waiting. Existing resolution freezes original evidence/time
+before I/O; cancellation can resume the same idempotent metadata intent.
+
+FactRecorded retains that original canonical fact. It can be Unknown: the phase
+does not establish known usage, outer success, cleanup, refund or root settlement.
+`recorded_fact()` borrows the actual record. Original root finalization still
+requires resolved inner lifecycles and trusted outer result/cleanup; actual VM
+proof remains a later dependency.
+
+A storage failure preserves HostBudgetError, actual stopped owner and previous
+io error in FactRecordFailed. Repeating it does no automatic retry or cause
+replacement. Use `into_custody()` to recover and inspect those exact objects;
+resume the existing original stopped metadata API when appropriate. No work,
+process or allowance is retried and no journal snapshot rebuilds a local owner.
+The selected two-case Node control passes wrong-order/repeated fact steps,
+unchanged phase/error/hold, no facts/events and both guest children reaped.
+Successful source facts, canceled storage and trusted outer proof remain pending
+actual VM/source qualification. Details:
+`docs/decisions/2026-10-27_retained-original-stopped-call-fact.md`.
+
 ### Source-bound producer preparation data
 
 The next fixed producer has a separate bounded `prepare_source_fixture` data

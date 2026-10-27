@@ -3102,6 +3102,41 @@ Node/native qualification follows. Serial ownership and actual execution/reply
 remain separately tracked. Details:
 `docs/decisions/2026-10-27_bounded-guest-call-notice-data.md`.
 
+### Original parent and terminal notice slot
+
+The protocol2 preparation flow now keeps one `GuestNoticeParent` as its sole
+parent reader. It retains the original anonymous channel, absolute root cut and
+cancellation Event through input cleanup, then joins before caller-owned channel
+closure. Its channel/cut/Event properties are read-only and it cannot be copied,
+serialized or reinitialized. It starts unarmed, so the preparation-only behavior
+remains EOF/expiry/extra-input cancellation without execution.
+
+An original call can arm one notice slot before publishing:
+
+```python
+parent.arm_notice(call)
+call.publish()
+# The owning controller waits for data/cancellation, retaining call and inputs.
+notice = parent.take_notice(call)
+```
+
+The slot requires the exact original Call, parent Event, bound channel, root cut
+and first sequence, with no previous arm or publication. One bounded frame uses
+the existing 1–4096-byte extent and a five-second partial-frame cut contained by
+root time. Parsed notice labels must match that exact call. A valid non-success
+notice cancels root work conservatively and becomes available once. It provides
+no provider-cleanup or budget fact and closes no call/input resource. No success
+advance or reset/retry is implemented; those require the separately protected
+response/execution path. Invalid state/input, malformed/foreign notice, partial
+EOF and expiry cancel, and the reader stops on terminal cancellation.
+
+Seven focused actual socket/FIFO/file/thread controls pass, including original
+identity/data/FD retention, before-send arm ordering, malformed/foreign/partial/
+expiry refusal and a reproduced cancelled-reader linger fixed before completion.
+The owning turn joins the reader; v1 and the fixture parent remain unchanged.
+No actual VM/provider/Node/native qualification follows. Details:
+`docs/decisions/2026-10-27_original-parent-and-terminal-call-notice-slot.md`.
+
 ### Strict private guest preparation frames
 
 The internal guest bootstrap library accepts one fixed preparation object:

@@ -11,7 +11,7 @@ from harness_guest_broker_inputs import GuestBrokerInputs
 import harness_private_store as store
 from harness_runtime_profile import _preparation_guard
 from harness_worker_control import MAX_FRAME_BYTES, MAX_WAIT_SECONDS, prepare_channel
-from harness_worker_parent import ParentWatch
+from harness_guest_notice_parent import GuestNoticeParent as ParentWatch
 
 
 def read_offer(channel, *, deadline):

@@ -20556,13 +20556,88 @@ silently promoted.
                                 exit=0; historical API cache not fresh qualification.
                               Completion: REASONBRAID-REPAIR-0848; exact commit via Git.
                             - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2`
-                              Status: `pending`
+                              Status: `in_progress`
                               Goal: original persistent parent cancellation and
                                 serial call notice slot, one bounded reader/frame
                                 and original Call identity, source/input lifetime.
                               Acceptance: split concrete state/lifecycle before
                                 code; execution/reply4 and successful admitted
                                 producer response remain separate prerequisites.
+                              Split2026-10-27: original parent/one terminal notice
+                                slot1; successful slot advance2 waits for original
+                                admitted response/execution4. No successful-frame
+                                placeholder, data status or clear/reset method.
+                              - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.1`
+                                Status: `done`
+                                Goal: persistent original parent Event/channel/
+                                  root cut, unarmed by default and one original
+                                  Call-identity non-success slot; one sole reader,
+                                  bounded partial frame and exact notice labels.
+                                Scope: arm before original Call publication only,
+                                  require original Event/channel/cut/sequence1;
+                                  accepted non-success cancels root conservatively,
+                                  one data take, no resource release/Node facts/
+                                  retry or sequence advance. Bind to current v2
+                                  preparation flow without accepting execution.
+                                Acceptance: one focused actual socket/FIFO/file/
+                                  thread bank, exact data and resource retention,
+                                  foreign/duplicate/state/partial/EOF/expiry
+                                  refusals, joined original reader; normal hooks
+                                  retain first failure. Preserve v1/fixture parent.
+                                - [x] ROOT CAUSE / REQUIREMENT —actual1dcd7169
+                                  notice data needs sole original channel/Event/
+                                  Call slot before consumption. Current source
+                                  lifetime closes inputs before joining parent;
+                                  no data label may release budget/resources.
+                                - [x] FIX —GuestNoticeParent exact arm-before-
+                                  publication identities/root cut/sequence1,
+                                  sole bounded reader and terminal conservative
+                                  cancel/one take, no reset/success advance.
+                                  Current v2 remains unarmed; actual357239 exit=0.
+                                - [x] ADDRESSED —python3 -B -m unittest discover -s
+                                  scripts/tests -p test_harness_guest_notice_parent.py
+                                  final357239 exit=0/full,7tests2.966s. Raw/results
+                                  target/guest_notice_parent_2026-10-27/final-1.
+                                  Actual sockets/FIFO/protected small files/reader
+                                  threads cover notice identity/FD retention,
+                                  wrong/late/duplicate arm, unarmed/hostile/foreign/
+                                  partial/extent/EOF/root expiry and prompt join.
+                                  Initial6pass704432; new terminal baselinece28bb
+                                  6pass/1fail showed cancel ignored by read loop,
+                                  fixed cancel loop condition before final7pass.
+                                - [x] NO REGRESSION —final357239 exit=0, all
+                                  original threads/FDs consumed in owning scopes,
+                                  no call/input close or budget/cleanup facts from
+                                  notice. V1/fixture parent unchanged; v2 still
+                                  unarmed/no auto execution/publication. No timeout
+                                  weakening or VM/provider/Node/native claims.
+                                  Normal SCRIPT-CONTROLS retains first failure.
+                                - [x] LOCKSTEP —book/canonical/INDEX, CHANGELOG.md,
+                                  DEV_NOTES.md/LIVE_STATUS.md/MEMORY.md/tree/
+                                  frontier/index/derived pages sync. README
+                                  commands/SDK/public wire/schema/macros stable;
+                                  scoped fact promoted, no general lesson. All
+                                  focused jobs consumed; composed lifetime3 next,
+                                  success advance2 remains actual response4-bound.
+                                Final pagesc25977/book0e0285/cacheeb8bbf/diffcfa906
+                                  exit=0; historical API cache not fresh qualification.
+                                First hook660109 exit1 only live-status runway:
+                                  head789B <p90839B. Own prescribed lossless
+                                  rotation here before apply/retry; preserve
+                                  permanent snapshot/Git retrieval, no threshold
+                                  or source/test changes or manual recheck.
+                                Public rotationd78c61 exit=0:48th,10 retired/
+                                  53 kept,46015B/head8985B >=8390 target. Permanent
+                                  snapshot and Git retrieval preserved by public
+                                  lossless operation; normal commit retry next.
+                                Completion: REASONBRAID-REPAIR-0849; exact commit via Git.
+                              - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2`
+                                Status: `pending`
+                                Goal: successful serial slot advance only through
+                                  original admitted producer/response ownership
+                                  under4, never notice labels. Dependency: actual
+                                  response/execution4; split before code. Other
+                                  actionable original Node/startup work continues.
                             - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.3`
                               Status: `pending`
                               Goal: compose original staged publication/typed
@@ -21526,7 +21601,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2` | `pending` | Split original persistent parent reader and serial notice slot |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.3` | `pending` | Split composed original publication and non-success notice lifetime |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -21948,6 +22023,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0849` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.1`): original parent/terminal notice slot, seven focused controls pass after reproduced reader-stop correction; exact commit via Git.
 
 - `REASONBRAID-REPAIR-0848` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.1`): bounded non-success notice codec, three Python controls/selected Rust actual cross-language control pass; exact commit via Git.
 

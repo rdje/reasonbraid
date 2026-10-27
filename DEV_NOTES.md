@@ -1,6 +1,17 @@
 # DEV_NOTES.md
 
 
+## 2026-10-27 — Original parent and terminal call notice slot (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.1`)
+
+R0849 retains original parent channel/cut/Event and one exact before-publication
+Call slot. Sole bounded reader validates notice labels, cancels conservatively
+and allows one data take with no resource/hold release or retry/success advance.
+Seven actual socket/FIFO/file/thread controls pass after reproduced cancelled-
+reader linger fix; every reader joined. V2 preparation remains unarmed, v1/fixture
+parent unchanged. No VM/Node/provider/native claim. Composed lifetime follows;
+public wire/SDK/macros stable. Details:
+docs/decisions/2026-10-27_original-parent-and-terminal-call-notice-slot.md.
+
 ## 2026-10-27 — Bounded guest call notice data (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.1`)
 
 R0848 adds bounded Rust protocol2 refused/unknown notice encoding and strict

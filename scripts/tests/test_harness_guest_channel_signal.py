@@ -5,7 +5,9 @@ import os
 from pathlib import Path
 import signal
 import sys
+import threading
 import unittest
+import warnings
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import harness_guest_channel as channel
@@ -29,11 +31,23 @@ def fifo_duplicates(owner, before):
 
 class ChannelSignalControls(unittest.TestCase):
     def test_actual_interrupt_before_duplicate_assignment_drains_original_fifo_copy(self):
-        for role in ('_fd', '_write_fd'):
+        for role in ('_file', '_fd', '_write_file', '_write_fd'):
             with self.subTest(role=role):
                 self.interrupt_at_assignment(role)
 
-    def interrupt_at_assignment(self, role):
+    def test_interrupt_delivered_to_another_thread_cannot_strand_a_fifo_copy(self):
+        finished = threading.Event()
+        thread = threading.Thread(target=finished.wait, name='fifo-signal-peer')
+        thread.start()
+        try:
+            for role in ('_file', '_fd', '_write_file', '_write_fd'):
+                with self.subTest(role=role):
+                    self.interrupt_at_assignment(role, signal_thread=thread.ident)
+        finally:
+            finished.set()
+            thread.join()
+
+    def interrupt_at_assignment(self, role, *, signal_thread=None):
         code = channel.GuestInferenceChannel.__init__.__code__
         stores = [instruction.offset for instruction in dis.get_instructions(code)
                   if instruction.opname == 'STORE_ATTR' and instruction.argval == role]
@@ -58,14 +72,24 @@ class ChannelSignalControls(unittest.TestCase):
                 if event == 'opcode' and frame.f_lasti == target:
                     reached.append(True)
                     sys.settrace(None)
-                    os.kill(os.getpid(), signal.SIGINT)
+                    if signal_thread is None:
+                        os.kill(os.getpid(), signal.SIGINT)
+                    else:
+                        signal.pthread_kill(signal_thread, signal.SIGINT)
+                        # Release the GIL so the selected native thread handles
+                        # SIGINT while the main thread's OS mask remains blocked.
+                        threading.Event().wait(0.05)
                 return trace
 
             leaked = []
             try:
                 sys.settrace(trace)
-                with self.assertRaises(KeyboardInterrupt):
-                    owner.prepare_inference_channel(4096)
+                with warnings.catch_warnings(record=True) as diagnostics:
+                    warnings.simplefilter('always', ResourceWarning)
+                    with self.assertRaises(KeyboardInterrupt):
+                        owner.prepare_inference_channel(4096)
+                self.assertTrue(all(item.category is ResourceWarning for item in diagnostics))
+                self.assertEqual(len(diagnostics), int(role in ('_file', '_write_file')))
                 leaked = fifo_duplicates(owner, before)
                 self.assertEqual(reached, [True])
                 self.assertEqual(leaked, [], 'untracked original FIFO duplicate after SIGINT')

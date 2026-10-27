@@ -22888,11 +22888,38 @@ silently promoted.
                           process exit. This leaf owns the fix before adding the
                           second FIFO role; retain native signal/custody controls.
                     - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4.4`
-                      Status: `pending`
+                      Status: `active`
                       Goal: wire explicit original execution grant into fixed
                         broker, run original VM with broker/source exchange,
                         propagate cancellation and join all original lifecycle
                         owners before input scopes close; no implicit CLI opt-in.
+                      - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4.4.1`
+                        Status: `done`
+                        Goal: retain original granted broker thread, exchange,
+                          reply/notice/errors and explicit stop/join before local
+                          cleanup; exact Inputs/Parent/source/reply binding, no
+                          VM start or copied execution permit. R0890 owns it.
+                        Defects fixed: cross-thread SIGINT bypassed the main
+                          native mask and leaked fd22 before tracking; native
+                          broker-thread creation could likewise outlive failed
+                          startup before acknowledgement. Actual discriminators,
+                          original failures and repairs are in the R0890 record.
+                        Documentation correction: FIFO data I/O uses held copies,
+                          but Session metadata checks open named FIFOs to compare
+                          shape/identity (harness_guest_vm.check_channel); correct
+                          the book's overbroad no-pathname-reopen statement here.
+                      - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4.4.2`
+                        Status: `pending`
+                        Goal: compose granted original VM execution with broker
+                          stop/join and actual pending-VM cleanup while all input
+                          scopes remain held; preserve every original cause.
+                      - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4.4.3`
+                        Status: `pending`
+                        Goal: wire retained coordinator into the fixed source
+                          broker, arming original execution before readiness and
+                          accepting only the explicit matching grant; no new CLI
+                          opt-in or implicit VM/provider start. Focused fixed-main
+                          refusal/cancellation controls; native positives stay4.4.
                     - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4.5`
                       Status: `pending`
                       Goal: bounded original host observations and stopped outer
@@ -23841,7 +23868,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.4.4` | `pending` | Fixed broker coordinator: explicit original execution grant, VM/exchange and joined lifecycle custody |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.4.4.2` | `pending` | Compose original VM execution with retained broker stop/join and pending-child cleanup before inputs close |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -24812,3 +24839,69 @@ silently promoted.
   book reflect the same library writer and remaining fixed-main/native limits.
   Generated review derives from this record; no repeated live-ledger entry,
   schema/SDK/contract-token change or qualification claim.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.3.4.4.4.1
+
+- Change record: 2026-10-27 | REASONBRAID-REPAIR-0890 | Retain the original granted broker thread and close signal gaps
+- Behavior: GuestBrokerTurn binds exact original Inputs/Parent, typed reply
+  reader and distinct borrowed source socket before starting anything. start()
+  consumes the parent's actual execution receipt once, then its tracked thread
+  retains the Call exchange before publication and composes response receipt
+  with original FIFO delivery. Exchange/reply/notice and all actual errors remain
+  on the owner. stop() cancels the original Event and drains socket directions
+  independently; join() preserves Call/input custody. Explicit local close first
+  confirms join, retains Call on uncertainty, and releases no outer inputs or
+  physical source socket. Startup serializes against close; standard SIGINT is
+  deferred through native acknowledgement, restored and replayed before stop/join.
+  Nonstandard Python signal handlers or non-main startup refuse. Unknown native
+  startup refuses join/local release rather than manufacturing stopped state.
+- Limits: This library starts no VM and activates no fixed main. Thread completion,
+  frame writes/EOF and terminal notices supply no original Node creator/admission,
+  cross-process source cleanup, usage, VM/goal outcome or settlement. The owning
+  caller must retain original scopes through actual source/VM cleanup. VM composition
+  follows at PEER-COLLAB.4.3.2.2.2.4.3.4.4.4.2, fixed startup at .4.3, native4.4
+  before opt-in; full CI/fresh API38.3/remote38.4 remain later.
+- Documentation: current
+- [x] **ROOT CAUSE** — actual SIGINT delivered to another live thread bypasses a
+  main-thread native mask for Python dispatch. New FIFO discriminator reproduced
+  an untracked fd22: native1, two tests/one failure, retained full output/status
+  target/script-controls-failures/failure-x1596_ey. The initial uncommitted broker
+  variant also returned failed startup with a native thread still waiting before
+  Thread.start acknowledgement: native1, same boundary discriminator under
+  target/script-controls-failures/failure-ebi0y4e3. Both are owned/fixed here.
+  FIFO copies now acquire into native FileIO objects through OS descriptor aliases
+  for still-held originals, so dropping an interrupted return value closes the FD.
+  This required OS namespace access targets the same repository-volume FIFO;
+  no project data/cache is moved off volume. Main-only masking was insufficient.
+- [x] **ADDRESSED** — check_script_controls.py --run
+  test_harness_guest_broker_turn.py passes native0, nine tests (5.055s), thirteen
+  consumed isolated broker children/four actual controlled source children.
+  Actual execution frames, original FIFO-derived Calls and eight-right source
+  adoption cover exact reply writing, malformed/terminal races, pending read
+  cancellation, close/start serialization, actual post-start error/SIGINT,
+  SIGINT delivered to the watcher before startup acknowledgement, signal-policy
+  refusal, join-error custody, and conservative unknown-start refusal. Known
+  Darwin half-stop behavior is covered by actual peer EOF after independent
+  direction stops. The unknown-start fixture provably never invokes native start
+  and does not forge/reset an owner flag. Original descriptors survive join and
+  local close until their outer owners finish. The initial fixture used the
+  wrong grant kind; failure-huc7uono retains native1/full output, corrected to the
+  existing execute_guest contract without weakening its parser.
+- [x] **NO REGRESSION** — focused test_harness_guest_channel_signal.py passes
+  native0, two tests (0.361s), eight actual signal boundaries: native-owner and
+  numeric assignment for both FIFO roles, delivered to main or another thread.
+  Census compares against still-held originals and drains only exact test-owned
+  matches even on the failing baseline. Expected native-owner ResourceWarnings
+  from interrupted return-value destruction are captured/asserted, with no leak.
+  Original channel controls pass native0, nine tests (0.436s), preserving frame,
+  close/reuse and pending-VM custody behavior with native handle close. FIFO reply
+  bank passes native0, five tests (6.590s), including actual backpressure and
+  partial cancellation. Final staged controls run afresh in normal hooks;
+  no broad manual unchanged suite or VM/provider qualification is claimed.
+- [x] **LOCKSTEP** — this record, MEMORY.md, task frontier/index and affected book
+  cover the same original broker lifecycle and native-owner repair. Corrected the
+  earlier overbroad no-pathname-reopen sentence: Session metadata checks do open
+  names, while data I/O uses held descriptor-derived copies. Generated review is
+  derived here, with no repeated live-ledger/decision record. No schema, SDK,
+  contract-token, qualification or implicit-CLI change.

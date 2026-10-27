@@ -3516,9 +3516,16 @@ The original Call and inputs must remain held through actual producer cleanup.
 Before execution the channel duplicates both held original FIFOs: request
 `inference.out` and response `inference.in`. Both copies are nonblocking and
 noninheritable, with original file identity and protected paths rechecked during
-I/O. Blockable signals remain masked across duplicate acquisition and tracking;
-the prior mask is restored before construction returns. No FIFO is reopened by
-pathname. Separate read/write locks allow a request reader to wait while the
+I/O. A native `FileIO` object acquires each copy through the operating system's
+descriptor alias for its still-held original FIFO. If Python interrupts before
+the object is assigned, its native owner closes the descriptor automatically;
+there is no untracked raw integer from `dup`. This also covers SIGINT delivered
+to another live thread, where masking main alone proved insufficient. The
+`/dev/fd` namespace is an OS dependency; alias targets are verified as the same
+project-owned FIFO on the repository volume, with no external project data.
+Session metadata checks also open named FIFOs to verify their shape and
+identity; those checks create no replacement data endpoint. Separate read/write
+locks allow a request reader to wait while the
 reply is written.
 
 One delivery attempt is claimed before work. It writes the existing
@@ -3542,6 +3549,52 @@ Native SIGINT at each duplicate assignment and actual descriptor reuse exercise
 custody. Runtime/image inputs remain simulated; no actual Node/provider/VM
 qualification is claimed. Evidence and ownership: `docs/tasks/PEER-COLLAB.md`,
 change record for `REASONBRAID-REPAIR-0889`.
+
+### Retained granted broker thread
+
+`GuestBrokerTurn(inputs, parent, source_bridge=bridge)` retains the exact
+original Inputs, sole parent watcher, typed reply reader and distinct borrowed
+source socket before starting work. Construction sends nothing and starts no
+thread. `start()` consumes the parent's actual matching execution receipt once;
+copied labels, availability flags and a repeated start cannot replace it.
+The parent must have armed that same Inputs before readiness and received the
+matching grant on its existing channel.
+
+The tracked thread constructs and retains its original Call exchange before
+publication, receives its bounded reply/terminal notice and writes an exact
+reply through the original FIFO owner. Its actual exchange, reply/notice and
+errors remain inspectable through `turn.exchange` and `turn.error`, including
+after thread completion. Construction/publication/response failure cancels the
+original Event and wakes I/O without closing Call or outer inputs.
+
+`stop()` requests cancellation and stops the borrowed source direction and FIFO
+copies. `join()` consumes the actual thread without releasing its exchange.
+Only explicit `close()` after caller-owned producer/VM cleanup closes the local
+exchange; it first stops and confirms the join. An unconfirmed join retains the
+Call even if the thread currently appears dead. Unknown native startup likewise
+refuses local cleanup until startup/join is confirmed. The source socket's
+physical owner, outer Inputs, parent watcher and source child remain with their
+original owners. No background thread or automatic resource close is inferred
+from a reply, terminal notice or EOF.
+
+Startup is serialized against close and requires main-thread execution with
+the fixed process's standard Python signal handlers. Standard SIGINT dispatch
+is briefly deferred through native thread startup acknowledgement, restored,
+then replayed as cancellation; the tracked thread is stopped/joined on that
+error. Other signal policies refuse before native thread creation. This avoids
+the reproduced case where SIGINT delivered to another thread interrupted main
+after native creation but before `Thread.start()` acknowledged it.
+
+Focused controls use actual source-rights adoption, a controlled source child,
+real execution-grant bytes, pipe replies and FIFO frames. They cover no-grant
+refusal, terminal/refused replies, outstanding request cancellation, actual
+start/error/SIGINT boundaries, concurrent close, and a join error preserving
+Call custody until a later confirmed join. Source children and broker threads
+are consumed before outer inputs close. Runtime/images and the Node peer remain
+controlled: this library starts no VM, proves no original Node creator/admission
+or provider usage, and activates no fixed main. VM composition and fixed-main
+wiring follow in their owning leaves. Evidence: `docs/tasks/PEER-COLLAB.md`,
+change record for `REASONBRAID-REPAIR-0890`.
 
 ### Original-call opened-input publication
 

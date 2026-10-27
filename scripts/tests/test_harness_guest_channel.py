@@ -50,8 +50,10 @@ class GuestChannelControls(unittest.TestCase):
             read_error, write_error = OSError('read close uncertain'), OSError('write close uncertain')
             closed = []
 
-            def ambiguous(fd):
-                native_close(fd)
+            def ambiguous(handle):
+                fd = handle.fileno()
+                handle.close()
+                self.assertTrue(handle.closed)
                 closed.append(fd)
                 if fd == read_fd:
                     raise read_error
@@ -60,13 +62,13 @@ class GuestChannelControls(unittest.TestCase):
                     raise write_error
 
             try:
-                with patch.object(os, 'close', side_effect=ambiguous):
+                with patch.object(channel, '_close_copy', side_effect=ambiguous):
                     with self.assertRaises(BaseExceptionGroup) as first:
                         reader.close()
                 self.assertEqual(first.exception.exceptions, (read_error, write_error))
                 self.assertEqual(closed, [read_fd, write_fd])
                 self.assertEqual((reader._fd, reader._write_fd), (-1, -1))
-                with patch.object(os, 'close', side_effect=AssertionError('numeric close retried')):
+                with patch.object(channel, '_close_copy', side_effect=AssertionError('numeric close retried')):
                     with self.assertRaises(BaseExceptionGroup):
                         reader.close()
                 self.assertTrue(os.path.samestat(os.fstat(write_fd), os.fstat(marker)))

@@ -3,13 +3,17 @@
 This owner starts no thread. The trusted caller retains the original session
 and joins its own broker threads; close waits for this owner's I/O to stop.
 """
+import io
 import os
-import signal
 import threading
 
 import harness_inference_broker as broker
 import harness_private_store as store
 from harness_runtime_profile import _preparation_guard
+
+
+def _close_copy(handle):
+    handle.close()
 
 
 class _Cancellation:
@@ -29,7 +33,8 @@ class GuestInferenceChannel:
     __slots__ = ('_lock', '_closed', '_fd', '_close_error', '_reader_thread',
                  '_session', '_profile', '_work', '_deadline', '_cancel',
                  '_maximum', '_cancellation', '_frames', '_write_lock',
-                 '_write_fd', '_write_close_error', '_writer_thread', '_responses')
+                 '_write_fd', '_write_close_error', '_writer_thread', '_responses',
+                 '_file', '_write_file')
 
     def __init__(self, session, max_request_bytes):
         if hasattr(self, '_lock'):
@@ -40,6 +45,7 @@ class GuestInferenceChannel:
         self._write_lock = threading.RLock()
         self._write_fd, self._write_close_error = -1, None
         self._writer_thread, self._responses = None, 0
+        self._file, self._write_file = None, None
         from harness_guest_session import GuestSession
         try:
             if (type(session) is not GuestSession or type(max_request_bytes) is not int
@@ -55,31 +61,20 @@ class GuestInferenceChannel:
                 self._cancellation = _Cancellation(self)
                 self._guard()
                 session.check()
-                # CPython may dispatch SIGINT after dup returns but before
-                # STORE_ATTR tracks its integer. Fence that window on the
-                # current thread, including when the parent watcher exists.
-                saved = signal.pthread_sigmask(signal.SIG_BLOCK,
-                    signal.valid_signals()-{signal.SIGKILL, signal.SIGSTOP})
-                failures = []
-                try:
-                    self._fd = os.dup(session._fifos['inference.out'])
-                    os.set_inheritable(self._fd, False)
-                    os.set_blocking(self._fd, False)
-                    self._write_fd = os.dup(session._fifos['inference.in'])
-                    os.set_inheritable(self._write_fd, False)
-                    os.set_blocking(self._write_fd, False)
-                    self._check_source()
-                    self._check_source(writing=True)
-                except BaseException as error:
-                    failures.append(error)
-                try:
-                    signal.pthread_sigmask(signal.SIG_SETMASK, saved)
-                except BaseException as error:
-                    failures.append(error)
-                if len(failures) == 1:
-                    raise failures[0]
-                if failures:
-                    raise BaseExceptionGroup('guest FIFO acquisition failures', failures)
+                # FileIO acquires into a native resource owner. If a Python
+                # signal interrupts before STORE_ATTR, the discarded object
+                # closes its FD; no raw dup integer can be stranded. /dev/fd
+                # aliases only these still-held original same-volume FIFOs.
+                self._file = io.FileIO('/dev/fd/'+str(session._fifos['inference.out']), 'r+')
+                self._fd = self._file.fileno()
+                os.set_inheritable(self._fd, False)
+                os.set_blocking(self._fd, False)
+                self._write_file = io.FileIO('/dev/fd/'+str(session._fifos['inference.in']), 'r+')
+                self._write_fd = self._write_file.fileno()
+                os.set_inheritable(self._write_fd, False)
+                os.set_blocking(self._write_fd, False)
+                self._check_source()
+                self._check_source(writing=True)
                 session._inference_channel = self
         except BaseException as error:
             try:
@@ -94,7 +89,9 @@ class GuestInferenceChannel:
     def _check_source(self, *, writing=False):
         with self._session._inference_lock:
             fd = self._write_fd if writing else self._fd
+            handle = self._write_file if writing else self._file
             if (self._session._closed or self._closed.is_set() or fd < 0
+                    or handle is None or handle.closed or handle.fileno() != fd
                     or self._session._profile is not self._profile
                     or self._session._work is not self._work
                     or self._session._deadline != self._deadline
@@ -168,13 +165,15 @@ class GuestInferenceChannel:
 
     def _close_fd(self, *, writing=False):
         name, error_name = ('_write_fd', '_write_close_error') if writing else ('_fd', '_close_error')
+        file_name = '_write_file' if writing else '_file'
         if getattr(self, error_name) is not None:
             raise store.Refused('guest FIFO descriptor cleanup unconfirmed') from None
-        fd = getattr(self, name)
-        if fd >= 0:
+        handle = getattr(self, file_name)
+        if handle is not None:
+            setattr(self, file_name, None)
             setattr(self, name, -1)  # never retry an ambiguously closed FD
             try:
-                os.close(fd)
+                _close_copy(handle)
             except BaseException as error:
                 setattr(self, error_name, error)
                 raise

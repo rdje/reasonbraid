@@ -165,6 +165,10 @@ impl<'turn> HostFixtureWorker<'turn> {
     pub fn config(&self) -> &HostFixtureConfig {
         &self.config
     }
+    /// Already received original data, not a grant, usage or cleanup fact.
+    pub fn readiness(&self) -> Option<&HostControlReady> {
+        self.ready.as_ref()
+    }
 
     fn start(&mut self) -> io::Result<()> {
         let remaining = self

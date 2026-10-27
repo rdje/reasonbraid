@@ -1,5 +1,6 @@
 //! Original call controller returned before any async reservation or launch.
 use super::*;
+use crate::node::host_admission::control::{HostControlReady, HostFixtureWorker};
 
 /// Read-only stage data, not a pending call, provider grant or cleanup proof.
 /// Reserving after an abandoned future is uncertain and cannot be retried.
@@ -10,6 +11,13 @@ pub enum GuestSourceCallPhase {
     Reserving,
     InputReady,
     ReservationFailed,
+    Transitioning,
+    Prepared,
+    PreparationFailed,
+    Running,
+    LaunchFailed,
+    Ready,
+    ReadinessFailed,
 }
 
 /// Exact original owners retained by this controller and transferable for
@@ -21,6 +29,16 @@ pub enum GuestSourceCallCustody<'turn> {
     Reserving(&'turn HostGuestWorker),
     Input(Box<GuestProducerInput<'turn>>),
     ReservationFailed(Box<GuestProducerReserveError<'turn>>),
+    Transitioning(&'turn HostGuestWorker),
+    Prepared(Box<PreparedGuestSourceFixture<'turn>>),
+    PreparationFailed(Box<GuestProducerInputError<'turn>>),
+    Running(Box<HostFixtureWorker<'turn>>),
+    LaunchFailed(Box<GuestSourceLaunchError<'turn>>),
+    Ready(Box<HostFixtureWorker<'turn>>),
+    ReadinessFailed {
+        error: io::Error,
+        owner: Box<HostFixtureWorker<'turn>>,
+    },
 }
 
 /// Retain the original worker and reservation state outside an awaited future.
@@ -42,6 +60,13 @@ impl<'turn> GuestSourceCall<'turn> {
             GuestSourceCallCustody::Reserving(_) => GuestSourceCallPhase::Reserving,
             GuestSourceCallCustody::Input(_) => GuestSourceCallPhase::InputReady,
             GuestSourceCallCustody::ReservationFailed(_) => GuestSourceCallPhase::ReservationFailed,
+            GuestSourceCallCustody::Transitioning(_) => GuestSourceCallPhase::Transitioning,
+            GuestSourceCallCustody::Prepared(_) => GuestSourceCallPhase::Prepared,
+            GuestSourceCallCustody::PreparationFailed(_) => GuestSourceCallPhase::PreparationFailed,
+            GuestSourceCallCustody::Running(_) => GuestSourceCallPhase::Running,
+            GuestSourceCallCustody::LaunchFailed(_) => GuestSourceCallPhase::LaunchFailed,
+            GuestSourceCallCustody::Ready(_) => GuestSourceCallPhase::Ready,
+            GuestSourceCallCustody::ReadinessFailed { .. } => GuestSourceCallPhase::ReadinessFailed,
         }
     }
 
@@ -54,6 +79,14 @@ impl<'turn> GuestSourceCall<'turn> {
     pub fn reservation_error(&self) -> Option<&GuestProducerReserveError<'turn>> {
         match &self.custody {
             GuestSourceCallCustody::ReservationFailed(error) => Some(error),
+            _ => None,
+        }
+    }
+
+    /// Original readiness data only; no repeated read or permission is created.
+    pub fn readiness(&self) -> Option<&HostControlReady> {
+        match &self.custody {
+            GuestSourceCallCustody::Ready(owner) => owner.readiness(),
             _ => None,
         }
     }
@@ -71,6 +104,68 @@ impl<'turn> GuestSourceCall<'turn> {
         self.custody = match worker.reserve_producer_input().await {
             Ok(input) => GuestSourceCallCustody::Input(Box::new(input)),
             Err(error) => GuestSourceCallCustody::ReservationFailed(Box::new(error)),
+        };
+        self.phase()
+    }
+
+    /// Consume only this controller's actual input into fixed preparation.
+    /// Wrong-order/repeated calls preserve custody and perform no setup retry.
+    pub fn prepare(&mut self) -> GuestSourceCallPhase {
+        if !matches!(&self.custody, GuestSourceCallCustody::Input(_)) {
+            return self.phase();
+        }
+        let prior = std::mem::replace(
+            &mut self.custody,
+            GuestSourceCallCustody::Transitioning(self.worker),
+        );
+        let GuestSourceCallCustody::Input(input) = prior else {
+            unreachable!("input checked without an intervening await")
+        };
+        self.custody = match (*input).prepare_fixture() {
+            Ok(prepared) => GuestSourceCallCustody::Prepared(Box::new(prepared)),
+            Err(error) => GuestSourceCallCustody::PreparationFailed(Box::new(error)),
+        };
+        self.phase()
+    }
+
+    /// Launch only the retained fixed preparation; accepts no command, FD,
+    /// labels or renewed deadline. Both pre-start and actual process failures
+    /// retain their original owners in LaunchFailed for explicit recovery.
+    pub fn launch(&mut self) -> GuestSourceCallPhase {
+        if !matches!(&self.custody, GuestSourceCallCustody::Prepared(_)) {
+            return self.phase();
+        }
+        let prior = std::mem::replace(
+            &mut self.custody,
+            GuestSourceCallCustody::Transitioning(self.worker),
+        );
+        let GuestSourceCallCustody::Prepared(prepared) = prior else {
+            unreachable!("preparation checked without an intervening await")
+        };
+        self.custody = match (*prepared).launch() {
+            Ok(owner) => GuestSourceCallCustody::Running(Box::new(owner)),
+            Err(error) => GuestSourceCallCustody::LaunchFailed(Box::new(error)),
+        };
+        self.phase()
+    }
+
+    /// Read readiness once under the original launch cut. This is blocking IO,
+    /// not an async temporary; caller retains the whole controller on its
+    /// blocking turn thread. Failure retains actual child/control/error custody.
+    pub fn receive_ready(&mut self) -> GuestSourceCallPhase {
+        if !matches!(&self.custody, GuestSourceCallCustody::Running(_)) {
+            return self.phase();
+        }
+        let prior = std::mem::replace(
+            &mut self.custody,
+            GuestSourceCallCustody::Transitioning(self.worker),
+        );
+        let GuestSourceCallCustody::Running(mut owner) = prior else {
+            unreachable!("running owner checked without an intervening await")
+        };
+        self.custody = match owner.receive_ready().map(|_| ()) {
+            Ok(()) => GuestSourceCallCustody::Ready(owner),
+            Err(error) => GuestSourceCallCustody::ReadinessFailed { error, owner },
         };
         self.phase()
     }

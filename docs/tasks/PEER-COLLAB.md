@@ -21921,10 +21921,64 @@ silently promoted.
                             retained, focused results unchanged.
                           Completion: REASONBRAID-REPAIR-0872; exact commit via Git.
                         - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.2.2`
-                          Status: `pending`
+                          Status: `done`
                           Goal: retain actual input/preparation/launch errors and
                             producer owner in the same source controller through
                             fixed preparation/readiness, no caller selectors.
+                          Scope before code2026-10-27: original controller and
+                            fixed launch/error binding a0b361, input/preparation
+                            396520, original HostFixtureWorker readiness9aedd0/
+                            R0869 and relevant current book. Sync setup moves
+                            exact owners, no async temporary or snapshot ctor.
+                            Wrong-order/repeated steps preserve state; failures
+                            retain actual input/preparation/process error owner.
+                            Readiness is original data, not grant/cleanup proof.
+                          Focused scope: selected actual controller Node cases
+                            cover inert/misordered/refused steps and no added
+                            hold/child. Positive source setup/readiness remains
+                            actual4.4 until broker emits original calls, no fake
+                            private ready/call state or broad manual suite.
+                          Verification setup issue owned before correction:
+                            edit a330fc exit=1 asserted a one-line assert! shape
+                            but rustfmt uses a multiline assert (022a69). No
+                            test write occurred; sourcefmt32cbc4 passed and
+                            fcb907 runs prior refusal case against changed code.
+                            Consume it as scoped type/regression evidence, then
+                            add wrong-order assertions and run changed case once.
+                          - [x] ROOT CAUSE — original input/launch/controller
+                            a0b361/396520, readinessR0869 and current book read.
+                            Preserve exact owners on setup errors, never recover
+                            from phase/snapshot. Patch setup assertion identified
+                            rustfmt shape022a69 before successful test insertion.
+                          - [x] FIX — actual Input→Prepared→Running→Ready,
+                            original typed preparation/launch/readiness failures,
+                            source-only no-argument steps and data readiness view.
+                            Wrong-order/repeats preserve custody; exceptional
+                            Transitioning retains original uncertainty, no retry.
+                          - [x] ADDRESSED — cargo test -p reasonbraid-node --test
+                            worker_delivery
+                            guest_source_call_controller_retains_original_reservation_failure_without_retry
+                            -- --nocapture fcb907/cc3339 exit=0 old case0.33s;
+                            corrected assertions d463bc/d950cb exit=0/full:
+                            1pass40filtered0.34s/40.59s compile. cargo fmt --all
+                            d3f05f exit=0; raw/native target/source_attempt_2026-10-27/
+                            setup-1/setup-2. No test input changed during a run.
+                          - [x] NO REGRESSION — actual source-premature/wrong-
+                            family Node cases, misordered/repeated setup before
+                            reserve/after refusal retain phase/error/hold and no
+                            readiness/extra producer, both children reaped.
+                            No key/query/provider/VM/report/refund; source positive
+                            setup/readiness branches unqualified until actual4.4.
+                            No private ready/call spoof or broad manual suite;
+                            first run scope distinguished from corrected test.
+                          - [x] LOCKSTEP — canonical+INDEX/book/derived pages,
+                            MEMORY.md/CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/
+                            tree/frontier/index sync. Scoped retained setup/data
+                            contract promoted, no general lesson. README/product
+                            wire/SDK/schema/macros stable. Running3/late proof/
+                            actual execution/native4.4/full CI/fresh API38.3/
+                            remote38.4 remain owned, no grant/cleanup from phases.
+                          Completion: REASONBRAID-REPAIR-0873; exact commit via Git.
                         - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.2.3`
                           Status: `pending`
                           Goal: keep actual running producer through marker
@@ -22872,7 +22926,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.2.2` | `pending` | Retain original source setup and fixed producer launch |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.2.3` | `pending` | Retain original running producer across marker/completion/finish |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |

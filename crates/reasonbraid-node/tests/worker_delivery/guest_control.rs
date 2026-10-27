@@ -50,6 +50,10 @@ async fn guest_source_call_controller_retains_original_reservation_failure_witho
             .unwrap();
         let mut attempt = worker.prepare_source_call();
         assert_eq!(attempt.phase(), GuestSourceCallPhase::NotStarted);
+        assert_eq!(attempt.prepare(), GuestSourceCallPhase::NotStarted);
+        assert_eq!(attempt.launch(), GuestSourceCallPhase::NotStarted);
+        assert_eq!(attempt.receive_ready(), GuestSourceCallPhase::NotStarted);
+        assert!(attempt.readiness().is_none());
         assert!(
             matches!(attempt.custody(),GuestSourceCallCustody::NotStarted(owner) if std::ptr::eq(*owner,&worker))
         );
@@ -67,6 +71,19 @@ async fn guest_source_call_controller_retains_original_reservation_failure_witho
             reasonbraid_node::GuestProducerReserveError::BeforeReserve(..)
         ));
         let original_error = error as *const _;
+        for _ in 0..2 {
+            assert_eq!(attempt.prepare(), GuestSourceCallPhase::ReservationFailed);
+            assert_eq!(attempt.launch(), GuestSourceCallPhase::ReservationFailed);
+            assert_eq!(
+                attempt.receive_ready(),
+                GuestSourceCallPhase::ReservationFailed
+            );
+            assert!(attempt.readiness().is_none());
+            assert_eq!(
+                attempt.reservation_error().unwrap() as *const _,
+                original_error
+            );
+        }
         assert_eq!(
             attempt.reserve().await,
             GuestSourceCallPhase::ReservationFailed

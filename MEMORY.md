@@ -3,7 +3,7 @@
 ## Current state (OVERWRITE this block each update — do not append)
 
 - latest_commit: derive on read with `git log -1 --oneline`.
-- active_work_unit: `PEER-COLLAB` → frontier `PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.2.2` (`pending`).
-- next_action: extend GuestSourceCall retained state through actual input.prepare_fixture, fixed preparation.launch and readiness; keep exact input/preparation/process error owners, no caller paths/FD/command/deadline. Read attempt.rs, typed source input/launch and HostFixtureWorker interfaces. Existing phase is data, into_custody transfers actual owners; repeats never reset/reserve again. Running fresh marker/grant/completion/finish is next sibling2.3, original late facts/root proof3, actual fixed broker VM execution/reply4.3.4.4 and complete source/native/fault4.4 remain later. Split if concrete dependencies require it.
-- in_flight_uncommitted: none after this completed R0872 commit; no verification running.
-- blockers: none for retained setup/launch; successful/suspended original source reservation and complete native4.4 remain later.
+- active_work_unit: `PEER-COLLAB` → frontier `PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.2.3` (`pending`).
+- next_action: extend GuestSourceCall through fresh actual marker/grant, completion collection and explicit exact-child finish. Keep actual HostFixtureWorker inside controller during grant await so canceled future retains dispatching/child state, no temporary owner loss. Derive grant cut from original producer/source time without caller selectors; late completion may collect data beyond spending time. Preserve actual IO/cleanup error and stopped owner for original resolution/late proof3. Read attempt.rs, HostFixtureWorker grant/completion/finish/private source cut and existing resolution contracts; split safe subunits before code if needed. Actual fixed broker VM execution/reply4.3.4.4 and complete positive/source/fault/native4.4 remain later.
+- in_flight_uncommitted: none after this completed R0873 commit; no verification running.
+- blockers: none for retained running lifecycle; successful original source setup/readiness and complete native4.4 remain later.

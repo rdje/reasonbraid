@@ -1,6 +1,16 @@
 # CHANGELOG.md
 
 
+## 2026-10-27 — Retained source setup/readiness (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.2.2`)
+
+R0873 extends original controller through fixed preparation/launch/readiness,
+retaining actual input/preparation/process errors and exact producer owner.
+Wrong-order/repeated steps preserve custody, no caller selectors or renewed time;
+readiness is original data only. Updated selected two-case Node control passes
+misordered steps/same error/hold and child reaping after a test-edit setup fix.
+Successful source paths remain later4.4; running stages follow. Macros stable.
+Details: docs/decisions/2026-10-27_retained-original-source-setup-and-readiness.md.
+
 ## 2026-10-27 — Retained source reservation controller (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.2.1`)
 
 R0872 returns an original source controller before async reservation. Preserve

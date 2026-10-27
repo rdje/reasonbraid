@@ -3439,9 +3439,40 @@ borrowed uncertainty when the journal or transport outcome is unresolved. One
 selected Node control passes premature/wrong-family refusal, unpolled future,
 original error/custody identity, repeated no-added-hold behavior and two reaped
 children. Successful/suspended reservation is not yet positively qualified while
-the broker remains preparation-only. Fixed setup/running/late-proof choreography
-follows separately. Details:
+the broker remains preparation-only. Fixed setup is implemented below;
+running/late-proof choreography follows separately. Details:
 `docs/decisions/2026-10-27_retained-original-source-reservation-controller.md`.
+
+### Retain fixed setup and readiness in the source controller
+
+The same original controller now keeps each setup owner:
+
+```rust,ignore
+let mut call = worker.prepare_source_call();
+call.reserve().await; // inspect the returned phase; it is data, not permission
+call.prepare();       // only actual retained input can advance
+call.launch();        // only actual fixed preparation can advance
+call.receive_ready(); // original finite launch cut; blocking turn thread
+```
+
+Each method returns the current phase. Wrong-order or repeated calls leave the
+actual state untouched and perform no setup retry. Preparation failure keeps the
+actual input/error; launch failure keeps whole preparation or actual process
+custody; readiness failure keeps the io error and exact producer owner. Borrow
+`custody()` to inspect them or consume `into_custody()` for explicit recovery.
+No copied phase, caller path/FD/command or renewed deadline can replace an owner.
+
+`readiness()` exposes already-received original metadata without another read.
+It creates no Dispatch/provider permission or cleanup/usage fact. Successful
+setup still requires a fresh original Node marker before any private grant;
+actual producer/guest cleanup and root resolution remain separate. If an
+exceptional interrupted synchronous transition leaves Transitioning, retain
+original uncertainty instead of retrying. The selected actual Node control passes
+wrong-order/repeated steps before reserve and after refusal, same error/hold,
+no readiness or extra work, and both guest children reaped. Successful original
+source setup/readiness remains unqualified until the broker-call/native path.
+Details:
+`docs/decisions/2026-10-27_retained-original-source-setup-and-readiness.md`.
 
 ### Source-bound producer preparation data
 

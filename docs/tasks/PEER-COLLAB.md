@@ -21484,10 +21484,71 @@ silently promoted.
                           native4.4/full CI/fresh API38.3 remain open.
                         Completion: REASONBRAID-REPAIR-0864; exact commit via Git.
                     - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.4`
-                      Status: `pending`
+                      Status: `in_progress`
                       Goal: reuse original protected fixed provider worker with
                         fresh Dispatch marker before exact transport, completion
                         after cleanup and original facts only. Split before code.
+                      Split before code: bounded source-producer prepare data1;
+                        fixed Python receipt/binding/grant/completion entrypoint2;
+                        Rust original input→fixed source preparation/error custody3;
+                        source producer launch/readiness/fresh Dispatch/completion4;
+                        original broker exchange source publication wiring5.
+                        Actual VM execution/reply lifecycle remains sibling4.4;
+                        positive/fault/native qualification remains activity4.4.
+                      - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.4.1`
+                        Status: `done`
+                        Goal: strict bounded protocol2 prepare_source_fixture
+                          data carrying existing fixed fixture config and exact
+                          guest call labels; scope/work agreement, no source/
+                          dispatch/cleanup authority and no legacy opt-in.
+                        - [x] ROOT CAUSE — existing fixture/guest-call pure data
+                          and protected worker contractsd58f3a/ef359b reviewed;
+                          separate strict nested frame needed, no legacy opt-in
+                          or descriptor selector/origin from copied labels.
+                        - [x] FIX — bounded exact wrapper, reuse nested schemas,
+                          scope/work/first-sequence agreement; frozen private repr
+                          data only, normalized refusal; no worker or grant route.
+                        - [x] ADDRESSED — python3 -B -m unittest discover -s
+                          scripts/tests -p test_harness_source_fixture_offer.py,
+                          34843f exit=0/full,2tests0.001s. Schema/scalars/bounds/
+                          duplicate/missing/extra/path/mismatch and legacy bank.
+                        - [x] NO REGRESSION — no existing code path changed;
+                          parser opens no protected input/channel/key, starts no
+                          query/process/VM/provider. No broad manual/repeated
+                          unchanged code check or false native-origin claim.
+                        - [x] LOCKSTEP — canonical+INDEX/book/derived pages,
+                          MEMORY.md/CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/
+                          tree/frontier/index sync. README/product wire/SDK/
+                          schema/macros stable. Scoped schema fact promoted,
+                          no general lesson. Fixed producer2/Rust3/grant4/
+                          exchange5/native4.4/full CI/fresh API38.3 open.
+                        Completion: REASONBRAID-REPAIR-0865; exact commit via Git.
+                      - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.4.2`
+                        Status: `pending`
+                        Goal: fixed isolated source producer receives source rights
+                          before watcher/query/exec, compares actual protected
+                          inputs before key/runtime preparation, reuses original
+                          dispatch gate and completion after all input cleanup;
+                          borrowed stdio1 wrapper detached on every exit.
+                      - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.4.3`
+                        Status: `pending`
+                        Goal: consume actual GuestProducerInput into fixed source
+                          preparation with no path/FD/command selectors; retain
+                          original pending/endpoint/worker/offer on every error,
+                          preserve original contained remaining source lifetime.
+                      - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.4.4`
+                        Status: `pending`
+                        Goal: fixed held source producer launch/control accepts
+                          only original opened-input binding and counts, retains
+                          exact child/source loan, fresh actual Node Dispatch
+                          before private grant and original completion/cleanup
+                          before accounting. Preserve existing fixture mode.
+                      - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.4.5`
+                        Status: `pending`
+                        Goal: publish original Call capsule through its fixed
+                          source bridge in original exchange between metadata
+                          publication and terminal wait; parent/call/Event/cut/
+                          source scopes retained, no arbitrary callback authority.
                     - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.5`
                       Status: `pending`
                       Goal: retain original uncertain per-call/root custody on
@@ -22429,7 +22490,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.4` | `pending` | Split fixed source-bound protected producer integration |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.4.2` | `pending` | Fixed source producer receipt/binding/cleanup entrypoint |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -22852,6 +22913,7 @@ silently promoted.
 
 ## Commit Log
 
+- `REASONBRAID-REPAIR-0865` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.4.1`): strict bounded source fixture preparation data; two focused schema/family controls pass, fixed receiver next; exact commit via Git.
 - `REASONBRAID-REPAIR-0864` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.3`): no-argument original fresh Node reserve/input factory; borrowed error-source lifetime corrected, same selected two controls pass; fixed producer next, exact commit via Git.
 - `REASONBRAID-REPAIR-0863` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.2.3`): actual pending/worker/endpoint custody under shared turn loan; focused endpoint and two-case original Node refusal controls pass, library parents complete within scope; fresh hold binding next, exact commit via Git.
 - `REASONBRAID-REPAIR-0862` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.2.2`): original Node source pair/explicit launch family; selected four-case Node control passes with original pending loan and exact child cleanup, producer handoff next; exact commit via Git.

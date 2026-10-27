@@ -1,6 +1,17 @@
 # DEV_NOTES.md
 
 
+## 2026-10-27 — Source fixture preparation data (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.4.1`)
+
+R0865 adds strict bounded protocol2 prepare_source_fixture data nesting the
+existing fixture configuration and original guest-call labels. Require exact
+scope/work agreement and first sequence; reject descriptor/extra fields and
+legacy selection. Frozen private-repr data carries no source/dispatch authority.
+Two focused controls pass success, schema/bounds/duplicate/scalar/mismatch and
+legacy-family refusal. No protected input, channel, query, child or producer is
+started. Fixed source receiver/producer startup follows; wire/SDK/macros stable.
+Details: docs/decisions/2026-10-27_source-fixture-preparation-data-contract.md.
+
 ## 2026-10-27 — Fresh original producer reservation (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.3`)
 
 R0864 adds no-argument reserve_producer_input: original received call/policy/cut,

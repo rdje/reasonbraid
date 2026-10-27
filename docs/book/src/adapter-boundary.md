@@ -3375,6 +3375,32 @@ positive fixed producer/VM/native qualification remain pending. The current
 fixed source broker continues to prepare only. Details:
 `docs/decisions/2026-10-27_fresh-original-producer-reservation-and-once-attempt.md`.
 
+### Source-bound producer preparation data
+
+The next fixed producer has a separate bounded `prepare_source_fixture` data
+contract. Its protocol2 wrapper contains the existing fixture configuration and
+the original guest-call labels. Scope and private work path must agree, the
+provider profile differs from work, and the sequence is1 for the current
+one-call policy. It carries no descriptor selector, command, key or model choice.
+For example, the parser returns two data views:
+
+```python
+prepared = parse_offer(source_preparation_payload)
+assert prepared.fixture.scope_id == prepared.call.scope_id
+assert prepared.fixture.work == prepared.call.work
+```
+
+The full JSON payload is1–4096 bytes, with strict duplicate/unknown-field,
+scalar, path, count, hash and lifetime checks inherited from both schemas. Legacy
+workers refuse the wrapper and the source parser refuses legacy preparation.
+The result is frozen private-repr data; a copy creates no resource or permission.
+
+Two focused data controls pass. The parser opens no protected input or channel
+and starts no query, worker or provider. Actual fixed receipt of original source
+handles, protected input matching and fresh Node Dispatch are still necessary.
+The fixed receiver/producer and Rust launch wiring follow separately. Details:
+`docs/decisions/2026-10-27_source-fixture-preparation-data-contract.md`.
+
 ### Retained original Node call reception
 
 `worker.receive_broker_call()` attempts one first-call receive on that original

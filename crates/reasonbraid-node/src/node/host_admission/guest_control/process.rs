@@ -18,9 +18,11 @@ use crate::node::host_admission::control::{
 };
 use crate::{ActiveHostTurn, HostBudgetScope};
 
+mod input;
 mod publish;
 mod receive;
 mod source_bridge;
+pub use input::{GuestProducerInput, GuestProducerInputError};
 mod stream;
 use source_bridge::GuestSourceBridge;
 use stream::read_piece as read_control_piece;
@@ -68,6 +70,7 @@ pub struct HostGuestWorker {
     prepared: Option<PreparedHostGuest>,
     controller: Option<UnixStream>,
     source_bridge: Option<GuestSourceBridge>,
+    producer_attempted: AtomicBool,
     control_open: AtomicBool,
     mode: GuestLaunch,
     work: Option<GuestWork>,
@@ -181,8 +184,9 @@ impl PreparedHostGuest {
 
     /// Launch only the explicitly held source-broker entrypoint. This Node
     /// creates the private source pair, transfers its publisher to fixed stdout
-    /// and retains its exact producer endpoint through direct child cleanup.
-    /// No rights receive, producer handoff, VM/provider or dispatch is enabled.
+    /// and retains its exact producer endpoint for the original fixed consumer.
+    /// An untransferred endpoint stays held through direct child cleanup. No
+    /// rights receive, VM/provider startup or dispatch is enabled by launch.
     pub async fn launch_source_broker(
         self,
         policy: HostGuestCallPolicy,
@@ -210,6 +214,7 @@ impl PreparedHostGuest {
             prepared: Some(self),
             controller,
             source_bridge: None,
+            producer_attempted: AtomicBool::new(false),
             control_open,
             mode,
             work: None,
@@ -446,8 +451,9 @@ impl HostGuestWorker {
                 }
             }
         }
-        // Keep the original other endpoint until direct cleanup succeeds. A
-        // wait error returns the original owner with this endpoint still held.
+        // Keep any still-held endpoint until direct cleanup succeeds. A moved
+        // endpoint belongs to its input owner; that loan must end before finish.
+        // A wait error retains the original owner and any untransferred endpoint.
         self.source_bridge.take();
         Ok(())
     }

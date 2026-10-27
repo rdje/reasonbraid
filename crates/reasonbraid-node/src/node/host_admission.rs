@@ -26,8 +26,9 @@ mod guest_control;
 #[cfg(unix)]
 pub use guest_control::{
     GuestCallNoticeKind, GuestCallOffer, GuestControlCreateError, GuestControlReady,
-    GuestTurnControl, GuestWorkerPrepareError, GuestWorkerSources, HostGuestCallPolicy,
-    HostGuestConfig, HostGuestProcessError, HostGuestWorker, PreparedHostGuest, StoppedHostGuest,
+    GuestProducerInput, GuestProducerInputError, GuestTurnControl, GuestWorkerPrepareError,
+    GuestWorkerSources, HostGuestCallPolicy, HostGuestConfig, HostGuestProcessError,
+    HostGuestWorker, PreparedHostGuest, StoppedHostGuest,
 };
 
 mod calls;

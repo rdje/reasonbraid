@@ -3261,7 +3261,8 @@ Six focused controls pass, including six real fixed CLI children, control-alias/
 pipe/family/flag refusal, actual source lifetime and injected main success/error
 ownership. They execute no VM/provider or source export. The new entrypoint
 still performs preparation only; it accepts no execution grant or call. Node endpoint creation/retention and held source-family selection are implemented
-below; original producer-end handoff remains separate work. Anonymous socket shape
+below; original producer-input custody is implemented below; successful fixed consumer
+startup remains separate work. Anonymous socket shape
 alone supplies no Node/peer origin. Details:
 `docs/decisions/2026-10-27_fixed-source-bridge-broker-bootstrap.md`.
 
@@ -3287,18 +3288,58 @@ marks its fixed bridge before watchers or runtime queries.
 Original policy, scope/control, installed interpreter, private environment and
 fresh startup checks remain held. Source mode uses the protocol2 broker codecs;
 it grants no call/VM/provider execution. Cancellation preserves the source bridge
-while shutting down control. Exclusive direct-child finish closes the retained
+while shutting down control. Exclusive direct-child finish closes any still-held
 producer endpoint after successful wait; wait failure retains it in the returned
-original owner. That endpoint's lifecycle proves no producer/descendant cleanup,
+original owner. A transferred endpoint belongs to its input owner, whose original
+worker loan must end before finish. That endpoint's lifecycle proves no producer/descendant cleanup,
 usage or budget release.
 
 One focused Node test passes four cases: an actual fixed missing-input child,
 three family mismatches and original pending-turn loan/cancellation custody.
-The child is reaped and the original turn returns without call/event/debit
-changes. This qualifies creation and refusal, with actual held descriptor flag
-checks; positive protected readiness, source export/adoption, original producer
-handoff and VM/provider/native qualification remain pending. Details:
+The child is reaped and the original turn returns without call facts, events
+or added root debit; the reservation itself creates a held call. This qualifies creation and refusal, with actual held descriptor flag
+checks; positive protected readiness, source export/adoption, successful original
+producer handoff and VM/provider/native qualification remain pending. Details:
 `docs/decisions/2026-10-27_original-node-source-bridge-and-launch-family.md`.
+
+### Original producer input retains the pending call
+
+The library can move the original producer endpoint into an opaque owner that
+also holds the actual pending Node call and borrows its original worker. Once
+actual execution supplies the original readiness and received broker call:
+
+```rust
+let pending = worker.turn().reserve_call(configured_maximum).await?;
+let input = worker.prepare_producer_input(pending)?;
+input.check()?; // original source/call/cut only; no Dispatch or spending permit
+```
+
+The pending call must belong to the exact same turn object and match the original
+configured maximum. Matching copied scope labels alone does not suffice. One
+handoff attempt is claimed before checks. A small mutex lets the endpoint move
+without taking mutable access to the whole worker while the call borrows it.
+The endpoint is never duplicated and no public raw-FD/command selector is offered.
+The input owner retains the exact original stored offer and validates its actual
+endpoint; consumed-slot markers alone prove no origin, cleanup or usage.
+
+A refusal returns an error containing the actual custody owner, preserving the
+pending call and any already moved endpoint. Original control is cancelled and
+conservative holds remain. Inspect `hold()`/`offer()` as data, or use the error's
+`into_parts()` and the owner's `into_pending()` to abandon the unlaunched input
+and recover the exact pending call. Abandonment closes its local endpoint and
+authorizes no retry/refund. Retain original worker/call/source owners until their
+actual consumer cleanup finishes; the worker's exclusive finish cannot run
+through this live loan.
+
+A standalone actual endpoint control and a selected two-case Node refusal
+control pass. They cover once movement/CLOEXEC/EOF, premature or foreign actual
+turns, repeated attempts, retained original pending ownership and shared control.
+Reservations create held calls; no call facts, events or extra root debit follow
+from these controls. The current fixed broker still performs preparation only,
+so successful Node-bound transfer after an actual broker call is not yet
+qualified. Original fresh hold binding, fixed producer startup, fresh Dispatch,
+positive VM/provider and native qualification remain separate work. Details:
+`docs/decisions/2026-10-27_original-producer-input-and-pending-call-custody.md`.
 
 ### Retained original Node call reception
 

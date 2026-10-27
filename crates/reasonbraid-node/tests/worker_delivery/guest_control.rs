@@ -4,6 +4,99 @@ use reasonbraid_node::{HostBudgetLimits, HostGuestCallPolicy, HostGuestConfig};
 use std::os::unix::fs::{MetadataExt, PermissionsExt};
 
 #[tokio::test]
+async fn guest_producer_input_refusal_retains_exact_pending_under_original_worker_loan() {
+    for foreign in [false, true] {
+        let stub = StubControlPlane::start().await;
+        let (fixture, node, local, active) = host_calls::active(&stub, "producer-input").await;
+        let original = active.scope().clone();
+        let sources = missing_guest_config(&fixture)
+            .prepare_source_broker_sources()
+            .unwrap();
+        let root = reasonbraid_core::repository_root().unwrap();
+        let profile = fixture.join("missing-input-provider.json");
+        assert!(!profile.exists());
+        let worker = active
+            .prepare_guest_control()
+            .unwrap()
+            .prepare_guest_worker(sources)
+            .unwrap()
+            .launch_source_broker(
+                HostGuestCallPolicy::new(
+                    profile.strip_prefix(&root).unwrap().to_str().unwrap(),
+                    23456,
+                    host_calls::one(),
+                    1000,
+                )
+                .unwrap(),
+                "target/private/certificate.pem".into(),
+                std::time::Instant::now() + Duration::from_secs(5),
+            )
+            .await
+            .unwrap();
+        let (_other_fixture, other_node, other_local, other) =
+            host_calls::active(&stub, "producer-input-foreign").await;
+        let pending = if foreign {
+            other.reserve_call(host_calls::one()).await.unwrap()
+        } else {
+            worker.turn().reserve_call(host_calls::one()).await.unwrap()
+        };
+        let held = pending.hold().clone();
+        // The real source broker is preparation-only. No original ready/call
+        // has arrived, so this must retain custody on refusal, not fake a token.
+        let (_, owner) = worker
+            .prepare_producer_input(pending)
+            .unwrap_err()
+            .into_parts();
+        worker.cancel_guest(); // shared operations remain legal during this loan
+        assert_eq!(owner.hold().call_id, held.call_id);
+        assert_eq!(owner.hold().scope_id, held.scope_id);
+        assert_eq!(owner.hold().maximum, held.maximum);
+        assert!(owner.offer().is_none());
+        assert!(owner.check().is_err());
+        let pending = owner.into_pending();
+        let (_, repeated) = worker
+            .prepare_producer_input(pending)
+            .unwrap_err()
+            .into_parts();
+        assert_eq!(repeated.hold().call_id, held.call_id);
+        assert_eq!(repeated.hold().scope_id, held.scope_id);
+        assert_eq!(repeated.hold().maximum, held.maximum);
+        let pending = repeated.into_pending();
+        let journal = if foreign {
+            other_node.journal()
+        } else {
+            node.journal()
+        };
+        assert!(journal
+            .host_call_facts(&pending.hold().call_id)
+            .await
+            .unwrap()
+            .is_empty());
+        drop(pending);
+        let stopped = worker.finish().unwrap();
+        assert!(stopped.was_started());
+        assert_eq!(stopped.exit_status().unwrap().code(), Some(1));
+        let returned = stopped.into_turn();
+        assert_eq!(returned.scope().scope_id, original.scope_id);
+        assert_eq!(returned.scope().attempt_id, original.attempt_id);
+        assert_eq!(returned.scope().binding, original.binding);
+        assert_eq!(returned.scope().deadline, original.deadline);
+        drop(returned);
+        drop(other);
+        assert_eq!(local.consumed().await, host_calls::parent());
+        assert_eq!(other_local.consumed().await, host_calls::parent());
+        assert!(node.journal().pending_events().await.unwrap().is_empty());
+        assert!(other_node
+            .journal()
+            .pending_events()
+            .await
+            .unwrap()
+            .is_empty());
+        assert!(stub.events().is_empty());
+    }
+}
+
+#[tokio::test]
 async fn bound_guest_source_broker_keeps_original_root_and_refuses_foreign_families() {
     for case in [
         "source",

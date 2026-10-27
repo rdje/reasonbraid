@@ -32,6 +32,19 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-27 — Original producer input and pending-call custody (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.2.3`)
+
+R0863 consumes actual PendingHostCall into an opaque input owner with its
+original worker loan. Require exact turn pointer, original ready/call and
+configured maximum; claim one handoff before checks, move producer endpoint
+under a small mutex and retain pending/endpoint in every error owner. No public
+FD/command/label constructor or dispatch. Standalone endpoint-once and selected
+two-case Node refusal controls pass; two real source children reaped, no facts/
+events/added root debit. Existing reservations remain held. Library bridge/input
+parents complete within scope; actual successful broker-call handoff/producer
+startup/native qualification remain later. Fresh original hold binding follows.
+Wire/SDK/macros stable. Details: docs/decisions/2026-10-27_original-producer-input-and-pending-call-custody.md.
+
 ## 2026-10-27 — Original Node source bridge and launch family (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.2.2`)
 
 R0862 explicitly holds/launches the fixed source-broker family. Original Node

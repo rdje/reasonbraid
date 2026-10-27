@@ -20994,11 +20994,16 @@ silently promoted.
                           cache retained, no fresh complete API qualification.
                         Completion: REASONBRAID-REPAIR-0855; exact commit via Git.
                       - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2`
-                        Status: `in_progress`
+                        Status: `done`
                         Goal: exact original staged input ownership before
                           fresh hold/producer binding; inspect published local
                           source contracts/platform APIs, split before code.
                           Copied labels/counts/hash are not opened-source proof.
+                        Completion R0856–0863: protected-source cleanup, capsule
+                          receipt/export/comparison and original Node bridge/input
+                          custody API complete within library scope. Actual fixed
+                          producer/call/VM/native qualification remains4/4.4;
+                          original fresh Node hold binding remains sibling3.
                         Split2026-10-27: original opened-input capsule/library1;
                           original Node-created dedicated input bridge2. Fixed
                           producer startup integration remains producer4; library
@@ -21288,12 +21293,16 @@ silently promoted.
                                   snapshot/Git retrieval retained by published tool.
                                 Completion: REASONBRAID-REPAIR-0860; exact commit via Git.
                         - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.2`
-                          Status: `in_progress`
+                          Status: `done`
                           Goal: original Node-created direct private input bridge
                             from original broker to fixed producer startup,
                             endpoint/call/scope/once custody and fixed source mode.
                             Node never treats labels/pins alone as input origin;
                             split after capsule1 and observed platform constraints.
+                          Completion R0861–0863: bounded Node/bridge/input library
+                            and focused controls complete; actual positive broker
+                            call/fixed producer/native integration remains4/4.4.
+                            No snapshot/data-derived origin or spending permit.
                           Split before code: fixed Python source-bridge bootstrap1;
                             Node pair/explicit source family and retention2;
                             original once producer-end handoff under turn loans3.
@@ -21388,11 +21397,51 @@ silently promoted.
                               headroom >=8,360B target; Git retrieval retained.
                             Completion: REASONBRAID-REPAIR-0862; exact commit via Git.
                           - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.2.3`
-                            Status: `pending`
+                            Status: `done`
                             Goal: original once producer-end handoff with original
                               call/scope and retained worker/turn loan, no supplied
                               fd/command/data-derived origin or mutable-turn loan
-                              conflict. Fixed producer startup remains producer4.
+                              conflict. Consume actual PendingHostCall, compare
+                              original turn pointer/policy maximum and retain
+                              pending/endpoint in returned owner on every refusal.
+                              Standalone endpoint control + selected original Node
+                              refusal/loan control; positive received-call handoff
+                              awaits actual execution4, no fabricated Node claim.
+                              Fixed producer startup remains producer4.
+                            - [x] ROOT CAUSE — original PendingHostCall.turn/hold
+                              and fixture/control/error contracts62cb53/e7f132/
+                              8db406/4a859e read. Moving original endpoint via
+                              mutable worker conflicts with live call loan;
+                              identity must be actual turn, not matching labels.
+                            - [x] FIX — actual pending/worker/endpoint owner,
+                              one precheck attempt, exact original pointer/policy/
+                              ready/call/cut guards and shared mutex take. Errors
+                              retain pending/any endpoint, no FD/command exposure,
+                              source absence proves no origin/cleanup/permission.
+                            - [x] ADDRESSED — cargo test -p reasonbraid-node --lib
+                              guest_source_bridge_moves_original_producer_once_and_keeps_endpoint_checks_local
+                              -- --nocapture and --test worker_delivery
+                              guest_producer_input_refusal_retains_exact_pending_under_original_worker_loan
+                              -- --nocapture,022e0d/8b7514 exit=0/full:1+1passed/
+                              0failed;compile45.15s+1m10s/test0.00s+0.36s. Actual
+                              pair once/flags/bytes/EOF plus two original Node
+                              premature/foreign-turn cases, exact pending custody.
+                            - [x] NO REGRESSION — shared control remains legal;
+                              two actual fixed missing-profile children reaped,
+                              both roots retain parent charge; no facts/events/
+                              key/query/VM/provider. cargo fmt014fef/d08bd7 exit=0.
+                              Holds are actually reserved; clarify prior ambiguous
+                              book no-call-changes to no facts/events/added root
+                              debit. No broad/repeated unchanged verification;
+                              positive Node handoff awaits actual ready/call4/4.4.
+                            - [x] LOCKSTEP — canonical+INDEX/book/derived pages,
+                              MEMORY.md/CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/
+                              tree/frontier/index sync. README/product wire/SDK/
+                              schema/macros stable. Scoped loan/once/custody fact
+                              promoted, no general lesson. Bridge/input parents
+                              complete as library scope; fresh hold3/producer4/
+                              native4.4/full CI/fresh API38.3 remain owned/open.
+                            Completion: REASONBRAID-REPAIR-0863; exact commit via Git.
                       - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.3`
                         Status: `pending`
                         Goal: original fresh Node hold bound to original staged
@@ -22344,7 +22393,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.2.3` | `pending` | Original once producer handoff under worker/turn loans |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.3` | `pending` | Split original fresh Node call hold binding |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -22767,6 +22816,7 @@ silently promoted.
 
 ## Commit Log
 
+- `REASONBRAID-REPAIR-0863` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.2.3`): actual pending/worker/endpoint custody under shared turn loan; focused endpoint and two-case original Node refusal controls pass, library parents complete within scope; fresh hold binding next, exact commit via Git.
 - `REASONBRAID-REPAIR-0862` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.2.2`): original Node source pair/explicit launch family; selected four-case Node control passes with original pending loan and exact child cleanup, producer handoff next; exact commit via Git.
 - `REASONBRAID-REPAIR-0861` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.2.1`): fixed source-bridge bootstrap/stdio ownership; six focused controls and six actual CLI children pass, original Node pair next; exact commit via Git.
 - `REASONBRAID-REPAIR-0860` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.1.2.2.3`): actual protected producer sources match before queries/key and later use; five focused controls pass, capsule library complete within scope; original Node bridge next, exact commit via Git.

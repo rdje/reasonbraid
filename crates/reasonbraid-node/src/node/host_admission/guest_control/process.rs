@@ -22,7 +22,10 @@ mod input;
 mod publish;
 mod receive;
 mod source_bridge;
-pub use input::{GuestProducerInput, GuestProducerInputError, GuestProducerReserveError};
+pub use input::{
+    GuestProducerInput, GuestProducerInputError, GuestProducerReserveError,
+    PreparedGuestSourceFixture,
+};
 mod stream;
 use source_bridge::GuestSourceBridge;
 use stream::read_piece as read_control_piece;

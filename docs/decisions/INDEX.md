@@ -6,6 +6,7 @@ record must be listed below (the MEMORY-ARCH doctrine check enforces it). New re
 
 | Record | Type | One-line hook |
 | --- | --- | --- |
+| [2026-10-27 Original input fixed source preparation](2026-10-27_original-input-fixed-source-preparation.md) | original input; absolute time | No-argument preparation retains original input, held fixed family/work and one absolute cut; recovery does not renew. |
 | [2026-10-27 Fixed source producer receipt and cleanup order](2026-10-27_fixed-source-producer-receipt-and-cleanup-order.md) | adopt before threads; completion after leases | R0866 reuses original protected dispatch loop with source leases outer to cleanup; seven source plus focused legacy/bridge controls pass, simulated issuer/runtime does not qualify actual Node/provider. |
 | [2026-10-27 Source fixture preparation data contract](2026-10-27_source-fixture-preparation-data-contract.md) | strict nested labels; data only | R0865 ties fixture and original guest-call scope/work in bounded versioned preparation; two focused controls pass, no descriptor selector or legacy opt-in/worker authority. |
 | [2026-10-27 Fresh original producer reservation and once attempt](2026-10-27_fresh-original-producer-reservation-and-once-attempt.md) | original no-argument fresh hold; retained custody | R0864 carries one private attempt through actual Node admission and existing input binding; two selected controls pass with unchanged held maxima on refusal; positive/fault execution remains later. |

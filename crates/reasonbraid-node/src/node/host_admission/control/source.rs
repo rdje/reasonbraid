@@ -8,6 +8,7 @@ use rustix::fs::{mkdirat, open, openat, statat, AtFlags, Mode, OFlags};
 use super::refused;
 
 pub(super) const SCRIPT: &str = "harness_fixture_worker.py";
+const SOURCE_FIXTURE_SCRIPT: &str = "harness_source_fixture_worker.py";
 pub(in crate::node::host_admission) const GUEST_SCRIPT: &str = "harness_guest_worker.py";
 pub(in crate::node::host_admission) const GUEST_BROKER_SCRIPT: &str =
     "harness_guest_broker_worker.py";
@@ -45,6 +46,7 @@ impl Stamp {
 #[derive(Clone, Copy)]
 enum FixedScript {
     Fixture,
+    SourceFixture,
     Guest,
     GuestBroker,
     GuestSourceBroker,
@@ -53,6 +55,7 @@ impl FixedScript {
     fn name(self) -> &'static str {
         match self {
             Self::Fixture => SCRIPT,
+            Self::SourceFixture => SOURCE_FIXTURE_SCRIPT,
             Self::Guest => GUEST_SCRIPT,
             Self::GuestBroker => GUEST_BROKER_SCRIPT,
             Self::GuestSourceBroker => GUEST_SOURCE_BROKER_SCRIPT,
@@ -135,14 +138,22 @@ impl WorkerSource {
     }
 }
 
-pub(super) struct WorkerFiles {
+pub(in crate::node::host_admission) struct WorkerFiles {
     source: WorkerSource,
     work: File,
     work_relative: String,
 }
 impl WorkerFiles {
     pub(super) fn open(work_relative: &str) -> io::Result<Self> {
-        let source = WorkerSource::open(FixedScript::Fixture)?;
+        Self::open_kind(work_relative, FixedScript::Fixture)
+    }
+
+    pub(in crate::node::host_admission) fn source_fixture(work_relative: &str) -> io::Result<Self> {
+        Self::open_kind(work_relative, FixedScript::SourceFixture)
+    }
+
+    fn open_kind(work_relative: &str, kind: FixedScript) -> io::Result<Self> {
+        let source = WorkerSource::open(kind)?;
         let device = source.root.metadata()?.dev();
         let work = walk(&source.root, work_relative, device, true)?;
         Ok(Self {
@@ -152,8 +163,8 @@ impl WorkerFiles {
         })
     }
 
-    pub(super) fn check(&self) -> io::Result<()> {
-        let current = Self::open(&self.work_relative)?;
+    pub(in crate::node::host_admission) fn check(&self) -> io::Result<()> {
+        let current = Self::open_kind(&self.work_relative, self.source.kind)?;
         self.source.check_against(&current.source)?;
         if !same_directory(&self.work.metadata()?, &current.work.metadata()?) {
             return Err(refused("original fixed worker source or work changed"));
@@ -284,6 +295,46 @@ mod tests {
     use std::fs;
     use std::io::Read;
     use std::os::unix::fs::{symlink, PermissionsExt};
+
+    #[test]
+    fn source_fixture_preparation_holds_fixed_family_and_original_private_work() {
+        let fixture = Fixture::create("source-fixture-tests", "work").unwrap();
+        fs::set_permissions(fixture.path(), fs::Permissions::from_mode(0o700)).unwrap();
+        let root = reasonbraid_core::repository_root().unwrap();
+        let relative = fixture
+            .path()
+            .strip_prefix(&root)
+            .unwrap()
+            .to_str()
+            .unwrap();
+        let source = WorkerFiles::source_fixture(relative).unwrap();
+        let legacy = WorkerFiles::open(relative).unwrap();
+        assert_eq!(source.source.script(), SOURCE_FIXTURE_SCRIPT);
+        assert_eq!(legacy.source.script(), SCRIPT);
+        source.check().unwrap();
+        legacy.check().unwrap();
+        assert!(source.source.check_against(&legacy.source).is_err());
+        assert!(legacy.source.check_against(&source.source).is_err());
+
+        let displaced = fixture.join("original-work");
+        fs::create_dir(&displaced).unwrap();
+        let work = fixture.join("work");
+        fs::create_dir(&work).unwrap();
+        fs::set_permissions(&work, fs::Permissions::from_mode(0o700)).unwrap();
+        let relative = work.strip_prefix(&root).unwrap().to_str().unwrap();
+        let held = WorkerFiles::source_fixture(relative).unwrap();
+        let original = displaced.join("work");
+        fs::rename(&work, &original).unwrap();
+        fs::create_dir(&work).unwrap();
+        fs::set_permissions(&work, fs::Permissions::from_mode(0o700)).unwrap();
+        assert!(
+            held.check().is_err(),
+            "equal name cannot replace original work"
+        );
+        fs::remove_dir(&work).unwrap();
+        symlink("original-work/work", &work).unwrap();
+        assert!(held.check().is_err());
+    }
 
     #[test]
     fn bound_guest_sources_keep_original_source_across_identical_replacement() {

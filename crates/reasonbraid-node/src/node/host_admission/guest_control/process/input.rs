@@ -5,6 +5,8 @@ use rustix::io::{fcntl_getfd, FdFlags};
 
 mod reserve;
 pub use reserve::GuestProducerReserveError;
+mod prepared;
+pub use prepared::PreparedGuestSourceFixture;
 
 // An actual once claim. Abandoning an async reservation cancels original
 // control while keeping root custody; its flag is never a spending permit.
@@ -29,6 +31,7 @@ pub struct GuestProducerInput<'turn> {
     pending: PendingHostCall<'turn>,
     endpoint: Option<UnixStream>,
     offer: Option<&'turn GuestCallOffer>,
+    fixture_attempted: bool,
 }
 impl std::fmt::Debug for GuestProducerInput<'_> {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -42,6 +45,7 @@ impl<'turn> GuestProducerInput<'turn> {
             pending,
             endpoint: None,
             offer: None,
+            fixture_attempted: false,
         }
     }
 

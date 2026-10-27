@@ -36,7 +36,10 @@ impl HostFixtureConfig {
             lifetime_ms,
         })
     }
-    pub(super) fn check_hold(&self, hold: &crate::HostCallHold) -> io::Result<()> {
+    pub(in crate::node::host_admission) fn check_hold(
+        &self,
+        hold: &crate::HostCallHold,
+    ) -> io::Result<()> {
         if Duration::from_millis(self.lifetime_ms)
             > Duration::from_secs(hold.maximum.dimensions().wall_clock_seconds.unwrap_or(0))
         {

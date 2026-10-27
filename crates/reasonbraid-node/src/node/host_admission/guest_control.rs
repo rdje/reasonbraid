@@ -22,7 +22,7 @@ mod clock;
 mod process;
 pub use process::{
     GuestProducerInput, GuestProducerInputError, GuestProducerReserveError, HostGuestProcessError,
-    HostGuestWorker, StoppedHostGuest,
+    HostGuestWorker, PreparedGuestSourceFixture, StoppedHostGuest,
 };
 
 fn guest_pair() -> io::Result<(UnixStream, UnixStream)> {

@@ -1,6 +1,16 @@
 # CHANGELOG.md
 
 
+## 2026-10-27 — Original input fixed source preparation (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.4.3.1`)
+
+R0867 adds no-argument prepare_fixture on actual GuestProducerInput. It keeps the
+whole original input, derives config from retained policy/call and holds fixed
+source/private work with one absolute contained cut. Claim before checks/opens;
+recovery retains the spent attempt. Two selected library controls and one Node
+control (premature/foreign original pending custody, two reaped children) pass.
+No positive original call/VM/provider qualification. Frame/control handoff follows;
+macro/wire/SDK/schema stable. Details: docs/decisions/2026-10-27_original-input-fixed-source-preparation.md.
+
 ## 2026-10-27 — Fixed source producer receipt/cleanup (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.4.2`)
 
 R0866 adds fixed isolated source producer startup: bounded prepare data and

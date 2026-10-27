@@ -21565,11 +21565,60 @@ silently promoted.
                           exchange5/actual4.4/full CI/fresh API38.3 remain open.
                         Completion: REASONBRAID-REPAIR-0866; exact commit via Git.
                       - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.4.3`
-                        Status: `pending`
+                        Status: `in progress`
                         Goal: consume actual GuestProducerInput into fixed source
                           preparation with no path/FD/command selectors; retain
                           original pending/endpoint/worker/offer on every error,
                           preserve original contained remaining source lifetime.
+                        Split before code2026-10-27: preparation can retain the
+                          whole original input until launch. Own held fixed source,
+                          one attempt and absolute time here before moving pending
+                          into a controller. Data frame/control handoff follows;
+                          actual positive Node call remains native4.4, no forged
+                          private ready/call state as a test shortcut.
+                        - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.4.3.1`
+                          Status: `done`
+                          Goal: no-argument original input preparation, fixed held
+                            source/work, host-derived config and absolute cut;
+                            errors retain same input, attempts never renew.
+                          - [x] ROOT CAUSE — scoped input/clock/policy/control/
+                            source/process346a1d/debd1d/b11765/fc08d0 and book
+                            read; retain whole input before controller handoff,
+                            static config must not renew original elapsed life.
+                          - [x] FIX — original input prepare_fixture no args,
+                            once before checks/opens, actual fixed family/work,
+                            host policy/call config and contained absolute cut;
+                            errors/into_input keep same owner/spent attempt.
+                          - [x] ADDRESSED — cargo test -p reasonbraid-node --lib
+                            source_fixture_preparation_ -- --nocapture:2pass,
+                            68filtered0.00s; selected --test worker_delivery
+                            guest_producer_input_refusal_retains_exact_pending_under_original_worker_loan
+                            -- --nocapture:1pass38filtered0.46s. Sequential
+                            wrapper24a5ee/41b2df exit=0/full; raw/result
+                            target/source_fixture_2026-10-27/library-1/node-1.
+                            cargo fmt --all b07ba4 exit=0. No broad manual gate.
+                          - [x] NO REGRESSION — same legacy source selection,
+                            actual held family/work replacement/symlink, floor/
+                            expiry and data checks; actual original/foreign
+                            pending custody, two exact children reaped, no call
+                            facts/events/key/query/provider. Positive original
+                            ready/call/preparation not qualified until broker
+                            execution/native4.4. Own diff436df4 reviewed.
+                          - [x] LOCKSTEP — canonical+INDEX/book/derived pages,
+                            MEMORY.md/CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/
+                            tree/frontier/index sync. Scoped source preparation
+                            contract promoted; no general lesson. README/product
+                            wire/SDK/schema/macros stable; frame/control3.2,
+                            launch4/exchange5/native4.4/full CI/fresh API38.3 open.
+                          Completion: REASONBRAID-REPAIR-0867; exact commit via Git.
+                        - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.4.3.2`
+                          Status: `pending`
+                          Goal: encode strict source preparation from retained
+                            original call/policy/hold, then move exact pending and
+                            source binding into fixed controller without losing
+                            any endpoint/owner on allocation/preparation error.
+                            Recompute remaining life from original absolute cut
+                            at send; no new deadline from a data snapshot.
                       - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.4.4`
                         Status: `pending`
                         Goal: fixed held source producer launch/control accepts
@@ -22524,7 +22573,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.4.3` | `pending` | Original Rust source fixture preparation and error custody |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.4.3.2` | `pending` | Original source frame and fixed controller handoff |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |

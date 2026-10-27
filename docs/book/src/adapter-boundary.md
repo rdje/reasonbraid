@@ -3434,6 +3434,40 @@ ordering; it is not actual Node marker, provider/VM, process-tree or native usag
 qualification. Original Rust preparation/launch and broker publication follow.
 Details: `docs/decisions/2026-10-27_fixed-source-producer-receipt-and-cleanup-order.md`.
 
+### Original input prepares a fixed source fixture
+
+The Rust preparation step accepts the original input itself and no caller
+configuration, paths, descriptors, command or replacement deadline:
+
+```rust,ignore
+let input = worker.reserve_producer_input().await?;
+let prepared = input.prepare_fixture()?;
+prepared.check()?;
+// This is held preparation only; fixed source launch follows separately.
+```
+
+`PreparedGuestSourceFixture` retains the whole original input, including the
+pending call, source endpoint and borrowed original worker/call. It holds the
+fixed source entrypoint and actual private work directory. Profile and port come
+from the retained host policy; work comes from the original call. Rechecks retain
+the source family, so the ordinary fixture path remains separate.
+
+The absolute cut is the earlier of original guest work time and the policy's
+call lifetime measured from preparation entry. Source opens consume that time.
+Remaining whole milliseconds round down; less than one millisecond refuses.
+`config()` exposes preparation data, not a renewed lifetime. Later send/launch
+must use the same absolute cut. Recovering `into_input()` or an error retains the
+same input and spent preparation attempt; it grants no retry or refund.
+
+The step reads no profile/key and starts no runtime, child, VM or provider. It
+creates no Dispatch/usage/cleanup fact. Two focused library controls pass time/data,
+actual held source/family/work replacement and symlink checks. One selected Node
+control passes premature and foreign-turn custody recovery, with two children
+reaped and no call facts/events. Actual positive Node preparation remains
+unqualified while the fixed broker is preparation-only. Frame/controller handoff,
+fixed source launch and actual native qualification follow separately. Details:
+`docs/decisions/2026-10-27_original-input-fixed-source-preparation.md`.
+
 ### Retained original Node call reception
 
 `worker.receive_broker_call()` attempts one first-call receive on that original

@@ -143,7 +143,19 @@ async fn guest_producer_input_refusal_retains_exact_pending_under_original_worke
         assert_eq!(owner.hold().maximum, held.maximum);
         assert!(owner.offer().is_none());
         assert!(owner.check().is_err());
+        // Preparation accepts no caller configuration and must not manufacture
+        // readiness/call authority from this retained refusal owner.
+        let (_, owner) = owner.prepare_fixture().unwrap_err().into_parts();
+        assert_eq!(owner.hold().call_id, held.call_id);
+        assert_eq!(owner.hold().scope_id, held.scope_id);
+        assert_eq!(owner.hold().maximum, held.maximum);
+        let (_, owner) = owner.prepare_fixture().unwrap_err().into_parts();
+        assert_eq!(owner.hold().call_id, held.call_id);
         let pending = owner.into_pending();
+        assert!(std::ptr::eq(
+            pending.turn(),
+            if foreign { &other } else { worker.turn() }
+        ));
         let (_, repeated) = worker
             .prepare_producer_input(pending)
             .unwrap_err()

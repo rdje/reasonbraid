@@ -32,6 +32,16 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-27 — Original input fixed source preparation (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.4.3.1`)
+
+R0867 adds no-argument prepare_fixture on actual GuestProducerInput. It keeps the
+whole original input, derives config from retained policy/call and holds fixed
+source/private work with one absolute contained cut. Claim before checks/opens;
+recovery retains the spent attempt. Two selected library controls and one Node
+control (premature/foreign original pending custody, two reaped children) pass.
+No positive original call/VM/provider qualification. Frame/control handoff follows;
+macro/wire/SDK/schema stable. Details: docs/decisions/2026-10-27_original-input-fixed-source-preparation.md.
+
 ## 2026-10-27 — Fixed source producer receipt/cleanup (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.4.2`)
 
 R0866 adds fixed isolated source producer startup: bounded prepare data and

@@ -199,7 +199,8 @@ class GuestInputReceiver(_PrivateOwner):
     caller retains physical close, including detaching borrowed stdio wrappers.
     Socket shape authenticates neither creator nor peer.
     """
-    __slots__ = ('_channel', '_cut', '_attempted', '_response_capsule')
+    __slots__ = ('_channel', '_cut', '_attempted', '_response_capsule',
+                 '_identity', '_response_attempted')
 
     def __init__(self, channel, *, deadline):
         if hasattr(self, '_channel'):
@@ -211,6 +212,14 @@ class GuestInputReceiver(_PrivateOwner):
         object.__setattr__(self, '_cut', min(deadline, time.monotonic()+5))
         object.__setattr__(self, '_attempted', False)
         object.__setattr__(self, '_response_capsule', None)
+        held = os.fstat(channel.fileno())
+        object.__setattr__(self, '_identity', (held.st_dev,held.st_ino))
+        object.__setattr__(self, '_response_attempted', False)
+
+    def prepare_response(self, session, result):
+        """Freeze one original protected response before input cleanup."""
+        from harness_guest_source_response import _prepare_response
+        return _prepare_response(self,session,result)
 
     def _wait(self, selector):
         while True:
@@ -331,10 +340,17 @@ class GuestInputReceiver(_PrivateOwner):
             raise
 
     def _shutdown(self):
-        try:
-            self._channel.shutdown(socket.SHUT_RDWR)
-        except OSError:
-            pass
+        # Darwin can reject SHUT_RDWR after SHUT_RD while leaving writes open.
+        # End each direction explicitly; an interrupted stop still drains both.
+        failures = []
+        for direction in (socket.SHUT_WR,socket.SHUT_RD):
+            try:
+                self._channel.shutdown(direction)
+            except OSError:
+                pass
+            except BaseException as error:
+                failures.append(error)
+        _raise_cleanup(failures)
 
     def __init_subclass__(cls, **kwargs):
         raise TypeError('input receiver cannot be extended')

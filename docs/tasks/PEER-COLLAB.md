@@ -22413,11 +22413,91 @@ silently promoted.
                             full CI/fresh API38.3/remote38.4 later, no opt-in.
                           Completion: REASONBRAID-REPAIR-0880; exact commit via Git.
                         - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.2`
-                          Status: `pending`
+                          Status: `done`
                           Goal: prepare once from original received capsule,
                             actual bound Session/CompletedResponse/request, then
                             bounded original bridge publication after protected
                             cleanup; retain all original causes, no key leakage.
+                          Scope before code: original receiver/half-close R0880,
+                            actual source loop/helper7dabe9/77e957 and source
+                            controls6a1705; bound Session/check/call and fixture
+                            helpers08fac3/272194/80ccab/8d7536, protected admitted
+                            bytesR0879. Capture original bridge identity before
+                            adoption; require exact received capsule, bound live
+                            Session, consumed actual Call and original completion.
+                          Protocol: length-prefixed bounded protocol2 metadata
+                            guest_source_response with original scope/sequence
+                            and response_bytes, then exact admitted SSE bytes and
+                            write EOF. No key/usage/outcome in response metadata.
+                            Prepare before cleanup, publish after Session/capsule
+                            cleanup and retain original causes; attempt sanitized
+                            Node completion independently even if response fails.
+                          Check: focused source-response owner controls plus
+                            existing fixed-source bank updated for actual response
+                            and cleanup ordering; runtimes/issuer/engine simulated,
+                            actual source/key/socket custody only, no Node/VM.
+                          Owned failure d1c840/cdf234 exit=1/full: publisher bank
+                            6tests18.612s with8 EOF timeouts on refusal/cancel/
+                            partial-send stop after explicit read-half shutdown;
+                            two success/replaced-FD controls pass. Raw/native
+                            target/guest_response_2026-10-27/publisher-1. The
+                            sequential source bank did not run. Root cause not
+                            yet established; diagnose actual shutdown/identity
+                            behavior before repair, preserve first receipts.
+                          Root confirmed ba3fd0 exit=0 native diagnostic:
+                            SHUT_RD→SHUT_RDWR returns Darwin ENOTCONN57 and
+                            peer remains unreadable; SHUT_RD→SHUT_WR succeeds
+                            and peer gets EOF, original fstat identity stable.
+                            target/guest_response_2026-10-27/stop-diagnostic-1.
+                            Repair original receiver stop with separate write/
+                            read shutdown attempts, drain interruptions, and
+                            fixed-source finally uses same stop after adoption.
+                            Native receiver/fault bank is an affected focused
+                            check, no unrelated broad suite.
+                          Fixed publisher/receiver run db1960/31efe5: actual
+                            publisher6tests2.667s exit=0 and affected receiver
+                            8tests0.127s exit=0; source bank8tests2.274s exit=1,
+                            one error/one failure from new unbound mock callback
+                            (TypeError missing control). Full first source receipt
+                            source-worker-1 retained. Use autospec for actual
+                            method binding; production path unchanged, rerun only
+                            affected source bank after that test correction.
+                          - [x] ROOT CAUSE — original receiver/source/helper/
+                            Session/Call/completion and controls6a1705/08fac3/
+                            272194/80ccab/8d7536 read; first failures and actual
+                            Darwin native root diagnostic recorded above. No
+                            guessed EOF cause or discarded first receipt.
+                          - [x] FIX — original receiver/Session/completion factory
+                            and once bounded source body publication after
+                            protected cleanup. Separate Node counts attempted
+                            after response error; all original causes retained.
+                            Bridge identity guards reused descriptors; directional
+                            stop fixes measured Darwin half-close EOF defect.
+                          - [x] ADDRESSED — python3 -B -m unittest discover -s
+                            scripts/tests -p test_harness_guest_source_response.py
+                            -v db1960/31efe5 exit=0:6tests2.667s; same command
+                            test_harness_guest_input_capsule.py exit=0:8tests0.127s;
+                            test_harness_source_fixture_worker.py666fbe/130c06
+                            exit=0:8tests2.344s. Raw/native
+                            target/guest_response_2026-10-27/publisher-2/
+                            adoption-stop-1/source-worker-2; first failures and
+                            native stop-diagnostic-1 retained above.
+                          - [x] NO REGRESSION — actual protected source/key/socket
+                            body/cleanup/once/cancel/partial/error/reused-FD controls,
+                            both adoption modes/all32 refusal subcases and six
+                            actual CLI children pass; original parent joined,
+                            pending source cleanup stays before leases unwind.
+                            Runtime/issuer/engine simulated, no positive actual
+                            Node/provider/VM/native claim. Test-only autospec
+                            correction reruns source bank only; no broad suite.
+                          - [x] LOCKSTEP — canonical+INDEX/book/derived pages,
+                            MEMORY.md/CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/
+                            tree/frontier/index sync. Original response/platform
+                            stop/custody facts promoted, no extra general policy.
+                            README/product wire/SDK/schema/macros stable; exact
+                            broker receipt next, native/P1 clock4.4/full CI/fresh
+                            API38.3/remote38.4 later, no trusted opt-in.
+                          Completion: REASONBRAID-REPAIR-0881; exact commit via Git.
                         - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3`
                           Status: `pending`
                           Goal: bounded response receipt on exact original
@@ -23380,7 +23460,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.2` | `pending` | Original protected source response publisher |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3` | `pending` | Exact original Call response receipt |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |

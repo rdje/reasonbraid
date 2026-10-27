@@ -100,15 +100,21 @@ def run_worker(channel):
             channel.close()
 
 
-def _run_prepared_worker(channel, offer, *, started, input_capsule=None, call_offer=None):
+def _run_prepared_worker(channel, offer, *, started, input_capsule=None, call_offer=None,
+                         response_source=None):
     """One original session/dispatch/completion loop; exact source leases optional.
 
     Source bootstrap receives rights before calling this helper. Keep source
     leases outer to protected Session cleanup, and keep the parent reader alive
     through both cleanup and completion publication. No caller callback is used.
     """
-    watcher = control = completion = None
+    watcher = control = completion = response = None
     try:
+        if response_source is not None:
+            from harness_guest_input_capsule import GuestInputReceiver
+            if (type(response_source) is not GuestInputReceiver or input_capsule is None
+                    or response_source._response_capsule is not input_capsule):
+                raise store.Refused('original response-capable source receiver required')
         deadline = started + offer.lifetime_ms/1000
         ready_deadline = min(deadline, started+5)
         with ExitStack() as inputs:
@@ -146,12 +152,29 @@ def _run_prepared_worker(channel, offer, *, started, input_capsule=None, call_of
                     session.check()
                     completion = WorkerCompletion(result, session.request, offer.scope_id, offer.call_id,
                                                   lifetime=deadline, cancel=watcher.cancel)
+                    if response_source is not None:
+                        response = response_source.prepare_response(session,result)
                     break
             else:
                 return 'deadline'
         # Publish only after session inputs and any source leases have closed.
         # The sole parent watcher stays alive through cleanup and this write.
-        completion.send(channel, deadline=min(deadline, time.monotonic()+5))
+        failures = []
+        if response is not None:
+            try:
+                response.send()
+            except BaseException as error:
+                failures.append(error)
+        # A separate original Node channel may still collect admitted counts
+        # after response delivery fails. Never overwrite that original cause.
+        try:
+            completion.send(channel, deadline=min(deadline, time.monotonic()+5))
+        except BaseException as error:
+            failures.append(error)
+        if len(failures) == 1:
+            raise failures[0]
+        if failures:
+            raise BaseExceptionGroup('source response and completion publication failed',failures)
         return 'provider_completed'
     finally:
         try:

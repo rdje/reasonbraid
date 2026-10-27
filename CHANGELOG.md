@@ -1,6 +1,17 @@
 # CHANGELOG.md
 
 
+## 2026-10-27 — Original protected source response (`PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.2`)
+
+R0881 publishes exact admitted response bytes on the original bridge after
+Session/capsule cleanup; Node counts stay separate and both failure causes
+survive. Native diagnostic reproduces/fixes Darwin SHUT_RDWR after read-half
+shutdown leaving writes open; separate directional stop retains all drains.
+Six publisher/eight receiver/eight source controls pass after a test mock-binding
+correction. Actual source/key/socket and six CLI children, simulated runtime/
+issuer/engine; no positive Node/provider/VM claim. Broker receipt is next.
+Details: docs/decisions/2026-10-27_original-protected-source-response-publication.md.
+
 ## 2026-10-27 — Response-capable original source adoption (`PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.1`)
 
 R0880 adds explicit receive_for_response on the same original startup receiver:

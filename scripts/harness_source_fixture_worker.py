@@ -21,7 +21,7 @@ def run_worker(channel, bridge):
     actual input matching and fresh Node Dispatch remain separate prerequisites.
     Caller closes the bridge physically and detaches a borrowed stdio wrapper.
     """
-    capsule = None
+    capsule = receiver = None
     try:
         started = time.monotonic()
         prepare_bridge(channel, bridge)
@@ -34,12 +34,13 @@ def run_worker(channel, bridge):
         deadline = started+offer.fixture.lifetime_ms/1000
         ready_cut = min(ready_cut, deadline)
         guard(ready_cut, None)
-        capsule = GuestInputReceiver(bridge, deadline=ready_cut).receive()
+        receiver = GuestInputReceiver(bridge, deadline=ready_cut)
+        capsule = receiver.receive_for_response()
         if capsule.scope_id != offer.call.scope_id or capsule.sequence != offer.call.sequence:
             raise store.Refused('original received source labels required')
         guard(ready_cut, None)
         return fixture._run_prepared_worker(channel, offer.fixture, started=started,
-            input_capsule=capsule, call_offer=offer.call)
+            input_capsule=capsule, call_offer=offer.call, response_source=receiver)
     finally:
         try:
             if capsule is not None:
@@ -50,10 +51,14 @@ def run_worker(channel, bridge):
                     channel.close()
             finally:
                 if type(bridge) is socket.socket:
-                    try:
-                        bridge.shutdown(socket.SHUT_RDWR)
-                    except OSError:
-                        pass
+                    if receiver is not None:
+                        receiver._shutdown()
+                    else:
+                        for direction in (socket.SHUT_WR,socket.SHUT_RD):
+                            try:
+                                bridge.shutdown(direction)
+                            except OSError:
+                                pass
 
 
 def main():

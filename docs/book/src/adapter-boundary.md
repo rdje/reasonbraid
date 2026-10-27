@@ -3246,8 +3246,9 @@ This shares the same once flag, main-thread startup requirement, original cut,
 rights validation and failure drain as `receive()`. Successful explicit adoption
 shuts only the read direction and privately retains the exact returned capsule.
 It supplies no response body, sender, Node origin or provider permission. Calling
-either receive method again refuses without reset. The fixed producer CLI still
-uses legacy `receive()`; no response or VM wiring changes by default.
+either receive method again refuses without reset. The fixed source producer
+now uses this explicit mode for protected response publication below. The fixed
+broker remains preparation-only; actual VM coordination is still separate.
 
 If final half-shutdown fails or is interrupted, adoption fails and every actual
 received descriptor is drained before the error returns. Partial capsule custody
@@ -3260,6 +3261,58 @@ exact capsule custody, mixed-method repeats and injected final-shutdown failures
 are covered with actual descriptors. Controlled reply bytes are only a transport
 check; no protected provider response, Node/key/runtime/VM is qualified. Details:
 `docs/decisions/2026-10-27_response-capable-original-source-adoption.md`.
+
+### Original protected source response publication
+
+The fixed source producer now prepares one response owner from its exact original
+receiver, live bound producer Session and original completed result:
+
+```python
+response = receiver.prepare_response(session, result)
+# The fixed owner finishes Session and adopted-capsule cleanup first.
+response.send()  # original borrowed bridge, no caller bytes/FD/deadline
+```
+
+The factory requires the actual received capsule bound to the Session, its
+consumed original Call and completed response for its exact validated request.
+It rechecks protected inputs and original bridge identity. The returned owner
+keeps bounded immutable bytes and the original Event/cut/receiver; it retains no
+Session, key lease or stream. There is no public constructor, copy or serializer.
+The fixed entrypoint receives sources before threads, prepares this owner before
+cleanup, then sends only after Session and capsule cleanup. Original parent
+watching continues through both publications. A standalone send supplies no
+cleanup proof; the fixed caller owns that lifecycle.
+
+The bridge carries a four-byte bounded metadata length, this strict object, the
+specified number of admitted SSE bytes, then write EOF:
+
+```json
+{"protocol":2,"kind":"guest_source_response","scope_id":"original-scope","sequence":1,"response_bytes":512}
+```
+
+Metadata is limited to 1–4096 bytes; response body stays within the existing
+one-megabyte bound. The extent here is illustrative, and the actual sender derives
+it from the original bytes. It carries no usage, new lifetime or outer outcome.
+The next original broker receiver must bind this data to its actual Call/channel;
+matching labels alone authenticate no creator. Each send claims once, uses the
+original Event/time with at most five seconds for I/O, and checks the original
+bridge. Failure cannot retry, close the borrowed descriptor or shut down an
+unrelated socket replacing its descriptor.
+
+The separate Node completion frame still carries sanitized counts only. If
+response sending fails, the fixed producer still attempts that count frame. One
+failure preserves its original object; two preserve both in order. Neither send
+proves peer consumption, known usage, VM completion or a completed goal.
+
+A native failure exposed a macOS detail: after read-half shutdown, `SHUT_RDWR`
+returned “not connected” without ending the write direction. The repaired stop
+attempts each direction separately, retaining interruption causes and all rights
+drains. Six publisher, eight affected receiver and eight fixed-source controls
+pass, including actual post-cleanup body transport, count/error separation,
+descriptor replacement and six reaped CLI startup/refusal children. Runtime,
+issuer and engine evidence for library success is simulated. No positive actual
+Node/provider/VM/native lifecycle is qualified. Details and first failed receipts:
+`docs/decisions/2026-10-27_original-protected-source-response-publication.md`.
 
 ### Original-call opened-input publication
 

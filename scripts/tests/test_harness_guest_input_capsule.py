@@ -137,7 +137,8 @@ class GuestInputCapsuleControls(unittest.TestCase):
                     with self.assertRaises(failure) as caught:
                         (receiver.receive_for_response if response else receiver.receive)()
                 self.assertIs(caught.exception,original)
-                self.assertEqual(calls,[socket.SHUT_RD if response else socket.SHUT_RDWR,socket.SHUT_RDWR])
+                self.assertEqual(calls,([socket.SHUT_RD] if response else [socket.SHUT_WR,socket.SHUT_RD])
+                                 +[socket.SHUT_WR,socket.SHUT_RD])
                 self.assertEqual(len(received),8)
                 self.assert_closed(received)
                 self.assertIsNone(receiver._response_capsule)

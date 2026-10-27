@@ -16,6 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import harness_source_fixture_worker as worker
 import harness_fixture_worker as base
 from harness_guest_input_sender import GuestInputSender
+from harness_guest_source_response import GuestSourceResponse
 import harness_monitored_worker as monitor
 import harness_private_store as store
 import harness_provider_fixture as transport
@@ -65,7 +66,8 @@ class SourceFixtureWorkerControls(unittest.TestCase):
             send(parent, message(call, inputs)); parent.settimeout(2)
             native_watch, native_announce = base.ParentWatch, base.FixtureWorkerControl.announce
             native_close, native_send = base.FixtureWorkerSession.close, base.WorkerCompletion.send
-            order = []; sessions = []; dispatched = []
+            native_response = GuestSourceResponse.send
+            order = []; sessions = []; dispatched = []; bodies = []
             with observe_rights() as (received, _):
                 def watch(*args, **kwargs):
                     self.assertEqual(len(received), 8)
@@ -82,7 +84,9 @@ class SourceFixtureWorkerControls(unittest.TestCase):
                     self.assertEqual(lease.reads, 1)  # actual local synthetic key
                     self.assertEqual(port, 12345)
                     dispatched.append(lease)
-                    return completed_result(lease)
+                    result = completed_result(lease)
+                    bodies.append(result[0].response_body_for(lease.request))
+                    return result
                 def close(session):
                     for fd in received: os.fstat(fd)
                     native_close(session); sessions.append(session)
@@ -93,15 +97,28 @@ class SourceFixtureWorkerControls(unittest.TestCase):
                     self.assertTrue(sessions[-1]._closed)
                     order.append('leases-cleaned-before-completion')
                     return native_send(completion, control, deadline=deadline)
+                def publish_response(response):
+                    self.assert_closed(received)
+                    self.assertTrue(sessions[-1]._closed)
+                    order.append('leases-cleaned-before-response')
+                    return native_response(response)
                 with patch.object(base, 'ParentWatch', side_effect=watch), \
                         patch.object(base.FixtureWorkerControl, 'announce', announce), \
                         patch.object(transport, 'dispatch_completed', side_effect=completed) as dispatch, \
                         patch.object(base.FixtureWorkerSession, 'close', close), \
+                        patch.object(GuestSourceResponse, 'send', publish_response), \
                         patch.object(base.WorkerCompletion, 'send', publish):
                     self.assertEqual(worker.run_worker(channel, bridge), 'provider_completed')
                 self.assertEqual(order, ['adopted-before-watcher', 'session-cleaned-leases-held',
+                                         'leases-cleaned-before-response',
                                          'leases-cleaned-before-completion'])
                 self.assert_closed(received)
+            sender.settimeout(2)
+            metadata = json.loads(read(sender,int.from_bytes(read(sender,4),'big')))
+            self.assertEqual(metadata,{'protocol':2,'kind':'guest_source_response',
+                'scope_id':inputs.offer.guest.scope_id,'sequence':1,'response_bytes':len(bodies[0])})
+            self.assertEqual(read(sender,metadata['response_bytes']),bodies[0])
+            self.assertEqual(sender.recv(1),b'')
             completion = json.loads(read(parent, int.from_bytes(read(parent, 4), 'big')))
             self.assertEqual(completion, {'protocol': 1, 'kind': 'completed',
                 'scope_id': inputs.offer.guest.scope_id, 'call_id': 'original-node-call',
@@ -110,6 +127,41 @@ class SourceFixtureWorkerControls(unittest.TestCase):
             self.assertGreaterEqual(bridge.fileno(), 0)
             dispatch.assert_called_once(); run.assert_not_called(); call.check_preparation()
             self.assertEqual(len(dispatched), 1)
+        self.assertFalse(any(t.name == 'reasonbraid-fixture-parent' for t in threading.enumerate()))
+
+    def test_response_failure_still_attempts_original_node_completion_and_preserves_both_errors(self):
+        for second_failure in (False,True):
+            with self.subTest(second_failure=second_failure),original() as (call,inputs,_), \
+                    pair() as (channel,parent),pair() as (sender,bridge),synthetic_runtimes():
+                key(inputs._profile)
+                GuestInputSender(call,sender).publish();send(parent,message(call,inputs))
+                parent.settimeout(2)
+                announce = base.FixtureWorkerControl.announce
+                native_completion = base.WorkerCompletion.send
+                first,second = OSError('original response failure'),OSError('original completion failure')
+                def ready(control):
+                    announce(control)
+                    value = json.loads(read(parent,int.from_bytes(read(parent,4),'big')))
+                    send(parent,{**value,'kind':'dispatch'})
+                def publish(completion,control,*,deadline):
+                    if second_failure: raise second
+                    return native_completion(completion,control,deadline=deadline)
+                with patch.object(base.FixtureWorkerControl,'announce',ready), \
+                        patch.object(transport,'dispatch_completed',side_effect=lambda *args:completed_result(args[0])), \
+                        patch.object(GuestSourceResponse,'send',side_effect=first) as response, \
+                        patch.object(base.WorkerCompletion,'send',autospec=True,side_effect=publish) as completion:
+                    with self.assertRaises(BaseExceptionGroup if second_failure else OSError) as caught:
+                        worker.run_worker(channel,bridge)
+                response.assert_called_once();completion.assert_called_once()
+                if second_failure:
+                    self.assertEqual(list(caught.exception.exceptions),[first,second])
+                else:
+                    self.assertIs(caught.exception,first)
+                    value = json.loads(read(parent,int.from_bytes(read(parent,4),'big')))
+                    self.assertEqual(value['kind'],'completed')
+                    self.assertEqual(value['input_tokens'],1)
+                self.assertEqual(parent.recv(1),b'')
+                call.check_preparation()
         self.assertFalse(any(t.name == 'reasonbraid-fixture-parent' for t in threading.enumerate()))
 
     def test_missing_or_foreign_sources_refuse_before_key_runtime_or_parent_where_possible(self):

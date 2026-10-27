@@ -59,6 +59,8 @@ class _ReplyPipe(_PrivateOwner):
         owner = object.__new__(cls)
         for name,value in (('_fd',-1),('_pin',None),('_lock',threading.RLock()),('_close_error',None)):
             object.__setattr__(owner,name,value)
+        if cls is GuestReplyReader:
+            object.__setattr__(owner,'_receipt_attempted',False)
         try:
             original = _pin(2)
             if fcntl.fcntl(2,fcntl.F_GETFL) & os.O_ACCMODE != cls._access:
@@ -123,7 +125,7 @@ class _ReplyPipe(_PrivateOwner):
 
 
 class GuestReplyReader(_ReplyPipe):
-    __slots__ = ()
+    __slots__ = ('_receipt_attempted',)
     _access = os.O_RDONLY
 
     def __init_subclass__(cls,**kwargs):

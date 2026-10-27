@@ -14,6 +14,21 @@ must already be accurate. Product qualification is reported separately in
 Twenty recent dated records and every pending documentation record are
 shown. Earlier records remain in their named task trees and Git history.
 
+## 2026-10-27 — Receive bounded pipe data for the exact original Call
+
+`REASONBRAID-REPAIR-0887` · `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3.4` · source: `docs/tasks/PEER-COLLAB.md`
+
+`GuestBrokerCall.receive_response()` consumes only its original typed reader after actual source publication. It checks exact bounded metadata, body and EOF, with the original Event/root deadline and one first-byte partial deadline of at most five seconds. Both Call and reader claim once; a fresh Call cannot reset the pipe. Immutable `GuestCallReply.body_for(call)` accepts only the exact original Call. Failure cancels the original Event, closes only the owned reader duplicate and retains original Call/Inputs custody and causes.
+
+**Limits:** Data and EOF provide no usage, producer cleanup, child reap, provider permission or VM outcome. Tests use actual original protected objects/pipes with controlled peers and simulated runtime/images. Fixed broker main remains preparation-only. Original exchange integration is next at PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.4; native source/VM, rights/inheritance and clock/profile qualification remain required before opt-in. No schema, contract token or roadmap qualification changes.
+
+**Documentation:** current
+
+- [x] **ROOT CAUSE** — inspected original `harness_guest_broker_call.py` exposed publication/notice operations but no pipe receipt; R0886's source already published the bounded wire body. The tracked pending leaf owns this missing consumer. `harness_source_fixture_worker.py` also confirms pipe mode uses `receive()` and full source-socket stop, while only its standalone socket candidate uses `receive_for_response()`; the book's older sentence is corrected.
+- [x] **ADDRESSED** — `python3 -B -m unittest discover -s scripts/tests -p test_harness_guest_broker_response.py -v`: rc=0, six tests in 11.670s. Actual fixed-slot pipes and FIFO-derived Calls cover exact data/custody, another actual exported Call with identical labels, no repeat pipe I/O, invalid metadata/extent/types/extra fields, partial/trailing bytes and EOF, pre-publication refusal, cancellation after an actual first byte and a stalled partial frame bounded by the original root. Receipt/output: `target/guest_reply_receipt_2026-10-27/receipt-1/`.
+- [x] **NO REGRESSION** — the focused bank verifies immutable/private receipt operations, original stdio2 surviving owned-duplicate close, and outer source descriptors remaining held on success/refusal. Positive eight-second-root control additionally passes rc=0 (one test, 0.579s), demonstrating a distinct partial deadline strictly earlier than the original root rather than reusing the source-export cut. Receipt: `target/guest_reply_receipt_2026-10-27/partial-cut-1/`. Broader native/VM qualification remains with its existing owner.
+- [x] **LOCKSTEP** — this record, `MEMORY.md`, the task index/frontier and the affected book describe the same library-only behavior and limits. The task index's old repeated history is replaced by its current frontier; the owning tree and Git retain that history. No duplicate slice entries in live ledgers.
+
 ## 2026-10-27 — Conservative fast hooks and exact-input control reuse
 
 `REASONBRAID-FLOW-0002` · `WORKFLOW.2` · source: `docs/tasks/WORKFLOW.md`

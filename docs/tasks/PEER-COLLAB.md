@@ -22864,7 +22864,7 @@ silently promoted.
                                 original VM/Call, deferred to native4.4 rather
                                 than spoofing private ready/producer owners.
                           - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3.4`
-                            Status: `pending`
+                            Status: `done`
                             Goal: bounded exact original Call receipt from held
                               original response pipe, strict metadata/body/EOF,
                               one root-contained partial cut, no caller raw FD,
@@ -23834,7 +23834,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3.4` | `pending` | Bounded original Call pipe receipt; WORKFLOW complete, resume source PNT after clean commit |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.4` | `pending` | Integrate original reply with retained exchange, terminal races and source cleanup |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -24661,3 +24661,47 @@ silently promoted.
 - `2026-10-06` — `REASONBRAID-REPAIR-0738` (leaf `PEER-COLLAB.4.3.2.2.2.3.20.2`): retain administrator retirement guards and fresh liveness with preserved Human writer contract; PG309/strict0/library293+4/fmt0, full frozen/raw/native closure and lossless dev-notes rotation. Book/live/canonical/task aligned; resolve exact commit in Git. Next .20.3 pending after clean commit.
 
 - `2026-10-25` — REASONBRAID-DOC-0305 (leaf PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.1): current-original adjudication PG1708 consumes101/fdc1cf; all87 prior names pass plus two positives/two exact race failures, four state records/complete raw/native closure qualify. Restore/final0 returns all520 originals; post Git seven operations/three copied faults0, all native25 pins unchanged. Book700/0 and live/canonical/map/ledger custody0; all14 statuses unchanged. Exact commit through Git; P1 .5.2 next only from clean state.
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3.4
+
+- Change record: 2026-10-27 | REASONBRAID-REPAIR-0887 | Receive bounded pipe data for the exact original Call
+- Behavior: `GuestBrokerCall.receive_response()` consumes only its original
+  typed reader after actual source publication. It checks exact bounded metadata,
+  body and EOF, with the original Event/root deadline and one first-byte partial
+  deadline of at most five seconds. Both Call and reader claim once; a fresh Call
+  cannot reset the pipe. Immutable `GuestCallReply.body_for(call)` accepts only
+  the exact original Call. Failure cancels the original Event, closes only the
+  owned reader duplicate and retains original Call/Inputs custody and causes.
+- Limits: Data and EOF provide no usage, producer cleanup, child reap, provider
+  permission or VM outcome. Tests use actual original protected objects/pipes
+  with controlled peers and simulated runtime/images. Fixed broker main remains
+  preparation-only. Original exchange integration is next at
+  PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.4; native source/VM, rights/inheritance and
+  clock/profile qualification remain required before opt-in. No schema, contract
+  token or roadmap qualification changes.
+- Documentation: current
+- [x] **ROOT CAUSE** — inspected original `harness_guest_broker_call.py` exposed
+  publication/notice operations but no pipe receipt; R0886's source already
+  published the bounded wire body. The tracked pending leaf owns this missing
+  consumer. `harness_source_fixture_worker.py` also confirms pipe mode uses
+  `receive()` and full source-socket stop, while only its standalone socket
+  candidate uses `receive_for_response()`; the book's older sentence is corrected.
+- [x] **ADDRESSED** — `python3 -B -m unittest discover -s scripts/tests -p
+  test_harness_guest_broker_response.py -v`: rc=0, six tests in 11.670s.
+  Actual fixed-slot pipes and FIFO-derived Calls cover exact data/custody,
+  another actual exported Call with identical labels, no repeat pipe I/O,
+  invalid metadata/extent/types/extra fields, partial/trailing bytes and EOF,
+  pre-publication refusal, cancellation after an actual first byte and a stalled
+  partial frame bounded by the original root. Receipt/output:
+  `target/guest_reply_receipt_2026-10-27/receipt-1/`.
+- [x] **NO REGRESSION** — the focused bank verifies immutable/private receipt
+  operations, original stdio2 surviving owned-duplicate close, and outer source
+  descriptors remaining held on success/refusal. Positive eight-second-root
+  control additionally passes rc=0 (one test, 0.579s), demonstrating a distinct
+  partial deadline strictly earlier than the original root rather than reusing
+  the source-export cut. Receipt: `target/guest_reply_receipt_2026-10-27/partial-cut-1/`.
+  Broader native/VM qualification remains with its existing owner.
+- [x] **LOCKSTEP** — this record, `MEMORY.md`, the task index/frontier and the
+  affected book describe the same library-only behavior and limits. The task
+  index's old repeated history is replaced by its current frontier; the owning
+  tree and Git retain that history. No duplicate slice entries in live ledgers.

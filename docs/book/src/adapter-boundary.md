@@ -3246,8 +3246,9 @@ This shares the same once flag, main-thread startup requirement, original cut,
 rights validation and failure drain as `receive()`. Successful explicit adoption
 shuts only the read direction and privately retains the exact returned capsule.
 It supplies no response body, sender, Node origin or provider permission. Calling
-either receive method again refuses without reset. The fixed source producer
-now uses this explicit mode for protected response publication below. The fixed
+either receive method again refuses without reset. The standalone socket
+candidate uses this explicit mode. The fixed pipe producer uses `receive()` and
+stops both source-socket directions; its response uses the separate pipe. The fixed
 broker remains preparation-only; actual VM coordination is still separate.
 
 If final half-shutdown fails or is interrupted, adoption fails and every actual
@@ -3296,8 +3297,9 @@ one-megabyte bound. The extent here is illustrative, and the actual sender deriv
 it from the original bytes. It carries no usage, new lifetime or outer outcome.
 Matching labels alone authenticate no creator. Native receipt qualification
 below disqualifies the candidate socket route for the running broker. The fixed
-route now uses the original Node-created pipe, with bounded broker receipt still
-pending. Each send claims once, uses original Event/time with at most five seconds
+route now uses the original Node-created pipe. The bounded original-Call receipt
+is available below; exchange/VM coordination remains pending. Each send claims
+once, uses original Event/time with at most five seconds
 for I/O and checks the held writer. The owned duplicate closes once; original
 stdio2 stays physically held until process exit. Failure cannot retry or close
 an unrelated number. The explicit socket library candidate stays separate.
@@ -3344,7 +3346,8 @@ The owned repair is a dedicated anonymous response pipe created by the original
 Node before broker startup. Original control stays on0, startup-only input rights
 on1, and the fixed private reply role now uses2. Allocation, actual original
 endpoint transfer, typed main binding and source publication are implemented;
-bounded original Call receipt remains pending. No arbitrary caller FD,
+bounded original Call receipt is now available as a library operation below.
+Exchange/VM coordination remains pending. No arbitrary caller FD,
 new lifetime or copied label grants permission. The existing socket publisher
 remains a controlled-peer library candidate, with no running broker integration;
 the actual fixed route uses the pipe. Startup source-rights adoption remains before threads.
@@ -3449,8 +3452,48 @@ separate. Native paired-transfer and selected actual Node controls pass; fixed C
 alias/family/missing-profile controls use the real pipe roles. Issuer/runtime/
 engine evidence in source success remains simulated. No original positive Node/
 VM, inherited-descriptor or full lifecycle qualification follows. The broker
-still prepares only; bounded original Call receipt and VM execution remain next.
+still prepares only; Call-exchange coordination and VM execution remain next.
 Details: `docs/decisions/2026-10-27_original-fixed-reply-pipe-role-transfer.md`.
+
+### Bounded reply for the original Call
+
+The original Call can now consume its held typed reply pipe once, after its
+actual source leases have been fully published:
+
+```python
+reply = call.receive_response()   # no caller FD, bytes, labels or deadline
+body = reply.body_for(call)      # only this exact original Call
+```
+
+The receiver checks the exact metadata fields, protocol, scope and sequence,
+then reads the specified body extent and requires EOF. Metadata is bounded to
+4096 bytes; body length is positive and bounded by both one megabyte and the
+original host call's response limit. Duplicate JSON fields, booleans where an
+integer is required, additional fields, partial frames and trailing bytes refuse.
+The pipe read imports no socket ancillary rights.
+
+Waiting for the first byte uses the original root deadline. That first byte
+freezes one partial-message deadline at the earlier of the root deadline and
+five seconds later, covering metadata, body and EOF together. The original
+parent Event and protected Call inputs are checked throughout. Neither another
+attempt nor a fresh Call wrapper resets the original reader's receipt slot.
+
+Failure cancels that original Event and closes only the owned reader duplicate;
+original stdio2, Call and outer input custody remain with their owners. Cleanup
+errors preserve the original cause. A successful reply is immutable transport
+data, with no public constructor, copy or serializer. Exact-Call data inspection
+after closure renews no work permission; the later guest writer must check its
+actual Session, Event and deadline again.
+
+The source-publication flag means local full send, not peer adoption or Node
+acceptance. A body plus EOF proves no token usage, producer cleanup, child reap,
+VM outcome or completed goal. The fixed broker main still prepares only; the
+retained exchange and VM coordinator must integrate this operation separately.
+Six focused controls use actual fixed-slot pipes, source-rights transfers and
+original FIFO-derived Calls with controlled reply peers. Runtime/image inputs
+are simulated; there is no actual Node admission, provider query/key, or VM
+qualification. Evidence and ownership: `docs/tasks/PEER-COLLAB.md`, change record
+for `REASONBRAID-REPAIR-0887`.
 
 ### Original-call opened-input publication
 

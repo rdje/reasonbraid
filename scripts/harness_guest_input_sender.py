@@ -138,6 +138,7 @@ class GuestInputSender(_PrivateOwner):
                         raise store.Refused('original export pins changed')
                 call.check_preparation()
                 guard(self._cut, call._cancel)
+                object.__setattr__(call, '_input_export_published', True)
         except BaseException:
             self.close()
             raise

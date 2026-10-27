@@ -3110,11 +3110,10 @@ proves no sender origin. No readiness label grants execution or budget.
 A startup/read failure shuts down original control while retaining its endpoint
 and original owner, including any started child. Exclusive `finish()` closes the
 endpoint and consumes that exact direct child before returning the original turn. Direct cleanup supplies
-no descendant-cleanup, usage, task-outcome or refund proof. The fixed broker
-entrypoint still runs preparation only: its sole parent starts unarmed, and it
-never starts a Call exchange, provider or VM automatically. Actual protected
-positive readiness/native qualification, original call receiving, body/hold/
-producer binding and execution/reply remain separately owned.
+no descendant-cleanup, usage, task-outcome or refund proof. The standalone broker
+entrypoint remains preparation-only. The separate source-broker entrypoint uses
+the explicit original execution flow below; readiness alone starts no VM or
+provider. Actual protected positive Node/VM qualification remains separate.
 
 The R0851 selected original Node control covered six cases, including actual
 broker and legacy missing-input child refusal, both source-family mismatches,
@@ -3249,7 +3248,7 @@ It supplies no response body, sender, Node origin or provider permission. Callin
 either receive method again refuses without reset. The standalone socket
 candidate uses this explicit mode. The fixed pipe producer uses `receive()` and
 stops both source-socket directions; its response uses the separate pipe. The fixed
-broker remains preparation-only; actual VM coordination is still separate.
+source broker composes the explicit original grant and VM coordinator below.
 
 If final half-shutdown fails or is interrupted, adoption fails and every actual
 received descriptor is drained before the error returns. Partial capsule custody
@@ -3374,8 +3373,8 @@ Two focused native source-bridge controls pass: source-socket once/custody/EOF
 and pipe flags/roles, wrong-flag refusal, empty nonblocking read, actual byte
 transport and writer-drop EOF. No Node readiness, key/provider/runtime/VM child
 or concurrent-spawn inheritance is qualified. Original fixed-role transfer and
-Python binding are now implemented; bounded broker receipt remains next. The
-running broker continues preparation only. Details:
+Python binding, bounded receipt and explicit source-broker execution are
+implemented below. Details:
 `docs/decisions/2026-10-27_original-node-response-pipe-allocation.md`.
 
 ### Original guest launch builder retained through errors
@@ -3398,7 +3397,7 @@ retention until explicit cleanup; the selected two-case actual Node control
 passes and reaps both children. A test-only stdio conversion error was corrected
 before the passing checks. No provider/key/runtime/VM or inheritance qualification
 follows. Actual pipe transfer is now composed with matching Python roles below;
-no VM route is activated. Details:
+the source entrypoint's explicit grant/VM composition is described below. Details:
 `docs/decisions/2026-10-27_retained-original-guest-launch-builder.md`.
 
 ### Typed fixed-stdio pipe owners before wiring
@@ -3451,9 +3450,8 @@ source cleanup through real stdio2, with length/hash checked and Node counts kep
 separate. Native paired-transfer and selected actual Node controls pass; fixed CLI
 alias/family/missing-profile controls use the real pipe roles. Issuer/runtime/
 engine evidence in source success remains simulated. No original positive Node/
-VM, inherited-descriptor or full lifecycle qualification follows. The broker
-still prepares only; the library FIFO writer is described below and VM
-coordination remains next.
+VM, inherited-descriptor or full lifecycle qualification follows. The FIFO writer,
+VM coordinator and explicit source-broker entrypoint are described below.
 Details: `docs/decisions/2026-10-27_original-fixed-reply-pipe-role-transfer.md`.
 
 ### Bounded reply for the original Call
@@ -3488,9 +3486,8 @@ actual Session, Event and the same frozen response deadline again.
 
 The source-publication flag means local full send, not peer adoption or Node
 acceptance. A body plus EOF proves no token usage, producer cleanup, child reap,
-VM outcome or completed goal. The fixed broker main still prepares only; the
-retained exchange now integrates this operation as described below; the fixed
-coordinator remains separate work. The original FIFO writer follows below.
+VM outcome or completed goal. The retained exchange, FIFO writer, coordinator
+and explicit source entrypoint compose this operation as described below.
 Six focused controls use actual fixed-slot pipes, source-rights transfers and
 original FIFO-derived Calls with controlled reply peers. Runtime/image inputs
 are simulated; there is no actual Node admission, provider query/key, or VM
@@ -3657,8 +3654,8 @@ during pending-owner capture, and a deterministic final-write-guard race. A
 controlled source remains alive after reply EOF and VM return; its Call stays
 held until the caller consumes the actual source process and explicitly closes.
 Existing low-level execution controls pass. No actual VM/provider/Node positive
-qualification follows. Fixed-main wiring is still pending; existing fixed
-entrypoints continue to prepare only. Evidence: `docs/tasks/PEER-COLLAB.md`,
+qualification follows. Fixed source-main wiring is described below; standalone
+broker and protocol1 guest entrypoints remain preparation-only. Evidence: `docs/tasks/PEER-COLLAB.md`,
 change record for `REASONBRAID-REPAIR-0891`.
 
 ### Broker copies and source leases have separate owners
@@ -3690,9 +3687,67 @@ original version. No key, runtime query, provider or VM is involved.
 
 This narrows the earlier conservative local-copy precondition. The source's own
 leases and original Rust loans retain their actual cleanup requirements. Fixed
-entrypoint wiring follows separately; original Node/source/VM qualification
+entrypoint uses this distinction below; original Node/source/VM qualification
 remains pending. Details:
 `docs/decisions/2026-10-27_local-broker-copies-and-source-owned-leases.md`.
+
+### Fixed source broker consumes the original execution grant
+
+The fixed `harness_guest_source_broker_worker.py` entrypoint now composes the
+original VM/broker flow. It still accepts no arguments or command/descriptor
+selector and requires isolated `-I -B -S` startup. Its original stdio roles stay
+unchanged: control0, source publication1 and the typed read-only reply pipe2.
+Bridge marking and reply adoption precede the parent watcher and any runtime
+query or child execution.
+
+The original Node caller explicitly selects this source family and grants only
+after consuming its original readiness:
+
+```rust
+let worker = prepared.launch_source_broker(policy, certificate, deadline).await?;
+worker.receive_ready()?;
+worker.grant_execution().await?; // fresh original Node admission; no caller labels
+let call = worker.receive_broker_call()?;
+// Original per-call hold/source/Dispatch owners remain mandatory.
+```
+
+Python charges preparation to one deadline captured before its first prepare
+read. It builds the exact Inputs and parent, arms that Inputs' execution slot
+before announcing `guest_broker_ready`, and retains a coordinator before any
+execution starts. A matching `execute_guest` frame is consumed once through
+that original parent. EOF, expiry or a wrong-scope grant before consumption
+starts neither the broker thread nor VM. A grant arriving while the readiness
+publisher is still returning uses the already-armed slot; no reader, Event or
+deadline is replaced.
+
+After consumption, the retained turn reads the original guest FIFO request,
+publishes its validated Call metadata/source rights, receives the bounded reply
+and writes it back through the original FIFO. The fixed VM uses its held original
+Session/configuration. Provider execution still requires the separate original
+Node call hold and fresh source Dispatch; this entrypoint reads no provider key.
+Parent cancellation reaches both local consumers through the same Event.
+
+The coordinator consumes pending VM cleanup and joins broker I/O before local
+Call/Inputs copies close. The sole parent watcher then joins, control closes,
+and source directions stop independently. The borrowed stdout socket wrapper
+detaches; its physical owner and original reply slot stay with stdio. Read-only
+slot2 carries no diagnostics. Transferred source descriptors and Node/process
+loans retain their separate owners; local close deletes no staged files.
+
+`guest_execution_observed` and process exit are lifecycle data. They imply no
+provider usage, remote cleanup, goal success or root settlement. The standalone
+protocol2 broker and protocol1 guest entrypoints retain their preparation-only
+behavior. No new CLI option or default adapter route is introduced.
+
+Four focused controls consume six actual isolated source-main children with real
+stdio sockets/pipes, source-right transfers and FIFO bytes. They cover the full
+matching-grant path, immediate grant during readiness return, no-grant EOF,
+expiry, wrong scope and cancellation reaching an active controlled VM. Existing
+fixed-CLI flag/family/alias/detach controls pass. Node/body peers and VM/runtime/
+images remain controlled: no original positive Node/provider/VM, full lifecycle,
+inheritance, cross-process clock or profile qualification follows. Native4.4
+still gates trusted opt-in; full CI/fresh API38.3 and remote38.4 remain later.
+Evidence and limits: `docs/tasks/PEER-COLLAB.md`, record `REASONBRAID-REPAIR-0893`.
 
 ### Original-call opened-input publication
 
@@ -3788,14 +3843,15 @@ earliest preparation clock. Keep the bridge open through protected input
 cleanup and watcher join, then shut it down while leaving physical close to
 its caller. The fixed main detaches the socket wrapper borrowed from stdout,
 so stdout's existing FileIO never competes with that wrapper to close its FD.
-Diagnostics use stderr only.
+Read-only reply slot2 carries no diagnostics.
 
 Six focused controls pass, including six real fixed CLI children, control-alias/
 pipe/family/flag refusal, actual source lifetime and injected main success/error
-ownership. They execute no VM/provider or source export. The new entrypoint
-still performs preparation only; it accepts no execution grant or call. Node endpoint creation/retention and held source-family selection are implemented
-below; original producer-input custody is implemented below; successful fixed consumer
-startup remains separate work. Anonymous socket shape
+ownership. Those preparation controls execute no VM/provider or source export.
+The source entrypoint's complete explicit execution flow is described below.
+Node endpoint creation/retention, held source-family selection and original
+producer-input custody are implemented. Successful original Node/VM
+qualification remains separate. Anonymous socket shape
 alone supplies no Node/peer origin. Details:
 `docs/decisions/2026-10-27_fixed-source-bridge-broker-bootstrap.md`.
 
@@ -3869,11 +3925,10 @@ A standalone actual endpoint control and a selected two-case Node refusal
 control pass. They cover once movement/CLOEXEC/EOF, premature or foreign actual
 turns, repeated attempts, retained original pending ownership and shared control.
 Reservations create held calls; no call facts, events or extra root debit follow
-from these controls. The current fixed broker still performs preparation only,
-so successful Node-bound transfer after an actual broker call is not yet
-qualified. Original fresh hold binding is implemented below; fixed producer
-startup, fresh Dispatch, positive VM/provider and native qualification remain
-separate work. Details:
+from these controls. Successful original Node-bound transfer after an actual
+broker call is not yet qualified. Fresh hold binding, fixed producer startup and
+Dispatch composition are implemented below; positive VM/provider and native
+qualification remain separate. Details:
 `docs/decisions/2026-10-27_original-producer-input-and-pending-call-custody.md`.
 
 ### Fresh original Node reservation without caller selectors
@@ -3904,8 +3959,8 @@ at the pre-existing pending hold, and existing original/foreign-turn input
 refusal still preserves ownership. Children are reaped; no call facts, events,
 extra root debit, runtime query or provider work follow. Successful combined
 reservation after an actual broker call, cancellation/uncertainty branches and
-positive fixed producer/VM/native qualification remain pending. The current
-fixed source broker continues to prepare only. Details:
+positive fixed producer/VM/native qualification remain pending. Fixed source
+execution consumes its matching original grant as described below. Details:
 `docs/decisions/2026-10-27_fresh-original-producer-reservation-and-once-attempt.md`.
 
 ### Retain a source call before awaiting reservation
@@ -3936,8 +3991,8 @@ objects. Keep actual call/process owners through cleanup and use original
 borrowed uncertainty when the journal or transport outcome is unresolved. One
 selected Node control passes premature/wrong-family refusal, unpolled future,
 original error/custody identity, repeated no-added-hold behavior and two reaped
-children. Successful/suspended reservation is not yet positively qualified while
-the broker remains preparation-only. Fixed setup is implemented below;
+children. Successful/suspended reservation is not yet positively qualified.
+Fixed setup is implemented below;
 running/late-proof choreography follows separately. Details:
 `docs/decisions/2026-10-27_retained-original-source-reservation-controller.md`.
 
@@ -4147,7 +4202,7 @@ creates no Dispatch/usage/cleanup fact. Two focused library controls pass time/d
 actual held source/family/work replacement and symlink checks. One selected Node
 control passes premature and foreign-turn custody recovery, with two children
 reaped and no call facts/events. Actual positive Node preparation remains
-unqualified while the fixed broker is preparation-only. Frame generation,
+unqualified. Frame generation,
 controller allocation and fixed source launch are implemented below; actual
 native qualification remains separate. Details:
 `docs/decisions/2026-10-27_original-input-fixed-source-preparation.md`.
@@ -4211,10 +4266,9 @@ stays borrowed through producer finish and stopped resolution. Python completion
 still follows actual Session and received source-lease cleanup. No receipt or
 exit alone supplies root settlement/usage authority.
 
-Positive original source launch is not yet qualified: the fixed broker remains
-preparation-only. Exchange source publication is implemented below; actual fixed
-broker VM execution/reply and the complete
-native/cancellation/expiry/process-tree/fault bank remain separate work. A focused
+Positive original source launch is not yet qualified. Source publication and
+fixed source-broker execution/reply are implemented; the complete
+native/cancellation/expiry/process-tree/fault bank remains separate. A focused
 actual socket/spawn-error control and selected legacy Node refusal control pass;
 they do not qualify a successful original source launch. Details:
 `docs/decisions/2026-10-27_fixed-original-source-fixture-launch.md`.
@@ -4236,8 +4290,9 @@ expiry or a later channel failure. No label, hash or successful receive proves
 original body custody, grants a Node hold/Dispatch, authorizes provider work or
 settles usage. Original body/hold/producer binding remains separate.
 
-This is the receive foundation for later execution wiring. The current fixed
-broker still performs preparation only and never emits a call automatically.
+This receive foundation serves explicit source-broker execution. The standalone
+broker remains preparation-only; the source path emits a Call only after its
+matching execution grant and actual guest FIFO request.
 Positive original Node/VM call integration remains under execution/native tasks.
 The focused real anonymous-stream control and qualification limit are recorded
 in `docs/decisions/2026-10-27_retained-original-node-broker-call-reception.md`.
@@ -4330,9 +4385,9 @@ Five focused actual socket/FIFO/file controls pass exact frame delivery, second
 attempt/unbound refusal, source/flag refusal before bytes, actual partial-send
 cancellation with retained FDs and backpressure expiry without root-time renewal.
 Success means metadata bytes sent, not Node acceptance, hold, Dispatch, producer
-proof or usage. The current preparation-only loop never invokes publication;
-Original non-success exchange custody is described below; actual Node call
-receiving, successful response and execution remain later.
+proof or usage. The standalone preparation loop never invokes publication;
+the explicit source flow uses the retained exchange below. Actual positive
+Node/VM qualification remains separate.
 Details: `docs/decisions/2026-10-27_original-bounded-guest-call-publication.md`.
 
 ### Bounded non-success call notices
@@ -4371,8 +4426,8 @@ The protocol2 preparation flow now keeps one `GuestNoticeParent` as its sole
 parent reader. It retains the original anonymous channel, absolute root cut and
 cancellation Event through input cleanup, then joins before caller-owned channel
 closure. Its channel/cut/Event properties are read-only and it cannot be copied,
-serialized or reinitialized. It starts unarmed, so the preparation-only behavior
-remains EOF/expiry/extra-input cancellation without execution.
+serialized or reinitialized. It starts unarmed. Standalone preparation leaves it
+that way; source execution arms the original execution slot before readiness.
 
 An original call can arm one notice slot before publishing:
 
@@ -4430,9 +4485,8 @@ flow remains available without supplying any VM permission.
 
 Twelve focused actual socket/FIFO/file/thread controls pass, including the seven
 existing parent controls. The peer and runtime qualification are simulated; no
-Node/provider/VM execution is qualified. The fixed broker remains preparation-only
-until fresh Node publication, protected response and actual VM/broker cleanup
-are composed. Details:
+Node/provider/VM execution is qualified. Original publication, protected response
+and VM/broker cleanup are composed in the fixed source flow below. Details:
 `docs/decisions/2026-10-27_original-parent-execution-grant-slot.md`.
 
 ### Fresh original Node execution-grant publisher
@@ -4515,8 +4569,8 @@ receiver probes adopt before threads and are reaped; they simulate the consumer
 and Node notice rather than qualify an actual Node producer/VM. One peer-loss
 test setup was corrected after its retained constructor-error trace. This library
 starts no producer/VM, adds no default execution route and grants no automatic
-retry or success advance. The fixed broker remains preparation-only; successful
-provider response and VM reply still require their original protected path.
+retry or success advance. The standalone broker remains preparation-only; the
+source path composes the original protected response and VM reply flow.
 Details: `docs/decisions/2026-10-27_retained-original-guest-call-exchange.md` and
 `docs/decisions/2026-10-27_original-exchange-source-publication.md`.
 
@@ -4554,7 +4608,8 @@ causes and a source that closes its writers but remains alive: its inputs stay
 held until the actual child is reaped. The prior ten controls and a new
 pre-publication route-refusal control also pass. These are controlled peers with
 simulated runtime/images; actual Node admission, provider key/query and VM
-qualification remain separate. The fixed broker main still prepares only.
+qualification remain separate. The fixed source main uses explicit original
+execution; the standalone broker remains preparation-only.
 Evidence and limits: `docs/tasks/PEER-COLLAB.md`, record
 `REASONBRAID-REPAIR-0888`.
 

@@ -6,6 +6,11 @@ answers:
 ---
 # Original parent execution grant slot
 
+Implementation update: R0893 in `docs/tasks/PEER-COLLAB.md` composes this slot
+with fixed source-main startup, arming before readiness and consuming the same
+original Inputs before VM/broker work. Positive original Node/VM qualification
+remains under native4.4; the controls below do not acquire a broader claim.
+
 Owner: PEER-COLLAB.4.3.2.2.2.4.3.4.4.1; REASONBRAID-REPAIR-0877.
 Parent 2d7aeef8. The execution/reply activity is split before code: parent
 receipt, fresh original Node publication, protected response, actual VM/broker

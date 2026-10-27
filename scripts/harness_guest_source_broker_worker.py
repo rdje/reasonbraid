@@ -1,10 +1,10 @@
-"""Fixed source-bridge preparation only; no call, export, VM or provider grant."""
+"""Fixed source broker; execution requires its original matching Node grant."""
 from pathlib import Path
 import socket
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from harness_guest_broker_worker import run_preparation
+from harness_guest_broker_worker import run_execution
 from harness_guest_reply_pipe import GuestReplyReader, report_private_error
 
 
@@ -19,12 +19,12 @@ def main():
         bridge = socket.socket(fileno=1)
         control = socket.socket(fileno=0)
         reply = GuestReplyReader.from_stdio()
-        result = run_preparation(control, source_bridge=bridge, reply_reader=reply)
-        if result == 'parent_closed':
+        result = run_execution(control, source_bridge=bridge, reply_reader=reply)
+        if result in ('parent_closed', 'guest_execution_observed'):
             return 0
         report_private_error('fixed source broker stopped before execution')
         return 1
-    except Exception:
+    except BaseException:
         report_private_error('fixed private source broker refused')
         return 1
     finally:

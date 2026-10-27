@@ -83,7 +83,7 @@ class GuestSourceBrokerWorkerControls(unittest.TestCase):
                 reply = Mock(spec=worker.GuestReplyReader)
                 with patch.object(worker.socket, 'socket', side_effect=[borrowed, control]), \
                         patch.object(worker.GuestReplyReader,'from_stdio',return_value=reply), \
-                        patch.object(worker, 'run_preparation', **options) as run, \
+                        patch.object(worker, 'run_execution', **options) as run, \
                         patch.object(worker.sys, 'argv', ['fixed']), \
                         patch.object(worker.sys, 'flags', SimpleNamespace(
                             isolated=1, no_site=1, ignore_environment=1)), \

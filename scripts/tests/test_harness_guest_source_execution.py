@@ -1,0 +1,212 @@
+"""Actual fixed stdio source main; controlled Node/body peer and VM, no admission proof."""
+
+import json
+import os
+from pathlib import Path
+import select
+import socket
+import subprocess
+import sys
+import time
+import traceback
+import unittest
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT/'scripts'))
+sys.path.insert(0, str(ROOT/'scripts/tests'))
+import harness_guest_broker_worker as broker
+import harness_guest_source_broker_worker as entry
+import harness_guest_session as session
+from harness_guest_input_capsule import GuestInputReceiver
+from harness_inference_broker import response_frame
+import harness_private_store as store
+from test_harness_guest_broker_call import configure, send
+from test_harness_guest_broker_inputs import sources
+from test_harness_guest_broker_response import BODY, wire
+from test_harness_guest_execution import report
+from test_harness_provider_credentials import frame
+from test_harness_worker_control import read
+
+
+def packet(fd, value):
+    payload = json.dumps(value).encode()
+    data = len(payload).to_bytes(4, 'big')+payload
+    assert os.write(fd, data) == len(data)
+
+
+def receive(fd, *, timeout=8):
+    deadline = time.monotonic()+timeout
+    def exact(size):
+        data = bytearray()
+        while len(data) < size:
+            remaining = deadline-time.monotonic()
+            if remaining <= 0 or not select.select([fd], [], [], remaining)[0]:
+                raise AssertionError('test status pipe deadline')
+            part = os.read(fd, size-len(data))
+            if not part:
+                raise AssertionError('test status pipe closed before result')
+            data.extend(part)
+        return bytes(data)
+    return json.loads(exact(int.from_bytes(exact(4), 'big')))
+
+
+def child(mode, status_fd):
+    with sources() as (value, _, _, _):
+        configure(value)
+        value['lifetime_ms'] = 500 if mode == 'deadline' else 4000
+        value['provider']['lifetime_ms'] = 250 if mode == 'deadline' else 2000
+        packet(status_fd, {'phase': 'configuration', 'value': value})
+        created, executions, producers = [], [], []
+        original_inputs, original_execution = broker.GuestBrokerInputs, broker.GuestBrokerExecution
+        original_announce = broker._announce
+
+        def inputs(*args, **options):
+            owner = original_inputs(*args, **options)
+            created.append(owner)
+            return owner
+
+        def execution(*args, **options):
+            owner = original_execution(*args, **options)
+            executions.append(owner)
+            return owner
+
+        def announced(channel, prepared, deadline):
+            original_announce(channel, prepared, deadline)
+            if mode == 'immediate-grant':
+                assert executions[0]._parent.execution_available.wait(2), 'ready published before execution slot armed'
+
+        def producer(qemu, images, work, port, **options):
+            owner = created[0]
+            guest = owner._guest
+            producers.append(True)
+            assert (qemu, images, work) == (guest._qemu, guest._images, guest._work)
+            assert port == owner.offer.guest.port and options['deadline'] == owner._deadline
+            send(owner, frame(owner._profile))
+            expected, body = response_frame(200, BODY), bytearray()
+            while len(body) < len(expected) and time.monotonic() < owner._deadline:
+                try:
+                    part = os.read(guest._fifos['inference.in'], len(expected)-len(body))
+                except BlockingIOError:
+                    time.sleep(0.01)
+                else:
+                    body.extend(part)
+            assert body == expected
+            observed = report(guest)
+            if mode == 'cancel-vm':
+                packet(status_fd, {'phase': 'vm-active'})
+                while not options['cancel'].is_set() and time.monotonic() < owner._deadline:
+                    time.sleep(0.01)
+                assert options['cancel'].is_set()
+                observed['child'].update(outcome='cancelled', child_exit=-15)
+            return b'{"provider_usage":999}', b'', observed
+
+        with patch.object(broker, 'GuestBrokerInputs', side_effect=inputs), \
+                patch.object(broker, 'GuestBrokerExecution', side_effect=execution), \
+                patch.object(broker, '_announce', side_effect=announced), \
+                patch.object(session.vm, 'run', side_effect=producer), \
+                patch.object(entry.sys, 'argv', ['fixed-source-broker']):
+            status = entry.main()  # actual isolated flags and physical stdio0/1/2
+        assert all(owner._closed and owner._guest._closed for owner in created)
+        assert all(not owner.turn._thread.is_alive() for owner in executions)
+        assert all(owner.turn._closed for owner in executions)
+        result = executions[0].result if executions else None
+        if result is not None:
+            assert result.data()['provider_usage'] is None
+            assert result.data()['outer_outcome'] is None
+        packet(status_fd, {'phase': 'done', 'status': status, 'vm_calls': len(producers),
+            'broker_started': bool(executions and executions[0].turn._thread.ident is not None),
+            'observed': result is not None})
+
+
+class GuestSourceExecutionControls(unittest.TestCase):
+    def run_child(self, mode):
+        control, peer = socket.socketpair()
+        publisher, source = socket.socketpair()
+        reply_read, reply_write = os.pipe()
+        status_read, status_write = os.pipe()
+        process = None
+        peer.settimeout(4)
+        try:
+            process = subprocess.Popen([sys.executable, '-I', '-B', '-S', __file__,
+                '--child', mode, str(status_write)], cwd=ROOT, stdin=control,
+                stdout=publisher, stderr=reply_read, pass_fds=(status_write,))
+            control.close(); publisher.close()
+            os.close(reply_read); reply_read = -1
+            os.close(status_write); status_write = -1
+            configuration = receive(status_read)
+            self.assertEqual(configuration['phase'], 'configuration')
+            value = configuration['value']
+            payload = json.dumps(value).encode()
+            peer.sendall(len(payload).to_bytes(4, 'big')+payload)
+            ready = json.loads(read(peer, int.from_bytes(read(peer, 4), 'big')))
+            self.assertEqual(ready, {'protocol': 2, 'kind': 'guest_broker_ready',
+                                     'scope_id': value['scope_id']})
+            if mode == 'no-grant':
+                peer.close()
+            elif mode != 'deadline':
+                scope = 'foreign-scope' if mode == 'wrong-grant' else value['scope_id']
+                grant = json.dumps({'protocol': 2, 'kind': 'execute_guest', 'scope_id': scope}).encode()
+                peer.sendall(len(grant).to_bytes(4, 'big')+grant)
+                if mode != 'wrong-grant':
+                    offered = json.loads(read(peer, int.from_bytes(read(peer, 4), 'big')))
+                    self.assertEqual(offered['kind'], 'guest_call')
+                    with GuestInputReceiver(source, deadline=time.monotonic()+5).receive() as capsule:
+                        capsule.check()
+                        self.assertEqual(capsule.scope_id, offered['scope_id'])
+                        self.assertEqual(capsule.sequence, offered['sequence'])
+                    response = wire()
+                    self.assertEqual(os.write(reply_write, response), len(response))
+                    os.close(reply_write); reply_write = -1
+                    if mode == 'cancel-vm':
+                        self.assertEqual(receive(status_read), {'phase': 'vm-active'})
+                        peer.close()
+            result = receive(status_read)
+            self.assertEqual(result['phase'], 'done', result)
+            process.communicate(timeout=5)
+            self.assertEqual(process.returncode, 0)
+            return result
+        finally:
+            for endpoint in (control, peer, publisher, source):
+                endpoint.close()
+            for fd in (reply_read, reply_write, status_read, status_write):
+                if fd >= 0:
+                    os.close(fd)
+            if process is not None:
+                if process.poll() is None:
+                    process.kill()
+                process.communicate()
+
+    def test_actual_fixed_main_grant_call_rights_reply_and_joined_vm(self):
+        result = self.run_child('normal')
+        self.assertEqual(result, {'phase':'done','status':0,'vm_calls':1,
+                                  'broker_started':True,'observed':True})
+
+    def test_matching_grant_arriving_before_announce_returns_uses_original_armed_slot(self):
+        self.assertEqual(self.run_child('immediate-grant')['vm_calls'], 1)
+
+    def test_no_grant_parent_loss_and_expiry_start_no_vm_or_broker(self):
+        for mode in ('no-grant', 'deadline', 'wrong-grant'):
+            with self.subTest(mode=mode):
+                result = self.run_child(mode)
+                self.assertEqual(result['vm_calls'], 0)
+                self.assertFalse(result['broker_started'])
+                self.assertEqual(result['status'], 0 if mode == 'no-grant' else 1)
+
+    def test_original_parent_loss_reaches_active_vm_and_joins_before_inputs_close(self):
+        result = self.run_child('cancel-vm')
+        self.assertEqual(result['vm_calls'], 1)
+        self.assertTrue(result['observed'])
+
+
+if __name__ == '__main__':
+    if len(sys.argv) == 4 and sys.argv[1] == '--child':
+        status_fd = int(sys.argv[3])
+        try:
+            child(sys.argv[2], status_fd)
+        except BaseException:
+            packet(status_fd, {'phase': 'error', 'traceback': traceback.format_exc()})
+        finally:
+            os.close(status_fd)
+    else:
+        unittest.main()

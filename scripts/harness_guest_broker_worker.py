@@ -1,4 +1,4 @@
-"""Fixed protocol2 preparation/readiness; no VM or provider grant."""
+"""Fixed protocol2 preparation and explicit original source-broker execution."""
 import json
 import math
 from pathlib import Path
@@ -12,6 +12,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from harness_fixture_worker import _read
 from harness_guest_broker import parse_offer
 from harness_guest_broker_inputs import GuestBrokerInputs
+from harness_guest_broker_execution import GuestBrokerExecution
+from harness_guest_reply_pipe import GuestReplyReader
 import harness_private_store as store
 from harness_runtime_profile import _preparation_guard
 from harness_worker_control import MAX_FRAME_BYTES, MAX_WAIT_SECONDS, prepare_channel
@@ -118,6 +120,67 @@ def run_preparation(channel, *, source_bridge=None, reply_reader=None):
                         source_bridge.shutdown(socket.SHUT_RDWR)
                     except OSError:
                         pass
+
+
+def run_execution(channel, *, source_bridge, reply_reader):
+    """Own the fixed source-broker flow; only an original matching grant runs.
+
+    Readiness arms its sole parent before publication. Local broker/VM owners
+    join and clean up before local inputs close. Transferred source descriptors
+    and original Node/process loans retain their own owners; EOF proves none of
+    their cleanup, usage or outcome. No caller command, port or renewed cut.
+    """
+    watcher = execution = None
+    started = time.monotonic()
+    try:
+        if type(reply_reader) is not GuestReplyReader:
+            raise store.Refused('original typed source reply reader required')
+        reply_reader.check()
+        from harness_guest_source_bridge import prepare_bridge
+        prepare_bridge(channel, source_bridge)  # before any watcher thread
+        payload, offer = read_offer(channel, deadline=started+MAX_WAIT_SECONDS)
+        deadline = started+offer.guest.lifetime_ms/1000
+        _preparation_guard(deadline, None)
+        watcher = ParentWatch(channel, deadline=deadline)
+        with GuestBrokerInputs(payload, deadline=deadline, cancel=watcher.cancel.is_set,
+                               control_channel=channel, reply_reader=reply_reader) as prepared:
+            watcher.arm_execution(prepared)
+            execution = GuestBrokerExecution(prepared, watcher, source_bridge=source_bridge)
+            try:
+                try:
+                    _announce(channel, prepared, min(deadline, started+MAX_WAIT_SECONDS))
+                except store.Refused:
+                    if watcher.cancel.is_set():
+                        return watcher.reason or 'cancelled'
+                    raise
+                while not watcher.execution_available.is_set():
+                    if watcher.cancel.is_set():
+                        return watcher.reason or 'cancelled'
+                    prepared.check_preparation()
+                    watcher.execution_available.wait(min(0.05, max(0, deadline-time.monotonic())))
+                if watcher.cancel.is_set():
+                    return watcher.reason or 'cancelled'
+                execution.run()
+                return 'guest_execution_observed'  # lifecycle data, never goal/usage
+            finally:
+                # run() consumes original pending VM cleanup and joins local
+                # broker I/O. Closing these copies deletes no source files.
+                execution.close()
+    finally:
+        try:
+            if watcher is not None:
+                watcher.close()
+        finally:
+            try:
+                if type(channel) is socket.socket:
+                    channel.close()
+            finally:
+                if type(source_bridge) is socket.socket:
+                    for direction in (socket.SHUT_WR, socket.SHUT_RD):
+                        try:
+                            source_bridge.shutdown(direction)
+                        except OSError:
+                            pass
 
 
 def main():

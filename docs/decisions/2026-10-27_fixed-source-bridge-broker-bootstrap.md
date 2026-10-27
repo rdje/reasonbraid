@@ -6,6 +6,13 @@ answers:
 ---
 # Fixed source-bridge broker bootstrap
 
+Implementation update: R0893 (`docs/tasks/PEER-COLLAB.md`) wires the source main
+to its original matching execution slot and retained VM/broker coordinator.
+The historical preparation-only controls below retain their stated scope.
+The source main now requires the explicit grant, keeps the same stdio0/1/2
+roles and emits no diagnostics to read-only2. Standalone broker/protocol1 guest
+preparation and the separate native4.4 qualification gate remain unchanged.
+
 Owner: PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.2.1; REASONBRAID-REPAIR-0861.
 Context: cleanb4b3eede/R0860 completes bounded capsule library/source comparison.
 Bridge parent split before code: Python fixed bootstrap1; original Node-created

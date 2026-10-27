@@ -22888,7 +22888,7 @@ silently promoted.
                           process exit. This leaf owns the fix before adding the
                           second FIFO role; retain native signal/custody controls.
                     - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4.4`
-                      Status: `active`
+                      Status: `done`
                       Goal: wire explicit original execution grant into fixed
                         broker, run original VM with broker/source exchange,
                         propagate cancellation and join all original lifecycle
@@ -22921,7 +22921,7 @@ silently promoted.
                           This leaf owns original-exception-chain recovery and
                           joining the successful broker before cancellation.
                       - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4.4.3`
-                        Status: `active`
+                        Status: `done`
                         Goal: wire retained coordinator into the fixed source
                           broker, arming original execution before readiness and
                           accepting only the explicit matching grant; no new CLI
@@ -22940,7 +22940,7 @@ silently promoted.
                           Owner: R0892; no EOF/notice implies source reap, no copied
                             labels construct a lease or dispatch permission.
                         - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4.4.3.2`
-                          Status: `pending`
+                          Status: `done`
                           Goal: integrate fixed startup once local/source custody
                             is resolved; actual execution slot armed before Ready,
                             original matching grant only, cancellation/expiry/
@@ -23912,7 +23912,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.4.4.3.2` | `pending` | Fixed source-broker startup with original grant, joined local cleanup and independently retained source/Node loans |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.4.5` | `pending` | Bounded original host observations and stopped outer custody after fixed-source execution wiring; no console usage or root settlement |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -25113,3 +25113,54 @@ silently promoted.
   this single record, generated book review, task frontier/index and MEMORY.md
   reflect the same completed maintenance and pending fixed source startup.
   Qualification facts/README/public API and live ledgers stay unchanged.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.3.4.4.4.3.2
+
+- Change record: 2026-10-27 | REASONBRAID-REPAIR-0893 | Run the fixed source broker only through its original execution grant
+- Behavior: The no-argument isolated source entrypoint now selects run_execution.
+  It adopts original control/source/reply roles before threads, captures the cut
+  before reading preparation, and arms the sole parent's exact Inputs slot before
+  Ready. A matching original execute_guest receipt starts the retained broker/VM
+  coordinator once. Cancellation reaches the original Event; the coordinator joins
+  broker I/O and consumes pending VM cleanup before local copies close. Watcher
+  join/control close/directional source stop and borrowed stdout detach follow.
+  Source-owned rights and original Node/process loans remain independently owned;
+  local close deletes no files. Original read-only reply slot2 emits no diagnostics.
+- Limits: guest_execution_observed and process exit are lifecycle data, never
+  provider usage, source reap, goal outcome or root settlement. Standalone broker
+  and protocol1 guest mains remain preparation-only. Peers/VM/runtime/images are
+  controlled in the focused checks, not actual Node/provider/VM qualification.
+  Native4.4 still owns positive startup/process-tree, rights/inheritance, clock
+  origin and profile qualification before trusted opt-in. Full CI/fresh API38.3
+  and remote38.4 remain later. No selector, default adapter or provider key access.
+- Documentation: current
+- [x] **ROOT CAUSE** — git diff -- scripts/harness_guest_source_broker_worker.py
+  scripts/harness_guest_broker_worker.py (exit=0) confirms the source main previously called only
+  run_preparation and never armed an execution slot. Existing retained coordinator
+  and R0892 independent source leases permit composition without a new cleanup
+  protocol. The new flow arms before _announce, retaining the exact parent,
+  Inputs, Event, deadline and coordinator before any broker/VM work starts.
+- [x] **ADDRESSED** — check_script_controls.py --run
+  test_harness_guest_source_execution.py: rc=0, four tests (3.278s), six actual
+  isolated -I -B -S source-main children with physical stdio0/1 sockets and stdio2
+  read pipe. Matching grant drives real original FIFO request, guest_call metadata,
+  eight-right transfer, pipe response and exact FIFO reply. A deterministic immediate
+  grant arrives before _announce returns and is consumed through the already-armed
+  slot. No-grant EOF, expiry and wrong scope start neither VM nor broker; active VM
+  cancellation sees the same original Event. Each child and local thread is reaped/
+  joined and local inputs closed. VM production/runtime/images and Node/body peers
+  are simulated; no actual admission/provider execution is inferred.
+- [x] **NO REGRESSION** — check_script_controls.py --run
+  test_harness_guest_source_broker_worker.py: rc=0, three tests (1.297s), retaining
+  isolated flags, fixed role/family/alias refusal and borrowed stdout detach. The
+  execution controls also verify console provider_usage/outer_outcome stay unknown.
+  First normal hook rc=1 rejected the record spelling native0 as lacking an
+  explicit exit signature; all four affected product banks passed. Corrected the
+  record to rc=0 without changing code or gates; rerun uses normal hooks. No broad
+  manual unchanged suite.
+- [x] **LOCKSTEP** — affected book descriptions now distinguish source execution
+  from standalone preparation, with the explicit Node grant example and lifecycle
+  limits. Two canonical historical decisions carry implementation-update notes;
+  the decision index, this single record, task frontier and MEMORY.md agree.
+  Generated review derives from the record; qualification snapshot is unchanged.

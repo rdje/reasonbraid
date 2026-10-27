@@ -3197,8 +3197,9 @@ capsule reaches its caller drains all received handles. That error path was
 reproduced and fixed in the same focused bank. The controls read no key and
 execute no provider/VM. A successful send proves neither peer receipt
 nor actual producer-input binding, Node admission, cleanup or usage. Fixed Node
-bridge and worker-entrypoint wiring remain pending; socket shape alone is
-not creator/peer authentication. Details:
+bridge, source entrypoint and exchange publication are implemented below; actual
+broker VM execution remains separate. Socket shape alone is not creator/peer
+authentication. Details:
 `docs/decisions/2026-10-27_original-call-opened-input-publication.md`.
 
 ### Compare actual producer inputs before runtime or key access
@@ -3531,7 +3532,8 @@ still follows actual Session and received source-lease cleanup. No receipt or
 exit alone supplies root settlement/usage authority.
 
 Positive original source launch is not yet qualified: the fixed broker remains
-preparation-only. Broker publication, actual VM execution/reply and the complete
+preparation-only. Exchange source publication is implemented below; actual fixed
+broker VM execution/reply and the complete
 native/cancellation/expiry/process-tree/fault bank remain separate work. A focused
 actual socket/spawn-error control and selected legacy Node refusal control pass;
 they do not qualify a successful original source launch. Details:
@@ -3723,12 +3725,13 @@ No actual VM/provider/Node/native qualification follows. Details:
 `GuestCallExchange(prepared, parent)` composes those original inputs and the
 unarmed original notice parent. Before reading the FIFO it requires the exact
 parent cancellation Event, borrowed channel object and root cut. Construction
-stages one Call and returns its owner before any publication:
+stages one Call and returns its owner before any publication. The fixed source
+flow can also bind its borrowed original Node bridge:
 
 ```python
-exchange = GuestCallExchange(prepared, parent)
+exchange = GuestCallExchange(prepared, parent, source_bridge=original_source_bridge)
 try:
-    notice = exchange.run()  # one arm/send/wait/take attempt
+    notice = exchange.run()  # arm, metadata, source handles, then wait/take
     # Keep exchange, prepared and parent through actual producer cleanup.
 finally:
     # The owning controller reaches here only after that cleanup is established.
@@ -3741,16 +3744,29 @@ original objects; the owner cannot be copied, serialized or reinitialized. A
 matching notice that races the sender's final cancellation guard is taken once,
 with the original publication error retained for diagnosis. Other errors cancel
 work and close the original control channel while preserving source custody.
-Explicit `close()` releases Call-local resources only. The caller retains parent
-inputs through actual producer cleanup and joins the original reader afterward.
+The source sender is bound to this exact Call before construction returns and
+publishes its eight source leases after metadata, before terminal waiting. A
+terminal notice shuts down the borrowed bridge to wake a waiting receiver, while
+its physical owner stays with the caller. `close()` drains sender shutdown then
+Call-local cleanup and preserves every failure. A constructor binding failure
+closes only its unpublished local Call; outer inputs remain held, and consuming
+that FIFO frame grants no retry. Omitting `source_bridge` retains the original
+metadata-only path. Socket shape alone is no Node creator or admission proof.
+The caller retains parent inputs through actual producer/VM cleanup and joins
+the original reader afterward.
 Neither a notice nor a local close proves cleanup or releases Node budget.
 
-Five focused actual socket/FIFO/file/thread controls pass both notices, held
-resources after notice/error, peer loss, source replacement, foreign parent and
-post-send cancellation ordering. This internal library starts no producer/VM,
-adds no default execution route and permits no automatic retry or success advance.
-Successful provider response and VM reply still require their original protected
-path. Details: `docs/decisions/2026-10-27_retained-original-guest-call-exchange.md`.
+Ten focused exchange controls pass the original metadata cases plus source
+publication, actual eight-handle receipt/identity/noninheritability, bridge loss,
+constructor cleanup, terminal race and grouped close errors. Three isolated
+receiver probes adopt before threads and are reaped; they simulate the consumer
+and Node notice rather than qualify an actual Node producer/VM. One peer-loss
+test setup was corrected after its retained constructor-error trace. This library
+starts no producer/VM, adds no default execution route and grants no automatic
+retry or success advance. The fixed broker remains preparation-only; successful
+provider response and VM reply still require their original protected path.
+Details: `docs/decisions/2026-10-27_retained-original-guest-call-exchange.md` and
+`docs/decisions/2026-10-27_original-exchange-source-publication.md`.
 
 ### Strict private guest preparation frames
 

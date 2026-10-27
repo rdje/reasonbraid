@@ -1,6 +1,17 @@
 # DEV_NOTES.md
 
 
+## 2026-10-27 — Original exchange source publication (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.4.5`)
+
+R0870 binds exact Sender to original exchange before publication, exports source
+leases between metadata and terminal wait, preserves terminal races and retains
+Call/Inputs through caller cleanup. Constructor/local close drains owned scopes
+and preserves all errors, without closing borrowed bridge. Ten focused controls
+pass, including three actual isolated receiver probes; a peer-loss setup error
+was retained/corrected. No actual Node/VM/provider qualification. Producer library
+children complete; uncertainty/execution/native remain owned. Wire/macros stable.
+Details: docs/decisions/2026-10-27_original-exchange-source-publication.md.
+
 ## 2026-10-27 — Fixed original source launch (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.4.4`)
 
 R0869 consumes original preparation into fixed source launch/control. Allocate

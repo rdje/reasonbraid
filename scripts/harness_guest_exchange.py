@@ -1,11 +1,13 @@
 """Retained original publication/notice owner; no producer-cleanup or budget proof."""
 import threading
 import time
+import socket
 from types import MethodType
 
 from harness_guest_broker_call import GuestBrokerCall
 from harness_guest_broker_inputs import GuestBrokerInputs
 from harness_guest_notice_parent import GuestNoticeParent
+from harness_guest_input_sender import GuestInputSender
 import harness_private_store as store
 
 
@@ -18,13 +20,15 @@ class GuestCallExchange:
     No Node allowance, actual provider child or execution permit is owned here.
     """
     __slots__ = ('_lock', '_closed', '_attempted', '_inputs', '_parent', '_call',
-                 '_notice', '_error')
+                 '_source', '_notice', '_error')
 
-    def __init__(self, inputs, parent):
+    def __init__(self, inputs, parent, *, source_bridge=None):
         if hasattr(self, '_lock'):
             raise TypeError('guest exchange cannot be reinitialized')
         if type(inputs) is not GuestBrokerInputs or type(parent) is not GuestNoticeParent:
             raise store.Refused('original broker inputs and parent required')
+        if source_bridge is not None and type(source_bridge) is not socket.socket:
+            raise store.Refused('original source bridge required')
         callback = inputs._cancel
         if (type(callback) is not MethodType or callback.__func__ is not threading.Event.is_set
                 or callback.__self__ is not parent.cancel
@@ -42,12 +46,27 @@ class GuestCallExchange:
         object.__setattr__(self, '_parent', parent)
         object.__setattr__(self, '_notice', None)
         object.__setattr__(self, '_error', None)
+        object.__setattr__(self, '_source', None)
+        object.__setattr__(self, '_call', None)
         # No publication before the complete owner has returned to its caller.
-        object.__setattr__(self, '_call', GuestBrokerCall(inputs,1))
+        try:
+            call = GuestBrokerCall(inputs,1)
+            object.__setattr__(self, '_call', call)
+            if source_bridge is not None:
+                object.__setattr__(self, '_source', GuestInputSender(call,source_bridge))
+        except BaseException as error:
+            try:
+                self.close()
+            except BaseException as cleanup:
+                raise BaseExceptionGroup('guest exchange construction cleanup failed',
+                                         [error,cleanup]) from None
+            raise
 
     def _take_notice(self):
         notice = self._parent.take_notice(self._call)
         object.__setattr__(self, '_notice', notice)
+        if self._source is not None:
+            self._source.close()  # wake an unstarted receiver; keep physical owner
         return notice
 
     def run(self):
@@ -60,6 +79,8 @@ class GuestCallExchange:
                 self._parent.arm_notice(self._call)
                 try:
                     self._call.publish()
+                    if self._source is not None:
+                        self._source.publish()
                 except (store.Refused,OSError) as error:
                     object.__setattr__(self, '_error', error)
                     # The exact parent may have accepted a terminal notice as
@@ -79,8 +100,20 @@ class GuestCallExchange:
                     self._parent.available.wait(min(remaining,0.05))
             except BaseException as error:
                 object.__setattr__(self, '_error', error)
-                self._parent._cancel('exchange_failed')
-                self._parent.channel.close()
+                failures = [error]
+                actions = [lambda:self._parent._cancel('exchange_failed'),
+                           self._parent.channel.close]
+                if self._source is not None:
+                    actions.insert(0,self._source.close)
+                for action in actions:
+                    try:
+                        action()
+                    except BaseException as cleanup:
+                        failures.append(cleanup)
+                if len(failures) > 1:
+                    grouped = BaseExceptionGroup('guest exchange stop failed',failures)
+                    object.__setattr__(self, '_error', grouped)
+                    raise grouped from None
                 raise
 
     @property
@@ -100,7 +133,19 @@ class GuestCallExchange:
         with self._lock:
             if not self._closed:
                 object.__setattr__(self, '_closed', True)
-                self._call.close()
+                failures = []
+                # Borrowed bridge shutdown wakes receivers. It releases no
+                # physical endpoint or outer Inputs; caller owns those scopes.
+                for owner in (self._source,self._call):
+                    if owner is not None:
+                        try:
+                            owner.close()
+                        except BaseException as error:
+                            failures.append(error)
+                if len(failures) == 1:
+                    raise failures[0]
+                if failures:
+                    raise BaseExceptionGroup('guest exchange local cleanup failed',failures)
 
     def __setattr__(self, name, value):
         raise AttributeError('guest exchange is read-only')

@@ -21484,7 +21484,7 @@ silently promoted.
                           native4.4/full CI/fresh API38.3 remain open.
                         Completion: REASONBRAID-REPAIR-0864; exact commit via Git.
                     - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.4`
-                      Status: `in_progress`
+                      Status: `done`
                       Goal: reuse original protected fixed provider worker with
                         fresh Dispatch marker before exact transport, completion
                         after cleanup and original facts only. Split before code.
@@ -21495,6 +21495,11 @@ silently promoted.
                         original broker exchange source publication wiring5.
                         Actual VM execution/reply lifecycle remains sibling4.4;
                         positive/fault/native qualification remains activity4.4.
+                      Library children1..5 completed R0865..R0870 within their
+                        focused scopes. Actual original positive call/launch/
+                        fresh-grant/completion and native/fault qualification
+                        remain activity4.4; broker still preparation-only, no
+                        trusted launcher/compiled adapter opt-in is inferred.
                       - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.4.1`
                         Status: `done`
                         Goal: strict bounded protocol2 prepare_source_fixture
@@ -21723,11 +21728,62 @@ silently promoted.
                           38.3/remote38.4 retain owners; no trusted opt-in claim.
                         Completion: REASONBRAID-REPAIR-0869; exact commit via Git.
                       - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.4.5`
-                        Status: `pending`
+                        Status: `done`
                         Goal: publish original Call capsule through its fixed
                           source bridge in original exchange between metadata
                           publication and terminal wait; parent/call/Event/cut/
                           source scopes retained, no arbitrary callback authority.
+                        Scope before code2026-10-27: exchange/sender/fixed broker
+                          feef75 and actual parent/call cafbb3 read with book;
+                          fixed broker still preparation-only. Bind optional
+                          original source bridge to complete exchange, use exact
+                          GuestInputSender after metadata/before notice wait,
+                          retain Call/Inputs through caller-owned cleanup. Socket
+                          shape is no Node-creator proof; only fixed startup can
+                          supply its original bridge. No caller callback/command.
+                          Constructor failures drain local unpublished Call;
+                          close drains sender then Call, preserving errors, never
+                          physical borrowed bridge or outer Inputs. Selected
+                          exchange bank with actual isolated receiver probe and
+                          terminal/failure/custody controls; no VM/provider.
+                        First focused7b6950/0b75cb exit=1/full:10tests2.048s,
+                          one source-peer-loss control error. Native trace reaches
+                          Sender constructor prepare_channel/getpeername EINVAL
+                          on Darwin because test closed peer before binding,
+                          rather than the intended post-bind publication loss.
+                          Own the setup defect: it leaves that run branch untested;
+                          move peer close after successful constructor, no changed
+                          production refusal contract or guessed hidden cause.
+                        - [x] ROOT CAUSE — actual exchange/sender/broker feef75,
+                          original parent/call cafbb3 and book read; source send
+                          must follow metadata and preserve original cancellation,
+                          terminal notice and outer cleanup. Failed test stage
+                          diagnosed in retained0b75cb trace before setup change.
+                        - [x] FIX — bind exact Sender before returning owner,
+                          metadata→source→notice, source shutdown without physical
+                          close, local unpublished constructor cleanup and full
+                          sender/Call error draining. No callback grant or reset.
+                        - [x] ADDRESSED — python3 -B -m unittest discover -s
+                          scripts/tests -p test_harness_guest_exchange.py first
+                          0b75cb exit=1:10tests2.048s1setup error; post-binding
+                          peer-loss setup corrected,38a2f5/84fbcb exit=0/full:
+                          10tests2.129s. Raw/native target/source_fixture_2026-10-27/
+                          exchange-source-1 and exchange-source-2 retained.
+                        - [x] NO REGRESSION — five existing metadata controls
+                          plus original eight actual kernel rights/identity/
+                          noninheritability before threads in three isolated
+                          probes, terminal Refused/Unknown, post-send race/loss,
+                          constructor/dual-error close custody. Children reaped,
+                          all helpers/watchers joined; no actual provider/key/
+                          VM/Node grant/usage or broad manual unchanged bank.
+                        - [x] LOCKSTEP — canonical+INDEX/book/derived pages,
+                          MEMORY.md/CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/
+                          tree/frontier/index sync. Scoped publication/cleanup
+                          contract promoted, no general lesson. README/product
+                          wire/SDK/schema/macros stable. Parent producer library
+                          closes only scoped children; uncertainty3.5/execution
+                          4.3.4.4/native4.4/full CI/fresh API38.3/remote38.4 open.
+                        Completion: REASONBRAID-REPAIR-0870; exact commit via Git.
                     - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.5`
                       Status: `pending`
                       Goal: retain original uncertain per-call/root custody on
@@ -22669,7 +22725,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.4.5` | `pending` | Original broker source publication before terminal wait |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.5` | `pending` | Original uncertain call/root custody across interruption |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |

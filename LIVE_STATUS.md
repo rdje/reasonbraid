@@ -32,6 +32,17 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-27 — Original exchange source publication (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.4.5`)
+
+R0870 binds exact Sender to original exchange before publication, exports source
+leases between metadata and terminal wait, preserves terminal races and retains
+Call/Inputs through caller cleanup. Constructor/local close drains owned scopes
+and preserves all errors, without closing borrowed bridge. Ten focused controls
+pass, including three actual isolated receiver probes; a peer-loss setup error
+was retained/corrected. No actual Node/VM/provider qualification. Producer library
+children complete; uncertainty/execution/native remain owned. Wire/macros stable.
+Details: docs/decisions/2026-10-27_original-exchange-source-publication.md.
+
 ## 2026-10-27 — Fixed original source launch (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.4.4`)
 
 R0869 consumes original preparation into fixed source launch/control. Allocate

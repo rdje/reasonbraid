@@ -3,9 +3,15 @@ use super::*;
 use rustix::io::{fcntl_getfd, FdFlags};
 use std::sync::Mutex;
 
+mod reply;
+use reply::GuestReplyPipe;
+
 pub(super) struct GuestSourceBridge {
     publisher: Option<UnixStream>,
     producer: Mutex<Option<UnixStream>>,
+    // Held with this exact original bridge before startup admission/spawn.
+    // Fixed stdio transfer is deliberately separate from allocation.
+    reply: GuestReplyPipe,
 }
 
 impl GuestSourceBridge {
@@ -13,9 +19,11 @@ impl GuestSourceBridge {
         let (publisher, producer) = UnixStream::pair()?;
         publisher.set_nonblocking(true)?;
         producer.set_nonblocking(true)?;
+        let reply = GuestReplyPipe::create()?;
         let bridge = Self {
             publisher: Some(publisher),
             producer: Mutex::new(Some(producer)),
+            reply,
         };
         bridge.check()?;
         Ok(bridge)
@@ -30,7 +38,7 @@ impl GuestSourceBridge {
                 return Err(refused());
             }
         }
-        Ok(())
+        self.reply.check()
     }
 
     pub(super) fn take_producer(&self) -> io::Result<UnixStream> {

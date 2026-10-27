@@ -1,6 +1,16 @@
 # CHANGELOG.md
 
 
+## 2026-10-27 — Original Node response pipe allocated (`PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3.2.1`)
+
+R0883 allocates/retains typed anonymous reply pipe with original source bridge
+before startup admission/spawn; checks CLOEXEC/nonblock/FIFO/read-write roles.
+Two focused native transport/custody controls pass. No raw FD/caller constructor,
+stdio route, child/VM/provider or inheritance qualification added. Fixed role
+transfer/failed Command custody and Python binding follow; broker still prepares
+only. No dependency/schema/product macro changes.
+Details: docs/decisions/2026-10-27_original-node-response-pipe-allocation.md.
+
 ## 2026-10-27 — Native reply rights and pipe repair (`PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3.1`)
 
 R0882 finds hidden inheritable descriptor imports in ordinary/zero-buffer socket

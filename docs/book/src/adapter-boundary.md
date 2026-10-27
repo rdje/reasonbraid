@@ -3350,6 +3350,30 @@ Native qualification also retains this descriptor-inheritance finding before
 trusted launcher/adapter opt-in. Evidence, limits and repair owners:
 `docs/decisions/2026-10-27_reply-rights-native-probe-and-original-pipe-plan.md`.
 
+### Original response pipe allocated before startup
+
+The original Node now creates an anonymous response pipe with its source bridge
+before fresh startup admission or broker spawn. Both actual ends remain privately
+owned by that same bridge. Allocation accepts no caller descriptor, command or
+replacement deadline and creates no child, readiness, provider grant or budget
+fact. Existing original guest cleanup retains the bridge through direct-child
+cleanup and the end of its borrowed process/call ownership.
+
+The typed read/write ends are set nonblocking, then checked for close-on-exec,
+correct read-only/write-only role and FIFO file type. Source-bridge inspection
+also checks those original pipe ends. These are local object/flag checks, with no
+peer-liveness or permission inferred from labels. Partial allocation refuses
+before startup and drops its local owned descriptors.
+
+Two focused native source-bridge controls pass: source-socket once/custody/EOF
+and pipe flags/roles, wrong-flag refusal, empty nonblocking read, actual byte
+transport and writer-drop EOF. No Node readiness, key/provider/runtime/VM child
+or concurrent-spawn inheritance is qualified. The pipe ends are still held by
+the Node: fixed stdio transfer, Python pipe binding and bounded broker receipt
+are next. Existing entrypoints and stdio behavior remain unchanged in this slice;
+the running broker continues preparation only. Details:
+`docs/decisions/2026-10-27_original-node-response-pipe-allocation.md`.
+
 ### Original-call opened-input publication
 
 The sender library exports the exact original staged call's eight source handles.

@@ -22569,7 +22569,7 @@ silently promoted.
                               next, full CI/fresh API38.3/remote38.4 later.
                             Completion: REASONBRAID-REPAIR-0882; exact commit via Git.
                           - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3.2`
-                            Status: `pending`
+                            Status: `in progress`
                             Priority: P1 before any multithreaded response read.
                             Goal: original Node creates anonymous response pipe
                               before broker launch, fixed stdio2 role alongside
@@ -22579,6 +22579,72 @@ silently promoted.
                               stderr diagnostics were private/discarded before;
                               define fixed argument-free entrypoint pipe roles
                               explicitly before changing them. No VM opt-in.
+                            Split before code: allocate/check original held pipe
+                              with Node source bridge first; transfer fixed roles
+                              and failed Command custody next, alongside Python
+                              binding3.2.3.3. No stderr role changes until that
+                              composed receiver/publisher wiring exists.
+                            - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3.2.1`
+                              Status: `done`
+                              Goal: original GuestSourceBridge allocates/retains
+                                one anonymous response pipe before Node startup
+                                admission/spawn, CLOEXEC/nonblock and exact read/
+                                write roles checked; no exported raw FD or new
+                                child/stdio route, lifetime/admission unchanged.
+                              Scope: actual source bridge/start3a0ebd/db9b6d,
+                                input/source bindings744335/53d3d9, original
+                                child/Command cleanup6e186f/6ada64 and bookR0882.
+                                Published std::io::pipe stable1.87 (project1.98),
+                                rustix1.1.4 fcntl fs API checked; pipe_with is
+                                explicitly unavailable on Apple, no new dependency
+                                or copied submodule implementation needed.
+                              Check: selected actual source bridge pipe/socket
+                                native controls; no fake Node readiness, provider,
+                                key/runtime/VM or process-tree qualification.
+                              - [x] ROOT CAUSE — actual original bridge/start/
+                                bindings/cleanup3a0ebd/db9b6d/744335/53d3d9/
+                                6e186f/6ada64 and bookR0882 read. Public std
+                                stable pipe and pinned rustix fs API checked;
+                                Apple pipe_with unavailable, no internals used.
+                              - [x] FIX — private typed reply pipe allocated and
+                                retained with original bridge before admission/
+                                spawn, NONBLOCK then actual CLOEXEC/access/FIFO
+                                checks; no raw FD, stdio switch, renewed clock,
+                                caller command, child or accounting permission.
+                              - [x] ADDRESSED — cargo test -p reasonbraid-node
+                                --lib guest_source_bridge_ -- --nocapture
+                                d22839/f828d1 exit=0/full:2pass75filtered0.00s/
+                                25.95s compile; cargo fmt --all144529/ea5367
+                                exit=0; raw/native
+                                target/guest_reply_pipe_2026-10-27/allocation-1.
+                              - [x] NO REGRESSION — original socket once moves/
+                                local checks/EOF pass; native pipe flag clearing/
+                                wrong-role refusal/restoration, WouldBlock, exact
+                                bytes and writer-drop EOF pass. No Node ready/
+                                key/runtime/provider/VM child or actual inheritance
+                                qualification claimed. No broad manual suite,
+                                actual fixed transfer/Python roles next.
+                              - [x] LOCKSTEP — canonical+INDEX/book/derived pages,
+                                MEMORY.md/CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/
+                                tree/frontier/index sync. Scoped original pipe
+                                facts promoted, no extra general policy. README/
+                                product wire/SDK/schema/macros stable; native/P1
+                                gates4.4/full CI/fresh API38.3/remote38.4 later.
+                              Required live docs: preflightb23eab exit=1 LIVE
+                                headroom671B<p90852B; public rotation87f7e3/
+                                da9b82 exit=0,51st retires11/keeps53,46126B,
+                                headroom8874B≥8520B target. Core table/Git
+                                retrieval preserved, no threshold/code change
+                                or repeated Rust check.
+                              Completion: REASONBRAID-REPAIR-0883; exact commit via Git.
+                            - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3.2.2`
+                              Status: `pending`
+                              Goal: transfer original pipe read/write roles with
+                                existing socket endpoints into broker/source
+                                fixed stdio; retain failed Command descriptors
+                                before every move and until explicit cleanup.
+                                Coordinate actual Python pipe binding3.2.3.3,
+                                no unusable role switch or VM opt-in.
                           - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3.3`
                             Status: `pending`
                             Goal: original broker/source own fixed response-pipe
@@ -23556,7 +23622,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3.2` | `pending` | Original Node reply-pipe custody before broker receipt |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3.2.2` | `pending` | Original reply-pipe transfer and failed Command custody |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |

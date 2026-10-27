@@ -32,6 +32,16 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-27 — Original Node response pipe allocated (`PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3.2.1`)
+
+R0883 allocates/retains typed anonymous reply pipe with original source bridge
+before startup admission/spawn; checks CLOEXEC/nonblock/FIFO/read-write roles.
+Two focused native transport/custody controls pass. No raw FD/caller constructor,
+stdio route, child/VM/provider or inheritance qualification added. Fixed role
+transfer/failed Command custody and Python binding follow; broker still prepares
+only. No dependency/schema/product macro changes.
+Details: docs/decisions/2026-10-27_original-node-response-pipe-allocation.md.
+
 ## 2026-10-27 — Native reply rights and pipe repair (`PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3.1`)
 
 R0882 finds hidden inheritable descriptor imports in ordinary/zero-buffer socket
@@ -616,150 +626,23 @@ process custody follows, broker/native gates stay separate. Macro/SDK/wire/schem
 normal commands unchanged. Details:
 docs/decisions/2026-10-26_protected-guest-bootstrap-readiness.md.
 
-## 2026-10-26 — Original guest-worker preparation custody (`PEER-COLLAB.4.3.2.2.2.4.3.2.2.2`)
-
-R0831 consumes exact guest control/held source with the fixed read-only interpreter
-into nonclone preparation. Original elapsed time continues; requested lifetime
-must fit remaining root wall. Refusal returns both owners, drop retains root.
-Two focused Node/SQLite/local/stub controls pass original identity/parent/clock,
-fresh pending borrow, over-wall refusal and unknown recovery/no extra event or
-fact. Test-only fixture corrections retained; production unchanged after launch.
-No process/VM/admission granted. Source/config lane closes at implementation bar;
-bootstrap readiness follows, macros/SDK/wire/schema/commands stable. Details:
-docs/decisions/2026-10-26_original-guest-worker-preparation-custody.md.
-
-## 2026-10-26 — Fixed held guest entrypoint preparation (`PEER-COLLAB.4.3.2.2.2.4.3.2.2.1`)
-
-R0830 consumes config into nonclone fixed guest source preflight, with private
-Debug/read-only config/check. Shared original root/file validation retains fixed
-fixture selection and its private work. Two library/one existing Node controls
-pass actual guest preflight, identical replacement/mode/symlink refusal and
-original fixture custody/retained root. No profile/artifact open, import-graph
-authentication, active turn/interpreter/process/VM/grant created. Original consuming
-preparation next; macro/schema/SDK/commands unchanged. Details:
-docs/decisions/2026-10-26_fixed-held-guest-entrypoint-preparation.md.
-
-## 2026-10-26 — Strict private guest preparation parser (`PEER-COLLAB.4.3.2.2.2.4.3.3.1`)
-
-R0829 adds frozen guest configuration labels and one bounded anonymous-channel
-frame reader matching HostGuestConfig. It reuses canonical JSON/path/identifier
-and receive rules, preserves the caller's absolute cut and channel custody,
-and rejects malformed/duplicate/unknown/type/range/path/partial/EOF/expired data.
-Six focused controls pass with real socket pairs; no source/session/worker/VM,
-Node authority or inference is created. Fixed held entrypoint source guard next;
-macro/schema/SDK/commands unchanged. Details:
-docs/decisions/2026-10-26_strict-private-guest-prepare-parser.md.
-
-## 2026-10-26 — Fixed operator guest configuration data (`PEER-COLLAB.4.3.2.2.2.4.3.2.1`)
-
-R0828 adds immutable runtime-profile/artifact/port/lifetime data through the
-existing canonical relative validator, with static Debug/read-only getters.
-Construction opens nothing and grants no source/worker/VM/budget authority.
-Format/syntax and the one cold package type check pass; actual9ba748 exit=0
-is consumed with no Rust changes. Runtime parser/source/native qualification
-stays later. Strict bootstrap library next,
-without a placeholder main or default route. Macro/schema/SDK/commands stable.
-Details: docs/decisions/2026-10-26_fixed-operator-guest-configuration-data.md.
-
-## 2026-10-26 — Original guest-turn control custody (`PEER-COLLAB.4.3.2.2.2.4.3.1`)
-
-R0827 consumes original ActiveHostTurn into nonclone guest controller/private
-anonymous pair. Creation error retains original active; read-only views support
-existing fresh per-call gates. Two focused library/Node controls pass original
-scope/parent/call binding, private CLOEXEC/EOF, no extra debit/fact/event/terminal,
-and retained root/unknown recovery on drop. No worker/VM/authentication/dispatch
-or live route. Fixed config/source preparation follows; macro/schema/SDK/commands
-unchanged. Details:
-docs/decisions/2026-10-26_original-guest-turn-control-custody.md.
-
-## 2026-10-26 — Consuming fixed guest execution and host observations (`PEER-COLLAB.4.3.2.2.2.4.2.3`)
-
-R0826 consumes original GuestSession once, preserves its preparation cut through
-public query/VM work, and closes original resources after success/refusal with
-pending cleanup handled before outer close. Bounded immutable host observations
-bind original attempt/artifact and child/console data; provider usage and outer
-outcome remain unset, never agent/task or spending authority. Six focused small-
-resource/injected-producer controls pass; no actual query/VM/native bank. No broker
-or live route created. Original Node control/broker binding follows; macro/schema/
-SDK/commands unchanged. Details:
-docs/decisions/2026-10-26_consuming-original-guest-execution-and-host-data.md.
-
-## 2026-10-26 — Original protected guest-session preparation (`PEER-COLLAB.4.3.2.2.2.4.2.2`)
-
-R0825 composes bounded operator profile, immutable artifact directory, exclusive
-fresh attempt/marker/fixed FIFOs, fixed QEMU descriptor and Images into one
-original noncopyable GuestSession. Collision/overlap/changed-path refusal keeps
-other bytes intact; constructor/failed-entry/normal closure releases descriptors,
-and active exception forwards original pending cleanup before outer scopes close.
-Six focused small-descriptor/synthetic-runtime controls pass; preparation starts
-no process/query/VM/provider and grants no spending/launch authority. Consuming
-execution/structured data follows, with native/live gates unchanged. Details:
-docs/decisions/2026-10-26_original-protected-guest-session-preparation.md.
-
-## 2026-10-26 — Bounded cancellable operator preparation (`PEER-COLLAB.4.3.2.2.2.4.2.1`)
-
-R0824 adds optional original deadline/cancel to protected profile and asset
-preparation, checked before I/O and around bounded reads. Refusal closes partial
-original descriptors and earlier resources; metadata/cleanup remains usable after
-work expiry. Existing defaults/pins/private checks persist, with no admission
-lease or hard real-time guarantee. Five small real-file controls pass; the first
-fixture-bound setup failure is retained and corrected without production changes.
-Protected session/fresh attempt follows; no VM/provider/large native bank/live
-opt-in. Macro/schema/SDK/commands unchanged. Details:
-docs/decisions/2026-10-26_bounded-cancellable-operator-preparation.md.
-
-## 2026-10-26 — Original VM images retained through pending cleanup (`PEER-COLLAB.4.3.2.2.2.4.1`)
-
-R0823 reproduces image-scope exit propagating pending cleanup without consuming
-its original owner, then fixes cleanup-before-close for monitored VM and public
-runtime query owners. Uncertainty remains a refusal, never success/unused/refund;
-already-reaped uncertainty never retries. Four focused small-image/descriptor
-controls with injected cleanup pass interrupted retry, exact original public
-owner, reaped refusal and ordinary closure. No actual VM/large bank/provider or
-native requalification. Typed launcher session/config foundation follows.
-Macro/schema/SDK/commands unchanged. Details:
-docs/decisions/2026-10-26_original-vm-images-retained-through-pending-cleanup.md.
-
-## 2026-10-26 — Scoped synthetic transport/accounting gate (`PEER-COLLAB.4.3.2.2.2.3.4`)
-
-DOC0311 accepts the local original synthetic integration gate from consumed
-positive0284fa and final positive/cancel878409 receipts. It repeats no native or
-broad bank. Actual fixture transport, original accounting, retained unknown
-charge and direct-worker/helper/server cleanup are observed; real issuer/PG,
-restart/caps/process-tree/live qualification remains separately owned. Correct
-the book's stale Worker7 paragraph to actual ordinary Rust Worker8 wiring.
-Private guest-launcher foundation follows. Macro/schema/SDK/commands unchanged.
-Details: docs/decisions/2026-10-26_scoped-synthetic-transport-accounting-gate.md.
-
-## 2026-10-26 — Original post-grant cancellation retains unknown (`PEER-COLLAB.4.3.2.2.2.3.3.4.5`)
-
-R0822 observes an actual owned TLS POST before closing the original worker
-channel and reaping its direct child. Missing completion resolves unknown;
-original outer uncertainty retains the full root with no report/refund or safe
-redelivery. Fixture response is held until worker cleanup, released without
-timeout, and helper/server cleanup is consumed. Both native modes pass because
-the helper invocation changed; no real provider/issuer/process-tree/restart or
-live qualification. Scoped integration gate follows, then launcher feature;
-full CI remains later. Macro/schema/SDK/commands unchanged. Details:
-docs/decisions/2026-10-26_original-post-grant-cancellation-keeps-unknown.md.
-
 The entries before those above were rotated into reachable Git history at the
-**fiftieth rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
+**fifty-first rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
 stood at the commit named below, which is the object every retired record was
 checked against before this notice was written — is:
 
 ```bash
-git show 67c581ce4c2a2d7e788d1b24b4ccd4c4e8d6eb48:LIVE_STATUS.md
+git show 4fe2baf55193bbfaa56f7e097be0bf7d11debc3c:LIVE_STATUS.md
 ```
 
-That snapshot is 54121 bytes and 773 lines, and contains 62 dated
-entries; its Git blob is `11b844d87717eefc1736d31ef98ccf631fb4f03f` and its SHA-256 is
-`651db3471413cb204ff1f3766b65fe13bbed42c4191117aa97d1718827f3288e`. It carries the forty-ninth rotation's
+That snapshot is 53700 bytes and 767 lines, and contains 63 dated
+entries; its Git blob is `e98ae8214ce65916811eebf56fbdc2f97e89f69e` and its SHA-256 is
+`603c757aa4f0783fa5c4567e6ac2b523107e66c5c0bdcc93e1cb8986aa31e191`. It carries the fiftieth rotation's
 notice in turn, and each earlier notice names the one before it, so the chain
 walks all the way back. `docs/decisions/2026-09-09_changelog-rotation.md` holds
 the first transition's evidence.
 
-⛔ **11 record(s) rotated out, 52 kept, lossless** — every retired heading was retrieved from the
+⛔ **11 record(s) rotated out, 53 kept, lossless** — every retired heading was retrieved from the
 predecessor named above before this notice was written, and every figure in it was re-derived from that object with
 `git rev-parse`, `git cat-file` and SHA-256 rather than typed. ⭐ The cut is DERIVED, not chosen: it retires whole
 records until the ledger has at least 10 commits of runway at the p90 entry size measured over the last

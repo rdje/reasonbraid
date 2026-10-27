@@ -10,7 +10,8 @@ the book. Moving work is derived rather than copied into this table.
 open leaves by bug-bar class, then every other tree's open leaves.
 **Where the build differs from the frozen plan**, and the limit each deferral
 leaves: the book's [qualification review](docs/book/src/qualification-review.md).
-**What each repair changed**: the dated entries below. The corrective review
+**What each repair changed**: the book's [recent changes](docs/book/src/recent-changes.md)
+and their owning task leaves; earlier entries remain below. The corrective review
 closed at its bug bar on 2026-09-29; subsequent engine work and findings retain
 their task-tree owners. Phase-tree completion and current qualification have
 separate evidence; each row states its qualification and remaining limits.

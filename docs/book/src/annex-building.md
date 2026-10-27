@@ -47,6 +47,32 @@ The launcher controls default stores; explicit output paths and worker-specific
 storage remain subject to the same-volume policy. It is not a filesystem sandbox.
 Details and verification: `docs/decisions/2026-09-09_repository-local-command-environment.md`.
 
+## Recording a contributor change
+
+Create or select the owning task leaf before editing. Complete a coherent unit
+with meaningful usage and a small relevant check, then put behavior, actual
+command/results, limitations and acceptance evidence once in that leaf. Advance
+the frontier and overwrite the resume pointer. Generate the book's review view:
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/build_book_pages.py
+```
+
+This generates recent changes as well as the contents and index. Correct any
+existing book claim made false by the code in the same commit. Extended examples
+may follow under a named documentation leaf; the generated view shows that debt
+until it is resolved. Qualification remains in the authoritative status and
+qualification records. Routine slices need no duplicate entry in the changelog,
+developer notes, live-status history or a new decision file.
+
+Commit the completed leaf with normal hooks, clear the commit brief, and continue
+to the next coherent unit. Full local CI still runs before push; its results and
+the remote run must be consumed. Documentation debt must be closed at that point:
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/build_change_views.py --complete
+```
+
 ## Cargo xtask
 
 Contributor automation is moving gradually into the repository's small Rust

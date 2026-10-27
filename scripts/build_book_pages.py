@@ -415,6 +415,9 @@ def main(argv: list[str]) -> int:
         return self_test()
     if "--renderer" in argv:
         return renderer()
+    from build_change_views import main as change_views
+    if change_views(["--check"] if "--check" in argv else []):
+        return 1
     derived = derive()
     if "--check" in argv:
         stale = [name for name, text in derived.items()

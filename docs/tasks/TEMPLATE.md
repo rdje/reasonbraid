@@ -77,9 +77,24 @@ an author hitting a gate's boundary is the highest-signal defect report the gate
 
 ## Verification Log
 
-| Date | Leaf | Checks | Result |
-| --- | --- | --- | --- |
-| `YYYY-MM-DD` | `<TREE-ID>.1` | `pending` | `pending` |
+See each leaf's change record and acceptance evidence; do not duplicate it here.
+
+## Change record — <TREE-ID>.1
+
+Put this attached section under the actual leaf ID when completing a slice.
+The fields below and its checked acceptance bullets are the single record,
+rendered by `scripts/build_book_pages.py` into the book's recent changes. Use
+plain prose and inline paths; links must be valid on the rendered book page.
+
+- Change record: YYYY-MM-DD | PROJECT-AREA-0001 | Concrete resulting behavior
+- Behavior: What changed, why, and the affected contract or interface.
+- Limits: What the actual evidence does and does not establish; any later owner.
+- Documentation: current
+
+For extended prose still to write, replace `current` with `pending <LEAF-ID>`;
+the named leaf must be pending/active and owns finishing the examples/narrative.
+Use the leaf's existing acceptance bullets for actual commands and native results,
+not a second verification paragraph. Never mark checks passed before they run.
 
 ## Commit Log
 

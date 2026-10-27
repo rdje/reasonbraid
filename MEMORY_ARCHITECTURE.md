@@ -89,11 +89,16 @@ When the agent learns, decides, or finishes something, route it **immediately, b
 ending the turn**, by asking *"what kind of thing is this?"*:
 
 - **A finished or decided step of tracked work** → update its **task-tree unit (B)**:
-  status, verification, commit ref, frontier. Then commit.
+  status, verification, commit ref, frontier. This leaf is the single change
+  record; the book's recent changes are derived by `scripts/build_change_views.py`.
+  Do not duplicate its evidence in `CHANGELOG.md`, `DEV_NOTES.md` and
+  `LIVE_STATUS.md`. Those change for milestone digests, reusable lessons and
+  qualification changes respectively. Then commit.
 - **A durable fact that will matter beyond this unit of work** (a constraint, an
   environment quirk, a user preference, an architecture decision, a failed approach
   and why) → write a **decision record (C)**: one dated, titled file with
-  *Context → Decision → Consequences*. Link it from the related task-trees.
+  *Context → Decision → Consequences*. Link it from the related task-trees and
+  refer to their evidence; ordinary implementation does not need another record.
 - **A change to "where we are / what's next"** → **overwrite** the resume pointer (A).
   Never append to it.
 - **The change itself** (the diff) → a **commit (D)** whose subject carries the

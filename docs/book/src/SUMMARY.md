@@ -53,6 +53,7 @@
 
 - [About this project](about.md)
 - [Roadmap and progress](roadmap.md)
+- [Recent changes and documentation](recent-changes.md)
 - [Current qualification and repairs](qualification-review.md)
 - [Blockers](blockers.md)
 

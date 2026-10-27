@@ -17,8 +17,11 @@ top-level task's recursive breakdown and its execution evidence.
 1. Move the leaf to `active`/`in_progress`.
 2. Diagnose tools-first (`TOOLBOX.md`): pin WHY + WHERE before any code.
 3. Implement only that leaf.
-4. Record verification (before→after, the acceptance checklist from
-   `DOCTRINE_ENFORCEMENT.md`) in the tree's Verification Log.
+4. Record verification and limits once in the leaf's change record and acceptance
+   bullets (`DOCTRINE_ENFORCEMENT.md`). Its Verification/Commit Logs can link the
+   leaf instead of repeating it. The template's record fields generate the book's
+   recent-changes view. Correct existing false book claims immediately; expanded
+   prose may have an explicit live owner under the bounded `COMMIT.md` batch.
 5. Commit via `COMMIT.md`; log the commit in the tree's Commit Log; move the leaf to `done`.
 6. Update the frontier to the next leaf. One commit per leaf.
 

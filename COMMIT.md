@@ -29,19 +29,28 @@ apply to code changes.
 ## Tracked files to keep in lockstep
 
 - `README.md` — objective, layout, standard commands. Update when any of those change.
-- `LIVE_STATUS.md` — the authoritative live progress tracker. Rows use only `Done`,
-  `Mostly Done`, `In Progress`, `Not Started`. Review before every commit; summarize the
-  snapshot in the completion message and state whether the task changed it.
+- `LIVE_STATUS.md` — the authoritative qualification snapshot. Rows use only `Done`,
+  `Mostly Done`, `In Progress`, `Not Started`. Update only when qualification facts
+  change; ordinary implementation slices need no dated entry or repeated snapshot.
   Keep its permanent `## Current status` section and complete table first, before
-  all dated entries. Add the new dated record after that section. The public
+  all historical dated entries. The public
   rotation/check command refuses a missing, duplicated or misplaced snapshot;
   rotation preserves the complete section byte-for-byte.
 - `MEMORY.md` — the bounded layer-A resume pointer. Overwrite the "current state" block.
-- `CHANGELOG.md` — changelog-style summary of completed work + validation.
-- `DEV_NOTES.md` — detailed technical notes: root cause, implementation, validation.
-- `docs/decisions/` — add/supersede a decision record (+ its INDEX entry) when a durable
-  cross-cutting fact/decision was established.
-- `docs/book/` (mdBook) — update when a user-facing surface it already covers changes.
+- The owning task-tree leaf — **the single durable change record**, including
+  behavior, actual checks/results, limits, acceptance evidence and next action.
+  Use the fields in `docs/tasks/TEMPLATE.md`; do not repeat its evidence in logs.
+- `CHANGELOG.md` — release/milestone digests, not a mandatory per-slice ledger.
+- `DEV_NOTES.md` — reusable technical lessons when needed, not repeated slice notes.
+- `docs/decisions/` — cross-cutting architecture/policy decisions only; link to the
+  leaf's evidence rather than copying it. Routine implementation needs no record.
+- `docs/book/` (mdBook) — correct existing behavior/contract/limitation descriptions
+  in the same commit. `scripts/build_book_pages.py` derives recent changes directly
+  from leaf records, including checks and limits. Extended narrative/examples may
+  follow in an explicit live documentation leaf: record `Documentation: pending
+  <LEAF-ID>`. At most five accepted records may await prose. Finish that batch
+  before qualification or push; `scripts/build_change_views.py --complete` checks
+  closure. This is a batch limit, not a measured quality threshold.
 - `git_message_brief.txt` — MUST stay untracked; used with `git commit -F`; cleared to 0
   bytes after commit.
 - Generated artifacts (`generated/`, `target/`) — NOT tracked; regenerate locally, never
@@ -68,9 +77,13 @@ apply to code changes.
    Recheck when relevant inputs change, a check fails or a concrete concern remains.
    Authority: the director's feature-first instructions of 2026-10-25; see
    docs/decisions/2026-10-25_focused-feature-checks-and-later-batch-verification.md.
-3. Update every relevant tracked doc (`MEMORY.md`, `CHANGELOG.md`, `DEV_NOTES.md`,
-   `LIVE_STATUS.md`, `README.md`, the owning `docs/tasks/<TREE>.md`, `docs/decisions/`,
-   `docs/book/` as applicable). Treat markdown sync as systematic, not optional.
+3. Record the change once in its owning leaf and advance its frontier. Update
+   `MEMORY.md` with the concrete next action. Correct affected book claims and run
+   `python3 -B scripts/project_env.py python3 -B scripts/build_book_pages.py` to
+   derive the review surface. Other live docs change only when their facts change.
+   A coherent slice includes its meaningful usage and focused checks; do not make
+   separate commits merely for each helper or bookkeeping field. Information must
+   be durable immediately; prose expansion can be batched under its named owner.
 4. Write a concise message to `git_message_brief.txt`.
 5. Stage only the intended tracked files (`git add <files>`).
 6. Commit: `git commit -F git_message_brief.txt` (the pre-commit hook runs the doctrine
@@ -80,8 +93,9 @@ apply to code changes.
    - `git ls-files --error-unmatch git_message_brief.txt` must FAIL (untracked),
    - `wc -c git_message_brief.txt` must be `0`,
    - `git status --short` shows only the expected state.
-9. In the completion message, report: the commit ID, the exact commit message, the tracked
-   files in the commit, the current `LIVE_STATUS.md` snapshot, and whether it changed.
+9. Report the commit ID, resulting behavior, focused validation and material limits.
+   Mention qualification only when it changed. Do not repeat file lists, full
+   subjects, status tables and prior evidence on every slice.
 
 ## Push cadence
 

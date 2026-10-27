@@ -24,8 +24,10 @@ human is working. Follow it exactly.
 - **Nothing changes without a task-tree first.** Every code change is owned by a
   task-tree leaf under `docs/tasks/` (index: `docs/TASK_TREE.md`) BEFORE the change is
   made. Track every activity, task, slice, and lane so the project survives a lost session.
-- **Record durable facts/decisions** as one-file-per-record notes under `docs/decisions/`
-  (index there). Convert relative dates to absolute.
+- **Record each completed change once in its owning task leaf**, with behavior,
+  checks, limits and any documentation owner (`COMMIT.md`). The book's recent
+  changes are derived from these records. Cross-cutting facts/decisions go under
+  `docs/decisions/`; link evidence instead of copying it. Use absolute dates.
 - **Commit per `COMMIT.md`** after each completed leaf, with the work-unit id in the
   subject. A code change must pass the `TOOLBOX.md` / `DOCTRINE_ENFORCEMENT.md` acceptance
   checklist (root cause + addressed + no regression) in its task leaf. A published

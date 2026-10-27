@@ -6,6 +6,12 @@ guess a root cause.
 
 ## The rule
 
+Apply diagnostics and verification in proportion to the changed behavior. Keep
+the actual command, native outcome and scope once in the owning leaf; generated
+book views reuse that record. Re-run on changed inputs, failures or unresolved
+concerns. Ordinary slices use focused checks; broad verification belongs to a
+coherent feature milestone and the full pre-push checkpoint (`COMMIT.md`).
+
 - A code change cannot land without **tool-backed WHY + WHERE** and a **measured
   before→after** recorded in its task-tree leaf (see the acceptance checklist in
   `DOCTRINE_ENFORCEMENT.md`).

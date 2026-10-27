@@ -33,6 +33,7 @@
 - [`RB-SEED.md`](docs/tasks/RB-SEED.md)
 - [`SHOWCASE.md`](docs/tasks/SHOWCASE.md)
 - [`SIGNOFF-REPAIR.md`](docs/tasks/SIGNOFF-REPAIR.md)
+- [`WORKFLOW.md`](docs/tasks/WORKFLOW.md)
 
 ## Decision records
 
@@ -552,6 +553,7 @@
 - [`2026-10-27_retained-original-stopped-call-fact.md`](docs/decisions/2026-10-27_retained-original-stopped-call-fact.md) — How does a retained source call record its original stopped fact across cancellation?; Does FactRecorded mean known usage, a successful outer task or root settlement?; What happens to original owner and errors when fact storage fails?
 - [`2026-10-27_source-fixture-preparation-data-contract.md`](docs/decisions/2026-10-27_source-fixture-preparation-data-contract.md) — What data prepares the fixed source-bound fixture producer?; How are source fixture and original guest-call labels tied together?; Can the source preparation frame select a descriptor or opt in a legacy worker?
 - [`2026-10-27_startup-only-opened-input-capsule-receiver.md`](docs/decisions/2026-10-27_startup-only-opened-input-capsule-receiver.md) — How does the opened-input receiver safely adopt native descriptor rights?; What source handles and version pins does the capsule carry?; Does receiving a capsule authorize provider work or establish its sender's origin?
+- [`2026-10-27_streamlined-delivery.md`](docs/decisions/2026-10-27_streamlined-delivery.md)
 - [`2026-10-27_typed-fixed-stdio-reply-pipe-owners.md`](docs/decisions/2026-10-27_typed-fixed-stdio-reply-pipe-owners.md) — How do fixed Python reply roles bind stdio2 without a caller FD constructor?; What prevents a signal from stranding the adopted reply-pipe duplicate?; Does closing a reply role close original stdio2 or retry an ambiguous FD?; Do pipe shape and access role prove original Node permission?
 
 ## Promoted lessons

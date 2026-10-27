@@ -21,6 +21,13 @@ This book is the public documentation surface. It stays in lockstep with the
 code: when a slice changes user-visible behavior this book already covers, the
 same commit updates the chapter (`COMMIT.md`).
 
+The [recent changes](recent-changes.md) page derives each slice's behavior,
+actual checks and remaining limits directly from its owning task record. This
+keeps information available immediately without repeating it in several logs.
+Longer explanations and examples may follow in a named documentation task, with
+at most five completed slices awaiting that prose. Existing behavior descriptions
+are corrected immediately; pending prose must finish before qualification or push.
+
 Build locally with `make book` (requires `mdbook`).
 
 ## Keeping verification evidence
@@ -37,7 +44,9 @@ publisher inputs and strict APK evidence used by the ongoing adapter qualificati
 
 ## Reading historical changes
 
-The root `CHANGELOG.md` is a recent digest; older entries rotate into reachable
+New implementation records live in their owning task leaves and the generated
+recent-changes page. `CHANGELOG.md` carries milestone/release digests; it no
+longer needs an entry for every slice. Its older entries rotate into reachable
 Git history under the existing README policy. The digest's own **"Historical
 entries and exact retrieval"** footer is the authoritative pointer, and it states
 how many rotations there have been: each one names the commit and blob holding

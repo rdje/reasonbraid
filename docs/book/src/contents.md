@@ -56,6 +56,7 @@ Every chapter of this book, in reading order, in parts arranged so that each bui
 
 - [About this project](about.md) — ReasonBraid is a working name: it is not yet legally cleared.
 - [Roadmap and progress](roadmap.md) — This chapter describes ReasonBraid's frozen plan and where each phase stands.
+- [Recent changes and documentation](recent-changes.md) — Recent implementation changes, their actual checks and their remaining limits appear here directly from the work records.
 - [Current qualification and repairs](qualification-review.md) — What has been checked and repaired, what is still not true, and where the product departs from its plan on purpose.
 - [Blockers](blockers.md) — This chapter lists everything currently blocking progress, who can clear each item, and what it does not block.
 

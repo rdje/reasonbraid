@@ -3,6 +3,23 @@ use super::*;
 use crate::{HostCallHold, PendingHostCall};
 use rustix::io::{fcntl_getfd, FdFlags};
 
+mod reserve;
+pub use reserve::GuestProducerReserveError;
+
+// An actual once claim. Abandoning an async reservation cancels original
+// control while keeping root custody; its flag is never a spending permit.
+struct ProducerAttempt<'turn> {
+    worker: &'turn HostGuestWorker,
+    armed: bool,
+}
+impl Drop for ProducerAttempt<'_> {
+    fn drop(&mut self) {
+        if self.armed {
+            self.worker.close_channel();
+        }
+    }
+}
+
 /// Actual original endpoint/worker loan and pending call retained together.
 /// No Clone, serde, caller descriptor/command or standalone label constructor.
 /// This starts no producer and creates no Dispatch/usage/cleanup permission.
@@ -19,6 +36,15 @@ impl std::fmt::Debug for GuestProducerInput<'_> {
     }
 }
 impl<'turn> GuestProducerInput<'turn> {
+    fn new(worker: &'turn HostGuestWorker, pending: PendingHostCall<'turn>) -> Self {
+        Self {
+            worker,
+            pending,
+            endpoint: None,
+            offer: None,
+        }
+    }
+
     pub fn hold(&self) -> &HostCallHold {
         self.pending.hold()
     }
@@ -29,17 +55,11 @@ impl<'turn> GuestProducerInput<'turn> {
 
     fn check_binding(&self) -> io::Result<&'turn GuestCallOffer> {
         let worker = self.worker;
-        if !std::ptr::eq(self.pending.turn(), worker.turn())
-            || !matches!(&worker.mode, GuestLaunch::SourceBroker { .. })
-            || worker.ready.get().is_none()
-            || worker.child.is_none()
-            || worker.wait_lost
-        {
+        if !std::ptr::eq(self.pending.turn(), worker.turn()) {
             return Err(refused());
         }
-        worker.check_call_sources()?;
+        let offer = worker.current_producer_call()?;
         let policy = worker.mode.broker_policy().ok_or_else(refused)?;
-        let offer = worker.call.get().ok_or_else(refused)?;
         if self.hold().scope_id != offer.scope_id() || self.hold().maximum != policy.maximum() {
             return Err(refused());
         }
@@ -70,8 +90,8 @@ impl<'turn> GuestProducerInput<'turn> {
         pending
     }
 
-    fn attach(&mut self) -> io::Result<()> {
-        if self.worker.producer_attempted.swap(true, Ordering::SeqCst) {
+    fn attach(&mut self, mut attempt: ProducerAttempt<'turn>) -> io::Result<()> {
+        if !std::ptr::eq(attempt.worker, self.worker) {
             return Err(refused());
         }
         self.offer = Some(self.check_binding()?);
@@ -82,7 +102,30 @@ impl<'turn> GuestProducerInput<'turn> {
                 .ok_or_else(refused)?
                 .take_producer()?,
         );
-        self.check()
+        self.check()?;
+        attempt.armed = false;
+        Ok(())
+    }
+
+    fn finish(self, result: io::Result<()>) -> Result<Self, GuestProducerInputError<'turn>> {
+        match result {
+            Ok(()) => Ok(self),
+            Err(error) => {
+                self.worker.close_channel();
+                Err(GuestProducerInputError {
+                    error,
+                    owner: Box::new(self),
+                })
+            }
+        }
+    }
+
+    fn with_attempt(
+        mut self,
+        attempt: ProducerAttempt<'turn>,
+    ) -> Result<Self, GuestProducerInputError<'turn>> {
+        let result = self.attach(attempt);
+        self.finish(result)
     }
 }
 
@@ -109,6 +152,28 @@ impl std::error::Error for GuestProducerInputError<'_> {
 }
 
 impl HostGuestWorker {
+    fn claim_producer_attempt(&self) -> io::Result<ProducerAttempt<'_>> {
+        if self.producer_attempted.swap(true, Ordering::SeqCst) {
+            return Err(refused());
+        }
+        Ok(ProducerAttempt {
+            worker: self,
+            armed: true,
+        })
+    }
+
+    fn current_producer_call(&self) -> io::Result<&GuestCallOffer> {
+        if !matches!(&self.mode, GuestLaunch::SourceBroker { .. })
+            || self.ready.get().is_none()
+            || self.child.is_none()
+            || self.wait_lost
+        {
+            return Err(refused());
+        }
+        self.check_call_sources()?;
+        self.call.get().ok_or_else(refused)
+    }
+
     /// Transfer the original producer endpoint once while keeping this worker
     /// and exact pending turn borrowed. No caller FD, command or labels enter.
     /// A foreign actual turn, missing original ready/call or policy-max mismatch
@@ -117,21 +182,10 @@ impl HostGuestWorker {
         &'turn self,
         pending: PendingHostCall<'turn>,
     ) -> Result<GuestProducerInput<'turn>, GuestProducerInputError<'turn>> {
-        let mut owner = GuestProducerInput {
-            worker: self,
-            pending,
-            endpoint: None,
-            offer: None,
-        };
-        match owner.attach() {
-            Ok(()) => Ok(owner),
-            Err(error) => {
-                self.close_channel();
-                Err(GuestProducerInputError {
-                    error,
-                    owner: Box::new(owner),
-                })
-            }
+        let owner = GuestProducerInput::new(self, pending);
+        match self.claim_producer_attempt() {
+            Ok(attempt) => owner.with_attempt(attempt),
+            Err(error) => owner.finish(Err(error)),
         }
     }
 }

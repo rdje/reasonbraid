@@ -21,8 +21,8 @@ pub use frame::GuestControlReady;
 mod clock;
 mod process;
 pub use process::{
-    GuestProducerInput, GuestProducerInputError, HostGuestProcessError, HostGuestWorker,
-    StoppedHostGuest,
+    GuestProducerInput, GuestProducerInputError, GuestProducerReserveError, HostGuestProcessError,
+    HostGuestWorker, StoppedHostGuest,
 };
 
 fn guest_pair() -> io::Result<(UnixStream, UnixStream)> {

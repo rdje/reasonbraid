@@ -4,6 +4,96 @@ use reasonbraid_node::{HostBudgetLimits, HostGuestCallPolicy, HostGuestConfig};
 use std::os::unix::fs::{MetadataExt, PermissionsExt};
 
 #[tokio::test]
+async fn guest_producer_input_reservation_refuses_before_original_call_without_added_hold() {
+    for source in [false, true] {
+        let stub = StubControlPlane::start().await;
+        let (fixture, node, local, active) = host_calls::active(&stub, "producer-reserve").await;
+        let original = active.scope().clone();
+        let config = missing_guest_config(&fixture);
+        let sources = if source {
+            config.prepare_source_broker_sources().unwrap()
+        } else {
+            config.prepare_broker_sources().unwrap()
+        };
+        let prepared = active
+            .prepare_guest_control()
+            .unwrap()
+            .prepare_guest_worker(sources)
+            .unwrap();
+        let root = reasonbraid_core::repository_root().unwrap();
+        let profile = fixture.join("missing-reserve-provider.json");
+        assert!(!profile.exists());
+        let policy = HostGuestCallPolicy::new(
+            profile.strip_prefix(&root).unwrap().to_str().unwrap(),
+            23456,
+            host_calls::one(),
+            1000,
+        )
+        .unwrap();
+        let deadline = std::time::Instant::now() + Duration::from_secs(5);
+        let worker = if source {
+            prepared
+                .launch_source_broker(policy, "target/private/certificate.pem".into(), deadline)
+                .await
+        } else {
+            prepared
+                .launch_broker(policy, "target/private/certificate.pem".into(), deadline)
+                .await
+        }
+        .unwrap();
+        let pending = worker.turn().reserve_call(host_calls::one()).await.unwrap();
+        let before = node
+            .journal()
+            .host_budget_held(&original.scope_id)
+            .await
+            .unwrap();
+        assert_eq!(before, host_calls::one());
+        for _ in 0..2 {
+            let error = worker.reserve_producer_input().await.unwrap_err();
+            assert!(matches!(
+                &error,
+                reasonbraid_node::GuestProducerReserveError::BeforeReserve(..)
+            ));
+            assert!(std::ptr::eq(error.worker(), &worker));
+            assert_eq!(
+                node.journal()
+                    .host_budget_held(&original.scope_id)
+                    .await
+                    .unwrap(),
+                before
+            );
+            worker.cancel_guest(); // compatible with existing original pending loan
+        }
+        assert!(node
+            .journal()
+            .host_call_facts(&pending.hold().call_id)
+            .await
+            .unwrap()
+            .is_empty());
+        drop(pending);
+        let stopped = worker.finish().unwrap();
+        assert!(stopped.was_started());
+        assert_eq!(stopped.exit_status().unwrap().code(), Some(1));
+        let returned = stopped.into_turn();
+        assert_eq!(returned.scope().scope_id, original.scope_id);
+        assert_eq!(returned.scope().attempt_id, original.attempt_id);
+        assert_eq!(returned.scope().binding, original.binding);
+        assert_eq!(returned.scope().deadline, original.deadline);
+        drop(returned);
+        assert_eq!(local.consumed().await, host_calls::parent());
+        assert_eq!(
+            node.journal()
+                .host_budget_held(&original.scope_id)
+                .await
+                .unwrap(),
+            before
+        );
+        assert!(node.journal().pending_events().await.unwrap().is_empty());
+        assert!(stub.events().is_empty());
+    }
+}
+
+#[tokio::test]
 async fn guest_producer_input_refusal_retains_exact_pending_under_original_worker_loan() {
     for foreign in [false, true] {
         let stub = StubControlPlane::start().await;

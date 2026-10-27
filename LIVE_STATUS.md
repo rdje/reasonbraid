@@ -32,6 +32,19 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-27 — Fresh original producer reservation (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.3`)
+
+R0864 adds no-argument reserve_producer_input: original received call/policy/cut,
+one private attempt across await, fresh actual Node reservation, existing input
+custody after recheck. Drop of an incomplete attempt cancels control; errors
+preserve original root and any known pending/endpoint owner without retry/refund
+inference. Selected reservation+affected input controls pass 2tests/4Node cases;
+actual held maxima unchanged on premature/wrong-family/repeated refusal. First
+compile caught borrowed error-source lifetime; expose original inner I/O cause,
+same selected checks pass. Positive actual broker call/combined reservation/
+producer/uncertainty qualification remains4/4.4. Fixed producer work follows;
+wire/SDK/macros stable. Details: docs/decisions/2026-10-27_fresh-original-producer-reservation-and-once-attempt.md.
+
 ## 2026-10-27 — Original producer input and pending-call custody (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.2.3`)
 
 R0863 consumes actual PendingHostCall into an opaque input owner with its

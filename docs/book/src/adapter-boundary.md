@@ -3309,13 +3309,14 @@ also holds the actual pending Node call and borrows its original worker. Once
 actual execution supplies the original readiness and received broker call:
 
 ```rust
-let pending = worker.turn().reserve_call(configured_maximum).await?;
-let input = worker.prepare_producer_input(pending)?;
+let input = worker.reserve_producer_input().await?;
 input.check()?; // original source/call/cut only; no Dispatch or spending permit
 ```
 
-The pending call must belong to the exact same turn object and match the original
-configured maximum. Matching copied scope labels alone does not suffice. One
+The no-argument reservation path below creates the actual pending call. An
+already owned pending call can also use `worker.prepare_producer_input(pending)`;
+it must belong to the exact same turn object and match the original configured
+maximum. Matching copied scope labels alone does not suffice. One
 handoff attempt is claimed before checks. A small mutex lets the endpoint move
 without taking mutable access to the whole worker while the call borrows it.
 The endpoint is never duplicated and no public raw-FD/command selector is offered.
@@ -3337,9 +3338,42 @@ turns, repeated attempts, retained original pending ownership and shared control
 Reservations create held calls; no call facts, events or extra root debit follow
 from these controls. The current fixed broker still performs preparation only,
 so successful Node-bound transfer after an actual broker call is not yet
-qualified. Original fresh hold binding, fixed producer startup, fresh Dispatch,
-positive VM/provider and native qualification remain separate work. Details:
+qualified. Original fresh hold binding is implemented below; fixed producer
+startup, fresh Dispatch, positive VM/provider and native qualification remain
+separate work. Details:
 `docs/decisions/2026-10-27_original-producer-input-and-pending-call-custody.md`.
+
+### Fresh original Node reservation without caller selectors
+
+`worker.reserve_producer_input().await` reserves and binds the original received
+call using the original worker's retained host policy maximum. It accepts no
+maximum, call/scope labels, descriptor, command or renewed deadline. It requires
+the original source mode/readiness/call and current source/work/time guards,
+then invokes the actual original Node's fresh reservation checks. After the
+journal boundary, input binding rechecks actual original turn/call/policy/source
+and endpoint custody. The entire configured maximum is held conservatively.
+
+One private attempt crosses the await and is shared with the explicit-pending
+input path. It cannot be reset by another wrapper or claimed a second time.
+Abandoning an incomplete attempt cancels original control; it releases no root
+charge. The resulting `GuestProducerInput` still requires actual protected input
+comparison and a fresh Node Dispatch before provider bytes.
+
+Errors distinguish refusal before reservation, a journal reservation error, and
+failure after a known pending call exists. Every error retains original worker
+borrowing; the last retains the actual pending/endpoint owner for recovery.
+A journal error does not prove no hold committed and grants no automatic retry
+or refund. Inspect the error as data and retain original custody for resolution.
+
+Two focused selected controls pass over four actual Node cases. Premature,
+wrong-family and repeated calls leave the public journal's held maximum exactly
+at the pre-existing pending hold, and existing original/foreign-turn input
+refusal still preserves ownership. Children are reaped; no call facts, events,
+extra root debit, runtime query or provider work follow. Successful combined
+reservation after an actual broker call, cancellation/uncertainty branches and
+positive fixed producer/VM/native qualification remain pending. The current
+fixed source broker continues to prepare only. Details:
+`docs/decisions/2026-10-27_fresh-original-producer-reservation-and-once-attempt.md`.
 
 ### Retained original Node call reception
 

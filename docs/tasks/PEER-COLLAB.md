@@ -21443,10 +21443,46 @@ silently promoted.
                               native4.4/full CI/fresh API38.3 remain owned/open.
                             Completion: REASONBRAID-REPAIR-0863; exact commit via Git.
                       - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.3`
-                        Status: `pending`
+                        Status: `done`
                         Goal: original fresh Node hold bound to original staged
                           request and configured maxima, no data-derived permit;
                           split when opened-input custody2 is established.
+                        Implementation scope after custody2: no-argument fresh
+                          reserve_producer_input factory, original ready/call/
+                          policy/root cut only, one opaque attempt across await,
+                          fresh actual Node reservation and existing input owner.
+                          Cancellation/refusal retains root/known pending/endpoint;
+                          failed reservation is not proof no hold committed.
+                          Actual positive ready/call/producer path remains4/4.4.
+                        - [x] ROOT CAUSE — actual current source/input/call/Node
+                          journal contracts659e17/62cb53/3086bb/78cd73 read;
+                          fresh reservation must use original policy/call and
+                          retain one claim through await, no supplied maxima.
+                        - [x] FIX — private original attempt with cancel-on-drop,
+                          fresh actual Node reserve and original input owner;
+                          before/journal/after errors retain root/known pending/
+                          endpoint; no failed-transaction retry or refund claim.
+                        - [x] ADDRESSED — cargo test -p reasonbraid-node --test
+                          worker_delivery guest_producer_input_ -- --nocapture;
+                          f4b27b/a61b52 exit101/full compile lifetime in error
+                          source, not runtime failure. Expose inner I/O cause,
+                          final97c2dc/f469af exit=0/full:2passed/0failed,
+                          4actualNodecases,compile1m05s/test0.33s,no warnings.
+                        - [x] NO REGRESSION — public held maxima remain exactly
+                          original one after premature/wrong-family/repeated
+                          calls; affected explicit-pending path retains actual
+                          original/foreign custody; four children reaped, no
+                          facts/events/extra root debit/key/query/VM/provider.
+                          Fmtad4feb/701d74 exit=0; no broad/repeated unchanged
+                          checks. Success/await-cancel/journal-uncertainty paths
+                          are not native-qualified; actual original call4/4.4 owns.
+                        - [x] LOCKSTEP — canonical+INDEX/book/derived pages,
+                          MEMORY.md/CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/
+                          tree/frontier/index sync. README/product wire/SDK/
+                          schema/macros stable. Scoped fresh-hold/attempt/error
+                          fact promoted, no general lesson. Fixed producer4/
+                          native4.4/full CI/fresh API38.3 remain open.
+                        Completion: REASONBRAID-REPAIR-0864; exact commit via Git.
                     - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.4`
                       Status: `pending`
                       Goal: reuse original protected fixed provider worker with
@@ -22393,7 +22429,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.3` | `pending` | Split original fresh Node call hold binding |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.4` | `pending` | Split fixed source-bound protected producer integration |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -22816,6 +22852,7 @@ silently promoted.
 
 ## Commit Log
 
+- `REASONBRAID-REPAIR-0864` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.3`): no-argument original fresh Node reserve/input factory; borrowed error-source lifetime corrected, same selected two controls pass; fixed producer next, exact commit via Git.
 - `REASONBRAID-REPAIR-0863` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.2.3`): actual pending/worker/endpoint custody under shared turn loan; focused endpoint and two-case original Node refusal controls pass, library parents complete within scope; fresh hold binding next, exact commit via Git.
 - `REASONBRAID-REPAIR-0862` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.2.2`): original Node source pair/explicit launch family; selected four-case Node control passes with original pending loan and exact child cleanup, producer handoff next; exact commit via Git.
 - `REASONBRAID-REPAIR-0861` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.2.1`): fixed source-bridge bootstrap/stdio ownership; six focused controls and six actual CLI children pass, original Node pair next; exact commit via Git.

@@ -32,6 +32,16 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-27 — Contained grant clock/retained Dispatch (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.2.3.1`)
+
+R0874 retains actual producer through fresh marker await and derives original
+grant cut without caller selectors. Reproduced/fixed two false refusals: sampled
+duration double-count and source remaining-payload origin. Three focused clock
+controls plus selected two-case Node control pass. No positive source/native
+claim. P1 native startup/late grant-consumption clock qualification is explicitly
+owned before opt-in; no provider violation established. Macro/wire/schema stable.
+Details: docs/decisions/2026-10-27_contained-grant-clock-and-retained-dispatch.md.
+
 ## 2026-10-27 — Retained source setup/readiness (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.2.2`)
 
 R0873 extends original controller through fixed preparation/launch/readiness,

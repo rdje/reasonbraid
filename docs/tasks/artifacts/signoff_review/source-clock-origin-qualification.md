@@ -1,0 +1,32 @@
+# Source clock origin qualification
+
+Owner: PEER-COLLAB.4.3.2.2.2.4.4; priority P1 before trusted source/compiled
+adapter opt-in. Raised during R0874; actual broker VM execution/reply is a
+prerequisite for positive full-path qualification, not a reason to guess a pass.
+
+Scoped source inspection a8f661 reads the two current producer time boundaries:
+Rust input/prepared/frame.rs derives remaining config from original absolute
+cut and sends lifetime_ms. harness_source_fixture_worker.py lines26/34 captures
+Python entry monotonic time and adds received lifetime. Both sources are project
+code; no submodule implementation was read. Node's corrected grant predicate
+still enforces its own original absolute cut before grant publication.
+
+Question to qualify: can startup or delayed grant consumption shift the consumer
+local timeout beyond original Node time? Relative remaining data and a later
+receiver origin can differ by transport/startup delay. This is a concrete timing
+qualification risk, not evidence that a current actual Node provider violated a
+budget or permission. Current fixed broker is still preparation-only.
+
+Before end-to-end deadline claims/opt-in, run an actual owned source fixture with
+controlled startup and post-readiness grant-consumption delays. Observe original
+Node cut, frame publication, consumer entry/grant redemption and provider boundary,
+including cancellation and cleanup. Require no renewed spending permission from
+queue/startup delay; keep late immutable receipt collection distinct from work.
+Use actual original Node/call/producer, no forged readiness or copied permit.
+Reconcile native profile labels before affected VM probes as already owned.
+
+If the actual contract/control fails, own and repair its root cause before opt-in
+(for example a fixed authenticated clock/cancellation mechanism, selected only
+after the native evidence and published cross-process clock contracts). Preserve
+raw receipts; do not change limits, relabel earlier receipts or promote private
+clock-helper tests to actual cross-process/provider proof.

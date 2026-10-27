@@ -21980,10 +21980,112 @@ silently promoted.
                             remote38.4 remain owned, no grant/cleanup from phases.
                           Completion: REASONBRAID-REPAIR-0873; exact commit via Git.
                         - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.2.3`
-                          Status: `pending`
+                          Status: `in progress`
                           Goal: keep actual running producer through marker
                             await/grant/completion/explicit finish; cancellation
                             preserves original dispatching/child/late facts.
+                          Split before code2026-10-27: retain exact producer in
+                            controller during fresh marker/grant await first;
+                            collect original completion/explicit exact-child
+                            finish second, preserving prior errors/stopped owner.
+                          - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.2.3.1`
+                            Status: `done`
+                            Goal: derive contained grant cut without caller
+                              selectors and retain producer/dispatch uncertainty
+                              outside awaited future; repeats never grant again.
+                            Clock concern owned P1 before implementation: current
+                              grant guard b2a9c1 calculates remaining at nowA,
+                              then adds launched elapsed at nowB. If deadline is
+                              exact configured cut and nowB>nowA, the extra gap
+                              can reject a valid grant window. Impact: a consumed
+                              one-grant attempt may refuse solely on sampling
+                              delay; no overspend is inferred. Reproduce literal
+                              predicate via private clock seam before root fix;
+                              retain full first failure and same failing case.
+                            First reproduction a9b890/49745b exit=101/full:
+                              exact contained3s deadline rejects on second sample
+                              1ms later,1failed72filtered0.00s. Native/raw
+                              target/source_attempt_2026-10-27/grant-clock-baseline-1.
+                            Related source-origin concern owned before changes:
+                              R0869 send_preparation replaces config lifetime with
+                              remaining data after spawn, while generic grant
+                              math anchors it to earlier launched_at (396520).
+                              Effective cut can wrongly shrink below actual stored
+                              source cut. Reproduce extracted effective-cut logic
+                              before using authoritative source absolute time;
+                              impact is false refusal, no overspend claim.
+                            Second baseline6bdc20/dd8605 exit=101/full:
+                              2failed72filtered0.00s. Same exact-cut case rejects;
+                              source cut3s shrinks to launch+remaining1s. Private
+                              effective-cut extraction preserves old constraints;
+                              tests are clock data only, no forged Node authority.
+                              Raw/native grant-clock-baseline-2 retained. Correct
+                              both root causes with one sampled absolute cut,
+                              source mode uses actual stored source deadline;
+                              legacy uses original launch+configured lifetime.
+                            Fix patch preflight8eb3ea refused a mistyped test
+                              path missing repository/crates prefix; no write
+                              outside this repo occurred.534318 confirms original
+                              helper unchanged/new file absent. Retry all patch
+                              paths repository-relative, no diagnostic code run
+                              on presumed partial changes.
+                            Scope: actual original grant/frame/source cut b2a9c1,
+                              retained controller a0b361/R0873, relevant book.
+                              Native clock controls plus selected Node wrong-
+                              order/no-facts scope; positive source/canceled marker
+                              integration still4.4, no private ready spoof.
+                            - [x] ROOT CAUSE — actual guard b2a9c1 samples now
+                              twice; source config remaining from later send is
+                              not launch lifetime. Native49745b/dd8605 reproduce
+                              both before correction, first raw failures retained.
+                              Related cross-process origin a8f661 remains scoped
+                              P1 native4.4 qualification before opt-in, no claimed
+                              actual provider violation or global negative census.
+                            - [x] FIX — one sampled absolute predicate, actual
+                              source cut/legacy launch lifetime, finite contained
+                              deadline and actual producer inside Dispatching
+                              throughout marker await; io failure retains owner,
+                              repeat never grants again, no caller selectors.
+                            - [x] ADDRESSED — cargo test -p reasonbraid-node
+                              --lib process::grant::tests::original_grant_
+                              -- --nocapture:3pass72filtered0.00s. Selected
+                              --test worker_delivery
+                              guest_source_call_controller_retains_original_reservation_failure_without_retry
+                              -- --nocapture:1pass40filtered0.36s. Sequential
+                              d70f64/5db544 exit=0/full; fmtac9f56 exit=0.
+                              Raw/native target/source_attempt_2026-10-27/
+                              grant-clock-fixed-1/grant-controller-1.
+                            - [x] NO REGRESSION — same failing clock scenarios
+                              pass; expiry/source extension/five-second bounds
+                              and single observation preserved. Actual Node
+                              wrong-order/repeated grant retains error/hold,
+                              no facts/extra producer, two guest children reaped.
+                              No key/query/VM/provider or fake readiness;
+                              positive/suspended source marker/cancel/fault and
+                              cross-process budget timing remain native4.4.
+                              No broad manual/repeated unchanged collection.
+                            - [x] LOCKSTEP — canonical+INDEX/book/derived pages,
+                              MEMORY.md/CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/
+                              tree/frontier/index sync. Scoped grant-clock/owner
+                              contract promoted, no general lesson. New P1 native
+                              clock-origin plan tracked, no opt-in/violation claim.
+                              README/product wire/SDK/schema/macros stable;
+                              completion2/late proof/actual execution/native4.4/
+                              full CI/fresh API38.3/remote38.4 remain owned.
+                            Commit-doc containment owned here: preflight6994e7
+                              exit=1, CHANGELOG487B headroom below derived872B
+                              p90. Use published rotation, retain Git retrieval,
+                              no raised cap or repeated code verification.
+                              Public applye3f5eb exit=0:92nd rotation9 retired/
+                              116kept87,157B/head8,843B≥target8,720B; original
+                              history retained through Git, source results valid.
+                            Completion: REASONBRAID-REPAIR-0874; exact commit via Git.
+                          - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.2.3.2`
+                            Status: `pending`
+                            Goal: collect original completion and exact-child
+                              finish in retained controller, preserve previous IO
+                              and wait errors/stopped owner for original bound
+                              facts/late proof, no root settlement from phase.
                       - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.3`
                         Status: `pending`
                         Goal: bind late stopped per-call facts and outer original
@@ -22006,6 +22108,13 @@ silently promoted.
                   completing trusted launcher or compiled adapter integration.
                   Reconcile exact current native profile labels/calibration
                   before affected VM probe use; never relabel historical receipts.
+                P1 clock-origin qualification raised R0874/a8f661: source frame
+                  sends remaining milliseconds, Python adds its entry time.
+                  Correct Node cut is not cross-process/provider proof. Before
+                  opt-in, qualify actual startup/late grant-consumption delay,
+                  original Node cut and provider boundary; fix if contract fails.
+                  Dependency: actual broker execution/reply, no fake readiness.
+                  Plan/evidence boundary: docs/tasks/artifacts/signoff_review/source-clock-origin-qualification.md.
                 Type confirmation consumed: R0828 cargo check -p
                   reasonbraid-node --lib --locked9ba748 exit=0/full,14m30s cold
                   graph, no Rust changes during run. Actual process/log/result
@@ -22926,7 +23035,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.2.3` | `pending` | Retain original running producer across marker/completion/finish |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.2.3.2` | `pending` | Retained original completion collection and exact-child finish |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |

@@ -1,6 +1,7 @@
 //! Original call controller returned before any async reservation or launch.
 use super::*;
 use crate::node::host_admission::control::{HostControlReady, HostFixtureWorker};
+mod grant;
 
 /// Read-only stage data, not a pending call, provider grant or cleanup proof.
 /// Reserving after an abandoned future is uncertain and cannot be retried.
@@ -18,6 +19,9 @@ pub enum GuestSourceCallPhase {
     LaunchFailed,
     Ready,
     ReadinessFailed,
+    Dispatching,
+    Granted,
+    GrantFailed,
 }
 
 /// Exact original owners retained by this controller and transferable for
@@ -36,6 +40,12 @@ pub enum GuestSourceCallCustody<'turn> {
     LaunchFailed(Box<GuestSourceLaunchError<'turn>>),
     Ready(Box<HostFixtureWorker<'turn>>),
     ReadinessFailed {
+        error: io::Error,
+        owner: Box<HostFixtureWorker<'turn>>,
+    },
+    Dispatching(Box<HostFixtureWorker<'turn>>),
+    Granted(Box<HostFixtureWorker<'turn>>),
+    GrantFailed {
         error: io::Error,
         owner: Box<HostFixtureWorker<'turn>>,
     },
@@ -67,6 +77,9 @@ impl<'turn> GuestSourceCall<'turn> {
             GuestSourceCallCustody::LaunchFailed(_) => GuestSourceCallPhase::LaunchFailed,
             GuestSourceCallCustody::Ready(_) => GuestSourceCallPhase::Ready,
             GuestSourceCallCustody::ReadinessFailed { .. } => GuestSourceCallPhase::ReadinessFailed,
+            GuestSourceCallCustody::Dispatching(_) => GuestSourceCallPhase::Dispatching,
+            GuestSourceCallCustody::Granted(_) => GuestSourceCallPhase::Granted,
+            GuestSourceCallCustody::GrantFailed { .. } => GuestSourceCallPhase::GrantFailed,
         }
     }
 
@@ -86,7 +99,12 @@ impl<'turn> GuestSourceCall<'turn> {
     /// Original readiness data only; no repeated read or permission is created.
     pub fn readiness(&self) -> Option<&HostControlReady> {
         match &self.custody {
-            GuestSourceCallCustody::Ready(owner) => owner.readiness(),
+            GuestSourceCallCustody::Running(owner)
+            | GuestSourceCallCustody::Ready(owner)
+            | GuestSourceCallCustody::Dispatching(owner)
+            | GuestSourceCallCustody::Granted(owner)
+            | GuestSourceCallCustody::GrantFailed { owner, .. }
+            | GuestSourceCallCustody::ReadinessFailed { owner, .. } => owner.readiness(),
             _ => None,
         }
     }

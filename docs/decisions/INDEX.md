@@ -6,6 +6,7 @@ record must be listed below (the MEMORY-ARCH doctrine check enforces it). New re
 
 | Record | Type | One-line hook |
 | --- | --- | --- |
+| [2026-10-27 Contained grant clock and retained Dispatch](2026-10-27_contained-grant-clock-and-retained-dispatch.md) | original absolute time; retained producer | R0874 owns reproduced sampling/origin false refusals, uses one original cut and retains actual producer through marker await; positive source/native remains later. |
 | [2026-10-27 Retained original source setup and readiness](2026-10-27_retained-original-source-setup-and-readiness.md) | actual setup/process owners; no retries | R0873 keeps original input/preparation/process errors through fixed setup/readiness; wrong-order/repeated steps preserve custody and readiness stays data. |
 | [2026-10-27 Retained original source reservation controller](2026-10-27_retained-original-source-reservation-controller.md) | retained await boundary; actual owners | R0872 returns a controller before reservation, retains original input/error/worker and treats abandoned Reserving as uncertain; repeated steps do not retry. |
 | [2026-10-27 Original guest uncertainty with process loans](2026-10-27_original-guest-uncertainty-with-process-loans.md) | frozen intent; retained actual owners | R0871 records actual bound uncertainty through original worker loan while pending/child owners remain, reborrows same intent and releases no local budget or cleanup custody. |

@@ -7,6 +7,24 @@ use super::HostFixtureWorker;
 use crate::HostCallFact;
 
 impl HostFixtureWorker<'_> {
+    /// Time data for the retained controller, never grant/dispatch authority.
+    pub(in crate::node::host_admission) fn original_grant_deadline(&self) -> io::Result<Instant> {
+        let cut = grant_cut(
+            self.launched_at,
+            Duration::from_millis(self.config.lifetime_ms()),
+            self.source.as_ref().map(|source| source.deadline()),
+        )?;
+        let now = Instant::now();
+        let deadline = cut.min(
+            now.checked_add(MAX_WAIT)
+                .ok_or_else(|| refused("finite grant wait required"))?,
+        );
+        if deadline <= now {
+            return Err(refused("original grant time expired"));
+        }
+        Ok(deadline)
+    }
+
     /// Whether this owner claimed its one grant attempt, including failures or
     /// a canceled marker future. This is neither usage nor unused-work proof.
     pub fn grant_attempted(&self) -> bool {
@@ -35,12 +53,15 @@ impl HostFixtureWorker<'_> {
     }
 
     fn check_grant(&self, deadline: Instant) -> io::Result<()> {
-        let remaining = deadline.saturating_duration_since(Instant::now());
         let lifetime = Duration::from_millis(self.config.lifetime_ms());
-        if remaining.is_zero()
-            || remaining > MAX_WAIT
-            || self.launched_at.elapsed().saturating_add(remaining) > lifetime
-            || self.ready.is_none()
+        check_grant_clock(
+            self.launched_at,
+            lifetime,
+            self.source.as_ref().map(|source| source.deadline()),
+            deadline,
+            Instant::now,
+        )?;
+        if self.ready.is_none()
             || self.child.is_none()
             || self.wait_lost
             || self.control.controller.is_none()
@@ -99,5 +120,120 @@ impl HostFixtureWorker<'_> {
         self.grant_write_started = true;
         write_until(stream, &(encoded.len() as u32).to_be_bytes(), deadline)?;
         write_until(stream, &encoded, deadline)
+    }
+}
+
+// The private clock seam reproduces sampling latency without sleeping or
+// manufacturing any Node/worker/readiness capability.
+fn check_grant_clock(
+    launched: Instant,
+    lifetime: Duration,
+    source_cut: Option<Instant>,
+    deadline: Instant,
+    mut now: impl FnMut() -> Instant,
+) -> io::Result<()> {
+    let cut = grant_cut(launched, lifetime, source_cut)?;
+    let observed = now();
+    let remaining = deadline.saturating_duration_since(observed);
+    if deadline <= observed || remaining > MAX_WAIT || deadline > cut {
+        return Err(refused("finite original grant clock required"));
+    }
+    Ok(())
+}
+
+fn grant_cut(
+    launched: Instant,
+    lifetime: Duration,
+    source_cut: Option<Instant>,
+) -> io::Result<Instant> {
+    match source_cut {
+        Some(cut) => Ok(cut), // remaining payload data has a later origin
+        None => launched
+            .checked_add(lifetime)
+            .ok_or_else(|| refused("finite original grant cut required")),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn original_grant_clock_accepts_exact_contained_cut_despite_sampling_latency() {
+        let launched = Instant::now();
+        let lifetime = Duration::from_secs(3);
+        let deadline = launched + lifetime;
+        let mut sample = launched + Duration::from_millis(100);
+        let result = check_grant_clock(launched, lifetime, None, deadline, || {
+            let observed = sample;
+            sample += Duration::from_millis(1);
+            observed
+        });
+        assert!(
+            result.is_ok(),
+            "an exact contained cut must not gain a sampling penalty: {result:?}"
+        );
+    }
+
+    #[test]
+    fn original_grant_source_cut_does_not_reanchor_remaining_payload_to_launch() {
+        let launched = Instant::now();
+        let source_cut = launched + Duration::from_secs(3);
+        // Source payload now contains remaining time from a later send. It is
+        // not a new lifetime measured from the earlier launch timestamp.
+        let remaining_payload = Duration::from_secs(1);
+        let cut = grant_cut(launched, remaining_payload, Some(source_cut)).unwrap();
+        assert_eq!(
+            cut, source_cut,
+            "source mode must keep its original absolute cut"
+        );
+    }
+
+    #[test]
+    fn original_grant_clock_keeps_expiry_source_and_five_second_bounds() {
+        let launched = Instant::now();
+        let cut = launched + Duration::from_secs(3);
+        let cases = [
+            (Duration::from_secs(3), None, cut, launched, true),
+            (Duration::from_secs(3), None, cut, cut, false),
+            (
+                Duration::from_secs(3),
+                None,
+                cut + Duration::from_nanos(1),
+                launched,
+                false,
+            ),
+            (
+                Duration::from_secs(30),
+                None,
+                launched + MAX_WAIT + Duration::from_nanos(1),
+                launched,
+                false,
+            ),
+            (
+                Duration::from_secs(1),
+                Some(cut),
+                cut,
+                cut - Duration::from_millis(1),
+                true,
+            ),
+            (
+                Duration::from_secs(30),
+                Some(cut),
+                cut + Duration::from_nanos(1),
+                launched,
+                false,
+            ),
+            (Duration::from_secs(1), Some(cut), cut, cut, false),
+        ];
+        for (life, source, deadline, observed, allowed) in cases {
+            let mut reads = 0;
+            let result = check_grant_clock(launched, life, source, deadline, || {
+                reads += 1;
+                observed
+            });
+            assert_eq!(result.is_ok(), allowed);
+            assert_eq!(reads, 1, "all comparisons use the same observed instant");
+        }
     }
 }

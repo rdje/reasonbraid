@@ -3474,6 +3474,34 @@ source setup/readiness remains unqualified until the broker-call/native path.
 Details:
 `docs/decisions/2026-10-27_retained-original-source-setup-and-readiness.md`.
 
+### Retain the producer across fresh Dispatch
+
+`call.grant().await` now advances only the actual Ready producer. It accepts no
+caller deadline, readiness, marker or replacement producer. The same producer
+box stays inside Dispatching custody during the existing original fresh Node
+marker/grant await. Success stores Granted; an io failure retains the actual
+error and producer. If the future is abandoned, Dispatching remains uncertain;
+repeating the step reports that state without another grant attempt.
+
+The contained deadline comes from original retained time. Validation uses one
+clock observation against an absolute cut: launch+configured life for the legacy
+fixture, and original source deadline for source mode. A remaining payload sent
+later cannot be rebased to the earlier launch time or treated as new time.
+Expiry, source cut and five-second wait limits still hold, with original source
+checks before/after fresh Dispatch and before any private grant byte.
+
+Two clock false refusals were reproduced before correction: combining two
+observations penalized an exact allowed deadline, and rebasing source remaining
+payload shortened the original source cut. Three clock controls and the selected
+two-case Node order/custody control pass after correction. Clock controls do not
+qualify an actual positive Node source grant. The source message still carries remaining
+milliseconds, which Python anchors at entry. Native qualification must measure
+startup and delayed grant consumption against the original Node cut before any
+end-to-end clock/permission claim or opt-in; no provider violation is established
+by the helper controls. Completion, explicit finish/late proof and native
+cancellation/fault/provider/VM qualification remain separate. Details:
+`docs/decisions/2026-10-27_contained-grant-clock-and-retained-dispatch.md`.
+
 ### Source-bound producer preparation data
 
 The next fixed producer has a separate bounded `prepare_source_fixture` data

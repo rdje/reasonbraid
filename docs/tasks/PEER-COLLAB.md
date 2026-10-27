@@ -22638,13 +22638,90 @@ silently promoted.
                                 or repeated Rust check.
                               Completion: REASONBRAID-REPAIR-0883; exact commit via Git.
                             - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3.2.2`
-                              Status: `pending`
+                              Status: `in progress`
                               Goal: transfer original pipe read/write roles with
                                 existing socket endpoints into broker/source
                                 fixed stdio; retain failed Command descriptors
                                 before every move and until explicit cleanup.
                                 Coordinate actual Python pipe binding3.2.3.3,
                                 no unusable role switch or VM opt-in.
+                              Split before code: original guest builder custody
+                                first, then fixed role transfer coordinated with
+                                actual Python pipe bindings3.2.3.3. Do not change
+                                stdio semantics while matching readers are absent.
+                              - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3.2.2.1`
+                                Status: `done`
+                                Goal: retain actual original guest launch Command
+                                  before stdio moves and through spawn failure;
+                                  install actual child before dropping builder,
+                                  release failed builder only in explicit cleanup,
+                                  no startup retry/lost wait or new stdio roles.
+                                Scope: actual startdb9b6d/cleanup6e186f, fixture
+                                  held builder/common spawncbc110/6ada64, source
+                                  bridge/pipe R0883. Reuse existing private helper,
+                                  no caller command/FD/labels or constructor.
+                                Check: selected native failed builder controls
+                                  plus actual two-case guest Node order/custody
+                                  control, no manufactured original readiness/VM.
+                                First focused compile120c85/4cbffd exit=101:
+                                  new test used unsupported Stdio::from(UnixStream),
+                                  compiler E0277 before any runtime/Node test. Use
+                                  existing OwnedFd conversion; production launcher
+                                  already had that correct pattern. Raw/native
+                                  target/guest_reply_pipe_2026-10-27/builder-1
+                                  retained; no diagnostic rerun discards cause.
+                                - [x] ROOT CAUSE — actual original start/cleanup
+                                  db9b6d/6e186f and retained fixture/common helper
+                                  cbc110/6ada64, original bridge/pipe and bookR0883
+                                  read. Original builder must own moved stdio
+                                  through setup/spawn errors before role transfer.
+                                - [x] FIX — install retained guest Command before
+                                  original stdio moves, reuse internal spawn helper
+                                  with actual Child installed before copies drop;
+                                  keep failed builder until exclusive cleanup,
+                                  original wait-lost rule/time/stdio unchanged.
+                                - [x] ADDRESSED — cargo test -p reasonbraid-node
+                                  --lib
+                                  original_guest_builder_failure_keeps_actual_control_and_reply_reader_until_cleanup
+                                  -- --nocapture df924b/a86a2f exit=0/full:1pass
+                                  77filtered0.02s/49.73s compile; selected Node
+                                  command below df924b/1c4aac exit=0/full:1pass
+                                  40filtered0.32s/1m22s compile; fmtf6ac75/22e352
+                                  exit=0. Raw/native
+                                  target/guest_reply_pipe_2026-10-27/builder-2/
+                                  node-builder-1. Node command: cargo test -p
+                                  reasonbraid-node --test worker_delivery
+                                  guest_source_call_controller_retains_original_reservation_failure_without_retry
+                                  -- --nocapture. First E0277/test correction
+                                  retained above, no diagnostic lost-cause rerun.
+                                - [x] NO REGRESSION — actual native failed Command
+                                  socket/pipe retained then EOF/BrokenPipe after
+                                  cleanup; actual two-case Node same original
+                                  root/local/hold/error/order and no facts/events,
+                                  both children reaped. No fake readiness/VM/
+                                  provider/key/runtime or inheritance qualification,
+                                  stdio roles unchanged; no broad manual suite.
+                                - [x] LOCKSTEP — canonical+INDEX/book/derived pages,
+                                  MEMORY.md/CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/
+                                  tree/frontier/index sync. Scoped original builder
+                                  custody promoted, no extra general policy.
+                                  README/product wire/SDK/schema/macros stable;
+                                  role/Python binding next, native4.4/P1/full CI/
+                                  fresh API38.3/remote38.4 later, no opt-in.
+                                Required live docs: preflightaf4cbe exit=1 DEV
+                                  headroom663B<p90872B; public rotation02ba8e/
+                                  a4ee65 exit=0,44th retires10/keeps89,67185B,
+                                  produced headroom8815B≥8720B rotation target.
+                                  Git retrieval/thresholds preserved, no code
+                                  input change or repeated runtime check.
+                                Completion: REASONBRAID-REPAIR-0884; exact commit via Git.
+                              - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3.2.2.2`
+                                Status: `pending`
+                                Goal: atomic original input/reply endpoint transfer
+                                  into fixed guest/source stdio2 roles with all
+                                  original pending/worker/Command custody; requires
+                                  coordinated actual Python reader/writer binding,
+                                  no unusable role switch or VM opt-in.
                           - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3.3`
                             Status: `pending`
                             Goal: original broker/source own fixed response-pipe
@@ -23622,7 +23699,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3.2.2` | `pending` | Original reply-pipe transfer and failed Command custody |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3.2.2.2` | `pending` | Original reply-pipe fixed-role transfer with Python binding |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |

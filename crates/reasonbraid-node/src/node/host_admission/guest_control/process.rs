@@ -13,8 +13,8 @@ use super::{
     GuestCallNoticeKind, GuestCallOffer, GuestControlReady, HostGuestCallPolicy, PreparedHostGuest,
 };
 use crate::node::host_admission::control::{
-    write_until, GuestWork, GUEST_BROKER_SCRIPT, GUEST_SCRIPT, GUEST_SOURCE_BROKER_SCRIPT,
-    HOST_CONTROL_FRAME_BYTES,
+    spawn_command, write_until, GuestWork, GUEST_BROKER_SCRIPT, GUEST_SCRIPT,
+    GUEST_SOURCE_BROKER_SCRIPT, HOST_CONTROL_FRAME_BYTES,
 };
 use crate::node::host_admission::uncertainty::UncertaintyIntent;
 use crate::{ActiveHostTurn, HostBudgetScope};
@@ -30,6 +30,8 @@ pub use input::{
 };
 mod attempt;
 mod execution;
+#[cfg(test)]
+mod launch_tests;
 mod stream;
 mod uncertainty;
 pub use attempt::{GuestSourceCall, GuestSourceCallCustody, GuestSourceCallPhase};
@@ -85,6 +87,7 @@ pub struct HostGuestWorker {
     mode: GuestLaunch,
     work: Option<GuestWork>,
     child: Option<Child>,
+    launch_command: Option<Command>,
     status: Option<ExitStatus>,
     started: bool,
     wait_lost: bool,
@@ -232,6 +235,7 @@ impl PreparedHostGuest {
             mode,
             work: None,
             child: None,
+            launch_command: None,
             status: None,
             started: false,
             wait_lost: false,
@@ -346,19 +350,8 @@ impl HostGuestWorker {
         let remaining = maximum.saturating_sub(self.turn().elapsed());
         let configured = Duration::from_millis(self.prepared().config().lifetime_ms());
         self.clock.begin(started, configured, remaining)?;
-        let endpoint = self
-            .prepared
-            .as_mut()
-            .ok_or_else(refused)?
-            .control
-            .worker
-            .take()
-            .ok_or_else(refused)?;
-        let output = match self.source_bridge.as_mut() {
-            Some(bridge) => Stdio::from(OwnedFd::from(bridge.take_publisher()?)),
-            None => Stdio::null(),
-        };
-        let child = Command::new(path)
+        let mut command = Command::new(path);
+        command
             .args(["-I", "-B", "-S"])
             .arg(script)
             .current_dir(&work)
@@ -367,12 +360,32 @@ impl HostGuestWorker {
             .env("LANG", "C")
             .env("HOME", &work)
             .env("TMPDIR", &work)
-            .stdin(Stdio::from(OwnedFd::from(endpoint)))
-            .stdout(output)
+            .stdout(Stdio::null())
             .stderr(Stdio::null())
-            .process_group(0)
-            .spawn()?;
-        self.child = Some(child);
+            .process_group(0);
+        // Install the actual builder before moving any original stdio. A
+        // failed spawn/setup retains those owners until explicit cleanup.
+        self.launch_command = Some(command);
+        let endpoint = self
+            .prepared
+            .as_mut()
+            .ok_or_else(refused)?
+            .control
+            .worker
+            .take()
+            .ok_or_else(refused)?;
+        self.launch_command
+            .as_mut()
+            .expect("original guest builder installed")
+            .stdin(Stdio::from(OwnedFd::from(endpoint)));
+        if let Some(bridge) = self.source_bridge.as_mut() {
+            let output = bridge.take_publisher()?;
+            self.launch_command
+                .as_mut()
+                .expect("original guest builder installed")
+                .stdout(Stdio::from(OwnedFd::from(output)));
+        }
+        spawn_command(&mut self.launch_command, &mut self.child)?;
         self.started = true;
         self.check_work()?;
         self.prepared().check()?;
@@ -470,6 +483,7 @@ impl HostGuestWorker {
         // Keep any still-held endpoint until direct cleanup succeeds. A moved
         // endpoint belongs to its input owner; that loan must end before finish.
         // A wait error retains the original owner and any untransferred endpoint.
+        self.launch_command.take();
         self.source_bridge.take();
         Ok(())
     }

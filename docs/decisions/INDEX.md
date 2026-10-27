@@ -6,6 +6,7 @@ record must be listed below (the MEMORY-ARCH doctrine check enforces it). New re
 
 | Record | Type | One-line hook |
 | --- | --- | --- |
+| [2026-10-27 Retained original guest launch builder](2026-10-27_retained-original-guest-launch-builder.md) | original Command/child; failed stdio custody | R0884 installs actual builder before stdio moves, retains spawn failure and drops copies only after original child/cleanup handoff; fixed roles unchanged. |
 | [2026-10-27 Original Node response-pipe allocation](2026-10-27_original-node-response-pipe-allocation.md) | original owned pipe; checked roles/flags | R0883 retains typed reply pipe with original source bridge before startup admission/spawn; native transport controls pass, role wiring/receipt remain next. |
 | [2026-10-27 Reply rights native probe and original pipe plan](2026-10-27_reply-rights-native-probe-and-original-pipe-plan.md) | measured hidden FDs; original reply pipe | R0882 reproduces hidden inheritable rights under ordinary/zero-buffer reads and owns Node-created pipe repair before multithreaded broker receipt. |
 | [2026-10-27 Original protected source response publication](2026-10-27_original-protected-source-response-publication.md) | original body/bridge; directional stop | R0881 publishes admitted bytes after cleanup, preserves separate Node completion causes and repairs measured Darwin half-close shutdown behavior; broker receipt remains next. |

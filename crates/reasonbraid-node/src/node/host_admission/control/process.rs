@@ -329,7 +329,10 @@ impl<'turn> HostFixtureWorker<'turn> {
     }
 }
 
-fn spawn_command(command: &mut Option<Command>, child: &mut Option<Child>) -> io::Result<()> {
+pub(in crate::node::host_admission) fn spawn_command(
+    command: &mut Option<Command>,
+    child: &mut Option<Child>,
+) -> io::Result<()> {
     if child.is_some() {
         return Err(refused("original child already present"));
     }

@@ -20,6 +20,7 @@ pub(super) use offer::relative as relative_path;
 pub(super) use offer::write_until;
 mod prepared;
 mod process;
+pub(super) use process::spawn_command;
 mod program;
 pub(super) use program::WorkerProgram;
 mod source;

@@ -1,6 +1,16 @@
 # CHANGELOG.md
 
 
+## 2026-10-27 — Original guest launch builder retained (`PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3.2.2.1`)
+
+R0884 holds actual Command before stdio moves and across setup/spawn error;
+common private helper stores Child before parent copies drop. Explicit cleanup
+releases failed builder after exact-child wait, no retry/stdio-role change.
+Native failed-builder and selected two-case Node controls pass after a test-only
+conversion correction; actual descriptors held/released and children reaped.
+Pipe transfer/Python binding follows; macro/schema/product contracts unchanged.
+Details: docs/decisions/2026-10-27_retained-original-guest-launch-builder.md.
+
 ## 2026-10-27 — Original Node response pipe allocated (`PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3.2.1`)
 
 R0883 allocates/retains typed anonymous reply pipe with original source bridge

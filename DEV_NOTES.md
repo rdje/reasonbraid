@@ -1,6 +1,16 @@
 # DEV_NOTES.md
 
 
+## 2026-10-27 — Original guest launch builder retained (`PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3.2.2.1`)
+
+R0884 holds actual Command before stdio moves and across setup/spawn error;
+common private helper stores Child before parent copies drop. Explicit cleanup
+releases failed builder after exact-child wait, no retry/stdio-role change.
+Native failed-builder and selected two-case Node controls pass after a test-only
+conversion correction; actual descriptors held/released and children reaped.
+Pipe transfer/Python binding follows; macro/schema/product contracts unchanged.
+Details: docs/decisions/2026-10-27_retained-original-guest-launch-builder.md.
+
 ## 2026-10-27 — Original Node response pipe allocated (`PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3.2.1`)
 
 R0883 allocates/retains typed anonymous reply pipe with original source bridge
@@ -996,148 +1006,23 @@ The new Rust supervision error is explicit; SDK1/channel/schema/macros unchanged
 Actual producer/cleanup/native qualification stays owned. Details:
 docs/decisions/2026-10-26_mixed-sdk-host-operation-ownership.md.
 
-## 2026-10-26 — Prepared host admission ownership (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.2`)
-
-R0798 adds Node preparation bound to original physical rows, fresh cached allow,
-current own-tenant epoch, readiness and finite parent/local limits. It holds the
-original parent locally and returns one private non-clone owner; duplicate
-operations/refused preparations create no second debit or partial scope. Drop
-infers no refund. One selected Node/SQLite/HTTP-stub control passes, including
-concurrent preparation and fourteen refusal cases. It starts no producer or
-outer dispatch; exact producer/per-call authority, cleanup and live native
-qualification remain separate. SDK1/versions/schema/macros unchanged. Details:
-docs/decisions/2026-10-26_prepared-host-admission-ownership.md.
-
-## 2026-10-26 — Checked cached-admission decoding (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.1`)
-
-R0797 rejects a negative durable cached-decision epoch as typed storage
-corruption before Worker writes attempts/refusals or calls an adapter. The
-reader now borrows a connection for later atomic host admission, preserving
-valid/missing-row behavior and the original TTL. The initial extreme-time
-hypothesis was falsified: existing RFC3339 parsing already refuses that value.
-Corrected baseline fails on the negative epoch; one selected final control
-passes, including valid signed-boundary/missing rows and zero provider calls.
-No expiry/policy/public authority/version/schema/SDK or macro-status change.
-Book current8 producer wording is synchronized; actual issuer/native follows.
-Details: docs/decisions/2026-10-26_checked-cached-admission-decoding.md.
-
-## 2026-10-26 — Host-to-wire conservation (`PEER-COLLAB.4.3.2.2.2.3.3.3.1.4`)
-
-R0796 closes the focused prepared-accounting composition: two dispatched host
-calls remain2 through atomic terminal receipt, legitimately held local budget
-and current8 HTTP publication. A third unresolved hold blocks finalization
-without refund; explicit never-dispatched proof permits completion. Unknown
-output retains the original parent100 rather than inner30. One selected control
-passes for host success/failure, cap/closure/local refusals and exact replay.
-The shared central charge arithmetic agrees; actual server/PG/issuer/provider/
-old-binary qualification stays later before live use. Production APIs, versions,
-SDK1/schema and macro statuses unchanged. A stale worker7 book clause is fixed.
-Details: docs/decisions/2026-10-26_host-to-wire-conservation.md.
-
-## 2026-10-26 — Rust worker8 counted reports (`PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3.4`)
-
-R0795 advances the Rust worker to8, projects independent measured call/token/
-elapsed dimensions into strict current reports, and retains SDK1's ordinary
-one-dispatch behavior. Historical recovered failures omit unmeasured calls too.
-Saved7 receipts keep their original body/id/context; retired6/future/unknown
-contexts remain pending unless already known by the peer. Two selected HTTP-
-stub controls pass after the sandbox-only loopback restriction is lifted.
-Python7/server source8/7/journal10/SDK1 stay; real server/old-binary rollout,
-aggregate conservation and trusted host activation remain separately owned.
-Macro statuses unchanged. Details:
-docs/decisions/2026-10-26_rust-worker-8-counted-reports.md.
-
-## 2026-10-26 — Counted host terminal receipts (`PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3.3.2.2`)
-
-R0794 atomically freezes a closed host's original physical binding, measured
-contract8 report, raw outcome and first receipt with state/history/event. Known
-call lifecycles are required; unresolved work retains its holds and may finalize
-only after late proof. Exact replay returns the original payload/time; conflicting
-outcome/id/duration and invalid ranges refuse without terminal writes. Parent
-unknown-charge policy stays separate from measured telemetry and local credit.
-One selected SQLite control passes, including concurrent replay, rollback,
-late proof and reopen. Journal10 is current; SDK1/node7/server source8/7 remain.
-This prepared storage API is unused by the current worker; worker8, trusted
-issuer/cleanup and broader native qualification remain owned. Macro statuses
-unchanged. Details: docs/decisions/2026-10-26_counted-host-terminal-receipts.md.
-
-## 2026-10-26 — Shared journal transition transaction (`PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3.3.2.1`)
-
-R0793 preserves the canonical state/evidence/history/event write while allowing
-an internal caller to retain its transaction for later accounting records.
-Public wrappers still begin/commit and record current7 context. Two focused
-SQLite unit controls pass: existing direct/proven collision behavior and a
-later outer-write failure rolling back prior state/history/event together.
-The private8 test row is rolled back; no publisher, public API, SDK1, schema or
-wire change is enabled. Counted host finalization and broader integration remain
-separate; macro statuses unchanged. Details:
-docs/decisions/2026-10-26_shared-journal-transition-transaction.md.
-
-## 2026-10-26 — Bound host turn accounting (`PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3.3.1`)
-
-R0792 adds a consistent closed-host view bound to the original physical command,
-attempt and parent. Independent measured contract8 data stays separate from the
-parent's conservative candidate charge; inner maxima and duration sums are not
-reported as observations. Unknowns/overruns and aggregate errors remain explicit.
-One selected SQLite control passes, including actual LocalBudget behavior and
-late reads without implicit refunds. No ledger mutation, final event, issuer
-permission or wire/schema/SDK change is introduced. Terminal integration and
-broader qualification remain separately owned; macro statuses unchanged.
-Details: docs/decisions/2026-10-26_bound-host-turn-accounting.md.
-
-## 2026-10-26 — Saved-context event delivery (`PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3.2.2`)
-
-R0791 fixes a reproduced P1 HTTP delivery mismatch: caller data must match the
-saved event before sending or deferring. Versioned delivery retains original
-ids/body/context within both client/peer windows; unknown/unsupported context
-stays pending. Server-known receipts still ack without inventing provenance.
-One selected HTTP-stub baseline fails and final passes; no real server/PG/
-provider/full suite. Drain-before-upgrade steps are explicit; undrainable real
-history stays owned P1 before that upgrade. Node7/SDK1/schema9/server8/7/macros
-remain unchanged; actual8/7/old-binary qualification stays later.
-Details: docs/decisions/2026-10-26_saved-context-event-delivery.md.
-
-## 2026-10-26 — Immutable event channel context (`PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3.2.1`)
-
-R0790 records intended channel context with new generic/terminal/recovered
-receipts; older rows/writers remain explicitly unknown. A reproduced P1 replay
-bug is fixed: the same event id requires its saved operation and JSON body,
-otherwise EventConflict. Exact replay preserves time/context/ack and original
-text; one-record/pending/emitted readers retain it across reopen. Selected
-baseline fails and final passes, including concurrent writers/atomic receipts.
-Schema9/current health/CLI/book align. Node7/SDK1/server source8/7/macros remain;
-version-aware delivery and old-context handling still precede node8.
-Details: docs/decisions/2026-10-26_immutable-event-channel-context.md.
-
-## 2026-10-26 — Metered terminal reports and durable settlement (`PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3.1`)
-
-R0789 adds independent measured dimensions to execution reports, keeping SDK1
-and ordinary one-dispatch accounting. Local charges use the same dimensions;
-unknown tokens retain their own holds. Host-data conversion keeps call counts
-and whole-turn elapsed independent. A reproduced P1 direct-completion bug is
-fixed: local settlement follows the durable write, retaining the full hold on
-event collision. Selected baseline fails and final passes; direct/proven success/
-failure and conversion stay covered. No wire/schema/SDK or macro-status change;
-receipt compatibility/host binding/report8 and broad verification remain later.
-Details: docs/decisions/2026-10-26_metered-terminal-reports-and-durable-settlement.md.
-
 The entries before those above were rotated into reachable Git history at the
-**forty-third rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
+**forty-fourth rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
 stood at the commit named below, which is the object every retired record was
 checked against before this notice was written — is:
 
 ```bash
-git show a21c31b7951d8f7f48bfd53552d4a4237a5dce9c:DEV_NOTES.md
+git show 243a10538523f0684b83f29b2eeae8cd972a5373:DEV_NOTES.md
 ```
 
-That snapshot is 74601 bytes and 1145 lines, and contains 97 dated
-entries; its Git blob is `3c8cb5f37f41a671eeca507056e79ae74a20e1a3` and its SHA-256 is
-`fa62ad03ae9cbb2e8bb2320d9872b14c09b8f27b1e7c86ae53af102826ec92fa`. It carries the forty-second rotation's
+That snapshot is 74685 bytes and 1145 lines, and contains 98 dated
+entries; its Git blob is `eed3171fb6ac94aed103c6699efdd4d59334259e` and its SHA-256 is
+`5fa4cc52ef752f95a96d39d57d95aec80527e717926749e6af47ad12d2b84650`. It carries the forty-third rotation's
 notice in turn, and each earlier notice names the one before it, so the chain
 walks all the way back. `docs/decisions/2026-09-09_changelog-rotation.md` holds
 the first transition's evidence.
 
-⛔ **11 record(s) rotated out, 87 kept, lossless** — every retired heading was retrieved from the
+⛔ **10 record(s) rotated out, 89 kept, lossless** — every retired heading was retrieved from the
 predecessor named above before this notice was written, and every figure in it was re-derived from that object with
 `git rev-parse`, `git cat-file` and SHA-256 rather than typed. ⭐ The cut is DERIVED, not chosen: it retires whole
 records until the ledger has at least 10 commits of runway at the p90 entry size measured over the last

@@ -3374,6 +3374,29 @@ are next. Existing entrypoints and stdio behavior remain unchanged in this slice
 the running broker continues preparation only. Details:
 `docs/decisions/2026-10-27_original-node-response-pipe-allocation.md`.
 
+### Original guest launch builder retained through errors
+
+The guest launcher now installs its actual `Command` in the original worker
+before moving any control/source stdio. Setup or spawn failure keeps that builder
+and its moved descriptors with the existing error owner. No caller command,
+replacement FD or new deadline is accepted. Fixed program/source checks, original
+time and fresh Node startup admission remain the same.
+
+The existing fixture spawn helper is reused internally: it installs the actual
+child before dropping the parent builder's copies of its stdio. On error those
+copies remain held. Exclusive cleanup closes control, reaps only the original
+direct child, then drops any failed builder before bridge teardown. Lost wait
+ownership still cannot retry. A retained builder or error grants no new launch,
+refund, usage or completed outcome.
+
+A focused native missing-program control proves actual socket/pipe descriptor
+retention until explicit cleanup; the selected two-case actual Node control
+passes and reaps both children. A test-only stdio conversion error was corrected
+before the passing checks. No provider/key/runtime/VM or inheritance qualification
+follows. Stdio roles and Python behavior remain unchanged; actual pipe transfer
+will be composed with its matching Python binding next. Details:
+`docs/decisions/2026-10-27_retained-original-guest-launch-builder.md`.
+
 ### Original-call opened-input publication
 
 The sender library exports the exact original staged call's eight source handles.

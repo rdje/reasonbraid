@@ -21001,10 +21001,11 @@ silently promoted.
                           Copied labels/counts/hash are not opened-source proof.
                         Split2026-10-27: original opened-input capsule/library1;
                           original Node-created dedicated input bridge2. Fixed
-                          producer startup/actual source match remains producer4,
-                          original fresh call hold remains sibling3.
+                          producer startup integration remains producer4; library
+                          input comparison is done R0860. Original fresh call
+                          hold remains sibling3.
                         - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.1`
-                          Status: `in_progress`
+                          Status: `done`
                           Goal: carry actual original protected body/CA/profile/
                             directory handles, bounded source pins/scope/sequence,
                             retain receiver ownership and compare actual opened
@@ -21013,8 +21014,12 @@ silently promoted.
                             no Node descriptor receive with unsafe inheritance
                             window. FD adoption occurs before producer threads/
                             exec; original sender/receiver scope ordering and
-                            resource cleanup must remain explicit. No key read,
-                            query/provider/VM or default integration.
+                            resource cleanup remain explicit. Capsule helpers
+                            read no key/start no query/provider/VM. Explicit
+                            source-bound Session validation precedes runtime/key;
+                            its positive control reads one local synthetic key
+                            after matching, runtime query evidence is injected.
+                            No fixed Node/worker default integration.
                           Acceptance: small actual anonymous socket/protected-
                             file controls for same original identities, replaced
                             same-byte file rejection, hostile/missing/truncated
@@ -21036,7 +21041,10 @@ silently promoted.
                             docs/decisions/2026-10-27_original-opened-input-capsule-plan.md.
                           Split before source edits: current source close retry
                             hazard repair1, then full capsule implementation2.
-                            Native plan remains in progress, not shipped API.
+                            Library complete R0858–0860 after R0856/0857 close
+                            repairs; actual receipt/export/comparison focused banks
+                            pass within scope. Original Node bridge2/fresh hold3/
+                            fixed producer4/native4.4 remain open; no permit.
                           - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.1.1`
                             Status: `done`
                             Goal: reproduce/fix ambiguous descriptor-close retry
@@ -21083,7 +21091,7 @@ silently promoted.
                               API cache retained without fresh API qualification.
                             Completion: REASONBRAID-REPAIR-0856; exact commit via Git.
                           - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.1.2`
-                            Status: `in_progress`
+                            Status: `done`
                             Goal: implement complete original input capsule and
                               actual-source comparison from owned plan, after
                               close safety1. Bounded single-threaded adoption,
@@ -21148,7 +21156,7 @@ silently promoted.
                                 API cache retained, no fresh API qualification.
                               Completion: REASONBRAID-REPAIR-0857; exact commit via Git.
                             - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.1.2.2`
-                              Status: `in_progress`
+                              Status: `done`
                               Goal: complete original capsule implementation from
                                 recorded plan after protected-resource close1;
                                 scoped handles/pins, bounded single-thread adoption,
@@ -21234,10 +21242,51 @@ silently promoted.
                                   drained even on failing baseline; no stranded job.
                                 Completion: REASONBRAID-REPAIR-0859; exact commit via Git.
                               - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.1.2.2.3`
-                                Status: `pending`
+                                Status: `done`
                                 Goal: compare received original source objects with
                                   actual protected producer inputs before key read
                                   or runtime query; labels alone are insufficient.
+                                - [x] ROOT CAUSE — actual FixtureWorkerSession opens
+                                  profile/work/body/CA before runtime/key factories;
+                                  no count/hash-only source claim. Relevant actual
+                                  constructor3807ca and offeref359b contracts read.
+                                - [x] FIX — actual8source pins/associations plus
+                                  strict labels/canonical data, no returned permit.
+                                  Explicit paired Session mode checks before queries,
+                                  before key after runtime prep, and on later use;
+                                  retain outer capsule/original cleanup ordering.
+                                - [x] ADDRESSED — python3 -B -m unittest discover -s
+                                  scripts/tests -p test_harness_guest_input_match.py,
+                                  aebaeb/67b72a exit=0/full,5tests4.145s. Same-byte
+                                  work/profile copies with equal hashes and foreign/
+                                  closed/pair inputs refuse before factories; actual
+                                  positive sources match, one synthetic key read
+                                  after match, runtime/process evidence synthetic.
+                                - [x] NO REGRESSION — default fixture mode unchanged;
+                                  source-only helper starts no key/query/child/VM.
+                                  Pending original query cleanup retains capsule/
+                                  broker/producer inputs before unwind. No helper
+                                  threads, actual native query/provider dispatch or
+                                  broad manual/repeated unchanged verification.
+                                - [x] LOCKSTEP — canonical+INDEX/plan/book/derived
+                                  pages, MEMORY.md/CHANGELOG.md/DEV_NOTES.md/
+                                  LIVE_STATUS.md/tree/frontier/index sync. README/
+                                  product wire/SDK/schema/macros stable. Scoped
+                                  source-ordering facts promoted, no general lesson.
+                                  Library parents done within scope; original Node
+                                  bridge/hold/fixed producer/native4.4/CI/API38.3 open.
+                                Normal hook03f956/e3c631 exit=1: LIVE_STATUS.md
+                                  LEDGER-RUNWAY only,314B headroom <836B measured
+                                  p90. Own standard lossless live-status rotation
+                                  here; preserve complete Current status table and
+                                  Git retrieval, no raised thresholds or code check
+                                  repetition. Book16b359/pagesb72842/cache34f07f
+                                  exit=0; cached API is not fresh qualification.
+                                Public live-status rotation2f23fc/dc79f2 exit=0:
+                                  forty-ninth,12 records retired/52 kept;46,368B,
+                                  8,632B headroom >=8,360B target; permanent current
+                                  snapshot/Git retrieval retained by published tool.
+                                Completion: REASONBRAID-REPAIR-0860; exact commit via Git.
                         - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.2`
                           Status: `pending`
                           Goal: original Node-created direct private input bridge
@@ -22196,7 +22245,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.1.2.2.3` | `pending` | Compare actual producer inputs before key/runtime work |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.2` | `pending` | Split original Node-created broker→producer bridge |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -22619,6 +22668,7 @@ silently promoted.
 
 ## Commit Log
 
+- `REASONBRAID-REPAIR-0860` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.1.2.2.3`): actual protected producer sources match before queries/key and later use; five focused controls pass, capsule library complete within scope; original Node bridge next, exact commit via Git.
 - `REASONBRAID-REPAIR-0859` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.1.2.2.2`): original call source publication once under retained locks/version/cut; six focused actual-rights controls pass; producer matching separate, exact commit via Git.
 - `REASONBRAID-REPAIR-0858` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.1.2.2.1`): bounded startup source-lease receiver; six focused actual-rights controls pass after local JSON refusal normalization; sender/comparison separate, exact commit via Git.
 - `REASONBRAID-REPAIR-0857` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.1.2.1`): named dependency fd/pipe retry hazards and discarded secondary errors reproduced/fixed; final focused bank and existing pending-image bank pass; exact commit via Git.

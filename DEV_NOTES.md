@@ -1,6 +1,20 @@
 # DEV_NOTES.md
 
 
+## 2026-10-27 — Compare actual producer inputs before key/queries (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.1.2.2.3`)
+
+R0860 compares all eight actual protected producer source handles with received
+original leases, plus strict original call labels and canonical body data. The
+explicit paired capsule/offer Session option checks before runtime queries,
+again before key access and on later session checks. Default fixture flow stays
+unchanged; no permit is returned. Five focused controls pass: equal-byte work/
+profile copies and foreign/closed inputs refuse before query/key construction;
+positive case reads one synthetic local key after matching and uses simulated
+runtimes. Pending-query cleanup retains sources. Capsule library complete within
+this scope; original Node bridge/hold/producer entrypoint/native qualification
+remain pending. Product wire/SDK/macros stable. Details:
+docs/decisions/2026-10-27_actual-producer-input-comparison-before-key-and-queries.md.
+
 ## 2026-10-27 — Original-call opened-input publication (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.1.2.2.2`)
 
 R0859 exports only the exact GuestBrokerCall's eight held source roles. Claim

@@ -6,6 +6,7 @@ record must be listed below (the MEMORY-ARCH doctrine check enforces it). New re
 
 | Record | Type | One-line hook |
 | --- | --- | --- |
+| [2026-10-27 Actual producer input comparison before key and queries](2026-10-27_actual-producer-input-comparison-before-key-and-queries.md) | actual opened objects; no permit | R0860 adds explicit source-bound Session checks before queries/key and later use; five actual-source controls pass with simulated runtimes/one synthetic key, original Node bridge remains pending. |
 | [2026-10-27 Original-call opened-input publication](2026-10-27_original-call-opened-input-publication.md) | exact held sources; one original export | R0859 retains original locks/source versions/cut and sends rights once; receiver shutdown interruption leak reproduced/fixed, seven focused controls pass; producer comparison/Node bridge separate. |
 | [2026-10-27 Startup-only opened-input capsule receiver](2026-10-27_startup-only-opened-input-capsule-receiver.md) | bounded source leases; startup only | R0858 adopts actual fixed-role rights with noninheritability/refusal cleanup and original cut; six native controls pass, guarded sender/producer match remain separate. |
 | [2026-10-27 Dependent source close custody and error draining](2026-10-27_dependent-source-close-custody-and-error-draining.md) | P1 named source owners; preserve failures | R0857 reproduces six owner/ctor writer retry hazards, claims before close and drains image siblings/all errors; focused fd and existing pending-lifetime controls pass, no native VM claim. |

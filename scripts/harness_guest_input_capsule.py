@@ -161,6 +161,12 @@ class OpenedInputCapsule(_PrivateOwner):
             if actual != self._pins:
                 raise store.Refused('original source pins changed')
 
+    def match_inputs(self, *, profile, work, body, certificate, request, offer):
+        """Compare actual protected inputs; return no admission/dispatch permit."""
+        from harness_guest_input_match import match_inputs
+        return match_inputs(self, profile=profile, work=work, body=body,
+                            certificate=certificate, request=request, offer=offer)
+
     def close(self):
         with self._lock:
             descriptors = self._fds

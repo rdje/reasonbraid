@@ -3123,8 +3123,9 @@ anonymous bridge: call work directory, canonical request body, copied CA,
 provider profile, profile folder, credential folder, attempts folder and repository
 root. It transfers no credential key. The frame contains bounded scope/sequence
 and source-version metadata; material bytes and native descriptor numbers stay
-out of it. Guarded publication from the original call is implemented below; actual protected
-producer-input comparison remains a separate implementation step.
+out of it. Guarded publication and actual protected producer-input comparison are
+implemented below; fixed Node bridge and worker-entrypoint integration remain
+separate steps.
 
 The receiver must run in the main Python thread before watcher threads, runtime
 queries or exec. It claims one receive attempt, with all reads sharing one cut
@@ -3140,7 +3141,7 @@ For a trusted fixed startup caller that already holds its dedicated bridge:
 receiver = GuestInputReceiver(bridge, deadline=original_deadline)
 capsule = receiver.receive()
 try:
-    capsule.check()  # source metadata only; producer binding is still required
+    capsule.check()  # source metadata only; call match_inputs for actual binding
     # Retain capsule through the actual consumer's cleanup.
 finally:
     capsule.close()
@@ -3157,7 +3158,7 @@ Node admission, Dispatch, provider permission, usage or cleanup.
 Six focused real socket/file controls pass on the selected macOS runtime,
 including initially inheritable received rights, refusal cleanup, source-version
 change, short expiry and injected close/interruption failures. The current fixed
-worker does not invoke this library. Node bridge, actual producer binding
+worker does not invoke this library. Node bridge, fixed producer startup
 and positive VM/provider integration remain pending. Details and limits:
 `docs/decisions/2026-10-27_startup-only-opened-input-capsule-receiver.md`.
 
@@ -3195,9 +3196,49 @@ capsule reaches its caller drains all received handles. That error path was
 reproduced and fixed in the same focused bank. The controls read no key and
 execute no provider/VM. A successful send proves neither peer receipt
 nor actual producer-input binding, Node admission, cleanup or usage. Fixed Node
-bridge and protected producer comparison remain pending; socket shape alone is
+bridge and worker-entrypoint wiring remain pending; socket shape alone is
 not creator/peer authentication. Details:
 `docs/decisions/2026-10-27_original-call-opened-input-publication.md`.
+
+### Compare actual producer inputs before runtime or key access
+
+The capsule can compare actual protected producer inputs with the received
+original source handles. Matching request bytes, hashes and labels alone does
+not suffice: a copied work directory or identical profile file has different
+opened objects and is refused. All eight source roles must match their original
+kernel identities and file versions, together with exact canonical request,
+work, scope and sequence labels. The comparison returns no execution permit.
+
+The protected fixture Session has an explicit source-bound library option:
+
+```python
+with capsule:  # received before watcher threads or runtime queries
+    with FixtureWorkerSession(profile_path, work_path, fixture_port,
+                              deadline=original_deadline, cancel=original_cancel,
+                              input_capsule=capsule, call_offer=original_offer) as producer:
+        producer.check()
+        # Node admission and a fresh Dispatch are still required before transport.
+```
+
+Supply both capsule and offer, or neither for the existing fixture path. The
+Session opens protected profile/work/body/CA, compares actual sources before
+constructing either runtime or reading a key, checks again after runtime
+preparation before key access, and rechecks on later use. The capsule remains
+borrowed: retain it and the original broker Call/Inputs through actual producer
+cleanup. Pending runtime cleanup still consumes its original owner before
+protected sources unwind. For already opened protected objects, the read-only
+`capsule.match_inputs(profile=..., work=..., body=..., certificate=...,
+request=..., offer=...)` helper performs the same comparison and returns `None`.
+
+Five focused controls pass with actual protected files and rights. Equal-byte
+copies, foreign labels and closed/missing source custody refuse before runtime
+or credential constructors. The positive control uses simulated runtime results
+and reads one local synthetic key after matching; it performs no provider
+transport. A synthetic pending-query control covers source lifetime during
+cleanup. These library checks do not authenticate a bridge peer or enable the
+fixed worker entrypoint. Original Node-created bridge, fresh hold/Dispatch,
+positive Node/VM/provider and native qualification remain pending. Details:
+`docs/decisions/2026-10-27_actual-producer-input-comparison-before-key-and-queries.md`.
 
 ### Retained original Node call reception
 

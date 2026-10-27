@@ -32,6 +32,20 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-27 — Compare actual producer inputs before key/queries (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.1.2.2.3`)
+
+R0860 compares all eight actual protected producer source handles with received
+original leases, plus strict original call labels and canonical body data. The
+explicit paired capsule/offer Session option checks before runtime queries,
+again before key access and on later session checks. Default fixture flow stays
+unchanged; no permit is returned. Five focused controls pass: equal-byte work/
+profile copies and foreign/closed inputs refuse before query/key construction;
+positive case reads one synthetic local key after matching and uses simulated
+runtimes. Pending-query cleanup retains sources. Capsule library complete within
+this scope; original Node bridge/hold/producer entrypoint/native qualification
+remain pending. Product wire/SDK/macros stable. Details:
+docs/decisions/2026-10-27_actual-producer-input-comparison-before-key-and-queries.md.
+
 ## 2026-10-27 — Original-call opened-input publication (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.1.2.2.2`)
 
 R0859 exports only the exact GuestBrokerCall's eight held source roles. Claim
@@ -621,154 +635,23 @@ No provider dispatch/live activation. Macro/schema/SDK/commands unchanged.
 Details: docs/decisions/2026-10-26_fixed-node-fixture-process-custody.md and
 host prerequisite: docs/decisions/2026-10-26_monitored-host-patch-qualification-gap.md.
 
-## 2026-10-26 — Held fixture source and work custody (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.3.3.2.1`)
-
-R0811 holds fixed source/private local work and original call/config/controller
-before child setup. Read-only descriptor guards enforce paths/permissions/volume/
-repository boundaries; recheck detects changed work/source identities. One
-selected Node/SQLite/filesystem control passes; failed setup retains custody
-without refund. No worker/key/profile read or write; actual launch/native faults
-remain next. Macro/schema/SDK/commands unchanged. Details:
-docs/decisions/2026-10-26_held-fixture-source-and-work-custody.md.
-
-## 2026-10-26 — Node original-call preparation offer (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.3.3.1`)
-
-R0810 sends one bounded private prepare frame with scope/call taken only from
-original Node pending custody. Immutable relative config, original wall cap and
-absolute deadline bound writes; failure/reuse poisons transport with no marker,
-refund or authority claim. One selected Node/SQLite/socketpair control passes.
-Actual fixed worker/child/source origin stays next. Macro/schema/SDK/commands
-unchanged. Details: docs/decisions/2026-10-26_original-call-private-preparation-offer.md.
-
-## 2026-10-26 — Fixed private fixture bootstrap (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.3.2`)
-
-R0809 adds a fixed isolated stdin-socket preparation bootstrap with strict
-bounded offer, one readiness send, lifetime and joined parent-loss cancellation.
-Extra bytes cannot grant/dispatch. Eight focused controls pass, including two
-actual CLI refusals; a measured EOF/post-send race preserves only cancellation
-labels and no qualification. Actual Node launch/source/descriptor origin remains
-next. Versions/schema/macros/standard commands unchanged. Details:
-docs/decisions/2026-10-26_fixed-private-fixture-bootstrap.md.
-
-## 2026-10-26 — Protected fixture worker session (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.3.1`)
-
-R0808 owns exact fixture profile/attempt/request/CA/runtimes/key/stdin and one
-unused prepared call. It threads runtime deadline/cancellation and retains all
-scopes until original pending cleanup is consumed. Six focused controls pass on
-protected files with synthetic runtimes/children; an initial mock-lifetime test
-stall was diagnosed and corrected. No provider/worker/VM launch or Node grant.
-Fixed bootstrap/launch/native qualification follow. Macro/status/commands unchanged.
-Details: docs/decisions/2026-10-26_protected-fixture-worker-session.md.
-
-## 2026-10-26 — Held isolated worker interpreter (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.2`)
-
-R0807 holds the current installed Python and checks its fixed isolated public
-CPython3.11+ query through cleanup-retaining private local work. Four focused
-controls pass, including one actual query with consumed child/pipes; no worker,
-provider or VM starts. Fixed worker/source/descriptor origin and grants remain
-next. Versions/schema/macros/README commands unchanged. Details:
-docs/decisions/2026-10-26_held-isolated-worker-interpreter.md.
-
-## 2026-10-26 — Public diagnostic cleanup adoption (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.4`)
-
-R0806 keeps all seven direct probes and executable queries inside their work
-scopes until pending cleanup resolves. Cleanup alone retries; late success still
-refuses diagnostic qualification. Interruption cannot abandon an unreaped child.
-Baseline fails; four focused synthetic-child/real-pipe controls and import scope
-check pass. P1 helper/caller implementation complete, actual native fault proof
-still gated. Versions/schema/macros/README commands unchanged. Details:
-docs/decisions/2026-10-26_public-diagnostics-retain-cleanup-custody.md.
-
-## 2026-10-26 — Public command pending cleanup custody (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.1`)
-
-R0805 reproduces the missing explicit child/work handoff when public-command
-cleanup fails before direct reaping. A typed pending owner now keeps original
-child/work/pipes; explicit cleanup-only retry preserves custody and closes pipes
-after reaping. Already-reaped uncertainty refuses without reused-PID signals.
-Baseline fails and four focused synthetic-child/real-pipe controls pass. P1
-existing diagnostic caller adoption remains immediate before native reuse;
-this is the helper slice, no whole-chain/live-worker qualification claim.
-Versions/schema/macros/README commands unchanged. Details:
-docs/decisions/2026-10-26_public-command-pending-cleanup-custody.md.
-
-## 2026-10-26 — Fixture worker readiness endpoint (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.1`)
-
-R0804 adds the matching Python sender bound to an exact unused prepared fixture.
-It emits one bounded data-only readiness frame and rechecks protected inputs,
-cancellation, descriptor flags and one absolute deadline under backpressure.
-Failure/EOF/duplicate sends close the endpoint without retry or consuming the
-provider call; caller resources stay owned. Six focused controls pass on actual
-Unix pairs with synthetic runtime evidence. Actual trusted launch/inheritance,
-Node grant/producer/native integration remain owned. No live route, version/
-schema/macro or README command change. Details:
-docs/decisions/2026-10-26_fixture-worker-readiness-endpoint.md.
-
-## 2026-10-26 — Bound private readiness channel (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.1`)
-
-R0803 consumes exact pending-call custody into a Unix descriptor pair and
-transfers its close-on-exec worker endpoint once. One bounded strict readiness
-frame checks original binding and declared byte/output caps under an absolute
-deadline; invalid/partial/EOF/repeated reads close and poison the controller.
-Selected Node/SQLite/socketpair control passes; two test compile mistakes and
-a reproduced macOS peer-timeout setup issue were corrected with failed runs
-retained. Readiness is data, with no Dispatch, grant, authenticated worker origin
-or root refund. Actual fixed worker/producer/native integration remains owned.
-Versions/schema/macros/README commands unchanged. Details:
-docs/decisions/2026-10-26_bound-private-readiness-channel.md.
-
-## 2026-10-26 — Prepared fixed producer invocations (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.1`)
-
-R0802 binds the exact protected fixture inputs and original request object to one
-consuming instance. Shared no-child preflight preserves fixed dispatch checks;
-concurrent reuse, same-byte request replacement and ordinary copy/reset refuse.
-Cancellation, semantic refusal and pending cleanup keep it consumed without
-retry/refund or closing caller-owned resources. Seven focused Python controls
-pass with synthetic engine evidence; actual Node authority/private channel and
-native provenance remain owned before activation. No live route, SDK/version/
-schema/macro or README command change. Details:
-docs/decisions/2026-10-26_prepared-fixed-producer-invocations.md.
-
-## 2026-10-26 — Bound host call ownership (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.2.2`)
-
-R0801 adds fresh original-bound call allocation and consuming Dispatch custody.
-Private pending/dispatched owners borrow the exact active turn; copied hold data
-cannot construct them. Caps, scope/maxima/tracking, current admission and closure
-are checked without another local root debit. Refusal/drop/uncertain commit gives
-no refund or retry; late data proof remains accepted after closure/revocation.
-One selected control passes. These markers start no producer and grant no
-permanent provider permit; exact origin/cleanup/native qualification stays owned.
-SDK1/versions/schema/macros unchanged. Details:
-docs/decisions/2026-10-26_bound-host-call-ownership.md.
-
-## 2026-10-26 — Bound host turn start (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.2.1`)
-
-R0800 consumes prepared custody only after fresh original binding/admission,
-own-tenant epoch, readiness, closure/window and outer-state checks. The canonical
-Dispatch marker commits with no event or second local debit. A private active
-owner retains original Node/scope/parent/ledger and monotonic start; a typed error
-retains original custody with no refund or automatic retry. One selected control
-passes original-marker/refusal/recovery legs. No producer, guest or model call
-starts; per-call origin/cleanup/native/live qualification remains separately
-owned. SDK1/versions/schema/macros unchanged. Details:
-docs/decisions/2026-10-26_bound-host-turn-start.md.
-
 The entries before those above were rotated into reachable Git history at the
-**forty-eighth rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
+**forty-ninth rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
 stood at the commit named below, which is the object every retired record was
 checked against before this notice was written — is:
 
 ```bash
-git show 1dcd71699f8a42c5d788ccb626419da90fdc0415:LIVE_STATUS.md
+git show 145637f3e772a7334dea5295c747ec1a0e1bfaee:LIVE_STATUS.md
 ```
 
-That snapshot is 53501 bytes and 774 lines, and contains 62 dated
-entries; its Git blob is `cbcf89c8c4735108e97562003ea43f93fa48a846` and its SHA-256 is
-`34480a925921d281608966db2a7143e4d778356f457fd4fb016240f5e6a50c91`. It carries the forty-seventh rotation's
+That snapshot is 53716 bytes and 776 lines, and contains 63 dated
+entries; its Git blob is `e358a235f38a83857e6228606bac2f842450c82a` and its SHA-256 is
+`8f59cf3f40b07a8ec0b23de787f63f7e1033d22d00d66cd8116dab276b45e307`. It carries the forty-eighth rotation's
 notice in turn, and each earlier notice names the one before it, so the chain
 walks all the way back. `docs/decisions/2026-09-09_changelog-rotation.md` holds
 the first transition's evidence.
 
-⛔ **10 record(s) rotated out, 53 kept, lossless** — every retired heading was retrieved from the
+⛔ **12 record(s) rotated out, 52 kept, lossless** — every retired heading was retrieved from the
 predecessor named above before this notice was written, and every figure in it was re-derived from that object with
 `git rev-parse`, `git cat-file` and SHA-256 rather than typed. ⭐ The cut is DERIVED, not chosen: it retires whole
 records until the ledger has at least 10 commits of runway at the p90 entry size measured over the last

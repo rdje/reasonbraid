@@ -6,8 +6,9 @@ answers:
 ---
 # Original opened-input capsule plan
 
-Owner: PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.1; REASONBRAID-REPAIR-0856. Status: in progress;
-this records the implementation contract before code, not shipped integration.
+Owner: PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.1; REASONBRAID-REPAIR-0856. Status: library complete at R0860;
+this plan predates code. Receiver/sender/actual protected-input comparison are
+implemented; original Node bridge and fixed producer integration remain pending.
 
 Context: clean6082784b/R0855 permits control while original provider calls borrow
 the turn. Existing HostControlReady has counts only. Actual FixtureWorkerSession
@@ -23,7 +24,8 @@ inode; runtime exposes no MSG_CMSG_CLOEXEC. Raw native observation:
  target/guest_input_capsule_2026-10-27/native-1/result.json. This is the observed
 runtime, not a universal platform claim. The selected OS SDK is necessary read-
 only dependency evidence; no external Git write or off-volume project store.
-A tracked native control will preserve reproducibility before completion.
+The tracked native receiver control in R0858 preserves this observation; later
+Node bridge/native execution qualification remains separate.
 
 Decision: capsule library first, Node bridge/actual producer integration later.
 Duplicate actual source handles using SCM_RIGHTS over one dedicated anonymous
@@ -68,3 +70,10 @@ and [recvmsg](https://docs.python.org/3.14/library/socket.html#socket.socket.rec
 The public API supplies ancillary rights and truncation flags; exception cleanup
 and explicit adoption still need the owning startup phase. No latest patch/native
 qualification is inferred from documentation for the3.14 series.
+
+Implementation completion: R0858 bounded startup receipt, R0859 original sender
+and final-shutdown custody fix, R0860 actual producer input comparison before
+queries/key, with focused evidence and limits in their indexed records. Capsule
+helpers perform no key/query; a successful explicitly bound Session control reads
+one local synthetic key after matching and uses injected runtime results. No
+fixed worker default or original Node bridge/hold/Dispatch is enabled by these.

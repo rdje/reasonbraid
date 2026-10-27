@@ -146,6 +146,38 @@ sequence.
 
 ## Pre-commit safety rules
 
+The normal hook invokes `scripts/check_doctrines.sh --fast`. It retains the
+existing invariant/ownership/acceptance/book checks and staged secret scan.
+Unchanged instruments' self-tests, the secret history scan and prose completion
+run in the full gate, which remains the default for `scripts/check_doctrines.sh`
+and `make gate` in CI/the pre-push checkpoint. Instrument/shared/unknown script,
+hook or doctrine-seam changes conservatively run the entire instrument bank.
+Known `scripts/harness_*.py` product edits defer that bank only while none of the
+discovered instruments names a harness module/prefix or offers a harness self-test;
+their affected Python controls still run fresh. A new instrument reference makes
+all harness edits fall back to the full bank, including dependencies between
+harness modules. This is a namespace boundary, not a general dependency graph.
+Unknown dependencies do not justify skipping controls. Driver output reports mode, deferred
+work and elapsed seconds per check group. No elapsed-time limit skips a check.
+
+The hook still runs the Python control modules selected by staged script inputs.
+For an earlier focused run, use:
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_example.py
+```
+
+Only explicitly reviewed deterministic banks in `scripts/control_receipts.py`
+can reuse a successful same-unit receipt. Inputs (including runner code), command,
+HEAD, environment and installed runtime are fingerprinted before and after the
+run; hook reuse also requires those project inputs to match the index. Failed,
+stale, corrupt or unknown evidence is never reused. Initial eligible banks are
+change-view and task-acceptance controls. Native/VM/network/product qualification
+controls remain fresh. `--fresh` forces execution, and the full Python checkpoint
+runs its whole collection afresh. Do not broaden cache eligibility without
+reviewing and testing the complete input closure. Timings guide later refinement;
+the existence of a cache does not establish a speedup.
+
 - Do not add `git_message_brief.txt` to git.
 - Do not use destructive git commands unless explicitly requested.
 - ⛔ **NO AGENT TRAILERS.** A commit message ends with its own last line. Do **not** append

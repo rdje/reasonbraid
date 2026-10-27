@@ -116,7 +116,7 @@ print('second-pass-must-not-replace-first')
                 if status:
                     self.assertIn('first-native-failure',result.stderr)
                 else:
-                    self.assertEqual(result.stdout+result.stderr,'')
+                    self.assertEqual(result.stdout+result.stderr,'success\n')
 
 
 if __name__ == '__main__':

@@ -2,8 +2,10 @@
 
 from contextlib import redirect_stderr, redirect_stdout
 import io
+import os
 from pathlib import Path
 import sys
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -105,6 +107,42 @@ class ChangeViewsTests(unittest.TestCase):
                 self.assertEqual(views.main([]), 0)
                 self.assertEqual(views.main(["--check"]), 0)
                 self.assertEqual(views.main(["--complete"]), 1)
+
+    def test_staged_guard_requires_own_record_and_matching_staged_view(self):
+        parent = project_env.local_directory(ROOT, "target/doctrine_scratch/change-views")
+        with tempfile.TemporaryDirectory(dir=parent) as directory:
+            root = Path(directory)
+            env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+            env.update({"GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull})
+            environment = patch.dict(os.environ, env, clear=True)
+            environment.start()
+            self.addCleanup(environment.stop)
+            def git(*args):
+                subprocess.run(["git", *args], cwd=root, env=env, check=True,
+                               capture_output=True)
+            git("init", "-q", "--template=")
+            git("-c", "user.name=fixture", "-c", "user.email=fixture@example.invalid",
+                "commit", "--allow-empty", "-qm", "base")
+            (root / "docs/tasks").mkdir(parents=True)
+            (root / "docs/book/src").mkdir(parents=True)
+            tree = root / "docs/tasks/FLOW.md"
+            tree.write_text("### FLOW.1 — No record\n- Status: `done`.\n")
+            git("add", "docs/tasks/FLOW.md")
+            with self.assertRaisesRegex(ValueError, "needs its own change record"):
+                views.check_staged(root, [], views.render([]))
+            tree.write_text(record())
+            found = views.collect({"docs/tasks/FLOW.md": tree.read_text()})
+            expected = views.render(found)
+            (root / views.OUTPUT).write_text("stale\n")
+            git("add", "docs/tasks/FLOW.md", str(views.OUTPUT))
+            with self.assertRaisesRegex(ValueError, "stage the generated change view"):
+                views.check_staged(root, found, expected)
+            (root / views.OUTPUT).write_text(expected)
+            git("add", str(views.OUTPUT))
+            views.check_staged(root, found, expected)
+            tree.write_text(tree.read_text() + "\nUnstaged change.\n")
+            with self.assertRaisesRegex(ValueError, "differs from staged"):
+                views.check_staged(root, found, expected)
 
 
 if __name__ == "__main__":

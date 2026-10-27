@@ -14,7 +14,7 @@ Three GitHub Actions workflows fire on every push and pull request:
 | `rust` (job `pg-tests`) | all Python controls, then the full owned PostgreSQL 16 collection and required crash/reconnect demonstration, run through the pinned-browser launcher so the console's browser controls (`console_browser`, which need both) run rather than skip | Python unittest discovery + `python3 -B scripts/ci_browser.py -- bash scripts/run_pg_tests.sh --demo` |
 | `rust` (job `rollback-rehearsal`, on push only) | the release this push replaced (`github.event.before`) built in a worktree and rehearsed against this one: the restore path always, and rollback by binary for the server and the node whenever that release has the rollback window and nothing was contracted since (`PHASE-8.6.6.5`); not yet run remotely, so its first push must be consumed | `python3 -B scripts/project_env.py python3 -B scripts/rehearse_release.py [--previous REV]` |
 | `rust` (job `book`) | pinned local mdBook 0.5.4 plus strict workspace library reference and rendered local-file checks; complete linked documentation artifact | `make docs` with the matching installed renderer |
-| `doctrines` | the doctrine enforcer driven by its registry (same as the pre-commit hook) | `make gate` |
+| `doctrines` | the full doctrine registry; the local pre-commit hook selects its conservative fast schedule | `make gate` |
 | `supply-chain` | `cargo deny` (advisories/bans/licenses/sources) + `gitleaks` secret scan | `make deny` / `make secret-scan` |
 
 The first two are the discipline spine; `supply-chain` is what `.0.7` added.

@@ -37,6 +37,7 @@ Usage:
 from __future__ import annotations
 
 import re
+import sqlite3
 import sys
 from pathlib import Path
 
@@ -63,7 +64,8 @@ DOLLAR = re.compile(r"\$([A-Za-z_][A-Za-z0-9_]*)?\$")
 def lex(sql: str) -> list[tuple[str, str]]:
     """Each statement as (its code, its comments), split at the semicolons
     that end a statement (`PARTICIPATION.2.2.1`). A `;` inside a comment, a
-    string, a quoted name or a dollar-quoted body ends nothing. In the code a
+    string, a quoted name, a dollar-quoted body or an unfinished SQLite trigger
+    body ends nothing. In the code a
     comment becomes a space, so a rule never reads prose as SQL, and the
     comments are kept apart, `--` and all, for the `-- expand-safe:` reason.
 
@@ -72,6 +74,7 @@ def lex(sql: str) -> list[tuple[str, str]]:
     contraction written inside one is still refused. A keyword that is only
     text there is a refusal a reason waives, which is the safe direction."""
     out, code, notes, i, n = [], [], [], 0, len(sql)
+    prefix, trigger_body = [], False
     while i < n:
         c = sql[i]
         if sql.startswith("--", i):
@@ -109,9 +112,32 @@ def lex(sql: str) -> list[tuple[str, str]]:
             code.append(sql[i:end])
             i = end
         elif c == ";":
+            # SQLite CREATE TRIGGER bodies contain statement semicolons, unlike
+            # ordinary DDL. Consult the installed SQLite boundary recognizer
+            # only after an unquoted BEGIN in that form. PostgreSQL triggers
+            # using EXECUTE FUNCTION remain ordinary semicolon boundaries.
+            if trigger_body and not sqlite3.complete_statement("".join(code) + ";"):
+                code.append(c)
+                i += 1
+                continue
             out.append(("".join(code), "".join(notes)))
             code, notes = [], []
+            prefix, trigger_body = [], False
             i += 1
+        elif c.isalpha() or c == "_":
+            j = i + 1
+            while j < n and (sql[j].isalnum() or sql[j] == "_"):
+                j += 1
+            word = sql[i:j]
+            code.append(word)
+            if len(prefix) < 3:
+                prefix.append(word.upper())
+            if (word.upper() == "BEGIN" and
+                    (prefix[:2] == ["CREATE", "TRIGGER"] or
+                     prefix in (["CREATE", "TEMP", "TRIGGER"],
+                                ["CREATE", "TEMPORARY", "TRIGGER"]))):
+                trigger_body = True
+            i = j
         else:
             code.append(c)
             i += 1
@@ -226,6 +252,13 @@ def self_test() -> int:
          "CREATE UNIQUE INDEX t_a ON threads (a);", "adds a unique index to `threads`"),
         ("a block comment holding a semicolon hides nothing", "0122_x.sql",
          "/* a; b */ ALTER TABLE threads DROP COLUMN note;", "drops a column"),
+        ("a SQLite trigger body still exposes deletion", "0122_x.sql",
+         "CREATE TRIGGER stop AFTER INSERT ON threads BEGIN DELETE FROM threads; END;",
+         "deletes rows"),
+        ("a trigger waiver does not cover the next statement", "0122_x.sql",
+         "-- expand-safe: this trigger only\n"
+         "CREATE TEMP TRIGGER stop AFTER INSERT ON threads BEGIN DELETE FROM threads; END;\n"
+         "ALTER TABLE threads DROP COLUMN note;", "drops a column"),
     ]
     failed = 0
     for label, name, sql, expected in cases:

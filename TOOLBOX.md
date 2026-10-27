@@ -11,6 +11,11 @@ the actual command, native outcome and scope once in the owning leaf; generated
 book views reuse that record. Re-run on changed inputs, failures or unresolved
 concerns. Ordinary slices use focused checks; broad verification belongs to a
 coherent feature milestone and the full pre-push checkpoint (`COMMIT.md`).
+The doctrine driver reports actual per-group timings. Its fast hook retains
+invariants and staged safety; unchanged instrument controls and secret history
+are full-checkpoint work. Only explicitly reviewed deterministic Python banks
+may reuse matching before/after input receipts (`scripts/control_receipts.py`);
+native product and VM qualification still need fresh execution.
 
 - A code change cannot land without **tool-backed WHY + WHERE** and a **measured
   before→after** recorded in its task-tree leaf (see the acceptance checklist in

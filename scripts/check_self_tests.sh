@@ -118,6 +118,45 @@ if [ "${1:-}" = "--census" ]; then
   exit 0
 fi
 
+# The known product-harness namespace can defer unchanged instrument controls
+# when no instrument names one of those modules (including indirect use through
+# another harness module). Any such reference makes ALL harness edits fall back
+# to the full bank. Unknown scripts and shared seams also use that fallback.
+# This is a conservative namespace boundary, not a general dependency graph.
+independent_harness() {
+  local population
+  population="$(discover)" || return 1
+  python3 -B - "$population" <<'PY'
+from pathlib import Path
+import re
+import sys
+try:
+    modules = {p.stem for p in Path('scripts').glob('harness_*.py')}
+    if not modules:
+        raise ValueError('unknown product namespace')
+    for name in sys.argv[1].splitlines():
+        if Path(name).stem in modules:
+            raise ValueError('product module offers an instrument self-test')
+        text = Path(name).read_text()
+        words = set(re.findall(r'[A-Za-z_][A-Za-z0-9_]*', text))
+        if words & modules or 'harness_' in words:
+            raise ValueError('instrument references product harness')
+except (OSError, ValueError):
+    raise SystemExit(1)
+PY
+}
+
+needs_bank() {
+  while IFS= read -r path; do
+    case "$path" in
+      scripts/tests/*) ;;
+      scripts/harness_*.py) [ -f "$path" ] && independent_harness || return 0 ;;
+      scripts/*|.githooks/*|.doctrine/*|knowledge-map/*) return 0 ;;
+    esac
+  done <<< "$1"
+  return 1
+}
+
 # Run one script's self-test; print "path" on failure.
 probe() {
   local script="$1" out
@@ -178,11 +217,32 @@ GOOD
     echo "SELF-TEST: discovery found only $found scripts — expected the real population" >&2
     fails=$((fails+1))
   fi
+  for path in scripts/shared.py .githooks/pre-commit .doctrine/seam.txt knowledge-map/scripts/check.sh; do
+    needs_bank "$path" || { echo "SELF-TEST: affected scope missed $path" >&2; fails=$((fails+1)); }
+  done
+  for path in crates/example/src/lib.rs docs/book/src/about.md scripts/tests/test_example.py; do
+    if needs_bank "$path"; then
+      echo "SELF-TEST: affected scope over-selected $path" >&2; fails=$((fails+1))
+    fi
+  done
 
   [ "$fails" -eq 0 ] || exit 1
   echo "SELF-TEST self-test: a failing arm caught, a passing one ignored, neither this script nor the enforcer discovered, the recursion guard short-circuits, $found scripts discovered"
   exit 0
 fi
+
+case "${1:-}" in
+  "") ;;
+  --affected)
+    staged="$(git diff --cached --name-only --no-renames)" || exit $?
+    if ! needs_bank "$staged"; then
+      echo 'SELF-TEST: unchanged instrument controls deferred; actual invariant checks still run'
+      exit 0
+    fi
+    echo 'SELF-TEST: instrument/shared/unknown script changes — conservative full instrument bank'
+    ;;
+  *) echo 'usage: scripts/check_self_tests.sh [--affected|--census|--self-test]' >&2; exit 2 ;;
+esac
 
 mapfile -t scripts < <(discover)
 [ "${#scripts[@]}" -gt 0 ] || exit 0

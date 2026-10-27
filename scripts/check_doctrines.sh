@@ -17,6 +17,12 @@ set -uo pipefail   # deliberately NOT -e: run ALL checks, collect every result, 
 
 ROOT="$(git rev-parse --show-toplevel)"
 cd "$ROOT"
+case "${1:-}" in
+  ""|--full) mode=full ;;
+  --fast) mode=fast ;;
+  *) echo "usage: scripts/check_doctrines.sh [--fast|--full]" >&2; exit 2 ;;
+esac
+[ "$#" -le 1 ] || { echo "doctrine enforcement: extra arguments" >&2; exit 2; }
 
 # --- Self-guard: the registry is DATA, so it must not be executable ----------
 #
@@ -82,17 +88,33 @@ DOCTRINES=(
 [ -x "scripts/check_doctrines.project.sh" ] && \
   DOCTRINES+=("PROJECT-SPECIFIC|this project's own doctrine checks|scripts/check_doctrines.project.sh")
 
+run_check() {
+  case "$id:$mode" in
+    SELF-TEST:fast) "$path" --affected ;;
+    PROJECT-SPECIFIC:*) "$path" "--$mode" ;;
+    *) "$path" ;;
+  esac
+}
+
 fails=0
-printf '=== doctrine enforcement (%s checks) ===\n' "${#DOCTRINES[@]}"
+began=$SECONDS
+printf '=== doctrine enforcement (%s mode, %s checks) ===\n' "$mode" "${#DOCTRINES[@]}"
+if [ "$mode" = fast ]; then
+  echo '  Deferred to full checkpoint: unchanged instrument self-tests, secret history scan, prose completion.'
+fi
 for entry in "${DOCTRINES[@]}"; do
   id="${entry%%|*}"; rest="${entry#*|}"; proves="${rest%%|*}"; path="${rest##*|}"
   if [ ! -x "$path" ]; then
     printf '  ?? %-22s (missing/not executable: %s)\n' "$id" "$path"; fails=$((fails+1)); continue
   fi
-  if out="$("$path" 2>&1)"; then
-    printf '  ✅ %-22s %s\n' "$id" "$proves"
+  started=$SECONDS
+  if out="$(run_check 2>&1)"; then
+    printf '  ✅ %-22s [%ss]\n' "$id" "$((SECONDS-started))"
+    if [ "$id" = SELF-TEST ] || [ "$id" = PROJECT-SPECIFIC ]; then
+      [ -z "$out" ] || printf '%s\n' "$out" | sed 's/^/       /'
+    fi
   else
-    printf '  ❌ %-22s %s\n' "$id" "$proves"
+    printf '  ❌ %-22s [%ss] %s\n' "$id" "$((SECONDS-started))" "$proves"
     printf '%s\n' "$out" | sed 's/^/       /'
     fails=$((fails+1))
   fi
@@ -103,4 +125,5 @@ if [ "$fails" -ne 0 ]; then
   exit 1
 fi
 printf '=== all doctrines green ===\n'
+printf 'doctrine enforcement: %s mode, %ss elapsed\n' "$mode" "$((SECONDS-began))"
 exit 0

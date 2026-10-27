@@ -12,7 +12,8 @@ That commit staged the checker, and `test_task_acceptance.py` names it.
   exists). A commit asks every module one of whose subjects it stages under
   `scripts/`, and every module it stages itself.
 - **The modules are read from the index**, as the commit carries them; they RUN
-  from the working tree, like every other check the hook runs.
+  from the working tree. Reviewed deterministic banks require matching index
+  inputs before same-unit reuse; unknown/native banks run every time.
 - **A commit that stages no script asks nothing** and costs nothing.
 
 Usage:
@@ -20,6 +21,8 @@ Usage:
     python3 -B scripts/check_script_controls.py --gate       # once, retaining checker-level failures too
     python3 -B scripts/check_script_controls.py --map        # every module's subjects
     python3 -B scripts/check_script_controls.py --self-test
+    python3 -B scripts/check_script_controls.py --run test_example.py
+    python3 -B scripts/check_script_controls.py --fresh
 
 Exit status: 0 when every asked module passes (or none is asked); 1 when one fails.
 """
@@ -34,6 +37,8 @@ import sys
 import tempfile
 import time
 from pathlib import Path
+
+import control_receipts
 
 ROOT = Path(__file__).resolve().parents[1]
 TESTS = "scripts/tests"
@@ -91,10 +96,22 @@ def retain_failure(module: str, command: list[str], output: bytes,
     return attempt.relative_to(ROOT)
 
 
-def run_module(module: str) -> tuple[bool, str]:
+def run_module(module: str, *, fresh: bool = False, staged: bool = False) -> tuple[bool, str]:
     command = ["python3", "-B", "scripts/project_env.py", "python3", "-B", "-m", "unittest",
                "discover", "-s", TESTS, "-p", module]
     started = time.monotonic()
+    try:
+        before = control_receipts.fingerprint(ROOT, module, command, staged=staged)
+        cached = None if fresh else control_receipts.load(ROOT, before, command)
+    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+        return False, f"SCRIPT-CONTROLS: input qualification refused: {error}"
+    if cached is not None:
+        try:
+            if before != control_receipts.fingerprint(ROOT, module, command, staged=staged):
+                return False, "SCRIPT-CONTROLS: inputs changed during receipt lookup"
+        except (OSError, ValueError, subprocess.CalledProcessError) as error:
+            return False, f"SCRIPT-CONTROLS: receipt lookup qualification refused: {error}"
+        return True, cached.decode(errors="replace") + "\nSCRIPT-CONTROLS: reused exact-input receipt\n"
     try:
         result = subprocess.run(command, cwd=ROOT, stdout=subprocess.PIPE,
                                 stderr=subprocess.STDOUT, timeout=TIMEOUT_S)
@@ -102,6 +119,14 @@ def run_module(module: str) -> tuple[bool, str]:
     except subprocess.TimeoutExpired as error:
         output, returncode, timed_out = error.output or b"", None, True
     if returncode == 0 and not timed_out:
+        try:
+            after = control_receipts.fingerprint(ROOT, module, command, staged=staged)
+            if before != after:
+                return False, (output.decode(errors="replace") +
+                               "\nSCRIPT-CONTROLS: inputs changed during check; result cannot be reused or accepted")
+            control_receipts.save(ROOT, before, command, output, time.monotonic() - started)
+        except (OSError, ValueError, subprocess.CalledProcessError) as error:
+            return False, output.decode(errors="replace") + f"\nSCRIPT-CONTROLS: receipt qualification refused: {error}"
         return True, output.decode(errors="replace")
     elapsed = time.monotonic() - started
     text = output.decode(errors="replace")
@@ -116,12 +141,15 @@ def run_module(module: str) -> tuple[bool, str]:
     return False, f"{text}\nSCRIPT-CONTROLS: first native failure retained at {retained}"
 
 
-def run_gate() -> int:
+def run_gate(*, fresh: bool = False) -> int:
     """Run the fixed checker once; preserve crashes before module discovery too."""
     command = ["python3", "-B", "scripts/check_script_controls.py"]
+    if fresh:
+        command.append("--fresh")
     started = time.monotonic()
     result = subprocess.run(command, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     if result.returncode == 0:
+        print(result.stdout.decode(errors="replace"), end="")
         return 0
     # Preserve the entire checker diagnostic, including module evidence links.
     sys.stderr.buffer.write(result.stdout)
@@ -136,7 +164,7 @@ def run_gate() -> int:
     return 1
 
 
-def check() -> int:
+def check(*, fresh: bool = False) -> int:
     staged = [p for p in git("diff", "--cached", "--name-only", "--no-renames").split() if p]
     modules = asked(index_modules(), staged, script_names())
     if not modules:
@@ -144,7 +172,11 @@ def check() -> int:
         return 0
     failed = []
     for module in modules:
-        ok, output = run_module(module)
+        started = time.monotonic()
+        ok, output = run_module(module, fresh=fresh, staged=True)
+        reused = "reused exact-input receipt" in output
+        print(f"SCRIPT-CONTROLS: {module}: {'reused' if reused else 'ran'} "
+              f"in {time.monotonic() - started:.2f}s")
         if not ok:
             failed.append(module)
             tail = "\n".join(output.strip().splitlines()[-25:])
@@ -198,17 +230,26 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--map", action="store_true", help="print every module's subjects")
     parser.add_argument("--self-test", action="store_true")
     parser.add_argument("--gate", action="store_true", help="run once and retain first checker failure")
+    parser.add_argument("--fresh", action="store_true", help="do not reuse successful receipts")
+    parser.add_argument("--run", metavar="MODULE", help="run one control now and retain eligible evidence")
     args = parser.parse_args(argv)
     if args.self_test:
         return self_test()
     if args.gate:
-        return run_gate()
+        return run_gate(fresh=args.fresh)
+    if args.run:
+        if (not re.fullmatch(r"test_[A-Za-z0-9_]+\.py", args.run)
+                or not (ROOT / TESTS / args.run).is_file()):
+            parser.error("--run requires an existing test_*.py module under scripts/tests")
+        ok, output = run_module(args.run, fresh=True)
+        print(output, end="")
+        return 0 if ok else 1
     if args.map:
         names = script_names()
         for module, source in sorted(index_modules().items()):
             print(f"{module}: {', '.join(sorted(subjects(source, names) & names)) or '(none)'}")
         return 0
-    return check()
+    return check(fresh=args.fresh)
 
 
 if __name__ == "__main__":

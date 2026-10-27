@@ -12,6 +12,12 @@
 # keep each one cheap, deterministic, and self-describing. For anything heavier than a
 # few seconds, gate it in CI instead and keep this hook fast.
 set -uo pipefail
+case "${1:-}" in
+  ""|--full) mode=full ;;
+  --fast) mode=fast ;;
+  *) echo 'usage: scripts/check_doctrines.project.sh [--fast|--full]' >&2; exit 2 ;;
+esac
+[ "$#" -le 1 ] || exit 2
 
 # --- add project-specific checks here ---
 # Example:
@@ -159,7 +165,7 @@ if command -v gitleaks >/dev/null 2>&1; then
         echo "  so this is the one moment a fingerprint entry is NOT required." >&2
         exit 1
     fi
-    if ! gitleaks git --redact --no-banner . >/dev/null 2>&1; then
+    if [ "$mode" = full ] && ! gitleaks git --redact --no-banner . >/dev/null 2>&1; then
         echo "SECRET-SCAN: gitleaks reported a finding in HISTORY — re-run to see it:" >&2
         echo "  gitleaks git --redact ." >&2
         echo "  A verified test literal is cleared by its EXACT historical fingerprint" >&2
@@ -614,6 +620,9 @@ fi
 # an *In short* carrying no task reference, roadmap section number or code block; and
 # (`BOOK.9`) no table row is glued to the prose above it, where mdBook renders it as text.
 # ⚠️ Priced before registering: 1.35-1.40 s over three runs; 1.70-1.82 s with the opening check (`BOOK.6.5`); 1.56-1.61 s with the glued-row check too (`BOOK.9`), a quieter machine.
+if [ "$mode" = full ]; then
+    python3 -B scripts/build_change_views.py --complete || exit $?
+fi
 if ! python3 -B scripts/build_book_pages.py --check >/dev/null 2>&1; then
     python3 -B scripts/build_book_pages.py --check >&2
     exit 1
@@ -676,6 +685,8 @@ fi
 # 2.6 s, and the worst case, project_env.py, every module that names it (~20 s).
 # Run once. The checker retains full failing-module output/native status; keep
 # that first stderr visible instead of replacing it with a diagnostic rerun.
-python3 -B scripts/check_script_controls.py --gate >/dev/null || exit $?
+control_args=(--gate)
+[ "${mode:-full}" != full ] || control_args+=(--fresh)
+python3 -B scripts/check_script_controls.py "${control_args[@]}" || exit $?
 
 exit 0

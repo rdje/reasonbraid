@@ -247,6 +247,12 @@ Nothing important may live only in this conversation — route it to a layer and
 
 ## 9. Enforcement — making it hard NOT to follow
 
+Repository scheduling is defined in `COMMIT.md`: invariant/staged-safety checks
+remain per commit, with unchanged instrument controls and secret history in the
+full checkpoint. The default enforcer is full; the normal hook selects `--fast`.
+The single task-leaf change record and its staged generated book view preserve
+continuity while eliminating duplicate live-log entries.
+
 A document a harness can read is a document a harness can ignore. To make
 non-compliance *expensive and visible*, layer four mechanisms — defense in depth. Each
 catches what the previous misses; together they make the easy path the compliant path.

@@ -33,8 +33,10 @@ human is working. Follow it exactly.
   checklist (root cause + addressed + no regression) in its task leaf. A published
   measurement follows `docs/CLAIM_VERIFICATION.md` (re-derive · falsify · durability).
 - **Activate the hooks once per clone:** `git config core.hooksPath .githooks`. The
-  pre-commit hook runs `scripts/check_doctrines.sh` (the general enforcer); CI runs the
-  same. These are git-level and harness-agnostic.
+  pre-commit hook runs `scripts/check_doctrines.sh --fast`; CI/checkpoints use its
+  default full mode. `COMMIT.md` defines the schedule, conservative affected
+  instrument controls and reviewed same-input reuse. These are git-level and
+  harness-agnostic.
 - **Keep the roadmap, the code, and the docs (README + mdBook) aligned** — locked
   together, no drift, for past, present, and future changes.
 - **No background job at a handoff point.** Before you end a session (`/exit`, a pause, a

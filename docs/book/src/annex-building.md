@@ -73,6 +73,38 @@ the remote run must be consumed. Documentation debt must be closed at that point
 python3 -B scripts/project_env.py python3 -B scripts/build_change_views.py --complete
 ```
 
+The normal hook uses `scripts/check_doctrines.sh --fast`. Actual invariant and
+staged-safety checks still run; unchanged checker self-tests and secret history
+run at the full checkpoint. Instrument/shared/unknown scripts, hooks and doctrine
+seams trigger the whole checker-control bank. Known product-harness edits may
+defer that unchanged bank only while its sources name no harness module/prefix
+and no harness module offers an instrument self-test. Their affected Python
+controls still run fresh. Any instrument dependency restores the full fallback
+for every harness edit. The driver
+prints its mode, deferred work and seconds per check group. Default mode and
+`make gate` remain full, including prose completion before qualification or push.
+
+Run a focused Python control once with the evidence-aware entry point:
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_change_views.py
+```
+
+Reviewed deterministic banks can reuse a successful receipt in the same work
+unit only when project inputs, command, HEAD, environment and runtime still
+match. Inputs are checked before/after execution and against the staged blobs
+at reuse. The initial scope is change-view and task-acceptance controls; unknown,
+native, VM and network controls run fresh. `--fresh` disables reuse. The complete
+Python checkpoint also runs afresh. Check timing output before assuming reuse
+helps a particular bank; no throughput multiplier is implied by this mechanism.
+
+The migration checker keeps SQLite trigger bodies together through their final
+`END`, including inner statements and `CASE ... END`. A reviewed `expand-safe`
+reason belongs to that whole statement, and never to the next one. Destructive
+operations inside an unwaived trigger remain visible to the contraction guard.
+The committed budget-closure migration is also checked against native SQLite
+statement boundaries; its SQL is unchanged by this tooling correction.
+
 ## Cargo xtask
 
 Contributor automation is moving gradually into the repository's small Rust

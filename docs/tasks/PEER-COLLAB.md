@@ -23834,7 +23834,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3.4` | `pending` | Bounded original Call pipe receipt; workflow streamlining first after clean commit |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3.4` | `pending` | Bounded original Call pipe receipt; WORKFLOW complete, resume source PNT after clean commit |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |

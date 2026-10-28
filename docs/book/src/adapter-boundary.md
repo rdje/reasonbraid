@@ -5633,6 +5633,34 @@ python3 -B scripts/project_env.py python3 -B -m unittest discover \
   -s scripts/tests -p test_harness_serial_retirement.py
 ```
 
+R0952 extends the original Rust serial channel owner in test scope with bounded
+shared control reads/writes and cancellation. Active I/O uses its held FIFO
+ends only; all rights remain confined to fixed bootstrap. No endpoint/descriptor
+constructor or runtime socket read is added. The caller supplies an original
+absolute cut; writes also remain within the existing five-second message bound.
+This does not renew the root or establish an actual Node call gate.
+
+Cancellation marks the channel stopped, then takes its writer under the same
+lock as each nonblocking write syscall. It retains the physical reader and
+original producer pool through shared borrows. Repeated cancellation performs
+no write/rights replay. Standard owned-FD drop gives no native close-status or
+child-cleanup receipt. The original caller must retain any earlier error and
+consume its actual child/borrow cleanup before releasing root custody.
+
+Five focused controls cover actual capacity1/8 probe I/O and fixed-main
+clock/refusal, publication failure/once guards, empty/oversized/expired/changed-
+flag I/O and writer-borrow cancellation. A resource-only case sends bootstrap
+to its held uninstalled builder endpoint; it does not create or qualify a
+child. Cancellation cannot close that original writer until the test releases
+its actual lock/borrow, and reader/pool custody remains. Actual Node preparation
+launch, per-slot source/controller transition and active routing are still
+pending. No source/provider/VM budget or cleanup proof follows.
+
+```bash
+python3 -B scripts/project_env.py cargo test -p reasonbraid-node --lib \
+  source_bridge::serial_bootstrap::tests:: -- --nocapture --test-threads=1
+```
+
 Input cleanup precedes the original parent-reader join. A pending join keeps
 startup and its slot descriptors held while the fixed main consumes cleanup;
 it never retries preparation or renews the deadline. Root finish follows that

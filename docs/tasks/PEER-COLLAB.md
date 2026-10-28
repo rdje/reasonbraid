@@ -21120,13 +21120,75 @@ silently promoted.
                                       source-fact authority; original actor5 and
                                       native6/full qualification remain pending.
                                 - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5`
-                                  Status: `pending`
+                                  Status: `active`
                                   Goal: atomically compose selected serial Node/
                                     fixed broker/Call/source fresh-slot route,
                                     original fresh admission/holds/child cleanup,
                                     bounded capacity exhaustion and old-route
                                     compatibility. Split coherent producer/frame/
                                     worker-loop slices before code if required.
+                                  Split2026-10-28 after clean05e7377e/R0951:
+                                    original serial shared transport1; actual
+                                    preparation-only launch/source2; frozen Node
+                                    per-slot offer/reservation/source binding3;
+                                    original known-source/Child/fact consumed
+                                    publication4; Python execution/loop/private
+                                    observation5; coherent original Node/control
+                                    execution/selection6. Split deeper only when
+                                    actual interface/ownership requires it.
+                                  - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.1`
+                                    Status: `done`
+                                    Goal: test-built original serial bounded
+                                      control read/write/cancel, same held pipe
+                                      owners/fixed bootstrap/pool. Once cancellation
+                                      closes writer under syscall lock, retaining
+                                      reader/pool through shared borrows. No FD
+                                      constructor, active import or source grant.
+                                    Activation: R0952; original ControlChannel/
+                                      NodePipeControl/PipeEnd, serial sender/pool,
+                                      HostGuestWorker start/clock/source and
+                                      source controller/finish/fact interfaces
+                                      read. Keep cfg(test) and defaults unchanged
+                                      before launch promotion. Focus actual fixed
+                                      probe I/O, cancellation/read retention,
+                                      bounds/deadline/flag refusal and no replay.
+                                  - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.2`
+                                    Status: `pending`
+                                    Goal: original Node fixed serial source and
+                                      preparation-only launch, root-derived
+                                      capacity/control/bootstrap/null stdio/causal
+                                      clock/Ready3; retain command/Child failures.
+                                      No execution/provider-source admission yet.
+                                  - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.3`
+                                    Status: `pending`
+                                    Goal: stable original Node per-slot proposal/
+                                      producer/reservation/source context; freeze
+                                      old controller offer references. Once reads/
+                                      claims, fresh authority/budget/input/cap/cut
+                                      gates; no current-field replacement/retry.
+                                  - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.4`
+                                    Status: `pending`
+                                    Goal: only original source controller with
+                                      consumed Child/cleanup, prior=None and
+                                      canonical known Completed may publish its
+                                      exact source_consumed3 once. No snapshot
+                                      constructor, unknown/pending next work,
+                                      replay or reservation retry.
+                                  - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.5`
+                                    Status: `pending`
+                                    Goal: Python serial execution/turn loop holds
+                                      old exchanges/slots, exact retirement before
+                                      next proposal, bounded capacity refusal/
+                                      private final observation; main preserves
+                                      original cut/reader and VM/source cleanup.
+                                  - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.6`
+                                    Status: `pending`
+                                    Goal: coherent original Node execution/
+                                      control3 loop selection, actual producer
+                                      known-source transitions/observation,
+                                      cancellation/unknown custody/fresh gates.
+                                      Operator opt-in and broader qualification
+                                      remain separate native6/full-gate owners.
                                 - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6`
                                   Status: `pending`
                                   Goal: after implementation, selected actual
@@ -26284,7 +26346,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5` | `pending` | Split coherent original Node/controller/source/broker integration before code; local serial retirement foundation complete |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.2` | `pending` | Actual original Node fixed serial sources/preparation-only launch; split data/source vs transport/launch integration before code if needed |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -31444,3 +31506,61 @@ silently promoted.
   frontier align. Derive/build book, normal per-leaf commit, empty/untracked brief/
   clean before next. No README/schema/SDK/macro/policy/default/opt-in change,
   push/submodule/other-repo write. Cleanup next due2026-10-29T16:53:22Z.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.1
+
+- Change record: 2026-10-28 | REASONBRAID-REPAIR-0952 | Bound original serial shared pipe I/O and cancellation
+- Behavior: Test-built original SerialChannels gains bounded shared FIFO read/
+  write under caller absolute cut, nonblocking flag/pin checks and stopped/live
+  guards. Writer held in syscall Mutex; cancellation marks stopped, stops
+  bootstrap writes once and takes only writer under that lock. Reader/pool
+  remain physically held through shared borrows. No active socket receipt,
+  caller FD constructor or source/Node grant. Original fixed bootstrap unchanged.
+- Limits: Still cfg(test)/unselected; actual Node launch/source/controller and
+  active route remain5. Resource-only tests may publish to held uninstalled
+  builder socket; local published is not actual child/adoption/Ready/permission.
+  Standard FD drop supplies no close-status/cleanup proof; caller retains earlier
+  errors and original child/borrow ownership. No provider/VM/native multi-call/
+  full CI/API/remote/other-host/opt-in proof; post-feature native6/full remain.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — Read actual ControlChannel/NodePipeControl/PipeEnd,
+  serial original sender/pool, HostGuestWorker start/source/clock and source
+  controller reserve/finish/fact interfaces. Sender alone has no safe shared
+  transport/cancel for original worker loans. Split integration5 before code:
+  transport1, actual prep launch2, frozen Node slots3, actual known-source/fact
+  consumed publication4, Python loop5 and coherent Node execution/control6.
+- [x] **ROOT CAUSE** — Direct mutable pipe test access cannot serve a shared
+  original worker while cancellation owns close. Retain reader/pool, serialize
+  only writer syscall/close and separate bounded startup send from active
+  original pipe bytes. Cancellation is stop intent, not a cleanup/usage receipt.
+- [x] **FIX** — Same actual original creator/pipe pins, writer Mutex<Option>,
+  open AtomicBool and once bootstrap stop. Live/role/deadline checks around
+  every nonblocking syscall, bounded buffers and no root cut renewal. Cancel
+  waits out original writer borrow then takes it once; no reader close until
+  exclusive owner Drop after borrows. Existing probe uses new typed I/O; fixed
+  first-byte rights/prefix/capacity/EOF and retained publication failures remain.
+- [x] **ADDRESSED** — python3 -B scripts/project_env.py cargo test -p
+  reasonbraid-node --lib source_bridge::serial_bootstrap::tests:: -- --nocapture
+  --test-threads=1 rc=0/unit-1, five selected tests0.46s after43.20s compile,
+  no warnings. Actual isolated capacity1/8 probe, original control and every
+  distinct source/reply byte/EOF, actual fixed main clock/refusal/direct Child
+  waits and sender failed/expired/once custody pass through same owner.
+- [x] **NO REGRESSION** — Same module check includes actual held writer Mutex/
+  FD borrow while cancellation's stopped flag is observed; writer/reader pins
+  remain until borrow release, then original writer taken, reader/pool retained.
+  Repeated cancel and further I/O/stdin/publication refuse/replay nothing; source
+  producer remains an owned resource, no work grant. Empty/oversized/unpublished/
+  expired I/O and actual changed reader CLOEXEC refuse, restoration keeps same
+  held identity. Two resource-only tests hold original uninstalled stdin end,
+  no claimed Child/adoption. Native command/rc/full log under
+  target/serial_shared_transport_2026-10-28/. cargo fmt --all and
+  git diff --check rc=0; no broad regression/native matrix between slices.
+- [x] **LOCKSTEP** — Close transport5.1 only; actual Node preparation source/
+  launch5.2 next (split before code if interface requires), frozen old-call Node
+  context5.3/actual known consumed generation5.4/Python loop5.5/coherent control
+  selection5.6 remain. Plan/book/current frontier distinguish component I/O from
+  actual Node authority/cleanup/active route. MEMORY/index align; derive/build
+  book, normal per-leaf commit and empty/untracked brief/clean before next. No
+  README/schema/SDK/macro/policy/default/opt-in change, push/submodule/other-repo
+  write. Cleanup next due2026-10-29T16:53:22Z; native6/full gates post-feature.

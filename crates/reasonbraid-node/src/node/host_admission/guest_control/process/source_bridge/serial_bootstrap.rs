@@ -8,6 +8,7 @@ use std::io::IoSlice;
 use std::mem::MaybeUninit;
 use std::net::Shutdown;
 use std::os::fd::{AsFd, OwnedFd};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
 const PREFIX: &[u8] = b"RB-SERIAL-PIPES-1\n";
@@ -17,9 +18,10 @@ const MAX_RIGHTS: usize = 2 + 2 * MAX_SERIAL_SLOTS;
 /// must retain its actual root/child and enforce all admission/sequence state.
 pub(super) struct SerialChannels {
     reader: PipeEnd<PipeReader>,
-    writer: PipeEnd<PipeWriter>,
+    writer: Mutex<Option<PipeEnd<PipeWriter>>>,
     producers: SerialProducers,
     bootstrap: SerialBootstrap,
+    open: AtomicBool,
 }
 
 struct SerialBootstrap {
@@ -30,7 +32,7 @@ struct SerialBootstrap {
     publishers: Option<SerialPublishers>,
     capacity: usize,
     attempted: bool,
-    write_stop_attempted: bool,
+    write_stop_attempted: AtomicBool,
     published: bool,
 }
 
@@ -65,7 +67,7 @@ impl SerialChannels {
         rustix::net::sockopt::set_socket_nosigpipe(&channel, true)?;
         Ok(Self {
             reader: PipeEnd::new(node_read, OFlags::RDONLY)?,
-            writer: PipeEnd::new(node_write, OFlags::WRONLY)?,
+            writer: Mutex::new(Some(PipeEnd::new(node_write, OFlags::WRONLY)?)),
             producers,
             bootstrap: SerialBootstrap {
                 channel,
@@ -75,13 +77,15 @@ impl SerialChannels {
                 publishers: Some(publishers),
                 capacity,
                 attempted: false,
-                write_stop_attempted: false,
+                write_stop_attempted: AtomicBool::new(false),
                 published: false,
             },
+            open: AtomicBool::new(true),
         })
     }
 
     pub(super) fn take_stdin(&mut self) -> io::Result<Stdio> {
+        self.check_open()?;
         if self.bootstrap.attempted {
             return Err(refused());
         }
@@ -97,7 +101,7 @@ impl SerialChannels {
         if std::mem::replace(&mut self.bootstrap.attempted, true) {
             return Err(refused()); // Never signal or replay an earlier attempt.
         }
-        let result = self.publish_once(cut);
+        let result = self.check_open().and_then(|()| self.publish_once(cut));
         if let Err(primary) = result {
             return Err(with_cleanup(primary, self.bootstrap.stop_write().err()));
         }
@@ -116,7 +120,12 @@ impl SerialChannels {
             return Err(refused());
         }
         self.reader.check()?;
-        self.writer.check()?;
+        self.writer
+            .lock()
+            .map_err(|_| refused())?
+            .as_ref()
+            .ok_or_else(refused)?
+            .check()?;
         {
             let input = self.bootstrap.input.as_ref().ok_or_else(refused)?;
             let output = self.bootstrap.output.as_ref().ok_or_else(refused)?;
@@ -178,13 +187,15 @@ impl SerialChannels {
 }
 
 impl SerialBootstrap {
-    fn stop_write(&mut self) -> io::Result<()> {
-        if !std::mem::replace(&mut self.write_stop_attempted, true) {
+    fn stop_write(&self) -> io::Result<()> {
+        if !self.write_stop_attempted.swap(true, Ordering::SeqCst) {
             self.channel.shutdown(Shutdown::Write)?;
         }
         Ok(())
     }
 }
+
+mod transport;
 
 #[cfg(test)]
 mod tests;

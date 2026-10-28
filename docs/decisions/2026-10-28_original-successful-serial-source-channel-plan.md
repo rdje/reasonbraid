@@ -115,6 +115,15 @@ exchange/full-FIFO/source-probe waits and missing-proof/replay controls pass.
 Original Node source-known generation/fresh gates, active broker/controller
 selection and post-feature native qualification remain pending under5/6.
 
+R0952 extends the test-built original serial channel owner with bounded shared
+pipe I/O and once cancellation. Only original held FIFOs carry active bytes;
+bootstrap remains the sole rights sender. Cancellation stops new I/O and takes
+the writer under its syscall lock, retaining reader/pool through shared borrows.
+Actual probe/main composition and cancellation/bounds/flag controls pass. A
+separate resource-only case publishes to a held uninstalled builder endpoint;
+local publication there proves no receiver/Child/Ready. Actual Node launch,
+slot/controller/fact generation and active routing remain later5 dependencies.
+
 ## Constraint recovered from actual owners
 
 `GuestSourceBridge` and its reply pipe move publisher/producer ends once. The

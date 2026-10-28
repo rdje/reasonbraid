@@ -21,7 +21,8 @@ from harness_guest_session import GuestSession
 from harness_inference_broker import strict_json
 import harness_private_store as store
 from harness_runtime_profile import _preparation_guard, relative_path
-from harness_worker_control import IDENTIFIER, MAX_FRAME_BYTES, MAX_WAIT_SECONDS, prepare_channel
+from harness_worker_control import (IDENTIFIER, MAX_FRAME_BYTES, MAX_WAIT_SECONDS, prepare_channel,
+                                    write_channel_fd, channel_started, finish_channel)
 from harness_worker_parent import ParentWatch
 
 FIELDS = frozenset({'protocol', 'kind', 'scope_id', 'runtime_profile', 'artifacts',
@@ -103,7 +104,7 @@ def _announce(channel, offer, session, watcher, deadline):
         raise store.Refused('bounded private guest readiness required')
     data = len(data).to_bytes(4, 'big') + data
     with selectors.DefaultSelector() as selector:
-        selector.register(channel, selectors.EVENT_WRITE)
+        selector.register(write_channel_fd(channel), selectors.EVENT_WRITE)
         while data:
             _prepared_current(session, watcher, deadline)
             remaining = deadline - time.monotonic()
@@ -129,7 +130,7 @@ def run_preparation(channel):
     """
     watcher = None
     try:
-        started = time.monotonic()
+        started = channel_started(channel)
         offer = read_offer(channel, deadline=started+MAX_WAIT_SECONDS)
         deadline = started + offer.lifetime_ms/1000
         _preparation_guard(deadline, None)
@@ -149,12 +150,17 @@ def run_preparation(channel):
                 session.check()
             return 'deadline'
     finally:
+        # An uncertain reader join retains its borrowed read end. The fixed
+        # process remains the owner; never close/reuse that FD underneath it.
+        cause = sys.exception()
         try:
             if watcher is not None:
                 watcher.close()
-        finally:
-            if type(channel) is socket.socket:
-                channel.close()
+            finish_channel(channel)
+        except BaseException as cleanup:
+            if cause is not None:
+                raise BaseExceptionGroup('guest preparation and cleanup failed', [cause, cleanup]) from None
+            raise
 
 
 def main():

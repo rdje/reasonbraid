@@ -24385,7 +24385,7 @@ silently promoted.
                       pipes; retain explicit raw contract, with raw safety6.4 still
                       P1. Python foundation6.2.1 precedes atomic routing/clock6.2.2.
                   - ID: `PEER-COLLAB.4.3.2.2.2.4.4.6.2`
-                    Status: `pending`
+                    Status: `active`
                     Goal: migrate managed fixed legacy launch/main data control
                       atomically to original data-only pipe owners after6.1.
                       Preserve any published raw-endpoint contract explicitly;
@@ -24395,13 +24395,23 @@ silently promoted.
                       original cuts, joined read cleanup and all native errors;
                       same-commit book/contract examples and normal hooks.
                     - ID: `PEER-COLLAB.4.3.2.2.2.4.4.6.2.1`
-                      Status: `pending`
+                      Status: `done`
                       Goal: fixed managed Python entrypoint/typed preparation
                         and writer/cleanup foundation, unselected until atomic2.
                       Acceptance: original stdio factory, new fixed no-selector
                         mains, sole-reader join-before-close, original startup
                         clock prefaces and existing raw compatibility controls.
                         No managed Node routing or original-root proof yet.
+                      Activation: clean1120183f/R0925; R0926 owns unselected
+                        fixed managed fixture/guest/broker mains, argument-free
+                        stdio factory and fixed causal prefaces before preparation.
+                        Reviewed original factory/readers, guest preparation and
+                        broker cleanup, raw controls, roadmap11/14/17.4 and book.
+                        Extend guest preparation to typed write direction/start
+                        origin and joined-reader finish; preserve raw mains/data.
+                        Focus actual fixed stdio/preface/refusal plus typed guest
+                        readiness/EOF and failed-join custody. No Node selection,
+                        actual protected runtime/Root qualification or broad CI.
                     - ID: `PEER-COLLAB.4.3.2.2.2.4.4.6.2.2`
                       Status: `pending`
                       Goal: atomically route all three managed legacy families
@@ -25371,7 +25381,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.6.2.1` | `pending` | Add unselected fixed managed Python/typed-control foundation before atomic original Node migration |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.6.2.2` | `pending` | Reproduce original queued legacy clock gap, then atomically select managed mains/private pipes with original-cut preservation |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -28780,3 +28790,56 @@ silently promoted.
   commands and macro LIVE_STATUS unchanged. Derived review/book build and normal
   hooks consumed before commit; clear brief/verify clean before next leaf.
   No extra ledger, unsafe global FD cleanup, other-repository write or push.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.4.6.2.1
+
+- Change record: 2026-10-28 | REASONBRAID-REPAIR-0926 | Prepare fixed managed pipe entrypoints without selecting Node routing
+- Behavior: Three fixed no-argument managed mains adopt the sole original stdio
+  pipe factory and emit fixed causal prefaces before preparation. Shared guest
+  preparation selects the write direction, keeps the factory start, joins its
+  sole reader before read close, and preserves simultaneous original preparation/
+  cleanup exceptions. Existing raw mains/framing stay explicit and unchanged.
+- Limits: Node still selects prior managed mains; no original Node/Root, actual
+  protected runtime/VM/provider, queued legacy clock repair, Linux/full CI or
+  opt-in qualification. Focused readiness uses simulated session contents with
+  actual fixed main/factory/pipes/parent reader/EOF/direct child wait. Whole
+  legacy/raw P1 remains owned at6.2.2/6.3/6.4, not closed by this foundation.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — R0925 maps managed legacy active socket readers and
+  owns separate fixed managed mains before atomic routing. Reviewed roadmap
+  11/14/17.4, original factory/readers/preparation/cleanup and current book/raw
+  contracts before code. Guest preparation still selects its read FD for writes,
+  takes a later monotonic start and closes even after an unconfirmed reader join.
+- [x] **ROOT CAUSE** — socket-era guest preparation assumes one bidirectional FD
+  and no typed original origin/read borrow. Its nested finally also replaces a
+  simultaneous preparation error with cleanup failure. Node migration cannot
+  safely select typed control before these library seams and fixed mains exist.
+- [x] **FIX** — add argument-free fixed fixture_control/guest_control startup,
+  quiescent stdio check, sole original FixedDataControl.from_stdio, bounded fixed
+  SOURCE/GUEST clock preface before reads and startup cleanup preserving both
+  causes. Dedicated managed fixture/guest/broker mains transfer directly to
+  existing owning flows, no supplied FD/command/cut/role or active socket fallback.
+  Guest preparation uses write_channel_fd/channel_started and confirmed watcher
+  join before finish_channel; uncertain join retains read custody and both
+  original exceptions. Public raw mains/data shapes and Node routes unchanged.
+- [x] **ADDRESSED** — python3 -B -m unittest discover -s scripts/tests -p
+  test_harness_managed_workers.py rc=0: Ran 4 tests in1.666s, OK. Actual all3
+  isolated mains require flags/no args/socket bootstrap, emit exact prefaces,
+  refuse zero frames and close owned pipes. Actual typed guest readiness with
+  delayed offer retains exact factory cut; original EOF cancels/joins and both
+  pipes are drained before return. Failed join retains exact read FD and both
+  original error identities until explicit original join/finish. Full command,
+  actual receipts/logs: target/managed_python_foundation_2026-10-28/controls-2/.
+- [x] **NO REGRESSION** — python3 -B -m unittest discover -s scripts/tests -p
+  test_harness_guest_worker.py rc=0: Ran 6 tests in0.027s, OK, existing raw
+  parse/framing/borrowed channel/deadline controls. First managed controls-1 also
+  rc=0/4 tests before extending simultaneous-cause retention; not used as final
+  same-input evidence. git diff --check rc=0. Focused feature checks only;
+  mandatory normal hooks retain affected script banks, broader verification later.
+- [x] **LOCKSTEP** — close only unselected foundation6.2.1; atomic Node/clock6.2.2
+  pending, followed by selected native6.3/raw safety6.4. Task/index/MEMORY and
+  current book describe exact selection/clock/cleanup limits. README objective/
+  commands and macro LIVE_STATUS unchanged; no new cross-cutting decision.
+  Derive review/book pages, consume build and normal hooks before commit; clear
+  brief and verify clean before selecting next leaf. No broad suite or push.

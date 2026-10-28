@@ -4986,9 +4986,27 @@ counts actual socket versus typed-pipe data reads while running unchanged fixed
 mains. A socket at stdin0 alone is insufficient to classify active transport:
 the repaired source families retain a startup socket but use pipes for data.
 
-The chosen next steps add separate fixed managed mains and typed preparation/
-write/cleanup support, then atomically route these original Node owners through
-their private pipe creators. Managed fixture control must still be untouched;
+The unselected Python foundation now provides three separate fixed managed
+mains: `scripts/harness_managed_fixture_worker.py`,
+`scripts/harness_managed_guest_worker.py` and
+`scripts/harness_managed_guest_broker_worker.py`. Each requires isolated
+`-I -B -S` execution with no arguments, checks quiescent stdio, and adopts the
+original pipe pair once. Before reading preparation, the fixture emits
+`RB-SOURCE-CLOCK-1` plus newline; guest/preparation and standalone broker emit
+`RB-GUEST-CLOCK-1` plus newline. These are causal data prefaces, never readiness,
+launcher authentication or a work grant. The following atomic routing slice
+must select these mains and calculate remaining time only after the preface.
+
+Typed guest preparation selects the held write end for readiness and retains
+the factory's original start across preparation waiting. It joins its sole
+reader before closing read custody; an unconfirmed join retains that borrow.
+Simultaneous preparation and cleanup errors retain both original exceptions.
+Focused controls exercise actual fixed stdio/pipes/prefaces/refusal, typed guest
+readiness/EOF and failed-join custody. Protected-session contents are simulated
+in that readiness control; no Node/VM/provider or original Root proof follows.
+
+The next step atomically routes these original Node owners through their
+private pipe creators. Managed fixture control must still be untouched;
 guest endpoints remain private. Used endpoints are never replaced and migrated
 managed families get no active socket fallback. Public raw FD/data methods and
 old raw mains keep their explicit contract, with unresolved raw safety owned as
@@ -5002,11 +5020,12 @@ required before atomic migration; no native late-work result is claimed yet.
 Guest/broker preparation keeps the same original-cut obligation. Source-family
 clock repairs remain separate and unchanged.
 
-No production routing changes in this mapping slice. Managed Python6.2.1,
-atomic Node/clock6.2.2, selected native6.3 and raw safety6.4 remain; no opt-in,
+The Python foundation is implemented with focused controls; Node still selects
+the prior managed mains. Atomic Node/clock6.2.2, selected native6.3 and raw
+safety6.4 remain; no opt-in,
 Linux/full-suite, hard/tree or known outer-result qualification follows.
 Details: `docs/decisions/2026-10-28_managed-legacy-control-and-raw-compatibility-boundaries.md`;
-evidence: `docs/tasks/PEER-COLLAB.md`, R0925.
+evidence: `docs/tasks/PEER-COLLAB.md`, R0925–R0926.
 
 ### Remaining original native qualification
 

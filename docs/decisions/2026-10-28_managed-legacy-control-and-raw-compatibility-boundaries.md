@@ -82,3 +82,7 @@ atomic Node/clock repair6.2.2 are implemented with focused controls; selected
 native6.3 has focused supported-profile proof under R0928; raw safety6.4
 (measurement4.1, compatible repair/decision4.2, qualification4.3) remains. Original outer proof
 and actual central/broad/full CI/API/remote qualification retain separate owners.
+
+R0931 implements only the unselected raw helper/codec foundation. Original
+parent attempts and Node/Python raw routing remain pending; no raw safety or
+whole-legacy closure follows from those focused helper checks.

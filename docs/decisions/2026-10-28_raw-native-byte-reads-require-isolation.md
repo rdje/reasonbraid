@@ -61,3 +61,8 @@ R0930 selects bounded read attempts rather than a continuously reading proxy,
 with original cursor and actual cleanup before data return. The concrete roles,
 private framing and pending ownership contract are in
 `docs/decisions/2026-10-28_raw-isolated-read-contract.md`; it remains unimplemented.
+
+R0931 now provides the unselected fixed helper and private codec with focused
+native import/refusal/drain checks. Parent attempt/caller-cut/flag restoration,
+original routing and raw qualification remain pending; the public raw APIs are
+still unsafe. Current implementation boundaries live in the R0930 contract.

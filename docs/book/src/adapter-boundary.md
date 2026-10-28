@@ -5055,8 +5055,9 @@ Python helper. It borrows the actual original endpoint without replacing the
 public FD, receives private byte bounds, and reads no more than the requested
 extent. A minimum extent lets it complete a prefix/body without a process for
 each trickled byte. This preserves the caller's next unread bytes and makes
-actual helper cleanup precede normal read return. These changes are planned;
-no isolator is implemented or selected in production yet.
+actual helper cleanup precede normal read return. The unselected helper and codec foundation now exists, with focused native
+checks. Original parent attempt ownership and Node/Python routing remain
+unimplemented; current raw APIs still have the measured P1 defect.
 
 The fixed argument-free helper has raw stdin0, a private result pipe at stdout1
 and a request/cancel pipe at stderr2. Its sole actor owns/refuses/drains native
@@ -5070,6 +5071,23 @@ No profile, credential, command, remote clock or new call permission enters the
 private request. This is infrastructure I/O; it grants no model/VM work and
 provides no outer task or refund receipt. The design and implementation owners
 are in `docs/decisions/2026-10-28_raw-isolated-read-contract.md`.
+
+The foundation's statuses distinguish data, partial EOF, refusal, native error
+and incomplete failure evidence. Any ancillary input is refused; every actual
+import is claimed and drained in the isolated actor before forwarding bytes.
+The helper has its own finite FD cap; it changes no parent resource limit.
+Ordered bounded cause/context/group records preserve observed failures, and
+unsupported encoding produces an explicit incomplete result with no data.
+The implementation does not treat an incomplete message as successful cleanup.
+
+Focused controls use actual fixed stdio/anonymous sockets and private pipes.
+They exercise exact reads with next bytes left untouched, queued full-peer-exit
+data, partial EOF, maximum extent, first/later rights and descriptor pressure,
+cancellation/deadline, and large reports with labeled injected mark/close
+failures. Native import marking/drain and original held roles are observed only
+inside the helper's quiescent process. Parent routing, inherited-flag/mode
+restoration, pending recovery and original Root qualification remain later
+owners; no live raw safety pass follows from this foundation.
 
 ```bash
 python3 -B scripts/project_env.py cargo test -p reasonbraid-node --test worker_delivery -- \
@@ -5108,11 +5126,10 @@ python3 -B scripts/project_env.py cargo test -p reasonbraid-node --test worker_d
 ```
 
 Managed routing/clock and selected native faults have focused checks. Raw safety
-unselected helper/attempt foundation6.4.2.2, original Node6.4.2.3/Python6.4.2.4
-integration and raw qualification6.4.3 remain before whole-legacy closure. No opt-in, Linux/full-suite, hard/tree or
+original attempt foundation6.4.2.2.2, Node6.4.2.3/Python6.4.2.4 integration and raw qualification6.4.3 remain before whole-legacy closure. No opt-in, Linux/full-suite, hard/tree or
 known outer-result qualification follows. Details:
 `docs/decisions/2026-10-28_managed-legacy-control-and-raw-compatibility-boundaries.md`;
-evidence: `docs/tasks/PEER-COLLAB.md`, R0925–R0930.
+evidence: `docs/tasks/PEER-COLLAB.md`, R0925–R0931.
 
 ### Remaining original native qualification
 
@@ -5132,8 +5149,8 @@ or outer-result obligation. The table uses task suffixes under
 | Fresh authority, protected input and configured request ceilings | R0916/R0917 fresh grants; R0918/R0919 work/preparation; R0920 queued provider input refusal; R0921 runtime-profile repair/queued guest refusal; R0922/R0923 caps/model/endpoint; R0924 actual one-call exhaustion, calibrated positives/full root | Scoped source-family native5 complete; actual central/PG and broader verification remain separate |
 | Actual central/PG, killed-process/restart, broad caps, relocation and rollback | Scoped fixture/stub and journal-reopen evidence; monitored direct-process capability/refusal contracts | Later batch `.3.3.4.6–.10`, first-failure review `.3.3.4.3`, full local/API `.3.38.3` and remote `.3.38.4`; no broad pass is implied |
 
-The next lane implements the unselected fixed read helper and original attempt
-ownership before raw Node/Python routing. The known raw
+The next lane implements original read-attempt/borrow/pending ownership through
+the unselected helper before raw Node/Python routing. The known raw
 compatibility hazard retains P1 owner6.4. Source-family and managed completion do not qualify retained raw
 readers or other supported hosts.
 

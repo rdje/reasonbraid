@@ -7,8 +7,9 @@ answers:
 # Original raw isolated-read contract
 
 Owner: PEER-COLLAB.4.3.2.2.2.4.4.6.4.2.1; REASONBRAID-REPAIR-0930.
-Status: selected design, unimplemented. R0929's actual Node/Python import defect
-remains P1 until the original integrations and native qualification finish.
+Status: selected design; R0931 implements the unselected helper/codec foundation.
+Original parent attempts, integrations and native qualification remain pending.
+R0929's actual Node/Python import defect remains P1 until those owners finish.
 
 ## Compatibility and scope
 
@@ -99,6 +100,10 @@ Node can hold the existing `WorkerProgram` role. No model/runtime query runs.
 Recheck original held/named resources around launch and successful consumption.
 
 A synchronous borrowed read retains its original channel through the attempt.
+Duplicated sockets share file-status flags. The helper marks its raw stdio role
+nonblocking; parent attempt ownership must hold/check the original mode and
+restore it only after the helper is consumed, never underneath a live receiver.
+Per-descriptor inheritance flags and shared blocking mode are separate concerns.
 A watcher needs its own noninheritable read borrow before its thread starts:
 announcer failure may close the writer's socket, but must not close/reuse the
 FD registered by the reader. Typed managed pipes retain their existing join
@@ -146,3 +151,29 @@ The design is checked against the current raw APIs, borrowed `read_offer`,
 shared readers, fixed source/interpreter holding and original reaper code.
 Owning evidence and limits: docs/tasks/PEER-COLLAB.md, R0930; native defect evidence
 is recorded once under R0929. No implementation pass follows from this record.
+
+## Unselected foundation implementation
+
+R0931 adds `scripts/harness_raw_read_helper.py` and
+`scripts/harness_raw_read_protocol.py` with fixed argument-free roles, request
+cancellation/extra-input refusal, helper-only FD cap and complete quiescent
+import ownership. The private statuses distinguish data, partial EOF, refusal,
+error and explicitly incomplete failure evidence. Incomplete encoding contains
+no data and is never a complete error/cleanup claim. The parent must still parse
+the exact bounded frame, consume its actual child and apply its original cut;
+no production parent uses the helper yet.
+
+The helper's fixed FD cap is128 (or the lower inherited hard limit), with an
+inspection reserve required. The private failure codec allows320 distinct
+ordered cause/context/group records, each at most256 encoded bytes; the payload
+bound is `2 + 320 * 257 = 82242` bytes. These are normative implementation bounds,
+not measured memory/CPU or hard process-tree guarantees. Unsupported error
+encoding produces an incomplete failure instead of truncated success. The
+foundation controls exercise native receipt/drain/FD pressure and labeled
+mark/close/encoding failures, not original Node/worker integration.
+
+Observed Darwin socket mode permission bits change when EOF data drains while
+its device/inode/type remain; the observer retains socket identity/type and full
+pipe-mode checks. FD pressure can make actual recvmsg fail before importing;
+that actual native errno remains an error, never an assumed delivery count.
+Measurements/full logs/limits live once in docs/tasks/PEER-COLLAB.md, R0931.

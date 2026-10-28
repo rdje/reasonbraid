@@ -24605,7 +24605,7 @@ silently promoted.
                           and process-free pair creation. Map pending wait causes
                           through watcher joins instead of swallowing ownership.
                       - ID: `PEER-COLLAB.4.3.2.2.2.4.4.6.4.2.2`
-                        Status: `pending`
+                        Status: `active`
                         Goal: implement unselected fixed helper/quiescent native
                           import ownership/private bounded byte/error framing and
                           original local launcher foundation from2.1.
@@ -24613,7 +24613,7 @@ silently promoted.
                           ancillary/refusal/drain/exec/cleanup controls, no Parent
                           route or Root safety claim until original integrations.
                         - ID: `PEER-COLLAB.4.3.2.2.2.4.4.6.4.2.2.1`
-                          Status: `pending`
+                          Status: `done`
                           Goal: unselected fixed argument-free helper/private
                             codec, bounded minimum/maximum read, quiescent native
                             ledger/refusal/drain, helper-only FD cap and complete
@@ -24623,6 +24623,28 @@ silently promoted.
                             truncation/full-table/EOF/cancel/error encoding and
                             cleanup controls, original FD ownership/drain; no
                             Parent routing or production safety claim yet.
+                          Activation: cleanb5ab0b12/R0930; R0931 owns unselected
+                            fixed helper/private codec and actual isolated native
+                            role/extent/ancillary/drain/full-table/EOF/cancel/error
+                            controls. Read contract, complete startup ledger and
+                            fixed stdio/pipe guards, original error/reaper roles.
+                            Helper-only FD bound, no exec after raw receive and
+                            no Parent FD census. Fixed 0 raw/1 result/2 request,
+                            min/max data only, held request EOF cancels. Parent
+                            borrow/flag restoration and actual attempt pending
+                            custody remain2.2.2, original Node/Python routing later.
+                          First controls-1: codec4 pass; native3 assertion failures.
+                            Diagnostic-1 actual EOF fd0 dev/ino/type remain but
+                            socket mode read bits clear after queued bytes drain
+                            (0o140444→0o140000 closed,0o140666→0o140222 half-close).
+                            Fix observer to compare socket identity/type, retain
+                            full pipe-mode/pin checks and before/after evidence.
+                            Diagnostic-2 proves pressure snapshots124→123 and
+                            actual recvmsg errno40/EMSGSIZE before any imports;
+                            unpressured imports1/64 drain. Preserve exact native
+                            error and require it for zero-import pressure branch,
+                            no normalization or assumed delivery. All outputs at
+                            target/raw_read_helper_foundation_2026-10-28/.
                         - ID: `PEER-COLLAB.4.3.2.2.2.4.4.6.4.2.2.2`
                           Status: `pending`
                           Goal: unselected original Python attempt/read-borrow
@@ -25592,7 +25614,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.6.4.2.2.1` | `pending` | Implement unselected fixed read-once helper/codec with actual native ownership/refusal controls |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.6.4.2.2.2` | `pending` | Own unselected Python read attempt/borrow/pending recovery through actual fixed helper before parent routing |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -29327,3 +29349,77 @@ silently promoted.
   book, task/index/MEMORY aligned; README objective/commands and macro status
   unchanged. No new helper yet, no permissions/check-in pause or unsupported
   compatibility waiver. Commit/clear brief/verify clean before foundation work.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.4.6.4.2.2.1
+
+- Change record: 2026-10-28 | REASONBRAID-REPAIR-0931 | Implement the unselected fixed raw-read helper and bounded failure codec
+- Behavior: Fixed argument-free helper adopts only stdio0 raw socket/1 result/
+  2 request-cancel, with private min/max extents and explicit data/partial EOF/
+  refusal/error/incomplete statuses. Quiescent actual import ledger owns/refuses/
+  drains ancillary FDs before byte publication, no exec afterward. Helper-only
+  FD cap and bounded ordered cause/context/group records prevent truncated
+  success. Original five-second private read guard and late error publication
+  remain I/O data, no new caller work clock or authority.
+- Limits: Unselected foundation, no production Node/Python raw routing or parent
+  attempt/source/borrow/flag-restoration/pending wait implementation. Actual
+  calibrated Darwin/Python stdio/rights/data controls, no original Node/turn,
+  SDK/VM/provider, known outer result, Linux/full CI/API/remote or opt-in. Mark/
+  close/encoding failures are explicitly injected after real receipt/operations,
+  not mislabeled kernel failures. No measured OS pipe capacity/hard/tree claim.
+  Native P1 raw defect remains until original integrations and qualification4.3.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — R0929 actual Node/Python imports require R0930's
+  isolated fixed read contract. Read native startup ledger/stdio roles, bounded
+  shared consumers, original reaper/error and book before code. No current parent
+  may inherit source rights or use a concurrent FD census to repair its reads.
+  Foundation must own actual hidden imports and refuse before forwarding data.
+- [x] **ROOT CAUSE** — complete import ownership needs a quiescent sole actor,
+  reserved inventory capacity and no later exec. Raw byte/flag framing alone
+  does not provide it. Controls-1/diagnostic-1 expose observer assumptions:
+  EOF fd0 retains dev/ino/type but mode read bits clear after drain; diagnose
+  0o140444→0o140000 closed and0o140666→0o140222 half-close before using identity/type
+  for socket and full pipe-mode/pin checks. Diagnostic-2 proves pressure native
+  recvmsg errno40/EMSGSIZE with snapshots124→123 and no import, not an assumed
+  delivery. Preserve that actual error; do not force an import or normalize it.
+- [x] **FIX** — add fixed helper/no CLI selectors and private data codec. Require
+  quiescent stdio, directional FIFO roles and anonymous local stream (valid
+  queued data may outlive peer); helper FD cap128/lower inherited hard limit
+  with reserve. Private held request EOF cancels/extra bytes refuse. Cap0 native
+  receipt uses unchanged complete actual-import ledger, claims/drains all added
+  FDs once before result and preserves every observed native failure; no Parent
+  table sweep or caller FD/command/role/receipt constructor. Bound error records
+  320, encoded record256B/payload82242B; explicit incomplete status/data0 on
+  unsupported encoding. Separate raw deadline diagnostic replaces misleading
+  credential guard reuse. Managed/raw parent selection unchanged; original
+  caller cut and mode restoration remain attempt2.2.2 requirements.
+- [x] **ADDRESSED** — python3 -B -m unittest discover -s scripts/tests -p
+  test_harness_raw_read_helper.py rc=0/helper-final-2: Ran 9 tests in6.553s, OK.
+  Actual fixed script valid/no selector; exact next bytes retained, min-progress/
+  max4101B/full-peer-exit data and partial EOF pass. First/later native rights
+  refuse/data0; imports1/64/120 marked noninherit and all drained with original
+  fd0 identity/type and other full role pins preserved. Pressure118 filler FDs
+  reaches actual recvmsg EMSGSIZE40, imports0/error payload retains errno.
+  Cancel/extra request refuse before native data; actual no-input five-second
+  guard refuses/data0 with raw-specific diagnostic. All actual child waits
+  consumed in the probe. Commands/status/full logs and per-case facts/result.bin
+  paths: target/raw_read_helper_foundation_2026-10-28/.
+- [x] **NO REGRESSION** — python3 -B -m unittest discover -s scripts/tests -p
+  test_harness_raw_read_protocol.py rc=0/controls-4: Ran 4 tests in0.003s, OK.
+  Exact request/result/schema/count/duplicate/trailing/EOF/status bounds, native
+  cause/context/group cycles and bounded large records pass; unsupported sizes
+  refuse without truncation. Native helper labeled mark/close failures retain
+  240 labeled injected EIO causes in order plus2 groups, actual payload22663B,
+  data0/all120 imported FDs closed. Injected encoding refusal is explicitly
+  incomplete/data0/exit1. Full failure controls-1/diagnostic-1/diagnostic-2 kept;
+  controls-2/3/4 and native-final-1 positives remain historical evidence. No broad
+  suite or repeated unrelated bank; git diff --check rc=0. Normal hooks run fresh
+  affected controls against staged final inputs, including final test-only cleanup.
+- [x] **LOCKSTEP** — close only unselected helper/codec2.2.1; original Python
+  attempt/read-borrow/pending2.2.2 then Node2.3/atomic Python2.4/native4.3 remain.
+  Current book/canonical contract mark the foundation implemented with focused
+  checks, parent routes unimplemented/P1 unsafe. Normative FD/error bounds and
+  original shared-blocking-flag restoration requirement explicit. Task/index/
+  MEMORY aligned, macro status/README unchanged. Derive/build book and consume
+  normal hooks before commit; clear brief/verify clean before next leaf. No
+  other-repo/submodule writes, unknown FD adoption, copied cleanup proof or push.

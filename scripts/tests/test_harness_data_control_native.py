@@ -55,7 +55,7 @@ else:
     return None if value is None else tuple(value)
 
 
-def observations():
+def observations(primitive):
     resource.setrlimit(resource.RLIMIT_NOFILE, (128, 128))
     rows = []
     for mode in ('preparation', 'source-unarmed', 'source-framed', 'guest-unarmed'):
@@ -81,6 +81,9 @@ def observations():
                     entered.set()
                     if not proceed.wait(2):
                         raise AssertionError('native receive scheduling timed out')
+                if sock is receiver and primitive == 'read':
+                    assert len(args) == 1 and not kwargs
+                    return os.read(sock.fileno(), args[0])
                 return native_receive(sock, *args, **kwargs)
             watcher = None
             payload = b'\x00\x00\x00\x01x' if mode == 'source-framed' else b'x'
@@ -138,20 +141,22 @@ def observations():
                          'survived_exec': inherited_count,
                          'originals_unchanged': True,
                          'drained': not any(fd in remaining for fd in imported)})
-    return {'platform': sys.platform, 'python': sys.version.split()[0],
+    return {'primitive': primitive, 'platform': sys.platform, 'python': sys.version.split()[0],
             'release': os.uname().release, 'machine': os.uname().machine, 'rows': rows}
 
 
 class NativeDataControlObservations(unittest.TestCase):
-    def test_actual_readers_and_exec_disposition_are_observed_without_safety_promotion(self):
-        result = subprocess.run([sys.executable, '-I', '-B', '-S', __file__, '--child'],
+    def collect(self, primitive):
+        flag = '--child' if primitive == 'recv' else '--child-read'
+        result = subprocess.run([sys.executable, '-I', '-B', '-S', __file__, flag],
                                 cwd=ROOT, capture_output=True, timeout=20)
         self.assertEqual(result.returncode, 0, (result.stdout, result.stderr))
         value = json.loads(result.stdout)
         print(json.dumps(value, sort_keys=True))
+        self.assertEqual(value['primitive'], primitive)
         self.assertEqual(len(value['rows']), 4)
         for row in value['rows']:
-            with self.subTest(mode=row['mode']):
+            with self.subTest(primitive=primitive, mode=row['mode']):
                 self.assertTrue(row['data_matches'])
                 self.assertEqual(row['new_before_receive'], 0)
                 self.assertTrue(row['originals_unchanged'])
@@ -159,12 +164,19 @@ class NativeDataControlObservations(unittest.TestCase):
                 self.assertIn(row['imported'], (0, 1))
                 self.assertLessEqual(row['survived_exec'], row['inheritable'])
                 self.assertLessEqual(row['inheritable'], row['imported'])
-        # Counts remain observations: actual imports trigger an owned repair.
-        # Passing this collection never qualifies these socket readers as safe.
+        # Both counts remain observations. Neither passing collection promotes
+        # a byte primitive, raw API or old fixed main to safe production use.
+
+    def test_actual_readers_and_exec_disposition_are_observed_without_safety_promotion(self):
+        self.collect('recv')
+
+    def test_actual_read_syscall_candidate_is_collected_without_safety_promotion(self):
+        self.collect('read')
 
 
 if __name__ == '__main__':
-    if sys.argv[1:] == ['--child']:
-        print(json.dumps(observations(), sort_keys=True))
+    if sys.argv[1:] in (['--child'], ['--child-read']):
+        primitive = 'recv' if sys.argv[1] == '--child' else 'read'
+        print(json.dumps(observations(primitive), sort_keys=True))
     else:
         unittest.main()

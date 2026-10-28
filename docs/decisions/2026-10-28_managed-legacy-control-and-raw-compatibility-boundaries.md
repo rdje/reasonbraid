@@ -65,6 +65,13 @@ refusal/retirement with concrete compatibility review. Do not infer Rust imports
 from Python evidence or close the whole legacy parent on managed-only proof.
 No qualified raw use or opt-in while required safety remains unresolved.
 
+R0929 now measures actual public raw Node imports and exec survival after
+original control/sender cleanup, independently of Python. Direct Python read
+also retains the mechanism. Compatible fixed byte isolation with original
+endpoint/cursor/child custody is chosen but not implemented; see
+`docs/decisions/2026-10-28_raw-native-byte-reads-require-isolation.md` and the
+owning4.2 implementation leaves before raw qualification4.3.
+
 R0927 also retains the original raw late peer-exit NotConnected57 cleanup
 refusal, with its exact returned owner consumed before reporting TLS; raw6.4
 owns compatible resolution rather than normalizing away the cause.

@@ -24485,7 +24485,7 @@ silently promoted.
                       original PID Python sleep→exec unchanged fixed main, no
                       extra process. Not a managed production leak classification.
                   - ID: `PEER-COLLAB.4.3.2.2.2.4.4.6.4`
-                    Status: `pending`
+                    Status: `active`
                     Priority: P1 after managed route/proof6.2–6.3 and before
                       claiming whole legacy repair/qualified raw use or opt-in.
                     Defect: preserved public raw FD/data API and old raw mains
@@ -24515,7 +24515,7 @@ silently promoted.
                       present the concrete review after independent managed work;
                       keep this P1 open rather than silently waiving the hazard.
                     - ID: `PEER-COLLAB.4.3.2.2.2.4.4.6.4.1`
-                      Status: `pending`
+                      Status: `done`
                       Goal: measure original public raw Node readiness/native
                         descriptor import and ordinary exec, plus compatible
                         Python byte-read primitives before selecting a repair.
@@ -24530,6 +24530,39 @@ silently promoted.
                         process; process exit is not a production cleanup receipt.
                         Preserve all actual first causes and current contracts;
                         choose concrete compatible repair/decision for4.2.
+                      Activation: clean00d9b4bb/R0928; R0929 owns original raw
+                        API/native import/exec and byte-primitive diagnostics only,
+                        no production safety repair. Reviewed public raw controller/
+                        offer/readiness/cleanup, current compatibility map/book,
+                        actual native ownership observers and relevant roadmap.
+                        Use exact isolated raw API process, fixed test-owned
+                        sender/known private canary, calibrated lsof on that file
+                        in Node only; original control/child wait consumed before
+                        result. Unknown imports end only with isolated test process,
+                        never guessed FD close or production cleanup receipt.
+                        Compare unchanged shared Python socket readers with direct
+                        byte read in diagnostic only before selecting compatible
+                        implementation; preserve actual native errors and scopes.
+                      Actual P1 confirmed: node-1 rc=0 is collection, not safety.
+                        Byte-only baseline Node imports/exec/after-cleanup0;
+                        rights-live/half/full-peer-exit each actual original raw
+                        API Ready succeeds but imports1/exec1/retained1 after
+                        original controller drop/exact sender wait. Known-file
+                        observer calibrated0→1→0 in each isolated original Node
+                        process. No global Node FD census or unsafe guessed drain;
+                        isolated process exit closes unknown imports, not a
+                        production cleanup receipt. Python-primitives-1 rc=0:
+                        both recv and direct read import/inherit/exec1 in all4
+                        original reader cases, originals unchanged/duplicates
+                        drained after join. Changing syscall is not a repair.
+                        Root: framing/flags do not own kernel imports on native
+                        raw Socket reads; Node ControlIo Legacy read_startup
+                        calls standard UnixStream Read before validating JSON.
+                        Choose fixed byte isolation outside concurrent Node/worker
+                        processes, preserving raw FD/frame shapes and borrowed
+                        byte cursor; original child/cancel/wait/first-cause custody
+                        required. Detailed contract/foundation work4.2 precedes
+                        routing, no production repair in this measurement leaf.
                     - ID: `PEER-COLLAB.4.3.2.2.2.4.4.6.4.2`
                       Status: `pending`
                       Goal: implement bounded compatible raw safety repair from
@@ -24541,6 +24574,54 @@ silently promoted.
                         Required director decision, if any, must be concrete with
                         independent managed work already committed; no inferred
                         approval/waiver or premature whole-legacy closure.
+                      Selected direction from R0929: original private fixed
+                        byte-isolation helper, not read/recv substitution or an
+                        unqualified trusted-peer exception. No active raw reads
+                        in concurrent Node/worker processes, no unsafe FD census.
+                        Native ledger confined to helper's quiescent sole actor,
+                        no exec after receipt; forbidden imports owned/drained
+                        before forwarding bytes. Preserve exact borrowed byte
+                        extents and original external endpoint, expose internal
+                        process/lifecycle changes accurately, no new authority.
+                      - ID: `PEER-COLLAB.4.3.2.2.2.4.4.6.4.2.1`
+                        Status: `pending`
+                        Goal: settle concrete isolation protocol/owner/lifecycle
+                          contracts and affected raw-library/test dependencies
+                          before code; preserve published raw wire/FD/cursor and
+                          process-free pair creation. Read-once/private request
+                          transport must not prefetch borrowed next bytes or
+                          strand helpers on close/error/deadline/uncertain wait.
+                        Acceptance: exact original endpoint/held program/source/
+                          builder/child/cancel/read-borrow mapping, native first
+                          causes, no Parent FD census or copied cleanup receipt;
+                          detailed coherent implementation leaves and current book.
+                      - ID: `PEER-COLLAB.4.3.2.2.2.4.4.6.4.2.2`
+                        Status: `pending`
+                        Goal: implement unselected fixed helper/quiescent native
+                          import ownership/private bounded byte/error framing and
+                          original local launcher foundation from2.1.
+                        Acceptance: fixed stdio/no selectors, actual native valid/
+                          ancillary/refusal/drain/exec/cleanup controls, no Parent
+                          route or Root safety claim until original integrations.
+                      - ID: `PEER-COLLAB.4.3.2.2.2.4.4.6.4.2.3`
+                        Status: `pending`
+                        Goal: route original public raw Node readiness through
+                          retained private isolator custody, preserving external
+                          raw FD/frame API and process-free pair creation.
+                        Acceptance: no direct Node socket receive/fallback, exact
+                          original call/endpoint/builder/child/error/wait/full holds,
+                          borrowed byte extents and small actual API checks.
+                      - ID: `PEER-COLLAB.4.3.2.2.2.4.4.6.4.2.4`
+                        Status: `pending`
+                        Goal: route old fixed raw Python mains/shared consumers
+                          through original safe isolation custody before threads/
+                          runtime, preserving raw CLI/frame/cursor and original
+                          clock. Split actual affected banks into coherent owned
+                          leaves before code if migration exceeds one safe slice.
+                        Acceptance: no reachable unsafe active socket receive or
+                          silent fallback, exact reader/helper/parent cleanup and
+                          first causes; focused actual entry/refusal plus honest
+                          typed/synthetic unit seams, original Native proof later.
                     - ID: `PEER-COLLAB.4.3.2.2.2.4.4.6.4.3`
                       Status: `pending`
                       Goal: qualify selected original raw positive/unexpected
@@ -25479,7 +25560,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.6.4.1` | `pending` | Measure actual public raw Node/native rights/exec and compatible byte primitives before choosing raw safety repair |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.6.4.2.1` | `pending` | Settle original raw byte-isolation contracts/custody and safe implementation slices after measured Node/Python imports |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -29085,3 +29166,75 @@ silently promoted.
   README objective/commands unchanged. Derive/book build and normal hooks consumed
   before commit; clear brief/verify clean before next leaf. No source/other-repo
   policy/submodule write, broad qualification, push or public authority API change.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.4.6.4.1
+
+- Change record: 2026-10-28 | REASONBRAID-REPAIR-0929 | Measure actual public raw Node descriptor import and reject a read-syscall-only repair
+- Behavior: Original public raw Node FD/prepare/Ready receives actual SCM_RIGHTS
+  with valid data, imports a descriptor that ordinary exec inherits and that
+  remains after original control/sender cleanup. Byte-only control stays zero;
+  half/full peer exit does not remove the import. Diagnostic-only direct read
+  also imports/inherits rights in all4 shared Python reader cases, like recv.
+  Choose fixed byte isolation with original endpoint/child/first-cause custody;
+  detailed design/foundation/integration leaves own the compatible repair.
+- Limits: Actual Darwin27.0.0/arm64, installed Python3.14.7; original local Node/
+  stub/SQLite raw API with synthetic declarations, no real worker/source/VM/
+  provider or Dispatch. Collection rc=0 reports the defect, never qualifies it.
+  Unknown Node imports deliberately not guessed/adopted/drained; exact isolated
+  test-process exit closes them, not a production cleanup receipt. Controlled
+  Python probe drains its known duplicates only after joined/quiescent reader.
+  No production repair, Linux/full CI/API/remote or trusted opt-in; P1 remains.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — R0925/R0928 leave explicit raw FD/data/old-main
+  compatibility with P1 safety; Python results cannot prove Rust behavior. Read
+  roadmap11/14/17.4, public original controller/offer/readiness/cleanup and current
+  map/book before code. Add exact isolated original raw API receiver with fixed
+  test sender/known private canary and consumed original child; both actual
+  import/exec and original-owner-cleanup counts are observations, not receipts.
+- [x] **ROOT CAUSE** — original HostCallControl.read_ready delegates Legacy
+  ControlIo.read_startup to standard UnixStream Read before JSON/label checks.
+  Actual kernel-imported descriptor is not surfaced/owned by byte data framing;
+  anonymous shape/CLOEXEC on original endpoints says nothing about that import.
+  Calibrated known-file Node observer0→1→0 excludes manufactured imports;
+  byte-only baseline and actual rights variants falsify a flags/framing safety
+  claim. Direct Python read still imports/inherits: switching recv to read is
+  empirically insufficient. Full-peer-exit raw Ready success is distinct from
+  R0927's retained raw fixture-finish NotConnected57; no normalization or false
+  first-cause/cleanup claim from that interface difference.
+- [x] **FIX** — add fixed finite-mode test sender on original transferred raw FD
+  and selected actual Node API/native collection with exact controller/child
+  custody, known-file-only lsof calibration, consumed ordinary exec and isolated
+  process boundary for unowned imports. No concurrent/global Node FD census,
+  unsafe numeric drain or new production FD/command/role/receipt constructor.
+  Extend actual shared-reader collection with test-only os.read substitution;
+  original flow/results/bytes remain and all controlled duplicates drain after
+  joins. Own raw compatible isolation design2.1, unselected fixed foundation2.2,
+  original Node2.3 and Python2.4 integration before raw qualification3. No active
+  raw receive in concurrent parents or borrowed-cursor prefetch may remain.
+- [x] **ADDRESSED** — cargo test -p reasonbraid-node --test worker_delivery --
+  --exact raw_control_native::bound_raw_node_actual_rights_and_exec_collection
+  --ignored --nocapture rc=0/node-1: test result: ok. 1 passed, parent1.69s,
+  compile30.61s. Original bytes-live Ready(16,8,32), import/exec/after-cleanup0;
+  rights-live/half/closed each same valid Ready, import1/exec1/after-cleanup1.
+  Each fresh exact process calibrates known-file counts0→1→0, keeps original
+  call/hold, consumes sender exit0, has no marker/fact/pending/terminal/event or
+  refund and full parent. Actual commands/status/full output retained at
+  target/native_raw_control_boundary_2026-10-28/node-1/.
+- [x] **NO REGRESSION** — python3 -B -m unittest discover -s scripts/tests -p
+  test_harness_data_control_native.py rc=0/python-primitives-1: Ran 2 tests in
+  0.558s, OK. Both actual read and recv rows preparation/source-unarmed/source-
+  framed/guest-unarmed retain expected data/disposition and original FDs, no
+  before-receive import, then import/inherit/exec survivor1 in each case;
+  controlled duplicates drained after joins. This is defect collection, not
+  safety promotion. Full receipt/log in the same evidence family. cargo fmt
+  --all rc=0; git diff --check rc=0. New test peer actual all4 modes exercised
+  through original public API; no broad suite or production fallback changes.
+- [x] **LOCKSTEP** — close measurement4.1 only; P1 raw safety4 active at concrete
+  isolation contracts4.2.1 then foundation/Node/Python integration and native
+  qualification4.3. Cross-cutting fact/decision/index and current book explicitly
+  surface actual Rust import, ineffective syscall switch and unimplemented repair
+  limits; raw examples stay data/compatibility only. Task/index/MEMORY aligned,
+  macro status/README unchanged. Derive/book and normal hooks consumed before
+  commit; clear brief/verify clean before next leaf. No other-repo/submodule
+  write, no authority/readiness promotion, full gate or push.

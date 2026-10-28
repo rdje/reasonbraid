@@ -28,6 +28,10 @@ mod host_calls;
 mod host_control;
 
 #[cfg(unix)]
+#[path = "worker_delivery/raw_control_native.rs"]
+mod raw_control_native;
+
+#[cfg(unix)]
 #[path = "worker_delivery/host_offer.rs"]
 mod host_offer;
 

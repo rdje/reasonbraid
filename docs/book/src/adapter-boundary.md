@@ -2202,7 +2202,9 @@ or authenticate a worker. A later fixed launcher must establish that origin
 and keep this endpoint away from guest/provider children.
 This public raw endpoint remains an explicit compatibility path. Its socket
 descriptor flags do not establish safe receipt of ancillary rights; the native
-reader hazard and P1 raw safety owner6.4 are described below. Managed migration
+reader hazard is now measured on the actual Rust receiver, including ordinary
+exec inheritance after original owner cleanup. P1 raw safety owner6.4 is
+described below. Managed migration
 does not turn this raw data API into qualified worker or cleanup authority.
 
 Readiness is a four-byte big-endian length followed by at most4096 bytes of
@@ -5029,10 +5031,38 @@ or proof that Rust imports descriptors. A retained socket at stdin0 alone does
 not identify active data transport.
 
 Public raw FD/data methods and old raw mains retain their explicit contract.
-Their measured shared-reader hazard and the original raw peer-exit
-`NotConnected` cleanup refusal remain owned as P1 at6.4. Actual raw Node/native
-behavior must be measured before selecting a compatible safety repair; managed
-pipe migration does not close the whole legacy parent or qualify raw use.
+Their actual public Rust receiver is now measured importing a descriptor with
+valid readiness data, passing it into ordinary exec and retaining it after the
+original controller and exact sender child are consumed. A known-file observer
+calibrates its own visibility before the byte-only control and rights variants.
+Half-close and full sender exit retain the same defect. These observations come
+from the original Node raw FD/prepare/Ready API; no real worker, Dispatch or
+provider grant is involved. Unknown Node imports are not guessed or drained by
+a global FD sweep: each exact isolated test process exits after original child
+cleanup. That test boundary is not a production cleanup receipt.
+
+A diagnostic-only switch from Python recv to direct read still imports and
+inherits the descriptor in each shared reader case. A syscall substitution
+therefore does not repair raw safety. The chosen next step is fixed private byte
+isolation outside concurrent Node/worker processes. Only the helper's quiescent
+sole actor may account for native imports; it must refuse/drain them before
+forwarding bytes and never exec after receipt. Original endpoints, exact read
+extents, child ownership and first causes must survive every exit. Borrowed
+reads may not prefetch the next frame, and pair creation must remain process-free.
+The detailed protocol/owner review and implementation are pending; no such relay
+is selected yet.
+
+```bash
+python3 -B scripts/project_env.py cargo test -p reasonbraid-node --test worker_delivery -- \
+  --exact raw_control_native::bound_raw_node_actual_rights_and_exec_collection --ignored --nocapture
+```
+
+A successful collection reports the defect; it is not a safe-receipt pass. This
+is selected Darwin/Python evidence, not Linux or all-version qualification.
+The earlier raw fixture-finish `NotConnected` refusal and returned owner remain
+separately owned; raw Ready success here does not normalize away that cause.
+Details: `docs/decisions/2026-10-28_raw-native-byte-reads-require-isolation.md`.
+Managed migration does not close the whole legacy parent or qualify raw use.
 
 Selected native managed fault checks now pass on the calibrated macOS profile.
 Each original fixed main observes exactly two noninheritable FIFO ends; an
@@ -5059,11 +5089,10 @@ python3 -B scripts/project_env.py cargo test -p reasonbraid-node --test worker_d
 ```
 
 Managed routing/clock and selected native faults have focused checks. Raw safety
-measurement6.4.1, compatible repair/decision6.4.2 and raw qualification6.4.3
-remain before whole-legacy closure. No opt-in, Linux/full-suite, hard/tree or
+isolation contracts/implementation6.4.2 and raw qualification6.4.3 remain before whole-legacy closure. No opt-in, Linux/full-suite, hard/tree or
 known outer-result qualification follows. Details:
 `docs/decisions/2026-10-28_managed-legacy-control-and-raw-compatibility-boundaries.md`;
-evidence: `docs/tasks/PEER-COLLAB.md`, R0925–R0928.
+evidence: `docs/tasks/PEER-COLLAB.md`, R0925–R0929.
 
 ### Remaining original native qualification
 
@@ -5083,9 +5112,9 @@ or outer-result obligation. The table uses task suffixes under
 | Fresh authority, protected input and configured request ceilings | R0916/R0917 fresh grants; R0918/R0919 work/preparation; R0920 queued provider input refusal; R0921 runtime-profile repair/queued guest refusal; R0922/R0923 caps/model/endpoint; R0924 actual one-call exhaustion, calibrated positives/full root | Scoped source-family native5 complete; actual central/PG and broader verification remain separate |
 | Actual central/PG, killed-process/restart, broad caps, relocation and rollback | Scoped fixture/stub and journal-reopen evidence; monitored direct-process capability/refusal contracts | Later batch `.3.3.4.6–.10`, first-failure review `.3.3.4.3`, full local/API `.3.38.3` and remote `.3.38.4`; no broad pass is implied |
 
-The next lane measures actual public raw Node/native behavior before choosing
-a compatible safety repair. The known raw compatibility hazard retains P1
-owner6.4. Source-family and managed completion do not qualify retained raw
+The next lane settles fixed raw byte-isolation contracts and safe implementation
+slices after the actual Node/Python import measurements. The known raw
+compatibility hazard retains P1 owner6.4. Source-family and managed completion do not qualify retained raw
 readers or other supported hosts.
 
 The known legacy repair `.4.4.6` and original outer proof precede trusted adapter

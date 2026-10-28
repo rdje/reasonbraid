@@ -134,6 +134,16 @@ test-built. Original Node/Python data roundtrip and refusal controls pass while
 the original turn and conservative charge remain held. This creates no launch,
 slot claim or provider/VM permission; actual preparation-only launch is5.2.2.
 
+R0955 implements explicit `launch_serial_broker` on original preparation. It
+creates the bounded channel pool from that actual root before fresh startup
+admission, uses only the fixed isolated serial main with null stdout/stderr,
+then publishes bootstrap, consumes the causal preface and sends contained
+protocol3 preparation. Ready receipt selects only3. Cancellation takes the
+writer; the reader/pool and actual builder/Child stay held through direct child
+cleanup, including lost-wait custody. Execution and producer reservation still
+refuse this preparation-only mode. Actual successful serial execution/source
+generation and operator selection remain5.3 onward, with native6 after features.
+
 ## Constraint recovered from actual owners
 
 `GuestSourceBridge` and its reply pipe move publisher/producer ends once. The

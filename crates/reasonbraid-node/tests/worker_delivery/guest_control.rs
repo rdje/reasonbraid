@@ -1211,6 +1211,137 @@ async fn bound_guest_preparation_retains_original_turn_sources_and_fixed_program
 }
 
 #[tokio::test]
+async fn original_serial_preparation_launch_retains_root_and_refuses_unqualified_inputs() {
+    for case in ["missing", "mismatch", "zero", "closed"] {
+        let stub = StubControlPlane::start().await;
+        let limits = HostBudgetLimits::new(
+            BudgetDimensions {
+                calls: Some(if case == "zero" { 0 } else { 2 }),
+                input_tokens: Some(20),
+                output_tokens: Some(20),
+                wall_clock_seconds: Some(30),
+            },
+            64,
+            64,
+        )
+        .unwrap();
+        let (fixture, node, local, active) =
+            host_calls::active_with_limits(&stub, "serial-launch-refusal", limits).await;
+        let original = active.scope().clone();
+        let held = node
+            .journal()
+            .host_budget_held(&original.scope_id)
+            .await
+            .unwrap();
+        let config = missing_guest_config(&fixture);
+        let sources = if case == "mismatch" {
+            config.prepare_broker_sources().unwrap()
+        } else {
+            config.prepare_serial_broker_sources().unwrap()
+        };
+        let prepared = active
+            .prepare_guest_control()
+            .unwrap()
+            .prepare_guest_worker(sources)
+            .unwrap();
+        prepared.check_startup_admission().await.unwrap();
+        if case == "closed" {
+            node.journal()
+                .close_host_budget_scope(&original.scope_id, Utc::now())
+                .await
+                .unwrap();
+            prepared.check().unwrap(); // Fresh admission, not source churn, refuses.
+        }
+        let policy = HostGuestCallPolicy::new(
+            "target/private/provider.json",
+            23456,
+            host_calls::one(),
+            1000,
+        )
+        .unwrap();
+        let launched = prepared
+            .launch_serial_broker(
+                policy,
+                "target/private/certificate.pem".into(),
+                std::time::Instant::now() + Duration::from_secs(5),
+            )
+            .await;
+        let worker = if case == "missing" {
+            // Returning from launch consumed this actual fixed main's causal
+            // preface and published strict preparation on original data pipes.
+            let worker = launched.unwrap();
+            assert!(worker.environment().is_some());
+            assert!(worker.receive_ready().is_err());
+            assert!(worker.grant_execution().await.is_err());
+            assert!(worker.execution_grant_attempted());
+            assert!(!worker.execution_grant_published());
+            let error = worker.reserve_producer_input().await.unwrap_err();
+            assert!(std::ptr::eq(error.worker(), &worker));
+            assert!(matches!(
+                error,
+                reasonbraid_node::GuestProducerReserveError::BeforeReserve(..)
+            ));
+            drop(error);
+            worker
+        } else {
+            let (error, worker) = launched.unwrap_err().into_parts();
+            if case == "closed" {
+                assert_eq!(error.kind(), std::io::ErrorKind::Other);
+                let cause = error
+                    .get_ref()
+                    .and_then(|cause| cause.downcast_ref::<reasonbraid_node::HostBudgetError>());
+                assert!(matches!(
+                    cause,
+                    Some(reasonbraid_node::HostBudgetError::Refused(
+                        "host budget scope is closed"
+                    ))
+                ));
+            } else {
+                assert_eq!(error.kind(), std::io::ErrorKind::InvalidData);
+            }
+            if case == "mismatch" {
+                assert!(worker.environment().is_none());
+            }
+            assert!(!worker.execution_grant_attempted());
+            worker
+        };
+        assert_eq!(worker.turn().scope().scope_id, original.scope_id);
+        assert_eq!(worker.turn().scope().attempt_id, original.attempt_id);
+        assert_eq!(worker.turn().scope().binding, original.binding);
+        assert_eq!(worker.turn().scope().deadline, original.deadline);
+        assert!(!worker.execution_grant_published());
+        assert!(worker.received_broker_call().is_none());
+        let stopped = worker.finish().unwrap();
+        assert_eq!(stopped.was_started(), case == "missing");
+        if case == "missing" {
+            assert_eq!(stopped.exit_status().unwrap().code(), Some(1));
+        } else {
+            assert!(stopped.exit_status().is_none());
+        }
+        assert!(stopped.readiness().is_none());
+        let returned = stopped.into_turn();
+        assert_eq!(returned.scope().scope_id, original.scope_id);
+        drop(returned);
+        assert_eq!(
+            node.journal()
+                .host_budget_held(&original.scope_id)
+                .await
+                .unwrap(),
+            held
+        );
+        assert_eq!(local.consumed().await, host_calls::parent());
+        assert!(node.journal().pending_events().await.unwrap().is_empty());
+        assert!(node
+            .journal()
+            .host_turn_finalization(&original.scope_id)
+            .await
+            .unwrap()
+            .is_none());
+        assert!(stub.events().is_empty());
+    }
+}
+
+#[tokio::test]
 async fn bound_serial_guest_preparation_keeps_original_root_and_strict_family() {
     use std::io::Write;
     use std::process::{Command, Stdio};

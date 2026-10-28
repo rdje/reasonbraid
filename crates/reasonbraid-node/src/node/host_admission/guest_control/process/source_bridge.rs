@@ -7,12 +7,11 @@ use std::sync::Mutex;
 mod reply;
 use reply::GuestReplyPipe;
 
-// Unselected serial resource foundation; no production route until its fixed
-// bootstrap, original source transitions and worker integration are complete.
-#[cfg(test)]
+// Explicit preparation-only serial launch. Source admission/serial execution
+// remain separate; resource allocation itself grants no work.
 mod pool;
-#[cfg(test)]
 mod serial_bootstrap;
+pub(in crate::node::host_admission) use serial_bootstrap::SerialChannels;
 
 pub(super) struct GuestSourcePublisher {
     input: UnixStream,

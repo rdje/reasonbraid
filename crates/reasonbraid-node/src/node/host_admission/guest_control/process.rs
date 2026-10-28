@@ -15,7 +15,7 @@ use super::{
 };
 use crate::node::host_admission::control::{
     spawn_command, write_until, ControlChannel, ControlIo, GuestWork, GUEST_BROKER_SCRIPT,
-    GUEST_SCRIPT, GUEST_SOURCE_BROKER_SCRIPT, HOST_CONTROL_FRAME_BYTES,
+    GUEST_SCRIPT, GUEST_SERIAL_BROKER_SCRIPT, GUEST_SOURCE_BROKER_SCRIPT, HOST_CONTROL_FRAME_BYTES,
 };
 use crate::node::host_admission::uncertainty::UncertaintyIntent;
 use crate::{ActiveHostTurn, HostBudgetScope};
@@ -38,6 +38,7 @@ mod uncertainty;
 pub use attempt::{GuestSourceCall, GuestSourceCallCustody, GuestSourceCallPhase};
 use source_bridge::GuestSourceBridge;
 use source_bridge::GuestSourceProducer;
+pub(in crate::node::host_admission) use source_bridge::SerialChannels;
 use stream::read_piece as read_control_piece;
 pub use uncertainty::GuestTurnUncertainty;
 
@@ -58,6 +59,10 @@ enum GuestLaunch {
         policy: HostGuestCallPolicy,
         certificate: String,
     },
+    SerialBroker {
+        policy: HostGuestCallPolicy,
+        certificate: String,
+    },
 }
 impl GuestLaunch {
     fn script(&self) -> &'static str {
@@ -65,12 +70,15 @@ impl GuestLaunch {
             Self::Preparation => GUEST_SCRIPT,
             Self::Broker { .. } => GUEST_BROKER_SCRIPT,
             Self::SourceBroker { .. } => GUEST_SOURCE_BROKER_SCRIPT,
+            Self::SerialBroker { .. } => GUEST_SERIAL_BROKER_SCRIPT,
         }
     }
 
     fn broker_policy(&self) -> Option<&HostGuestCallPolicy> {
         match self {
-            Self::Broker { policy, .. } | Self::SourceBroker { policy, .. } => Some(policy),
+            Self::Broker { policy, .. }
+            | Self::SourceBroker { policy, .. }
+            | Self::SerialBroker { policy, .. } => Some(policy),
             Self::Preparation => None,
         }
     }
@@ -244,6 +252,26 @@ impl PreparedHostGuest {
         .await
     }
 
+    /// Launch only the explicitly held fixed serial preparation main. Derive
+    /// its bounded pool from this actual original root, send bootstrap once and
+    /// preserve the original causal clock. No execution/source grant is enabled;
+    /// failures retain the actual builder/child/channel pool through cleanup.
+    pub async fn launch_serial_broker(
+        self,
+        policy: HostGuestCallPolicy,
+        fixture_certificate: String,
+        deadline: Instant,
+    ) -> Result<HostGuestWorker, HostGuestProcessError> {
+        self.launch_selected(
+            GuestLaunch::SerialBroker {
+                policy,
+                certificate: fixture_certificate,
+            },
+            deadline,
+        )
+        .await
+    }
+
     async fn launch_selected(
         mut self,
         mode: GuestLaunch,
@@ -312,6 +340,32 @@ impl HostGuestWorker {
         if matches!(&self.mode, GuestLaunch::SourceBroker { .. }) {
             self.source_bridge.as_ref().ok_or_else(refused)?.check()?;
         }
+        if matches!(&self.mode, GuestLaunch::SerialBroker { .. }) {
+            match self.controller.as_ref() {
+                Some(ControlChannel::Serial(control)) => control.check_sources()?,
+                _ => return Err(refused()),
+            }
+        }
+        Ok(())
+    }
+
+    /// Consume only the untouched private pair after the new creator succeeds.
+    /// No child/builder has received either family yet; failure retains the pair.
+    fn replace_initial_channel(&mut self, replacement: ControlChannel) -> io::Result<()> {
+        if self.started
+            || self.launch_command.is_some()
+            || self.prepared().control.worker.is_none()
+            || !matches!(self.controller.as_ref(), Some(ControlChannel::Legacy(_)))
+        {
+            return Err(refused());
+        }
+        self.controller = Some(replacement);
+        self.prepared
+            .as_mut()
+            .ok_or_else(refused)?
+            .control
+            .worker
+            .take();
         Ok(())
     }
     fn channel(&self) -> io::Result<&ControlChannel> {
@@ -355,6 +409,10 @@ impl HostGuestWorker {
             | GuestLaunch::SourceBroker {
                 policy,
                 certificate,
+            }
+            | GuestLaunch::SerialBroker {
+                policy,
+                certificate,
             } => {
                 self.prepared().check_broker_policy(policy, certificate)?;
             }
@@ -362,6 +420,10 @@ impl HostGuestWorker {
         self.work = Some(GuestWork::create()?);
         if matches!(&self.mode, GuestLaunch::SourceBroker { .. }) {
             self.source_bridge = Some(GuestSourceBridge::create()?);
+        }
+        if matches!(&self.mode, GuestLaunch::SerialBroker { .. }) {
+            let channels = ControlChannel::serial(self.turn().scope().limits.dimensions().calls)?;
+            self.replace_initial_channel(channels)?;
         }
         self.prepared().check_startup_admission().await?;
         self.check_deadline()?;
@@ -385,23 +447,16 @@ impl HostGuestWorker {
         let remaining = maximum.saturating_sub(self.turn().elapsed());
         let configured = Duration::from_millis(self.prepared().config().lifetime_ms());
         self.clock.begin(started, configured, remaining)?;
-        if self.started
-            || self.prepared().control.worker.is_none()
-            || !matches!(self.controller.as_ref(), Some(ControlChannel::Legacy(_)))
-        {
+        if self.started || self.launch_command.is_some() {
             return Err(refused());
         }
         // Initial sockets have never been exposed or used. All fixed managed
         // modes select the original Node pipe creator before first handoff.
         // Failed creation retains the original pair/turn; no socket fallback.
-        let pipes = ControlChannel::pipes()?;
-        self.controller = Some(pipes);
-        self.prepared
-            .as_mut()
-            .ok_or_else(refused)?
-            .control
-            .worker
-            .take();
+        if !matches!(&self.mode, GuestLaunch::SerialBroker { .. }) {
+            let pipes = ControlChannel::pipes()?;
+            self.replace_initial_channel(pipes)?;
+        }
         let mut command = Command::new(path);
         command
             .args(["-I", "-B", "-S"])
@@ -468,6 +523,12 @@ impl HostGuestWorker {
             } => self
                 .prepared()
                 .broker_frame_with_lifetime(policy, certificate, millis)?,
+            GuestLaunch::SerialBroker {
+                policy,
+                certificate,
+            } => self
+                .prepared()
+                .serial_broker_frame_with_lifetime(policy, certificate, millis)?,
         };
         let stream = self.controller.as_mut().ok_or_else(refused)?;
         write_until(stream, &frame, self.clock.readiness_deadline())
@@ -501,6 +562,9 @@ impl HostGuestWorker {
                 GuestLaunch::Preparation => self.prepared().parse_readiness(&data)?,
                 GuestLaunch::Broker { .. } | GuestLaunch::SourceBroker { .. } => {
                     self.prepared().parse_broker_readiness(&data)?
+                }
+                GuestLaunch::SerialBroker { .. } => {
+                    self.prepared().parse_serial_broker_readiness(&data)?
                 }
             };
             self.check_work()?;
@@ -537,7 +601,9 @@ impl HostGuestWorker {
         self.close_channel();
         // Exclusive cleanup is only available after all original turn loans
         // and shared I/O references end. Now descriptors may actually close.
-        self.controller.take();
+        if !matches!(&self.mode, GuestLaunch::SerialBroker { .. }) {
+            self.controller.take();
+        }
         if let Some(prepared) = self.prepared.as_mut() {
             prepared.control.close_channel();
         }
@@ -579,6 +645,9 @@ impl HostGuestWorker {
         // endpoint belongs to its input owner; that loan must end before finish.
         // A wait error retains the original owner and any untransferred endpoint.
         self.launch_command.take();
+        // Serial producer pool and reader remain original through actual child
+        // cleanup. A lost wait returns above with this exact controller held.
+        self.controller.take();
         self.source_bridge.take();
         self.close_error
             .get_mut()

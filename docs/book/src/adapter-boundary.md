@@ -5723,6 +5723,63 @@ python3 -B scripts/project_env.py cargo test -p reasonbraid-node \
   -- --nocapture --test-threads=1
 ```
 
+R0955 adds the explicit original Node preparation-only launcher:
+
+```rust
+let launch = prepared.launch_serial_broker(
+    policy, "target/private/certificate.pem".into(), deadline,
+).await;
+```
+
+The held source must be the fixed serial entrypoint. The launcher derives
+capacity from its actual original root, creates the private pool, checks fresh
+original startup admission, and installs the actual fixed isolated builder with
+null stdout/stderr. Bootstrap is sent once before the causal guest-clock preface;
+the later preparation duration can only shorten the original Node work cut.
+Readiness receipt requires the exact protocol3 family and original scope.
+Zero capacity, a source-family mismatch or closed startup admission refuses
+before a child starts. No alternative script, descriptor or role map is accepted.
+
+A successful launch retains its original worker. A launch error's `into_parts()`
+returns the actual error and worker, including any installed builder or started
+child. The caller must retain that custody and finish the same owner. Cancel
+stops new I/O and closes only the writer under its syscall lock. Serial cleanup
+keeps the physical reader and unused producer pool through actual direct-child
+cleanup; a lost wait retains them with the error owner and is never retried.
+Standard FD drop supplies no native close-status or accounting receipt.
+
+This launcher enables preparation only. `grant_execution` and producer
+reservation still refuse the serial mode; it starts no source, VM or provider.
+Original per-slot contexts, known-source transition, Python execution loop and
+coherent Node control remain5.3–5.6. The operator route stays unselected.
+Native multi-call/VM/provider qualification and full gates remain after those
+features. A Ready payload or direct exit alone establishes no task outcome or
+budget release.
+
+The focused original-Node control uses root capacity2 and the real fixed main.
+Launch consumes its causal preface, while missing protected inputs refuse
+readiness and the exact child exits1 and is reaped. Source mismatch, zero
+capacity and closed admission start no child; closure retains its actual typed
+journal cause. Execution and producer reservation refuse, original scope/
+binding/deadline stay held, and no charge or root finalization is released.
+The five promoted transport controls also pass. These checks do not include
+positive qualified Ready, induced lost-wait recovery, VM/provider execution or
+two admitted calls; those remain in the post-feature qualification task.
+
+```bash
+python3 -B scripts/project_env.py cargo test -p reasonbraid-node \
+  --test worker_delivery \
+  original_serial_preparation_launch_retains_root_and_refuses_unqualified_inputs \
+  -- --nocapture --test-threads=1
+```
+
+The normal commit hook also caught a pinned formatter boundary: one successful
+rustfmt pass produced output that failed its own next check. A reduced input
+reproduces it. The local test now uses a separate cause binding and passes the
+final formatting check; the mandatory hook remains. The retained reproducer,
+limits and post-feature toolchain follow-up6.1 are in
+`docs/decisions/2026-10-28_pinned-rustfmt-success-needs-final-check.md`.
+
 ### Original-call opened-input publication
 
 The sender library exports the exact original staged call's eight source handles.

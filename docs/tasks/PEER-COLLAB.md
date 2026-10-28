@@ -21161,7 +21161,7 @@ silently promoted.
                                         warning absent before Node launch work.
                                       Owner: REASONBRAID-REPAIR-0953.
                                   - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.2`
-                                    Status: `active`
+                                    Status: `done`
                                     Goal: original Node fixed serial source and
                                       preparation-only launch, root-derived
                                       capacity/control/bootstrap/null stdio/causal
@@ -21184,13 +21184,24 @@ silently promoted.
                                         original Node data roundtrip/refusal,
                                         retained turn/charge and fixed source.
                                     - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.2.2`
-                                      Status: `pending`
+                                      Status: `done`
                                       Goal: actual original serial channel pool,
                                         fixed preparation-only launch/causal
                                         clock/Ready3, retained builder/Child and
                                         failures. Root-derived bounded capacity;
                                         execution/source work remains refused
                                         until per-slot/controller integration.
+                                      Activation: R0955 after clean1869685a;
+                                        actual process/start/cleanup, typed
+                                        transport/pool/shared I/O, clock/frame/
+                                        original admission, source/reservation
+                                        and fixed-main inputs reviewed. Keep
+                                        actual serial pool through direct child
+                                        cleanup, including failed/lost waits;
+                                        legacy routes retain existing behavior.
+                                        Focus original Node/fixed-main refusal,
+                                        capacity/source/admission boundaries and
+                                        conservative custody, no VM matrix.
                                   - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.3`
                                     Status: `pending`
                                     Goal: stable original Node per-slot proposal/
@@ -21229,6 +21240,20 @@ silently promoted.
                                     caps/cuts/fresh authority/full root and exact
                                     source/VM/pipe custody. Broad/full gates remain
                                     separate; no matrix between feature slices.
+                                  - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.1`
+                                    Status: `pending`
+                                    Goal: recheck the retained pinned-rustfmt
+                                      non-fixed-point input at post-feature
+                                      toolchain qualification and any proposed
+                                      toolchain update. Priority P2, repo-local
+                                      mitigation owned by R0955 now; no external
+                                      repository/toolchain write or upgrade.
+                                    Reproduce: canonical formatting-input card
+                                      records rustfmt1.9.0 first-pass exit0 but
+                                      own check1, second-pass check0, unchanged
+                                      third pass. Local short binding must pass
+                                      final mandatory formatting check. This
+                                      finding opens no feature pivot.
                             - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.3`
                               Status: `in_progress`
                               Goal: compose original staged publication/typed
@@ -26378,7 +26403,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.2.2` | `pending` | Actual original Node serial preparation-only launch/channel custody after strict source/preparation/Ready data |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.3` | `pending` | Freeze original Node per-slot offer/reservation/source contexts; split coherent owner/slot integration before code if needed |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -31675,3 +31700,75 @@ silently promoted.
   untracked brief/clean before next. Existing launch defaults/qualification/
   capability advertisement/SDK wire unchanged; no push/submodule/other-repo
   write. Cleanup next due2026-10-29T16:53:22Z; full gates after feature.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.2.2
+
+- Change record: 2026-10-28 | REASONBRAID-REPAIR-0955 | Launch fixed serial preparation from original Node custody
+- Behavior: Explicit original launch creates the private bounded pool from
+  actual root calls, checks fresh startup admission, installs fixed isolated
+  main/null stdio and once bootstrap, consumes causal clock then sends contained
+  preparation3. Original Ready receipt selects3 only. Reader/pool stay held
+  through actual direct Child cleanup, including retained lost-wait errors.
+- Limits: Preparation-only API; serial execution and producer admission still
+  refuse. No operator selection/advertisement or active multi-call route. Actual
+  original missing-input Child clock/refusal/cleanup observed, not qualified
+  positive Ready/VM/provider/two-call or induced lost-wait proof. Frozen slot/
+  source contexts5.3, actual known generation5.4, Python/Node control5.5/5.6,
+  post-feature native6/full gates remain. No native close-status from Drop.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — Read original process/start/finish/source/clock,
+  transport and private pool/sender/shared I/O, original frame/admission and
+  fixed main contracts. Actual original launcher had only fixed1/2 modes and
+  one publisher pair; test-built serial creator had no original root/Child.
+  Own5.2.2 before promotion/code; preserve execution refusal until later slices.
+- [x] **ROOT CAUSE** — Serial main needs its whole pool before quiescent startup
+  and original remaining-time send only after causal preface. Channel/pool must
+  remain the exact original owner through direct cleanup; a copied capacity or
+  lifecycle flag cannot substitute actual root, Child or known completion.
+- [x] **FIX** — Private typed Serial transport from actual creator, bounded I/O/
+  cancellation unchanged; pool checks inspect only still-held ends, no peer
+  liveness or numeric FD import. New explicit fixed launch derives root capacity
+  before fresh admission; only successful creator replaces untouched raw pair.
+  Actual builder installed before stdio transfer, null output roles and same
+  original clock. Ready3 only; errors retain builder/Child/pool and causes.
+  Serial writer cancellation precedes wait; reader/pool release only after
+  actual direct cleanup. Lost wait remains held/no retry. Legacy routes keep
+  pipe/raw behavior; source extraction remains test-only for this serial mode.
+- [x] **ADDRESSED** — python3 -B scripts/project_env.py cargo test -p
+  reasonbraid-node --test worker_delivery
+  original_serial_preparation_launch_retains_root_and_refuses_unqualified_inputs
+  -- --nocapture --test-threads=1 rc=0/check-2, one test/four cases0.25s after
+  39.17s compile. Actual original root capacity2 launches real fixed main,
+  consumes causal clock and sends preparation3; missing protected inputs refuse
+  Ready, execution/reservation refuse, exact Child exit1/reaped. Zero capacity,
+  wrong source family and closed fresh admission start no child. Original
+  scope/attempt/binding/deadline, conservative local/root charge remain; no
+  events/finalization. Closure downcasts to actual original HostBudgetError.
+- [x] **NO REGRESSION** — cargo test -p reasonbraid-node --lib
+  source_bridge::serial_bootstrap::tests:: -- --nocapture --test-threads=1
+  rc=0/check-3, five tests0.46s after24.96s compile, no warnings. Actual1/8
+  slots/control, fixed main clock/refusal, failed/once publication, bounded/
+  expired/changed-flag I/O and cancellation/writer-borrow/read/pool retention
+  pass. Initial check-1 expected PermissionDenied for closed journal admission;
+  actual Other preserves the typed cause by existing io::Error::other mapping.
+  Read exact journal/preparation implementation and correct only new assertion;
+  product unchanged. Full logs/actual receipts and failed fixture retained under
+  target/serial_original_launch_2026-10-28/ and target/worker-delivery-tests/.
+  No broad local/native matrix. Initial normal commit hook refused formatting
+  despite earlier cargo fmt exit0. Actual pinned rustfmt1.9.0 on isolated
+  full/reduced input produces format0/check1, then format0/check0 and unchanged
+  third pass/check0; this is a measured output boundary, not inferred internals.
+  Local assertion binding preserves the original cause comparison. Final cargo
+  fmt --all -- --check rc=0; selected original Node test rerun rc=0/check-4,
+  four cases0.24s after28.25s compile. git diff --check rc=0. Retained reproducer:
+  docs/decisions/2026-10-28_pinned-rustfmt-success-needs-final-check.md.
+  Priority P2 follow-up6.1 owns post-feature/toolchain requalification; no
+  external formatter/repository write or version change. Mandatory hook stays.
+- [x] **LOCKSTEP** — Close launch5.2.2 and parent5.2 only. Next freeze actual
+  Node per-slot offer/reservation/source contexts5.3; split coherent owner/slot
+  integration before code if needed. Plan/book distinguish original preparation
+  launch from active execution/provider qualification; MEMORY/index/frontier
+  align. Derive/build book, normal per-leaf commit, clear brief/untracked/clean
+  before next. No README/SDK wire/schema/macro/policy/default/opt-in change,
+  push/submodule/other-repo write. Cleanup due2026-10-29T16:53:22Z.

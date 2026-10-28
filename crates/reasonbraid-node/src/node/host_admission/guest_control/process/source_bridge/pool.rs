@@ -83,6 +83,7 @@ impl SerialPublishers {
 
     /// Move the original batch into its actual future bootstrap owner once.
     /// These are owned pairs, never caller-provided numeric descriptors/roles.
+    #[cfg(test)]
     pub(super) fn into_slots(self) -> Vec<GuestSourcePublisher> {
         self.slots
     }
@@ -97,6 +98,20 @@ impl SerialProducers {
         self.capacity
     }
 
+    /// Inspect only actual still-held ends, never peer liveness or moved slots.
+    pub(super) fn check(&self) -> io::Result<()> {
+        let slots = self.slots.lock().map_err(|_| refused())?;
+        if slots.len() != self.capacity() {
+            return Err(refused());
+        }
+        for slot in slots.iter().flatten() {
+            check_socket(&slot.input)?;
+            slot.check()?;
+        }
+        Ok(())
+    }
+
+    #[cfg(test)]
     pub(super) fn take_producer(&self, sequence: u64) -> io::Result<GuestSourceProducer> {
         let index = sequence
             .checked_sub(1)

@@ -37,7 +37,11 @@ impl SerialChannels {
         Ok(())
     }
 
-    pub(super) fn read_exact_until(&self, mut bytes: &mut [u8], cut: Instant) -> io::Result<()> {
+    pub(in crate::node::host_admission) fn read_exact_until(
+        &self,
+        mut bytes: &mut [u8],
+        cut: Instant,
+    ) -> io::Result<()> {
         if bytes.is_empty() || bytes.len() > MAX_BYTES + 1 {
             return Err(refused());
         }
@@ -58,7 +62,11 @@ impl SerialChannels {
         check_cut(cut)
     }
 
-    pub(super) fn write_all_until(&self, mut bytes: &[u8], cut: Instant) -> io::Result<()> {
+    pub(in crate::node::host_admission) fn write_all_until(
+        &self,
+        mut bytes: &[u8],
+        cut: Instant,
+    ) -> io::Result<()> {
         if bytes.is_empty() || bytes.len() > MAX_BYTES {
             return Err(refused());
         }
@@ -85,7 +93,7 @@ impl SerialChannels {
         check_cut(cut)
     }
 
-    pub(super) fn cancel(&self) -> io::Result<()> {
+    pub(in crate::node::host_admission) fn cancel(&self) -> io::Result<()> {
         self.open.store(false, Ordering::SeqCst);
         let stop = self.bootstrap.stop_write();
         let close = self

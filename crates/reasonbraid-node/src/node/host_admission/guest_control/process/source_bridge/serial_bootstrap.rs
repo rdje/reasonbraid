@@ -1,4 +1,4 @@
-//! Test-built fixed serial startup sender; no active route or spending authority.
+//! Original fixed serial startup sender; allocation grants no spending authority.
 use super::*;
 use crate::node::host_admission::data_control::{with_cleanup, PipeEnd};
 use pool::{SerialProducers, SerialPublishers, SerialSourcePool, MAX_SERIAL_SLOTS};
@@ -16,7 +16,7 @@ const MAX_RIGHTS: usize = 2 + 2 * MAX_SERIAL_SLOTS;
 
 /// Original allocation before a fixed broker builder exists. The later worker
 /// must retain its actual root/child and enforce all admission/sequence state.
-pub(super) struct SerialChannels {
+pub(in crate::node::host_admission) struct SerialChannels {
     reader: PipeEnd<PipeReader>,
     writer: Mutex<Option<PipeEnd<PipeWriter>>>,
     producers: SerialProducers,
@@ -48,7 +48,9 @@ fn remaining(cut: Instant) -> io::Result<Duration> {
 }
 
 impl SerialChannels {
-    pub(super) fn create(original_maximum: Option<u64>) -> io::Result<Self> {
+    pub(in crate::node::host_admission) fn create(
+        original_maximum: Option<u64>,
+    ) -> io::Result<Self> {
         if !cfg!(any(target_os = "macos", target_os = "linux")) {
             return Err(io::Error::from(io::ErrorKind::Unsupported));
         }
@@ -84,7 +86,16 @@ impl SerialChannels {
         })
     }
 
-    pub(super) fn take_stdin(&mut self) -> io::Result<Stdio> {
+    pub(in crate::node::host_admission) fn has_stdin(&self) -> bool {
+        self.bootstrap.child.is_some()
+    }
+
+    /// Original pool metadata only; even a fully held pool grants no next call.
+    pub(in crate::node::host_admission) fn check_sources(&self) -> io::Result<()> {
+        self.producers.check()
+    }
+
+    pub(in crate::node::host_admission) fn take_stdin(&mut self) -> io::Result<Stdio> {
         self.check_open()?;
         if self.bootstrap.attempted {
             return Err(refused());
@@ -97,7 +108,7 @@ impl SerialChannels {
             .ok_or_else(refused)
     }
 
-    pub(super) fn publish(&mut self, cut: Instant) -> io::Result<()> {
+    pub(in crate::node::host_admission) fn publish(&mut self, cut: Instant) -> io::Result<()> {
         if std::mem::replace(&mut self.bootstrap.attempted, true) {
             return Err(refused()); // Never signal or replay an earlier attempt.
         }

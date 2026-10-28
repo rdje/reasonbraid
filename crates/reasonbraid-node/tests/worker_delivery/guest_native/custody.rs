@@ -3,6 +3,50 @@ use super::*;
 use reasonbraid_node::{GuestSourceCall, HostBudgetError, HostGuestWorker};
 
 #[tokio::test]
+#[ignore = "actual original guest Ready/queued execution grant and protected-input churn before VM entry; native runtime required"]
+async fn bound_guest_native_execution_input_custody() {
+    let modes = [
+        "execution-custody-positive",
+        "execution-custody-runtime",
+        "execution-custody-provider",
+        "execution-custody-ca",
+        "execution-custody-mode",
+    ];
+    match std::env::var("REASONBRAID_SOURCE_CLOCK_CHILD") {
+        Ok(mode) if modes.contains(&mode.as_str()) => {
+            authority::execution(&mode).await;
+            let path = std::env::var("REASONBRAID_NATIVE_EXECUTION_INPUT_FACTS").unwrap();
+            let bytes = std::fs::read(path).unwrap();
+            assert!(bytes.len() <= 1024);
+            let facts: Value = serde_json::from_slice(&bytes).unwrap();
+            assert!(facts["checks"].as_u64().unwrap() > 0, "{mode}: {facts}");
+            assert_eq!(facts["observer_errors"], 0, "{mode}: {facts}");
+            if mode == "execution-custody-positive" {
+                assert_eq!(facts["live_refusals"], 0, "{mode}: {facts}");
+            } else {
+                assert!(
+                    facts["live_refusals"].as_u64().unwrap() >= 1,
+                    "{mode}: {facts}"
+                );
+                assert_eq!(facts["main_exit"], 1, "{mode}: {facts}");
+            }
+            println!("actual guest input observation {mode}: {facts}");
+        }
+        Err(_) => {
+            for mode in modes {
+                native_clock_arm(
+                    "custody::bound_guest_native_execution_input_custody",
+                    mode,
+                    false,
+                    ClockChild::Guest,
+                );
+            }
+        }
+        Ok(_) => panic!("fixed original execution input arm required"),
+    }
+}
+
+#[tokio::test]
 #[ignore = "actual original Ready source paused across admitted queued grant and protected input churn; native TLS calibration required"]
 async fn bound_guest_native_source_queued_input_custody() {
     let modes = [
@@ -210,24 +254,28 @@ pub(super) fn change_inputs(work: &Path, profile: &Path, mode: &str) {
             "input-custody-ca" => work.join("certificate.pem"),
             _ => panic!("fixed input mutation required"),
         };
-        let original = path.with_extension("original");
-        assert!(!original.try_exists().unwrap());
-        let bytes = std::fs::read(&path).unwrap();
-        std::fs::rename(&path, &original).unwrap();
-        let mut replacement = std::fs::OpenOptions::new()
-            .write(true)
-            .create_new(true)
-            .mode(0o600)
-            .open(&path)
-            .unwrap();
-        replacement.write_all(&bytes).unwrap();
-        assert_eq!(std::fs::read(&path).unwrap(), bytes);
-        use std::os::unix::fs::MetadataExt;
-        assert_ne!(
-            std::fs::metadata(original).unwrap().ino(),
-            replacement.metadata().unwrap().ino()
-        );
+        replace_input(&path);
     }
+}
+
+pub(super) fn replace_input(path: &Path) {
+    let original = path.with_extension("original");
+    assert!(!original.try_exists().unwrap());
+    let bytes = std::fs::read(path).unwrap();
+    std::fs::rename(path, &original).unwrap();
+    let mut replacement = std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .mode(0o600)
+        .open(path)
+        .unwrap();
+    replacement.write_all(&bytes).unwrap();
+    assert_eq!(std::fs::read(path).unwrap(), bytes);
+    use std::os::unix::fs::MetadataExt;
+    assert_ne!(
+        std::fs::metadata(original).unwrap().ino(),
+        replacement.metadata().unwrap().ino()
+    );
 }
 
 pub(super) async fn stop_refused_inputs(

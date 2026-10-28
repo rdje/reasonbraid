@@ -744,6 +744,12 @@ An operator-prepared private profile has this bounded shape (no credentials):
 Store it as a 0600 regular file in an owned private directory without an extended
 ACL. Assets and attempts must already exist on the repository volume with safe
 permissions; the tool preserves operator objects and refuses unsafe/missing state.
+The original profile file now stays open read-only and noninheritable through its
+consumer. Later metadata checks compare its held/named identity and version stamp,
+in addition to directory and asset custody. Replacing identical bytes, changing
+content/version or making that file non-private refuses; prepare a new original
+session after an operator configuration change. R0921 repairs a reproduced gap
+where only the parsed snapshot, directories and assets survived the initial read.
 For public dependency prequalification only:
 
 ```bash
@@ -4783,6 +4789,52 @@ selected macOS native proof with synthetic TLS/provider usage. It supplies no
 known outer goal, actual central issuer, Linux/full-suite, hard/tree guarantee
 or trusted adapter opt-in. Evidence: `docs/tasks/PEER-COLLAB.md`, R0920.
 
+### Original guest input checks before VM entry
+
+The selected original guest control pauses its exact child after Ready, lets
+Node publish a valid execution grant, changes protected inputs, then resumes
+that child. Equal-byte runtime-profile/provider-profile/CA replacement and unsafe
+runtime-profile permissions must still refuse before actual QEMU entry. Node's
+`execution_grant_published()` remains true: full local send is not VM consumption.
+
+The first native run found a real runtime-profile gap. Its replacement arm
+entered actual QEMU with no input-check refusal. `QualifiedProfile` had closed
+the runtime-profile file after parsing, and later checks covered only retained
+directories/assets. It now retains the original read-only file, binds its bounded
+read to a metadata stamp, and compares held/named file state at every existing
+profile check. ExitStack retains that FD through consumers and releases it on
+failure or normal cleanup. The original publisher pins, optional preparation
+cut, late metadata access and public receipt schema remain unchanged.
+
+The repaired selected control has a real QEMU positive through the same pause/
+grant path. Each changed-input arm produces a live guard refusal, exits before
+parent EOF with at least500ms left on the earlier conservative guest bound, and
+leaves no QEMU `-kernel` entry marker after exact original child wait. A test-owned
+public CLI wrapper records that marker before exec of the installed QEMU; the
+positive must produce exactly one marker and an actual observed VM. Sampled
+process absence alone supplies no no-entry proof.
+
+No forbidden gateway/provider connection, Call, provider hold/Dispatch or guest
+execution observation is created in refused arms. Original outer uncertainty and
+the full parent reservation remain, with no terminal event. Original guest/
+VM/helper cleanup is consumed. The positive stops after actual VM entry; it is
+not a completed VM/provider run. Its preparation CA is synthetic, so the earlier
+valid TLS source controls remain separate evidence.
+
+```bash
+python3 -B scripts/project_env.py cargo test -p reasonbraid-node --test worker_delivery -- \
+  --exact guest_native::custody::bound_guest_native_execution_input_custody --ignored --nocapture
+```
+
+Use the existing qualified repository-relative artifact selection. The focused
+file controls additionally reproduce then repair replacement, same-size version
+change and unsafe-mode acceptance, with held FD/noninheritance/closure checks.
+This completes only the selected protected-input lane: no hostile-host snapshot,
+hard/tree guarantee, known outer goal, actual central issuer, other-host/full-suite
+qualification or opt-in follows. Details:
+`docs/decisions/2026-10-28_original-runtime-profile-file-is-held-through-consumption.md`;
+evidence: `docs/tasks/PEER-COLLAB.md`, R0921.
+
 ### Remaining original native qualification
 
 The clock, IPC and positive source results above are focused supported-profile
@@ -4798,16 +4850,14 @@ or outer-result obligation. The table uses task suffixes under
 | Pre-grant stop and early VM cancellation | R0896 original pre-grant EOF; source-clock cancellation records Unused; R0909 cancels an actual early VM and observes it gone | Distinct from actual outstanding-POST cancellation below |
 | Coupled active VM/source cancellation after actual POST | R0911 original held-POST cancellation; R0915 extends original pending/interrupted cleanup with the same source wait/release and unknown/full-root behavior | Focused supported-profile proof; fresh-authority/source/cap work remains `.4.4.5.6.1–.3` |
 | Pending cleanup, interruption and group/wait uncertainty | R0912–R0914 preserve original cleanup causes; R0915 actual original QEMU/source with injected refusal/interruption, held descriptor pins and real cleanup before release | R0915 faults are injected; unsupported hostile-tree guarantees still refuse; broader qualification remains `.3.3.4` and later gates |
-| Fresh authority, protected input and configured request ceilings | R0916 original execution freshness; R0917 fresh provider refusal; R0918 work-custody refusal; R0919 pre-source input refusal; R0920 live queued-provider-grant input refusal with Dispatch→Unknown, calibrated TLS positives/full root | `.4.4.5.6.2.4` guest input/execution; `.5.6.3` policy/cap refusal; actual central/PG remains separate |
+| Fresh authority, protected input and configured request ceilings | R0916/R0917 fresh grants; R0918 work custody; R0919 pre-source refusal; R0920 live queued-provider refusal; R0921 fixes runtime-profile lifetime and qualifies original queued guest input refusal before VM, calibrated positives/full root | `.4.4.5.6.3` configured policy/cap refusal; actual central/PG remains separate |
 | Actual central/PG, killed-process/restart, broad caps, relocation and rollback | Scoped fixture/stub and journal-reopen evidence; monitored direct-process capability/refusal contracts | Later batch `.3.3.4.6–.10`, first-failure review `.3.3.4.3`, full local/API `.3.38.3` and remote `.3.38.4`; no broad pass is implied |
 
-The next original native slice checks protected inputs across original guest
-readiness/execution. Original opened leases
-and named guards must refuse forbidden work,
-retain actual child/call owners and conservative facts, and preserve full root.
-Configured request/output/call/model/endpoint ceilings follow separately.
+The next original native slices check configured request/output/call/model/
+endpoint ceilings. Original policy must refuse forbidden provider work, retain
+actual child/call owners and conservative facts, and preserve full root.
 
-Remaining native source safety slices `.4.4.5.6.2–.3`, the known legacy repair `.4.4.6` and
+Remaining native policy/cap slices `.4.4.5.6.3`, the known legacy repair `.4.4.6` and
 original outer proof precede trusted adapter opt-in. The existing broad parent
 `.3.3.4` now has explicit child owners for central/PG, real restart/replay,
 resource/profile refusal, relocated full writer and preserved rollback/custody.

@@ -11,6 +11,7 @@ import json
 import math
 import os
 import platform
+import stat
 import sys
 import time
 
@@ -143,11 +144,12 @@ class PinnedAsset:
 
 
 class QualifiedProfile:
-    """Immutable admitted profile snapshot and owned descriptors, not a VM lease."""
+    """Original protected profile/asset descriptors, not a VM or spending lease."""
 
     def __init__(self, profile_path, *, deadline=None, cancel=None):
         self.stack = ExitStack()
         self.closed = False
+        self.profile_fd = -1
         try:
             # Refuse unsupported hosts before reading even an operator profile.
             if not supported_host():
@@ -159,13 +161,24 @@ class QualifiedProfile:
                 raise store.Refused("protected profile directory required")
             self.root = self.stack.enter_context(store.Directory.root())
             profile_directory = self.stack.enter_context(self.root.walk(parent, private=True))
-            data = profile_directory.read_file(filename, maximum=MAX_PROFILE_BYTES)
+            self.profile_directory, self.profile_name = profile_directory, filename
+            self.profile_fd = os.open(filename, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW
+                                      | os.O_CLOEXEC, dir_fd=profile_directory.fd)
+            self.stack.callback(self._close_profile)
+            before = store.validate(self.profile_fd, profile_directory.device,
+                                    directory=False, private=True)
+            if not 1 <= before.st_size <= MAX_PROFILE_BYTES:
+                raise store.Refused('bounded private runtime profile required')
+            self.profile_stamp = metadata_stamp(before)
+            data = os.pread(self.profile_fd, MAX_PROFILE_BYTES+1, 0)
+            if len(data) != before.st_size:
+                raise store.Refused('runtime profile extent changed')
             _preparation_guard(deadline, cancel)
+            self._check_profile()
             value = strict_profile(data)
             self.assets_directory = self.stack.enter_context(
                 self.root.walk(value["assets"], private=True))
             self.attempts = self.stack.enter_context(self.root.walk(value["attempts"], private=True))
-            self.profile_directory = profile_directory
             self.assets = {name: self.stack.enter_context(PinnedAsset(
                                self.assets_directory, name, pin, deadline=deadline, cancel=cancel))
                            for name, pin in ASSETS.items()}
@@ -181,8 +194,24 @@ class QualifiedProfile:
         for directory in (self.profile_directory, self.assets_directory, self.attempts):
             if not directory.still_named_by(self.root):
                 raise store.Refused("runtime directory name changed")
+        self._check_profile()
         for asset in self.assets.values():
             asset.check()
+
+    def _check_profile(self):
+        held = store.validate(self.profile_fd, self.profile_directory.device,
+                              directory=False, private=True)
+        named = os.stat(self.profile_name, dir_fd=self.profile_directory.fd,
+                        follow_symlinks=False)
+        if (metadata_stamp(held) != self.profile_stamp
+                or metadata_stamp(named) != self.profile_stamp
+                or not stat.S_ISREG(named.st_mode)):
+            raise store.Refused('held/named runtime profile changed')
+
+    def _close_profile(self):
+        fd, self.profile_fd = self.profile_fd, -1
+        if fd >= 0:
+            os.close(fd)
 
     def receipt(self):
         self.check()

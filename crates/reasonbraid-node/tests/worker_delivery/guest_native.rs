@@ -553,6 +553,12 @@ fn native_clock_arm(name: &str, mode: &str, delayed: bool, child: ClockChild) {
             quote(python.trim()),
             quote(&relative(&root, &wrapper.join("pending-facts.json"))),
         )
+    } else if mode.starts_with("execution-custody-") {
+        format!(
+            "exec {} -I -B -S \"$task_root\"/scripts/tests/guest_execution_input_observer.py {} \"$@\"\n",
+            quote(python.trim()),
+            quote(&relative(&root, &wrapper.join("execution-input-facts.json"))),
+        )
     } else {
         String::new()
     };
@@ -584,7 +590,8 @@ fn native_clock_arm(name: &str, mode: &str, delayed: bool, child: ClockChild) {
     );
     std::fs::write(&interpreter, script).unwrap();
     std::fs::set_permissions(&interpreter, std::fs::Permissions::from_mode(0o700)).unwrap();
-    let execution_authority = mode.starts_with("execution-authority-");
+    let execution_authority =
+        mode.starts_with("execution-authority-") || mode.starts_with("execution-custody-");
     if execution_authority {
         let qemu = std::process::Command::new(python.trim())
             .args([
@@ -653,6 +660,12 @@ fn native_clock_arm(name: &str, mode: &str, delayed: bool, child: ClockChild) {
         command.env(
             "REASONBRAID_NATIVE_VM_MARKER",
             relative(&root, &wrapper.join("vm-starts")),
+        );
+    }
+    if mode.starts_with("execution-custody-") {
+        command.env(
+            "REASONBRAID_NATIVE_EXECUTION_INPUT_FACTS",
+            relative(&root, &wrapper.join("execution-input-facts.json")),
         );
     }
     let status = command.status().unwrap();

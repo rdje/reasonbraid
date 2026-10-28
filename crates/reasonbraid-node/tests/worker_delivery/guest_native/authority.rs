@@ -170,13 +170,22 @@ async fn bound_guest_native_execution_authority() {
     }
 }
 
-async fn execution(mode: &str) {
-    let positive = mode == "execution-authority-positive";
+pub(super) async fn execution(mode: &str) {
+    let input_custody = mode.starts_with("execution-custody-");
+    let positive = matches!(
+        mode,
+        "execution-authority-positive" | "execution-custody-positive"
+    );
     assert!(
         positive
             || matches!(
                 mode,
-                "execution-authority-closed" | "execution-authority-revoked"
+                "execution-authority-closed"
+                    | "execution-authority-revoked"
+                    | "execution-custody-runtime"
+                    | "execution-custody-provider"
+                    | "execution-custody-ca"
+                    | "execution-custody-mode"
             )
     );
     let stub = StubControlPlane::start().await;
@@ -220,6 +229,9 @@ async fn execution(mode: &str) {
         2000,
     )
     .unwrap();
+    // This earlier sample is conservative relative to the private launch cut;
+    // it supplies no renewed time or worker authority.
+    let guest_cut = Instant::now() + Duration::from_millis(config.lifetime_ms());
     let worker = turn
         .prepare_guest_control()
         .unwrap()
@@ -250,6 +262,7 @@ async fn execution(mode: &str) {
     );
     let pid = original_clock_child_pid(&root);
     assert!(guest_vm_children(pid).is_empty());
+    let paused = input_custody.then(|| PausedChild::stop_pid(pid));
     if mode == "execution-authority-closed" {
         node.journal()
             .close_host_budget_scope(&original.scope_id, Utc::now())
@@ -262,7 +275,7 @@ async fn execution(mode: &str) {
             .unwrap();
     }
     let result = worker.grant_execution().await;
-    let refused = if positive {
+    let refused = if positive || input_custody {
         result.unwrap();
         None
     } else {
@@ -280,11 +293,54 @@ async fn execution(mode: &str) {
         Some(error)
     };
     assert!(worker.execution_grant_attempted());
-    assert_eq!(worker.execution_grant_published(), positive);
-    let observed = observe_guest_vm(pid, Instant::now() + Duration::from_secs(6));
+    assert_eq!(
+        worker.execution_grant_published(),
+        positive || input_custody
+    );
+    if input_custody && !positive {
+        match mode {
+            "execution-custody-runtime" => custody::replace_input(&fixture.join("runtime.json")),
+            "execution-custody-provider" => custody::replace_input(&fixture.join("provider.json")),
+            "execution-custody-ca" => {
+                custody::replace_input(&fixture.join("attempts/worker/certificate.pem"))
+            }
+            "execution-custody-mode" => std::fs::set_permissions(
+                fixture.join("runtime.json"),
+                std::fs::Permissions::from_mode(0o644),
+            )
+            .unwrap(),
+            _ => unreachable!("fixed execution input mutation checked"),
+        }
+    }
+    drop(paused); // resume exact original guest before any original wait
+    let observed = observe_guest_vm(
+        pid,
+        if input_custody && !positive {
+            guest_cut
+        } else {
+            Instant::now() + Duration::from_secs(6)
+        },
+    );
+    if input_custody && !positive {
+        assert!(
+            Instant::now() + Duration::from_millis(500) < guest_cut,
+            "guest input refusal must precede conservative original cut by500ms"
+        );
+        let uncertainty = worker
+            .prepare_uncertainty(
+                "protected guest input changed after queued execution grant; outer work unresolved"
+                    .into(),
+            )
+            .unwrap();
+        uncertainty.record().await.unwrap();
+        drop(uncertainty);
+    }
     worker.cancel_guest();
     let stopped = worker.finish().unwrap();
     assert!(stopped.exit_status().is_some());
+    if input_custody && !positive {
+        assert_eq!(stopped.exit_status().unwrap().code(), Some(1));
+    }
     assert!(stopped.broker_call().is_none());
     assert!(stopped.execution_observation().is_none());
     let active = stopped.into_turn();
@@ -330,7 +386,7 @@ async fn execution(mode: &str) {
             "original-vm-entry\n"
         );
     } else {
-        assert!(refused.is_some());
+        assert_eq!(refused.is_some(), !input_custody);
         assert!(observed.is_empty(), "fresh refusal permits no actual VM");
         assert!(
             !marker.try_exists().unwrap(),
@@ -342,5 +398,5 @@ async fn execution(mode: &str) {
             std::io::ErrorKind::WouldBlock
         );
     }
-    println!("original execution authority {mode}: actual Ready, one fresh original grant, permitted VM={positive}, denied marker/VM/provider work zero, exact original guest wait and full root/no new call or terminal retained; local journal scope only");
+    println!("original execution boundary {mode}: actual Ready, grant published={}, permitted VM={positive}, denied marker/VM/provider work zero, exact original guest wait and full root/no new call or terminal retained; local owned journal only", positive || input_custody);
 }

@@ -54,13 +54,17 @@ class RuntimeProfileControls(unittest.TestCase):
                 self.assertEqual(receipt["provider_requests"], 0)
                 self.assertEqual([a["sha256"] for a in receipt["assets"]],
                                  [EXPECTED[name][1] for name in CONTENTS])
-                descriptors = [profile.root.fd, profile.attempts.fd,
+                descriptors = [profile.root.fd, profile.attempts.fd, profile.profile_fd,
                                *[a.fd for a in profile.assets.values()]]
+                self.assertFalse(os.get_inheritable(profile.profile_fd))
+                self.assertEqual(os.pread(profile.profile_fd, runtime.MAX_PROFILE_BYTES, 0),
+                                 (path/'config/profile.json').read_bytes())
                 for name, asset in profile.assets.items():
                     self.assertEqual(os.read(asset.fd, 65536), CONTENTS[name])
             for fd in descriptors:
                 with self.assertRaises(OSError):
                     os.fstat(fd)
+            self.assertEqual(profile.profile_fd, -1)
             with self.assertRaises(store.Refused):
                 profile.receipt()
             self.assertEqual(list((path / "attempts").iterdir()), [])
@@ -150,6 +154,28 @@ class RuntimeProfileControls(unittest.TestCase):
                 (path / "assets/first.bin").write_bytes(b"changed")
                 with self.assertRaisesRegex(store.Refused, "changed after"):
                     profile.check()
+
+    def test_profile_replacement_content_and_permissions_refuse_after_admission(self):
+        for change in ('replacement', 'content', 'mode'):
+            with self.subTest(change=change), fixture() as (path, _):
+                with runtime.QualifiedProfile('config/profile.json') as profile:
+                    profile.check()
+                    named = path/'config/profile.json'
+                    if change == 'replacement':
+                        original = path/'config/original.json'
+                        named.rename(original)
+                        named.write_bytes(original.read_bytes())
+                        named.chmod(0o600)
+                        self.assertEqual(named.read_bytes(), original.read_bytes())
+                        self.assertNotEqual(named.stat().st_ino, original.stat().st_ino)
+                    elif change == 'content':
+                        raw = json.dumps({**VALUE, 'version': 2}).encode()
+                        self.assertEqual(len(raw), named.stat().st_size)
+                        named.write_bytes(raw)
+                    else:
+                        named.chmod(0o644)
+                    with self.assertRaises((store.Refused, OSError)):
+                        profile.check()
 
     def test_file_mutation_during_hash_is_refused(self):
         with fixture() as (path, _):

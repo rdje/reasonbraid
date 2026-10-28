@@ -24011,7 +24011,7 @@ silently promoted.
                           scoped fresh-authority parent6.1 only; protected inputs/
                           caps and actual central/PG issuer remain separate.
                     - ID: `PEER-COLLAB.4.3.2.2.2.4.4.5.6.2`
-                      Status: `active`
+                      Status: `done`
                       Goal: protected profile/body/CA/work replacement/permission/
                         version churn across original readiness/grant boundaries.
                       Acceptance: original opened leases and named guards refuse
@@ -24125,10 +24125,71 @@ silently promoted.
                           Dispatch→OutcomeUnknown and full Root retained. Counters
                           remain1 after actual Ready, not zero-key-read proof.
                       - ID: `PEER-COLLAB.4.3.2.2.2.4.4.5.6.2.4`
-                        Status: `pending`
+                        Status: `done`
                         Goal: original guest Ready-to-execution checks runtime/
                           provider/CA protected custody before actual VM entry;
                           published execution bytes alone do not prove VM work.
+                        Activation: cleanc46d3dc0/R0920; actual Node execution
+                          writer, original guest run_execution, parent take/check,
+                          GuestBrokerInputs and GuestSession metadata-before-VM,
+                          native QEMU marker positive and book reviewed. R0921
+                          owns original queued execution grant with protected
+                          runtime/profile/CA input churn, no provider grant.
+                        Plan before code: original Ready → exact guest pause →
+                          Node publishes one valid execution grant with intact
+                          sources → mutate owned runtime/provider/CA input → resume.
+                          Selected equal-byte runtime/provider/CA replacement and
+                          unsafe runtime-profile mode, plus same-pause positive.
+                          Original child must refuse live and exit before parent
+                          EOF/earlier conservative guest cut with500ms headroom;
+                          calibrated public QEMU -kernel marker stays absent after
+                          exact original wait, provider/gateway untouched. Require
+                          original published=true yet no Call/VM/observation, outer
+                          uncertainty/full Root and no new holds/terminal. Test-only
+                          check observer counts original results, no replacement
+                          receipt/source/clock or production env widening. Positive
+                          observes real QEMU/one marker; synthetic preparation CA,
+                          no TLS/provider completion claim from this guest-only leg.
+                        P1 defect owned/fix now: native-1 rc=101, unchanged
+                          positive sees actual QEMU/one marker, then identical-byte
+                          runtime-profile replacement also reaches QEMU/one marker.
+                          Guest observer checks12/refusals0/live0 proves its current
+                          checks did not reject replacement; actual original child/
+                          VM cleanup completed before assertion. Root cause tool
+                          read: QualifiedProfile reads profile via Directory.read_file
+                          then closes its file FD, retains only directories/assets;
+                          check() never rechecks profile file identity/content/mode.
+                          Provider profile already retains/rechecks its original
+                          file. Historical asset-snapshot scope did not implement
+                          the current prepared-session profile-lifetime requirement.
+                          Impact: after-ready runtime-profile replacement/version/
+                          permission churn can survive into original VM entry.
+                          Repair here before later qualification: hold original
+                          read-only private profile FD, bind initial bounded bytes
+                          to its stamp, recheck held/named file at each existing
+                          profile check and retain FD through consumer cleanup.
+                          Add small actual-file changed-name/content/mode regression
+                          controls and consume selected original native arms again.
+                          Native first log/facts/marker retained under
+                          target/native_guest_execution_inputs_2026-10-28/native-1/
+                          and its retained native-clock/worker-delivery fixtures.
+                        Relevant history audited in full for this module:
+                          724b2a72/R0683 introduced read-and-close operator snapshot
+                          with held assets; fc42d63d/R0684 factored host predicate;
+                          e948cae1/R0824 added cooperative preparation guards around
+                          the same closed profile read; 1cfc80c9/R0857 only changed
+                          PinnedAsset close custody. None added a live profile-file
+                          lease. Preserve historical asset-only qualification, add
+                          current prepared-session file lifetime explicitly.
+                        Completion: R0921 profile-baseline-1 rc=1 (three native-file
+                          mutation subcases ignored), profile-fixed-1 rc=0 (8 tests),
+                          native-2 rc=0 original positive/four denied execution arms.
+                          Reproduced P1 fixed here: profile file stays read-only/
+                          noninheritable and held/named through consumer cleanup;
+                          actual replacement/mode now live-refuse before QEMU entry,
+                          Node published grant retained/outer unknown/full Root.
+                          Protected-input parent6.2 closes only these four scoped
+                          children. Actual caps6.3 and broader batch stay pending.
                     - ID: `PEER-COLLAB.4.3.2.2.2.4.4.5.6.3`
                       Status: `pending`
                       Goal: actual configured request/output/call ceilings and
@@ -25116,7 +25177,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.5.6.2.4` | `pending` | Qualify original protected guest inputs across readiness and execution-grant consumption |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.5.6.3` | `pending` | Qualify actual configured request/output/call/model/endpoint refusal before provider work |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -28215,3 +28276,73 @@ silently promoted.
   rather than Unused; task/index/MEMORY aligned. README objective/layout/commands
   and macro LIVE_STATUS unchanged. Derived review/book build and normal doctrine
   hooks consumed before commit; clear brief/verify clean before next leaf. No push.
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.4.5.6.2.4
+
+- Change record: 2026-10-28 | REASONBRAID-REPAIR-0921 | Hold the original runtime profile file and qualify queued guest input refusal before VM entry
+- Behavior: Fix reproduced runtime-profile lifetime gap: QualifiedProfile now
+  retains its original read-only/noninheritable private profile FD, binds bounded
+  parsed bytes to its original stamp and rechecks held/named regular-file state
+  through consumer lifetime. Original guest queued execution grant plus runtime/
+  provider/CA equal-byte replacement or unsafe runtime mode now live-refuses
+  before QEMU entry. Node's published grant remains published; original child/
+  VM cleanup, outer uncertainty/full parent and empty Call/terminal state remain.
+- Limits: Selected supported macOS native profile, existing qualified artifacts
+  and test-only scheduling/live-check/public QEMU entry observations. Positive
+  observes actual VM then cancels, not completed guest/provider work; preparation
+  CA synthetic, no TLS qualification from this leg. No adversarial-host snapshot,
+  hard/tree/hostile-descendant, actual central issuer, known outer goal, Linux/
+  full CI/API/remote or trusted opt-in. Pins/schema/env/stdio and original guest5s
+  unchanged; metadata checks after expiry grant no renewed work or receipt.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — native-1 cargo test -p reasonbraid-node --test
+  worker_delivery -- --exact guest_native::custody::bound_guest_native_execution_input_custody
+  --ignored --nocapture rc=101: positive2.02s sees actual QEMU/one marker; runtime
+  identical-byte replacement1.84s also reaches actual QEMU/one marker, failing
+  no-entry assertion after exact cleanup. Observer checks12/refusals0 confirms
+  guard gap. profile-baseline-1 unittest rc=1: Ran 8 tests in0.043s, FAILED
+  (failures=3), replacement/same-size version/mode all ignored. Original failed
+  logs/actual receipts/facts/marker retained under
+  target/native_guest_execution_inputs_2026-10-28/ and retained native fixtures.
+- [x] **ROOT CAUSE** — read original guard, store, guest session/parent/worker
+  and canonical records before fixing. Full module history audit: 724b2a72/R0683
+  read-and-closed operator profile but held assets; fc42d63d/R0684 host predicate;
+  e948cae1/R0824 cooperative guards around closed read; 1cfc80c9/R0857 only asset
+  close custody. No retained runtime-profile file or later held/named check.
+  Historical asset-snapshot admission never proved current prepared-session
+  file lifetime. Provider profile's existing held-file guard already differs.
+- [x] **FIX** — retain original profile FD opened readonly/no-follow/nonblock/
+  CLOEXEC, validate original private type/owner/volume/ACL/link/extent, finite
+  pread and original before/read/current stamps. Existing check() now validates
+  held/named profile plus original directories/assets. Original ExitStack owns
+  FD through consumer cleanup; relinquish field before close, no numeric retry.
+  Add actual small-file regressions and selected original paused guest/valid
+  queued grant, runtime/provider/CA/mode churn, bounded live-check observer and
+  calibrated public QEMU marker. Retain Node published=true and original outer
+  uncertainty/full Root; no new grant/cut/config factory or namespace repair.
+- [x] **ADDRESSED** — profile-fixed-1 python3 -B -m unittest discover -s
+  scripts/tests -p test_harness_runtime_profile.py rc=0: Ran 8 tests in0.040s, OK,
+  including all three red mutation subcases and actual FD/noninheritance/closure.
+  native-2 cargo test -p reasonbraid-node --test worker_delivery -- --exact
+  guest_native::custody::bound_guest_native_execution_input_custody --ignored
+  --nocapture rc=0: test result: ok. 1 passed, parent11.17s; runtime2.11/provider
+  2.06/CA1.95/mode2.06s each original published grant, live refusal1/observer
+  errors0/main exit1, no QEMU marker/VM/gateway/provider/Call/observation, exact
+  original wait and full Root/unknown/no terminal. Child exits before parent EOF
+  with500ms conservative original-cut headroom. Actual command/result/full logs:
+  target/native_guest_execution_inputs_2026-10-28/profile-fixed-1/ and native-2/.
+- [x] **NO REGRESSION** — same native-2 cargo test rc=0 includes same-pause
+  positive2.71s: actual QEMU observed/one original -kernel marker, zero live input
+  refusals/observer errors, explicit cancellation and exact guest/VM cleanup,
+  original binding/holds/full parent/no terminal unchanged. Positive's exit1 is
+  canceled VM lifecycle, not completion. Native-2 build0.92s/no warnings; prior
+  native-1 compile27.08s. cargo fmt --all rc=0 and git diff --check rc=0. Mandatory
+  affected Python controls remain normal/fresh; no broad manual CI between slices.
+- [x] **LOCKSTEP** — close only guest input2.4 and scoped protected-input6.2
+  children, native5/6 remain active at configured policy/caps6.3. Current book
+  corrects runtime-file lifetime and separates published grant/actual VM/provider
+  from outcome. New canonical runtime-file lease record/index and historical
+  asset-only record cross-link preserve exact prior scope; task/index/MEMORY
+  aligned. README objective/layout/commands and macro LIVE_STATUS unchanged.
+  Derived review/book build/normal hooks consumed before commit; clear brief/
+  verify clean before next leaf. Original first failure preserved; no push.

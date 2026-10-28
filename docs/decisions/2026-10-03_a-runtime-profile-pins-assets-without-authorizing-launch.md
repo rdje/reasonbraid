@@ -41,6 +41,12 @@ inside the required private asset directory; a writable asset is refused.
 
 ## Held publisher assets
 
+Current prepared-session extension: R0921 now also retains and rechecks the
+original runtime-profile file itself. The original result below qualified
+read-and-close operator snapshot admission and held assets; it did not prove
+profile-file lifetime after guest preparation. See
+`docs/decisions/2026-10-28_original-runtime-profile-file-is-held-through-consumption.md`.
+
 `scripts/harness_guest_assets.py` carries the one immutable publisher pin set,
 shared by the original boot/channel probes and the new profile. Exact public
 Alpine 3.24.2 ISO/minirootfs and Linux Codex 0.160.0 binary-distribution sizes

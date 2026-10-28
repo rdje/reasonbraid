@@ -3638,10 +3638,15 @@ intact. A read-only broker never writes diagnostics to its reply slot.
 An isolated actual source control sends the exact admitted body after adopted
 source cleanup through real stdio2, with length/hash checked and Node counts kept
 separate. Native paired-transfer and selected actual Node controls pass; fixed CLI
-alias/family/missing-profile controls use the real pipe roles. Issuer/runtime/
-engine evidence in source success remains simulated. No original positive Node/
-VM, inherited-descriptor or full lifecycle qualification follows. The FIFO writer,
-VM coordinator and explicit source-broker entrypoint are described below.
+alias/family/missing-profile controls use the real pipe roles. Those component
+controls use simulated issuer/runtime/engine evidence. R0939 separately qualifies
+the actual original Node/VM/Call/source/TLS response path and direct cleanup on
+the supported profile. Its broker reader parses the bounded body then requires
+EOF before returning; retained writer copies would block that receipt. Fresh
+fixed-role controls preserve masks, original stdio ownership and ambiguous-close/
+fd-reuse causes. EOF supplies no guest-consumption, usage or outer-result proof.
+Successful serial-call integration and broader gates remain separate. The FIFO
+writer, VM coordinator and explicit source-broker entrypoint are described below.
 Details: `docs/decisions/2026-10-27_original-fixed-reply-pipe-role-transfer.md`.
 
 ### Bounded reply for the original Call
@@ -5244,17 +5249,18 @@ or outer-result obligation. The table uses task suffixes under
 | Original startup and queued grants keep their cuts | Actual source/provider clock R0898, guest/VM clock R0909 and managed legacy fixture clock R0927; positive and late controls, original root retained | Focused pass on selected macOS profile; other hosts/full verification remain separate |
 | Source-family exec, startup rights, active control and reply | Actual inheritance refusals/valid source exchange plus local malformed/full-table ownership controls, R0900–R0907 | Managed legacy routing/clock R0927 and selected managed faults R0928 pass; R0936 closes retained raw/native6.4 and legacy6 in the supported scope; other-host/full gates remain |
 | Original public raw Node and shared Python receivers/mains | R0934/R0936 original FD/prepare/Ready byte/rights/exec/peer-exit collection; R0935 current four Python consumers and exact bytes/cuts/pending ownership; R0936 all three actual old raw mains, preparation/EOF/active-rights | Selected supported-profile native qualification complete; outer known/unknown proof and broader verification remain before opt-in |
-| Original successful VM/Call/source/TLS and completion after source exit | R0897/R0905 exchange, R0908 exited-source collection; R0937 native direct/late-known host TLS-POST fixture goal; R0938 actual unknown-inner refuses settlement after physical cleanup | Selected original outer fixture proof complete; successful serial integration and broader gates remain. Fixture proof does not validate generic agent goals or use console/lifecycle data as outcome authority |
+| Original successful VM/Call/source/TLS and completion after source exit | R0897/R0905 exchange, R0908 exited-source collection; R0937 native direct/late-known host TLS-POST fixture goal; R0938 unknown-inner refuses settlement; R0939 actual original pipe binding/body/EOF/teardown | Selected original execution/reply and outer fixture proof complete; successful serial integration and broader gates remain. Fixture proof does not validate generic agent goals or use console/lifecycle data as outcome authority |
 | Pre-grant stop and early VM cancellation | R0896 original pre-grant EOF; source-clock cancellation records Unused; R0909 cancels an actual early VM and observes it gone | Distinct from actual outstanding-POST cancellation below |
 | Coupled active VM/source cancellation after actual POST | R0911 original held-POST cancellation; R0915 extends original pending/interrupted cleanup with the same source wait/release and unknown/full-root behavior | Focused supported-profile proof; fresh-authority/source/cap work remains `.4.4.5.6.1–.3` |
 | Pending cleanup, interruption and group/wait uncertainty | R0912–R0914 preserve original cleanup causes; R0915 actual original QEMU/source with injected refusal/interruption, held descriptor pins and real cleanup before release | R0915 faults are injected; unsupported hostile-tree guarantees still refuse; broader qualification remains `.3.3.4` and later gates |
 | Fresh authority, protected input and configured request ceilings | R0916/R0917 fresh grants; R0918/R0919 work/preparation; R0920 queued provider input refusal; R0921 runtime-profile repair/queued guest refusal; R0922/R0923 caps/model/endpoint; R0924 actual one-call exhaustion, calibrated positives/full root | Scoped source-family native5 complete; actual central/PG and broader verification remain separate |
 | Actual central/PG, killed-process/restart, broad caps, relocation and rollback | Scoped fixture/stub and journal-reopen evidence; monitored direct-process capability/refusal contracts | Later batch `.3.3.4.6–.10`, first-failure review `.3.3.4.3`, full local/API `.3.38.3` and remote `.3.38.4`; no broad pass is implied |
 
-The next lane reconciles original broker/source reply-pipe qualification through
-the actual native flow, before successful serial-call integration. Selected
-native outer proof is scoped to the trusted host fixture goal; source, managed
-or raw lifecycle data does not choose an outer outcome or qualify other hosts.
+The next lane implements successful serial-slot advancement through original
+admitted source/response ownership. Original execution/reply and selected native
+prerequisites are complete; a notice label alone may not advance a successful
+slot. Native outer proof is scoped to the trusted host fixture goal; source,
+managed or raw lifecycle data does not choose an outer outcome or qualify other hosts.
 
 The legacy repair `.4.4.6` is complete within the selected supported scope;
 selected original outer fixture proof now passes too. Successful serial-call

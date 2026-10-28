@@ -10,7 +10,8 @@ answers:
 Owner: PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3.2.2.2; REASONBRAID-REPAIR-0886.
 Parent9a7252cd. Coherent original Node endpoint transfer, matching fixed Python
 mains and source pipe backend; no socket body reader, broker receipt or VM route.
-Original positive Node/source/VM qualification remains4.4, never private spoofing.
+Original positive Node/source/VM qualification was deferred to4.4 at landing,
+never private spoofing. R0939 closes deferred binding/teardown3.3.2 below.
 
 GuestSourceBridge moves original source socket and pipe reader together into
 fixed broker stdout1/stderr2. The original writer moves with its source socket
@@ -85,6 +86,17 @@ Scoped original endpoint/stdio/cleanup/pipe facts promoted, no extra general
 policy. Canonical+INDEX/book/core live docs/tree/frontier/index/pointer sync.
 README objective/layout/commands, public product wire/SDK/schema/macros stable.
 Full CI/fresh API38.3/remote38.4 remain later.
+
+Current selected qualification: R0939 reconsumes the actual original Node/VM/
+Call/eight-right source/TLS/body/FIFO/observation/direct-wait/source-fact path.
+The broker's actual original reply reader requires bounded body then EOF before
+it returns; retained source writer copies would block that receipt. Separate
+fresh fixed-stdio role controls cover ownership, access/flags, adoption failures
+and released-close/fd-reuse custody. This qualifies supported-profile fixed
+binding/teardown, not guest consumption, hostile descendants, usage or outcome
+from EOF. R0937–R0938 own separate original outer fixture proof. Successful serial
+advancement, other hosts and central/broad/full/API/remote remain separate.
+Commands/receipts/limits live once in R0939's task record.
 
 Director2026-10-27 explicitly approved workflow streamlining while retaining high
 quality: single durable change record, generated book/status projections, affected/

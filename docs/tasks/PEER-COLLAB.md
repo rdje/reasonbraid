@@ -22329,7 +22329,7 @@ silently promoted.
                               constructor. Independent TLS handler/thread and
                               exact source/guest/QEMU cleanup remain required.
                   - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4`
-                    Status: `in progress`
+                    Status: `done`
                     Goal: original guest execution grant/broker response and
                       outer lifecycle join using host-only observations before
                       trusted turn settlement; no raw console outcome/usage.
@@ -22429,7 +22429,7 @@ silently promoted.
                         full CI/fresh API38.3/remote38.4 later, no opt-in.
                       Completion: REASONBRAID-REPAIR-0878; exact commit via Git.
                     - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3`
-                      Status: `in progress`
+                      Status: `done`
                       Goal: original protected source response delivery to exact
                         Call and inference channel, bounded validated bytes only;
                         retain original source/cleanup causes, no console outcome.
@@ -22479,7 +22479,7 @@ silently promoted.
                           clock/full CI/fresh API38.3/remote38.4 later, no opt-in.
                         Completion: REASONBRAID-REPAIR-0879; exact commit via Git.
                       - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2`
-                        Status: `in progress`
+                        Status: `done`
                         Goal: original fixed source response publication and
                           bounded exact-Call broker receipt over retained bridge;
                           preserve all failure drains/cleanup causes, keep key
@@ -22620,7 +22620,7 @@ silently promoted.
                             API38.3/remote38.4 later, no trusted opt-in.
                           Completion: REASONBRAID-REPAIR-0881; exact commit via Git.
                         - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3`
-                          Status: `in progress`
+                          Status: `done`
                           Goal: bounded response receipt on exact original
                             Call/bridge/cut/Event, no caller bytes/FD/copy becoming
                             source authority, no usage/cleanup from response.
@@ -22918,7 +22918,7 @@ silently promoted.
                                   pre-push verification retained. No new approval.
 
                           - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3.3`
-                            Status: `in progress`
+                            Status: `done`
                             Goal: original broker/source own fixed response-pipe
                               stdio roles and replace socket body publication,
                               preserve actual capsule/Call/cut/Event associations,
@@ -22978,12 +22978,25 @@ silently promoted.
                                 full CI/fresh API38.3/remote38.4 later, no opt-in.
                               Completion: REASONBRAID-REPAIR-0885; exact commit via Git.
                             - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3.3.2`
-                              Status: `pending`
+                              Status: `done`
                               Goal: qualify original fixed broker/source pipe
                                 binding and teardown after Node role transfer
                                 2.2.2; actual positive Node source flow needs
                                 original VM/Call, deferred to native4.4 rather
                                 than spoofing private ready/producer owners.
+                              Activation: clean11912a2e/R0938; R0939 owns closure
+                                of this deferred pipe binding/teardown qualification.
+                                Read original Node role transfer, actual fixed
+                                mains/typed factories and strict Call reply EOF,
+                                canonical records/map/book and native exchange.
+                                Run one existing exact actual original Node/VM/
+                                source/TLS positive and four focused actual stdio2
+                                role/close controls. Current real response path
+                                must parse exact body then EOF; retained writer
+                                copies would block that original receipt. Keep
+                                this evidence separate from VM/guest consumption,
+                                outer goal, usage and all-host/full qualification.
+                                No new implementation or synthetic private owner.
                           - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3.4`
                             Status: `done`
                             Goal: bounded exact original Call receipt from held
@@ -25835,7 +25848,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3.3.2` | `pending` | Qualify original broker/source reply-pipe binding and teardown using actual native flow; successful serial advancement remains separately owned |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2` | `pending` | Successful serial slot advancement through original admitted source/response ownership; execution/reply and selected native prerequisites now complete |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -30192,3 +30205,60 @@ silently promoted.
   build book and normal per-leaf commit, empty/untracked brief and clean before
   next. No README/schema/SDK/macro/policy/opt-in change, no push/submodule/other-
   repo write. Daily cleanup next due2026-10-29T16:53:22Z.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3.3.2
+
+- Change record: 2026-10-28 | REASONBRAID-REPAIR-0939 | Qualify original fixed broker/source reply-pipe binding and teardown
+- Behavior: Close deferred supported-profile original pipe binding/teardown
+  qualification through actual current Node/VM/source/TLS/Call exchange, plus
+  actual fixed stdio2 role/adoption/close controls. Original reply reader consumes
+  bounded body then requires EOF; physical source/producer and guest owners finish.
+  No code or transport change. Close execution/reply4 and its completed ancestors
+  within this scope; successful serial-slot integration remains next.
+- Limits: Selected calibrated macOS/installed runtime/qualified guest artifacts,
+  owned synthetic TLS provider inputs. EOF/full FIFO write proves neither guest
+  consumption, usage, hostile-tree cleanup nor outer success. R0937–R0938 own
+  separate trusted host fixture-goal outer proof. No real model/provider, all-host,
+  central/restart/broad/full CI/API/remote or opt-in. Role faults are labeled
+  injections and an actual released-close/fd-reuse control, not universal OS proof.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — R0885/R0886 implemented actual fixed stdio2 owners/
+  paired Node transfer, but this child deferred original positive binding to
+  native4.4 rather than spoofing private ready/producer owners. Those actual
+  prerequisites now exist. Read current factories/mains, original transfer and
+  strict reply EOF path with canonical records/map/book before qualification.
+- [x] **ROOT CAUSE** — Existing receive_response exact(size) parses bounded body
+  then read(1) must reach EOF. A retained writer copy would block this original
+  receipt and prevent broker_response_delivered in native exchange. Current
+  original source main binds typed writer before threads, broker binds reader;
+  original stdio physical ownership ends at process exit, not duplicate close.
+  Native command below rc=0 exercises that exact fixed route, no raw socket body
+  reader, copied creator/receipt or synthetic private Node owner.
+- [x] **FIX** — Reconcile owning deferred leaf/ancestors with actual current
+  original exchange and role checks. Correct book/canonical current qualification
+  while preserving historical simulated component results and separate authority/
+  cleanup/outcome limits. No runtime code/API/role/frame/cap/default-route change.
+- [x] **ADDRESSED** — python3 -B scripts/project_env.py cargo test -p
+  reasonbraid-node --test worker_delivery -- --exact
+  guest_native::bound_guest_native_original_vm_source_exchange_and_stopped_fact
+  --ignored --nocapture rc=0/native-1,6.26s after1.02s warm setup. Actual original
+  Node/VM/Call/eight-right source/TLS/body/FIFO/read observation/direct waits and
+  source Completed fact consumed; strict original response receipt/EOF precedes
+  broker FIFO full write. Original root stays fully charged; no invented terminal.
+- [x] **NO REGRESSION** — python3 -B scripts/project_env.py python3 -B -m unittest
+  discover -s scripts/tests -p test_harness_guest_reply_pipe.py -v rc=0/roles-1,
+  four tests1.159s using actual isolated role children. Reader/writer bytes,
+  stdio2 retained after duplicate close, access/FIFO/flags/mask/copy/retry checks,
+  wrong role/socket/thread refusal, labeled adoption/restore failures and actual
+  released-close/fd-reuse preserve original causes and replacement FD. No Node/VM
+  evidence inferred from this separate bank. Full commands/logs/native statuses:
+  target/native_reply_pipe_qualification_2026-10-28/. git diff --check rc=0; no
+  broad suites, unchanged matrix, full CI or extra native capability census.
+- [x] **LOCKSTEP** — Close pipe3.3.2 and now-complete pipe/response/execution4
+  ancestors only, after reviewing every direct child/goal. Other source/serial
+  parents remain open; next successful serial advancement3.2.3.3.3.2.2, then
+  original successful response/VM reply sibling3.3.3.3.2. Book/current canonical
+  statuses, MEMORY/index align and derived pages/book/normal per-leaf commit
+  precede next. No README/schema/SDK/macro/policy/opt-in change, no push/submodule/
+  other-repo write. Daily cleanup next due2026-10-29T16:53:22Z.

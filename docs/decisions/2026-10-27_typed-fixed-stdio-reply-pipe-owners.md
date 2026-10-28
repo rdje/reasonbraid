@@ -10,8 +10,9 @@ answers:
 Owner: PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3.3.1; REASONBRAID-REPAIR-0885.
 Parent3cc04636/R0884 retains original guest builder. Dependency-first foundation
 before Node fixed-role switch2.2.2: actual Python typed role ownership here,
-then original endpoint transfer/entrypoint/backend wiring. No current entrypoint
-imports or uses these owners and no stdio behavior changes in this slice.
+then original endpoint transfer/entrypoint/backend wiring. No entrypoint used
+these owners at this foundation's landing. R0886 later selects both fixed mains;
+R0939 qualifies actual original binding/teardown in the selected native scope.
 
 GuestReplyReader.from_stdio() / GuestReplyWriter.from_stdio() accept no arguments.
 Their ordinary constructors, copies, serialization, subclassing and instance
@@ -65,7 +66,8 @@ actual Node-pipe/VM execution qualification is inferred.
 Scoped typed-role/adoption/close facts promoted; no extra general policy.
 Canonical+INDEX/book/core live docs/tree/frontier/index/pointer synchronized.
 README objective/layout/standard commands, public product wire/SDK/schema/macros
-unchanged. Actual Node endpoint transfer/Python binding next, then exact Call
-receipt/exchange/inference/VM join. Native4.4 unexpected-rights/inheritance,
-clock-origin and profile-label gates remain before opt-in. Full CI/fresh API38.3
-and remote38.4 stay later; no broad manual unchanged suite.
+unchanged. Actual Node endpoint transfer/Python binding and exact Call receipt/
+exchange/inference/VM join now have selected native qualification, reconciled by
+R0939. Fresh role controls retain the foundation's scope; no authority is inferred
+from pipe shape/access. Successful serial integration, other hosts and full CI/
+fresh API38.3/remote38.4 stay later; no broad manual unchanged suite.

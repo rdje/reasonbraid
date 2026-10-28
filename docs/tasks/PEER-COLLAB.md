@@ -21036,12 +21036,43 @@ silently promoted.
                                       Controlled sources, no provider/VM/Node
                                       grant or original serial parent proof.
                                   - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.4.3`
-                                    Status: `pending`
+                                    Status: `active`
                                     Goal: strict private protocol3 parent/lifecycle
                                       data and original sole reader/cancellation/
                                       execution/call bindings, same actual root/
                                       Event/cut, early matching consumed data held,
                                       foreign/duplicate/skipped/unknown refused.
+                                    Split2026-10-28 after cleanbc13dded/R0948:
+                                      strict wire labels1 then actual sole serial
+                                      parent/root/Event/reader bindings2. Success
+                                      retirement is4.4; Node actor/gates remain5.
+                                    - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.4.3.1`
+                                      Status: `done`
+                                      Goal: fixed private protocol3 execution,
+                                        source_consumed, non-success notice and
+                                        call-proposal data codecs; exact fields/
+                                        scope/ordinal/numeric bounds, no usage,
+                                        deadline, cleanup/admission selector.
+                                      Activation: R0949; original protocol2 Call/
+                                        notice/grant codecs and actual Rust policy
+                                        typed decoder, private serial wire, parent
+                                        receive loop and plan/book read. Serial
+                                        Call emits its separate protocol3 proposal/
+                                        compares notice3 only; source capsule/reply
+                                        remain protocol2. Existing legacy routes
+                                        unchanged. Data-only Rust test-built
+                                        encoders/typed decoder + actual Python
+                                        cross-language check; no original Node
+                                        source-consumed generation or parent proof.
+                                    - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.4.3.2`
+                                      Status: `pending`
+                                      Goal: actual sole serial parent reader bound
+                                        to original startup/root/Event/cut and
+                                        exact execution/current Call slot; receive
+                                        and retain matching early source_consumed
+                                        data without advancing, reject foreign/
+                                        duplicate/skipped/malformed data and keep
+                                        joined cleanup/pending original custody.
                                   - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.4.4`
                                     Status: `pending`
                                     Goal: original successful retirement requires
@@ -26214,7 +26245,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.4.3` | `pending` | Strict private protocol3 original parent/lifecycle and sole reader bindings before successful retirement/Node integration |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.4.3.2` | `pending` | Actual sole serial parent reader with original startup/root/Event/cut and exact execution/current Call/early-consumed bindings |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -31194,3 +31225,62 @@ silently promoted.
   empty/untracked brief/clean before next. No README/schema/SDK/macro/policy/
   default/opt-in change, push/submodule/other-repo write. Cleanup next due
   2026-10-29T16:53:22Z.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.4.3.1
+
+- Change record: 2026-10-28 | REASONBRAID-REPAIR-0949 | Define strict serial lifecycle and proposal wire labels
+- Behavior: Fixed private protocol3 execute_guest/source_consumed/non-success
+  guest_call_notice and guest_call metadata. Exact fields, bounded strict JSON,
+  scope/positive signed64 sequence, existing paths/digest/request/token policy.
+  Serial Call proposals/notices select3 only; legacy remains2 and source input/
+  reply wire remains2. Rust encoders/serial typed decoder are test-built.
+- Limits: Data-only, no actual parent receipt/state/retirement, original Node
+  source Child/known Completed/generation/admission or active serial route.
+  Decoded consumed labels carry no cleanup/usage/time/permission proof; actual
+  root capacity/current slot must still match. No VM/provider/full CI/API/remote/
+  other-host/native multi-call/opt-in qualification. Parent4.3.2/retirement4.4 and
+  original Node/controller5/native6/full gates remain owned.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — Read actual protocol2 grant/notice/Call codecs,
+  original Rust typed policy decoder, serial preparation wire and sole parent
+  receive loop/R0940/book. New parent needs strict source_consumed and separate
+  execution/notice/proposal family without accepting copied lifecycle labels
+  as original source facts. Split parent4.3 before code into wire1/actual reader2.
+- [x] **ROOT CAUSE** — Existing protocol2 codecs deliberately reject new kinds/
+  versions. Use explicit protocol3 fixed wrappers, no runtime fallback, while
+  retaining per-source capsule/reply schema2. Original serial Call's actual slot
+  chooses proposal/notice family; a caller flag or data snapshot cannot select
+  original Node authority. Source-consumed generation belongs to original actor5.
+- [x] **FIX** — Python exact family/field checks and immutable consumed labels,
+  strict schema reuse only after rejecting wire2/duplicates, no unknown selectors.
+  Actual serial Call derives wire3 from staged frame and compares notice3 data.
+  Rust original typed decoder shares validation behind separate constant2/3
+  entrypoints (serial cfg(test)), retaining duplicate/unknown-field refusal and
+  original policy caps. Bounded execution/consumed/non-success encoder data only.
+- [x] **ADDRESSED** — python3 -B scripts/project_env.py cargo test -p
+  reasonbraid-node --lib serial_lifecycle_ -- --nocapture --test-threads=1
+  rc=0/rust-1, two selected tests0.18s after34.70s compile, no warnings. Actual
+  isolated Python child parses all four Rust frames, refuses legacy grant/
+  notice parsing, emits strict serial Call data accepted by matching Rust
+  typed decoder. Legacy positive frame still accepts only2; serial only3,
+  original scope/sequence/policy, duplicate/unknown/type/bound/path mutants refuse.
+- [x] **NO REGRESSION** — python3 -B scripts/project_env.py python3 -B -m unittest
+  discover -s scripts/tests -p test_harness_serial_control.py rc=0/python-1,
+  two tests0.003s: exact immutable/legacy-negative data, missing/extra/duplicate/
+  untyped/oversized/nonfinite JSON, boolean/float/overflow ordinals, source/
+  permission/usage/cleanup/deadline/FD selectors and completed notice refuse.
+  Same command with test_harness_serial_call_routes.py rc=0/routes-1, one test/
+  three cases2.624s: actual Call wire3 proposal/notice comparison, legacy2 refusal
+  without cancellation; same original two source/reply/local delivery and failure
+  ownership controls pass. Full commands/native rc/logs under
+  target/serial_control_wire_2026-10-28/. cargo fmt --all and git diff --check
+  rc=0. No broad test/native matrix; normal mandatory affected controls remain.
+- [x] **LOCKSTEP** — Close wire4.3.1 only; actual original sole serial parent
+  reader4.3.2 next, exact success retirement4.4, original Node/source/controller
+  generation/gates/activation5 and post-feature native6/full verification remain.
+  Plan/book exact kinds/examples keep lifecycle labels separate from original
+  actor/cleanup/budget authority. MEMORY/index/frontier align, derive/build book,
+  normal per-leaf commit, empty/untracked brief/clean before next. No README/
+  schema/SDK/macro/policy/default/opt-in change, push/submodule/other-repo write.
+  Cleanup next due2026-10-29T16:53:22Z.

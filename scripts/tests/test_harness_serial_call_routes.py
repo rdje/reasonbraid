@@ -23,6 +23,8 @@ from harness_guest_broker_inputs import GuestBrokerInputs
 from harness_guest_input_sender import GuestInputSender
 from harness_inference_broker import response_frame
 import harness_private_store as store
+import harness_serial_control as serial_control
+import harness_guest_call as legacy_call
 from harness_serial_startup import SerialStartup, BOOTSTRAP
 from test_harness_guest_broker_call import configure, send
 from test_harness_guest_broker_inputs import sources
@@ -93,6 +95,15 @@ def run_case(case):
             first_reader=first._reply_reader
             first_bridge=first._source_slot._bridge
             assert first_reader is startup._slots[0]._reply and inputs._reply_reader is None
+            proposal=first.offer_frame()
+            assert serial_control.parse_offer(proposal[4:]).sequence==1
+            assert_refused(lambda:legacy_call.parse_offer(proposal[4:]))
+            notice={'protocol':3,'kind':'guest_call_notice','scope_id':value['scope_id'],
+                    'sequence':1,'disposition':'unknown'}
+            assert first.parse_notice(json.dumps(notice).encode()).disposition=='unknown'
+            notice['protocol']=2
+            assert_refused(lambda:first.parse_notice(json.dumps(notice).encode()))
+            assert not cancel.is_set()  # Parsing labels consumes no original notice.
             if case=='repeat':
                 frames=inputs.reader.frames_read
                 assert_refused(lambda:GuestBrokerCall(inputs,1))

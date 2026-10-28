@@ -115,11 +115,31 @@ impl HostGuestCallPolicy {
         expected_sequence: u64,
         payload: &[u8],
     ) -> io::Result<GuestCallOffer> {
+        self.parse_call_family(expected_scope, expected_sequence, payload, 2)
+    }
+
+    #[cfg(test)]
+    pub(super) fn parse_serial_call_offer(
+        &self,
+        expected_scope: &str,
+        expected_sequence: u64,
+        payload: &[u8],
+    ) -> io::Result<GuestCallOffer> {
+        self.parse_call_family(expected_scope, expected_sequence, payload, 3)
+    }
+
+    fn parse_call_family(
+        &self,
+        expected_scope: &str,
+        expected_sequence: u64,
+        payload: &[u8],
+        protocol: u8,
+    ) -> io::Result<GuestCallOffer> {
         if payload.is_empty() || payload.len() > HOST_CONTROL_FRAME_BYTES {
             return Err(refused());
         }
         let value: WireCallOffer = serde_json::from_slice(payload).map_err(|_| refused())?;
-        if value.protocol != 2
+        if value.protocol != protocol
             || !matches!(value.kind, CallKind::GuestCall)
             || value.scope_id != expected_scope
             || !(1..=256).contains(&value.scope_id.len())

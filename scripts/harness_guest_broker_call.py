@@ -150,6 +150,9 @@ class GuestBrokerCall:
         """Encode original staged labels only; no send/once/hold/grant proof."""
         self.check_preparation()
         frame = self._staged.offer_frame(self._inputs.offer.guest.scope_id, self._sequence)
+        if self._source_slot is not None:
+            from harness_serial_control import _offer_frame
+            frame = _offer_frame(frame)
         self.check_preparation()
         return frame
 
@@ -168,7 +171,10 @@ class GuestBrokerCall:
         This receives no channel and consumes/releases no call, reply, cleanup
         or accounting state. The original serial controller remains mandatory.
         """
-        from harness_guest_notice import parse_notice
+        if self._source_slot is None:
+            from harness_guest_notice import parse_notice
+        else:
+            from harness_serial_control import parse_notice
         notice = parse_notice(payload)
         if (notice.scope_id != self._inputs.offer.guest.scope_id
                 or notice.sequence != self._sequence):

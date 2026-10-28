@@ -5,7 +5,7 @@ use serde_json::json;
 use std::io::Write;
 use std::process::{Command, Stdio};
 
-fn inputs() -> (HostGuestConfig, HostGuestCallPolicy) {
+pub(super) fn inputs() -> (HostGuestConfig, HostGuestCallPolicy) {
     let config = HostGuestConfig::new(
         "target/private/runtime.json",
         "target/private/assets",

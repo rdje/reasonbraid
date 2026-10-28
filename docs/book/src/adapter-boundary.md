@@ -5507,6 +5507,47 @@ python3 -B scripts/project_env.py python3 -B -m unittest discover \
   -s scripts/tests -p test_harness_serial_call_routes.py
 ```
 
+R0949 implements the unselected serial lifecycle/proposal wire foundation. Every
+message is bounded strict JSON with four-byte length and `protocol: 3`:
+
+| Direction in the planned original flow | Exact kind | Fields beyond protocol/kind |
+| --- | --- | --- |
+| Node → broker | `execute_guest` | `scope_id` |
+| Node → broker | `source_consumed` | `scope_id`, `sequence` |
+| Node → broker | `guest_call_notice` | `scope_id`, `sequence`, `disposition` (`refused` or `unknown`) |
+| Broker → Node | `guest_call` | `scope_id`, `sequence`, `work`, `request_bytes`, `output_tokens`, `request_sha256` |
+
+For example, the consumed-source sequencing data is exactly:
+
+```json
+{"protocol":3,"kind":"source_consumed","scope_id":"original-scope","sequence":1}
+```
+
+There are no deadline, usage, cleanup, command, descriptor or authorization
+fields. Sequence labels are positive signed64 integers; they do not enlarge the
+actual root's capacity or bypass current-slot matching. Non-success notices
+cannot claim Completed/Unused or release charge. Decoded consumed-source labels
+are immutable data, freely representable as labels, not a source Child/fact or
+cleanup proof. Only the later original parent receiver may consume a matching
+message on its own channel, and only the original Node controller may generate
+it after its actual completed source/cleanup transition.
+
+Serial Calls now emit wire3 proposals from their original staged labels and
+compare wire3 notices. Legacy Calls and their strict protocol2 parsers remain
+unchanged. Source input capsules and response pipes still use protocol2. Rust's
+new serial proposal decoder is test-built and reuses the typed field/policy
+checks; its public protocol2 path stays strict. Cross-language controls exercise
+all four kinds plus duplicate/foreign/numeric/policy refusal, without creating
+a parent, original Node, provider call or consumption receipt. Parent state,
+successful retirement and original Node generation/activation remain pending.
+
+```bash
+python3 -B scripts/project_env.py python3 -B -m unittest discover \
+  -s scripts/tests -p test_harness_serial_control.py
+python3 -B scripts/project_env.py cargo test -p reasonbraid-node --lib \
+  serial_lifecycle_ -- --nocapture --test-threads=1
+```
+
 Input cleanup precedes the original parent-reader join. A pending join keeps
 startup and its slot descriptors held while the fixed main consumes cleanup;
 it never retries preparation or renews the deadline. Root finish follows that

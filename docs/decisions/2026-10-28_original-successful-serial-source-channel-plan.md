@@ -84,6 +84,15 @@ This is a route/library check, not original source-controller/parent retirement,
 fresh Node admission or active two-provider-call qualification. Per-call control
 wire and original parent/Node integration remain pending.
 
+R0949 adds strict protocol3 execution/source_consumed/non-success notice/call
+proposal codecs. Serial Calls select only wire3 proposals/notices; legacy Calls
+stay wire2 and source capsule/reply remain2. Rust encoders and serial typed
+proposal decoder are test-built, with actual cross-language data controls.
+The source_consumed fields are exactly those below; no cleanup/usage/time or
+authority claim is accepted. These are labels, not the original Node controller
+that may generate them. Actual serial parent receipt and successful retirement,
+then original Node generation/admission/activation, remain pending.
+
 ## Constraint recovered from actual owners
 
 `GuestSourceBridge` and its reply pipe move publisher/producer ends once. The
@@ -188,6 +197,13 @@ strict JSON, for example:
 ```json
 {"protocol":3,"kind":"source_consumed","scope_id":"original-scope","sequence":1}
 ```
+
+Other exact protocol3 kinds are `execute_guest` with scope only,
+`guest_call_notice` with scope/sequence and refused-or-unknown disposition, and
+`guest_call` with the existing bounded staged work/request/token/digest labels.
+Protocol2 parsers do not accept them. Numeric sequence labels use positive signed
+64-bit bounds; actual parent/root slot matching still limits the route to its
+original capacity, at most8. A codec limit is not a work allowance.
 
 It accepts exactly these fields, the original scope/current sequence and no
 extra command, count, timestamp, deadline, usage or permission. Only the actual

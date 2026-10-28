@@ -11,6 +11,8 @@ use reply::GuestReplyPipe;
 // bootstrap, original source transitions and worker integration are complete.
 #[cfg(test)]
 mod pool;
+#[cfg(test)]
+mod serial_bootstrap;
 
 pub(super) struct GuestSourcePublisher {
     input: UnixStream,

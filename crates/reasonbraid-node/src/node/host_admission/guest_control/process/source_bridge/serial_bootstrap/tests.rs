@@ -1,0 +1,152 @@
+use super::*;
+use rustix::io::fcntl_setfd;
+use std::io::{Read, Write};
+use std::process::{Child, Command, ExitStatus};
+
+struct Probe {
+    child: Option<Child>,
+    status: Option<ExitStatus>,
+    lost: bool,
+}
+impl Probe {
+    fn wait(&mut self) -> io::Result<ExitStatus> {
+        if self.lost {
+            return Err(refused());
+        }
+        if let Some(status) = self.status {
+            return Ok(status);
+        }
+        loop {
+            match self
+                .child
+                .as_mut()
+                .expect("actual probe child retained")
+                .wait()
+            {
+                Ok(status) => {
+                    self.status = Some(status);
+                    self.child.take();
+                    return Ok(status);
+                }
+                Err(error) if error.kind() == io::ErrorKind::Interrupted => continue,
+                Err(error) => {
+                    self.lost = true;
+                    return Err(error);
+                }
+            }
+        }
+    }
+}
+impl Drop for Probe {
+    fn drop(&mut self) {
+        if !self.lost && self.status.is_none() {
+            let _ = self.wait(); // Fixed probe keeps its own bounded I/O cut.
+        }
+    }
+}
+
+fn read_report(reader: &mut PipeReader, cut: Instant) -> [u8; 5] {
+    let mut result = [0; 5];
+    let mut offset = 0;
+    while offset < result.len() {
+        assert!(Instant::now() < cut);
+        match reader.read(&mut result[offset..]) {
+            Ok(0) => panic!("actual probe closed before complete report"),
+            Ok(count) => offset += count,
+            Err(error) if error.kind() == io::ErrorKind::WouldBlock => {
+                std::thread::sleep(Duration::from_millis(1));
+            }
+            Err(error) => panic!("actual probe report failed: {error}"),
+        }
+    }
+    result
+}
+
+#[test]
+fn serial_bootstrap_transfers_original_control_and_slots_once_to_quiescent_probe() {
+    let root = reasonbraid_core::repository_root().unwrap();
+    for capacity in [1, MAX_SERIAL_SLOTS] {
+        let mut original = SerialChannels::create(Some(capacity as u64)).unwrap();
+        let cut = Instant::now() + Duration::from_secs(4);
+        let child = Command::new("python3")
+            .args(["-I", "-B", "-S"])
+            .arg(root.join("scripts/tests/serial_pool_bootstrap_probe.py"))
+            .current_dir(&root)
+            .stdin(original.take_stdin().unwrap())
+            .stdout(Stdio::null())
+            .stderr(Stdio::inherit())
+            .spawn()
+            .unwrap();
+        let mut probe = Probe {
+            child: Some(child),
+            status: None,
+            lost: false,
+        };
+        assert!(original.take_stdin().is_err());
+        original.publish(cut).unwrap();
+        assert!(original.bootstrap.published);
+        assert!(original.bootstrap.input.is_none() && original.bootstrap.output.is_none());
+        assert!(original.bootstrap.publishers.is_none());
+        assert!(original.publish(cut).is_err());
+        assert_eq!(
+            read_report(&mut original.reader.fd, cut),
+            [65, 68, 79, 80, capacity as u8],
+            "local publication must not stand in for actual receiver adoption"
+        );
+        original.writer.fd.write_all(b"CONTROL").unwrap();
+        for sequence in 1..=capacity {
+            let mut producer = original.producers.take_producer(sequence as u64).unwrap();
+            producer.input.write_all(&[73, sequence as u8]).unwrap();
+            producer.reply.write_all(&[82, sequence as u8]).unwrap();
+            drop(producer); // Only this original slot reaches socket/pipe EOF.
+        }
+        assert_eq!(
+            read_report(&mut original.reader.fd, cut),
+            [80, 79, 79, 76, capacity as u8]
+        );
+        assert!(probe.wait().unwrap().success());
+        assert!(original.producers.take_producer(1).is_err());
+    }
+}
+
+#[test]
+fn serial_bootstrap_failed_publication_retains_actual_owners_and_never_replays() {
+    let mut original = SerialChannels::create(Some(1)).unwrap();
+    assert!(original
+        .publish(Instant::now() + Duration::from_secs(1))
+        .is_err());
+    assert!(original.bootstrap.child.is_some());
+    assert!(original.bootstrap.publishers.is_some());
+    assert!(original.bootstrap.input.is_some() && original.bootstrap.output.is_some());
+    assert!(original.take_stdin().is_err());
+
+    let mut expired = SerialChannels::create(Some(1)).unwrap();
+    let stdin = expired.take_stdin().unwrap();
+    assert!(expired.publish(Instant::now()).is_err());
+    assert!(expired.bootstrap.publishers.is_some());
+    assert!(!expired.bootstrap.published);
+    assert!(expired
+        .publish(Instant::now() + Duration::from_secs(1))
+        .is_err());
+    drop(stdin);
+
+    let mut changed = SerialChannels::create(Some(1)).unwrap();
+    let stdin = changed.take_stdin().unwrap();
+    let fd = &changed.bootstrap.input.as_ref().unwrap().fd;
+    let original_flags = fcntl_getfd(fd).unwrap();
+    fcntl_setfd(fd, original_flags & !FdFlags::CLOEXEC).unwrap();
+    assert!(changed
+        .publish(Instant::now() + Duration::from_secs(1))
+        .is_err());
+    assert!(changed.bootstrap.input.is_some() && changed.bootstrap.publishers.is_some());
+    fcntl_setfd(
+        &changed.bootstrap.input.as_ref().unwrap().fd,
+        original_flags,
+    )
+    .unwrap();
+    assert!(changed
+        .publish(Instant::now() + Duration::from_secs(1))
+        .is_err());
+    assert!(changed.producers.take_producer(1).is_ok()); // Resource, no work permission.
+    drop(stdin);
+}

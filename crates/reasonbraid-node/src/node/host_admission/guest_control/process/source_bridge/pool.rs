@@ -86,6 +86,10 @@ impl SerialPublishers {
     pub(super) fn into_slots(self) -> Vec<GuestSourcePublisher> {
         self.slots
     }
+
+    pub(super) fn borrowed_slots(&self) -> &[GuestSourcePublisher] {
+        &self.slots
+    }
 }
 
 impl SerialProducers {

@@ -1,0 +1,190 @@
+//! Test-built fixed serial startup sender; no active route or spending authority.
+use super::*;
+use crate::node::host_admission::data_control::{with_cleanup, PipeEnd};
+use pool::{SerialProducers, SerialPublishers, SerialSourcePool, MAX_SERIAL_SLOTS};
+use rustix::fs::OFlags;
+use rustix::net::{sendmsg, SendAncillaryBuffer, SendAncillaryMessage, SendFlags};
+use std::io::IoSlice;
+use std::mem::MaybeUninit;
+use std::net::Shutdown;
+use std::os::fd::{AsFd, OwnedFd};
+use std::time::{Duration, Instant};
+
+const PREFIX: &[u8] = b"RB-SERIAL-PIPES-1\n";
+const MAX_RIGHTS: usize = 2 + 2 * MAX_SERIAL_SLOTS;
+
+/// Original allocation before a fixed broker builder exists. The later worker
+/// must retain its actual root/child and enforce all admission/sequence state.
+pub(super) struct SerialChannels {
+    reader: PipeEnd<PipeReader>,
+    writer: PipeEnd<PipeWriter>,
+    producers: SerialProducers,
+    bootstrap: SerialBootstrap,
+}
+
+struct SerialBootstrap {
+    channel: UnixStream,
+    child: Option<UnixStream>,
+    input: Option<PipeEnd<PipeReader>>,
+    output: Option<PipeEnd<PipeWriter>>,
+    publishers: Option<SerialPublishers>,
+    capacity: usize,
+    attempted: bool,
+    write_stop_attempted: bool,
+    published: bool,
+}
+
+fn remaining(cut: Instant) -> io::Result<Duration> {
+    cut.checked_duration_since(Instant::now())
+        .filter(|left| !left.is_zero() && *left <= Duration::from_secs(5))
+        .ok_or_else(|| {
+            io::Error::new(
+                io::ErrorKind::TimedOut,
+                "original serial startup cut required",
+            )
+        })
+}
+
+impl SerialChannels {
+    pub(super) fn create(original_maximum: Option<u64>) -> io::Result<Self> {
+        if !cfg!(any(target_os = "macos", target_os = "linux")) {
+            return Err(io::Error::from(io::ErrorKind::Unsupported));
+        }
+        let (publishers, producers) = SerialSourcePool::create(original_maximum)?.into_parts();
+        let capacity = publishers.capacity();
+        let (child_read, node_write) = std::io::pipe()?;
+        let (node_read, child_write) = std::io::pipe()?;
+        let (channel, child) = UnixStream::pair()?;
+        for socket in [&channel, &child] {
+            if !fcntl_getfd(socket)?.contains(FdFlags::CLOEXEC) {
+                return Err(refused());
+            }
+        }
+        channel.set_nonblocking(true)?;
+        #[cfg(target_os = "macos")]
+        rustix::net::sockopt::set_socket_nosigpipe(&channel, true)?;
+        Ok(Self {
+            reader: PipeEnd::new(node_read, OFlags::RDONLY)?,
+            writer: PipeEnd::new(node_write, OFlags::WRONLY)?,
+            producers,
+            bootstrap: SerialBootstrap {
+                channel,
+                child: Some(child),
+                input: Some(PipeEnd::new(child_read, OFlags::RDONLY)?),
+                output: Some(PipeEnd::new(child_write, OFlags::WRONLY)?),
+                publishers: Some(publishers),
+                capacity,
+                attempted: false,
+                write_stop_attempted: false,
+                published: false,
+            },
+        })
+    }
+
+    pub(super) fn take_stdin(&mut self) -> io::Result<Stdio> {
+        if self.bootstrap.attempted {
+            return Err(refused());
+        }
+        self.bootstrap
+            .child
+            .take()
+            .map(OwnedFd::from)
+            .map(Stdio::from)
+            .ok_or_else(refused)
+    }
+
+    pub(super) fn publish(&mut self, cut: Instant) -> io::Result<()> {
+        if std::mem::replace(&mut self.bootstrap.attempted, true) {
+            return Err(refused()); // Never signal or replay an earlier attempt.
+        }
+        let result = self.publish_once(cut);
+        if let Err(primary) = result {
+            return Err(with_cleanup(primary, self.bootstrap.stop_write().err()));
+        }
+        // Actual child installation is the original caller's obligation, never
+        // inferred from this data flag. Only now release parent-side copies.
+        self.bootstrap.input.take();
+        self.bootstrap.output.take();
+        self.bootstrap.publishers.take();
+        self.bootstrap.published = true;
+        Ok(())
+    }
+
+    fn publish_once(&mut self, cut: Instant) -> io::Result<()> {
+        remaining(cut)?;
+        if self.bootstrap.child.is_some() {
+            return Err(refused());
+        }
+        self.reader.check()?;
+        self.writer.check()?;
+        {
+            let input = self.bootstrap.input.as_ref().ok_or_else(refused)?;
+            let output = self.bootstrap.output.as_ref().ok_or_else(refused)?;
+            let publishers = self.bootstrap.publishers.as_ref().ok_or_else(refused)?;
+            input.check()?;
+            output.check()?;
+            publishers.check()?;
+            let slots = publishers.borrowed_slots();
+            if slots.len() != self.bootstrap.capacity
+                || slots.is_empty()
+                || slots.len() > MAX_SERIAL_SLOTS
+            {
+                return Err(refused());
+            }
+            let mut rights = vec![input.fd.as_fd(), output.fd.as_fd()];
+            for slot in slots {
+                rights.extend([slot.input.as_fd(), slot.reply.as_fd()]);
+            }
+            let mut space = [MaybeUninit::uninit(); rustix::cmsg_space!(ScmRights(MAX_RIGHTS))];
+            let mut ancillary = SendAncillaryBuffer::new(&mut space);
+            if !ancillary.push(SendAncillaryMessage::ScmRights(&rights)) {
+                return Err(refused());
+            }
+            let mut frame = PREFIX.to_vec();
+            frame.push(u8::try_from(self.bootstrap.capacity).map_err(|_| refused())?);
+            let mut bytes = frame.as_slice();
+            while !bytes.is_empty() {
+                remaining(cut)?;
+                input.check()?;
+                output.check()?;
+                publishers.check()?;
+                #[cfg(target_os = "linux")]
+                let flags = SendFlags::NOSIGNAL;
+                #[cfg(not(target_os = "linux"))]
+                let flags = SendFlags::empty();
+                match sendmsg(
+                    &self.bootstrap.channel,
+                    &[IoSlice::new(bytes)],
+                    &mut ancillary,
+                    flags,
+                ) {
+                    Ok(0) => return Err(io::Error::from(io::ErrorKind::WriteZero)),
+                    Ok(count) => {
+                        ancillary.clear(); // Actual rights on first successful byte only.
+                        bytes = &bytes[count..];
+                    }
+                    Err(rustix::io::Errno::INTR) => continue,
+                    Err(rustix::io::Errno::AGAIN) => {
+                        std::thread::sleep(remaining(cut)?.min(Duration::from_millis(1)))
+                    }
+                    Err(error) => return Err(error.into()),
+                }
+            }
+        }
+        remaining(cut)?;
+        self.bootstrap.stop_write()?;
+        remaining(cut).map(|_| ())
+    }
+}
+
+impl SerialBootstrap {
+    fn stop_write(&mut self) -> io::Result<()> {
+        if !std::mem::replace(&mut self.write_stop_attempted, true) {
+            self.channel.shutdown(Shutdown::Write)?;
+        }
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests;

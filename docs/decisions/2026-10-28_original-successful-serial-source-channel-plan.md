@@ -21,6 +21,13 @@ failed-builder ownership/EOF controls pass. It allocates resources only; slot
 ordinals grant no admission or successful sequencing. Fixed bootstrap, actual
 root/child transitions, parent advancement and route selection remain pending.
 
+R0942 adds a test-built original serial control/pool sender with fixed first-byte
+rights order, prefix/capacity/EOF and retained failure resources. Actual one-/eight-
+slot transport passes through a quiescent test probe using the existing complete
+native import ledger. The product Python receiver/fixed main is still pending.
+The probe explicitly acknowledges adoption before source I/O; local publication
+alone is not actual adoption, Ready, child installation or spending permission.
+
 ## Constraint recovered from actual owners
 
 `GuestSourceBridge` and its reply pipe move publisher/producer ends once. The

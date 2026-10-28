@@ -20777,12 +20777,69 @@ silently promoted.
                                     EOF without extending any work cut or inventing
                                     a Child/close receipt. Full native logs retained.
                                 - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.3`
-                                  Status: `pending`
+                                  Status: `active`
                                   Goal: unselected quiescent fixed bootstrap pool
                                     receiver/typed per-slot owners before threads,
                                     complete native import ownership and fixed
                                     private no-selector entrypoint/roles. Split
                                     transport/native foundations before code.
+                                  Split2026-10-28 after clean59c3142a/R0941:
+                                    original control/pool sender1, quiescent typed
+                                    Python adoption2, matching fixed-main/caller
+                                    composition3. No active route during these.
+                                  - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.3.1`
+                                    Status: `done`
+                                    Goal: test-built unselected original fixed
+                                      serial bootstrap sender; create matching
+                                      control pipes/pool, transfer fixed ordered
+                                      rights once with prefix/capacity/EOF and
+                                      retain original resources/first causes on
+                                      partial failure. No Node ancillary reads.
+                                    Activation: R0942; actual private constructors
+                                      and R0940/R0941 contract/book reviewed.
+                                      Keep original control/producer/sender
+                                      owners before any child, child stdin once,
+                                      no replay or generic descriptor constructor.
+                                      Focus native fixed probe at capacities1/8,
+                                      original pipe/slot bytes/roles/EOF and
+                                      failed/expired/used publication custody;
+                                      receiver is explicitly a test seam using
+                                      existing complete startup-import ledger.
+                                    Diagnostic ownership: unit-1 rc=101; failed/
+                                      expired/used resource retention passes;
+                                      native receiver validates bootstrap count/
+                                      roles/control bytes, then source socket
+                                      reads EOF before expected token. Current
+                                      test writes/drops producer immediately after
+                                      local publication, before child adoption
+                                      acknowledgment. Cause unclassified; separate
+                                      the phases with probe-only adopted marker
+                                      before source I/O, matching planned actual
+                                      clock/Ready sequencing. Sender stays
+                                      unselected; no guessed FD drain or claim
+                                      that local published data is readiness.
+                                    Resolved authoring sequence: probe-only actual
+                                      adoption marker precedes source-byte I/O,
+                                      as real clock/Ready precedes source work.
+                                      unit-2 rc=0 at capacities1/8 and original
+                                      failure/once guards. Sender bytes/ownership
+                                      unchanged; no socket/OS data-lifetime cause
+                                      claimed from the earlier out-of-order probe.
+                                  - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.3.2`
+                                    Status: `pending`
+                                    Goal: actual fixed quiescent serial bootstrap
+                                      receiver/typed control and per-slot owners,
+                                      complete actual import accounting/drain,
+                                      no raw FD constructor or after-thread
+                                      adoption; focused native hostile/pressure/
+                                      cancellation/close and ownership controls.
+                                  - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.3.3`
+                                    Status: `pending`
+                                    Goal: fixed serial no-selector broker main
+                                      consumes actual typed bootstrap before
+                                      threads/query/exec, preserves causal cut,
+                                      fixed stdio and pending cleanup; integrate
+                                      caller seam unselected before parent/route.
                                 - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.4`
                                   Status: `pending`
                                   Goal: unselected original successful parent-slot
@@ -25955,7 +26012,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.3` | `pending` | Split unselected fixed serial bootstrap sender/receiver/typed pool foundations before code; Rust pool is test-built only |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.3.2` | `pending` | Actual fixed quiescent Python serial startup/typed pool owner; sender is test-built and unselected |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -30508,3 +30565,63 @@ silently promoted.
   derive/build book, normal commit, empty/untracked brief and clean before next.
   No README/schema/SDK/macro/shared-policy/opt-in change, no push/submodule/other-
   repo write. Daily cleanup next due2026-10-29T16:53:22Z.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.3.1
+
+- Change record: 2026-10-28 | REASONBRAID-REPAIR-0942 | Build unselected original fixed serial bootstrap sender
+- Behavior: Test-built private creator owns matching Node/child control pipes,
+  original source pool/producer slots and bootstrap socket before builder use.
+  Child stdin transfers once; fixed prefix/capacity and ordered2+2*capacity rights
+  accompany first successful byte only, followed by EOF. Publication claims before
+  checks, retains actual pipes/publisher batch on failure and never replays;
+  success releases parent-side transferred copies. Node never receives rights.
+- Limits: Unselected component/test receiver seam, not actual Python product
+  factory, Node root admission, fixed-main/causal clock integration or active
+  serial calls. Local published flag is not receiver adoption/readiness, actual
+  child installation, spending or cleanup proof. Original caller must retain its
+  actual builder/Child/root. No native multi-call/all-host/full CI/API/remote or
+  opt-in claim; parent4/integration5/eventual native6 remain pending.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — R0941 pool needs a concrete fixed startup handoff
+  before threads, with no caller FD/role map or active broker adoption. Read actual
+  original data-control creator/bootstrap, complete startup ledger and serial
+  contract/book. New sender reuses original PipeEnd checks and paired pool owners,
+  with a separate cfg(test) module; no existing bootstrap/route behavior changes.
+- [x] **ROOT CAUSE** — unit-1 cargo test rc=101: original failed/expiry/once-owner
+  controls pass; probe validates actual prefix/count/roles/control bytes but reads
+  source EOF before payload. Test had written/dropped producer before actual
+  child adoption acknowledgment. Local publication is not that readiness phase.
+  Add probe-only actual adoption marker before source I/O, matching planned real
+  clock/Ready sequencing; unit-2 rc=0 with sender protocol/ownership unchanged.
+  No OS/socket lifetime mechanism or pool-leak diagnosis inferred from this case.
+- [x] **FIX** — Original creator/sender retains all owned resources across
+  allocation/setup/publication failure. Fixed bounded role order/capacity, actual
+  nonblocking deadline, first-success ancillary clear, native EOF and once-only
+  stop retain initial/cleanup errors. No source grant or reset API. Test probe is
+  one isolated main actor with blocked signals and existing complete actual-import
+  ledger, before threads/runtime/exec, and claims/drains every actual import.
+  It is explicitly not the future product receiver; no global live Node census.
+- [x] **ADDRESSED** — python3 -B scripts/project_env.py cargo test -p
+  reasonbraid-node --lib serial_bootstrap_ -- --nocapture --test-threads=1
+  rc=0/unit-2, two tests0.16s after31.89s compile. Actual isolated probe receives
+  six descriptors at capacity1 and18 at8 on first byte only, exact prefix/capacity/
+  EOF, actual FIFO/access/socket/uid/noninherit/nonblock roles. Actual control
+  bytes and each distinct source socket/reply pipe payload/EOF match its ordinal;
+  unique exact probe Child consumed. Original source producer slots remain once.
+- [x] **NO REGRESSION** — Same selected rc=0 covers missing stdin transfer, expired
+  original cut, changed original child-pipe CLOEXEC and repeated publication:
+  actual parent/child pipes/publisher batch retained, failure never sets published,
+  no retry after flag restoration or old failure, no descriptor replacement.
+  Local publish versus actual adoption distinguished before source I/O. unit-1
+  full failed output and final native command/rc/log retained under
+  target/serial_bootstrap_sender_2026-10-28/. cargo fmt --all and git diff --check
+  rc=0. No broad/native matrix or repeat of unrelated original routes.
+- [x] **LOCKSTEP** — Close sender3.1 only; actual Python typed receiver3.2 then
+  fixed-main3.3 remain, with parent/actual Node admission/source Child/root
+  integration and eventual native qualification separately owned. Current book/
+  canonical plan distinguishes test sender/seam from unimplemented serial route,
+  actual adoption/Ready from publication and admission. MEMORY/index/frontier
+  align; derive/build book, normal per-leaf commit, empty/untracked brief/clean
+  before next. No README/schema/SDK/macro/policy/default/opt-in change, no push/
+  submodule/other-repo write. Cleanup next due2026-10-29T16:53:22Z.

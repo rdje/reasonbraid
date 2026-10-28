@@ -5333,6 +5333,15 @@ adds no work time or cleanup authority and preserves unexpected-error failure.
 The supported-host evidence and reproducible probe are in
 `docs/decisions/2026-10-28_failed-spawn-peer-eof-observation.md`.
 
+R0942 adds only a test-built fixed serial sender. It creates matching original
+control pipes and pool, publishes ordered rights once with prefix/capacity/EOF,
+and retains actual resources on failure. Actual capacity1/8 probes verify
+control and distinct per-slot socket/pipe bytes and EOF, roles and flags. The
+probe uses the existing sole-actor complete native import ledger; it is not the
+product receiver. Actual adoption precedes source-byte I/O in this check. Local
+publication is not Ready, actual child custody or work permission. The Python
+receiver/fixed main and active serial integration remain pending.
+
 ### Original-call opened-input publication
 
 The sender library exports the exact original staged call's eight source handles.

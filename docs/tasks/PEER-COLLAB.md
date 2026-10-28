@@ -23438,13 +23438,19 @@ silently promoted.
                       here, preserving local test scopes and still-open suspended
                       storage/wait-fault/guest-clock/process/outer qualification.
                 - ID: `PEER-COLLAB.4.3.2.2.2.4.4.5`
-                  Status: `active`
+                  Status: `done`
                   Goal: consume remaining focused source-family native fault/
                     cancel/process/group/authority/permission/cap qualification
                     and map outer dependencies before compiled adapter opt-in.
                     Broad central/PG/restart/rollback/writer qualification stays
                     with3.3.4.6–.10 and feature-complete checkpoint38.3; it is not
                     silently pulled into each implementation slice.
+                  Completion: R0924 closes the final scoped child after R0908–
+                    R0924 original native completion/clocks/coupled cancel/pending/
+                    local authority/input/cap proof and repairs. This is selected
+                    supported-profile source-family qualification, not actual
+                    central/PG/restart/full matrix or generic outer-known proof.
+                    Legacy socket P1 repair6 remains reachable and next; no opt-in.
                   - ID: `PEER-COLLAB.4.3.2.2.2.4.4.5.1`
                     Status: `done`
                     Priority: remaining native4.4.5 after rights4.4.4 and before
@@ -23918,11 +23924,15 @@ silently promoted.
                           faults remain labeled injected; no all-OS/hostile-tree or
                           full-checkpoint claim. Fresh authority6.1 follows clean.
                   - ID: `PEER-COLLAB.4.3.2.2.2.4.4.5.6`
-                    Status: `active`
+                    Status: `done`
                     Priority: after5.4/5.5, before original outer/adapter opt-in.
                     Goal: original source-family fresh authority, protected source/
                       permission and configured-cap refusal at actual boundaries.
                     Children are focused missing proof, not a broad test matrix.
+                    Completion: R0916–R0924 close scoped local original grant,
+                      protected-input and configured policy/cap children. Actual
+                      central issuer and broader resource/restart/OS qualification
+                      remain separately owned; no full native/checkpoint claim.
                     - ID: `PEER-COLLAB.4.3.2.2.2.4.4.5.6.1`
                       Status: `done`
                       Goal: close/revoke original scope after readiness and before
@@ -24191,7 +24201,7 @@ silently promoted.
                           Protected-input parent6.2 closes only these four scoped
                           children. Actual caps6.3 and broader batch stay pending.
                     - ID: `PEER-COLLAB.4.3.2.2.2.4.4.5.6.3`
-                      Status: `active`
+                      Status: `done`
                       Goal: actual configured request/output/call ceilings and
                         fixed endpoint/model policy refuse excess guest requests
                         before original provider Dispatch/bytes.
@@ -24272,10 +24282,37 @@ silently promoted.
                           Both source/hold/POST0, original cleanup/full Root/unknown;
                           one-call exhaustion child3 follows clean commit.
                       - ID: `PEER-COLLAB.4.3.2.2.2.4.4.5.6.3.3`
-                        Status: `pending`
+                        Status: `done`
                         Goal: actual original post-completion guest call exhausts
                           configured one-call allowance without another offer/
                           hold/source/provider POST, preserving conservative Root.
+                        Activation: clean84e211d0/R0923; original guest program's
+                          extra request, typed channel frame/response counters,
+                          GuestBrokerTurn._refuse_remaining and first-response
+                          join/cancellation contract reviewed with current book.
+                          R0924 owns actual original one-call exhaustion proof.
+                        Plan before code: one selected full original native VM/
+                          Call/source/TLS exchange with the existing guest program.
+                          Test-only wrapper around unchanged refusal service records
+                          original frame/complete-response deltas after its first
+                          delivered response and original call/staging/publication/
+                          validation entry deltas. Require actual extra frame and
+                          fully written fixed refusal, not console/expected-program
+                          inference. Original configured calls1, one original Call/
+                          source/POST/Dispatch→Completed and held sum exactly the
+                          original call maximum after VM joins; no later validated
+                          request/staging/publication/hold/provider work. Full Root/
+                          empty terminal and consumed original owners remain. First
+                          valid completion calibrates the same live path. This is
+                          fixed FIFO write proof, not guest receipt/outer-goal proof
+                          or full hostile-tree/exhaustive frame-limit qualification.
+                        Completion: R0924 native-1 rc=0; first original source/
+                          TLS call completes, then actual two later frames/two
+                          complete fixed refusals with new call/validation/staging/
+                          publication0, original held sum unchanged at one call,
+                          one POST/Dispatch→Completed and full parent/no terminal.
+                          Close policy5.6.3, qualification5.6 and source-native5;
+                          legacy P1 managed-socket mapping6.1 is next after commit.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.4.4.6`
                   Status: `pending`
@@ -25254,7 +25291,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.5.6.3.3` | `pending` | Qualify actual original one-call exhaustion after completed source/provider exchange |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.6.1` | `pending` | Map original managed legacy socket families and explicit public raw-endpoint compatibility before P1 migration |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -28542,3 +28579,60 @@ silently promoted.
   aligned. README objective/layout/commands and macro LIVE_STATUS unchanged.
   Derived review/book build and normal hooks consumed before commit; clear
   brief/verify clean before next leaf. No extra decision ledger or push.
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.4.5.6.3.3
+
+- Change record: 2026-10-28 | REASONBRAID-REPAIR-0924 | Qualify actual original one-call exhaustion after source completion
+- Behavior: First original VM/Call/source/TLS exchange completes, then actual
+  later frames receive fully written fixed refusals without new Call/validated
+  request/staging/publication/hold/provider work. Original configured calls1,
+  held sum exactly its call maximum, one POST/Dispatch→Completed and full parent/
+  empty terminal remain; actual source/guest/VM/TLS/helper cleanup consumed.
+- Limits: Selected supported macOS native profile/qualified artifacts and owned
+  synthetic TLS/provider usage. Fixed FIFO write proves neither guest receipt
+  nor outer-goal outcome; extra raw-frame/refusal I/O still consumes work. No
+  exhaustive16-frame/hostile-descendant, hard resource/token meter, real billing,
+  actual central issuer, known outer, Linux/full CI/API/remote or opt-in claim.
+  Production code/schema/env/stdio and original guest18s/source2s unchanged.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — native positive/console lifecycle did not directly
+  observe actual post-call exhaustion with no new work. Read roadmap11/14/17.4,
+  existing guest extra-request program, typed channel frame/response counters,
+  original refusal loop and first-response/join/cancel contract before code.
+  Own actual counter/fact proof, not an expected-program or console inference.
+- [x] **ROOT CAUSE** — original first response is delivered before the broker
+  enters its bounded fixed refusal service. Later complete frames increment
+  original frame count; response count increments only after a complete fixed
+  FIFO write and its final guard. No GuestBrokerCall/ValidatedRequest/staging/
+  publication is constructed again. Original inner holds remain conservatively
+  counted, while per-call completion never settles an unknown outer goal.
+- [x] **FIX** — add one selected original native exhaustion arm. Test-only
+  unchanged-method wrapper records original before/after frame/response counters
+  and constructor/staging/publication/validation deltas, catching observer errors
+  without replacing original service or cleanup. Require actual additional
+  frames/complete refusals, no new work, and final journal held sum exactly the
+  original call maximum after VM joins. Existing original positive enforces
+  one TLS POST, exact Dispatch/Completed facts, response/VM/direct waits and full
+  Root/no terminal. No caller usage/receipt or clock extension supplied.
+- [x] **ADDRESSED** — cargo test -p reasonbraid-node --test worker_delivery --
+  --exact guest_native::policy::bound_guest_native_one_call_exhaustion --ignored
+  --nocapture rc=0: test result: ok. 1 passed, parent5.39s/isolated5.33s. Actual
+  configured calls1, first frames/responses1, additional frames2/fixed refusals2;
+  new Call/validation/staging/publication0 and observer errors0. Held sum exactly
+  original call maximum; no second hold/POST/Call, empty terminal/full parent.
+  Actual command/result/full log: target/native_one_call_exhaustion_2026-10-28/native-1/.
+- [x] **NO REGRESSION** — same selected cargo test rc=0 includes first actual
+  original VM/source/valid TLS POST/body digest/Authorization, response/FIFO and
+  VM completed observation, direct waits and canonical Dispatch→Completed.
+  Call/staging/publication1, validated2, original guest main exit0, QEMU marker1,
+  source2s/guest18s unchanged. Compile33.09s/no warnings; cargo fmt --all rc=0,
+  git diff --check rc=0. No unchanged broad regression/CI rerun between slices.
+- [x] **LOCKSTEP** — close only final policy child3 and scoped parents5.6.3/
+  5.6/source-native5 after reviewing each child/evidence and explicit broad/outer
+  dependencies. Current book distinguishes actual raw frames/completed fixed
+  writes/no new provider work from receipt/outer goal and unmetered cost. Next
+  frontier is known legacy P1 socket mapping6.1 before migration/qualification;
+  original outer proof and actual central/broad/full CI/API/remote remain owned.
+  Task/index/MEMORY aligned; README objective/layout/commands and macro LIVE_STATUS
+  unchanged. Derived review/book build and normal hooks consumed before commit;
+  clear brief/verify clean before next leaf. No extra ledger or push.

@@ -2,6 +2,71 @@
 use super::*;
 
 #[tokio::test]
+#[ignore = "actual completed original VM/source/TLS plus extra guest frames/fixed refusal with no second Call/provider work; native runtime required"]
+async fn bound_guest_native_one_call_exhaustion() {
+    match std::env::var("REASONBRAID_SOURCE_CLOCK_CHILD") {
+        Ok(mode) if mode == "exhaustion" => {
+            native_exchange(Some(&mode)).await;
+            let root = reasonbraid_core::repository_root().unwrap();
+            let bytes =
+                std::fs::read(root.join(std::env::var("REASONBRAID_NATIVE_POLICY_FACTS").unwrap()))
+                    .unwrap();
+            assert!(bytes.len() <= 1024);
+            let facts: Value = serde_json::from_slice(&bytes).unwrap();
+            for field in [
+                "maximum_calls",
+                "call_entries",
+                "staging_entries",
+                "publish_entries",
+                "exhaustion_entries",
+                "first_frames",
+                "first_responses",
+            ] {
+                assert_eq!(facts[field], 1, "{field}: {facts}");
+            }
+            for field in [
+                "new_calls",
+                "new_validations",
+                "new_staging",
+                "new_publications",
+                "cap_refusals",
+                "typed_refusals",
+                "endpoint_refusals",
+                "observer_errors",
+                "main_exit",
+            ] {
+                assert_eq!(facts[field], 0, "{field}: {facts}");
+            }
+            let frames = facts["additional_frames"].as_u64().unwrap();
+            let responses = facts["fixed_refusals_written"].as_u64().unwrap();
+            assert!(
+                (1..=16).contains(&frames),
+                "actual later frame required: {facts}"
+            );
+            assert!(
+                (1..=frames).contains(&responses),
+                "actual complete fixed FIFO refusal required: {facts}"
+            );
+            assert_eq!(
+                std::fs::read_to_string(
+                    root.join(std::env::var("REASONBRAID_NATIVE_VM_MARKER").unwrap())
+                )
+                .unwrap(),
+                "original-vm-entry\n"
+            );
+            println!("actual original one-call exhaustion: {facts}; complete fixed FIFO write, not guest receipt or outer-goal proof");
+        }
+        Err(_) => native_clock_arm(
+            "policy::bound_guest_native_one_call_exhaustion",
+            "exhaustion",
+            false,
+            ClockChild::Guest,
+        ),
+        Ok(_) => panic!("fixed original one-call exhaustion arm required"),
+    }
+}
+
+#[tokio::test]
 #[ignore = "actual original endpoint/model refusal before source/provider work, with valid native VM/TLS positive required"]
 async fn bound_guest_native_model_endpoint_policy() {
     let modes = [

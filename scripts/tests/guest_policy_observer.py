@@ -1,4 +1,4 @@
-"""Selected native test only: count unchanged original canonical cap checks."""
+"""Selected native test only: count unchanged original policy/refusal work."""
 import json
 from pathlib import Path
 import runpy
@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT/'scripts'))
 from harness_guest_broker_call import GuestBrokerCall
 from harness_guest_broker_inputs import GuestBrokerInputs
+from harness_guest_broker_turn import GuestBrokerTurn
 from harness_guest_session import GuestSession
 from harness_guest_request import GuestRequestInput
 from harness_provider_credentials import ValidatedRequest
@@ -32,10 +33,38 @@ def main():
              'output_tokens': None, 'maximum_request_bytes': None,
              'maximum_output_tokens': None, 'main_exit': None,
              'guest_entries': 0, 'validation_attempts': 0, 'typed_refusals': 0,
-             'model_mismatches': 0, 'endpoint_refusals': 0, 'observer_errors': 0}
+             'model_mismatches': 0, 'endpoint_refusals': 0, 'observer_errors': 0,
+             'maximum_calls': None, 'exhaustion_entries': 0, 'first_frames': None,
+             'first_responses': None, 'additional_frames': 0, 'fixed_refusals_written': 0,
+             'new_calls': 0, 'new_validations': 0, 'new_staging': 0, 'new_publications': 0}
     native_call, native_validate = GuestBrokerCall.__init__, ValidatedRequest.__init__
     native_stage, native_publish = GuestRequestInput.__init__, GuestBrokerCall.publish
     native_inputs, native_guest = GuestBrokerInputs.__init__, GuestSession.__init__
+    native_remaining = GuestBrokerTurn._refuse_remaining
+
+    def remaining(owner):
+        state['exhaustion_entries'] += 1
+        try:
+            channel = owner._inputs._reader
+            frames, responses = channel._frames, channel._responses
+            state['first_frames'], state['first_responses'] = frames, responses
+            names = ('call_entries', 'validation_attempts', 'staging_entries', 'publish_entries')
+            before = tuple(state[name] for name in names)
+        except BaseException:
+            state['observer_errors'] += 1
+            return native_remaining(owner)
+        try:
+            return native_remaining(owner)
+        finally:
+            try:
+                state['additional_frames'] += channel._frames-frames
+                state['fixed_refusals_written'] += channel._responses-responses
+                for field, name, original in zip(
+                        ('new_calls', 'new_validations', 'new_staging', 'new_publications'),
+                        names, before):
+                    state[field] += state[name]-original
+            except BaseException:
+                state['observer_errors'] += 1
 
     def inputs(owner, *args, **kwargs):
         try:
@@ -52,6 +81,7 @@ def main():
     def call(owner, inputs, sequence):
         state['call_entries'] += 1
         maximum = inputs.offer.provider.maximum
+        state['maximum_calls'] = maximum.calls
         state['maximum_request_bytes'] = maximum.request_bytes
         state['maximum_output_tokens'] = maximum.output_tokens
         try:
@@ -92,6 +122,7 @@ def main():
         with patch.object(GuestBrokerCall, '__init__', call), \
                 patch.object(GuestBrokerInputs, '__init__', inputs), \
                 patch.object(GuestSession, '__init__', guest), \
+                patch.object(GuestBrokerTurn, '_refuse_remaining', remaining), \
                 patch.object(ValidatedRequest, '__init__', validate), \
                 patch.object(GuestRequestInput, '__init__', stage), \
                 patch.object(GuestBrokerCall, 'publish', publish):

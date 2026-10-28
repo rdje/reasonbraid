@@ -561,7 +561,7 @@ fn native_clock_arm(name: &str, mode: &str, delayed: bool, child: ClockChild) {
             quote(python.trim()),
             quote(&relative(&root, &wrapper.join("execution-input-facts.json"))),
         )
-    } else if mode.starts_with("cap-") || mode.starts_with("selection-") {
+    } else if mode.starts_with("cap-") || mode.starts_with("selection-") || mode == "exhaustion" {
         format!(
             "exec {} -I -B -S \"$task_root\"/scripts/tests/guest_policy_observer.py {} \"$@\"\n",
             quote(python.trim()),
@@ -601,7 +601,8 @@ fn native_clock_arm(name: &str, mode: &str, delayed: bool, child: ClockChild) {
     let execution_authority = mode.starts_with("execution-authority-")
         || mode.starts_with("execution-custody-")
         || mode.starts_with("cap-")
-        || mode.starts_with("selection-");
+        || mode.starts_with("selection-")
+        || mode == "exhaustion";
     if execution_authority {
         let qemu = std::process::Command::new(python.trim())
             .args([
@@ -678,7 +679,7 @@ fn native_clock_arm(name: &str, mode: &str, delayed: bool, child: ClockChild) {
             relative(&root, &wrapper.join("execution-input-facts.json")),
         );
     }
-    if mode.starts_with("cap-") || mode.starts_with("selection-") {
+    if mode.starts_with("cap-") || mode.starts_with("selection-") || mode == "exhaustion" {
         command.env(
             "REASONBRAID_NATIVE_POLICY_FACTS",
             relative(&root, &wrapper.join("policy-facts.json")),
@@ -926,6 +927,7 @@ async fn native_exchange(clock: Option<&str>) {
     let selection = clock.is_some_and(|mode| mode.starts_with("selection-"));
     let endpoint_denied = clock == Some("selection-endpoint");
     let model_denied = clock == Some("selection-model");
+    let exhaustion = clock == Some("exhaustion");
     let root = reasonbraid_core::repository_root().unwrap();
     host_process::native_inputs(&fixture, None);
     // This trusted fixture baseline is not the guest's eventual canonical body.
@@ -1004,6 +1006,7 @@ async fn native_exchange(clock: Option<&str>) {
             && !queued_custody
             && !caps
             && !selection
+            && !exhaustion
         {
             3000
         } else {
@@ -1637,6 +1640,13 @@ async fn native_exchange(clock: Option<&str>) {
     assert_eq!(facts.len(), 2);
     assert!(matches!(facts[0].event, HostCallEvent::Dispatch));
     assert!(matches!(facts[1].event, HostCallEvent::Completed { .. }));
+    if exhaustion {
+        assert_eq!(
+            node.journal().host_budget_held(&scope).await.unwrap(),
+            call_limits,
+            "actual later guest frames add no original call hold or maximum"
+        );
+    }
     assert_eq!(local.consumed().await, reservation);
     assert!(node.journal().pending_events().await.unwrap().is_empty());
     assert!(node

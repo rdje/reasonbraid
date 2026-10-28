@@ -4916,6 +4916,41 @@ synthetic provider proof, not arbitrary endpoint support, real provider billing,
 hard/tree guarantees, actual central issuer or known outer outcome. Actual
 one-call exhaustion remains separate. Evidence: `docs/tasks/PEER-COLLAB.md`, R0923.
 
+### One original call, then fixed refusals
+
+The selected native exhaustion control completes its first original VM/Call/
+source/TLS exchange, then observes the existing guest send more frames on the
+same original inference channel. The configured call allowance is1 even though
+the enclosing Node scope has room for another call. The original broker writes
+only its fixed exhausted response for later frames.
+
+The test-only wrapper observes the unchanged refusal service's original counters:
+one request/response existed on entry; two later complete frames and two fully
+written fixed FIFO refusals follow in this run. During that service there are
+zero new Call, validated-request, staging or publication entries. The final
+canonical held sum equals the original one-call maximum, and the independent
+TLS fixture still observes exactly one POST. Its original facts remain exactly
+Dispatch → Completed. No expected-program or console assertion substitutes for
+observing those extra frames and completed writes.
+
+All original source/guest/VM/TLS/helper cleanup is consumed. Full parent charge
+and empty terminal queues remain: a completed per-call fact does not choose an
+outer goal. Extra frame/refusal I/O still consumes work; zero new provider calls
+does not mean zero time, CPU or other unmetered cost. Complete FIFO write is also
+distinct from guest receipt, and this selected run does not exhaustively qualify
+the service's16-frame ceiling or hostile descendants.
+
+```bash
+python3 -B scripts/project_env.py cargo test -p reasonbraid-node --test worker_delivery -- \
+  --exact guest_native::policy::bound_guest_native_one_call_exhaustion --ignored --nocapture
+```
+
+Use the existing qualified repository-relative artifacts. The first valid
+source2s/TLS completion calibrates the same guest18s live path before its refusal
+leg. This closes the scoped source-family native lane only. Legacy socket repair,
+original outer-result proof and broader verification remain below; no trusted
+opt-in or all-host qualification follows. Evidence: `docs/tasks/PEER-COLLAB.md`, R0924.
+
 ### Remaining original native qualification
 
 The clock, IPC and positive source results above are focused supported-profile
@@ -4931,15 +4966,15 @@ or outer-result obligation. The table uses task suffixes under
 | Pre-grant stop and early VM cancellation | R0896 original pre-grant EOF; source-clock cancellation records Unused; R0909 cancels an actual early VM and observes it gone | Distinct from actual outstanding-POST cancellation below |
 | Coupled active VM/source cancellation after actual POST | R0911 original held-POST cancellation; R0915 extends original pending/interrupted cleanup with the same source wait/release and unknown/full-root behavior | Focused supported-profile proof; fresh-authority/source/cap work remains `.4.4.5.6.1–.3` |
 | Pending cleanup, interruption and group/wait uncertainty | R0912–R0914 preserve original cleanup causes; R0915 actual original QEMU/source with injected refusal/interruption, held descriptor pins and real cleanup before release | R0915 faults are injected; unsupported hostile-tree guarantees still refuse; broader qualification remains `.3.3.4` and later gates |
-| Fresh authority, protected input and configured request ceilings | R0916/R0917 fresh grants; R0918/R0919 work/preparation; R0920 queued provider input refusal; R0921 runtime-profile repair/queued guest refusal; R0922 canonical caps; R0923 model/endpoint refusal, calibrated positives/full root | `.4.4.5.6.3.3` original one-call exhaustion; actual central/PG remains separate |
+| Fresh authority, protected input and configured request ceilings | R0916/R0917 fresh grants; R0918/R0919 work/preparation; R0920 queued provider input refusal; R0921 runtime-profile repair/queued guest refusal; R0922/R0923 caps/model/endpoint; R0924 actual one-call exhaustion, calibrated positives/full root | Scoped source-family native5 complete; actual central/PG and broader verification remain separate |
 | Actual central/PG, killed-process/restart, broad caps, relocation and rollback | Scoped fixture/stub and journal-reopen evidence; monitored direct-process capability/refusal contracts | Later batch `.3.3.4.6–.10`, first-failure review `.3.3.4.3`, full local/API `.3.38.3` and remote `.3.38.4`; no broad pass is implied |
 
-The next original native slice checks actual configured one-call exhaustion.
-Original policy must refuse forbidden provider work, retain
-actual child/call owners and conservative facts, and preserve full root.
+The next lane maps original managed legacy fixture/guest/broker socket paths and
+their explicit public raw-endpoint compatibility before repairing the known
+hidden-rights hazard. Source-family completion does not repair those families.
 
-Remaining native policy/cap slices `.4.4.5.6.3`, the known legacy repair `.4.4.6` and
-original outer proof precede trusted adapter opt-in. The existing broad parent
+The known legacy repair `.4.4.6` and original outer proof precede trusted adapter
+opt-in. The existing broad parent
 `.3.3.4` now has explicit child owners for central/PG, real restart/replay,
 resource/profile refusal, relocated full writer and preserved rollback/custody.
 Those stay in the feature-complete verification batch instead of becoming a

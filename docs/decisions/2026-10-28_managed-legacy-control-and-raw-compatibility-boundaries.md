@@ -83,6 +83,7 @@ native6.3 has focused supported-profile proof under R0928; raw safety6.4
 (measurement4.1, compatible repair/decision4.2, qualification4.3) remains. Original outer proof
 and actual central/broad/full CI/API/remote qualification retain separate owners.
 
-R0931 implements only the unselected raw helper/codec foundation. Original
-parent attempts and Node/Python raw routing remain pending; no raw safety or
-whole-legacy closure follows from those focused helper checks.
+R0931 implements the unselected raw helper/codec; R0932 adds the unselected
+Python original attempt/borrow/pending foundation. Original Node/Python raw
+routing remains pending; no raw safety or whole-legacy closure follows from
+those focused foundation checks.

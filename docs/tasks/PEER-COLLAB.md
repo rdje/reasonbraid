@@ -24605,7 +24605,7 @@ silently promoted.
                           and process-free pair creation. Map pending wait causes
                           through watcher joins instead of swallowing ownership.
                       - ID: `PEER-COLLAB.4.3.2.2.2.4.4.6.4.2.2`
-                        Status: `active`
+                        Status: `done`
                         Goal: implement unselected fixed helper/quiescent native
                           import ownership/private bounded byte/error framing and
                           original local launcher foundation from2.1.
@@ -24646,7 +24646,7 @@ silently promoted.
                             no normalization or assumed delivery. All outputs at
                             target/raw_read_helper_foundation_2026-10-28/.
                         - ID: `PEER-COLLAB.4.3.2.2.2.4.4.6.4.2.2.2`
-                          Status: `pending`
+                          Status: `done`
                           Goal: unselected original Python attempt/read-borrow
                             launcher through helper2.2.1, held source/interpreter/
                             local work/pipes before spawn, pending first-cause
@@ -24655,6 +24655,19 @@ silently promoted.
                             caller cut after actual wait, no lost helper on
                             spawn/read/cancel/close failure, held watcher borrow
                             through confirmed join; small actual helper controls.
+                          Activation: clean9d2245fc/R0931; R0932 owns unselected
+                            Python original socket borrow/exclusive attempt,
+                            held fixed source/interpreter/local private work and
+                            both directional pipe pairs before fixed spawn.
+                            Drain bounded result before exact wait; no data until
+                            child consumed, resource/mode checks and original
+                            absolute cut. Pending owner retains actual child,
+                            borrowed FD, resources and original/retry errors;
+                            no signal/re-wait after reap or retry of ambiguous
+                            native close. Join/production routing remains2.4.
+                            Focused actual helper tests cover byte/EOF/rights/
+                            flag/next-byte behavior, deadline/cancel, launch and
+                            cleanup recovery with labeled failure injection.
                       - ID: `PEER-COLLAB.4.3.2.2.2.4.4.6.4.2.3`
                         Status: `pending`
                         Goal: route original public raw Node readiness through
@@ -25614,13 +25627,31 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.6.4.2.2.2` | `pending` | Own unselected Python read attempt/borrow/pending recovery through actual fixed helper before parent routing |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.6.4.2.3` | `pending` | Integrate fixed isolation into the original public raw Node receiver, retaining endpoint/call/actual helper custody |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
 | 5 | `PEER-COLLAB.1` | `done` | ✅ REPAIR-0678 — the census: the channel carries the conversation inside one tenant; no real agent can use it yet |
 
 ## Decisions
+
+- `2026-10-28` DBIQNP discussion only (recorded by R0932): the director asks
+  about N Codex/M ChatGPT/P Kimi workers, one coordinating toward a goal, with
+  ReasonBraid creating/supervising instances for a swarm benefit. This matches
+  ROADMAP §§1/2.2/2.3/11's heterogeneous roles, supervised on-demand runs and
+  capability-based adapters; it does not activate a new feature or change the
+  current frontier. Existing Codex/Claude CLI adapters plus fake are not a
+  qualified arbitrary mixed-provider team; Kimi needs its own qualified adapter.
+  OpenAI-model API sessions and actual ChatGPT application sessions are distinct
+  integrations. Official Codex app-server documentation fetched 2026-10-28
+  confirms thread/start, turn/start, thread/resume/fork and turn/interrupt;
+  source: https://developers.openai.com/codex/app-server . The managed Agents
+  API overview also describes creating/steering durable Codex-harness sessions:
+  https://developers.openai.com/api/docs/guides/agents-api/overview . These are
+  feasibility references, not adoption, account access or adapter qualification.
+  Complementary roles/independent verification and measured quality/cost are
+  the existing design criterion; no universal swarm-quality benefit is claimed.
+  Current R0932 raw-read work and all priorities continue unchanged.
 
 - `2026-10-22`: full-PNT startup instruction explicitly resumes DOC-0288.
   R0753 repair/focused qualification runs from clean 2dd25f45; commit before
@@ -29423,3 +29454,75 @@ silently promoted.
   MEMORY aligned, macro status/README unchanged. Derive/build book and consume
   normal hooks before commit; clear brief/verify clean before next leaf. No
   other-repo/submodule writes, unknown FD adoption, copied cleanup proof or push.
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.4.6.4.2.2.2
+
+- Change record: 2026-10-28 | REASONBRAID-REPAIR-0932 | Retain original Python isolated-read attempt and borrow through cleanup
+- Behavior: Unselected RawReadBorrow duplicates only an actual anonymous socket,
+  keeps a noninheritable reader independent of writer close, and owns one fixed
+  helper attempt. Original interpreter/source/private same-volume work/both pipe
+  pairs/builder exist before spawn. Drain bounded result before exclusive actual
+  wait; check source/program/work and actual status, restore original shared
+  flags only after consumption, and apply original absolute cut before data.
+  Pending exception retains exact owner/resources/first causes; no read replay,
+  signal or wait after lost/reaped custody, ambiguous close retry or live-reader
+  cleanup competition. Restore retry after confirmed reaping keeps prior causes.
+- Limits: Unselected foundation; original Node/Python routes still unsafe P1.
+  No actual production watcher integration, original Node/turn/call, SDK/VM/
+  provider/outer result/refund, hard/tree guarantee, Linux/full CI/API/remote or
+  opt-in. Tests label injected launch/interruption/post-restoration/post-reap/
+  post-close failures; lost-wait test actually consumes exact child via waitpid
+  then observes ECHILD. Uncertain test parents retain resources until exact test
+  process exit; that boundary is not a production cleanup receipt. Entry source
+  and interpreter metadata checks trust the operator/OS; no hostile-host claim.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — R0930 original-attempt/borrow contract and R0931
+  fixed helper exist, but no parent owns launch/read/wait/pending recovery.
+  Read original reaper/runtime executable/private source/work guards, raw codec,
+  affected shared reader interfaces and book before implementation. A socket
+  reference alone loses its FD on writer close; ordinary command cleanup has
+  wrong stderr role and cannot be reused unchanged for request-reader stdio2.
+- [x] **ROOT CAUSE** — helper duplicate shares O_NONBLOCK while parent may have
+  concurrent watcher/writer lifetimes. Byte return before original child wait,
+  deadline renewal, abandoned source/work, competing cleanup or repeated native
+  close/wait could violate original custody. Gate external cleanup until reader
+  has stopped, serialize retries, and snapshot active close owner once rather
+  than rereading a concurrently completed field. These are this leaf's routine
+  implementation repairs, not an unowned scope expansion.
+- [x] **FIX** — add harness_raw_read_attempt.py, fixed no-argument -I -B -S
+  command and private stdio0/1/2 roles, no FD/command/profile selector or runtime
+  query. Hold/check original source/interpreter/work and both pipe pairs before
+  launch; retain exact Popen immediately. Bounded pipe drain then exclusive
+  unreaped observation/wait, exact frame/status+exit checks and complete private
+  failure records; no reconstructed native exception authority. Restore shared
+  mode after actual consumption, apply original cut after release. Pending exact
+  owner preserves original/retry errors, joined-reader entry and native ownership
+  loss; claims each FD/resource before close, no ambiguous retry or detached reaper.
+- [x] **ADDRESSED** — python3 -B -m unittest discover -s scripts/tests -p
+  test_harness_raw_read_attempt.py -v rc=0/controls-final-3: Ran9 tests in3.034s,
+  OK. Actual fixed helper source/command/held-before-spawn/stdio/allowlisted local
+  environment checks, both original blocking modes, exact DATA then NEXT partial
+  EOF after original writer/full-peer close, native rights refusal/data0 and
+  original descriptor pins/inheritance/mode preserved. Actual concurrent reader
+  survives writer close, live cleanup retry refuses, joins and consumes helper.
+  First controls-1 5/1.906s and controls-2 8/2.946s also pass. Commands/full logs/
+  native status: target/raw_read_attempt_foundation_2026-10-28/; actual child/work
+  facts and isolated uncertain-parent output: target/harness-raw-attempt-tests/.
+- [x] **NO REGRESSION** — same focused bank passes actual deadline/cancel cleanup,
+  post-actual-wait original-cut refusal/no returned data, labeled launch failure
+  with no child and closed/busy borrow refusal. Interrupted cleanup holds actual
+  live child/source/program/work/pipes/borrow and first causes; later actual
+  cleanup consumes once, restores mode and is idempotent. Labeled post-restore
+  failure retains reaped owner; retry never signals/waits. Actual lost wait and
+  labeled post-reap/post-close uncertainty remain the same owner across retries,
+  one cleanup call/one ambiguous close attempt, no repeated signal/wait/close.
+  Final active-close reference snapshot is checked by fresh normal-hook bank
+  against staged final inputs; no broad/unchanged native collection expansion.
+- [x] **LOCKSTEP** — close unselected foundation2.2 (both children); next original
+  Node raw integration2.3 then atomic Python2.4/native4.3, outer/central/broad/full
+  local/API/remote remain before opt-in. Correct current book/canonical contract
+  and neighboring partial notes; align task/index/MEMORY, no macro/README change.
+  Preserve director's DBIQNP mixed-provider/session-lifecycle discussion in this
+  tree's Decisions without activation/roadmap/pivot. Derive/build book, normal
+  hooks and commit; clear brief/clean before next leaf. No submodule/other-repo
+  writes or push. Daily cleanup still due2026-10-28T16:53:17Z.

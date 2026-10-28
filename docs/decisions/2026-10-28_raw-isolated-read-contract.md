@@ -7,8 +7,9 @@ answers:
 # Original raw isolated-read contract
 
 Owner: PEER-COLLAB.4.3.2.2.2.4.4.6.4.2.1; REASONBRAID-REPAIR-0930.
-Status: selected design; R0931 implements the unselected helper/codec foundation.
-Original parent attempts, integrations and native qualification remain pending.
+Status: selected design; R0931 helper/codec and R0932 Python original-attempt
+foundations are implemented but unselected. Original Node/Python integrations
+and native qualification remain pending.
 R0929's actual Node/Python import defect remains P1 until those owners finish.
 
 ## Compatibility and scope
@@ -177,3 +178,30 @@ its device/inode/type remain; the observer retains socket identity/type and full
 pipe-mode checks. FD pressure can make actual recvmsg fail before importing;
 that actual native errno remains an error, never an assumed delivery count.
 Measurements/full logs/limits live once in docs/tasks/PEER-COLLAB.md, R0931.
+
+
+## Unselected Python original-attempt implementation
+
+R0932 adds `scripts/harness_raw_read_attempt.py`. `RawReadBorrow` duplicates an
+actual anonymous socket before a watcher may start, keeping its reader FD
+independent of writer close. It permits one read attempt at a time; external
+cleanup retries refuse while the reader is executing and serialize after it has
+stopped. Production watcher join/entrypoint routing remains unimplemented.
+
+The attempt holds the current installed Python executable, original fixed helper
+entrypoint metadata, private same-volume work and both directional pipe pairs
+before the fixed launch. No runtime query or caller command/FD/role selector is
+added. Its builder supplies only the fixed helper and the original stdio roles.
+It drains bounded output before exclusive original-child wait, validates frame
+and actual exit, rechecks held/named resources and restores the original shared
+socket mode only after confirmed child consumption. The caller's absolute cut
+is checked after cleanup; successful late cleanup never makes late bytes usable.
+
+`RawReadCleanupPending` retains the original attempt, exact child, borrow and
+still-held resources plus historical initial/retry causes. Cleanup never retries
+the read. Lost wait/reaped uncertainty and ambiguous close remain explicit,
+without repeated signal/wait/close. A mode-restoration failure after confirmed
+reaping retains custody for restoration retry without another child wait. Helper
+failure records remain private diagnostic data, not reconstructed native errors
+or parent cleanup authority. Focused actual-helper/reader/cleanup evidence and
+labeled injection limits live once under R0932 in docs/tasks/PEER-COLLAB.md.

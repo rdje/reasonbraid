@@ -5056,8 +5056,9 @@ public FD, receives private byte bounds, and reads no more than the requested
 extent. A minimum extent lets it complete a prefix/body without a process for
 each trickled byte. This preserves the caller's next unread bytes and makes
 actual helper cleanup precede normal read return. The unselected helper and codec foundation now exists, with focused native
-checks. Original parent attempt ownership and Node/Python routing remain
-unimplemented; current raw APIs still have the measured P1 defect.
+checks. The unselected Python original attempt/borrow launcher also exists.
+Original Node/Python routing remains unimplemented; current raw APIs still
+have the measured P1 defect.
 
 The fixed argument-free helper has raw stdin0, a private result pipe at stdout1
 and a request/cancel pipe at stderr2. Its sole actor owns/refuses/drains native
@@ -5085,9 +5086,35 @@ They exercise exact reads with next bytes left untouched, queued full-peer-exit
 data, partial EOF, maximum extent, first/later rights and descriptor pressure,
 cancellation/deadline, and large reports with labeled injected mark/close
 failures. Native import marking/drain and original held roles are observed only
-inside the helper's quiescent process. Parent routing, inherited-flag/mode
-restoration, pending recovery and original Root qualification remain later
-owners; no live raw safety pass follows from this foundation.
+inside the helper's quiescent process. The unselected Python launcher now holds
+its original interpreter, helper entrypoint, private local work, pipe pairs and
+builder before spawning the fixed command. Its result reader drains before the
+exclusive actual helper wait; it checks frame and exit, restores the original
+shared socket flags after consumption and applies the caller's original cut.
+For example, an exact four-byte read consumes `DATA` while leaving `NEXT` for
+the following read; queued `NEXT` followed by peer exit yields partial EOF when
+the next minimum is eight. Both original blocking modes are restored.
+
+The independent noninheritable read borrow survives closure of the writer's
+socket. A running reader must stop/join before external cleanup retries; retries
+serialize and retain first causes. Pending cleanup holds the exact child and
+still-owned resources. Lost wait, reaped uncertainty or ambiguous close never
+becomes success by repeated signal/wait/close. Restoring mode after confirmed
+reaping may be retried without another child wait. Private helper failure
+records remain data, not parent native exceptions or cleanup authority.
+
+```bash
+python3 -B scripts/project_env.py python3 -B -m unittest discover \
+  -s scripts/tests -p test_harness_raw_read_attempt.py -v
+```
+
+Focused actual-launch controls cover these byte/EOF/rights, original-cut,
+concurrent-reader and pending-recovery cases. Lost wait uses actual native
+waitpid/ECHILD; other failure injections are labeled. Uncertain test parents
+exit after their exact helpers are consumed, retaining uncertain resources
+until test-process exit; this is not a production cleanup receipt. Original
+Node/Python routing, production watcher integration and Root qualification
+remain later owners; no live raw safety pass follows from this foundation.
 
 ```bash
 python3 -B scripts/project_env.py cargo test -p reasonbraid-node --test worker_delivery -- \

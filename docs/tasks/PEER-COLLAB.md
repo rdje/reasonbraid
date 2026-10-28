@@ -23633,7 +23633,7 @@ silently promoted.
                       resume and commit. No code, unchanged broad suite, history
                       audit or unsupported capability/outer-success promotion.
                   - ID: `PEER-COLLAB.4.3.2.2.2.4.4.5.4`
-                    Status: `pending`
+                    Status: `done`
                     Priority: next focused original source-native slice; R0910
                       distinguishes this gap from early VM/simple-worker cancel.
                     Goal: actual coupled original Node/VM/Call/source cancellation
@@ -23650,6 +23650,31 @@ silently promoted.
                       and its disappearance after owned cleanup, without promoting
                       direct-only proof to hostile descendant cleanup. Keep the
                       existing fixture/work bounds, all failures and full root.
+                    Activation: clean7ec5273a/R0910; R0911 owns the coupled
+                      cancellation slice. Roadmap11/14/17.4, actual native exchange,
+                      borrowed uncertainty/retained source fact, held TLS fixture,
+                      original monitored VM and current book contracts reviewed.
+                    Implementation plan before code: extend only test support with
+                      a fixed held-armed mode. Existing held starts its3s arrival
+                      wait at TLS-ready, before the real VM boot; the new mode waits
+                      for one owned fixed stdin arm byte at actual source Ready,
+                      then uses the unchanged3s arrival and1s response hold. EOF
+                      still owns failure/shutdown release; no existing mode changes.
+                      Reuse original guest test wrapper without startup sleep to
+                      observe actual QEMU before cancel, keep configured guest18s
+                      and source2s cuts unchanged. After actual POST, prepare/record
+                      original borrowed uncertainty, explicitly finish source,
+                      release held response only after its exact wait, record
+                      OutcomeUnknown and preserve all original guest/source loans.
+                      Consume guest/QEMU/TLS/helper cleanup, original first unknown
+                      evidence/full root/empty terminal and exactly one POST. Add
+                      no production test selector, timeout widening or real provider.
+                      Run one new selected native arm and directly affected helper
+                      controls; fix only reproduced failures in this owned leaf.
+                    Completion: R0911 qualifies actual held-POST cancellation;
+                      exact source wait before response release, original unknown
+                      facts/evidence/time/full root and guest/VM/TLS cleanup pass.
+                      Coupled pending/fault custody remains separate at5.5.
                   - ID: `PEER-COLLAB.4.3.2.2.2.4.4.5.5`
                     Status: `pending`
                     Priority: before original known outer proof/adapter opt-in.
@@ -24673,7 +24698,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.5.4` | `pending` | Qualify coupled original VM/source cancellation after actual held TLS POST, retaining unknown root and owners |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.5.5` | `pending` | Qualify original coupled pending-cleanup/interruption custody, retaining exact owners, all causes and unknown root |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -27143,3 +27168,62 @@ silently promoted.
   snapshot remain unchanged; moving work is derived through the book. Derive
   review views and final book before normal commit, then select5.4 from clean
   state. No broad gate, push or extra evidence ledger.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.4.5.4
+
+- Change record: 2026-10-28 | REASONBRAID-REPAIR-0911 | Qualify original coupled VM/source cancellation after actual POST
+- Behavior: A selected original native control observes actual QEMU, receives its
+  original Call and starts the fixed source. The independent TLS1.3 fixture
+  observes the exact original body digest/Authorization POST and holds response.
+  Original borrowed uncertainty cancels guest control and closes admission while
+  source custody remains live. Exact source wait precedes response release;
+  stopped call records OutcomeUnknown after closure. Original guest/VM/helper/
+  TLS cleanup, first uncertainty evidence/time and full local root are consumed.
+- Limits: Selected macOS27.0.1/arm64/Python3.14.7 installed public runtime only.
+  No production runtime, SDK/schema, submodule, timeout or cap change. Observed
+  original QEMU disappearance is not hostile-descendant cleanup proof. Coupled
+  pending/interruption faults5.5, authority/source/caps5.6, known legacy socket
+  P1 repair6, original known outer proof and later CI/API/remote remain separate.
+  No real provider, actual central/PG, restart, Linux or full-suite claim.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — R0910 maps the missing coupled outstanding-POST
+  proof separately from simple-worker R0822 and simulated VM R0894. Read actual
+  native_exchange, original prepare_uncertainty/record_fact, TLS helper and
+  monitored direct-child contracts before mutation; activation owns every edit.
+  No failing production behavior was asserted merely from this coverage gap.
+- [x] **ROOT CAUSE** — rg response_hold/arrival/release.wait on the actual helper
+  shows arrival.wait3 starts at TLS-ready and response release.wait1 is fixed.
+  Actual VM boot precedes source Ready, so using old held mode would spend its
+  arrival bound before source grant. Add only fixed held-armed test mode: one
+  original stdin byte at source Ready arms unchanged3s arrival; original EOF
+  releases server on failure/shutdown. Existing positive/held modes stay intact.
+- [x] **FIX** — reuse the test-only original guest wrapper without startup sleep,
+  identify actual QEMU before source grant, arm TLS, grant original source and
+  require post_arrived before original uncertainty/cancel. Consume exact stopped
+  source owner before releasing response, record original OutcomeUnknown while
+  guest/source loans remain original, then consume guest and observe prior QEMU
+  gone. Reborrow and later original outer owner preserve first reason/evidence/
+  time with one unknown transition. Assert exactly Dispatch plus OutcomeUnknown,
+  one matching POST, no completion/Unused/retry/terminal/refund, threads consumed
+  and no response-hold timeout. Guest18s/source2s/helper3s/1s stay unchanged.
+- [x] **ADDRESSED** — focused cargo test -p reasonbraid-node --test worker_delivery
+  -- --exact guest_native::bound_guest_native_original_post_cancel --ignored
+  --nocapture rc0; one selected test passes8.96s (original isolated arm8.89s,
+  compile43.25s), no warnings. Actual held POST, original borrowed unknown and
+  source fact after closure, source wait before response release, guest/QEMU/
+  TLS/helper cleanup and full-root/empty-terminal assertions all pass. Native
+  command/result/full log: target/native_coupled_cancel_2026-10-28/native-1/.
+- [x] **NO REGRESSION** — directly affected original TLS modes each pass selected
+  cargo test: host_complete::bound_host_turn_actual_fixed_tls_completion_through_original_terminal
+  0.70s and host_complete::bound_host_turn_actual_post_grant_cancel_retains_unknown_root
+  0.57s, both rc0 with exact native logs/results in helper-1 under the same target.
+  Normal completion retains terminal8/local-once behavior; held cancellation
+  retains original unknown/full-root/no-refund behavior. No unchanged broad
+  collection run; full verification stays feature-complete and before push.
+- [x] **LOCKSTEP** — current leaf/frontier/index, MEMORY.md and current book
+  distinguish completed coupled POST proof from next5.5 pending custody and
+  remaining scope. README objective/layout/commands and macro LIVE_STATUS facts
+  unchanged. build_book_pages rc0 (28 records), make book rc0 (book-1/result.json)
+  and git diff --check rc0. Normal commit then clear brief/verify clean before
+  activating5.5. No push or extra evidence ledger.

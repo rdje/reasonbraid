@@ -482,6 +482,21 @@ enum ClockChild {
     Guest,
 }
 
+#[tokio::test]
+#[ignore = "actual original Node/VM/source cancellation after an owned held TLS POST; calibrated runtime required"]
+async fn bound_guest_native_original_post_cancel() {
+    if std::env::var("REASONBRAID_SOURCE_CLOCK_CHILD").as_deref() == Ok("post-cancel") {
+        native_exchange(Some("post-cancel")).await;
+    } else {
+        native_clock_arm(
+            "bound_guest_native_original_post_cancel",
+            "post-cancel",
+            false,
+            ClockChild::Guest,
+        );
+    }
+}
+
 fn native_source_arm(name: &str, mode: &str, delayed: bool) {
     native_clock_arm(name, mode, delayed, ClockChild::Source);
 }
@@ -746,6 +761,8 @@ async fn native_exchange(clock: Option<&str>) {
     )
     .await;
     let scope = turn.scope().scope_id.clone();
+    let attempt = turn.scope().attempt_id.clone();
+    let post_cancel = clock == Some("post-cancel");
     let root = reasonbraid_core::repository_root().unwrap();
     host_process::native_inputs(&fixture, None);
     // This trusted fixture baseline is not the guest's eventual canonical body.
@@ -758,7 +775,14 @@ async fn native_exchange(clock: Option<&str>) {
         value["model"] = json!("reasonbraid-probe-model");
         std::fs::write(path, serde_json::to_vec(&value).unwrap()).unwrap();
     }
-    let mut tls = host_complete::TlsFixture::start(&relative(&root, fixture.path()), "positive");
+    let mut tls = host_complete::TlsFixture::start(
+        &relative(&root, fixture.path()),
+        if post_cancel {
+            "held-armed"
+        } else {
+            "positive"
+        },
+    );
     let ready = tls.read();
     assert_eq!(ready["phase"], "ready", "sanitized TLS startup: {ready}");
     let provider_port = u16::try_from(ready["port"].as_u64().unwrap()).unwrap();
@@ -784,7 +808,11 @@ async fn native_exchange(clock: Option<&str>) {
         &relative(&root, &fixture.join("provider.json")),
         provider_port,
         call_limits,
-        if clock.is_some() { 3000 } else { 2000 },
+        if clock.is_some() && !post_cancel {
+            3000
+        } else {
+            2000
+        },
     )
     .unwrap();
     let worker = prepared
@@ -862,6 +890,17 @@ async fn native_exchange(clock: Option<&str>) {
     }
     let paused = (clock == Some("late")).then(|| PausedChild::stop(&root));
     let cancelled = matches!(clock, Some("cancel" | "inherit-source"));
+    let original_vm = post_cancel.then(|| {
+        let pid = original_clock_child_pid(&root);
+        let children = guest_vm_children(pid);
+        assert_eq!(
+            children.len(),
+            1,
+            "actual original QEMU before cancellation"
+        );
+        tls.arm();
+        children
+    });
     if !cancelled {
         assert_eq!(
             source.grant().await,
@@ -869,6 +908,125 @@ async fn native_exchange(clock: Option<&str>) {
             "{:?}",
             source.custody()
         );
+    }
+    if let Some(original_vm) = original_vm {
+        assert_eq!(tls.read()["phase"], "post_arrived");
+        let reason = "original coupled VM/source cancelled after actual held POST";
+        let uncertainty = worker.prepare_uncertainty(reason.into()).unwrap();
+        uncertainty.record().await.unwrap();
+        assert!(uncertainty.recorded());
+        // The response remains held while both original loans and Root remain
+        // live. Consume the exact source child before releasing server response.
+        assert_eq!(
+            source.finish(),
+            GuestSourceCallPhase::Stopped,
+            "{:?}",
+            source.custody()
+        );
+        let GuestSourceCallCustody::Stopped { owner, .. } = source.custody() else {
+            unreachable!("original stopped source required")
+        };
+        assert!(owner.was_started());
+        assert!(owner.exit_status().is_some());
+        assert!(owner.completion().is_none());
+        let finished = tls.finish();
+        assert_eq!(
+            source.record_fact().await,
+            GuestSourceCallPhase::FactRecorded,
+            "{:?}",
+            source.custody()
+        );
+        assert!(matches!(
+            source.recorded_fact().unwrap().event,
+            HostCallEvent::OutcomeUnknown { .. }
+        ));
+        let first = node.journal().attempt_summary(&attempt).await.unwrap();
+        assert_eq!(first.status, "outcome_unknown");
+        let evidence: Value = serde_json::from_str(first.evidence.as_ref().unwrap()).unwrap();
+        assert_eq!(evidence["reason"], reason);
+        assert_eq!(evidence["host_scope_id"], scope);
+        uncertainty.record().await.unwrap();
+        drop(uncertainty);
+        drop(source);
+        let stopped = worker.finish().unwrap();
+        assert!(
+            stopped.exit_status().is_some(),
+            "exact original guest reaped"
+        );
+        let active = stopped.into_turn();
+        assert_eq!(active.scope().scope_id, scope);
+        for pid in original_vm {
+            let observed = std::process::Command::new("ps")
+                .args(["-o", "pid=", "-p", &pid.to_string()])
+                .output()
+                .unwrap();
+            assert_eq!(observed.status.code(), Some(1));
+            assert!(observed.stdout.is_empty());
+            assert!(observed.stderr.is_empty());
+        }
+        let mut owned = active
+            .prepare_uncertainty("later original owner after cleanup".into())
+            .unwrap();
+        owned.record().await.unwrap();
+        let after = node.journal().attempt_summary(&attempt).await.unwrap();
+        assert_eq!(after.evidence, first.evidence);
+        assert_eq!(after.updated_at, first.updated_at);
+        assert_eq!(
+            node.journal()
+                .attempt_history(&attempt)
+                .await
+                .unwrap()
+                .iter()
+                .filter(|entry| entry.to_status == "outcome_unknown")
+                .count(),
+            1
+        );
+        drop(owned);
+        assert_eq!(finished["phase"], "stopped");
+        let state = &finished["state"];
+        assert_eq!(state["threads_consumed"], true);
+        assert_eq!(state["handler_errors"], 0);
+        assert_eq!(state["response_hold_observed"], true);
+        assert_eq!(state["response_hold_released"], true);
+        assert_eq!(state["response_hold_timed_out"], false);
+        let requests = state["requests"].as_array().unwrap();
+        assert_eq!(requests.len(), 1);
+        assert_eq!(requests[0]["method"], "POST");
+        assert_eq!(requests[0]["tls"], "TLSv1.3");
+        for key in [
+            "path_matches",
+            "host_matches",
+            "content_type_matches",
+            "authorization_matches",
+        ] {
+            assert_eq!(requests[0][key], true, "actual held request {key}");
+        }
+        assert_eq!(requests[0]["credential_in_body"], false);
+        assert_eq!(requests[0]["body_sha256"], request_digest);
+        let facts = node.journal().host_call_facts(&call_id).await.unwrap();
+        assert_eq!(facts.len(), 2);
+        assert_eq!(facts[0].event, HostCallEvent::Dispatch);
+        assert!(matches!(
+            facts[1].event,
+            HostCallEvent::OutcomeUnknown { .. }
+        ));
+        assert!(node
+            .journal()
+            .host_budget_closure(&scope)
+            .await
+            .unwrap()
+            .is_some());
+        assert!(node
+            .journal()
+            .host_turn_finalization(&scope)
+            .await
+            .unwrap()
+            .is_none());
+        assert_eq!(local.consumed().await, reservation);
+        assert!(node.journal().pending_events().await.unwrap().is_empty());
+        assert!(stub.events().is_empty());
+        println!("actual original QEMU/Call/source held POST precedes borrowed uncertainty; exact source wait before response release, original guest/VM/TLS consumed, call/outer unknown with first evidence/time and full Root, exactly one POST/no terminal; hostile descendants and outer-known proof separate");
+        return;
     }
     if cancelled || paused.is_some() {
         if let Some(paused) = paused {

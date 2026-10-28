@@ -1,6 +1,6 @@
 //! One native original producer/cleanup/accounting chain, synthetic TLS only.
 use super::*;
-use std::io::{BufRead, BufReader};
+use std::io::{BufRead, BufReader, Write};
 use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
 use std::time::Instant;
 
@@ -44,6 +44,11 @@ impl TlsFixture {
             "owned TLS fixture must reply"
         );
         serde_json::from_str(&line).unwrap()
+    }
+    pub(super) fn arm(&mut self) {
+        let input = self.input.as_mut().expect("original fixture input held");
+        input.write_all(b"A").unwrap();
+        input.flush().unwrap();
     }
     pub(super) fn finish(&mut self) -> Value {
         drop(self.input.take());

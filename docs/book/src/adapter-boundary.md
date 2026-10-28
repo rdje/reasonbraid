@@ -5476,6 +5476,37 @@ post-prepare bytes refuse. No execution grant or source slot is accepted and no
 VM/provider starts. This main is not selected by the current Node launcher;
 original Node/parent/per-call execution integration remains pending.
 
+R0948 implements the unselected immutable per-call route foundation. A
+`GuestBrokerCall` made from actual serial inputs claims its actual startup slot
+once before reading a FIFO request and retains that slot's exact reply reader.
+Legacy Calls freeze the existing legacy reader. The serial root reply field
+stays `None`; constructing Call2 never changes Call1's reader, bridge, reply,
+delivery owner or first-byte response cut. Every new partial-response cut is
+still contained by the same original root deadline.
+
+Reply receipt and exchange checks use the Call's retained reader. Serial source
+publication requires that Call's exact slot socket; a substituted socket refuses
+before export. During later work, root/slot/reader association is checked without
+requiring an already consumed one-shot source socket to become writable again.
+Failed construction cancels the actual serial Event and stops claims/control
+writes, retaining root read/slot custody for joined cleanup. It does not reset
+a slot or consume an unknown process/Node loan.
+
+For example, controlled route checks build Call1 and Call2 from two actual
+startup slots. Two fresh isolated test source processes adopt their respective
+eight opened inputs before threads, send known data on distinct reply pipes,
+and exit. Each exact Call reads its bound body/EOF and completes a local FIFO
+write. Call1's earlier partial-response cut/reader/delivery remain unchanged
+after Call2. The source probes are test peers, with no provider or original
+Node authority. Original successful parent retirement, fresh Node gates and
+active serial control/launch integration remain pending; these two local
+deliveries are not qualification of two authorized provider calls.
+
+```bash
+python3 -B scripts/project_env.py python3 -B -m unittest discover \
+  -s scripts/tests -p test_harness_serial_call_routes.py
+```
+
 Input cleanup precedes the original parent-reader join. A pending join keeps
 startup and its slot descriptors held while the fixed main consumes cleanup;
 it never retries preparation or renews the deadline. Root finish follows that

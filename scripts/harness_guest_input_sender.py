@@ -53,6 +53,8 @@ class GuestInputSender(_PrivateOwner):
         if type(call) is not GuestBrokerCall or type(channel) is not socket.socket:
             raise store.Refused('original call and dedicated source bridge required')
         call.check_preparation()
+        if call._source_slot is not None and channel is not call._source_slot._bridge:
+            raise store.Refused('original serial Call source bridge required')
         identity = _identity(channel)
         control = call._inputs._control_channel
         if (type(control) is socket.socket and control.fileno() >= 0
@@ -69,6 +71,7 @@ class GuestInputSender(_PrivateOwner):
         inputs = call._inputs
         guard(self._cut, call._cancel)
         if (self._closed or call._closed or inputs._closed
+                or call._source_slot is not None and self._channel is not call._source_slot._bridge
                 or _identity(self._channel) != self._identity
                 or os.get_inheritable(self._channel.fileno())
                 or os.get_blocking(self._channel.fileno()) or self._channel.getblocking()):

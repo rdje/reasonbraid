@@ -21011,12 +21011,30 @@ silently promoted.
                                       cancelled/foreign/failed writes, identity/
                                       copy/recreation and retained post-close data.
                                   - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.4.2`
-                                    Status: `pending`
+                                    Status: `done`
                                     Goal: immutable actual serial Call route from
                                       original startup slot; reply/source bindings
                                       belong to each Call, no shared root-field
                                       replacement. Preserve legacy constructor,
                                       actual once claims and conservative failure.
+                                    Activation: R0948 after cleana5c35fcb/R0947.
+                                      Actual Call/Inputs/reply/SourceSender/
+                                      Exchange/Slot owners and tests reviewed.
+                                      Bind actual claimed slot + reply reader on
+                                      each Call before FIFO consumption. Root
+                                      reply_reader remains None for serial and
+                                      fixed for legacy. Runtime checks use exact
+                                      actual root/slot/reader association; no full
+                                      source-socket role check after its one-shot
+                                      shutdown. Source sender rejects substituted
+                                      serial bridge. Constructor failure cancels/
+                                      stops serial root but retains read/slots.
+                                      Focus two actual slots/Calls, fresh isolated
+                                      source probes adopting original inputs,
+                                      strict separate reply EOF/FIFO delivery,
+                                      retained old binding and failure/no reset.
+                                      Controlled sources, no provider/VM/Node
+                                      grant or original serial parent proof.
                                   - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.4.3`
                                     Status: `pending`
                                     Goal: strict private protocol3 parent/lifecycle
@@ -26196,7 +26214,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.4.2` | `pending` | Immutable actual serial per-call source/reply route before protocol3 parent; actual FIFO delivery owner implemented |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.4.3` | `pending` | Strict private protocol3 original parent/lifecycle and sole reader bindings before successful retirement/Node integration |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -31112,3 +31130,67 @@ silently promoted.
   build book, normal per-leaf commit, empty/untracked brief/clean before next.
   No README/schema/SDK/macro/policy/guest-wire/default/opt-in change, push/
   submodule/other-repo write. Cleanup next due2026-10-29T16:53:22Z.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.4.2
+
+- Change record: 2026-10-28 | REASONBRAID-REPAIR-0948 | Freeze actual serial source and reply routes on each Call
+- Behavior: Actual serial-input Call claims its original startup slot before
+  FIFO consumption, freezes slot/reply reader, checks exact claimed root/slot/
+  reader association, and uses that reader for response/exchange. Root reply
+  field remains None; legacy binds existing reader. Serial input export refuses
+  another socket. Failed construction cancels original serial Event and stops
+  claims/control writes, holding all root read/slot owners; groups cleanup causes.
+- Limits: Route library only, no original protocol3 parent/consumed-source
+  retirement, fresh original Node hold/admission/source controller or active
+  serial route. Controlled source probes emit known data without provider/key/
+  VM; separate two local deliveries do not qualify two authorized provider calls.
+  Per-call control/Node integration5, original parent4.3/retirement4.4, later
+  native6/full CI/API/remote/other-host/opt-in remain pending.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — Read actual Call/Inputs/reply/Exchange/SourceSender,
+  startup slot ownership, original response/FIFO controls and R0940/book. Existing
+  response reads shared root._reply_reader, which cannot be replaced without
+  altering old Calls. Serial inputs intentionally have no root reply reader.
+  Binding must precede parent proof and preserve original legacy behavior.
+- [x] **ROOT CAUSE** — Root inputs/VM/Event/cut are shared, source/reply endpoints
+  are one-shot per call. Freeze exact endpoints on each actual Call and retain
+  them through old Call cleanup. Used source socket shutdown is legitimate;
+  later guards check original slot association/reply custody, not whether that
+  consumed source transport can be reused. Ordinals remain data, not ordering/
+  work authority. Actual original parent/Node still must gate every proposal.
+- [x] **FIX** — Call claim before FIFO read, exact per-Call reader and source
+  slot, root private claimed-slot association check without active FD census.
+  Reply and exchange access frozen Call reader; SourceSender rejects substituted
+  serial socket on construction/work check. Failure poisons only actual serial
+  root/Event, retaining read/slot cleanup; actual construction and stop/close
+  causes grouped. Legacy root reader stays fixed, no guest/source wire/default
+  change. No new FD constructor, reset, admission or copied cleanup capability.
+- [x] **ADDRESSED** — python3 -B scripts/project_env.py python3 -B -m unittest
+  discover -s scripts/tests -p test_harness_serial_call_routes.py rc=0/unit-3,
+  one focused test/three isolated cases1.524s. Actual fixed startup capacity2,
+  protected FIFO-derived Calls1/2 and two exact controlled source Children.
+  Each fresh source probe, sole quiescent actor before threads/query/exec, adopts
+  its actual eight input leases and writes known scope/ordinal body on its own
+  fixed reply pipe. Exact Children consumed; both strict Call body/EOF receipts
+  and full local FIFO delivery owners match their actual original objects.
+- [x] **NO REGRESSION** — Same focused check retains both Calls open and keeps
+  old reader/bridge/delivery unchanged. New Call has a later partial-response
+  cut within the original root; first cut is frozen and old Call work metadata
+  still checks after its source socket is consumed. Serial root reply remains
+  None; foreign reply identity/source bridge refuse, no substitute export.
+  Repeated slot claim refuses before another FIFO read/source Child, malformed
+  request poisons root after first actual claim; both preserve read/slot pins,
+  cancel same Event and reset nothing. Original source probes have no provider/
+  VM/Node grant. Full native commands/status/logs retained under
+  target/serial_call_routes_2026-10-28/. git diff --check rc=0. Mandatory affected
+  legacy banks remain fresh; no manual broad verification between foundations.
+- [x] **LOCKSTEP** — Close route4.2 only; strict original protocol3 parent4.3
+  next, successful exact delivery/source-consumed retirement4.4, original Node/
+  source/controller/active route5 and post-feature native6/full gates remain.
+  Plan/book distinguish controlled local two-route proof from original serial
+  provider/Node qualification and actual resource claims from admission/order.
+  MEMORY/index/frontier align; derive/build book, normal per-leaf commit,
+  empty/untracked brief/clean before next. No README/schema/SDK/macro/policy/
+  default/opt-in change, push/submodule/other-repo write. Cleanup next due
+  2026-10-29T16:53:22Z.

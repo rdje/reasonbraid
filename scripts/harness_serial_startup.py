@@ -299,6 +299,16 @@ class SerialStartup(_PrivateOwner):
             self._claimed[index] = True
             return slot
 
+    def _require_claimed_slot(self, slot, sequence):
+        """Actual association only; a consumed socket need not remain writable."""
+        with self._lock:
+            self.check()
+            if (type(slot) is not SerialSourceSlot or type(sequence) is not int
+                    or not 1 <= sequence <= len(self._slots)
+                    or self._slots[sequence-1] is not slot or not self._claimed[sequence-1]
+                    or slot.sequence != sequence):
+                raise store.Refused('original claimed serial slot required')
+
     def close(self):
         with self._lock:
             object.__setattr__(self, '_stopped', True)

@@ -73,6 +73,17 @@ dependency; immutable per-call slot routes must precede the serial parent proof.
 No original Node source completion, cleanup/admission or guest consumption is
 inferred from this owner, and no serial sequencing is activated.
 
+R0948 binds each Call made from actual serial inputs to its once-claimed startup
+slot and reply reader before FIFO consumption. The root reply field stays None;
+old Call associations and first-byte cuts never change when another Call is
+constructed. Serial source export rejects a different socket. Failure stops
+the actual serial Event/claims/control writes, retaining read/slot custody.
+Two controlled source probes independently adopt actual opened inputs and send
+separate pipe replies; both local deliveries pass with old bindings retained.
+This is a route/library check, not original source-controller/parent retirement,
+fresh Node admission or active two-provider-call qualification. Per-call control
+wire and original parent/Node integration remain pending.
+
 ## Constraint recovered from actual owners
 
 `GuestSourceBridge` and its reply pipe move publisher/producer ends once. The

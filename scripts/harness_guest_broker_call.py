@@ -18,13 +18,16 @@ class GuestBrokerCall:
     The sequence is a data label; serial/once consumption belongs to its controller.
     Construction produces no key, provider child, outcome or usage; publication
     sends metadata only, without Node acceptance or spending authority.
+    Actual serial inputs claim their original slot before the FIFO read and
+    freeze that slot's reply reader on this Call; shared root fields never change.
     After local I/O/VM cleanup these copies may close without deleting files.
     Actual transferred source leases and Node/process loans stay separately owned.
     """
     __slots__ = ('_stack', '_lock', '_closed', '_inputs', '_cancel', '_sequence',
                  '_staged', '_certificate', '_publication_attempted', '_input_export_attempted',
                  '_input_export_published', '_response_attempted', '_response_cut',
-                 '_response_delivery_attempted', '_response_delivered', '_response_delivery')
+                 '_response_delivery_attempted', '_response_delivered', '_response_delivery',
+                 '_source_slot', '_reply_reader')
 
     def __init__(self, inputs, sequence):
         if hasattr(self, '_stack'):
@@ -40,6 +43,8 @@ class GuestBrokerCall:
         object.__setattr__(self, '_response_delivery_attempted', False)
         object.__setattr__(self, '_response_delivered', False)
         object.__setattr__(self, '_response_delivery', None)
+        object.__setattr__(self, '_source_slot', None)
+        object.__setattr__(self, '_reply_reader', None)
         try:
             if (type(inputs) is not GuestBrokerInputs or type(sequence) is not int
                     or not 1 <= sequence <= 2**63-1):
@@ -54,6 +59,12 @@ class GuestBrokerCall:
             # Retain the exact original Event, not a new copy of its flag.
             cancel = callback.__self__
             object.__setattr__(self, '_cancel', cancel)
+            if inputs._serial_startup is not None:
+                slot = inputs._serial_startup.claim_slot(sequence)
+                object.__setattr__(self, '_source_slot', slot)
+                object.__setattr__(self, '_reply_reader', slot.reply_reader)
+            else:
+                object.__setattr__(self, '_reply_reader', inputs._reply_reader)
             frame = inputs._reader.read_request()
             inputs.check_preparation()
             # No Session check while holding this lock: independent guest close
@@ -82,9 +93,27 @@ class GuestBrokerCall:
                 inputs._certificate.check()
                 guard(inputs._deadline, cancel)
             self.check_preparation()
-        except BaseException:
+        except BaseException as error:
             object.__setattr__(self, '_closed', True)
-            self._stack.close()
+            failures = [error]
+            if type(inputs) is GuestBrokerInputs and inputs._serial_startup is not None:
+                callback = inputs._cancel
+                if (type(callback) is MethodType and callback.__func__ is threading.Event.is_set
+                        and type(callback.__self__) is threading.Event):
+                    try:
+                        callback.__self__.set()
+                    except BaseException as cleanup:
+                        failures.append(cleanup)
+                try:
+                    inputs._serial_startup.close()  # No root read/slot close under borrowers.
+                except BaseException as cleanup:
+                    failures.append(cleanup)
+            try:
+                self._stack.close()
+            except BaseException as cleanup:
+                failures.append(cleanup)
+            if len(failures) > 1:
+                raise BaseExceptionGroup('guest call construction and cleanup failed', failures) from None
             raise
 
     def check(self):
@@ -106,6 +135,13 @@ class GuestBrokerCall:
 
     def check_preparation(self):
         self._inputs.check_preparation()
+        if self._source_slot is not None:
+            self._inputs._serial_startup._require_claimed_slot(self._source_slot, self._sequence)
+            if self._reply_reader is not self._source_slot._reply:
+                raise store.Refused('original serial Call reply binding required')
+            self._reply_reader.check()
+        elif self._reply_reader is not self._inputs._reply_reader:
+            raise store.Refused('original legacy Call reply binding required')
         self.check()
         guard(self._inputs._deadline, self._cancel)
         self._inputs.check_preparation()
@@ -140,7 +176,7 @@ class GuestBrokerCall:
         return notice
 
     def receive_response(self):
-        """Receive bounded data once on the original typed reply pipe.
+        """Receive bounded data once on this Call's frozen typed reply pipe.
 
         No caller FD, bytes, labels or new deadline; a reply supplies no usage,
         provider permission, process cleanup or VM outcome evidence.

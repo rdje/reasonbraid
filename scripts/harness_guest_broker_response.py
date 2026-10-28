@@ -59,7 +59,7 @@ def receive_response(call):
     from harness_guest_broker_call import GuestBrokerCall
     if type(call) is not GuestBrokerCall:
         raise store.Refused('original broker Call required')
-    reader = call._inputs._reply_reader
+    reader = call._reply_reader
     with call._lock:
         prior = call._response_attempted
         object.__setattr__(call, '_response_attempted', True)
@@ -74,7 +74,7 @@ def receive_response(call):
                 cut = call._inputs._deadline
 
                 def check():
-                    if reader is not call._inputs._reply_reader:
+                    if reader is not call._reply_reader:
                         raise store.Refused('original borrowed reply reader required')
                     call.check_preparation()
                     guard(cut, call._cancel)
@@ -129,7 +129,7 @@ def receive_response(call):
                 failures.append(cleanup)
             if type(reader) is GuestReplyReader:
                 try:
-                    reader.close()  # owned duplicate only; original stdio2 stays held
+                    reader.close()  # Exact owned reader; no source/root owner released.
                 except BaseException as cleanup:
                     failures.append(cleanup)
             if len(failures) > 1:

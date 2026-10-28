@@ -95,7 +95,7 @@ class GuestCallExchange:
             object.__setattr__(self, '_attempted', True)
             try:
                 if receive and (self._source is None
-                                or type(self._inputs._reply_reader) is not GuestReplyReader):
+                                or type(self._call._reply_reader) is not GuestReplyReader):
                     raise store.Refused('original source and typed reply route required')
                 self._parent.arm_notice(self._call)
                 try:

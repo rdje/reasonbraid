@@ -118,7 +118,6 @@ impl HostGuestCallPolicy {
         self.parse_call_family(expected_scope, expected_sequence, payload, 2)
     }
 
-    #[cfg(test)]
     pub(super) fn parse_serial_call_offer(
         &self,
         expected_scope: &str,

@@ -95,6 +95,18 @@ impl SerialChannels {
         self.producers.check()
     }
 
+    pub(in crate::node::host_admission) fn capacity(&self) -> usize {
+        self.producers.capacity()
+    }
+
+    pub(in crate::node::host_admission) fn take_producer(
+        &self,
+        sequence: u64,
+    ) -> io::Result<GuestSourceProducer> {
+        self.check_live()?;
+        self.producers.take_producer(sequence)
+    }
+
     pub(in crate::node::host_admission) fn take_stdin(&mut self) -> io::Result<Stdio> {
         self.check_open()?;
         if self.bootstrap.attempted {

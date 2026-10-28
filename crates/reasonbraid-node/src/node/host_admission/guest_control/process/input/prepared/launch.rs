@@ -49,8 +49,10 @@ impl SourceFixtureBinding<'_> {
     ) -> io::Result<()> {
         let policy = self.worker.mode.broker_policy().ok_or_else(refused)?;
         self.worker.require_call_state(self.state)?;
-        if !matches!(&self.worker.mode, GuestLaunch::SourceBroker { .. })
-            || !std::ptr::eq(control.bound_turn(), self.worker.turn())
+        if !matches!(
+            &self.worker.mode,
+            GuestLaunch::SourceBroker { .. } | GuestLaunch::SerialBroker { .. }
+        ) || !std::ptr::eq(control.bound_turn(), self.worker.turn())
             || !self
                 .state
                 .offer

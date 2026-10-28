@@ -102,13 +102,7 @@ impl<'turn> GuestProducerInput<'turn> {
         }
         self.state = Some(attempt.state);
         self.offer = Some(self.check_binding()?);
-        self.endpoint = Some(
-            self.worker
-                .source_bridge
-                .as_ref()
-                .ok_or_else(refused)?
-                .take_producer()?,
-        );
+        self.endpoint = Some(self.worker.take_producer_for_state(attempt.state)?);
         self.check()?;
         attempt.armed = false;
         Ok(())
@@ -160,7 +154,7 @@ impl std::error::Error for GuestProducerInputError<'_> {
 
 impl HostGuestWorker {
     fn claim_producer_attempt(&self) -> io::Result<ProducerAttempt<'_>> {
-        let state = &self.call_state;
+        let state = self.current_call_state()?;
         if state.producer_attempted.swap(true, Ordering::SeqCst) {
             return Err(refused());
         }
@@ -176,8 +170,10 @@ impl HostGuestWorker {
         state: &'turn GuestCallState,
     ) -> io::Result<&'turn GuestCallOffer> {
         self.require_call_state(state)?;
-        if !matches!(&self.mode, GuestLaunch::SourceBroker { .. })
-            || self.ready.get().is_none()
+        if !matches!(
+            &self.mode,
+            GuestLaunch::SourceBroker { .. } | GuestLaunch::SerialBroker { .. }
+        ) || self.ready.get().is_none()
             || !self.execution_grant_published()
             || self.child.is_none()
             || self.wait_lost
@@ -186,6 +182,22 @@ impl HostGuestWorker {
         }
         self.check_call_sources()?;
         state.offer.get().ok_or_else(refused)
+    }
+
+    fn take_producer_for_state(&self, state: &GuestCallState) -> io::Result<GuestSourceProducer> {
+        self.require_call_state(state)?;
+        match &self.mode {
+            GuestLaunch::SourceBroker { .. } => self
+                .source_bridge
+                .as_ref()
+                .ok_or_else(refused)?
+                .take_producer(),
+            GuestLaunch::SerialBroker { .. } => match self.controller.as_ref() {
+                Some(ControlChannel::Serial(control)) => control.take_producer(state.sequence),
+                _ => Err(refused()),
+            },
+            _ => Err(refused()),
+        }
     }
 
     /// Transfer the original producer endpoint once while keeping this worker

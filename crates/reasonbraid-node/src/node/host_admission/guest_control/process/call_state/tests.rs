@@ -1,0 +1,83 @@
+use super::*;
+use crate::HostBudgetLimits;
+use reasonbraid_core::BudgetDimensions;
+
+#[test]
+fn serial_call_contexts_keep_frozen_offers_and_original_pool_membership() {
+    // Resource/data composition only: no actual Node root, installed child,
+    // receiver adoption, source completion, admission or spending capability.
+    let mut channels = SerialChannels::create(Some(2)).unwrap();
+    let calls = SerialCallStates::from_channels(&channels).unwrap();
+    assert_eq!(calls.capacity(), 2);
+    let policy = HostGuestCallPolicy::new(
+        "target/private/provider.json",
+        12345,
+        HostBudgetLimits::new(
+            BudgetDimensions {
+                calls: Some(1),
+                input_tokens: Some(20),
+                output_tokens: Some(20),
+                wall_clock_seconds: Some(3),
+            },
+            128,
+            128,
+        )
+        .unwrap(),
+        1000,
+    )
+    .unwrap();
+    let parse = |sequence: u64| {
+        policy
+            .parse_serial_call_offer(
+                "original-scope",
+                sequence,
+                &serde_json::to_vec(&serde_json::json!({
+                    "protocol":3,"kind":"guest_call","scope_id":"original-scope",
+                    "sequence":sequence,"work":format!("target/private/call-{sequence}"),
+                    "request_bytes":64,"output_tokens":16,"request_sha256":"a".repeat(64),
+                }))
+                .unwrap(),
+            )
+            .unwrap()
+    };
+    let first = &calls.slots[0];
+    first.offer.set(parse(1)).unwrap();
+    let old_offer = first.offer.get().unwrap();
+    let second = &calls.slots[1];
+    second.offer.set(parse(2)).unwrap();
+    assert!(calls.owns(first) && calls.owns(second));
+    assert!(!std::ptr::eq(first, second));
+    assert!(std::ptr::eq(first.offer.get().unwrap(), old_offer));
+    assert_eq!(old_offer.sequence(), 1);
+    assert_eq!(calls.last_offer().unwrap().sequence(), 2);
+    assert!(std::ptr::eq(calls.current().unwrap(), first));
+    let foreign = GuestCallState::first();
+    foreign.offer.set(old_offer.clone()).unwrap();
+    assert!(
+        !calls.owns(&foreign),
+        "equal copied data is not actual membership"
+    );
+    assert!(first.offer.set(parse(1)).is_err());
+    assert!(std::ptr::eq(first.offer.get().unwrap(), old_offer));
+
+    // Publish to the actual held, UNINSTALLED builder endpoint, as in the
+    // sender's resource controls. Local publication proves no Child/adoption.
+    let held_stdin = channels.take_stdin().unwrap();
+    channels
+        .publish(Instant::now() + Duration::from_secs(1))
+        .unwrap();
+    let original_first = channels.take_producer(first.sequence).unwrap();
+    let original_second = channels.take_producer(second.sequence).unwrap();
+    original_first.check().unwrap();
+    original_second.check().unwrap();
+    assert!(channels.take_producer(first.sequence).is_err());
+    assert!(channels.take_producer(second.sequence).is_err());
+    // Moving endpoint owners is not a successful source transition: current
+    // stays first, with both original contexts/offer leases still retained.
+    assert!(std::ptr::eq(calls.current().unwrap(), first));
+    assert!(std::ptr::eq(first.offer.get().unwrap(), old_offer));
+    channels.check_sources().unwrap();
+    channels.cancel().unwrap();
+    assert!(channels.take_producer(1).is_err());
+    drop((original_first, original_second, held_stdin));
+}

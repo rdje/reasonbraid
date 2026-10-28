@@ -29,7 +29,7 @@ impl SerialChannels {
         }
     }
 
-    fn check_live(&self) -> io::Result<()> {
+    pub(super) fn check_live(&self) -> io::Result<()> {
         self.check_open()?;
         if !self.bootstrap.published {
             return Err(refused());

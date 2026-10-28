@@ -19,11 +19,9 @@ impl HostGuestWorker {
     /// declares producer cleanup, unused/known usage, outcome or budget release.
     /// Retain original provider and child custody through their actual cleanup.
     pub fn send_broker_notice(&self, disposition: GuestCallNoticeKind) -> io::Result<()> {
-        let prior = self
-            .call_state
-            .notice_attempted
-            .swap(true, Ordering::SeqCst);
         let result = (|| {
+            let state = self.current_call_state()?;
+            let prior = state.notice_attempted.swap(true, Ordering::SeqCst);
             if prior
                 || self.mode.broker_policy().is_none()
                 || self.ready.get().is_none()
@@ -33,23 +31,24 @@ impl HostGuestWorker {
                 return Err(refused());
             }
             self.check_call_sources()?;
-            let frame = self
-                .call_state
-                .offer
-                .get()
-                .ok_or_else(refused)?
-                .notice_frame(disposition)?;
+            let offer = state.offer.get().ok_or_else(refused)?;
+            let frame = if matches!(&self.mode, GuestLaunch::SerialBroker { .. }) {
+                super::super::serial_wire::notice_frame(
+                    offer.scope_id(),
+                    state.sequence,
+                    disposition,
+                )?
+            } else {
+                offer.notice_frame(disposition)?
+            };
             self.check_call_sources()?;
             let cut = self.check_call_time()?;
             publish_frame(self.channel()?, &frame, cut)?;
             self.check_call_sources()?;
-            Ok(())
+            state.notice.set(disposition).map_err(|_| refused())
         })();
         match result {
-            Ok(()) => self.call_state.notice.set(disposition).map_err(|_| {
-                self.close_channel();
-                refused()
-            }),
+            Ok(()) => Ok(()),
             Err(error) => {
                 self.close_channel();
                 Err(error)
@@ -60,7 +59,13 @@ impl HostGuestWorker {
     /// Local full-send diagnostic only, not proof the peer consumed the frame.
     /// Absence after error does not prove that no bytes reached the peer.
     pub fn published_broker_notice(&self) -> Option<GuestCallNoticeKind> {
-        self.call_state.notice.get().copied()
+        if matches!(&self.mode, GuestLaunch::SerialBroker { .. }) {
+            self.serial_calls
+                .as_ref()
+                .and_then(SerialCallStates::last_notice)
+        } else {
+            self.call_state.notice.get().copied()
+        }
     }
 }
 

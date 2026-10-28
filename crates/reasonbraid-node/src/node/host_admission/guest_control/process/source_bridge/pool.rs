@@ -111,7 +111,6 @@ impl SerialProducers {
         Ok(())
     }
 
-    #[cfg(test)]
     pub(super) fn take_producer(&self, sequence: u64) -> io::Result<GuestSourceProducer> {
         let index = sequence
             .checked_sub(1)

@@ -1,5 +1,4 @@
-//! Strict protocol3 preparation data; execution/lifecycle codecs remain test-built.
-#[cfg(test)]
+//! Strict protocol3 preparation/notice data; execution generation stays separate.
 use super::GuestCallNoticeKind;
 use super::{HostGuestCallPolicy, HostGuestConfig};
 use crate::node::host_admission::control::{relative_path, HOST_CONTROL_FRAME_BYTES};
@@ -32,7 +31,6 @@ fn lifecycle_frame(scope: &str, sequence: Option<u64>, kind: &str) -> io::Result
     frame(&value)
 }
 
-#[cfg(test)]
 fn frame(value: &serde_json::Value) -> io::Result<Vec<u8>> {
     let payload = serde_json::to_vec(value).map_err(|_| refused())?;
     if payload.is_empty() || payload.len() > HOST_CONTROL_FRAME_BYTES {
@@ -54,8 +52,7 @@ fn source_consumed_frame(scope: &str, sequence: u64) -> io::Result<Vec<u8>> {
     lifecycle_frame(scope, Some(sequence), "source_consumed")
 }
 
-#[cfg(test)]
-fn notice_frame(
+pub(super) fn notice_frame(
     scope: &str,
     sequence: u64,
     disposition: GuestCallNoticeKind,

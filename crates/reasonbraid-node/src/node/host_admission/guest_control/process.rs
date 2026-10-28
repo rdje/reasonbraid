@@ -22,7 +22,7 @@ use crate::{ActiveHostTurn, HostBudgetScope};
 
 mod call_state;
 mod input;
-use call_state::GuestCallState;
+use call_state::{GuestCallState, SerialCallStates};
 pub(in crate::node::host_admission) use input::SourceFixtureBinding;
 mod publish;
 mod receive;
@@ -95,6 +95,7 @@ pub struct HostGuestWorker {
     controller: Option<ControlChannel>,
     source_bridge: Option<GuestSourceBridge>,
     call_state: GuestCallState,
+    serial_calls: Option<SerialCallStates>,
     control_open: AtomicBool,
     close_error: Mutex<Option<io::Error>>,
     mode: GuestLaunch,
@@ -282,6 +283,7 @@ impl PreparedHostGuest {
             controller,
             source_bridge: None,
             call_state: GuestCallState::first(),
+            serial_calls: None,
             control_open,
             close_error: Mutex::new(None),
             mode,
@@ -336,7 +338,14 @@ impl HostGuestWorker {
         }
         if matches!(&self.mode, GuestLaunch::SerialBroker { .. }) {
             match self.controller.as_ref() {
-                Some(ControlChannel::Serial(control)) => control.check_sources()?,
+                Some(ControlChannel::Serial(control)) => {
+                    control.check_sources()?;
+                    if self.serial_calls.as_ref().ok_or_else(refused)?.capacity()
+                        != control.capacity()
+                    {
+                        return Err(refused());
+                    }
+                }
                 _ => return Err(refused()),
             }
         }
@@ -417,6 +426,10 @@ impl HostGuestWorker {
         }
         if matches!(&self.mode, GuestLaunch::SerialBroker { .. }) {
             let channels = ControlChannel::serial(self.turn().scope().limits.dimensions().calls)?;
+            let ControlChannel::Serial(control) = &channels else {
+                return Err(refused());
+            };
+            self.serial_calls = Some(SerialCallStates::from_channels(control)?);
             self.replace_initial_channel(channels)?;
         }
         self.prepared().check_startup_admission().await?;

@@ -21203,7 +21203,7 @@ silently promoted.
                                         capacity/source/admission boundaries and
                                         conservative custody, no VM matrix.
                                   - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.3`
-                                    Status: `active`
+                                    Status: `done`
                                     Goal: stable original Node per-slot proposal/
                                       producer/reservation/source context; freeze
                                       old controller offer references. Once reads/
@@ -21232,7 +21232,7 @@ silently promoted.
                                         custody plus typed compilation. Serial
                                         positive ownership remains2/native6.
                                     - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.3.2`
-                                      Status: `active`
+                                      Status: `done`
                                       Goal: preallocated stable serial Call
                                         contexts from actual pool, strict3
                                         per-slot proposals/notices, once fresh
@@ -21262,13 +21262,23 @@ silently promoted.
                                           Focus cross-language ordinal2 data
                                           and exact bounds/family refusal.
                                       - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.3.2.2`
-                                        Status: `pending`
+                                        Status: `done`
                                         Goal: actual preallocated Node serial
                                           contexts from pool, strict3 proposal/
                                           notice, frozen once fresh reservation
                                           and exact producer slot transfer.
                                           Retain old original contexts; known
                                           advancement5.4/execution5.6 separate.
+                                        Activation: R0958 after cleanf416cdf2;
+                                          original Call context, pool/control/
+                                          launch, proposal/notice codecs,
+                                          reserve/input/source binding and
+                                          source2 ordinal contract/tests/book
+                                          read. Preallocate from actual original
+                                          channels before child/admission await;
+                                          no generic advance/reset API. Focus
+                                          frozen resource/data membership,
+                                          strict3 wire and original Node refusal.
                                   - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.4`
                                     Status: `pending`
                                     Goal: only original source controller with
@@ -26463,7 +26473,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.3.2.2` | `pending` | Actual preallocated stable Node slots/proposals/reservations/source transfer; positive ordinal source data ready |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.4` | `pending` | Original source controller actual Child/cleanup/known Completed with no prior error may publish source_consumed3 once; no snapshot or generic advance |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -31944,3 +31954,70 @@ silently promoted.
   clear untracked brief/clean before next. No default/operator/SDK wire change,
   push/submodule/other-repo write; later gates remain. Formatter follow-up6.1
   owned, cleanup due2026-10-29T16:53:22Z.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.3.2.2
+
+- Change record: 2026-10-28 | REASONBRAID-REPAIR-0958 | Wire stable original serial Call slots and frozen source handoff
+- Behavior: Original serial launch preallocates fixed Call contexts from the
+  actual bounded channel pool before startup/admission await. Strict3 proposal/
+  notice selection and actual current-context once reservation/source transfer
+  are wired; old input/source references remain original. Latest diagnostic
+  data never replaces stored owners. Existing one-call paths stay strict2.
+- Limits: Execution remains refused; no generic advance/reset API. Actual
+  known-source/Child/fact consumed generation5.4 and Python/Node execution5.5/
+  5.6 remain. Resource test local publication to held uninstalled endpoint proves
+  no Child/adoption/Ready/Node authority. Original Node controls prove refusal/
+  custody, not successful serial source/provider/VM or two-call/full qualification.
+  Post-feature native6/full gates and formatter follow-up6.1 remain owned.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — Read actual context/receive/notice/reserve/input/
+  source binding and original pool/launch/control, strict3 codecs and source2
+  contract/tests/book. R0956 freezes a context, R0957 allows later source data;
+  original Node still had only one worker context and one bridge selector.
+  Own5.3.2.2 before code, allocate only from actual channel resources and keep
+  successful sequencing/execution behind separate original-controller owners.
+- [x] **ROOT CAUSE** — Replacing root offer/current producer fields would rebind
+  old source loans and reset worker-wide claims. Stable boxed contexts retain
+  separate original offers/once state; current selection grants no spending and
+  only later actual source-known transition may advance it. Metadata membership
+  must remain independent of current selection for old source custody.
+- [x] **FIX** — Allocate contexts from actual original channel capacity before
+  child/await; same root retains them and checks pool capacity. Require exact
+  stored membership by family, retain selected context through read/notice/
+  reservation/source loan, and transfer only its original producer ordinal once.
+  Source live/ready/execution/cut/protected-input/fresh Node gates remain. Promote
+  strict3 proposal decoder/notice encoder only with consumers; legacy2 remains
+  fixed, source preparation/capsule/reply stay2. Diagnostic getters select latest
+  retained data; no context/offer replacement, source claim reset or advancement.
+- [x] **ADDRESSED** — python3 -B scripts/project_env.py cargo test -p
+  reasonbraid-node --lib serial_call_contexts_keep_frozen_offers_and_original_pool_membership
+  -- --nocapture --test-threads=1 rc=0/check-1, one resource/data test0.00s after
+  26.84s compile. Actual two-slot creator, fixed context storage, distinct offers,
+  old references retained, cloned equal data refused membership, exact producer
+  slots moved once and current remains1 despite endpoint movement. Bootstrap
+  recipient is actual held UNINSTALLED builder endpoint; no child/adoption or
+  permission claim. cargo test --lib serial_lifecycle_wire_ selected two tests
+  rc=0/check-2,0.09s: actual Python control-family/data roundtrip and strict
+  typed3 proposal/bounds/legacy2 mutual refusal, no Root/grant construction.
+- [x] **NO REGRESSION** — cargo test -p reasonbraid-node --test worker_delivery
+  original_serial_preparation_launch_retains_root_and_refuses_unqualified_inputs
+  selected rc=0/check-3, four original Node cases0.25s after77s compile: actual
+  fixed-main clock/missing-input refusal/exact Child exit1, source mismatch/
+  zero capacity/closed admission before child, retained original typed cause,
+  conservative charge/no finalization and execution/source admission refusal.
+  Selected guest_source_call_controller_retains_original_reservation_failure_without_retry
+  rc=0/check-4, two actual Node cases0.31s: original errors/phase/once hold,
+  unpolled future, repeated no-added-hold behavior and exact children consumed.
+  Full commands/actual receipts/output under target/original_serial_call_slots_2026-10-28/.
+  No warnings. cargo fmt --all and final cargo fmt --all -- --check rc=0;
+  git diff --check rc=0. No broad/full/native matrix between slices.
+- [x] **LOCKSTEP** — Close slot wiring5.3.2.2, producer/slot integration5.3.2
+  and frozen-context foundation5.3 only. Next actual source controller5.4 must
+  retain consumed actual Child/cleanup, prior=None and canonical known Completed;
+  generate source_consumed3 once from those owners, never copied fact/phase or
+  generic state reset. Unknown/pending/failed work never advances/retries.
+  Plan/source contract/book/current frontier/MEMORY align; derive/build book,
+  normal per-leaf commit, clear untracked brief/clean before next. No operator/
+  default/capability/SDK wire change, push/submodule/other-repo write. Native6/full
+  gates after features; cleanup due2026-10-29T16:53:22Z.

@@ -162,6 +162,17 @@ The existing one-call Node context still emits1. Actual serial contexts and
 once fresh reservation/source transfer remain5.3.2.2; active execution and native
 two-call qualification remain later5.6/6.
 
+R0958 preallocates stable original Node Call contexts from the actual channel
+pool before child startup/fresh admission await. Each retains its own offer and
+receive/producer/notice once state; old input/source loans keep exact context
+membership even when other slots exist. Original serial receipt selects strict3,
+notice publication selects3, and fresh reservation/source transfer use that
+claimed context and actual ordinal. Source preparation/capsule/reply stay2.
+Latest diagnostic views do not replace old stored owners. Execution remains
+refused, and no generic advancement/reset API exists; only the later actual
+known-source controller5.4 may permit a next context. Resource/data controls
+are not original Node/Child/adoption or successful source permission.
+
 ## Constraint recovered from actual owners
 
 `GuestSourceBridge` and its reply pipe move publisher/producer ends once. The

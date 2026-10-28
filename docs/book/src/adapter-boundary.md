@@ -5962,6 +5962,24 @@ context allocation and per-slot proposal/reservation/source integration remain
 checks and typed compilation do not qualify two successful serial sources or
 repeat the earlier native positive. Post-feature native6 owns that verification.
 
+R0958 now allocates the serial contexts from the actual original pool, in fixed
+storage before fresh startup admission or child handoff. Each slot has a separate
+offer and receive/producer/notice once state. Original serial proposal receipt
+and non-success notices select protocol3; the source preparation/capsule/reply
+stay2. A reservation claim selects the actual current context before await and
+keeps it through input/source binding and exact original producer-slot transfer.
+Fresh Node reservation, protected source/input checks and original cuts remain.
+Metadata inspection of an old source requires actual retained membership and its
+original offer, independent of the current slot. Equal copied labels refuse.
+
+The diagnostic call/notice getters return the latest retained data; they grant
+no current work permission and never replace an old input's stored references.
+Moving an endpoint or receiving labels cannot advance the slot. There is no
+general advance/reset API: actual source-controller cleanup/known completion
+and source-consumed publication remain5.4. Execution remains refused until the
+later Python/Node integration; operator selection and native qualification stay
+separate. Component resource/wire checks do not qualify two original sources.
+
 A refusal returns an error containing the actual custody owner, preserving the
 pending call and any already moved endpoint. Original control is cancelled and
 conservative holds remain. Inspect `hold()`/`offer()` as data, or use the error's
@@ -6188,7 +6206,8 @@ for call2; it never resets or reuses producer1. The ordinal is data, not a slot
 or allowance. Actual original Node binding, the received source capsule and
 protected input comparison must agree on that exact ordinal, followed by fresh
 Node Dispatch. The existing one-call Node path still emits1. Actual serial
-slots/reservations remain5.3.2.2, and execution remains refused until integration.
+slot/reservation wiring is implemented with focused checks; known-source
+advancement and execution remain5.4–5.6.
 The codec's integer bound does not enlarge the serial route's capacity ceiling8.
 
 The full JSON payload is1–4096 bytes, with strict duplicate/unknown-field,

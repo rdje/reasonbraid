@@ -4669,6 +4669,39 @@ delivery. No real provider, known outer goal, hostile-tree/hard guarantee, Linux
 qualification or adapter opt-in follows. Protected source/permission/version and
 configured-cap controls remain next. Evidence: `docs/tasks/PEER-COLLAB.md`, R0917.
 
+### Changed original source work stays unresolved
+
+The selected native work-custody control reaches actual VM/Call/source Ready
+before changing the original producer's work directory. One arm gives an
+equal-content replacement a new identity; another changes the original directory
+from private mode0700 to0755. Node's own held-work guard refuses the one grant
+attempt before Dispatch or provider bytes. Repeating the controller grant keeps
+the original refusal and producer owner.
+
+After exact source cleanup, `record_fact()` returns `FactRecordFailed` with
+`stopped source custody changed`. The original stopped owner and prior grant
+cause remain available. There is no Unused fact: a no-grant proof also needs
+unchanged original fixed source/runtime/work custody through the stopped
+lifetime. Neither zero POSTs nor child exit supplies that proof. The control
+preserves the changed namespace rather than restoring it to obtain a fact.
+
+Original outer uncertainty, the full per-call hold and full parent reservation
+remain. Guest/VM/TLS/helper cleanup is consumed and no terminal event is emitted.
+The same source2s policy has a valid TLS positive that completes one original
+POST, response and source fact. This distinguishes the refusal from broken TLS
+or an unusable provider path.
+
+```bash
+python3 -B scripts/project_env.py cargo test -p reasonbraid-node --test worker_delivery -- \
+  --exact guest_native::custody::bound_guest_native_source_work_custody --ignored --nocapture
+```
+
+Use the existing qualified repository-relative guest-artifact selection as in
+the native examples above. This is selected macOS native proof, with synthetic
+TLS/provider usage. It does not qualify profile/body/CA churn, other hosts,
+hostile descendants, hard resource guarantees or a known outer result.
+Evidence: `docs/tasks/PEER-COLLAB.md`, R0918.
+
 ### Remaining original native qualification
 
 The clock, IPC and positive source results above are focused supported-profile
@@ -4684,10 +4717,10 @@ or outer-result obligation. The table uses task suffixes under
 | Pre-grant stop and early VM cancellation | R0896 original pre-grant EOF; source-clock cancellation records Unused; R0909 cancels an actual early VM and observes it gone | Distinct from actual outstanding-POST cancellation below |
 | Coupled active VM/source cancellation after actual POST | R0911 original held-POST cancellation; R0915 extends original pending/interrupted cleanup with the same source wait/release and unknown/full-root behavior | Focused supported-profile proof; fresh-authority/source/cap work remains `.4.4.5.6.1–.3` |
 | Pending cleanup, interruption and group/wait uncertainty | R0912–R0914 preserve original cleanup causes; R0915 actual original QEMU/source with injected refusal/interruption, held descriptor pins and real cleanup before release | R0915 faults are injected; unsupported hostile-tree guarantees still refuse; broader qualification remains `.3.3.4` and later gates |
-| Fresh authority, protected input and configured request ceilings | R0916 original execution boundary; R0917 actual VM/Call/source-ready provider refusal after local closure/epoch update, valid TLS positive, original stopped facts and full root | `.4.4.5.6.2–.3` protected source/permission/version churn and policy/cap refusal; actual central/PG remains separate |
+| Fresh authority, protected input and configured request ceilings | R0916 original execution boundary; R0917 source-ready fresh provider refusal; R0918 source-ready work identity/mode refusal and changed stopped custody, valid TLS positives/full root | `.4.4.5.6.2.2–.4` profile/body/CA/runtime churn; `.5.6.3` policy/cap refusal; actual central/PG remains separate |
 | Actual central/PG, killed-process/restart, broad caps, relocation and rollback | Scoped fixture/stub and journal-reopen evidence; monitored direct-process capability/refusal contracts | Later batch `.3.3.4.6–.10`, first-failure review `.3.3.4.3`, full local/API `.3.38.3` and remote `.3.38.4`; no broad pass is implied |
 
-The next original native slices check protected profile/body/CA/work identity,
+The next original native slices check protected profile/body/CA/runtime identity,
 permissions and version changes across original preparation/readiness/grant
 boundaries. Original opened leases and named guards must refuse forbidden work,
 retain actual child/call owners and conservative facts, and preserve full root.

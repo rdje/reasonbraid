@@ -11,6 +11,8 @@ use std::time::Instant;
 
 #[path = "guest_native/authority.rs"]
 mod authority;
+#[path = "guest_native/custody.rs"]
+mod custody;
 
 fn relative(root: &Path, path: &Path) -> String {
     path.strip_prefix(root)
@@ -849,6 +851,8 @@ async fn native_exchange(clock: Option<&str>) {
         clock,
         Some("provider-authority-closed" | "provider-authority-revoked")
     );
+    let work_custody = clock.is_some_and(|mode| mode.starts_with("work-custody-"));
+    let work_denied = work_custody && clock != Some("work-custody-positive");
     let root = reasonbraid_core::repository_root().unwrap();
     host_process::native_inputs(&fixture, None);
     // This trusted fixture baseline is not the guest's eventual canonical body.
@@ -894,7 +898,7 @@ async fn native_exchange(clock: Option<&str>) {
         &relative(&root, &fixture.join("provider.json")),
         provider_port,
         call_limits,
-        if clock.is_some() && !post_cancel && !provider_authority {
+        if clock.is_some() && !post_cancel && !provider_authority && !work_custody {
             3000
         } else {
             2000
@@ -935,6 +939,14 @@ async fn native_exchange(clock: Option<&str>) {
         "{:?}",
         source.custody()
     );
+    let work = if work_custody {
+        let GuestSourceCallCustody::Prepared(prepared) = source.custody() else {
+            unreachable!("original source preparation checked")
+        };
+        Some(root.join(prepared.config().work()))
+    } else {
+        None
+    };
     let conservative_source_cut = if clock == Some("exit-completion") {
         let GuestSourceCallCustody::Prepared(prepared) = source.custody() else {
             unreachable!("actual original prepared source required")
@@ -974,11 +986,21 @@ async fn native_exchange(clock: Option<&str>) {
         );
         assert_eq!(ready, GuestSourceCallPhase::Ready, "{:?}", source.custody());
     }
-    let authority_vms =
-        provider_authority.then(|| guest_vm_children(original_clock_child_pid(&root)));
-    if provider_denied {
-        let failures =
-            authority::refuse_provider(&mut source, &worker, &node, clock.unwrap()).await;
+    let authority_vms = (provider_authority || work_custody)
+        .then(|| guest_vm_children(original_clock_child_pid(&root)));
+    if provider_denied || work_denied {
+        let failures = if work_denied {
+            custody::refuse_work(
+                &mut source,
+                &worker,
+                &node,
+                clock.unwrap(),
+                work.as_deref().unwrap(),
+            )
+            .await
+        } else {
+            authority::refuse_provider(&mut source, &worker, &node, clock.unwrap()).await
+        };
         drop(source);
         let stopped = worker.finish().unwrap();
         assert!(stopped.exit_status().is_some());
@@ -1015,9 +1037,9 @@ async fn native_exchange(clock: Option<&str>) {
         }
         assert!(
             failures.is_empty(),
-            "original provider authority failures: {failures:?}"
+            "original before-Dispatch refusal failures: {failures:?}"
         );
-        println!("original provider authority {clock:?}: actual VM/Call/source Ready, exact fresh local refusal before Dispatch/POST, original stopped Unused after closure/revocation/outer unknown, source/guest/VM/TLS consumed; full parent root and no terminal/retry");
+        println!("original before-Dispatch refusal {clock:?}: actual VM/Call/source Ready, exact original cause/no Dispatch/POST, stopped fact/custody checked, source/guest/VM/TLS consumed; full parent root and no terminal/retry");
         return;
     }
     let paused = (clock == Some("late")).then(|| PausedChild::stop(&root));

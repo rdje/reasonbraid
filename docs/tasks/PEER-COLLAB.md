@@ -24011,13 +24011,59 @@ silently promoted.
                           scoped fresh-authority parent6.1 only; protected inputs/
                           caps and actual central/PG issuer remain separate.
                     - ID: `PEER-COLLAB.4.3.2.2.2.4.4.5.6.2`
-                      Status: `pending`
+                      Status: `active`
                       Goal: protected profile/body/CA/work replacement/permission/
                         version churn across original readiness/grant boundaries.
                       Acceptance: original opened leases and named guards refuse
                         before forbidden key/runtime/provider use, consume original
                         child/call owners with explicit conservative facts; equal
                         bytes or labels never replace original source association.
+                      Activation: clean f333a9a1/R0917; roadmap11/14/17.4, original
+                        preparation/grant/stopped resolver, Python opened-input
+                        matching and current book reviewed. Node holds fixed code/
+                        interpreter/work; profile/body/CA leases are checked by the
+                        original child, not Node's pre-Dispatch work guard. Qualify
+                        those boundaries separately without claiming a full matrix.
+                      - ID: `PEER-COLLAB.4.3.2.2.2.4.4.5.6.2.1`
+                        Status: `done`
+                        Goal: original source-ready work replacement/permission
+                          changes refuse Node grant before Dispatch/POST and retain
+                          original stopped custody without inventing Unused proof.
+                        Plan before code: R0918 owns selected native positive,
+                          equal-content work-directory replacement and unsafe-mode
+                          arms. Capture actual Prepared.config().work before launch;
+                          after Ready change its original protected work and call
+                          original grant before exact cleanup. No pause is needed:
+                          the source's idle loop checks inputs when a grant arrives;
+                          Node's independent work guard must fail before publishing
+                          that grant. Preserve original and
+                          replacement artifacts; restore no custody to mint proof.
+                          Require exact work-guard refusal, one spent grant/no
+                          Dispatch, retained prior cause and FactRecordFailed with
+                          stopped-source-custody refusal. Full original hold/parent
+                          Root and outer uncertainty remain, no terminal/provider
+                          POST. Pair valid TLS positive using same source2s policy.
+                          Use no production selector or new clock.
+                        Completion: R0918 native-1 rc=0: actual positive plus
+                          equal-content replacement/private-mode refusal, exact
+                          pre-Dispatch cause, direct original cleanup, retained
+                          FactRecordFailed rather than invented Unused, full root.
+                          Proceed to original profile/body/CA preparation child2.
+                      - ID: `PEER-COLLAB.4.3.2.2.2.4.4.5.6.2.2`
+                        Status: `pending`
+                        Goal: original Call-to-source preparation checks profile,
+                          canonical body and CA identity/permissions/version before
+                          source runtime/key use, with actual positive calibration.
+                      - ID: `PEER-COLLAB.4.3.2.2.2.4.4.5.6.2.3`
+                        Status: `pending`
+                        Goal: original source consumes queued admitted grant only
+                          while opened profile/body/CA custody remains valid; post-
+                          Ready churn refuses POST with Dispatch/unknown retained.
+                      - ID: `PEER-COLLAB.4.3.2.2.2.4.4.5.6.2.4`
+                        Status: `pending`
+                        Goal: original guest Ready-to-execution checks runtime/
+                          provider/CA protected custody before actual VM entry;
+                          published execution bytes alone do not prove VM work.
                     - ID: `PEER-COLLAB.4.3.2.2.2.4.4.5.6.3`
                       Status: `pending`
                       Goal: actual configured request/output/call ceilings and
@@ -25005,7 +25051,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.5.6.2` | `pending` | Qualify protected profile/body/CA/work identity, permissions and version churn at actual original boundaries |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.5.6.2.2` | `pending` | Qualify actual protected profile/body/CA source preparation before runtime/key use |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -27932,3 +27978,57 @@ silently promoted.
   objective/layout/commands and macro LIVE_STATUS unchanged. build_book_pages
   rc=0 (34 records), make book rc=0 (book-1/result.json), git diff --check rc=0.
   Normal commit/clear brief/verify clean before6.2; no extra ledger/push.
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.4.5.6.2.1
+
+- Change record: 2026-10-28 | REASONBRAID-REPAIR-0918 | Qualify original source-ready work identity and mode refusal
+- Behavior: Actual original VM/Call/source Ready precedes equal-content work
+  replacement or unsafe-mode churn. Node's original held-work guard refuses
+  before Dispatch/POST, retaining the one claimed grant, producer and original
+  cause. Direct cleanup consumes the original source; changed stopped custody
+  refuses Unused proof and remains in FactRecordFailed with its prior cause.
+  Original outer uncertainty, full call/parent holds and empty terminal queues
+  remain. Same-policy valid TLS positive actually completes the source exchange.
+- Limits: Selected supported macOS native profile, existing qualified artifacts
+  and synthetic owned TLS/provider usage. No profile/body/CA/runtime-churn,
+  actual central issuer, known outer result, Linux, hard/tree or hostile-descendant
+  guarantee; no full CI/API/remote or trusted opt-in. Production guards, protocol,
+  env/stdio and guest18s/source2s unchanged. No namespace repair to manufacture
+  no-grant proof; replacement/original data live only in owned local fixtures.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — fresh-authority native controls did not exercise
+  original work identity/permissions after actual source readiness. Review
+  roadmap11/14/17.4, original source binding/preparation/grant, held WorkerFiles,
+  stopped resolver, Python input checks and current book before code. Scope
+  children distinguish Node work checks from child-owned profile/body/CA leases.
+- [x] **ROOT CAUSE** — check_grant validates the held/named work before fresh
+  Dispatch; replacement identity and non-private directory modes refuse. After
+  actual direct wait, no-grant resolution rechecks fixed code/runtime/work;
+  changing that custody blocks Unused even though Node published no grant.
+  Zero POSTs/exit/marker absence cannot substitute for original stopped proof.
+- [x] **FIX** — add selected native positive/replaced/mode arms, capturing work
+  from the actual Prepared.config before launch. After original Ready, preserve
+  identical contents in a new private directory or change original mode0700 to
+  0755. Require exact original refusal, no Dispatch, stable one-attempt phase,
+  original stopped child/cause and explicit stopped-source-custody refusal.
+  Retain full holds and record original outer uncertainty while loans remain;
+  consume guest/VM/TLS before asserting diagnostics. No pause or clock extension.
+- [x] **ADDRESSED** — cargo test -p reasonbraid-node --test worker_delivery --
+  --exact guest_native::custody::bound_guest_native_source_work_custody --ignored
+  --nocapture rc=0: test result: ok. 1 passed, parent12.91s; replacement4.05s and
+  unsafe-mode4.01s isolated arms pass exact pre-Dispatch/no-POST, retained stopped
+  FactRecordFailed/prior cause, zero call facts/full original holds and root.
+  Actual command/result/full log: target/native_source_work_custody_2026-10-28/native-1/.
+- [x] **NO REGRESSION** — same selected cargo test rc=0 includes unchanged
+  source2s valid TLS positive4.80s: original POST/body digest/Authorization,
+  response/FIFO/execution observation, source Completed fact and direct waits.
+  All selected arms consume actual original guest/QEMU/source/TLS owners, retain
+  full parent/no terminal and no duplicate attempt. Compile37.94s/no warnings;
+  cargo fmt --all rc=0. No broad regression bank/CI between feature slices.
+- [x] **LOCKSTEP** — close only6.2.1, keep native5 and protected-input6.2 active
+  at profile/body/CA preparation2.2. Current book explains actual refusal and why
+  changed custody cannot produce Unused; task frontier/index/MEMORY updated.
+  README objective/layout/commands and macro LIVE_STATUS unchanged. Book build
+  rc=0 (book-1/result.json), build_book_pages rc=0 (35 records) and git diff
+  --check rc=0; normal hooks remain enabled. Clear brief/verify clean before
+  next leaf. No copied ledger or push.

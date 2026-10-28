@@ -3903,8 +3903,9 @@ missing-input/wrong-family cases retain empty observations and the original
 charge. VM/runtime/images and positive Node/body peers remain controlled.
 The native sections below separately qualify original Node/VM/source success
 and selected source-family rights/inheritance and provider-clock behavior.
-Remaining process-tree/issuer/cap/permission/restart faults, guest/VM clock
-origins and outer proof retain native4.4 and3.5.3.2 owners before trusted opt-in. Evidence: `docs/tasks/PEER-COLLAB.md`, R0894.
+Remaining process-tree/issuer/cap/permission/restart faults and outer proof
+retain native4.4 and3.5.3.2 owners before trusted opt-in. The separate guest/VM
+clock handoff is qualified below by R0909. Evidence: `docs/tasks/PEER-COLLAB.md`, R0894.
 
 ### Native original Node preparation and pre-grant stop
 
@@ -3942,8 +3943,8 @@ It issues no VM/provider grant and uses synthetic CA data rather than testing
 TLS. Historical artifact receipts remain protected input data, with no relabeling
 as a current VM run. The coupled execution control below adds actual VM/Call/
 source evidence. The selected source-clock and rights/inheritance evidence
-below does not close guest/VM clock origins, descendant faults or outer proof
-before trusted opt-in. Evidence:
+below does not itself close guest/VM clock origins; R0909 supplies that separate
+handoff evidence. Descendant faults and outer proof still precede trusted opt-in. Evidence:
 `docs/tasks/PEER-COLLAB.md`, R0896.
 
 ### Native original guest and source exchange
@@ -3985,8 +3986,8 @@ trusted-adapter qualification. Historical artifact receipts retain their origina
 labels. The clock-origin control below qualifies delayed startup and grant
 redemption; the boundary reconciliation below covers the selected source-family
 rights/inheritance repair. Remaining process-tree/issuer/cap/permission/restart
-faults, guest/VM clock origins and outer outcome proof
-remain owned before opt-in; full CI and API publication follow in the later
+faults and outer outcome proof remain owned before opt-in; R0909 separately
+qualifies the guest/VM clock handoff; full CI and API publication follow in the later
 verification batch. Evidence: `docs/tasks/PEER-COLLAB.md`, R0897.
 
 ### Preserve the source cut across startup and queued grants
@@ -4276,13 +4277,12 @@ The directly affected existing fixture flow also retains its focused controls.
 
 The fixed source mains now bind the typed owner through original slot0; the
 original Node routing selects both directions atomically. Native inheritance/
-source-clock qualification3.3.3 passes on the selected host. Separately, remaining
-native4.4.5.2 owns guest/VM clock-origin qualification: Node starts its guest cut
-before spawn, while Python derives its cut later from the configured duration.
-Source inspection alone proves no late VM operation or independent runtime
-enforcement. The new typed start prevents bootstrap waiting from renewing its
-local lifetime; it does not close that original guest/VM qualification task or
-enable the trusted adapter. Evidence: `docs/tasks/PEER-COLLAB.md`, R0904.
+source-clock qualification3.3.3 passes on the selected host. Typed startup alone
+prevents bootstrap waiting from renewing its local lifetime; it did not establish
+that Node and Python shared an original guest cut. R0909 below reproduces an
+actual late VM launch and adds the separate causal guest-clock handoff. These
+library controls alone supply no such original launch proof or adapter opt-in.
+Evidence: `docs/tasks/PEER-COLLAB.md`, R0904/R0909.
 
 
 ### Fixed source launch through original control pipes
@@ -4329,8 +4329,8 @@ python3 -B scripts/project_env.py env \
 
 R0906 separately consumes post-routing inheritance/source-clock3.3.3. The
 selected native positive does not close remaining native4.4.5, original outer
-proof, Linux or full verification. Guest/VM
-clock-origin qualification retains its separate P1 owner. No trusted adapter or
+proof, Linux or full verification. R0909 separately repairs and qualifies the
+original guest/VM clock handoff. No trusted adapter or
 default opt-in is enabled. Evidence: `docs/tasks/PEER-COLLAB.md`, R0905.
 
 
@@ -4352,9 +4352,9 @@ Dispatch/OutcomeUnknown with zero POSTs. Exact source/guest waits and TLS thread
 are consumed while the original outer hold and empty outer journal remain.
 
 These are selected macOS/arm64 original integration observations, distinct from
-the simulated execution and local mechanism controls above. Original guest/VM
-clock-origin qualification, other native faults, outer proof, Linux and full
-verification retain their owners before trusted adapter opt-in. No code or
+the simulated execution and local mechanism controls above. R0909 separately
+qualifies the original guest/VM clock handoff. Other native faults, outer proof,
+Linux and full verification retain their owners before trusted adapter opt-in. No code or
 production scheduling seam changed in this qualification leaf. Evidence:
 `docs/tasks/PEER-COLLAB.md`, R0906.
 
@@ -4370,8 +4370,7 @@ parent and actual exited state. It supplies no production PID API or authority.
 
 The original source exits at preparation+604.8 ms. Node then collects its actual
 buffered completion before a conservative bound of 2.998 seconds from
-preparation. The test
-derives that bound from the actual Prepared owner's rounded-down remaining
+preparation. The test derives that bound from the actual Prepared owner's rounded-down remaining
 lifetime, anchored to the preceding recorded start. It cannot exceed the
 original cut even if guest/root time clips the call. The bound is checked again
 after collection. It consumes existing exact source finish/Completed fact,
@@ -4388,9 +4387,9 @@ python3 -B scripts/project_env.py env \
 No production fix was needed. Earlier nonblocking socket completion controls and
 the current pipe route remain distinct mechanism evidence; this arm qualifies
 the actual original exited-source path on the selected native profile. The
-shared test scheduler also retains all three source-clock arms. Guest/VM clock
-origins, other native faults, legacy socket repair, original outer proof and full
-verification remain owned before trusted opt-in. Evidence:
+shared test scheduler also retains all three source-clock arms. R0909 separately
+qualifies guest/VM clock origins; other native faults, legacy socket repair,
+original outer proof and full verification remain owned before trusted opt-in. Evidence:
 `docs/tasks/PEER-COLLAB.md`, R0908.
 
 ### Qualified source-family IPC boundaries
@@ -4423,12 +4422,71 @@ fixed launches, and qualifies original native paths after current source-native
 work and before trusted adapter opt-in. The shared-reader observer supplies
 mechanism evidence; original legacy launch qualification is still6.1.
 
-Remaining native faults, guest/VM clock origins, original outer proof, Linux and
-full CI/API/remote evidence retain their explicit tasks. The source-clock result
-is not guest/VM clock proof. No public SDK, JSON family, root accounting rule,
+Remaining native faults, original outer proof, Linux and full CI/API/remote
+evidence retain their explicit tasks. The source-clock result is not guest/VM
+clock proof; R0909 below supplies that separate original handoff evidence. No public SDK, JSON family, root accounting rule,
 submodule pin or production opt-in changes in this reconciliation. Evidence:
 `docs/tasks/PEER-COLLAB.md`, R0907; the accepted startup and pipe decisions link
 their own original mechanism records.
+
+
+### Keep queued VM grants within the original guest cut
+
+The original Node guest clock starts before spawning its fixed source broker.
+The fixed broker now sends `RB-GUEST-CLOCK-1` followed by a newline after capturing
+its original typed startup time, before reading preparation or opening prepared
+VM inputs. Node consumes this bounded data under its unchanged startup/work
+cuts, then encodes the remaining whole milliseconds from its actual guest cut.
+Python applies that duration to its earlier local start. Startup and transport
+may shorten usable time; they cannot add their delay back into the envelope.
+
+This repairs an actual native failure. With a two-second interpreter delay, a
+broker paused after readiness accepted a queued original grant after Node's
+five-second guest cut and launched a real QEMU VM. The observer first required
+an actual in-cut VM, then matched the late child's executable, direct parent and
+VM arguments. Version queries and interpreter envelopes were excluded. The
+failed attempts consumed exact broker/VM cleanup and retained the full original
+root charge, absent key and empty outer events before their safety assertion.
+
+The repaired in-cut arm still launches the original VM. The late arm queues the
+fresh original grant while the broker is stopped, resumes it after an independent
+upper bound on the Node cut, and requires the broker to exit before parent EOF
+without starting a VM. An unresolved process-observation deadline fails rather
+than being counted as refusal. No source/provider grant or accounting release
+is issued by this control. It changes no production scheduling interface.
+
+Provider lifetime in the private frame is the shorter of its original policy
+ceiling and remaining guest time. Thus an operator's valid equal guest/provider
+ceilings remain valid after startup consumes time. The Node policy owner keeps
+its original ceiling; no copied frame can extend it. Static policy/path refusal
+still occurs before spawn. Public data-only frame methods and the legacy
+preparation families retain their behavior; their separate socket repair is
+still owned at4.4.6.
+
+| Preface | Sender before preparation | Original cut retained by Node |
+| --- | --- | --- |
+| `RB-GUEST-CLOCK-1` plus newline | Fixed source broker, before VM preparation/execution | Guest work bounded by configured guest and original root time |
+| `RB-SOURCE-CLOCK-1` plus newline | Fixed source producer, before provider preparation | Original per-call/source cut |
+
+These are causal data markers, not timestamps, creator authentication, admission
+or spending grants. Each original Node owner still performs its actual fresh
+grant checks. The two separate controls qualify their respective native
+boundaries; neither result substitutes for the other.
+
+```bash
+python3 -B scripts/project_env.py env \
+  REASONBRAID_NATIVE_GUEST_ARTIFACTS=target/harness-gateway-probes/guest-composite/QUALIFIED_ID \
+  cargo test -p reasonbraid-node --test worker_delivery -- --exact \
+  guest_native::bound_guest_native_original_guest_clock --ignored --nocapture
+```
+
+The original Node/VM/source/TLS exchange, source-clock arms, bounded-preface
+controls, public frame compatibility and early inherited-descriptor refusal
+also pass after this repair. This is selected macOS/arm64 native qualification,
+not Linux, full verification, original outer result proof or trusted adapter
+opt-in. Remaining fault/dependency mapping continues at4.4.5.3; legacy repair6
+and full CI/API/remote evidence retain their owners. Evidence:
+`docs/tasks/PEER-COLLAB.md`, R0909.
 
 ### Original-call opened-input publication
 
@@ -4773,8 +4831,8 @@ and trusted late proof after cleanup. The selected two-case Node control passes
 wrong-order/repeated collection/finish, unchanged original error/hold and no new
 producer/facts, with both guest children reaped. Positive source/VM/TLS and
 source-clock integration are separately qualified above. Exit-before-completion is separately qualified above;
-wait faults, guest/VM clock origins and remaining native faults stay open before
-opt-in. Details:
+wait faults and remaining native faults stay open before opt-in. R0909 separately
+qualifies the original guest/VM handoff. Details:
 `docs/decisions/2026-10-27_retained-original-completion-and-finish.md`.
 
 ### Record the original stopped per-call fact

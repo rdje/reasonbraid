@@ -347,17 +347,21 @@ impl HostGuestWorker {
         }
         self.check_deadline()?;
         let frame = match &self.mode {
-            GuestLaunch::Preparation => self.prepared().preparation_frame()?,
+            GuestLaunch::Preparation => Some(self.prepared().preparation_frame()?),
             GuestLaunch::Broker {
                 policy,
                 certificate,
-            }
-            | GuestLaunch::SourceBroker {
+            } => Some(
+                self.prepared()
+                    .broker_preparation_frame(policy, certificate)?,
+            ),
+            GuestLaunch::SourceBroker {
                 policy,
                 certificate,
-            } => self
-                .prepared()
-                .broker_preparation_frame(policy, certificate)?,
+            } => {
+                self.prepared().check_broker_policy(policy, certificate)?;
+                None
+            }
         };
         self.work = Some(GuestWork::create()?);
         if matches!(&self.mode, GuestLaunch::SourceBroker { .. }) {
@@ -456,6 +460,29 @@ impl HostGuestWorker {
             .publish_bootstrap(self.clock.readiness_deadline())?;
         self.check_work()?;
         self.prepared().check()?;
+        let frame = if let GuestLaunch::SourceBroker {
+            policy,
+            certificate,
+        } = &self.mode
+        {
+            stream::receive_guest_clock(
+                self.controller.as_ref().ok_or_else(refused)?,
+                self.clock.readiness_deadline(),
+            )?;
+            self.check_work()?;
+            // Python captured its original local start before this preface.
+            // Sampling later remaining time can shorten, never renew that cut.
+            let millis = self
+                .clock
+                .work_deadline()?
+                .saturating_duration_since(Instant::now())
+                .as_millis();
+            let millis = u64::try_from(millis).map_err(|_| refused())?;
+            self.prepared()
+                .broker_frame_with_lifetime(policy, certificate, millis)?
+        } else {
+            frame.ok_or_else(refused)?
+        };
         let stream = self.controller.as_mut().ok_or_else(refused)?;
         write_until(stream, &frame, self.clock.readiness_deadline())
     }

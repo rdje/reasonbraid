@@ -3,6 +3,8 @@ from contextlib import contextmanager, ExitStack
 import array
 import json
 import os
+import select
+import time
 from pathlib import Path
 import socket
 import subprocess
@@ -54,6 +56,18 @@ def fixed_control_main(command, *, reply_reader=False):
             assert count == len(BOOTSTRAP)
             bootstrap.shutdown(socket.SHUT_WR)
             incoming.close(); outgoing.close()
+            if reply_reader:
+                # Original broker start must precede the parent's preparation
+                # duration calculation. Observe only its fixed data preface.
+                deadline = time.monotonic()+3
+                data = bytearray()
+                while len(data) < len(worker.GUEST_CLOCK_STARTED):
+                    remaining = deadline-time.monotonic()
+                    assert remaining > 0 and select.select([node_read], [], [], remaining)[0]
+                    part = node_read.read(len(worker.GUEST_CLOCK_STARTED)-len(data))
+                    assert part, 'guest clock preface closed'
+                    data.extend(part)
+                assert bytes(data) == worker.GUEST_CLOCK_STARTED
             yield child, node_write, node_read, peer, (reply_write if reply_reader else reply_read)
         finally:
             if child.poll() is None:

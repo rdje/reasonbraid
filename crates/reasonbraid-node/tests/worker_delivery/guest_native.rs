@@ -148,7 +148,19 @@ fn native_canary_child(name: &str, kind: &str) -> bool {
     false
 }
 
+const DELAYED_GUEST_LIFETIME_MS: u64 = 5000;
+
+#[derive(Clone, Copy)]
+enum GuestClockArm {
+    InCut,
+    Late,
+}
+
 async fn native_preparation(inherit_canary: bool) {
+    native_preparation_case(inherit_canary, None).await;
+}
+
+async fn native_preparation_case(inherit_canary: bool, guest_clock: Option<GuestClockArm>) {
     let stub = StubControlPlane::start().await;
     let limits = HostBudgetLimits::new(
         BudgetDimensions {
@@ -182,7 +194,15 @@ async fn native_preparation(inherit_canary: bool) {
     std::fs::remove_file(&key).unwrap();
     let listener = std::net::TcpListener::bind(("127.0.0.1", 0)).unwrap();
     let port = listener.local_addr().unwrap().port();
-    let config = native_config(&fixture, port, 15000);
+    let config = native_config(
+        &fixture,
+        port,
+        if guest_clock.is_some() {
+            DELAYED_GUEST_LIFETIME_MS
+        } else {
+            15000
+        },
+    );
     let sources = config.prepare_source_broker_sources().unwrap();
     let prepared = turn
         .prepare_guest_control()
@@ -203,13 +223,35 @@ async fn native_preparation(inherit_canary: bool) {
             16384,
         )
         .unwrap(),
-        2000,
+        if matches!(guest_clock, Some(GuestClockArm::InCut)) {
+            DELAYED_GUEST_LIFETIME_MS
+        } else {
+            2000
+        },
     )
     .unwrap();
     // Only this test's held file loses CLOEXEC for the original spawn. Keep it
     // alive until exact child cleanup, then verify its bytes remain unchanged.
     let canary_path = fixture.join("inherited-canary");
     let canary = inherit_canary.then(|| ambient_canary(&fixture));
+    let launch_requested = Instant::now();
+    let spawn_observer = guest_clock.map(|_| {
+        let path = root.join(std::env::var("REASONBRAID_SOURCE_CLOCK_PID").unwrap());
+        assert!(
+            !path.try_exists().unwrap(),
+            "fresh original wrapper observation"
+        );
+        std::thread::spawn(move || {
+            let until = launch_requested + Duration::from_secs(5);
+            loop {
+                if path.try_exists().unwrap() {
+                    return Instant::now();
+                }
+                assert!(Instant::now() < until, "original wrapper must start");
+                std::thread::sleep(Duration::from_millis(2));
+            }
+        })
+    });
     let launched = prepared
         .launch_source_broker(
             policy,
@@ -217,6 +259,14 @@ async fn native_preparation(inherit_canary: bool) {
             Instant::now() + Duration::from_secs(5),
         )
         .await;
+    let original_spawn_observed = spawn_observer.map(|observer| {
+        let observed = observer.join().unwrap();
+        assert!(
+            observed.duration_since(launch_requested) < Duration::from_millis(500),
+            "spawn observation must precede the fixed2s interpreter delay"
+        );
+        observed
+    });
     if let Some((file, flags)) = &canary {
         rustix::io::fcntl_setfd(file, *flags).unwrap();
     }
@@ -234,7 +284,56 @@ async fn native_preparation(inherit_canary: bool) {
             (worker, false)
         }
     };
-    assert!(!worker.execution_grant_published());
+    let mut vm_observed_at = None;
+    let observed_vm = if let Some(arm) = guest_clock {
+        // These original configured bounds ensure5s guest time dominates the
+        // root here, and begin() follows launch_requested. This is a lower
+        // bound for the in-cut observer, separate from the late upper bound.
+        assert_eq!(
+            worker.turn().scope().limits.dimensions().wall_clock_seconds,
+            Some(30)
+        );
+        assert!(worker.turn().elapsed() < Duration::from_secs(25));
+        assert!(ready, "original guest clock arm requires readiness");
+        let pid = original_clock_child_pid(&root);
+        println!(
+            "original guest clock ready at {:?} after launch request",
+            launch_requested.elapsed()
+        );
+        let paused = matches!(arm, GuestClockArm::Late).then(|| PausedChild::stop(&root));
+        if paused.is_some() {
+            // A stopped original child cannot redeem this queued grant. Publish
+            // while Node time is live, before slow whole-host process inventory.
+            worker.grant_execution().await.unwrap();
+            assert!(
+                guest_vm_children(pid).is_empty(),
+                "no VM before stopped child redeems grant"
+            );
+        } else {
+            assert!(
+                guest_vm_children(pid).is_empty(),
+                "no VM before original grant"
+            );
+            worker.grant_execution().await.unwrap();
+        }
+        if let Some(paused) = paused {
+            // Original Node begin() precedes wrapper PID-file creation. The
+            // observed spawn bounds its cut independently of a launch method
+            // that may wait for a clock preface before returning.
+            let after_cut = original_spawn_observed.unwrap()
+                + Duration::from_millis(DELAYED_GUEST_LIFETIME_MS + 100);
+            std::thread::sleep(after_cut.saturating_duration_since(Instant::now()));
+            drop(paused); // Resume exact still-owned child before any wait.
+        }
+        let observed = observe_guest_vm(pid, Instant::now() + Duration::from_secs(2));
+        vm_observed_at = Some(Instant::now());
+        println!("original guest clock late={} actual VM children={observed:?}; parent/control/root held",
+                 matches!(arm, GuestClockArm::Late));
+        observed
+    } else {
+        Vec::new()
+    };
+    assert_eq!(worker.execution_grant_published(), guest_clock.is_some());
     assert!(worker.received_broker_call().is_none());
     assert!(worker.received_execution_observation().is_none());
     if inherit_canary && ready {
@@ -244,12 +343,12 @@ async fn native_preparation(inherit_canary: bool) {
     let stopped = worker.finish().unwrap();
     assert!(stopped.was_started());
     let status = stopped.exit_status().unwrap();
-    if !inherit_canary {
+    if !inherit_canary && guest_clock.is_none() {
         assert!(ready, "normal original readiness required");
         assert!(status.success(), "original pre-grant source exit: {status}");
         assert_eq!(stopped.readiness().unwrap().scope_id(), original.scope_id);
     }
-    assert!(!stopped.execution_grant_published());
+    assert_eq!(stopped.execution_grant_published(), guest_clock.is_some());
     assert!(stopped.broker_call().is_none());
     assert!(stopped.execution_observation().is_none());
     assert!(!key.exists());
@@ -275,7 +374,43 @@ async fn native_preparation(inherit_canary: bool) {
             "unexpected inherited descriptor must refuse before original readiness"
         );
     }
-    println!("original Node/protected source readiness/pre-grant EOF/direct wait consumed; key absent, no execution grant or accounting release");
+    if let Some(arm) = guest_clock {
+        for pid in &observed_vm {
+            let remaining = std::process::Command::new("ps")
+                .args(["-o", "comm=", "-p", &pid.to_string()])
+                .output()
+                .unwrap();
+            assert_eq!(
+                remaining.status.code(),
+                Some(1),
+                "observed late VM must be gone after original broker cleanup"
+            );
+            assert!(
+                remaining.stdout.is_empty() && remaining.stderr.is_empty(),
+                "native stopped-VM observer failed"
+            );
+        }
+        println!("original guest clock direct wait/root/empty facts consumed; key absent, no provider grant or accounting release");
+        match arm {
+            GuestClockArm::InCut => {
+                assert!(
+                    !observed_vm.is_empty(),
+                    "same observer must see original in-cut VM"
+                );
+                assert!(
+                    vm_observed_at.unwrap()
+                        < launch_requested + Duration::from_millis(DELAYED_GUEST_LIFETIME_MS),
+                    "positive VM observation must precede the original Node cut"
+                );
+            }
+            GuestClockArm::Late => {
+                assert!(observed_vm.is_empty(),
+                "queued original grant must not launch actual VM after the original Node guest cut")
+            }
+        }
+    } else {
+        println!("original Node/protected source readiness/pre-grant EOF/direct wait consumed; key absent, no execution grant or accounting release");
+    }
 }
 
 #[tokio::test]
@@ -322,8 +457,49 @@ async fn bound_guest_native_original_exited_source_completion() {
     }
 }
 
-// Test-only interpreter scheduling; fixed scripts/stdio/custody remain original.
+#[tokio::test]
+#[ignore = "actual original Node guest cut and queued grant; native VM and installed calibrated runtime required"]
+async fn bound_guest_native_original_guest_clock() {
+    match std::env::var("REASONBRAID_SOURCE_CLOCK_CHILD").as_deref() {
+        Ok("guest-positive") => native_preparation_case(false, Some(GuestClockArm::InCut)).await,
+        Ok("guest-late") => native_preparation_case(false, Some(GuestClockArm::Late)).await,
+        Err(_) => {
+            for mode in ["guest-positive", "guest-late"] {
+                native_clock_arm(
+                    "bound_guest_native_original_guest_clock",
+                    mode,
+                    true,
+                    ClockChild::Guest,
+                );
+            }
+        }
+        Ok(_) => panic!("fixed original guest clock arm required"),
+    }
+}
+
+enum ClockChild {
+    Source,
+    Guest,
+}
+
 fn native_source_arm(name: &str, mode: &str, delayed: bool) {
+    native_clock_arm(name, mode, delayed, ClockChild::Source);
+}
+
+// Test-only interpreter scheduling; fixed scripts/stdio/custody remain original.
+fn native_clock_arm(name: &str, mode: &str, delayed: bool, child: ClockChild) {
+    let script_name = match &child {
+        ClockChild::Source => "harness_source_fixture_worker.py",
+        ClockChild::Guest => "harness_guest_source_broker_worker.py",
+    };
+    let delay = if delayed {
+        match child {
+            ClockChild::Source => "sleep 0.75\n",
+            ClockChild::Guest => "sleep 2\n",
+        }
+    } else {
+        ""
+    };
     let root = reasonbraid_core::repository_root().unwrap();
     let python = std::process::Command::new("python3")
         .args(["-I", "-B", "-S", "-c", "import sys; print(sys.executable)"])
@@ -338,12 +514,12 @@ fn native_source_arm(name: &str, mode: &str, delayed: bool) {
     let interpreter = wrapper.join("python3");
     let script = format!(
         "#!/bin/sh\nset -eu\numask 077\ncase \"${{4-}}\" in\n\
-         */harness_source_fixture_worker.py)\n\
-         task_root=${{4%/scripts/harness_source_fixture_worker.py}}\n\
+         */{script_name})\n\
+         task_root=${{4%/scripts/{script_name}}}\n\
          set -C\nprintf '%s %s\\n' \"$$\" \"$PPID\" > \"$task_root\"/{}\n\
          {};;\nesac\nexec {} \"$@\"\n",
         quote(&relative(&root, &pid_file)),
-        if delayed { "sleep 0.75\n" } else { "" },
+        delay,
         quote(python.trim()),
     );
     std::fs::write(&interpreter, script).unwrap();
@@ -371,10 +547,10 @@ fn native_source_arm(name: &str, mode: &str, delayed: bool) {
 // The test-only interpreter records its own PID immediately before exec. The
 // Node retains that exact unreaped Child until source.finish() below, so the PID
 // cannot be recycled. Resume on unwind before any original source owner drops.
-struct PausedSource(rustix::process::Pid);
-impl PausedSource {
+struct PausedChild(rustix::process::Pid);
+impl PausedChild {
     fn stop(root: &Path) -> Self {
-        let pid = original_source_pid(root);
+        let pid = original_clock_child_pid(root);
         let paused = Self(pid);
         rustix::process::kill_process(pid, rustix::process::Signal::STOP).unwrap();
         let until = Instant::now() + Duration::from_secs(1);
@@ -389,23 +565,31 @@ impl PausedSource {
                 .output()
                 .unwrap();
             assert!(observed.status.success());
-            if String::from_utf8(observed.stdout).unwrap().contains('T') {
+            let state = String::from_utf8(observed.stdout).unwrap();
+            if state.contains('T') {
                 break;
             }
-            assert!(Instant::now() < until, "actual source must be stopped");
+            assert!(
+                !state.contains('Z'),
+                "original child exited before pause: {state:?}"
+            );
+            assert!(
+                Instant::now() < until,
+                "actual original child must be stopped; last state={state:?}"
+            );
             std::thread::sleep(Duration::from_millis(5));
         }
         paused
     }
 }
-impl Drop for PausedSource {
+impl Drop for PausedChild {
     fn drop(&mut self) {
         rustix::process::kill_process(self.0, rustix::process::Signal::CONT)
             .expect("resume original source before its owner can wait");
     }
 }
 
-fn original_source_pid(root: &Path) -> rustix::process::Pid {
+fn original_clock_child_pid(root: &Path) -> rustix::process::Pid {
     let path = std::env::var("REASONBRAID_SOURCE_CLOCK_PID").unwrap();
     let raw = std::fs::read_to_string(root.join(path)).unwrap();
     let ids: Vec<i32> = raw
@@ -418,7 +602,7 @@ fn original_source_pid(root: &Path) -> rustix::process::Pid {
 }
 
 fn observe_original_source_exit(root: &Path, cut: Instant) {
-    let pid = original_source_pid(root);
+    let pid = original_clock_child_pid(root);
     loop {
         assert!(
             Instant::now() < cut,
@@ -444,6 +628,92 @@ fn observe_original_source_exit(root: &Path, cut: Instant) {
         std::thread::sleep(Duration::from_millis(5));
     }
     assert!(Instant::now() < cut);
+}
+
+// Observe only actual direct QEMU VM invocations, never version queries. Full
+// command text stays private; only matching actual child PIDs are reported.
+fn guest_vm_children(parent: rustix::process::Pid) -> Vec<u32> {
+    let result = std::process::Command::new("ps")
+        .args(["-axo", "pid=,ppid=,command="])
+        .output()
+        .unwrap();
+    assert!(result.status.success(), "native process observer must run");
+    let listing = String::from_utf8(result.stdout).unwrap();
+    let mut children = Vec::new();
+    for line in listing.lines() {
+        let line = line.trim_start();
+        let Some((pid, rest)) = line.split_once(char::is_whitespace) else {
+            continue;
+        };
+        let rest = rest.trim_start();
+        let Some((ppid, command)) = rest.split_once(char::is_whitespace) else {
+            continue;
+        };
+        if ppid.parse::<u32>().ok() != Some(parent.as_raw_nonzero().get() as u32) {
+            continue;
+        }
+        if command.contains("qemu-system-aarch64")
+            && command.contains(" -machine virt ")
+            && command.contains(" -accel hvf ")
+            && command.contains(" -kernel ")
+        {
+            let actual = std::process::Command::new("ps")
+                .args(["-o", "comm=", "-p", pid])
+                .output()
+                .unwrap();
+            if !actual.status.success() {
+                assert_eq!(actual.status.code(), Some(1));
+                assert!(
+                    actual.stdout.is_empty() && actual.stderr.is_empty(),
+                    "native candidate observer failed"
+                );
+                continue; // Candidate exited before inspection.
+            }
+            let executable = String::from_utf8(actual.stdout).unwrap();
+            if Path::new(executable.trim())
+                .file_name()
+                .and_then(|name| name.to_str())
+                == Some("qemu-system-aarch64")
+            {
+                children.push(pid.parse().unwrap());
+            }
+        }
+    }
+    children
+}
+
+fn observe_guest_vm(parent: rustix::process::Pid, until: Instant) -> Vec<u32> {
+    loop {
+        let children = guest_vm_children(parent);
+        if !children.is_empty() {
+            return children;
+        }
+        assert!(
+            Instant::now() < until,
+            "unresolved original broker observation must not imply no late VM"
+        );
+        let state = std::process::Command::new("ps")
+            .args([
+                "-o",
+                "ppid=,state=",
+                "-p",
+                &parent.as_raw_nonzero().get().to_string(),
+            ])
+            .output()
+            .unwrap();
+        assert!(
+            state.status.success(),
+            "original broker is still owned and unreaped"
+        );
+        let output = String::from_utf8(state.stdout).unwrap();
+        let fields: Vec<_> = output.split_whitespace().collect();
+        assert_eq!(fields.len(), 2);
+        assert_eq!(fields[0].parse::<u32>().unwrap(), std::process::id());
+        if fields[1].contains('Z') {
+            return Vec::new();
+        }
+        std::thread::sleep(Duration::from_millis(5));
+    }
 }
 
 async fn native_exchange(clock: Option<&str>) {
@@ -590,7 +860,7 @@ async fn native_exchange(clock: Option<&str>) {
         );
         assert_eq!(ready, GuestSourceCallPhase::Ready, "{:?}", source.custody());
     }
-    let paused = (clock == Some("late")).then(|| PausedSource::stop(&root));
+    let paused = (clock == Some("late")).then(|| PausedChild::stop(&root));
     let cancelled = matches!(clock, Some("cancel" | "inherit-source"));
     if !cancelled {
         assert_eq!(

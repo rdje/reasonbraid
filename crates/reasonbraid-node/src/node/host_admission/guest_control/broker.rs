@@ -21,12 +21,20 @@ impl PreparedHostGuest {
         policy: &HostGuestCallPolicy,
         fixture_certificate: &str,
     ) -> io::Result<Vec<u8>> {
-        self.check()?;
-        relative_path(fixture_certificate)?;
+        self.broker_frame_with_lifetime(policy, fixture_certificate, self.config().lifetime_ms())
+    }
+
+    /// Original source launch supplies only its contained remaining duration,
+    /// after consuming the fixed child's earlier clock-started preface.
+    pub(super) fn broker_frame_with_lifetime(
+        &self,
+        policy: &HostGuestCallPolicy,
+        fixture_certificate: &str,
+        lifetime_ms: u64,
+    ) -> io::Result<Vec<u8>> {
+        self.check_broker_policy(policy, fixture_certificate)?;
         let config = self.config();
-        if fixture_certificate == policy.provider_profile()
-            || policy.lifetime_ms() > config.lifetime_ms()
-        {
+        if lifetime_ms == 0 || lifetime_ms > config.lifetime_ms() {
             return Err(refused());
         }
         let maximum = policy.maximum();
@@ -34,10 +42,10 @@ impl PreparedHostGuest {
         let payload = serde_json::to_vec(&serde_json::json!({
             "protocol": 2, "kind": "prepare_guest_broker", "scope_id": self.scope().scope_id,
             "runtime_profile": config.runtime_profile(), "artifacts": config.artifacts(),
-            "port": config.host_control_port(), "lifetime_ms": config.lifetime_ms(),
+            "port": config.host_control_port(), "lifetime_ms": lifetime_ms,
             "provider": {
                 "profile": policy.provider_profile(), "certificate": fixture_certificate,
-                "port": policy.fixture_port(), "lifetime_ms": policy.lifetime_ms(),
+                "port": policy.fixture_port(), "lifetime_ms": policy.lifetime_ms().min(lifetime_ms),
                 "maximum": {
                     "calls": dimensions.calls, "input_tokens": dimensions.input_tokens,
                     "output_tokens": dimensions.output_tokens,
@@ -55,5 +63,21 @@ impl PreparedHostGuest {
         frame.extend_from_slice(&payload);
         self.check()?;
         Ok(frame)
+    }
+
+    /// Preserve original static policy/path refusal before any child starts.
+    pub(super) fn check_broker_policy(
+        &self,
+        policy: &HostGuestCallPolicy,
+        fixture_certificate: &str,
+    ) -> io::Result<()> {
+        self.check()?;
+        relative_path(fixture_certificate)?;
+        if fixture_certificate == policy.provider_profile()
+            || policy.lifetime_ms() > self.config().lifetime_ms()
+        {
+            return Err(refused());
+        }
+        Ok(())
     }
 }

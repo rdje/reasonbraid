@@ -1,5 +1,6 @@
 """Fixed source broker; execution requires its original matching Node grant."""
 from pathlib import Path
+import selectors
 import socket
 import sys
 
@@ -8,8 +9,37 @@ from harness_guest_broker_worker import run_execution
 from harness_guest_reply_pipe import GuestReplyReader, report_private_error
 from harness_guest_source_bridge import require_fixed_stdio, require_bootstrap_bridge
 from harness_data_control import FixedDataControl
-from harness_worker_control import finish_channel
+from harness_worker_control import finish_channel, write_channel_fd, MAX_WAIT_SECONDS
+from harness_provider_credentials import guard
 import harness_private_store as store
+
+GUEST_CLOCK_STARTED = b'RB-GUEST-CLOCK-1\n'
+
+
+def _announce_clock(control):
+    """Original local start precedes Node's remaining-time calculation.
+
+    Fixed data only: no timestamp, caller deadline or execution permission.
+    """
+    if type(control) is not FixedDataControl:
+        raise store.Refused('original typed guest clock control required')
+    deadline = control.startup_started+MAX_WAIT_SECONDS
+    remaining = memoryview(GUEST_CLOCK_STARTED)
+    with selectors.DefaultSelector() as selector:
+        selector.register(write_channel_fd(control), selectors.EVENT_WRITE)
+        while remaining:
+            guard(deadline, None)
+            if not selector.select(0.05):
+                continue
+            guard(deadline, None)
+            try:
+                count = control.send(remaining)
+            except (BlockingIOError, InterruptedError):
+                continue
+            if count <= 0:
+                raise store.Refused('guest clock preface closed')
+            remaining = remaining[count:]
+    guard(deadline, None)
 
 
 def main():
@@ -28,6 +58,7 @@ def main():
         if type(control) is not FixedDataControl:
             raise store.Refused('original typed source control required')
         reply = GuestReplyReader.from_stdio()
+        _announce_clock(control)
         entered = True
         result = run_execution(control, source_bridge=bridge, reply_reader=reply)
         returned = True

@@ -1,6 +1,17 @@
 //! Shared references use the original endpoint; no duplicate descriptor exists.
 use super::*;
 
+/// This exact data preface establishes causal ordering, not a timestamp or grant.
+pub(super) fn receive_guest_clock(stream: &impl ControlIo, deadline: Instant) -> io::Result<()> {
+    const STARTED: &[u8] = b"RB-GUEST-CLOCK-1\n";
+    let mut bytes = [0; STARTED.len()];
+    stream.read_startup(&mut bytes, deadline)?;
+    if bytes.as_slice() != STARTED {
+        return Err(refused());
+    }
+    Ok(())
+}
+
 pub(super) fn read_piece(
     stream: &impl ControlIo,
     bytes: &mut [u8],
@@ -12,6 +23,54 @@ pub(super) fn read_piece(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::io::Write;
+
+    #[test]
+    fn guest_clock_preface_keeps_exact_data_next_frame_and_original_cut() {
+        // Native local streams qualify framing only, not original Node origin.
+        const STARTED: &[u8] = b"RB-GUEST-CLOCK-1\n";
+        let (reader, mut peer) = UnixStream::pair().unwrap();
+        peer.write_all(STARTED).unwrap();
+        peer.write_all(b"next").unwrap();
+        receive_guest_clock(&reader, Instant::now() + Duration::from_secs(1)).unwrap();
+        reader.set_nonblocking(true).unwrap();
+        let mut next = [0; 4];
+        read_piece(&reader, &mut next, Instant::now() + Duration::from_secs(1)).unwrap();
+        assert_eq!(&next, b"next");
+
+        let (reader, mut peer) = UnixStream::pair().unwrap();
+        peer.write_all(b"XX-GUEST-CLOCK-1\n").unwrap();
+        assert_eq!(
+            receive_guest_clock(&reader, Instant::now() + Duration::from_secs(1))
+                .unwrap_err()
+                .kind(),
+            io::ErrorKind::InvalidData
+        );
+
+        let (reader, mut peer) = UnixStream::pair().unwrap();
+        peer.write_all(STARTED).unwrap();
+        assert_eq!(
+            receive_guest_clock(&reader, Instant::now())
+                .unwrap_err()
+                .kind(),
+            io::ErrorKind::TimedOut
+        );
+        reader.set_nonblocking(true).unwrap();
+        let mut untouched = [0; 1];
+        read_piece(
+            &reader,
+            &mut untouched,
+            Instant::now() + Duration::from_secs(1),
+        )
+        .unwrap();
+        assert_eq!(&untouched, b"R");
+
+        let (reader, mut peer) = UnixStream::pair().unwrap();
+        peer.write_all(b"RB").unwrap();
+        let started = Instant::now();
+        assert!(receive_guest_clock(&reader, started + Duration::from_millis(30)).is_err());
+        assert!(started.elapsed() < Duration::from_secs(1));
+    }
 
     #[test]
     fn guest_broker_shared_stream_shutdown_keeps_original_endpoint_held() {

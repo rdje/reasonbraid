@@ -23425,7 +23425,7 @@ silently promoted.
                       helper changes also run the directly affected clock control.
 
                   - ID: `PEER-COLLAB.4.3.2.2.2.4.4.5.2`
-                    Status: `pending`
+                    Status: `done`
                     Priority: P1 native qualification after pipe feature integration,
                       before trusted adapter opt-in. Owner: original guest/VM cut.
                     Finding2026-10-28: Node GuestControlClock.begin samples original
@@ -23448,6 +23448,115 @@ silently promoted.
                       qualification stays here. Preserve failed logs, consuming
                       cleanup, full root hold and no settlement/opt-in by implication.
 
+
+                    Activation: clean9a8a5ce2/R0908. R0909 owns original guest
+                      clock diagnosis and repair if reproduced. Actual Node
+                      GuestControlClock/frame/launch, fixed broker typed start,
+                      run_execution/parent/VM ownership, existing native original
+                      scheduling and book reviewed. Source clock evidence is not
+                      reused as guest clock proof.
+                    Native plan before code: use one isolated actual original
+                      broker with fixed2s interpreter startup delay and guest5s
+                      configured lifetime. Record wrapper's actual PID/PPID before
+                      exec; Node retains its exact unreaped Child. Pause only
+                      after original readiness, queue the original matching grant
+                      through the fresh Node method, resume after launch-return+5s
+                      (an upper bound on the original Node cut). First require
+                      the same observer to see an actual in-cut VM under an
+                      immediate original grant; an uncalibrated empty process
+                      observation cannot establish refusal. Keep original
+                      parent/control/root live while observing an actual direct
+                      QEMU child appearing after redemption, rather than relying
+                      on copied observations or process cleanup duration. Consume
+                      actual guest/group cleanup and original full hold/empty call
+                      facts before asserting no late launch. Use public installed
+                      runtime/VM interfaces only; no submodule internals, payload
+                      selector, copied grant, source/provider dispatch or timeout
+                      widening. Retain first native result and diagnose exact
+                      live clock/child paths before selecting any repair.
+                    Captured actual P1 2026-10-28: baseline-1 rc101, compile
+                      35.40s without warnings. Same observer first sees original
+                      in-cut QEMU VM PID90974 (4.60s), with actual direct parent,
+                      executable and -machine/-accel/-kernel arguments. Late arm
+                      sees actual VM PID92119 after resume beyond launch-return+5.1s
+                      (5.73s); original Node cut is no later than launch-return+5s.
+                      Both arms consume exact broker wait, observed VM disappearance,
+                      full root/empty outer/call facts, absent key and no provider
+                      grant before final no-late-start assertion. Parent10.45s.
+                      Raw/status target/native_guest_clock_2026-10-28/baseline-1/;
+                      all failed native fixtures retained. This is actual late VM
+                      startup, not merely cleanup lasting past a work cut.
+                    Root cause verified: HostGuestWorker.start encodes full guest
+                      config before spawn; Node GuestControlClock.begin precedes
+                      spawn, while fixed Python typed startup follows interpreter
+                      delay. run_execution adds that full encoded duration to its
+                      later original local start. The queued original grant is
+                      fresh when Node writes it, but late redemption still passes
+                      Python's shifted cut and starts the real public VM runtime.
+                    Repair owned before product code: fixed source-broker sends
+                      one bounded literal guest-clock-started preface after its
+                      typed original start and before preparation reads/resources.
+                      Original Node consumes it under its unchanged startup/work
+                      cut, then samples remaining whole milliseconds from its
+                      actual guest cut and encodes a private contained frame.
+                      Preserve public data-only/legacy frame behavior; private
+                      remaining guest and provider duration views may only shorten
+                      original configured ceilings. Nested provider lifetime must
+                      clamp to remaining guest time so a valid equal maximum does
+                      not become an invalid frame after elapsed startup. No new
+                      timestamp/epoch/permit, socket fallback or timeout widening.
+                      Refine native timing independently of launch return: the
+                      new marker makes launch wait for Python, so launch-return+5s
+                      would cease to discriminate a renewed Python5s cut. A joined
+                      test observer captures the original wrapper PID-file creation
+                      before its2s sleep, requires observation within500ms of launch
+                      request, and bounds Node cut by observed spawn+5s. Recalibrate
+                      that same positive/late check before product repair; no test
+                      timestamp enters the wire or supplies work authority.
+                      Recalibrated baseline-2 rc101, compile37.07s: positive
+                      actual VM PID34336 passes5.24s; late actual VM PID35131 is
+                      observed after the independent spawn bound and fails only
+                      after exact cleanup/root proof (5.69s; parent11.00s). Both
+                      observer threads join, observed spawn precedes the fixed
+                      interpreter delay by its explicit500ms calibration, and
+                      failed fixtures/logs remain under the same native clock
+                      target/baseline-2. The regression stays sensitive when
+                      product launch later waits for the new preface.
+                      Keep original typed start through marker/wait/entry, actual
+                      read/write FD roles, failed builder/child/root custody and
+                      joined cleanup. Qualify both native clock arms, positive
+                      original exchange and directly affected main/frame controls;
+                      preserve baseline red and all original scope limits.
+                    First repair checks: Python actual-main bank3 pass1.563s
+                      and execution bank6 pass6.094s. Native fixed-1 rc101 compiles
+                      76s without warnings; in-cut actual VM PID11580 passes5.14s
+                      with contained equal-ceiling provider data. Late arm reaches
+                      original readiness but fails at pause setup (no T state in1s),
+                      before late redemption/assertion; it is not a clock-fix pass.
+                      Initial instrument did not retain the final process state.
+                      Own that diagnostic gap here: record ready elapsed/state and
+                      pause the exact original broker immediately after readiness,
+                      queue the fresh original grant before slow full-process
+                      inventory, then require no VM while that same child remains
+                      stopped. Keep the same5s configured cut and after-spawn
+                      upper bound; do not widen work time. Retain fixed-1/fixtures
+                      and establish actual cause with the next scoped native run.
+                  - ID: `PEER-COLLAB.4.3.2.2.2.4.4.5.3`
+                    Status: `pending`
+                    Goal: reconcile remaining native5 fault/cancel/process-tree/
+                      issuer/cap/permission/restart requirements and original outer
+                      proof dependencies against actual committed evidence, then
+                      select detailed missing native slices without blanket claims.
+                    Acceptance: map required startup/queued-grant/active-VM parent
+                      loss, exact group/descendant/wait uncertainty, source issuer/
+                      caps/permission/churn and restart/late-fact cases to their
+                      actual mechanisms and local versus original native evidence.
+                      Use roadmap11/14/17.4, canonical records and affected book;
+                      no whole-repository/history audit or broad regression suite.
+                      Create owned prioritized leaves for every remaining gap;
+                      activate the first safe original native slice after a clean
+                      commit. Keep original outer3.5.3.2, legacy socket P1 repair6
+                      and full CI/API38.3/remote38.4 separate; no adapter opt-in.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.4.4.6`
                   Status: `pending`
@@ -24426,7 +24535,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.5.2` | `pending` | Qualify original guest/VM clock origins under startup/preparation delay; preserve original root and cleanup |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.5.3` | `pending` | Map remaining original native faults and outer dependencies, then select the next owned focused slice |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -26750,3 +26859,86 @@ silently promoted.
   make book rc0 (book-1/result.json); derive current review views and final book
   before normal commit. Mandatory hooks remain.
   Next P1 guest/VM origin5.2; parent5 stays active for other native requirements.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.4.5.2
+
+- Change record: 2026-10-28 | REASONBRAID-REPAIR-0909 | Preserve original guest cut through delayed startup and queued grants
+- Behavior: Fixed source broker emits bounded RB-GUEST-CLOCK-1 newline after its
+  original typed start and before preparation. Original Node consumes that data
+  under unchanged startup/work cuts, then encodes only its remaining whole
+  milliseconds; provider lifetime view also shortens to remaining guest time.
+  Static policy/path checks still run before spawn, public data-only/legacy
+  frames retain their behavior, and original grants/custody/cleanup/root stay held.
+- Limits: Selected macOS27.0.1/arm64, Python3.14.7, qualified composite/public VM
+  and synthetic fixtures. No general hostile-host/epoch proof, new permit, public
+  SDK/JSON schema change, timeout widening or default/trusted adapter opt-in. Remaining
+  native5 faults/outer dependencies continue at5.3, legacy P1 socket repair6 and
+  original outer3.5.3.2 remain owned; Linux/full CI/API38.3/remote38.4 stay later.
+  Fixed-1's pause failure did not retain its final kernel state, so its exact
+  state is not reconstructed or counted as a successful clock qualification.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — actual baseline-1 rc101 and independently timed
+  baseline-2 rc101 reproduce late real VM startup after the original Node guest
+  cut. The same observer first sees an actual in-cut QEMU child, then another VM
+  after paused-broker redemption of the original queued grant beyond the Node
+  cut. Actual executable/direct PPID and -machine/-accel/-kernel arguments exclude
+  version queries or an interpreter envelope. Exact broker waits, observed VM
+  disappearance, absent key, no provider grant and full root/empty outer events
+  are consumed before the desired safety assertion fails. Per-command native
+  logs/actual receipts/failed fixtures remain at target/native_guest_clock_2026-10-28/.
+- [x] **ROOT CAUSE** — Node clock begins before spawn, but its original frame
+  encoded the full configured duration before spawn. Fixed Python starts later
+  after interpreter delay and added that full duration to its local origin.
+  A fresh Node grant queued before expiry could therefore start the actual VM
+  when redeemed after Node expiry. Source-clock proof alone did not cover this
+  original guest/VM boundary. Baseline-2 captures spawn independently before the
+  fixed2s delay, within500ms of launch request; observed spawn+5s bounds Node cut.
+  This remains sensitive when a new clock preface makes launch wait before return.
+- [x] **FIX** — exact typed main sends a literal17-byte bounded preface using its
+  actual write FD and original startup origin; no timestamp/epoch/deadline is
+  supplied by a peer. Node waits under the same original readiness/work cuts,
+  samples actual remaining time afterward and privately encodes the contained
+  duration. Provider view min(original, remaining guest) preserves valid equal
+  configured ceilings without extending either owner. Existing public full-data
+  frame and early static refusal contracts remain. Original parent uses the same
+  typed start through parsing, watcher/grant/VM guards and joined cleanup. Native
+  test pauses immediately after readiness and queues the fresh grant before slow
+  inventory; fixed-1's old after-inventory pause assumed a still-running child.
+  Future pause errors retain actual state. No production work cut is widened.
+- [x] **ADDRESSED** — cargo test -p reasonbraid-node --test worker_delivery --
+  --exact guest_native::bound_guest_native_original_guest_clock --ignored --nocapture
+  with the existing qualified composite rc0 (fixed-3), one selected outer10.07s,
+  compile36.10s/no warnings. In-cut arm4.67s sees actual VM PID14912 before Node
+  cut, with provider configured at the equal5s ceiling shortened by remaining
+  guest time. Late arm5.32s reaches ready at4.131890833s, pauses/queues before
+  expiry, resumes after the independent Node upper bound and sees zero VM starts;
+  original broker exits before parent EOF. Same5s guest and2s interpreter delay
+  as original fault. Direct wait, full root and empty outer metadata pass. Earlier
+  fixed-2 passes both arms9.88s before the explicit zombie-only observer closure.
+  Fixed-1 in-cut passed5.14s; its late arm failed pause setup, never the clock
+  assertion. Do not retroactively assign its missing state or treat it as a pass.
+- [x] **NO REGRESSION** — focused follow-1 commands rc0: cargo test --lib --locked
+  guest_clock_preface_ selects one0.03s (compile27.63s/no warnings), exact literal,
+  next bytes retained, wrong prefix, expired cut/no read and partial bounded wait.
+  Exact guest_control::bound_guest_preparation_retains_original_turn_sources_and_fixed_program
+  one0.24s preserves public frames/path/ceilings. Original native VM/source/TLS
+  positive one6.02s preserves body/FIFO/observations/direct waits/Completed fact
+  and full root. Original source-clock outer22.00s: positive7.54s, cancel6.17s,
+  late8.20s with exit before parent EOF at3.128453708s and zero late POSTs.
+  Original inherited broker one0.27s now returns owned early launch EOF, with
+  no grant/key/accounting release. Actual-main Python bank3 pass1.563s and
+  execution bank6 pass6.094s; their real pipe parents consume the exact new
+  preface before preparation. Instrument/state-order refinement changes only
+  native test code after those Python passes. Fixed-3 further requires actual
+  broker zombie for a zero-VM result; an unresolved observer deadline fails.
+  Production and follow-1 inputs are unchanged by this test-only closure.
+  No unrelated full suite or broad matrix between slices. cargo fmt --all rc0;
+  git diff --check rc0. make book rc0 (book-1/result.json).
+- [x] **LOCKSTEP** — single owning record, closed leaf/frontier, MEMORY.md, index,
+  existing contained-clock decision and book state the reproduced actual P1,
+  causal repair, exact proof and remaining scopes. README objective/layout/
+  commands and macro qualification unchanged. Parent5 stays active;5.3 maps the
+  remaining native requirements before selecting new original fault slices.
+  Legacy6/outer/full verification remain owned before opt-in. Derive current
+  review views and final book before normal commit; no push or new policy document.

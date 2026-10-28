@@ -38,20 +38,23 @@ def packet(fd, value):
     assert os.write(fd, data) == len(data)
 
 
+def exact(fd, size, *, deadline):
+    data = bytearray()
+    while len(data) < size:
+        remaining = deadline-time.monotonic()
+        if remaining <= 0 or not select.select([fd], [], [], remaining)[0]:
+            raise AssertionError('test pipe deadline')
+        part = os.read(fd, size-len(data))
+        if not part:
+            raise AssertionError('test pipe closed before result')
+        data.extend(part)
+    return bytes(data)
+
+
 def receive(fd, *, timeout=8):
     deadline = time.monotonic()+timeout
-    def exact(size):
-        data = bytearray()
-        while len(data) < size:
-            remaining = deadline-time.monotonic()
-            if remaining <= 0 or not select.select([fd], [], [], remaining)[0]:
-                raise AssertionError('test status pipe deadline')
-            part = os.read(fd, size-len(data))
-            if not part:
-                raise AssertionError('test status pipe closed before result')
-            data.extend(part)
-        return bytes(data)
-    return json.loads(exact(int.from_bytes(exact(4), 'big')))
+    size = int.from_bytes(exact(fd, 4, deadline=deadline), 'big')
+    return json.loads(exact(fd, size, deadline=deadline))
 
 
 def child(mode, status_fd):
@@ -185,6 +188,8 @@ class GuestSourceExecutionControls(unittest.TestCase):
             peer.shutdown(socket.SHUT_WR)
             os.close(input_read); input_read = -1
             os.close(output_write); output_write = -1
+            self.assertEqual(exact(control_read, len(entry.GUEST_CLOCK_STARTED),
+                                   deadline=time.monotonic()+4), entry.GUEST_CLOCK_STARTED)
             packet(control_write, value)
             ready = receive(control_read, timeout=4)
             self.assertEqual(ready, {'protocol': 2, 'kind': 'guest_broker_ready',

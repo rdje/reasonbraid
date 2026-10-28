@@ -8,11 +8,11 @@ import harness_private_store as store
 from harness_worker_control import IDENTIFIER, MAX_FRAME_BYTES
 
 
-def parse_offer(payload):
-    """Validate the separate family, then reuse fixed one-call policy rules.
+def _one_call_payload(payload):
+    """Validate wire family before internal reuse of the fixed input schema.
 
-    Pool capacity comes from actual startup ownership, never this preparation.
-    Returned immutable labels grant no source, sequence, VM or provider work.
+    This converts labels only. The protected input constructor still validates
+    the entire one-call policy before opening anything. No runtime fallback.
     """
     try:
         if type(payload) is not bytes or not 0 < len(payload) <= MAX_FRAME_BYTES:
@@ -23,7 +23,18 @@ def parse_offer(payload):
                 or type(value['kind']) is not str or value['kind'] != 'prepare_guest_serial_broker'):
             raise store.Refused('fixed serial preparation family required')
         value.update(protocol=2, kind='prepare_guest_broker')
-        return parse_one_call(json.dumps(value, separators=(',', ':'), allow_nan=False).encode('ascii'))
+        return json.dumps(value, separators=(',', ':'), allow_nan=False).encode('ascii')
+    except (store.Refused, ValueError, TypeError, OverflowError):
+        raise store.Refused('private serial preparation refused') from None
+
+
+def parse_offer(payload):
+    """Return immutable bounded policy labels, granting no source or work.
+
+    Capacity comes from actual startup ownership, never this preparation.
+    """
+    try:
+        return parse_one_call(_one_call_payload(payload))
     except (store.Refused, ValueError, TypeError, OverflowError):
         raise store.Refused('private serial preparation refused') from None
 

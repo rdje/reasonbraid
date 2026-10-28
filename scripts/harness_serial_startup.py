@@ -122,7 +122,7 @@ class SerialStartup(_PrivateOwner):
     have ended. Python-local types and metadata authenticate no original Node.
     """
     __slots__ = ('_pending', '_control', '_slots', '_claimed', '_lock', '_stopped',
-                 '_finished', '_errors', '_started')
+                 '_finished', '_errors', '_started', '_preparation_attempted')
 
     def __init__(self):
         raise TypeError('fixed serial startup factory required')
@@ -142,7 +142,8 @@ class SerialStartup(_PrivateOwner):
         for name, value in (('_pending', []), ('_control', None), ('_slots', []),
                             ('_claimed', []), ('_lock', threading.RLock()),
                             ('_stopped', False), ('_finished', False),
-                            ('_errors', []), ('_started', started)):
+                            ('_errors', []), ('_started', started),
+                            ('_preparation_attempted', False)):
             object.__setattr__(owner, name, value)
         channel = saved = None
         received_eof = False
@@ -266,6 +267,22 @@ class SerialStartup(_PrivateOwner):
     @property
     def startup_started(self):
         return self._started
+
+    def check(self):
+        """Check live root/control custody, without inspecting used slot roles."""
+        with self._lock:
+            if self._stopped or self._finished or self._errors or self._pending:
+                raise store.Refused('live original serial startup required')
+            self._control.check()
+
+    def _claim_preparation(self):
+        """Private input-factory boundary; failed preparation never retries."""
+        with self._lock:
+            if self._preparation_attempted:
+                raise store.Refused('serial preparation already attempted')
+            object.__setattr__(self, '_preparation_attempted', True)
+            self.check()
+            return self._control
 
     def claim_slot(self, sequence):
         """Once-only resource claim; original parent still enforces order/work."""

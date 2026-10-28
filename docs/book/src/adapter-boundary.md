@@ -5406,6 +5406,43 @@ python3 -B scripts/project_env.py cargo test -p reasonbraid-node --lib \
   serial_wire_ -- --nocapture --test-threads=1
 ```
 
+R0945 adds the unselected protected-input boundary:
+
+```python
+with GuestBrokerInputs.from_serial_startup(
+        payload, startup, deadline=original_deadline,
+        cancel=original_cancel.is_set) as inputs:
+    inputs.check_preparation()
+    # No per-call slot has been claimed and no VM/provider has started.
+```
+
+`startup` must be the exact actual fixed factory result. It claims one
+preparation attempt before parsing or opening files; malformed, expired,
+cancelled or repeated preparation cannot retry. The payload must be strict
+protocol3. Internal label normalization reuses the existing protected profile,
+certificate, guest-session and inference-channel preparation; it adds no wire
+fallback or permission. The shared legacy constructor still requires protocol2.
+
+The root retains this exact startup/control association and original deadline/
+cancel function. The cut must also fit `startup.startup_started` plus the offered
+lifetime, so a later input constructor cannot renew time. Every source/reply
+slot stays unclaimed. Per-call bindings must be added separately and remain
+immutable for old Calls; root preparation grants no source or next-call work.
+
+Closing inputs releases their protected local scopes and retains root read/slot
+custody. Failed preparation additionally stops startup claims/control writes.
+The original outer caller must join its reader/end consumers before finishing
+startup; simultaneous preparation and cleanup causes are both retained.
+Focused controls use actual native startup and protected small input fixtures,
+with simulated runtime qualification and no VM, provider request or key read.
+They do not establish actual fixed-main/clock or serial execution. The five
+directly affected legacy input controls pass as well.
+
+```bash
+python3 -B scripts/project_env.py python3 -B -m unittest discover \
+  -s scripts/tests -p test_harness_serial_broker_inputs.py
+```
+
 ### Original-call opened-input publication
 
 The sender library exports the exact original staged call's eight source handles.

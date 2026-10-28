@@ -20901,7 +20901,7 @@ silently promoted.
                                         must guard real preparation/cut and own
                                         sender/Child/root; labels grant no work.
                                     - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.3.3.2`
-                                      Status: `pending`
+                                      Status: `active`
                                       Goal: fixed serial no-selector main/flow,
                                         actual typed bootstrap before threads,
                                         original causal clock and strict protocol3
@@ -20909,6 +20909,38 @@ silently promoted.
                                         cleanup; unselected caller composition.
                                         No active multi-call execution until
                                         original parent4/Node integration5.
+                                      Split2026-10-28 after clean712e45a7/R0944:
+                                        actual protected serial root inputs1;
+                                        no-selector main/clock/caller2. Existing
+                                        shared input owner parses protocol2 and
+                                        carries one immutable reply reader, so
+                                        root preparation must be explicit before
+                                        main composition; no active slot binding.
+                                      - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.3.3.2.1`
+                                        Status: `done`
+                                        Goal: actual serial-startup-bound protected
+                                          root input factory with one preparation
+                                          attempt, exact shared typed control,
+                                          existing protected profile/CA/GuestSession
+                                          and original cut/cancel. Leave per-call
+                                          reply slots unclaimed and immutable.
+                                        Activation: R0945; actual legacy input
+                                          owner/cleanup/tests, serial factory/wire
+                                          and plan/book read. No FD/role/parser
+                                          callback constructor. Failed preparation
+                                          poisons claims/control while retaining
+                                          actual root read/slot custody. Focus
+                                          actual native startup plus protected
+                                          small fixtures, no VM/provider/key/query;
+                                          preserve legacy constructor behavior.
+                                      - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.3.3.2.2`
+                                        Status: `pending`
+                                        Goal: actual fixed serial no-selector main,
+                                          null stdio1/2, typed startup before
+                                          threads/query/exec, original causal clock,
+                                          strict preparation/Ready and joined
+                                          pending cleanup; unselected caller seam.
+                                          Original execution remains4/5-owned.
                                 - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.4`
                                   Status: `pending`
                                   Goal: unselected original successful parent-slot
@@ -26081,7 +26113,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.3.3.2` | `pending` | Fixed serial no-selector main/causal clock and unselected caller composition; wire foundation implemented |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.3.3.2.2` | `pending` | Fixed serial no-selector main/causal clock and unselected caller; actual root input factory now implemented |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -30818,3 +30850,62 @@ silently promoted.
   empty/untracked brief/clean before next. No README/schema/SDK/macro/policy/
   default/opt-in change, no push/submodule/other-repo write. Cleanup next
   due2026-10-29T16:53:22Z.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.3.3.2.1
+
+- Change record: 2026-10-28 | REASONBRAID-REPAIR-0945 | Prepare protected serial root from actual startup custody
+- Behavior: Explicit GuestBrokerInputs.from_serial_startup claims the actual
+  startup's one preparation attempt before parse/open/callback. Strict protocol3
+  labels reuse the existing one-call protected input schema, retaining exact
+  startup/control, original cut/cancel and all actual root slots. No slot or
+  reply reader is claimed/bound. Root check retains actual control association;
+  failed/repeated preparation stops claims/writes but holds read/slot custody.
+- Limits: Unselected foundation, no fixed main/causal Node clock or actual Node
+  root/source controller/parent sequencing. Small protected fixtures simulate
+  runtime qualification; no actual VM/provider/key/query, fresh admission,
+  native multi-call, pressure/other-host/full CI/API/remote/opt-in proof. Actual
+  original caller must retain root/join reader/end consumers before finish.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — R0944 wire3 cannot use the existing protocol2 input
+  constructor implicitly, nor mutate a shared root reply field for future calls.
+  Read actual input owner/exception-aware cleanup/tests, serial startup/wire,
+  original lifetime/guard and R0940/book. Split main dependency before code into
+  actual protected root1 then fixed-main/caller2; later per-call binding remains5.
+- [x] **ROOT CAUSE** — Existing input owner has one immutable reply association
+  and fixed legacy payload contract. Separate actual serial root preparation
+  from per-call endpoint claims. Reconstructing deadline from current constructor
+  time would move the original start; require containment in startup's actual
+  pre-wait origin as well as current cooperative guards. No new grant follows.
+- [x] **FIX** — Add no-argument startup preparation claim/check, retained actual
+  root and exact control checks. Private label normalization validates fixed
+  protocol3 before existing nested policy/source validation. Public input factory
+  accepts the actual startup, original cut/cancel, no FD/role/parser callback.
+  Failure closes its constructed local input owner and stops root writes, grouping
+  original/simultaneous cleanup causes without closing borrowed root readers/
+  slots. Legacy constructor initializes no serial association and stays protocol2.
+- [x] **ADDRESSED** — python3 -B scripts/project_env.py python3 -B -m unittest
+  discover -s scripts/tests -p test_harness_serial_broker_inputs.py rc=0/unit-2,
+  two tests1.468s: eight isolated actual native startup + protected small-input
+  cases and a foreign-owner refusal. Positive exact startup/control/root/cut/
+  cancel binding, actual protected input closure and retained original read/slot
+  pins until explicit finish. Zero slot claims, VM/provider counter changes or
+  key opens; simulated runtime qualification and no runtime query/actual VM.
+- [x] **NO REGRESSION** — Same focused check refuses duplicate/stopped/malformed/
+  expired/reanchored/cancelled/foreign preparation, creates no failed-attempt
+  guest directory and retries no preparation. Injected outer close interruption
+  retains the actual first Refused plus same KeyboardInterrupt after physical
+  write stop. python3 -B scripts/project_env.py python3 -B -m unittest discover
+  -s scripts/tests -p test_harness_guest_broker_inputs.py rc=0/legacy-2, five
+  directly affected legacy ownership/cleanup controls0.188s. legacy-1 rc=1 was
+  sandbox EPERM opening its own /dev/fd FIFO; same native command with required
+  access passes, no runtime change. Full commands/native statuses/logs retained
+  under target/serial_broker_inputs_2026-10-28/. git diff --check rc=0. Normal
+  hooks run affected codec/startup/input banks; no manual broad verification.
+- [x] **LOCKSTEP** — Close root-input1 only; fixed-main/clock/caller2 next,
+  parent4/coherent original Node/per-call integration5 and post-feature native6/
+  full gates remain. Plan/book distinguish actual protected root from actual
+  execution/readiness/Node proof; MEMORY/index/frontier align. Derive/build book,
+  normal per-leaf commit, empty/untracked brief/clean before next. No README/
+  schema/SDK/macro/policy/default/opt-in change or push/submodule/other-repo write.
+  Cleanup next due2026-10-29T16:53:22Z.

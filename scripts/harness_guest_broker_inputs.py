@@ -25,7 +25,7 @@ class GuestBrokerInputs:
     """
     __slots__ = ('_stack', '_lock', '_closed', '_offer', '_deadline', '_cancel',
                  '_profile', '_ca_directory', '_certificate', '_guest', '_reader', '_control_channel',
-                 '_reply_reader')
+                 '_reply_reader', '_serial_startup')
 
     def __init__(self, payload, *, deadline, cancel, control_channel=None, reply_reader=None):
         if hasattr(self, '_stack'):
@@ -37,6 +37,7 @@ class GuestBrokerInputs:
         object.__setattr__(self, '_cancel', cancel)
         object.__setattr__(self, '_control_channel', control_channel)
         object.__setattr__(self, '_reply_reader', reply_reader)
+        object.__setattr__(self, '_serial_startup', None)
         try:
             offer = parse_offer(payload)  # Data validation before input opens.
             object.__setattr__(self, '_offer', offer)
@@ -88,6 +89,48 @@ class GuestBrokerInputs:
             self._stack.close()
             raise
 
+    @classmethod
+    def from_serial_startup(cls, payload, startup, *, deadline, cancel):
+        """Prepare one root from actual startup, borrowing no per-call slot.
+
+        The original caller keeps startup outermost through reader/consumer
+        cleanup. Failure stops its claims/control writes, retaining all read/
+        slot custody. Wire normalization copies data, never admission authority.
+        """
+        from harness_serial_startup import SerialStartup
+        from harness_serial_broker import _one_call_payload
+        if type(startup) is not SerialStartup:
+            raise store.Refused('actual fixed serial startup required')
+        owner = None
+        try:
+            channel = startup._claim_preparation()  # Before parse/open/callback.
+            normalized = _one_call_payload(payload)
+            offer = parse_offer(normalized)
+            if deadline is None or not callable(cancel):
+                raise store.Refused('original serial preparation cut/cancel required')
+            _preparation_guard(deadline, cancel)
+            if deadline > startup.startup_started+offer.guest.lifetime_ms/1000:
+                raise store.Refused('original serial preparation origin required')
+            owner = cls(normalized, deadline=deadline, cancel=cancel,
+                        control_channel=channel)
+            object.__setattr__(owner, '_serial_startup', startup)
+            owner.check_preparation()
+            return owner
+        except BaseException as error:
+            failures = [error]
+            if owner is not None:
+                try:
+                    owner.close()
+                except BaseException as cleanup:
+                    failures.append(cleanup)
+            try:
+                startup.close()  # Never close its borrowed reader or slots here.
+            except BaseException as cleanup:
+                failures.append(cleanup)
+            if len(failures) > 1:
+                raise BaseExceptionGroup('serial preparation and cleanup failed', failures) from None
+            raise
+
     def _guard(self):
         with self._lock:
             if self._closed:
@@ -115,6 +158,10 @@ class GuestBrokerInputs:
 
     def check_preparation(self):
         self._guard()
+        if self._serial_startup is not None:
+            self._serial_startup.check()
+            if self._control_channel is not self._serial_startup.control:
+                raise store.Refused('original serial control association required')
         self.check()
         if self._reply_reader is not None: self._reply_reader.check()
         self._guard()

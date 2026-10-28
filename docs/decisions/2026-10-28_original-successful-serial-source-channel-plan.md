@@ -46,6 +46,14 @@ kind `guest_serial_broker_ready` and the original scope. Focused cross-language
 data controls pass; no original Node launcher, clock, admission or execution is
 implemented by these codecs.
 
+R0945 adds explicit protected root preparation from the actual `SerialStartup`.
+It claims preparation once before parsing/opening, retains that exact startup
+and typed control, and leaves every per-call slot unclaimed. Its deadline must
+fit the startup's original pre-wait origin plus the offered lifetime. A failure
+stops claims/control writes without draining borrowed read/slot custody. Focused
+native-startup/small-input controls pass without runtime/provider/key access;
+actual fixed main/clock, per-call binding, parent and Node integration remain.
+
 ## Constraint recovered from actual owners
 
 `GuestSourceBridge` and its reply pipe move publisher/producer ends once. The

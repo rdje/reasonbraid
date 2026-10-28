@@ -58,7 +58,7 @@ impl HostGuestWorker {
             self.close_channel();
             GuestProducerReserveError::BeforeReserve(error, self)
         })?;
-        self.current_producer_call()
+        self.producer_call(attempt.state)
             .map_err(|error| GuestProducerReserveError::BeforeReserve(error, self))?;
         let maximum = self
             .mode

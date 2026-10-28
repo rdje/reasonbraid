@@ -20,7 +20,9 @@ use crate::node::host_admission::control::{
 use crate::node::host_admission::uncertainty::UncertaintyIntent;
 use crate::{ActiveHostTurn, HostBudgetScope};
 
+mod call_state;
 mod input;
+use call_state::GuestCallState;
 pub(in crate::node::host_admission) use input::SourceFixtureBinding;
 mod publish;
 mod receive;
@@ -92,7 +94,7 @@ pub struct HostGuestWorker {
     prepared: Option<PreparedHostGuest>,
     controller: Option<ControlChannel>,
     source_bridge: Option<GuestSourceBridge>,
-    producer_attempted: AtomicBool,
+    call_state: GuestCallState,
     control_open: AtomicBool,
     close_error: Mutex<Option<io::Error>>,
     mode: GuestLaunch,
@@ -106,10 +108,6 @@ pub struct HostGuestWorker {
     ready: OnceLock<GuestControlReady>,
     execution_attempted: AtomicBool,
     execution_published: AtomicBool,
-    call_attempted: AtomicBool,
-    call: OnceLock<GuestCallOffer>,
-    notice_attempted: AtomicBool,
-    notice: OnceLock<GuestCallNoticeKind>,
     observation_attempted: AtomicBool,
     observation: OnceLock<GuestExecutionObservation>,
     uncertainty: OnceLock<UncertaintyIntent>,
@@ -283,7 +281,7 @@ impl PreparedHostGuest {
             prepared: Some(self),
             controller,
             source_bridge: None,
-            producer_attempted: AtomicBool::new(false),
+            call_state: GuestCallState::first(),
             control_open,
             close_error: Mutex::new(None),
             mode,
@@ -297,10 +295,6 @@ impl PreparedHostGuest {
             ready: OnceLock::new(),
             execution_attempted: AtomicBool::new(false),
             execution_published: AtomicBool::new(false),
-            call_attempted: AtomicBool::new(false),
-            call: OnceLock::new(),
-            notice_attempted: AtomicBool::new(false),
-            notice: OnceLock::new(),
             observation_attempted: AtomicBool::new(false),
             observation: OnceLock::new(),
             uncertainty: OnceLock::new(),

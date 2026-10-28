@@ -21203,12 +21203,43 @@ silently promoted.
                                         capacity/source/admission boundaries and
                                         conservative custody, no VM matrix.
                                   - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.3`
-                                    Status: `pending`
+                                    Status: `active`
                                     Goal: stable original Node per-slot proposal/
                                       producer/reservation/source context; freeze
                                       old controller offer references. Once reads/
                                       claims, fresh authority/budget/input/cap/cut
                                       gates; no current-field replacement/retry.
+                                    Split after cleanb9d37b45/R0955: frozen
+                                      original Call state across reservation/
+                                      source loans1; actual bounded serial slot
+                                      ledger/proposals/reservations/source data2.
+                                      Activation of execution remains5.6.
+                                    - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.3.1`
+                                      Status: `done`
+                                      Goal: one retained original Call context
+                                        owns offer/once reservation/notice state;
+                                        actual claim crosses await and exact
+                                        context travels with input/source loan.
+                                        Recheck actual membership and frozen
+                                        offer, never replace a current view.
+                                        Preserve one-call runtime/serial refusal.
+                                      Activation: R0956; read actual receive/
+                                        publish/execution/input/reserve/source
+                                        preparation/binding/controller/fact and
+                                        stopped owner interfaces, affected Node
+                                        controls and book producer sections.
+                                        Focus original controller refusal/once
+                                        custody plus typed compilation. Serial
+                                        positive ownership remains2/native6.
+                                    - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.3.2`
+                                      Status: `pending`
+                                      Goal: preallocated stable serial Call
+                                        contexts from actual pool, strict3
+                                        per-slot proposals/notices, once fresh
+                                        reservations/source ends and original
+                                        producer2 data with exact slot ordinal.
+                                        Retain old context/input/source refs;
+                                        no execution before coherent5.6.
                                   - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.4`
                                     Status: `pending`
                                     Goal: only original source controller with
@@ -26403,7 +26434,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.3` | `pending` | Freeze original Node per-slot offer/reservation/source contexts; split coherent owner/slot integration before code if needed |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.3.2` | `pending` | Actual stable bounded serial Call slots/proposals/reservations/source data, preserving frozen original contexts |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -31772,3 +31803,61 @@ silently promoted.
   align. Derive/build book, normal per-leaf commit, clear brief/untracked/clean
   before next. No README/SDK wire/schema/macro/policy/default/opt-in change,
   push/submodule/other-repo write. Cleanup due2026-10-29T16:53:22Z.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.3.1
+
+- Change record: 2026-10-28 | REASONBRAID-REPAIR-0956 | Freeze original Call context through reservation and source loans
+- Behavior: The actual worker retains a private Call context owning its offer
+  and receive/producer/notice once state. Actual reservation claim freezes that
+  context before await; original input and source binding retain its reference.
+  Binding checks require actual worker membership and exact stored offer, not
+  a replaceable current-offer view. One-call behavior and serial refusal remain.
+- Limits: One original context only; stable serial allocation/proposals/fresh
+  source reservation/data remain5.3.2. No slot advancement, known-source message,
+  serial execution/VM/provider or new native positive proof. Typed compilation
+  and focused existing controller controls pass, not full requalification of
+  original successful input/fact or serial two-call behavior. Native6/full gates
+  remain post-feature; actual known generation5.4/Python5.5/coherent Node5.6 open.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — Read actual receive/publish/execution/reserve/input,
+  source preparation/binding/controller/finish/fact interfaces and original Node
+  controls; book producer/reservation sections and serial plan reviewed. Old
+  input re-fetched worker.current_producer_call after await, and source custody
+  compared worker.call directly. Replacing that root field for serial would
+  invalidate or rebind old original source loans. Own split5.3.1 before code;
+  bounded serial slot ledger/integration stays5.3.2.
+- [x] **ROOT CAUSE** — Offer reference alone was coupled to a worker-wide single
+  current-call view and once flags. Original state must be retained as an actual
+  stable owner; neither copied labels nor resetting once state can produce a
+  new original context. Freeze the actual claimed context across the journal
+  boundary and keep membership checks independent of current-slot selection.
+- [x] **FIX** — Private non-clone/no-serde Call state, fixed first ordinal and
+  original OnceLocks/flags. Route receive/notice/execution guards through that
+  same context. ProducerAttempt retains actual state before checks/await;
+  attach transfers its reference before original binding/export, errors retain
+  it. Source binding moves the same actual reference with pending/endpoint and
+  checks original membership plus exact offer. Live time/source/fresh Node and
+  late metadata paths preserve existing predicates; no caller state/FD API.
+- [x] **ADDRESSED** — python3 -B scripts/project_env.py cargo test -p
+  reasonbraid-node --test worker_delivery
+  guest_source_call_controller_retains_original_reservation_failure_without_retry
+  -- --nocapture --test-threads=1 rc=0/check-1, one selected test/two actual
+  Node cases0.37s after68s compile, no warnings. Production changed paths type
+  check. Actual wrong/premature reservation keeps original error/worker/pending
+  custody; repeated source lifecycle calls keep the same error and no new hold.
+- [x] **NO REGRESSION** — Same focused control preserves unpolled-future behavior,
+  once-failed reserve, actual error pointer/phase identity, retained conservative
+  local/root charge, no call facts/events/finalization and two exact Child waits.
+  Execution remains refused after failed source state. No successful input/VM/
+  provider path was rerun or newly qualified. Native command/actual receipt/full
+  output under target/frozen_original_call_context_2026-10-28/. cargo fmt --all
+  and final cargo fmt --all -- --check rc=0; git diff --check rc=0. No broad
+  regression collection or native matrix between implementation slices.
+- [x] **LOCKSTEP** — Close frozen-context5.3.1 only; actual serial slots/proposal/
+  reservation/source data5.3.2 next. Plan/book distinguish retained references,
+  data/flags and remaining active integration; MEMORY/index/frontier align.
+  Derive/build book, normal per-leaf commit and empty/untracked brief/clean before
+  next. Existing qualification/default/operator/SDK wire unchanged; no push,
+  submodule/other-repo write or full gate. Pinned formatter finding remains owned
+  by later6.1 with local mitigation; cleanup due2026-10-29T16:53:22Z.

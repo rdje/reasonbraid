@@ -12,6 +12,7 @@ pub use prepared::{GuestSourceLaunchError, PreparedGuestSourceFixture};
 // control while keeping root custody; its flag is never a spending permit.
 struct ProducerAttempt<'turn> {
     worker: &'turn HostGuestWorker,
+    state: &'turn GuestCallState,
     armed: bool,
 }
 impl Drop for ProducerAttempt<'_> {
@@ -30,6 +31,7 @@ pub struct GuestProducerInput<'turn> {
     worker: &'turn HostGuestWorker,
     pending: PendingHostCall<'turn>,
     endpoint: Option<GuestSourceProducer>,
+    state: Option<&'turn GuestCallState>,
     offer: Option<&'turn GuestCallOffer>,
     fixture_attempted: bool,
 }
@@ -44,6 +46,7 @@ impl<'turn> GuestProducerInput<'turn> {
             worker,
             pending,
             endpoint: None,
+            state: None,
             offer: None,
             fixture_attempted: false,
         }
@@ -62,7 +65,8 @@ impl<'turn> GuestProducerInput<'turn> {
         if !std::ptr::eq(self.pending.turn(), worker.turn()) {
             return Err(refused());
         }
-        let offer = worker.current_producer_call()?;
+        let state = self.state.ok_or_else(refused)?;
+        let offer = worker.producer_call(state)?;
         let policy = worker.mode.broker_policy().ok_or_else(refused)?;
         if self.hold().scope_id != offer.scope_id() || self.hold().maximum != policy.maximum() {
             return Err(refused());
@@ -96,6 +100,7 @@ impl<'turn> GuestProducerInput<'turn> {
         if !std::ptr::eq(attempt.worker, self.worker) {
             return Err(refused());
         }
+        self.state = Some(attempt.state);
         self.offer = Some(self.check_binding()?);
         self.endpoint = Some(
             self.worker
@@ -155,16 +160,22 @@ impl std::error::Error for GuestProducerInputError<'_> {
 
 impl HostGuestWorker {
     fn claim_producer_attempt(&self) -> io::Result<ProducerAttempt<'_>> {
-        if self.producer_attempted.swap(true, Ordering::SeqCst) {
+        let state = &self.call_state;
+        if state.producer_attempted.swap(true, Ordering::SeqCst) {
             return Err(refused());
         }
         Ok(ProducerAttempt {
             worker: self,
+            state,
             armed: true,
         })
     }
 
-    fn current_producer_call(&self) -> io::Result<&GuestCallOffer> {
+    fn producer_call<'turn>(
+        &'turn self,
+        state: &'turn GuestCallState,
+    ) -> io::Result<&'turn GuestCallOffer> {
+        self.require_call_state(state)?;
         if !matches!(&self.mode, GuestLaunch::SourceBroker { .. })
             || self.ready.get().is_none()
             || !self.execution_grant_published()
@@ -174,7 +185,7 @@ impl HostGuestWorker {
             return Err(refused());
         }
         self.check_call_sources()?;
-        self.call.get().ok_or_else(refused)
+        state.offer.get().ok_or_else(refused)
     }
 
     /// Transfer the original producer endpoint once while keeping this worker

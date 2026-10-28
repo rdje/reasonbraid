@@ -62,7 +62,10 @@ impl HostGuestWorker {
     /// body custody, a Node hold, Dispatch, provider permission or cleanup proof.
     /// Failure closes control while retaining this original child/root owner.
     pub fn receive_broker_call(&self) -> io::Result<&GuestCallOffer> {
-        let prior = self.call_attempted.swap(true, Ordering::SeqCst);
+        let prior = self
+            .call_state
+            .receive_attempted
+            .swap(true, Ordering::SeqCst);
         let result = (|| {
             if prior
                 || self.mode.broker_policy().is_none()
@@ -78,13 +81,21 @@ impl HostGuestWorker {
             let data = read_frame(self.channel()?, cut)?;
             self.check_call_sources()?;
             let policy = self.mode.broker_policy().ok_or_else(refused)?;
-            let offer = policy.parse_call_offer(&self.turn().scope().scope_id, 1, &data)?;
+            let offer = policy.parse_call_offer(
+                &self.turn().scope().scope_id,
+                self.call_state.sequence,
+                &data,
+            )?;
             self.check_call_sources()?;
             Ok(offer)
         })();
         match result {
-            Ok(offer) => match self.call.set(offer) {
-                Ok(()) => Ok(self.call.get().expect("original call stored once")),
+            Ok(offer) => match self.call_state.offer.set(offer) {
+                Ok(()) => Ok(self
+                    .call_state
+                    .offer
+                    .get()
+                    .expect("original call stored once")),
                 Err(_) => {
                     self.close_channel();
                     Err(refused())
@@ -106,7 +117,7 @@ impl HostGuestWorker {
         let result = (|| {
             if prior
                 || !matches!(&self.mode, GuestLaunch::SourceBroker { .. })
-                || self.call.get().is_none()
+                || self.call_state.offer.get().is_none()
                 || !self.execution_grant_published()
                 || self.child.is_none()
                 || self.wait_lost
@@ -146,7 +157,7 @@ impl HostGuestWorker {
     /// Previously received data remains inspectable for diagnosis after expiry
     /// or channel failure; this grants no live work or producer/accounting fact.
     pub fn received_broker_call(&self) -> Option<&GuestCallOffer> {
-        self.call.get()
+        self.call_state.offer.get()
     }
 }
 

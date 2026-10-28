@@ -33,6 +33,7 @@ impl std::error::Error for GuestSourceLaunchError<'_> {
 // moves into HostCallControl; this loan stays through child cleanup/resolution.
 pub(in crate::node::host_admission) struct SourceFixtureBinding<'turn> {
     worker: &'turn HostGuestWorker,
+    state: &'turn GuestCallState,
     offer: &'turn GuestCallOffer,
     endpoint: Option<GuestSourceProducer>,
     deadline: Instant,
@@ -47,11 +48,12 @@ impl SourceFixtureBinding<'_> {
         control: &HostCallControl<'_>,
     ) -> io::Result<()> {
         let policy = self.worker.mode.broker_policy().ok_or_else(refused)?;
+        self.worker.require_call_state(self.state)?;
         if !matches!(&self.worker.mode, GuestLaunch::SourceBroker { .. })
             || !std::ptr::eq(control.bound_turn(), self.worker.turn())
             || !self
-                .worker
-                .call
+                .state
+                .offer
                 .get()
                 .is_some_and(|offer| std::ptr::eq(offer, self.offer))
             || self.worker.ready.get().is_none()
@@ -154,11 +156,14 @@ impl<'turn> PreparedGuestSourceFixture<'turn> {
             worker,
             pending,
             endpoint,
+            state,
             offer,
             ..
         } = input;
         let source = SourceFixtureBinding {
             worker,
+            state: state
+                .expect("original Call context retained before source transfer without await"),
             offer: offer.expect("original offer checked before input transfer without await"),
             endpoint,
             deadline,

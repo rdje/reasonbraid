@@ -5948,6 +5948,20 @@ The endpoint is never duplicated and no public raw-FD/command selector is offere
 The input owner retains the exact original stored offer and validates its actual
 endpoint; consumed-slot markers alone prove no origin, cleanup or usage.
 
+R0956 places that offer and its receive/producer/notice once state in a private
+original Call context. The reservation claim borrows the exact context before
+await; the input and later source binding retain the same reference. Binding
+checks require actual membership in the original worker and the exact stored
+offer. They do not fetch a replacement current-offer view after await or during
+late source-custody inspection. Failed attempts retain their owners and never
+clear a claim. Context labels/flags alone grant no permission.
+
+This slice keeps one context for the existing one-call path. Actual serial
+context allocation and per-slot proposal/reservation/source integration remain
+5.3.2; serial execution and source work still refuse. Focused legacy controller
+checks and typed compilation do not qualify two successful serial sources or
+repeat the earlier native positive. Post-feature native6 owns that verification.
+
 A refusal returns an error containing the actual custody owner, preserving the
 pending call and any already moved endpoint. Original control is cancelled and
 conservative holds remain. Inspect `hold()`/`offer()` as data, or use the error's

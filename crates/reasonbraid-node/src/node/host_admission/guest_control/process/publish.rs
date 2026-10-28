@@ -19,7 +19,10 @@ impl HostGuestWorker {
     /// declares producer cleanup, unused/known usage, outcome or budget release.
     /// Retain original provider and child custody through their actual cleanup.
     pub fn send_broker_notice(&self, disposition: GuestCallNoticeKind) -> io::Result<()> {
-        let prior = self.notice_attempted.swap(true, Ordering::SeqCst);
+        let prior = self
+            .call_state
+            .notice_attempted
+            .swap(true, Ordering::SeqCst);
         let result = (|| {
             if prior
                 || self.mode.broker_policy().is_none()
@@ -31,7 +34,8 @@ impl HostGuestWorker {
             }
             self.check_call_sources()?;
             let frame = self
-                .call
+                .call_state
+                .offer
                 .get()
                 .ok_or_else(refused)?
                 .notice_frame(disposition)?;
@@ -42,7 +46,7 @@ impl HostGuestWorker {
             Ok(())
         })();
         match result {
-            Ok(()) => self.notice.set(disposition).map_err(|_| {
+            Ok(()) => self.call_state.notice.set(disposition).map_err(|_| {
                 self.close_channel();
                 refused()
             }),
@@ -56,7 +60,7 @@ impl HostGuestWorker {
     /// Local full-send diagnostic only, not proof the peer consumed the frame.
     /// Absence after error does not prove that no bytes reached the peer.
     pub fn published_broker_notice(&self) -> Option<GuestCallNoticeKind> {
-        self.notice.get().copied()
+        self.call_state.notice.get().copied()
     }
 }
 

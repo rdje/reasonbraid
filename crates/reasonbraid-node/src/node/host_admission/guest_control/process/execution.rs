@@ -34,8 +34,8 @@ impl HostGuestWorker {
             || self.ready.get().is_none()
             || self.child.is_none()
             || self.wait_lost
-            || self.call_attempted.load(Ordering::SeqCst)
-            || self.producer_attempted.load(Ordering::SeqCst)
+            || self.call_state.receive_attempted.load(Ordering::SeqCst)
+            || self.call_state.producer_attempted.load(Ordering::SeqCst)
         {
             return Err(refused());
         }

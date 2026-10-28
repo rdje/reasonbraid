@@ -144,6 +144,15 @@ cleanup, including lost-wait custody. Execution and producer reservation still
 refuse this preparation-only mode. Actual successful serial execution/source
 generation and operator selection remain5.3 onward, with native6 after features.
 
+R0956 introduces the frozen original Call context before adding serial slots.
+The actual worker retains one context for the existing one-call path; it owns
+the offer and receive/producer/notice once state. A producer attempt retains
+that exact context before await and transfers its reference with the original
+input/source loan. Live input and late source-custody checks require actual
+worker membership and the same stored offer, not a mutable current-offer view.
+This creates no new slot, execution route or spending permission. Stable serial
+context allocation and per-slot proposals/reservations/source data remain5.3.2.
+
 ## Constraint recovered from actual owners
 
 `GuestSourceBridge` and its reply pipe move publisher/producer ends once. The

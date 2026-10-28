@@ -4488,6 +4488,48 @@ opt-in. Remaining fault/dependency mapping continues at4.4.5.3; legacy repair6
 and full CI/API/remote evidence retain their owners. Evidence:
 `docs/tasks/PEER-COLLAB.md`, R0909.
 
+
+### Remaining original native qualification
+
+The clock, IPC and positive source results above are focused supported-profile
+proof. They do not complete every failure path, actual central issuer, restart
+or outer-result obligation. The table uses task suffixes under
+`PEER-COLLAB.4.3.2.2.2`; all owners are in `docs/tasks/PEER-COLLAB.md`.
+
+| Requirement | Evidence already available | Remaining owner and scope |
+| --- | --- | --- |
+| Original startup and queued grants keep their cuts | Actual source/provider clock R0898 and guest/VM clock R0909; positive and late controls, original root retained | Focused pass on selected macOS profile; other hosts/full verification remain separate |
+| Source-family exec, startup rights, active control and reply | Actual inheritance refusals/valid source exchange plus local malformed/full-table ownership controls, R0900–R0907 | Legacy fixture/guest/broker socket hazard remains P1 at `.4.4.6`; source completion covers neither those paths nor arbitrary hostile host code |
+| Original successful VM/Call/source/TLS and completion after source exit | R0897/R0905 original exchange, R0908 exited-source collection; exact source facts/direct waits/FIFO/body/observations | General outer known/unknown proof remains `.4.3.4.3.5.3.2`; console or lifecycle data does not choose an outer outcome |
+| Pre-grant stop and early VM cancellation | R0896 original pre-grant EOF; source-clock cancellation records Unused; R0909 cancels an actual early VM and observes it gone | These do not establish cancellation while both original VM and source POST are outstanding |
+| Coupled active VM/source cancellation after actual POST | Simple fixed-worker held-POST cancellation R0822; simulated VM coordination R0894 | Next `.4.4.5.4`: actual VM/Call/source held POST, original uncertainty, explicit source OutcomeUnknown, exact cleanup and full root |
+| Pending cleanup, interruption and group/wait uncertainty | Native shared ownership/zombie-group mechanics R0685/R0895; injected coordinator owner/error retention R0891 | `.4.4.5.5`: missing original coupled fault leg; label injected faults, preserve exact pending owners and every cause; no hostile-tree claim |
+| Fresh authority, protected input and configured request ceilings | Local original-node/journal and source/codec refusals; actual allowed original source path | `.4.4.5.6.1–.3`: original revoke/closure, source/permission/version churn and policy/cap refusal with zero forbidden starts/POSTs |
+| Actual central/PG, killed-process/restart, broad caps, relocation and rollback | Scoped fixture/stub and journal-reopen evidence; monitored direct-process capability/refusal contracts | Later batch `.3.3.4.6–.10`, first-failure review `.3.3.4.3`, full local/API `.3.38.3` and remote `.3.38.4`; no broad pass is implied |
+
+The next original native slice waits for the owned TLS server to observe a POST
+before cancelling the original guest/root while the source request is held. It
+must consume the actual source wait before releasing the held response, preserve
+OutcomeUnknown and the full root, then consume VM/broker/TLS cleanup. A response
+hold timeout cannot stand in for the tested ordering. Existing fixture/work
+bounds remain in force; no missing completion is relabeled Unused or known usage.
+
+Native source safety slices `.4.4.5.4–.6`, the known legacy repair `.4.4.6` and
+original outer proof precede trusted adapter opt-in. The existing broad parent
+`.3.3.4` now has explicit child owners for central/PG, real restart/replay,
+resource/profile refusal, relocated full writer and preserved rollback/custody.
+Those stay in the feature-complete verification batch instead of becoming a
+matrix run between implementation slices. A full checkpoint consumes those
+required cases; its name alone does not supply missing native evidence.
+
+The supported diagnostic guard is monitored and limited to the trusted direct
+process. Sample gaps/overshoot remain measured; unavailable hard/tree/input-meter
+requirements refuse before work, and unknown totals remain unknown. Successful
+group signals or a reaped direct child do not prove hostile descendants cannot
+escape. These explicit capability limits are not upgraded by a synthetic
+positive, an owned HTTP stub, or a journal reopen. Evidence and sequencing:
+`docs/tasks/PEER-COLLAB.md`, R0910.
+
 ### Original-call opened-input publication
 
 The sender library exports the exact original staged call's eight source handles.

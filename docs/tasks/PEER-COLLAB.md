@@ -8635,6 +8635,62 @@ silently promoted.
                       implementation. Other native faults/activation/full38.3
                       remain separately owned; no full bank requested now.
 
+
+                  - ID: `PEER-COLLAB.4.3.2.2.2.3.3.4.6`
+                    Status: `pending`
+                    Priority: later feature-complete verification before push/
+                      activation; R0910 details this existing parent requirement.
+                    Goal: actual central/PG allowance/admission and current8/7
+                      counted report/window/HTTP integration, independent dimensions,
+                      historical-version refusal and durable idempotency through
+                      original node/trusted producer boundaries.
+                    Acceptance: actual required PostgreSQL/control-plane route and
+                      original node journal/charge/delivery facts; distinguish owned
+                      HTTP stubs and synthetic usage from issuer/provider proof.
+                      No skipped PG step or local fixture becomes central evidence.
+                  - ID: `PEER-COLLAB.4.3.2.2.2.3.3.4.7`
+                    Status: `pending`
+                    Priority: later feature-complete verification before push/
+                      activation, with original uncertain-owner contracts retained.
+                    Goal: killed-process/restart/replay and conservative local
+                      ledger recovery after actual irreversible host boundaries.
+                    Acceptance: owned same-volume isolated original process/journal,
+                      consumed surviving children, first IDs/evidence/time/charges,
+                      no safe-redelivery or refund inferred from missing live owners;
+                      label process kill separately from hardware/power-loss proof.
+                  - ID: `PEER-COLLAB.4.3.2.2.2.3.3.4.8`
+                    Status: `pending`
+                    Priority: later feature-complete verification before push/
+                      activation; no broad matrices between implementation slices.
+                    Goal: quota/resource/input/output cap and unsafe permission/
+                      ownership profile qualification beyond native source5.6.
+                    Acceptance: actual supported-profile boundaries and pre-child
+                      refusal for unavailable hard/tree/input-meter requirements;
+                      sampled overshoot, unknown totals and direct-only cleanup
+                      stay explicit. Do not turn declarations into enforced caps.
+                  - ID: `PEER-COLLAB.4.3.2.2.2.3.3.4.9`
+                    Status: `pending`
+                    Priority: later verification before full publication/push.
+                    Goal: full schema-writer runtime root and relocation proof,
+                      preserving original writer source/byte provenance and8/7
+                      publication contracts rather than only small core examples.
+                    Acceptance: owned same-volume non-Git marker fixtures, actual
+                      full writer run after relocation, exact relative output/
+                      dependency records; no writes across another Git boundary,
+                      no copied result or marker-only syntax pass as runtime proof.
+                  - ID: `PEER-COLLAB.4.3.2.2.2.3.3.4.10`
+                    Status: `pending`
+                    Priority: later feature-complete verification before push,
+                      after release-rerun preservation3.38.5 is repaired.
+                    Goal: old journal/receipt-version replay, operational rollback
+                      and actual public-command unknown-cleanup/diagnostic custody
+                      through their original retained owners.
+                    Acceptance: preserved original binaries/receipts and owned
+                      per-run namespaces, no overwrite or uncertain work retry,
+                      actual interruption/cleanup/publication outcomes retained;
+                      full checkpoint3.38.3 consumes rather than substitutes for
+                      these missing native cases.
+
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.3.5`
                   Status: `done`
                   Activation: cleanb45b3f6a/R0780,439faf all hooks0;
@@ -22988,6 +23044,11 @@ silently promoted.
                   opt-in, qualify actual startup/late grant-consumption delay,
                   original Node cut and provider boundary; fix if contract fails.
                   Dependency: actual broker execution/reply, no fake readiness.
+                  Current qualification: original source clock repaired/qualified
+                    R0898 and guest/VM clock R0909; source-family IPC/inheritance
+                    reconciled R0907. Remaining native faults are5.4–5.6, legacy
+                    socket hazard6 and original outer proof4.3.4.3.5.3.2. Historical
+                    raised-evidence scope remains in the source artifact below.
                   Plan/evidence boundary: docs/tasks/artifacts/signoff_review/source-clock-origin-qualification.md.
                 Type confirmation consumed: R0828 cargo check -p
                   reasonbraid-node --lib --locked9ba748 exit=0/full,14m30s cold
@@ -23378,9 +23439,12 @@ silently promoted.
                       storage/wait-fault/guest-clock/process/outer qualification.
                 - ID: `PEER-COLLAB.4.3.2.2.2.4.4.5`
                   Status: `active`
-                  Goal: consume remaining fixed-source/VM fault/cancel/process-
-                    tree/issuer/cap/permission/restart qualification and original
-                    outer proof dependencies before compiled adapter opt-in.
+                  Goal: consume remaining focused source-family native fault/
+                    cancel/process/group/authority/permission/cap qualification
+                    and map outer dependencies before compiled adapter opt-in.
+                    Broad central/PG/restart/rollback/writer qualification stays
+                    with3.3.4.6–.10 and feature-complete checkpoint38.3; it is not
+                    silently pulled into each implementation slice.
                   - ID: `PEER-COLLAB.4.3.2.2.2.4.4.5.1`
                     Status: `done`
                     Priority: remaining native4.4.5 after rights4.4.4 and before
@@ -23542,7 +23606,7 @@ silently promoted.
                       upper bound; do not widen work time. Retain fixed-1/fixtures
                       and establish actual cause with the next scoped native run.
                   - ID: `PEER-COLLAB.4.3.2.2.2.4.4.5.3`
-                    Status: `pending`
+                    Status: `done`
                     Goal: reconcile remaining native5 fault/cancel/process-tree/
                       issuer/cap/permission/restart requirements and original outer
                       proof dependencies against actual committed evidence, then
@@ -23557,6 +23621,80 @@ silently promoted.
                       activate the first safe original native slice after a clean
                       commit. Keep original outer3.5.3.2, legacy socket P1 repair6
                       and full CI/API38.3/remote38.4 separate; no adapter opt-in.
+
+                    Activation: clean16168a1a/R0909; R0910 owns this scoped
+                      requirement/evidence reconciliation. Roadmap11.1–11.4,
+                      14.1–14.6 and17.4, current book/native clocks/source/pipe
+                      contracts, selected original tests and canonical map read.
+                      Read relevant native/outer records and public integration
+                      interfaces only; preserve submodule black boxes. Record
+                      actual proof versus helper/fault gaps, expand remaining
+                      work into safe prioritized native leaves, synchronize book/
+                      resume and commit. No code, unchanged broad suite, history
+                      audit or unsupported capability/outer-success promotion.
+                  - ID: `PEER-COLLAB.4.3.2.2.2.4.4.5.4`
+                    Status: `pending`
+                    Priority: next focused original source-native slice; R0910
+                      distinguishes this gap from early VM/simple-worker cancel.
+                    Goal: actual coupled original Node/VM/Call/source cancellation
+                      after the owned TLS fixture independently observes POST,
+                      while guest and source owners/loans remain original.
+                    Plan: existing held-response helper; mark original guest/root
+                      uncertainty and cancel control while source request remains
+                      outstanding, explicitly finish original source, consume
+                      OutcomeUnknown and release held response only after exact
+                      source wait, then finish guest/VM/broker/TLS ownership.
+                    Acceptance: actual post-arrival/hold/release/no-timeout facts,
+                      one original POST and no retry; no invented completion/Unused/
+                      root refund/terminal. Observe original QEMU before cancel
+                      and its disappearance after owned cleanup, without promoting
+                      direct-only proof to hostile descendant cleanup. Keep the
+                      existing fixture/work bounds, all failures and full root.
+                  - ID: `PEER-COLLAB.4.3.2.2.2.4.4.5.5`
+                    Status: `pending`
+                    Priority: before original known outer proof/adapter opt-in.
+                    Goal: coupled original VM/source pending-cleanup, interruption
+                      and group/wait uncertainty retain original owners and causes.
+                    Scope: R0685/R0895 qualify native shared signal-before-reap/
+                      exact-zombie mechanics; R0891 qualifies injected coordinator
+                      custody. Add the missing original coupled fault leg only.
+                    Acceptance: actual original workload enters the affected public
+                      runtime/cleanup boundary; any injected fault is labeled, not
+                      an observed OS failure. Consume actual pending child before
+                      input release, no post-reap group signal/numeric retry, keep
+                      all primary/cleanup errors and original unknown root charge.
+                      Unsupported hostile-tree/hard guarantees continue to refuse.
+                  - ID: `PEER-COLLAB.4.3.2.2.2.4.4.5.6`
+                    Status: `pending`
+                    Priority: after5.4/5.5, before original outer/adapter opt-in.
+                    Goal: original source-family fresh authority, protected source/
+                      permission and configured-cap refusal at actual boundaries.
+                    Children are focused missing proof, not a broad test matrix.
+                    - ID: `PEER-COLLAB.4.3.2.2.2.4.4.5.6.1`
+                      Status: `pending`
+                      Goal: close/revoke original scope after readiness and before
+                        execution/provider grants; actual fresh Node admission
+                        refuses without new VM/provider work or charge release.
+                      Acceptance: original owners plus actual journal scope/epoch
+                        transition, zero forbidden starts/POSTs/facts and full root;
+                        local owned-node proof is not actual central/PG issuer proof.
+                    - ID: `PEER-COLLAB.4.3.2.2.2.4.4.5.6.2`
+                      Status: `pending`
+                      Goal: protected profile/body/CA/work replacement/permission/
+                        version churn across original readiness/grant boundaries.
+                      Acceptance: original opened leases and named guards refuse
+                        before forbidden key/runtime/provider use, consume original
+                        child/call owners with explicit conservative facts; equal
+                        bytes or labels never replace original source association.
+                    - ID: `PEER-COLLAB.4.3.2.2.2.4.4.5.6.3`
+                      Status: `pending`
+                      Goal: actual configured request/output/call ceilings and
+                        fixed endpoint/model policy refuse excess guest requests
+                        before original provider Dispatch/bytes.
+                      Acceptance: original fixed VM/Node path, positive allowed
+                        request and zero forbidden POSTs, unchanged full root and
+                        truthful unknown dimensions. No hard token/tree cap claim
+                        from parser limits or sampled direct-process monitoring.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.4.4.6`
                   Status: `pending`
@@ -24535,7 +24673,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.5.3` | `pending` | Map remaining original native faults and outer dependencies, then select the next owned focused slice |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.5.4` | `pending` | Qualify coupled original VM/source cancellation after actual held TLS POST, retaining unknown root and owners |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -26942,3 +27080,66 @@ silently promoted.
   remaining native requirements before selecting new original fault slices.
   Legacy6/outer/full verification remain owned before opt-in. Derive current
   review views and final book before normal commit; no push or new policy document.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.4.5.3
+
+- Change record: 2026-10-28 | REASONBRAID-REPAIR-0910 | Map remaining original native faults and select coupled cancellation
+- Behavior: Reconcile source-family native5 requirements against actual original,
+  local/injected and broad-batch evidence. Own missing coupled cancellation5.4,
+  cleanup/fault5.5 and fresh-authority/source/permission/cap5.6.1–.3 slices.
+  Detail existing broad parent3.3.4 gaps as6–10 instead of treating a future full
+  checkpoint as their missing evidence. Next5.4 is one original active VM/source
+  held-POST cancellation; no new runtime behavior or qualification is claimed.
+- Limits: No new native workload, full suite, whole-repository/history audit,
+  actual central/PG issuer, killed-process/restart, general hostile-tree/hard cap,
+  public API/schema/SDK, macro qualification or trusted adapter opt-in change.
+  Original outer proof PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.3.2 remains its own P1
+  owner; lifecycle/console/snapshot data cannot choose a general outer outcome.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — broad remaining native5 language combined current
+  source faults with central/PG/restart/writer/rollback work already assigned to
+  aggregate3.3.4 and checkpoint38.3. A positive original VM/source chain, simple
+  worker cancellation and injected coordinator controls do not jointly qualify
+  cancellation while the original VM and actual source POST are outstanding.
+  Missing cases need explicit owners, not repeated broad verification between
+  feature slices or an inferred end-to-end pass.
+- [x] **ROOT CAUSE** — roadmap11.1–11.4,14.1–14.6 and17.4 require capability/
+  ambiguity/retention/accounting boundaries, not equality of unrelated test
+  scopes. Native R0896/R0897/R0898/R0906/R0908/R0909 supply specific startup,
+  source/VM/call/clock/pipe/fact evidence. R0822 has actual simple-worker POST
+  cancellation without a VM; R0894 has simulated VM/body peers. R0685/R0895
+  qualify shared native group/exit mechanics and R0891 injected coordinator
+  custody, not every original coupled failure. Journal reopen is not killed-
+  process/local-ledger restart; an owned stub is not actual central/PG issuer.
+- [x] **FIX** — current book table maps eight requirement families to actual
+  evidence/limits and exact pending owners. Next5.4 requires independently
+  observed POST, held/released/no-timeout ordering, original uncertainty and
+  source OutcomeUnknown before full guest/source/TLS cleanup, with no refund.
+  Own5.5 original pending/error/group custody and5.6 actual revocation/source/
+  permission/policy refusals. Existing broad3.3.4 gains6 central/PG/counts,
+  7 actual kill/restart/ledger,8 resource/profile refusal,9 relocated full writer,
+  10 preserved rollback/receipt/public-command custody. Keep later38.3/38.4,
+  legacy P1 repair6 and original outer proof separate; no duplicate implementation
+  owner or speculative native exploit is introduced.
+- [x] **ADDRESSED** — focused make book rc0 (book-1/result.json), after the current
+  requirement/evidence table and planned-next-case prose. Read original Node/
+  source/VM/native controls, public monitored/group contracts and canonical outer
+  intent; existing task records retain their actual commands/native results.
+  A failed outline edit stopped before writing at a nonexistent sibling marker;
+  actual3.3.5 boundary was then read and used. No source/test/checker changed.
+  Focused receipt: target/native_requirement_mapping_2026-10-28/.
+- [x] **NO REGRESSION** — existing original positive/clock/IPC facts remain scoped;
+  no unchanged native bank is rerun for this planning leaf. Supported monitored
+  direct-process caps/overshoot/unknowns and unavailable hard/tree refusal remain
+  explicit. All remaining known legacy socket defects stay owned/priority P1;
+  no direct-child or group-signal observation becomes global cleanup authority.
+  Broad verification remains after feature completion per director22, with full
+  local CI before push and consumed remote jobs. git diff --check rc0.
+- [x] **LOCKSTEP** — this single record, current leaf/frontier, new detailed
+  pending owners, MEMORY.md/index and existing book agree. Parent5 remains active;
+  implementation/execution ancestry and original outer proof are not silently
+  closed by this table. README objective/layout/commands and LIVE_STATUS macro
+  snapshot remain unchanged; moving work is derived through the book. Derive
+  review views and final book before normal commit, then select5.4 from clean
+  state. No broad gate, push or extra evidence ledger.

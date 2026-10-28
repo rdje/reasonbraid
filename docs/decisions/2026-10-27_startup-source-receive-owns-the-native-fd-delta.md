@@ -59,6 +59,8 @@ buffer or guessed kernel maximum is treated as a no-hidden-rights guarantee.
 This mechanism must not be moved to active control-channel reads. Their
 parent/VM threads violate the quiescence premise; R0882's anonymous reply-pipe
 choice and its no-concurrent-sweep restriction remain in force. Native
-control-channel qualification and the final supported-profile reconciliation
-retain their task owners. No adapter opt-in, root settlement or general
+source-family control now uses original pipes (R0905), with selected original
+inheritance/source-clock qualification (R0906) and boundary reconciliation
+(R0907). Local malformed-source controls and the native original valid exchange
+retain their distinct scopes; remaining native faults/full verification stay owned. No adapter opt-in, root settlement or general
 multithreaded safety follows from this decision.

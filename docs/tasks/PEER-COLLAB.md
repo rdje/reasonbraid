@@ -23074,13 +23074,14 @@ silently promoted.
                     No arbitrary timestamp, shared epoch or peer-selected cut;
                     generic legacy fixture and source prepare schema unchanged.
                 - ID: `PEER-COLLAB.4.3.2.2.2.4.4.4`
-                  Status: `active`
+                  Status: `done`
                   Goal: qualify unexpected rights/inheritance at affected actual
                     original IPC boundaries before trusted source opt-in; no
                     hidden descriptor import or unsafe concurrent table sweep.
                   Scope: native8-right source adoption is startup-only; original
                     reply uses a pipe after R0882's hidden-rights measurement.
-                    Control sockets retain fixed trusted peers. Split by actual
+                    Original active source control now uses pipes; legacy socket
+                    hazards are separately owned at4.4.6. Split by actual
                     mechanism before implementation; Roadmap11/14/17.4 and
                     current source/control/reply/book contracts reviewed.
                   Mechanism mapping: inherited startup descriptors → .1;
@@ -23351,12 +23352,30 @@ silently promoted.
                           reproduced failures here. No new broad matrix or implicit
                           guest/VM clock-origin, outer-root, Linux or opt-in claim.
                   - ID: `PEER-COLLAB.4.3.2.2.2.4.4.4.4`
-                    Status: `pending`
+                    Status: `done`
                     Goal: close this rights/inheritance lane only with all actual
                       original boundaries matched to their qualified mechanisms.
                     Acceptance: reconcile child evidence and remaining limits in
                       the book/task record; no broad manual regression campaign
                       or trusted-adapter/outer-root qualification by implication.
+                    Activation: clean6d01528e/R0906; R0907 owns this scoped
+                      boundary reconciliation. Read original source mains/control
+                      construction and receive/send/cancel ownership, native
+                      inheritance/source/pipe records R0882/R0898–R0906, accepted
+                      startup/pipe decisions, relevant roadmap and book contracts.
+                      Match each actual source-family boundary to its mechanism,
+                      record local versus original native proof and remaining
+                      limits, close only this lane. No new code, broad verification
+                      campaign, legacy-family qualification or adapter opt-in.
+                    Captured documentation defect before edit: affected book
+                      helper sections still say original source launch, input
+                      preparation, reservation/readiness and native source facts
+                      are unqualified/pending, despite R0897/R0905/R0906 original
+                      positives. Their fixed-main paragraphs also describe active
+                      stdin control rather than retired bootstrap0 plus imported
+                      pipes. Reconcile those specific current-contract paragraphs
+                      here, preserving local test scopes and still-open suspended
+                      storage/wait-fault/guest-clock/process/outer qualification.
                 - ID: `PEER-COLLAB.4.3.2.2.2.4.4.5`
                   Status: `pending`
                   Goal: consume remaining fixed-source/VM fault/cancel/process-
@@ -23410,6 +23429,56 @@ silently promoted.
                       waiting to avoid adding a new renewal; full guest-origin
                       qualification stays here. Preserve failed logs, consuming
                       cleanup, full root hold and no settlement/opt-in by implication.
+
+
+                - ID: `PEER-COLLAB.4.3.2.2.2.4.4.6`
+                  Status: `pending`
+                  Priority: P1 after current source native4.4.5, before trusted
+                    adapter opt-in and feature-complete verification. Repo-local
+                    owner; surfaced/owned during R0907 boundary reconciliation.
+                  Defect: R0901's actual shared preparation/parent socket readers
+                    import hidden inheritable rights that survive normal exec.
+                    R0905 repairs only the two fixed source families. The legacy
+                    fixture, guest-preparation and standalone broker mains still
+                    wrap socket0 and invoke those shared readers, so their known
+                    mechanism hazard remains reachable. This is not qualified by
+                    source-family completion or a fixed/trusted-peer label.
+                  Reproduce: run test_harness_data_control_native.py's existing
+                    preparation/unarmed/framed reader observer; it demonstrates
+                    actual import/exec survival, not safe receipt. Confirm the
+                    original legacy fixed launch association in6.1; no new full
+                    original legacy exploit result is claimed from shared helpers.
+                  Impact: byte/refusal framing cannot establish no imported FD or
+                    no exec inheritance in those original socket families.
+                  Goal: remove that mechanism from managed fixed legacy launches
+                    with original ownership and explicit public compatibility.
+                  - ID: `PEER-COLLAB.4.3.2.2.2.4.4.6.1`
+                    Status: `pending`
+                    Goal: map public raw-endpoint compatibility versus actual
+                      managed legacy fixture/guest/broker launch and fixed mains;
+                      qualify native original reachability and choose bounded
+                      migration without public SDK1/node7/data schema drift.
+                    Acceptance: original owner/call/child paths and actual native
+                      reader result retained; no implementation assumptions from
+                      submodules, speculative origin proof or arbitrary endpoint.
+                  - ID: `PEER-COLLAB.4.3.2.2.2.4.4.6.2`
+                    Status: `pending`
+                    Goal: migrate managed fixed legacy launch/main data control
+                      atomically to original data-only pipe owners after6.1.
+                      Preserve any published raw-endpoint contract explicitly;
+                      do not silently fall back inside migrated fixed families.
+                    Acceptance: focused changed original positive/refusal checks,
+                      exact failed-builder/child/root custody, startup receipt,
+                      original cuts, joined read cleanup and all native errors;
+                      same-commit book/contract examples and normal hooks.
+                  - ID: `PEER-COLLAB.4.3.2.2.2.4.4.6.3`
+                    Status: `pending`
+                    Goal: selected original managed legacy positive, unexpected
+                      rights/inheritance, cancellation and direct-finish proof
+                      after migration; reconcile actual scopes before opt-in.
+                    Acceptance: no hidden imported/inherited data-control handles,
+                      original owners/facts/holds preserved; Linux/full CI stays
+                      with its separate owners and is not inferred from macOS.
 
 
             - ID: `PEER-COLLAB.4.3.2.2.2.5`
@@ -24339,7 +24408,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.4.4` | `pending` | Reconcile actual rights/inheritance boundaries and remaining limits before closing this lane |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.5.1` | `pending` | Qualify original source exit before completion collection, then guest/VM clock origins and remaining native work |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -26533,3 +26602,64 @@ silently promoted.
   make book rc0 (book-1/result.json); build_book_pages.py derives current review
   views before normal commit. Mandatory hooks remain.
   Boundary4.4.4.4 is next, then remaining native including P1 guest/VM clock cut.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.4.4.4
+
+- Change record: 2026-10-28 | REASONBRAID-REPAIR-0907 | Reconcile source IPC boundaries and own remaining legacy socket hazard
+- Behavior: The book maps actual fixed source exec, bootstrap0, active control
+  pipes, source-rights bridge1, reply2 and cancellation/finish to their exact
+  mechanisms and distinct local/original native evidence. Close only scoped
+  source-family rights/inheritance4.4.4 with focused checks. Correct stale source
+  launch/preparation/reservation/readiness/fact planning and active-stdin claims.
+- Limits: Implemented source-family repair with selected local/native evidence,
+  not full verification. Legacy socket families remain unsafe for unexpected
+  rights and are explicitly scheduled at4.4.6 before trusted opt-in. Remaining
+  source/guest native faults, guest/VM clock origins4.4.5.2, outer proof, Linux,
+  full CI/API38.3/remote38.4 and trusted adapter activation remain open. No code,
+  public SDK/JSON/root policy, submodule pin or new broad verification change.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — affected current-contract book sections still called
+  successful source launch, input preparation, reservation/readiness and source
+  facts unqualified/pending after R0897/R0905/R0906 native positives. Source main
+  and reply paragraphs also described active stdin control after pipe activation.
+  Reconciliation additionally finds the known R0901 actual shared socket-reader
+  hazard still reachable from legacy fixture/guest/broker fixed mains, with no
+  explicit later repair owner. Scope limits alone do not discharge ownership.
+- [x] **ROOT CAUSE** — earlier helper evidence and future planning were retained
+  as current global state after later original native composition passed. Local
+  controls cannot be relabeled original launch proof, but their old pending
+  statements must reference that separate proof. R0905 deliberately switches only
+  two source families; generic fixture and guest-preparation/broker mains still
+  wrap socket0 and use the actual readers R0901 measured. This establishes shared
+  mechanism reachability, not an unperformed full original legacy exploit test.
+- [x] **FIX** — reconcile affected current source/reply/helper paragraphs against
+  actual source routing and R0897–R0906 records. Add one six-boundary mechanism/
+  evidence table and correct accepted decisions' current status. Keep quiescent
+  startup premises, pipe-shape/original-association distinction, read custody,
+  no Drop/EOF authority and full-root limits explicit. Own the remaining hazard
+  as P1 at4.4.6 after current source native5 and before trusted opt-in/feature-
+  complete verification, with detailed6.1 public compatibility/native reachability,
+  6.2 atomic managed-family migration and6.3 original native qualification leaves.
+  Do not pivot dirty or silently broaden this source-family completion.
+- [x] **ADDRESSED** — focused make book rc0 (book-1/result.json) after the boundary
+  table and current-contract corrections. Actual source mechanisms are reviewed
+  at their original creators/fixed mains/receive/send/cancel interfaces; R0906
+  consumes the latest original native evidence. Existing malformed/pressure/
+  hidden-import controls stay local mechanism evidence, with original valid
+  source launch separately positive. No unchanged native bank is rerun merely
+  for this documentation reconciliation. Raw focused receipt:
+  target/source_boundary_reconciliation_2026-10-28/.
+- [x] **NO REGRESSION** — no behavior changed. Preserve public raw endpoint and
+  legacy data contracts while6.1 maps compatibility before implementation. The
+  book no longer implies source fix covers those unsafe socket paths. Native
+  source-clock success is explicitly not guest/VM origin proof; original root,
+  late facts and cleanup authority remain unchanged. git diff --check rc0;
+  final generated review/book build and normal doctrine checks precede commit.
+- [x] **LOCKSTEP** — this single record, closed lane/frontier, new owned legacy
+  repair, MEMORY.md, task index, accepted startup/pipe decisions and existing
+  book are aligned. Roadmap11/14/17.4 requirements and README objective/layout/
+  standard commands need no change for this private mechanism repair; macro
+  qualification stays unchanged. Next5.1 exit-before-completion, then5.2 guest/VM
+  cut and other native requirements before6. Legacy P1 is surfaced to the user,
+  scheduled and remains owned until fixed; no opt-in or push.

@@ -3423,16 +3423,17 @@ including a pipe control that reads the byte without importing descriptors.
 No Linux, Node/provider or VM qualification follows from these observations.
 
 The owned repair is a dedicated anonymous response pipe created by the original
-Node before broker startup. Original control stays on0, startup-only input rights
-on1, and the fixed private reply role now uses2. Allocation, actual original
+Node before broker startup. Bootstrap uses0 before active control moves to its
+two imported pipes; startup-only input rights use1 and the fixed reply role uses2. Allocation, actual original
 endpoint transfer, typed main binding and source publication are implemented;
 bounded original Call receipt is now available as a library operation below.
-Exchange/VM coordination remains pending. No arbitrary caller FD,
+The native original exchange below separately qualifies the selected response/
+VM coordination. No arbitrary caller FD,
 new lifetime or copied label grants permission. The existing socket publisher
 remains a controlled-peer library candidate, with no running broker integration;
 the actual fixed route uses the pipe. Startup source-rights adoption remains before threads.
-Native qualification also retains this descriptor-inheritance finding before
-trusted launcher/adapter opt-in. Evidence, limits and repair owners:
+The source-family boundary reconciliation below covers this descriptor finding;
+remaining native faults and outer proof still precede trusted adapter opt-in. Evidence, limits and repair owners:
 `docs/decisions/2026-10-27_reply-rights-native-probe-and-original-pipe-plan.md`.
 
 ### Original response pipe allocated before startup
@@ -3780,8 +3781,9 @@ original version. No key, runtime query, provider or VM is involved.
 
 This narrows the earlier conservative local-copy precondition. The source's own
 leases and original Rust loans retain their actual cleanup requirements. Fixed
-entrypoint uses this distinction below; original Node/source/VM qualification
-remains pending. Details:
+entrypoint uses this distinction below. The native original exchange separately
+qualifies selected Node/source/VM composition; these local-copy controls do not
+qualify it by themselves. Details:
 `docs/decisions/2026-10-27_local-broker-copies-and-source-owned-leases.md`.
 
 ### Fixed source broker consumes the original execution grant
@@ -3899,9 +3901,10 @@ exec inheritance. The Rust
 codec checks uncertainty and authority-shaped input refusal; actual Node
 missing-input/wrong-family cases retain empty observations and the original
 charge. VM/runtime/images and positive Node/body peers remain controlled.
-Actual Node/VM/source success, process-tree cleanup, issuer/rights/inheritance,
-clock/profile and outer proof qualification remain owned by native4.4 and
-3.5.3.2 before trusted opt-in. Evidence: `docs/tasks/PEER-COLLAB.md`, R0894.
+The native sections below separately qualify original Node/VM/source success
+and selected source-family rights/inheritance and provider-clock behavior.
+Remaining process-tree/issuer/cap/permission/restart faults, guest/VM clock
+origins and outer proof retain native4.4 and3.5.3.2 owners before trusted opt-in. Evidence: `docs/tasks/PEER-COLLAB.md`, R0894.
 
 ### Native original Node preparation and pre-grant stop
 
@@ -3938,8 +3941,9 @@ This qualifies original native preparation/readiness and pre-grant direct stop.
 It issues no VM/provider grant and uses synthetic CA data rather than testing
 TLS. Historical artifact receipts remain protected input data, with no relabeling
 as a current VM run. The coupled execution control below adds actual VM/Call/
-source evidence. Provider-boundary clocks, unexpected rights/inheritance,
-descendant cleanup and outer proof still precede trusted opt-in. Evidence:
+source evidence. The selected source-clock and rights/inheritance evidence
+below does not close guest/VM clock origins, descendant faults or outer proof
+before trusted opt-in. Evidence:
 `docs/tasks/PEER-COLLAB.md`, R0896.
 
 ### Native original guest and source exchange
@@ -3979,15 +3983,16 @@ terminal or outer settlement.
 This is native synthetic integration on macOS27.0.1/arm64, not a real-provider or
 trusted-adapter qualification. Historical artifact receipts retain their original
 labels. The clock-origin control below qualifies delayed startup and grant
-redemption. Unexpected rights/inheritance,
-remaining process-tree/issuer/cap/permission/restart faults and outer outcome proof
+redemption; the boundary reconciliation below covers the selected source-family
+rights/inheritance repair. Remaining process-tree/issuer/cap/permission/restart
+faults, guest/VM clock origins and outer outcome proof
 remain owned before opt-in; full CI and API publication follow in the later
 verification batch. Evidence: `docs/tasks/PEER-COLLAB.md`, R0897.
 
 ### Preserve the source cut across startup and queued grants
 
-The fixed source captures its local monotonic origin, validates its anonymous
-channels, and sends the exact internal preface `RB-SOURCE-CLOCK-1` followed by a
+The fixed source captures its local monotonic origin before bootstrap waiting,
+validates its typed control pipes and source bridge, and sends the exact internal preface `RB-SOURCE-CLOCK-1` followed by a
 newline. Node reads that bounded preface under the existing original startup and
 source cuts before calculating the remaining whole milliseconds in its source
 preparation frame. The source anchors that remaining duration to its earlier
@@ -4019,14 +4024,15 @@ parent EOF. The in-cut arm requires the original completed exchange. A separate
 pre-grant cancellation arm preserves the original Unused fact and full root hold.
 Missing or incorrect prefaces refuse under the original cut. No test scheduling
 selector or PID API is added to the production worker. This remains native
-synthetic qualification, with the remaining rights/process/outer gates above.
+synthetic qualification; remaining process/guest-clock/outer gates retain their
+owners. R0906 rechecks all three arms after pipe activation.
 Evidence: `docs/tasks/PEER-COLLAB.md`, R0898.
 
 ### Refuse unexpected descriptors at fixed source entry
 
 Both fixed source entrypoints now inspect the initial descriptor table before
 wrapping or duplicating their stdio roles. Only descriptors0,1 and2 may be live:
-control, source bridge and private reply pipe. An extra inherited file, socket
+bootstrap, source bridge and private reply pipe. An extra inherited file, socket
 or directory causes startup refusal before that entrypoint opens protected
 inputs, starts a watcher, queries a runtime or dispatches work. The check does
 not read or close the unknown descriptor. The entrypoint returns its existing refusal status; Node retains and consumes
@@ -4070,7 +4076,9 @@ restored after the original spawn; the original file bytes remain unchanged.
 This qualifies initial inheritance for these fixed source families on the
 selected macOS/arm64 profile. Other internal worker families are unchanged and
 not qualified by this result. Startup ancillary-rights adoption is qualified
-separately above; data-only control reads remain owned before trusted opt-in. The reply uses its separate original anonymous pipe; neither stdio
+separately above; active source-family control now uses original pipes. The
+boundary reconciliation below states the exact scopes. The reply uses its
+separate original anonymous pipe; neither stdio
 inspection nor a plain socket read proves that later descriptor transfer is
 safe. Evidence: `docs/tasks/PEER-COLLAB.md`, R0899.
 
@@ -4114,9 +4122,9 @@ controllers and both fixed source mains now select these pipes together. Legacy
 internal families retain their existing socket contracts and measured limits.
 
 The startup source FD-delta window cannot repair these active readers: watcher
-and VM actors invalidate its quiescence premise. The rights/inheritance lane and
-trusted adapter opt-in remain open through the remaining native qualification
-and lane reconciliation. Plan: `docs/decisions/2026-10-27_original-data-control-pipe-plan.md`.
+and VM actors invalidate its quiescence premise. R0907 closes this selected source-family rights/inheritance lane with the
+boundary mapping below. Trusted adapter opt-in remains open through the
+remaining native and outer qualification. Plan: `docs/decisions/2026-10-27_original-data-control-pipe-plan.md`.
 Measurements and repair owners: `docs/tasks/PEER-COLLAB.md`, R0901.
 
 ### Python startup control-pipe foundation
@@ -4222,7 +4230,7 @@ The creator now compiles for Unix product code with the same locked
 turn, call and child custody. R0903's constructor checks remain scoped local
 mechanism evidence; R0905 separately exercises the original native exchange.
 Original inheritance/source-clock selections also pass after integration
-(R0906); lane reconciliation and adapter opt-in remain open. These
+(R0906); R0907 reconciles the boundary scopes, while adapter opt-in remains open. These
 selected macOS controls do not qualify Linux or full verification. Evidence:
 `docs/tasks/PEER-COLLAB.md`, R0903/R0905.
 
@@ -4350,6 +4358,44 @@ verification retain their owners before trusted adapter opt-in. No code or
 production scheduling seam changed in this qualification leaf. Evidence:
 `docs/tasks/PEER-COLLAB.md`, R0906.
 
+
+### Qualified source-family IPC boundaries
+
+The two fixed source families now use the following mechanisms. This closes the
+scoped rights/inheritance repair on the selected macOS/arm64 profile; it does not
+qualify legacy internal socket families or enable the trusted adapter.
+
+| Boundary | Actual mechanism and ownership | Evidence scope |
+| --- | --- | --- |
+| Initial fixed exec | Read-only inventory permits only original slots0/1/2; unknown inherited handles refuse without being read or closed | Original broker and producer canaries refuse; direct waits/facts/root hold consumed (R0899/R0906) |
+| Startup socket0 | Exactly two original Node-created pipe ends, fixed role order/prefix/EOF; quiescent native-delta ownership before any watcher/runtime/exec; explicit write retirement, peer physically held | Malformed/excess/truncated/later imports and cleanup are local native factory controls (R0902); original pairing/launch exchange is separately positive (R0903/R0905/R0906) |
+| Active control in both directions | Original directional pipes; Node never receives on bootstrap; Python active readers use only pipe reads | Original Node/VM/Call/source/TLS exchange and delayed source-clock arms pass; local cancellation/backpressure/FD inheritance controls have their own scope |
+| Source bridge1 | Dedicated startup-only socket receives eight exact original source leases; complete actual native imports owned before reported-role interpretation | Local excess/truncation/later/full-table/error cases drain in both modes (R0900); original native valid eight-role exchange passes separately |
+| Reply pipe2 | Original source writer and broker reader, no socket receive; same original Call/source binding and cleanup order | Native response reaches original FIFO/VM; local role and lifecycle controls remain distinct |
+| Cancellation and finish | Stop new I/O, close original writer once, retain read FD through reader join; exclusive original child wait and explicit source facts | Local shared-reader/error controls plus original native direct waits/facts; no descriptor Drop or EOF is treated as global cleanup or accounting authority |
+
+The source and bootstrap receive windows require the actual fixed quiescent
+prelude. Main-thread/thread-count checks alone do not make arbitrary callers or
+native background actors quiescent. The mechanism must not be reused as an
+active descriptor-table sweep. Pipe metadata checks local roles and held pins;
+the original Node constructor and original custody supply association, rather
+than caller descriptors or differing inode numbers.
+
+The legacy fixture, guest-preparation and standalone broker mains still wrap
+socket0 and reach the shared readers that R0901 measured importing hidden
+inheritable rights. This is an owned remaining defect, not covered by source-
+family completion. Task4.4.6 maps their public compatibility, migrates managed
+fixed launches, and qualifies original native paths after current source-native
+work and before trusted adapter opt-in. The shared-reader observer supplies
+mechanism evidence; original legacy launch qualification is still6.1.
+
+Remaining native faults, guest/VM clock origins, original outer proof, Linux and
+full CI/API/remote evidence retain their explicit tasks. The source-clock result
+is not guest/VM clock proof. No public SDK, JSON family, root accounting rule,
+submodule pin or production opt-in changes in this reconciliation. Evidence:
+`docs/tasks/PEER-COLLAB.md`, R0907; the accepted startup and pipe decisions link
+their own original mechanism records.
+
 ### Original-call opened-input publication
 
 The sender library exports the exact original staged call's eight source handles.
@@ -4425,15 +4471,18 @@ or credential constructors. The positive control uses simulated runtime results
 and reads one local synthetic key after matching; it performs no provider
 transport. A synthetic pending-query control covers source lifetime during
 cleanup. These library checks do not authenticate a bridge peer or enable the
-fixed worker entrypoint. Original Node-created bridge, fresh hold/Dispatch,
-positive Node/VM/provider and native qualification remain pending. Details:
+fixed worker entrypoint by themselves. Original Node-created bridge and fresh
+hold/Dispatch are implemented; the original native positive above separately
+qualifies their selected VM/source/TLS composition. Other native faults and outer
+proof remain open. Details:
 `docs/decisions/2026-10-27_actual-producer-input-comparison-before-key-and-queries.md`.
 
 ### Fixed source-bridge broker startup
 
 A separate fixed Python entrypoint, `harness_guest_source_broker_worker.py`,
 prepares the same protocol2 broker while requiring a dedicated source bridge
-in stdout's fixed slot. Its control remains stdin. It accepts no arguments or
+in stdout's fixed slot. Stdin carries only the retired startup socket; actual
+control uses the two original pipes adopted there. It accepts no arguments or
 caller-selected descriptor/command and requires isolated/no-site/no-bytecode
 execution. The existing broker entrypoint keeps its current behavior.
 
@@ -4446,13 +4495,14 @@ its caller. The fixed main detaches the socket wrapper borrowed from stdout,
 so stdout's existing FileIO never competes with that wrapper to close its FD.
 Read-only reply slot2 carries no diagnostics.
 
-Six focused controls pass, including six real fixed CLI children, control-alias/
-pipe/family/flag refusal, actual source lifetime and injected main success/error
-ownership. Those preparation controls execute no VM/provider or source export.
+Preparation controls cover real fixed CLI children, control-alias/pipe/family/
+flag refusal and actual source lifetime. R0905 replaces injected main binding
+with actual bootstrap/pipe/reply roles on success and error. Those preparation
+controls execute no VM/provider or source export.
 The source entrypoint's complete explicit execution flow is described below.
 Node endpoint creation/retention, held source-family selection and original
-producer-input custody are implemented. Successful original Node/VM
-qualification remains separate. Anonymous socket shape
+producer-input custody are implemented. The native original exchange above
+qualifies the selected composition separately from these preparation controls. Anonymous socket shape
 alone supplies no Node/peer origin. Details:
 `docs/decisions/2026-10-27_fixed-source-bridge-broker-bootstrap.md`.
 
@@ -4488,8 +4538,9 @@ One focused Node test passes four cases: an actual fixed missing-input child,
 three family mismatches and original pending-turn loan/cancellation custody.
 The child is reaped and the original turn returns without call facts, events
 or added root debit; the reservation itself creates a held call. This qualifies creation and refusal, with actual held descriptor flag
-checks; positive protected readiness, source export/adoption, successful original
-producer handoff and VM/provider/native qualification remain pending. Details:
+checks. Positive protected readiness, source export/adoption and original
+producer handoff are separately exercised by the native original exchange above;
+remaining native faults and outer proof are still open. Details:
 `docs/decisions/2026-10-27_original-node-source-bridge-and-launch-family.md`.
 
 ### Original producer input retains the pending call
@@ -4526,10 +4577,10 @@ A standalone actual endpoint control and a selected two-case Node refusal
 control pass. They cover once movement/CLOEXEC/EOF, premature or foreign actual
 turns, repeated attempts, retained original pending ownership and shared control.
 Reservations create held calls; no call facts, events or extra root debit follow
-from these controls. Successful original Node-bound transfer after an actual
-broker call is not yet qualified. Fresh hold binding, fixed producer startup and
-Dispatch composition are implemented below; positive VM/provider and native
-qualification remain separate. Details:
+from these controls. Fresh hold binding, fixed producer startup and Dispatch
+composition are implemented below; the native original exchange above separately
+qualifies Node-bound transfer after an actual broker call. Other native faults
+and outer proof remain open. Details:
 `docs/decisions/2026-10-27_original-producer-input-and-pending-call-custody.md`.
 
 ### Fresh original Node reservation without caller selectors
@@ -4558,9 +4609,10 @@ Two focused selected controls pass over four actual Node cases. Premature,
 wrong-family and repeated calls leave the public journal's held maximum exactly
 at the pre-existing pending hold, and existing original/foreign-turn input
 refusal still preserves ownership. Children are reaped; no call facts, events,
-extra root debit, runtime query or provider work follow. Successful combined
-reservation after an actual broker call, cancellation/uncertainty branches and
-positive fixed producer/VM/native qualification remain pending. Fixed source
+extra root debit, runtime query or provider work follow. The native original
+exchange above separately exercises successful reservation after a real broker
+call and the fixed producer/VM path. Suspended reservation/storage uncertainty
+and other native fault branches retain their owners. Fixed source
 execution consumes its matching original grant as described below. Details:
 `docs/decisions/2026-10-27_fresh-original-producer-reservation-and-once-attempt.md`.
 
@@ -4592,9 +4644,9 @@ objects. Keep actual call/process owners through cleanup and use original
 borrowed uncertainty when the journal or transport outcome is unresolved. One
 selected Node control passes premature/wrong-family refusal, unpolled future,
 original error/custody identity, repeated no-added-hold behavior and two reaped
-children. Successful/suspended reservation is not yet positively qualified.
-Fixed setup is implemented below;
-running/late-proof choreography follows separately. Details:
+children. Successful reservation is separately exercised by the native original
+exchange above; suspended storage qualification remains open. Fixed setup and
+running/source-fact choreography are implemented below, with outer proof separate. Details:
 `docs/decisions/2026-10-27_retained-original-source-reservation-controller.md`.
 
 ### Retain fixed setup and readiness in the source controller
@@ -4624,7 +4676,8 @@ exceptional interrupted synchronous transition leaves Transitioning, retain
 original uncertainty instead of retrying. The selected actual Node control passes
 wrong-order/repeated steps before reserve and after refusal, same error/hold,
 no readiness or extra work, and both guest children reaped. Successful original
-source setup/readiness remains unqualified until the broker-call/native path.
+source setup/readiness is separately exercised by the native broker-call/source
+exchange above; other native fault branches remain open.
 Details:
 `docs/decisions/2026-10-27_retained-original-source-setup-and-readiness.md`.
 
@@ -4651,9 +4704,10 @@ two-case Node order/custody control pass after correction. Clock controls do not
 qualify an actual positive Node source grant. The later native clock control
 above reproduced and repaired the entry-origin gap: Node now waits for the fixed
 source-clock-started preface before deriving remaining milliseconds. The earlier
-helper controls establish no provider-boundary claim. Completion, explicit
-finish/late proof and native
-cancellation/fault/provider/VM qualification remain separate. Details:
+helper controls establish no provider-boundary claim. The original native
+positive and source-clock cancellation/late arms above supply their own evidence.
+Completion/finish/source facts are implemented below; remaining faults, guest/VM
+clock origins and outer proof stay separately owned. Details:
 `docs/decisions/2026-10-27_contained-grant-clock-and-retained-dispatch.md`.
 
 ### Collect original completion and finish the retained producer
@@ -4683,8 +4737,9 @@ Stopped/received phases prove no usage, global cleanup, unused call or root
 settlement. Transfer actual `into_custody()` owners for original bound resolution
 and trusted late proof after cleanup. The selected two-case Node control passes
 wrong-order/repeated collection/finish, unchanged original error/hold and no new
-producer/facts, with both guest children reaped. Positive source/VM/provider/
-wait-fault and cross-process clock qualification remain native work before
+producer/facts, with both guest children reaped. Positive source/VM/TLS and
+source-clock integration are separately qualified above. Exit-before-completion,
+wait faults, guest/VM clock origins and remaining native faults stay open before
 opt-in. Details:
 `docs/decisions/2026-10-27_retained-original-completion-and-finish.md`.
 
@@ -4709,8 +4764,9 @@ resume the existing original stopped metadata API when appropriate. No work,
 process or allowance is retried and no journal snapshot rebuilds a local owner.
 The selected two-case Node control passes wrong-order/repeated fact steps,
 unchanged phase/error/hold, no facts/events and both guest children reaped.
-Successful source facts, canceled storage and trusted outer proof remain pending
-actual VM/source qualification. Details:
+The native original exchange above separately records Completed, and selected
+source cancellation/late arms record Unused/OutcomeUnknown. Canceled storage and
+trusted outer proof remain open; these helper controls establish neither. Details:
 `docs/decisions/2026-10-27_retained-original-stopped-call-fact.md`.
 
 ### Source-bound producer preparation data
@@ -4737,15 +4793,17 @@ Two focused data controls pass. The parser opens no protected input or channel
 and starts no query, worker or provider. Actual fixed receipt of original source
 handles, protected input matching and fresh Node Dispatch are still necessary.
 The fixed receiver/producer and original Rust launch wiring are implemented
-below; positive original Node/VM/provider qualification remains separate. Details:
+below. The native original Node/VM/source/TLS positive above supplies separate
+integration evidence; the parser controls supply none. Details:
 `docs/decisions/2026-10-27_source-fixture-preparation-data-contract.md`.
 
 ### Fixed source producer receives before threads and closes before completion
 
 `harness_source_fixture_worker.py` is a separate fixed isolated/no-site/no-bytecode,
-argument-free entrypoint. Node control is stdin and the original source bridge is
-stdout's fixed slot. It accepts no alternative descriptor/command. Startup captures
-its earliest clock before bridge checks or first read, parses the bounded source
+argument-free entrypoint. Startup socket0 transfers the two original control
+pipes and retires; the original source bridge stays in stdout's fixed slot. It
+accepts no alternative descriptor/command. Startup captures its earliest clock
+before bootstrap waiting, then parses the bounded source
 prepare frame, and adopts all eight source handles before watcher threads,
 runtime queries or exec. Received scope/sequence must agree with preparation.
 
@@ -4763,14 +4821,15 @@ prevents publication. The fixed main detaches its socket wrapper borrowed from
 stdout so the existing FileIO remains physical owner. Default fixture CLI behavior
 is preserved; no new source mode is selected automatically.
 
-Seven focused source controls and three selected legacy plus three bridge controls
-pass. They use actual file/rights/lifetime checks, one local synthetic key and
-simulated runtime/issuer/response evidence. Six real CLI children cover refusal
-and fixed slots. A reproduced closed-peer OS error and invalid-argument cleanup
+The original focused source and selected legacy/bridge controls use actual
+file/rights/lifetime checks, one local synthetic key and simulated runtime/issuer/
+response evidence. R0905 updates fixed CLI and normal/error binding controls to
+actual bootstrap/pipe/reply roles; its source bank passes nine tests. A reproduced closed-peer OS error and invalid-argument cleanup
 masking were fixed before signoff. The positive library flow demonstrates cleanup
 ordering; it is not actual Node marker, provider/VM, process-tree or native usage
-qualification. Original Rust preparation/launch are implemented below; broker
-publication and actual positive integration follow.
+qualification. Original Rust preparation/launch and broker publication are
+implemented below; the native original exchange above separately supplies the
+selected actual positive integration.
 Details: `docs/decisions/2026-10-27_fixed-source-producer-receipt-and-cleanup-order.md`.
 
 ### Original input prepares a fixed source fixture
@@ -4802,10 +4861,10 @@ The step reads no profile/key and starts no runtime, child, VM or provider. It
 creates no Dispatch/usage/cleanup fact. Two focused library controls pass time/data,
 actual held source/family/work replacement and symlink checks. One selected Node
 control passes premature and foreign-turn custody recovery, with two children
-reaped and no call facts/events. Actual positive Node preparation remains
-unqualified. Frame generation,
-controller allocation and fixed source launch are implemented below; actual
-native qualification remains separate. Details:
+reaped and no call facts/events. Frame generation, original pipe allocation and
+fixed source launch are implemented below. The native original positive above
+separately exercises this preparation; remaining native faults and outer proof
+retain their owners. Details:
 `docs/decisions/2026-10-27_original-input-fixed-source-preparation.md`.
 
 ### Source preparation frame retains original elapsed time
@@ -4848,8 +4907,9 @@ binding. `GuestSourceLaunchError::BeforeLaunch` keeps the whole preparation;
 `Process` keeps the actual process owner for explicit finish. Recovery grants no
 retry, new time, unused-work proof or refund.
 
-The held fixed source worker receives Node control at stdin and the original
-source bridge at stdout. Command/environment remain host-selected and work stays
+The held fixed source worker receives the original startup bootstrap at stdin,
+adopts its two control pipes before active reads, and keeps the original source
+bridge at stdout. Command/environment remain host-selected and work stays
 on the repository volume. A failed spawn keeps actual stdio in its retained
 Command until cleanup; successful spawn installs the exact child then releases
 parent copies, so child EOF remains observable. Finish closes control and reaps
@@ -4867,11 +4927,12 @@ stays borrowed through producer finish and stopped resolution. Python completion
 still follows actual Session and received source-lease cleanup. No receipt or
 exit alone supplies root settlement/usage authority.
 
-Positive original source launch is not yet qualified. Source publication and
-fixed source-broker execution/reply are implemented; the complete
-native/cancellation/expiry/process-tree/fault bank remains separate. A focused
+Positive original source launch and fixed source-broker execution/reply are
+qualified by the selected original native exchange above. Selected inheritance
+refusals and source-clock cancellation/late arms also pass after pipe activation;
+the remaining native/process-tree/fault bank stays separate. A focused
 actual socket/spawn-error control and selected legacy Node refusal control pass;
-they do not qualify a successful original source launch. Details:
+those local controls alone do not qualify a successful original source launch. Details:
 `docs/decisions/2026-10-27_fixed-original-source-fixture-launch.md`.
 
 ### Retained original Node call reception
@@ -4894,7 +4955,8 @@ settles usage. Original body/hold/producer binding remains separate.
 This receive foundation serves explicit source-broker execution. The standalone
 broker remains preparation-only; the source path emits a Call only after its
 matching execution grant and actual guest FIFO request.
-Positive original Node/VM call integration remains under execution/native tasks.
+The selected original native exchange above separately qualifies Node/VM Call
+integration; this receive control alone supplies no such proof.
 The focused real anonymous-stream control and qualification limit are recorded
 in `docs/decisions/2026-10-27_retained-original-node-broker-call-reception.md`.
 

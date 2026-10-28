@@ -12,8 +12,9 @@ answers:
 - Status: accepted and implemented for the two fixed source families. R0905
   attaches the private creator and typed consumers to original Node/fixed launch
   custody; the focused original native exchange passes. R0906 qualifies original
-  inherited-descriptor refusals and source-clock arms through that routing. Lane
-  reconciliation and remaining native/outer/full verification stay separately owned.
+  inherited-descriptor refusals and source-clock arms through that routing. Boundary
+  reconciliation is complete at R0907 for the selected source families/profile;
+  remaining native/outer/full verification and adapter opt-in stay separately owned.
 
 ## Context
 
@@ -60,7 +61,9 @@ uses it for later data. Node and worker then read/write only their original
 pipe ends. Preserve all native/mark/shutdown/close errors, including failed
 bootstrap or spawn, with original builder/child/root custody. A peer supplies
 no descriptor number, command, path or selectable role. Legacy internal worker
-families retain their explicit scope until separately migrated.
+families retain their explicit scope; their remaining shared socket receive
+hazard is owned at PEER-COLLAB.4.3.2.2.2.4.4.6 for managed-launch compatibility,
+migration and original native qualification before trusted adapter opt-in.
 
 R0902's Python factory requires complete prefix/rights plus clean peer EOF,
 then explicit successful SHUT_WR. Clean EOF already ends receipt; an additional
@@ -116,10 +119,14 @@ write/read demonstrates the limitation. The original Rust constructor must
 create two pipes itself and publish only those original child ends; focused
 cross-direction tests and actual wiring own that association. Never replace
 this original custody with caller-supplied pipes or a differing-pin predicate.
-R0902's attached record owns these findings and the pending constructor check.
+R0902's attached record owns the local-shape findings. R0903 supplies the
+constructor check, and R0905/R0906 separately qualify original routing and
+selected native inheritance/source-clock integration.
 
 Owners: foundation4.4.4.3.2, integration4.4.4.3.3, lane reconciliation4.4.4.4.
-Do not close the rights/inheritance lane or enable the trusted adapter while
-these repairs remain pending. Public SDK, protocol JSON and root accounting
+R0907 closes the scoped source-family lane after matching these actual
+mechanisms to their separate local and original native evidence. This does not
+close remaining native faults, guest/VM clock origins or original outer proof,
+and does not enable the trusted adapter. Public SDK, protocol JSON and root accounting
 contracts remain unchanged; this is private host-launch wiring. Current native
 observations do not establish Linux behavior or full verification.

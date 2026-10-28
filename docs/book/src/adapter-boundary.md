@@ -2868,8 +2868,17 @@ python3 -B scripts/project_env.py cargo test -p reasonbraid-node --test worker_d
   guest_native::outer:: -- --include-ignored --nocapture --test-threads=1
 ```
 
-Actual unknown-inner-call refusal still has a separate native owner. Other-host,
-central/restart/broad/full/API/remote verification remains pending. R0937's
+R0938 now qualifies the actual unknown-inner negative too. Cancellation after a
+held POST consumes original source/guest/QEMU/TLS, then records the inner call
+as Unknown. A trusted host local-stop known intent still refuses twice on the
+same original finisher because calls remain unresolved. First evidence, time,
+history and frozen clock remain unchanged, with no terminal/event or local
+settlement; the full original reservation stays held through owner drop. Calls
+and token measurements stay null. Accounting readback supplies no late proof,
+usage or refund, and no synthetic Completed fact is inserted.
+
+These controls close selected original outer fixture proof. Other-host,
+central/restart/broad/full/API/remote verification remains pending. R0937–R0938's
 commands, native receipts and labeled storage-fault limits live in
 `docs/tasks/PEER-COLLAB.md`.
 
@@ -5235,19 +5244,21 @@ or outer-result obligation. The table uses task suffixes under
 | Original startup and queued grants keep their cuts | Actual source/provider clock R0898, guest/VM clock R0909 and managed legacy fixture clock R0927; positive and late controls, original root retained | Focused pass on selected macOS profile; other hosts/full verification remain separate |
 | Source-family exec, startup rights, active control and reply | Actual inheritance refusals/valid source exchange plus local malformed/full-table ownership controls, R0900–R0907 | Managed legacy routing/clock R0927 and selected managed faults R0928 pass; R0936 closes retained raw/native6.4 and legacy6 in the supported scope; other-host/full gates remain |
 | Original public raw Node and shared Python receivers/mains | R0934/R0936 original FD/prepare/Ready byte/rights/exec/peer-exit collection; R0935 current four Python consumers and exact bytes/cuts/pending ownership; R0936 all three actual old raw mains, preparation/EOF/active-rights | Selected supported-profile native qualification complete; outer known/unknown proof and broader verification remain before opt-in |
-| Original successful VM/Call/source/TLS and completion after source exit | R0897/R0905 exchange, R0908 exited-source collection; R0937 direct known/late-known resolution for an independently verified host TLS-POST fixture goal after physical cleanup | Actual unknown-inner-call refusal remains `.4.3.4.3.5.3.2.2`; fixture proof does not validate generic agent goals or use console/lifecycle data as outcome authority |
+| Original successful VM/Call/source/TLS and completion after source exit | R0897/R0905 exchange, R0908 exited-source collection; R0937 native direct/late-known host TLS-POST fixture goal; R0938 actual unknown-inner refuses settlement after physical cleanup | Selected original outer fixture proof complete; successful serial integration and broader gates remain. Fixture proof does not validate generic agent goals or use console/lifecycle data as outcome authority |
 | Pre-grant stop and early VM cancellation | R0896 original pre-grant EOF; source-clock cancellation records Unused; R0909 cancels an actual early VM and observes it gone | Distinct from actual outstanding-POST cancellation below |
 | Coupled active VM/source cancellation after actual POST | R0911 original held-POST cancellation; R0915 extends original pending/interrupted cleanup with the same source wait/release and unknown/full-root behavior | Focused supported-profile proof; fresh-authority/source/cap work remains `.4.4.5.6.1–.3` |
 | Pending cleanup, interruption and group/wait uncertainty | R0912–R0914 preserve original cleanup causes; R0915 actual original QEMU/source with injected refusal/interruption, held descriptor pins and real cleanup before release | R0915 faults are injected; unsupported hostile-tree guarantees still refuse; broader qualification remains `.3.3.4` and later gates |
 | Fresh authority, protected input and configured request ceilings | R0916/R0917 fresh grants; R0918/R0919 work/preparation; R0920 queued provider input refusal; R0921 runtime-profile repair/queued guest refusal; R0922/R0923 caps/model/endpoint; R0924 actual one-call exhaustion, calibrated positives/full root | Scoped source-family native5 complete; actual central/PG and broader verification remain separate |
 | Actual central/PG, killed-process/restart, broad caps, relocation and rollback | Scoped fixture/stub and journal-reopen evidence; monitored direct-process capability/refusal contracts | Later batch `.3.3.4.6–.10`, first-failure review `.3.3.4.3`, full local/API `.3.38.3` and remote `.3.38.4`; no broad pass is implied |
 
-The next lane qualifies original per-call facts and outer known/unknown proof
-after actual source/VM cleanup. Selected native source, managed and raw completion
-does not choose an outer outcome or refund, or qualify other hosts.
+The next lane reconciles original broker/source reply-pipe qualification through
+the actual native flow, before successful serial-call integration. Selected
+native outer proof is scoped to the trusted host fixture goal; source, managed
+or raw lifecycle data does not choose an outer outcome or qualify other hosts.
 
 The legacy repair `.4.4.6` is complete within the selected supported scope;
-original outer proof still precedes trusted adapter opt-in. The existing broad parent
+selected original outer fixture proof now passes too. Successful serial-call
+integration and later gates still precede trusted adapter opt-in. The existing broad parent
 `.3.3.4` now has explicit child owners for central/PG, real restart/replay,
 resource/profile refusal, relocated full writer and preserved rollback/custody.
 Those stay in the feature-complete verification batch instead of becoming a

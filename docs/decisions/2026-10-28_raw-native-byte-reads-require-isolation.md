@@ -47,7 +47,8 @@ Detailed protocol/custody review and coherent implementation owners are under
 4.2.1–4.2.4 before raw qualification4.3. The current implementation and scoped
 qualification status is below; this direction alone supplies no qualification.
 Original managed pipes and native faults remain separately qualified by
-R0927–R0928. Trusted opt-in retains separate original outer and full gates.
+R0927–R0928. R0937–R0938 add selected original outer fixture proof; trusted
+opt-in retains separate successful serial integration and full gates.
 
 The Node diagnostic never adopts guessed numeric imports or drains a live global
 FD table. Each exact isolated test process exits after its own original sender
@@ -77,5 +78,6 @@ custody have focused controls. Old recv/read probes are now isolated test-only
 kernel baselines, with no current-reader association. R0936 completes selected
 supported-profile raw/native4.3 with the original API collection and all three
 actual old raw mains, positive EOF and preparation/active rights refusal. This
-closes raw6.4 and legacy6 within that scope; outer/full qualification, Linux/
+closes raw6.4 and legacy6 within that scope. R0937–R0938 add selected original
+outer fixture proof; successful serial integration, full qualification, Linux/
 other runtimes and opt-in remain pending.

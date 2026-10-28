@@ -11,8 +11,9 @@ Status: R0934 selects fixed isolation in the original raw Node controller;
 R0935 selects the R0932 attempt in shared Python preparation/watchers and all
 three old raw mains. Focused native Node and current Python consumer controls
 pass. R0936 completes selected supported-profile original raw/native4.3, closing
-P1 owner6.4 together with managed6.2–6.3. Outer and broader qualification remain
-pending before opt-in; this is not all-host or full-suite verification.
+P1 owner6.4 together with managed6.2–6.3. R0937–R0938 add selected original
+outer fixture proof; successful serial integration and broader qualification
+remain before opt-in. This is not all-host or full-suite verification.
 
 ## Compatibility and scope
 
@@ -246,7 +247,7 @@ remains process-free and the worker FD transfers once with unchanged wire data.
 the same controller/call on pending failure. Readiness cannot replay. Native
 NotConnected failures remain visible through explicit recovery, separately from
 actual helper/sender consumption and unchanged full root holds. Standard Drop
-is not a cleanup or spending receipt. Original outer and full gates remain
+is not a cleanup or spending receipt. Successful serial integration and full gates remain
 required; the current Node pass is not opt-in.
 
 ## Shared Python reader integration
@@ -290,7 +291,8 @@ explicit cleanup consumes remaining custody.
 
 Combined with R0931–R0935's bounded grammar, exact next-byte/cut, native
 current-consumer rights/exec and pending ownership controls, this closes selected
-raw6.4 and legacy6. Linux/other runtimes, broad verification and original outer
-known/unknown proof remain separate. No copied diagnostic, lifecycle exit or
+raw6.4 and legacy6. R0937–R0938 add selected original outer fixture proof;
+successful serial integration, Linux/other runtimes and broad verification remain
+separate. No copied diagnostic, lifecycle exit or
 readiness label supplies a cleanup, spending or refund receipt. Evidence lives
 once under R0936 in docs/tasks/PEER-COLLAB.md.

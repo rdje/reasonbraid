@@ -85,6 +85,13 @@ rollback retains the full root and first evidence/time; the same frozen finisher
 then commits one terminal/event and settles once. Wrong body, unconsumed sink and
 failed authorization falsify the test's independent goal check. Full commands,
 native receipts and labeled fault limits live once in R0937's owning record.
-Actual unknown-inner-call refusal remains sibling3.2.2; Linux/other runtimes,
+R0938 qualifies sibling3.2.2: after an actual held POST and original source/
+guest/QEMU/TLS cleanup, the actual inner fact is Unknown. The same original
+uncertain owner prepares a trusted local-stop known intent, but two attempts
+on that frozen finisher refuse unresolved calls. First evidence/time/history
+and full original local reservation remain unchanged through owner drop, with
+no terminal/event. Measured calls/tokens remain null; accounting data cannot
+release a hold or supply late usage. No synthetic Completed fact is inserted.
+This closes selected original outer3.2 in its fixture scope. Linux/other runtimes,
 real providers/models, central/restart/broad/full/API/remote and opt-in remain
 separate. No late synthetic usage or snapshot constructor supplied these facts.

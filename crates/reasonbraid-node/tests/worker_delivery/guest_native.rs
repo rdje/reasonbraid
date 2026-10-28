@@ -959,7 +959,10 @@ async fn native_exchange(clock: Option<&str>) {
     let attempt = turn.scope().attempt_id.clone();
     let outer_late = outer::mode(clock);
     let pending_fault = clock == Some("pending-fault");
-    let post_cancel = matches!(clock, Some("post-cancel" | "pending-fault"));
+    let post_cancel = matches!(
+        clock,
+        Some("post-cancel" | "pending-fault" | "outer-unresolved")
+    );
     let provider_authority = matches!(
         clock,
         Some(
@@ -1402,7 +1405,12 @@ async fn native_exchange(clock: Option<&str>) {
                 .count(),
             1
         );
-        drop(owned);
+        let unresolved_outer = if clock == Some("outer-unresolved") {
+            Some(owned)
+        } else {
+            drop(owned);
+            None
+        };
         assert_eq!(finished["phase"], "stopped");
         let state = &finished["state"];
         assert_eq!(state["threads_consumed"], true);
@@ -1491,6 +1499,9 @@ async fn native_exchange(clock: Option<&str>) {
             assert_eq!(events[5]["reaped"], true);
             println!("original native pending cleanup facts: {facts}");
             println!("actual original QEMU pending owner/images/Call/CA/profile/work held across labeled injected pre-signal refusal and recovery interruption; original causes retained; real TERM/KILL before one wait and image release, no observation/result promotion");
+        }
+        if let Some(owned) = unresolved_outer {
+            outer::refuse_unresolved(owned, &node, &local, &reservation, &scope, &attempt).await;
         }
         println!("actual original QEMU/Call/source held POST precedes borrowed uncertainty; exact source wait before response release, original guest/VM/TLS consumed, call/outer unknown with first evidence/time and full Root, exactly one POST/no terminal; hostile descendants and outer-known proof separate");
         return;

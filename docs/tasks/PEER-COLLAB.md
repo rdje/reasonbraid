@@ -21846,7 +21846,7 @@ silently promoted.
                           4.3.4.4/native4.4/full CI/fresh API38.3/remote38.4 open.
                         Completion: REASONBRAID-REPAIR-0870; exact commit via Git.
                     - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.5`
-                      Status: `in progress`
+                      Status: `done`
                       Goal: retain original uncertain per-call/root custody on
                         interruption/refusal/partial transport; original late
                         facts only, no refund/retry/redelivery. Split before code.
@@ -22202,7 +22202,7 @@ silently promoted.
                               P1 clock/full CI/fresh API38.3/remote38.4 open.
                             Completion: REASONBRAID-REPAIR-0875; exact commit via Git.
                       - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.3`
-                        Status: `in progress`
+                        Status: `done`
                         Goal: bind late stopped per-call facts and outer original
                           uncertainty/known proof after actual cleanup, preserve
                           original measured clock/local root and terminal data;
@@ -22261,7 +22261,7 @@ silently promoted.
                             CI/fresh API38.3/remote38.4 remain owned, no opt-in.
                           Completion: REASONBRAID-REPAIR-0876; exact commit via Git.
                         - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.3.2`
-                          Status: `active`
+                          Status: `done`
                           Priority: P1 before trusted source opt-in, after actual
                             guest execution/reply4.3.4.4 supplies host observations.
                           Goal: qualify original per-call facts and outer root
@@ -22311,11 +22311,23 @@ silently promoted.
                               change. Focus locality check before normal retry;
                               native inputs/behavior unchanged, no rerun needed.
                           - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.3.2.2`
-                            Status: `pending`
+                            Status: `done`
                             Goal: actual held-POST cancellation leaves original
                               inner Unknown after source/VM cleanup; known outer
                               intent refuses with same owner/first evidence/full
                               hold, no synthetic inner completion or terminal.
+                            Activation: clean885ad758/R0937; R0938 owns actual
+                              held TLS POST cancellation and original source/
+                              VM cleanup, then unresolved-inner finisher refusal.
+                              Reuse native post-cancel chain, new exact arm only;
+                              canonical measured::totals maps actual Unknown to
+                              calls=None, known terminal must refuse. Retain same
+                              original uncertain/finishing owner, first evidence/
+                              time/history and full local reservation through two
+                              metadata-only retries and owner drop. No synthetic
+                              late Completed, usage insert, new work or snapshot
+                              constructor. Independent TLS handler/thread and
+                              exact source/guest/QEMU cleanup remain required.
                   - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4`
                     Status: `in progress`
                     Goal: original guest execution grant/broker response and
@@ -25823,7 +25835,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.3.2.2` | `pending` | Actual unknown inner call after source/VM cleanup must block known outer settlement and retain first evidence/full root |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3.3.2` | `pending` | Qualify original broker/source reply-pipe binding and teardown using actual native flow; successful serial advancement remains separately owned |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -30122,3 +30134,61 @@ silently promoted.
   elapsed Duration rounding via STORAGE-LOCALITY's blanket nanos pattern. Apply
   its existing exact path/reason exception mechanism, matching production finish;
   no filename/path generation, gate weakening or native behavior change. Cleanup next due2026-10-29T16:53:22Z.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.3.2.2
+
+- Change record: 2026-10-28 | REASONBRAID-REPAIR-0938 | Keep native unresolved inner calls from settling the original outer turn
+- Behavior: Actual held TLS POST cancellation consumes original source/guest/
+  QEMU/TLS while recording original inner and outer Unknown. Same original
+  uncertain owner can prepare a trusted local-stop known intent, but canonical
+  terminal refuses unresolved calls. Two metadata-only attempts preserve first
+  evidence/time/history/frozen clock, no terminal/event/local settlement; full
+  original reservation remains through finisher drop. No synthetic late fact.
+- Limits: Selected calibrated macOS/native assets/installed runtime and owned
+  synthetic TLS fixture only; no real model/provider, hostile-tree/hard bound,
+  central/restart/broad/full local/API/remote or opt-in. This qualifies original
+  per-call/outer composition, not generic agent-goal validation. Existing R0911/
+  R0915 own earlier coupled cancellation/pending-fault qualification; no new
+  injected OS failure or provider billing receipt is claimed here.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — Known/late-known native R0937 resolves actual inner
+  Completed and independently verified host fixture goal. Actual canceled inner
+  Unknown must remain a separate native negative, never a known-failure report
+  or reduced charge from a clean guest exit. Reuse exact held-POST/native owners.
+- [x] **ROOT CAUSE** — Read canonical measured::totals and terminal gate: Dispatch/
+  OutcomeUnknown give calls=None; known terminal refuses host calls unresolved.
+  python3 -B scripts/project_env.py cargo test -p reasonbraid-node --test
+  worker_delivery -- --exact
+  guest_native::outer::bound_native_outer_unknown_inner_refuses_known_terminal
+  --ignored --nocapture rc=0/native-1. The two observed actual errors contain
+  host calls remain unresolved, not inferred from lifecycle/console data.
+- [x] **FIX** — New selected native arm reuses original post-cancel branch, holding
+  its actual uncertain root owner through all source/VM/TLS assertions. Move that
+  owner into the existing finisher once; retry only the same metadata intent.
+  Assert independent measured calls/tokens stay null and candidate charges use
+  original parent maxima. Data-only accounting authorizes no local release.
+  No production API/wire/clock or normal native mode behavior changes.
+- [x] **ADDRESSED** — Same selected command rc=0/native-1,4.57s after38.18s compile
+  (one parent control/one actual native arm). Exact held POST precedes borrowed
+  original uncertainty; source reaped before response hold release; actual source
+  fact Dispatch→Unknown. Original guest reaped and observed original QEMU absent,
+  owned TLS handler/thread consumed, response hold released/not timed out, one
+  exact canonical TLS1.3 POST with expected credentials/body, no terminal/event.
+- [x] **NO REGRESSION** — Native rc=0 also proves after actual cleanup: original
+  first reason/evidence/time/history unchanged through repeat uncertainty and two
+  known-terminal refusals; frozen finisher seconds unchanged, no receipt/local
+  settled flag, full reservation after each try and owner drop. Measured call/
+  input/output=None, candidate charges equal original parent maxima; no synthetic
+  Completed/usage insert or replayed provider work. Full logs/native command/rc at
+  target/native_outer_unresolved_2026-10-28/native-1/. cargo fmt --all and git diff
+  --check rc=0. R0937 known paths unchanged; no broad/native matrix/full CI rerun.
+- [x] **LOCKSTEP** — Close native outer3.2 and original stopped-fact/controller
+  parents3.5.3/3.5 only. Other parents retain successful-serial and original pipe
+  qualification leaves; next reply-pipe3.2 under execution4.3, before serial
+  success integration. Book/current canonical statuses distinguish actual
+  known/late/unknown host fixture proof from unqualified generic agent goals,
+  real providers and full/remote gates. MEMORY/index/live status align; derive/
+  build book and normal per-leaf commit, empty/untracked brief and clean before
+  next. No README/schema/SDK/macro/policy/opt-in change, no push/submodule/other-
+  repo write. Daily cleanup next due2026-10-29T16:53:22Z.

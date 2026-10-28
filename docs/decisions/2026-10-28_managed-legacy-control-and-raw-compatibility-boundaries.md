@@ -64,7 +64,8 @@ readers/mains, with focused checks. R0936 completes selected supported-profile
 raw6.4 qualification, following independent managed migration/proof. Actual raw
 Node measurements and all three retained raw mains complement the consumer
 controls. No Rust import claim is inferred from Python or managed-only proof.
-Legacy6 closes in this scope; outer/broad/full and opt-in remain pending.
+Legacy6 closes in this scope; R0937–R0938 add selected original outer fixture
+proof. Successful serial integration, broad/full and opt-in remain pending.
 
 R0929 now measures actual public raw Node imports and exec survival after
 original control/sender cleanup, independently of Python. Direct Python read
@@ -82,8 +83,9 @@ Commands, actual native counts/receipts and limits live once in
 atomic Node/clock repair6.2.2 are implemented with focused controls; selected
 native6.3 has focused supported-profile proof under R0928; raw safety6.4
 (measurement4.1, compatible repair/decision4.2, qualification4.3) closes under
-R0936 on the selected supported profile. Original outer proof
-and actual central/broad/full CI/API/remote qualification retain separate owners.
+R0936 on the selected supported profile. R0937–R0938 add original outer fixture
+proof; successful serial integration and actual central/broad/full CI/API/remote
+qualification retain separate owners.
 
 R0931's fixed helper/codec and R0933's Rust attempt are selected in the original
 Node raw controller by R0934. Focused actual raw API/known-file/exec/peer-exit
@@ -95,6 +97,7 @@ cleanup. Current four-consumer actual rights/exec checks pass; old unsafe byte
 probes are isolated kernel baselines only. R0936 adds unchanged raw fixture/
 guest/broker CLI preparation/EOF and preparation/active-rights refusal with real
 native inputs and exact child cleanup, plus the original public raw API collection.
-Native legacy/raw qualification closes in this supported scope; original outer,
-central/broad/full and opt-in remain pending. Standalone CLI data constructors
+Native legacy/raw qualification closes in this supported scope; R0937–R0938
+add selected outer fixture proof. Successful serial integration, central/broad/
+full and opt-in remain pending. Standalone CLI data constructors
 and test-driver exits supply no managed origin, work or refund authority.

@@ -234,3 +234,79 @@ async fn bound_native_outer_known_and_late_resolution() {
         Ok(_) => panic!("fixed original outer proof arm required"),
     }
 }
+
+pub(super) async fn refuse_unresolved(
+    uncertain: UncertainHostTurn,
+    node: &Node,
+    local: &LocalBudget,
+    reservation: &BudgetDimensions,
+    scope: &str,
+    attempt: &str,
+) {
+    let first = node.journal().attempt_summary(attempt).await.unwrap();
+    assert_eq!(first.status, "outcome_unknown");
+    let history = node.journal().attempt_history(attempt).await.unwrap();
+    let mut finishing = uncertain
+        .prepare_resolution(HostTurnOutcome::FailedKnown {
+            reason: "trusted host deliberately stopped its local fixture goal".into(),
+        })
+        .unwrap();
+    let seconds = finishing.whole_turn_seconds();
+    for _ in 0..2 {
+        let error = finishing.finish().await.unwrap_err();
+        assert!(error.to_string().contains("host calls remain unresolved"));
+        assert!(!finishing.locally_settled() && finishing.receipt().is_none());
+        assert_eq!(finishing.whole_turn_seconds(), seconds);
+        assert_eq!(local.consumed().await, *reservation);
+        assert!(node
+            .journal()
+            .host_turn_finalization(scope)
+            .await
+            .unwrap()
+            .is_none());
+        assert!(node.journal().pending_events().await.unwrap().is_empty());
+        let after = node.journal().attempt_summary(attempt).await.unwrap();
+        assert_eq!(after.status, first.status);
+        assert_eq!(after.evidence, first.evidence);
+        assert_eq!(after.updated_at, first.updated_at);
+        assert_eq!(
+            node.journal().attempt_history(attempt).await.unwrap(),
+            history
+        );
+        let data = node
+            .journal()
+            .host_turn_accounting(scope, seconds)
+            .await
+            .unwrap();
+        assert_eq!(data.measured().calls, None);
+        assert_eq!(data.measured().input_tokens, None);
+        assert_eq!(data.measured().output_tokens, None);
+        assert_eq!(data.charge().calls, reservation.calls);
+        assert_eq!(data.charge().input_tokens, reservation.input_tokens);
+        assert_eq!(data.charge().output_tokens, reservation.output_tokens);
+    }
+    drop(finishing);
+    assert_eq!(local.consumed().await, *reservation);
+    assert!(node
+        .journal()
+        .host_turn_finalization(scope)
+        .await
+        .unwrap()
+        .is_none());
+    println!("native actual held POST/inner Unknown after exact source/guest/QEMU/TLS cleanup: same original known-failure finisher twice refuses unresolved calls, first evidence/time/history and full Root retained through drop; no synthetic late usage or terminal");
+}
+
+#[tokio::test]
+#[ignore = "actual held-POST cancellation and original unresolved inner call prevent outer settlement after native cleanup"]
+async fn bound_native_outer_unknown_inner_refuses_known_terminal() {
+    match std::env::var("REASONBRAID_SOURCE_CLOCK_CHILD").as_deref() {
+        Ok("outer-unresolved") => native_exchange(Some("outer-unresolved")).await,
+        Err(_) => native_clock_arm(
+            "outer::bound_native_outer_unknown_inner_refuses_known_terminal",
+            "outer-unresolved",
+            false,
+            ClockChild::Guest,
+        ),
+        Ok(_) => panic!("fixed original unresolved outer arm required"),
+    }
+}

@@ -1,4 +1,4 @@
-"""Unselected fixed raw-read launcher; data/cleanup custody, no call authority.
+"""Fixed raw-read launcher; data/cleanup custody, no call authority.
 
 Each borrow has one exclusive read owner. A pending exception retains that
 owner and every still-held resource; callers must consume it before releasing
@@ -25,15 +25,24 @@ from harness_runtime_profile import metadata_stamp
 SCRIPT = 'harness_raw_read_helper.py'
 
 
+class RawReadCancelled(store.Refused):
+    """Original caller cancellation, not a helper cleanup receipt."""
+
+
+class RawReadExpired(store.Refused):
+    """Original caller cut expired, not a renewed helper work lifetime."""
+
+
 def _admitted(deadline, cancel):
-    if (type(deadline) not in (int, float) or not math.isfinite(deadline)
-            or time.monotonic() >= deadline):
-        raise store.Refused('original raw read deadline expired or invalid')
+    if type(deadline) not in (int, float) or not math.isfinite(deadline):
+        raise store.Refused('original raw read deadline invalid')
+    if time.monotonic() >= deadline:
+        raise RawReadExpired('original raw read deadline expired')
     if cancel is not None:
         if not callable(getattr(cancel, 'is_set', None)):
             raise store.Refused('raw read cancellation signal required')
         if cancel.is_set():
-            raise store.Refused('original raw read cancelled')
+            raise RawReadCancelled('original raw read cancelled')
 
 
 def _raise_errors(errors):

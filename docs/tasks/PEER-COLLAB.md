@@ -24564,7 +24564,7 @@ silently promoted.
                         required. Detailed contract/foundation work4.2 precedes
                         routing, no production repair in this measurement leaf.
                     - ID: `PEER-COLLAB.4.3.2.2.2.4.4.6.4.2`
-                      Status: `active`
+                      Status: `done`
                       Goal: implement bounded compatible raw safety repair from
                         4.1 or prepare concrete supported-host refusal/retirement
                         decision if compatibility cannot be made safe. No silent
@@ -24731,7 +24731,7 @@ silently promoted.
                             reader fallback. Native peer-exit cleanup first
                             causes remain visible through explicit recovery.
                       - ID: `PEER-COLLAB.4.3.2.2.2.4.4.6.4.2.4`
-                        Status: `pending`
+                        Status: `done`
                         Goal: route old fixed raw Python mains/shared consumers
                           through original safe isolation custody before threads/
                           runtime, preserving raw CLI/frame/cursor and original
@@ -24755,6 +24755,42 @@ silently promoted.
                           typed pipe paths stay direct. Old recv/os.read probes
                           become explicitly isolated test-only kernel baselines
                           when their production reader association changes.
+                        Activation: clean28b55989/R0934; R0935 owns atomic
+                          shared Python preparation/ParentWatch/GuestNoticeParent
+                          and old raw mains integration through R0932 borrow/
+                          pending owner. Scope includes exact raw-safe reader
+                          wrapper with typed pipes still direct; idle readiness
+                          polls before helper start; all native raw receives
+                          removed from these parents, original fixture clock
+                          before offer; queued peer-exit local validation;
+                          watcher borrow before thread/after confirmed join,
+                          retained actual initial/read/start/join/cleanup causes.
+                          Read affected flows, receiver guards and actual raw
+                          baseline tests; direct recv/os.read diagnostics must
+                          become explicit isolated test-only kernel baselines.
+                          Small actual data/rights/EOF/clock/join/pending controls
+                          plus mandatory fresh affected Python banks; no full CI
+                          or broader native4.3 before feature completion.
+                        Hook failure ownership: commit-1 rc=1; all other fresh
+                          affected banks pass, exchange11 reports four errors,
+                          including peer EOF timeouts after exchange failure.
+                          GuestCallExchange error path closes original socket
+                          without joining/releasing new independent read borrow.
+                          Own affected exchange stop/EOF regression here: cancel,
+                          join/consume retained reader/helper, then finish channel
+                          while retaining initial and cleanup causes. No next-leaf
+                          pivot or broad gate; exchange-1 focused11 rc=0 after
+                          repair, normal fresh final hooks still required.
+                        Focused progress: initial-1 guest6/managed4/attempt9
+                          pass; reader-1 core5 pass; native-1 isolated kernel2
+                          baseline and current four-consumer rights/exec guard
+                          pass (no production association for unsafe baselines).
+                          flows-1 fixture17/guest-notice12/broker6 pass. Final
+                          reader-final-2 adds actual pending-helper/two labeled
+                          interruptions: real cleanup succeeds, then misplaced
+                          old test tail causes NameError. Restore tail to its
+                          original test; reader-final-3 current core6 rc=0. Evidence under
+                          target/python_raw_reader_isolation_2026-10-28/.
                     - ID: `PEER-COLLAB.4.3.2.2.2.4.4.6.4.3`
                       Status: `pending`
                       Goal: qualify selected original raw positive/unexpected
@@ -25715,7 +25751,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.6.4.2.4` | `pending` | Atomically migrate shared Python raw readers/watchers/mains with original borrow/cut/pending ownership |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.6.4.3` | `pending` | Qualify repaired original raw APIs and all three old raw mains, caller/child/turn custody, full holds and cleanup causes |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -29811,3 +29847,80 @@ silently promoted.
   macro/README/schema or opt-in change. Derive/build book, normal commit, empty/
   untracked brief and clean tree before next leaf; no push/submodule/other-repo
   write. Daily cleanup completed under CLEANUP-0002; next due2026-10-29T16:53:22Z.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.4.6.4.2.4
+
+- Change record: 2026-10-28 | REASONBRAID-REPAIR-0935 | Isolate shared Python raw reads with joined original custody
+- Behavior: Shared preparation, ParentWatch, GuestNoticeParent and all three old
+  raw mains select fixed isolated attempts. ControlReader owns a noninheritable
+  raw borrow before thread start, joins once before helper/borrow release and
+  retains actual initial/read/start/join/cleanup causes and pending ownership.
+  Typed managed pipes stay direct. Safe readiness polling creates no idle helper;
+  exact extents preserve next bytes and queued full-peer-exit input. Fixture origin
+  precedes first offer read; watchers snapshot original eligibility/frame cut
+  before helper startup. Fixed mains retain pending owners through cleanup-only
+  recovery, with no replay, guessed FD adoption or cleanup receipt from labels.
+- Limits: Implemented with focused selected Darwin/installed-Python checks, not
+  whole original raw worker/call/turn qualification, real protected VM/provider,
+  outer known/unknown/refund, all-host/full CI/API/remote or opt-in. Some protected
+  session/runtime seams in existing banks are synthetic. Start/join/cleanup faults
+  are labeled injections around actual threads/helpers, not native EINTR claims.
+  Unknown start/lost wait/ambiguous close remains pending; no hard cleanup bound.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — R0929 measured unsafe original Python production
+  reader association separately from Node. R0935 replaces all current shared raw
+  receive sites, rather than substituting read for recv. Found ParentWatch accepted
+  nonfinite/unbounded original deadlines; it now refuses bool/NaN/inf/past/>30s
+  before thread start, with a focused control. Own this small directly affected
+  guard defect here. Unsafe primitive probes now explicitly isolated test-only
+  kernel baselines; historical production-association evidence remains historical.
+- [x] **ROOT CAUSE** — python3 -B scripts/project_env.py python3 -B -m unittest
+  discover -s scripts/tests -p test_harness_data_control_native.py -v rc=0,
+  native-1 kernel2: both unsafe primitives import/inherit/exec1 on this host.
+  Direct read is no syscall-only repair; isolate receipt outside concurrent
+  parents and own helper consumption before forwarding bytes. This final probe
+  is explicitly test-only; R0929 owns the historical production association.
+  commit-1 normal hook rc=1: exchange11/four EOF timeouts because its failure
+  path closed the original socket while the independent reader borrow remained.
+  Read full retained native output, repair affected exchange stop to cancel/join/
+  consume reader before channel finish, preserving original call/input custody.
+- [x] **FIX** — Original raw borrow/thread/helper owners retained on failure;
+  typed cancel/expiry distinguished from additional native failures. No parent
+  raw receive/peek/global FD census. Source and broker preparation preserve actual
+  causes, and simultaneous flow/cleanup errors remain grouped. Raw CLI/stdio/wire
+  and original caller cuts stay unchanged. Exact local anonymous shape allows
+  queued input after peer exit without live peer-name authentication.
+- [x] **ADDRESSED** — python3 -B scripts/project_env.py python3 -B -m unittest
+  discover -s scripts/tests -p test_harness_control_readers_native.py -v rc=0.
+  Fresh evidence target/python_raw_reader_isolation_2026-10-28/:
+  initial-1 guest6/managed4/attempt9 each rc=0; reader-1 core5 rc=0; native-1
+  current production bank rc=0 (four actual isolated consumers: preparation,
+  source-unarmed/source-framed ParentWatch, guest-unarmed GuestNoticeParent).
+  Each actual SCM_RIGHTS refusal has status2, no frame/data, parent imports0,
+  ordinary exec survivors0, joined reader and unchanged original pins/flags/limit.
+  Canary exec calibration0→1→0. Snapshot only quiescent before/after owned readers,
+  no live concurrent-parent inventory/drain. Separate kernel2 bank rc=0, actual
+  recv/read each import/inherit/exec1, production_reader_association=false.
+- [x] **NO REGRESSION** — flows-1 fixture17/guest-notice12/broker6 each rc=0.
+  Final core6 reader-final-3 rc=0 (5.837s): exact DATA/NEXT after full peer exit,
+  original fixture pre-read origin, observed-unarmed/late-arm refusal, actual
+  5.1s idle wait without helper then one helper, invalid cuts, labeled failed
+  start/join recovery and actual pending helper across two labeled interruptions.
+  Same actual Child survives thread join; later cleanup consumes it without
+  rejoining; both first/retry causes remain, no available frame. reader-final-2
+  rc=1 was NameError from misplaced pre-existing test tail after real helper
+  cleanup; restore tail to original join test, final six pass. exchange-1 final
+  focused bank11 rc=0 (2.748s) after exchange reader-join/finish repair; strengthen
+  its four failure cases with confirmed reader/thread closure before outer input
+  release, final staged assertions run by normal fresh hook. Full logs/native
+  statuses retained; no broad verification campaign or Rust recheck of unchanged
+  inputs. Normal fresh affected hook banks remain mandatory.
+- [x] **LOCKSTEP** — Close Python2.4 and implementation parent4.2 only. Next
+  original raw/native4.3 retains P1 until actual raw APIs/mains/call/turn/cleanup
+  qualification. Correct book usage/process/cut/pending claims and current
+  canonical status; preserve historical R0929 mechanism evidence and separate
+  outer/central/broad/full local/API/remote owners. MEMORY/index align. No README,
+  schema, macro, opt-in or external policy change; no push/submodule/other-repo
+  write. Derive/build book and normal per-leaf commit, clear brief and verify
+  clean before next leaf. Daily cleanup next due2026-10-29T16:53:22Z.

@@ -438,8 +438,11 @@ class FixtureBootstrapControls(unittest.TestCase):
                 self.assertTrue(watcher.cancel.wait(1))
                 self.assertEqual(watcher.reason, 'parent_channel_error')
             finally:
-                watcher.close()
+                with self.assertRaisesRegex(RuntimeError, 'synthetic watcher unavailable'):
+                    watcher.close()
             self.assertFalse(watcher._thread.is_alive())
+            self.assertTrue(watcher.reader_closed)
+            self.assertIsInstance(watcher.errors[0], RuntimeError)
 
     def test_actual_fixed_CLI_refuses_pipe_stdin_or_missing_isolation_before_preparation(self):
         script = Path(worker.__file__).resolve()

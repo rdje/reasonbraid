@@ -9,6 +9,7 @@ from harness_guest_broker_inputs import GuestBrokerInputs
 from harness_guest_notice_parent import GuestNoticeParent
 from harness_guest_input_sender import GuestInputSender
 from harness_guest_reply_pipe import GuestReplyReader
+from harness_control_reader import finish_flow
 import harness_private_store as store
 
 
@@ -141,7 +142,7 @@ class GuestCallExchange:
                 object.__setattr__(self, '_error', error)
                 failures = [error]
                 actions = [lambda:self._parent._cancel('exchange_failed'),
-                           self._parent.channel.close]
+                           lambda:finish_flow(self._parent, self._parent.channel, None)]
                 if self._source is not None:
                     actions.insert(0,self._source.close)
                 for action in actions:

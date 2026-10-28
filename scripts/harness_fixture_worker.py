@@ -15,9 +15,9 @@ from harness_inference_broker import strict_json
 import harness_private_store as store
 from harness_runtime_profile import relative_path
 from harness_worker_control import (FixtureWorkerControl, IDENTIFIER, MAX_FRAME_BYTES,
-                                    prepare_channel, validate_dispatch, channel_started,
-                                    finish_channel)
+                                    prepare_channel, validate_dispatch, channel_started)
 from harness_worker_parent import ParentWatch
+from harness_control_reader import ControlReader, ReaderCleanupPending, finish_flow, finish_before_exit
 from harness_worker_completion import WorkerCompletion
 from harness_worker_session import FixtureWorkerSession
 
@@ -59,24 +59,34 @@ def parse_offer(data):
 
 
 def _read(channel, count, deadline):
-    data = bytearray()
-    with selectors.DefaultSelector() as selector:
-        selector.register(channel, selectors.EVENT_READ)
-        while len(data) < count:
-            remaining = deadline - time.monotonic()
-            if remaining <= 0:
-                raise store.Refused('private prepare deadline')
-            if not selector.select(min(remaining, 0.05)):
-                continue
-            try:
-                chunk = channel.recv(count - len(data))
-            except BlockingIOError:
-                continue
-            if not chunk:
-                raise store.Refused('private prepare channel closed')
-            data.extend(chunk)
-    if time.monotonic() >= deadline:
-        raise store.Refused('private prepare deadline')
+    reader = ControlReader(channel)
+    try:
+        data = bytearray()
+        with selectors.DefaultSelector() as selector:
+            selector.register(reader.fileno(), selectors.EVENT_READ)
+            while len(data) < count:
+                remaining = deadline-time.monotonic()
+                if remaining <= 0:
+                    raise store.Refused('private prepare deadline')
+                if not selector.select(min(remaining, .05)):
+                    continue
+                try:
+                    chunk = reader.receive(count-len(data), count-len(data), deadline=deadline)
+                except BlockingIOError:
+                    continue
+                if not chunk:
+                    raise store.Refused('private prepare channel closed')
+                data.extend(chunk)
+        if time.monotonic() >= deadline:
+            raise store.Refused('private prepare deadline')
+    except BaseException as initial:
+        reader.remember(initial)
+        try:
+            reader.close()
+        except ReaderCleanupPending:
+            raise reader.pending from initial
+        raise
+    reader.close()
     return bytes(data)
 
 
@@ -95,13 +105,13 @@ def run_worker(channel):
     """Existing fixed fixture flow; transfer channel and join its sole reader."""
     delegated = False
     try:
-        offer = read_offer(channel, deadline=channel_started(channel)+5)
         started = channel_started(channel)
+        offer = read_offer(channel, deadline=started+5)
         delegated = True
         return _run_prepared_worker(channel, offer, started=started)
     finally:
         if not delegated:
-            finish_channel(channel)
+            finish_flow(None, channel, sys.exception())
 
 
 def _run_prepared_worker(channel, offer, *, started, input_capsule=None, call_offer=None,
@@ -188,9 +198,7 @@ def _run_prepared_worker(channel, offer, *, started, input_capsule=None, call_of
     finally:
         # This flow owns the channel. End its sole original reader before
         # draining typed read custody; an unconfirmed join cannot close it.
-        if watcher is not None:
-            watcher.close()
-        finish_channel(channel)
+        finish_flow(watcher, channel, sys.exception())
 
 
 def main():
@@ -204,7 +212,8 @@ def main():
             return 0  # lifecycle only, no Node usage/unused/refund/completion receipt
         print('fixed fixture preparation stopped before dispatch', file=sys.stderr)
         return 1
-    except Exception:
+    except Exception as error:
+        finish_before_exit(error)
         print('fixed private fixture preparation refused', file=sys.stderr)
         return 1
 

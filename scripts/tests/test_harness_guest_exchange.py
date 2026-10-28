@@ -136,6 +136,8 @@ class GuestExchangeControls(unittest.TestCase):
                     self.assertFalse(owner.call._closed)
                     self.assertIsNone(parent._call)
                     self.assertEqual(peer.recv(1), b'')
+                    self.assertTrue(parent.reader_closed)
+                    self.assertFalse(parent._thread.is_alive())
                     if source:
                         self.assertFalse(owner._source._attempted)
                         self.assertEqual(receiver.recvmsg(1, socket.CMSG_SPACE(64))[:2], (b'', []))
@@ -203,6 +205,8 @@ class GuestExchangeControls(unittest.TestCase):
                 metadata = json.loads(read(peer,int.from_bytes(read(peer,4),'big')))
                 self.assertEqual(metadata['scope_id'],inputs.offer.guest.scope_id)
                 self.assertEqual(peer.recv(1),b'')
+                self.assertTrue(parent.reader_closed)
+                self.assertFalse(parent._thread.is_alive())
                 for fd in descriptors:
                     self.assertGreater(os.fstat(fd).st_ino,0)
                 self.assertGreater(os.fstat(bridge.fileno()).st_ino,0)
@@ -362,6 +366,8 @@ class GuestExchangeControls(unittest.TestCase):
                 with self.assertRaises(store.Refused):
                     owner.run()
                 self.assertEqual(peer.recv(1),b'')
+                self.assertTrue(parent.reader_closed)
+                self.assertFalse(parent._thread.is_alive())
                 self.assertGreater(os.fstat(fd).st_ino,0)
                 self.assertFalse(owner.call._publication_attempted)
                 self.assertEqual(work.read_file('original.pem'),CERTIFICATE)

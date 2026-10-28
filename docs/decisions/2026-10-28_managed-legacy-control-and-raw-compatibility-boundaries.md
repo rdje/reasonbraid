@@ -58,8 +58,9 @@ frame constructors stay explicit data only. The same fixture probe has a valid
 positive POST/Completed and a late no-POST/Unknown refusal with exact cleanup;
 commands/native statuses and limits live only in R0927's owning leaf.
 
-Retained Python raw readers still have the measured native mechanism hazard;
-R0934 repairs the original Node receiver with scoped native proof. P1 owner
+Historical Python raw readers had the measured native mechanism hazard;
+R0934 repairs the original Node receiver and R0935 migrates shared Python raw
+readers/mains, with focused checks. P1 owner
 6.4 follows independent managed migration/proof: measure actual raw Node receiver
 behavior and resolve safe byte isolation/successor or explicit supported-host
 refusal/retirement with concrete compatibility review. Do not infer Rust imports
@@ -69,8 +70,7 @@ No qualified raw use or opt-in while required safety remains unresolved.
 R0929 now measures actual public raw Node imports and exec survival after
 original control/sender cleanup, independently of Python. Direct Python read
 also retains the mechanism. Compatible fixed byte isolation with original
-endpoint/cursor/child custody is selected for Node by R0934 and pending for
-Python; see
+endpoint/cursor/child custody is selected for Node by R0934 and Python by R0935; see
 `docs/decisions/2026-10-28_raw-native-byte-reads-require-isolation.md` and the
 owning4.2 implementation leaves before raw qualification4.3.
 
@@ -88,6 +88,9 @@ and actual central/broad/full CI/API/remote qualification retain separate owners
 R0931's fixed helper/codec and R0933's Rust attempt are selected in the original
 Node raw controller by R0934. Focused actual raw API/known-file/exec/peer-exit
 controls pass; explicit cleanup retains original call/pending-helper custody
-and first native causes. R0932's Python attempt still awaits atomic raw-reader/
-watcher/main routing2.4. Whole raw/native4.3, outer/central/broad/full qualification
+and first native causes. R0935 selects R0932's Python attempt atomically across
+shared preparation/watchers and old raw mains, with held borrows before threads,
+safe idle readiness polling, original pre-read/frame cuts and joined pending
+cleanup. Current four-consumer actual rights/exec checks pass; old unsafe byte
+probes are isolated kernel baselines only. Whole original raw/native4.3, outer/central/broad/full qualification
 and opt-in remain pending; managed-only or Node-only proof cannot close them.

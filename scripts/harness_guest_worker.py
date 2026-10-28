@@ -17,12 +17,13 @@ import time
 # peer input cannot select a module path. Source holding is entrypoint-only.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from harness_fixture_worker import _read
+from harness_control_reader import finish_flow, finish_before_exit
 from harness_guest_session import GuestSession
 from harness_inference_broker import strict_json
 import harness_private_store as store
 from harness_runtime_profile import _preparation_guard, relative_path
 from harness_worker_control import (IDENTIFIER, MAX_FRAME_BYTES, MAX_WAIT_SECONDS, prepare_channel,
-                                    write_channel_fd, channel_started, finish_channel)
+                                    write_channel_fd, channel_started)
 from harness_worker_parent import ParentWatch
 
 FIELDS = frozenset({'protocol', 'kind', 'scope_id', 'runtime_profile', 'artifacts',
@@ -69,9 +70,9 @@ def parse_offer(data):
 def read_offer(channel, *, deadline):
     """Borrow one channel, read one bounded frame, retain the original cut.
 
-    The caller closes the channel on every refusal and gives any subsequent
-    bytes to its sole lifecycle reader. This function never owns a process or
-    treats the offered lifetime as a renewed admission or spending allowance.
+    The caller retains the channel and any pending isolated-read cleanup.
+    Subsequent bytes belong to its sole lifecycle reader. No helper lifecycle
+    renews admission, offered work time or spending allowance.
     """
     try:
         if (type(deadline) not in (int, float) or not math.isfinite(deadline)
@@ -85,8 +86,8 @@ def read_offer(channel, *, deadline):
         if time.monotonic() >= deadline:
             raise store.Refused('private guest prepare deadline')
         return offer
-    except (store.Refused, OSError, TypeError, ValueError, OverflowError):
-        raise store.Refused('private guest prepare channel refused') from None
+    except (store.Refused, OSError, TypeError, ValueError, OverflowError) as error:
+        raise store.Refused('private guest prepare channel refused') from error
 
 
 def _prepared_current(session, watcher, deadline):
@@ -150,17 +151,7 @@ def run_preparation(channel):
                 session.check()
             return 'deadline'
     finally:
-        # An uncertain reader join retains its borrowed read end. The fixed
-        # process remains the owner; never close/reuse that FD underneath it.
-        cause = sys.exception()
-        try:
-            if watcher is not None:
-                watcher.close()
-            finish_channel(channel)
-        except BaseException as cleanup:
-            if cause is not None:
-                raise BaseExceptionGroup('guest preparation and cleanup failed', [cause, cleanup]) from None
-            raise
+        finish_flow(watcher, channel, sys.exception())
 
 
 def main():
@@ -174,7 +165,8 @@ def main():
             return 0  # consumed preparation lifecycle only, no usage/task receipt
         print('fixed guest preparation stopped before execution', file=sys.stderr)
         return 1
-    except Exception:
+    except Exception as error:
+        finish_before_exit(error)
         print('fixed private guest preparation refused', file=sys.stderr)
         return 1
 

@@ -7,11 +7,11 @@ answers:
 # Original raw isolated-read contract
 
 Owner: PEER-COLLAB.4.3.2.2.2.4.4.6.4.2.1; REASONBRAID-REPAIR-0930.
-Status: R0934 selects fixed isolation in the original raw Node controller with
-focused native safety controls. R0931 helper/codec and R0933 Rust attempt are
-used there; R0932 Python attempt remains unselected until atomic Python2.4.
-Python raw readers still have P1 defect; whole raw/native4.3, outer and broader
-qualification remain pending before opt-in.
+Status: R0934 selects fixed isolation in the original raw Node controller;
+R0935 selects the R0932 attempt in shared Python preparation/watchers and all
+three old raw mains. Focused native Node and current Python consumer controls
+pass. Whole original raw/native4.3, outer and broader qualification remain
+pending before opt-in; implementation does not close P1 owner6.4.
 
 ## Compatibility and scope
 
@@ -163,7 +163,7 @@ import ownership. The private statuses distinguish data, partial EOF, refusal,
 error and explicitly incomplete failure evidence. Incomplete encoding contains
 no data and is never a complete error/cleanup claim. The parent must still parse
 the exact bounded frame, consume its actual child and apply its original cut;
-R0934 selects the original Node parent; Python routing remains pending.
+R0934 selects the original Node parent; R0935 selects shared Python routing.
 
 The helper's fixed FD cap is128 (or the lower inherited hard limit), with an
 inspection reserve required. The private failure codec allows320 distinct
@@ -245,5 +245,31 @@ remains process-free and the worker FD transfers once with unchanged wire data.
 the same controller/call on pending failure. Readiness cannot replay. Native
 NotConnected failures remain visible through explicit recovery, separately from
 actual helper/sender consumption and unchanged full root holds. Standard Drop
-is not a cleanup or spending receipt. Original Python raw migration and overall
-native/outer/full gates remain required; the current Node pass is not opt-in.
+is not a cleanup or spending receipt. Overall original raw/native, outer and
+full gates remain required; the current Node pass is not opt-in.
+
+## Shared Python reader integration
+
+R0935's `ControlReader` selects the original raw borrow before a watcher thread
+starts; exact typed directional pipes retain direct I/O. Preparation and both
+watchers poll readiness without receiving or peeking before starting a bounded
+helper. Idle time can exceed the private helper guard under the original cut.
+The fixture captures its origin before its first offer read. Anonymous local
+stream validation allows queued data after full peer exit, without treating
+shape or a live peer name as authentication.
+
+Watchers capture the eligible original slot and first-ready frame cut before
+helper startup, so later arming cannot legitimize queued unarmed input. Native
+read/start/join/cleanup failures remain actual retained causes, separate from
+typed expected cancellation/expiry. The reader joins once before consuming any
+pending helper and releasing its borrow. Failed join/helper cleanup returns an
+explicit owner; fixed mains retain it through cleanup-only recovery. Lost wait,
+unknown start and ambiguous close cannot become a successful read or receipt.
+No hard cleanup time or hostile-tree guarantee follows.
+
+Current four-consumer actual rights/exec checks show refusal without imports or
+exec survivors in the parent. Separate old recv/read probes are now explicitly
+isolated test-only kernel baselines, with no current production association.
+Original raw mains/call/turn qualification remains4.3; these focused consumers
+do not establish outer results, refunds, Linux/full CI or opt-in. Evidence and
+labeled fault limits live once in R0935's task record.

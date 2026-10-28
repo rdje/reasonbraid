@@ -35,8 +35,7 @@ def is_control_channel(channel):
 
 def _anonymous_socket(channel):
     if (type(channel) is not socket.socket or channel.family != socket.AF_UNIX
-            or channel.type != socket.SOCK_STREAM or channel.getsockname() not in ('', b'')
-            or channel.getpeername() not in ('', b'')):
+            or channel.type != socket.SOCK_STREAM or channel.getsockname() not in ('', b'')):
         raise store.Refused('bound anonymous worker control required')
 
 
@@ -73,7 +72,7 @@ def write_channel_fd(channel):
 def channel_started(channel):
     """Keep typed startup waiting inside its original local lifetime."""
     if type(channel) is socket.socket:
-        return time.monotonic()  # Existing legacy entry origin is unchanged.
+        return time.monotonic()  # The original raw flow captures this before its first read.
     if not _pipe_control(channel):
         raise store.Refused('original control clock owner required')
     return channel.startup_started

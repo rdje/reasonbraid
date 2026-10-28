@@ -18,8 +18,8 @@ did not make the raw receive safe. These are actual historical Rust/API observat
 longer inference from Python. They establish neither a real worker origin nor
 permission to Dispatch, spend, settle or refund.
 
-The shared Python reader diagnostic also measures a direct read syscall under
-otherwise unchanged preparation and parent-reader flows. It retains the same
+The historical shared Python reader diagnostic also measured a direct read
+syscall under otherwise unchanged preparation and parent-reader flows. It retained the same
 native import/inheritance mechanism as recv. A read-versus-recv substitution is
 not a compatible safety repair. This conclusion is scoped to the measured host;
 no Linux, all-version or general OS claim follows.
@@ -44,8 +44,8 @@ and uncertain wait/read custody retained. Internal process/lifecycle changes
 must be documented accurately; no data label becomes Node authority.
 
 Detailed protocol/custody review and coherent implementation owners are under
-4.2.1–4.2.4 before raw qualification4.3. This record selects the direction, not
-an implemented or fully verified relay. Original managed pipes and native faults
+4.2.1–4.2.4 before raw qualification4.3. The current implementation status is
+below; this direction alone supplies no qualification. Original managed pipes and native faults
 remain separately qualified by R0927–R0928. No qualified raw use or trusted
 opt-in follows while this P1 remains open.
 
@@ -70,5 +70,9 @@ rights refusal, zero Node imports/ordinary exec survivors and original conservat
 call custody pass on the selected host. The Node probe now asserts that repaired
 behavior; the R0929 logs remain historical evidence of its old defect. Native
 NotConnected first causes remain visible, never normalized as a cleanup receipt.
-Python raw readers remain unsafe until atomic2.4, and whole raw/native4.3 and
-outer/full qualification remain pending. No whole-legacy or opt-in claim follows.
+R0935 selects the borrowed attempt in shared Python preparation/watchers and
+old raw mains. Focused actual current-consumer rights/exec checks refuse without
+parent imports or survivors; exact bytes, original cuts and joined pending
+custody have focused controls. Old recv/read probes are now isolated test-only
+kernel baselines, with no current-reader association. Whole original raw/native4.3
+and outer/full qualification remain pending. No whole-legacy or opt-in claim follows.

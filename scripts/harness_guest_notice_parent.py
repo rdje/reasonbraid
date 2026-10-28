@@ -5,6 +5,7 @@ import threading
 import time
 from types import MethodType
 
+from harness_control_reader import ControlReader, only_expected
 from harness_guest_broker_call import GuestBrokerCall
 from harness_guest_broker_inputs import GuestBrokerInputs
 from harness_guest_execution_grant import parse_execution_grant
@@ -38,8 +39,8 @@ class GuestNoticeParent:
         self._execution_available = threading.Event()
         self._taken = False
         self._reason = None
-        self._thread = threading.Thread(target=self._watch, name='reasonbraid-guest-parent')
-        self._thread.start()
+        self._reader = ControlReader(channel)
+        self._thread = self._reader.start(self._watch, name='reasonbraid-guest-parent', stop=self._stop)
 
     @property
     def channel(self):
@@ -155,7 +156,7 @@ class GuestNoticeParent:
         size, frame_cut = None, None
         try:
             with selectors.DefaultSelector() as selector:
-                selector.register(self.channel, selectors.EVENT_READ)
+                selector.register(self._reader.fileno(), selectors.EVENT_READ)
                 while not self._stop.is_set() and not self.cancel.is_set():
                     now = time.monotonic()
                     if now >= self.deadline:
@@ -164,8 +165,18 @@ class GuestNoticeParent:
                         self._cancel('notice_frame_deadline'); return
                     if not selector.select(0.05):
                         continue
+                    # Snapshot the original eligible slot and its first-ready
+                    # cut before helper startup/receipt can race later arming.
+                    with self._lock:
+                        execution_owner = (self._execution_inputs if not self._execution_received else None)
+                        call_owner = self._call if execution_owner is None and self._notice is None else None
+                    if frame_cut is None:
+                        frame_cut = min(self.deadline, time.monotonic()+MAX_WAIT_SECONDS)
+                    minimum = (max(1, (4 if size is None else size+4)-len(buffer))
+                               if execution_owner is not None or call_owner is not None else 1)
                     try:
-                        data = self.channel.recv(MAX_FRAME_BYTES+5-len(buffer))
+                        data = self._reader.receive(minimum, MAX_FRAME_BYTES+5-len(buffer),
+                            deadline=frame_cut, stop=self._stop, cancel=self.cancel)
                     except BlockingIOError:
                         continue
                     if not data:
@@ -173,10 +184,10 @@ class GuestNoticeParent:
                     with self._lock:
                         execution = (self._execution_inputs is not None
                                      and not self._execution_received)
-                        if not execution and (self._call is None or self._notice is not None):
+                        if ((execution and self._execution_inputs is not execution_owner)
+                                or (not execution and (call_owner is None or self._call is not call_owner
+                                                      or self._notice is not None))):
                             self._cancel('unexpected_input'); return
-                        if frame_cut is None:
-                            frame_cut = min(self.deadline,time.monotonic()+MAX_WAIT_SECONDS)
                         buffer.extend(data)
                         if size is None and len(buffer) >= 4:
                             size = int.from_bytes(buffer[:4],'big')
@@ -203,14 +214,29 @@ class GuestNoticeParent:
                             self._cancel('call_notice')
                             self.available.set()
                             return  # terminal non-success; no implicit retry
-        except store.Refused:
-            self._cancel('invalid_notice')
-        except BaseException:
-            self._cancel('parent_channel_error')
+        except BaseException as error:
+            if only_expected(error, 'RawReadCancelled') and (self._stop.is_set() or self.cancel.is_set()):
+                return
+            if only_expected(error, 'RawReadExpired'):
+                self._cancel('deadline' if time.monotonic() >= self.deadline else 'notice_frame_deadline')
+                return
+            if type(error) is store.Refused and not any(prior is error for prior in self._reader.errors):
+                self._cancel('invalid_notice')
+                return
+            self._reader.remember(error)
+            self._cancel('invalid_notice' if isinstance(error, store.Refused) else 'parent_channel_error')
 
     def close(self):
-        self._stop.set()
-        self._thread.join()
+        self._reader.close()
+        self._reader.raise_errors()
+
+    @property
+    def reader_closed(self):
+        return self._reader.closed
+
+    @property
+    def errors(self):
+        return tuple(self._reader.errors)
 
     def __copy__(self):
         raise TypeError('guest parent cannot be copied')

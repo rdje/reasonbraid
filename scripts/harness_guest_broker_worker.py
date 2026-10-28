@@ -10,6 +10,7 @@ import time
 # The isolated fixed entrypoint admits only its own source directory.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from harness_fixture_worker import _read
+from harness_control_reader import finish_flow, finish_before_exit
 from harness_guest_broker import parse_offer
 from harness_guest_broker_inputs import GuestBrokerInputs
 from harness_guest_broker_execution import GuestBrokerExecution
@@ -17,7 +18,7 @@ from harness_guest_reply_pipe import GuestReplyReader
 import harness_private_store as store
 from harness_runtime_profile import _preparation_guard
 from harness_worker_control import (MAX_FRAME_BYTES, MAX_WAIT_SECONDS, prepare_channel,
-                                    write_channel_fd, channel_started, finish_channel)
+                                    write_channel_fd, channel_started)
 from harness_guest_notice_parent import GuestNoticeParent as ParentWatch
 
 
@@ -40,8 +41,8 @@ def read_offer(channel, *, deadline):
         if time.monotonic() >= deadline:
             raise store.Refused('broker prepare deadline')
         return payload, offer
-    except (store.Refused, OSError, TypeError, ValueError, OverflowError):
-        raise store.Refused('private broker prepare channel refused') from None
+    except (store.Refused, OSError, TypeError, ValueError, OverflowError) as error:
+        raise store.Refused('private broker prepare channel refused') from error
 
 
 def _announce(channel, prepared, deadline):
@@ -106,10 +107,8 @@ def run_preparation(channel, *, source_bridge=None, reply_reader=None):
                 prepared.check()
             return 'deadline'
     finally:
-        if watcher is not None:
-            watcher.close()
         try:
-            finish_channel(channel)
+            finish_flow(watcher, channel, sys.exception())
         finally:
             # Borrowed endpoint stays held until input/pending cleanup and
             # watcher join have finished. Caller owns its physical close.
@@ -169,10 +168,8 @@ def run_execution(channel, *, source_bridge, reply_reader):
         execution.publish_observation()
         return 'guest_execution_observed'  # lifecycle data, never goal/usage
     finally:
-        if watcher is not None:
-            watcher.close()
         try:
-            finish_channel(channel)
+            finish_flow(watcher, channel, sys.exception())
         finally:
             if type(source_bridge) is socket.socket:
                 for direction in (socket.SHUT_WR, socket.SHUT_RD):
@@ -193,7 +190,8 @@ def main():
             return 0  # preparation lifecycle only, no usage/task receipt
         print('fixed guest broker stopped before execution', file=sys.stderr)
         return 1
-    except Exception:
+    except Exception as error:
+        finish_before_exit(error)
         print('fixed private guest broker refused', file=sys.stderr)
         return 1
 

@@ -2207,7 +2207,8 @@ entrypoint are held and checked, and its private work is repository-local.
 Every successful read follows actual helper consumption and the caller's
 original cut. Managed controls continue direct pipe I/O. This change preserves
 the raw FD/frame API; readiness remains data rather than worker or cleanup
-authority. Python raw mains still await migration, as described below.
+authority. Shared Python raw preparation/watchers and old raw mains use the
+same fixed isolation boundary, with focused checks as described below.
 
 Readiness is a four-byte big-endian length followed by at most4096 bytes of
 strict JSON. For example, with the original scope and call identifiers:
@@ -5051,8 +5052,9 @@ known-file observation finds no Node import, no ordinary exec survivor and no
 retained canary handle after original control/sender cleanup. The original call
 and full parent hold remain, with no Dispatch, call fact, outgoing event or
 terminal result. This is focused supported-profile receiver safety, not whole
-legacy, outer result, all-host or opt-in qualification. Python raw mains and
-shared readers still have the measured P1 defect until their atomic migration.
+legacy, outer result, all-host or opt-in qualification. R0935 now routes shared
+Python raw preparation/watchers and all three old raw mains through isolation;
+original raw/native qualification remains pending under P1 owner6.4.
 
 Pair creation stays process-free. A raw Node read launches one fixed local
 Python helper for its bounded extent. Each helper borrows the actual original
@@ -5087,7 +5089,7 @@ causes remain visible through explicit recovery; they are separate from actual
 helper/sender consumption. Standard Rust descriptor release and Drop provide
 no native close-status or cleanup receipt.
 
-The unselected Python launcher also owns an independent noninheritable reader
+The selected Python launcher also owns an independent noninheritable reader
 borrow, fixed resources and pending first causes. Its controls show that a reader
 survives writer-socket close, external cleanup refuses while the reader runs,
 and mode restoration follows actual helper consumption. Its actual lost-wait
@@ -5096,9 +5098,32 @@ The Rust state control labels wait loss after the probe consumes its own helper;
 it does not claim native ECHILD. Helper controls separately cover native rights
 ownership/drain, FD pressure and large reports with labeled mark/close faults.
 
+Python's shared `ControlReader` acquires the raw borrow before a watcher starts
+and releases it only after confirmed thread join and actual helper consumption.
+Typed managed pipe readers stay direct. Idle readiness polling starts no helper
+and receives no bytes; an original work wait may therefore exceed the helper's
+private guard. The fixture clock starts before its first offer read. Watchers
+capture their eligible slot and frame cut before helper startup, so later arming
+cannot legitimize already observed unarmed input.
+
+Failed read/start/join/cleanup keeps actual causes and an explicit pending reader
+owner. For library callers, retain `ReaderCleanupPending` and call its
+`finish_cleanup()` on that same owner; it does not restart a read. Fixed mains
+retain pending owners through cleanup-only recovery before exiting. Unknown
+wait/start or ambiguous close remains unresolved, with no hard cleanup-time
+guarantee. A failed guest call exchange cancels and joins its retained reader
+before channel finish, so the peer observes EOF while original call/input
+resources remain held for explicit outer cleanup. Current four-consumer native rights checks refuse without parent
+imports or ordinary exec survivors. Old recv/read diagnostics are now isolated
+test-only kernel baselines and do not describe current production receipt.
+
 ```bash
 python3 -B scripts/project_env.py python3 -B -m unittest discover \
   -s scripts/tests -p test_harness_raw_read_attempt.py -v
+python3 -B scripts/project_env.py python3 -B -m unittest discover \
+  -s scripts/tests -p test_harness_control_reader.py -v
+python3 -B scripts/project_env.py python3 -B -m unittest discover \
+  -s scripts/tests -p test_harness_control_readers_native.py -v
 python3 -B scripts/project_env.py cargo test -p reasonbraid-node --lib \
   control::raw_read::tests:: -- --include-ignored --nocapture --test-threads=1
 python3 -B scripts/project_env.py cargo test -p reasonbraid-node --test worker_delivery -- \
@@ -5108,8 +5133,8 @@ python3 -B scripts/project_env.py cargo test -p reasonbraid-node --test worker_d
 The last command now asserts repaired original Node behavior; the R0929 defect
 logs remain historical evidence. These selected Darwin/Python controls do not
 establish Linux, other installed runtimes or general cleanup guarantees.
-Original Python reader/watcher/main migration and subsequent native4.3, outer
-and broader qualification remain before opt-in. Managed or Node-only migration
+Original raw worker/native4.3, outer and broader qualification remain before
+opt-in. Managed or current receiver migration
 cannot close the whole legacy parent. The current contract and historical
 measurement are in `docs/decisions/2026-10-28_raw-isolated-read-contract.md` and
 `docs/decisions/2026-10-28_raw-native-byte-reads-require-isolation.md`.
@@ -5139,11 +5164,12 @@ python3 -B scripts/project_env.py cargo test -p reasonbraid-node --test worker_d
   --exact guest_native::legacy::bound_legacy_native_inheritance_and_cancellation --ignored --nocapture
 ```
 
-Managed routing/clock and selected native faults have focused checks. Raw safety
-original attempt foundation6.4.2.2.2, Node6.4.2.3/Python6.4.2.4 integration and raw qualification6.4.3 remain before whole-legacy closure. No opt-in, Linux/full-suite, hard/tree or
+Managed routing/clock and selected native faults have focused checks. Raw Node
+and Python integration6.4.2 is implemented with focused checks; original raw
+qualification6.4.3 remains before whole-legacy closure. No opt-in, Linux/full-suite, hard/tree or
 known outer-result qualification follows. Details:
 `docs/decisions/2026-10-28_managed-legacy-control-and-raw-compatibility-boundaries.md`;
-evidence: `docs/tasks/PEER-COLLAB.md`, R0925–R0931.
+evidence: `docs/tasks/PEER-COLLAB.md`, R0925–R0935.
 
 ### Remaining original native qualification
 
@@ -5156,7 +5182,7 @@ or outer-result obligation. The table uses task suffixes under
 | --- | --- | --- |
 | Original startup and queued grants keep their cuts | Actual source/provider clock R0898, guest/VM clock R0909 and managed legacy fixture clock R0927; positive and late controls, original root retained | Focused pass on selected macOS profile; other hosts/full verification remain separate |
 | Source-family exec, startup rights, active control and reply | Actual inheritance refusals/valid source exchange plus local malformed/full-table ownership controls, R0900–R0907 | Managed legacy routing/clock repaired by R0927; selected managed faults R0928 pass on the calibrated profile; retained raw-reader safety6.4 remains P1 before whole-legacy closure |
-| Original public raw Node receiver | R0934 original FD/prepare/Ready, calibrated byte/rights/exec/peer-exit collection and focused ownership/framing controls | Node scoped safety passes; Python raw migration `.4.4.6.4.2.4` and whole raw/native `.4.4.6.4.3` remain before opt-in |
+| Original public raw Node and shared Python receivers | R0934 original FD/prepare/Ready byte/rights/exec/peer-exit collection; R0935 actual four Python consumers plus exact bytes/cuts/joined pending ownership | Implemented with focused checks; original raw mains/call/turn and whole raw/native `.4.4.6.4.3` remain before opt-in |
 | Original successful VM/Call/source/TLS and completion after source exit | R0897/R0905 original exchange, R0908 exited-source collection; exact source facts/direct waits/FIFO/body/observations | General outer known/unknown proof remains `.4.3.4.3.5.3.2`; console or lifecycle data does not choose an outer outcome |
 | Pre-grant stop and early VM cancellation | R0896 original pre-grant EOF; source-clock cancellation records Unused; R0909 cancels an actual early VM and observes it gone | Distinct from actual outstanding-POST cancellation below |
 | Coupled active VM/source cancellation after actual POST | R0911 original held-POST cancellation; R0915 extends original pending/interrupted cleanup with the same source wait/release and unknown/full-root behavior | Focused supported-profile proof; fresh-authority/source/cap work remains `.4.4.5.6.1–.3` |
@@ -5164,12 +5190,10 @@ or outer-result obligation. The table uses task suffixes under
 | Fresh authority, protected input and configured request ceilings | R0916/R0917 fresh grants; R0918/R0919 work/preparation; R0920 queued provider input refusal; R0921 runtime-profile repair/queued guest refusal; R0922/R0923 caps/model/endpoint; R0924 actual one-call exhaustion, calibrated positives/full root | Scoped source-family native5 complete; actual central/PG and broader verification remain separate |
 | Actual central/PG, killed-process/restart, broad caps, relocation and rollback | Scoped fixture/stub and journal-reopen evidence; monitored direct-process capability/refusal contracts | Later batch `.3.3.4.6–.10`, first-failure review `.3.3.4.3`, full local/API `.3.38.3` and remote `.3.38.4`; no broad pass is implied |
 
-The next lane atomically migrates shared Python raw readers, watcher borrows
-and old raw mains through the held attempt. Original idle work time must survive
-safe readiness-only polling before a helper starts; no parent byte peek/receive
-or renewed clock is allowed. Pending owners survive joined cleanup. The known
-Python raw hazard retains P1 owner6.4, followed by native4.3. Source-family,
-managed and scoped Node completion do not qualify other readers or hosts.
+The next lane qualifies the implemented repair through original raw APIs and
+all three old raw mains, with original caller/child/turn custody, full holds and
+native cleanup causes. P1 owner6.4 remains open until native4.3. Source-family,
+managed and scoped receiver completion do not qualify other readers or hosts.
 
 The known legacy repair `.4.4.6` and original outer proof precede trusted adapter
 opt-in. The existing broad parent
@@ -6081,15 +6105,20 @@ invalid range and noncanonical path inputs refuse. The runtime-profile/artifact
 paths must differ and follow the same canonical rules as `HostGuestConfig`.
 Scope is an original label, never proof of issuer or spending authority.
 
-`read_offer(channel, deadline=original_cut)` borrows an anonymous connected Unix
+`read_offer(channel, deadline=original_cut)` borrows an anonymous local Unix
 stream and reads a four-byte big-endian length followed by 1–4096 JSON bytes. It
 sets noninherit/nonblocking flags and keeps the supplied finite monotonic cut,
 at most five seconds away, through header, payload and final parsing. Partial
 frames, EOF, bad lengths and expiry refuse. The caller owns closure on refusal
 and the sole later lifecycle reader; bytes after this frame remain for it.
+Queued bytes after full peer exit remain readable. Raw receipt now launches
+fixed isolated read attempts and consumes each helper before returning bytes;
+typed managed pipes remain direct. Pair creation and pure JSON parsing launch
+no process. Socket shape does not authenticate a worker.
 
-Six focused data/actual-socket controls pass. Parsing starts no source/session,
-thread, process, VM or inference and creates no readiness or grant. Fixed source
+Six focused data/actual-socket parser controls and the current reader controls
+pass. Pure parsing starts no source/session, thread, process, VM or inference
+and creates no readiness or grant. Fixed source
 holding, original preparation and protected bootstrap readiness are described
 below, including fixed Node child custody; actual broker/native qualification
 remains separate.

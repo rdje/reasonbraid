@@ -6,6 +6,7 @@ import time
 
 import harness_private_store as store
 from harness_worker_control import MAX_FRAME_BYTES
+from harness_control_reader import ControlReader, only_expected
 
 
 class ParentWatch:
@@ -17,6 +18,9 @@ class ParentWatch:
     def __init__(self, channel, *, deadline=None):
         self.channel = channel
         self.deadline = time.monotonic()+30 if deadline is None else deadline
+        if (type(self.deadline) not in (int, float) or not math.isfinite(self.deadline)
+                or not 0 < self.deadline-time.monotonic() <= 30):
+            raise store.Refused('original bounded parent cut required')
         self.cancel = threading.Event()
         self.available = threading.Event()
         self._armed = threading.Event()
@@ -24,8 +28,8 @@ class ParentWatch:
         self._grant_deadline = None
         self.frame = None
         self.reason = None
-        self._thread = threading.Thread(target=self._watch, name='reasonbraid-fixture-parent')
-        self._thread.start()
+        self._reader = ControlReader(channel)  # Before any thread may register it.
+        self._thread = self._reader.start(self._watch, name='reasonbraid-fixture-parent', stop=self._stop)
 
     def arm(self, *, deadline):
         if (self._armed.is_set() or self.cancel.is_set()
@@ -44,7 +48,7 @@ class ParentWatch:
         size = None
         try:
             with selectors.DefaultSelector() as selector:
-                selector.register(self.channel, selectors.EVENT_READ)
+                selector.register(self._reader.fileno(), selectors.EVENT_READ)
                 while not self._stop.is_set():
                     now = time.monotonic()
                     if now >= self.deadline:
@@ -54,13 +58,18 @@ class ParentWatch:
                         self._cancel('grant_deadline'); return
                     if not selector.select(0.05):
                         continue
+                    eligible = self._armed.is_set() and self.frame is None
+                    cut = min(self.deadline, self._grant_deadline) if eligible else self.deadline
+                    minimum = (max(1, (4 if size is None else size+4)-len(buffer))
+                               if eligible else 1)
                     try:
-                        data = self.channel.recv(MAX_FRAME_BYTES+5-len(buffer))
+                        data = self._reader.receive(minimum, MAX_FRAME_BYTES+5-len(buffer),
+                            deadline=cut, stop=self._stop)
                     except BlockingIOError:
                         continue
                     if not data:
                         self._cancel('parent_closed'); return
-                    if not self._armed.is_set() or self.frame is not None:
+                    if not eligible or not self._armed.is_set() or self.frame is not None:
                         self._cancel('unexpected_input'); return
                     buffer.extend(data)
                     if size is None and len(buffer) >= 4:
@@ -73,9 +82,23 @@ class ParentWatch:
                         self.frame = bytes(buffer[4:])
                         buffer.clear()
                         self.available.set()
-        except BaseException:
+        except BaseException as error:
+            if only_expected(error, 'RawReadCancelled') and self._stop.is_set():
+                return
+            if only_expected(error, 'RawReadExpired'):
+                self._cancel('deadline' if time.monotonic() >= self.deadline else 'grant_deadline')
+                return
+            self._reader.remember(error)
             self._cancel('parent_channel_error')
 
     def close(self):
-        self._stop.set()
-        self._thread.join()
+        self._reader.close()
+        self._reader.raise_errors()
+
+    @property
+    def reader_closed(self):
+        return self._reader.closed
+
+    @property
+    def errors(self):
+        return tuple(self._reader.errors)

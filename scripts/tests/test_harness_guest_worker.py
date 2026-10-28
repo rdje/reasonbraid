@@ -1,4 +1,4 @@
-"""Strict guest preparation data and real borrowed socket framing; no process."""
+"""Strict guest data and actual borrowed isolated framing; no workload process."""
 from dataclasses import FrozenInstanceError
 import json
 import os

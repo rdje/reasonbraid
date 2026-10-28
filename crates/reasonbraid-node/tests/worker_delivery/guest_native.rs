@@ -13,6 +13,8 @@ use std::time::Instant;
 mod authority;
 #[path = "guest_native/custody.rs"]
 mod custody;
+#[path = "guest_native/policy.rs"]
+mod policy;
 
 fn relative(root: &Path, path: &Path) -> String {
     path.strip_prefix(root)
@@ -559,6 +561,12 @@ fn native_clock_arm(name: &str, mode: &str, delayed: bool, child: ClockChild) {
             quote(python.trim()),
             quote(&relative(&root, &wrapper.join("execution-input-facts.json"))),
         )
+    } else if mode.starts_with("cap-") {
+        format!(
+            "exec {} -I -B -S \"$task_root\"/scripts/tests/guest_policy_observer.py {} \"$@\"\n",
+            quote(python.trim()),
+            quote(&relative(&root, &wrapper.join("policy-facts.json"))),
+        )
     } else {
         String::new()
     };
@@ -590,8 +598,9 @@ fn native_clock_arm(name: &str, mode: &str, delayed: bool, child: ClockChild) {
     );
     std::fs::write(&interpreter, script).unwrap();
     std::fs::set_permissions(&interpreter, std::fs::Permissions::from_mode(0o700)).unwrap();
-    let execution_authority =
-        mode.starts_with("execution-authority-") || mode.starts_with("execution-custody-");
+    let execution_authority = mode.starts_with("execution-authority-")
+        || mode.starts_with("execution-custody-")
+        || mode.starts_with("cap-");
     if execution_authority {
         let qemu = std::process::Command::new(python.trim())
             .args([
@@ -666,6 +675,12 @@ fn native_clock_arm(name: &str, mode: &str, delayed: bool, child: ClockChild) {
         command.env(
             "REASONBRAID_NATIVE_EXECUTION_INPUT_FACTS",
             relative(&root, &wrapper.join("execution-input-facts.json")),
+        );
+    }
+    if mode.starts_with("cap-") {
+        command.env(
+            "REASONBRAID_NATIVE_POLICY_FACTS",
+            relative(&root, &wrapper.join("policy-facts.json")),
         );
     }
     let status = command.status().unwrap();
@@ -905,6 +920,8 @@ async fn native_exchange(clock: Option<&str>) {
     let input_denied = input_custody && clock != Some("input-custody-positive");
     let queued_custody = clock.is_some_and(|mode| mode.starts_with("queued-custody-"));
     let queued_denied = queued_custody && clock != Some("queued-custody-positive");
+    let caps = clock.is_some_and(|mode| mode.starts_with("cap-"));
+    let caps_denied = caps && clock != Some("cap-positive");
     let root = reasonbraid_core::repository_root().unwrap();
     host_process::native_inputs(&fixture, None);
     // This trusted fixture baseline is not the guest's eventual canonical body.
@@ -939,10 +956,18 @@ async fn native_exchange(clock: Option<&str>) {
         BudgetDimensions {
             calls: Some(1),
             input_tokens: Some(2048),
-            output_tokens: Some(2048),
+            output_tokens: Some(if clock == Some("cap-output") {
+                2047
+            } else {
+                2048
+            }),
             wall_clock_seconds: Some(10),
         },
-        131072,
+        if clock == Some("cap-request") {
+            1
+        } else {
+            131072
+        },
         131072,
     )
     .unwrap();
@@ -956,6 +981,7 @@ async fn native_exchange(clock: Option<&str>) {
             && !work_custody
             && !input_custody
             && !queued_custody
+            && !caps
         {
             3000
         } else {
@@ -973,6 +999,42 @@ async fn native_exchange(clock: Option<&str>) {
         .unwrap();
     assert_eq!(worker.receive_ready().unwrap().scope_id(), scope);
     worker.grant_execution().await.unwrap();
+    if caps_denied {
+        let held = node.journal().host_budget_held(&scope).await.unwrap();
+        assert_eq!(held.dimensions().calls, Some(0));
+        let call_error = worker.receive_broker_call().unwrap_err();
+        assert!(worker.received_broker_call().is_none());
+        let uncertainty = worker.prepare_uncertainty(
+            "original canonical guest request exceeded configured maximum; outer work unresolved".into()).unwrap();
+        uncertainty.record().await.unwrap();
+        drop(uncertainty);
+        let stopped = worker.finish().unwrap();
+        assert_eq!(stopped.exit_status().unwrap().code(), Some(1));
+        assert!(stopped.broker_call().is_none() && stopped.execution_observation().is_none());
+        let active = stopped.into_turn();
+        assert_eq!(active.scope().scope_id, scope);
+        assert_eq!(node.journal().host_budget_held(&scope).await.unwrap(), held);
+        let finished = tls.finish();
+        assert_eq!(finished["state"]["threads_consumed"], true);
+        assert_eq!(finished["state"]["handler_errors"], 0);
+        assert!(finished["state"]["requests"].as_array().unwrap().is_empty());
+        assert_eq!(local.consumed().await, reservation);
+        assert!(node.journal().pending_events().await.unwrap().is_empty());
+        assert!(node
+            .journal()
+            .host_turn_finalization(&scope)
+            .await
+            .unwrap()
+            .is_none());
+        assert!(stub.events().is_empty());
+        assert_ne!(
+            call_error.kind(),
+            std::io::ErrorKind::TimedOut,
+            "actual cap refusal must close original guest before work expiry"
+        );
+        println!("original cap {clock:?}: actual VM request refused before Call/staging/source/Dispatch/POST, exact original guest/VM/TLS cleanup, full Root/outer unknown and no new hold/terminal");
+        return;
+    }
     let offered = worker.receive_broker_call().unwrap();
     assert_eq!(offered.scope_id(), scope);
     let request_digest = offered.request_sha256().to_owned();

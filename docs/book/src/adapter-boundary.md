@@ -4835,6 +4835,47 @@ qualification or opt-in follows. Details:
 `docs/decisions/2026-10-28_original-runtime-profile-file-is-held-through-consumption.md`;
 evidence: `docs/tasks/PEER-COLLAB.md`, R0921.
 
+### Configured canonical request and output ceilings
+
+The original guest receives its host-selected call maximum as preparation data.
+After its actual VM request is validated and normalized, `GuestBrokerCall`
+compares canonical request bytes and `max_output_tokens` with that maximum
+before staging a body or publishing a Call. Node's own offer parser also checks
+those extents; the original fixed guest can refuse earlier.
+
+Selected native controls now exercise these configured limits through the same
+guest18s/source2s path and valid owned TLS fixture:
+
+| Host-selected maximum | Actual canonical request | Result before provider work |
+| --- | --- | --- |
+| Request131072B/output2048 tokens | Allowed original SDK request, normalized output2048 | One original staging/publication/source and TLS POST/Completed fact |
+| Request1B/output2048 tokens | Canonical request exceeds1B | Exact original cap refusal; staging/publication0, no accepted Call/hold/source/Dispatch/POST |
+| Request131072B/output2047 tokens | Original normalized output2048 | Same pre-staging refusal and no provider work |
+
+A test-only observer records numeric canonical extents, actual transmitted
+maxima and original constructor/staging/publication entry counts. It supplies no
+request bytes, constructor result, grant or receipt. The positive calibrates its
+counts through an actual completed TLS path; each refused arm has one original
+canonical-limit refusal. Actual QEMU entry is observed through the calibrated
+public CLI marker in all three arms, so these refusals exercise a real VM request.
+
+Original guest/VM/TLS/helper cleanup is consumed. Refusal creates no per-call
+hold; original outer uncertainty and the full parent charge remain, without a
+terminal event. Configured output tokens bound the requested output extent;
+these parser/request controls do not establish a hard input-token meter,
+provider billing measurement, process-tree guarantee or known outer goal.
+
+```bash
+python3 -B scripts/project_env.py cargo test -p reasonbraid-node --test worker_delivery -- \
+  --exact guest_native::policy::bound_guest_native_canonical_caps --ignored --nocapture
+```
+
+Use the existing qualified repository-relative artifact selection. These are
+selected macOS native controls, with synthetic TLS/provider usage. Model/endpoint
+selection and actual one-call exhaustion remain separate; no other-host/full-
+suite/actual-central qualification or adapter opt-in follows.
+Evidence: `docs/tasks/PEER-COLLAB.md`, R0922.
+
 ### Remaining original native qualification
 
 The clock, IPC and positive source results above are focused supported-profile
@@ -4850,11 +4891,11 @@ or outer-result obligation. The table uses task suffixes under
 | Pre-grant stop and early VM cancellation | R0896 original pre-grant EOF; source-clock cancellation records Unused; R0909 cancels an actual early VM and observes it gone | Distinct from actual outstanding-POST cancellation below |
 | Coupled active VM/source cancellation after actual POST | R0911 original held-POST cancellation; R0915 extends original pending/interrupted cleanup with the same source wait/release and unknown/full-root behavior | Focused supported-profile proof; fresh-authority/source/cap work remains `.4.4.5.6.1–.3` |
 | Pending cleanup, interruption and group/wait uncertainty | R0912–R0914 preserve original cleanup causes; R0915 actual original QEMU/source with injected refusal/interruption, held descriptor pins and real cleanup before release | R0915 faults are injected; unsupported hostile-tree guarantees still refuse; broader qualification remains `.3.3.4` and later gates |
-| Fresh authority, protected input and configured request ceilings | R0916/R0917 fresh grants; R0918 work custody; R0919 pre-source refusal; R0920 live queued-provider refusal; R0921 fixes runtime-profile lifetime and qualifies original queued guest input refusal before VM, calibrated positives/full root | `.4.4.5.6.3` configured policy/cap refusal; actual central/PG remains separate |
+| Fresh authority, protected input and configured request ceilings | R0916/R0917 fresh grants; R0918/R0919 work/preparation; R0920 queued provider input refusal; R0921 runtime-profile repair/queued guest refusal; R0922 canonical request/output cap refusal, calibrated positives/full root | `.4.4.5.6.3.2–.3` model/endpoint and one-call exhaustion; actual central/PG remains separate |
 | Actual central/PG, killed-process/restart, broad caps, relocation and rollback | Scoped fixture/stub and journal-reopen evidence; monitored direct-process capability/refusal contracts | Later batch `.3.3.4.6–.10`, first-failure review `.3.3.4.3`, full local/API `.3.38.3` and remote `.3.38.4`; no broad pass is implied |
 
-The next original native slices check configured request/output/call/model/
-endpoint ceilings. Original policy must refuse forbidden provider work, retain
+The next original native slices check model/endpoint policy and actual configured
+one-call exhaustion. Original policy must refuse forbidden provider work, retain
 actual child/call owners and conservative facts, and preserve full root.
 
 Remaining native policy/cap slices `.4.4.5.6.3`, the known legacy repair `.4.4.6` and

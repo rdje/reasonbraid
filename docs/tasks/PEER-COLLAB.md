@@ -24191,7 +24191,7 @@ silently promoted.
                           Protected-input parent6.2 closes only these four scoped
                           children. Actual caps6.3 and broader batch stay pending.
                     - ID: `PEER-COLLAB.4.3.2.2.2.4.4.5.6.3`
-                      Status: `pending`
+                      Status: `active`
                       Goal: actual configured request/output/call ceilings and
                         fixed endpoint/model policy refuse excess guest requests
                         before original provider Dispatch/bytes.
@@ -24199,6 +24199,45 @@ silently promoted.
                         request and zero forbidden POSTs, unchanged full root and
                         truthful unknown dimensions. No hard token/tree cap claim
                         from parser limits or sampled direct-process monitoring.
+                      Activation: cleanc3f06260/R0921; roadmap11/14/17.4, original
+                        host policy/wire/parser, GuestBrokerCall canonical cap
+                        check before staging/publication, fixed profile/model
+                        validator, remaining-call refusal and current book read.
+                        Original Python checks transmitted maxima before Call;
+                        actual refusals may therefore precede Node offer parsing.
+                      - ID: `PEER-COLLAB.4.3.2.2.2.4.4.5.6.3.1`
+                        Status: `done`
+                        Goal: actual original guest canonical request/output
+                          ceilings refuse before Call/source/Dispatch/provider.
+                        Plan before code: R0922 owns selected valid TLS positive,
+                          request-bytes cap1 and output cap2047 versus original
+                          SDK normalized2048. Keep actual guest18s/source2s and
+                          all inputs/claims unchanged apart from configured cap.
+                          Test-only original guest observer records canonical
+                          numeric extents/maximums and exact cap-refusal class,
+                          staging/publication entry counts; alter no original
+                          outcome. Negative original receive_broker_call must fail,
+                          no accepted Call/new hold/source/POST; original guest/
+                          VM/TLS cleanup, outer uncertainty/full parent/no terminal.
+                          Positive actually completes unchanged TLS path and
+                          calibrates valid request/staging/publication counters.
+                          No token meter/tree guarantee or production selector.
+                        Completion: R0922 native-1 rc=0 actual VM/valid TLS
+                          positive and request/output cap refusals pass. Numeric
+                          canonical request and configured maximum compared by
+                          actual original constructor; refused arms staging0/
+                          publication0/no Call/hold/source/Dispatch/POST, full
+                          parent/outer unknown and original cleanup retained.
+                          Model/endpoint child2 follows clean commit.
+                      - ID: `PEER-COLLAB.4.3.2.2.2.4.4.5.6.3.2`
+                        Status: `pending`
+                        Goal: actual original model/endpoint policy refuses
+                          forbidden selection before source key/provider work.
+                      - ID: `PEER-COLLAB.4.3.2.2.2.4.4.5.6.3.3`
+                        Status: `pending`
+                        Goal: actual original post-completion guest call exhausts
+                          configured one-call allowance without another offer/
+                          hold/source/provider POST, preserving conservative Root.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.4.4.6`
                   Status: `pending`
@@ -25177,7 +25216,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.5.6.3` | `pending` | Qualify actual configured request/output/call/model/endpoint refusal before provider work |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.5.6.3.2` | `pending` | Qualify original fixed endpoint/model policy refusal before source/provider work |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -28346,3 +28385,60 @@ silently promoted.
   aligned. README objective/layout/commands and macro LIVE_STATUS unchanged.
   Derived review/book build/normal hooks consumed before commit; clear brief/
   verify clean before next leaf. Original first failure preserved; no push.
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.4.5.6.3.1
+
+- Change record: 2026-10-28 | REASONBRAID-REPAIR-0922 | Qualify configured canonical request/output caps on the original native path
+- Behavior: Actual original VM request is validated then refused against
+  configured request1B or output2047-token maximum before body staging/Call
+  publication, any per-call hold/source/Dispatch/POST. Original canonical-limit
+  cause is observed without changing constructor outcomes. Same original
+  guest18s/source2s valid TLS positive stages/publishes/completes once. Exact
+  guest/VM/TLS cleanup, outer uncertainty/full parent and empty terminal remain.
+- Limits: Selected supported macOS native profile/qualified artifacts and owned
+  synthetic TLS/provider usage. Canonical/requested output extents are not hard
+  input-token/process-tree caps or real billing. Model/endpoint and post-completion
+  one-call controls remain separate. No actual central issuer, known outer goal,
+  Linux/full CI/API/remote or opt-in qualification. Production code/schema/env/
+  stdio, source2s/guest18s and original provider positive remain unchanged.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — original native positives and data/parser controls
+  did not qualify configured canonical caps on an actual guest request. Read
+  roadmap11/14/17.4, original HostGuestCallPolicy/broker wire/Node call parser,
+  GuestBrokerCall/ValidatedRequest/pre-staging predicate and book before code.
+  Original fixed Python can refuse before Node receives any Call labels.
+- [x] **ROOT CAUSE** — host maximum is transmitted with original preparation;
+  GuestBrokerCall validates actual request, compares canonical len/output_tokens
+  before GuestRequestInput/staging/publication. Node independently refuses offer
+  extents later. Actual no-Call refusal is not evidence of unused outer work or
+  measured input tokens. Preserve original uncertainty/full parent/no new hold.
+- [x] **FIX** — add selected positive/request/output native arms changing only
+  configured maximum. Test-only unchanged-main observer records actual validated
+  numeric extents, transmitted maxima and entry/refusal counts; no body/key/
+  request selector or result supplied. Negative receive_broker_call fails before
+  original work expiry; explicitly record original outer uncertainty, consume
+  original guest/VM/TLS and require no accepted Call, hold delta, POST or terminal.
+  Calibrate actual VM -kernel marker and valid original source/TLS positive.
+- [x] **ADDRESSED** — cargo test -p reasonbraid-node --test worker_delivery --
+  --exact guest_native::policy::bound_guest_native_canonical_caps --ignored
+  --nocapture rc=0: test result: ok. 1 passed, parent12.03s. Original request29389B
+  exceeds configured1B (request arm3.57s); normalized output2048 exceeds2047
+  (output arm3.70s). Each validated once, exact cap refusal1, staging/publication0,
+  main exit1, no accepted Call/new hold/source/POST, physical cleanup/full Root/
+  unknown/no terminal. Native command/result/full log:
+  target/native_canonical_caps_2026-10-28/native-1/.
+- [x] **NO REGRESSION** — same selected cargo test rc=0 includes actual valid
+  TLS positive4.64s with same source2s/guest18s, original canonical body29389B/
+  output2048 within131072B/2048 maxima, validated2/staging1/publication1/refusal0/
+  main exit0. Original POST/body digest/Authorization, response/FIFO/VM observation,
+  Completed fact/direct waits and full parent all pass. This also exercises the
+  complete native provider path after R0921's profile-file lifetime repair. Actual
+  VM entry marker1 each arm; compile2m05s/no warnings. cargo fmt --all rc=0,
+  git diff --check rc=0; no broad unchanged regression/CI rerun between slices.
+- [x] **LOCKSTEP** — close only canonical caps3.1; native policy6.3 stays active
+  at model/endpoint3.2, then actual one-call3.3. Current book distinguishes
+  pre-staging original guest checks from Node parser and numeric output request
+  from hard/unmetered dimensions; task/index/MEMORY aligned. README objective/
+  layout/commands and macro LIVE_STATUS unchanged. Derived review/book build and
+  normal hooks consumed before commit; clear brief/verify clean before next leaf.
+  No extra canonical decision/ledger needed for unchanged cap contract; no push.

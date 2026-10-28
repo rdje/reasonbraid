@@ -1,0 +1,78 @@
+"""Selected native test only: count unchanged original canonical cap checks."""
+import json
+from pathlib import Path
+import runpy
+import sys
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT/'scripts'))
+from harness_guest_broker_call import GuestBrokerCall
+from harness_guest_request import GuestRequestInput
+from harness_provider_credentials import ValidatedRequest
+import harness_private_store as store
+from harness_runtime_profile import relative_path
+
+
+def main():
+    script = ROOT/'scripts/harness_guest_source_broker_worker.py'
+    if (len(sys.argv) != 6 or sys.argv[2:] != ['-I', '-B', '-S', str(script)]
+            or not sys.flags.isolated or not sys.flags.no_site
+            or not sys.flags.ignore_environment or not sys.dont_write_bytecode):
+        raise store.Refused('fixed isolated native policy observation required')
+    destination = sys.argv[1]
+    relative_path(destination)
+    parent, _, name = destination.rpartition('/')
+    if not parent or name != 'policy-facts.json':
+        raise store.Refused('fixed private native policy facts required')
+    state = {'call_entries': 0, 'validated_requests': 0, 'staging_entries': 0,
+             'publish_entries': 0, 'cap_refusals': 0, 'request_bytes': None,
+             'output_tokens': None, 'maximum_request_bytes': None,
+             'maximum_output_tokens': None, 'main_exit': None}
+    native_call, native_validate = GuestBrokerCall.__init__, ValidatedRequest.__init__
+    native_stage, native_publish = GuestRequestInput.__init__, GuestBrokerCall.publish
+
+    def call(owner, inputs, sequence):
+        state['call_entries'] += 1
+        maximum = inputs.offer.provider.maximum
+        state['maximum_request_bytes'] = maximum.request_bytes
+        state['maximum_output_tokens'] = maximum.output_tokens
+        try:
+            return native_call(owner, inputs, sequence)
+        except store.Refused as error:
+            if str(error) == 'canonical request exceeds host call maximum':
+                state['cap_refusals'] += 1
+            raise
+
+    def validate(owner, *args, **kwargs):
+        result = native_validate(owner, *args, **kwargs)
+        state['validated_requests'] += 1
+        state['request_bytes'] = len(owner.encoded)
+        state['output_tokens'] = json.loads(owner.encoded)['max_output_tokens']
+        return result
+
+    def stage(owner, *args, **kwargs):
+        state['staging_entries'] += 1
+        return native_stage(owner, *args, **kwargs)
+
+    def publish(owner):
+        state['publish_entries'] += 1
+        return native_publish(owner)
+
+    sys.argv = [str(script)]
+    try:
+        with patch.object(GuestBrokerCall, '__init__', call), \
+                patch.object(ValidatedRequest, '__init__', validate), \
+                patch.object(GuestRequestInput, '__init__', stage), \
+                patch.object(GuestBrokerCall, 'publish', publish):
+            runpy.run_path(str(script), run_name='__main__')
+    except SystemExit as error:
+        state['main_exit'] = error.code
+        raise
+    finally:
+        with store.Directory.root() as root, root.walk(parent, private=True) as directory:
+            directory.create_file(name, json.dumps(state).encode(), maximum=1024)
+
+
+if __name__ == '__main__':
+    main()

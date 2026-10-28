@@ -24669,7 +24669,7 @@ silently promoted.
                             flag/next-byte behavior, deadline/cancel, launch and
                             cleanup recovery with labeled failure injection.
                       - ID: `PEER-COLLAB.4.3.2.2.2.4.4.6.4.2.3`
-                        Status: `active`
+                        Status: `done`
                         Goal: route original public raw Node readiness through
                           retained private isolator custody, preserving external
                           raw FD/frame API and process-free pair creation.
@@ -24697,7 +24697,7 @@ silently promoted.
                             signals. Standard Rust owned-FD drop gives no native
                             close-status receipt or hard process-tree guarantee.
                         - ID: `PEER-COLLAB.4.3.2.2.2.4.4.6.4.2.3.2`
-                          Status: `pending`
+                          Status: `done`
                           Goal: select2.3.1 in original raw ControlChannel, retain
                             helper/read-borrow through failure/shutdown and
                             explicit recovery, preserve pair/one-shot FD/frame
@@ -24707,6 +24707,29 @@ silently promoted.
                             original call/endpoint/full holds and pending causes,
                             no imported/inheritable/exec FD in Node. Full original
                             qualification remains4.3 after shared Python routing.
+                          Activation: clean d6a2d8c2/CLEANUP-0002 after R0933;
+                            R0934 owns production original raw controller
+                            selection, stored exact attempt/pending recovery,
+                            removal of direct raw read fallback and actual public
+                            raw API diagnostic reconciliation. Pair creation and
+                            one-shot original worker FD/frames remain compatible;
+                            managed pipes stay direct. Read original Host/Guest
+                            constructors/close/recovery, readiness/clock/shared
+                            consumers, held launcher and native raw controls.
+                            Do not take/drop controller while actual helper
+                            cleanup is pending; preserve original read/cleanup
+                            causes and caller cut. Serialize shared-mode changes
+                            with read borrow. Focused actual byte/rights/EOF
+                            public collection plus owner/recovery seams, no broad
+                            matrices or qualification beyond measured scope.
+                          First unit-1 rc101:20 E0277 uses of bare UnixStream in
+                            five framing-test modules after removing its reader
+                            trait. Complete compiler log classified; production
+                            code typechecks. Adapt synthetic completion/clock/
+                            guest frame/publication fixtures to retained raw
+                            controllers, no restored unsafe production/test
+                            reader fallback. Native peer-exit cleanup first
+                            causes remain visible through explicit recovery.
                       - ID: `PEER-COLLAB.4.3.2.2.2.4.4.6.4.2.4`
                         Status: `pending`
                         Goal: route old fixed raw Python mains/shared consumers
@@ -24718,6 +24741,20 @@ silently promoted.
                           silent fallback, exact reader/helper/parent cleanup and
                           first causes; focused actual entry/refusal plus honest
                           typed/synthetic unit seams, original Native proof later.
+                        Integration constraints: original fixture clock begins
+                          before its first offer read; raw local shape must allow
+                          queued bytes after full peer exit, no live getpeername
+                          requirement as origin proof. Watcher owns noninherit
+                          read borrow before thread and joins before release;
+                          pending owners/errors cannot become reason strings.
+                          Preserve original idle work wait using safe readiness
+                          polling before launching helper, without receiving or
+                          peeking bytes/rights in parent; helper's private5s guard
+                          may not silently replace longer original idle lifetime.
+                          Partial frame retains original contained cut; managed
+                          typed pipe paths stay direct. Old recv/os.read probes
+                          become explicitly isolated test-only kernel baselines
+                          when their production reader association changes.
                     - ID: `PEER-COLLAB.4.3.2.2.2.4.4.6.4.3`
                       Status: `pending`
                       Goal: qualify selected original raw positive/unexpected
@@ -25678,7 +25715,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.6.4.2.3.2` | `pending` | Select fixed isolation in original raw Node controller, retaining pending helper/call/endpoint custody |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.6.4.2.4` | `pending` | Atomically migrate shared Python raw readers/watchers/mains with original borrow/cut/pending ownership |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -29698,3 +29735,79 @@ silently promoted.
   published maintenance protocol and qualification remain unchanged. Normal
   per-leaf commit, empty/untracked brief and clean tree before returning to
   original raw Node integration2.3.2; no live helper or cleanup job left pending.
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.4.6.4.2.3.2
+
+- Change record: 2026-10-28 | REASONBRAID-REPAIR-0934 | Select isolated receipt in the original public raw Node controller
+- Behavior: Original raw controller stores a fixed read attempt before launch,
+  receives only private pipe data and retains pending helper/call/endpoint custody
+  across failure and explicit finish_control_cleanup recovery. Remove bare
+  UnixStream ControlIo/native read fallback. Original pair creation remains
+  process-free, original worker FD transfers once, fields/caps/call binding stay
+  unchanged and managed pipes remain direct. Cancellation reaches active attempt;
+  writers/readers serialize shared socket-mode changes. Exact helper consumption,
+  resources, actual exit and original cut precede successful bytes.
+- Limits: Focused selected Darwin/installed-Python public raw receiver safety,
+  not general Python raw safety, real model/worker/SDK/VM/provider, original outer
+  known/unknown result/refund, all-host/full CI/API/remote or whole-legacy closure.
+  Python raw mains/shared readers still have P1 defect until2.4 and native4.3.
+  No hard/tree or native FD-close receipt from standard Rust Drop. Mode recovery
+  uses an actual test-owned status-flag change before child launch; it does not
+  claim a native helper wait fault. R0933/R0932 own separate state/ECHILD controls.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — R0929 actual public raw FD/prepare/Ready imported
+  canary rights, passed them into exec and retained them after original control/
+  sender cleanup; half/full-peer exit did not help. R0930 contract and R0931–33
+  foundations precede this leaf. Read original Host/Guest constructor/close/
+  source/clock/framing paths, shared flag lifetimes, native raw probe and book.
+- [x] **ROOT CAUSE** — ordinary parent socket reads import rights outside a
+  quiescent actor. A detached helper label or controller.take before failed
+  helper cleanup loses original custody. Concurrent writer flag changes can
+  invalidate restoration. First unit-1 cargo test rc=101 reports20 E0277 bare
+  UnixStream framing-test uses after trait removal; full compiler errors parsed,
+  no hidden production error. Update test consumers to retained raw controller,
+  not an unsafe fallback. Old raw PeerExit NotConnected causes are still actual
+  cleanup failures, distinct from Ready data and exact helper/sender consumption.
+- [x] **FIX** — select fixed source/helper module in production and wrap original
+  endpoint in RawControl with exclusive attempt/flag lease and original stop
+  flag. Store attempt before launch; helper receives only min/max private byte
+  data and its actual borrow. Poll only private result pipe, consume actual
+  helper and recheck original cut/resources. Keep pending slot/controller on
+  failure; public explicit cleanup retries only original cleanup, never Ready.
+  Preserve first/read/cleanup causes; no signal/re-wait after loss. Serialize
+  writers with reader flag restoration and check stop in active receive/wait.
+  Root HostCallControl retains its original custody throughout. Adapt directly
+  affected framing fixtures and native byte/rights peer cases to current route.
+- [x] **ADDRESSED** — python3 -B scripts/project_env.py cargo test -p
+  reasonbraid-node --test worker_delivery -- --exact
+  raw_control_native::bound_raw_node_actual_rights_and_exec_collection --ignored
+  --nocapture rc=0/native-1. Actual original public API/Root/call in six separate
+  native test processes: bytes live/half/full exit each Ready(16,8,32); rights
+  live/half/full exit each refuse before Ready. Every case has calibrated known-
+  file lsof0→1→0 before receipt, then actual Node imports0/ordinary exec survivors0/
+  retained-after-control+sender0. Exact children/helpers consumed, full parent
+  hold, no call fact/marker/event/terminal/provider contact. Collection1.19s after
+  1m08s compilation. Native bytes-half NotConnected57 explicit cleanup failure
+  retains original call and is consumed on the next cleanup; rights-half error
+  retains same native57 as secondary cause. Neither is normalized from a label.
+  Commands/actual rc/full logs: target/native_raw_node_isolation_2026-10-28/.
+- [x] **NO REGRESSION** — selected exact12 directly affected tests rc=0/unit-2,
+  5.35s after30.92s compilation, no warnings. Fixed-helper byte/EOF/rights/cut and
+  strict complete bounded codec/state controls, original source/guest clock and
+  exact next frame, completion positive/partial/deadline, guest frame and notice
+  bounds/backpressure pass. Concurrent stop joins reader and preserves original
+  descriptor/mode. Actual test-owned shared-mode change leaves same original
+  pending attempt across failed shutdown, then known-mode restoration consumes
+  cleanup without read replay. No broad unit suite/matrix; remaining verification
+  owners unchanged. Python test peer actually executes all six fixed modes via
+  native collection. Final format/diff/book and normal hooks precede commit.
+- [x] **LOCKSTEP** — close only original Node integration2.3, including both
+  children. Next atomic Python2.4 must preserve raw CLI/wire/original pre-read
+  clock, queued peer-exit bytes, safe longer idle wait and joined read-borrow/
+  pending custody; original raw qualification4.3 follows. Current book/API usage
+  and canonical records distinguish historical R0929 hazard, current scoped
+  Node pass and unsafe pending Python. Native collection now asserts zero imports
+  and rights refusal; old logs remain historical. Task/index/MEMORY align, no
+  macro/README/schema or opt-in change. Derive/build book, normal commit, empty/
+  untracked brief and clean tree before next leaf; no push/submodule/other-repo
+  write. Daily cleanup completed under CLEANUP-0002; next due2026-10-29T16:53:22Z.

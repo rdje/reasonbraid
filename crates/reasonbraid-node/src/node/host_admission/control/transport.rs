@@ -1,18 +1,28 @@
 //! Exact original transport selection, never caller-supplied descriptor roles.
-use std::io::{self, Read, Write};
+use std::io;
 use std::net::Shutdown;
 use std::os::unix::net::UnixStream;
 use std::process::Stdio;
-use std::time::{Duration, Instant};
+use std::time::Instant;
 
 use super::super::data_control::NodePipeControl;
-use super::{refused, MAX_WAIT};
+use super::refused;
+
+mod raw;
+use raw::RawControl;
 
 pub(in crate::node::host_admission) enum ControlChannel {
-    Legacy(UnixStream),
+    Legacy(Box<RawControl>),
     Pipes(Box<NodePipeControl>),
 }
 impl ControlChannel {
+    pub(in crate::node::host_admission) fn legacy(stream: UnixStream) -> Self {
+        Self::Legacy(Box::new(RawControl::new(stream)))
+    }
+    pub(in crate::node::host_admission) fn has_pending_read(&self) -> bool {
+        matches!(self, Self::Legacy(control) if control.has_pending_read())
+    }
+
     pub(in crate::node::host_admission) fn pipes() -> io::Result<Self> {
         NodePipeControl::create().map(Box::new).map(Self::Pipes)
     }
@@ -84,92 +94,6 @@ impl ControlIo for ControlChannel {
             Self::Legacy(stream) => stream.write_shared(bytes, cut),
             Self::Pipes(control) => control.write_all_until(bytes, cut),
         }
-    }
-}
-
-impl ControlIo for UnixStream {
-    fn set_nonblocking(&self, value: bool) -> io::Result<()> {
-        UnixStream::set_nonblocking(self, value)
-    }
-    fn read_startup(&self, mut bytes: &mut [u8], cut: Instant) -> io::Result<()> {
-        let mut stream = self;
-        while !bytes.is_empty() {
-            let remaining = cut.saturating_duration_since(Instant::now());
-            if remaining.is_zero() {
-                return Err(io::Error::new(
-                    io::ErrorKind::TimedOut,
-                    "host control deadline",
-                ));
-            }
-            stream.set_read_timeout(Some(remaining))?;
-            match stream.read(bytes) {
-                Ok(0) => return Err(io::Error::from(io::ErrorKind::UnexpectedEof)),
-                Ok(count) => bytes = &mut bytes[count..],
-                Err(error) if error.kind() == io::ErrorKind::Interrupted => continue,
-                Err(error) => return Err(error),
-            }
-        }
-        check_cut(cut, "host control deadline")
-    }
-    fn read_shared(&self, mut bytes: &mut [u8], cut: Instant) -> io::Result<()> {
-        let mut stream = self;
-        while !bytes.is_empty() {
-            let remaining = cut.saturating_duration_since(Instant::now());
-            if remaining.is_zero() {
-                return Err(io::Error::from(io::ErrorKind::TimedOut));
-            }
-            match stream.read(bytes) {
-                Ok(0) => return Err(io::Error::from(io::ErrorKind::UnexpectedEof)),
-                Ok(count) => bytes = &mut bytes[count..],
-                Err(error) if error.kind() == io::ErrorKind::Interrupted => continue,
-                Err(error) if error.kind() == io::ErrorKind::WouldBlock => {
-                    std::thread::sleep(remaining.min(Duration::from_millis(5)));
-                }
-                Err(error) => return Err(error),
-            }
-        }
-        check_cut(cut, "host control deadline")
-    }
-    fn write_startup(&self, mut bytes: &[u8], cut: Instant) -> io::Result<()> {
-        let mut stream = self;
-        while !bytes.is_empty() {
-            let remaining = cut.saturating_duration_since(Instant::now());
-            if remaining.is_zero() {
-                return Err(io::Error::new(
-                    io::ErrorKind::TimedOut,
-                    "host prepare deadline",
-                ));
-            }
-            stream.set_write_timeout(Some(remaining))?;
-            match stream.write(bytes) {
-                Ok(0) => return Err(io::Error::from(io::ErrorKind::WriteZero)),
-                Ok(count) => bytes = &bytes[count..],
-                Err(error) if error.kind() == io::ErrorKind::Interrupted => continue,
-                Err(error) => return Err(error),
-            }
-        }
-        check_cut(cut, "host prepare deadline")
-    }
-    fn write_shared(&self, mut bytes: &[u8], cut: Instant) -> io::Result<()> {
-        let mut stream = self;
-        stream.set_nonblocking(true)?;
-        let cut = cut.min(Instant::now() + MAX_WAIT);
-        while !bytes.is_empty() {
-            let remaining = cut.saturating_duration_since(Instant::now());
-            if remaining.is_zero() {
-                return Err(io::Error::from(io::ErrorKind::TimedOut));
-            }
-            match stream.write(bytes) {
-                Ok(0) => return Err(io::Error::from(io::ErrorKind::WriteZero)),
-                Ok(count) => bytes = &bytes[count..],
-                Err(error) if error.kind() == io::ErrorKind::Interrupted => continue,
-                Err(error) if error.kind() == io::ErrorKind::WouldBlock => {
-                    std::thread::sleep(remaining.min(Duration::from_millis(5)));
-                }
-                Err(error) => return Err(error),
-            }
-        }
-        check_cut(cut, "host control deadline")
     }
 }
 

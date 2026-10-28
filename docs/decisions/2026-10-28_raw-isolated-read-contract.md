@@ -7,11 +7,11 @@ answers:
 # Original raw isolated-read contract
 
 Owner: PEER-COLLAB.4.3.2.2.2.4.4.6.4.2.1; REASONBRAID-REPAIR-0930.
-Status: selected design; R0931 helper/codec and R0932 Python original-attempt
-foundations are implemented but unselected. R0933 adds a Rust attempt compiled
-only in test scope. Original Node/Python integrations
-and native qualification remain pending.
-R0929's actual Node/Python import defect remains P1 until those owners finish.
+Status: R0934 selects fixed isolation in the original raw Node controller with
+focused native safety controls. R0931 helper/codec and R0933 Rust attempt are
+used there; R0932 Python attempt remains unselected until atomic Python2.4.
+Python raw readers still have P1 defect; whole raw/native4.3, outer and broader
+qualification remain pending before opt-in.
 
 ## Compatibility and scope
 
@@ -154,7 +154,7 @@ shared readers, fixed source/interpreter holding and original reaper code.
 Owning evidence and limits: docs/tasks/PEER-COLLAB.md, R0930; native defect evidence
 is recorded once under R0929. No implementation pass follows from this record.
 
-## Unselected foundation implementation
+## Fixed helper and codec implementation
 
 R0931 adds `scripts/harness_raw_read_helper.py` and
 `scripts/harness_raw_read_protocol.py` with fixed argument-free roles, request
@@ -163,7 +163,7 @@ import ownership. The private statuses distinguish data, partial EOF, refusal,
 error and explicitly incomplete failure evidence. Incomplete encoding contains
 no data and is never a complete error/cleanup claim. The parent must still parse
 the exact bounded frame, consume its actual child and apply its original cut;
-no production parent uses the helper yet.
+R0934 selects the original Node parent; Python routing remains pending.
 
 The helper's fixed FD cap is128 (or the lower inherited hard limit), with an
 inspection reserve required. The private failure codec allows320 distinct
@@ -208,11 +208,10 @@ or parent cleanup authority. Focused actual-helper/reader/cleanup evidence and
 labeled injection limits live once under R0932 in docs/tasks/PEER-COLLAB.md.
 
 
-## Unselected Rust original-attempt implementation
+## Original Rust attempt and controller implementation
 
-R0933 adds `control/raw_read.rs` and its private wire grammar. The module and
-fixed source role are compiled only in test scope until original controller
-integration4.2.3.2. Existing source/interpreter/private-work and directional-pipe
+R0933 first adds `control/raw_read.rs` and its private wire grammar in test
+scope. R0934 selects the module/fixed source in the original Node controller. Existing source/interpreter/private-work and directional-pipe
 guards are reused. The exact attempt owns borrow, source, interpreter, work,
 request/result pairs and builder before stdio movement, then actual child before
 builder release. It drains bounded output before wait, checks held resources,
@@ -224,8 +223,9 @@ actual direct helper, including after the I/O cut, without PID signals. Failed
 wait retains original owner/resources/causes and forbids another wait; an already
 attempted read never replays. Standard Rust owned-FD drop is no native close or
 cleanup receipt; callers must retain the explicit errored owner through recovery.
-Actual original controller integration and native Node no-import qualification
-remain pending. The focused labeled wait-loss test consumes its exact helper
+R0934's selected actual public raw API controls now pass byte-only live/half/
+full-peer-exit and rights refusal with zero Node imports/exec survivors. This is
+supported-profile receiver evidence; whole raw/native4.3 remains pending. The focused labeled wait-loss test consumes its exact helper
 first, then controls retained state; it does not claim native ECHILD.
 
 The Rust failure grammar requires every field and matches Python's ASCII-escaped
@@ -233,3 +233,17 @@ record limit, including DEL and Unicode/surrogate-pair expansion. A DEL falsifie
 reproduced the initial mismatch before repair; acceptance of data never follows
 from incomplete or malformed diagnostics. Evidence and limits live once in
 R0933's owning task record, not an original call/Root safety claim.
+
+
+R0934's `RawControl` stores each attempt before launch, serializes shared-mode
+writers with reads, and propagates original stop into the attempt's receive/wait
+checks. Only private pipes are read in the parent; the bare UnixStream reader
+trait is removed. Managed controls retain their direct pipe route. Pair creation
+remains process-free and the worker FD transfers once with unchanged wire data.
+
+`HostCallControl::finish_control_cleanup` consumes original cleanup while keeping
+the same controller/call on pending failure. Readiness cannot replay. Native
+NotConnected failures remain visible through explicit recovery, separately from
+actual helper/sender consumption and unchanged full root holds. Standard Drop
+is not a cleanup or spending receipt. Original Python raw migration and overall
+native/outer/full gates remain required; the current Node pass is not opt-in.

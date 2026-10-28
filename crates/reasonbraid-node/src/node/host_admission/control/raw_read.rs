@@ -1,4 +1,4 @@
-//! Unselected original Rust read attempt. No native socket receive in Node.
+//! Original Rust read attempt. No native socket receive in Node.
 //! The original controller must install this owner before run and retain it
 //! through pending cleanup. Standard owned-FD drop is no close-status receipt.
 use std::io::{self, PipeReader, PipeWriter};
@@ -166,10 +166,16 @@ impl RawReadAttempt {
         self.check_resources()
     }
 
+    #[cfg(test)]
     fn collect(&self) -> io::Result<Vec<u8>> {
+        self.collect_while(&|| Ok(()))
+    }
+
+    fn collect_while(&self, check: &impl Fn() -> io::Result<()>) -> io::Result<Vec<u8>> {
         let reader = self.result.as_ref().expect("owned result reader installed");
         let mut output = Vec::new();
         loop {
+            check()?;
             remaining(self.cut)?;
             reader.check()?;
             let mut piece = [0; 4096];
@@ -189,8 +195,9 @@ impl RawReadAttempt {
         }
     }
 
-    fn observe_until_exit(&mut self) -> io::Result<()> {
+    fn observe_until_exit(&mut self, check: &impl Fn() -> io::Result<()>) -> io::Result<()> {
         loop {
+            check()?;
             remaining(self.cut)?;
             match self.child.as_mut().expect("actual child held").try_wait() {
                 Ok(Some(status)) => {
@@ -208,15 +215,22 @@ impl RawReadAttempt {
     }
 
     /// No data unless resources, actual exit and the original cut all pass.
+    #[cfg(test)]
     pub(super) fn run(&mut self) -> io::Result<Vec<u8>> {
+        self.run_while(|| Ok(()))
+    }
+
+    pub(super) fn run_while(&mut self, check: impl Fn() -> io::Result<()>) -> io::Result<Vec<u8>> {
         if self.cleaned || std::mem::replace(&mut self.attempted, true) {
             return Err(refused("original raw read attempt cannot replay"));
         }
         let mut bytes = None;
         let result = (|| {
+            check()?;
             self.launch()?;
-            let response = self.collect()?; // Drain before wait/backpressure.
-            self.observe_until_exit()?;
+            check()?;
+            let response = self.collect_while(&check)?; // Drain before wait/backpressure.
+            self.observe_until_exit(&check)?;
             self.check_resources()?;
             let result = wire::parse(&response, self.extent, self.extent)?;
             let expected = wire::expected_exit(result.status);
@@ -242,6 +256,9 @@ impl RawReadAttempt {
             self.remember(error);
         }
         self.finish_cleanup()?;
+        if let Err(error) = check() {
+            self.remember(error);
+        }
         if let Err(error) = remaining(self.cut) {
             self.remember(error);
         }
@@ -249,6 +266,10 @@ impl RawReadAttempt {
             return Err(self.failure());
         }
         bytes.ok_or_else(|| refused("original raw read produced no data"))
+    }
+
+    pub(super) fn is_cleaned(&self) -> bool {
+        self.cleaned
     }
 
     fn remember(&mut self, error: io::Error) {

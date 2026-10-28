@@ -1,4 +1,4 @@
-//! Actual public raw receiver observation; collection is never a safety receipt.
+//! Actual public raw receiver/exec controls; scoped evidence, no Root receipt.
 use super::*;
 use reasonbraid_node::{HostCallControl, HostFixtureConfig};
 use std::fs::{self, File};
@@ -44,6 +44,14 @@ impl OriginalPeer<'_> {
         }
     }
     fn finish(&mut self) -> io::Result<ExitStatus> {
+        if let Some(control) = self.control.as_mut() {
+            // Keep the original owner available if explicit helper cleanup is
+            // pending. Native peer-exit shutdown errors remain visible below.
+            if let Err(error) = control.finish_control_cleanup() {
+                println!("raw original control cleanup diagnostic: {error}");
+                return Err(error);
+            }
+        }
         self.control.take(); // Original raw EOF precedes the exact direct wait.
         self.wait()
     }
@@ -51,6 +59,11 @@ impl OriginalPeer<'_> {
 impl Drop for OriginalPeer<'_> {
     fn drop(&mut self) {
         let _ = self.finish();
+        // Even a failed control cleanup must not abandon this exact sender.
+        // This native fixture owns its sole wait independently of the helper.
+        if self.status.is_none() && !self.wait_lost {
+            let _ = self.wait();
+        }
     }
 }
 
@@ -130,9 +143,16 @@ print(seen)
 }
 
 #[tokio::test]
-#[ignore = "actual raw Node receiver/import/exec collection with known-file lsof observer; collection is not qualification"]
+#[ignore = "actual original raw Node/helper/exec collection; supported-host evidence only"]
 async fn bound_raw_node_actual_rights_and_exec_collection() {
-    let modes = ["bytes-live", "rights-live", "rights-half", "rights-closed"];
+    let modes = [
+        "bytes-live",
+        "bytes-half",
+        "bytes-closed",
+        "rights-live",
+        "rights-half",
+        "rights-closed",
+    ];
     match std::env::var("REASONBRAID_RAW_CONTROL_CHILD") {
         Ok(mode) if modes.contains(&mode.as_str()) => observe(&mode).await,
         Err(_) => {
@@ -212,7 +232,7 @@ async fn observe(mode: &str) {
         .unwrap()
         .send_prepare(&config, Instant::now() + Duration::from_secs(2))
         .unwrap();
-    if mode == "rights-closed" {
+    if mode.ends_with("-closed") {
         assert!(peer.wait().unwrap().success());
     }
     let ready = peer
@@ -230,8 +250,13 @@ async fn observe(mode: &str) {
             )
         })
         .map_err(|error| error.to_string());
-    if mode != "rights-closed" {
+    if mode.starts_with("bytes-") {
         assert_eq!(readiness.as_ref().unwrap(), &(16, 8, 32));
+    } else {
+        assert!(
+            readiness.is_err(),
+            "actual raw rights must refuse before Ready"
+        );
     }
     assert_eq!(
         peer.control.as_ref().unwrap().hold().call_id,
@@ -239,9 +264,21 @@ async fn observe(mode: &str) {
     );
     let imported = node_canary_handles(&canary);
     let survived_exec = exec_canary_handles(&canary);
+    let first_cleanup = peer.finish().err();
+    if let Some(error) = &first_cleanup {
+        assert_eq!(error.kind(), io::ErrorKind::NotConnected);
+        assert_eq!(
+            peer.control.as_ref().unwrap().hold().call_id,
+            original.call_id
+        );
+    }
     let status = peer.finish().unwrap();
     assert!(status.success());
     let retained_after_owner_cleanup = node_canary_handles(&canary);
+    assert_eq!(
+        (imported, survived_exec, retained_after_owner_cleanup),
+        (0, 0, 0)
+    );
     assert_eq!(fs::read(&canary).unwrap(), b"raw native rights canary\n");
     assert!(node
         .journal()
@@ -258,5 +295,5 @@ async fn observe(mode: &str) {
         .is_none());
     assert_eq!(local.consumed().await, host_calls::parent());
     assert!(stub.events().is_empty());
-    println!("raw original Node collection mode={mode}, readiness={readiness:?}, native imports={imported}, ordinary exec survivors={survived_exec}, retained after original control/child cleanup={retained_after_owner_cleanup}; exact direct child consumed/full parent/no marker/terminal; unknown imports are NOT adopted/drained by this probe, isolated test-process exit only, not a production safety/cleanup receipt");
+    println!("raw original Node collection mode={mode}, readiness={readiness:?}, native imports={imported}, ordinary exec survivors={survived_exec}, retained after original control/child cleanup={retained_after_owner_cleanup}, original cleanup diagnostic={first_cleanup:?}; original control/actual helper/exact sender consumed/full parent/no marker/terminal; scoped original raw receiver safety, not outer work/refund, all-host or whole-legacy qualification");
 }

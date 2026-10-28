@@ -24,7 +24,6 @@ mod prepared;
 mod process;
 pub(super) use process::spawn_command;
 mod program;
-#[cfg(test)]
 mod raw_read;
 pub(super) use program::WorkerProgram;
 mod source;
@@ -71,7 +70,9 @@ impl HostControlReady {
 /// Node-side controller bound to one original pending call. Its anonymous pair
 /// creates no filesystem path/listener and starts no process. No Clone/serde or
 /// constructor accepting an arbitrary descriptor can replace this association.
-/// Drop closes owned descriptors and retains conservative journal/local holds.
+/// Explicit cleanup retains a pending raw helper with this controller/call.
+/// Drop attempts stop/cleanup; it supplies no receipt or release of conservative
+/// journal/local holds. Retain an errored explicit owner through recovery.
 #[must_use = "retain control/call custody until its lifecycle is resolved"]
 pub struct HostCallControl<'turn> {
     turn: &'turn super::ActiveHostTurn,
@@ -132,7 +133,7 @@ impl<'turn> HostCallControl<'turn> {
         Self {
             turn: pending.bound_turn(),
             custody: custody::ControlCustody::Pending(pending),
-            controller: Some(ControlChannel::Legacy(controller)),
+            controller: Some(ControlChannel::legacy(controller)),
             worker: Some(worker),
             received: false,
             offered: false,
@@ -195,21 +196,47 @@ impl HostCallControl<'_> {
     /// Read one readiness frame under an absolute deadline no more than five
     /// seconds away. This is blocking I/O: an async launcher must use a blocking
     /// task. Any failure closes/poisons the controller; no second read/retry.
+    /// Pending isolated-read cleanup keeps its original controller/call held;
+    /// use `finish_control_cleanup` while retaining this owner.
     /// Receipt checks only declared extents against original hold byte/output
     /// caps. It proves no token usage, worker origin, current admission or spend.
     pub fn receive_ready(&mut self, deadline: Instant) -> io::Result<HostControlReady> {
         let result = self.read_ready(deadline);
-        if result.is_err() {
-            self.close_channel();
+        match result {
+            Ok(ready) => Ok(ready),
+            Err(error) => {
+                self.close_channel();
+                Err(super::data_control::with_cleanup(
+                    error,
+                    self.close_error.take(),
+                ))
+            }
         }
-        result
+    }
+
+    /// Stop this original control and consume any pending isolated raw reader.
+    /// On error retain this controller/call and retry cleanup only. No readiness
+    /// replay, provider outcome, usage, refund or new admission follows.
+    pub fn finish_control_cleanup(&mut self) -> io::Result<()> {
+        self.close_channel();
+        self.close_error.take().map_or(Ok(()), Err)
     }
 
     fn close_channel(&mut self) {
-        if let Some(stream) = self.controller.take() {
+        if let Some(stream) = self.controller.as_ref() {
             if let Err(error) = stream.shutdown(Shutdown::Both) {
-                self.close_error = Some(error);
+                self.close_error = Some(match self.close_error.take() {
+                    Some(prior) => super::data_control::with_cleanup(prior, Some(error)),
+                    None => error,
+                });
             }
+        }
+        if !self
+            .controller
+            .as_ref()
+            .is_some_and(ControlChannel::has_pending_read)
+        {
+            self.controller.take();
         }
         self.worker.take();
     }

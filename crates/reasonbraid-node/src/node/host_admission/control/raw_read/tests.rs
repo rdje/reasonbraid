@@ -173,7 +173,7 @@ fn bound_raw_read_actual_fixed_helper_custody() {
     assert_eq!(expired.run().unwrap_err().kind(), io::ErrorKind::TimedOut);
     assert_eq!(fcntl_getfl(&reader).unwrap(), original);
     consumed(&mut expired);
-    println!("fixed Rust helper: 4 exact/next reads, partial EOF, native rights refusal and deadline; every actual child consumed, original modes restored; unselected test-scope foundation only");
+    println!("fixed Rust helper: 4 exact/next reads, partial EOF, native rights refusal and deadline; every actual child consumed, original modes restored; helper mechanism only, original Node collection separate");
 }
 
 #[test]

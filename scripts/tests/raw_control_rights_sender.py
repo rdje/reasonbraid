@@ -15,7 +15,8 @@ import harness_private_store as store
 
 
 def main():
-    modes = ('bytes-live', 'rights-live', 'rights-half', 'rights-closed')
+    modes = ('bytes-live', 'bytes-half', 'bytes-closed',
+             'rights-live', 'rights-half', 'rights-closed')
     if (len(sys.argv) != 2 or sys.argv[1] not in modes or not sys.flags.isolated
             or not sys.flags.no_site or not sys.flags.ignore_environment
             or not sys.dont_write_bytecode):
@@ -51,9 +52,9 @@ def main():
                     assert count > 0
                     first = False
                     data = data[count:]
-            if mode == 'rights-half':
+            if mode.endswith('-half'):
                 channel.shutdown(socket.SHUT_WR)
-            if mode != 'rights-closed':
+            if not mode.endswith('-closed'):
                 with selectors.DefaultSelector() as selector:
                     selector.register(channel, selectors.EVENT_READ)
                     while True:

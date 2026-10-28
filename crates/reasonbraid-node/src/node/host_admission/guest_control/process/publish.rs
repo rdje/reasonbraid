@@ -68,18 +68,21 @@ mod tests {
     #[test]
     fn guest_broker_notice_publication_keeps_exact_bytes_and_original_cut() {
         let frame = b"\0\0\0\x02{}";
-        let (mut original, mut peer) = UnixStream::pair().unwrap();
+        let (original, peer) = UnixStream::pair().unwrap();
         peer.set_nonblocking(true).unwrap();
-        publish_frame(&mut original, frame, Instant::now() + MAX_WAIT).unwrap();
+        let writer = ControlChannel::legacy(original.try_clone().unwrap());
+        let reader = ControlChannel::legacy(peer.try_clone().unwrap());
+        publish_frame(&writer, frame, Instant::now() + MAX_WAIT).unwrap();
         let mut delivered = [0; 6];
-        read_control_piece(&mut peer, &mut delivered, Instant::now() + MAX_WAIT).unwrap();
+        read_control_piece(&reader, &mut delivered, Instant::now() + MAX_WAIT).unwrap();
         assert_eq!(&delivered, frame);
         assert!(original.peer_addr().unwrap().as_pathname().is_none());
 
-        let (mut original, mut peer) = UnixStream::pair().unwrap();
+        let (original, mut peer) = UnixStream::pair().unwrap();
         peer.set_nonblocking(true).unwrap();
+        let writer = ControlChannel::legacy(original.try_clone().unwrap());
         assert_eq!(
-            publish_frame(&mut original, frame, Instant::now())
+            publish_frame(&writer, frame, Instant::now())
                 .unwrap_err()
                 .kind(),
             io::ErrorKind::TimedOut
@@ -106,8 +109,8 @@ mod tests {
         }
         assert!(filled > 0);
         let started = Instant::now();
-        let error =
-            publish_frame(&mut original, frame, started + Duration::from_millis(30)).unwrap_err();
+        let writer = ControlChannel::legacy(original.try_clone().unwrap());
+        let error = publish_frame(&writer, frame, started + Duration::from_millis(30)).unwrap_err();
         assert_eq!(error.kind(), io::ErrorKind::TimedOut);
         assert!(started.elapsed() < Duration::from_secs(1));
         assert!(original.peer_addr().unwrap().as_pathname().is_none());

@@ -1,4 +1,4 @@
-//! Shared references use the original endpoint; no duplicate descriptor exists.
+//! Shared references retain the original controller; raw reads use isolation.
 use super::*;
 
 /// This exact data preface establishes causal ordering, not a timestamp or grant.
@@ -30,6 +30,7 @@ mod tests {
         // Native local streams qualify framing only, not original Node origin.
         const STARTED: &[u8] = b"RB-GUEST-CLOCK-1\n";
         let (reader, mut peer) = UnixStream::pair().unwrap();
+        let reader = ControlChannel::legacy(reader);
         peer.write_all(STARTED).unwrap();
         peer.write_all(b"next").unwrap();
         receive_guest_clock(&reader, Instant::now() + Duration::from_secs(1)).unwrap();
@@ -39,6 +40,7 @@ mod tests {
         assert_eq!(&next, b"next");
 
         let (reader, mut peer) = UnixStream::pair().unwrap();
+        let reader = ControlChannel::legacy(reader);
         peer.write_all(b"XX-GUEST-CLOCK-1\n").unwrap();
         assert_eq!(
             receive_guest_clock(&reader, Instant::now() + Duration::from_secs(1))
@@ -48,6 +50,7 @@ mod tests {
         );
 
         let (reader, mut peer) = UnixStream::pair().unwrap();
+        let reader = ControlChannel::legacy(reader);
         peer.write_all(STARTED).unwrap();
         assert_eq!(
             receive_guest_clock(&reader, Instant::now())
@@ -66,6 +69,7 @@ mod tests {
         assert_eq!(&untouched, b"R");
 
         let (reader, mut peer) = UnixStream::pair().unwrap();
+        let reader = ControlChannel::legacy(reader);
         peer.write_all(b"RB").unwrap();
         let started = Instant::now();
         assert!(receive_guest_clock(&reader, started + Duration::from_millis(30)).is_err());
@@ -78,15 +82,16 @@ mod tests {
         let original_pin = rustix::fs::fstat(&original).unwrap();
         let peer_pin = rustix::fs::fstat(&peer).unwrap();
         original.set_nonblocking(true).unwrap();
+        let channel = ControlChannel::legacy(original.try_clone().unwrap());
         let started = Instant::now();
         std::thread::scope(|scope| {
-            let reader = scope
-                .spawn(|| read_piece(&original, &mut [0; 1], started + Duration::from_secs(5)));
+            let reader =
+                scope.spawn(|| read_piece(&channel, &mut [0; 1], started + Duration::from_secs(5)));
             std::thread::sleep(Duration::from_millis(10));
-            original.shutdown(std::net::Shutdown::Both).unwrap();
+            channel.shutdown(std::net::Shutdown::Both).unwrap();
             assert_eq!(
                 reader.join().unwrap().unwrap_err().kind(),
-                io::ErrorKind::UnexpectedEof
+                io::ErrorKind::InvalidData
             );
         });
         assert!(started.elapsed() < Duration::from_secs(1));

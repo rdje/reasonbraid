@@ -157,7 +157,8 @@ mod tests {
 
     #[test]
     fn guest_broker_call_frame_keeps_exact_bytes_bounds_and_original_cut() {
-        let (mut original, mut peer) = UnixStream::pair().unwrap();
+        let (original, mut peer) = UnixStream::pair().unwrap();
+        let mut original = ControlChannel::legacy(original);
         let payload = b"original private labels";
         peer.write_all(&(payload.len() as u32).to_be_bytes())
             .unwrap();
@@ -172,12 +173,14 @@ mod tests {
         assert_eq!(&next, b"next");
 
         for size in [0_u32, (HOST_CONTROL_FRAME_BYTES + 1) as u32] {
-            let (mut original, mut peer) = UnixStream::pair().unwrap();
+            let (original, mut peer) = UnixStream::pair().unwrap();
+            let mut original = ControlChannel::legacy(original);
             peer.write_all(&size.to_be_bytes()).unwrap();
             assert!(read_frame(&mut original, Instant::now() + MAX_WAIT).is_err());
         }
         for partial in [vec![0], vec![0, 0], vec![0, 0, 0, 5, b'x']] {
-            let (mut original, mut peer) = UnixStream::pair().unwrap();
+            let (original, mut peer) = UnixStream::pair().unwrap();
+            let mut original = ControlChannel::legacy(original);
             peer.write_all(&partial).unwrap();
             let started = Instant::now();
             let error = read_frame(&mut original, started + Duration::from_millis(30)).unwrap_err();
@@ -185,7 +188,8 @@ mod tests {
             assert!(started.elapsed() < Duration::from_secs(1));
             peer.write_all(b"retained original peer").unwrap();
         }
-        let (mut original, mut peer) = UnixStream::pair().unwrap();
+        let (original, mut peer) = UnixStream::pair().unwrap();
+        let mut original = ControlChannel::legacy(original);
         peer.write_all(&[0, 0]).unwrap();
         drop(peer);
         assert_eq!(

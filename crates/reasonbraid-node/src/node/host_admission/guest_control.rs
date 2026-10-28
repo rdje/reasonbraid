@@ -109,7 +109,7 @@ impl ActiveHostTurn {
         match guest_pair() {
             Ok((controller, worker)) => Ok(GuestTurnControl {
                 active: self,
-                controller: Some(ControlChannel::Legacy(controller)),
+                controller: Some(ControlChannel::legacy(controller)),
                 worker: Some(worker),
             }),
             Err(error) => Err(GuestControlCreateError {

@@ -20,6 +20,7 @@ pub(super) fn receive_source_clock(stream: &impl ControlIo, deadline: Instant) -
 
 #[cfg(test)]
 mod tests {
+    use super::super::super::ControlChannel;
     use super::*;
     use std::io::Write;
     use std::time::Duration;
@@ -33,10 +34,10 @@ mod tests {
             (b"".as_slice(), true, false),
             (SOURCE_CLOCK_STARTED, false, false),
         ] {
-            let (mut parent, mut source) = UnixStream::pair().unwrap();
+            let (parent, mut source) = UnixStream::pair().unwrap();
             source.write_all(message).unwrap();
-            // Keep the original peer held while exposing EOF. Darwin refuses
-            // SO_RCVTIMEO on a fully closed peer even with unread buffered data.
+            // Exercise half-close here; raw full-peer-exit positives have
+            // their own actual fixed-helper controls.
             source.shutdown(std::net::Shutdown::Write).unwrap();
             let now = Instant::now();
             let cut = if live {
@@ -44,7 +45,8 @@ mod tests {
             } else {
                 now
             };
-            let result = receive_source_clock(&mut parent, cut);
+            let parent = ControlChannel::legacy(parent);
+            let result = receive_source_clock(&parent, cut);
             assert_eq!(result.is_ok(), expected, "preface {message:?}: {result:?}");
         }
     }

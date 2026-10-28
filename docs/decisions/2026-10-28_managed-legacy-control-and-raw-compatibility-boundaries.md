@@ -25,7 +25,7 @@ own private pipe creator before handoff without replacing caller-used endpoints.
 Guest endpoints are never exposed to callers. All changes retain original pending/
 active owners; a clone or label cannot supply a new call, channel or cleanup proof.
 
-Selected original native launches now observe real socket data and EOF for all
+Historical R0925 original native launches observed real socket data and EOF for all
 three managed legacy families, original Ready/direct waits/full parent and no
 provider/VM grants. A separate native shared-reader collection measures imported,
 inheritable, exec-surviving rights. These establish actual reader association and
@@ -58,7 +58,8 @@ frame constructors stay explicit data only. The same fixture probe has a valid
 positive POST/Completed and a late no-POST/Unknown refusal with exact cleanup;
 commands/native statuses and limits live only in R0927's owning leaf.
 
-Retained raw readers still have the measured native mechanism hazard. P1 owner
+Retained Python raw readers still have the measured native mechanism hazard;
+R0934 repairs the original Node receiver with scoped native proof. P1 owner
 6.4 follows independent managed migration/proof: measure actual raw Node receiver
 behavior and resolve safe byte isolation/successor or explicit supported-host
 refusal/retirement with concrete compatibility review. Do not infer Rust imports
@@ -68,7 +69,8 @@ No qualified raw use or opt-in while required safety remains unresolved.
 R0929 now measures actual public raw Node imports and exec survival after
 original control/sender cleanup, independently of Python. Direct Python read
 also retains the mechanism. Compatible fixed byte isolation with original
-endpoint/cursor/child custody is chosen but not implemented; see
+endpoint/cursor/child custody is selected for Node by R0934 and pending for
+Python; see
 `docs/decisions/2026-10-28_raw-native-byte-reads-require-isolation.md` and the
 owning4.2 implementation leaves before raw qualification4.3.
 
@@ -83,7 +85,9 @@ native6.3 has focused supported-profile proof under R0928; raw safety6.4
 (measurement4.1, compatible repair/decision4.2, qualification4.3) remains. Original outer proof
 and actual central/broad/full CI/API/remote qualification retain separate owners.
 
-R0931 implements the unselected raw helper/codec; R0932 adds the unselected
-Python original attempt/borrow/pending foundation. Original Node/Python raw
-routing remains pending; no raw safety or whole-legacy closure follows from
-those focused foundation checks.
+R0931's fixed helper/codec and R0933's Rust attempt are selected in the original
+Node raw controller by R0934. Focused actual raw API/known-file/exec/peer-exit
+controls pass; explicit cleanup retains original call/pending-helper custody
+and first native causes. R0932's Python attempt still awaits atomic raw-reader/
+watcher/main routing2.4. Whole raw/native4.3, outer/central/broad/full qualification
+and opt-in remain pending; managed-only or Node-only proof cannot close them.

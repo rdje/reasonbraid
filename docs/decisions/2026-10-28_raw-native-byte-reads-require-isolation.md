@@ -8,12 +8,13 @@ answers:
 
 Owner: PEER-COLLAB.4.3.2.2.2.4.4.6.4.1; REASONBRAID-REPAIR-0929.
 
-The actual original public raw Node endpoint/prepare/Ready API imports the
+Historical R0929 baseline, before R0934: the actual original public raw Node
+endpoint/prepare/Ready API imported the
 controlled descriptor accompanying valid readiness bytes on the measured Darwin
-host. Ordinary exec inherits it; it remains open after the original controller
-and exact sender child are consumed. A byte-only control and known-file observer
+host. Ordinary exec inherited it; it remained open after the original controller
+and exact sender child were consumed. A byte-only control and known-file observer
 calibration exclude a fabricated association. Half-close and full sender exit
-do not make the raw receive safe. These are actual Rust/API observations, no
+did not make the raw receive safe. These are actual historical Rust/API observations, no
 longer inference from Python. They establish neither a real worker origin nor
 permission to Dispatch, spend, settle or refund.
 
@@ -60,10 +61,14 @@ Ready success after full peer exit here.
 R0930 selects bounded read attempts rather than a continuously reading proxy,
 with original cursor and actual cleanup before data return. The concrete roles,
 private framing and pending ownership contract are in
-`docs/decisions/2026-10-28_raw-isolated-read-contract.md`; original routing remains unimplemented.
+`docs/decisions/2026-10-28_raw-isolated-read-contract.md` for current routing status.
 
-R0931 now provides the unselected fixed helper and private codec with focused
-native import/refusal/drain checks. R0932 adds the unselected Python original
-attempt/caller-cut/flag-restoration/pending foundation. Original Node/Python
-routing and raw qualification remain pending; the public raw APIs are
-still unsafe. Current implementation boundaries live in the R0930 contract.
+R0931 provides the fixed helper/codec; R0932 provides the unselected Python
+attempt/borrow/pending foundation. R0934 now selects isolation for the original
+public raw Node receiver. Actual byte-only live/half/full-peer-exit positives,
+rights refusal, zero Node imports/ordinary exec survivors and original conservative
+call custody pass on the selected host. The Node probe now asserts that repaired
+behavior; the R0929 logs remain historical evidence of its old defect. Native
+NotConnected first causes remain visible, never normalized as a cleanup receipt.
+Python raw readers remain unsafe until atomic2.4, and whole raw/native4.3 and
+outer/full qualification remain pending. No whole-legacy or opt-in claim follows.

@@ -1,8 +1,10 @@
 """Real protected Calls, pipe replies and guest FIFOs; no Node/provider/VM grant."""
 
 from contextlib import closing, ExitStack
+import copy
 import json
 import os
+import pickle
 from pathlib import Path
 import subprocess
 import sys
@@ -51,6 +53,7 @@ def child(mode):
         call = stack.enter_context(GuestBrokerCall(inputs, 1))
         publish_sources(call, inputs)
         reply = call.receive_response()
+        assert call.response_delivery is None
         channel, guest = inputs._reader, inputs._guest
         output_fd = guest._fifos['inference.in']
         held = [call._staged._work.fd, call._staged._body.fd, call._certificate.fd,
@@ -130,7 +133,7 @@ def child(mode):
                     read_thread, read_results = launch(channel)
                     assert entered.wait(2), 'original request reader never entered'
                 try:
-                    channel.write_response(reply)
+                    assert channel.write_response(reply) is None  # Existing return contract.
                     accepted = True
                 except store.Refused:
                     accepted = False
@@ -148,6 +151,21 @@ def child(mode):
             if accepted:
                 assert output == response_frame(200, BODY)
                 assert call._response_delivered and count == 1
+                delivery = call.response_delivery
+                assert type(delivery) is response.GuestResponseDelivery
+                delivery.require_original(call, reply, channel)
+                for values in ((object(), reply, channel), (call, object(), channel),
+                               (call, reply, object())):
+                    try: delivery.require_original(*values)
+                    except store.Refused: pass
+                    else: raise AssertionError('foreign delivery binding accepted')
+                for action in (response.GuestResponseDelivery, lambda:copy.copy(delivery),
+                               lambda:pickle.dumps(delivery),
+                               lambda:setattr(delivery,'_call',None)):
+                    try: action()
+                    except (TypeError,AttributeError): pass
+                    else: raise AssertionError('delivery owner reconstructed or changed')
+                assert 'BODY' not in repr(delivery)
                 if read_thread is not None:
                     assert read_thread.is_alive(), 'write required the read lock'
                 before = len(writes)
@@ -159,8 +177,12 @@ def child(mode):
                 else:
                     raise AssertionError('original reply delivery repeated')
                 assert len(writes) == before
+                assert call.response_delivery is delivery
+                call.close()
+                delivery.require_original(call, reply, channel)  # Historical data only.
             else:
                 assert not call._response_delivered and count == 0
+                assert call.response_delivery is None
                 assert cancel.is_set() and channel._closed.is_set()
                 for fd in copies:
                     try:

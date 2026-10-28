@@ -3695,6 +3695,8 @@ for `REASONBRAID-REPAIR-0887`.
 result = exchange.receive_response()  # reply data or a matching terminal notice
 if exchange.reply is not None:
     inputs.reader.write_response(exchange.reply)
+    delivery = exchange.call.response_delivery
+    delivery.require_original(exchange.call, exchange.reply, inputs.reader)
 ```
 
 The inference channel's `write_response(reply)` accepts only a protected
@@ -3732,6 +3734,22 @@ both owned FIFO copies after active I/O unwinds, preserving operation and cleanu
 causes. An ambiguous close never retries its numeric descriptor, and an error
 closing one role still drains the other. Original Session, Call and outer input
 cleanup remain caller-owned.
+
+R0947 retains an immutable `GuestResponseDelivery` on the original Call after
+the guarded full write and final original-cut check. `write_response()` keeps
+its existing `None` return. `call.response_delivery` is initially `None` and
+stays `None` for incomplete, failed or cancelled delivery. The owner is created only
+inside the actual writer; no constructor accepts a flag, counter, timestamp,
+body or copied receipt. It binds the exact Call, reply and inference channel.
+
+`require_original(call, reply, channel)` checks those actual object identities
+and the Call's retained owner. Foreign objects refuse. The binding remains
+inspectable after expiry, repeated-write refusal or local Call cleanup; that
+inspection performs no new work or deadline check. It neither resets the once
+slot nor supplies guest consumption, original source Child/Node completion,
+admission or accounting authority. The later serial parent must still check
+its same live root/Event/cut and original source-consumed transition. Source/
+exchange/input owners remain separate and retained through their cleanup.
 
 `responses_written` counts complete local frame writes only. Status200, a full
 write and body data prove neither guest consumption nor provider usage, cleanup,

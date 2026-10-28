@@ -20979,12 +20979,58 @@ silently promoted.
                                           actual started reader only; no runtime
                                           repair from this authoring error.
                                 - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.4`
-                                  Status: `pending`
+                                  Status: `active`
                                   Goal: unselected original successful parent-slot
                                     retirement and strictly next-sequence arming,
                                     exact exchange/reply/delivery owner required;
                                     retain original cancellation/root and old Call
                                     custody, no reset or source/resource receipt.
+                                  Split2026-10-28 after clean07aa74ca/R0946:
+                                    actual FIFO delivery owner1; immutable serial
+                                    per-call route2 (dependency previously named
+                                    in integration5); protocol3 original parent/
+                                    consumed sequencing3; exact success retirement
+                                    and next-slot composition4. No active route.
+                                    Per-call route must precede parent proof; root
+                                    reply association never mutates between Calls.
+                                  - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.4.1`
+                                    Status: `done`
+                                    Goal: immutable exact original Call/reply/
+                                      inference-channel delivery owner created
+                                      only after actual guarded full FIFO write;
+                                      retain it on original Call, preserve legacy
+                                      writer return/behavior/cut/once semantics.
+                                      No data snapshot, Node cleanup or guest
+                                      consumption/budget proof from this owner.
+                                    Activation: R0947; actual original exchange,
+                                      Call/response reader/FIFO writer, turn and
+                                      response controls/book reviewed. Existing
+                                      writer sets delivered/counter only; parent
+                                      needs actual binding owner. Extend focused
+                                      actual pipe→Call→FIFO tests for full/partial/
+                                      cancelled/foreign/failed writes, identity/
+                                      copy/recreation and retained post-close data.
+                                  - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.4.2`
+                                    Status: `pending`
+                                    Goal: immutable actual serial Call route from
+                                      original startup slot; reply/source bindings
+                                      belong to each Call, no shared root-field
+                                      replacement. Preserve legacy constructor,
+                                      actual once claims and conservative failure.
+                                  - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.4.3`
+                                    Status: `pending`
+                                    Goal: strict private protocol3 parent/lifecycle
+                                      data and original sole reader/cancellation/
+                                      execution/call bindings, same actual root/
+                                      Event/cut, early matching consumed data held,
+                                      foreign/duplicate/skipped/unknown refused.
+                                  - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.4.4`
+                                    Status: `pending`
+                                    Goal: original successful retirement requires
+                                      matching actual exchange/reply/full-delivery
+                                      owner plus original Node source-consumed data;
+                                      advance only next unused slot, no resource
+                                      close/refund or new admission from success.
                                 - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5`
                                   Status: `pending`
                                   Goal: atomically compose selected serial Node/
@@ -26150,7 +26196,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.4` | `pending` | Original successful parent advancement: recover exact exchange/reply/FIFO delivery and per-call binding dependencies before code |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.4.2` | `pending` | Immutable actual serial per-call source/reply route before protocol3 parent; actual FIFO delivery owner implemented |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -31011,3 +31057,58 @@ silently promoted.
   empty/untracked brief/clean before next. No README/schema/SDK/macro/policy/
   default/opt-in change, push/submodule/other-repo write. Cleanup next due
   2026-10-29T16:53:22Z.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.4.1
+
+- Change record: 2026-10-28 | REASONBRAID-REPAIR-0947 | Retain exact original full FIFO delivery owner
+- Behavior: Actual guarded full FIFO writer creates immutable GuestResponseDelivery
+  only after original byte writes and final cut check. Original Call retains it
+  through response_delivery; initially None, none on failure. Exact original
+  Call/reply/channel binding can be checked after expiry/local close as data.
+  Existing write_response returns None, one-attempt behavior, bytes and counters
+  remain. No delivery owner constructor from labels/flags or replay/reset method.
+- Limits: Local full-write binding, not guest consumption, source cleanup/actual
+  Child/Node Completed fact, grant/accounting or goal outcome. Future parent
+  must check same live root/Event/cut plus original consumed-source transition.
+  No serial route/sequencing activation, new native Node/VM/provider, other-host/
+  full CI/API/remote/opt-in proof. Focused protected inputs/runtime pins simulated.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — Read actual Exchange/Call/response reader/FIFO writer,
+  turn, original reply controls and book. Parent needs actual original exchange/
+  reply/full-delivery custody; existing writer sets a boolean and counter only.
+  Split parent4 before code: delivery1, immutable per-call route2, strict original
+  protocol3 parent3 and successful retirement4. Per-call binding dependency moves
+  ahead of parent proof; actual Node/controller route activation remains5.
+- [x] **ROOT CAUSE** — A copied delivered flag/counter cannot bind the exact
+  original reply write owner. Create it within the existing original write
+  boundary, not from later snapshots. Receipt data remains inspectable after
+  cleanup but creates no live work permit or original Node cleanup evidence.
+- [x] **FIX** — Private immutable noncopyable/nonserializable delivery holds exact
+  Call/reply/channel. Construct only after full write under original locks and
+  recheck inherited cut after construction; retain on Call after counter commit.
+  require_original checks actual bindings and Call's same retained owner, no FD
+  inspection/work guard. Preserve existing None return and no replay/cut renewal;
+  failures cancel/poison/close original FIFO copies through existing flow.
+- [x] **ADDRESSED** — python3 -B scripts/project_env.py python3 -B -m unittest
+  discover -s scripts/tests -p test_harness_guest_channel_response.py rc=0/unit-1,
+  five directly affected tests11.525s. Actual protected FIFO-derived Calls,
+  original typed reply pipe/EOF, exact FIFO output and transient partial writes
+  produce one matching owner. Foreign Call/reply/channel and owner constructor/
+  copy/pickle/mutation refuse; legacy writer still returns None. Same owner
+  remains inspectable after duplicate-write refusal and actual Call close.
+- [x] **NO REGRESSION** — Same focused bank covers expired first-byte cut,
+  cancelled/closed/replaced source, bounded backpressure, partial cancellation
+  and concurrent original FIFO reading: failure has no delivery owner/counter,
+  preserves original flags/leases and forbids replay. Original native output/
+  actual Child status/log retained under target/guest_delivery_owner_2026-10-28/.
+  git diff --check rc=0. No manual broad integration/native/full regression;
+  mandatory affected script controls remain fresh in normal commit workflow.
+- [x] **LOCKSTEP** — Close delivery4.1 only, immutable actual per-call binding4.2
+  next, strict original serial parent4.3/retirement4.4, actual Node/controller5
+  and post-feature native6/full gates remain. Book example/current contract and
+  canonical plan distinguish exact original local delivery data from live work/
+  original source/Node/accounting proof. MEMORY/index/frontier align; derive/
+  build book, normal per-leaf commit, empty/untracked brief/clean before next.
+  No README/schema/SDK/macro/policy/guest-wire/default/opt-in change, push/
+  submodule/other-repo write. Cleanup next due2026-10-29T16:53:22Z.

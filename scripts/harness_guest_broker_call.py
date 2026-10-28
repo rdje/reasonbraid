@@ -24,7 +24,7 @@ class GuestBrokerCall:
     __slots__ = ('_stack', '_lock', '_closed', '_inputs', '_cancel', '_sequence',
                  '_staged', '_certificate', '_publication_attempted', '_input_export_attempted',
                  '_input_export_published', '_response_attempted', '_response_cut',
-                 '_response_delivery_attempted', '_response_delivered')
+                 '_response_delivery_attempted', '_response_delivered', '_response_delivery')
 
     def __init__(self, inputs, sequence):
         if hasattr(self, '_stack'):
@@ -39,6 +39,7 @@ class GuestBrokerCall:
         object.__setattr__(self, '_response_cut', None)
         object.__setattr__(self, '_response_delivery_attempted', False)
         object.__setattr__(self, '_response_delivered', False)
+        object.__setattr__(self, '_response_delivery', None)
         try:
             if (type(inputs) is not GuestBrokerInputs or type(sequence) is not int
                     or not 1 <= sequence <= 2**63-1):
@@ -146,6 +147,16 @@ class GuestBrokerCall:
         """
         from harness_guest_broker_response import receive_response
         return receive_response(self)
+
+    @property
+    def response_delivery(self):
+        """Actual completed local write owner, inspectable after work/cleanup.
+
+        None until original full delivery; this data grants no next work, guest
+        consumption, original Node completion or source/accounting release.
+        """
+        with self._lock:
+            return self._response_delivery
 
     @property
     def staged(self):

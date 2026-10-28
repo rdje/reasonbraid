@@ -65,6 +65,14 @@ sender→fixed-main clock/refusal and separate typed protected-fixture flow/entr
 controls pass. No original Node launch/admission or active multi-call proof;
 parent/per-call/Node integration and post-feature native qualification remain.
 
+R0947 adds the actual FIFO writer's immutable delivery owner, retained by its
+exact original Call after full guarded write/final cut check. It binds original
+Call/reply/channel, preserves the legacy writer's None return and remains data
+after closure. Incomplete/failed delivery has no owner. This is the first parent-advancement
+dependency; immutable per-call slot routes must precede the serial parent proof.
+No original Node source completion, cleanup/admission or guest consumption is
+inferred from this owner, and no serial sequencing is activated.
+
 ## Constraint recovered from actual owners
 
 `GuestSourceBridge` and its reply pipe move publisher/producer ends once. The

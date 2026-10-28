@@ -6,10 +6,35 @@ import threading
 import time
 
 from harness_guest_broker_response import GuestCallReply
+from harness_guest_input_capsule import _PrivateOwner
 from harness_inference_broker import response_frame
 import harness_private_store as store
 from harness_provider_credentials import guard
 from harness_provider_response import MAX_RESPONSE_BYTES
+
+
+class GuestResponseDelivery(_PrivateOwner):
+    """Immutable original local FIFO write binding, never a cleanup permit."""
+    __slots__ = ('_call', '_reply', '_channel')
+
+    def __init__(self):
+        raise TypeError('actual original FIFO delivery required')
+
+    def __init_subclass__(cls, **kwargs):
+        raise TypeError('original delivery cannot be extended')
+
+    def require_original(self, call, reply, channel):
+        """Compare actual retained objects, including after expiry/closure.
+
+        This performs no work guard. The later original controller must check
+        its live root/Event/cut and actual source completion independently.
+        """
+        if (call is not self._call or reply is not self._reply or channel is not self._channel
+                or call.response_delivery is not self):
+            raise store.Refused('delivery belongs to exact original Call/reply/channel')
+
+    def __repr__(self):
+        return '<GuestResponseDelivery private original local write>'
 
 
 def write_response(channel, reply):
@@ -66,8 +91,13 @@ def write_response(channel, reply):
                         offset += size
                         check()
                 check()
+                delivery = object.__new__(GuestResponseDelivery)
+                for name, value in (('_call', call), ('_reply', reply), ('_channel', channel)):
+                    object.__setattr__(delivery, name, value)
+                check()  # New owner construction cannot move the original cut.
                 object.__setattr__(call, '_response_delivered', True)
                 channel._responses += 1
+                object.__setattr__(call, '_response_delivery', delivery)
             except BaseException:
                 channel._closed.set()  # poison before another writer gets its lock
                 raise

@@ -5377,6 +5377,35 @@ python3 -B scripts/project_env.py python3 -B -m unittest discover \
   -s scripts/tests -p test_harness_serial_startup.py
 ```
 
+R0944 adds the unselected protocol3 preparation/Ready data foundation. Preparation
+uses `kind: "prepare_guest_serial_broker"` and the existing bounded guest/provider
+fields. Each provider maximum still has `calls: 1`; the actual pool supplies
+capacity separately. The new parser first requires its own exact version/kind
+and fields, then reuses the existing fixed one-call policy validation. Original
+Node admission, per-call reservations and successful sequencing remain required.
+
+Readiness is a four-byte big-endian length followed by strict JSON such as:
+
+```json
+{"protocol":3,"kind":"guest_serial_broker_ready","scope_id":"original-scope"}
+```
+
+There is no capacity, FD, command, grant or cleanup field. The test-built Rust
+parser requires the matching scope and refuses extra/duplicate fields, foreign
+families, noninteger versions and oversized input. Existing protocol1/2 parsers
+refuse the serial family. A focused Rust-to-Python preparation/Ready exchange
+passes with an actual isolated child; this is a data codec check, not fixed-main,
+original Node/clock, VM/provider, active serial or full native qualification.
+The eventual original caller must guard its actual preparation and derive
+remaining time after the causal preface; the encoder itself grants no time.
+
+```bash
+python3 -B scripts/project_env.py python3 -B -m unittest discover \
+  -s scripts/tests -p test_harness_serial_broker.py
+python3 -B scripts/project_env.py cargo test -p reasonbraid-node --lib \
+  serial_wire_ -- --nocapture --test-threads=1
+```
+
 ### Original-call opened-input publication
 
 The sender library exports the exact original staged call's eight source handles.

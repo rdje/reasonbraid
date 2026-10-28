@@ -20870,12 +20870,45 @@ silently promoted.
                                       data-control controls do. No runtime change
                                       or general OS implementation claim needed.
                                   - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.3.3`
-                                    Status: `pending`
+                                    Status: `active`
                                     Goal: fixed serial no-selector broker main
                                       consumes actual typed bootstrap before
                                       threads/query/exec, preserves causal cut,
                                       fixed stdio and pending cleanup; integrate
                                       caller seam unselected before parent/route.
+                                    Split2026-10-28 after clean d72f2b2a/R0943:
+                                      strict protocol3 wire preparation/Ready1;
+                                      no-selector main/causal startup/caller2.
+                                      Both remain unselected; parent4/integration5
+                                      supplies actual original execution later.
+                                    - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.3.3.1`
+                                      Status: `done`
+                                      Goal: strict private protocol3 preparation/
+                                        readiness codec, separate from protocol1/2,
+                                        preserving existing one-call provider
+                                        maximum and fixed scope data; no FD,
+                                        command, deadline or permission selector.
+                                      Activation: R0944; actual protocol1/2 codec,
+                                        original guest/policy config, startup/
+                                        control types and R0940/book reviewed.
+                                        Implement Python strict data parsing and
+                                        Ready framing, fixed Rust test-built data
+                                        codec/actual Python interoperability;
+                                        no new original Node owner or launch route.
+                                        One focused codec check, adverse numeric/
+                                        family/field/extent and cross-language
+                                        actual child receipt. Original caller5
+                                        must guard real preparation/cut and own
+                                        sender/Child/root; labels grant no work.
+                                    - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.3.3.2`
+                                      Status: `pending`
+                                      Goal: fixed serial no-selector main/flow,
+                                        actual typed bootstrap before threads,
+                                        original causal clock and strict protocol3
+                                        preparation/Ready with retained pending
+                                        cleanup; unselected caller composition.
+                                        No active multi-call execution until
+                                        original parent4/Node integration5.
                                 - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.4`
                                   Status: `pending`
                                   Goal: unselected original successful parent-slot
@@ -26048,7 +26081,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.3.3` | `pending` | Fixed serial main/causal clock and unselected caller composition; typed startup factory now implemented |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.3.3.2` | `pending` | Fixed serial no-selector main/causal clock and unselected caller composition; wire foundation implemented |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -30727,4 +30760,61 @@ silently promoted.
   explicit joined cleanup from proof. Derive/build book and normal per-leaf
   commit before next; clear/verify brief and clean. No README/schema/SDK/macro/
   policy/default/opt-in change or push/submodule/other-repo write. Cleanup next
+  due2026-10-29T16:53:22Z.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.3.3.1
+
+- Change record: 2026-10-28 | REASONBRAID-REPAIR-0944 | Define strict serial preparation and readiness wire data
+- Behavior: Separate private protocol3 preparation kind prepare_guest_serial_broker
+  reuses bounded guest/provider fields and exact one-call provider policy. Pool
+  capacity remains actual startup data, absent from preparation. Readiness is
+  exactly protocol3/guest_serial_broker_ready/scope_id, bounded strict JSON with
+  four-byte length. Rust encoder/parser is cfg(test); Python data library is
+  unselected. Existing protocol1/2 and source producer behavior remain unchanged.
+- Limits: Data-only foundation, no original PreparedHostGuest/root admission,
+  fixed main/causal clock, successful slot/actual source-child completion,
+  controller selection or active serial execution. Eventual caller must check
+  its actual preparation and derive contained remaining time after causal
+  preface; codec parameters grant no renewal or permission. Focused actual child
+  codec exchange is not VM/provider/native multi-call/full CI/API/remote/opt-in.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — New actual serial startup owners need a separate
+  fixed preparation/Ready family before main composition. Read current strict
+  guest/broker codecs, original config/policy/finite HostBudgetLimits contract,
+  source/main and R0940 design/book. Split main3.3 before code into this wire
+  foundation1 and actual fixed main/caller2; parent4/integration5 remain separate.
+- [x] **ROOT CAUSE** — Existing protocol2 deliberately accepts only its fixed
+  kind and one-call preparation; reinterpreting it as a serial route would widen
+  compatibility implicitly. Choose explicit protocol3/kind with the same exact
+  one-call provider maximum. Capacity is not a declared permission; only original
+  bootstrap owner supplies slots. Parsing/readiness proves no launch or receipt.
+- [x] **FIX** — Python validates exact protocol3 top-level shape before reusing
+  strict one-call validation and immutable labels; no selector or callback.
+  Bounded readiness encoder validates scope. Test-built Rust wire encoder checks
+  fixed config/policy/certificate paths, scope and contained positive duration;
+  Ready deserializer denies unknown/duplicate fields and checks exact family/
+  original scope. No legacy source/API/default or runtime owner is modified.
+- [x] **ADDRESSED** — python3 -B scripts/project_env.py cargo test -p
+  reasonbraid-node --lib serial_wire_ -- --nocapture --test-threads=1 rc=0,
+  two selected tests0.16s after33.07s compile, no warnings. Actual isolated
+  Python child parses Rust frame, verifies scope/per-call maximum and contained
+  guest/provider7000ms labels, refuses it through both legacy parsers, and
+  returns readiness bytes accepted by Rust only for matching serial family/
+  scope. Exact original codec Child output/status consumed, no model/VM call.
+- [x] **NO REGRESSION** — python3 -B scripts/project_env.py python3 -B -m unittest
+  discover -s scripts/tests -p test_harness_serial_broker.py rc=0, two tests0.001s.
+  Positive immutable policy/Ready bytes and cross-family refusals; exact/missing/
+  extra/duplicate fields, booleans/floats, overflows, bad paths/lifetimes,
+  selectors, malformed/oversized/untyped JSON and invalid scopes refuse.
+  Same selected Rust controls refuse foreign/duplicate/missing/oversized Ready,
+  invalid certificate/scope and zero/oversized duration. Full logs/native receipts
+  retained under target/serial_wire_2026-10-28/. cargo fmt --all and
+  git diff --check rc=0. No broad regression/native matrix between foundations.
+- [x] **LOCKSTEP** — Close wire1 only; fixed-main/caller2 next, original parent4,
+  coherent Node/source integration5 and post-feature native6/full gates remain.
+  Canonical plan/book describe exact family and data/actual-owner distinction;
+  MEMORY/index/frontier align, derive/build book and normal per-leaf commit,
+  empty/untracked brief/clean before next. No README/schema/SDK/macro/policy/
+  default/opt-in change, no push/submodule/other-repo write. Cleanup next
   due2026-10-29T16:53:22Z.

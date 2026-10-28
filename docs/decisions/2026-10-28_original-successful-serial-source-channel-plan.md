@@ -37,6 +37,15 @@ Focused isolated native ownership/refusal/close-error checks pass. Actual fixed
 main, causal clock/Node-root composition, parent sequencing and active serial
 calls remain pending; this factory starts no child, VM or provider request.
 
+R0944 provides strict protocol3 preparation/Ready wire codecs, with a test-built
+Rust encoder/parser and unselected Python data library. Preparation keeps the
+existing guest/provider fields and one-call provider maximum, changing only to
+`protocol:3` / `kind:prepare_guest_serial_broker`. Capacity comes from actual
+bootstrap ownership, not a preparation label. Readiness has exactly protocol3,
+kind `guest_serial_broker_ready` and the original scope. Focused cross-language
+data controls pass; no original Node launcher, clock, admission or execution is
+implemented by these codecs.
+
 ## Constraint recovered from actual owners
 
 `GuestSourceBridge` and its reply pipe move publisher/producer ends once. The

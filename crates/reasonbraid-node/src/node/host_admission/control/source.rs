@@ -7,11 +7,11 @@ use rustix::fs::{mkdirat, open, openat, statat, AtFlags, Mode, OFlags};
 
 use super::refused;
 
-pub(super) const SCRIPT: &str = "harness_fixture_worker.py";
+pub(super) const SCRIPT: &str = "harness_managed_fixture_worker.py";
 const SOURCE_FIXTURE_SCRIPT: &str = "harness_source_fixture_worker.py";
-pub(in crate::node::host_admission) const GUEST_SCRIPT: &str = "harness_guest_worker.py";
+pub(in crate::node::host_admission) const GUEST_SCRIPT: &str = "harness_managed_guest_worker.py";
 pub(in crate::node::host_admission) const GUEST_BROKER_SCRIPT: &str =
-    "harness_guest_broker_worker.py";
+    "harness_managed_guest_broker_worker.py";
 pub(in crate::node::host_admission) const GUEST_SOURCE_BROKER_SCRIPT: &str =
     "harness_guest_source_broker_worker.py";
 const DIRECTORY: OFlags = OFlags::RDONLY

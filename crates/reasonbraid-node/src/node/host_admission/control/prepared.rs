@@ -1,7 +1,7 @@
 //! Original Node call/config and held local worker sources before process launch.
 use std::io;
 
-use super::{refused, source::WorkerFiles, HostCallControl, HostFixtureConfig};
+use super::{refused, source::WorkerFiles, ControlChannel, HostCallControl, HostFixtureConfig};
 use crate::node::host_admission::guest_control::SourceFixtureBinding;
 use crate::HostCallHold;
 
@@ -64,12 +64,25 @@ impl<'turn> HostCallControl<'turn> {
     /// Consume untouched original control into read-only fixed source/private
     /// work custody. No profile/key read, file write, child or model starts.
     pub fn prepare_fixture(
-        self,
+        mut self,
         config: HostFixtureConfig,
     ) -> Result<PreparedHostFixture<'turn>, HostFixturePrepareError<'turn>> {
-        let result = self
-            .fixture_preparation_state(&config)
-            .and_then(|()| WorkerFiles::open(config.work()));
+        let result = (|| {
+            self.fixture_preparation_state(&config)?;
+            if self.worker.is_none()
+                || !matches!(self.controller.as_ref(), Some(ControlChannel::Legacy(_)))
+            {
+                return Err(refused("untouched original managed fixture pair required"));
+            }
+            let files = WorkerFiles::open(config.work())?;
+            // Neither original endpoint has been exposed or used. Only this
+            // private Node creator may select pipes before managed handoff.
+            // Failure retains the original pair/call; no supplied replacement.
+            let pipes = ControlChannel::pipes()?;
+            self.controller = Some(pipes);
+            self.worker.take();
+            Ok(files)
+        })();
         match result {
             Ok(files) => Ok(PreparedHostFixture {
                 control: self,

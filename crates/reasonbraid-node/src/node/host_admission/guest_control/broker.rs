@@ -24,7 +24,7 @@ impl PreparedHostGuest {
         self.broker_frame_with_lifetime(policy, fixture_certificate, self.config().lifetime_ms())
     }
 
-    /// Original source launch supplies only its contained remaining duration,
+    /// Original managed launch supplies only its contained remaining duration,
     /// after consuming the fixed child's earlier clock-started preface.
     pub(super) fn broker_frame_with_lifetime(
         &self,

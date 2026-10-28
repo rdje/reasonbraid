@@ -37,10 +37,13 @@ async fn bound_guest_native_managed_control_readers() {
             assert_eq!(facts["main_exit"], 0, "{mode}: {facts}");
             let socket = facts["socket_data_bytes"].as_u64().unwrap();
             let pipes = facts["pipe_data_bytes"].as_u64().unwrap();
-            assert_ne!(
-                socket > 0,
+            assert_eq!(
+                socket, 0,
+                "managed application data must never use the socket: {facts}"
+            );
+            assert!(
                 pipes > 0,
-                "one observed active transport: {facts}"
+                "original managed pipes must carry preparation: {facts}"
             );
             assert!(
                 socket + pipes >= 4,
@@ -174,4 +177,162 @@ async fn preparation(mode: &str) {
         .unwrap()
         .is_none());
     assert!(stub.events().is_empty());
+}
+
+#[tokio::test]
+#[ignore = "actual original legacy fixture cut, delayed exec and queued grant with owned valid TLS; calibrated runtime required"]
+async fn bound_legacy_native_original_fixture_clock() {
+    match std::env::var("REASONBRAID_SOURCE_CLOCK_CHILD").as_deref() {
+        Ok("legacy-clock-positive") => fixture_clock(false).await,
+        Ok("legacy-clock-late") => fixture_clock(true).await,
+        Err(_) => {
+            for mode in ["legacy-clock-positive", "legacy-clock-late"] {
+                native_clock_arm(
+                    "legacy::bound_legacy_native_original_fixture_clock",
+                    mode,
+                    true,
+                    ClockChild::Fixture,
+                );
+            }
+        }
+        Ok(_) => panic!("fixed original legacy clock arm required"),
+    }
+}
+
+async fn fixture_clock(late: bool) {
+    let stub = StubControlPlane::start().await;
+    let (fixture, node, local, turn) =
+        host_calls::active_with_limits(&stub, "legacy-fixture-clock", limits(2)).await;
+    let scope = turn.scope().scope_id.clone();
+    let root = reasonbraid_core::repository_root().unwrap();
+    let request_bytes = host_process::native_inputs(&fixture, None);
+    let mut tls = host_complete::TlsFixture::start(&relative(&root, fixture.path()), "positive");
+    let ready = tls.read();
+    assert_eq!(ready["phase"], "ready", "owned TLS startup: {ready}");
+    let config = reasonbraid_node::HostFixtureConfig::new(
+        &relative(&root, &fixture.join("provider.json")),
+        &relative(&root, &fixture.join("attempts/worker")),
+        u16::try_from(ready["port"].as_u64().unwrap()).unwrap(),
+        3000,
+    )
+    .unwrap();
+    let prepared = turn
+        .reserve_call(limits(1))
+        .await
+        .unwrap()
+        .prepare_control()
+        .unwrap()
+        .prepare_fixture(config)
+        .unwrap();
+    let call = prepared.hold().call_id.clone();
+    let before = Instant::now();
+    let pid_file = root.join(std::env::var("REASONBRAID_SOURCE_CLOCK_PID").unwrap());
+    // Observe the original exec wrapper before its fixed delay. The parent's
+    // observation is later than spawn/Node's launch origin, giving an upper
+    // bound on the actual Node cut even when launch waits for a causal preface.
+    // This timestamp is test observation, never an admitted runtime clock.
+    let (mut worker, spawned_by) = std::thread::scope(|threads| {
+        let observation = threads.spawn(|| {
+            while !pid_file.exists() {
+                assert!(before.elapsed() < Duration::from_secs(5));
+                std::thread::sleep(Duration::from_millis(1));
+            }
+            Instant::now()
+        });
+        let worker = prepared.launch(before + Duration::from_secs(5)).unwrap();
+        (worker, observation.join().unwrap())
+    });
+    assert!(spawned_by.duration_since(before) < Duration::from_millis(500));
+    assert_eq!(
+        worker.receive_ready().unwrap().request_bytes(),
+        request_bytes as u64
+    );
+    assert_eq!(
+        worker.config().lifetime_ms(),
+        3000,
+        "original configuration cut retained"
+    );
+    let paused = late.then(|| PausedChild::stop(&root));
+    worker
+        .grant(Instant::now() + Duration::from_millis(250))
+        .await
+        .unwrap();
+    assert!(matches!(
+        worker.dispatch_fact().unwrap().event,
+        HostCallEvent::Dispatch
+    ));
+    if let Some(paused) = paused {
+        let after_original_cut = spawned_by + Duration::from_millis(3100);
+        std::thread::sleep(after_original_cut.saturating_duration_since(Instant::now()));
+        drop(paused); // Exact held child resumes while Node control stays open.
+        observe_original_source_exit(&root, Instant::now() + Duration::from_secs(4));
+    }
+    let completion = worker
+        .receive_completion(Instant::now() + Duration::from_secs(5))
+        .map(|value| (value.calls(), value.input_tokens(), value.output_tokens()))
+        .map_err(|error| error.to_string());
+    let (mut stopped, finish_error) = match worker.finish() {
+        Ok(stopped) => (stopped, None),
+        Err(failure) => {
+            let (error, owner) = failure.into_parts();
+            // Retain the actual first refusal and original already-reaped
+            // owner. Explicitly consume remaining custody; no signal, guessed
+            // child or wait retry can replace a successfully reaped child.
+            println!(
+                "original legacy finish refusal retained: {error}; completion retained={:?}",
+                owner.completion()
+            );
+            (owner.finish().unwrap(), Some(error))
+        }
+    };
+    assert!(stopped.exit_status().is_some());
+    let resolved = stopped.resolve().await.unwrap().event.clone();
+    drop(stopped);
+    let observed = tls.finish();
+    assert_eq!(observed["state"]["threads_consumed"], true);
+    assert_eq!(observed["state"]["handler_errors"], 0);
+    let requests = observed["state"]["requests"].as_array().unwrap();
+    for request in requests {
+        assert_eq!(request["method"], "POST");
+        assert_eq!(request["tls"], "TLSv1.3");
+        for key in [
+            "path_matches",
+            "host_matches",
+            "body_matches",
+            "content_type_matches",
+            "authorization_matches",
+        ] {
+            assert_eq!(request[key], true, "original TLS request {key}");
+        }
+        assert_eq!(request["credential_in_body"], false);
+    }
+    assert_eq!(local.consumed().await, host_calls::parent());
+    let facts = node.journal().host_call_facts(&call).await.unwrap();
+    assert_eq!(facts.len(), 2);
+    assert!(matches!(facts[0].event, HostCallEvent::Dispatch));
+    assert!(node.journal().pending_events().await.unwrap().is_empty());
+    assert!(node
+        .journal()
+        .host_turn_finalization(&scope)
+        .await
+        .unwrap()
+        .is_none());
+    assert!(stub.events().is_empty());
+    println!("original legacy fixture late={late}, spawn upper={:?}, elapsed={:?}, completion={completion:?}, finish_error={finish_error:?}, fact={resolved:?}, POSTs={}; original child/TLS consumed, full parent/no terminal", spawned_by.duration_since(before), before.elapsed(), requests.len());
+    assert!(
+        finish_error.is_none(),
+        "managed cleanup must preserve clean original pipe custody: {finish_error:?}"
+    );
+    if late {
+        assert!(
+            requests.is_empty(),
+            "queued legacy grant must not permit POST beyond actual original Node cut"
+        );
+        assert!(completion.is_err());
+        assert!(matches!(resolved, HostCallEvent::OutcomeUnknown { .. }));
+    } else {
+        assert_eq!(requests.len(), 1);
+        assert_eq!(completion.unwrap(), (1, Some(1), Some(1)));
+        assert!(matches!(resolved, HostCallEvent::Completed { .. }));
+    }
 }

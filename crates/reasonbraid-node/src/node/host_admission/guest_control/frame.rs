@@ -43,12 +43,21 @@ impl PreparedHostGuest {
     /// Encode one bounded length-prefixed preparation object from original
     /// scope/config. This copies data, writes nothing and consumes no grant.
     pub fn preparation_frame(&self) -> io::Result<Vec<u8>> {
+        self.preparation_frame_with_lifetime(self.config().lifetime_ms())
+    }
+
+    /// Managed launch supplies remaining time only after the original child's
+    /// fixed preface. The public data constructor keeps its explicit full frame.
+    pub(super) fn preparation_frame_with_lifetime(&self, lifetime_ms: u64) -> io::Result<Vec<u8>> {
         self.check()?;
         let config = self.config();
+        if lifetime_ms == 0 || lifetime_ms > config.lifetime_ms() {
+            return Err(refused());
+        }
         let payload = serde_json::to_vec(&serde_json::json!({
             "protocol": 1, "kind": "prepare_guest", "scope_id": self.scope().scope_id,
             "runtime_profile": config.runtime_profile(), "artifacts": config.artifacts(),
-            "port": config.host_control_port(), "lifetime_ms": config.lifetime_ms(),
+            "port": config.host_control_port(), "lifetime_ms": lifetime_ms,
         }))
         .map_err(|_| refused())?;
         if payload.is_empty() || payload.len() > HOST_CONTROL_FRAME_BYTES {

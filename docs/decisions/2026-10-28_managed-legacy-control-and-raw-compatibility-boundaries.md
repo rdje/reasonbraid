@@ -8,7 +8,7 @@ answers:
 
 Owner: PEER-COLLAB.4.3.2.2.2.4.4.6.1; REASONBRAID-REPAIR-0925.
 
-Original API/entrypoint/owner mapping before managed migration:
+Historical API/entrypoint/owner mapping before managed migration (R0925):
 
 | Path | Original custody and fixed main | Active data transport |
 | --- | --- | --- |
@@ -33,23 +33,30 @@ mechanism evidence separately. They are not a full original-launch rights exploi
 and never qualify these socket readers as safe. Native stdio0 socket shape alone
 also cannot distinguish active socket data from a retired pipe-bootstrap socket.
 
-Chosen managed migration: add separate fixed no-selector managed Python mains;
-keep old raw mains and public raw FD/data contracts explicit. Extend shared
-preparation/write/cleanup helpers to the typed owner, with sole-reader join before
-read-custody close. Only after that foundation, atomically select the new held
-managed entrypoints and original private data pipes in all three Node launch
-paths. No active socket fallback, new caller descriptor/command/role input,
-copied receipt or public SDK1/node7/data-field drift. Existing source families
-retain their separate original bridge/reply/clock contracts.
+Chosen managed migration, implemented by R0926–R0927: separate fixed no-selector
+managed Python mains preserve the old raw mains and public raw FD/data contract.
+Managed fixture preparation selects original pipes only while its public control
+is untouched; guest controls are private and choose pipes before handoff in all
+managed modes. The held source is the matching managed main. No active socket
+fallback, new caller descriptor/command/role input, copied receipt or public
+SDK1/node7/data-field drift. Failed setup/creation preserves the original owner;
+actual builders own moved stdio before spawn, and read custody outlives its sole
+reader until confirmed join. The source families retain separate original
+bridge/reply contracts. The typed guest helper keeps the original factory clock
+and write direction, preserving simultaneous preparation/cleanup causes.
 
-Clock requirement: the legacy fixture source=None branch sends an unchanged
-full lifetime, anchored at the child's channel_started rather than Node's earlier
-launched_at. A queued grant contains no cut. Own actual native late-work
-reproduction before atomic routing, then causal start-preface/remaining-duration
-encoding under the original Node cut. Do not re-anchor a shortened payload to an
-earlier start or preserve a shifted lifetime as compatibility. Legacy guest/broker
-preparation similarly needs original-cut preservation; public frame constructors
-remain data, not runtime authority. Native late-work is not yet claimed measured.
+The legacy fixture clock gap is now reproduced and repaired through the actual
+original native owner/child/queued grant and valid owned TLS endpoint. The old
+source=None branch sent unchanged full lifetime and anchored it at a later child
+start. Node's launch cut preceded that origin; a queued grant carried no cut.
+The managed repair first observes a fixed causal start preface and then encodes
+remaining whole milliseconds under the original Node cut. Its original config
+stays unchanged for grant checks; a shortened payload is not re-anchored at the
+earlier Node origin. Guest/preparation and standalone broker now use the same
+causal remaining-time discipline under their original guest/root cut. Public
+frame constructors stay explicit data only. The same fixture probe has a valid
+positive POST/Completed and a late no-POST/Unknown refusal with exact cleanup;
+commands/native statuses and limits live only in R0927's owning leaf.
 
 Retained raw readers still have the measured native mechanism hazard. P1 owner
 6.4 follows independent managed migration/proof: measure actual raw Node receiver
@@ -58,7 +65,12 @@ refusal/retirement with concrete compatibility review. Do not infer Rust imports
 from Python evidence or close the whole legacy parent on managed-only proof.
 No qualified raw use or opt-in while required safety remains unresolved.
 
+R0927 also retains the original raw late peer-exit NotConnected57 cleanup
+refusal, with its exact returned owner consumed before reporting TLS; raw6.4
+owns compatible resolution rather than normalizing away the cause.
+
 Commands, actual native counts/receipts and limits live once in
-`docs/tasks/PEER-COLLAB.md`, R0925. Managed Python foundation6.2.1, atomic Node/
-clock repair6.2.2, selected native6.3 and raw safety6.4 remain. Original outer proof
+`docs/tasks/PEER-COLLAB.md`, R0925–R0927. Managed Python foundation6.2.1 and
+atomic Node/clock repair6.2.2 are implemented with focused controls; selected
+native6.3 and raw safety6.4 remain. Original outer proof
 and actual central/broad/full CI/API/remote qualification retain separate owners.

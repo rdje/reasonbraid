@@ -22,7 +22,8 @@ from harness_runtime_profile import relative_path
 def main():
     allowed = {str(ROOT/'scripts'/name) for name in (
         'harness_fixture_worker.py', 'harness_guest_worker.py',
-        'harness_guest_broker_worker.py')}
+        'harness_guest_broker_worker.py', 'harness_managed_fixture_worker.py',
+        'harness_managed_guest_worker.py', 'harness_managed_guest_broker_worker.py')}
     if (len(sys.argv) != 6 or sys.argv[2:5] != ['-I', '-B', '-S']
             or sys.argv[5] not in allowed or not sys.flags.isolated
             or not sys.flags.no_site or not sys.flags.ignore_environment

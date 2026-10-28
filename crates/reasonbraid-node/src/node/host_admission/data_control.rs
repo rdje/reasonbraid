@@ -1,4 +1,4 @@
-//! Private creator-owned pipes attached only by original fixed source owners.
+//! Private creator-owned pipes attached only by original fixed managed owners.
 //! Only bootstrap sends rights. All later reads/writes use held original pipes.
 use std::io::{self, PipeReader, PipeWriter};
 use std::os::fd::AsFd;

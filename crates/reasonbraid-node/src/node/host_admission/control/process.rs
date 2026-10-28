@@ -2,7 +2,7 @@
 use std::io;
 use std::os::unix::process::CommandExt;
 use std::process::{Child, Command, ExitStatus, Stdio};
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use super::{
     program::WorkerProgram, refused, source::WorkerFiles, HostCallControl, HostControlReady,
@@ -183,6 +183,13 @@ impl<'turn> HostFixtureWorker<'turn> {
             return Err(refused("finite fixed worker startup deadline required"));
         }
         self.control.fixture_preparation_state(&self.config)?;
+        if self.source.is_none() {
+            self.ready_deadline = self.ready_deadline.min(
+                self.launched_at
+                    .checked_add(Duration::from_millis(self.config.lifetime_ms()))
+                    .ok_or_else(|| refused("finite original managed fixture cut required"))?,
+            );
+        }
         self.files.check()?;
         if let Some(source) = &self.source {
             source.check_prepared(&self.control)?;
@@ -242,7 +249,32 @@ impl<'turn> HostFixtureWorker<'turn> {
 
     fn send_preparation(&mut self) -> io::Result<()> {
         let Some(source) = &self.source else {
-            return self.control.send_prepare(&self.config, self.ready_deadline);
+            // The fixed managed main captured its local start before this
+            // preface. Only the later remaining duration enters the wire frame.
+            // Keep self.config unchanged: the grant cut still begins at the
+            // original earlier Node launch, never at a shortened frame origin.
+            clock::receive_source_clock(
+                self.control
+                    .controller
+                    .as_ref()
+                    .ok_or_else(|| refused("original managed controller missing"))?,
+                self.ready_deadline,
+            )?;
+            let cut = self
+                .launched_at
+                .checked_add(Duration::from_millis(self.config.lifetime_ms()))
+                .ok_or_else(|| refused("finite original managed fixture cut required"))?;
+            let millis =
+                u64::try_from(cut.saturating_duration_since(Instant::now()).as_millis())
+                    .map_err(|_| refused("bounded original remaining fixture time required"))?;
+            let wire = HostFixtureConfig::new(
+                self.config.profile(),
+                self.config.work(),
+                self.config.port(),
+                millis,
+            )?;
+            self.files.check()?;
+            return self.control.send_prepare(&wire, self.ready_deadline);
         };
         let prior = std::mem::replace(&mut self.control.offered, true);
         if prior || self.control.received || self.control.has_worker_endpoint() {

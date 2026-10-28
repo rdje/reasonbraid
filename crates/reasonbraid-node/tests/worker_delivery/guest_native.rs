@@ -533,9 +533,9 @@ fn native_clock_arm(name: &str, mode: &str, delayed: bool, child: ClockChild) {
     let script_name = match &child {
         ClockChild::Source => "harness_source_fixture_worker.py",
         ClockChild::Guest => "harness_guest_source_broker_worker.py",
-        ClockChild::Fixture => "harness_fixture_worker.py",
-        ClockChild::Preparation => "harness_guest_worker.py",
-        ClockChild::Broker => "harness_guest_broker_worker.py",
+        ClockChild::Fixture => "harness_managed_fixture_worker.py",
+        ClockChild::Preparation => "harness_managed_guest_worker.py",
+        ClockChild::Broker => "harness_managed_guest_broker_worker.py",
     };
     let delay = if delayed {
         match child {

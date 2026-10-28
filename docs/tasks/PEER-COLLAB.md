@@ -24385,7 +24385,7 @@ silently promoted.
                       pipes; retain explicit raw contract, with raw safety6.4 still
                       P1. Python foundation6.2.1 precedes atomic routing/clock6.2.2.
                   - ID: `PEER-COLLAB.4.3.2.2.2.4.4.6.2`
-                    Status: `active`
+                    Status: `done`
                     Goal: migrate managed fixed legacy launch/main data control
                       atomically to original data-only pipe owners after6.1.
                       Preserve any published raw-endpoint contract explicitly;
@@ -24413,7 +24413,7 @@ silently promoted.
                         readiness/EOF and failed-join custody. No Node selection,
                         actual protected runtime/Root qualification or broad CI.
                     - ID: `PEER-COLLAB.4.3.2.2.2.4.4.6.2.2`
-                      Status: `pending`
+                      Status: `done`
                       Goal: atomically route all three managed legacy families
                         through original private pipe creators/fixed mains and
                         preserve original cuts with causal remaining-time frames.
@@ -24423,6 +24423,28 @@ silently promoted.
                         Preserve public raw data/FD APIs/old mains explicitly,
                         no used endpoint replacement or fallback, exact failed
                         builder/child/root and all source/cleanup causes retained.
+                      Activation: clean7b56d629/R0926; R0927 owns original
+                        queued legacy fixture baseline before routing mutation,
+                        then all3 managed fixed mains/private pipes and causal
+                        remaining-frame encoding. Read original source/guest
+                        clocks, untouched creators, program/child custody, native
+                        clock/TLS helpers and current map/book before changes.
+                        Small selected native queued fixture positive/refusal plus
+                        directly affected original launch controls; broad CI later.
+                      Actual baseline before production mutation: native-baseline-2
+                        rc=101; positive actual TLS POST1/Completed at1.083s.
+                        Late exact original child paused after Ready with durable
+                        Dispatch/grant queued, resumed at observed spawn upper
+                        +3.1s (Node launch origin precedes that bound). At3.284s
+                        original TLS POST1/Completed after actual Node cut; original
+                        child/TLS consumed/full parent/no terminal before assertion.
+                        Fixed0.75s pre-exec delay exposes later Python origin plus
+                        unchanged3s lifetime; no remote clock/fabricated grant.
+                        First raw finish NotConnected57 preserved through returned
+                        original already-reaped owner and explicit remaining-custody
+                        consumption; separate raw safety6.4 owns that refusal.
+                        Evidence target/native_legacy_clock_routing_2026-10-28/
+                        native-baseline-2/. P1 clock is reproduced, not speculative.
                   - ID: `PEER-COLLAB.4.3.2.2.2.4.4.6.3`
                     Status: `pending`
                     Goal: selected original managed legacy positive, unexpected
@@ -24446,6 +24468,15 @@ silently promoted.
                       or blanket trusted-peer exception. Actual raw Node/native
                       receiver behavior must be measured before choosing repair;
                       Python helper evidence alone does not prove Rust imports.
+                    Additional raw cleanup reproduction: R0927 native-baseline-1
+                      actual original legacy late child exit followed by completion
+                      collection/finish returns Darwin NotConnected57, retaining
+                      exact HostFixtureProcessError owner. Baseline observer must
+                      retain this cause and consume the already-reaped owner's
+                      remaining custody before reporting TLS; native-baseline-1
+                      stopped before late-POST assertion, so no such proof yet.
+                      Schedule raw receiver/peer-exit cleanup compatibility under
+                      this P1 with original errors/owners, never normalize it away.
                     Acceptance: own detailed compatible repair/decision before
                       implementation, actual positive/refusal/ownership and exec
                       controls, exact helper/child/root custody and current book.
@@ -25381,7 +25412,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.6.2.2` | `pending` | Reproduce original queued legacy clock gap, then atomically select managed mains/private pipes with original-cut preservation |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.6.3` | `pending` | Qualify original managed unexpected rights/inheritance/cancellation after R0927 routing and clock repair |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -28843,3 +28874,77 @@ silently promoted.
   commands and macro LIVE_STATUS unchanged; no new cross-cutting decision.
   Derive review/book pages, consume build and normal hooks before commit; clear
   brief and verify clean before selecting next leaf. No broad suite or push.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.4.6.2.2
+
+- Change record: 2026-10-28 | REASONBRAID-REPAIR-0927 | Migrate original managed legacy launches to pipes and contain queued work in the original cut
+- Behavior: All3 managed legacy families select matching held managed mains and
+  original private directional pipes. Only untouched/unexposed controls may
+  select that creator; used endpoints refuse, no active socket fallback.
+  Causal prefaces precede remaining-frame sampling under original Node cuts.
+  Fixture original config remains held for grant checks. Public raw FD/byte and
+  old raw main contracts plus public data constructors remain explicit.
+- Limits: Selected supported macOS/native profile and owned synthetic TLS only;
+  no external service or VM grant in this slice. Three-family Ready/EOF proves
+  actual application pipe use, not every malformed rights/inheritance/cancel fault.
+  Native fault6.3 and retained raw safety6.4 remain P1, including raw peer-exit
+  cleanup refusal. No whole legacy closure, opt-in, original outer known result,
+  central/PG/restart/broad/full local/API/remote or Linux qualification.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — before production routing mutation, native-baseline-2
+  rc=101 reproduces actual late provider work. Original delayed fixed legacy
+  child reaches Ready, exact unreaped child pauses, fresh Node Dispatch/grant
+  queues before original cut, resumes after observed spawn upper+3.1s. Positive
+  POST1/Completed1.083s; late POST1/Completed3.284s after original Node cut.
+  Exact child/TLS consumed and full parent/no terminal verified before assertion.
+  Native-baseline-1 rc=101 first exposed raw NotConnected57 at finish before
+  reporting late result; retain original error/returned owner and schedule raw
+  cleanup under6.4, not guessed PID/wait/refund. Logs/statuses retained below.
+- [x] **ROOT CAUSE** — original source=None fixture sends unchanged3s lifetime,
+  Python anchors at later post-exec start, while Node grant cut starts before
+  spawn. Queued grant carries no consumer cut. Managed legacy still chooses raw
+  mains/socket readers. Existing source-only causal clocks/pipes do not repair
+  these families. Original wrapper spawn is observed concurrently before its
+  fixed0.75s delay: parent observation bounds actual Node launch cut from above,
+  independent of launch now waiting for a preface. No supplied runtime deadline.
+- [x] **FIX** — prepare_fixture selects private pipes only from untouched raw
+  pair with original call/files preserved on failure; private guest launch does
+  likewise for every mode. Held fixed managed mains match each mode; moved stdio
+  remains in actual original builder before spawn. Managed stdio extraction
+  requires pipes, preserving public raw take_worker_fd separately. All managed
+  startup receives exact causal preface before remaining whole-ms encoding;
+  original fixture config/grant cut stays unchanged, readiness is clamped to
+  original work cut. Guest/root clock bounds both preparation/broker frames;
+  public full-frame constructors keep data contract. Source bridge/reply paths
+  retain original ownership and clocks. Native observer selects explicit new
+  mains and requires zero active socket data/positive pipe data.
+- [x] **ADDRESSED** — cargo test -p reasonbraid-node --test worker_delivery --
+  --exact guest_native::legacy::bound_legacy_native_original_fixture_clock
+  --ignored --nocapture rc=0: test result: ok. 1 passed, parent4.61s. Final
+  native-fixed-3 positive POST1/Completed at1.006s; queued late POST0/EOF refusal/
+  OutcomeUnknown at3.146s, exact unreaped child exit before parent EOF, full
+  parent/no terminal, original direct wait/TLS consumed and finish_error=None
+  both arms. Native-fixed-2 rc=0 also establishes first production repair.
+  Native-fixed-1 rc=101 compile-only missing imports used by existing nested
+  source_bridge; restore original imports, subsequent runtime/type checks pass.
+  Commands/full logs/actual receipts: target/native_legacy_clock_routing_2026-10-28/.
+- [x] **NO REGRESSION** — focused-routing-2 all5 commands rc=0: selected actual
+  three-family pipe/Ready/EOF control parent3.36s, children0.30/1.49/1.52s, actual
+  pipe data408/343/773B/socket data0/pipe EOF1/main0. Original fixture Unused1,
+  guest/broker original turn/no grant/Call/observation, canaries untouched/full
+  Root. Exact host_source custody/used-endpoint refusal test0.10s, host_offer raw
+  frame/binding/caps/single-use0.09s, guest_control public full frame/original
+  source/program0.13s and original pipe failed-builder unit0.00s each1 passed.
+  Explicit qualified artifact env retained in receipts. focused-routing-1 rc=101
+  lacked required artifact env after fixture passed; no guest-path failure claim.
+  Native baseline and final failures/outputs kept; cargo fmt --all rc=0 and git
+  diff --check rc=0. Small changed-contract set only, no broad suite/CI.
+- [x] **LOCKSTEP** — close managed migration6.2/6.2.2 only; frontier6.3 pending,
+  whole legacy6 active with raw P1 safety6.4 and original outer/broad/full gates
+  still owned. Current book names managed versus raw mains, original-clock
+  repair/reproduction and exact qualification limits; canonical migration map
+  extended without duplicating evidence. Task/index/MEMORY aligned; macro
+  LIVE_STATUS/README objective and commands unchanged. Derive/build book and
+  consume normal hooks before commit; clear brief/verify clean before next leaf.
+  No submodule/other-repo writes, full audit, push or new public authority API.

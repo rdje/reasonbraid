@@ -162,18 +162,12 @@ impl<'turn> HostCallControl<'turn> {
     }
 
     fn take_worker_stdio(&mut self) -> io::Result<std::process::Stdio> {
-        if self
-            .controller
-            .as_ref()
-            .is_some_and(ControlChannel::has_pipe_stdin)
-        {
-            return self
-                .controller
-                .as_mut()
-                .expect("original controller checked")
-                .take_pipe_stdin();
-        }
-        self.take_worker_fd().map(std::process::Stdio::from)
+        // All managed fixed families require original pipes; public raw FD
+        // transfer remains explicit and cannot become a managed fallback.
+        self.controller
+            .as_mut()
+            .ok_or_else(|| refused("original managed pipe controller required"))?
+            .take_pipe_stdin()
     }
 
     pub(in crate::node::host_admission) fn bound_turn(&self) -> &super::ActiveHostTurn {

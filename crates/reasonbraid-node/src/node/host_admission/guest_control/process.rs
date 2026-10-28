@@ -346,23 +346,19 @@ impl HostGuestWorker {
             return Err(refused());
         }
         self.check_deadline()?;
-        let frame = match &self.mode {
-            GuestLaunch::Preparation => Some(self.prepared().preparation_frame()?),
+        match &self.mode {
+            GuestLaunch::Preparation => self.prepared().check()?,
             GuestLaunch::Broker {
                 policy,
                 certificate,
-            } => Some(
-                self.prepared()
-                    .broker_preparation_frame(policy, certificate)?,
-            ),
-            GuestLaunch::SourceBroker {
+            }
+            | GuestLaunch::SourceBroker {
                 policy,
                 certificate,
             } => {
                 self.prepared().check_broker_policy(policy, certificate)?;
-                None
             }
-        };
+        }
         self.work = Some(GuestWork::create()?);
         if matches!(&self.mode, GuestLaunch::SourceBroker { .. }) {
             self.source_bridge = Some(GuestSourceBridge::create()?);
@@ -389,25 +385,23 @@ impl HostGuestWorker {
         let remaining = maximum.saturating_sub(self.turn().elapsed());
         let configured = Duration::from_millis(self.prepared().config().lifetime_ms());
         self.clock.begin(started, configured, remaining)?;
-        if matches!(&self.mode, GuestLaunch::SourceBroker { .. }) {
-            if self.started
-                || self.prepared().control.worker.is_none()
-                || !matches!(self.controller.as_ref(), Some(ControlChannel::Legacy(_)))
-            {
-                return Err(refused());
-            }
-            // Initial sockets have never been exposed or used. Select this
-            // original Node creator before the first handoff under the same
-            // actual turn owner; no supplied replacement can enter this path.
-            let pipes = ControlChannel::pipes()?;
-            self.controller = Some(pipes);
-            self.prepared
-                .as_mut()
-                .ok_or_else(refused)?
-                .control
-                .worker
-                .take();
+        if self.started
+            || self.prepared().control.worker.is_none()
+            || !matches!(self.controller.as_ref(), Some(ControlChannel::Legacy(_)))
+        {
+            return Err(refused());
         }
+        // Initial sockets have never been exposed or used. All fixed managed
+        // modes select the original Node pipe creator before first handoff.
+        // Failed creation retains the original pair/turn; no socket fallback.
+        let pipes = ControlChannel::pipes()?;
+        self.controller = Some(pipes);
+        self.prepared
+            .as_mut()
+            .ok_or_else(refused)?
+            .control
+            .worker
+            .take();
         let mut command = Command::new(path);
         command
             .args(["-I", "-B", "-S"])
@@ -424,22 +418,11 @@ impl HostGuestWorker {
         // Install the actual builder before moving any original stdio. A
         // failed spawn/setup retains those owners until explicit cleanup.
         self.launch_command = Some(command);
-        let endpoint = if matches!(&self.mode, GuestLaunch::SourceBroker { .. }) {
-            self.controller
-                .as_mut()
-                .ok_or_else(refused)?
-                .take_pipe_stdin()?
-        } else {
-            let endpoint = self
-                .prepared
-                .as_mut()
-                .ok_or_else(refused)?
-                .control
-                .worker
-                .take()
-                .ok_or_else(refused)?;
-            Stdio::from(OwnedFd::from(endpoint))
-        };
+        let endpoint = self
+            .controller
+            .as_mut()
+            .ok_or_else(refused)?
+            .take_pipe_stdin()?;
         self.launch_command
             .as_mut()
             .expect("original guest builder installed")
@@ -460,28 +443,31 @@ impl HostGuestWorker {
             .publish_bootstrap(self.clock.readiness_deadline())?;
         self.check_work()?;
         self.prepared().check()?;
-        let frame = if let GuestLaunch::SourceBroker {
-            policy,
-            certificate,
-        } = &self.mode
-        {
-            stream::receive_guest_clock(
-                self.controller.as_ref().ok_or_else(refused)?,
-                self.clock.readiness_deadline(),
-            )?;
-            self.check_work()?;
-            // Python captured its original local start before this preface.
-            // Sampling later remaining time can shorten, never renew that cut.
-            let millis = self
-                .clock
-                .work_deadline()?
-                .saturating_duration_since(Instant::now())
-                .as_millis();
-            let millis = u64::try_from(millis).map_err(|_| refused())?;
-            self.prepared()
-                .broker_frame_with_lifetime(policy, certificate, millis)?
-        } else {
-            frame.ok_or_else(refused)?
+        stream::receive_guest_clock(
+            self.controller.as_ref().ok_or_else(refused)?,
+            self.clock.readiness_deadline(),
+        )?;
+        self.check_work()?;
+        // Every fixed managed main captures its local origin before this
+        // preface. Later remaining time can shorten, never renew the Node cut.
+        let millis = self
+            .clock
+            .work_deadline()?
+            .saturating_duration_since(Instant::now())
+            .as_millis();
+        let millis = u64::try_from(millis).map_err(|_| refused())?;
+        let frame = match &self.mode {
+            GuestLaunch::Preparation => self.prepared().preparation_frame_with_lifetime(millis)?,
+            GuestLaunch::Broker {
+                policy,
+                certificate,
+            }
+            | GuestLaunch::SourceBroker {
+                policy,
+                certificate,
+            } => self
+                .prepared()
+                .broker_frame_with_lifetime(policy, certificate, millis)?,
         };
         let stream = self.controller.as_mut().ok_or_else(refused)?;
         write_until(stream, &frame, self.clock.readiness_deadline())

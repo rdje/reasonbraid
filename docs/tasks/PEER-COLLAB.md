@@ -20826,13 +20826,49 @@ silently promoted.
                                       unchanged; no socket/OS data-lifetime cause
                                       claimed from the earlier out-of-order probe.
                                   - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.3.2`
-                                    Status: `pending`
+                                    Status: `done`
                                     Goal: actual fixed quiescent serial bootstrap
                                       receiver/typed control and per-slot owners,
                                       complete actual import accounting/drain,
                                       no raw FD constructor or after-thread
                                       adoption; focused native hostile/pressure/
                                       cancellation/close and ownership controls.
+                                    Activation: R0943 after clean90cf00c1/R0942.
+                                      Read R0940 contract, actual startup ledger,
+                                      typed control/reply owners, source publisher
+                                      and strict reply consumer/book. Implement
+                                      no-argument fixed slot0 factory with shared
+                                      once claim, original pre-wait clock, fixed
+                                      first-byte2+2*C imports/prefix/count/EOF,
+                                      complete raw ledger and typed transfers under
+                                      blocked signals. Root retains all slots,
+                                      including once-claimed borrowed slots, until
+                                      explicit finish after consumers/readers end.
+                                      Use exact existing control/reply types with
+                                      no caller FD constructor; ordinal grants no
+                                      sequencing/admission. Focus isolated native
+                                      capacities1/8, control/slot bytes, malformed/
+                                      extra imports and first-cause/close-reuse
+                                      custody. Keep fixed-main/route unselected;
+                                      broader pressure/native matrix remains6.
+                                    Diagnostic ownership: unit-1 rc=1, every case
+                                      stops at pre/post original fstat equality
+                                      before product outcome assertions. Record
+                                      actual changed identities and first causes
+                                      in one isolated valid case before changing
+                                      classification; no FD cleanup inferred from
+                                      guessed/reused names or parent live census.
+                                    Diagnostic resolved: isolated diagnostic-1
+                                      factory succeeds, original device/inode/uid
+                                      unchanged, only retired socket permission
+                                      bits change. Independent public socketpair/
+                                      duplicate + both SHUT_WR/EOF diagnostic-2
+                                      rc=0 reproduces mode49590→49152 with identical
+                                      device/inode/type/uid, without factory/imports.
+                                      New test confused permission bits with held
+                                      object identity; compare file kind as existing
+                                      data-control controls do. No runtime change
+                                      or general OS implementation claim needed.
                                   - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.3.3`
                                     Status: `pending`
                                     Goal: fixed serial no-selector broker main
@@ -26012,7 +26048,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.3.2` | `pending` | Actual fixed quiescent Python serial startup/typed pool owner; sender is test-built and unselected |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.3.3` | `pending` | Fixed serial main/causal clock and unselected caller composition; typed startup factory now implemented |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -30605,7 +30641,7 @@ silently promoted.
 - [x] **ADDRESSED** — python3 -B scripts/project_env.py cargo test -p
   reasonbraid-node --lib serial_bootstrap_ -- --nocapture --test-threads=1
   rc=0/unit-2, two tests0.16s after31.89s compile. Actual isolated probe receives
-  six descriptors at capacity1 and18 at8 on first byte only, exact prefix/capacity/
+  four descriptors at capacity1 and18 at8 on first byte only, exact prefix/capacity/
   EOF, actual FIFO/access/socket/uid/noninherit/nonblock roles. Actual control
   bytes and each distinct source socket/reply pipe payload/EOF match its ordinal;
   unique exact probe Child consumed. Original source producer slots remain once.
@@ -30625,3 +30661,70 @@ silently promoted.
   align; derive/build book, normal per-leaf commit, empty/untracked brief/clean
   before next. No README/schema/SDK/macro/policy/default/opt-in change, no push/
   submodule/other-repo write. Cleanup next due2026-10-29T16:53:22Z.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.3.2
+
+- Change record: 2026-10-28 | REASONBRAID-REPAIR-0943 | Own actual quiescent serial startup and typed endpoints
+- Behavior: Unselected no-argument slot0 factory receives fixed prefix/capacity/
+  first-byte ordered rights/EOF with the existing complete native-import ledger.
+  Its original origin precedes waiting; the same once claim excludes one-call
+  bootstrap reuse. Actual control/reply ends move into exact existing typed
+  owners under blocked signals. Root retains every slot, including once-claimed
+  borrowed slots, until explicit joined finish. Claims grant no order or work.
+- Limits: Library only, starts no Child/VM/provider; fixed main/causal clock,
+  original Node-root/source-child transition, immutable per-call binding,
+  successful parent state and active serial integration remain pending. Caller
+  must end borrows/join reader before finish. Different pins prove no paired
+  origin; no general host isolation, cleanup receipt, pressure/other-host/full
+  CI/API/remote/opt-in or native multi-call qualification. Broader native6 later.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — R0942 sender needs a product startup receiver,
+  distinct from its test probe. Read R0940 fixed-role/ownership contract, actual
+  startup ledger, typed control/reply owners, source sender, strict reply
+  consumer and relevant book. No public caller-FD constructor, runtime ancillary
+  read or descriptor census. Original one-call/raw selection remains untouched.
+- [x] **ROOT CAUSE** — unit-1 rc=1 stops all15 new cases at a new full-mode
+  original-identity assertion before product results. diagnostic-1 shows valid
+  factory success and unchanged original device/inode/uid; only retired
+  bootstrap socket permission bits differ. Independent public socketpair + held
+  duplicate, SHUT_WR/EOF/SHUT_WR diagnostic-2 rc=0 reproduces mode49590→49152
+  with unchanged device/inode/file-kind/uid, without factory/imports. New test
+  confused permission bits with held object identity; use file kind as existing
+  data-control controls do. No runtime/OS implementation defect inferred.
+  Claim defect also owned/closed here: R0942 prose transcribed six imports at
+  capacity1. Re-derive2+2*1=4; its actual receiver assertion requires exactly that
+  count (six would fail), and independent R0943 native capacity1 observes4.
+  Correct the owning historical record and derived book; no protocol/code change.
+- [x] **FIX** — Provisional raw ledger owns all actual imports before labels,
+  marks noninherit and drains extras/unreported/late rights on refusal. Exact
+  roles/access/nonblock/uid/pins and known aliases checked before typed transfer.
+  Typed owners have no numeric constructor. Root retains issued slot objects,
+  no reset, original clock/control types retained. close preserves actual read/
+  slot borrows; joined finish claims all native close attempts, retains first/
+  simultaneous errors and never retries a reused number. Failed detach retains
+  its actual wrapper; an earlier reply close error remains its original object.
+- [x] **ADDRESSED** — python3 -B scripts/project_env.py python3 -B -m unittest
+  discover -s scripts/tests -p test_harness_serial_startup.py rc=0/unit-3,
+  one focused test16 isolated native cases1.529s. Capacities1/8 adopt actual4/18
+  descriptors; exact existing control/readers, original start, actual control
+  and each distinct source/reply byte, once claims/root retention and failed
+  flag-check custody pass. No new constructors/copy/repeated stdio adoption.
+- [x] **NO REGRESSION** — Same check refuses extra/missing/known-alias/swapped/
+  blocking/prefix/count/partial/late/unreported imports, drains every actual
+  import and preserves original device/inode/type/uid and signal mask.
+  KeyboardInterrupt during actual import marking retains its original cause.
+  Actual selector borrows survive close. Native close-then-EIO with exact test-
+  created canary reuse attempts every remaining import once, retains all errors
+  on repeated finish and never closes foreign owners. Earlier reply-close EIO
+  is preserved by root finish. unit-1 failure, two diagnostics, unit-2 positive
+  and final unit-3 full log/native receipt retained under
+  target/serial_startup_receiver_2026-10-28/. git diff --check rc=0.
+- [x] **LOCKSTEP** — Close receiver3.2 only; fixed-main/caller3.3 next, parent4,
+  atomic integration5 and post-feature native6/full gates remain. Canonical plan,
+  book, MEMORY/index/frontier distinguish implemented factory from unimplemented
+  active serial route, resource claim from original sequencing/admission and
+  explicit joined cleanup from proof. Derive/build book and normal per-leaf
+  commit before next; clear/verify brief and clean. No README/schema/SDK/macro/
+  policy/default/opt-in change or push/submodule/other-repo write. Cleanup next
+  due2026-10-29T16:53:22Z.

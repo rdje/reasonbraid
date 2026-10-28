@@ -1,0 +1,313 @@
+"""Unselected fixed serial startup owners; no Node or admission authority.
+
+Only this no-argument, quiescent slot0 factory imports descriptors. All active
+control/reply reads use the exact existing pipe owners. The trusted fixed caller
+retains this root until every consumer and the sole control reader have ended.
+"""
+import fcntl
+import os
+import selectors
+import signal
+import socket
+import stat
+import threading
+import time
+
+import harness_data_control as control
+from harness_guest_input_capsule import _PrivateOwner
+from harness_guest_reply_pipe import GuestReplyReader, _pin as reply_pin
+import harness_private_store as store
+from harness_provider_credentials import guard
+from harness_startup_rights import _StartupRightsReader, _startup, _drain, _raise_cleanup
+from harness_worker_control import prepare_channel
+
+BOOTSTRAP = b'RB-SERIAL-PIPES-1\n'
+MAX_SLOTS = 8
+
+
+class _Reader(_StartupRightsReader):
+    __slots__ = ('_channel', '_cut')
+    _rights_capacity = 2+2*MAX_SLOTS
+
+    def __init__(self, channel, cut):
+        self._channel, self._cut = channel, cut
+
+
+def _bridge_pin(fd):
+    held = os.fstat(fd)
+    if (not stat.S_ISSOCK(held.st_mode) or held.st_uid != os.geteuid()
+            or os.get_inheritable(fd) or os.get_blocking(fd)):
+        raise store.Refused('original nonblocking serial source socket required')
+    borrowed = socket.socket(fileno=fd)
+    try:
+        if (borrowed.family != socket.AF_UNIX or borrowed.type != socket.SOCK_STREAM
+                or borrowed.getsockname() not in ('', b'')):
+            raise store.Refused('anonymous serial source stream required')
+    finally:
+        borrowed.detach()
+    return held.st_dev, held.st_ino, held.st_mode, held.st_uid
+
+
+class SerialSourceSlot(_PrivateOwner):
+    """Root-retained, once-claimed per-call endpoints, borrowed by one consumer.
+
+    A claim allocates no work and establishes no predecessor completion. The
+    later original controller/parent supplies ordering and fresh admission.
+    """
+    __slots__ = ('_bridge', '_pin', '_reply', '_sequence', '_lock', '_closed', '_errors')
+
+    def __init__(self):
+        raise TypeError('actual fixed serial startup required')
+
+    def __init_subclass__(cls, **kwargs):
+        raise TypeError('serial source slot cannot be extended')
+
+    @property
+    def sequence(self):
+        return self._sequence
+
+    @property
+    def bridge(self):
+        self.check()
+        return self._bridge
+
+    @property
+    def reply_reader(self):
+        self.check()
+        return self._reply
+
+    def check(self):
+        with self._lock:
+            if (self._closed or self._errors or self._bridge is None
+                    or _bridge_pin(self._bridge.fileno()) != self._pin
+                    or self._bridge.getblocking()):
+                raise store.Refused('live original serial slot required')
+            self._reply.check()
+
+    def finish(self):
+        """After all slot borrows end; claim every close and retain failures."""
+        with self._lock:
+            if self._closed:
+                _raise_cleanup(self._errors)
+                return
+            object.__setattr__(self, '_closed', True)
+            bridge = self._bridge
+            if bridge is not None:
+                try:
+                    fd = bridge.detach()  # No socket destructor can retry close.
+                except BaseException as error:
+                    self._errors.append(error)
+                else:
+                    object.__setattr__(self, '_bridge', None)
+                    self._errors.extend(_drain((fd,)))
+            if self._reply is not None:
+                if self._reply._close_error is not None:
+                    self._errors.append(self._reply._close_error)
+                else:
+                    try:
+                        self._reply.close()
+                    except BaseException as error:
+                        self._errors.append(error)
+            _raise_cleanup(self._errors)
+
+    def __repr__(self):
+        return '<SerialSourceSlot private original endpoints>'
+
+
+class SerialStartup(_PrivateOwner):
+    """Own all imports and typed endpoints until explicit joined cleanup.
+
+    close() stops claims/control writes, retaining every read/slot descriptor.
+    finish() requires all consumer/selector borrows and the control reader to
+    have ended. Python-local types and metadata authenticate no original Node.
+    """
+    __slots__ = ('_pending', '_control', '_slots', '_claimed', '_lock', '_stopped',
+                 '_finished', '_errors', '_started')
+
+    def __init__(self):
+        raise TypeError('fixed serial startup factory required')
+
+    def __init_subclass__(cls, **kwargs):
+        raise TypeError('serial startup cannot be extended')
+
+    @classmethod
+    def from_stdio(cls):
+        started = time.monotonic()  # Original origin, before any bootstrap wait.
+        with control._claim_lock:
+            if control._claimed:
+                raise store.Refused('fixed control bootstrap already attempted')
+            control._claimed = True  # Shared with the existing one-call factory.
+        _startup()
+        owner = object.__new__(cls)
+        for name, value in (('_pending', []), ('_control', None), ('_slots', []),
+                            ('_claimed', []), ('_lock', threading.RLock()),
+                            ('_stopped', False), ('_finished', False),
+                            ('_errors', []), ('_started', started)):
+            object.__setattr__(owner, name, value)
+        channel = saved = None
+        received_eof = False
+        cut, failures = started+5, []
+        try:
+            saved = signal.pthread_sigmask(signal.SIG_BLOCK,
+                signal.valid_signals()-{signal.SIGKILL, signal.SIGSTOP})
+            channel = socket.socket(fileno=0)  # Physical stdin stays borrowed.
+            prepare_channel(channel)
+            reader = _Reader(channel, cut)
+            with selectors.DefaultSelector() as selector:
+                selector.register(channel, selectors.EVENT_READ)
+                first, _ = reader._piece(selector, 1, owner._pending)
+                first_count = len(owner._pending)
+                if not first or not 4 <= first_count <= 2+2*MAX_SLOTS:
+                    raise store.Refused('serial rights on first byte required')
+                if first+reader._read(selector, len(BOOTSTRAP)-1, owner._pending) != BOOTSTRAP:
+                    raise store.Refused('fixed serial bootstrap prefix required')
+                capacity = reader._read(selector, 1, owner._pending)[0]
+                if not 1 <= capacity <= MAX_SLOTS or first_count != 2+2*capacity:
+                    raise store.Refused('exact bounded serial pool required')
+                trailing, ancillary = reader._piece(selector, 1, owner._pending)
+                if trailing or ancillary or len(owner._pending) != first_count:
+                    raise store.Refused('complete serial bootstrap EOF required')
+                received_eof = True
+            owner._adopt()
+            guard(cut, None)
+        except BaseException as error:
+            failures.append(error)
+        finally:
+            if channel is not None:
+                directions = (socket.SHUT_WR,) if received_eof else (socket.SHUT_WR, socket.SHUT_RD)
+                for direction in directions:
+                    try:
+                        channel.shutdown(direction)
+                    except BaseException as error:
+                        failures.append(error)
+                try:
+                    channel.detach()
+                except BaseException as error:
+                    failures.append(error)
+            # Keep signals blocked through failed adoption's complete drain.
+            if failures:
+                try:
+                    owner.finish()
+                except BaseException as error:
+                    failures.append(error)
+            if saved is not None:
+                try:
+                    signal.pthread_sigmask(signal.SIG_SETMASK, saved)
+                except BaseException as error:
+                    failures.append(error)
+        if not failures:
+            try:
+                guard(cut, None)
+            except BaseException as error:
+                failures.append(error)
+        if failures:
+            if not owner._finished:
+                try:
+                    owner.finish()
+                except BaseException as error:
+                    failures.append(error)
+            _raise_cleanup(failures)
+        return owner
+
+    def _adopt(self):
+        """Private transfer from this factory's actual import ledger only."""
+        pending = self._pending
+        pins = [control._pin(pending[0], os.O_RDONLY),
+                control._pin(pending[1], os.O_WRONLY)]
+        for index in range(2, len(pending), 2):
+            pins.append(_bridge_pin(pending[index]))
+            pins.append(control._pin(pending[index+1], os.O_RDONLY))
+        original = os.fstat(0)
+        identities = [(original.st_dev, original.st_ino), *(pin[:2] for pin in pins)]
+        if len(identities) != len(set(identities)):
+            raise store.Refused('known serial endpoint identity alias refused')
+        # Different pins alone do not establish paired/independent origin,
+        # particularly for Darwin pipe ends. Original Node owns that binding.
+        typed = object.__new__(control.FixedDataControl)
+        for name, value in (('_fds', []), ('_pins', tuple(pins[:2])),
+                            ('_lock', threading.RLock()), ('_stopped', False),
+                            ('_close_errors', []), ('_started', self._started)):
+            object.__setattr__(typed, name, value)
+        object.__setattr__(self, '_control', typed)
+        object.__setattr__(typed, '_fds', list(pending[:2]))
+        pending[0] = pending[1] = -1
+        typed.check()
+        for index in range(2, len(pending), 2):
+            slot = object.__new__(SerialSourceSlot)
+            for name, value in (('_bridge', None), ('_pin', pins[index]),
+                                ('_reply', None), ('_sequence', index//2),
+                                ('_lock', threading.RLock()), ('_closed', False), ('_errors', [])):
+                object.__setattr__(slot, name, value)
+            self._slots.append(slot)  # Retain provisional owner before transfer.
+            reply = object.__new__(GuestReplyReader)
+            for name, value in (('_fd', -1), ('_pin', reply_pin(pending[index+1])),
+                                ('_lock', threading.RLock()), ('_close_error', None),
+                                ('_receipt_attempted', False)):
+                object.__setattr__(reply, name, value)
+            object.__setattr__(slot, '_reply', reply)
+            object.__setattr__(reply, '_fd', pending[index+1])
+            pending[index+1] = -1
+            bridge = socket.socket(fileno=pending[index])
+            object.__setattr__(slot, '_bridge', bridge)
+            pending[index] = -1
+            bridge.setblocking(False)
+            slot.check()
+            self._claimed.append(False)
+        pending.clear()
+
+    @property
+    def control(self):
+        return self._control
+
+    @property
+    def capacity(self):
+        return len(self._slots)
+
+    @property
+    def startup_started(self):
+        return self._started
+
+    def claim_slot(self, sequence):
+        """Once-only resource claim; original parent still enforces order/work."""
+        with self._lock:
+            if (self._stopped or self._errors or type(sequence) is not int
+                    or not 1 <= sequence <= len(self._slots)):
+                raise store.Refused('unused original serial slot required')
+            index = sequence-1
+            if self._claimed[index]:
+                raise store.Refused('original serial slot already claimed')
+            self._control.check()
+            slot = self._slots[index]
+            slot.check()  # A failed check retains the original unissued owner.
+            self._claimed[index] = True
+            return slot
+
+    def close(self):
+        with self._lock:
+            object.__setattr__(self, '_stopped', True)
+            if self._control is not None:
+                self._control.close()
+
+    def finish(self):
+        """Exclusive joined boundary only; no live FD census, no close retry."""
+        with self._lock:
+            object.__setattr__(self, '_stopped', True)
+            if not self._finished:
+                object.__setattr__(self, '_finished', True)
+                pending = tuple(fd for fd in self._pending if fd >= 0)
+                self._pending.clear()
+                self._errors.extend(_drain(pending))
+                for slot in self._slots:
+                    try:
+                        slot.finish()
+                    except BaseException as error:
+                        self._errors.append(error)
+                if self._control is not None:
+                    try:
+                        self._control.finish()
+                    except BaseException as error:
+                        self._errors.append(error)
+            _raise_cleanup(self._errors)
+
+    def __repr__(self):
+        return '<SerialStartup private original pipe and slot owners>'

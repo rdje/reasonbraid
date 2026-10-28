@@ -5322,8 +5322,8 @@ constructors provide bounded fresh channels; publisher/producer ownership splits
 once, and failed role/flag checks retain the same original slot. Actual controls
 show slot1 shutdown leaves slot2 usable and a failed source builder retains its
 moved writer until teardown. These resource ordinals grant neither admission nor
-successful sequencing. Startup, original source/child transitions, parent state
-and active multi-call selection remain unimplemented.
+successful sequencing. Fixed-main/Node-root composition, original source/child
+transitions, parent state and active multi-call selection remain unimplemented.
 
 The new test exposed a native observation boundary: after failed spawn and
 parent writer close, peer EOF can become visible later. An independent C probe
@@ -5339,8 +5339,43 @@ and retains actual resources on failure. Actual capacity1/8 probes verify
 control and distinct per-slot socket/pipe bytes and EOF, roles and flags. The
 probe uses the existing sole-actor complete native import ledger; it is not the
 product receiver. Actual adoption precedes source-byte I/O in this check. Local
-publication is not Ready, actual child custody or work permission. The Python
-receiver/fixed main and active serial integration remain pending.
+publication is not Ready, actual child custody or work permission. The fixed
+main and active serial integration remain pending.
+
+R0943 implements an unselected product receiver library. Its only factory,
+`SerialStartup.from_stdio()`, takes no descriptor, role, command or capacity
+arguments. Before any thread/query/exec it claims slot0 once, sharing that claim
+with the one-call factory. It captures the original local start before waiting,
+uses the complete native-import ledger, and requires the fixed prefix, bounded
+capacity, exact first-byte rights and EOF. Signals remain blocked through receipt,
+typed transfer and failed-adoption drain. Every imported role must have its
+required flags, access and local identity; metadata authenticates no creator.
+
+The resulting `control` is the exact existing `FixedDataControl` pipe owner.
+Each `claim_slot(sequence)` returns its root-retained original source socket and
+exact `GuestReplyReader` once. For example, a capacity2 factory has distinct
+slot1/slot2 owners; claiming slot2 does not establish slot1 completion or permit
+source2 work. The later parent/controller must enforce both conditions. A failed
+local claim retains the same slot. No endpoint is replaced or reset, and an old
+Call's binding must stay immutable in the later integration.
+
+`close()` stops new claims/control writes while retaining read/slot custody.
+The fixed caller must end every consumer/selector borrow and join the sole
+control reader before `finish()` attempts all remaining closes. Each close is
+claimed once; actual errors, including a reply close that failed earlier, remain
+visible on repeated finish without touching reused descriptor numbers. A failed
+cleanup is not a release receipt. This is an explicit trusted-caller contract,
+not a general proof that arbitrary Python code has ended its borrows.
+
+Focused native checks cover capacities1/8, actual control/slot bytes, malformed,
+extra, late and unreported imports, interruption and close reuse. They start no
+VM/provider and establish no original Node admission, fixed-main/clock flow,
+active serial execution, pressure matrix, other-host or full-suite qualification.
+
+```bash
+python3 -B scripts/project_env.py python3 -B -m unittest discover \
+  -s scripts/tests -p test_harness_serial_startup.py
+```
 
 ### Original-call opened-input publication
 

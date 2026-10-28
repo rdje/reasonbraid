@@ -24,9 +24,18 @@ root/child transitions, parent advancement and route selection remain pending.
 R0942 adds a test-built original serial control/pool sender with fixed first-byte
 rights order, prefix/capacity/EOF and retained failure resources. Actual one-/eight-
 slot transport passes through a quiescent test probe using the existing complete
-native import ledger. The product Python receiver/fixed main is still pending.
+native import ledger. The fixed main is still pending.
 The probe explicitly acknowledges adoption before source I/O; local publication
 alone is not actual adoption, Ready, child installation or spending permission.
+
+R0943 implements the unselected Python `SerialStartup.from_stdio()` factory.
+It claims fixed slot0 once across both control families, captures its origin
+before waiting, and constructs exact existing `FixedDataControl` and
+`GuestReplyReader` owners from its actual imports. The root retains every slot,
+including once-claimed slots; consumers borrow them until joined cleanup.
+Focused isolated native ownership/refusal/close-error checks pass. Actual fixed
+main, causal clock/Node-root composition, parent sequencing and active serial
+calls remain pending; this factory starts no child, VM or provider request.
 
 ## Constraint recovered from actual owners
 

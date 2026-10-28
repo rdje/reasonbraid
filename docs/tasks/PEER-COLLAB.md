@@ -23377,12 +23377,12 @@ silently promoted.
                       here, preserving local test scopes and still-open suspended
                       storage/wait-fault/guest-clock/process/outer qualification.
                 - ID: `PEER-COLLAB.4.3.2.2.2.4.4.5`
-                  Status: `pending`
+                  Status: `active`
                   Goal: consume remaining fixed-source/VM fault/cancel/process-
                     tree/issuer/cap/permission/restart qualification and original
                     outer proof dependencies before compiled adapter opt-in.
                   - ID: `PEER-COLLAB.4.3.2.2.2.4.4.5.1`
-                    Status: `pending`
+                    Status: `done`
                     Priority: remaining native4.4.5 after rights4.4.4 and before
                       trusted opt-in; owner repo-local original completion path.
                     Goal: qualify delayed collection after actual fixed source
@@ -23405,6 +23405,24 @@ silently promoted.
                       EOF/malformed/partial cancellation, custody, full root hold,
                       and explicit fact resolution. Small native/focused checks,
                       no timeout widening, copied completion or broad campaign.
+
+                    Activation: clean2e01fc73/R0907; R0908 owns this selected
+                      native qualification. Actual source completion/finish and
+                      GuestSourceCall custody, original native exchange/test-only
+                      source interpreter scheduling, source/guest cuts and book
+                      reviewed. No production behavior change presumed.
+                    Plan before test code: add one explicitly selected native
+                      source-exit collection arm. Reuse original test interpreter
+                      PID/PPID recording with no source startup sleep; original
+                      Node retains its exact unreaped Child. Observe actual zombie
+                      state before reading completion, while original control and
+                      all source/call/root loans stay held. Assert the observation
+                      and collection occur within the conservative original source
+                      cut, deriving an earlier observation bound from the actual
+                      original Prepared owner's rounded-down remaining lifetime. Then consume existing exact completion/finish/
+                      source fact and original VM/FIFO/TLS observations. No copied
+                      completion, caller PID API or renewed timeout; scheduling
+                      helper changes also run the directly affected clock control.
 
                   - ID: `PEER-COLLAB.4.3.2.2.2.4.4.5.2`
                     Status: `pending`
@@ -24408,7 +24426,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.5.1` | `pending` | Qualify original source exit before completion collection, then guest/VM clock origins and remaining native work |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.5.2` | `pending` | Qualify original guest/VM clock origins under startup/preparation delay; preserve original root and cleanup |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -26663,3 +26681,72 @@ silently promoted.
   qualification stays unchanged. Next5.1 exit-before-completion, then5.2 guest/VM
   cut and other native requirements before6. Legacy P1 is surfaced to the user,
   scheduled and remains owned until fixed; no opt-in or push.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.4.5.1
+
+- Change record: 2026-10-28 | REASONBRAID-REPAIR-0908 | Qualify original completion collection after source exit
+- Behavior: A selected actual native arm observes the exact still-owned source
+  in zombie state before collecting its buffered completion. Original control,
+  call/source loans and root remain held. Completion, direct wait, explicit
+  Completed source fact, guest/FIFO/TLS observations and unchanged full outer
+  charge pass. No production repair or interface change is needed.
+- Limits: Selected macOS27.0.1/arm64/installed isolated Python and qualified guest
+  composite, synthetic TLS only. This qualifies actual exited-source collection
+  through current pipes, not all legacy socket/partial/wait-fault paths. Guest/VM
+  clock-origin5.2, other native5 requirements, legacy P1 repair6, original outer
+  proof, Linux/full CI/API38.3/remote38.4 and trusted opt-in remain open. Process
+  observation and completion data create no cleanup or accounting authority.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — native source exit before delayed collection needs
+  direct qualification. R0898's Darwin SO_RCVTIMEO oracle is not a new completion
+  defect: R0817 already uses nonblocking completion reads, and R0905 routes this
+  original source through pipes. The new arm tests the actual original owner
+  and queued bytes rather than assuming a socket errno or copying completion.
+- [x] **ROOT CAUSE** — no runtime failure reproduced. A late read must retain the
+  original producer/control after physical exit and before exact wait. The test
+  interpreter records only its own PID/PPID immediately before exec; original
+  Node keeps that Child unreaped. Independent ps requires the same parent and
+  actual zombie state before any completion read. PID observation is test-only,
+  not a production owner constructor, signal selector or permission fact.
+- [x] **FIX** — add ignored exact native exited-source selection using the existing
+  original Node/VM/Call/source exchange. Extract only test scheduling/PID inspection
+  shared with the existing clock arms; exit arm has no startup sleep. Before
+  launch, derive an earlier observation bound from the actual Prepared owner's
+  rounded-down remaining lifetime, anchored to the preceding recorded start.
+  That start precedes remaining-time sampling, so the bound cannot exceed the
+  original cut even if guest/root time clips it. Run-1's nominal3s/root-margin
+  argument is strengthened before commit rather than relying on assumptions
+  about scheduler delay between guest clock samples. Observe and collect within
+  that actual conservative bound. Then use existing completion/finish/fact/guest/
+  TLS assertions unchanged.
+  No new public API, supplied receipt, production PID/command or timeout widening.
+- [x] **ADDRESSED** — cargo test -p reasonbraid-node --test worker_delivery --
+  --exact guest_native::bound_guest_native_original_exited_source_completion
+  --ignored --nocapture with existing qualified composite rc0 (run-2): outer6.29s,
+  isolated child6.25s, one passed/46filtered, compile33.92s without warnings.
+  Actual exact unreaped source exit is observed at preparation+604.7675ms;
+  original buffered completion passes before its conservative2.998s bound. Actual
+  original
+  Node/VM/Call/eight-right source/TLS/body/FIFO/observations/direct waits/Completed
+  source fact pass; full outer charge and empty outer journal remain. Raw log and
+  actual per-command status: target/native_source_exit_2026-10-28/run-2/.
+- [x] **NO REGRESSION** — directly affected test-only scheduling helper uses the
+  same original clock modes and fixed0.75s delay. Exact
+  guest_native::bound_guest_native_original_source_clock with the same command
+  rc0: outer19.64s; positive6.11s, cancellation5.54s, late7.85s. Late source
+  exits before parent EOF at preparation+3.132216667s, zero POSTs and original
+  Dispatch/OutcomeUnknown; cancellation retains Unused/zero POSTs. Actual waits,
+  TLS threads, facts and full root hold pass. Run-1's exit arm also passes
+  6.01/5.96s with its earlier nominal bound; retain that result without treating
+  that argument as final proof. Scheduler/PID inspection are unchanged after
+  the clock pass (run-1 logs/actual receipts); run-2 changes only the exit arm's
+  derived bound. No unrelated native collection or full CI between slices.
+  cargo fmt --all rc0; git diff --check rc0.
+- [x] **LOCKSTEP** — this single record, MEMORY.md, leaf/frontier/index and existing
+  book distinguish actual exited-source evidence, earlier socket mechanism repair
+  and remaining native/legacy/outer/full-verification owners. README objective/
+  layout/standard commands, public contracts and macro qualification unchanged.
+  make book rc0 (book-1/result.json); derive current review views and final book
+  before normal commit. Mandatory hooks remain.
+  Next P1 guest/VM origin5.2; parent5 stays active for other native requirements.

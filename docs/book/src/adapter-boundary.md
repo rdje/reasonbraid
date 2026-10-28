@@ -4359,6 +4359,40 @@ production scheduling seam changed in this qualification leaf. Evidence:
 `docs/tasks/PEER-COLLAB.md`, R0906.
 
 
+
+### Collect original buffered completion after source exit
+
+A selected native arm observes the exact original source in zombie state before
+Node reads completion. A test-only interpreter records its own PID/PPID and then
+execs fixed Python unchanged; Node retains that exact unreaped Child, control
+pipes and original call/source/root loans. The observer requires the same direct
+parent and actual exited state. It supplies no production PID API or authority.
+
+The original source exits at preparation+604.8 ms. Node then collects its actual
+buffered completion before a conservative bound of 2.998 seconds from
+preparation. The test
+derives that bound from the actual Prepared owner's rounded-down remaining
+lifetime, anchored to the preceding recorded start. It cannot exceed the
+original cut even if guest/root time clips the call. The bound is checked again
+after collection. It consumes existing exact source finish/Completed fact,
+VM/FIFO/TLS body and observations, guest direct wait and TLS thread cleanup. The
+full outer charge stays held and no outer event or terminal is created.
+
+```bash
+python3 -B scripts/project_env.py env \
+  REASONBRAID_NATIVE_GUEST_ARTIFACTS=target/harness-gateway-probes/guest-composite/QUALIFIED_ID \
+  cargo test -p reasonbraid-node --test worker_delivery -- --exact \
+  guest_native::bound_guest_native_original_exited_source_completion --ignored --nocapture
+```
+
+No production fix was needed. Earlier nonblocking socket completion controls and
+the current pipe route remain distinct mechanism evidence; this arm qualifies
+the actual original exited-source path on the selected native profile. The
+shared test scheduler also retains all three source-clock arms. Guest/VM clock
+origins, other native faults, legacy socket repair, original outer proof and full
+verification remain owned before trusted opt-in. Evidence:
+`docs/tasks/PEER-COLLAB.md`, R0908.
+
 ### Qualified source-family IPC boundaries
 
 The two fixed source families now use the following mechanisms. This closes the
@@ -4738,7 +4772,7 @@ settlement. Transfer actual `into_custody()` owners for original bound resolutio
 and trusted late proof after cleanup. The selected two-case Node control passes
 wrong-order/repeated collection/finish, unchanged original error/hold and no new
 producer/facts, with both guest children reaped. Positive source/VM/TLS and
-source-clock integration are separately qualified above. Exit-before-completion,
+source-clock integration are separately qualified above. Exit-before-completion is separately qualified above;
 wait faults, guest/VM clock origins and remaining native faults stay open before
 opt-in. Details:
 `docs/decisions/2026-10-27_retained-original-completion-and-finish.md`.

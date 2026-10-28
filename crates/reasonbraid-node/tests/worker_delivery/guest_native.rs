@@ -303,6 +303,27 @@ async fn bound_guest_native_original_source_clock() {
         native_exchange(Some(&mode)).await;
         return;
     }
+    for mode in ["positive", "cancel", "late"] {
+        native_source_arm("bound_guest_native_original_source_clock", mode, true);
+    }
+}
+
+#[tokio::test]
+#[ignore = "actual original Node/VM/source exit and buffered completion; selected native artifacts required"]
+async fn bound_guest_native_original_exited_source_completion() {
+    if std::env::var("REASONBRAID_SOURCE_CLOCK_CHILD").as_deref() == Ok("exit-completion") {
+        native_exchange(Some("exit-completion")).await;
+    } else {
+        native_source_arm(
+            "bound_guest_native_original_exited_source_completion",
+            "exit-completion",
+            false,
+        );
+    }
+}
+
+// Test-only interpreter scheduling; fixed scripts/stdio/custody remain original.
+fn native_source_arm(name: &str, mode: &str, delayed: bool) {
     let root = reasonbraid_core::repository_root().unwrap();
     let python = std::process::Command::new("python3")
         .args(["-I", "-B", "-S", "-c", "import sys; print(sys.executable)"])
@@ -312,40 +333,39 @@ async fn bound_guest_native_original_source_clock() {
     let python = String::from_utf8(python.stdout).unwrap();
     let quote = |value: &str| format!("'{}'", value.replace('\'', "'\\''"));
     let path = std::env::var_os("PATH").unwrap();
-    for mode in ["positive", "cancel", "late"] {
-        let wrapper = Fixture::create("native-clock", mode).unwrap();
-        let pid_file = wrapper.join("source.pid");
-        let interpreter = wrapper.join("python3");
-        let script = format!(
-            "#!/bin/sh\nset -eu\numask 077\ncase \"${{4-}}\" in\n\
-             */harness_source_fixture_worker.py)\n\
-             task_root=${{4%/scripts/harness_source_fixture_worker.py}}\n\
-             set -C\nprintf '%s %s\\n' \"$$\" \"$PPID\" > \"$task_root\"/{}\n\
-             sleep 0.75\n;;\nesac\nexec {} \"$@\"\n",
-            quote(&relative(&root, &pid_file)),
-            quote(python.trim()),
-        );
-        std::fs::write(&interpreter, script).unwrap();
-        std::fs::set_permissions(&interpreter, std::fs::Permissions::from_mode(0o700)).unwrap();
-        let isolated_path = std::env::join_paths(
-            std::iter::once(wrapper.path().to_path_buf()).chain(std::env::split_paths(&path)),
-        )
+    let wrapper = Fixture::create("native-clock", mode).unwrap();
+    let pid_file = wrapper.join("source.pid");
+    let interpreter = wrapper.join("python3");
+    let script = format!(
+        "#!/bin/sh\nset -eu\numask 077\ncase \"${{4-}}\" in\n\
+         */harness_source_fixture_worker.py)\n\
+         task_root=${{4%/scripts/harness_source_fixture_worker.py}}\n\
+         set -C\nprintf '%s %s\\n' \"$$\" \"$PPID\" > \"$task_root\"/{}\n\
+         {};;\nesac\nexec {} \"$@\"\n",
+        quote(&relative(&root, &pid_file)),
+        if delayed { "sleep 0.75\n" } else { "" },
+        quote(python.trim()),
+    );
+    std::fs::write(&interpreter, script).unwrap();
+    std::fs::set_permissions(&interpreter, std::fs::Permissions::from_mode(0o700)).unwrap();
+    let isolated_path = std::env::join_paths(
+        std::iter::once(wrapper.path().to_path_buf()).chain(std::env::split_paths(&path)),
+    )
+    .unwrap();
+    let status = std::process::Command::new(std::env::current_exe().unwrap())
+        .args([
+            "--exact",
+            &format!("guest_native::{name}"),
+            "--ignored",
+            "--nocapture",
+        ])
+        .current_dir(&root)
+        .env("PATH", isolated_path)
+        .env("REASONBRAID_SOURCE_CLOCK_CHILD", mode)
+        .env("REASONBRAID_SOURCE_CLOCK_PID", relative(&root, &pid_file))
+        .status()
         .unwrap();
-        let status = std::process::Command::new(std::env::current_exe().unwrap())
-            .args([
-                "--exact",
-                "guest_native::bound_guest_native_original_source_clock",
-                "--ignored",
-                "--nocapture",
-            ])
-            .current_dir(&root)
-            .env("PATH", isolated_path)
-            .env("REASONBRAID_SOURCE_CLOCK_CHILD", mode)
-            .env("REASONBRAID_SOURCE_CLOCK_PID", relative(&root, &pid_file))
-            .status()
-            .unwrap();
-        assert!(status.success(), "native clock arm {mode}: {status}");
-    }
+    assert!(status.success(), "native source arm {mode}: {status}");
 }
 
 // The test-only interpreter records its own PID immediately before exec. The
@@ -354,21 +374,18 @@ async fn bound_guest_native_original_source_clock() {
 struct PausedSource(rustix::process::Pid);
 impl PausedSource {
     fn stop(root: &Path) -> Self {
-        let path = std::env::var("REASONBRAID_SOURCE_CLOCK_PID").unwrap();
-        let raw = std::fs::read_to_string(root.join(path)).unwrap();
-        let ids: Vec<i32> = raw
-            .split_whitespace()
-            .map(|id| id.parse().unwrap())
-            .collect();
-        assert_eq!(ids.len(), 2);
-        assert_eq!(u32::try_from(ids[1]).unwrap(), std::process::id());
-        let pid = rustix::process::Pid::from_raw(ids[0]).unwrap();
+        let pid = original_source_pid(root);
         let paused = Self(pid);
         rustix::process::kill_process(pid, rustix::process::Signal::STOP).unwrap();
         let until = Instant::now() + Duration::from_secs(1);
         loop {
             let observed = std::process::Command::new("ps")
-                .args(["-o", "state=", "-p", &ids[0].to_string()])
+                .args([
+                    "-o",
+                    "state=",
+                    "-p",
+                    &pid.as_raw_nonzero().get().to_string(),
+                ])
                 .output()
                 .unwrap();
             assert!(observed.status.success());
@@ -386,6 +403,47 @@ impl Drop for PausedSource {
         rustix::process::kill_process(self.0, rustix::process::Signal::CONT)
             .expect("resume original source before its owner can wait");
     }
+}
+
+fn original_source_pid(root: &Path) -> rustix::process::Pid {
+    let path = std::env::var("REASONBRAID_SOURCE_CLOCK_PID").unwrap();
+    let raw = std::fs::read_to_string(root.join(path)).unwrap();
+    let ids: Vec<i32> = raw
+        .split_whitespace()
+        .map(|id| id.parse().unwrap())
+        .collect();
+    assert_eq!(ids.len(), 2);
+    assert_eq!(u32::try_from(ids[1]).unwrap(), std::process::id());
+    rustix::process::Pid::from_raw(ids[0]).unwrap()
+}
+
+fn observe_original_source_exit(root: &Path, cut: Instant) {
+    let pid = original_source_pid(root);
+    loop {
+        assert!(
+            Instant::now() < cut,
+            "original source must exit within its original cut"
+        );
+        let observed = std::process::Command::new("ps")
+            .args([
+                "-o",
+                "ppid=,state=",
+                "-p",
+                &pid.as_raw_nonzero().get().to_string(),
+            ])
+            .output()
+            .unwrap();
+        assert!(observed.status.success(), "inspect exact unreaped source");
+        let output = String::from_utf8(observed.stdout).unwrap();
+        let fields: Vec<_> = output.split_whitespace().collect();
+        assert_eq!(fields.len(), 2);
+        assert_eq!(fields[0].parse::<u32>().unwrap(), std::process::id());
+        if fields[1].contains('Z') {
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    assert!(Instant::now() < cut);
 }
 
 async fn native_exchange(clock: Option<&str>) {
@@ -493,6 +551,17 @@ async fn native_exchange(clock: Option<&str>) {
         "{:?}",
         source.custody()
     );
+    let conservative_source_cut = if clock == Some("exit-completion") {
+        let GuestSourceCallCustody::Prepared(prepared) = source.custody() else {
+            unreachable!("actual original prepared source required")
+        };
+        // This recorded start precedes the original config's remaining-time
+        // sampling. Its rounded-down lifetime therefore supplies an earlier
+        // observation bound, including when guest/root time clips the call.
+        Some(source_preparation_started + Duration::from_millis(prepared.config().lifetime_ms()))
+    } else {
+        None
+    };
     let inherit_source = clock == Some("inherit-source");
     let source_canary = inherit_source.then(|| ambient_canary(&fixture));
     let launched = source.launch();
@@ -640,12 +709,23 @@ async fn native_exchange(clock: Option<&str>) {
         }
         return;
     }
+    if let Some(cut) = conservative_source_cut {
+        observe_original_source_exit(&root, cut);
+        println!("actual unreaped original source exited before completion read at {:?}; conservative original bound {:?}; control/call/root held",
+                 source_preparation_started.elapsed(), cut.duration_since(source_preparation_started));
+    }
     assert_eq!(
         source.receive_completion(),
         GuestSourceCallPhase::CompletionReceived,
         "{:?}",
         source.custody()
     );
+    if let Some(cut) = conservative_source_cut {
+        assert!(
+            Instant::now() < cut,
+            "buffered original completion collected within original source cut"
+        );
+    }
     let completed = source.completion().unwrap();
     assert_eq!(completed.calls(), 1);
     assert_eq!(completed.input_tokens(), Some(1));

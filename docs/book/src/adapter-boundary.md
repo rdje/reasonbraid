@@ -4101,7 +4101,7 @@ There is no actual Node launch, protected preparation, valid dispatch or VM in
 this observer. It measures Darwin27.0.0/arm64, Python3.14.7; Linux is not implied.
 
 The owned repair replaces data control with two original Node-created anonymous
-pipes. Node will transfer exactly the two original child pipe ends through the
+pipes. Node transfers exactly the two original child pipe ends through the
 existing fixed startup socket0, under a literal bootstrap preface and the
 quiescent native-delta ownership window. Both sides then retire that socket's
 directions before active readers start; its physical stdio owner remains held.
@@ -4109,13 +4109,14 @@ The rights bridge1 and reply pipe2 retain their roles. Neither active control
 direction can carry ancillary rights. The plan requires actual original endpoint
 custody, exact startup roles/retirement and cancellation that retains a read
 descriptor until its readers finish. It must preserve the
-original source-clock preface, cuts and one-shot frames. Original Node attachment and fixed wiring
-are pending; the current fixed mains still use their existing socket layout.
+original source-clock preface, cuts and one-shot frames. The original Node
+controllers and both fixed source mains now select these pipes together. Legacy
+internal families retain their existing socket contracts and measured limits.
 
 The startup source FD-delta window cannot repair these active readers: watcher
 and VM actors invalidate its quiescence premise. The rights/inheritance lane and
-trusted adapter opt-in remain open until the original pipe integration and its
-native controls pass. Plan: `docs/decisions/2026-10-27_original-data-control-pipe-plan.md`.
+trusted adapter opt-in remain open through the remaining native qualification
+and lane reconciliation. Plan: `docs/decisions/2026-10-27_original-data-control-pipe-plan.md`.
 Measurements and repair owners: `docs/tasks/PEER-COLLAB.md`, R0901.
 
 ### Python startup control-pipe foundation
@@ -4171,13 +4172,11 @@ Pipe shape remains a local check. On this selected Darwin runtime, opposite
 ends of one pipe have different `fstat` identities: a controlled loop passes
 those local roles and feeds its write back to its read. This is not proof of
 two independent original channels. The private Rust constructor described below now creates both pipes and tests
-their cross-direction association. Original Node attachment and actual launch
-integration follow. This factory is **not wired to the fixed
-mains yet**, so the measured active socket vulnerability remains owned. No
-Node origin, permission, Linux, complete VM flow or adapter opt-in is qualified
-by these library controls. Evidence: `docs/tasks/PEER-COLLAB.md`, R0902.
+their cross-direction association. R0905 attaches that creator and this factory
+to the original fixed source launches. These library controls alone establish
+no Node origin, permission, Linux, complete VM flow or adapter opt-in. Evidence: `docs/tasks/PEER-COLLAB.md`, R0902.
 
-### Test-compiled Rust pipe creator and bootstrap
+### Original Rust pipe creator and bootstrap
 
 The private Rust foundation creates both anonymous pipe pairs itself, checks
 their directional roles, ownership, nonblocking and close-on-exec flags, and
@@ -4218,13 +4217,13 @@ python3 -B scripts/project_env.py cargo test -p reasonbraid-node --lib --locked 
   control_pipe_ -- --nocapture
 ```
 
-The foundation is compiled only for library tests, with the same locked
-`rustix1.1.4` net API enabled as a development dependency. It is not attached to
-an original `ActiveHostTurn`, per-call hold or fixed worker launch yet. Actual
-Node/VM/source/TLS activation and inheritance controls remain integration3.3;
-the existing active socket vulnerability and adapter opt-in gate remain open.
-These selected macOS controls do not qualify Linux or full verification.
-Evidence: `docs/tasks/PEER-COLLAB.md`, R0903.
+The creator now compiles for Unix product code with the same locked
+`rustix1.1.4` net API. Original source launch owners attach it to their actual
+turn, call and child custody. R0903's constructor checks remain scoped local
+mechanism evidence; R0905 separately exercises the original native exchange.
+Inheritance/source-clock qualification and adapter opt-in remain open. These
+selected macOS controls do not qualify Linux or full verification. Evidence:
+`docs/tasks/PEER-COLLAB.md`, R0903/R0905.
 
 ### Python consumers of the typed control pipes
 
@@ -4266,15 +4265,63 @@ retains its read descriptor through cancellation and joins before final close.
 These cases create no protected preparation, Node, VM, provider or dispatch.
 The directly affected existing fixture flow also retains its focused controls.
 
-The **fixed mains still use their existing socket binding** in this slice.
-Original Node routing and fixed-main activation are integration3.3.2, followed
-by native inheritance/source-clock qualification3.3.3. Separately, remaining
+The fixed source mains now bind the typed owner through original slot0; the
+original Node routing selects both directions atomically. Native inheritance/
+source-clock qualification3.3.3 follows. Separately, remaining
 native4.4.5.2 owns guest/VM clock-origin qualification: Node starts its guest cut
 before spawn, while Python derives its cut later from the configured duration.
 Source inspection alone proves no late VM operation or independent runtime
 enforcement. The new typed start prevents bootstrap waiting from renewing its
 local lifetime; it does not close that original guest/VM qualification task or
 enable the trusted adapter. Evidence: `docs/tasks/PEER-COLLAB.md`, R0904.
+
+
+### Fixed source launch through original control pipes
+
+Both fixed source entrypoints require distinct bootstrap0 and source-bridge1
+sockets before retiring bootstrap. They retain the original stdio inventory
+check, isolated flags and fixed reply2 role. The argument-free factory adopts
+the two actual Node pipe ends before any watcher, runtime or exec. Later
+preparation, grants, Call frames, observations and completion use only those
+pipes; source-rights still use bridge1 and response bytes use reply2.
+
+The source producer creates its pipes before transferring the original pending
+call. The source broker selects fresh pipes before exposing or using its initial
+endpoint pair, under that same original turn owner. No supplied replacement
+endpoint enters either path. Each original command builder is installed before
+stdio moves, and bootstrap publishes immediately after the actual spawn under
+the original readiness cut. A failed spawn or publication retains its original
+builder, child, source and root custody. Native cancellation errors survive the
+exact direct wait; owned descriptor drop supplies no cleanup confirmation.
+
+The original Node/VM/Call/eight-right source/TLS exchange passes through this
+routing with body/FIFO/observations, direct waits and source-fact consumption.
+The outer root charge remains held. Small legacy socket controls separately
+exercise the moved shared read/write helpers and queued completion. Fixed-main
+controls use actual isolated stdin bootstrap and pipe/reply roles; only their
+post-entry flow is replaced to observe successful binding and error unwind.
+Those role controls create no protected preparation, VM or dispatch. Affected
+execution controls also publish the actual bootstrap and use directional pipes
+for grants, frames and parent EOF. They exercise real factory/source/reply roles
+while retaining explicit simulated inventory/Node/body/VM fixtures and a test
+status FD. Their six cases cover grant ordering, missing/wrong/expired grants,
+preparation/active-VM parent loss, joined cleanup and late observation refusal;
+they supply no original admission proof.
+
+Run the original native positive with the already-qualified composite artifact:
+
+```bash
+python3 -B scripts/project_env.py env \
+  REASONBRAID_NATIVE_GUEST_ARTIFACTS=target/harness-gateway-probes/guest-composite/0eeedbe5c2c843dba6dc37ad4e621eae \
+  cargo test -p reasonbraid-node --test worker_delivery -- --exact \
+  guest_native::bound_guest_native_original_vm_source_exchange_and_stopped_fact \
+  --ignored --nocapture
+```
+
+This selected native positive does not close inheritance/source-clock3.3.3,
+remaining native4.4.5, original outer proof, Linux or full verification. Guest/VM
+clock-origin qualification retains its separate P1 owner. No trusted adapter or
+default opt-in is enabled. Evidence: `docs/tasks/PEER-COLLAB.md`, R0905.
 
 ### Original-call opened-input publication
 

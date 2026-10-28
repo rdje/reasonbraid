@@ -1,6 +1,4 @@
 """Actual source rights/lifetimes and CLI slots; runtime/issuer evidence synthetic."""
-from contextlib import redirect_stderr
-import io
 import hashlib
 import json
 import os
@@ -10,8 +8,7 @@ import subprocess
 import sys
 import threading
 import unittest
-from unittest.mock import patch, Mock
-from types import SimpleNamespace
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import harness_source_fixture_worker as worker
@@ -30,6 +27,7 @@ from test_harness_guest_input_match import key, synthetic_runtimes
 from test_harness_source_fixture_offer import offer as data_offer
 from test_harness_worker_control import read
 from test_harness_worker_session import PublicPython
+from test_harness_guest_source_broker_worker import fixed_control_main, observe_fixed_main
 
 
 def source_ready(parent):
@@ -320,24 +318,18 @@ with original() as (call,inputs,_),pair() as (channel,parent),pair() as (sender,
             self.assertEqual(result.returncode, status); self.assertEqual(result.stdout, b'')
             self.assertNotIn(b'Traceback', result.stderr)
         for legacy in (False, True):
-            with pair() as (channel, parent), pair() as (bridge, sender):
-                parent.settimeout(3)
-                process = subprocess.Popen([sys.executable, '-I', '-B', '-S', str(script)],
-                    stdin=channel, stdout=bridge, stderr=subprocess.PIPE)
-                channel.close(); bridge.close()
-                try:
-                    value = data_offer(); send(parent, value['fixture'] if legacy else value)
-                    sender.close()  # no actual source rights; reject before protected opens
-                    _, diagnostic = process.communicate(timeout=3)
-                    self.assertEqual(process.returncode, 1)
-                    self.assertEqual(diagnostic, b'fixed private source producer refused\n')
-                    # Invalid source/reply roles may refuse before clock start;
-                    # if it started, only the fixed preface may precede refusal.
-                    with parent.makefile('rb') as output:
-                        self.assertIn(output.read(len(worker.SOURCE_CLOCK_STARTED)+1),
-                                      (b'', worker.SOURCE_CLOCK_STARTED))
-                finally:
-                    if process.poll() is None: process.kill(); process.communicate()
+            with fixed_control_main([sys.executable, '-I', '-B', '-S', str(script)]) as roles:
+                process, incoming, outgoing, sender, diagnostic = roles
+                value = data_offer()
+                payload = json.dumps(value['fixture'] if legacy else value).encode()
+                frame = len(payload).to_bytes(4, 'big')+payload
+                self.assertEqual(incoming.write(frame), len(frame))
+                sender.close()  # no actual source rights; reject before protected opens
+                self.assertEqual(process.wait(timeout=3), 1)
+                self.assertEqual(diagnostic.read(), b'fixed private source producer refused\n')
+                # Closing the actual source peer may invalidate its socket
+                # shape before the clock starts; neither result opens inputs.
+                self.assertIn(outgoing.read(), (b'', worker.SOURCE_CLOCK_STARTED))
         with pair() as (shared, parent):
             parent.settimeout(3)
             process = subprocess.Popen([sys.executable, '-I', '-B', '-S', str(script)],
@@ -351,25 +343,9 @@ with original() as (call,inputs,_),pair() as (channel,parent),pair() as (sender,
             finally:
                 if process.poll() is None: process.kill(); process.communicate()
 
-    def test_main_detaches_borrowed_stdio_wrapper_on_success_and_error(self):
-        # Entry inventory uses isolated/native controls; this in-process flow owns extra test FDs.
-        for failure in (False, True):
-            with self.subTest(failure=failure), pair() as (channel, _), pair() as (bridge, peer):
-                borrowed = socket.socket(fileno=bridge.fileno())
-                options = {'side_effect': store.Refused('controlled refusal')} if failure else \
-                          {'return_value': 'parent_closed'}
-                reply = Mock(spec=worker.GuestReplyWriter)
-                with patch.object(worker.socket, 'socket', side_effect=[borrowed, channel]), \
-                        patch.object(worker, 'require_fixed_stdio'), \
-                        patch.object(worker.GuestReplyWriter,'from_stdio',return_value=reply), \
-                        patch.object(worker, 'run_worker', **options), \
-                        patch.object(worker.sys, 'argv', ['fixed']), \
-                        patch.object(worker.sys, 'flags', SimpleNamespace(isolated=1, no_site=1, ignore_environment=1)), \
-                        patch.object(worker.sys, 'dont_write_bytecode', True), redirect_stderr(io.StringIO()):
-                    self.assertEqual(worker.main(), 1 if failure else 0)
-                reply.close.assert_called_once()
-                self.assertEqual(borrowed.fileno(), -1); self.assertEqual(channel.fileno(), -1)
-                bridge.sendall(b'physical owner'); self.assertEqual(peer.recv(64), b'physical owner')
+    def test_main_binds_actual_pipe_roles_on_success_and_error(self):
+        observe_fixed_main(self, 'harness_source_fixture_worker', 'run_worker',
+                           reply_reader=False)
 
 
 if __name__ == '__main__':

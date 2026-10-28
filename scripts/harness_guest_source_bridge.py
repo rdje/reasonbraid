@@ -3,6 +3,7 @@ import errno
 import fcntl
 import os
 import socket
+import stat
 import sys
 import threading
 
@@ -59,3 +60,15 @@ def prepare_bridge(control, bridge):
         prepare_channel(bridge)
     except OSError:
         raise store.Refused('private source bridge unavailable') from None
+
+
+def require_bootstrap_bridge():
+    """Check the fixed socket roles before retiring bootstrap slot0.
+
+    Local shape proves no launcher identity. In particular the source bridge
+    must not alias the socket whose directions the fixed factory will retire.
+    """
+    bootstrap, bridge = os.fstat(0), os.fstat(1)
+    if (not stat.S_ISSOCK(bootstrap.st_mode) or not stat.S_ISSOCK(bridge.st_mode)
+            or (bootstrap.st_dev, bootstrap.st_ino) == (bridge.st_dev, bridge.st_ino)):
+        raise store.Refused('distinct fixed bootstrap and source sockets required')

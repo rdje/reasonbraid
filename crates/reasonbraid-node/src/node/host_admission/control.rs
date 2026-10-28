@@ -1,6 +1,6 @@
 //! Anonymous, bounded readiness transport retaining original pending custody.
 //! Readiness is data, never worker authentication or permission to dispatch.
-use std::io::{self, Read};
+use std::io;
 use std::net::Shutdown;
 use std::os::{fd::OwnedFd, unix::net::UnixStream};
 use std::time::{Duration, Instant};
@@ -12,6 +12,8 @@ use crate::HostCallHold;
 
 /// Maximum encoded readiness JSON, excluding its four-byte big-endian length.
 pub const HOST_CONTROL_FRAME_BYTES: usize = 4096;
+mod transport;
+pub(in crate::node::host_admission) use transport::{ControlChannel, ControlIo};
 mod completion;
 pub use completion::HostFixtureCompletion;
 mod custody;
@@ -72,10 +74,11 @@ impl HostControlReady {
 pub struct HostCallControl<'turn> {
     turn: &'turn super::ActiveHostTurn,
     custody: custody::ControlCustody<'turn>,
-    controller: Option<UnixStream>,
+    controller: Option<ControlChannel>,
     worker: Option<UnixStream>,
     received: bool,
     offered: bool,
+    close_error: Option<io::Error>,
 }
 impl std::fmt::Debug for HostCallControl<'_> {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -127,11 +130,50 @@ impl<'turn> HostCallControl<'turn> {
         Self {
             turn: pending.bound_turn(),
             custody: custody::ControlCustody::Pending(pending),
-            controller: Some(controller),
+            controller: Some(ControlChannel::Legacy(controller)),
             worker: Some(worker),
             received: false,
             offered: false,
+            close_error: None,
         }
+    }
+
+    pub(in crate::node::host_admission) fn from_pending_pipes(
+        pending: PendingHostCall<'turn>,
+        pipes: super::data_control::NodePipeControl,
+    ) -> Self {
+        Self {
+            turn: pending.bound_turn(),
+            custody: custody::ControlCustody::Pending(pending),
+            controller: Some(ControlChannel::Pipes(Box::new(pipes))),
+            worker: None,
+            received: false,
+            offered: false,
+            close_error: None,
+        }
+    }
+
+    fn has_worker_endpoint(&self) -> bool {
+        self.worker.is_some()
+            || self
+                .controller
+                .as_ref()
+                .is_some_and(ControlChannel::has_pipe_stdin)
+    }
+
+    fn take_worker_stdio(&mut self) -> io::Result<std::process::Stdio> {
+        if self
+            .controller
+            .as_ref()
+            .is_some_and(ControlChannel::has_pipe_stdin)
+        {
+            return self
+                .controller
+                .as_mut()
+                .expect("original controller checked")
+                .take_pipe_stdin();
+        }
+        self.take_worker_fd().map(std::process::Stdio::from)
     }
 
     pub(in crate::node::host_admission) fn bound_turn(&self) -> &super::ActiveHostTurn {
@@ -169,14 +211,20 @@ impl HostCallControl<'_> {
 
     fn close_channel(&mut self) {
         if let Some(stream) = self.controller.take() {
-            let _ = stream.shutdown(Shutdown::Both);
+            if let Err(error) = stream.shutdown(Shutdown::Both) {
+                self.close_error = Some(error);
+            }
         }
         self.worker.take();
     }
 
     fn read_ready(&mut self, deadline: Instant) -> io::Result<HostControlReady> {
         let remaining = deadline.saturating_duration_since(Instant::now());
-        if self.received || self.worker.is_some() || remaining.is_zero() || remaining > MAX_WAIT {
+        if self.received
+            || self.has_worker_endpoint()
+            || remaining.is_zero()
+            || remaining > MAX_WAIT
+        {
             return Err(refused("invalid readiness state or deadline"));
         }
         self.received = true;
@@ -214,28 +262,6 @@ impl HostCallControl<'_> {
 fn refused(reason: &'static str) -> io::Error {
     io::Error::new(io::ErrorKind::InvalidData, reason)
 }
-fn read_until(stream: &mut UnixStream, mut bytes: &mut [u8], deadline: Instant) -> io::Result<()> {
-    while !bytes.is_empty() {
-        let remaining = deadline.saturating_duration_since(Instant::now());
-        if remaining.is_zero() {
-            return Err(io::Error::new(
-                io::ErrorKind::TimedOut,
-                "host control deadline",
-            ));
-        }
-        stream.set_read_timeout(Some(remaining))?;
-        match stream.read(bytes) {
-            Ok(0) => return Err(io::Error::from(io::ErrorKind::UnexpectedEof)),
-            Ok(count) => bytes = &mut bytes[count..],
-            Err(error) if error.kind() == io::ErrorKind::Interrupted => continue,
-            Err(error) => return Err(error),
-        }
-    }
-    if Instant::now() >= deadline {
-        return Err(io::Error::new(
-            io::ErrorKind::TimedOut,
-            "host control deadline",
-        ));
-    }
-    Ok(())
+fn read_until(stream: &impl ControlIo, bytes: &mut [u8], deadline: Instant) -> io::Result<()> {
+    stream.read_startup(bytes, deadline)
 }

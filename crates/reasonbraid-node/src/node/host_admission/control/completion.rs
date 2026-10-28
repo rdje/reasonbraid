@@ -1,12 +1,11 @@
 //! Bounded completion data; only the fixed worker owner supplies origin.
-use std::io::{self, Read};
-use std::os::unix::net::UnixStream;
-use std::time::{Duration, Instant};
+use std::io;
+use std::time::Instant;
 
 use serde::Deserialize;
 use serde_json::Value;
 
-use super::{refused, HOST_CONTROL_FRAME_BYTES, MAX_WAIT};
+use super::{refused, ControlIo, HOST_CONTROL_FRAME_BYTES, MAX_WAIT};
 
 /// Sanitized independent completion counts, not standalone accounting authority.
 /// No public constructor/serde/clone can inject it into an original worker.
@@ -64,7 +63,7 @@ fn count(value: Value) -> io::Result<Option<u64>> {
 }
 
 pub(super) fn read_completion(
-    stream: &mut UnixStream,
+    stream: &impl ControlIo,
     scope_id: &str,
     call_id: &str,
     deadline: Instant,
@@ -101,29 +100,11 @@ pub(super) fn read_completion(
 }
 
 pub(in crate::node::host_admission) fn read_piece(
-    stream: &mut UnixStream,
-    mut bytes: &mut [u8],
+    stream: &impl ControlIo,
+    bytes: &mut [u8],
     deadline: Instant,
 ) -> io::Result<()> {
-    while !bytes.is_empty() {
-        let remaining = deadline.saturating_duration_since(Instant::now());
-        if remaining.is_zero() {
-            return Err(io::Error::from(io::ErrorKind::TimedOut));
-        }
-        match stream.read(bytes) {
-            Ok(0) => return Err(io::Error::from(io::ErrorKind::UnexpectedEof)),
-            Ok(count) => bytes = &mut bytes[count..],
-            Err(error) if error.kind() == io::ErrorKind::Interrupted => continue,
-            Err(error) if error.kind() == io::ErrorKind::WouldBlock => {
-                std::thread::sleep(remaining.min(Duration::from_millis(5)));
-            }
-            Err(error) => return Err(error),
-        }
-    }
-    if Instant::now() >= deadline {
-        return Err(io::Error::from(io::ErrorKind::TimedOut));
-    }
-    Ok(())
+    stream.read_shared(bytes, deadline)
 }
 
 #[cfg(test)]

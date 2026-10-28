@@ -133,7 +133,7 @@ impl<'turn> PreparedGuestSourceFixture<'turn> {
             let offer = self.input.offer.ok_or_else(refused)?;
             let config = source_config(policy, offer, self.deadline, Instant::now())?;
             // Keep actual input whole until allocation and recheck both succeed.
-            let pair = UnixStream::pair()?;
+            let pair = crate::node::host_admission::data_control::NodePipeControl::create()?;
             self.check()?;
             Ok((config, pair))
         })();
@@ -164,7 +164,7 @@ impl<'turn> PreparedGuestSourceFixture<'turn> {
             deadline,
         };
         let prepared = PreparedHostFixture {
-            control: HostCallControl::from_pending_pair(pending, pair),
+            control: HostCallControl::from_pending_pipes(pending, pair),
             config,
             files,
             source: Some(source),

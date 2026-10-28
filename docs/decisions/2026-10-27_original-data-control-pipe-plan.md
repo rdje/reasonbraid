@@ -9,9 +9,10 @@ answers:
 
 - Date: 2026-10-27
 - Owner: PEER-COLLAB.4.3.2.2.2.4.4.4.3.1; REASONBRAID-REPAIR-0901.
-- Status: accepted plan; R0902 implements the Python foundation and R0903
-  test-compiles the private Rust creator with focused native checks. Original
-  Node/root attachment and fixed launch activation remain pending.
+- Status: accepted and implemented for the two fixed source families. R0905
+  attaches the private creator and typed consumers to original Node/fixed launch
+  custody; the focused original native exchange passes. Inheritance/source-clock
+  qualification and lane reconciliation remain separately owned.
 
 ## Context
 
@@ -75,8 +76,9 @@ native factory requires that original peer during startup shape checks and
 explicit write retirement. A full peer close before adoption can invalidate
 both checks. Node never receives on that held socket; active transport reads
 use only its actual pipe. Standard owned-FD drop supplies no close-status or
-child-cleanup fact. Original Node/child/root attachment remains integration3.3;
-this constructor is currently compiled only for focused library tests.
+child-cleanup fact. R0905 compiles this constructor for Unix product code and
+attaches it only through the original source-family owners. The same locked
+rustix1.1.4 net API supplies the startup send; Node still never receives there.
 
 This binding requires no extra child slot or custom post-fork remapping. Rust's
 [CommandExt documentation](https://doc.rust-lang.org/std/os/unix/process/trait.CommandExt.html#tymethod.pre_exec)

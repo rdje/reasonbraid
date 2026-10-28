@@ -1,5 +1,6 @@
 """Fixed stdio execution; controlled entry inventory/Node/body/VM, no admission proof."""
 
+import array
 import json
 import os
 from pathlib import Path
@@ -21,6 +22,7 @@ import harness_guest_broker_execution as execution_flow
 import harness_guest_source_broker_worker as entry
 import harness_guest_session as session
 from harness_guest_input_capsule import GuestInputReceiver
+from harness_data_control import BOOTSTRAP
 from harness_inference_broker import response_frame
 import harness_private_store as store
 from test_harness_guest_broker_call import configure, send
@@ -28,7 +30,6 @@ from test_harness_guest_broker_inputs import sources
 from test_harness_guest_broker_response import BODY, wire
 from test_harness_guest_execution import report
 from test_harness_provider_credentials import frame
-from test_harness_worker_control import read
 
 
 def packet(fd, value):
@@ -158,6 +159,10 @@ class GuestSourceExecutionControls(unittest.TestCase):
     def run_child(self, mode):
         control, peer = socket.socketpair()
         publisher, source = socket.socketpair()
+        input_read, control_write = os.pipe()
+        control_read, output_write = os.pipe()
+        os.set_blocking(input_read, False)
+        os.set_blocking(output_write, False)
         reply_read, reply_write = os.pipe()
         status_read, status_write = os.pipe()
         process = None
@@ -172,22 +177,30 @@ class GuestSourceExecutionControls(unittest.TestCase):
             configuration = receive(status_read)
             self.assertEqual(configuration['phase'], 'configuration')
             value = configuration['value']
-            payload = json.dumps(value).encode()
-            peer.sendall(len(payload).to_bytes(4, 'big')+payload)
-            ready = json.loads(read(peer, int.from_bytes(read(peer, 4), 'big')))
+            # Retain the original bootstrap peer, but use only real directional
+            # pipes after its one startup rights publication and write EOF.
+            count = peer.sendmsg([BOOTSTRAP], [(socket.SOL_SOCKET, socket.SCM_RIGHTS,
+                array.array('i', [input_read, output_write]))])
+            self.assertEqual(count, len(BOOTSTRAP))
+            peer.shutdown(socket.SHUT_WR)
+            os.close(input_read); input_read = -1
+            os.close(output_write); output_write = -1
+            packet(control_write, value)
+            ready = receive(control_read, timeout=4)
             self.assertEqual(ready, {'protocol': 2, 'kind': 'guest_broker_ready',
                                      'scope_id': value['scope_id']})
             if mode == 'no-grant':
-                peer.close()
+                os.close(control_write); control_write = -1
             elif mode == 'cancel-check':
                 self.assertEqual(receive(status_read), {'phase':'preparation-check'})
-                peer.close()
+                os.close(control_write); control_write = -1
             elif mode != 'deadline':
                 scope = 'foreign-scope' if mode == 'wrong-grant' else value['scope_id']
                 grant = json.dumps({'protocol': 2, 'kind': 'execute_guest', 'scope_id': scope}).encode()
-                peer.sendall(len(grant).to_bytes(4, 'big')+grant)
+                frame_bytes = len(grant).to_bytes(4, 'big')+grant
+                self.assertEqual(os.write(control_write, frame_bytes), len(frame_bytes))
                 if mode != 'wrong-grant':
-                    offered = json.loads(read(peer, int.from_bytes(read(peer, 4), 'big')))
+                    offered = receive(control_read, timeout=4)
                     self.assertEqual(offered['kind'], 'guest_call')
                     with GuestInputReceiver(source, deadline=time.monotonic()+5).receive() as capsule:
                         capsule.check()
@@ -198,11 +211,12 @@ class GuestSourceExecutionControls(unittest.TestCase):
                     os.close(reply_write); reply_write = -1
                     if mode == 'cancel-vm':
                         self.assertEqual(receive(status_read), {'phase': 'vm-active'})
-                        peer.close()
+                        os.close(control_write); control_write = -1
                     elif mode == 'late-observation':
-                        self.assertEqual(peer.recv(1), b'')
+                        self.assertTrue(select.select([control_read], [], [], 4)[0])
+                        self.assertEqual(os.read(control_read, 1), b'')
                     else:
-                        observed = json.loads(read(peer, int.from_bytes(read(peer, 4), 'big')))
+                        observed = receive(control_read, timeout=4)
                         self.assertEqual(observed, {
                             'protocol':2, 'kind':'guest_execution_observed',
                             'scope_id':value['scope_id'], 'sequence':1,
@@ -221,7 +235,8 @@ class GuestSourceExecutionControls(unittest.TestCase):
         finally:
             for endpoint in (control, peer, publisher, source):
                 endpoint.close()
-            for fd in (reply_read, reply_write, status_read, status_write):
+            for fd in (input_read, control_write, control_read, output_write,
+                       reply_read, reply_write, status_read, status_write):
                 if fd >= 0:
                     os.close(fd)
             if process is not None:

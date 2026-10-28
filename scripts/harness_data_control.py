@@ -1,4 +1,4 @@
-"""Fixed startup pipe-control owner; not yet wired to original worker mains.
+"""Fixed startup pipe-control owner for the original source worker mains.
 
 Only quiescent slot0 adoption uses recvmsg. Active I/O uses the two owned pipes.
 Shape/labels authenticate no launcher, Node, dispatch or settlement authority.

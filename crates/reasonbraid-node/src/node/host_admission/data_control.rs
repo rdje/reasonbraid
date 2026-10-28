@@ -1,4 +1,4 @@
-//! Private creator-owned pipes; test-compiled before original Node attachment.
+//! Private creator-owned pipes attached only by original fixed source owners.
 //! Only bootstrap sends rights. All later reads/writes use held original pipes.
 use std::io::{self, PipeReader, PipeWriter};
 use std::os::fd::AsFd;
@@ -92,6 +92,10 @@ impl NodePipeControl {
             .as_mut()
             .ok_or_else(|| refused("original bootstrap missing"))?
             .take_stdin()
+    }
+
+    pub(super) fn has_stdin(&self) -> bool {
+        self.bootstrap.as_ref().is_some_and(Bootstrap::has_stdin)
     }
 
     /// Claim before validation/native I/O. Failure retains bootstrap endpoints
@@ -245,7 +249,7 @@ impl std::error::Error for CleanupFailure {
         Some(&self.primary)
     }
 }
-fn with_cleanup(primary: io::Error, cleanup: Option<io::Error>) -> io::Error {
+pub(super) fn with_cleanup(primary: io::Error, cleanup: Option<io::Error>) -> io::Error {
     match cleanup {
         Some(cleanup) => io::Error::new(primary.kind(), CleanupFailure { primary, cleanup }),
         None => primary,

@@ -2,6 +2,7 @@
 use std::io;
 use std::os::unix::net::UnixStream;
 
+use super::control::ControlChannel;
 use super::ActiveHostTurn;
 use crate::HostBudgetScope;
 
@@ -41,7 +42,7 @@ fn guest_pair() -> io::Result<(UnixStream, UnixStream)> {
 pub struct GuestTurnControl {
     active: ActiveHostTurn,
     // Kept private until an original fixed source/worker owner can take them.
-    controller: Option<UnixStream>,
+    controller: Option<ControlChannel>,
     worker: Option<UnixStream>,
 }
 impl std::fmt::Debug for GuestTurnControl {
@@ -108,7 +109,7 @@ impl ActiveHostTurn {
         match guest_pair() {
             Ok((controller, worker)) => Ok(GuestTurnControl {
                 active: self,
-                controller: Some(controller),
+                controller: Some(ControlChannel::Legacy(controller)),
                 worker: Some(worker),
             }),
             Err(error) => Err(GuestControlCreateError {

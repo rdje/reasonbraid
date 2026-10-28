@@ -7,8 +7,9 @@ import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import harness_fixture_worker as fixture
+from harness_data_control import FixedDataControl
 from harness_guest_input_capsule import GuestInputReceiver
-from harness_guest_source_bridge import prepare_bridge, require_fixed_stdio
+from harness_guest_source_bridge import prepare_bridge, require_fixed_stdio, require_bootstrap_bridge
 import harness_private_store as store
 from harness_provider_credentials import guard
 from harness_source_fixture_offer import parse_offer
@@ -103,12 +104,18 @@ def main():
         report_private_error('fixed isolated private source producer required')
         return 2
     bridge = channel = reply = None
+    entered = returned = False
     try:
         require_fixed_stdio()
+        require_bootstrap_bridge()
         bridge = socket.socket(fileno=1)
-        channel = socket.socket(fileno=0)
+        channel = FixedDataControl.from_stdio()
+        if type(channel) is not FixedDataControl:
+            raise store.Refused('original typed source control required')
         reply = GuestReplyWriter.from_stdio()
+        entered = True
         result = run_worker(channel, bridge, reply_writer=reply)
+        returned = True
         if result in ('parent_closed', 'provider_completed'):
             return 0
         report_private_error('fixed source producer stopped before dispatch')
@@ -118,8 +125,8 @@ def main():
         return 1
     finally:
         try:
-            if channel is not None:
-                channel.close()
+            if channel is not None and (not entered or returned):
+                finish_channel(channel)
         finally:
             try:
                 if reply is not None: reply.close()

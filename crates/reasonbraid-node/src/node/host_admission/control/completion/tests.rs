@@ -1,5 +1,7 @@
 //! Actual local streams; peer data is synthetic and proves no producer origin.
 use std::io::Write;
+use std::os::unix::net::UnixStream;
+use std::time::Duration;
 
 use super::*;
 use serde_json::json;

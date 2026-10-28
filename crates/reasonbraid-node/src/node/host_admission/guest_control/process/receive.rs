@@ -1,9 +1,10 @@
 //! Original channel consumption only; received labels grant no spending.
 use super::*;
 use crate::node::host_admission::control::MAX_WAIT;
+#[cfg(test)]
 use std::os::unix::net::UnixStream;
 
-fn read_frame(stream: &UnixStream, work_cut: Instant) -> io::Result<Vec<u8>> {
+fn read_frame(stream: &impl ControlIo, work_cut: Instant) -> io::Result<Vec<u8>> {
     stream.set_nonblocking(true)?;
     let mut prefix = [0; 4];
     // Waiting for a call uses original work time; a partial frame gets one

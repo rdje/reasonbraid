@@ -1,35 +1,16 @@
 //! One original terminal data send; no peer acknowledgement or accounting fact.
 use super::*;
+#[cfg(test)]
 use crate::node::host_admission::control::MAX_WAIT;
-use std::io::Write;
+#[cfg(test)]
 use std::os::unix::net::UnixStream;
 
 pub(super) fn publish_frame(
-    mut stream: &UnixStream,
-    mut frame: &[u8],
+    stream: &impl ControlIo,
+    frame: &[u8],
     work_cut: Instant,
 ) -> io::Result<()> {
-    stream.set_nonblocking(true)?;
-    let send_cut = work_cut.min(Instant::now() + MAX_WAIT);
-    while !frame.is_empty() {
-        let remaining = send_cut.saturating_duration_since(Instant::now());
-        if remaining.is_zero() {
-            return Err(io::Error::from(io::ErrorKind::TimedOut));
-        }
-        match stream.write(frame) {
-            Ok(0) => return Err(io::Error::from(io::ErrorKind::WriteZero)),
-            Ok(count) => frame = &frame[count..],
-            Err(error) if error.kind() == io::ErrorKind::Interrupted => continue,
-            Err(error) if error.kind() == io::ErrorKind::WouldBlock => {
-                std::thread::sleep(remaining.min(Duration::from_millis(5)));
-            }
-            Err(error) => return Err(error),
-        }
-    }
-    if Instant::now() >= send_cut {
-        return Err(io::Error::from(io::ErrorKind::TimedOut));
-    }
-    Ok(())
+    stream.write_shared(frame, work_cut)
 }
 
 impl HostGuestWorker {

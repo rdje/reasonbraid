@@ -23293,7 +23293,7 @@ silently promoted.
                           flags/role and retained-read/EOF cleanup; existing direct
                           controls remain positive. No Node/VM activation claim.
                       - ID: `PEER-COLLAB.4.3.2.2.2.4.4.4.3.3.2`
-                        Status: `pending`
+                        Status: `done`
                         Goal: integrate original Node controllers and fixed mains
                           atomically on the qualified pipe mechanisms. Preserve
                           original root/call/process/builder/source custody, source
@@ -23301,6 +23301,37 @@ silently promoted.
                         Acceptance: one meaningful original Node/VM/source/TLS
                           native positive plus directly affected small controls;
                           no source family may fall back to active socket reads.
+                        Activation: clean4fab0e51/R0904; R0905 owns atomic routing.
+                          Original host/guest controllers, source launch and clock/
+                          grant/completion helpers, protected files/loans, fixed
+                          mains, actual/role controls and current book reviewed.
+                        Implementation before code: private controller enum uses
+                          exact legacy UnixStream or boxed original NodePipeControl.
+                          Shared private I/O dispatch retains existing socket startup
+                          and nonblocking frame semantics; active source I/O calls
+                          only the pipe owner. Keep public legacy fd handoff intact.
+                          Source producer allocates pipes before moving Pending;
+                          source broker selects the new original creator before any
+                          endpoint transfer, releasing only its untouched/unexposed
+                          initial socket pair under the same actual turn owner.
+                          No used endpoint or caller replacement is accepted.
+                          Install actual builder before stdio moves, publish bounded
+                          bootstrap immediately after actual spawn, retain original
+                          peer and child/source/root ownership on every failure.
+                          Preserve new cancellation errors through exact child wait,
+                          never treating owned-FD Drop as cleanup confirmation.
+                          Compile locked net API for Unix product code; activate only
+                          fixed source mains with argument-free typed factory and
+                          exception-aware ownership handoff. Legacy mains unchanged.
+                        Focused acceptance: actual original Node/VM/Call/source/TLS
+                          positive, small changed shared-I/O checks when needed and
+                          actual fixed-role controls with real bootstrap. Current
+                          native artifacts are the existing qualified guest-composite
+                          inputs; never inspect submodule implementation or change
+                          pins. Keep all first failures/statuses, original root hold,
+                          fact accounting, source-clock ordering and joins. Native
+                          inheritance/source-clock follow at3.3.3, guest/VM clock
+                          origin4.4.5.2 and full verification retain their owners.
                       - ID: `PEER-COLLAB.4.3.2.2.2.4.4.4.3.3.3`
                         Status: `pending`
                         Goal: consume original inheritance and source-clock
@@ -24298,7 +24329,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.4.3.3.2` | `pending` | Attach original Node controllers and fixed mains atomically to the qualified pipe mechanisms |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.4.3.3.3` | `pending` | Qualify actual inherited-descriptor refusal and original source-clock cut after pipe activation |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -26350,3 +26381,87 @@ silently promoted.
   qualification are unchanged. Full CI/API38.3/remote38.4 remain later.
   build_book_pages.py rc0 and make book rc0 (book-1/result.json); normal
   commit hooks retain fresh affected Python controls and mandatory integrity.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.4.4.3.3.2
+
+- Change record: 2026-10-28 | REASONBRAID-REPAIR-0905 | Activate original source control pipes atomically
+- Behavior: Original Node source producer/broker controllers and fixed Python
+  mains now bind two original control pipes through fixed startup socket0.
+  Active source controls read only pipes in both directions. Original turn,
+  call, root, source, command stdio and exact child custody survive failures.
+  Typed consumers retain source-clock causal ordering and joined read cleanup.
+- Limits: Focused installed macOS/isolated Python/native guest composite only.
+  Legacy internal families retain sockets and their explicit ancillary limits.
+  Inheritance/source-clock3.3.3, boundary4.4.4.4, remaining native4.4.5, original
+  outer proof, Linux/full CI/API38.3/remote38.4 remain open. Guest/VM origin4.4.5.2
+  remains P1 before opt-in. No public SDK/JSON/root policy or trusted/default
+  adapter change. Owned descriptor Drop is no close-status or cleanup fact.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — R0901's actual active socket receive imports hidden
+  inheritable rights despite byte/refusal framing. Qualified foundations and
+  typed consumers alone do not repair original launch. Existing fixed-main role
+  tests injected socket constructors and cannot qualify actual bootstrap.
+  Raw commands/statuses remain under target/control_pipe_activation_2026-10-28/.
+  Commit-1 rc1 retains the normal-hook discovery of eight readiness failures in
+  six execution controls, failure-ufsebh8w and outer failure-gmzmvdjp. That harness
+  sent preparation JSON to socket0 without the required startup pipe transfer.
+- [x] **ROOT CAUSE** — both original source paths still selected bidirectional
+  sockets. Separate write/read roles need exact transport dispatch and original
+  startup publication. A source bridge alias must refuse before retiring slot0.
+  source-python-1 rc1 exposes an overly strict expectation: closing the actual
+  source peer can invalidate socket shape before the clock starts. The prior
+  control permitted empty output or only that marker; retain that exact contract.
+  The additional execution harness had the same obsolete socket-data assumption;
+  the exact fixed factory correctly refused before readiness. No fallback added.
+- [x] **FIX** — private ControlChannel selects exact legacy socket or boxed
+  original NodePipeControl. Shared helpers retain legacy startup/shared I/O.
+  Product Unix net feature uses the same locked rustix1.1.4. Source pipes allocate
+  before Pending moves; the broker selects original pipes only before endpoint
+  exposure/use, retiring only its untouched initial sockets under the same turn.
+  No caller replacement is accepted. Install the actual builder before stdio
+  moves, publish bootstrap immediately after spawn under the original cut and
+  keep its peer. Stop errors remain with wait failures or return after the exact
+  direct wait; lost wait ownership never retries. Fixed mains require distinct
+  socket0/1 roles, then use only the argument-free typed factory. Normal flow
+  includes joined reader cleanup; uncertain unwind retains its read owner until
+  physical process cleanup. Dedicated source1/reply2 roles remain unchanged.
+- [x] **ADDRESSED** — cargo test -p reasonbraid-node --test worker_delivery --
+  --exact guest_native::bound_guest_native_original_vm_source_exchange_and_stopped_fact
+  --ignored --nocapture with the existing qualified guest-composite artifact rc0
+  (native-1): one passed/45filtered6.04s, compile80s. Actual original Node/VM/Call/
+  eight-right source/TLS/body/FIFO/observations/direct waits/source fact pass
+  through pipes; outer charge stays held. A redundant import warning is removed
+  without runtime change. Final cargo test -p reasonbraid-node --lib --locked
+  guest_broker_ -- --nocapture rc0 (shared-2): three passed/81filtered0.09s,
+  compile40.28s, no warnings. Shared shutdown/held identity, exact framed bytes/
+  bounds/partial EOF/cut and publication/backpressure remain positive.
+  cargo fmt --all -- --check rc0.
+- [x] **NO REGRESSION** — directly affected exact queued-closed-peer/independent-
+  count completion test rc0 (shared-1/2.json), one passed/83filtered0.00s.
+  shared-1's same three I/O tests pass before removing the redundant test import;
+  final inputs pass at shared-2. check_script_controls.py --run
+  test_harness_guest_source_broker_worker.py rc0 (python-1), three tests1.379s;
+  --run test_harness_source_fixture_worker.py rc0 (source-python-2), nine3.892s.
+  Role controls use actual isolated stdin/bootstrap and pipe/reply slots, exact
+  waits, empty bridge output and bounded post-entry binding bytes. Only the
+  post-entry flow is replaced; no protected preparation, readiness grant, VM or
+  provider proof is inferred. Flags/alias/schema/missing source refuse without
+  stdout finalization errors. Failed expectation/log remains, not counted as a
+  pass. Final resource-setup ordering is covered by fresh mandatory hook controls.
+  Affected test_harness_guest_source_execution.py now publishes actual test-owned
+  pipe ends once, retains the half-closed bootstrap peer, uses directional data
+  and closes only the input writer for parent EOF. Its real factory/source/reply
+  roles stay unmocked; inventory/Node/body/VM remain explicitly simulated due to
+  pre-opened fixtures and a test status FD. Focused --run bank rc0, six tests
+  5.737s (execution-python-1), including grant/call/rights/reply, immediate grant,
+  missing/wrong/expired grant, preparation/active-VM parent loss and late refusal.
+  No broad manual suite between slices.
+- [x] **LOCKSTEP** — single owning record, MEMORY.md, frontier/index, accepted
+  pipe decision and existing book describe activation, native positive, error
+  custody and remaining scopes. README objective/layout/commands and macro
+  qualification stay unchanged; no duplicate evidence ledger. build_book_pages.py
+  rc0 and make book rc0 (book-1/result.json); normal hooks retain fresh affected
+  controls. The first hook failure is repaired within this same leaf; retry
+  normal hooks with the additional affected execution control staged. Next3.3.3
+  precedes boundary/native/outer proof; no opt-in or push.

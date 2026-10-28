@@ -49,6 +49,10 @@ impl Bootstrap {
             .ok_or_else(|| refused("bootstrap stdin already transferred"))
     }
 
+    pub(super) fn has_stdin(&self) -> bool {
+        self.child.is_some() && !self.attempted
+    }
+
     pub(super) fn publish(&mut self, cut: Instant) -> io::Result<()> {
         let prior = std::mem::replace(&mut self.attempted, true);
         if prior || self.child.is_some() || remaining(cut)? > MAX_WAIT {

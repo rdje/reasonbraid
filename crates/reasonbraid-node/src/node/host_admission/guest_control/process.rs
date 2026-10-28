@@ -5,7 +5,7 @@ use std::os::unix::net::UnixStream;
 use std::os::unix::process::CommandExt;
 use std::process::{Child, Command, ExitStatus, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::OnceLock;
+use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
 use super::clock::GuestControlClock;
@@ -14,8 +14,8 @@ use super::{
     HostGuestCallPolicy, PreparedHostGuest,
 };
 use crate::node::host_admission::control::{
-    spawn_command, write_until, GuestWork, GUEST_BROKER_SCRIPT, GUEST_SCRIPT,
-    GUEST_SOURCE_BROKER_SCRIPT, HOST_CONTROL_FRAME_BYTES,
+    spawn_command, write_until, ControlChannel, ControlIo, GuestWork, GUEST_BROKER_SCRIPT,
+    GUEST_SCRIPT, GUEST_SOURCE_BROKER_SCRIPT, HOST_CONTROL_FRAME_BYTES,
 };
 use crate::node::host_admission::uncertainty::UncertaintyIntent;
 use crate::{ActiveHostTurn, HostBudgetScope};
@@ -82,10 +82,11 @@ impl GuestLaunch {
 #[must_use = "finish exact guest child ownership before handoff"]
 pub struct HostGuestWorker {
     prepared: Option<PreparedHostGuest>,
-    controller: Option<UnixStream>,
+    controller: Option<ControlChannel>,
     source_bridge: Option<GuestSourceBridge>,
     producer_attempted: AtomicBool,
     control_open: AtomicBool,
+    close_error: Mutex<Option<io::Error>>,
     mode: GuestLaunch,
     work: Option<GuestWork>,
     child: Option<Child>,
@@ -256,6 +257,7 @@ impl PreparedHostGuest {
             source_bridge: None,
             producer_attempted: AtomicBool::new(false),
             control_open,
+            close_error: Mutex::new(None),
             mode,
             work: None,
             child: None,
@@ -312,7 +314,7 @@ impl HostGuestWorker {
         }
         Ok(())
     }
-    fn channel(&self) -> io::Result<&UnixStream> {
+    fn channel(&self) -> io::Result<&ControlChannel> {
         if !self.control_open.load(Ordering::SeqCst) {
             return Err(refused());
         }
@@ -321,7 +323,14 @@ impl HostGuestWorker {
     fn close_channel(&self) {
         if self.control_open.swap(false, Ordering::SeqCst) {
             if let Some(stream) = &self.controller {
-                let _ = stream.shutdown(std::net::Shutdown::Both);
+                if let Err(error) = stream.shutdown(std::net::Shutdown::Both) {
+                    // Error metadata only; recovering a poisoned log does not
+                    // reconstruct work, descriptor or wait ownership.
+                    *self
+                        .close_error
+                        .lock()
+                        .unwrap_or_else(|poison| poison.into_inner()) = Some(error);
+                }
             }
         }
     }
@@ -376,6 +385,25 @@ impl HostGuestWorker {
         let remaining = maximum.saturating_sub(self.turn().elapsed());
         let configured = Duration::from_millis(self.prepared().config().lifetime_ms());
         self.clock.begin(started, configured, remaining)?;
+        if matches!(&self.mode, GuestLaunch::SourceBroker { .. }) {
+            if self.started
+                || self.prepared().control.worker.is_none()
+                || !matches!(self.controller.as_ref(), Some(ControlChannel::Legacy(_)))
+            {
+                return Err(refused());
+            }
+            // Initial sockets have never been exposed or used. Select this
+            // original Node creator before the first handoff under the same
+            // actual turn owner; no supplied replacement can enter this path.
+            let pipes = ControlChannel::pipes()?;
+            self.controller = Some(pipes);
+            self.prepared
+                .as_mut()
+                .ok_or_else(refused)?
+                .control
+                .worker
+                .take();
+        }
         let mut command = Command::new(path);
         command
             .args(["-I", "-B", "-S"])
@@ -392,18 +420,26 @@ impl HostGuestWorker {
         // Install the actual builder before moving any original stdio. A
         // failed spawn/setup retains those owners until explicit cleanup.
         self.launch_command = Some(command);
-        let endpoint = self
-            .prepared
-            .as_mut()
-            .ok_or_else(refused)?
-            .control
-            .worker
-            .take()
-            .ok_or_else(refused)?;
+        let endpoint = if matches!(&self.mode, GuestLaunch::SourceBroker { .. }) {
+            self.controller
+                .as_mut()
+                .ok_or_else(refused)?
+                .take_pipe_stdin()?
+        } else {
+            let endpoint = self
+                .prepared
+                .as_mut()
+                .ok_or_else(refused)?
+                .control
+                .worker
+                .take()
+                .ok_or_else(refused)?;
+            Stdio::from(OwnedFd::from(endpoint))
+        };
         self.launch_command
             .as_mut()
             .expect("original guest builder installed")
-            .stdin(Stdio::from(OwnedFd::from(endpoint)));
+            .stdin(endpoint);
         if let Some(bridge) = self.source_bridge.as_mut() {
             let (output, reply) = bridge.take_publisher()?.into_stdio();
             self.launch_command
@@ -414,6 +450,10 @@ impl HostGuestWorker {
         }
         spawn_command(&mut self.launch_command, &mut self.child)?;
         self.started = true;
+        self.controller
+            .as_mut()
+            .ok_or_else(refused)?
+            .publish_bootstrap(self.clock.readiness_deadline())?;
         self.check_work()?;
         self.prepared().check()?;
         let stream = self.controller.as_mut().ok_or_else(refused)?;
@@ -489,7 +529,15 @@ impl HostGuestWorker {
             prepared.control.close_channel();
         }
         if self.wait_lost {
-            return Err(refused());
+            let close = self
+                .close_error
+                .get_mut()
+                .unwrap_or_else(|poison| poison.into_inner())
+                .take();
+            return Err(crate::node::host_admission::data_control::with_cleanup(
+                refused(),
+                close,
+            ));
         }
         if let Some(child) = self.child.as_mut() {
             loop {
@@ -502,7 +550,14 @@ impl HostGuestWorker {
                     Err(error) if error.kind() == io::ErrorKind::Interrupted => continue,
                     Err(error) => {
                         self.wait_lost = true;
-                        return Err(error);
+                        let close = self
+                            .close_error
+                            .get_mut()
+                            .unwrap_or_else(|poison| poison.into_inner())
+                            .take();
+                        return Err(crate::node::host_admission::data_control::with_cleanup(
+                            error, close,
+                        ));
                     }
                 }
             }
@@ -512,7 +567,11 @@ impl HostGuestWorker {
         // A wait error retains the original owner and any untransferred endpoint.
         self.launch_command.take();
         self.source_bridge.take();
-        Ok(())
+        self.close_error
+            .get_mut()
+            .unwrap_or_else(|poison| poison.into_inner())
+            .take()
+            .map_or(Ok(()), Err)
     }
 }
 impl Drop for HostGuestWorker {

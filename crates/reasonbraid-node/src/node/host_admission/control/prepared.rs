@@ -84,7 +84,8 @@ impl<'turn> HostCallControl<'turn> {
         }
     }
     pub(super) fn fixture_preparation_state(&self, config: &HostFixtureConfig) -> io::Result<()> {
-        if self.worker.is_none() || self.controller.is_none() || self.offered || self.received {
+        if !self.has_worker_endpoint() || self.controller.is_none() || self.offered || self.received
+        {
             return Err(refused("untouched original worker controller required"));
         }
         config.check_hold(self.hold())

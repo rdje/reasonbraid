@@ -1,9 +1,8 @@
 //! Fixed preparation data from original Node call custody, never a spend grant.
-use std::io::{self, Write};
-use std::os::unix::net::UnixStream;
+use std::io;
 use std::time::{Duration, Instant};
 
-use super::{refused, HostCallControl, HOST_CONTROL_FRAME_BYTES, MAX_WAIT};
+use super::{refused, ControlIo, HostCallControl, HOST_CONTROL_FRAME_BYTES, MAX_WAIT};
 
 /// Immutable host configuration for the fixed fixture worker. Scope/call ids,
 /// commands, programs, credentials, endpoints and model choices are not inputs.
@@ -93,7 +92,7 @@ impl HostCallControl<'_> {
         let hold = self.hold();
         if prior
             || self.received
-            || self.worker.is_some()
+            || self.has_worker_endpoint()
             || remaining.is_zero()
             || remaining > MAX_WAIT
         {
@@ -137,31 +136,9 @@ pub(in crate::node::host_admission) fn relative(value: &str) -> io::Result<()> {
 }
 
 pub(in crate::node::host_admission) fn write_until(
-    stream: &mut UnixStream,
-    mut bytes: &[u8],
+    stream: &impl ControlIo,
+    bytes: &[u8],
     deadline: Instant,
 ) -> io::Result<()> {
-    while !bytes.is_empty() {
-        let remaining = deadline.saturating_duration_since(Instant::now());
-        if remaining.is_zero() {
-            return Err(io::Error::new(
-                io::ErrorKind::TimedOut,
-                "host prepare deadline",
-            ));
-        }
-        stream.set_write_timeout(Some(remaining))?;
-        match stream.write(bytes) {
-            Ok(0) => return Err(io::Error::from(io::ErrorKind::WriteZero)),
-            Ok(count) => bytes = &bytes[count..],
-            Err(error) if error.kind() == io::ErrorKind::Interrupted => continue,
-            Err(error) => return Err(error),
-        }
-    }
-    if Instant::now() >= deadline {
-        return Err(io::Error::new(
-            io::ErrorKind::TimedOut,
-            "host prepare deadline",
-        ));
-    }
-    Ok(())
+    stream.write_startup(bytes, deadline)
 }

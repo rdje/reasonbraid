@@ -1,27 +1,99 @@
-"""Real fixed CLI slots plus injected main lifecycle; no Node/query/VM/provider."""
-from contextlib import redirect_stderr,contextmanager
-import io
+"""Actual fixed mains/bootstrap; post-entry flows simulated, no Node/VM/provider."""
+from contextlib import contextmanager, ExitStack
+import array
 import json
 import os
 from pathlib import Path
 import socket
 import subprocess
 import sys
-from types import SimpleNamespace
 import unittest
-from unittest.mock import patch, Mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import harness_guest_source_broker_worker as worker
 from test_harness_guest_broker_inputs import sources
 from test_harness_guest_input_capsule import pair
 import harness_private_store as store
+from harness_data_control import BOOTSTRAP
+
+ROOT = Path(__file__).resolve().parents[2]
 
 @contextmanager
 def reply_pipe():
     reader,writer = os.pipe()
     with os.fdopen(reader,'rb',buffering=0) as read,os.fdopen(writer,'wb',buffering=0) as write:
         yield read,write
+
+
+@contextmanager
+def fixed_control_main(command, *, reply_reader=False):
+    """Actual fixed slots/bootstrap; no injected factory, inventory or FD roles.
+
+    Keep the original half-closed bootstrap peer through the exact child wait.
+    The caller may replace only the post-entry flow to observe the binding.
+    """
+    with ExitStack() as held:
+        bootstrap, stdin = held.enter_context(pair())
+        bridge, peer = held.enter_context(pair())
+        incoming, node_write = os.pipe()
+        incoming = held.enter_context(os.fdopen(incoming, 'rb', buffering=0))
+        node_write = held.enter_context(os.fdopen(node_write, 'wb', buffering=0))
+        node_read, outgoing = os.pipe()
+        node_read = held.enter_context(os.fdopen(node_read, 'rb', buffering=0))
+        outgoing = held.enter_context(os.fdopen(outgoing, 'wb', buffering=0))
+        reply_read, reply_write = held.enter_context(reply_pipe())
+        os.set_blocking(incoming.fileno(), False)
+        os.set_blocking(outgoing.fileno(), False)
+        child = subprocess.Popen(command, cwd=ROOT, stdin=stdin, stdout=bridge,
+                                 stderr=reply_read if reply_reader else reply_write)
+        stdin.close(); bridge.close()
+        (reply_read if reply_reader else reply_write).close()
+        try:
+            count = bootstrap.sendmsg([BOOTSTRAP], [(socket.SOL_SOCKET, socket.SCM_RIGHTS,
+                array.array('i', [incoming.fileno(), outgoing.fileno()]))])
+            assert count == len(BOOTSTRAP)
+            bootstrap.shutdown(socket.SHUT_WR)
+            incoming.close(); outgoing.close()
+            yield child, node_write, node_read, peer, (reply_write if reply_reader else reply_read)
+        finally:
+            if child.poll() is None:
+                child.kill()
+            child.wait(timeout=3)
+
+
+def observe_fixed_main(test, module, flow, *, reply_reader):
+    # The stub begins only after the real main has adopted its exact typed pipe
+    # control and reply role. It grants no readiness, protected inputs or work.
+    for failure in (False, True):
+        code = f"""
+import os,sys
+from pathlib import Path
+sys.path.insert(0,str(Path.cwd()/'scripts'))
+import {module} as worker
+from harness_data_control import FixedDataControl
+from harness_worker_control import write_channel_fd
+
+def observed(control,*args,**kwargs):
+    assert type(control) is FixedDataControl
+    control.check()
+    reply=kwargs[{'reply_reader' if reply_reader else 'reply_writer'!r}]
+    reply.check()
+    bridge=kwargs['source_bridge'] if {reply_reader!r} else args[0]
+    assert bridge.fileno()==1
+    assert os.write(write_channel_fd(control),b'role-bound')==10
+    if {failure!r}: raise RuntimeError('controlled post-entry refusal')
+    return 'parent_closed'
+worker.{flow}=observed
+raise SystemExit(worker.main())
+"""
+        with test.subTest(failure=failure), fixed_control_main(
+                [sys.executable, '-I', '-B', '-S', '-c', code], reply_reader=reply_reader) as roles:
+            child, _, output, peer, reply = roles
+            test.assertEqual(child.wait(timeout=3), 1 if failure else 0)
+            test.assertEqual(output.read(), b'role-bound')
+            test.assertEqual(peer.recv(1), b'')
+            if not reply_reader:
+                test.assertEqual(reply.read(), b'fixed private source producer refused\n' if failure else b'')
 
 
 class GuestSourceBrokerWorkerControls(unittest.TestCase):
@@ -40,21 +112,15 @@ class GuestSourceBrokerWorkerControls(unittest.TestCase):
             legacy = {key: item for key, item in value.items() if key != 'provider'}
             legacy.update(protocol=1, kind='prepare_guest')
             for message in (value, legacy):
-                with pair() as (control, parent), pair() as (bridge, peer),reply_pipe() as (read_reply,write_reply):
-                    parent.settimeout(3); peer.settimeout(3)
-                    child = subprocess.Popen([sys.executable, '-I', '-B', '-S', str(script)],
-                        stdin=control, stdout=bridge, stderr=read_reply)
-                    control.close(); bridge.close();read_reply.close()
-                    try:
-                        payload = json.dumps(message).encode()
-                        parent.sendall(len(payload).to_bytes(4, 'big')+payload)
-                        _, diagnostic = child.communicate(timeout=3)
-                        self.assertEqual(child.returncode, 1)
-                        self.assertIsNone(diagnostic)  # fixed read-only reply role carries no diagnostics
-                        self.assertEqual(parent.recv(1), b'')
-                        self.assertEqual(peer.recv(1), b'')  # no source bytes/rights
-                    finally:
-                        if child.poll() is None: child.kill(); child.communicate()
+                with fixed_control_main([sys.executable, '-I', '-B', '-S', str(script)],
+                                        reply_reader=True) as roles:
+                    child, incoming, outgoing, peer, _ = roles
+                    payload = json.dumps(message).encode()
+                    frame = len(payload).to_bytes(4, 'big')+payload
+                    self.assertEqual(incoming.write(frame), len(frame))
+                    self.assertEqual(child.wait(timeout=3), 1)
+                    self.assertEqual(outgoing.read(), b'')
+                    self.assertEqual(peer.recv(1), b'')  # no source bytes/rights
 
     def test_actual_control_alias_refuses_without_exit_time_stdout_error(self):
         script = Path(worker.__file__).resolve()
@@ -71,34 +137,9 @@ class GuestSourceBrokerWorkerControls(unittest.TestCase):
             finally:
                 if child.poll() is None: child.kill(); child.communicate()
 
-    def test_main_detaches_same_fd_wrapper_on_success_or_error_keeps_physical_owner(self):
-        # Entry inventory uses isolated/native controls; this flow owns extra test FDs.
-        # Stdio constructor selection/flow is injected; descriptor ownership is
-        # actual. The separate CLI controls exercise native fixed slots0/1.
-        for failure in (False, True):
-            with self.subTest(failure=failure), pair() as (control, _), pair() as (bridge, peer):
-                borrowed = socket.socket(fileno=bridge.fileno())  # no descriptor duplicate
-                identity = os.fstat(bridge.fileno())
-                options = {'side_effect': store.Refused('controlled refusal')} if failure else \
-                          {'return_value': 'parent_closed'}
-                reply = Mock(spec=worker.GuestReplyReader)
-                with patch.object(worker.socket, 'socket', side_effect=[borrowed, control]), \
-                        patch.object(worker, 'require_fixed_stdio'), \
-                        patch.object(worker.GuestReplyReader,'from_stdio',return_value=reply), \
-                        patch.object(worker, 'run_execution', **options) as run, \
-                        patch.object(worker.sys, 'argv', ['fixed']), \
-                        patch.object(worker.sys, 'flags', SimpleNamespace(
-                            isolated=1, no_site=1, ignore_environment=1)), \
-                        patch.object(worker.sys, 'dont_write_bytecode', True), redirect_stderr(io.StringIO()):
-                    self.assertEqual(worker.main(), 1 if failure else 0)
-                    run.assert_called_once_with(control, source_bridge=borrowed,reply_reader=reply)
-                reply.close.assert_called_once()
-                self.assertEqual(borrowed.fileno(), -1)
-                self.assertEqual(control.fileno(), -1)
-                actual = os.fstat(bridge.fileno())
-                self.assertEqual((identity.st_dev, identity.st_ino), (actual.st_dev, actual.st_ino))
-                bridge.sendall(b'physical owner retained')
-                self.assertEqual(peer.recv(64), b'physical owner retained')
+    def test_main_binds_actual_pipe_roles_on_success_and_error(self):
+        observe_fixed_main(self, 'harness_guest_source_broker_worker', 'run_execution',
+                           reply_reader=True)
 
 
 if __name__ == '__main__':

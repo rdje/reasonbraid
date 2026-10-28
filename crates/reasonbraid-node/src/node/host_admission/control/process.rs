@@ -217,11 +217,11 @@ impl<'turn> HostFixtureWorker<'turn> {
             .stderr(Stdio::null())
             .process_group(0);
         self.launch_command = Some(command);
-        let endpoint = self.control.take_worker_fd()?;
+        let endpoint = self.control.take_worker_stdio()?;
         self.launch_command
             .as_mut()
             .expect("owned builder installed")
-            .stdin(Stdio::from(endpoint));
+            .stdin(endpoint);
         if let Some(source) = self.source.as_mut() {
             let (endpoint, reply) = source.take_endpoint()?;
             self.launch_command
@@ -232,6 +232,11 @@ impl<'turn> HostFixtureWorker<'turn> {
         }
         spawn_command(&mut self.launch_command, &mut self.child)?;
         self.started = true;
+        self.control
+            .controller
+            .as_mut()
+            .ok_or_else(|| refused("original controller missing after spawn"))?
+            .publish_bootstrap(self.ready_deadline)?;
         self.send_preparation()
     }
 
@@ -240,7 +245,7 @@ impl<'turn> HostFixtureWorker<'turn> {
             return self.control.send_prepare(&self.config, self.ready_deadline);
         };
         let prior = std::mem::replace(&mut self.control.offered, true);
-        if prior || self.control.received || self.control.worker.is_some() {
+        if prior || self.control.received || self.control.has_worker_endpoint() {
             return Err(refused("original source prepare state required"));
         }
         // The fixed source captures its local origin before this preface. Derive
@@ -320,7 +325,10 @@ impl<'turn> HostFixtureWorker<'turn> {
     fn stop_and_wait(&mut self) -> io::Result<()> {
         self.control.close_channel();
         if self.wait_lost {
-            return Err(refused("fixed child wait ownership lost"));
+            return Err(super::super::data_control::with_cleanup(
+                refused("fixed child wait ownership lost"),
+                self.control.close_error.take(),
+            ));
         }
         if let Some(child) = self.child.as_mut() {
             loop {
@@ -333,13 +341,16 @@ impl<'turn> HostFixtureWorker<'turn> {
                     Err(error) if error.kind() == io::ErrorKind::Interrupted => continue,
                     Err(error) => {
                         self.wait_lost = true;
-                        return Err(error);
+                        return Err(super::super::data_control::with_cleanup(
+                            error,
+                            self.control.close_error.take(),
+                        ));
                     }
                 }
             }
         }
         self.launch_command.take();
-        Ok(())
+        self.control.close_error.take().map_or(Ok(()), Err)
     }
 }
 

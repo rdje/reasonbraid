@@ -1,31 +1,12 @@
 //! Shared references use the original endpoint; no duplicate descriptor exists.
 use super::*;
-use std::io::Read;
 
 pub(super) fn read_piece(
-    mut stream: &UnixStream,
-    mut bytes: &mut [u8],
+    stream: &impl ControlIo,
+    bytes: &mut [u8],
     deadline: Instant,
 ) -> io::Result<()> {
-    while !bytes.is_empty() {
-        let remaining = deadline.saturating_duration_since(Instant::now());
-        if remaining.is_zero() {
-            return Err(io::Error::from(io::ErrorKind::TimedOut));
-        }
-        match stream.read(bytes) {
-            Ok(0) => return Err(io::Error::from(io::ErrorKind::UnexpectedEof)),
-            Ok(count) => bytes = &mut bytes[count..],
-            Err(error) if error.kind() == io::ErrorKind::Interrupted => continue,
-            Err(error) if error.kind() == io::ErrorKind::WouldBlock => {
-                std::thread::sleep(remaining.min(Duration::from_millis(5)));
-            }
-            Err(error) => return Err(error),
-        }
-    }
-    if Instant::now() >= deadline {
-        return Err(io::Error::from(io::ErrorKind::TimedOut));
-    }
-    Ok(())
+    stream.read_shared(bytes, deadline)
 }
 
 #[cfg(test)]

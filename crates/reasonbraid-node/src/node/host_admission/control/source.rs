@@ -50,6 +50,8 @@ enum FixedScript {
     Guest,
     GuestBroker,
     GuestSourceBroker,
+    #[cfg(test)]
+    RawRead,
 }
 impl FixedScript {
     fn name(self) -> &'static str {
@@ -59,6 +61,8 @@ impl FixedScript {
             Self::Guest => GUEST_SCRIPT,
             Self::GuestBroker => GUEST_BROKER_SCRIPT,
             Self::GuestSourceBroker => GUEST_SOURCE_BROKER_SCRIPT,
+            #[cfg(test)]
+            Self::RawRead => "harness_raw_read_helper.py",
         }
     }
 }
@@ -70,6 +74,11 @@ pub(in crate::node::host_admission) struct WorkerSource {
     script_stamp: Stamp,
 }
 impl WorkerSource {
+    #[cfg(test)]
+    pub(super) fn raw_read() -> io::Result<Self> {
+        Self::open(FixedScript::RawRead)
+    }
+
     fn open(kind: FixedScript) -> io::Result<Self> {
         let root_path = reasonbraid_core::repository_root()?;
         let root = File::from(open(&root_path, DIRECTORY, Mode::empty())?);

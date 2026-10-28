@@ -8,7 +8,8 @@ answers:
 
 Owner: PEER-COLLAB.4.3.2.2.2.4.4.6.4.2.1; REASONBRAID-REPAIR-0930.
 Status: selected design; R0931 helper/codec and R0932 Python original-attempt
-foundations are implemented but unselected. Original Node/Python integrations
+foundations are implemented but unselected. R0933 adds a Rust attempt compiled
+only in test scope. Original Node/Python integrations
 and native qualification remain pending.
 R0929's actual Node/Python import defect remains P1 until those owners finish.
 
@@ -205,3 +206,30 @@ reaping retains custody for restoration retry without another child wait. Helper
 failure records remain private diagnostic data, not reconstructed native errors
 or parent cleanup authority. Focused actual-helper/reader/cleanup evidence and
 labeled injection limits live once under R0932 in docs/tasks/PEER-COLLAB.md.
+
+
+## Unselected Rust original-attempt implementation
+
+R0933 adds `control/raw_read.rs` and its private wire grammar. The module and
+fixed source role are compiled only in test scope until original controller
+integration4.2.3.2. Existing source/interpreter/private-work and directional-pipe
+guards are reused. The exact attempt owns borrow, source, interpreter, work,
+request/result pairs and builder before stdio movement, then actual child before
+builder release. It drains bounded output before wait, checks held resources,
+frame/status/actual exit, restores shared mode after consumption and applies the
+original caller cut. It never receives socket data or inventories parent FDs.
+
+Cleanup closes the original request direction and exclusively waits for the
+actual direct helper, including after the I/O cut, without PID signals. Failed
+wait retains original owner/resources/causes and forbids another wait; an already
+attempted read never replays. Standard Rust owned-FD drop is no native close or
+cleanup receipt; callers must retain the explicit errored owner through recovery.
+Actual original controller integration and native Node no-import qualification
+remain pending. The focused labeled wait-loss test consumes its exact helper
+first, then controls retained state; it does not claim native ECHILD.
+
+The Rust failure grammar requires every field and matches Python's ASCII-escaped
+record limit, including DEL and Unicode/surrogate-pair expansion. A DEL falsifier
+reproduced the initial mismatch before repair; acceptance of data never follows
+from incomplete or malformed diagnostics. Evidence and limits live once in
+R0933's owning task record, not an original call/Root safety claim.

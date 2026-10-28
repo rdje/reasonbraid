@@ -18,13 +18,13 @@ mod tests;
 const MAX_BYTES: usize = super::control::HOST_CONTROL_FRAME_BYTES + 4;
 const MAX_WAIT: Duration = super::control::MAX_WAIT;
 
-struct PipeEnd<T> {
-    fd: T,
+pub(super) struct PipeEnd<T> {
+    pub(super) fd: T,
     pin: Stat,
     access: OFlags,
 }
 impl<T: AsFd> PipeEnd<T> {
-    fn new(fd: T, access: OFlags) -> io::Result<Self> {
+    pub(super) fn new(fd: T, access: OFlags) -> io::Result<Self> {
         fcntl_setfl(&fd, fcntl_getfl(&fd)? | OFlags::NONBLOCK)?;
         let end = Self {
             pin: fstat(&fd)?,
@@ -34,7 +34,7 @@ impl<T: AsFd> PipeEnd<T> {
         end.check()?;
         Ok(end)
     }
-    fn check(&self) -> io::Result<()> {
+    pub(super) fn check(&self) -> io::Result<()> {
         let held = fstat(&self.fd)?;
         let flags = fcntl_getfl(&self.fd)?;
         if FileType::from_raw_mode(held.st_mode) != FileType::Fifo

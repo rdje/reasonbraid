@@ -24669,13 +24669,44 @@ silently promoted.
                             flag/next-byte behavior, deadline/cancel, launch and
                             cleanup recovery with labeled failure injection.
                       - ID: `PEER-COLLAB.4.3.2.2.2.4.4.6.4.2.3`
-                        Status: `pending`
+                        Status: `active`
                         Goal: route original public raw Node readiness through
                           retained private isolator custody, preserving external
                           raw FD/frame API and process-free pair creation.
                         Acceptance: no direct Node socket receive/fallback, exact
                           original call/endpoint/builder/child/error/wait/full holds,
                           borrowed byte extents and small actual API checks.
+                        - ID: `PEER-COLLAB.4.3.2.2.2.4.4.6.4.2.3.1`
+                          Status: `done`
+                          Goal: unselected Rust original read-attempt owner,
+                            fixed helper/source/interpreter/local work/private
+                            request-result pipes/builder/exact child and bounded
+                            codec; reuse original pipe/source/work guards.
+                          Acceptance: focused actual fixed helper byte/EOF/
+                            rights/deadline controls, exact borrowed extent/mode,
+                            no data before actual child wait/caller cut. Pending
+                            errors stay in original owner; no wait after loss,
+                            signal or detached reaper. No production raw routing.
+                          Activation: clean4ffb653d/R0932, brief empty/untracked.
+                            R0933 owns this foundation and internal guard reuse;
+                            compile only in test scope until selecting2.3.2, no
+                            dead-code lint waiver. Read source/program/work,
+                            original ControlIo/call/close paths and R0930 contract.
+                            Native helper cancellation uses request EOF then
+                            exact direct wait (may outlive I/O cut), never PID
+                            signals. Standard Rust owned-FD drop gives no native
+                            close-status receipt or hard process-tree guarantee.
+                        - ID: `PEER-COLLAB.4.3.2.2.2.4.4.6.4.2.3.2`
+                          Status: `pending`
+                          Goal: select2.3.1 in original raw ControlChannel, retain
+                            helper/read-borrow through failure/shutdown and
+                            explicit recovery, preserve pair/one-shot FD/frame
+                            API, no direct raw receive/fallback.
+                          Acceptance: actual public Node positive/rights/peer-exit
+                            small controls, current native diagnostic reconciled;
+                            original call/endpoint/full holds and pending causes,
+                            no imported/inheritable/exec FD in Node. Full original
+                            qualification remains4.3 after shared Python routing.
                       - ID: `PEER-COLLAB.4.3.2.2.2.4.4.6.4.2.4`
                         Status: `pending`
                         Goal: route old fixed raw Python mains/shared consumers
@@ -25627,7 +25658,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.6.4.2.3` | `pending` | Integrate fixed isolation into the original public raw Node receiver, retaining endpoint/call/actual helper custody |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.6.4.2.3.2` | `pending` | Select fixed isolation in original raw Node controller, retaining pending helper/call/endpoint custody |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -29526,3 +29557,75 @@ silently promoted.
   tree's Decisions without activation/roadmap/pivot. Derive/build book, normal
   hooks and commit; clear brief/clean before next leaf. No submodule/other-repo
   writes or push. Daily cleanup still due2026-10-28T16:53:17Z.
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.4.6.4.2.3.1
+
+- Change record: 2026-10-28 | REASONBRAID-REPAIR-0933 | Add the unselected original Rust isolated-read attempt
+- Behavior: Test-built private Rust attempt borrows the original socket, holds
+  fixed helper entrypoint/interpreter/private same-volume work/both pipe pairs
+  and builder before moving stdio/spawn, retains exact actual child immediately,
+  and reads only private result pipe. Bounded drain precedes wait; strict codec,
+  actual exit/resources, mode restoration after child consumption and original
+  caller cut gate bytes. Cleanup ends request then waits only the direct child,
+  may outlive cut, never signals. Original errors remain shared immutable causes;
+  lost wait retains owner/resources and forbids another wait/read replay.
+- Limits: Compiled only under test until original Node integration2.3.2, no
+  dead-code waiver or production route. Current raw Node/Python still P1 unsafe.
+  Focused actual helper/grammar/state controls, not original call/turn/root,
+  exec-import observer, real worker/provider/SDK/VM, hard/tree cleanup, Linux,
+  broad/full CI/API/remote or opt-in. Standard Rust owned-FD release/Drop has no
+  native close-status or cleanup receipt; explicit failed owner must be retained.
+  Wait-loss control labels state after test consumes exact helper; it is not
+  mislabeled actual native ECHILD. Python R0932 has separate actual ECHILD proof.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — R0930 contract/R0931 helper/R0932 Python launcher
+  precede this leaf. Read original raw ControlIo/HostCallControl close/call paths,
+  held WorkerSource/WorkerProgram/GuestWork, actual pipe guards, codec and book.
+  Rust public raw reads remain ordinary socket reads; no caller FD/program/role
+  constructor or concurrent parent FD census can establish safe isolation.
+- [x] **ROOT CAUSE** — original Rust receiver needs an actual retained attempt,
+  not a success/error label detached from source/work/child/borrow. Sharing the
+  codec also requires Python's ASCII-escaped record-size semantics. Selected
+  del-boundary-1 cargo test rc=101 reproduces acceptance of an oversized DEL
+  record. Python ensure_ascii escapes DEL as well as non-ASCII; counting Rust
+  serialized ASCII characters directly missed that expansion. Count printable
+  ASCII literally, all other scalar escapes/surrogate pairs at Python lengths.
+- [x] **FIX** — add test-scope RawReadAttempt/fixed source role and strict private
+  Rust wire grammar; expose existing private PipeEnd guard to its host-admission
+  siblings without behavior change. Fixed -I -B -S helper/no selector, held
+  source/program/work and both pipes before stdio movement, actual child before
+  builder release. Parent uses bounded result-pipe read only, checks exact frame/
+  status/native exit, complete required error fields/count/ASCII record bound,
+  and preserves diagnostic records as data. Request cancellation then exclusive
+  actual wait; no signals/detached reaper/wait after loss. Restore shared mode
+  only after consumption, no data after original cut; retain actual first causes
+  and pending original resources instead of replaying a read or releasing custody.
+- [x] **ADDRESSED** — python3 -B scripts/project_env.py cargo test -p
+  reasonbraid-node --lib control::raw_read::tests:: -- --include-ignored
+  --nocapture --test-threads=1 rc=0/controls-final-4: 3 passed/86 filtered,
+  actual collection0.80s after34.15s compilation. Four exact DATA/NEXT reads
+  across both original blocking modes, independent borrow after original writer
+  close/full-peer exit, partial EOF refusal, actual rights refusal with original
+  file pin/mode retained, and deadline cleanup all consume exact real helpers.
+  Replay and pre-cleaned-before-launch attempts refuse without allocation;
+  explicit cleanup idempotent and actual statuses retained.
+  Commands/actual rc/full logs: target/rust_raw_read_foundation_2026-10-28/.
+- [x] **NO REGRESSION** — same selected set passes bounded request/result/status,
+  exact EOF/trailing/count/required/duplicate/type/errno/schema, UTF8/DEL ASCII
+  escaped limits and ordered320-record diagnostics; excess321 refuses. No
+  measured pipe-capacity claim. Labeled wait-loss state after actual probe wait
+  retains exact child/source/program/work/borrow and same first Arc cause across
+  two cleanup refusals, no status transition/repeated cached or native wait.
+  First controls-1 (2/0.75s) and controls-final-2 (3/0.79s) precede falsifier;
+  retain failed del-boundary-1 and corrected controls-final-3/4. cargo fmt
+  --all -- --check rc=0 and git diff --check rc=0; book/normal hooks precede commit, no
+  broad suite/manual unrelated collection or remote claim.
+- [x] **LOCKSTEP** — close unselected Rust foundation2.3.1 only. Next original
+  controller2.3.2 must store attempt before launch and preserve it through I/O
+  error/shutdown/explicit recovery; remove unsafe fallback and reconcile original
+  native diagnostic. Atomic Python2.4/native4.3, original outer/central/broad/full
+  local/API/remote stay separately owned before opt-in. Book/canonical contract
+  explicitly mark test-built unselected scope; task/index/MEMORY align, macro/
+  README unchanged. Derive/build book, normal commit, empty/untracked brief and
+  clean state before pivot. Daily cleanup due2026-10-28T16:53:17Z; no push or
+  other-repository/submodule implementation access/write.

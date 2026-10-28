@@ -24,6 +24,8 @@ mod prepared;
 mod process;
 pub(super) use process::spawn_command;
 mod program;
+#[cfg(test)]
+mod raw_read;
 pub(super) use program::WorkerProgram;
 mod source;
 pub use offer::HostFixtureConfig;

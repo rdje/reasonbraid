@@ -5116,6 +5116,29 @@ until test-process exit; this is not a production cleanup receipt. Original
 Node/Python routing, production watcher integration and Root qualification
 remain later owners; no live raw safety pass follows from this foundation.
 
+A Rust original-attempt foundation is also implemented, currently compiled only
+in test scope. It uses the same fixed helper and existing source/interpreter,
+private work and directional-pipe guards. It retains the builder and actual
+child, drains the bounded private result before wait, restores original mode
+only after consumption and applies the original cut. Cleanup ends the request
+then waits for its exact direct helper; it never signals or retries a lost wait.
+Failed explicit cleanup retains its owner and causes. Standard Rust descriptor
+release/Drop supplies no native close-status or cleanup receipt.
+
+```bash
+python3 -B scripts/project_env.py cargo test -p reasonbraid-node --lib \
+  control::raw_read::tests:: -- --include-ignored --nocapture --test-threads=1
+```
+
+The selected controls exercise real fixed helpers for exact/next bytes, both
+blocking modes, queued full-peer-exit bytes, partial EOF, rights refusal and
+original deadline cleanup. The wire grammar enforces complete fields and the
+shared error bounds, including Python's escaped DEL/Unicode representation.
+A separate labeled wait-loss state control keeps the original resources and
+first cause after the probe has actually consumed its helper. It is not native
+ECHILD evidence. Original Node controller routing/recovery is still the next
+implementation slice; these controls do not qualify current public raw reads.
+
 ```bash
 python3 -B scripts/project_env.py cargo test -p reasonbraid-node --test worker_delivery -- \
   --exact raw_control_native::bound_raw_node_actual_rights_and_exec_collection --ignored --nocapture

@@ -180,6 +180,39 @@ class OwnedChildControls(unittest.TestCase):
                 owned.kill_and_reap(child, grace=0)
         self.assertEqual(operations, [signal.SIGTERM, signal.SIGKILL, "reap"])
 
+    def test_multiple_signal_clock_and_wait_failures_keep_every_original_cause(self):
+        for wait_error in (None, OSError('synthetic wait failure'),
+                           subprocess.TimeoutExpired('owned synthetic child', 1)):
+            child, operations = fake_child(), []
+            term_error = KeyboardInterrupt('synthetic TERM interruption')
+            clock_error = OSError('synthetic reap-clock failure')
+            kill_error = RuntimeError('synthetic KILL interruption')
+            def sent(original, number, **_options):
+                self.assertIs(original, child)
+                self.assertIsNone(child.returncode)
+                operations.append(number)
+                raise term_error if number == signal.SIGTERM else kill_error
+            def waited(*, timeout):
+                self.assertEqual(timeout, 1)
+                operations.append('reap')
+                if wait_error is not None:
+                    raise wait_error
+                child.returncode = -signal.SIGKILL
+            child.wait.side_effect = waited
+            with self.subTest(wait=type(wait_error).__name__):
+                with mock.patch.object(owned, 'exited_unreaped', return_value=False), \
+                        mock.patch.object(owned, 'signal_group', side_effect=sent), \
+                        mock.patch.object(owned.time, 'monotonic', side_effect=clock_error):
+                    with self.assertRaises(BaseException) as caught:
+                        owned.kill_and_reap(child, grace=0)
+                expected = (term_error, clock_error, kill_error)
+                if wait_error is not None:
+                    expected += (wait_error,)
+                self.assertIsInstance(caught.exception, BaseExceptionGroup)
+                self.assertEqual(caught.exception.exceptions, expected)
+                self.assertEqual(operations, [signal.SIGTERM, signal.SIGKILL, 'reap'])
+                self.assertEqual(child.wait.call_count, 1)
+
     def test_actual_extra_group_member_prevents_zombie_only_exception(self):
         parent = local_directory(store.ROOT, "target/harness-gateway-probes/test-tmp")
         with tempfile.TemporaryDirectory(dir=parent) as temporary:

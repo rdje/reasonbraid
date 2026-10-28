@@ -828,6 +828,15 @@ Unknown/extra-member census still refuses, and no signal follows reaping.
 This adds no descendant-escape, whole-tree or hard realtime guarantee. Native
 discriminator and focused repair evidence: `docs/tasks/PEER-COLLAB.md`, R0895.
 
+The shared reaper preserves simultaneous caught TERM/grace, cleanup-clock,
+KILL and wait exceptions as their original objects in a `BaseExceptionGroup`.
+A later wait failure cannot replace an earlier interruption. Single-error
+behavior, the existing one-second cleanup budget and the order of all group
+attempts before the only wait remain unchanged. Explicit unconfirmed-group
+results still refuse. These focused cleanup controls include actual held-zombie/
+group observations; the coupled original VM/source fault proof remains separate
+at `.4.4.5.5.3.2`. Evidence: `docs/tasks/PEER-COLLAB.md`, R0914.
+
 Monitored cleanup now preserves its original exceptions alongside ownership.
 When direct reaping remains unconfirmed, `CleanupPending.errors` is a tuple of
 the actual observation, streamed-output and cleanup exception objects; the same

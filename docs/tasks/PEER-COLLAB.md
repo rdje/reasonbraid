@@ -23793,7 +23793,7 @@ silently promoted.
                         interrupt after child/images cleanup, not a static label.
                         Actual original coupled native fault leg remains3.
                     - ID: `PEER-COLLAB.4.3.2.2.2.4.4.5.5.3`
-                      Status: `pending`
+                      Status: `active`
                       Goal: actual original Node/VM/Call/source pending-cleanup
                         and interrupted-recovery leg with labeled injected faults.
                       Acceptance: actual coupled VM/source enters original cleanup,
@@ -23802,6 +23802,69 @@ silently promoted.
                         no post-reap signal/numeric retry, unknown facts/full root.
                         Injected faults are not observed native OS failures; actual
                         process waits/cleanup still run and all owners are consumed.
+                      Activation: clean56bd4376/R0913; R0914 owns the actual
+                        coupled fault leg. Original Node/source/guest cancellation,
+                        retained VM coordinator/images/public cleanup, fixed mains,
+                        private source associations, roadmap11/14/17.4 and current
+                        book reviewed. Original actual child/loan bounds unchanged.
+                      Plan before code: one test-only isolated interpreter driver
+                        runs the original fixed broker main via runpy with its same
+                        argv/stdio, installed isolated Python and held source files.
+                        No production selector or changed source/submodule pin.
+                        In original QEMU cleanup only, inject one pre-signal Refused
+                        and one recovery KeyboardInterrupt before real cleanup.
+                        Actual original target Child identity and held image/Call/
+                        CA/profile/work descriptors are observed across both faults;
+                        perform no assertions that could strand retry cleanup.
+                        Third cleanup uses the unmodified original owned engine;
+                        observe actual group calls before its one original wait,
+                        no signal after reaping, then original images/guest release.
+                        Retained coordinator errors must contain both exact injected
+                        causes, original pending child and unknown receipt, with
+                        no result/observation promotion. Write only bounded private
+                        test facts after cleanup under the fresh test-owned target.
+                        Reuse actual held-POST cancellation: original VM/Call/source,
+                        outer borrowed unknown, exact source wait before response
+                        release, source OutcomeUnknown, actual guest/VM/TLS cleanup,
+                        first evidence/time/full Root and no terminal/retry. Keep
+                        guest18s/source2s/TLS arrival3s/hold1s. Select one new native
+                        arm; label faults injected rather than native OS failures.
+                      Dependency finding before native driver code: shared
+                        owned.kill_and_reap catches TERM/grace, cleanup-clock and
+                        KILL exceptions but retains only its first interruption;
+                        a later wait exception can replace it too. This is the same
+                        diagnostic integrity obligation, now owned before reuse.
+                        Split this native task into required engine repair1 and
+                        actual coupled proof2; native plan above applies to2.
+                      Scope census: captured multi-stage group/wait causes ->1;
+                        actual original VM/source pending/interruption custody,
+                        signals-before-one-wait and native held inputs ->2.
+                      No driver or product edit has yet been made in this task.
+                      - ID: `PEER-COLLAB.4.3.2.2.2.4.4.5.5.3.1`
+                        Status: `done`
+                        Goal: preserve all captured original TERM/grace, cleanup-
+                          clock, KILL and wait causes in the shared owned reaper,
+                          while keeping final group attempts before its only wait.
+                        Plan before code: R0914 owns focused existing cleanup
+                          controls; measure simultaneous faults, preserve exact
+                          exceptions or cause groups without swallowing earlier
+                          ones. Single-error/no-error semantics, original1s cleanup
+                          budget, direct-child/PID ownership and no post-reap signal
+                          stay intact. Explicit false group confirmation remains
+                          refusal data. No native VM or broad matrix implied.
+                        Completion: R0914 preserves all original caught causes;
+                          measured3 baseline failures become10 passing focused
+                          cleanup controls, with unchanged signal/wait ownership.
+                          Parent3/actual coupled VM/source proof remains at2.
+                      - ID: `PEER-COLLAB.4.3.2.2.2.4.4.5.5.3.2`
+                        Status: `pending`
+                        Goal: consume the actual coupled native pending/interrupted
+                          cleanup proof planned by parent3, with labeled injected
+                          faults and unchanged original work/fixture cuts.
+                        Acceptance: actual original Node/VM/Call/source/TLS chain,
+                          original owners/cause identities through real cleanup,
+                          exact source wait before response release, unknown/full
+                          root and no terminal/retry; no hostile-tree/OS-fault claim.
                   - ID: `PEER-COLLAB.4.3.2.2.2.4.4.5.6`
                     Status: `pending`
                     Priority: after5.4/5.5, before original outer/adapter opt-in.
@@ -24811,7 +24874,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.5.5.3` | `pending` | Qualify actual original coupled VM/source pending cleanup and interrupted recovery with retained causes/owners |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.5.5.3.2` | `pending` | Qualify actual original coupled VM/source pending cleanup and interrupted recovery with retained causes/owners |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -27475,3 +27538,67 @@ silently promoted.
   build_book_pages rc0 (30 records), make book rc0 (book-1/result.json) and
   git diff --check rc0. Normal commit then clear brief/verify clean before3. No push,
   real provider, unrelated Git write, submodule read/pin or extra evidence ledger.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.4.5.5.3.1
+
+- Change record: 2026-10-28 | REASONBRAID-REPAIR-0914 | Preserve simultaneous owned group and wait exceptions
+- Behavior: The shared owned reaper retains all caught original TERM/grace,
+  cleanup-clock, KILL and wait exceptions. Multiple exceptions propagate as a
+  BaseExceptionGroup in occurrence order after the same final-signal/only-wait
+  sequence. Single exception and single timeout-refusal semantics remain intact;
+  explicit unconfirmed-group data still refuses, without new work or authority.
+- Limits: New simultaneous faults use a synthetic child and patched signal/
+  observation/wait/clock boundaries, with zero OS PID/group access in those arms.
+  Existing two actual native process/group controls run on the current host.
+  No actual simultaneous OS fault, VM/source pending proof, hostile-tree claim,
+  retry, deadline/guard change, Root refund, provider, Linux or full CI pass.
+  Actual coupled native proof remains parent3 child2; other gates stay later.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — preparing actual native3 exposed another required
+  first-error-only site in the exact shared cleanup path. Own/split parent3 into
+  engine-cause repair1 and original coupled proof2 before product/driver code.
+  Existing first interruption replaced later caught cleanup-clock/KILL failures;
+  wait OSError or TimeoutExpired then replaced all earlier exceptions. The
+  original signal-before-reap order itself was not reported broken.
+- [x] **ROOT CAUSE** — baseline-1 native rc=-2: desired-group control let its
+  synthetic first KeyboardInterrupt escape unittest; no real child exists in
+  that fault arm. Retain log/result, change only the observer to catch any actual
+  exception and then require original group/type/identity/order after cleanup.
+  Baseline-2 rc=1: Ran 10 tests in 0.108s; FAILED (failures=3). Returned first KeyboardInterrupt,
+  last wait OSError or timeout Refused respectively, losing earlier/later causes.
+  All command/result/full logs retained in
+  target/owned_cleanup_causes_2026-10-28/; no failure evidence overwritten.
+- [x] **FIX** — retain caught errors rather than one mutable interruption slot;
+  still attempt final KILL and the only direct wait. With previous errors, keep
+  actual wait exception alongside them; with only TimeoutExpired, preserve the
+  existing Refused/cause contract. Raise exact single original exception or a
+  BaseExceptionGroup of all originals. Keep original one-second reap budget,
+  fallback when clock capture fails, existing false confirmation/census behavior,
+  unreaped-PID admission and no signal after wait. No native-driver selector.
+- [x] **ADDRESSED** — final-1 focused python3 -B -m unittest discover -s
+  scripts/tests -p test_harness_owned_child.py rc=0: Ran 10 tests in 0.077s; OK. Three new
+  fault legs retain exact TERM KeyboardInterrupt, reap-clock OSError, KILL
+  RuntimeError, plus optional raw wait OSError/TimeoutExpired, while asserting
+  TERM/KILL/one wait and no earlier reap. Only controlled boundaries inject;
+  no caller-supplied diagnostic becomes cleanup or process authority.
+- [x] **NO REGRESSION** — final-1 python3 -B -m unittest discover -s scripts/tests
+  -p test_harness_owned_child.py: rc=0; Ran 10 tests in 0.077s; OK. The same
+  focused bank passes existing single-interrupt,
+  standalone timeout/false-signal refusal, exact Darwin exit-visibility/census
+  and ownership-before-signal controls. Actual exited-leader/live-descendant
+  falsification and completed-child unreaped-PID retention both consume native
+  cleanup. No unchanged broad bank is manually rerun. Final normal hooks remain
+  active for affected staged Python inputs; full CI/API/remote remains deferred.
+- [x] **LOCKSTEP** — this record, new required child ownership/frontier/index,
+  MEMORY.md, current book and existing shared group-cleanup decision distinguish
+  repaired error propagation from pending actual coupled native proof3.2. Parent
+  3/5.5 remain active; no silent qualification/adapter opt-in. README objective/
+  layout/commands and macro LIVE_STATUS stable. build_book_pages rc0 (31 records),
+  make book rc0 (book-1/result.json), git diff --check rc0. Normal commit then
+  clear brief/verify clean before actual native2; no extra evidence ledger.
+  Commit-1 normal hooks rc=1 only for this checklist's evidence formatting;
+  actual script control test_harness_owned_child.py passes0.20s and all other
+  doctrines pass. Correct native status spelling to rc=N and paste actual Ran/OK
+  plus invocation inside each required evidence family; no source/gate/registry
+  change or verification waiver. Commit-1 full output remains retained.

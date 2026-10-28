@@ -85,7 +85,7 @@ def kill_and_reap(child, *, grace=0.2):
     # WNOWAIT verifies it is still our unreaped child even when already exited.
     # No poll/wait/signal handler or other thread may consume it before us.
     exited_unreaped(child)
-    failed, interruption = False, None
+    failed, errors = False, []
     try:
         failed = not signal_group(child, signal.SIGTERM)
         until = time.monotonic() + grace
@@ -95,20 +95,19 @@ def kill_and_reap(child, *, grace=0.2):
             time.sleep(min(0.01, max(0, until - time.monotonic())))
     except BaseException as error:
         # TERM/grace interruption must not enter a reaping finally before KILL.
-        failed, interruption = True, error
+        failed = True
+        errors.append(error)
     reap_deadline = None
     try:
         reap_deadline = time.monotonic() + 1
     except BaseException as error:
         failed = True
-        if interruption is None:
-            interruption = error
+        errors.append(error)
     try:
         failed = not signal_group(child, signal.SIGKILL, reap_deadline=reap_deadline) or failed
     except BaseException as error:
         failed = True
-        if interruption is None:
-            interruption = error
+        errors.append(error)
     # The only reaping operation follows the LAST group signal attempt, even
     # after TERM/grace interruption. Failed confirmation still refuses; there
     # is no signal after consuming the direct PID.
@@ -116,8 +115,14 @@ def kill_and_reap(child, *, grace=0.2):
         child.wait(timeout=1 if reap_deadline is None else
                    max(0, reap_deadline-time.monotonic()))
     except subprocess.TimeoutExpired as error:
-        raise Refused("owned child cleanup unconfirmed") from error
-    if interruption is not None:
-        raise interruption
+        if not errors:
+            raise Refused("owned child cleanup unconfirmed") from error
+        errors.append(error)
+    except BaseException as error:
+        errors.append(error)
+    if len(errors) == 1:
+        raise errors[0]
+    if errors:
+        raise BaseExceptionGroup("owned child cleanup failures", errors) from None
     if failed:
         raise Refused("owned group signals unconfirmed")

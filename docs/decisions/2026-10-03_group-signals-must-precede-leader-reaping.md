@@ -119,3 +119,15 @@ Book builds and doctrine checks pass; no overall category/security gate change.
 Next: `.4.3.2.2.2.1.3.1.2.2.2` owns the monitored runner, unavailable hard/tree
 bounds must refuse before launch. Streaming images and guest regression follow.
 No new real-node option or production qualification follows from this repair.
+
+
+## 2026-10-28 — Preserve simultaneous cleanup exceptions
+
+R0914 retains every caught TERM/grace, reap-clock, final-KILL and wait exception
+instead of keeping only the first interrupt or replacing it at wait. Multiple
+actual exceptions propagate as BaseExceptionGroup after the same final-group-
+attempt/only-wait sequence. Single exception, single wait-timeout refusal and
+explicit false-group confirmation behavior remain unchanged. No deadline,
+post-reap signal, retry or group/hostile-descendant guarantee is added. Focused
+evidence and remaining original native owner: docs/tasks/PEER-COLLAB.md,
+PEER-COLLAB.4.3.2.2.2.4.4.5.5.3.1/.2.

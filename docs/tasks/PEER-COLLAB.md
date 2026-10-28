@@ -21152,6 +21152,14 @@ silently promoted.
                                       before launch promotion. Focus actual fixed
                                       probe I/O, cancellation/read retention,
                                       bounds/deadline/flag refusal and no replay.
+                                    - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.1.1`
+                                      Status: `done`
+                                      Goal: repair R0952 type markup in its single
+                                        durable record and derived book. Reproduce
+                                        make book unclosed option-tag warning;
+                                        quote the Rust type, derive and confirm
+                                        warning absent before Node launch work.
+                                      Owner: REASONBRAID-REPAIR-0953.
                                   - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.2`
                                     Status: `pending`
                                     Goal: original Node fixed serial source and
@@ -31534,7 +31542,7 @@ silently promoted.
   original worker while cancellation owns close. Retain reader/pool, serialize
   only writer syscall/close and separate bounded startup send from active
   original pipe bytes. Cancellation is stop intent, not a cleanup/usage receipt.
-- [x] **FIX** — Same actual original creator/pipe pins, writer Mutex<Option>,
+- [x] **FIX** — Same actual original creator/pipe pins, writer `Mutex<Option>`,
   open AtomicBool and once bootstrap stop. Live/role/deadline checks around
   every nonblocking syscall, bounded buffers and no root cut renewal. Cancel
   waits out original writer borrow then takes it once; no reader close until
@@ -31564,3 +31572,28 @@ silently promoted.
   book, normal per-leaf commit and empty/untracked brief/clean before next. No
   README/schema/SDK/macro/policy/default/opt-in change, push/submodule/other-repo
   write. Cleanup next due2026-10-29T16:53:22Z; native6/full gates post-feature.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.1.1
+
+- Change record: 2026-10-28 | REASONBRAID-REPAIR-0953 | Render serial transport type as book code
+- Behavior: The R0952 record now quotes its Rust type as inline code, so the
+  derived book renders it literally without an unclosed HTML tag warning.
+- Limits: Documentation only; serial Node launch and later qualification remain
+  pending under5.2 onward. No runtime or qualification change.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — make book returned0 with an unclosed option-tag
+  warning. rg found the unquoted generic type in the single owning R0952 record
+  and its derived recent-changes page; priority immediate before next code leaf.
+- [x] **ROOT CAUSE** — Markdown treated the unquoted angle-bracket type parameter
+  as HTML. The generated page correctly reproduced its owning source record.
+- [x] **FIX** — Quote the type in the owning record and regenerate the book pages.
+- [x] **ADDRESSED** — make book rc=0/book-2, HTML book written, no WARN in the
+  complete output after derivation completed. Actual receipt and full output
+  retained at target/serial_book_markup_2026-10-28/book-2/.
+- [x] **NO REGRESSION** — Same book build succeeds; source and generated page
+  both contain inline code. Earlier book-1 ran before derivation completed and
+  still observed the old warning; it was not accepted as repair evidence.
+- [x] **LOCKSTEP** — Correct single durable record, derive review surface and
+  update MEMORY. Frontier stays original Node launch5.2. Normal per-leaf commit,
+  clear brief and verify clean before selecting next slice. No push.

@@ -33,7 +33,7 @@ from test_harness_guest_channel_response import drain
 
 
 @contextmanager
-def original_slots():
+def original_slots(*, control=False):
     saved=os.dup(0)
     startup=None
     try:
@@ -64,7 +64,7 @@ def original_slots():
                                                  array.array('i',rights))])
             bootstrap.shutdown(socket.SHUT_WR)
             startup=SerialStartup.from_stdio()
-            try: yield startup,producers
+            try: yield (startup,producers,node_write,node_read) if control else (startup,producers)
             finally: startup.finish()
     finally:
         os.dup2(saved,0)

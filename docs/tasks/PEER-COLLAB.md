@@ -21036,7 +21036,7 @@ silently promoted.
                                       Controlled sources, no provider/VM/Node
                                       grant or original serial parent proof.
                                   - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.4.3`
-                                    Status: `active`
+                                    Status: `done`
                                     Goal: strict private protocol3 parent/lifecycle
                                       data and original sole reader/cancellation/
                                       execution/call bindings, same actual root/
@@ -21065,7 +21065,7 @@ silently promoted.
                                         cross-language check; no original Node
                                         source-consumed generation or parent proof.
                                     - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.4.3.2`
-                                      Status: `pending`
+                                      Status: `done`
                                       Goal: actual sole serial parent reader bound
                                         to original startup/root/Event/cut and
                                         exact execution/current Call slot; receive
@@ -21073,6 +21073,24 @@ silently promoted.
                                         data without advancing, reject foreign/
                                         duplicate/skipped/malformed data and keep
                                         joined cleanup/pending original custody.
+                                      Activation: R0950 after clean2cfb9f46.
+                                        Actual typed startup, ControlReader,
+                                        legacy parent receive/eligibility/cut,
+                                        exact Inputs/Call/Event/slot interfaces,
+                                        strict wire3 and plan/book reviewed.
+                                        Root claims one parent attempt before
+                                        reader/thread creation. Retain actual
+                                        startup/control and new original Event,
+                                        fixed capacity/current sequence1, exact
+                                        execution/Call/notice/early-consumed owner
+                                        refs. No reset/advance in this leaf.
+                                        Preserve first readable owner eligibility,
+                                        partial-frame/root cuts, exact source-
+                                        consumed labels as data, duplicate/foreign/
+                                        late/unarmed refusal and actual pending
+                                        reader custody. Focus real typed pipe and
+                                        protected small fixtures, no source/VM/
+                                        provider/Node completion/admission proof.
                                   - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.4.4`
                                     Status: `pending`
                                     Goal: original successful retirement requires
@@ -26245,7 +26263,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.4.3.2` | `pending` | Actual sole serial parent reader with original startup/root/Event/cut and exact execution/current Call/early-consumed bindings |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.4.4` | `pending` | Successful exact exchange/reply/delivery plus original received source-consumed retirement, then only next unused slot |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -31281,6 +31299,67 @@ silently promoted.
   generation/gates/activation5 and post-feature native6/full verification remain.
   Plan/book exact kinds/examples keep lifecycle labels separate from original
   actor/cleanup/budget authority. MEMORY/index/frontier align, derive/build book,
+  normal per-leaf commit, empty/untracked brief/clean before next. No README/
+  schema/SDK/macro/policy/default/opt-in change, push/submodule/other-repo write.
+  Cleanup next due2026-10-29T16:53:22Z.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.4.3.2
+
+- Change record: 2026-10-28 | REASONBRAID-REPAIR-0950 | Retain actual sole serial parent reader and lifecycle bindings
+- Behavior: Startup claims one serial parent attempt before reader/thread,
+  parent retains exact startup/control/capacity and original Event/deadline.
+  Exact Inputs execution arm/receipt take once, exact current Call/claimed slot
+  arm before publication. Same sole typed-pipe reader captures eligible owner/
+  first-readable cut; early matching source_consumed stays separate from terminal
+  notice, sequence1/current Call unchanged. No reset/advance method.
+- Limits: Unselected reader/state library with controlled peer/protected small
+  fixtures, no actual Node origin/known source completion/generation/admission,
+  source Child/VM/provider or successful serial retirement. Parent close joins
+  reader only; actual root/input/Call/slot owners remain outer. Controlled partial
+  clock, not native late-frame proof. Retirement4.4, Node/controller/active route5,
+  native6/full CI/API/remote/other-host/opt-in remain pending.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — Read original startup/ControlReader, legacy parent
+  complete-frame/eligibility/cut/pending interfaces, actual Inputs/Call/Event/
+  slots, strict wire3 and R0940/book. Parent must retain actual received
+  source_consumed separately while original reply/delivery can still be absent.
+  A data decoder alone cannot bind original reader/root/current Call or advance.
+- [x] **ROOT CAUSE** — Existing parent deliberately has one protocol2 notice/
+  execution slot, no positive source lifecycle and no reusable successful state.
+  Create separate actual serial owner with no caller FD/Event/sequence selector;
+  stage source data only for exact armed/published current Call. Runtime guards
+  and later original Node actor remain separate from lifecycle label parsing.
+- [x] **FIX** — Actual startup once-parent claim before thread, immutable parent
+  refs/Event/cut/capacity/current ordinal, exact execution and Call binding.
+  Original eligibility snapshot before read, bounded complete framing and frozen
+  partial/root cuts. Source-consumed matches exact current scope/ordinal once,
+  remains data, exposes separate availability; notices cancel/take once. Retain
+  first protocol error and native reader errors. Close/pending cleanup consumes
+  only original reader, never Call/root/slot/Node resources; no reset or advance.
+- [x] **ADDRESSED** — python3 -B scripts/project_env.py python3 -B -m unittest
+  discover -s scripts/tests -p test_harness_serial_parent.py rc=0/unit-2, one
+  focused bank12 isolated cases9.450s. Actual bootstrap/control pipes, protected
+  Inputs/FIFO-derived Call, matching execution receipt and actual proposal3.
+  Early source-consumed arrives before any source export/reply/delivery, stays
+  held for same Call with next_sequence1 and slot2 unused. No source/VM/provider
+  work or copied dictionary used as an actual Node completion proof.
+- [x] **NO REGRESSION** — Same bank refuses duplicate parent/copy/mutation,
+  foreign Event/scope/ordinal, legacy, unarmed/pre-publication and duplicate data;
+  exact unknown notice taken once, EOF/duplicate preserve first consumed owner.
+  Known control/reply/staged-body pins held. Controlled clock advances only
+  after actual partial read/frozen cut capture; frame refuses without advancing
+  or renewing root. Actual original watcher join interruption retains reader/
+  descriptors and same error through finish_before_exit; real join consumed
+  before outer root finish. Full native commands/rc/logs under
+  target/serial_parent_2026-10-28/. git diff --check rc=0. Normal affected startup/
+  route controls remain fresh; no broad local/native fault matrix.
+- [x] **LOCKSTEP** — Close actual reader4.3.2 and completed wire/reader parent4.3
+  only. Exact successful exchange/reply/full-delivery plus original received
+  source-consumed retirement4.4 next, original Node/controller/activation5 and
+  post-feature native6/full gates remain. Plan/book distinguish actual local
+  receipt state from original Node source/cleanup/usage/spend authority and
+  caller-owned joined cleanup. MEMORY/index/frontier align; derive/build book,
   normal per-leaf commit, empty/untracked brief/clean before next. No README/
   schema/SDK/macro/policy/default/opt-in change, push/submodule/other-repo write.
   Cleanup next due2026-10-29T16:53:22Z.

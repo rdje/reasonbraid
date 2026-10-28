@@ -93,6 +93,17 @@ authority claim is accepted. These are labels, not the original Node controller
 that may generate them. Actual serial parent receipt and successful retirement,
 then original Node generation/admission/activation, remain pending.
 
+R0950 implements the unselected actual `SerialGuestParent` reader/state owner.
+It claims one parent attempt from original startup before thread creation,
+retains that startup/control and one original Event/cut, arms/takes exact input
+execution once and binds the current original Call/slot. Matching early
+source_consumed data stays held separately from terminal notices, with no
+advance/reset API. Scope/ordinal/family/duplicate/unarmed/unpublished refusal,
+frozen partial-frame cut and pending join controls pass on actual typed pipes
+with protected small fixtures. These controlled peers establish no actual Node
+source completion or admission. Exact success retirement4.4, original Node/
+controller/active route5 and post-feature native qualification remain pending.
+
 ## Constraint recovered from actual owners
 
 `GuestSourceBridge` and its reply pipe move publisher/producer ends once. The

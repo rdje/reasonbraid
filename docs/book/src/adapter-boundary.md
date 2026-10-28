@@ -5548,6 +5548,44 @@ python3 -B scripts/project_env.py cargo test -p reasonbraid-node --lib \
   serial_lifecycle_ -- --nocapture --test-threads=1
 ```
 
+R0950 adds the unselected `SerialGuestParent(startup, deadline=original_deadline)`
+library. This actual serial parent factory claims startup once before creating
+its reader/thread. It retains the exact typed control, startup capacity and one
+original cancellation Event/deadline. The owning flow opens serial inputs with
+`cancel=parent.cancel.is_set` and the exact same cut. A different Event/root/cut
+cannot arm execution. This is a trusted fixed-caller contract; it does not prove
+that arbitrary host Python code has ended all other descriptor borrows.
+
+The original inputs may arm one execution receipt before Ready and take its
+matching protocol3 scope once. The current actual Call then arms before its
+publication attempt. Reader eligibility is captured before receiving bytes;
+data observed unarmed or before Call publication refuses. The same sole reader
+and Event persist across those steps, with original root and first-readable
+partial-frame cuts. No active socket/ancillary read or FD census is used.
+
+`source_consumed_available` is separate from terminal-notice `available`.
+A matching consumed-source message is retained for that exact Call and can be
+inspected with `source_consumed_for(call)`. An early message leaves sequence1
+and the active Call unchanged even when no reply/delivery exists yet. Duplicate,
+foreign scope/ordinal, legacy or malformed data cancels conservatively and
+retains the first accepted consumed data. Unknown/refused notice data cancels
+and may be taken once for its original Call. EOF preserves retained data while
+cancelling further work. No reset/advance method exists in this foundation.
+
+Closing this parent joins its original reader; it closes no Call, root slot or
+Node loan. A pending join retains the same reader/owners and original errors
+through explicit cleanup. Root finish remains after the joined boundary.
+Actual typed-pipe/protected-fixture controls cover those bindings/refusals,
+early data and pending join. Partial-frame expiry is tested with a controlled
+clock, not a native late-frame qualification. No source process, provider or VM
+runs in these parent controls. Original Node origin/generation/admission,
+successful retirement and active serial routing remain pending.
+
+```bash
+python3 -B scripts/project_env.py python3 -B -m unittest discover \
+  -s scripts/tests -p test_harness_serial_parent.py
+```
+
 Input cleanup precedes the original parent-reader join. A pending join keeps
 startup and its slot descriptors held while the fixed main consumes cleanup;
 it never retries preparation or renews the deadline. Root finish follows that

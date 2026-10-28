@@ -122,7 +122,7 @@ class SerialStartup(_PrivateOwner):
     have ended. Python-local types and metadata authenticate no original Node.
     """
     __slots__ = ('_pending', '_control', '_slots', '_claimed', '_lock', '_stopped',
-                 '_finished', '_errors', '_started', '_preparation_attempted')
+                 '_finished', '_errors', '_started', '_preparation_attempted', '_parent_attempted')
 
     def __init__(self):
         raise TypeError('fixed serial startup factory required')
@@ -143,7 +143,7 @@ class SerialStartup(_PrivateOwner):
                             ('_claimed', []), ('_lock', threading.RLock()),
                             ('_stopped', False), ('_finished', False),
                             ('_errors', []), ('_started', started),
-                            ('_preparation_attempted', False)):
+                            ('_preparation_attempted', False), ('_parent_attempted', False)):
             object.__setattr__(owner, name, value)
         channel = saved = None
         received_eof = False
@@ -282,6 +282,17 @@ class SerialStartup(_PrivateOwner):
                 raise store.Refused('serial preparation already attempted')
             object.__setattr__(self, '_preparation_attempted', True)
             self.check()
+            return self._control
+
+    def _claim_parent(self):
+        """Claim the original parent before its reader/thread can exist."""
+        with self._lock:
+            if self._parent_attempted:
+                raise store.Refused('original serial parent already attempted')
+            object.__setattr__(self, '_parent_attempted', True)
+            self.check()
+            if self._preparation_attempted or any(self._claimed):
+                raise store.Refused('original parent before preparation/Calls required')
             return self._control
 
     def claim_slot(self, sequence):

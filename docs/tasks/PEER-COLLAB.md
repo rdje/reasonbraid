@@ -25654,6 +25654,26 @@ silently promoted.
                 Owner: REASONBRAID-CLEANUP-0001; source startup resumes at
                   PEER-COLLAB.4.3.2.2.2.4.3.4.4.4.3.2 after clean commit.
 
+              - ID: `PEER-COLLAB.4.3.2.2.2.3.42`
+                Status: `done`
+                Goal: near-daily safe same-volume artifact cleanup for2026-10-28
+                  under current startup §8 and published cluster guard; preserve
+                  cited evidence, caches, active inputs and other repositories.
+                Activation: clean681ecb69/R0933, brief empty/untracked. Last
+                  cleanup2026-10-27T16:53:17Z approaches24h; run at this clean
+                  boundary before longer original raw Node integration2.3.2.
+                Plan: public --retire dry report; freeze exact eligible set and
+                  retained directory identities, audit guard reasons and native
+                  process/same-volume facts before public --retire --confirm.
+                  Independently verify exact residue/kept identities. Inspect
+                  named Rust release/incremental/deps and top-level target
+                  log/bin roots; keep material lacking qualified deletion.
+                  No cargo clean, manual cluster deletion, other-repo/submodule
+                  access/write or copied prior counts. Overwrite latest cleanup
+                  entry with actual UTC date/outcome, derive/build book, normal
+                  commit, clear brief/clean then resume2.3.2. No feature pivot.
+                Owner: REASONBRAID-CLEANUP-0002.
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
@@ -29629,3 +29649,52 @@ silently promoted.
   README unchanged. Derive/build book, normal commit, empty/untracked brief and
   clean state before pivot. Daily cleanup due2026-10-28T16:53:17Z; no push or
   other-repository/submodule implementation access/write.
+
+## Change record — PEER-COLLAB.4.3.2.2.2.3.42
+
+- Change record: 2026-10-28 | REASONBRAID-CLEANUP-0002 | Complete the near-daily guarded artifact cleanup
+- Behavior: Run published PostgreSQL guard dry/act with frozen empty eligible
+  set; remove0 clusters/bytes. Independently preserve/check304 retained directory
+  identities; inspect required Rust artifact roots/top-level target and retain
+  caches/evidence lacking qualified individual deletion. Overwrite latest-only
+  cleanup date/summary. Maintenance at clean boundary near24h, no feature pivot.
+- Limits: Named Rust roots/top-level target and public guard's modeled main/own
+  worktree populations plus depth2 stray reach, not a repository-wide absence
+  claim. Logical byte metadata is not physical space recovered. No deletion of
+  evidence/source/shared cache/other repository, cargo clean or manual cluster
+  removal. No product/schema/qualification change, broad suite or push.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — previous cleanup2026-10-27T16:53:17Z approaches24h
+  at clean681ecb69/R0933. Run standing §8 maintenance now before longer original
+  raw controller integration, no fabricated overdue claim. Read latest record,
+  published guard/refusals and canonical SIGNOFF-REPAIR.11.4.3.1.10 protocol.
+- [x] **ROOT CAUSE** — failure clusters/evidence and compiler caches accumulate
+  intentionally; age alone cannot authorize deletion. Current guard protects
+  cited data/reduced receipts. Frozen dry audit classifies all617 lines, no
+  unknown output: eligible0, kept304 (48 cited/256 reduced; one overlapping
+  non-stopped refusal). All keepers have a persistent cited/reduced reason.
+- [x] **FIX** — run python3 -B scripts/project_env.py python3 -B
+  scripts/census_pg_test_clusters.py --retire rc=0/dry-1, freeze eligible set and
+  held directory device/inode, audit before public --retire --confirm rc=0/act-1.
+  Guard rechecks same native premises before each possible act; no path eligible,
+  no deletion. Preserve latest-only cleanup entry with actual completion UTC.
+- [x] **ADDRESSED** — act reports residue verified304/0 bytes removed. Independently
+  compare every retained device/inode to frozen original and classify every
+  act-log line (618, no unknown); exact304 rows/KEEP reasons unchanged, no lost
+  directory or removed path. Native pgrep -x postgres and postmaster each rc=1
+  (no server); root/retained dirs and inspected artifacts same device16777244.
+  Full guard commands/actual rc/logs, frozen set/native process metadata and
+  residue evidence: target/cleanup_2026-10-28/.
+- [x] **NO REGRESSION** — required target/release and target/debug/deps each
+  bin0/log0; incremental10086 bins/log0, logical57060128813B; top-level target
+  candidates2610/logical30525222B. All retained without qualified individual
+  deletion; no skipped symlink/volume/repository boundary in named roots. Compare
+  current counts from metadata/path inventory, not previous cleanup. No source/
+  product behavior edit; derive/build book, git diff --check and normal hooks
+  before commit. No manual unchanged instrument self-test/full CI expansion.
+- [x] **LOCKSTEP** — update latest-only ARTIFACT_CLEANUP record, this owning leaf,
+  task index/MEMORY, current annex maintenance note and derived book review.
+  No new lesson/macro/README change:
+  published maintenance protocol and qualification remain unchanged. Normal
+  per-leaf commit, empty/untracked brief and clean tree before returning to
+  original raw Node integration2.3.2; no live helper or cleanup job left pending.

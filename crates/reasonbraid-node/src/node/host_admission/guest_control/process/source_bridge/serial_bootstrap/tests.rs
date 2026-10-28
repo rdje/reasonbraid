@@ -150,3 +150,52 @@ fn serial_bootstrap_failed_publication_retains_actual_owners_and_never_replays()
     assert!(changed.producers.take_producer(1).is_ok()); // Resource, no work permission.
     drop(stdin);
 }
+
+#[test]
+fn serial_bootstrap_fixed_main_clock_then_strict_preparation_refusal() {
+    let root = reasonbraid_core::repository_root().unwrap();
+    for payload in [
+        br#"{"protocol":2,"kind":"prepare_guest_broker"}"#.as_slice(),
+        br#"{"protocol":3,"kind":"prepare_guest_serial_broker"}"#,
+    ] {
+        let mut original = SerialChannels::create(Some(1)).unwrap();
+        let cut = Instant::now() + Duration::from_secs(4);
+        let child = Command::new("python3")
+            .args(["-I", "-B", "-S"])
+            .arg(root.join("scripts/harness_serial_broker_worker.py"))
+            .current_dir(&root)
+            .stdin(original.take_stdin().unwrap())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .spawn()
+            .unwrap();
+        let mut probe = Probe {
+            child: Some(child),
+            status: None,
+            lost: false,
+        };
+        original.publish(cut).unwrap();
+        const PREFACE: &[u8] = b"RB-GUEST-CLOCK-1\n";
+        let mut preface = [0; PREFACE.len()];
+        let mut offset = 0;
+        while offset < preface.len() {
+            assert!(Instant::now() < cut);
+            match original.reader.fd.read(&mut preface[offset..]) {
+                Ok(0) => panic!("fixed main ended before causal preface"),
+                Ok(count) => offset += count,
+                Err(error) if error.kind() == io::ErrorKind::WouldBlock => {
+                    std::thread::sleep(Duration::from_millis(1));
+                }
+                Err(error) => panic!("fixed main clock read failed: {error}"),
+            }
+        }
+        assert_eq!(&preface, PREFACE);
+        let mut frame = (payload.len() as u32).to_be_bytes().to_vec();
+        frame.extend_from_slice(payload);
+        original.writer.fd.write_all(&frame).unwrap();
+        assert_eq!(probe.wait().unwrap().code(), Some(1));
+        assert_eq!(original.reader.fd.read(&mut [0; 1]).unwrap(), 0);
+        assert_eq!(original.producers.capacity(), 1);
+        assert!(original.producers.take_producer(1).is_ok()); // Retained resource only.
+    }
+}

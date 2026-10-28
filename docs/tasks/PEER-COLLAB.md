@@ -20777,7 +20777,7 @@ silently promoted.
                                     EOF without extending any work cut or inventing
                                     a Child/close receipt. Full native logs retained.
                                 - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.3`
-                                  Status: `active`
+                                  Status: `done`
                                   Goal: unselected quiescent fixed bootstrap pool
                                     receiver/typed per-slot owners before threads,
                                     complete native import ownership and fixed
@@ -20870,7 +20870,7 @@ silently promoted.
                                       data-control controls do. No runtime change
                                       or general OS implementation claim needed.
                                   - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.3.3`
-                                    Status: `active`
+                                    Status: `done`
                                     Goal: fixed serial no-selector broker main
                                       consumes actual typed bootstrap before
                                       threads/query/exec, preserves causal cut,
@@ -20901,7 +20901,7 @@ silently promoted.
                                         must guard real preparation/cut and own
                                         sender/Child/root; labels grant no work.
                                     - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.3.3.2`
-                                      Status: `active`
+                                      Status: `done`
                                       Goal: fixed serial no-selector main/flow,
                                         actual typed bootstrap before threads,
                                         original causal clock and strict protocol3
@@ -20934,13 +20934,50 @@ silently promoted.
                                           small fixtures, no VM/provider/key/query;
                                           preserve legacy constructor behavior.
                                       - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.3.3.2.2`
-                                        Status: `pending`
+                                        Status: `done`
                                         Goal: actual fixed serial no-selector main,
                                           null stdio1/2, typed startup before
                                           threads/query/exec, original causal clock,
                                           strict preparation/Ready and joined
                                           pending cleanup; unselected caller seam.
                                           Original execution remains4/5-owned.
+                                        Activation: R0946 after cleanac1b0459.
+                                          Actual startup/input/wire, existing
+                                          fixed main/clock/sole parent reader and
+                                          pending-reader cleanup interfaces read.
+                                          Fixed no-arg isolated entry requires
+                                          null1/2 and sole startup actor before
+                                          actual import/threads. Preparation-only
+                                          uses original clock/root and unarmed
+                                          cancellation reader, no slot/execution.
+                                          Test actual Rust sender→fixed main
+                                          causal preface/refusal with exact Child;
+                                          actual Python main/typed root/readers
+                                          with small protected fixtures and
+                                          simulated runtime qualification, plus
+                                          pending cleanup custody. No active Node
+                                          root/admission or multi-call proof.
+                                        Defect owned: python-1 rc=1, fixed actual
+                                          entry/flags controls pass but all three
+                                          preparation-flow cases fail before Ready.
+                                          First cause is new _announce passing
+                                          inputs._cancel (a bound is_set callback)
+                                          to credential guard, whose public local
+                                          contract accepts actual Event/None only.
+                                          Use the preparation guard for this exact
+                                          callback; retain original cut and fix
+                                          both pre-write/post-write checks. Pending
+                                          case's absent-Ready assertion is secondary.
+                                        Test diagnostic: python-2 positive EOF/
+                                          extra-input and actual main controls
+                                          pass; pending case still has no Ready.
+                                          Actual _read uses temporary ControlReader
+                                          cleanup before a watcher exists. New
+                                          fault stub hit that helper's thread=None
+                                          close, not the intended original watcher
+                                          join. Scope injected interruption to the
+                                          actual started reader only; no runtime
+                                          repair from this authoring error.
                                 - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.4`
                                   Status: `pending`
                                   Goal: unselected original successful parent-slot
@@ -26113,7 +26150,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.3.3.2.2` | `pending` | Fixed serial no-selector main/causal clock and unselected caller; actual root input factory now implemented |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.4` | `pending` | Original successful parent advancement: recover exact exchange/reply/FIFO delivery and per-call binding dependencies before code |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -30909,3 +30946,68 @@ silently promoted.
   normal per-leaf commit, empty/untracked brief/clean before next. No README/
   schema/SDK/macro/policy/default/opt-in change or push/submodule/other-repo write.
   Cleanup next due2026-10-29T16:53:22Z.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.3.3.2.2
+
+- Change record: 2026-10-28 | REASONBRAID-REPAIR-0946 | Add fixed serial preparation main and causal startup composition
+- Behavior: Unselected isolated no-argument main requires sole fixed stdio and
+  actual null1/2; actual serial bootstrap before threads, then causal guest-clock
+  preface on exact typed control. Strict protocol3 preparation opens the protected
+  root and publishes Ready. One unarmed parent reader waits on original cut/Event;
+  EOF ends preparation, any extra data refuses, no slot/grant/VM/provider runs.
+  Input cleanup/join precede root finish; pending cleanup stays on main stack.
+- Limits: Preparation foundation only, not current Node-selected source/route,
+  original PreparedHostGuest/root admission, per-call binding, source Child/fact
+  or successful parent advancement. Actual entry seam, protected-fixture flow
+  and Rust sender/refusal are separate controls, not a combined original native
+  VM/provider proof. Simulated runtime qualification; no native multi-call/
+  pressure/other-host/full CI/API/remote/opt-in or hard cleanup-time guarantee.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — R0943–R0945 libraries need a concrete fixed entry
+  before successful serial integration. Read original main/clock, startup/wire/
+  root input, actual ControlReader/finish_flow/pending owner and book contracts.
+  Keep protocol1/2/source defaults unchanged; no dynamic command/FD/role selector
+  or active ancillary read. Parent4 and coherent Node integration5 remain owned.
+- [x] **ROOT CAUSE** — python-1 rc=1: actual entry/flags pass, new preparation
+  sender fails before Ready because it passes bound inputs._cancel callback to
+  credential guard, whose local contract requires actual Event/None. Use exact
+  preparation guard for this callback, same original cut. python-2 valid EOF/
+  extra cases pass; pending authoring stub still interrupts temporary _read
+  helper close before a watcher exists. Actual _read source confirms thread=None;
+  target only original started watcher close. No runtime change for that test
+  targeting defect. Both failures/full first outputs retained and resolved.
+- [x] **FIX** — Fixed startup/main and preparation flow, null roles and stdio
+  noninherit flags, causal preface before any preparation, actual root-bound
+  typed inputs and strict protocol3 Ready. Same watcher/Event/deadline through
+  scopes and join. Main retains original/additional causes and actual startup
+  while finish_before_exit consumes pending cleanup; no work retry. Joined root
+  finish attempts remaining slots, uncertain close yields exit1, no release fact.
+- [x] **ADDRESSED** — python3 -B scripts/project_env.py cargo test -p
+  reasonbraid-node --lib serial_bootstrap_fixed_main_clock_ -- --nocapture
+  --test-threads=1 rc=0/rust-1, one selected test0.28s after26.68s compile, no
+  warnings. Actual R0942 original sender/pool launches fixed main with null1/2,
+  transfers actual bootstrap and receives exact causal preface before sending
+  legacy/incomplete wire3. Both actual Children exclusively consumed exit1;
+  no Ready, control EOF, original producer resource retained/claimable. No real
+  original Node grant/launch owner or provider/source Child is manufactured.
+- [x] **NO REGRESSION** — python3 -B scripts/project_env.py python3 -B -m unittest
+  discover -s scripts/tests -p test_harness_serial_broker_worker.py rc=0/python-3,
+  three tests1.153s. Actual fixed entry adopts typed original startup/null stdio
+  and preface before post-entry test seam. Actual typed flow with protected
+  small fixtures returns Ready/parent EOF, refuses extra data, and consumes an
+  injected interruption of original watcher cleanup while same slot pins remain
+  held; explicit root finish closes them. Zero slot claims. Fixed flags/args/
+  non-null roles refuse without stdout/stderr bytes. Full python-1/2 failure,
+  final python-3 and Rust command/status/log retained under
+  target/serial_broker_main_2026-10-28/. cargo fmt --all and git diff --check rc=0.
+  No manual broad native/regression suite; normal affected controls remain.
+- [x] **LOCKSTEP** — Close main leaf and completed startup/main foundation
+  ancestors3.3.2/3.3/3 only. Parent4 next: inspect exact original exchange/reply/
+  FIFO delivery and per-call association dependencies, split before code. Actual
+  Node/controller/per-call route5 and post-feature native6/full gates remain.
+  Plan/book distinguish preparation/data/cleanup from work/known-outcome proof;
+  MEMORY/index/frontier align. Derive/build book, normal per-leaf commit and
+  empty/untracked brief/clean before next. No README/schema/SDK/macro/policy/
+  default/opt-in change, push/submodule/other-repo write. Cleanup next due
+  2026-10-29T16:53:22Z.

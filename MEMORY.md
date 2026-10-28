@@ -3,7 +3,7 @@
 ## Current state (OVERWRITE this block each update — do not append)
 
 - latest_commit: derive on read with `git log -1 --oneline`.
-- active_work_unit: `PEER-COLLAB` → frontier `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.3.3.2.2` (`pending`).
-- next_action: Implement fixed serial no-selector main/null stdio/causal clock and unselected caller3.3.2.2. Actual typed startup, strict wire3 and R0945 protected root input factory now have focused checks; no slot binding or active serial route. Parent4/integration5/native6/full gates remain. Existing qualified one-call routes unchanged. Cleanup next due2026-10-29T16:53:22Z. DBIQNP discussion only.
-- in_flight_uncommitted: none after the R0945 commit workflow.
+- active_work_unit: `PEER-COLLAB` → frontier `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.4` (`pending`).
+- next_action: Recover original successful parent advancement4 dependencies: exact exchange/reply/FIFO delivery owner and immutable per-call route association; split dependency-first before code. R0946 unselected preparation-only fixed main/clock/caller foundation passes focused checks; no active serial route. Original Node/per-call integration5, post-feature native6 and full gates remain. Existing one-call routes unchanged. Cleanup next due2026-10-29T16:53:22Z. DBIQNP discussion only.
+- in_flight_uncommitted: none after the R0946 commit workflow.
 - blockers: none.

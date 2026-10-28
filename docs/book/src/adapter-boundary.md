@@ -5443,6 +5443,43 @@ python3 -B scripts/project_env.py python3 -B -m unittest discover \
   -s scripts/tests -p test_harness_serial_broker_inputs.py
 ```
 
+R0946 implements the private preparation-only entrypoint
+`scripts/harness_serial_broker_worker.py`. It requires `-I -B -S`, no arguments,
+no extra inherited descriptors, and actual OS null stdout1/stderr2. It marks
+stdio noninheritable, adopts the fixed serial bootstrap before threads, then
+emits the existing literal `RB-GUEST-CLOCK-1` preface on its actual control pipe.
+The original caller must calculate remaining time only after that preface.
+This causal order is not launcher authentication or execution permission.
+
+The flow accepts strict protocol3 preparation, opens its actual protected root,
+and emits protocol3 readiness before waiting on the same original cut/Event.
+Its single parent reader stays unarmed: parent EOF ends preparation, while any
+post-prepare bytes refuse. No execution grant or source slot is accepted and no
+VM/provider starts. This main is not selected by the current Node launcher;
+original Node/parent/per-call execution integration remains pending.
+
+Input cleanup precedes the original parent-reader join. A pending join keeps
+startup and its slot descriptors held while the fixed main consumes cleanup;
+it never retries preparation or renews the deadline. Root finish follows that
+boundary. Exit0 means only parent-closed preparation; readiness/exit/cleanup
+alone establish no known outcome, usage or release. Permanent unknown cleanup
+can remain held, with no hard finish-time guarantee.
+
+Focused controls distinguish their evidence: the actual test-built Rust sender
+launches this fixed main with null stdio, observes its causal preface and
+consumes exact child exit1 for legacy/incomplete serial preparation. A separate
+actual-main post-entry seam verifies original typed startup/roles; protected
+small-fixture flow controls verify Ready, EOF/extra input and interrupted join
+with simulated runtime qualification. They do not jointly qualify an original
+Node/VM/provider or active serial execution.
+
+```bash
+python3 -B scripts/project_env.py python3 -B -m unittest discover \
+  -s scripts/tests -p test_harness_serial_broker_worker.py
+python3 -B scripts/project_env.py cargo test -p reasonbraid-node --lib \
+  serial_bootstrap_fixed_main_clock_ -- --nocapture --test-threads=1
+```
+
 ### Original-call opened-input publication
 
 The sender library exports the exact original staged call's eight source handles.

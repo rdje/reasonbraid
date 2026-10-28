@@ -54,6 +54,17 @@ stops claims/control writes without draining borrowed read/slot custody. Focused
 native-startup/small-input controls pass without runtime/provider/key access;
 actual fixed main/clock, per-call binding, parent and Node integration remain.
 
+R0946 implements the unselected fixed preparation-only main. It requires
+isolated no-argument execution, sole quiescent stdio and OS null stdout/stderr;
+actual typed startup precedes its causal guest-clock preface and all threads.
+Strict protocol3 preparation opens the actual root inputs, publishes Ready and
+keeps one unarmed cancellation reader through input cleanup. Any later input
+refuses; no execution grant, slot or VM/provider work is accepted. Main retains
+startup through pending reader cleanup before root finish. Focused actual Rust
+sender→fixed-main clock/refusal and separate typed protected-fixture flow/entry
+controls pass. No original Node launch/admission or active multi-call proof;
+parent/per-call/Node integration and post-feature native qualification remain.
+
 ## Constraint recovered from actual owners
 
 `GuestSourceBridge` and its reply pipe move publisher/producer ends once. The

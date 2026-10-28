@@ -72,5 +72,6 @@ owns compatible resolution rather than normalizing away the cause.
 Commands, actual native counts/receipts and limits live once in
 `docs/tasks/PEER-COLLAB.md`, R0925–R0927. Managed Python foundation6.2.1 and
 atomic Node/clock repair6.2.2 are implemented with focused controls; selected
-native6.3 and raw safety6.4 remain. Original outer proof
+native6.3 has focused supported-profile proof under R0928; raw safety6.4
+(measurement4.1, compatible repair/decision4.2, qualification4.3) remains. Original outer proof
 and actual central/broad/full CI/API/remote qualification retain separate owners.

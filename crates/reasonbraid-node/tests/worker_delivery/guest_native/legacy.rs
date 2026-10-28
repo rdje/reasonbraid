@@ -25,7 +25,7 @@ async fn bound_guest_native_managed_control_readers() {
     ];
     match std::env::var("REASONBRAID_SOURCE_CLOCK_CHILD") {
         Ok(mode) if modes.iter().any(|(name, _)| *name == mode) => {
-            preparation(&mode).await;
+            preparation(&mode, false, false).await;
             let root = reasonbraid_core::repository_root().unwrap();
             let bytes = std::fs::read(
                 root.join(std::env::var("REASONBRAID_NATIVE_LEGACY_CONTROL_FACTS").unwrap()),
@@ -35,6 +35,12 @@ async fn bound_guest_native_managed_control_readers() {
             let facts: Value = serde_json::from_slice(&bytes).unwrap();
             assert_eq!(facts["stdin_socket"], true);
             assert_eq!(facts["main_exit"], 0, "{mode}: {facts}");
+            assert_eq!(facts["factory_entries"], 1, "{mode}: {facts}");
+            assert_eq!(facts["fifo_ends"], 2, "{mode}: {facts}");
+            assert_eq!(facts["noninheritable_ends"], 2, "{mode}: {facts}");
+            assert_eq!(facts["exec_survivors"], 0, "{mode}: {facts}");
+            assert_eq!(facts["retired_rights_refused"], true, "{mode}: {facts}");
+            assert_eq!(facts["observer_errors"], json!([]), "{mode}: {facts}");
             let socket = facts["socket_data_bytes"].as_u64().unwrap();
             let pipes = facts["pipe_data_bytes"].as_u64().unwrap();
             assert_eq!(
@@ -69,7 +75,7 @@ async fn bound_guest_native_managed_control_readers() {
     }
 }
 
-async fn preparation(mode: &str) {
+async fn preparation(mode: &str, inherited: bool, cancelled: bool) {
     let stub = StubControlPlane::start().await;
     let (fixture, node, local, turn) = host_calls::active_with_limits(&stub, mode, limits(2)).await;
     let scope = turn.scope().scope_id.clone();
@@ -81,7 +87,20 @@ async fn preparation(mode: &str) {
         ),
     );
     let provider = std::net::TcpListener::bind(("127.0.0.1", 0)).unwrap();
-    if mode == "legacy-control-fixture" {
+    let canary = inherited.then(|| ambient_canary(&fixture));
+    let observer = inherited.then(|| {
+        let path = fixture.join("inherited-canary");
+        let pid_file = root.join(std::env::var("REASONBRAID_SOURCE_CLOCK_PID").unwrap());
+        tokio::task::spawn_blocking(move || {
+            let cut = Instant::now() + Duration::from_secs(5);
+            while !pid_file.exists() {
+                assert!(Instant::now() < cut);
+                std::thread::sleep(Duration::from_millis(1));
+            }
+            observe_inherited_canary_path(&path);
+        })
+    });
+    if mode.ends_with("-fixture") {
         let control = turn
             .reserve_call(limits(1))
             .await
@@ -96,18 +115,33 @@ async fn preparation(mode: &str) {
             5000,
         )
         .unwrap();
-        let mut worker = control
+        let launched = control
             .prepare_fixture(config)
             .unwrap()
-            .launch(Instant::now() + Duration::from_secs(5))
-            .unwrap();
-        let ready = worker.receive_ready().unwrap();
-        assert_eq!(ready.request_bytes(), request_bytes as u64);
-        assert_eq!(ready.output_tokens(), 8);
-        assert!(!worker.grant_attempted() && worker.dispatch_fact().is_none());
-        let mut stopped = worker.finish().unwrap();
-        assert_eq!(stopped.exit_status().unwrap().code(), Some(0));
-        assert!(stopped.was_started() && stopped.readiness().is_some());
+            .launch(Instant::now() + Duration::from_secs(5));
+        if let Some(observer) = observer {
+            observer.await.unwrap();
+        }
+        let mut stopped = if inherited {
+            let (error, owner) = launched.unwrap_err().into_parts();
+            assert_eq!(owner.hold().call_id, id);
+            assert!(owner.readiness().is_none() && !owner.grant_attempted());
+            println!("original managed {mode} startup refused: {error}");
+            owner.finish().unwrap()
+        } else {
+            let mut worker = launched.unwrap();
+            let ready = worker.receive_ready().unwrap();
+            assert_eq!(ready.request_bytes(), request_bytes as u64);
+            assert_eq!(ready.output_tokens(), 8);
+            assert!(!worker.grant_attempted() && worker.dispatch_fact().is_none());
+            worker.finish().unwrap()
+        };
+        assert_eq!(
+            stopped.exit_status().unwrap().code(),
+            Some(if inherited { 1 } else { 0 })
+        );
+        assert!(stopped.was_started());
+        assert_eq!(stopped.readiness().is_some(), !inherited);
         let fact = stopped.resolve().await.unwrap();
         assert!(matches!(fact.event, HostCallEvent::Unused { .. }));
         drop(stopped);
@@ -117,10 +151,10 @@ async fn preparation(mode: &str) {
     } else {
         let gateway = std::net::TcpListener::bind(("127.0.0.1", 0)).unwrap();
         let config = native_config(&fixture, gateway.local_addr().unwrap().port(), 5000);
-        let sources = if mode == "legacy-control-guest" {
+        let sources = if mode.ends_with("-guest") {
             config.prepare_sources().unwrap()
         } else {
-            assert_eq!(mode, "legacy-control-broker");
+            assert!(mode.ends_with("-broker"));
             config.prepare_broker_sources().unwrap()
         };
         let prepared = turn
@@ -128,11 +162,10 @@ async fn preparation(mode: &str) {
             .unwrap()
             .prepare_guest_worker(sources)
             .unwrap();
-        let worker = if mode == "legacy-control-guest" {
+        let launched = if mode.ends_with("-guest") {
             prepared
                 .launch(Instant::now() + Duration::from_secs(5))
                 .await
-                .unwrap()
         } else {
             let policy = HostGuestCallPolicy::new(
                 &relative(&root, &fixture.join("provider.json")),
@@ -148,19 +181,45 @@ async fn preparation(mode: &str) {
                     Instant::now() + Duration::from_secs(5),
                 )
                 .await
-                .unwrap()
         };
-        assert_eq!(worker.receive_ready().unwrap().scope_id(), scope);
-        assert!(!worker.execution_grant_attempted() && !worker.execution_grant_published());
-        let stopped = worker.finish().unwrap();
-        assert_eq!(stopped.exit_status().unwrap().code(), Some(0));
-        assert!(stopped.readiness().is_some());
+        if let Some(observer) = observer {
+            observer.await.unwrap();
+        }
+        let stopped = if inherited {
+            let (error, owner) = launched.unwrap_err().into_parts();
+            assert_eq!(owner.turn().scope().scope_id, scope);
+            assert!(!owner.execution_grant_attempted() && !owner.execution_grant_published());
+            println!("original managed {mode} startup refused: {error}");
+            owner.finish().unwrap()
+        } else {
+            let worker = launched.unwrap();
+            assert_eq!(worker.receive_ready().unwrap().scope_id(), scope);
+            assert!(!worker.execution_grant_attempted() && !worker.execution_grant_published());
+            if cancelled {
+                worker.cancel_guest();
+                worker.cancel_guest(); // Original cancellation is idempotent.
+                observe_original_source_exit(&root, Instant::now() + Duration::from_secs(3));
+            }
+            worker.finish().unwrap()
+        };
+        assert_eq!(
+            stopped.exit_status().unwrap().code(),
+            Some(if inherited { 1 } else { 0 })
+        );
+        assert_eq!(stopped.readiness().is_some(), !inherited);
         assert!(stopped.broker_call().is_none() && stopped.execution_observation().is_none());
         assert_eq!(stopped.into_turn().scope().scope_id, scope);
         gateway.set_nonblocking(true).unwrap();
         assert_eq!(
             gateway.accept().unwrap_err().kind(),
             std::io::ErrorKind::WouldBlock
+        );
+    }
+    if let Some((file, flags)) = canary {
+        rustix::io::fcntl_setfd(&file, flags).unwrap();
+        assert_eq!(
+            std::fs::read(fixture.join("inherited-canary")).unwrap(),
+            b"owned native descriptor canary\n"
         );
     }
     provider.set_nonblocking(true).unwrap();
@@ -177,6 +236,40 @@ async fn preparation(mode: &str) {
         .unwrap()
         .is_none());
     assert!(stub.events().is_empty());
+}
+
+#[tokio::test]
+#[ignore = "actual fixed managed inherited-FD refusals and original guest cancellation; selected calibrated native profile/artifacts required"]
+async fn bound_legacy_native_inheritance_and_cancellation() {
+    let modes = [
+        ("legacy-inherit-fixture", ClockChild::Fixture),
+        ("legacy-inherit-guest", ClockChild::Preparation),
+        ("legacy-inherit-broker", ClockChild::Broker),
+        ("legacy-cancel-guest", ClockChild::Preparation),
+        ("legacy-cancel-broker", ClockChild::Broker),
+    ];
+    match std::env::var("REASONBRAID_SOURCE_CLOCK_CHILD") {
+        Ok(mode) if modes.iter().any(|(name, _)| *name == mode) => {
+            preparation(
+                &mode,
+                mode.starts_with("legacy-inherit-"),
+                mode.starts_with("legacy-cancel-"),
+            )
+            .await;
+            println!("original managed {mode}: exact failed/running child consumed, original turn/full Root retained, no grant/Call/VM/provider/terminal");
+        }
+        Err(_) => {
+            for (mode, child) in modes {
+                native_clock_arm(
+                    "legacy::bound_legacy_native_inheritance_and_cancellation",
+                    mode,
+                    false,
+                    child,
+                );
+            }
+        }
+        Ok(_) => panic!("fixed original legacy fault arm required"),
+    }
 }
 
 #[tokio::test]

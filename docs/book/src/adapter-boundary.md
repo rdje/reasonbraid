@@ -5034,12 +5034,36 @@ Their measured shared-reader hazard and the original raw peer-exit
 behavior must be measured before selecting a compatible safety repair; managed
 pipe migration does not close the whole legacy parent or qualify raw use.
 
-Managed routing and clock repair have focused checks; selected native
-unexpected-rights/inheritance/cancellation qualification6.3 and raw safety6.4
+Selected native managed fault checks now pass on the calibrated macOS profile.
+Each original fixed main observes exactly two noninheritable FIFO ends; an
+ordinary exec with descriptor sweeping disabled and no `pass_fds` sees neither
+end. A real rights send through the physically held but retired bootstrap
+socket refuses. A separate native private-creator test sends SCM_RIGHTS to an
+actual data-pipe writer and gets `ENOTSOCK`, no bytes, with original pins/flags
+unchanged. This separates original managed observations from kernel mechanism
+proof; neither turns data labels into an authority or cleanup receipt.
+
+An inherited canary reaches only Node and its exact unreaped direct child.
+All three original managed launches then refuse before Ready, retain their
+failed owner and consume exact direct-child cleanup. The fixture's original
+stopped resolver records Unused; parent charge stays full. Two further arms
+cancel prepared guest/broker workers twice, observe original child exit before
+finish, consume exact waits and return the same turn without a Call, VM/provider
+grant, observation, terminal event or refund. The test-only startup delay uses
+the same original PID; the diagnostic found and removed an extra inheriting
+shell `sleep` child while preserving the strict canary assertion.
+
+```bash
+python3 -B scripts/project_env.py cargo test -p reasonbraid-node --test worker_delivery -- \
+  --exact guest_native::legacy::bound_legacy_native_inheritance_and_cancellation --ignored --nocapture
+```
+
+Managed routing/clock and selected native faults have focused checks. Raw safety
+measurement6.4.1, compatible repair/decision6.4.2 and raw qualification6.4.3
 remain before whole-legacy closure. No opt-in, Linux/full-suite, hard/tree or
 known outer-result qualification follows. Details:
 `docs/decisions/2026-10-28_managed-legacy-control-and-raw-compatibility-boundaries.md`;
-evidence: `docs/tasks/PEER-COLLAB.md`, R0925–R0927.
+evidence: `docs/tasks/PEER-COLLAB.md`, R0925–R0928.
 
 ### Remaining original native qualification
 
@@ -5051,7 +5075,7 @@ or outer-result obligation. The table uses task suffixes under
 | Requirement | Evidence already available | Remaining owner and scope |
 | --- | --- | --- |
 | Original startup and queued grants keep their cuts | Actual source/provider clock R0898, guest/VM clock R0909 and managed legacy fixture clock R0927; positive and late controls, original root retained | Focused pass on selected macOS profile; other hosts/full verification remain separate |
-| Source-family exec, startup rights, active control and reply | Actual inheritance refusals/valid source exchange plus local malformed/full-table ownership controls, R0900–R0907 | Managed legacy routing/clock repaired by R0927; selected managed fault qualification6.3 and retained raw-reader safety6.4 remain P1 before whole-legacy closure |
+| Source-family exec, startup rights, active control and reply | Actual inheritance refusals/valid source exchange plus local malformed/full-table ownership controls, R0900–R0907 | Managed legacy routing/clock repaired by R0927; selected managed faults R0928 pass on the calibrated profile; retained raw-reader safety6.4 remains P1 before whole-legacy closure |
 | Original successful VM/Call/source/TLS and completion after source exit | R0897/R0905 original exchange, R0908 exited-source collection; exact source facts/direct waits/FIFO/body/observations | General outer known/unknown proof remains `.4.3.4.3.5.3.2`; console or lifecycle data does not choose an outer outcome |
 | Pre-grant stop and early VM cancellation | R0896 original pre-grant EOF; source-clock cancellation records Unused; R0909 cancels an actual early VM and observes it gone | Distinct from actual outstanding-POST cancellation below |
 | Coupled active VM/source cancellation after actual POST | R0911 original held-POST cancellation; R0915 extends original pending/interrupted cleanup with the same source wait/release and unknown/full-root behavior | Focused supported-profile proof; fresh-authority/source/cap work remains `.4.4.5.6.1–.3` |
@@ -5059,10 +5083,10 @@ or outer-result obligation. The table uses task suffixes under
 | Fresh authority, protected input and configured request ceilings | R0916/R0917 fresh grants; R0918/R0919 work/preparation; R0920 queued provider input refusal; R0921 runtime-profile repair/queued guest refusal; R0922/R0923 caps/model/endpoint; R0924 actual one-call exhaustion, calibrated positives/full root | Scoped source-family native5 complete; actual central/PG and broader verification remain separate |
 | Actual central/PG, killed-process/restart, broad caps, relocation and rollback | Scoped fixture/stub and journal-reopen evidence; monitored direct-process capability/refusal contracts | Later batch `.3.3.4.6–.10`, first-failure review `.3.3.4.3`, full local/API `.3.38.3` and remote `.3.38.4`; no broad pass is implied |
 
-The next lane qualifies selected native managed pipe faults after the atomic
-Node routing/clock repair. The known raw compatibility hazard retains P1
-owner6.4. Source-family completion supplies no remaining managed fault proof
-and does not qualify retained raw readers.
+The next lane measures actual public raw Node/native behavior before choosing
+a compatible safety repair. The known raw compatibility hazard retains P1
+owner6.4. Source-family and managed completion do not qualify retained raw
+readers or other supported hosts.
 
 The known legacy repair `.4.4.6` and original outer proof precede trusted adapter
 opt-in. The existing broad parent

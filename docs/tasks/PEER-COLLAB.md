@@ -24446,13 +24446,44 @@ silently promoted.
                         Evidence target/native_legacy_clock_routing_2026-10-28/
                         native-baseline-2/. P1 clock is reproduced, not speculative.
                   - ID: `PEER-COLLAB.4.3.2.2.2.4.4.6.3`
-                    Status: `pending`
+                    Status: `done`
                     Goal: selected original managed legacy positive, unexpected
                       rights/inheritance, cancellation and direct-finish proof
                       after migration; reconcile actual scopes before opt-in.
                     Acceptance: no hidden imported/inherited data-control handles,
                       original owners/facts/holds preserved; Linux/full CI stays
                       with its separate owners and is not inferred from macOS.
+                    Activation: clean45657ca6/R0927; R0928 owns selected actual
+                      managed factory/retired-bootstrap/normal-exec observations,
+                      original ambient-FD startup refusals and guest cancellation.
+                      Read original typed pipe/bootstrap, fixed mains/readers/
+                      joins, exact launch/failed-builder and current native map.
+                      Extend unchanged-flow observer only after actual factory:
+                      inspect exact held FIFO/noninherit ends, ordinary exec with
+                      close_fds=False and no pass_fds, actual rights send through
+                      retired socket0 refused. No concurrent/global FD census.
+                      Original inherited canary arms use exact held child/start
+                      wrapper, returned failed owner/direct wait/full Root; guest
+                      cancel arms finish original turn with no grant/VM/provider.
+                      Native kernel pipe sendmsg refusal is separate mechanism
+                      proof. No caller FD/receipt, broad suite or raw safety pass.
+                    In-flight findings: native-1 compile-only accessor mismatch
+                      corrected to original worker.turn().scope(). Native-2 factory
+                      observer passes all3: FIFO2/noninherit2/exec survivors0,
+                      retired bootstrap rights refused, application socket bytes0,
+                      actual Ready/EOF/exit0; no observer errors. Inherited fixture
+                      observer sees two extra-parent holders instead of one during
+                      pre-exec delay; do not relax assertion or infer an origin.
+                      holder-diagnostic-1 captures known canary holders' actual
+                      PID/PPID/comm before deciding repair. Evidence retained at
+                      target/native_legacy_faults_2026-10-28/; no production defect
+                      classification from the unconsumed diagnostic yet.
+                    Diagnostic consumed: holder-diagnostic-1 rc=101 actual
+                      holder PID/PPID/comm shows Node→original shell→sleep, the
+                      test wrapper's own inheriting delay child. Preserve one-child
+                      assertion; replace only inherited-arm scheduling with same
+                      original PID Python sleep→exec unchanged fixed main, no
+                      extra process. Not a managed production leak classification.
                   - ID: `PEER-COLLAB.4.3.2.2.2.4.4.6.4`
                     Status: `pending`
                     Priority: P1 after managed route/proof6.2–6.3 and before
@@ -24483,6 +24514,42 @@ silently promoted.
                       If an irreducible API decision needs director authority,
                       present the concrete review after independent managed work;
                       keep this P1 open rather than silently waiving the hazard.
+                    - ID: `PEER-COLLAB.4.3.2.2.2.4.4.6.4.1`
+                      Status: `pending`
+                      Goal: measure original public raw Node readiness/native
+                        descriptor import and ordinary exec, plus compatible
+                        Python byte-read primitives before selecting a repair.
+                        Calibrate known-canary observers; distinguish raw peer
+                        full exit/half-close and original returned cleanup owner.
+                      Acceptance: actual original raw FD/frame/ready API with
+                        original pending/call/turn, no Dispatch/provider, exact
+                        test-owned child consumed/full Root. No inference from
+                        Python to Rust. Inspect only exact known-file custody in
+                        live Node, no concurrent global FD census/unsafe drain.
+                        Isolate any unknown imported FD leak in an exact test
+                        process; process exit is not a production cleanup receipt.
+                        Preserve all actual first causes and current contracts;
+                        choose concrete compatible repair/decision for4.2.
+                    - ID: `PEER-COLLAB.4.3.2.2.2.4.4.6.4.2`
+                      Status: `pending`
+                      Goal: implement bounded compatible raw safety repair from
+                        4.1 or prepare concrete supported-host refusal/retirement
+                        decision if compatibility cannot be made safe. No silent
+                        wire drift, copied receipt or trusted-peer exception.
+                      Acceptance: original positive/refusal/owned cleanup, explicit
+                        compatibility/book contract and small affected checks.
+                        Required director decision, if any, must be concrete with
+                        independent managed work already committed; no inferred
+                        approval/waiver or premature whole-legacy closure.
+                    - ID: `PEER-COLLAB.4.3.2.2.2.4.4.6.4.3`
+                      Status: `pending`
+                      Goal: qualify selected original raw positive/unexpected
+                        rights/exec/peer-exit cleanup after4.2 and reconcile all
+                        legacy scopes before original outer proof/opt-in.
+                      Acceptance: original raw APIs/mains where retained, exact
+                        caller/child/turn custody and first causes/full holds;
+                        explicit supported-host/retirement limits. Linux/full CI
+                        remains separately owned; no global descriptor sweep.
 
 
             - ID: `PEER-COLLAB.4.3.2.2.2.5`
@@ -25412,7 +25479,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.6.3` | `pending` | Qualify original managed unexpected rights/inheritance/cancellation after R0927 routing and clock repair |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.6.4.1` | `pending` | Measure actual public raw Node/native rights/exec and compatible byte primitives before choosing raw safety repair |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -28948,3 +29015,73 @@ silently promoted.
   LIVE_STATUS/README objective and commands unchanged. Derive/build book and
   consume normal hooks before commit; clear brief/verify clean before next leaf.
   No submodule/other-repo writes, full audit, push or new public authority API.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.4.6.3
+
+- Change record: 2026-10-28 | REASONBRAID-REPAIR-0928 | Qualify selected original managed pipe startup, exec refusal and cancellation
+- Behavior: Actual all3 managed mains adopt exact original FIFO2/noninherit2;
+  ordinary exec with close_fds=False/no pass_fds has zero pipe survivors, and
+  actual rights sends through retired socket0 refuse. Original inherited-canary
+  launches refuse before preparation/Ready; original failed owners/direct waits
+  are consumed. Guest/preparation and standalone broker explicit cancellation
+  joins cleanup through original child exit and exact finish/full parent.
+- Limits: Selected macOS calibrated profile/artifacts, synthetic preparation CA,
+  no VM/provider grant. Pipe sendmsg NOTSOCK is separate native mechanism proof,
+  not original Node authority. No arbitrary hostile-host-code/import-graph/tree
+  guarantee or malformed-every-main matrix; fixed startup factory adversarial
+  ownership controls remain earlier scoped evidence. Raw safety6.4 stays P1;
+  no whole-legacy closure, outer known result, opt-in, Linux/full CI/API/remote.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — R0927 atomically selects managed mains/private pipes
+  and repairs original queued clock. Read original bootstrap/typed ends/fixed
+  mains/readers/joins/launch custody, roadmap11/14/17.4 and book. Remaining6.3
+  requires actual managed factory/exec/retired-rights, ambient FD startup refusal
+  and explicit cancellation, not inference from earlier source-only tests.
+- [x] **ROOT CAUSE** — legacy mapping/clock pass alone cannot establish original
+  current factory/no exec inheritance or cancellation. Native-2 exposes a test
+  observer assumption: shell sleep delay adds a second non-parent canary holder.
+  holder-diagnostic-1 rc=101 actual known-file PID/PPID/comm proves Node→original
+  shell→sleep, not a managed production leak. Retain one-direct-child assertion;
+  inherited-arm delay must stay in exact original PID before fixed-main exec.
+- [x] **FIX** — extend test-only observer after unchanged original factory with
+  exact FIFO/noninherit checks, consumed ordinary exec (no closing sweep/pass_fds)
+  and native rights-send refusal on physically held retired socket0. It returns
+  original control unchanged and retains observer errors without replacing flow
+  results/cleanup. Add original3 inherited-canary/refused-start arms plus2 guest
+  cancel arms, actual returned owner/turn/fact/direct waits and full holds. Exact
+  canary observer uses known-file custody, not concurrent/global FD inventory;
+  delay uses same PID Python sleep→exec, no extra delay child. Separate private
+  Node pipe creator test sends actual SCM_RIGHTS to real writer and gets NOTSOCK,
+  no bytes, with original descriptor pins/noninherit state/read custody retained.
+- [x] **ADDRESSED** — cargo test -p reasonbraid-node --test worker_delivery --
+  --exact guest_native::legacy::bound_guest_native_managed_control_readers
+  --ignored --nocapture rc=0/native-2: test result: ok. 1 passed, parent6.47s,
+  fixture0.48/guest3.00/broker2.87. Each original FIFO2/noninherit2/factory1,
+  exec survivors0/retired rights refused/observer errors0, actual pipe data
+  408/343/773B/socket data0/pipe EOF1/main0. Original Ready/full parent/exact waits
+  and fixture Unused1 remain distinct from diagnostic fields/authority receipts.
+  Commands/actual receipts/full logs: target/native_legacy_faults_2026-10-28/.
+- [x] **NO REGRESSION** — same cargo target --exact guest_native::legacy::
+  bound_legacy_native_inheritance_and_cancellation --ignored --nocapture rc=0/
+  native-3: test result: ok. 1 passed, parent9.61s. Exact known canary reaches only
+  original parent+one unreaped direct child; fixture/guest/broker startup EOF
+  refusals2.18/2.20/2.22s, exit1/no Ready/grant, original owners consumed; fixture
+  original stopped Unused1. Guest/broker cancel1.47/1.45s Ready then idempotent
+  cancel, original child Z before finish, exit0/turn retained/no Call/observation,
+  no gateway/provider connections/Call/observation/pending events/terminal/refund,
+  full parent.
+  cargo test -p reasonbraid-node --lib
+  control_pipe_actual_sendmsg_cannot_publish_rights_or_mutate_original_ends --
+  --nocapture rc=0/native-3: 1 passed0.00s; actual NOTSOCK/no bytes/pins/flags pass.
+  Native-1 rc=101 compile accessor corrected to worker.turn().scope(); native-2
+  first collection passes then inherited observer fails; diagnostic/root repair
+  above, no discarded failure. cargo fmt --all rc=0, git diff --check rc=0.
+  No broad suite, duplicated unchanged factory bank or whole CI between slices.
+- [x] **LOCKSTEP** — close selected managed6.3 only, whole legacy6 active at raw
+  measurement6.4.1, compatible repair/decision4.2 and raw qualification4.3.
+  Current book/canonical map distinguish original managed factory/exec/refusals,
+  native mechanism and raw known hazard. Task/index/MEMORY aligned; macro status/
+  README objective/commands unchanged. Derive/book build and normal hooks consumed
+  before commit; clear brief/verify clean before next leaf. No source/other-repo
+  policy/submodule write, broad qualification, push or public authority API change.

@@ -52,9 +52,13 @@ fn ambient_canary(fixture: &Fixture) -> (std::fs::File, rustix::io::FdFlags) {
 }
 
 fn observe_inherited_canary(fixture: &Fixture) {
+    observe_inherited_canary_path(&fixture.join("inherited-canary"));
+}
+
+fn observe_inherited_canary_path(path: &Path) {
     let observed = std::process::Command::new("lsof")
         .args(["-n", "-P", "-t", "--"])
-        .arg(fixture.join("inherited-canary"))
+        .arg(path)
         .output()
         .unwrap();
     assert!(observed.status.success(), "owned-file observer must run");
@@ -71,6 +75,22 @@ fn observe_inherited_canary(fixture: &Fixture) {
         .iter()
         .filter(|pid| **pid != std::process::id())
         .collect();
+    if children.len() != 1 {
+        let ids = holders
+            .iter()
+            .map(u32::to_string)
+            .collect::<Vec<_>>()
+            .join(",");
+        let diagnostic = std::process::Command::new("ps")
+            .args(["-o", "pid=,ppid=,comm=", "-p", &ids])
+            .output()
+            .unwrap();
+        assert!(diagnostic.status.success());
+        println!(
+            "actual known canary holder identities: {}",
+            String::from_utf8(diagnostic.stdout).unwrap()
+        );
+    }
     assert_eq!(
         children.len(),
         1,
@@ -537,7 +557,9 @@ fn native_clock_arm(name: &str, mode: &str, delayed: bool, child: ClockChild) {
         ClockChild::Preparation => "harness_managed_guest_worker.py",
         ClockChild::Broker => "harness_managed_guest_broker_worker.py",
     };
-    let delay = if delayed {
+    let delay = if mode.starts_with("legacy-inherit-") {
+        "" // The fixed fault driver delays in the same original PID below.
+    } else if delayed {
         match child {
             ClockChild::Source | ClockChild::Fixture => "sleep 0.75\n",
             ClockChild::Guest | ClockChild::Preparation | ClockChild::Broker => "sleep 2\n",
@@ -557,7 +579,16 @@ fn native_clock_arm(name: &str, mode: &str, delayed: bool, child: ClockChild) {
     let wrapper = Fixture::create("native-clock", mode).unwrap();
     let pid_file = wrapper.join("source.pid");
     let interpreter = wrapper.join("python3");
-    let fault_driver = if mode == "pending-fault" {
+    let fault_driver = if mode.starts_with("legacy-inherit-") {
+        // A shell `sleep` forks an extra inheriting child. Delay in the exact
+        // held PID and exec the unchanged fixed main, keeping custody singular.
+        let code = "import os,sys,time;time.sleep(2);os.execv(sys.executable,[sys.executable,*sys.argv[1:]])";
+        format!(
+            "exec {} -I -B -S -c {} \"$@\"\n",
+            quote(python.trim()),
+            quote(code)
+        )
+    } else if mode == "pending-fault" {
         format!(
             "exec {} -I -B -S \"$task_root\"/scripts/tests/guest_pending_fault.py {} \"$@\"\n",
             quote(python.trim()),

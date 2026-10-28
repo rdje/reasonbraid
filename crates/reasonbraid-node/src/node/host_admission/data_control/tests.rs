@@ -277,3 +277,44 @@ fn control_pipe_failed_builder_retains_its_original_moved_bootstrap_endpoint() {
     control.cancel().unwrap();
     control.reader.check().unwrap();
 }
+
+#[test]
+fn control_pipe_actual_sendmsg_cannot_publish_rights_or_mutate_original_ends() {
+    use rustix::net::{sendmsg, SendAncillaryBuffer, SendAncillaryMessage, SendFlags};
+    use std::io::IoSlice;
+    use std::mem::MaybeUninit;
+
+    // Actual private creator/kernel mechanism only, not an original Node/root
+    // receipt. A directional data pipe has no ancillary-rights receive path.
+    let mut control = NodePipeControl::create().unwrap();
+    let original = fstat(&control.reader.fd).unwrap();
+    {
+        let writer = control.writer.get_mut().unwrap().as_ref().unwrap();
+        let rights = [control.reader.fd.as_fd()];
+        let mut space = [MaybeUninit::uninit(); rustix::cmsg_space!(ScmRights(1))];
+        let mut ancillary = SendAncillaryBuffer::new(&mut space);
+        assert!(ancillary.push(SendAncillaryMessage::ScmRights(&rights)));
+        assert_eq!(
+            sendmsg(
+                &writer.fd,
+                &[IoSlice::new(b"x")],
+                &mut ancillary,
+                SendFlags::empty()
+            ),
+            Err(rustix::io::Errno::NOTSOCK)
+        );
+        writer.check().unwrap();
+    }
+    control.reader.check().unwrap();
+    let held = fstat(&control.reader.fd).unwrap();
+    assert_eq!(
+        (held.st_dev, held.st_ino),
+        (original.st_dev, original.st_ino)
+    );
+    assert_eq!(
+        rustix::io::read(&control.reader.fd, &mut [0; 1]),
+        Err(rustix::io::Errno::AGAIN)
+    );
+    control.cancel().unwrap();
+    control.reader.check().unwrap();
+}

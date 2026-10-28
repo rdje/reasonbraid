@@ -15,6 +15,8 @@ mod authority;
 mod custody;
 #[path = "guest_native/legacy.rs"]
 mod legacy;
+#[path = "guest_native/outer.rs"]
+mod outer;
 #[path = "guest_native/policy.rs"]
 mod policy;
 #[path = "guest_native/raw_compatibility.rs"]
@@ -955,6 +957,7 @@ async fn native_exchange(clock: Option<&str>) {
     .await;
     let scope = turn.scope().scope_id.clone();
     let attempt = turn.scope().attempt_id.clone();
+    let outer_late = outer::mode(clock);
     let pending_fault = clock == Some("pending-fault");
     let post_cancel = matches!(clock, Some("post-cancel" | "pending-fault"));
     let provider_authority = matches!(
@@ -1226,7 +1229,7 @@ async fn native_exchange(clock: Option<&str>) {
     let authority_vms = if input_custody {
         input_vms
     } else {
-        (provider_authority || work_custody || queued_custody)
+        (provider_authority || work_custody || queued_custody || outer_late.is_some())
             .then(|| guest_vm_children(original_clock_child_pid(&root)))
     };
     let queued_pause = queued_custody.then(|| {
@@ -1670,6 +1673,11 @@ async fn native_exchange(clock: Option<&str>) {
             assert!(observed.stdout.is_empty() && observed.stderr.is_empty());
         }
     }
+    let pending_outer = if let Some(late) = outer_late {
+        Some(outer::Pending::prepare(active, late, &node, &local, &reservation).await)
+    } else {
+        None
+    };
     let finished = tls.finish();
     assert_eq!(finished["phase"], "stopped");
     let state = &finished["state"];
@@ -1709,5 +1717,10 @@ async fn native_exchange(clock: Option<&str>) {
         .unwrap()
         .is_none());
     assert!(stub.events().is_empty());
+    if let Some(pending) = pending_outer {
+        assert!(outer::host_goal(state, &request_digest));
+        pending.resolve(&node, &local).await;
+        return;
+    }
     println!("original Node/VM/Call/eight-right source/TLS/body/FIFO/observations/direct waits/source fact consumed; synthetic only, outer charge retained");
 }

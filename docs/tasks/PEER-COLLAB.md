@@ -22261,13 +22261,61 @@ silently promoted.
                             CI/fresh API38.3/remote38.4 remain owned, no opt-in.
                           Completion: REASONBRAID-REPAIR-0876; exact commit via Git.
                         - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.3.2`
-                          Status: `pending`
+                          Status: `active`
                           Priority: P1 before trusted source opt-in, after actual
                             guest execution/reply4.3.4.4 supplies host observations.
                           Goal: qualify original per-call facts and outer root
                             uncertainty/known proof after actual source/VM cleanup,
                             preserve first evidence/time/private clock/local root;
                             no console outcome, copied receipt or snapshot ctor.
+                          Split/activation: clean036a399b/R0936 completes selected
+                            native4.4. Qualify known/late-known first, then actual
+                            unresolved-call refusal separately; no broad matrix.
+                          - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.3.2.1`
+                            Status: `done`
+                            Goal: actual original VM/source/TLS/Call completion,
+                              cleanup and independent trusted-host fixture-goal
+                              check precede known or late-known outer resolution.
+                            Acceptance: same original active/uncertain owner,
+                              canonical actual inner Completed, original elapsed
+                              includes cleanup/unknown wait, first evidence/time
+                              preserved, durable terminal/event before once-only
+                              local settlement. No console/lifecycle outcome or
+                              synthetic journal usage insert, no generic task-goal
+                              verifier or real model proof.
+                            Activation: R0937; reuse original native exchange and
+                              independent owned TLS observer. Assigned synthetic
+                              host goal: exact original canonical POST accepted
+                              once under valid TLS/credential/body policy. This
+                              known outcome is the trusted host's bounded fixture
+                              observation, not a VM-output interpretation. Compare
+                              direct known and recorded-unknown then late proof;
+                              record unknown before consuming independent TLS
+                              observation, retain full hold/no terminal until then.
+                              Read original uncertainty/finisher/source record,
+                              Native ownership, contracts/map/book and budgets.
+                            Progress: native-1 rc=0, actual direct/late-known
+                              arms and wrong-body/unconsumed/unauthorized sink
+                              falsifiers pass. A post-finish stored/local equality
+                              alone cannot establish ordering. Add one late-arm
+                              canonical terminal-link insertion fault on this
+                              same native owner; require no terminal/event/local
+                              release, unchanged first uncertainty evidence/time,
+                              then exact original frozen retry and once settlement.
+                            Hook-1 rc=1: STORAGE-LOCALITY's blanket subsecond
+                              pattern catches duration rounding at outer.rs:58.
+                              Scanner has no path-use analysis; documented exact
+                              duration exceptions already cover production finish.
+                              Add equally narrow path/reason for this actual elapsed
+                              assertion, no filename/temporary path or gate logic
+                              change. Focus locality check before normal retry;
+                              native inputs/behavior unchanged, no rerun needed.
+                          - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.3.2.2`
+                            Status: `pending`
+                            Goal: actual held-POST cancellation leaves original
+                              inner Unknown after source/VM cleanup; known outer
+                              intent refuses with same owner/first evidence/full
+                              hold, no synthetic inner completion or terminal.
                   - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4`
                     Status: `in progress`
                     Goal: original guest execution grant/broker response and
@@ -25775,7 +25823,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.3.2` | `pending` | Qualify original per-call facts and outer known/unknown proof after actual source/VM cleanup; selected source/legacy/raw native scopes complete |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.3.2.2` | `pending` | Actual unknown inner call after source/VM cleanup must block known outer settlement and retain first evidence/full root |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -30012,3 +30060,65 @@ silently promoted.
   no SDK/wire/schema/README/macro or policy change. Derive/build book and normal
   per-leaf commit, clear brief/clean before original outer P1. No push/submodule/
   other-repo write. Daily cleanup next due2026-10-29T16:53:22Z.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.3.2.1
+
+- Change record: 2026-10-28 | REASONBRAID-REPAIR-0937 | Qualify native known and late-known original outer fixture-goal resolution
+- Behavior: Selected actual Node/VM/source/Call/TLS exchange records original
+  Completed1/1/1, consumes exact source/guest and observed actual QEMU before outer
+  known preparation. Trusted host independently verifies its assigned synthetic
+  goal: exactly one original canonical POST accepted by the owned TLS sink with
+  correct body/credentials/TLS. Direct known and recorded-unknown then late proof
+  use the original owners/clock; one durable terminal/event, once local settlement.
+- Limits: Selected calibrated macOS/native assets/installed runtime, synthetic
+  owned TLS fixture goal only. No real provider/model or generic agent-goal
+  verifier, guest/console/lifecycle outcome authority, snapshot/receipt constructor
+  or synthetic late journal usage insertion. Actual unknown-inner refusal remains
+  sibling3.2.2; central/restart/broad/full local/API/remote and opt-in remain pending.
+  Terminal-link refusal is a labeled SQLite trigger injection, not native disk EIO.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — Original finisher/uncertainty controls used synthetic
+  inner proofs; native source5 supplied actual inner completion and physical
+  cleanup but intentionally retained outer charge. This leaf composes those actual
+  owners with an independent trusted host fixture-goal observation, without
+  treating inner call completion or clean guest exit as the outer outcome.
+- [x] **ROOT CAUSE** — Read original canonical terminal/measured::totals with rg:
+  unresolved Dispatch/OutcomeUnknown produce calls=None and known finish refuses;
+  actual Completed may settle only after separate trusted outer outcome. The
+  native-1 focused control rc=0 proves direct/late positive and goal falsifiers;
+  stored/local equality after success alone cannot falsify early local release.
+  Add one terminal-link failure before commit on the same late native owner.
+- [x] **FIX** — Test-only outer module reuses original native exchange/fixed mains,
+  original source fact recorder, source/guest direct waits and actual QEMU census
+  before/after cleanup. Independent owned sink observation is consumed only after
+  unknown recording in late arm. No production path, API/wire, admission or clock
+  selector change. Existing unchanged native modes keep their original behavior.
+- [x] **ADDRESSED** — python3 -B scripts/project_env.py cargo test -p
+  reasonbraid-node --test worker_delivery guest_native::outer:: --
+  --include-ignored --nocapture --test-threads=1 rc=0/native-2 (two selected tests,
+  two actual native child arms),10.61s after50.81s compile. Direct known original
+  whole clock5s; late known6s includes actual1100ms unknown wait. Actual source
+  Completed1/1/1, one POST/canonical hash/valid TLS/credential policy, source/guest/
+  observed QEMU/TLS consumed. Late marker retains first evidence/time/history,
+  full parent/no terminal/event before trusted goal observation. Labeled terminal
+  link failure rolls back durable state/history/event/link, leaves original full
+  local hold and same first evidence/time; same frozen finisher then succeeds.
+- [x] **NO REGRESSION** — Same selected command rc=0 covers wrong expected body,
+  unconsumed sink and failed authorization falsifiers, immutable original call/
+  scope, original measured calls/input/output1/1/1 and whole clock, durable receipt
+  readback and exact duplicate finish: same event/payload/time/history length,
+  one queued event and no second local deduction. Native-1 prior positives rc=0,
+ 13.21s after42.70s compile. Full logs/actual native statuses retained under
+  target/native_outer_known_2026-10-28/. cargo fmt --all and git diff --check rc=0.
+  No broad suites, matrix, process-restart or full CI claim.
+- [x] **LOCKSTEP** — Close only known/late-known3.2.1; activate no next leaf until
+  clean commit. Actual unknown-inner refused settlement3.2.2 remains before parent
+  closure. Book/canonical current behavior distinguishes actual host fixture-goal
+  proof from synthetic earlier controls, lifecycle data and generic user-goal
+  validation. MEMORY/index/frontier align; derive/build book, normal commit and
+  empty/untracked brief/clean tree. No README/schema/SDK/macro/policy/opt-in change,
+  no push/submodule/other-repo write. Normal commit-1 rc=1 catches legitimate
+  elapsed Duration rounding via STORAGE-LOCALITY's blanket nanos pattern. Apply
+  its existing exact path/reason exception mechanism, matching production finish;
+  no filename/path generation, gate weakening or native behavior change. Cleanup next due2026-10-29T16:53:22Z.

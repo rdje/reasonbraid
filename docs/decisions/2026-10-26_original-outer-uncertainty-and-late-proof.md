@@ -69,3 +69,22 @@ producer/whole-turn integration, with other native prerequisites retained.
 
 Final pages84fbfd/book9c16a3/cached API212eca exit=0 sequentially.
 Cached reference is labelled historical; no fresh Rustdoc/full CI claim.
+
+R0937 adds selected supported-profile actual Node/VM/source/TLS qualification
+under PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.3.2.1. Original source facts are actual
+Completed1/1/1; source/guest/VM owners and the owned TLS fixture finish before
+known settlement. The assigned synthetic host goal is acceptance of exactly one
+original canonical POST at the independently observed owned TLS sink. It is not
+guest output, a model completion, lifecycle labels or a general task-goal verifier.
+
+Both direct known and recorded-unknown then late trusted proof pass. Unknown
+holds the full original root with no terminal/event; a real wait stays in the
+private original clock, and repeat recording preserves first evidence/time.
+An injected terminal-link storage fault on that same late native owner proves
+rollback retains the full root and first evidence/time; the same frozen finisher
+then commits one terminal/event and settles once. Wrong body, unconsumed sink and
+failed authorization falsify the test's independent goal check. Full commands,
+native receipts and labeled fault limits live once in R0937's owning record.
+Actual unknown-inner-call refusal remains sibling3.2.2; Linux/other runtimes,
+real providers/models, central/restart/broad/full/API/remote and opt-in remain
+separate. No late synthetic usage or snapshot constructor supplied these facts.

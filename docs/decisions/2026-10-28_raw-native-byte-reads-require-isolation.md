@@ -44,10 +44,10 @@ and uncertain wait/read custody retained. Internal process/lifecycle changes
 must be documented accurately; no data label becomes Node authority.
 
 Detailed protocol/custody review and coherent implementation owners are under
-4.2.1–4.2.4 before raw qualification4.3. The current implementation status is
-below; this direction alone supplies no qualification. Original managed pipes and native faults
-remain separately qualified by R0927–R0928. No qualified raw use or trusted
-opt-in follows while this P1 remains open.
+4.2.1–4.2.4 before raw qualification4.3. The current implementation and scoped
+qualification status is below; this direction alone supplies no qualification.
+Original managed pipes and native faults remain separately qualified by
+R0927–R0928. Trusted opt-in retains separate original outer and full gates.
 
 The Node diagnostic never adopts guessed numeric imports or drains a live global
 FD table. Each exact isolated test process exits after its own original sender
@@ -74,5 +74,8 @@ R0935 selects the borrowed attempt in shared Python preparation/watchers and
 old raw mains. Focused actual current-consumer rights/exec checks refuse without
 parent imports or survivors; exact bytes, original cuts and joined pending
 custody have focused controls. Old recv/read probes are now isolated test-only
-kernel baselines, with no current-reader association. Whole original raw/native4.3
-and outer/full qualification remain pending. No whole-legacy or opt-in claim follows.
+kernel baselines, with no current-reader association. R0936 completes selected
+supported-profile raw/native4.3 with the original API collection and all three
+actual old raw mains, positive EOF and preparation/active rights refusal. This
+closes raw6.4 and legacy6 within that scope; outer/full qualification, Linux/
+other runtimes and opt-in remain pending.

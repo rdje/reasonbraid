@@ -10,8 +10,9 @@ Owner: PEER-COLLAB.4.3.2.2.2.4.4.6.4.2.1; REASONBRAID-REPAIR-0930.
 Status: R0934 selects fixed isolation in the original raw Node controller;
 R0935 selects the R0932 attempt in shared Python preparation/watchers and all
 three old raw mains. Focused native Node and current Python consumer controls
-pass. Whole original raw/native4.3, outer and broader qualification remain
-pending before opt-in; implementation does not close P1 owner6.4.
+pass. R0936 completes selected supported-profile original raw/native4.3, closing
+P1 owner6.4 together with managed6.2–6.3. Outer and broader qualification remain
+pending before opt-in; this is not all-host or full-suite verification.
 
 ## Compatibility and scope
 
@@ -225,7 +226,7 @@ attempted read never replays. Standard Rust owned-FD drop is no native close or
 cleanup receipt; callers must retain the explicit errored owner through recovery.
 R0934's selected actual public raw API controls now pass byte-only live/half/
 full-peer-exit and rights refusal with zero Node imports/exec survivors. This is
-supported-profile receiver evidence; whole raw/native4.3 remains pending. The focused labeled wait-loss test consumes its exact helper
+supported-profile receiver evidence; R0936 reconciles raw/native4.3 below. The focused labeled wait-loss test consumes its exact helper
 first, then controls retained state; it does not claim native ECHILD.
 
 The Rust failure grammar requires every field and matches Python's ASCII-escaped
@@ -245,8 +246,8 @@ remains process-free and the worker FD transfers once with unchanged wire data.
 the same controller/call on pending failure. Readiness cannot replay. Native
 NotConnected failures remain visible through explicit recovery, separately from
 actual helper/sender consumption and unchanged full root holds. Standard Drop
-is not a cleanup or spending receipt. Overall original raw/native, outer and
-full gates remain required; the current Node pass is not opt-in.
+is not a cleanup or spending receipt. Original outer and full gates remain
+required; the current Node pass is not opt-in.
 
 ## Shared Python reader integration
 
@@ -270,6 +271,26 @@ No hard cleanup time or hostile-tree guarantee follows.
 Current four-consumer actual rights/exec checks show refusal without imports or
 exec survivors in the parent. Separate old recv/read probes are now explicitly
 isolated test-only kernel baselines, with no current production association.
-Original raw mains/call/turn qualification remains4.3; these focused consumers
+R0936 adds original raw mains/call/turn qualification under4.3; these consumers
 do not establish outer results, refunds, Linux/full CI or opt-in. Evidence and
 labeled fault limits live once in R0935's task record.
+
+## Selected native raw qualification
+
+R0936 reconsumes the original public Node byte/rights/exec/half/full-peer-exit
+collection against selected routing. It also runs all three unchanged old raw
+mains with actual native preparation inputs: Ready then parent EOF exits0;
+rights during preparation refuse before Ready; rights after Ready refuse without
+work. The test driver owns each exact direct main and uses isolated reply reads.
+Original public guest frame constructors retain original turn/preparation data;
+the standalone CLI probe is distinct from the managed launcher's origin path.
+Original Node holds stay full, without facts, terminal results or provider/guest
+gateway contact. Native NotConnected first causes remain visible and original
+explicit cleanup consumes remaining custody.
+
+Combined with R0931–R0935's bounded grammar, exact next-byte/cut, native
+current-consumer rights/exec and pending ownership controls, this closes selected
+raw6.4 and legacy6. Linux/other runtimes, broad verification and original outer
+known/unknown proof remain separate. No copied diagnostic, lifecycle exit or
+readiness label supplies a cleanup, spending or refund receipt. Evidence lives
+once under R0936 in docs/tasks/PEER-COLLAB.md.

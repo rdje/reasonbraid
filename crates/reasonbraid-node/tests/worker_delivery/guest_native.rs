@@ -17,6 +17,8 @@ mod custody;
 mod legacy;
 #[path = "guest_native/policy.rs"]
 mod policy;
+#[path = "guest_native/raw_compatibility.rs"]
+mod raw_compatibility;
 
 fn relative(root: &Path, path: &Path) -> String {
     path.strip_prefix(root)

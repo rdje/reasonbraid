@@ -23025,7 +23025,7 @@ silently promoted.
                       Check: focused fixed-main transport and strict Rust codec;
                         no broad CI or native Node/VM/provider qualification.
               - ID: `PEER-COLLAB.4.3.2.2.2.4.4`
-                Status: `active`
+                Status: `done`
                 Goal: later actual fixed guest-session startup/refusal/cancel/
                   cleanup and source/permission/action qualification before
                   completing trusted launcher or compiled adapter integration.
@@ -23044,11 +23044,12 @@ silently promoted.
                   opt-in, qualify actual startup/late grant-consumption delay,
                   original Node cut and provider boundary; fix if contract fails.
                   Dependency: actual broker execution/reply, no fake readiness.
-                  Current qualification: original source clock repaired/qualified
-                    R0898 and guest/VM clock R0909; source-family IPC/inheritance
-                    reconciled R0907. Remaining native faults are5.4–5.6, legacy
-                    socket hazard6 and original outer proof4.3.4.3.5.3.2. Historical
-                    raised-evidence scope remains in the source artifact below.
+                  Current qualification: original source/guest clocks and
+                    source-family IPC/inheritance pass in their selected scope;
+                    source-native5 closes R0924, managed/raw legacy6 R0936.
+                    Original outer proof4.3.4.3.5.3.2 remains P1 before opt-in,
+                    with separate central/broad/full local/API/remote owners.
+                    Historical raised-evidence scope remains in source artifact.
                   Plan/evidence boundary: docs/tasks/artifacts/signoff_review/source-clock-origin-qualification.md.
                 Type confirmation consumed: R0828 cargo check -p
                   reasonbraid-node --lib --locked9ba748 exit=0/full,14m30s cold
@@ -24315,16 +24316,17 @@ silently promoted.
                           legacy P1 managed-socket mapping6.1 is next after commit.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.4.4.6`
-                  Status: `active`
+                  Status: `done`
                   Priority: P1 after current source native4.4.5, before trusted
                     adapter opt-in and feature-complete verification. Repo-local
                     owner; surfaced/owned during R0907 boundary reconciliation.
                   Defect: R0901's actual shared preparation/parent socket readers
                     import hidden inheritable rights that survive normal exec.
                     R0905 repairs only the two fixed source families. The legacy
-                    fixture, guest-preparation and standalone broker mains still
-                    wrap socket0 and invoke those shared readers, so their known
-                    mechanism hazard remains reachable. This is not qualified by
+                    fixture, guest-preparation and standalone broker mains then
+                    wrapped socket0 and invoked those shared readers. R0927
+                    migrates managed launches; R0934–R0936 isolate/qualify retained
+                    raw routes in the selected supported scope. This was not qualified by
                     source-family completion or a fixed/trusted-peer label.
                   Reproduce: run test_harness_data_control_native.py's existing
                     preparation/unarmed/framed reader observer; it demonstrates
@@ -24485,12 +24487,14 @@ silently promoted.
                       original PID Python sleep→exec unchanged fixed main, no
                       extra process. Not a managed production leak classification.
                   - ID: `PEER-COLLAB.4.3.2.2.2.4.4.6.4`
-                    Status: `active`
+                    Status: `done`
                     Priority: P1 after managed route/proof6.2–6.3 and before
                       claiming whole legacy repair/qualified raw use or opt-in.
-                    Defect: preserved public raw FD/data API and old raw mains
-                      still reach socket byte readers whose native import/exec
-                      hazard R0901/R0925 measure. Compatibility is no safety proof.
+                    Historical defect: preserved public raw FD/data API and old
+                      raw mains reached socket byte readers with native import/
+                      exec hazard. R0934/R0935 isolate original Node/Python routes;
+                      R0936 closes supported-profile native qualification. Preserve
+                      R0901/R0925/R0929 evidence; compatibility alone was no proof.
                     Goal: resolve retained raw-reader hazard with original owned
                       byte isolation/safe successor or explicit supported-host
                       refusal/retirement after concrete compatibility review.
@@ -24792,7 +24796,7 @@ silently promoted.
                           original test; reader-final-3 current core6 rc=0. Evidence under
                           target/python_raw_reader_isolation_2026-10-28/.
                     - ID: `PEER-COLLAB.4.3.2.2.2.4.4.6.4.3`
-                      Status: `pending`
+                      Status: `done`
                       Goal: qualify selected original raw positive/unexpected
                         rights/exec/peer-exit cleanup after4.2 and reconcile all
                         legacy scopes before original outer proof/opt-in.
@@ -24802,6 +24806,26 @@ silently promoted.
                         byte-only half/full-peer-exit positives and exact borrowed
                         next-byte preservation, not just ancillary refusal. Linux/full CI
                         remains separately owned; no global descriptor sweep.
+                      Activation: clean2c8f6c5d/R0935; R0936 owns selected original
+                        raw API collection on final Python routing and actual
+                        standalone fixture/guest/broker raw CLI preparation/EOF,
+                        prepare-rights and active-rights refusal. Reuse public
+                        Node data constructors/actual original caller/turn and
+                        repository-local native preparation inputs. Exact fixed
+                        mains run unchanged, with retained actual direct child
+                        and safe isolated test-reader custody. No monkeypatched
+                        runtime/session/main, no provider or VM grant. Distinguish
+                        standalone CLI contract from managed Node launcher origin;
+                        data/readiness and test-driver status supply no authority.
+                        Read current map/book/raw contracts, public config/frame/
+                        original cleanup paths and roadmap11/14/17.4. Scope native
+                        API six cases plus coherent three-main positive/refusal
+                        collection; retain pending/first causes and original full
+                        root/no facts/terminal/contact. No full CI or matrix.
+                      Native-1 rc=101: compiler E0599 reports new test's
+                        broker_frame name; public method is
+                        broker_preparation_frame. No native case ran. Correct
+                        this test-only API call and rerun same selected collection.
 
 
             - ID: `PEER-COLLAB.4.3.2.2.2.5`
@@ -25751,7 +25775,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.6.4.3` | `pending` | Qualify repaired original raw APIs and all three old raw mains, caller/child/turn custody, full holds and cleanup causes |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.3.2` | `pending` | Qualify original per-call facts and outer known/unknown proof after actual source/VM cleanup; selected source/legacy/raw native scopes complete |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -29924,3 +29948,67 @@ silently promoted.
   schema, macro, opt-in or external policy change; no push/submodule/other-repo
   write. Derive/build book and normal per-leaf commit, clear brief and verify
   clean before next leaf. Daily cleanup next due2026-10-29T16:53:22Z.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.4.6.4.3
+
+- Change record: 2026-10-28 | REASONBRAID-REPAIR-0936 | Qualify selected original raw API and all three standalone raw mains
+- Behavior: Add an actual unchanged fixture/guest/broker raw-main preparation
+  collection using real local native inputs and isolated reply reads. Positive
+  Ready followed by parent EOF exits0; preparation rights refuse before Ready;
+  active rights after Ready refuse without work. Exact direct mains and probe
+  readers consumed, original Node call/turn/preparation data retained and root
+  holds full. Reconsume original public raw Node API/rights/exec/peer-exit proof.
+  Close raw6.4, legacy6 and selected native4.4; original outer proof is next.
+- Limits: Selected calibrated Darwin arm64/installed Python/native assets only;
+  no Linux/other runtimes, broad/full CI/API/remote, real model, granted VM/provider,
+  outer outcome/refund or adapter opt-in. Standalone raw CLI probe is distinct
+  from managed Node launch-origin proof; its public frame data/status labels
+  supply no authority. Current-consumer import/exec evidence is R0935; this main
+  probe asserts actual lifecycle/refusal, not an additional in-main exec census.
+  Native NotConnected remains visible and cleanup recovery owns original custody.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — R0929 actual raw API and Python association found
+  native imports/inheritance/exec. R0930–R0935 implement original compatible
+  isolation with focused controls. Raw/native4.3 remained pending until actual
+  retained main compatibility and original call/full-hold reconciliation here.
+- [x] **ROOT CAUSE** — native-1 cargo test rc=101, E0599: new test used nonexistent
+  broker_frame rather than published broker_preparation_frame. Read public
+  signature, correct test-only call; no native test ran in failed compilation.
+  Production mechanism and original failure causes stay owned by R0929/R0935;
+  no blanket trust or read-versus-recv workaround is introduced.
+- [x] **FIX** — New fixed test-only native probe retains each actual direct main
+  and uses ControlReader/helper for reply bytes, no unsafe raw parent receive,
+  monkeypatched runtime/session/main, global FD sweep or guessed import drain.
+  Original guest public frame constructors preserve actual preparation/turn;
+  fixture standalone wire uses original reserved labels with no grant. Private
+  canary pins/flags/bytes remain unchanged. Public API collection remains strict.
+- [x] **ADDRESSED** — python3 -B scripts/project_env.py cargo test -p
+  reasonbraid-node --test worker_delivery -- --exact
+  guest_native::raw_compatibility::bound_original_raw_mains_preparation_and_refusal
+  --ignored --nocapture rc=0/native-2, 15.76s after0.35s warm setup. Nine actual
+  fixed-main cases: each family positive Ready/EOF/exit0, prepare-rights noReady/
+  exit1, active-rights Ready then exit1. No stdout/private traceback; exact direct
+  child/test-reader consumption; original guest preparation check and same scope,
+  fixture same call/no facts, unchanged full parent/no events/terminal/provider
+  or guest-gateway contact. Real native preparation inputs, no granted VM/work.
+- [x] **NO REGRESSION** — python3 -B scripts/project_env.py cargo test -p
+  reasonbraid-node --test worker_delivery -- --exact
+  raw_control_native::bound_raw_node_actual_rights_and_exec_collection --ignored
+  --nocapture rc=0/native-2, 4.89s after31.89s compile. Six actual isolated API
+  cases: bytes live/half/full exit Ready(16,8,32); rights all3 refuse; calibrated
+  known-file Node imports0/ordinary exec0/retained0, original call/full root/no
+  facts/events/terminal/contact and exact children. Byte-half native57 retained
+  then explicit original cleanup succeeds; rights-half native57 secondary stays
+  visible. Full commands/logs/native rc at target/native_raw_compatibility_2026-10-28/.
+  cargo fmt --all -- --check and git diff --check rc=0. No broad matrix/full CI.
+- [x] **LOCKSTEP** — Reconcile managed clock/routing R0927, selected managed
+  native faults R0928, fixed helper/codec/attempt R0931–R0933, original Node R0934
+  and Python four-consumer/cut/idle/join/pending checks R0935 (final normal hook
+  all26 green,23 fresh script banks). This closes selected supported native/raw/
+  legacy safety, not whole adapter or outer-result proof. Book/canonical current
+  facts distinguish historical defects, actual main compatibility, supported
+  limits and pending outer/central/broad/full gates. Update MEMORY/index/frontier;
+  no SDK/wire/schema/README/macro or policy change. Derive/build book and normal
+  per-leaf commit, clear brief/clean before original outer P1. No push/submodule/
+  other-repo write. Daily cleanup next due2026-10-29T16:53:22Z.

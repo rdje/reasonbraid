@@ -60,12 +60,11 @@ commands/native statuses and limits live only in R0927's owning leaf.
 
 Historical Python raw readers had the measured native mechanism hazard;
 R0934 repairs the original Node receiver and R0935 migrates shared Python raw
-readers/mains, with focused checks. P1 owner
-6.4 follows independent managed migration/proof: measure actual raw Node receiver
-behavior and resolve safe byte isolation/successor or explicit supported-host
-refusal/retirement with concrete compatibility review. Do not infer Rust imports
-from Python evidence or close the whole legacy parent on managed-only proof.
-No qualified raw use or opt-in while required safety remains unresolved.
+readers/mains, with focused checks. R0936 completes selected supported-profile
+raw6.4 qualification, following independent managed migration/proof. Actual raw
+Node measurements and all three retained raw mains complement the consumer
+controls. No Rust import claim is inferred from Python or managed-only proof.
+Legacy6 closes in this scope; outer/broad/full and opt-in remain pending.
 
 R0929 now measures actual public raw Node imports and exec survival after
 original control/sender cleanup, independently of Python. Direct Python read
@@ -82,7 +81,8 @@ Commands, actual native counts/receipts and limits live once in
 `docs/tasks/PEER-COLLAB.md`, R0925–R0927. Managed Python foundation6.2.1 and
 atomic Node/clock repair6.2.2 are implemented with focused controls; selected
 native6.3 has focused supported-profile proof under R0928; raw safety6.4
-(measurement4.1, compatible repair/decision4.2, qualification4.3) remains. Original outer proof
+(measurement4.1, compatible repair/decision4.2, qualification4.3) closes under
+R0936 on the selected supported profile. Original outer proof
 and actual central/broad/full CI/API/remote qualification retain separate owners.
 
 R0931's fixed helper/codec and R0933's Rust attempt are selected in the original
@@ -92,5 +92,9 @@ and first native causes. R0935 selects R0932's Python attempt atomically across
 shared preparation/watchers and old raw mains, with held borrows before threads,
 safe idle readiness polling, original pre-read/frame cuts and joined pending
 cleanup. Current four-consumer actual rights/exec checks pass; old unsafe byte
-probes are isolated kernel baselines only. Whole original raw/native4.3, outer/central/broad/full qualification
-and opt-in remain pending; managed-only or Node-only proof cannot close them.
+probes are isolated kernel baselines only. R0936 adds unchanged raw fixture/
+guest/broker CLI preparation/EOF and preparation/active-rights refusal with real
+native inputs and exact child cleanup, plus the original public raw API collection.
+Native legacy/raw qualification closes in this supported scope; original outer,
+central/broad/full and opt-in remain pending. Standalone CLI data constructors
+and test-driver exits supply no managed origin, work or refund authority.

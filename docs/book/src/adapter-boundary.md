@@ -2405,8 +2405,9 @@ qualification remain before activation. Details:
 The retained raw `harness_fixture_worker.py` entrypoint requires isolated,
 no-site, ignored-environment and no-bytecode Python flags, and an anonymous
 connected Unix stream on stdin. It accepts no CLI configuration or program
-selectors. Its raw byte-reader safety remains under P1 repair; raw compatibility
-is no qualification. Managed `prepare_fixture().launch()` instead selects
+selectors. Its raw reads now use fixed isolation; selected native preparation/
+EOF and preparation/active-rights refusal pass, as described below. This does
+not establish worker origin or spending authority. Managed `prepare_fixture().launch()` selects
 `harness_managed_fixture_worker.py`, original pipe startup and a causal preface
 before the same preparation data, as described below. The fixed preparation,
 one-shot fresh Dispatch/grant and completion/accounting flows are implemented;
@@ -5054,7 +5055,7 @@ and full parent hold remain, with no Dispatch, call fact, outgoing event or
 terminal result. This is focused supported-profile receiver safety, not whole
 legacy, outer result, all-host or opt-in qualification. R0935 now routes shared
 Python raw preparation/watchers and all three old raw mains through isolation;
-original raw/native qualification remains pending under P1 owner6.4.
+selected supported-profile raw/native qualification is completed by R0936.
 
 Pair creation stays process-free. A raw Node read launches one fixed local
 Python helper for its bounded extent. Each helper borrows the actual original
@@ -5133,9 +5134,14 @@ python3 -B scripts/project_env.py cargo test -p reasonbraid-node --test worker_d
 The last command now asserts repaired original Node behavior; the R0929 defect
 logs remain historical evidence. These selected Darwin/Python controls do not
 establish Linux, other installed runtimes or general cleanup guarantees.
-Original raw worker/native4.3, outer and broader qualification remain before
-opt-in. Managed or current receiver migration
-cannot close the whole legacy parent. The current contract and historical
+R0936 also runs all three unchanged old raw mains with actual native preparation
+inputs. Each accepts preparation, announces Ready and exits0 after parent EOF.
+Rights sent with preparation refuse before Ready; rights after Ready refuse
+without work. The probe owns each exact direct main and uses isolated reply
+reads. Original guest frame constructors retain original turn/preparation data;
+standalone CLI qualification is distinct from managed launcher origin. Original
+Node holds remain full, with no call facts, terminal result or provider/guest
+gateway contact. The current contract and historical
 measurement are in `docs/decisions/2026-10-28_raw-isolated-read-contract.md` and
 `docs/decisions/2026-10-28_raw-native-byte-reads-require-isolation.md`.
 
@@ -5165,11 +5171,25 @@ python3 -B scripts/project_env.py cargo test -p reasonbraid-node --test worker_d
 ```
 
 Managed routing/clock and selected native faults have focused checks. Raw Node
-and Python integration6.4.2 is implemented with focused checks; original raw
-qualification6.4.3 remains before whole-legacy closure. No opt-in, Linux/full-suite, hard/tree or
+and Python integration6.4.2 plus selected native qualification6.4.3 now close
+legacy6 on the calibrated supported profile. No opt-in, Linux/full-suite, hard/tree or
 known outer-result qualification follows. Details:
 `docs/decisions/2026-10-28_managed-legacy-control-and-raw-compatibility-boundaries.md`;
-evidence: `docs/tasks/PEER-COLLAB.md`, R0925–R0935.
+evidence: `docs/tasks/PEER-COLLAB.md`, R0925–R0936.
+
+With explicitly selected qualified repository-relative guest artifacts and
+the calibrated native runtime, the standalone raw-main collection is:
+
+```bash
+python3 -B scripts/project_env.py cargo test -p reasonbraid-node --test worker_delivery -- \
+  --exact guest_native::raw_compatibility::bound_original_raw_mains_preparation_and_refusal --ignored --nocapture
+```
+
+Set `REASONBRAID_NATIVE_GUEST_ARTIFACTS` to those artifacts first; this selected
+test refuses an absent selection. It uses real local preparation inputs without
+replacing mains or sessions. It supplies no real-model, VM execution, outer
+known/unknown outcome or refund proof. Whole-suite/other-host verification stays
+in the later verification batch.
 
 ### Remaining original native qualification
 
@@ -5181,8 +5201,8 @@ or outer-result obligation. The table uses task suffixes under
 | Requirement | Evidence already available | Remaining owner and scope |
 | --- | --- | --- |
 | Original startup and queued grants keep their cuts | Actual source/provider clock R0898, guest/VM clock R0909 and managed legacy fixture clock R0927; positive and late controls, original root retained | Focused pass on selected macOS profile; other hosts/full verification remain separate |
-| Source-family exec, startup rights, active control and reply | Actual inheritance refusals/valid source exchange plus local malformed/full-table ownership controls, R0900–R0907 | Managed legacy routing/clock repaired by R0927; selected managed faults R0928 pass on the calibrated profile; retained raw-reader safety6.4 remains P1 before whole-legacy closure |
-| Original public raw Node and shared Python receivers | R0934 original FD/prepare/Ready byte/rights/exec/peer-exit collection; R0935 actual four Python consumers plus exact bytes/cuts/joined pending ownership | Implemented with focused checks; original raw mains/call/turn and whole raw/native `.4.4.6.4.3` remain before opt-in |
+| Source-family exec, startup rights, active control and reply | Actual inheritance refusals/valid source exchange plus local malformed/full-table ownership controls, R0900–R0907 | Managed legacy routing/clock R0927 and selected managed faults R0928 pass; R0936 closes retained raw/native6.4 and legacy6 in the supported scope; other-host/full gates remain |
+| Original public raw Node and shared Python receivers/mains | R0934/R0936 original FD/prepare/Ready byte/rights/exec/peer-exit collection; R0935 current four Python consumers and exact bytes/cuts/pending ownership; R0936 all three actual old raw mains, preparation/EOF/active-rights | Selected supported-profile native qualification complete; outer known/unknown proof and broader verification remain before opt-in |
 | Original successful VM/Call/source/TLS and completion after source exit | R0897/R0905 original exchange, R0908 exited-source collection; exact source facts/direct waits/FIFO/body/observations | General outer known/unknown proof remains `.4.3.4.3.5.3.2`; console or lifecycle data does not choose an outer outcome |
 | Pre-grant stop and early VM cancellation | R0896 original pre-grant EOF; source-clock cancellation records Unused; R0909 cancels an actual early VM and observes it gone | Distinct from actual outstanding-POST cancellation below |
 | Coupled active VM/source cancellation after actual POST | R0911 original held-POST cancellation; R0915 extends original pending/interrupted cleanup with the same source wait/release and unknown/full-root behavior | Focused supported-profile proof; fresh-authority/source/cap work remains `.4.4.5.6.1–.3` |
@@ -5190,13 +5210,12 @@ or outer-result obligation. The table uses task suffixes under
 | Fresh authority, protected input and configured request ceilings | R0916/R0917 fresh grants; R0918/R0919 work/preparation; R0920 queued provider input refusal; R0921 runtime-profile repair/queued guest refusal; R0922/R0923 caps/model/endpoint; R0924 actual one-call exhaustion, calibrated positives/full root | Scoped source-family native5 complete; actual central/PG and broader verification remain separate |
 | Actual central/PG, killed-process/restart, broad caps, relocation and rollback | Scoped fixture/stub and journal-reopen evidence; monitored direct-process capability/refusal contracts | Later batch `.3.3.4.6–.10`, first-failure review `.3.3.4.3`, full local/API `.3.38.3` and remote `.3.38.4`; no broad pass is implied |
 
-The next lane qualifies the implemented repair through original raw APIs and
-all three old raw mains, with original caller/child/turn custody, full holds and
-native cleanup causes. P1 owner6.4 remains open until native4.3. Source-family,
-managed and scoped receiver completion do not qualify other readers or hosts.
+The next lane qualifies original per-call facts and outer known/unknown proof
+after actual source/VM cleanup. Selected native source, managed and raw completion
+does not choose an outer outcome or refund, or qualify other hosts.
 
-The known legacy repair `.4.4.6` and original outer proof precede trusted adapter
-opt-in. The existing broad parent
+The legacy repair `.4.4.6` is complete within the selected supported scope;
+original outer proof still precedes trusted adapter opt-in. The existing broad parent
 `.3.3.4` now has explicit child owners for central/PG, real restart/replay,
 resource/profile refusal, relocated full writer and preserved rollback/custody.
 Those stay in the feature-complete verification batch instead of becoming a

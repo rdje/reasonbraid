@@ -1,0 +1,170 @@
+---
+answers:
+  - Why can a successful serial guest call not reset its current source bridge?
+  - How can later calls obtain fresh channels without importing FDs into a concurrent broker?
+  - Which original owners and facts must permit successful serial advancement?
+  - What capacity and compatibility limits apply to the planned serial route?
+---
+# Original successful serial source channels
+
+Owner: PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.1; REASONBRAID-REPAIR-0940.
+
+Status: selected internal design, unimplemented and unselected. Existing qualified
+one-call routes remain unchanged. This is an original-resource extension for the
+already owned successful-serial requirement, not mixed-provider swarm activation.
+No serial capability, operator route or native qualification is claimed.
+
+## Constraint recovered from actual owners
+
+`GuestSourceBridge` and its reply pipe move publisher/producer ends once. The
+fixed source receives its eight original inputs before threads, then ends its
+bridge read direction. A response requires bounded metadata/body followed by EOF;
+physical source stdio2 and every other writer must close. The persistent parent
+currently accepts sequence1, and the turn serves only denials after its first
+reply. Clearing parent state cannot recreate a consumed endpoint or undo socket
+shutdown. Shape, a notice or a copied result cannot supply original new custody.
+
+Keep those boundaries. Do not reuse a consumed bridge, share one reply writer
+across calls, remove per-call EOF, or import new descriptors into a running
+broker. A fresh pair per later call preserves existing source adoption and reply
+framing. All descriptor imports into the broker occur at its sole quiescent
+startup, before any thread/runtime/exec, with complete actual-import ownership.
+
+## Bounded pool created by the original Node
+
+Add a distinct private serial broker family and startup owner. The original Node
+allocates all per-call bridge/reply pairs before spawning that broker. Each slot
+is an original `GuestSourceBridge`: separate guest publisher and Node producer,
+with a distinct one-shot reply pipe. No used slot is reset or refilled.
+
+Planned implementation capacity is at most8 slots per bounded guest turn. Derive
+`capacity = min(8, original root call limit)` when that dimension is present;
+otherwise use8. A zero-capacity serial configuration refuses before child/VM
+startup. This is a new route's explicit resource ceiling, not a measured OS or
+hard process-tree guarantee. A budget is an upper limit; larger root maxima do
+not promise more than this route's capacity. Exhaustion returns a fixed bounded
+capacity refusal, starts no new source and renews no allowance or deadline.
+The value8 is a planned implementation bound requiring later qualification,
+not evidence that every installed host can hold8 slots.
+
+The pool retains the exact original root/worker and every unissued producer.
+Slot ordinal is not a caller-selected FD or permission. Publisher sides move
+once into the broker startup sender; each producer side moves once into its
+actual admitted source builder/Child. Failed setup/spawn retains the original
+builder/actual child, original pool/Call loans and first causes. Pending wait or
+cleanup never releases a slot or permits another source. Standard Rust Drop
+supplies no native close-status/cleanup receipt.
+
+### Private startup framing
+
+Use a new fixed bootstrap, separate from `RB-CONTROL-PIPES-1`:
+
+- Bytes: `RB-SERIAL-PIPES-1\n`, one unsigned capacity byte1..8, then EOF.
+- Actual rights accompany the first successful byte only, in fixed order:
+  control reader, control writer, then each slot's source publisher socket and
+  reply reader. There are exactly `2 + 2 * capacity` authorized descriptors,
+  at most18. A declared count is never proof of actual import count.
+- Node only sends; it never receives ancillary data. Its original sender ends
+  writes and retains physical bootstrap custody through actual child cleanup.
+- The fixed serial main receives slot0 once. The sole quiescent actor masks
+  signals through receipt/accounting/role adoption, owns every actual native
+  import including unreported imports, marks noninherit before exposure and
+  refuses/drains extra/missing/wrong-role/known-alias/unknown/trailing/incomplete input.
+  Reuse the existing complete-import ledger, not an ancillary-buffer guarantee.
+- Typed owners are constructed only by that actual bootstrap receiver. No public
+  constructor accepts descriptor numbers, role maps, commands or receipt labels.
+  Role/flags/pins check local ownership; they authenticate no Node or spending.
+  Original Node's private paired creator supplies actual endpoint association.
+- The serial broker's fixed stdio1/2 are null; per-call roles come solely from
+  the imported pool. Existing source producers still receive their selected
+  original slot at stdout1/stderr2 and keep their qualified one-shot behavior.
+
+The receiver's original start precedes bootstrap I/O. Its bounded startup cut
+and fixed causal guest-clock preface remain within the original Node root/start
+cut. Pool setup, source preparation and later calls consume original lifetime;
+no per-slot constructor, preface or frame reanchors work. After startup, control
+and replies use pipes; source bridges send rights only to fresh quiescent source
+children. No active broker/Node FD census, receive/peek fallback or runtime FD
+adoption is introduced. Existing raw isolation remains separate.
+
+## Original successful transition
+
+A later source requires all of the following, through original owners:
+
+1. The exact original Call/exchange published its original inputs and received
+   its bound typed reply, then wrote its full reply to the original inference
+   channel under the original Event/cut. Retain the actual reply/delivery owner.
+2. The original Node source controller consumed its actual source Child and
+   cleanup, recorded its actual known Completed fact, and retained no pending
+   read/wait/cleanup or earlier I/O error. Recording in flight or a lost wait is
+   not success. No constructor from a fact snapshot can substitute this owner.
+3. Only that controller can consume the serial predecessor slot and publish a
+   bounded matching `source_consumed` lifecycle message on its original guest
+   control channel. It is local sequencing data, not usage, cleanup/refund or
+   admission authority. Actual Node ownership continues to enforce the boundary.
+4. The persistent parent receives that matching message in its sole reader and
+   retires success only with the actual original exchange/reply/delivery owner.
+   Arrival before reply delivery waits; copied labels, notices, wrong/duplicate/
+   skipped sequence or foreign owners refuse. No general clear/reset method.
+5. Advance exactly to the next unused ordinal under the same original root,
+   cancellation Event and reader. A proposal may be staged only while original
+   protected inputs remain valid. Node performs fresh authority, budget, source
+   input/cap/model and original-cut checks and reserves a new original call before
+   starting another source. Success grants no automatic next work permission.
+
+The new control-family message is a four-byte big-endian length and bounded
+strict JSON, for example:
+
+```json
+{"protocol":3,"kind":"source_consumed","scope_id":"original-scope","sequence":1}
+```
+
+It accepts exactly these fields, the original scope/current sequence and no
+extra command, count, timestamp, deadline, usage or permission. Only the actual
+source controller's successful transition can generate it. A failure to publish
+within the original root cut leaves original owners/facts intact and grants no
+next call. It cannot be accepted by the existing protocol2 notice parser.
+
+Retain prior exchange/Call/input and source leases through their owning cleanup
+scopes. Taking sequencing data does not close them. New per-call bindings keep
+immutable references to their actual bootstrap slot; do not mutate an old Call's
+reply reader by replacing a shared input field. Root inputs/VM/channel/Event stay
+original. Split root inputs from per-call route ownership explicitly if needed.
+Non-success/unknown, malformed data, source failure or uncertain cleanup poison
+this serial run and cancel conservatively. No source replay, safe-to-redeliver
+label, allowance renewal or next-slot attempt follows. Unused slots stay owned
+until actual root/worker cleanup; data-only accounting releases no charge.
+
+For example, capacity2 gives two separate source bridges and reply pipes. Source1
+exits and its pipe reaches EOF; its complete original fact and actual guest reply
+delivery can retire slot1. Slot2 uses fresh original ends after fresh Node checks.
+A late grant, unknown source1 fact, failed wait or refused source2 budget retains
+actual owners/full conservative charge and starts no unapproved source2. Finishing
+source2 still does not declare an outer agent goal successful.
+
+## Compatibility and implementation owners
+
+Preserve current protocol1/2/raw APIs, one-call managed/source routes, fixed mains
+and strict reply EOF. Introduce an explicit fixed serial broker source/main and
+private protocol3 preparation/control family, with no dynamic program/FD/role
+selector. Public SDK1/node7 and terminal8 data do not change. Current capability
+advertisement/defaults stay unchanged until implementation and qualification.
+Pool startup/serial mode are infrastructure, not additional provider calls.
+
+Children under PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2 own:
+
+- `.2`: unselected Rust original pool/slot moves and failure custody.
+- `.3`: unselected fixed startup sender/receiver/typed pool/native import controls;
+  split coherent Rust sender/Python adoption/fixed-main slices before code.
+- `.4`: unselected successful parent-slot state with exact original owners.
+- `.5`: coherent Node controller/protocol/source selection/broker-loop integration;
+  split per-call binding, actual fact/child transition and atomic activation before
+  code. Sibling3.3.3.3.2 owns original successful response/VM-reply composition.
+- `.6`: after feature completion, selected actual two-call success, capacity/
+  refusal/unknown/cleanup/fresh-authority/cut/ownership qualification. Broad CI,
+  central/restart, API, remote and operator opt-in remain separate owners.
+
+Each implementation slice runs its smallest meaningful check and normal hooks,
+updates the book and commits before the next. Do not run the eventual native
+matrix between foundations. Actual current one-shot/EOF baseline, findings and
+limits live once in R0940's task record. No future pass follows from this design.

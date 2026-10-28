@@ -5256,8 +5256,8 @@ or outer-result obligation. The table uses task suffixes under
 | Fresh authority, protected input and configured request ceilings | R0916/R0917 fresh grants; R0918/R0919 work/preparation; R0920 queued provider input refusal; R0921 runtime-profile repair/queued guest refusal; R0922/R0923 caps/model/endpoint; R0924 actual one-call exhaustion, calibrated positives/full root | Scoped source-family native5 complete; actual central/PG and broader verification remain separate |
 | Actual central/PG, killed-process/restart, broad caps, relocation and rollback | Scoped fixture/stub and journal-reopen evidence; monitored direct-process capability/refusal contracts | Later batch `.3.3.4.6–.10`, first-failure review `.3.3.4.3`, full local/API `.3.38.3` and remote `.3.38.4`; no broad pass is implied |
 
-The next lane implements successful serial-slot advancement through original
-admitted source/response ownership. Original execution/reply and selected native
+Successful serial-slot advancement remains unimplemented. The selected next
+design is described below. Original execution/reply and selected native
 prerequisites are complete; a notice label alone may not advance a successful
 slot. Native outer proof is scoped to the trusted host fixture goal; source,
 managed or raw lifecycle data does not choose an outer outcome or qualify other hosts.
@@ -5278,6 +5278,44 @@ group signals or a reaped direct child do not prove hostile descendants cannot
 escape. These explicit capability limits are not upgraded by a synthetic
 positive, an owned HTTP stub, or a journal reopen. Evidence and sequencing:
 `docs/tasks/PEER-COLLAB.md`, R0910.
+
+### Planned successful serial calls
+
+The current source bridge and reply pipe are consumed once. The source ends its
+input direction, and the reply reader requires EOF after the body. Clearing a
+parent slot cannot recreate those resources. The current selected turn still
+serves fixed denials after its first reply.
+
+R0940 selects an internal design for a separate serial broker family: the
+original Node creates a bounded pool of fresh per-call bridges and reply pipes
+before broker startup. The fixed main adopts that pool only in its sole
+quiescent startup, before threads or runtime execution. Active code never imports
+new FDs. Each source uses fresh original ends and retains its existing one-shot
+adoption, protected input binding and strict reply EOF.
+
+The planned capacity is `min(original root call maximum, 8)`, or8 when that
+dimension is absent. A zero-capacity serial configuration refuses before startup.
+Eight is an implementation bound requiring later qualification, not a measured
+OS guarantee or current advertised capability. For example, a root maximum2
+gives two separate pairs; using slot1 never resets or replaces it for slot2.
+Larger budget maxima do not promise more than the route's capacity, and capacity
+exhaustion grants no more work or time.
+
+A successful next slot requires the original delivered reply/exchange and the
+original Node controller's actual source Child/cleanup and Completed fact.
+Matching lifecycle data can coordinate the local parent but cannot substitute
+those owners, release resources or grant spending. Old Call/input/source leases
+remain owned through cleanup. The next proposal still needs fresh original Node
+authority, budget, cap, input and deadline checks. Unknown, refusal, malformed
+input or pending cleanup cancels conservatively and never retries a source.
+
+This design is **unimplemented and unselected**. Existing protocol1/2/raw and
+qualified one-call routes remain unchanged; public SDK1/node7/terminal8 data do
+not change. Original pool/slot custody, fixed bootstrap/typed owners, parent
+state, atomic integration and eventual native qualification have separate owned
+slices. No mixed-provider swarm feature is activated. The concrete private
+framing, owner transitions and verification plan are in
+`docs/decisions/2026-10-28_original-successful-serial-source-channel-plan.md`.
 
 ### Original-call opened-input publication
 

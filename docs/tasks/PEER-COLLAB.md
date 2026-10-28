@@ -20693,12 +20693,76 @@ silently promoted.
                                   lossless operation; normal commit retry next.
                                 Completion: REASONBRAID-REPAIR-0849; exact commit via Git.
                               - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2`
-                                Status: `pending`
+                                Status: `active`
                                 Goal: successful serial slot advance only through
                                   original admitted producer/response ownership
                                   under4, never notice labels. Dependency: actual
                                   response/execution4; split before code. Other
                                   actionable original Node/startup work continues.
+                                Split2026-10-28 after cleana2859387/R0939: original
+                                  execution/reply/native prerequisites complete.
+                                  Actual one-shot bridge/take_writer and read-side
+                                  shutdown/strict reply EOF cannot be reset for a
+                                  second success. Own coherent serial creator/
+                                  bootstrap/slot foundations before activation;
+                                  no removal of qualified one-call route or live
+                                  concurrent FD adoption. All source/child/Call
+                                  leases must stay original, no notice receipts.
+                                - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.1`
+                                  Status: `done`
+                                  Goal: concrete original-resource serial contract,
+                                    compatibility/capacity and coherent dependency
+                                    leaves before code; no parent reset or active
+                                    broker FD receive. R0940 owns design and actual
+                                    existing one-shot/EOF foundation baseline.
+                                  Acceptance: actual creator/typed/capsule/Call/
+                                    parent/Node state and lifetime mapping, source
+                                    and budget behavior, error/unknown custody;
+                                    explicit unselected bounded startup pool,
+                                    qualification owners and current book limits.
+                                  Hook-1 rc=1: new decision missing from canonical
+                                    decisions INDEX; add required row. Targeted
+                                    index read also finds three current raw hooks
+                                    still saying unimplemented/P1 after R0936.
+                                    Own/fix retrieval drift here against current
+                                    canonical supported-scope facts; no native
+                                    inputs changed or repeated baseline needed.
+                                - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.2`
+                                  Status: `pending`
+                                  Goal: unselected original Node-owned bounded
+                                    fresh per-call bridge/reply channel pool,
+                                    one-way lease moves/failed builder/child
+                                    custody; no runtime reset or label cleanup.
+                                - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.3`
+                                  Status: `pending`
+                                  Goal: unselected quiescent fixed bootstrap pool
+                                    receiver/typed per-slot owners before threads,
+                                    complete native import ownership and fixed
+                                    private no-selector entrypoint/roles. Split
+                                    transport/native foundations before code.
+                                - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.4`
+                                  Status: `pending`
+                                  Goal: unselected original successful parent-slot
+                                    retirement and strictly next-sequence arming,
+                                    exact exchange/reply/delivery owner required;
+                                    retain original cancellation/root and old Call
+                                    custody, no reset or source/resource receipt.
+                                - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5`
+                                  Status: `pending`
+                                  Goal: atomically compose selected serial Node/
+                                    fixed broker/Call/source fresh-slot route,
+                                    original fresh admission/holds/child cleanup,
+                                    bounded capacity exhaustion and old-route
+                                    compatibility. Split coherent producer/frame/
+                                    worker-loop slices before code if required.
+                                - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6`
+                                  Status: `pending`
+                                  Goal: after implementation, selected actual
+                                    two successful admitted native calls plus
+                                    denied/unknown/failed-cleanup next-call cases,
+                                    caps/cuts/fresh authority/full root and exact
+                                    source/VM/pipe custody. Broad/full gates remain
+                                    separate; no matrix between feature slices.
                             - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.3`
                               Status: `in_progress`
                               Goal: compose original staged publication/typed
@@ -25848,13 +25912,25 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2` | `pending` | Successful serial slot advancement through original admitted source/response ownership; execution/reply and selected native prerequisites now complete |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.2` | `pending` | Unselected original Node-owned bounded fresh per-call channel pool; selected serial contract precedes code |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
 | 5 | `PEER-COLLAB.1` | `done` | ✅ REPAIR-0678 — the census: the channel carries the conversation inside one tenant; no real agent can use it yet |
 
 ## Decisions
+
+- `2026-10-28` R0940 serial finding/design (not DBIQNP scope): actual current
+  source bridge/reply ends move once; source shutdown and strict reply EOF cannot
+  be reset by clearing parent state. Select an unimplemented private startup pool
+  of fresh per-call channels, at most8 planned slots under the original root
+  maximum, adopted only before broker threads. Preserve existing qualified one-
+  call routes/source producers and per-call EOF; no concurrent FD import/reset.
+  Actual original source Child/cleanup/Completed fact and exact reply delivery
+  precede next sequence, with fresh Node permission. Capacity8 is a planned bound,
+  not native qualification or currently advertised capability. Contract/owners:
+  docs/decisions/2026-10-28_original-successful-serial-source-channel-plan.md,
+  `.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.1–.6`. No mixed-provider feature activation.
 
 - `2026-10-28` DBIQNP discussion only (recorded by R0932): the director asks
   about N Codex/M ChatGPT/P Kimi workers, one coordinating toward a goal, with
@@ -30262,3 +30338,66 @@ silently promoted.
   statuses, MEMORY/index align and derived pages/book/normal per-leaf commit
   precede next. No README/schema/SDK/macro/policy/opt-in change, no push/submodule/
   other-repo write. Daily cleanup next due2026-10-29T16:53:22Z.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.1
+
+- Change record: 2026-10-28 | REASONBRAID-REPAIR-0940 | Define original-resource successful serial source contract
+- Behavior: Select an unimplemented private bounded startup pool of fresh
+  per-call source bridges/reply pipes. Original Node creates pool before broker
+  spawn; fixed serial broker adopts only quiescently before threads/runtime.
+  Keep each source's existing one-shot custody/shutdown and strict reply EOF.
+  Plan exact parent success retirement through actual delivered exchange and
+  actual Node source Child/cleanup/Completed fact, with fresh next-call admission.
+  Existing qualified one-call routes stay selected; no reset or active FD adoption.
+- Limits: Design/ownership/baseline only, no serial implementation/advertisement,
+  actual multi-call native pass or operator route. Planned capacity<=8 under
+  original root maximum is an implementation bound needing later qualification,
+  not measured OS/headroom/hard/tree or model-call performance. Public SDK1/node7/
+  terminal8 and existing protocol1/2/raw unchanged. No DBIQNP swarm activation.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — Actual original GuestSourceBridge takes each producer/
+  publisher and reply end once; GuestInputReceiver ends read direction after
+  adoption, strict Call reply reads body then EOF. Parent reset cannot recreate
+  those resources or original ownership. Read actual Rust creator/bootstrap/
+  source reserve and Python typed bootstrap/capsule/parent/exchange/turn paths,
+  roadmap11/14/17.4, current canonical records/map/book before design.
+- [x] **ROOT CAUSE** — python3 -B scripts/project_env.py cargo test -p
+  reasonbraid-node --lib guest_source_bridge_ -- --nocapture --test-threads=1
+  rc=0/baseline-1 (two selected original tests). Repeated actual original takes
+  refuse, moved ends retain flags/roles and usable bytes; dropping original
+  writer reaches actual source socket/reply EOF. Source code's shutdown and
+  consumed Options are ownership transitions, not counters to reset.
+- [x] **FIX** — Concrete canonical contract defines original pool capacity/slot
+  moves, new fixed startup framing (2+2*capacity actual rights, at most18 for
+  planned8), complete native import ownership and typed no-selector factories,
+  private serial family/compatibility, causal original cut, actual known source
+  transition/message and exact local reply retirement. Retain old Call/input/
+  source/child owners, poison on unknown/error/pending; no notice-derived release.
+  Split Node pool, startup/native/fixed-main, parent, coherent activation and
+  feature-complete native qualification before code. No runtime change.
+- [x] **ADDRESSED** — Durable contract and task children2–6 now own every known
+  dependency through actual two-call success/refusal/unknown/cleanup/fresh-cut/
+  capacity qualification. Selected baseline rc=0, two tests0.00s after29.09s
+  compile; full command/log/native result retained under
+  target/serial_source_contract_2026-10-28/baseline-1/. This establishes current
+  one-shot mechanics, not future capacity or successful serial behavior.
+- [x] **NO REGRESSION** — No source/entrypoint/API/transport/permission/default
+  changed. Existing two one-shot/role/flag/EOF controls pass; current actual
+  selected native source/pipe/outer qualification stays scoped R0936–R0939, no
+  needless full rerun or matrix. git diff --check rc=0; derive/build book and
+  normal mandatory gates precede commit. Public versions and existing behavior
+  stay unchanged; no future pass inferred from the design.
+- [x] **LOCKSTEP** — Close contract1 only, next unselected Node pool2; remaining
+  bootstrap/parent/integration/native children explicitly pending. Book labels
+  serial design unimplemented/unselected, planned8 versus actual one-call route,
+  original ownership/admission and qualification limits. Nonroutine channel-
+  lifetime finding/design surfaced for review and recorded in Decisions; no
+  user authority/approval required within the already owned serial task.
+  First normal commit rc=1: MEMORY-ARCH/ROUTE-CONTROL catch missing new
+  decision index row. Add it; targeted read exposes three existing raw index
+  hooks falsely retaining unimplemented/P1 status after R0936. Correct their
+  retrieval impact from canonical current facts in this owner. No native input
+  change or baseline rerun. MEMORY/index/frontier align; normal per-leaf commit/empty untracked brief/clean
+  before code. No README/schema/SDK/macro/shared-policy/opt-in change, no push/
+  submodule/other-repo write. Cleanup next due2026-10-29T16:53:22Z.

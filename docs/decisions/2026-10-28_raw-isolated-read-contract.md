@@ -1,0 +1,148 @@
+---
+answers:
+  - How will raw FD/frame compatibility survive safe native socket receipt?
+  - How will borrowed reads avoid consuming the next frame?
+  - Who owns an isolated raw read through cancellation and uncertain cleanup?
+---
+# Original raw isolated-read contract
+
+Owner: PEER-COLLAB.4.3.2.2.2.4.4.6.4.2.1; REASONBRAID-REPAIR-0930.
+Status: selected design, unimplemented. R0929's actual Node/Python import defect
+remains P1 until the original integrations and native qualification finish.
+
+## Compatibility and scope
+
+Keep public `prepare_control`, one-shot `take_worker_fd`, preparation/readiness
+fields and old raw CLI/stdio wire shapes. Pair creation remains process-free.
+A raw read may launch a fixed private Python helper; this new local process and
+installed-interpreter dependency must be documented. Managed directional-pipe
+families keep their current direct pipe I/O and causal clocks.
+
+Wrap an actual borrow of the original raw endpoint, retaining that endpoint and
+its creator/call custody. Do not replace a used public endpoint/pair, accept a
+caller FD number/program/role selector or turn labels into a new Node permission.
+Internal resource borrowing is not a constructor for an admitted call or cleanup
+proof. Python's existing borrowed-channel helpers remain data-only; the original
+Node holder remains the only owner of its call, limits and subsequent admission.
+
+Select bounded read attempts instead of a continuously reading proxy. Each
+attempt reads at most the requested maximum and returns no bytes until its
+actual helper is consumed. Thus a borrowed exact read never prefetches the next
+frame, and closing a caller's socket after return cannot strand an idle proxy.
+A minimum extent permits an exact prefix/body read within one attempt rather
+than spawning a process for every trickled byte. Watchers can request a header
+or remaining frame minimum within their existing maximum; unarmed readers need
+only one byte. These are byte bounds, not commands or spending authority.
+
+## Fixed private roles and framing
+
+The helper is one fixed `-I -B -S` entrypoint with no CLI arguments:
+
+| Slot | Original parent-created role | Helper use |
+| --- | --- | --- |
+| stdin0 | Borrow of the original anonymous Unix stream | Only native raw receive, in the helper's quiescent sole actor |
+| stdout1 | Private result pipe write end | One bounded result frame, never console output |
+| stderr2 | Private request/cancel pipe read end | Fixed request and bounded byte extents; later EOF cancels |
+
+No source bridge, SDK input, credential, profile, executable choice, timestamp or
+remote deadline enters that request. The parent privately creates distinct
+request/result pipes; matching FIFO metadata alone proves no independence or
+parent identity. Quiescent fixed-stdio checking precedes adoption/resources.
+
+The request uses `RB-RAW-READ-1` plus newline and two big-endian u32 byte bounds,
+`minimum` and `maximum`, with
+`1 <= minimum <= maximum <= MAX_FRAME_BYTES+5`. An exact borrowed read uses equal
+bounds; a watcher may require header/body progress within its existing maximum. The request writer remains
+held; EOF is cancellation, and extra bytes refuse. No public wire field changes.
+
+The result uses `RB-RAW-RESULT-1` plus newline, a fixed status and bounded payload
+length. Data/EOF payloads cannot exceed the requested maximum. A data result
+must satisfy the minimum; EOF may carry a shorter partial extent, which the
+exact-read caller still refuses. Refusal/native-error results contain bounded
+ordered diagnostic data, never peer bytes or a claimed cleanup receipt.
+The implementation must define and test a complete error encoding that retains
+all observed native first causes within the helper's bounded FD/resource limit;
+unknown/oversized/malformed results fail closed, never truncate into success.
+The parent drains the bounded private response before waiting, avoiding result
+pipe backpressure deadlock, and checks EOF, status and actual child exit.
+
+## Native receive boundary
+
+The helper has one main thread, no runtime/SDK/watcher and no other FD-mutating
+actor during receipt. Block async signal delivery across each receive/ownership
+window. Reuse the complete actual-import ledger only at that boundary: reserve
+inspection capacity, own every imported FD before interpreting ancillary labels,
+refuse any rights/control data and drain every actual import once before any
+byte result can be published. CMSG labels/truncation alone cannot supply ownership.
+The helper never execs or starts another process after receipt. A helper-only
+finite FD limit bounds this path without changing the parent's resource limits.
+The exact cap/error-size derivation belongs with the foundation's tested codec.
+
+Queued byte-only data after half/full peer exit remains a required positive
+compatibility case. Role checks must not require the peer to remain live after
+it has already sent valid bytes; anonymous local shape authenticates no origin.
+Actual I/O/cleanup errors remain visible, not normalized from an exit label.
+
+A concurrent Node/worker must never census its global FD table, receive ancillary
+rights or mark imported FDs after a race with exec. Parent I/O is only private
+pipes and safe socket writes/polling. Copying a received FD number from helper
+error data gives the parent no descriptor to close or cleanup authority.
+
+## Original attempt, borrow and cleanup
+
+Before moving any stdio, retain the actual held interpreter, fixed source,
+repository-local private work/environment, original read borrow, request/result
+owners and launch builder. Installed toolchains are necessary read-only external
+inputs; helper storage/HOME/TMP/caches derive from the runtime repository root.
+Python can hold `Executable('worker-python')` without a compatibility query;
+Node can hold the existing `WorkerProgram` role. No model/runtime query runs.
+Recheck original held/named resources around launch and successful consumption.
+
+A synchronous borrowed read retains its original channel through the attempt.
+A watcher needs its own noninheritable read borrow before its thread starts:
+announcer failure may close the writer's socket, but must not close/reuse the
+FD registered by the reader. Typed managed pipes retain their existing join
+boundary. Reader close joins before releasing its borrow or any pending attempt.
+
+Each actual child has one exclusive wait owner. On deadline/cancellation/error,
+end the private request direction, then consume cleanup of that exact unreaped
+helper. Reuse the established owned-child/reaper premises where applicable:
+no PID reuse, signal after reap, second wait after ownership loss, guessed child
+or detached reaper. Keep pending child/work/source/pipe/read custody and original
+initial/retry/signal/wait/close causes until recovery consumes it. A watcher must
+retain a pending read owner/error instead of reducing it to a reason string.
+A successfully reaped child is never signaled or waited again. Cleanup can
+outlive the I/O cut; its completion does not renew that cut or prove task usage.
+
+Normal data, EOF or ordinary refusal returns only after helper consumption.
+If cleanup remains pending or reaped-but-unconfirmed, no data is published as a
+successful read; the actual owner remains recoverable. Recheck the caller's
+original absolute I/O cut after consumption. Helper startup/cleanup never starts
+a fresh preparation, grant or work lifetime. Raw fixture `run_worker` must capture
+its local start before its first offer read, not after isolated preparation.
+
+This is fixed infrastructure I/O, not a new VM/provider request, hard process-tree
+bound or general hostile-host-code sandbox. Original call/turn facts and holds
+stay conservative until their own resolvers consume the real worker outcome.
+
+## Implementation and verification owners
+
+1. Unselected fixed helper/codec and native complete-import/refusal/FD-limit/error
+   controls under4.2.2.1; original Python attempt/read-borrow/pending ownership
+   under4.2.2.2. No parent routing or Root qualification from this foundation.
+2. Original Node raw receiver integration4.2.3: retain the original endpoint and
+   raw API, select isolation before any raw receive, exact builder/child/first
+   causes, byte-only positive and rights refusal with no imports into Node.
+3. Atomic shared Python raw preparation/watchers/mains integration4.2.4. Keep
+   managed pipes direct, preserve byte extents/old raw wire, own reader/helper
+   cleanup and remove unsafe native fallback. Existing byte-primitive diagnostics
+   must explicitly become isolated test-only kernel baselines when production
+   readers change; they may not silently claim current-reader association.
+4. Native original raw positive/rights/exec/peer-exit/cleanup qualification4.3,
+   including actual caller/child/turn and conservative holds. Full CI/Linux/
+   remote/outer-result qualification remains separately owned before opt-in.
+
+The design is checked against the current raw APIs, borrowed `read_offer`,
+shared readers, fixed source/interpreter holding and original reaper code.
+Owning evidence and limits: docs/tasks/PEER-COLLAB.md, R0930; native defect evidence
+is recorded once under R0929. No implementation pass follows from this record.

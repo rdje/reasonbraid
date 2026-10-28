@@ -24564,7 +24564,7 @@ silently promoted.
                         required. Detailed contract/foundation work4.2 precedes
                         routing, no production repair in this measurement leaf.
                     - ID: `PEER-COLLAB.4.3.2.2.2.4.4.6.4.2`
-                      Status: `pending`
+                      Status: `active`
                       Goal: implement bounded compatible raw safety repair from
                         4.1 or prepare concrete supported-host refusal/retirement
                         decision if compatibility cannot be made safe. No silent
@@ -24584,7 +24584,7 @@ silently promoted.
                         extents and original external endpoint, expose internal
                         process/lifecycle changes accurately, no new authority.
                       - ID: `PEER-COLLAB.4.3.2.2.2.4.4.6.4.2.1`
-                        Status: `pending`
+                        Status: `done`
                         Goal: settle concrete isolation protocol/owner/lifecycle
                           contracts and affected raw-library/test dependencies
                           before code; preserve published raw wire/FD/cursor and
@@ -24595,6 +24595,15 @@ silently promoted.
                           builder/child/cancel/read-borrow mapping, native first
                           causes, no Parent FD census or copied cleanup receipt;
                           detailed coherent implementation leaves and current book.
+                        Activation: cleanc72c090f/R0929; R0930 owns concrete
+                          read-once isolation contracts before foundation code.
+                          Reviewed original raw API/borrowed read_offer, shared
+                          readers/exception/cleanup paths, quiescent native ledger,
+                          held interpreter and exact reaper contracts plus book.
+                          Choose bounded request/no prefetch and actual helper
+                          wait before data return; keep original endpoint/cursor
+                          and process-free pair creation. Map pending wait causes
+                          through watcher joins instead of swallowing ownership.
                       - ID: `PEER-COLLAB.4.3.2.2.2.4.4.6.4.2.2`
                         Status: `pending`
                         Goal: implement unselected fixed helper/quiescent native
@@ -24603,6 +24612,27 @@ silently promoted.
                         Acceptance: fixed stdio/no selectors, actual native valid/
                           ancillary/refusal/drain/exec/cleanup controls, no Parent
                           route or Root safety claim until original integrations.
+                        - ID: `PEER-COLLAB.4.3.2.2.2.4.4.6.4.2.2.1`
+                          Status: `pending`
+                          Goal: unselected fixed argument-free helper/private
+                            codec, bounded minimum/maximum read, quiescent native
+                            ledger/refusal/drain, helper-only FD cap and complete
+                            error bounds. Private request EOF cancels; no exec or
+                            runtime after receipt, no borrowed-byte prefetch.
+                          Acceptance: actual fixed stdio/kernel data, ancillary/
+                            truncation/full-table/EOF/cancel/error encoding and
+                            cleanup controls, original FD ownership/drain; no
+                            Parent routing or production safety claim yet.
+                        - ID: `PEER-COLLAB.4.3.2.2.2.4.4.6.4.2.2.2`
+                          Status: `pending`
+                          Goal: unselected original Python attempt/read-borrow
+                            launcher through helper2.2.1, held source/interpreter/
+                            local work/pipes before spawn, pending first-cause
+                            recovery and exact child consumption before return.
+                          Acceptance: fixed command/stdio/no new FD/role authority,
+                            caller cut after actual wait, no lost helper on
+                            spawn/read/cancel/close failure, held watcher borrow
+                            through confirmed join; small actual helper controls.
                       - ID: `PEER-COLLAB.4.3.2.2.2.4.4.6.4.2.3`
                         Status: `pending`
                         Goal: route original public raw Node readiness through
@@ -24629,7 +24659,9 @@ silently promoted.
                         legacy scopes before original outer proof/opt-in.
                       Acceptance: original raw APIs/mains where retained, exact
                         caller/child/turn custody and first causes/full holds;
-                        explicit supported-host/retirement limits. Linux/full CI
+                        explicit supported-host/retirement limits. Include queued
+                        byte-only half/full-peer-exit positives and exact borrowed
+                        next-byte preservation, not just ancillary refusal. Linux/full CI
                         remains separately owned; no global descriptor sweep.
 
 
@@ -25560,7 +25592,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.6.4.2.1` | `pending` | Settle original raw byte-isolation contracts/custody and safe implementation slices after measured Node/Python imports |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.6.4.2.2.1` | `pending` | Implement unselected fixed read-once helper/codec with actual native ownership/refusal controls |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -29238,3 +29270,60 @@ silently promoted.
   macro status/README unchanged. Derive/book and normal hooks consumed before
   commit; clear brief/verify clean before next leaf. No other-repo/submodule
   write, no authority/readiness promotion, full gate or push.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.4.6.4.2.1
+
+- Change record: 2026-10-28 | REASONBRAID-REPAIR-0930 | Bind compatible raw isolation to bounded reads and original cleanup custody
+- Behavior: Select fixed read-attempt isolation, no continuous prefetching proxy.
+  Preserve public raw FD/frames/old CLI and process-free pair creation; a read
+  may launch fixed local Python infrastructure. Original endpoint stays held,
+  helper receives only fixed stdio roles/private byte bounds, quiescent native
+  imports refuse/drain before data publication, actual child consumption and
+  caller cut precede read success. Map foundation/Node/Python/native owners.
+- Limits: Architecture/contract only, no production implementation or new native
+  safety pass. R0929's Node/Python import defect remains P1; no qualified raw use,
+  opt-in, known outer result, all-host/full CI/API/remote or hard/tree guarantee.
+  Existing measured defect evidence remains under R0929, not repeated here.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — actual raw Node imports/exec/retention and direct
+  read failure at R0929 require isolation. A continuous relay can prefetch bytes
+  beyond borrowed read_offer or retain an idle child after caller Socket.close.
+  Reviewed original APIs, exact borrowed frames, startup complete-import ledger,
+  fixed program/source holding, ParentWatch/GuestNoticeParent and original reaper
+  plus roadmap/book before selecting an implementation contract.
+- [x] **ROOT CAUSE** — raw compatibility includes endpoint/cursor/lifecycle, not
+  only JSON fields. Existing watcher exception-to-reason handling cannot retain
+  a newly pending helper owner, and writer-side raw close cannot release a live
+  registered read borrow. A new helper also needs explicit private count/result,
+  first-cause/FD-limit/error bounds and original wait ownership; no Parent census
+  or copied child receipt can provide those properties.
+- [x] **FIX** — canonical fixed stdio0 raw borrow/1 private result/2 request-cancel
+  design; bounded minimum/maximum gives exact reads without per-byte fork or
+  prefetch. Request writer stays held, EOF cancels, extra bytes refuse. Result
+  framing/status/error bounds are private data, no public SDK/node/schema drift
+  or authority. Helper is sole quiescent FD actor and never execs after receipt;
+  all actual imports owned/refused/drained before bytes. Parents hold original
+  endpoint/program/source/work/builder/child/pipes/read borrow, actual cleanup
+  before normal return, pending owner/initial+retry causes through watcher join,
+  no signal/wait after reap or ownership loss. Original cut rechecked after wait;
+  raw fixture origin captured before first read. Split unselected helper2.2.1
+  and Python attempt2.2.2 before original Node2.3/atomic Python2.4/native4.3.
+- [x] **ADDRESSED** — source/contract review traces raw Root preparation/one-shot
+  FD/offer/receive, exact _read byte extents and both watcher registrations through
+  close/join/exception paths; existing held Executable(worker-python) needs no
+  runtime query and WorkerProgram supports original Node holding. Current native
+  ledger requires sole FD actor/blocked signal receive and current reaper retains
+  actual pending/first causes. New decision and book label every planned change
+  unimplemented; no runtime/measurement/cleanup pass is inferred from design.
+- [x] **NO REGRESSION** — git diff --check rc=0; documentation-only contract slice,
+  no code/runtime input changed or repeated native/broad bank. Existing focused
+  R0929 native defect collection remains the evidence owner. Derived review/pages
+  and make book build rc=0, normal doctrine/commit-integrity hooks consumed before
+  commit. No script, other repository or public API implementation changed.
+- [x] **LOCKSTEP** — close isolation design4.2.1 only; pending unselected helper/
+  codec4.2.2.1, Python attempt2.2.2, original Node2.3/Python2.4 and raw native4.3
+  remain before whole legacy closure/opt-in. Canonical design/index, current
+  book, task/index/MEMORY aligned; README objective/commands and macro status
+  unchanged. No new helper yet, no permissions/check-in pause or unsupported
+  compatibility waiver. Commit/clear brief/verify clean before foundation work.

@@ -5049,8 +5049,27 @@ sole actor may account for native imports; it must refuse/drain them before
 forwarding bytes and never exec after receipt. Original endpoints, exact read
 extents, child ownership and first causes must survive every exit. Borrowed
 reads may not prefetch the next frame, and pair creation must remain process-free.
-The detailed protocol/owner review and implementation are pending; no such relay
-is selected yet.
+The selected design uses bounded read attempts rather than an idle continuous
+proxy. Pair creation stays process-free; a raw read may launch a fixed local
+Python helper. It borrows the actual original endpoint without replacing the
+public FD, receives private byte bounds, and reads no more than the requested
+extent. A minimum extent lets it complete a prefix/body without a process for
+each trickled byte. This preserves the caller's next unread bytes and makes
+actual helper cleanup precede normal read return. These changes are planned;
+no isolator is implemented or selected in production yet.
+
+The fixed argument-free helper has raw stdin0, a private result pipe at stdout1
+and a request/cancel pipe at stderr2. Its sole actor owns/refuses/drains native
+imports before forwarding bytes and never execs after receipt. Parents must
+retain original source/interpreter/endpoint/builder/child/pipes, drain the bounded
+private response before wait, consume the exact child and recheck the original
+I/O cut before reporting success. Pending or unconfirmed cleanup retains its
+actual owner and first causes instead of returning data or a reason-only label.
+Watcher read borrows survive writer failure and close only after joined cleanup.
+No profile, credential, command, remote clock or new call permission enters the
+private request. This is infrastructure I/O; it grants no model/VM work and
+provides no outer task or refund receipt. The design and implementation owners
+are in `docs/decisions/2026-10-28_raw-isolated-read-contract.md`.
 
 ```bash
 python3 -B scripts/project_env.py cargo test -p reasonbraid-node --test worker_delivery -- \
@@ -5089,10 +5108,11 @@ python3 -B scripts/project_env.py cargo test -p reasonbraid-node --test worker_d
 ```
 
 Managed routing/clock and selected native faults have focused checks. Raw safety
-isolation contracts/implementation6.4.2 and raw qualification6.4.3 remain before whole-legacy closure. No opt-in, Linux/full-suite, hard/tree or
+unselected helper/attempt foundation6.4.2.2, original Node6.4.2.3/Python6.4.2.4
+integration and raw qualification6.4.3 remain before whole-legacy closure. No opt-in, Linux/full-suite, hard/tree or
 known outer-result qualification follows. Details:
 `docs/decisions/2026-10-28_managed-legacy-control-and-raw-compatibility-boundaries.md`;
-evidence: `docs/tasks/PEER-COLLAB.md`, R0925–R0929.
+evidence: `docs/tasks/PEER-COLLAB.md`, R0925–R0930.
 
 ### Remaining original native qualification
 
@@ -5112,8 +5132,8 @@ or outer-result obligation. The table uses task suffixes under
 | Fresh authority, protected input and configured request ceilings | R0916/R0917 fresh grants; R0918/R0919 work/preparation; R0920 queued provider input refusal; R0921 runtime-profile repair/queued guest refusal; R0922/R0923 caps/model/endpoint; R0924 actual one-call exhaustion, calibrated positives/full root | Scoped source-family native5 complete; actual central/PG and broader verification remain separate |
 | Actual central/PG, killed-process/restart, broad caps, relocation and rollback | Scoped fixture/stub and journal-reopen evidence; monitored direct-process capability/refusal contracts | Later batch `.3.3.4.6–.10`, first-failure review `.3.3.4.3`, full local/API `.3.38.3` and remote `.3.38.4`; no broad pass is implied |
 
-The next lane settles fixed raw byte-isolation contracts and safe implementation
-slices after the actual Node/Python import measurements. The known raw
+The next lane implements the unselected fixed read helper and original attempt
+ownership before raw Node/Python routing. The known raw
 compatibility hazard retains P1 owner6.4. Source-family and managed completion do not qualify retained raw
 readers or other supported hosts.
 

@@ -56,3 +56,8 @@ joins. Commands, measured counts, native statuses and full evidence live once
 in docs/tasks/PEER-COLLAB.md, R0929. R0927's raw fixture-finish NotConnected cause
 and returned original owner remain distinct evidence, not explained away by raw
 Ready success after full peer exit here.
+
+R0930 selects bounded read attempts rather than a continuously reading proxy,
+with original cursor and actual cleanup before data return. The concrete roles,
+private framing and pending ownership contract are in
+`docs/decisions/2026-10-28_raw-isolated-read-contract.md`; it remains unimplemented.

@@ -3,7 +3,7 @@
 ## Current state (OVERWRITE this block each update — do not append)
 
 - latest_commit: derive on read with `git log -1 --oneline`.
-- active_work_unit: `PEER-COLLAB` → frontier `PEER-COLLAB.4.3.2.2.2.4.4.6.4.2.1` (`pending`).
-- next_action: Settle fixed raw byte-isolation protocol/endpoint/cursor/child/error contracts and safe slices before foundation2.2/Node2.3/Python2.4 integration. R0929 actual public raw Node Ready imports/exec/retained1 after original cleanup; byte baseline0. Python read and recv both import/exec1, so no syscall-only repair. P1 raw safety/qualification4.3 remains before whole legacy closure/opt-in; managed R0927/R0928 focused passes retained. Original outer/central/broad/full CI/API/remote later; cleanup<24h.
+- active_work_unit: `PEER-COLLAB` → frontier `PEER-COLLAB.4.3.2.2.2.4.4.6.4.2.2.1` (`pending`).
+- next_action: Implement unselected fixed read-once helper/private codec with quiescent actual import ownership/refusal/drain and bounded native controls. Read R0930 isolation contract: preserve public raw FD/frame/cursor and process-free creation, private min/max bounds, no helper left on normal return, pending first causes/read borrow through actual child cleanup. Then Python attempt2.2.2/Node2.3/atomic Python2.4/native4.3. R0929 Node/Python imports still P1; no raw repair/opt-in yet. Original outer/central/broad/full CI/API/remote later; cleanup<24h.
 - in_flight_uncommitted: none.
 - blockers: none.

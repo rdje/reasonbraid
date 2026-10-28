@@ -27,10 +27,14 @@ class GuestCallExchange:
                  '_source', '_notice', '_reply', '_error')
 
     def __init__(self, inputs, parent, *, source_bridge=None):
+        from harness_serial_parent import SerialGuestParent
         if hasattr(self, '_lock'):
             raise TypeError('guest exchange cannot be reinitialized')
-        if type(inputs) is not GuestBrokerInputs or type(parent) is not GuestNoticeParent:
+        if type(inputs) is not GuestBrokerInputs or type(parent) not in (GuestNoticeParent, SerialGuestParent):
             raise store.Refused('original broker inputs and parent required')
+        serial = type(parent) is SerialGuestParent
+        if serial != (inputs._serial_startup is not None) or serial and source_bridge is not None:
+            raise store.Refused('exact original serial parent/route required')
         if source_bridge is not None and type(source_bridge) is not socket.socket:
             raise store.Refused('original source bridge required')
         callback = inputs._cancel
@@ -40,9 +44,16 @@ class GuestCallExchange:
                 or inputs._deadline != parent.deadline):
             raise store.Refused('exact original exchange parent binding required')
         inputs.check_preparation()
+        if serial:
+            parent._check_inputs(inputs)
         with parent._lock:
             if parent._call is not None or parent._stop.is_set() or parent.reason is not None:
                 raise store.Refused('original unarmed exchange parent required')
+            if serial and (not parent._execution_taken or parent._execution_inputs is not inputs):
+                raise store.Refused('original consumed serial execution required')
+            sequence = parent.next_sequence if serial else 1
+            if sequence is None:
+                raise store.Refused('original serial capacity exhausted')
         object.__setattr__(self, '_lock', threading.RLock())
         object.__setattr__(self, '_closed', False)
         object.__setattr__(self, '_attempted', False)
@@ -55,8 +66,10 @@ class GuestCallExchange:
         object.__setattr__(self, '_call', None)
         # No publication before the complete owner has returned to its caller.
         try:
-            call = GuestBrokerCall(inputs,1)
+            call = GuestBrokerCall(inputs,sequence)
             object.__setattr__(self, '_call', call)
+            if serial:
+                source_bridge = call._source_slot._bridge
             if source_bridge is not None:
                 object.__setattr__(self, '_source', GuestInputSender(call,source_bridge))
         except BaseException as error:

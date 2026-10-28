@@ -1,4 +1,4 @@
-"""Unselected original serial reader/bindings; no successful advancement yet."""
+"""Unselected original serial reader/bindings and exact successful retirement."""
 import math
 import selectors
 import threading
@@ -27,7 +27,7 @@ class SerialGuestParent(_PrivateOwner):
                  '_lock', '_cancel_event', '_available_event', '_stop', '_reason',
                  '_execution_inputs', '_execution_received', '_execution_taken',
                  '_execution_available', '_call', '_notice', '_taken', '_consumed',
-                 '_consumed_available', '_reader', '_protocol_error')
+                 '_consumed_available', '_reader', '_protocol_error', '_retired')
 
     def __init__(self, startup, *, deadline):
         if hasattr(self, '_startup'):
@@ -45,7 +45,8 @@ class SerialGuestParent(_PrivateOwner):
                             ('_execution_received', False), ('_execution_taken', False),
                             ('_execution_available', threading.Event()), ('_call', None),
                             ('_notice', None), ('_taken', False), ('_consumed', None),
-                            ('_consumed_available', threading.Event()), ('_protocol_error', None)):
+                            ('_consumed_available', threading.Event()), ('_protocol_error', None),
+                            ('_retired', [])):
             object.__setattr__(self,name,value)
         reader = ControlReader(channel)
         object.__setattr__(self,'_reader',reader)  # Retain before any native thread attempt.
@@ -76,7 +77,9 @@ class SerialGuestParent(_PrivateOwner):
     def reason(self): return self._reason
 
     @property
-    def next_sequence(self): return self._next_sequence
+    def next_sequence(self):
+        """Next unused ordinal as data; None after actual capacity is exhausted."""
+        return self._next_sequence if self._next_sequence <= self._capacity else None
 
     def _cancel(self, reason):
         with self._lock:
@@ -158,6 +161,54 @@ class SerialGuestParent(_PrivateOwner):
             if call is not self._call or self._consumed is None:
                 raise store.Refused('matching original consumed-source data required')
             return self._consumed
+
+    def retire_success(self, exchange):
+        """Retain one exact delivered exchange plus this reader's source data.
+
+        This closes no resource, grants no next work/Node allowance and never
+        resets cancellation or the original deadline. Fresh Node gates remain.
+        """
+        from harness_guest_exchange import GuestCallExchange
+        from harness_guest_broker_response import GuestCallReply
+        from harness_guest_channel_response import GuestResponseDelivery
+        try:
+            if type(exchange) is not GuestCallExchange or exchange._parent is not self:
+                raise store.Refused('exact original serial exchange required')
+            with exchange._lock:
+                self._check_inputs(exchange._inputs)
+                call, reply = exchange.call, exchange.reply
+                if type(call) is not GuestBrokerCall:
+                    raise store.Refused('actual original serial Call required')
+                call.check_preparation()
+                delivery = call.response_delivery
+                if (exchange._closed or not exchange._attempted or exchange.notice is not None
+                        or exchange.error is not None or type(reply) is not GuestCallReply
+                        or type(delivery) is not GuestResponseDelivery
+                        or call._closed or not call._input_export_published or not call._response_delivered
+                        or exchange._inputs._reader is not delivery._channel):
+                    raise store.Refused('original complete successful delivery required')
+                delivery.require_original(call, reply, exchange._inputs._reader)
+                with self._lock:
+                    self._live()
+                    if (call is not self._call or call._inputs is not self._execution_inputs
+                            or not self._execution_taken or self._notice is not None
+                            or self._consumed is None or call._sequence != self._next_sequence
+                            or self._consumed.scope_id != call._inputs.offer.guest.scope_id
+                            or self._consumed.sequence != call._sequence
+                            or any(old[0] is exchange for old in self._retired)):
+                        raise store.Refused('matching original source-consumed delivery required')
+                    # Retain actual prior owners before any current binding changes.
+                    self._retired.append((exchange,self._consumed))
+                    object.__setattr__(self,'_call',None)
+                    object.__setattr__(self,'_notice',None)
+                    object.__setattr__(self,'_taken',False)
+                    object.__setattr__(self,'_consumed',None)
+                    self.available.clear()
+                    self.source_consumed_available.clear()
+                    object.__setattr__(self,'_next_sequence',call._sequence+1)
+        except BaseException:
+            self._cancel('invalid_success_state')
+            raise
 
     def _accept(self, payload, execution_owner, call_owner):
         """Under original state lock, after exact complete frame/cut checks."""

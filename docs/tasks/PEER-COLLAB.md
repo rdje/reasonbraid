@@ -20979,7 +20979,7 @@ silently promoted.
                                           actual started reader only; no runtime
                                           repair from this authoring error.
                                 - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.4`
-                                  Status: `active`
+                                  Status: `done`
                                   Goal: unselected original successful parent-slot
                                     retirement and strictly next-sequence arming,
                                     exact exchange/reply/delivery owner required;
@@ -21092,12 +21092,33 @@ silently promoted.
                                         protected small fixtures, no source/VM/
                                         provider/Node completion/admission proof.
                                   - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.4.4`
-                                    Status: `pending`
+                                    Status: `done`
                                     Goal: original successful retirement requires
                                       matching actual exchange/reply/full-delivery
                                       owner plus original Node source-consumed data;
                                       advance only next unused slot, no resource
                                       close/refund or new admission from success.
+                                    Activation: R0951 after clean359dd7b0/R0950.
+                                      Actual immutable Exchange/Call/reply/full-
+                                      FIFO delivery and original serial parent/
+                                      reader/slot/Event/cut contracts reviewed.
+                                      Compose serial Exchange from exact parent/
+                                      inputs, next ordinal and actual slot socket,
+                                      no caller bridge/sequence. Retire requires
+                                      original successful exchange/typed reply/
+                                      delivery object plus this parent's matching
+                                      received source data, same live root/Event/
+                                      cut and no notice/error. Retain completed
+                                      exchanges, clear only current sequencing
+                                      fields, next unused ordinal/capacity None,
+                                      no resource close/cancel reset/work renewal.
+                                      Focus two controlled actual source exchanges
+                                      with original child waits/full FIFO writes,
+                                      early data, missing proof/duplicate refusal
+                                      and same reader/Event/old leases retained.
+                                      Controlled Node peer has no actual budget/
+                                      source-fact authority; original actor5 and
+                                      native6/full qualification remain pending.
                                 - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5`
                                   Status: `pending`
                                   Goal: atomically compose selected serial Node/
@@ -26263,7 +26284,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.4.4` | `pending` | Successful exact exchange/reply/delivery plus original received source-consumed retirement, then only next unused slot |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5` | `pending` | Split coherent original Node/controller/source/broker integration before code; local serial retirement foundation complete |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -31363,3 +31384,63 @@ silently promoted.
   normal per-leaf commit, empty/untracked brief/clean before next. No README/
   schema/SDK/macro/policy/default/opt-in change, push/submodule/other-repo write.
   Cleanup next due2026-10-29T16:53:22Z.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.4.4
+
+- Change record: 2026-10-28 | REASONBRAID-REPAIR-0951 | Retire only exact original delivered serial exchanges
+- Behavior: Actual serial parent/inputs select exchange's next ordinal and actual
+  slot socket, no caller bridge/sequence override. retire_success requires exact
+  live successful exchange/Call/reply/full FIFO delivery owner plus this reader's
+  matching current source-consumed message, no notice/error. Retain completed
+  exchange/message pairs and old leases; clear current sequencing only, same
+  original root/reader/Event/cut. Next unused ordinal or None at capacity, no
+  resource close, cancellation reset, work grant or allowance/time renewal.
+- Limits: Controlled local original objects/source-probe Children, not actual
+  Node budget/admission/source-known generation or provider/VM/active route.
+  Real Node actor5 must generate data only after actual Child/Completed/cleanup
+  consumption and perform fresh gates. Native6/full CI/API/remote/other-host/
+  opt-in and coupled active broker/controller qualification remain pending.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — Read actual immutable Exchange/Call/typed reply/
+  full-FIFO delivery and serial parent reader/current source bindings, R0940/
+  book. Core fragments need one exact success transition. Compose serial exchange
+  with retirement in this coherent leaf, not a generic clear/reset operation or
+  a constructor from copied completion/delivery labels. Original Node stays5.
+- [x] **ROOT CAUSE** — Receipt of positive source data does not establish the
+  original guest reply/delivery, and boolean/counter snapshots cannot bind the
+  actual exchange. Parent retains precise current owner and original source
+  message; require the actual writer-created delivery and live original root
+  before moving only sequencing state. Capacity grants no additional budget.
+- [x] **FIX** — Exact serial parent/inputs/execution binding and original slot
+  bridge/ordinal selection; preserve legacy path. Retirement verifies actual
+  exchange/Call/reply/delivery identity plus current consumed scope/sequence,
+  same live root/Event/cut and no failure. Append original exchange/message pair
+  before current fields clear, retain actual old owners, then increment only next
+  ordinal. Exhausted constructor refuses before FIFO read; malformed/replayed
+  retirement cancels without reset/retry/refund. No actual source/VM cleanup here.
+- [x] **ADDRESSED** — python3 -B scripts/project_env.py python3 -B -m unittest
+  discover -s scripts/tests -p test_harness_serial_retirement.py rc=0/unit-2,
+  one focused test/four isolated cases5.569s. Two actual typed serial exchanges,
+  source capsules/probe Children, strict pipe reply EOF, full FIFO delivery
+  owners and matching reader-received data retire1 then2. Controlled peer sends
+  data only after its exact source Child wait0. Same reader/Event/root cut,
+  distinct slots/readers, frozen first cut and actual old exchange/message/
+  staged-body/reply leases remain; no original Node grant/provider/VM proof.
+- [x] **NO REGRESSION** — Same check refuses missing delivery, missing source
+  data and repeated original retirement; advances0/0/onlyfirst respectively,
+  preserves old reply/owners and never starts source2. Final capacity None,
+  extra exchange refuses before another request read or cancellation. No shared
+  root reply mutation, original cancellation never reset, no close on success.
+  Full native commands/status/logs retained under
+  target/serial_retirement_2026-10-28/. git diff --check rc=0. Normal affected
+  exchange/parent banks run fresh; no broad local/native campaign between slices.
+- [x] **LOCKSTEP** — Close retirement4.4 and completed local parent foundation4
+  only. Next original Node/source-controller/broker integration5: inspect actual
+  owners/contracts and split dependency-safe Rust channel/source, actual fact/
+  Child transition, Python loop and coherent selection slices before code.
+  Native6 and full gates remain after feature implementation. Plan/book explicit
+  about controlled local proof and missing original Node authority; MEMORY/index/
+  frontier align. Derive/build book, normal per-leaf commit, empty/untracked brief/
+  clean before next. No README/schema/SDK/macro/policy/default/opt-in change,
+  push/submodule/other-repo write. Cleanup next due2026-10-29T16:53:22Z.

@@ -5327,7 +5327,7 @@ remain owned through cleanup. The next proposal still needs fresh original Node
 authority, budget, cap, input and deadline checks. Unknown, refusal, malformed
 input or pending cleanup cancels conservatively and never retries a source.
 
-This design is **unimplemented and unselected**. Existing protocol1/2/raw and
+The active serial route is **unimplemented and unselected**. Existing protocol1/2/raw and
 qualified one-call routes remain unchanged; public SDK1/node7/terminal8 data do
 not change. Original pool/slot custody, fixed bootstrap/typed owners, parent
 state, atomic integration and eventual native qualification have separate owned
@@ -5570,7 +5570,8 @@ and the active Call unchanged even when no reply/delivery exists yet. Duplicate,
 foreign scope/ordinal, legacy or malformed data cancels conservatively and
 retains the first accepted consumed data. Unknown/refused notice data cancels
 and may be taken once for its original Call. EOF preserves retained data while
-cancelling further work. No reset/advance method exists in this foundation.
+cancelling further work. Matching data alone advances nothing; successful
+retirement below is a separate original-owner transition.
 
 Closing this parent joins its original reader; it closes no Call, root slot or
 Node loan. A pending join retains the same reader/owners and original errors
@@ -5584,6 +5585,52 @@ successful retirement and active serial routing remain pending.
 ```bash
 python3 -B scripts/project_env.py python3 -B -m unittest discover \
   -s scripts/tests -p test_harness_serial_parent.py
+```
+
+R0951 composes an actual serial exchange without caller sequence/socket data:
+
+```python
+exchange = GuestCallExchange(inputs, parent)
+reply = exchange.receive_response()
+inputs.reader.write_response(reply)
+# The owning coordinator first waits for this parent's matching source data.
+parent.retire_success(exchange)
+```
+
+The serial parent must already have consumed execution for those exact inputs.
+The exchange uses only its next unused ordinal and actual startup slot bridge.
+Caller bridge overrides or mixed legacy/serial owners refuse. Legacy exchange
+construction keeps its existing explicit source bridge behavior.
+
+Retirement requires the exact live original exchange/Call, its retained reply
+and guarded full-FIFO delivery owner, no notice/error, and this same reader's
+matching current source-consumed message. Missing delivery or source data,
+closed/foreign state or replay cancels conservatively and advances nothing
+further. Received labels alone cannot retire a Call. This local check still
+depends on the original Node actor's later implementation to generate that
+message only after actual source Child/known Completed/cleanup consumption.
+
+Success retains the completed exchange and actual received message. It clears
+only current sequencing fields/availability and selects exactly the next unused
+ordinal. The original root, reader, cancellation Event and deadline stay the
+same; cancellation is never cleared. No Call/input/slot/Node resource closes,
+no allowance or time renews, and no fresh Node admission follows automatically.
+After the last slot, `next_sequence` is `None`; another exchange refuses before
+request consumption or source creation. The later coordinator owns bounded
+capacity-refusal service while the original VM/root finishes.
+
+Focused controls complete two actual local exchanges: fresh controlled source
+processes adopt their original opened inputs, emit known pipe replies and are
+waited by their exact test owner before source-consumed data. Both full FIFO
+delivery owners then permit ordered retirement. Old exchanges/messages/leases
+remain held, with the same reader/Event/cut. Missing-proof and replay controls
+start no second source. These are controlled peers without original Node budget,
+provider/VM execution or active-route qualification. Original controller/gates/
+broker selection5 and post-feature native6/full verification remain pending.
+
+```bash
+python3 -B scripts/project_env.py python3 -B -m unittest discover \
+  -s scripts/tests -p test_harness_serial_retirement.py
 ```
 
 Input cleanup precedes the original parent-reader join. A pending join keeps

@@ -9,7 +9,7 @@ answers:
 
 Owner: PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.1; REASONBRAID-REPAIR-0940.
 
-Status: selected internal design, unimplemented and unselected. Existing qualified
+Status: selected internal design, partly implemented and unselected. Existing qualified
 one-call routes remain unchanged. This is an original-resource extension for the
 already owned successful-serial requirement, not mixed-provider swarm activation.
 No serial capability, operator route or native qualification is claimed.
@@ -103,6 +103,17 @@ frozen partial-frame cut and pending join controls pass on actual typed pipes
 with protected small fixtures. These controlled peers establish no actual Node
 source completion or admission. Exact success retirement4.4, original Node/
 controller/active route5 and post-feature native qualification remain pending.
+
+R0951 composes actual serial exchanges and successful retirement. The exact
+parent/inputs select only their next ordinal and original slot socket. Retirement
+requires that original successful exchange/reply/full-delivery owner and this
+reader's matching source-consumed data under the same live root/Event/cut.
+Retired exchanges and actual received messages stay held; only current
+sequencing fields clear. No resource closes, cancellation reset, allowance or
+deadline renewal. Capacity exhaustion exposes no next ordinal. Controlled two-
+exchange/full-FIFO/source-probe waits and missing-proof/replay controls pass.
+Original Node source-known generation/fresh gates, active broker/controller
+selection and post-feature native qualification remain pending under5/6.
 
 ## Constraint recovered from actual owners
 

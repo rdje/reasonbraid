@@ -24095,10 +24095,35 @@ silently promoted.
                           source chain, not which reader wins a changed-input race.
                           Next2.3 starts only after normal clean commit.
                       - ID: `PEER-COLLAB.4.3.2.2.2.4.4.5.6.2.3`
-                        Status: `pending`
+                        Status: `done`
                         Goal: original source consumes queued admitted grant only
                           while opened profile/body/CA custody remains valid; post-
                           Ready churn refuses POST with Dispatch/unknown retained.
+                        Activation: clean8f02a9ee/R0919; original source grant/
+                          completion/stopped resolution and fixed session's live
+                          check before dispatch reviewed with current book. R0920
+                          owns actual queued grant after Ready, distinct from
+                          preparation refusal or expired queued bytes.
+                        Plan before code: positive plus profile/body/CA identical-
+                          byte replacement. Test-only wrapper records exact original
+                          source PID/PPID before exec; Node retains unreaped Child.
+                          Pause that source after Ready; commit/write the one valid
+                          original grant while all inputs remain intact; mutate only
+                          actual Prepared paths; resume before any owner can wait.
+                          Require live source session guard refusal before POST,
+                          observed original source exit before Node parent EOF with
+                          at least500ms of conservative original source-cut headroom,
+                          original completion error/direct wait and canonical
+                          Dispatch→OutcomeUnknown, full Root/no retry/terminal.
+                          Positive uses same pause/grant/source2s and actual TLS;
+                          constructor/key-read counters remain1 after Ready. No
+                          clock extension, copied receipts or production selector.
+                        Completion: R0920 native-1 rc=0; actual queued admitted
+                          positive TLS and three changed-input live guard refusals
+                          pass. Source exits before parent EOF with original-cut
+                          headroom, no POST, original completion cause/direct wait,
+                          Dispatch→OutcomeUnknown and full Root retained. Counters
+                          remain1 after actual Ready, not zero-key-read proof.
                       - ID: `PEER-COLLAB.4.3.2.2.2.4.4.5.6.2.4`
                         Status: `pending`
                         Goal: original guest Ready-to-execution checks runtime/
@@ -25091,7 +25116,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.5.6.2.3` | `pending` | Qualify original source input churn while an admitted provider grant is queued |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.5.6.2.4` | `pending` | Qualify original protected guest inputs across readiness and execution-grant consumption |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -28131,3 +28156,62 @@ silently promoted.
   aligned. README objective/layout/commands and macro LIVE_STATUS unchanged.
   Derived review/book build and normal doctrine hooks consumed before commit;
   clear brief/verify clean before next leaf. No copied ledger or push.
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.4.5.6.2.3
+
+- Change record: 2026-10-28 | REASONBRAID-REPAIR-0920 | Qualify live source input checks when an admitted provider grant is queued
+- Behavior: Actual original source Ready precedes pause of that exact unreaped
+  child. Node commits Dispatch/writes its valid grant with inputs intact; then
+  identical-byte profile/body/CA replacement and resume cause actual live input
+  refusal/no POST. Original child exits before parent EOF with original-cut
+  headroom. Completion error/source wait and original stopped resolution retain
+  Dispatch→OutcomeUnknown/full holds/Root and outer uncertainty, no retry/terminal.
+  Same-pause valid TLS positive completes through the unchanged source2s policy.
+- Limits: Selected supported macOS native profile/qualified artifacts, test-only
+  exact-process scheduling/observations and synthetic TLS/provider usage. Source
+  runtime preparation and credential read already occurred1 each at Ready; no
+  zero-key-read claim. No actual central issuer, known outer goal, Linux/full CI,
+  remote, hard/tree/hostile-descendant or adapter opt-in qualification. No clock
+  extension or production code/env/stdio/protocol change; observer data grants
+  no signal/wait/budget authority and no new child owner is manufactured.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — pre-source input refusals and late source-clock
+  controls did not qualify actual live input churn after valid grant publication.
+  Review roadmap11/14/17.4, actual original source grant/completion/stopped
+  resolver, fixed source session check-before-dispatch and current book before
+  code. Own this exact original readiness-to-consumption boundary separately.
+- [x] **ROOT CAUSE** — Node's own fixed code/interpreter/work checks do not
+  replace child-owned profile/body/CA leases. Original fixed source session
+  checks opened/named custody again when its actual watcher presents the queued
+  frame, before dispatch. A grant that might be delivered is not Unused even if
+  no provider bytes result. Original frozen stopped resolution preserves unknown.
+- [x] **FIX** — add positive/profile/body/CA queued arms with wrapper-recorded
+  original source PID/PPID and existing exact unreaped Child custody. Pause after
+  Ready, publish one original valid marker/grant, mutate only actual Prepared
+  paths, resume before any original wait. Observe actual source Z with matching
+  PPID before parent EOF, requiring at least500ms conservative-cut headroom.
+  Test-only original session-check observer records live refusal without changing
+  outcomes; constructor/read counters stay1. Retain completion cause/hold through
+  exact cleanup and canonical Dispatch→Unknown; guest/VM/TLS consumed before
+  final assertions and full parent/no terminal retained.
+- [x] **ADDRESSED** — cargo test -p reasonbraid-node --test worker_delivery --
+  --exact guest_native::custody::bound_guest_native_source_queued_input_custody
+  --ignored --nocapture rc=0: test result: ok. 1 passed, parent16.58s; isolated
+  profile3.89/body3.95/CA4.03s pass actual queued Dispatch, one live session refusal,
+  source exit before EOF with500ms headroom, zero POST, completion error/direct
+  wait and exactly Dispatch→OutcomeUnknown/full holds/Root/no terminal. Each
+  original constructor/read count1/main exit1/observer errors0. Actual command/
+  result/full log: target/native_source_queued_inputs_2026-10-28/native-1/.
+- [x] **NO REGRESSION** — same selected cargo test rc=0 includes actual unchanged
+  source2s positive through the same pause/queued grant: TLS POST/body digest/
+  Authorization, response/FIFO/VM observation, Completed fact/direct waits and
+  full parent. Positive4.63s; each runtime/key entry/read1, zero session refusals/
+  observer errors and main exit0. Compile34.07s/no warnings; cargo fmt --all rc=0,
+  git diff --check rc=0. Original source clock helpers keep their existing wrappers;
+  no unchanged broad regression suite/CI rerun between slices.
+- [x] **LOCKSTEP** — close only queued-provider-input2.3, advance protected/native
+  frontier to guest execution2.4. Current book explains Ready's prior key read,
+  actual queue/pause/live refusal, original cut versus expiry and Dispatch/Unknown
+  rather than Unused; task/index/MEMORY aligned. README objective/layout/commands
+  and macro LIVE_STATUS unchanged. Derived review/book build and normal doctrine
+  hooks consumed before commit; clear brief/verify clean before next leaf. No push.

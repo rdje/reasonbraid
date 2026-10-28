@@ -556,12 +556,14 @@ fn native_clock_arm(name: &str, mode: &str, delayed: bool, child: ClockChild) {
     } else {
         String::new()
     };
-    let input_observer = mode.starts_with("input-custody-");
+    let input_observer = mode.starts_with("input-custody-") || mode.starts_with("queued-custody-");
     let input_arm = if input_observer {
         format!(
             "*/harness_source_fixture_worker.py)\n\
              task_root=${{4%/scripts/harness_source_fixture_worker.py}}\n\
+             set -C\nprintf '%s %s\\n' \"$$\" \"$PPID\" > \"$task_root\"/{}\n\
              exec {} -I -B -S \"$task_root\"/scripts/tests/guest_input_observer.py {} \"$@\";;\n",
+            quote(&relative(&root, &wrapper.join("input-source.pid"))),
             quote(python.trim()),
             quote(&relative(&root, &wrapper.join("input-facts.json"))),
         )
@@ -642,6 +644,10 @@ fn native_clock_arm(name: &str, mode: &str, delayed: bool, child: ClockChild) {
             "REASONBRAID_NATIVE_INPUT_FACTS",
             relative(&root, &wrapper.join("input-facts.json")),
         );
+        command.env(
+            "REASONBRAID_NATIVE_INPUT_SOURCE_PID",
+            relative(&root, &wrapper.join("input-source.pid")),
+        );
     }
     if execution_authority {
         command.env(
@@ -659,7 +665,10 @@ fn native_clock_arm(name: &str, mode: &str, delayed: bool, child: ClockChild) {
 struct PausedChild(rustix::process::Pid);
 impl PausedChild {
     fn stop(root: &Path) -> Self {
-        let pid = original_clock_child_pid(root);
+        Self::stop_pid(original_clock_child_pid(root))
+    }
+
+    fn stop_pid(pid: rustix::process::Pid) -> Self {
         let paused = Self(pid);
         rustix::process::kill_process(pid, rustix::process::Signal::STOP).unwrap();
         let until = Instant::now() + Duration::from_secs(1);
@@ -699,7 +708,11 @@ impl Drop for PausedChild {
 }
 
 fn original_clock_child_pid(root: &Path) -> rustix::process::Pid {
-    let path = std::env::var("REASONBRAID_SOURCE_CLOCK_PID").unwrap();
+    original_named_child_pid(root, "REASONBRAID_SOURCE_CLOCK_PID")
+}
+
+fn original_named_child_pid(root: &Path, name: &str) -> rustix::process::Pid {
+    let path = std::env::var(name).unwrap();
     let raw = std::fs::read_to_string(root.join(path)).unwrap();
     let ids: Vec<i32> = raw
         .split_whitespace()
@@ -711,7 +724,10 @@ fn original_clock_child_pid(root: &Path) -> rustix::process::Pid {
 }
 
 fn observe_original_source_exit(root: &Path, cut: Instant) {
-    let pid = original_clock_child_pid(root);
+    observe_owned_child_exit(original_clock_child_pid(root), cut);
+}
+
+fn observe_owned_child_exit(pid: rustix::process::Pid, cut: Instant) {
     loop {
         assert!(
             Instant::now() < cut,
@@ -874,6 +890,8 @@ async fn native_exchange(clock: Option<&str>) {
     let work_denied = work_custody && clock != Some("work-custody-positive");
     let input_custody = clock.is_some_and(|mode| mode.starts_with("input-custody-"));
     let input_denied = input_custody && clock != Some("input-custody-positive");
+    let queued_custody = clock.is_some_and(|mode| mode.starts_with("queued-custody-"));
+    let queued_denied = queued_custody && clock != Some("queued-custody-positive");
     let root = reasonbraid_core::repository_root().unwrap();
     host_process::native_inputs(&fixture, None);
     // This trusted fixture baseline is not the guest's eventual canonical body.
@@ -919,7 +937,12 @@ async fn native_exchange(clock: Option<&str>) {
         &relative(&root, &fixture.join("provider.json")),
         provider_port,
         call_limits,
-        if clock.is_some() && !post_cancel && !provider_authority && !work_custody && !input_custody
+        if clock.is_some()
+            && !post_cancel
+            && !provider_authority
+            && !work_custody
+            && !input_custody
+            && !queued_custody
         {
             3000
         } else {
@@ -961,7 +984,7 @@ async fn native_exchange(clock: Option<&str>) {
         "{:?}",
         source.custody()
     );
-    let (work, profile) = if work_custody || input_custody {
+    let (work, profile) = if work_custody || input_custody || queued_custody {
         let GuestSourceCallCustody::Prepared(prepared) = source.custody() else {
             unreachable!("original source preparation checked")
         };
@@ -982,7 +1005,7 @@ async fn native_exchange(clock: Option<&str>) {
             clock.unwrap(),
         );
     }
-    let conservative_source_cut = if clock == Some("exit-completion") {
+    let conservative_source_cut = if clock == Some("exit-completion") || queued_denied {
         let GuestSourceCallCustody::Prepared(prepared) = source.custody() else {
             unreachable!("actual original prepared source required")
         };
@@ -1037,11 +1060,28 @@ async fn native_exchange(clock: Option<&str>) {
     let authority_vms = if input_custody {
         input_vms
     } else {
-        (provider_authority || work_custody)
+        (provider_authority || work_custody || queued_custody)
             .then(|| guest_vm_children(original_clock_child_pid(&root)))
     };
-    if provider_denied || work_denied || input_denied {
-        let failures = if input_denied {
+    let queued_pause = queued_custody.then(|| {
+        PausedChild::stop_pid(original_named_child_pid(
+            &root,
+            "REASONBRAID_NATIVE_INPUT_SOURCE_PID",
+        ))
+    });
+    if provider_denied || work_denied || input_denied || queued_denied {
+        let failures = if queued_denied {
+            custody::refuse_queued(
+                &mut source,
+                &worker,
+                &node,
+                clock.unwrap(),
+                (work.as_deref().unwrap(), profile.as_deref().unwrap()),
+                conservative_source_cut.unwrap(),
+                queued_pause.unwrap(),
+            )
+            .await
+        } else if input_denied {
             custody::stop_refused_inputs(&mut source, &worker, &node).await
         } else if work_denied {
             custody::refuse_work(
@@ -1091,9 +1131,9 @@ async fn native_exchange(clock: Option<&str>) {
         }
         assert!(
             failures.is_empty(),
-            "original before-Dispatch refusal failures: {failures:?}"
+            "original selected source refusal failures: {failures:?}"
         );
-        println!("original before-Dispatch refusal {clock:?}: actual VM/Call, source phase={ready:?}, retained original cause/no Dispatch/POST, stopped fact/custody checked, source/guest/VM/TLS consumed; full parent root and no terminal/retry");
+        println!("original source refusal {clock:?}: actual VM/Call, initial source phase={ready:?}, Dispatch already admitted={queued_denied}, retained original cause/no POST, stopped fact/custody checked, source/guest/VM/TLS consumed; full parent root and no terminal/retry");
         return;
     }
     let paused = (clock == Some("late")).then(|| PausedChild::stop(&root));
@@ -1117,6 +1157,7 @@ async fn native_exchange(clock: Option<&str>) {
             source.custody()
         );
     }
+    drop(queued_pause);
     if let Some(original_vm) = original_vm {
         assert_eq!(tls.read()["phase"], "post_arrived");
         let reason = "original coupled VM/source cancelled after actual held POST";

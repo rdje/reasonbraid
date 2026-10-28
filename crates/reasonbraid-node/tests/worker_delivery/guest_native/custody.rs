@@ -3,6 +3,155 @@ use super::*;
 use reasonbraid_node::{GuestSourceCall, HostBudgetError, HostGuestWorker};
 
 #[tokio::test]
+#[ignore = "actual original Ready source paused across admitted queued grant and protected input churn; native TLS calibration required"]
+async fn bound_guest_native_source_queued_input_custody() {
+    let modes = [
+        "queued-custody-positive",
+        "queued-custody-profile",
+        "queued-custody-body",
+        "queued-custody-ca",
+    ];
+    match std::env::var("REASONBRAID_SOURCE_CLOCK_CHILD") {
+        Ok(mode) if modes.contains(&mode.as_str()) => {
+            native_exchange(Some(&mode)).await;
+            let path = std::env::var("REASONBRAID_NATIVE_INPUT_FACTS").unwrap();
+            let bytes = std::fs::read(path).unwrap();
+            assert!(bytes.len() <= 1024);
+            let facts: Value = serde_json::from_slice(&bytes).unwrap();
+            for field in [
+                "python_entries",
+                "transport_entries",
+                "credential_entries",
+                "credential_reads",
+            ] {
+                assert_eq!(
+                    facts[field], 1,
+                    "actual source already Ready {mode}: {facts}"
+                );
+            }
+            let positive = mode == "queued-custody-positive";
+            assert_eq!(facts["main_exit"], u64::from(!positive), "{mode}: {facts}");
+            assert_eq!(facts["observer_errors"], 0, "{mode}: {facts}");
+            if positive {
+                assert_eq!(facts["session_refusals"], 0, "{mode}: {facts}");
+                assert_eq!(facts["live_session_refusals"], 0, "{mode}: {facts}");
+            } else {
+                assert!(
+                    facts["session_refusals"].as_u64().unwrap() >= 1,
+                    "{mode}: {facts}"
+                );
+                assert!(
+                    facts["live_session_refusals"].as_u64().unwrap() >= 1,
+                    "{mode}: {facts}"
+                );
+            }
+            println!("actual queued-input observation {mode}: {facts}");
+        }
+        Err(_) => {
+            for mode in modes {
+                native_clock_arm(
+                    "custody::bound_guest_native_source_queued_input_custody",
+                    mode,
+                    false,
+                    ClockChild::Guest,
+                );
+            }
+        }
+        Ok(_) => panic!("fixed original queued input arm required"),
+    }
+}
+
+pub(super) async fn refuse_queued(
+    source: &mut GuestSourceCall<'_>,
+    worker: &HostGuestWorker,
+    node: &Node,
+    mode: &str,
+    (work, profile): (&Path, &Path),
+    cut: Instant,
+    paused: PausedChild,
+) -> Vec<String> {
+    let scope = worker.turn().scope().scope_id.clone();
+    let GuestSourceCallCustody::Ready(owner) = source.custody() else {
+        unreachable!("original source Ready before queued grant")
+    };
+    let id = owner.hold().call_id.clone();
+    let held = node.journal().host_budget_held(&scope).await.unwrap();
+    assert!(!owner.grant_attempted() && owner.dispatch_fact().is_none());
+    assert_eq!(
+        source.grant().await,
+        GuestSourceCallPhase::Granted,
+        "{:?}",
+        source.custody()
+    );
+    let facts = node.journal().host_call_facts(&id).await.unwrap();
+    assert_eq!(facts.len(), 1);
+    assert_eq!(facts[0].event, HostCallEvent::Dispatch);
+    change_inputs(
+        work,
+        profile,
+        &mode.replacen("queued-custody-", "input-custody-", 1),
+    );
+    let pid = paused.0;
+    drop(paused); // resume before completion collection or any original wait
+    observe_owned_child_exit(pid, cut);
+    assert!(
+        Instant::now() + Duration::from_millis(500) < cut,
+        "input refusal must precede conservative original cut by500ms"
+    );
+    assert_eq!(
+        source.receive_completion(),
+        GuestSourceCallPhase::CompletionFailed,
+        "{:?}",
+        source.custody()
+    );
+    let mut failures = Vec::new();
+    if !matches!(source.custody(), GuestSourceCallCustody::CompletionFailed { owner, .. }
+        if owner.grant_attempted() && owner.dispatch_fact().is_some() && owner.hold().call_id == id)
+    {
+        failures.push("admitted original grant/hold lost on consumer refusal".into());
+    }
+    let uncertainty = worker
+        .prepare_uncertainty(
+            "protected input changed after admitted queued grant; outer work unresolved".into(),
+        )
+        .unwrap();
+    if let Err(error) = uncertainty.record().await {
+        failures.push(format!("original outer uncertainty: {error}"));
+    }
+    assert_eq!(
+        source.finish(),
+        GuestSourceCallPhase::Stopped,
+        "{:?}",
+        source.custody()
+    );
+    if !matches!(source.custody(), GuestSourceCallCustody::Stopped { owner, prior }
+        if owner.was_started() && owner.exit_status().is_some_and(|status| status.code() == Some(1))
+            && owner.completion().is_none() && owner.hold().call_id == id
+            && owner.grant_attempted() && owner.dispatch_fact().is_some() && prior.is_some())
+    {
+        failures.push("original queued refusal lost stopped owner/cause".into());
+    }
+    if source.record_fact().await != GuestSourceCallPhase::FactRecorded {
+        failures.push(format!(
+            "original queued grant resolution: {:?}",
+            source.custody()
+        ));
+    }
+    let facts = node.journal().host_call_facts(&id).await.unwrap();
+    if !(facts.len() == 2
+        && matches!(facts[0].event, HostCallEvent::Dispatch)
+        && matches!(facts[1].event, HostCallEvent::OutcomeUnknown { .. }))
+    {
+        failures.push(format!("original queued grant facts: {facts:?}"));
+    }
+    if node.journal().host_budget_held(&scope).await.unwrap() != held {
+        failures.push("original held maxima changed after queued grant refusal".into());
+    }
+    drop(uncertainty);
+    failures
+}
+
+#[tokio::test]
 #[ignore = "actual original Call/source input churn before source runtime/key preparation, calibrated native TLS positive required"]
 async fn bound_guest_native_source_input_preparation() {
     let modes = [

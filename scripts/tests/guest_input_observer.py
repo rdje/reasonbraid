@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import runpy
 import sys
+import time
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -28,7 +29,8 @@ def main():
     if not parent or name != 'input-facts.json':
         raise store.Refused('fixed private native input facts required')
     state = {'python_entries': 0, 'transport_entries': 0,
-             'credential_entries': 0, 'credential_reads': 0, 'main_exit': None}
+             'credential_entries': 0, 'credential_reads': 0, 'main_exit': None,
+             'session_refusals': 0, 'live_session_refusals': 0, 'observer_errors': 0}
 
     def counted(kind, original):
         def initialize(owner, *args, **kwargs):
@@ -37,8 +39,26 @@ def main():
                 return original(owner, *args, **kwargs)
             finally:
                 if kind == 'credential_entries':
-                    state['credential_reads'] += owner.reads
+                    try:
+                        state['credential_reads'] += owner.reads
+                    except BaseException:
+                        state['observer_errors'] += 1
         return initialize
+
+    native_check = session.FixtureWorkerSession.check
+
+    def checked(owner):
+        try:
+            return native_check(owner)
+        except store.Refused:
+            state['session_refusals'] += 1
+            try:
+                if (time.monotonic() < owner.deadline
+                        and (owner.cancel is None or not owner.cancel.is_set())):
+                    state['live_session_refusals'] += 1
+            except BaseException:
+                state['observer_errors'] += 1
+            raise
 
     sys.argv = [str(script)]
     try:
@@ -47,7 +67,8 @@ def main():
                 patch.object(session.transport.FixtureRuntime, '__init__',
                              counted('transport_entries', session.transport.FixtureRuntime.__init__)), \
                 patch.object(session.CredentialLease, '__init__',
-                             counted('credential_entries', session.CredentialLease.__init__)):
+                             counted('credential_entries', session.CredentialLease.__init__)), \
+                patch.object(session.FixtureWorkerSession, 'check', checked):
             runpy.run_path(str(script), run_name='__main__')
     except SystemExit as error:
         state['main_exit'] = error.code

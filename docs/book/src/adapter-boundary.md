@@ -4744,6 +4744,45 @@ focused macOS native proof with synthetic TLS/provider usage, not queued-grant
 redemption, other-host/full-suite, known outer result or hard/tree qualification.
 Evidence: `docs/tasks/PEER-COLLAB.md`, R0919.
 
+### Queued provider grants recheck original inputs
+
+A ready source has already prepared its public runtimes and read the protected
+credential. Selected native controls now pause that exact original unreaped
+source, let Node commit Dispatch and write its one valid grant, replace the
+original profile/body/CA with identical bytes, then resume it. The original
+grant, source2s cut and all owners stay in place; no replacement request, scope
+or deadline is supplied.
+
+All three changed-input arms refuse through the actual source session's input
+check while its deadline and cancellation state are live. Its original child
+exits before Node closes parent control, with at least500ms left on the earlier
+conservative source bound. This prevents expiry or parent cancellation from
+supplying the no-POST result. The same pause/grant path with unchanged inputs
+completes a valid TLS POST, response and original source fact.
+
+| Boundary | Refused arms | Durable call accounting |
+| --- | --- | --- |
+| Original source Ready | Runtime/key preparation already occurred once | Original pending hold retained |
+| Valid grant queued while original child is paused | Node commits Dispatch before input replacement | Dispatch retained even though no POST follows |
+| Original child resumes with changed custody | Live input check refuses; source exits before parent EOF | Completion collection fails; exact original cause/child retained |
+| Original stopped resolution | No usage/completion and a potentially delivered grant | Dispatch → OutcomeUnknown; full parent charge, no terminal or retry |
+
+The bounded test-only observer reports one original source runtime preparation
+and credential read in every arm, one live session refusal in each changed arm,
+and no observer error. Zero subsequent provider requests does not mean zero
+credential reads, and it cannot turn an admitted grant into Unused. Original
+guest/VM/source/TLS/helper cleanup is consumed before assertions finish.
+
+```bash
+python3 -B scripts/project_env.py cargo test -p reasonbraid-node --test worker_delivery -- \
+  --exact guest_native::custody::bound_guest_native_source_queued_input_custody --ignored --nocapture
+```
+
+Use the existing qualified repository-relative artifact selection. This remains
+selected macOS native proof with synthetic TLS/provider usage. It supplies no
+known outer goal, actual central issuer, Linux/full-suite, hard/tree guarantee
+or trusted adapter opt-in. Evidence: `docs/tasks/PEER-COLLAB.md`, R0920.
+
 ### Remaining original native qualification
 
 The clock, IPC and positive source results above are focused supported-profile
@@ -4759,11 +4798,11 @@ or outer-result obligation. The table uses task suffixes under
 | Pre-grant stop and early VM cancellation | R0896 original pre-grant EOF; source-clock cancellation records Unused; R0909 cancels an actual early VM and observes it gone | Distinct from actual outstanding-POST cancellation below |
 | Coupled active VM/source cancellation after actual POST | R0911 original held-POST cancellation; R0915 extends original pending/interrupted cleanup with the same source wait/release and unknown/full-root behavior | Focused supported-profile proof; fresh-authority/source/cap work remains `.4.4.5.6.1–.3` |
 | Pending cleanup, interruption and group/wait uncertainty | R0912–R0914 preserve original cleanup causes; R0915 actual original QEMU/source with injected refusal/interruption, held descriptor pins and real cleanup before release | R0915 faults are injected; unsupported hostile-tree guarantees still refuse; broader qualification remains `.3.3.4` and later gates |
-| Fresh authority, protected input and configured request ceilings | R0916 original execution boundary; R0917 source-ready fresh provider refusal; R0918 source-ready work identity/mode refusal; R0919 original Call-to-source input refusal before source runtime/key use, calibrated TLS positives/full root | `.4.4.5.6.2.3–.4` queued-grant/runtime input churn; `.5.6.3` policy/cap refusal; actual central/PG remains separate |
+| Fresh authority, protected input and configured request ceilings | R0916 original execution freshness; R0917 fresh provider refusal; R0918 work-custody refusal; R0919 pre-source input refusal; R0920 live queued-provider-grant input refusal with Dispatch→Unknown, calibrated TLS positives/full root | `.4.4.5.6.2.4` guest input/execution; `.5.6.3` policy/cap refusal; actual central/PG remains separate |
 | Actual central/PG, killed-process/restart, broad caps, relocation and rollback | Scoped fixture/stub and journal-reopen evidence; monitored direct-process capability/refusal contracts | Later batch `.3.3.4.6–.10`, first-failure review `.3.3.4.3`, full local/API `.3.38.3` and remote `.3.38.4`; no broad pass is implied |
 
-The next original native slices check protected inputs when a provider grant is
-queued and across original guest readiness/execution. Original opened leases
+The next original native slice checks protected inputs across original guest
+readiness/execution. Original opened leases
 and named guards must refuse forbidden work,
 retain actual child/call owners and conservative facts, and preserve full root.
 Configured request/output/call/model/endpoint ceilings follow separately.

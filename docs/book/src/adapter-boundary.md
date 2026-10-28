@@ -4702,6 +4702,48 @@ TLS/provider usage. It does not qualify profile/body/CA churn, other hosts,
 hostile descendants, hard resource guarantees or a known outer result.
 Evidence: `docs/tasks/PEER-COLLAB.md`, R0918.
 
+### Original Call-to-source input preparation
+
+After an actual original VM emits its first Call, selected native controls
+replace the original profile, canonical request body or CA with identical bytes,
+change the profile from mode0600 to0644, or change its format version1 to2.
+The source's actual preparation paths come from its original `Prepared.config()`;
+template work or equal labels cannot substitute for the Call's work directory.
+
+All five arms fail source readiness before a provider grant or Dispatch. A
+test-only observer runs the unchanged fixed source main, argv and stdio, counting
+entry into its Python-runtime, provider-runtime and credential constructors and
+the credential lease's actual read count. All four observations are zero for
+each refusal. The valid TLS positive records one of each and completes the
+original source/provider exchange under the same guest18s/source2s policy.
+These zeroes concern the source session; the original Node and guest have
+already prepared their runtimes and started a VM.
+
+The original Call is published before its source leases. Depending on timing,
+changed custody may refuse at the original sender or at the source receiver/
+session. This control qualifies that original chain's refusal before source
+runtime/key use; it does not claim which reader wins every race. Actual VM
+presence is observed before mutation, because the refusal itself can cancel and
+join that VM before a later census. The observed PID must be gone after cleanup.
+
+The controller retains the source readiness error, consumes its exact child,
+and asks the original stopped resolver for a no-grant fact. Here fixed source,
+interpreter and work-directory custody remain intact, and the resolver records
+Unused. This differs from changed work-directory custody above. Full original
+call maxima and parent reservation remain held; original outer uncertainty
+does not become a known goal or a refund. Guest/VM/source/TLS/helper cleanup is
+consumed, with no POST or terminal event in refused arms.
+
+```bash
+python3 -B scripts/project_env.py cargo test -p reasonbraid-node --test worker_delivery -- \
+  --exact guest_native::custody::bound_guest_native_source_input_preparation --ignored --nocapture
+```
+
+This uses the existing repository-relative qualified-artifact selection. It is
+focused macOS native proof with synthetic TLS/provider usage, not queued-grant
+redemption, other-host/full-suite, known outer result or hard/tree qualification.
+Evidence: `docs/tasks/PEER-COLLAB.md`, R0919.
+
 ### Remaining original native qualification
 
 The clock, IPC and positive source results above are focused supported-profile
@@ -4717,12 +4759,12 @@ or outer-result obligation. The table uses task suffixes under
 | Pre-grant stop and early VM cancellation | R0896 original pre-grant EOF; source-clock cancellation records Unused; R0909 cancels an actual early VM and observes it gone | Distinct from actual outstanding-POST cancellation below |
 | Coupled active VM/source cancellation after actual POST | R0911 original held-POST cancellation; R0915 extends original pending/interrupted cleanup with the same source wait/release and unknown/full-root behavior | Focused supported-profile proof; fresh-authority/source/cap work remains `.4.4.5.6.1–.3` |
 | Pending cleanup, interruption and group/wait uncertainty | R0912–R0914 preserve original cleanup causes; R0915 actual original QEMU/source with injected refusal/interruption, held descriptor pins and real cleanup before release | R0915 faults are injected; unsupported hostile-tree guarantees still refuse; broader qualification remains `.3.3.4` and later gates |
-| Fresh authority, protected input and configured request ceilings | R0916 original execution boundary; R0917 source-ready fresh provider refusal; R0918 source-ready work identity/mode refusal and changed stopped custody, valid TLS positives/full root | `.4.4.5.6.2.2–.4` profile/body/CA/runtime churn; `.5.6.3` policy/cap refusal; actual central/PG remains separate |
+| Fresh authority, protected input and configured request ceilings | R0916 original execution boundary; R0917 source-ready fresh provider refusal; R0918 source-ready work identity/mode refusal; R0919 original Call-to-source input refusal before source runtime/key use, calibrated TLS positives/full root | `.4.4.5.6.2.3–.4` queued-grant/runtime input churn; `.5.6.3` policy/cap refusal; actual central/PG remains separate |
 | Actual central/PG, killed-process/restart, broad caps, relocation and rollback | Scoped fixture/stub and journal-reopen evidence; monitored direct-process capability/refusal contracts | Later batch `.3.3.4.6–.10`, first-failure review `.3.3.4.3`, full local/API `.3.38.3` and remote `.3.38.4`; no broad pass is implied |
 
-The next original native slices check protected profile/body/CA/runtime identity,
-permissions and version changes across original preparation/readiness/grant
-boundaries. Original opened leases and named guards must refuse forbidden work,
+The next original native slices check protected inputs when a provider grant is
+queued and across original guest readiness/execution. Original opened leases
+and named guards must refuse forbidden work,
 retain actual child/call owners and conservative facts, and preserve full root.
 Configured request/output/call/model/endpoint ceilings follow separately.
 

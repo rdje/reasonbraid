@@ -3,6 +3,137 @@ use super::*;
 use reasonbraid_node::{GuestSourceCall, HostBudgetError, HostGuestWorker};
 
 #[tokio::test]
+#[ignore = "actual original Call/source input churn before source runtime/key preparation, calibrated native TLS positive required"]
+async fn bound_guest_native_source_input_preparation() {
+    let modes = [
+        "input-custody-positive",
+        "input-custody-profile",
+        "input-custody-body",
+        "input-custody-ca",
+        "input-custody-mode",
+        "input-custody-version",
+    ];
+    match std::env::var("REASONBRAID_SOURCE_CLOCK_CHILD") {
+        Ok(mode) if modes.contains(&mode.as_str()) => {
+            native_exchange(Some(&mode)).await;
+            let path = std::env::var("REASONBRAID_NATIVE_INPUT_FACTS").unwrap();
+            let bytes = std::fs::read(path).unwrap();
+            assert!(bytes.len() <= 1024);
+            let facts: Value = serde_json::from_slice(&bytes).unwrap();
+            let positive = mode == "input-custody-positive";
+            for field in [
+                "python_entries",
+                "transport_entries",
+                "credential_entries",
+                "credential_reads",
+            ] {
+                assert_eq!(facts[field], u64::from(positive), "{mode}: {facts}");
+            }
+            assert_eq!(facts["main_exit"], u64::from(!positive), "{mode}: {facts}");
+            println!("actual source input observation {mode}: {facts}");
+        }
+        Err(_) => {
+            for mode in modes {
+                native_clock_arm(
+                    "custody::bound_guest_native_source_input_preparation",
+                    mode,
+                    false,
+                    ClockChild::Guest,
+                );
+            }
+        }
+        Ok(_) => panic!("fixed original source input arm required"),
+    }
+}
+
+pub(super) fn change_inputs(work: &Path, profile: &Path, mode: &str) {
+    if mode == "input-custody-mode" {
+        std::fs::set_permissions(profile, std::fs::Permissions::from_mode(0o644)).unwrap();
+    } else if mode == "input-custody-version" {
+        let mut value: Value = serde_json::from_slice(&std::fs::read(profile).unwrap()).unwrap();
+        assert_eq!(value["version"], 1);
+        value["version"] = json!(2);
+        std::fs::write(profile, serde_json::to_vec(&value).unwrap()).unwrap();
+    } else {
+        let path = match mode {
+            "input-custody-profile" => profile.to_path_buf(),
+            "input-custody-body" => work.join("request.json"),
+            "input-custody-ca" => work.join("certificate.pem"),
+            _ => panic!("fixed input mutation required"),
+        };
+        let original = path.with_extension("original");
+        assert!(!original.try_exists().unwrap());
+        let bytes = std::fs::read(&path).unwrap();
+        std::fs::rename(&path, &original).unwrap();
+        let mut replacement = std::fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .mode(0o600)
+            .open(&path)
+            .unwrap();
+        replacement.write_all(&bytes).unwrap();
+        assert_eq!(std::fs::read(&path).unwrap(), bytes);
+        use std::os::unix::fs::MetadataExt;
+        assert_ne!(
+            std::fs::metadata(original).unwrap().ino(),
+            replacement.metadata().unwrap().ino()
+        );
+    }
+}
+
+pub(super) async fn stop_refused_inputs(
+    source: &mut GuestSourceCall<'_>,
+    worker: &HostGuestWorker,
+    node: &Node,
+) -> Vec<String> {
+    let scope = worker.turn().scope().scope_id.clone();
+    let GuestSourceCallCustody::ReadinessFailed { owner, .. } = source.custody() else {
+        unreachable!("original failed readiness checked before cleanup")
+    };
+    let id = owner.hold().call_id.clone();
+    let held = node.journal().host_budget_held(&scope).await.unwrap();
+    assert!(!owner.grant_attempted() && owner.dispatch_fact().is_none());
+    assert_eq!(source.grant().await, GuestSourceCallPhase::ReadinessFailed);
+    let mut failures = Vec::new();
+    let uncertainty = worker
+        .prepare_uncertainty(
+            "protected producer input preparation refused; outer work unresolved".into(),
+        )
+        .unwrap();
+    if let Err(error) = uncertainty.record().await {
+        failures.push(format!("original outer uncertainty: {error}"));
+    }
+    assert_eq!(
+        source.finish(),
+        GuestSourceCallPhase::Stopped,
+        "{:?}",
+        source.custody()
+    );
+    if !matches!(source.custody(), GuestSourceCallCustody::Stopped { owner, prior }
+        if owner.was_started() && owner.exit_status().is_some_and(|status| status.code() == Some(1))
+            && owner.completion().is_none() && owner.hold().call_id == id
+            && !owner.grant_attempted() && owner.dispatch_fact().is_none() && prior.is_some())
+    {
+        failures.push("original preparation refusal lost stopped owner/cause".into());
+    }
+    if source.record_fact().await != GuestSourceCallPhase::FactRecorded {
+        failures.push(format!(
+            "original stopped no-grant proof: {:?}",
+            source.custody()
+        ));
+    }
+    let facts = node.journal().host_call_facts(&id).await.unwrap();
+    if !(facts.len() == 1 && matches!(facts[0].event, HostCallEvent::Unused { .. })) {
+        failures.push(format!("original refused preparation fact: {facts:?}"));
+    }
+    if node.journal().host_budget_held(&scope).await.unwrap() != held {
+        failures.push("original held maxima changed across preparation refusal".into());
+    }
+    drop(uncertainty);
+    failures
+}
+
+#[tokio::test]
 #[ignore = "actual original VM/source Ready, work identity/mode churn and valid TLS calibration; native runtime required"]
 async fn bound_guest_native_source_work_custody() {
     match std::env::var("REASONBRAID_SOURCE_CLOCK_CHILD") {

@@ -24050,10 +24050,50 @@ silently promoted.
                           FactRecordFailed rather than invented Unused, full root.
                           Proceed to original profile/body/CA preparation child2.
                       - ID: `PEER-COLLAB.4.3.2.2.2.4.4.5.6.2.2`
-                        Status: `pending`
+                        Status: `done`
                         Goal: original Call-to-source preparation checks profile,
                           canonical body and CA identity/permissions/version before
                           source runtime/key use, with actual positive calibration.
+                        Activation: clean2fc5c01e/R0918; original prepared config/
+                          fixed source main, FixtureWorkerSession binding-before-
+                          runtimes/key, capsule versions and existing match/profile
+                          controls reviewed. R0919 owns selected actual Call-to-
+                          source positive, profile/body/CA identical replacement,
+                          unsafe profile mode and unsupported profile version2.
+                        Plan before code: capture actual original Prepared work/
+                          profile paths, mutate only owned fixture after Call and
+                          preparation but before source launch. Run unchanged fixed
+                          main/argv/stdio under a test-only isolated runpy observer,
+                          counting entry into original source Python/runtime/key
+                          constructors without changing their results. Positive
+                          proves counters and actual valid TLS completion. Negative
+                          readiness must fail with all counters zero/no Dispatch/
+                          POST; exact original source/guest/VM/TLS cleanup, original
+                          stopped Unused only if its own resolver establishes it,
+                          full Root/outer uncertainty and no terminal. Scope zero
+                          refers to source session, not earlier Node/VM preparation.
+                          No production env widening, constructor/receipt authority
+                          or fallback runtime; observers produce bounded data only.
+                        Native-1 rc=101: positive passes with all four source
+                          counters1 and actual TLS completion; profile replacement
+                          already refuses with all counters0/exit1 and original
+                          cleanup/fact checks, but late VM census is0 rather than1.
+                          Owned test-observation defect: sampled after source
+                          failure, when original exchange error/stop is allowed to
+                          cancel/join VM. Original Call publication precedes source
+                          publication; changed input may refuse at original sender
+                          or source receiver, both before source runtime/key. Read
+                          actual exchange/turn/coordinator error paths and preserved
+                          input-facts.json before fix. Move actual VM observation
+                          before mutation; still require that PID gone after direct
+                          original cleanup. No timing extension/production change.
+                        Completion: R0919 native-2 rc=0; same-policy valid TLS
+                          positive counters1; five changed-input arms counters0/
+                          main exit1, source ReadinessFailed before grant/Dispatch/
+                          POST, original stopped Unused and physical cleanup/full
+                          parent Root retained. This qualifies original Call-to-
+                          source chain, not which reader wins a changed-input race.
+                          Next2.3 starts only after normal clean commit.
                       - ID: `PEER-COLLAB.4.3.2.2.2.4.4.5.6.2.3`
                         Status: `pending`
                         Goal: original source consumes queued admitted grant only
@@ -25051,7 +25091,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.5.6.2.2` | `pending` | Qualify actual protected profile/body/CA source preparation before runtime/key use |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.5.6.2.3` | `pending` | Qualify original source input churn while an admitted provider grant is queued |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -28032,3 +28072,62 @@ silently promoted.
   rc=0 (book-1/result.json), build_book_pages rc=0 (35 records) and git diff
   --check rc=0; normal hooks remain enabled. Clear brief/verify clean before
   next leaf. No copied ledger or push.
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.4.5.6.2.2
+
+- Change record: 2026-10-28 | REASONBRAID-REPAIR-0919 | Qualify original Call-to-source protected input preparation
+- Behavior: Actual original Call-to-source chain refuses profile/body/CA
+  identical-byte replacements, unsafe profile mode and unsupported version2
+  before source runtime/key preparation. Test-only original constructor-entry
+  and credential-read observations are zero in all five refused arms; the valid
+  TLS positive records1 each and completes. Original failed readiness/source
+  cause/direct wait, stopped no-grant Unused, guest/VM/TLS cleanup, full call/
+  parent holds and outer uncertainty are retained, with no Dispatch/POST/terminal.
+- Limits: Selected supported macOS native profile/qualified artifacts and owned
+  synthetic TLS. Counts concern the source session, not earlier Node/VM runtime
+  work. Original Call publication precedes source publication, so either original
+  sender or source validation can win the refusal race; no claim all arms reach
+  a particular matching function. No queued-grant, actual central issuer, known
+  outer result, Linux, hard/tree/hostile-descendant or full-suite/remote/opt-in
+  qualification. Production code/env/stdio/protocol and guest18s/source2s unchanged.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — existing local synthetic-runtime comparison tests
+  and native positive exchange did not qualify original Call-to-source churn
+  before actual source runtime/key preparation. Review roadmap11/14/17.4,
+  original prepared config/launch/main and capsule/session matching, strict
+  profile controls and current book. Own native observation defects in this leaf.
+- [x] **ROOT CAUSE** — original source adopts exported input versions and checks
+  exact opened producer association before WorkerPythonRuntime/FixtureRuntime/
+  CredentialLease. New inodes, unsafe private metadata or unsupported profile
+  version refuse. native-1 rc=101 exposed an invalid late VM-presence assertion:
+  the failed source/exchange can already stop/join the VM. Actual observer facts
+  were zero/exit1; read original exchange, turn and coordinator stop paths before
+  moving the VM observation before mutation, retaining after-cleanup absence.
+  Failed first log/facts remain in target/native_source_input_preparation_2026-10-28/native-1/
+  and its retained native-clock/worker-delivery fixtures; no assertion was dropped.
+- [x] **FIX** — add selected positive/profile/body/CA/mode/version native arms
+  using actual Prepared work/profile paths. Run the unchanged fixed source main
+  under a test-only isolated observer that counts constructor entry and original
+  lease reads without replacing results. Positive calibrates observer/runtime/
+  TLS capability. Require refused readiness, no grant/Dispatch, original stopped
+  child/cause and its own Unused proof, unchanged holds/Root/empty terminal queue;
+  consume guest/VM/TLS before assertions. Preserve changed originals/replacements.
+- [x] **ADDRESSED** — cargo test -p reasonbraid-node --test worker_delivery --
+  --exact guest_native::custody::bound_guest_native_source_input_preparation
+  --ignored --nocapture rc=0: test result: ok. 1 passed, parent23.19s; isolated
+  profile3.82/body3.70/CA3.68/mode3.70/version3.72s all pass, each four counters0,
+  main exit1/no Dispatch/POST, retained original readiness error, exact wait,
+  canonical stopped Unused and full holds/root/no terminal. Actual command/
+  result/full log: target/native_source_input_preparation_2026-10-28/native-2/.
+- [x] **NO REGRESSION** — same selected cargo test rc=0 includes valid TLS
+  positive4.45s, each of Python/provider-runtime/credential entry and actual
+  lease reads1, main exit0, one matching original POST/body/Authorization,
+  response/FIFO/VM observation and source Completed/direct waits. Actual VM
+  observed before mutation is gone after cleanup. Compile25.01s/no warnings;
+  cargo fmt --all rc=0 and git diff --check rc=0. No broad unchanged test/CI rerun.
+- [x] **LOCKSTEP** — close only2.2 and advance protected-input/native frontier
+  to queued-grant2.3. Current book gives preparation order, selected observations,
+  publication race and Unused versus changed-work distinction; task/index/MEMORY
+  aligned. README objective/layout/commands and macro LIVE_STATUS unchanged.
+  Derived review/book build and normal doctrine hooks consumed before commit;
+  clear brief/verify clean before next leaf. No copied ledger or push.

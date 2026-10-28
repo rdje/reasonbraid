@@ -556,15 +556,28 @@ fn native_clock_arm(name: &str, mode: &str, delayed: bool, child: ClockChild) {
     } else {
         String::new()
     };
+    let input_observer = mode.starts_with("input-custody-");
+    let input_arm = if input_observer {
+        format!(
+            "*/harness_source_fixture_worker.py)\n\
+             task_root=${{4%/scripts/harness_source_fixture_worker.py}}\n\
+             exec {} -I -B -S \"$task_root\"/scripts/tests/guest_input_observer.py {} \"$@\";;\n",
+            quote(python.trim()),
+            quote(&relative(&root, &wrapper.join("input-facts.json"))),
+        )
+    } else {
+        String::new()
+    };
     let script = format!(
         "#!/bin/sh\nset -eu\numask 077\ncase \"${{4-}}\" in\n\
          */{script_name})\n\
          task_root=${{4%/scripts/{script_name}}}\n\
          set -C\nprintf '%s %s\\n' \"$$\" \"$PPID\" > \"$task_root\"/{}\n\
-         {}{};;\nesac\nexec {} \"$@\"\n",
+         {}{};;\n{}esac\nexec {} \"$@\"\n",
         quote(&relative(&root, &pid_file)),
         delay,
         fault_driver,
+        input_arm,
         quote(python.trim()),
     );
     std::fs::write(&interpreter, script).unwrap();
@@ -622,6 +635,12 @@ fn native_clock_arm(name: &str, mode: &str, delayed: bool, child: ClockChild) {
         command.env(
             "REASONBRAID_NATIVE_PENDING_FACTS",
             relative(&root, &wrapper.join("pending-facts.json")),
+        );
+    }
+    if input_observer {
+        command.env(
+            "REASONBRAID_NATIVE_INPUT_FACTS",
+            relative(&root, &wrapper.join("input-facts.json")),
         );
     }
     if execution_authority {
@@ -853,6 +872,8 @@ async fn native_exchange(clock: Option<&str>) {
     );
     let work_custody = clock.is_some_and(|mode| mode.starts_with("work-custody-"));
     let work_denied = work_custody && clock != Some("work-custody-positive");
+    let input_custody = clock.is_some_and(|mode| mode.starts_with("input-custody-"));
+    let input_denied = input_custody && clock != Some("input-custody-positive");
     let root = reasonbraid_core::repository_root().unwrap();
     host_process::native_inputs(&fixture, None);
     // This trusted fixture baseline is not the guest's eventual canonical body.
@@ -898,7 +919,8 @@ async fn native_exchange(clock: Option<&str>) {
         &relative(&root, &fixture.join("provider.json")),
         provider_port,
         call_limits,
-        if clock.is_some() && !post_cancel && !provider_authority && !work_custody {
+        if clock.is_some() && !post_cancel && !provider_authority && !work_custody && !input_custody
+        {
             3000
         } else {
             2000
@@ -939,14 +961,27 @@ async fn native_exchange(clock: Option<&str>) {
         "{:?}",
         source.custody()
     );
-    let work = if work_custody {
+    let (work, profile) = if work_custody || input_custody {
         let GuestSourceCallCustody::Prepared(prepared) = source.custody() else {
             unreachable!("original source preparation checked")
         };
-        Some(root.join(prepared.config().work()))
+        (
+            Some(root.join(prepared.config().work())),
+            Some(root.join(prepared.config().profile())),
+        )
     } else {
-        None
+        (None, None)
     };
+    // Source refusal can itself cancel/join the original broker/VM before a
+    // later sample. Establish actual VM capability before changing its inputs.
+    let input_vms = input_custody.then(|| guest_vm_children(original_clock_child_pid(&root)));
+    if input_denied {
+        custody::change_inputs(
+            work.as_deref().unwrap(),
+            profile.as_deref().unwrap(),
+            clock.unwrap(),
+        );
+    }
     let conservative_source_cut = if clock == Some("exit-completion") {
         let GuestSourceCallCustody::Prepared(prepared) = source.custody() else {
             unreachable!("actual original prepared source required")
@@ -977,6 +1012,19 @@ async fn native_exchange(clock: Option<&str>) {
         if ready == GuestSourceCallPhase::Ready {
             observe_inherited_canary(&fixture);
         }
+    } else if input_denied {
+        assert_eq!(
+            launched,
+            GuestSourceCallPhase::Running,
+            "{:?}",
+            source.custody()
+        );
+        assert_eq!(
+            ready,
+            GuestSourceCallPhase::ReadinessFailed,
+            "{:?}",
+            source.custody()
+        );
     } else {
         assert_eq!(
             launched,
@@ -986,10 +1034,16 @@ async fn native_exchange(clock: Option<&str>) {
         );
         assert_eq!(ready, GuestSourceCallPhase::Ready, "{:?}", source.custody());
     }
-    let authority_vms = (provider_authority || work_custody)
-        .then(|| guest_vm_children(original_clock_child_pid(&root)));
-    if provider_denied || work_denied {
-        let failures = if work_denied {
+    let authority_vms = if input_custody {
+        input_vms
+    } else {
+        (provider_authority || work_custody)
+            .then(|| guest_vm_children(original_clock_child_pid(&root)))
+    };
+    if provider_denied || work_denied || input_denied {
+        let failures = if input_denied {
+            custody::stop_refused_inputs(&mut source, &worker, &node).await
+        } else if work_denied {
             custody::refuse_work(
                 &mut source,
                 &worker,
@@ -1025,7 +1079,7 @@ async fn native_exchange(clock: Option<&str>) {
         assert_eq!(
             vms.len(),
             1,
-            "actual original VM already running before provider refusal"
+            "actual original VM observed before selected input mutation or grant refusal"
         );
         for pid in vms {
             let observed = std::process::Command::new("ps")
@@ -1039,7 +1093,7 @@ async fn native_exchange(clock: Option<&str>) {
             failures.is_empty(),
             "original before-Dispatch refusal failures: {failures:?}"
         );
-        println!("original before-Dispatch refusal {clock:?}: actual VM/Call/source Ready, exact original cause/no Dispatch/POST, stopped fact/custody checked, source/guest/VM/TLS consumed; full parent root and no terminal/retry");
+        println!("original before-Dispatch refusal {clock:?}: actual VM/Call, source phase={ready:?}, retained original cause/no Dispatch/POST, stopped fact/custody checked, source/guest/VM/TLS consumed; full parent root and no terminal/retry");
         return;
     }
     let paused = (clock == Some("late")).then(|| PausedChild::stop(&root));

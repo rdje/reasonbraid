@@ -14,6 +14,13 @@ one-call routes remain unchanged. This is an original-resource extension for the
 already owned successful-serial requirement, not mixed-provider swarm activation.
 No serial capability, operator route or native qualification is claimed.
 
+R0941 now provides a test-built unselected Rust pool using the original private
+bridge/reply constructors. Allocation bounds, whole publisher/producer split,
+once-only claims, retained failed checks, independent second-slot I/O and actual
+failed-builder ownership/EOF controls pass. It allocates resources only; slot
+ordinals grant no admission or successful sequencing. Fixed bootstrap, actual
+root/child transitions, parent advancement and route selection remain pending.
+
 ## Constraint recovered from actual owners
 
 `GuestSourceBridge` and its reply pipe move publisher/producer ends once. The

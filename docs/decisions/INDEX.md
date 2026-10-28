@@ -6,6 +6,7 @@ record must be listed below (the MEMORY-ARCH doctrine check enforces it). New re
 
 | Record | Type | One-line hook |
 | --- | --- | --- |
+| [2026-10-28 Failed-spawn peer EOF observation](2026-10-28_failed-spawn-peer-eof-observation.md) | supported-host native observation | R0941 isolates transient EOF visibility after native ENOENT with exact parent writers closed; observe EOF rather than inferring cleanup from failed spawn/Drop, without a general leak or OS implementation claim. |
 | [2026-10-28 Original successful serial source channels](2026-10-28_original-successful-serial-source-channel-plan.md) | selected unimplemented serial design | R0940 plans a bounded fresh-channel startup pool and original source/child/reply success transitions; current one-call route stays selected, with implementation and native qualification owned separately. |
 | [2026-10-28 Original raw isolated-read contract](2026-10-28_raw-isolated-read-contract.md) | original bounded isolation; selected native qualification | R0930 defines byte/cursor/helper/child/pending custody; R0934–R0936 implement and qualify original Node/Python raw routes in the supported scope, with separate serial and full gates. |
 | [2026-10-28 Raw native byte reads require isolation](2026-10-28_raw-native-byte-reads-require-isolation.md) | historical actual import/exec; compatible isolation repair | R0929 measures original raw Rust/Python imports and rejects read-only substitution; R0934–R0936 repair/qualify the selected original raw scope, preserving historical evidence and native first causes. |

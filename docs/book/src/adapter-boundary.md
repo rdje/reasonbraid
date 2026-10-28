@@ -5317,6 +5317,22 @@ slices. No mixed-provider swarm feature is activated. The concrete private
 framing, owner transitions and verification plan are in
 `docs/decisions/2026-10-28_original-successful-serial-source-channel-plan.md`.
 
+R0941 implements only the Rust resource pool in test scope. Its original paired
+constructors provide bounded fresh channels; publisher/producer ownership splits
+once, and failed role/flag checks retain the same original slot. Actual controls
+show slot1 shutdown leaves slot2 usable and a failed source builder retains its
+moved writer until teardown. These resource ordinals grant neither admission nor
+successful sequencing. Startup, original source/child transitions, parent state
+and active multi-call selection remain unimplemented.
+
+The new test exposed a native observation boundary: after failed spawn and
+parent writer close, peer EOF can become visible later. An independent C probe
+reproduces the result without Rust or the pool. The corrected control observes
+actual EOF instead of treating builder drop as an instantaneous receipt. This
+adds no work time or cleanup authority and preserves unexpected-error failure.
+The supported-host evidence and reproducible probe are in
+`docs/decisions/2026-10-28_failed-spawn-peer-eof-observation.md`.
+
 ### Original-call opened-input publication
 
 The sender library exports the exact original staged call's eight source handles.

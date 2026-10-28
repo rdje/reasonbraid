@@ -7,6 +7,11 @@ use std::sync::Mutex;
 mod reply;
 use reply::GuestReplyPipe;
 
+// Unselected serial resource foundation; no production route until its fixed
+// bootstrap, original source transitions and worker integration are complete.
+#[cfg(test)]
+mod pool;
+
 pub(super) struct GuestSourcePublisher {
     input: UnixStream,
     reply: PipeReader,

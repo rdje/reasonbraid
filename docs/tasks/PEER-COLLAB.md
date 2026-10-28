@@ -20728,11 +20728,54 @@ silently promoted.
                                     canonical supported-scope facts; no native
                                     inputs changed or repeated baseline needed.
                                 - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.2`
-                                  Status: `pending`
+                                  Status: `done`
                                   Goal: unselected original Node-owned bounded
                                     fresh per-call bridge/reply channel pool,
                                     one-way lease moves/failed builder/child
                                     custody; no runtime reset or label cleanup.
+                                  Activation: cleanf1e2077f/R0940; R0941 owns
+                                    test-built unselected original per-call pool
+                                    allocation/split/once claims. Reuse actual
+                                    private GuestSourceBridge/typed reply pairs;
+                                    capacity=min(root maximum,8), absent=>8,
+                                    zero before allocation. Whole publisher batch
+                                    and producer pool move by original ownership;
+                                    no supplied FD/role/copy or permission method.
+                                    Actual two-slot bytes/EOF after first source
+                                    shutdown, retained flag-failure owner and
+                                    original Command spawn-failure/teardown test.
+                                    Future actual broker/source child integration
+                                    stays3/5; no selected route or native multi-
+                                    call claim from this component. Read contract,
+                                    creator/role/Command custody and affected book.
+                                  Closed diagnostic task (P1, R0941, fixed before
+                                    closing pool2): unit-1 rc=101; capacity/once/
+                                    retained-flag control passes, second-slot I/O
+                                    and failed-builder-held writer pass, but after
+                                    dropping actual failed Command the source
+                                    socket immediate read is WouldBlock at tests:93.
+                                    Cause unclassified; do not normalize/drop as
+                                    a timing issue or leak before tools. Reproduce
+                                    exact two-slot/new-builder path and record
+                                    socket/pipe observations over a bounded cleanup
+                                    observation interval. No child handle returned
+                                    for missing program; no signal/guessed FD drain.
+                                    Keep source/parent implementation unselected.
+                                  Diagnostic resolved: diagnostic-2 rc=0 compares
+                                    original bridge and pooled path; both show
+                                    first-read WouldBlock after failed spawn, then
+                                    EOF. Native-spawn-1 public C posix_spawn probe
+                                    rc=0 reproduces independently of Rust/pool in
+                                    all16 cases: ENOENT/pid output -1, exact parent
+                                    writer F_GETFD=EBADF before read, initially
+                                    no EOF then both EOF on next post-sleep sample.
+                                    Root of new test failure: assumed synchronous
+                                    EOF after builder drop, contradicted at native
+                                    spawn-error boundary. No pool leak or kernel
+                                    implementation diagnosis claimed. Retain
+                                    standalone C probe, fix test to observe bounded
+                                    EOF without extending any work cut or inventing
+                                    a Child/close receipt. Full native logs retained.
                                 - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.3`
                                   Status: `pending`
                                   Goal: unselected quiescent fixed bootstrap pool
@@ -25912,7 +25955,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.2` | `pending` | Unselected original Node-owned bounded fresh per-call channel pool; selected serial contract precedes code |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.3` | `pending` | Split unselected fixed serial bootstrap sender/receiver/typed pool foundations before code; Rust pool is test-built only |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -30401,3 +30444,67 @@ silently promoted.
   change or baseline rerun. MEMORY/index/frontier align; normal per-leaf commit/empty untracked brief/clean
   before code. No README/schema/SDK/macro/shared-policy/opt-in change, no push/
   submodule/other-repo write. Cleanup next due2026-10-29T16:53:22Z.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.2
+
+- Change record: 2026-10-28 | REASONBRAID-REPAIR-0941 | Build unselected original serial channel pool and observe failed-builder EOF
+- Behavior: Test-built Rust pool uses actual original bridge/reply constructors,
+  capacity=min(root maximum,8)/absent=>8/zero refused, whole publisher/producer
+  ownership split and once-only producer claims. Failed index/flags checks retain
+  original owners; first source shutdown leaves fresh second-slot I/O usable.
+  Actual failed Command retains moved writer; actual EOF is observed at teardown.
+  No live route or admission/sequencing method is selected.
+- Limits: Component resource ownership only, no actual Node root/guest/source
+  startup, serial Child protocol, two admitted calls, permission, native capacity/
+  headroom or all-host guarantee. Source/child/Call success gating stays3/4/5/6.
+  Standard RAII is no native close-status/root-settlement receipt. Native failed-
+  spawn observations are supported-host facts, not OS implementation proof,
+  universal timing/cleanup bounds or hostile-descendant evidence.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — R0940 requires fresh original per-call channels;
+  no reset of existing shutdown/EOF. Read private creator/typed roles/Command
+  custody and current contract/book. First selected unit-1 cargo test rc=101:
+  capacity/claim/flag and second-slot data/builder-held writer checks pass, but
+  immediate post-drop socket EOF reads WouldBlock. Open/own P1 diagnostic here
+  before classification; preserve first native error/full log.
+- [x] **ROOT CAUSE** — diagnostic-1 selected actual case rc=0 sometimes shows
+  immediate EOF. diagnostic-2 original-versus-pool comparison rc=0 reproduces
+  initial WouldBlock on both then EOF; raw ENOENT has no custom error payload.
+  Public C posix_spawn independent of Rust/pool, native-spawn-1 rc=0 and final
+  native-spawn-2 compile/native rc=0: all16 failures ENOENT/PID data-1; exact
+  parent writer fcntl=EBADF before reads; initial socket/pipe no EOF, next sample
+  after nominal10ms sleep both EOF. Thus new test assumed an invalid synchronous
+  observation boundary. No pool logic change or kernel-internal cause claim.
+  No numeric FD adoption, unknown drain, guessed wait/signal or global FD census.
+- [x] **FIX** — Keep allocator original owners and checks-before-move. Correct
+  failed-builder test to require actual bounded EOF observation, failing any
+  unexpected data/error or missing EOF; it renews no work cut/permission. Retain
+  standalone C reproducer with exact-owned close claims and both close outcomes.
+  Temporary comparative instrumentation stays in retained logs, not normal tests.
+  Cross-cutting native finding/card/index/book records observations and limits.
+- [x] **ADDRESSED** — python3 -B scripts/project_env.py cargo test -p
+  reasonbraid-node --lib serial_source_pool_ -- --nocapture --test-threads=1
+  rc=0/unit-2, two selected tests0.00s after26.85s compile. Capacity1/2/absent8/
+  huge8 and zero refusal, original publisher/producer counts/flags, invalid/used
+  ordinal refusal, actual failed-flag original endpoint retention and usable
+  bytes, first-source shutdown/EOF with fresh second I/O, real missing-program
+  spawn error/builder-held writer and actual observed socket/pipe EOF pass.
+- [x] **NO REGRESSION** — No production route or existing one-call behavior
+  changed; module is cfg(test) only. Current C probe cc -std=c11 -Wall -Wextra
+  -Werror scripts/tests/native_failed_spawn_eof.c compile rc=0, actual16 native
+  cases rc=0/native-spawn-2. Full commands/native statuses/failed/comparative/
+  final logs: target/serial_source_pool_2026-10-28/. Original tests remain scoped
+  R0940; no broad suites or native multi-call matrix. cargo fmt --all and git
+  diff --check rc=0. First record-writing delimiter collision created no file;
+  patch tool writes final record, no runtime/source behavior affected.
+- [x] **LOCKSTEP** — Close pool2 and authoring-test diagnostic only. Fixed sender/
+  receiver/typed pool3 must split before code; parent4, coherent integration5 and
+  feature-complete native6 remain pending. Book distinguishes test-built resource
+  allocator from unimplemented/unselected serial route and planned capacity.
+  Native EOF finding surfaced/owned/resolved as a test synchronization defect,
+  with retained interface-only reproducer; no upstream leak diagnosis or OS fix
+  needed from evidence. Canonical cards/INDEX, MEMORY/frontier/index align;
+  derive/build book, normal commit, empty/untracked brief and clean before next.
+  No README/schema/SDK/macro/shared-policy/opt-in change, no push/submodule/other-
+  repo write. Daily cleanup next due2026-10-29T16:53:22Z.

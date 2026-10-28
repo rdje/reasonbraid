@@ -4588,6 +4588,45 @@ hostile-descendant confinement, hard/tree resource guarantees, actual central/PG
 restart, Linux, a known outer result or trusted adapter opt-in. Evidence and
 retained failed driver qualifications: `docs/tasks/PEER-COLLAB.md`, R0915.
 
+### Fresh execution authority after original readiness
+
+Original source-broker readiness prepares protected inputs but does not permit
+VM execution. A selected native control now checks the next boundary against
+actual local journal scope closure and tenant-epoch revocation after Ready.
+Each arm uses its original worker/turn, configured guest5s/provider2s and one
+execution-grant attempt; no command, scope, deadline or replacement permit is
+supplied by the caller.
+
+| State after original Ready | Fresh execution grant | Workload entry and actual VM | Accounting/cleanup |
+| --- | --- | --- | --- |
+| Original scope/epoch still live | Published once | One persistent entry; actual permitted QEMU observed | Original guest/VM consumed; full parent reservation retained |
+| Original scope durably closed | Refused with original HostBudgetError for closed scope | No entry/VM/provider connection after exact guest wait | Attempt claimed, grant unpublished; original holds/root unchanged |
+| Local tenant epoch advanced beyond cached allow | Refused with original stale/refused cached-authority error | No entry/VM/provider connection after exact guest wait | Attempt claimed, grant unpublished; original holds/root unchanged |
+
+A test-owned public QEMU CLI wrapper records `-kernel` workload entry immediately
+before exec of the installed tool. The permitted arm calibrates that persistent
+marker and the actual VM observer. Denied arms check marker absence after the
+original broker exits and is reaped, so a late workload cannot hide behind a
+single process snapshot. Original provider and denied gateway connection canaries
+remain untouched, and no durable call hold, terminal event or local refund is
+created. The wrapper supplies test observations only; the production environment
+allowlist, source/stdio and grant code remain unchanged.
+
+With the existing qualified repository-relative artifacts selected through
+`REASONBRAID_NATIVE_GUEST_ARTIFACTS`, run:
+
+```bash
+python3 -B scripts/project_env.py cargo test -p reasonbraid-node --test worker_delivery -- \
+  --exact guest_native::authority::bound_guest_native_execution_authority --ignored --nocapture
+```
+
+These are owned local journal/epoch transitions on the selected native macOS
+profile, not actual central/PG issuer or revocation delivery. The preparation
+certificate is synthetic and no provider grant/TLS completion is exercised here.
+The separate original source-ready/provider-grant proof remains `.4.4.5.6.1.2`.
+No known outer outcome, hostile-tree/hard guarantee or adapter opt-in follows.
+Evidence: `docs/tasks/PEER-COLLAB.md`, R0916.
+
 ### Remaining original native qualification
 
 The clock, IPC and positive source results above are focused supported-profile
@@ -4603,16 +4642,17 @@ or outer-result obligation. The table uses task suffixes under
 | Pre-grant stop and early VM cancellation | R0896 original pre-grant EOF; source-clock cancellation records Unused; R0909 cancels an actual early VM and observes it gone | Distinct from actual outstanding-POST cancellation below |
 | Coupled active VM/source cancellation after actual POST | R0911 original held-POST cancellation; R0915 extends original pending/interrupted cleanup with the same source wait/release and unknown/full-root behavior | Focused supported-profile proof; fresh-authority/source/cap work remains `.4.4.5.6.1–.3` |
 | Pending cleanup, interruption and group/wait uncertainty | R0912–R0914 preserve original cleanup causes; R0915 actual original QEMU/source with injected refusal/interruption, held descriptor pins and real cleanup before release | R0915 faults are injected; unsupported hostile-tree guarantees still refuse; broader qualification remains `.3.3.4` and later gates |
-| Fresh authority, protected input and configured request ceilings | Local original-node/journal and source/codec refusals; actual allowed original source path | `.4.4.5.6.1–.3`: original revoke/closure, source/permission/version churn and policy/cap refusal with zero forbidden starts/POSTs |
+| Fresh authority, protected input and configured request ceilings | R0916 original after-ready execution refusal with actual closed scope/revoked local epoch, permitted VM calibration and no denied workload entry; other local source/codec controls | `.4.4.5.6.1.2` provider-grant boundary, then `.4.4.5.6.2–.3` protected source/permission/version churn and policy/cap refusal |
 | Actual central/PG, killed-process/restart, broad caps, relocation and rollback | Scoped fixture/stub and journal-reopen evidence; monitored direct-process capability/refusal contracts | Later batch `.3.3.4.6–.10`, first-failure review `.3.3.4.3`, full local/API `.3.38.3` and remote `.3.38.4`; no broad pass is implied |
 
-The next original native slice checks fresh authority after readiness: original
-scope closure/revocation must refuse execution/provider grants before forbidden
-VM or POST work, with original owners and full root retained. Protected source/
-permission/version churn and configured policy ceilings then follow in separate
-focused leaves. An owned local journal/stub is not actual central/PG authority.
+The next original native slice checks fresh authority after original source
+readiness: closure/revocation must refuse a provider grant before Dispatch/POST
+while the already-started original VM and source owners remain held. A valid TLS
+positive supplies the provider-capability comparison. Protected source/permission/
+version churn and configured ceilings follow separately. Owned local journal
+state continues to be distinct from actual central/PG authority.
 
-Remaining native source safety slices `.4.4.5.6.1–.3`, the known legacy repair `.4.4.6` and
+Remaining native source safety slices `.4.4.5.6.1.2` and `.4.4.5.6.2–.3`, the known legacy repair `.4.4.6` and
 original outer proof precede trusted adapter opt-in. The existing broad parent
 `.3.3.4` now has explicit child owners for central/PG, real restart/replay,
 resource/profile refusal, relocated full writer and preserved rollback/custody.

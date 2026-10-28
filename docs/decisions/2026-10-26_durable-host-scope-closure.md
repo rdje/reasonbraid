@@ -64,3 +64,16 @@ The qualified public rotate_changelog.py --apply operation e7a1e2 rc=0 continues
 the existing Git retrieval chain (86th rotation), retaining the current feature
 entry. No tool/policy/Rust changes or feature-check repetition. Normal hooks are
 retried after staging the rotated ledger and its owning task record.
+
+
+## 2026-10-28 — Original native execution boundary after readiness
+
+R0916 now qualifies one original native execution-grant boundary after actual
+source-broker readiness: local durable closure and advanced tenant epoch refuse
+the fresh original grant, leave it unpublished and permit no fixed QEMU workload
+entry after exact broker cleanup. A permitted actual VM calibrates the test-only
+public-CLI marker. Original inner holds/full parent reservation remain unchanged;
+closure itself still proves neither process cleanup nor known usage. This is
+local journal authority, not actual central/PG issuer/revocation delivery. The
+source-ready/provider-grant boundary remains a separate owner. Evidence:
+docs/tasks/PEER-COLLAB.md, PEER-COLLAB.4.3.2.2.2.4.4.5.6.1.1/.2.

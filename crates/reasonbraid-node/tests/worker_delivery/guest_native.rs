@@ -9,6 +9,9 @@ use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
 use std::path::Path;
 use std::time::Instant;
 
+#[path = "guest_native/authority.rs"]
+mod authority;
+
 fn relative(root: &Path, path: &Path) -> String {
     path.strip_prefix(root)
         .unwrap()
@@ -564,6 +567,39 @@ fn native_clock_arm(name: &str, mode: &str, delayed: bool, child: ClockChild) {
     );
     std::fs::write(&interpreter, script).unwrap();
     std::fs::set_permissions(&interpreter, std::fs::Permissions::from_mode(0o700)).unwrap();
+    let execution_authority = mode.starts_with("execution-authority-");
+    if execution_authority {
+        let qemu = std::process::Command::new(python.trim())
+            .args([
+                "-I",
+                "-B",
+                "-S",
+                "-c",
+                "import shutil; print(shutil.which('qemu-system-aarch64') or '')",
+            ])
+            .output()
+            .unwrap();
+        assert!(qemu.status.success());
+        let qemu = String::from_utf8(qemu.stdout).unwrap();
+        assert!(
+            !qemu.trim().is_empty(),
+            "original installed public QEMU required"
+        );
+        let observer = wrapper.join("qemu-system-aarch64");
+        // Only fixed workload entry is recorded, before exec of the original
+        // public tool. No argv/output/credential is copied and help queries pass.
+        let script = format!(
+            "#!/bin/sh\nset -eu\numask 077\n\
+             task_observer_dir=${{0%/qemu-system-aarch64}}\n\
+             for task_argument do\n\
+             if [ \"$task_argument\" = '-kernel' ]; then\n\
+             printf 'original-vm-entry\\n' >> \"$task_observer_dir\"/vm-starts\n\
+             fi\ndone\nexec {} \"$@\"\n",
+            quote(qemu.trim()),
+        );
+        std::fs::write(&observer, script).unwrap();
+        std::fs::set_permissions(&observer, std::fs::Permissions::from_mode(0o700)).unwrap();
+    }
     let isolated_path = std::env::join_paths(
         std::iter::once(wrapper.path().to_path_buf()).chain(std::env::split_paths(&path)),
     )
@@ -584,6 +620,12 @@ fn native_clock_arm(name: &str, mode: &str, delayed: bool, child: ClockChild) {
         command.env(
             "REASONBRAID_NATIVE_PENDING_FACTS",
             relative(&root, &wrapper.join("pending-facts.json")),
+        );
+    }
+    if execution_authority {
+        command.env(
+            "REASONBRAID_NATIVE_VM_MARKER",
+            relative(&root, &wrapper.join("vm-starts")),
         );
     }
     let status = command.status().unwrap();

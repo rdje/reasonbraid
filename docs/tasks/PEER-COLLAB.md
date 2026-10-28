@@ -23918,19 +23918,70 @@ silently promoted.
                           faults remain labeled injected; no all-OS/hostile-tree or
                           full-checkpoint claim. Fresh authority6.1 follows clean.
                   - ID: `PEER-COLLAB.4.3.2.2.2.4.4.5.6`
-                    Status: `pending`
+                    Status: `active`
                     Priority: after5.4/5.5, before original outer/adapter opt-in.
                     Goal: original source-family fresh authority, protected source/
                       permission and configured-cap refusal at actual boundaries.
                     Children are focused missing proof, not a broad test matrix.
                     - ID: `PEER-COLLAB.4.3.2.2.2.4.4.5.6.1`
-                      Status: `pending`
+                      Status: `active`
                       Goal: close/revoke original scope after readiness and before
                         execution/provider grants; actual fresh Node admission
                         refuses without new VM/provider work or charge release.
                       Acceptance: original owners plus actual journal scope/epoch
                         transition, zero forbidden starts/POSTs/facts and full root;
                         local owned-node proof is not actual central/PG issuer proof.
+                      Activation: clean7f66cea7/R0915; actual execution/provider
+                        fresh grant APIs, durable scope/epoch admission, existing
+                        local tests, native positive/clock controls, roadmap11/14/
+                        17.4 and current book reviewed. Scope is local owned Node/
+                        journal transitions, not actual central/PG issuer authority.
+                      Scope census before code: after-ready execution grant ->1;
+                        after-source-ready provider grant ->2. Commit each focused
+                        original native boundary before starting the next.
+                      - ID: `PEER-COLLAB.4.3.2.2.2.4.4.5.6.1.1`
+                        Status: `done`
+                        Goal: original native execution grant rechecks closed scope
+                          and revoked cached epoch after actual readiness, before
+                          any original VM/provider work, preserving full root.
+                        Plan before code: R0916 owns selected native execution
+                          authority positive/closed/revoked arms. Use original fixed
+                          broker and same source/inputs/config, original guest5s/
+                          provider2s, original one-attempt grant. Change only actual
+                          journal closure or tenant epoch after Ready; require exact
+                          original HostBudgetError cause, attempted/not-published,
+                          original child exit/cleanup and unchanged inner holds/
+                          facts/root/terminal state. No runtime/source selector.
+                          Observe VM attempts through one test-owned public QEMU
+                          CLI wrapper that records -kernel entry before exec of the
+                          original installed tool, deriving private marker beside
+                          itself. Pair with actual positive VM/PID observation so a
+                          broken wrapper cannot make negative cases pass. After
+                          exact original guest wait require no marker/no forbidden
+                          provider connection for denied arms; sampled ps absence
+                          alone is insufficient. Keep production env allowlist and
+                          stdio unchanged, restore no caller authority from marker.
+                        Native-1 rc=101 before runtime: Rust E0583 because the
+                          parent path-qualified test module resolves child paths
+                          relative to worker_delivery. Set explicit relative
+                          guest_native/authority.rs path; no runtime case/child or
+                          VM starts in that failed compile. Preserve first log at
+                          target/native_execution_authority_2026-10-28/native-1.
+                        Completion: R0916 actual native positive/closed/revoked
+                          execution arms pass, with original exact refusal cause,
+                          calibrated workload marker, physical cleanup and full
+                          parent reservation. Provider-grant boundary remains2;
+                          no valid provider TLS or actual central issuer claimed.
+                      - ID: `PEER-COLLAB.4.3.2.2.2.4.4.5.6.1.2`
+                        Status: `pending`
+                        Goal: actual original VM/Call/source after-ready provider
+                          grant rechecks closure/revoked epoch before Dispatch/POST.
+                        Acceptance: valid positive TLS/provider capability, actual
+                          journal transition after original source Ready, exact
+                          original producer/hold retained on fresh refusal, no new
+                          Dispatch/POST/retry/terminal/refund and explicit original
+                          stopped fact/guest/source/TLS cleanup. Node-local scope
+                          is not an actual central issuer/revocation proof.
                     - ID: `PEER-COLLAB.4.3.2.2.2.4.4.5.6.2`
                       Status: `pending`
                       Goal: protected profile/body/CA/work replacement/permission/
@@ -24926,7 +24977,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.5.6.1` | `pending` | Qualify original scope closure/revocation after readiness before execution/provider grants, with zero forbidden work and full root |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.5.6.1.2` | `pending` | Qualify fresh original provider grant after source Ready against closure/revocation before Dispatch/POST |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -27723,3 +27774,68 @@ silently promoted.
   layout/commands and macro LIVE_STATUS unchanged. build_book_pages rc=0
   (32 records), make book rc=0 (book-1/result.json), git diff --check rc=0.
   Normal commit/clear brief/verify clean before next slice; no extra ledger/push.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.4.5.6.1.1
+
+- Change record: 2026-10-28 | REASONBRAID-REPAIR-0916 | Qualify fresh execution authority after original native readiness
+- Behavior: Selected actual source-broker Ready now precedes three original
+  execution-grant controls: live scope permits an actual VM; durable scope closure
+  and tenant-epoch revocation refuse with the exact original budget cause before
+  grant publication. A private public-QEMU wrapper records workload entry before
+  exec, calibrated by the permitted actual VM. After exact broker wait, denied
+  arms have no entry/VM/provider connection, unchanged original holds/full parent
+  reservation and no terminal or local refund. No runtime grant code changed.
+- Limits: Selected macOS27.0.1/arm64 and installed public runtime/local artifacts.
+  Scope/epoch transitions use the owned local journal; not actual central/PG
+  issuer or revocation delivery. Synthetic preparation certificate, no valid TLS,
+  provider grant/completion, source-child outcome, known outer goal, hard/tree or
+  hostile-descendant guarantee. Provider boundary5.6.1.2 remains. Test-only PATH/
+  marker observation supplies no work or accounting authority; production
+  source/stdio/env allowlist, guest5s/provider2s and wire/schema/SDK unchanged.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — original after-ready execution method rechecks
+  canonical startup admission, but its original native closure/revocation leg
+  was missing. Read actual execution attempt/drop, journal closed-scope/epoch
+  checks, earlier local startup controls, native clock/VM observers and book.
+  Split parent6.1 into execution1 and source/provider2 before edits; no whole
+  history/repository audit or existing native proof is treated as this proof.
+- [x] **ROOT CAUSE** — native-1 rc=101 before runtime, Rust E0583 for a nested
+  test module path under the parent path-qualified module. Preserve first
+  command/log/result; use explicit relative guest_native/authority.rs, without
+  changing production code or running any native case in that failed compile.
+  A sampled empty ps snapshot would also miss a short/late workload; the test
+  records -kernel entry persistently before original tool exec and checks it
+  after the original broker is dead/reaped, with an actual permitted comparator.
+- [x] **FIX** — use the unchanged original fixed broker and original Node turn/
+  Ready/one-attempt grant; change only actual local scope closure or epoch7→8
+  after Ready. Require original HostBudgetError for closed scope or stale cached
+  allow, claimed/unpublished state, original direct cleanup and binding custody.
+  Public QEMU wrapper derives a private marker beside itself and execs installed
+  QEMU unchanged; it logs no argv/output/credential. Positive VM/PID/marker checks
+  calibrate it, denied final absence supplies no late workload entry; original
+  provider and denied gateway connection canaries stay empty. No source selector,
+  renewed deadline, caller-supplied permit, new root debit or copied ownership.
+- [x] **ADDRESSED** — native-2 cargo test -p reasonbraid-node --test worker_delivery
+  -- --exact guest_native::authority::bound_guest_native_execution_authority
+  --ignored --nocapture rc=0: test result: ok. 1 passed, parent5.41s;
+  isolated permitted2.08s, closed1.57s and revoked1.63s each pass. Compile33.86s,
+  no warnings. Original native positive VM observed/one workload entry, exact
+  closed/revoked refusal causes, no denied entry after direct wait and no provider
+  connection all pass. Actual per-command native log/result in
+  target/native_execution_authority_2026-10-28/native-2/; native-1 retained.
+- [x] **NO REGRESSION** — the same selected cargo test rc=0 includes the actual
+  permitted arm under the identical test program/profile/config, preventing a
+  broken/incompatible QEMU wrapper from making denial pass. Existing native
+  observer sees its actual QEMU, original cancellation/direct cleanup consumes it
+  and the PID is gone afterward. All arms retain original scope/attempt/binding,
+  unchanged inner holds/full parent reservation and empty terminal/control-plane
+  event queues. Unchanged other native modes bypass the new gated wrapper branch;
+  normal format/doctrine checks remain enabled. No broad manual bank/CI rerun.
+- [x] **LOCKSTEP** — close only execution child1; fresh-authority parent6.1 and
+  native5 remain active at provider child2. Current book/closure decision and
+  task frontier/index/MEMORY distinguish after-Ready execution proof from pending
+  actual source/provider TLS gate. README objective/layout/commands and macro
+  LIVE_STATUS unchanged. build_book_pages rc=0 (33 records), make book rc=0
+  (book-1/result.json), git diff --check rc=0. Normal commit/clear brief/verify
+  clean before provider2; no push or duplicate evidence ledger.

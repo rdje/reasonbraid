@@ -4876,6 +4876,46 @@ selection and actual one-call exhaustion remain separate; no other-host/full-
 suite/actual-central qualification or adapter opt-in follows.
 Evidence: `docs/tasks/PEER-COLLAB.md`, R0922.
 
+### Fixed endpoint and model policy
+
+Provider intent can describe a canonical DNS HTTPS route, but the fixed
+synthetic guest/source family accepts only its configured fixture endpoint.
+Its original `GuestBrokerInputs` checks that endpoint before constructing a
+guest session. The actual VM request must also name the original protected
+profile's model; `ValidatedRequest` refuses a mismatch before canonical staging
+and Call publication.
+
+Selected native controls now verify both boundaries. All arms admit an original
+private host-selected profile before any guest/source lease opens. Its settings
+match the independent valid TLS fixture baseline except for the deliberate
+endpoint or model change. No received profile/capsule is replaced or treated as
+authority, and the server's baseline profile remains intact.
+
+| Host-selected policy | Original refusal point | Actual forbidden work |
+| --- | --- | --- |
+| Valid fixture endpoint/model | Same actual VM/source/TLS exchange completes | One allowed POST/Completed fact |
+| Alternate well-formed HTTPS endpoint | Exact fixed-endpoint refusal during original preparation | GuestSession/VM/Call/source/POST0 |
+| Alternate valid model name | Actual VM request produces one observed model mismatch and typed refusal | Staging/Call/source/POST0 |
+
+The test-only observer preserves constructor results and records only static
+refusal classes, counts and a mismatch boolean. The calibrated public QEMU
+marker is absent for endpoint refusal and present for the actual model request
+and positive. No connection is made to the alternate endpoint. Both refused
+arms consume original guest/VM/TLS/helper ownership, create no call hold, retain
+outer uncertainty/full parent reservation and emit no terminal event.
+
+```bash
+python3 -B scripts/project_env.py cargo test -p reasonbraid-node --test worker_delivery -- \
+  --exact guest_native::policy::bound_guest_native_model_endpoint_policy --ignored --nocapture
+```
+
+Use the existing qualified repository-relative artifacts. The positive actually
+completes TLS through the same selected-profile path, so invalid fixture
+material cannot supply a policy refusal. This is selected macOS native,
+synthetic provider proof, not arbitrary endpoint support, real provider billing,
+hard/tree guarantees, actual central issuer or known outer outcome. Actual
+one-call exhaustion remains separate. Evidence: `docs/tasks/PEER-COLLAB.md`, R0923.
+
 ### Remaining original native qualification
 
 The clock, IPC and positive source results above are focused supported-profile
@@ -4891,11 +4931,11 @@ or outer-result obligation. The table uses task suffixes under
 | Pre-grant stop and early VM cancellation | R0896 original pre-grant EOF; source-clock cancellation records Unused; R0909 cancels an actual early VM and observes it gone | Distinct from actual outstanding-POST cancellation below |
 | Coupled active VM/source cancellation after actual POST | R0911 original held-POST cancellation; R0915 extends original pending/interrupted cleanup with the same source wait/release and unknown/full-root behavior | Focused supported-profile proof; fresh-authority/source/cap work remains `.4.4.5.6.1–.3` |
 | Pending cleanup, interruption and group/wait uncertainty | R0912–R0914 preserve original cleanup causes; R0915 actual original QEMU/source with injected refusal/interruption, held descriptor pins and real cleanup before release | R0915 faults are injected; unsupported hostile-tree guarantees still refuse; broader qualification remains `.3.3.4` and later gates |
-| Fresh authority, protected input and configured request ceilings | R0916/R0917 fresh grants; R0918/R0919 work/preparation; R0920 queued provider input refusal; R0921 runtime-profile repair/queued guest refusal; R0922 canonical request/output cap refusal, calibrated positives/full root | `.4.4.5.6.3.2–.3` model/endpoint and one-call exhaustion; actual central/PG remains separate |
+| Fresh authority, protected input and configured request ceilings | R0916/R0917 fresh grants; R0918/R0919 work/preparation; R0920 queued provider input refusal; R0921 runtime-profile repair/queued guest refusal; R0922 canonical caps; R0923 model/endpoint refusal, calibrated positives/full root | `.4.4.5.6.3.3` original one-call exhaustion; actual central/PG remains separate |
 | Actual central/PG, killed-process/restart, broad caps, relocation and rollback | Scoped fixture/stub and journal-reopen evidence; monitored direct-process capability/refusal contracts | Later batch `.3.3.4.6–.10`, first-failure review `.3.3.4.3`, full local/API `.3.38.3` and remote `.3.38.4`; no broad pass is implied |
 
-The next original native slices check model/endpoint policy and actual configured
-one-call exhaustion. Original policy must refuse forbidden provider work, retain
+The next original native slice checks actual configured one-call exhaustion.
+Original policy must refuse forbidden provider work, retain
 actual child/call owners and conservative facts, and preserve full root.
 
 Remaining native policy/cap slices `.4.4.5.6.3`, the known legacy repair `.4.4.6` and

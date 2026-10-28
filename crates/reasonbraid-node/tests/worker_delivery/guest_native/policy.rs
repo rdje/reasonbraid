@@ -2,6 +2,94 @@
 use super::*;
 
 #[tokio::test]
+#[ignore = "actual original endpoint/model refusal before source/provider work, with valid native VM/TLS positive required"]
+async fn bound_guest_native_model_endpoint_policy() {
+    let modes = [
+        "selection-positive",
+        "selection-model",
+        "selection-endpoint",
+    ];
+    match std::env::var("REASONBRAID_SOURCE_CLOCK_CHILD") {
+        Ok(mode) if modes.contains(&mode.as_str()) => {
+            native_exchange(Some(&mode)).await;
+            let root = reasonbraid_core::repository_root().unwrap();
+            let bytes =
+                std::fs::read(root.join(std::env::var("REASONBRAID_NATIVE_POLICY_FACTS").unwrap()))
+                    .unwrap();
+            assert!(bytes.len() <= 1024);
+            let facts: Value = serde_json::from_slice(&bytes).unwrap();
+            let positive = mode == "selection-positive";
+            let endpoint = mode == "selection-endpoint";
+            assert_eq!(facts["observer_errors"], 0, "{mode}: {facts}");
+            assert_eq!(facts["main_exit"], u64::from(!positive), "{mode}: {facts}");
+            assert_eq!(
+                facts["guest_entries"],
+                u64::from(!endpoint),
+                "{mode}: {facts}"
+            );
+            assert_eq!(
+                facts["call_entries"],
+                u64::from(!endpoint),
+                "{mode}: {facts}"
+            );
+            assert_eq!(
+                facts["endpoint_refusals"],
+                u64::from(endpoint),
+                "{mode}: {facts}"
+            );
+            assert_eq!(facts["cap_refusals"], 0, "{mode}: {facts}");
+            for field in ["staging_entries", "publish_entries"] {
+                assert_eq!(facts[field], u64::from(positive), "{mode}: {facts}");
+            }
+            let model = mode == "selection-model";
+            assert_eq!(facts["typed_refusals"], u64::from(model), "{mode}: {facts}");
+            assert_eq!(
+                facts["model_mismatches"],
+                u64::from(model),
+                "{mode}: {facts}"
+            );
+            if positive {
+                assert!(
+                    facts["validated_requests"].as_u64().unwrap() > 0,
+                    "{mode}: {facts}"
+                );
+            } else {
+                assert_eq!(
+                    facts["validation_attempts"],
+                    u64::from(model),
+                    "{mode}: {facts}"
+                );
+                assert_eq!(facts["validated_requests"], 0, "{mode}: {facts}");
+            }
+            let marker = root.join(std::env::var("REASONBRAID_NATIVE_VM_MARKER").unwrap());
+            if endpoint {
+                assert!(
+                    !marker.try_exists().unwrap(),
+                    "fixed endpoint refusal precedes VM entry"
+                );
+            } else {
+                assert_eq!(
+                    std::fs::read_to_string(marker).unwrap(),
+                    "original-vm-entry\n"
+                );
+            }
+            println!("actual original endpoint/model policy {mode}: {facts}");
+        }
+        Err(_) => {
+            for mode in modes {
+                native_clock_arm(
+                    "policy::bound_guest_native_model_endpoint_policy",
+                    mode,
+                    false,
+                    ClockChild::Guest,
+                );
+            }
+        }
+        Ok(_) => panic!("fixed original endpoint/model arm required"),
+    }
+}
+
+#[tokio::test]
 #[ignore = "actual original VM canonical request/output ceilings before Call, with valid native source/TLS positive required"]
 async fn bound_guest_native_canonical_caps() {
     let modes = ["cap-positive", "cap-request", "cap-output"];

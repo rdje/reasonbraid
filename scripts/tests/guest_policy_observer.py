@@ -8,6 +8,8 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT/'scripts'))
 from harness_guest_broker_call import GuestBrokerCall
+from harness_guest_broker_inputs import GuestBrokerInputs
+from harness_guest_session import GuestSession
 from harness_guest_request import GuestRequestInput
 from harness_provider_credentials import ValidatedRequest
 import harness_private_store as store
@@ -28,9 +30,24 @@ def main():
     state = {'call_entries': 0, 'validated_requests': 0, 'staging_entries': 0,
              'publish_entries': 0, 'cap_refusals': 0, 'request_bytes': None,
              'output_tokens': None, 'maximum_request_bytes': None,
-             'maximum_output_tokens': None, 'main_exit': None}
+             'maximum_output_tokens': None, 'main_exit': None,
+             'guest_entries': 0, 'validation_attempts': 0, 'typed_refusals': 0,
+             'model_mismatches': 0, 'endpoint_refusals': 0, 'observer_errors': 0}
     native_call, native_validate = GuestBrokerCall.__init__, ValidatedRequest.__init__
     native_stage, native_publish = GuestRequestInput.__init__, GuestBrokerCall.publish
+    native_inputs, native_guest = GuestBrokerInputs.__init__, GuestSession.__init__
+
+    def inputs(owner, *args, **kwargs):
+        try:
+            return native_inputs(owner, *args, **kwargs)
+        except store.Refused as error:
+            if str(error) == 'fixed synthetic provider profile required':
+                state['endpoint_refusals'] += 1
+            raise
+
+    def guest(owner, *args, **kwargs):
+        state['guest_entries'] += 1
+        return native_guest(owner, *args, **kwargs)
 
     def call(owner, inputs, sequence):
         state['call_entries'] += 1
@@ -44,8 +61,19 @@ def main():
                 state['cap_refusals'] += 1
             raise
 
-    def validate(owner, *args, **kwargs):
-        result = native_validate(owner, *args, **kwargs)
+    def validate(owner, profile, frame):
+        state['validation_attempts'] += 1
+        try:
+            if json.loads(frame)['body']['model'] != profile.settings.model:
+                state['model_mismatches'] += 1
+        except BaseException:
+            state['observer_errors'] += 1
+        try:
+            result = native_validate(owner, profile, frame)
+        except store.Refused as error:
+            if str(error) == 'typed provider request refused':
+                state['typed_refusals'] += 1
+            raise
         state['validated_requests'] += 1
         state['request_bytes'] = len(owner.encoded)
         state['output_tokens'] = json.loads(owner.encoded)['max_output_tokens']
@@ -62,6 +90,8 @@ def main():
     sys.argv = [str(script)]
     try:
         with patch.object(GuestBrokerCall, '__init__', call), \
+                patch.object(GuestBrokerInputs, '__init__', inputs), \
+                patch.object(GuestSession, '__init__', guest), \
                 patch.object(ValidatedRequest, '__init__', validate), \
                 patch.object(GuestRequestInput, '__init__', stage), \
                 patch.object(GuestBrokerCall, 'publish', publish):

@@ -561,7 +561,7 @@ fn native_clock_arm(name: &str, mode: &str, delayed: bool, child: ClockChild) {
             quote(python.trim()),
             quote(&relative(&root, &wrapper.join("execution-input-facts.json"))),
         )
-    } else if mode.starts_with("cap-") {
+    } else if mode.starts_with("cap-") || mode.starts_with("selection-") {
         format!(
             "exec {} -I -B -S \"$task_root\"/scripts/tests/guest_policy_observer.py {} \"$@\"\n",
             quote(python.trim()),
@@ -600,7 +600,8 @@ fn native_clock_arm(name: &str, mode: &str, delayed: bool, child: ClockChild) {
     std::fs::set_permissions(&interpreter, std::fs::Permissions::from_mode(0o700)).unwrap();
     let execution_authority = mode.starts_with("execution-authority-")
         || mode.starts_with("execution-custody-")
-        || mode.starts_with("cap-");
+        || mode.starts_with("cap-")
+        || mode.starts_with("selection-");
     if execution_authority {
         let qemu = std::process::Command::new(python.trim())
             .args([
@@ -677,7 +678,7 @@ fn native_clock_arm(name: &str, mode: &str, delayed: bool, child: ClockChild) {
             relative(&root, &wrapper.join("execution-input-facts.json")),
         );
     }
-    if mode.starts_with("cap-") {
+    if mode.starts_with("cap-") || mode.starts_with("selection-") {
         command.env(
             "REASONBRAID_NATIVE_POLICY_FACTS",
             relative(&root, &wrapper.join("policy-facts.json")),
@@ -922,6 +923,9 @@ async fn native_exchange(clock: Option<&str>) {
     let queued_denied = queued_custody && clock != Some("queued-custody-positive");
     let caps = clock.is_some_and(|mode| mode.starts_with("cap-"));
     let caps_denied = caps && clock != Some("cap-positive");
+    let selection = clock.is_some_and(|mode| mode.starts_with("selection-"));
+    let endpoint_denied = clock == Some("selection-endpoint");
+    let model_denied = clock == Some("selection-model");
     let root = reasonbraid_core::repository_root().unwrap();
     host_process::native_inputs(&fixture, None);
     // This trusted fixture baseline is not the guest's eventual canonical body.
@@ -934,6 +938,23 @@ async fn native_exchange(clock: Option<&str>) {
         value["model"] = json!("reasonbraid-probe-model");
         std::fs::write(path, serde_json::to_vec(&value).unwrap()).unwrap();
     }
+    let policy_profile = if selection {
+        let path = fixture.join("provider.json");
+        let mut value: Value = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+        if endpoint_denied {
+            value["endpoint"] = json!("https://other.example.invalid/v1/responses");
+        } else if model_denied {
+            value["model"] = json!("reasonbraid-refused-model");
+        }
+        // Keep the independently qualified TLS fixture baseline intact. All
+        // selection arms admit this original host-selected profile before any
+        // guest/source lease is opened; no received association is substituted.
+        let selected = fixture.join("selection-provider.json");
+        private_file(&selected, &value);
+        relative(&root, &selected)
+    } else {
+        relative(&root, &fixture.join("provider.json"))
+    };
     let mut tls = host_complete::TlsFixture::start(
         &relative(&root, fixture.path()),
         if post_cancel {
@@ -972,7 +993,7 @@ async fn native_exchange(clock: Option<&str>) {
     )
     .unwrap();
     let policy = HostGuestCallPolicy::new(
-        &relative(&root, &fixture.join("provider.json")),
+        &policy_profile,
         provider_port,
         call_limits,
         if clock.is_some()
@@ -982,6 +1003,7 @@ async fn native_exchange(clock: Option<&str>) {
             && !input_custody
             && !queued_custody
             && !caps
+            && !selection
         {
             3000
         } else {
@@ -997,15 +1019,28 @@ async fn native_exchange(clock: Option<&str>) {
         )
         .await
         .unwrap();
-    assert_eq!(worker.receive_ready().unwrap().scope_id(), scope);
-    worker.grant_execution().await.unwrap();
-    if caps_denied {
+    let ready = worker.receive_ready();
+    let refusal = if endpoint_denied {
+        assert!(!worker.execution_grant_attempted() && !worker.execution_grant_published());
+        Some(ready.unwrap_err())
+    } else {
+        assert_eq!(ready.unwrap().scope_id(), scope);
+        worker.grant_execution().await.unwrap();
+        if caps_denied || model_denied {
+            Some(worker.receive_broker_call().unwrap_err())
+        } else {
+            None
+        }
+    };
+    if let Some(call_error) = refusal {
         let held = node.journal().host_budget_held(&scope).await.unwrap();
         assert_eq!(held.dimensions().calls, Some(0));
-        let call_error = worker.receive_broker_call().unwrap_err();
         assert!(worker.received_broker_call().is_none());
-        let uncertainty = worker.prepare_uncertainty(
-            "original canonical guest request exceeded configured maximum; outer work unresolved".into()).unwrap();
+        let uncertainty = worker
+            .prepare_uncertainty(
+                "original guest request/endpoint policy refused; outer work unresolved".into(),
+            )
+            .unwrap();
         uncertainty.record().await.unwrap();
         drop(uncertainty);
         let stopped = worker.finish().unwrap();
@@ -1030,9 +1065,9 @@ async fn native_exchange(clock: Option<&str>) {
         assert_ne!(
             call_error.kind(),
             std::io::ErrorKind::TimedOut,
-            "actual cap refusal must close original guest before work expiry"
+            "actual policy refusal must close original guest before work expiry"
         );
-        println!("original cap {clock:?}: actual VM request refused before Call/staging/source/Dispatch/POST, exact original guest/VM/TLS cleanup, full Root/outer unknown and no new hold/terminal");
+        println!("original policy {clock:?}: before-VM endpoint refusal={endpoint_denied}, before-Call request refusal={}, no staging/source/Dispatch/POST, exact original guest/VM/TLS cleanup, full Root/outer unknown and no new hold/terminal", caps_denied || model_denied);
         return;
     }
     let offered = worker.receive_broker_call().unwrap();

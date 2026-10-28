@@ -24230,9 +24230,47 @@ silently promoted.
                           parent/outer unknown and original cleanup retained.
                           Model/endpoint child2 follows clean commit.
                       - ID: `PEER-COLLAB.4.3.2.2.2.4.4.5.6.3.2`
-                        Status: `pending`
+                        Status: `done`
                         Goal: actual original model/endpoint policy refuses
                           forbidden selection before source key/provider work.
+                        Activation: clean0f4c8991/R0922; original provider intent
+                          schema permits canonical DNS HTTPS intent, while fixed
+                          GuestBrokerInputs requires synthetic fixture endpoint;
+                          ValidatedRequest binds actual model before staging.
+                          Original constructors/cleanup/current book reviewed.
+                        Plan before code: R0923 selected valid TLS positive,
+                          alternate canonical HTTPS endpoint and alternate valid
+                          profile model, set only in owned fixture before original
+                          preparation. Endpoint must fail Ready before GuestSession/
+                          VM/Call. Model must reach actual VM request then original
+                          typed-model refusal before staging/Call/source/POST.
+                          Bounded test-only observer records original exact refusal
+                          class and model-mismatch boolean/counts, not raw inputs/
+                          profile/endpoint/key or constructor results. Retain actual
+                          original guest/VM/TLS cleanup, zero call holds/POSTs,
+                          outer unknown/full Root/no terminal. Calibrate actual
+                          QEMU marker with same valid endpoint/model/TLS positive;
+                          no network access to alternate endpoint or new selector.
+                        Native-1 rc=101: positive4.62s passes actual original VM/
+                          source/TLS; model arm0.18s fails only TLS fixture startup
+                          before guest creation. Root cause from actual helper:
+                          helper validates its unchanged baseline request against
+                          provider.json before exposing ready, so early model
+                          mutation invalidated fixture preflight. Own setup defect
+                          here; no model/endpoint refusal proof from that arm.
+                          Repair uses separate original host-selected private
+                          selection-provider.json for all three arms, admitted
+                          before guest/source leases. Same directory/credential/
+                          attempt settings, only selected model/endpoint changes;
+                          original TLS baseline profile stays intact. No received
+                          capsule/profile association is replaced and no server
+                          guard bypassed. Preserve native-1 full evidence.
+                        Completion: R0923 native-2 rc=0 actual valid TLS selected-
+                          profile positive plus model/endpoint refusals. Model
+                          actual VM/mismatch1/typed refusal1 before staging/Call;
+                          endpoint exact refusal1 before GuestSession/VM/Call.
+                          Both source/hold/POST0, original cleanup/full Root/unknown;
+                          one-call exhaustion child3 follows clean commit.
                       - ID: `PEER-COLLAB.4.3.2.2.2.4.4.5.6.3.3`
                         Status: `pending`
                         Goal: actual original post-completion guest call exhausts
@@ -25216,7 +25254,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.5.6.3.2` | `pending` | Qualify original fixed endpoint/model policy refusal before source/provider work |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.5.6.3.3` | `pending` | Qualify actual original one-call exhaustion after completed source/provider exchange |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -28442,3 +28480,65 @@ silently promoted.
   layout/commands and macro LIVE_STATUS unchanged. Derived review/book build and
   normal hooks consumed before commit; clear brief/verify clean before next leaf.
   No extra canonical decision/ledger needed for unchanged cap contract; no push.
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.4.5.6.3.2
+
+- Change record: 2026-10-28 | REASONBRAID-REPAIR-0923 | Qualify original fixed endpoint/model policy before source/provider work
+- Behavior: Alternate canonical HTTPS endpoint refuses during original guest
+  preparation before GuestSession/VM/Call. Alternate valid profile model reaches
+  actual VM request and one observed mismatch/typed refusal before staging/Call/
+  source/Dispatch/POST. Original selected-profile valid TLS positive completes.
+  Refused arms retain full parent/outer uncertainty, zero call holds/no terminal
+  and consumed actual original guest/VM/TLS/helper cleanup.
+- Limits: Selected supported macOS native profile/qualified artifacts and owned
+  synthetic TLS/provider usage. Alternate endpoint intent is parsed only, never
+  contacted; no arbitrary route support. No real billing, hard/tree/hostile-host
+  guarantee, known outer goal, actual central issuer, Linux/full CI/API/remote
+  or trusted opt-in. Production policy/schema/env/stdio and original guest18s/
+  source2s unchanged. Observation data grants no authority or constructor result.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — prior parser/local controls and canonical-cap
+  native proof did not qualify actual fixed endpoint/model gates. Read roadmap
+  11/14/17.4, original intent schema/GuestBrokerInputs endpoint guard, typed model
+  validator and native/current book. Native-1 rc=101 catches owned setup defect:
+  positive4.62s passes, but changing baseline provider model makes TLS helper's
+  baseline request preflight refuse before guest creation0.18s. No policy proof
+  from that failed arm; actual full log/fixtures retained.
+- [x] **ROOT CAUSE** — provider intent schema admits canonical DNS HTTPS data;
+  fixed GuestBrokerInputs additionally requires the fixture endpoint before
+  GuestSession. Actual request model must equal original protected profile model
+  before staging. Diagnostic read of TLS helper/server explains setup failure:
+  server preflight validates a separate baseline request. Keep its profile intact
+  and select an independent original host profile before any guest/source lease.
+  Never weaken fixture validation or replace an admitted received association.
+- [x] **FIX** — add positive/model/endpoint selected native arms and unchanged-
+  constructor observer for exact endpoint/typed refusal classes, model-mismatch
+  boolean and entry counts. All selection arms use original private selection-
+  provider.json in owned fixture, same credential/attempt settings; only model/
+  endpoint differs. TLS baseline unchanged. Handle original readiness or Call
+  failure explicitly, record original outer uncertainty, consume child/VM/TLS,
+  require no accepted Call/hold/source/POST and full parent/no terminal. Calibrate
+  no-entry versus actual VM via the same public QEMU wrapper and valid positive.
+- [x] **ADDRESSED** — cargo test -p reasonbraid-node --test worker_delivery --
+  --exact guest_native::policy::bound_guest_native_model_endpoint_policy --ignored
+  --nocapture rc=0: test result: ok. 1 passed, parent9.13s. Model3.73s: actual
+  GuestSession/VM1, request-model mismatch1/typed refusal1, validation success0/
+  staging0/publication0/no accepted Call/new hold/source/POST. Endpoint0.44s:
+  exact fixed-endpoint refusal1, GuestSession/VM/Call/validation/staging/source/
+  POST0. Both main exit1/observer errors0, explicit original cleanup/full Root/
+  unknown/no terminal. Actual command/result/full logs:
+  target/native_model_endpoint_policy_2026-10-28/native-2/; first failure native-1/.
+- [x] **NO REGRESSION** — same selected cargo test rc=0 includes selected-profile
+  positive4.84s actual VM/source/valid TLS POST/body/Authorization/FIFO/completion/
+  direct waits and full parent. GuestSession1/Call1/validated2/staging1/publication1,
+  model mismatch/typed/endpoint/cap refusal/observer errors0, main exit0. Original
+  selected profile/8-FD binding works without replacing any received source;
+  server baseline remains valid. Compile36.74s/no warnings; cargo fmt --all rc=0,
+  git diff --check rc=0. No unchanged broad regression/CI rerun between slices.
+- [x] **LOCKSTEP** — close only model/endpoint3.2; policy/native frontier advances
+  to actual one-call exhaustion3.3. Current book explains intent versus fixed
+  endpoint and typed actual model boundaries, original selection before leases,
+  independent valid TLS baseline and qualification limits; task/index/MEMORY
+  aligned. README objective/layout/commands and macro LIVE_STATUS unchanged.
+  Derived review/book build and normal hooks consumed before commit; clear
+  brief/verify clean before next leaf. No extra decision ledger or push.

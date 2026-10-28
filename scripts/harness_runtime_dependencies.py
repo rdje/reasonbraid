@@ -39,6 +39,13 @@ def admitted(deadline, cancel):
             raise store.Refused("public command cancelled")
 
 
+def _raise_errors(errors):
+    if len(errors) == 1:
+        raise errors[0]
+    if errors:
+        raise BaseExceptionGroup('public command and cleanup failures', list(errors)) from None
+
+
 class PublicCommandCleanupPending(RuntimeError):
     """Retain exact child/work/pipes until the caller consumes owned cleanup.
 
@@ -46,14 +53,35 @@ class PublicCommandCleanupPending(RuntimeError):
     This is no success receipt or guarantee against escaped descendants.
     """
 
-    def __init__(self, child, work):
+    def __init__(self, child, work, *, errors=()):
         super().__init__("public command cleanup remains owned")
         self.child, self.work = child, work
         self._finished = False
+        self._errors = []
+        self._reaped_failure = None
+        for error in errors:
+            self._remember(error)
+
+    def _remember(self, error):
+        if error is not self and not any(prior is error for prior in self._errors):
+            self._errors.append(error)
+
+    @property
+    def errors(self):
+        """Original private causes, including interrupted cleanup/wait recovery."""
+        return tuple(self._errors)
 
     def _close_pipes(self):
-        self.child.stdout.close()
-        self.child.stderr.close()
+        confirmed = True
+        for pipe in (self.child.stdout, self.child.stderr):
+            try:
+                pipe.close()
+            except BaseException as error:
+                confirmed = False
+                self._remember(error)
+                if self._reaped_failure is None:
+                    self._reaped_failure = error
+        return confirmed
 
     def finish_cleanup(self):
         """Exclusive original-child cleanup, idempotent after confirmed success.
@@ -65,37 +93,49 @@ class PublicCommandCleanupPending(RuntimeError):
         if self._finished:
             return
         if self.child.returncode is not None:
+            if self._reaped_failure is None:
+                self._reaped_failure = store.Refused(
+                    "public cleanup cannot retry after unconfirmed reaping")
+            self._remember(self._reaped_failure)
             self._close_pipes()
-            raise store.Refused("public cleanup cannot retry after unconfirmed reaping")
+            _raise_errors(self._errors)
         try:
             kill_and_reap(self.child)
-        except BaseException:
+        except BaseException as error:
+            self._remember(error)
             if self.child.returncode is None:
-                raise self from None
+                raise self from error
+            self._reaped_failure = error
             self._close_pipes()
-            raise
+            _raise_errors(self._errors)
         if self.child.returncode is None:
-            raise self
-        self._close_pipes()
+            error = store.Refused("public cleanup did not confirm direct reaping")
+            self._remember(error)
+            raise self from error
+        if not self._close_pipes():
+            _raise_errors(self._errors)
         self._finished = True
 
     def finish_before_unwind(self):
         """Keep the caller's live scopes through cleanup failure/interruption.
 
-        Return only after confirmed cleanup; reaped uncertainty still refuses.
+        Return only after confirmed cleanup with no retained failure. Otherwise
+        propagate original causes after consumption; reaped uncertainty refuses.
         This synchronous operation never retries a command or infers a refund.
         """
         while True:
             try:
                 self.finish_cleanup()
-            except BaseException:
+            except BaseException as error:
+                self._remember(error)
                 if self.child.returncode is not None:
                     raise
                 try:
                     time.sleep(0.05)
-                except BaseException:
-                    pass
+                except BaseException as interrupted:
+                    self._remember(interrupted)
             else:
+                _raise_errors(self._errors)
                 return
 
 
@@ -123,6 +163,7 @@ def bounded_command(arguments, work, *, deadline, cancel=None, maximum=MAX_OUTPU
     except OSError as error:
         raise store.Refused("public command unavailable") from error
     output, total = {"stdout": bytearray(), "stderr": bytearray()}, 0
+    errors = []
     try:
         with selectors.DefaultSelector() as selector:
             for name in output:
@@ -142,17 +183,23 @@ def bounded_command(arguments, work, *, deadline, cancel=None, maximum=MAX_OUTPU
                     output[key.data].extend(data)
                     total += len(data)
             admitted(deadline, cancel)
+    except BaseException as error:
+        errors.append(error)
     finally:
         try:
             kill_and_reap(child)
-        except BaseException:
-            if child.returncode is None:
-                raise PublicCommandCleanupPending(child, work) from None
-            raise
-        finally:
-            if child.returncode is not None:
-                child.stdout.close()
-                child.stderr.close()
+        except BaseException as error:
+            errors.append(error)
+        if child.returncode is None:
+            if not errors:
+                errors.append(store.Refused("public cleanup did not confirm direct reaping"))
+            raise PublicCommandCleanupPending(child, work, errors=errors) from errors[0]
+        for pipe in (child.stdout, child.stderr):
+            try:
+                pipe.close()
+            except BaseException as error:
+                errors.append(error)
+        _raise_errors(errors)
     if child.returncode != 0:
         raise store.Refused("public command failed")
     return bytes(output["stdout"]), bytes(output["stderr"])

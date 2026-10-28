@@ -23761,13 +23761,37 @@ silently promoted.
                         source/helper/pipe waits and production cuts unchanged.
                         Normal hook retry remains required on final staged inputs.
                     - ID: `PEER-COLLAB.4.3.2.2.2.4.4.5.5.2`
-                      Status: `pending`
+                      Status: `done`
                       Goal: retain original public pending cleanup retry/wait/group
                         and sleep interruptions through successful consumption,
                         preserving exact child/work and no post-reap retry.
                       Acceptance: actual error identities remain inspectable after
                         cleanup; no silent success for prior uncertain execution,
                         no new command/authority/refund and idempotent consumption.
+                      Activation: clean4125f650/R0912; R0913 owns exact public
+                        pending cleanup causes. Roadmap11/14/17.4, public helper,
+                        original Images/worker caller, cause/child controls and
+                        book reviewed. Existing helper suppresses retry/sleep
+                        interruptions and finally can replace initial query cause;
+                        sequential pipe closes can skip the second after failure.
+                        These related error paths are owned here before edits.
+                      Plan before code: reproduce exact retry/sleep/original query
+                        identities with existing synthetic-child/real-pipe controls.
+                        Keep a private immutable cause view; preserve initial query
+                        plus cleanup failure at handoff, remember original retry/
+                        sleep/pipe errors, attempt both physical pipe closes.
+                        Explicit finish_cleanup stays idempotent after confirmed
+                        consumption; synchronous finish_before_unwind propagates
+                        retained causes only after original child is consumed (or
+                        after already-reaped refusal), never retries a command or
+                        signals after reaping. Normal public command shape/bounds
+                        unchanged. Update affected exception expectations and book,
+                        focused checks/normal commit before coupled native3.
+                      Completion: R0913 actual private initial/retry/sleep/pipe
+                        cause retention passes23 focused controls. Existing image
+                        interruption expectation now requires the exact propagated
+                        interrupt after child/images cleanup, not a static label.
+                        Actual original coupled native fault leg remains3.
                     - ID: `PEER-COLLAB.4.3.2.2.2.4.4.5.5.3`
                       Status: `pending`
                       Goal: actual original Node/VM/Call/source pending-cleanup
@@ -24787,7 +24811,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.5.5.2` | `pending` | Preserve public pending-cleanup retry/interruption causes before the actual coupled native fault leg |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.5.5.3` | `pending` | Qualify actual original coupled VM/source pending cleanup and interrupted recovery with retained causes/owners |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -27388,3 +27412,66 @@ silently promoted.
   build_book_pages rc0 (29 records), make book rc0 (book-1/result.json) and
   git diff --check rc0. Normal commit then clear brief/verify clean before
   activating2. Full original native proof is not inferred from small controls.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.4.5.5.2
+
+- Change record: 2026-10-28 | REASONBRAID-REPAIR-0913 | Preserve public cleanup causes through original child consumption
+- Behavior: Original public pending custody retains initial query/cleanup plus
+  later retry, wait/sleep interruption and pipe-close exception identities in a
+  private tuple view. Both pipe closes are attempted after direct reaping.
+  Explicit finish_cleanup remains idempotent after confirmed consumption;
+  synchronous finish_before_unwind propagates original retained causes only
+  after consuming the actual child or refusing reaped uncertainty. It does not
+  replace earlier query causes with a cleanup label or discard interruptions.
+- Limits: Pending/group/wait failures are labeled injection with synthetic child
+  owners and real anonymous pipes/small images. Existing bounded-query controls
+  also consume actual finite process/group/timeout/cancel behavior. No actual
+  uncertain VM, OS group/wait failure, native coupled proof, command retry,
+  post-reap signal/wait, timeout/guard/receipt JSON change or Root authority.
+  Native original coupled leg5.5.3 remains before opt-in; full CI/API/remote later.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — reviewed original public helper, Images/worker caller,
+  shared cleanup contracts, roadmap11/14/17.4 and affected book before mutation.
+  Existing finally replaced an original query failure with cleanup failure;
+  retry/sleep interruptions vanished after late consumption. Sequential pipe
+  close skipped the second physical owner if the first raised. Own these related
+  diagnostic/resource cleanup paths here before reusing them natively.
+- [x] **ROOT CAUSE** — baseline-1 command-cleanup bank rc1: Ran6 in0.007s with4
+  failures, including missing original pending causes, reaped query+cleanup
+  replaced by one OSError, and second pipe still open after first-close failure.
+  Diagnostic-cleanup bank rc1: Ran4 in0.004s with1 error; static uncertain-cleanup
+  refusal erased the exact refused/cleanup-interrupt/two sleep-interrupt chain.
+  Command/result/full logs: target/public_cleanup_causes_2026-10-28/baseline-1/.
+  Synthetic child owners start no OS child; real pipe readers close in finally.
+- [x] **FIX** — preserve actual query exception before original cleanup, hand off
+  original child/work/open pipes plus original causes if unreaped; after reaping,
+  attempt both closes and propagate every primary/cleanup cause. Pending retry
+  records by identity, retains a stable reaped refusal and never signals/waits
+  after child.returncode is known. Keep original work alive across retry/sleep
+  interruption, then raise exact single cause or BaseExceptionGroup. No private
+  exception enters JSON, usage, a copied cleanup permit or a command retry.
+- [x] **ADDRESSED** — final-1 focused python3 -B -m unittest discover -s
+  scripts/tests -p test_harness_command_cleanup.py rc0: Ran6 in0.007s; original
+  query/cleanup identities survive pending and reaped paths, both closes attempt,
+  original child/work stay held and explicit finish idempotence/no-reap retry pass.
+  test_harness_diagnostic_cleanup.py rc0: Ran4 in0.004s, exact three cleanup
+  attempts plus four original retry/sleep causes retained after consumption,
+  with no extra command. Full per-command native results/logs in final-1.
+- [x] **NO REGRESSION** — final-1 test_harness_guest_cleanup.py rc0: Ran4 in0.015s,
+  actual small image/work descriptors held through interrupted cleanup and then
+  closed. The exact propagated KeyboardInterrupt still references the original
+  monitored pending exception. First fixed-1 guest run rc-2 exposed its old
+  static-Refused expectation only after actual synthetic-child/images cleanup;
+  retained intact, corrected to require original interrupt identity/context.
+  test_harness_runtime_dependencies.py rc0: Ran9 in1.082s, including actual
+  finite public queries, private environment/output bounds, timeout/cancel and
+  leader/descendant cleanup. Total23 focused controls pass; normal hooks consume
+  final staged affected banks, no broad manual verification campaign.
+- [x] **LOCKSTEP** — current leaf/frontier/index and MEMORY.md point to missing
+  actual coupled native5.5.3. Existing public-cleanup decision and book distinguish
+  cause propagation after consumption from a successful query or work authority.
+  README objective/layout/commands and macro LIVE_STATUS unchanged.
+  build_book_pages rc0 (30 records), make book rc0 (book-1/result.json) and
+  git diff --check rc0. Normal commit then clear brief/verify clean before3. No push,
+  real provider, unrelated Git write, submodule read/pin or extra evidence ledger.

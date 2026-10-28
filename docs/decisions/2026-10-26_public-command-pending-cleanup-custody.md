@@ -66,3 +66,16 @@ Caller-adoption implementation is now completed by R0806; see
 docs/decisions/2026-10-26_public-diagnostics-retain-cleanup-custody.md. The above
 pending status records the R0805 boundary. Actual native fault qualification
 remains3.3.4/38.3; no production orphan or full-chain live qualification claimed.
+
+
+## 2026-10-28 — Retain causes through eventual consumption
+
+R0913 preserves initial query plus cleanup exceptions at original handoff and
+retains retry, wait/sleep interruption and pipe-close causes in the original
+pending owner's private errors tuple. Explicit finish_cleanup remains idempotent
+after confirmed consumption; synchronous finish_before_unwind propagates retained
+causes only after consuming that child or refusing already-reaped uncertainty.
+Both pipe closes are attempted. No command retry, post-reap signal/wait, receipt
+JSON or new accounting authority is introduced. Focused evidence and remaining
+original coupled native qualification: docs/tasks/PEER-COLLAB.md,5.5.2/.3 under
+PEER-COLLAB.4.3.2.2.2.4.4.

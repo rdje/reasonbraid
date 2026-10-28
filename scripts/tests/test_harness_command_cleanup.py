@@ -24,9 +24,10 @@ def child():
 class PublicCommandCleanupControls(unittest.TestCase):
     def test_unreaped_cleanup_failure_hands_off_original_child_work_and_open_pipes(self):
         actual = child()
+        failure = store.Refused('synthetic unreaped cleanup')
         try:
             with fixture() as (_, work), patch.object(runtime.subprocess, 'Popen', return_value=actual), \
-                    patch.object(runtime, 'kill_and_reap', side_effect=store.Refused('synthetic unreaped cleanup')):
+                    patch.object(runtime, 'kill_and_reap', side_effect=failure):
                 with self.assertRaises(runtime.PublicCommandCleanupPending) as error:
                     runtime.bounded_command(['fixed-public-query'], work, deadline=runtime.time.monotonic() + 1)
                 self.assertIs(getattr(error.exception, 'child', None), actual)
@@ -34,6 +35,7 @@ class PublicCommandCleanupControls(unittest.TestCase):
                 self.assertFalse(actual.stdout.closed)
                 self.assertFalse(actual.stderr.closed)
                 pending = error.exception
+                self.assertEqual(getattr(pending, 'errors', ()), (failure,))
                 with self.assertRaises(runtime.PublicCommandCleanupPending) as again:
                     pending.finish_cleanup()
                 self.assertIs(again.exception, pending)
@@ -46,7 +48,51 @@ class PublicCommandCleanupControls(unittest.TestCase):
                     pending.finish_cleanup()
                     cleanup.assert_called_once_with(actual)
                 self.assertTrue(actual.stdout.closed and actual.stderr.closed)
+                self.assertEqual(pending.errors, (failure,))
                 work.check()
+        finally:
+            actual.stdout.close(); actual.stderr.close()
+
+    def test_query_and_cleanup_causes_survive_original_pending_or_reaped_handoff(self):
+        for reaped in (False, True):
+            actual = child()
+            primary = store.Refused('synthetic query observation failure')
+            cleanup = OSError('synthetic group/wait failure')
+            def uncertain(owned):
+                if reaped:
+                    owned.returncode = -15
+                raise cleanup
+            try:
+                with self.subTest(reaped=reaped), fixture() as (_, work), \
+                        patch.object(runtime.subprocess, 'Popen', return_value=actual), \
+                        patch.object(runtime, 'admitted', side_effect=[None, primary]), \
+                        patch.object(runtime, 'kill_and_reap', side_effect=uncertain):
+                    with self.assertRaises(BaseException) as caught:
+                        runtime.bounded_command(['fixed-public-query'], work, deadline=42)
+                    if reaped:
+                        self.assertIsInstance(caught.exception, BaseExceptionGroup)
+                        self.assertEqual(caught.exception.exceptions, (primary, cleanup))
+                    else:
+                        self.assertIsInstance(caught.exception, runtime.PublicCommandCleanupPending)
+                        self.assertIs(caught.exception.child, actual)
+                        self.assertEqual(getattr(caught.exception, 'errors', ()), (primary, cleanup))
+            finally:
+                actual.stdout.close(); actual.stderr.close()
+
+    def test_pipe_close_failure_attempts_other_pipe_and_keeps_original_cause(self):
+        actual = child()
+        failure = OSError('synthetic first pipe close failure')
+        try:
+            with fixture() as (_, work):
+                pending = runtime.PublicCommandCleanupPending(actual, work)
+                def consumed(owned): owned.returncode = 0
+                with patch.object(runtime, 'kill_and_reap', side_effect=consumed), \
+                        patch.object(actual.stdout, 'close', side_effect=failure):
+                    with self.assertRaises(OSError) as caught:
+                        pending.finish_cleanup()
+                self.assertIs(caught.exception, failure)
+                self.assertTrue(actual.stderr.closed)
+                self.assertEqual(getattr(pending, 'errors', ()), (failure,))
         finally:
             actual.stdout.close(); actual.stderr.close()
 

@@ -78,20 +78,24 @@ class GuestCleanupControls(unittest.TestCase):
             child = OriginalChild()
             calls = []
             observations = []
+            interrupted = KeyboardInterrupt('synthetic cleanup interruption')
+            pending = monitor.CleanupPending(child, {'outcome': 'cleanup_unknown'})
 
             def cleanup(original):
                 observations.append(original is child and self.still_open(images, fds))
                 calls.append(original)
                 if len(calls) == 1:
-                    raise KeyboardInterrupt('synthetic cleanup interruption')
+                    raise interrupted
                 original.returncode = -15
 
             with patch.object(runtime, 'kill_and_reap', side_effect=cleanup), \
                     patch.object(runtime.time, 'sleep'):
-                with self.assertRaises(store.Refused):
+                with self.assertRaises(KeyboardInterrupt) as caught:
                     with images:
-                        raise monitor.CleanupPending(child, {'outcome': 'cleanup_unknown'})
+                        raise pending
             self.assertEqual(len(calls), 2)
+            self.assertIs(caught.exception, interrupted)
+            self.assertIs(caught.exception.__context__, pending)
             self.assertEqual(observations, [True, True])
             self.assertTrue(child.stdout.closed and child.stderr.closed)
             self.assert_closed(images, fds)

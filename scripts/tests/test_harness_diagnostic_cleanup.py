@@ -51,23 +51,29 @@ class DiagnosticCleanupControls(unittest.TestCase):
             with fixture() as (_, work):
                 pending = runtime.PublicCommandCleanupPending(actual, work)
                 calls = []
+                refused = store.Refused('synthetic still unreaped')
+                interrupted = KeyboardInterrupt('synthetic cleanup interruption')
+                sleeps = [KeyboardInterrupt('synthetic first sleep interruption'),
+                          KeyboardInterrupt('synthetic second sleep interruption')]
                 def cleanup(owned):
                     self.assertIs(owned, actual)
                     work.check()
                     self.assertFalse(actual.stdout.closed or actual.stderr.closed)
                     calls.append(owned)
                     if len(calls) == 1:
-                        raise store.Refused('synthetic still unreaped')
+                        raise refused
                     if len(calls) == 2:
-                        raise KeyboardInterrupt
+                        raise interrupted
                     owned.returncode = -9
                 with patch.object(runtime, 'bounded_command', side_effect=pending) as command, \
                         patch.object(runtime, 'kill_and_reap', side_effect=cleanup), \
-                        patch.object(runtime.time, 'sleep', side_effect=KeyboardInterrupt):
-                    with self.assertRaisesRegex(store.Refused, 'uncertain cleanup'):
+                        patch.object(runtime.time, 'sleep', side_effect=sleeps):
+                    with self.assertRaises(BaseExceptionGroup) as caught:
                         runtime.diagnostic_command(['fixed-query'], work, deadline=42)
                     command.assert_called_once()
                 self.assertEqual(len(calls), 3)
+                self.assertEqual(caught.exception.exceptions, (refused, sleeps[0], interrupted, sleeps[1]))
+                self.assertEqual(pending.errors, caught.exception.exceptions)
                 self.assertTrue(actual.stdout.closed and actual.stderr.closed)
                 work.check()
         finally:

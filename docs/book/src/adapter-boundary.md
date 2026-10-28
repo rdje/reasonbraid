@@ -2263,17 +2263,24 @@ except PublicCommandCleanupPending as pending:
 
 If `finish_cleanup` is still unable to reap, it raises the same pending owner;
 the caller must keep custody and resolve it before handing off. Confirmed
-success closes pipes and subsequent finish calls are harmless. A child already
-reaped elsewhere, or group uncertainty after reaping, refuses and closes pipes;
-no later cleanup signals a potentially reused PID. No successful query or
-cleanup receipt is inferred from any failure.
+success closes pipes and subsequent finish calls are harmless. Its `errors`
+view preserves actual initial query, cleanup, retry and interruption causes by
+identity, including after consumption; these are private exceptions, never
+serialized receipt data. A child already reaped elsewhere, or group uncertainty
+after reaping, refuses without another signal or wait. Both pipe closes are
+attempted even if the first fails, and their failures remain inspectable. No
+successful query or cleanup receipt is inferred from any failure.
 
 R0806 completes adoption by the seven direct public probes and executable
 queries. Their `diagnostic_command` wrapper passes the original bounds and work
 once, then retains that live scope while consuming only pending cleanup. Even
 interruption during cleanup or its wait cannot unwind while the child remains
-unreaped. After late cleanup succeeds, the diagnostic still refuses qualification;
-no command is retried and no uncertain result becomes a successful receipt.
+unreaped. After late cleanup succeeds, retained causes propagate as the
+original exception or a `BaseExceptionGroup`; a cleanup-wait interruption is
+preserved too. An owner with no captured cause still receives the caller's
+static uncertain-cleanup refusal. No command is retried and no uncertain result
+becomes a successful receipt. Small descriptor/control checks establish this
+retention; the original coupled native fault leg remains `.4.4.5.5.3`.
 
 This synchronous cleanup may outlive the public command deadline. The deadline
 stops command work; it does not authorize abandoning cleanup or promise a hard

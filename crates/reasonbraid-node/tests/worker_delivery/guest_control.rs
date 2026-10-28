@@ -1211,6 +1211,201 @@ async fn bound_guest_preparation_retains_original_turn_sources_and_fixed_program
 }
 
 #[tokio::test]
+async fn bound_serial_guest_preparation_keeps_original_root_and_strict_family() {
+    use std::io::Write;
+    use std::process::{Command, Stdio};
+    let stub = StubControlPlane::start().await;
+    let (_fixture, node, local, active) =
+        host_calls::active(&stub, "serial-guest-prepared-original").await;
+    let original = active.scope().clone();
+    let parent = active.parent().clone();
+    let sources = HostGuestConfig::new(
+        "target/private/runtime.json",
+        "target/private/assets",
+        1,
+        1000,
+    )
+    .unwrap()
+    .prepare_serial_broker_sources()
+    .unwrap();
+    sources.check().unwrap();
+    let prepared = active
+        .prepare_guest_control()
+        .unwrap()
+        .prepare_guest_worker(sources)
+        .unwrap();
+    let held = node
+        .journal()
+        .host_budget_held(&original.scope_id)
+        .await
+        .unwrap();
+    let policy = HostGuestCallPolicy::new(
+        "target/private/provider.json",
+        23456,
+        host_calls::one(),
+        1000,
+    )
+    .unwrap();
+    let frame = prepared
+        .serial_broker_preparation_frame(&policy, "target/private/certificate.pem")
+        .unwrap();
+    assert_eq!(
+        u32::from_be_bytes(frame[..4].try_into().unwrap()) as usize,
+        frame.len() - 4
+    );
+    let value: Value = serde_json::from_slice(&frame[4..]).unwrap();
+    assert_eq!(value["protocol"], 3);
+    assert_eq!(value["kind"], "prepare_guest_serial_broker");
+    assert_eq!(value["scope_id"], original.scope_id);
+    assert_eq!(value["lifetime_ms"], 1000);
+    assert_eq!(value["provider"]["maximum"]["calls"], 1);
+    assert!(value.get("capacity").is_none());
+    let mut child = Command::new("python3")
+        .current_dir(reasonbraid_core::repository_root().unwrap())
+        .args([
+            "-I",
+            "-B",
+            "-S",
+            "-c",
+            r#"
+import sys
+from pathlib import Path
+sys.path.insert(0,str(Path.cwd()/'scripts'))
+import harness_serial_broker as serial
+import harness_guest_broker as broker
+import harness_guest_worker as guest
+import harness_private_store as store
+frame=sys.stdin.buffer.read(4101)
+assert int.from_bytes(frame[:4],'big')==len(frame)-4
+offer=serial.parse_offer(frame[4:])
+assert offer.guest.lifetime_ms==1000 and offer.provider.lifetime_ms==1000
+assert offer.provider.profile=='target/private/provider.json'
+assert offer.provider.maximum.calls==1 and offer.provider.maximum.request_bytes==32
+for parse in (broker.parse_offer,guest.parse_offer):
+ try: parse(frame[4:])
+ except store.Refused: pass
+ else: raise AssertionError('foreign family accepted serial preparation')
+sys.stdout.buffer.write(serial.ready_frame(offer.guest.scope_id))
+"#,
+        ])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    let sent = child.stdin.take().unwrap().write_all(&frame);
+    let output = child.wait_with_output().unwrap();
+    sent.unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert_eq!(
+        u32::from_be_bytes(output.stdout[..4].try_into().unwrap()) as usize,
+        output.stdout.len() - 4
+    );
+    let encoded = &output.stdout[4..];
+    let ready = prepared.parse_serial_broker_readiness(encoded).unwrap();
+    assert_eq!(ready.scope_id(), original.scope_id);
+    assert!(!format!("{ready:?}").contains(&original.scope_id));
+    assert!(prepared.parse_readiness(encoded).is_err());
+    assert!(prepared.parse_broker_readiness(encoded).is_err());
+    for (protocol, kind) in [(1, "guest_ready"), (2, "guest_broker_ready")] {
+        let data = serde_json::to_vec(&serde_json::json!({
+            "protocol":protocol,"kind":kind,"scope_id":original.scope_id,
+        }))
+        .unwrap();
+        assert!(prepared.parse_serial_broker_readiness(&data).is_err());
+        if protocol == 1 {
+            prepared.parse_readiness(&data).unwrap();
+        } else {
+            prepared.parse_broker_readiness(&data).unwrap();
+        }
+    }
+    let value: Value = serde_json::from_slice(encoded).unwrap();
+    for (key, bad) in [
+        ("protocol", json!(true)),
+        ("protocol", json!(3.0)),
+        ("protocol", json!(2)),
+        ("kind", json!("guest_broker_ready")),
+        ("scope_id", json!("foreign")),
+        ("capacity", json!(8)),
+        ("authorized", json!(true)),
+    ] {
+        let mut invalid = value.clone();
+        invalid[key] = bad;
+        assert!(prepared
+            .parse_serial_broker_readiness(&serde_json::to_vec(&invalid).unwrap())
+            .is_err());
+    }
+    for key in ["protocol", "kind", "scope_id"] {
+        let mut invalid = value.clone();
+        invalid.as_object_mut().unwrap().remove(key);
+        assert!(prepared
+            .parse_serial_broker_readiness(&serde_json::to_vec(&invalid).unwrap())
+            .is_err());
+    }
+    let mut duplicate = encoded[..encoded.len() - 1].to_vec();
+    duplicate.extend_from_slice(b",\"protocol\":3}");
+    for invalid in [
+        Vec::new(),
+        b"null".to_vec(),
+        b"\xff".to_vec(),
+        vec![b' '; 4097],
+        duplicate,
+    ] {
+        assert!(prepared.parse_serial_broker_readiness(&invalid).is_err());
+    }
+    for certificate in ["/absolute", "../foreign", "target/private/provider.json"] {
+        assert!(prepared
+            .serial_broker_preparation_frame(&policy, certificate)
+            .is_err());
+    }
+    let too_long = HostGuestCallPolicy::new(
+        "target/private/provider.json",
+        23456,
+        host_calls::one(),
+        2000,
+    )
+    .unwrap();
+    assert!(prepared
+        .serial_broker_preparation_frame(&too_long, "target/private/certificate.pem")
+        .is_err());
+    prepared.check().unwrap();
+    assert_eq!(prepared.scope().scope_id, original.scope_id);
+    assert_eq!(prepared.scope().attempt_id, original.attempt_id);
+    assert_eq!(prepared.scope().binding, original.binding);
+    assert_eq!(prepared.scope().deadline, original.deadline);
+    assert_eq!(prepared.turn().parent(), &parent);
+    assert_eq!(local.consumed().await, host_calls::parent());
+    assert_eq!(
+        node.journal()
+            .host_budget_held(&original.scope_id)
+            .await
+            .unwrap(),
+        held
+    );
+    assert!(node.journal().pending_events().await.unwrap().is_empty());
+    assert!(node
+        .journal()
+        .host_turn_finalization(&original.scope_id)
+        .await
+        .unwrap()
+        .is_none());
+    assert!(stub.events().is_empty());
+    drop(prepared);
+    assert_eq!(local.consumed().await, host_calls::parent());
+    assert_eq!(
+        node.journal()
+            .host_budget_held(&original.scope_id)
+            .await
+            .unwrap(),
+        held
+    );
+}
+
+#[tokio::test]
 async fn bound_guest_preparation_refusal_returns_original_owners_and_retains_root() {
     let stub = StubControlPlane::start().await;
     let limits = HostBudgetLimits::new(

@@ -64,6 +64,17 @@ impl HostGuestConfig {
             source,
         })
     }
+
+    /// Hold the fixed protocol3 serial broker entrypoint for later preparation.
+    /// Only this entrypoint is checked, not its imports. No child, slot, VM or
+    /// provider starts, and this hold grants no execution or spending authority.
+    pub fn prepare_serial_broker_sources(self) -> io::Result<GuestWorkerSources> {
+        let source = WorkerSource::guest_serial_broker()?;
+        Ok(GuestWorkerSources {
+            config: self,
+            source,
+        })
+    }
 }
 
 #[cfg(test)]
@@ -84,5 +95,12 @@ mod tests {
         );
         assert_eq!(source.config().host_control_port(), 1);
         assert!(!format!("{source:?}").contains(source.config().runtime_profile()));
+        let serial =
+            HostGuestConfig::new("target/private/runtime.json", "target/private/assets", 1, 1)
+                .unwrap()
+                .prepare_serial_broker_sources()
+                .unwrap();
+        serial.check().unwrap();
+        assert_eq!(serial.script(), "harness_serial_broker_worker.py");
     }
 }

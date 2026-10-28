@@ -90,12 +90,19 @@ sys.stdout.buffer.write(serial.ready_frame(offer.guest.scope_id))
         output.stdout.len() - 4
     );
     let parsed = parse_readiness(&output.stdout[4..], "original-scope").unwrap();
-    assert_eq!(parsed.scope_id, "original-scope");
+    assert_eq!(parsed.scope_id(), "original-scope");
     assert!(!format!("{parsed:?}").contains("original-scope"));
-    assert!(
-        serde_json::from_slice::<super::super::frame::GuestControlReady>(&output.stdout[4..])
-            .is_err()
-    );
+    for kind in [
+        super::super::frame::ReadyKind::Guest,
+        super::super::frame::ReadyKind::Broker,
+    ] {
+        assert!(super::super::frame::GuestControlReady::parse(
+            &output.stdout[4..],
+            "original-scope",
+            kind
+        )
+        .is_err());
+    }
 }
 
 #[test]

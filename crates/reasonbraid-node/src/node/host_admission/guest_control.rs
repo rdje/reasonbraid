@@ -13,7 +13,6 @@ pub use policy::HostGuestCallPolicy;
 mod call;
 pub use call::{GuestCallNoticeKind, GuestCallOffer};
 mod broker;
-#[cfg(test)]
 mod serial_wire;
 mod source;
 pub use source::GuestWorkerSources;

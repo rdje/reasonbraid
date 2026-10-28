@@ -124,6 +124,16 @@ separate resource-only case publishes to a held uninstalled builder endpoint;
 local publication there proves no receiver/Child/Ready. Actual Node launch,
 slot/controller/fact generation and active routing remain later5 dependencies.
 
+R0954 binds preparation data to the original Node preparation. The explicit
+`prepare_serial_broker_sources()` holds only the fixed serial entrypoint, with
+the existing protected source checks; imports remain unauthenticated. Original
+`PreparedHostGuest` methods encode protocol3 preparation and parse matching
+Ready3 with the same root/source/interpreter checks before and after. Existing
+protocol1/2 readiness methods remain strict, and lifecycle execution codecs stay
+test-built. Original Node/Python data roundtrip and refusal controls pass while
+the original turn and conservative charge remain held. This creates no launch,
+slot claim or provider/VM permission; actual preparation-only launch is5.2.2.
+
 ## Constraint recovered from actual owners
 
 `GuestSourceBridge` and its reply pipe move publisher/producer ends once. The

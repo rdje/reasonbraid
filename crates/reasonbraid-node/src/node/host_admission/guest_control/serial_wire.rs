@@ -1,7 +1,8 @@
-//! Test-built protocol3 data only; original preparation/root checks stay separate.
-use super::{GuestCallNoticeKind, HostGuestCallPolicy, HostGuestConfig};
+//! Strict protocol3 preparation data; execution/lifecycle codecs remain test-built.
+#[cfg(test)]
+use super::GuestCallNoticeKind;
+use super::{HostGuestCallPolicy, HostGuestConfig};
 use crate::node::host_admission::control::{relative_path, HOST_CONTROL_FRAME_BYTES};
-use serde::Deserialize;
 use std::io;
 
 fn refused() -> io::Error {
@@ -19,6 +20,7 @@ fn identifier(value: &str) -> bool {
             .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'-'))
 }
 
+#[cfg(test)]
 fn lifecycle_frame(scope: &str, sequence: Option<u64>, kind: &str) -> io::Result<Vec<u8>> {
     if !identifier(scope) || sequence.is_some_and(|n| !(1..=i64::MAX as u64).contains(&n)) {
         return Err(refused());
@@ -30,6 +32,7 @@ fn lifecycle_frame(scope: &str, sequence: Option<u64>, kind: &str) -> io::Result
     frame(&value)
 }
 
+#[cfg(test)]
 fn frame(value: &serde_json::Value) -> io::Result<Vec<u8>> {
     let payload = serde_json::to_vec(value).map_err(|_| refused())?;
     if payload.is_empty() || payload.len() > HOST_CONTROL_FRAME_BYTES {
@@ -41,14 +44,17 @@ fn frame(value: &serde_json::Value) -> io::Result<Vec<u8>> {
     Ok(frame)
 }
 
+#[cfg(test)]
 fn execution_frame(scope: &str) -> io::Result<Vec<u8>> {
     lifecycle_frame(scope, None, "execute_guest")
 }
 
+#[cfg(test)]
 fn source_consumed_frame(scope: &str, sequence: u64) -> io::Result<Vec<u8>> {
     lifecycle_frame(scope, Some(sequence), "source_consumed")
 }
 
+#[cfg(test)]
 fn notice_frame(
     scope: &str,
     sequence: u64,
@@ -64,7 +70,7 @@ fn notice_frame(
 /// Encode fixed data without opening inputs, consuming authority or starting work.
 /// The eventual original caller must guard its actual preparation and supply
 /// remaining time only after the child's causal preface. This is no cut/permit.
-fn preparation_frame(
+pub(super) fn preparation_frame(
     scope: &str,
     config: &HostGuestConfig,
     policy: &HostGuestCallPolicy,
@@ -107,39 +113,16 @@ fn preparation_frame(
     Ok(frame)
 }
 
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-struct SerialReady {
-    protocol: u8,
-    kind: ReadyKind,
-    scope_id: String,
-}
-
-#[derive(Deserialize)]
-#[serde(rename_all = "snake_case")]
-enum ReadyKind {
-    GuestSerialBrokerReady,
-}
-
-impl std::fmt::Debug for SerialReady {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str("SerialReady { private lifecycle data }")
-    }
-}
-
-fn parse_readiness(payload: &[u8], expected_scope: &str) -> io::Result<SerialReady> {
-    if !identifier(expected_scope) || payload.is_empty() || payload.len() > HOST_CONTROL_FRAME_BYTES
-    {
+#[cfg(test)]
+fn parse_readiness(payload: &[u8], expected_scope: &str) -> io::Result<super::GuestControlReady> {
+    if !identifier(expected_scope) {
         return Err(refused());
     }
-    let ready: SerialReady = serde_json::from_slice(payload).map_err(|_| refused())?;
-    if ready.protocol != 3
-        || !matches!(ready.kind, ReadyKind::GuestSerialBrokerReady)
-        || ready.scope_id != expected_scope
-    {
-        return Err(refused());
-    }
-    Ok(ready)
+    super::GuestControlReady::parse(
+        payload,
+        expected_scope,
+        super::frame::ReadyKind::SerialBroker,
+    )
 }
 
 #[cfg(test)]

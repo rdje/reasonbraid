@@ -5683,6 +5683,46 @@ python3 -B scripts/project_env.py cargo test -p reasonbraid-node --lib \
   serial_bootstrap_fixed_main_clock_ -- --nocapture --test-threads=1
 ```
 
+R0954 provides explicit original Node preparation data for the serial family:
+
+```rust
+let sources = config.prepare_serial_broker_sources()?;
+let prepared = original_control.prepare_guest_worker(sources)?;
+let frame = prepared.serial_broker_preparation_frame(
+    &policy, "target/private/certificate.pem",
+)?;
+let ready = prepared.parse_serial_broker_readiness(&payload)?;
+```
+
+These methods hold the fixed serial entrypoint and reuse the original
+turn/source/interpreter checks before and after encoding or parsing. The source
+hold checks only that entrypoint, not its import graph. The frame has protocol3,
+the original scope and the existing one-call provider policy; it contains no
+capacity, descriptor, command or allowance. Capacity belongs to actual startup
+ownership. The eventual launcher must shorten the offered lifetime using its
+original cut after the causal preface.
+
+Each Ready method requires its exact version, kind and original scope.
+`parse_serial_broker_readiness` refuses protocol1/2, while `parse_readiness`
+and `parse_broker_readiness` refuse protocol3 and retain their own positive
+cases. Duplicate/extra/missing fields, foreign scope, noninteger versions and
+oversized input refuse. Parsing data consumes no channel receipt or execution
+grant. A successful parse cannot authorize source work or settle a budget.
+
+Focused original Node-to-Python data controls pass with the same original turn,
+parent, root deadline and conservative charge retained. The Python child is a
+codec peer, not the fixed serial main or a provider/VM. Actual original Node
+preparation-only launch remains5.2.2; per-slot controller/active execution and
+post-feature native qualification remain pending. Existing launch defaults and
+capability advertisements do not select the serial family.
+
+```bash
+python3 -B scripts/project_env.py cargo test -p reasonbraid-node \
+  --test worker_delivery \
+  bound_serial_guest_preparation_keeps_original_root_and_strict_family \
+  -- --nocapture --test-threads=1
+```
+
 ### Original-call opened-input publication
 
 The sender library exports the exact original staged call's eight source handles.

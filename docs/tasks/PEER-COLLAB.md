@@ -21161,12 +21161,36 @@ silently promoted.
                                         warning absent before Node launch work.
                                       Owner: REASONBRAID-REPAIR-0953.
                                   - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.2`
-                                    Status: `pending`
+                                    Status: `active`
                                     Goal: original Node fixed serial source and
                                       preparation-only launch, root-derived
                                       capacity/control/bootstrap/null stdio/causal
                                       clock/Ready3; retain command/Child failures.
                                       No execution/provider-source admission yet.
+                                    Split after clean927e2078/R0953: fixed
+                                      source/original preparation and Ready data1;
+                                      actual shared transport/launch ownership2.
+                                    - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.2.1`
+                                      Status: `done`
+                                      Goal: hold only fixed serial entrypoint;
+                                        original preparation emits strict3 and
+                                        parses matching Ready3 with original
+                                        source/interpreter/root checks. Preserve
+                                        strict1/2 families; no launch or execution.
+                                      Activation: R0954; read ROADMAP11/14/17.4,
+                                        actual sources/prepared/broker/frame/
+                                        serial codecs and original-root data
+                                        controls, canonical plan and book. Focus
+                                        original Node data roundtrip/refusal,
+                                        retained turn/charge and fixed source.
+                                    - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.2.2`
+                                      Status: `pending`
+                                      Goal: actual original serial channel pool,
+                                        fixed preparation-only launch/causal
+                                        clock/Ready3, retained builder/Child and
+                                        failures. Root-derived bounded capacity;
+                                        execution/source work remains refused
+                                        until per-slot/controller integration.
                                   - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.3`
                                     Status: `pending`
                                     Goal: stable original Node per-slot proposal/
@@ -26354,7 +26378,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.2` | `pending` | Actual original Node fixed serial sources/preparation-only launch; split data/source vs transport/launch integration before code if needed |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.2.2` | `pending` | Actual original Node serial preparation-only launch/channel custody after strict source/preparation/Ready data |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -31597,3 +31621,57 @@ silently promoted.
 - [x] **LOCKSTEP** — Correct single durable record, derive review surface and
   update MEMORY. Frontier stays original Node launch5.2. Normal per-leaf commit,
   clear brief and verify clean before selecting next slice. No push.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.2.1
+
+- Change record: 2026-10-28 | REASONBRAID-REPAIR-0954 | Bind serial preparation and strict Ready data to original Node custody
+- Behavior: Explicit fixed serial source preparation holds the protected
+  entrypoint. Original PreparedHostGuest now emits protocol3 preparation and
+  parses matching Ready3 with original source/interpreter/root checks before
+  and after. Private fixed-family decoding preserves strict protocol1/2 paths.
+- Limits: Data/source preparation only, no actual serial launch, input opening,
+  slot claim, execution, provider/VM or spending permission. Entrypoint hold
+  authenticates no import graph. Lifecycle execution/proposal codecs remain
+  test-built. Actual launch5.2.2, frozen slots/controllers5.3/5.4, Python/active
+  integration5.5/5.6, post-feature native6/full gates remain pending.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — Read original source/prepared/broker/frame codecs,
+  serial test-built codecs, process/clock/transport and original-root data test.
+  Actual original Node preparation had no fixed serial source/data family;
+  test-only copied-scope codec could not supply original checked preparation.
+  Own split5.2.1 before code; actual launch separately5.2.2.
+- [x] **ROOT CAUSE** — The serial encoder and separate Ready parser were cfg(test)
+  and not bound to PreparedHostGuest. Promote only preparation and reuse one
+  strict fixed-family Ready decoder under actual original before/after checks;
+  raw deserialization alone never establishes selected family or receipt.
+- [x] **FIX** — Fixed source kind/filename and explicit source factory; original
+  serial frame method validates policy/path/time then rechecks original custody.
+  Ready decoder requires exact protocol/kind/scope/extent and typed strict JSON;
+  explicit serial method joins unchanged strict legacy methods. Execution and
+  lifecycle helpers stay test-only. No dynamic script/FD or role selector.
+- [x] **ADDRESSED** — python3 -B scripts/project_env.py cargo test -p
+  reasonbraid-node --test worker_delivery
+  bound_serial_guest_preparation_keeps_original_root_and_strict_family --
+  --nocapture --test-threads=1 rc=0/check-4, one selected test0.35s after71s
+  compile. Actual original Node/local/journal preparation emits3, isolated
+  Python decodes and returns3, original parser matches exact scope. Child
+  wait consumed before assertions; original turn/parent/binding/deadline and
+  conservative root/local charge retained with no finalization/events.
+- [x] **NO REGRESSION** — Same focused test verifies positive1/2 and mutual
+  family refusal, foreign/missing/extra/duplicate/noninteger/oversized Ready,
+  unsafe/aliased certificate and overlong policy refusal. cargo test -p
+  reasonbraid-node --lib serial_wire_ -- --nocapture --test-threads=1
+  rc=0/check-5, two tests0.63s after40.83s compile; final explicit kind names
+  covered. Fixed-source selected unit rc=0/check-3, one test0.00s; earlier
+  roundtrip/codec runs also pass. Actual Rust diagnostic confirms duplicate
+  suffixes are valid JSON with repeated fields, falsifying an escaping concern;
+  no product/test repair needed. Full logs/actual receipts under
+  target/serial_original_preparation_2026-10-28/. cargo fmt --all and
+  git diff --check rc=0. No broad/native verification campaign.
+- [x] **LOCKSTEP** — Close source/data5.2.1 only; next actual original serial
+  preparation-only launch5.2.2. Plan/book include usage/family/ownership limits;
+  MEMORY/index/frontier align. Derive/build book, normal per-leaf commit, clear
+  untracked brief/clean before next. Existing launch defaults/qualification/
+  capability advertisement/SDK wire unchanged; no push/submodule/other-repo
+  write. Cleanup next due2026-10-29T16:53:22Z; full gates after feature.

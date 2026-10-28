@@ -12,6 +12,40 @@ fn refused() -> io::Error {
 }
 
 impl PreparedHostGuest {
+    /// Encode strict protocol3 preparation from this original scope/config.
+    /// This opens no input or channel and grants no launch, VM or provider work.
+    /// Pool capacity comes from actual startup ownership, never these labels.
+    pub fn serial_broker_preparation_frame(
+        &self,
+        policy: &HostGuestCallPolicy,
+        fixture_certificate: &str,
+    ) -> io::Result<Vec<u8>> {
+        self.serial_broker_frame_with_lifetime(
+            policy,
+            fixture_certificate,
+            self.config().lifetime_ms(),
+        )
+    }
+
+    /// Managed launch must derive remaining time after the causal clock preface.
+    pub(super) fn serial_broker_frame_with_lifetime(
+        &self,
+        policy: &HostGuestCallPolicy,
+        fixture_certificate: &str,
+        lifetime_ms: u64,
+    ) -> io::Result<Vec<u8>> {
+        self.check_broker_policy(policy, fixture_certificate)?;
+        let frame = super::serial_wire::preparation_frame(
+            &self.scope().scope_id,
+            self.config(),
+            policy,
+            fixture_certificate,
+            lifetime_ms,
+        )?;
+        self.check()?;
+        Ok(frame)
+    }
+
     /// Encode protocol2 preparation from original scope/config and host policy.
     /// The fixture certificate is a canonical operator path, not guest input.
     /// This opens no file, writes no channel and grants no VM/provider work.

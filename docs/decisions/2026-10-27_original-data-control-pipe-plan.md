@@ -11,8 +11,9 @@ answers:
 - Owner: PEER-COLLAB.4.3.2.2.2.4.4.4.3.1; REASONBRAID-REPAIR-0901.
 - Status: accepted and implemented for the two fixed source families. R0905
   attaches the private creator and typed consumers to original Node/fixed launch
-  custody; the focused original native exchange passes. Inheritance/source-clock
-  qualification and lane reconciliation remain separately owned.
+  custody; the focused original native exchange passes. R0906 qualifies original
+  inherited-descriptor refusals and source-clock arms through that routing. Lane
+  reconciliation and remaining native/outer/full verification stay separately owned.
 
 ## Context
 

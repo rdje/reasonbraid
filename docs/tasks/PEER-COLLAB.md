@@ -23172,7 +23172,7 @@ silently promoted.
                       as those controls' limits. Record quiescence versus concurrent
                       control-channel ownership once as a cross-cutting decision.
                   - ID: `PEER-COLLAB.4.3.2.2.2.4.4.4.3`
-                    Status: `active`
+                    Status: `done`
                     Goal: qualify unexpected rights at original data-only control
                       reads, before and after watcher startup, including inheritance.
                     Acceptance: actual original channel/read mechanisms, independent
@@ -23262,7 +23262,7 @@ silently promoted.
                           test owner cancels channels and waits its exact child on
                           every unwind; retain native failures. No broader suites.
                     - ID: `PEER-COLLAB.4.3.2.2.2.4.4.4.3.3`
-                      Status: `active`
+                      Status: `done`
                       Goal: wire both original fixed source launch/control paths to
                         the selected data-only mechanism, preserve stdio/custody,
                         cancellation, source clock and original native exchange.
@@ -23333,13 +23333,23 @@ silently promoted.
                           inheritance/source-clock follow at3.3.3, guest/VM clock
                           origin4.4.5.2 and full verification retain their owners.
                       - ID: `PEER-COLLAB.4.3.2.2.2.4.4.4.3.3.3`
-                        Status: `pending`
+                        Status: `done`
                         Goal: consume original inheritance and source-clock
                           qualification after pipe activation, reconcile limits and
                           close data-control repair only on actual native evidence.
                         Acceptance: selected existing native refusal/clock controls,
                           no broad manual unchanged suite; remaining native/outer
                           and full CI stay with their owners.
+                        Activation: cleanb232e564/R0905. R0906 owns selected
+                          post-routing native qualification. Original broker/source
+                          inherited-canary and three-arm source-clock controls,
+                          actual pipe/fixed-main routing, source-clock causal marker,
+                          direct child/fact/root custody and current book reviewed.
+                          Reuse only existing qualified composite assets/public
+                          runtime interfaces. Run exactly those three existing
+                          selections, retain each actual log/status, repair only
+                          reproduced failures here. No new broad matrix or implicit
+                          guest/VM clock-origin, outer-root, Linux or opt-in claim.
                   - ID: `PEER-COLLAB.4.3.2.2.2.4.4.4.4`
                     Status: `pending`
                     Goal: close this rights/inheritance lane only with all actual
@@ -24329,7 +24339,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.4.3.3.3` | `pending` | Qualify actual inherited-descriptor refusal and original source-clock cut after pipe activation |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.4.4` | `pending` | Reconcile actual rights/inheritance boundaries and remaining limits before closing this lane |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -26465,3 +26475,61 @@ silently promoted.
   controls. The first hook failure is repaired within this same leaf; retry
   normal hooks with the additional affected execution control staged. Next3.3.3
   precedes boundary/native/outer proof; no opt-in or push.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.4.4.3.3.3
+
+- Change record: 2026-10-28 | REASONBRAID-REPAIR-0906 | Qualify native inheritance and source clock through original pipes
+- Behavior: Existing original broker/producer inherited-descriptor refusals and
+  all three original source-clock arms pass after R0905 pipe activation. Close
+  original source data-control integration3.3 and its scoped repair3; rights
+  lane4 still needs explicit boundary reconciliation. No runtime code changes.
+- Limits: Selected macOS27.0.1/arm64, Python3.14.7 and existing qualified guest
+  composite/public runtime; synthetic TLS only. No Linux/full CI/API38.3/remote38.4,
+  guest/VM clock-origin4.4.5.2, remaining native4.4.5, original outer proof or
+  trusted/default adapter opt-in claim. Legacy socket families retain measured
+  ancillary limits. EOF/launch refusal alone proves no child cleanup or release.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — original pipe routing needs actual post-activation
+  inheritance and source-clock qualification; foundation/role controls cannot
+  stand in for original Node/VM/Call/source custody. R0899 and R0898 already own
+  the measured original defects and repairs; this is their selected integration
+  qualification, not a new defect or broad verification campaign.
+- [x] **ROOT CAUSE** — transport startup changes where early source refusal is
+  observed. A producer can fail original source launch while Node waits for its
+  source-clock preface. Readiness EOF is not cleanup; the actual retained launch
+  owner must still finish and record the explicit original fact. Original local
+  clock must precede Node remaining-time sampling after bootstrap as before.
+- [x] **FIX** — no new code needed. Consume only the three pre-existing exact
+  native selections under their original isolated canary/scheduling controls,
+  preserving actual builders/children, source loans, stopped facts and full root
+  hold. No mocks, arbitrary endpoints, new scheduling selector, timeout widening
+  or extra inheritance flags are added to production.
+- [x] **ADDRESSED** — cargo test -p reasonbraid-node --test worker_delivery --
+  --exact guest_native::bound_guest_native_original_inherited_descriptor_refusal
+  --ignored --nocapture with the existing qualified composite rc0, one selected
+  outer/isolated child pass0.56/0.55s; compile79s without warnings. Broker
+  readiness returns UnexpectedEof, no execution grant/Call/observation; key absent;
+  exact direct wait is consumed, original turn/full charge/empty facts/events
+  retained and the held canary bytes unchanged. Native raw log and actual JSON
+  receipt for each selection: target/control_pipe_qualification_2026-10-28/native-1/.
+- [x] **NO REGRESSION** — same command with exact
+  guest_native::bound_guest_native_original_source_inherited_descriptor_refusal
+  rc0, outer/isolated child6.60s. Actual original VM/Call exists, but source
+  launch returns LaunchFailed with retained UnexpectedEof owner. No source grant
+  or POST; exact source/guest waits, explicit Unused, joined TLS and unchanged
+  canary/full root charge/empty outer journal are consumed. Exact
+  guest_native::bound_guest_native_original_source_clock rc0, outer22.13s:
+  delayed in-cut positive7.46s completes original TLS/body/FIFO/observations and
+  source fact; cancellation6.17s retains Unused and zero POSTs; late8.42s resumes
+  the exact paused source after original cut, observes its exit before parent
+  EOF at preparation+3.135014208s, zero POSTs and original Dispatch/OutcomeUnknown.
+  Direct waits, source facts, TLS threads and full original root hold pass in all
+  arms. No failure, source change or broader rerun was needed in this leaf.
+- [x] **LOCKSTEP** — this single record, parent/leaf frontier, MEMORY.md, index,
+  accepted pipe plan and existing book distinguish original post-routing proof
+  from helper scopes and still-open native/outer/full-verification owners.
+  README objective/layout/commands and macro qualification remain unchanged.
+  make book rc0 (book-1/result.json); build_book_pages.py derives current review
+  views before normal commit. Mandatory hooks remain.
+  Boundary4.4.4.4 is next, then remaining native including P1 guest/VM clock cut.

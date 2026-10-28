@@ -4221,7 +4221,8 @@ The creator now compiles for Unix product code with the same locked
 `rustix1.1.4` net API. Original source launch owners attach it to their actual
 turn, call and child custody. R0903's constructor checks remain scoped local
 mechanism evidence; R0905 separately exercises the original native exchange.
-Inheritance/source-clock qualification and adapter opt-in remain open. These
+Original inheritance/source-clock selections also pass after integration
+(R0906); lane reconciliation and adapter opt-in remain open. These
 selected macOS controls do not qualify Linux or full verification. Evidence:
 `docs/tasks/PEER-COLLAB.md`, R0903/R0905.
 
@@ -4267,7 +4268,7 @@ The directly affected existing fixture flow also retains its focused controls.
 
 The fixed source mains now bind the typed owner through original slot0; the
 original Node routing selects both directions atomically. Native inheritance/
-source-clock qualification3.3.3 follows. Separately, remaining
+source-clock qualification3.3.3 passes on the selected host. Separately, remaining
 native4.4.5.2 owns guest/VM clock-origin qualification: Node starts its guest cut
 before spawn, while Python derives its cut later from the configured duration.
 Source inspection alone proves no late VM operation or independent runtime
@@ -4318,10 +4319,36 @@ python3 -B scripts/project_env.py env \
   --ignored --nocapture
 ```
 
-This selected native positive does not close inheritance/source-clock3.3.3,
-remaining native4.4.5, original outer proof, Linux or full verification. Guest/VM
+R0906 separately consumes post-routing inheritance/source-clock3.3.3. The
+selected native positive does not close remaining native4.4.5, original outer
+proof, Linux or full verification. Guest/VM
 clock-origin qualification retains its separate P1 owner. No trusted adapter or
 default opt-in is enabled. Evidence: `docs/tasks/PEER-COLLAB.md`, R0905.
+
+
+### Post-routing native inheritance and source-clock qualification
+
+The original inherited-canary broker and producer controls pass through the
+committed pipe routing. The broker refuses before readiness with no execution
+grant or key. The producer has the original VM/Call already running, then returns
+an owned source launch refusal while Node waits for the source-clock preface.
+Its retained original owner still consumes direct waits and an explicit Unused
+fact. There is no source grant or TLS POST; the original root/full charge remains
+held. EOF is only refusal data, never direct cleanup or release authority.
+
+All three delayed source-clock arms also pass. The in-cut arm completes the
+original exchange. Cancellation records Unused with zero POSTs. The late arm
+resumes its exact paused source after the original at-most-three-second cut,
+observes source exit before parent EOF at preparation+3.135 seconds, and records
+Dispatch/OutcomeUnknown with zero POSTs. Exact source/guest waits and TLS threads
+are consumed while the original outer hold and empty outer journal remain.
+
+These are selected macOS/arm64 original integration observations, distinct from
+the simulated execution and local mechanism controls above. Original guest/VM
+clock-origin qualification, other native faults, outer proof, Linux and full
+verification retain their owners before trusted adapter opt-in. No code or
+production scheduling seam changed in this qualification leaf. Evidence:
+`docs/tasks/PEER-COLLAB.md`, R0906.
 
 ### Original-call opened-input publication
 

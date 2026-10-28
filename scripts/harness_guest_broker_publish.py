@@ -6,14 +6,16 @@ import time
 
 from harness_guest_broker_call import GuestBrokerCall
 import harness_private_store as store
-from harness_worker_control import MAX_WAIT_SECONDS
+from harness_worker_control import (MAX_WAIT_SECONDS, check_channel, write_channel_fd,
+                                    is_control_channel, close_channel)
 
 
 def _current(call, channel, deadline):
     call.check_preparation()
+    check_channel(channel)
     if (channel is not call._inputs._control_channel or channel.fileno() < 0
             or os.get_inheritable(channel.fileno()) or os.get_blocking(channel.fileno())
-            or channel.getblocking()
+            or (type(channel) is socket.socket and channel.getblocking())
             or time.monotonic() >= deadline):
         raise store.Refused('current original call publication required')
 
@@ -35,13 +37,13 @@ def publish(call):
             prior = call._publication_attempted
             object.__setattr__(call, '_publication_attempted', True)
             channel = call._inputs._control_channel
-            if prior or call._closed or type(channel) is not socket.socket:
+            if prior or call._closed or not is_control_channel(channel):
                 raise store.Refused('one original bound publication required')
             deadline = min(call._inputs._deadline, time.monotonic()+MAX_WAIT_SECONDS)
             _current(call, channel, deadline)
             data = call.offer_frame()
             with selectors.DefaultSelector() as selector:
-                selector.register(channel, selectors.EVENT_WRITE)
+                selector.register(write_channel_fd(channel), selectors.EVENT_WRITE)
                 while data:
                     _current(call, channel, deadline)
                     remaining = deadline-time.monotonic()
@@ -57,6 +59,6 @@ def publish(call):
                     data = data[count:]
             _current(call, channel, deadline)
     except BaseException:
-        if type(channel) is socket.socket:
-            channel.close()
+        if is_control_channel(channel):
+            close_channel(channel)
         raise

@@ -7,7 +7,7 @@ import sys
 import threading
 
 import harness_private_store as store
-from harness_worker_control import prepare_channel
+from harness_worker_control import prepare_channel, is_control_channel
 
 
 def require_fixed_stdio():
@@ -47,12 +47,14 @@ def prepare_bridge(control, bridge):
     """
     if (threading.current_thread() is not threading.main_thread()
             or threading.active_count() != 1
-            or type(control) is not socket.socket or type(bridge) is not socket.socket):
+            or not is_control_channel(control) or type(bridge) is not socket.socket):
         raise store.Refused('single-threaded original source bridge startup required')
     try:
+        prepare_channel(control)
         left, right = os.fstat(control.fileno()), os.fstat(bridge.fileno())
         if (control.fileno() == bridge.fileno()
-                or (left.st_dev, left.st_ino) == (right.st_dev, right.st_ino)):
+                or (type(control) is socket.socket
+                    and (left.st_dev, left.st_ino) == (right.st_dev, right.st_ino))):
             raise store.Refused('source bridge must differ from parent control')
         prepare_channel(bridge)
     except OSError:

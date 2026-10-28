@@ -184,6 +184,8 @@ class GuestInputReceiver(_StartupRightsReader, _PrivateOwner):
             raise TypeError('input receiver cannot be reinitialized')
         _startup()
         guard(deadline, None)
+        if type(channel) is not socket.socket:
+            raise store.Refused('dedicated source-rights socket required')
         prepare_channel(channel)
         object.__setattr__(self, '_channel', channel)
         object.__setattr__(self, '_cut', min(deadline, time.monotonic()+5))

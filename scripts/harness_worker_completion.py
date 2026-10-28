@@ -1,16 +1,15 @@
 """Bounded private completion data from the original protected producer only."""
 import json
 import math
-import os
 import selectors
-import socket
 import threading
 import time
 
 import harness_private_store as store
 from harness_provider_credentials import ValidatedRequest
 from harness_provider_receipt import CompletedResponse, MAX_COUNT
-from harness_worker_control import IDENTIFIER, MAX_FRAME_BYTES
+from harness_worker_control import (IDENTIFIER, MAX_FRAME_BYTES, check_channel,
+                                    write_channel_fd, close_channel, is_control_channel)
 
 
 class WorkerCompletion:
@@ -76,11 +75,8 @@ class WorkerCompletion:
         return '<WorkerCompletion private single-use frame>'
 
     def _check(self, channel, deadline):
-        if (type(channel) is not socket.socket or channel.family != socket.AF_UNIX
-                or channel.type != socket.SOCK_STREAM or channel.getsockname() not in ('', b'')
-                or channel.getpeername() not in ('', b'')
-                or os.get_inheritable(channel.fileno()) or os.get_blocking(channel.fileno())
-                or type(deadline) not in (int, float) or not math.isfinite(deadline)
+        check_channel(channel)
+        if (type(deadline) not in (int, float) or not math.isfinite(deadline)
                 or not 0 < deadline-time.monotonic() <= 5 or deadline > self._lifetime
                 or self._cancel.is_set()):
             raise store.Refused('current original completion channel/deadline required')
@@ -96,7 +92,7 @@ class WorkerCompletion:
             self._check(channel, deadline)
             data = len(self._encoded).to_bytes(4, 'big')+self._encoded
             with selectors.DefaultSelector() as selector:
-                selector.register(channel, selectors.EVENT_WRITE)
+                selector.register(write_channel_fd(channel), selectors.EVENT_WRITE)
                 while data:
                     self._check(channel, deadline)
                     if not selector.select(min(0.05, max(0, deadline-time.monotonic()))):
@@ -111,8 +107,8 @@ class WorkerCompletion:
                     data = data[count:]
             self._check(channel, deadline)
         except BaseException as error:
-            if type(channel) is socket.socket:
-                channel.close()
+            if is_control_channel(channel):
+                close_channel(channel)
             if isinstance(error, (store.Refused, OSError, TypeError, ValueError)):
                 raise store.Refused('private worker completion refused') from None
             raise

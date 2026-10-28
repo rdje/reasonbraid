@@ -8,7 +8,7 @@ import time
 from harness_guest_broker_turn import GuestBrokerTurn
 from harness_guest_input_capsule import _PrivateOwner
 from harness_guest_result import GuestExecutionResult
-from harness_worker_control import MAX_FRAME_BYTES, MAX_WAIT_SECONDS
+from harness_worker_control import MAX_FRAME_BYTES, MAX_WAIT_SECONDS, write_channel_fd
 import harness_monitored_worker as monitor
 import harness_private_store as store
 from harness_runtime_dependencies import PublicCommandCleanupPending
@@ -194,7 +194,7 @@ class GuestBrokerExecution(_PrivateOwner):
         # Local close intentionally cancels the work Event; this data-only send
         # uses no preparation guard or reopened input, and renews no work time.
         with selectors.DefaultSelector() as selector:
-            selector.register(self._parent.channel, selectors.EVENT_WRITE)
+            selector.register(write_channel_fd(self._parent.channel), selectors.EVENT_WRITE)
             while data:
                 remaining = deadline-time.monotonic()
                 if remaining <= 0:

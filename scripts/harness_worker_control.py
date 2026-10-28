@@ -22,14 +22,78 @@ MAX_WAIT_SECONDS = 5
 IDENTIFIER = re.compile(r'[A-Za-z0-9_-]{1,256}')
 
 
-def prepare_channel(channel):
-    """Check/make one anonymous connected stream private; confer no origin."""
+def _pipe_control(channel):
+    # Lazy import: the pipe factory itself prepares its borrowed socket0.
+    from harness_data_control import FixedDataControl
+    return type(channel) is FixedDataControl
+
+
+def is_control_channel(channel):
+    """Exact local type only; this authenticates no creator or Node."""
+    return type(channel) is socket.socket or _pipe_control(channel)
+
+
+def _anonymous_socket(channel):
     if (type(channel) is not socket.socket or channel.family != socket.AF_UNIX
             or channel.type != socket.SOCK_STREAM or channel.getsockname() not in ('', b'')
             or channel.getpeername() not in ('', b'')):
         raise store.Refused('bound anonymous worker control required')
+
+
+def prepare_channel(channel):
+    """Prepare an exact anonymous socket or check held typed control pipes."""
+    if type(channel) is not socket.socket:
+        if not _pipe_control(channel):
+            raise store.Refused('original typed worker control required')
+        channel.check()
+        return
+    _anonymous_socket(channel)
     os.set_inheritable(channel.fileno(), False)
     channel.setblocking(False)
+
+
+def check_channel(channel):
+    """Read-only local flags/roles, safe after watcher startup; no FD census."""
+    if type(channel) is not socket.socket:
+        if not _pipe_control(channel):
+            raise store.Refused('original typed worker control required')
+        channel.check()
+        return
+    _anonymous_socket(channel)
+    if os.get_inheritable(channel.fileno()) or os.get_blocking(channel.fileno()):
+        raise store.Refused('private nonblocking worker control required')
+
+
+def write_channel_fd(channel):
+    """Original sole publisher borrows write readiness, never the read FD."""
+    check_channel(channel)
+    return channel.fileno() if type(channel) is socket.socket else channel.write_fileno()
+
+
+def channel_started(channel):
+    """Keep typed startup waiting inside its original local lifetime."""
+    if type(channel) is socket.socket:
+        return time.monotonic()  # Existing legacy entry origin is unchanged.
+    if not _pipe_control(channel):
+        raise store.Refused('original control clock owner required')
+    return channel.startup_started
+
+
+def close_channel(channel):
+    """Stop a known control; typed pipes retain their read end until join."""
+    if not is_control_channel(channel):
+        raise store.Refused('known original control owner required')
+    channel.close()
+
+
+def finish_channel(channel):
+    """Only after the original reader joins; no unknown descriptor is closed."""
+    if type(channel) is socket.socket:
+        channel.close()
+    elif _pipe_control(channel):
+        channel.finish()
+    else:
+        raise store.Refused('known original control owner required')
 
 
 def validate_dispatch(data, prepared, scope_id, call_id):
@@ -74,8 +138,8 @@ class FixtureWorkerControl:
     def __init__(self, channel, prepared, scope_id, call_id, *, deadline):
         if hasattr(self, '_socket'):
             raise TypeError('worker control cannot be reinitialized')
-        if type(channel) is not socket.socket:
-            raise store.Refused('exact worker control socket required')
+        if not is_control_channel(channel):
+            raise store.Refused('exact worker control owner required')
         self._socket = channel
         try:
             if (type(prepared) is not PreparedFixtureCall
@@ -98,10 +162,10 @@ class FixtureWorkerControl:
             raise
 
     def _check(self):
+        check_channel(self._socket)
         if (type(self._deadline) not in (int, float) or not math.isfinite(self._deadline)
                 or not 0 < self._deadline - time.monotonic() <= MAX_WAIT_SECONDS
-                or self._prepared.used or os.get_inheritable(self._socket.fileno())
-                or os.get_blocking(self._socket.fileno())):
+                or self._prepared.used):
             raise store.Refused('current unused fixture preparation required')
         self._prepared.check()
 
@@ -128,7 +192,7 @@ class FixtureWorkerControl:
                 raise store.Refused('bounded worker readiness required')
             data = len(encoded).to_bytes(4, 'big') + encoded
             with selectors.DefaultSelector() as selector:
-                selector.register(self._socket, selectors.EVENT_WRITE)
+                selector.register(write_channel_fd(self._socket), selectors.EVENT_WRITE)
                 while data:
                     self._check()
                     remaining = self._deadline - time.monotonic()
@@ -153,7 +217,7 @@ class FixtureWorkerControl:
             raise
 
     def close(self):
-        self._socket.close()
+        close_channel(self._socket)
 
     def __repr__(self):
         return '<FixtureWorkerControl private readiness channel>'

@@ -12,7 +12,8 @@ from harness_guest_source_bridge import prepare_bridge, require_fixed_stdio
 import harness_private_store as store
 from harness_provider_credentials import guard
 from harness_source_fixture_offer import parse_offer
-from harness_worker_control import MAX_FRAME_BYTES, prepare_channel
+from harness_worker_control import (MAX_FRAME_BYTES, prepare_channel, write_channel_fd,
+                                    channel_started, finish_channel)
 from harness_guest_reply_pipe import GuestReplyWriter, report_private_error
 
 SOURCE_CLOCK_STARTED = b'RB-SOURCE-CLOCK-1\n'
@@ -22,7 +23,7 @@ def _announce_clock(channel, deadline):
     """Bounded preface after local origin; data only, never ready or a grant."""
     remaining = memoryview(SOURCE_CLOCK_STARTED)
     with selectors.DefaultSelector() as selector:
-        selector.register(channel, selectors.EVENT_WRITE)
+        selector.register(write_channel_fd(channel), selectors.EVENT_WRITE)
         while remaining:
             guard(deadline, None)
             if not selector.select(min(0.05, max(0, deadline-time.monotonic()))):
@@ -46,8 +47,9 @@ def run_worker(channel, bridge, *, reply_writer=None):
     Caller closes the bridge physically and detaches a borrowed stdio wrapper.
     """
     capsule = receiver = None
+    delegated = False
     try:
-        started = time.monotonic()
+        started = channel_started(channel)
         prepare_bridge(channel, bridge)
         prepare_channel(channel)
         if reply_writer is not None:
@@ -71,6 +73,7 @@ def run_worker(channel, bridge, *, reply_writer=None):
         if capsule.scope_id != offer.call.scope_id or capsule.sequence != offer.call.sequence:
             raise store.Refused('original received source labels required')
         guard(ready_cut, None)
+        delegated = True
         return fixture._run_prepared_worker(channel, offer.fixture, started=started,
             input_capsule=capsule, call_offer=offer.call, response_source=receiver,
             reply_writer=reply_writer)
@@ -80,8 +83,8 @@ def run_worker(channel, bridge, *, reply_writer=None):
                 capsule.close()
         finally:
             try:
-                if type(channel) is socket.socket:
-                    channel.close()
+                if not delegated:
+                    finish_channel(channel)
             finally:
                 if type(bridge) is socket.socket:
                     if receiver is not None:

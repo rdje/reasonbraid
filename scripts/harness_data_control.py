@@ -48,7 +48,7 @@ class FixedDataControl(_PrivateOwner):
     read end. finish() requires that exclusive cleanup boundary; this library
     cannot prove another host-Python actor has ended its descriptor borrow.
     """
-    __slots__ = ('_fds', '_pins', '_lock', '_stopped', '_close_errors')
+    __slots__ = ('_fds', '_pins', '_lock', '_stopped', '_close_errors', '_started')
 
     def __init__(self):
         raise TypeError('fixed startup control factory required')
@@ -64,6 +64,7 @@ class FixedDataControl(_PrivateOwner):
         literal prefix and EOF. Every actual import is owned before labels are
         interpreted. Retire both socket directions, retaining physical stdin.
         """
+        started = time.monotonic()
         global _claimed
         with _claim_lock:
             if _claimed:
@@ -72,10 +73,10 @@ class FixedDataControl(_PrivateOwner):
         _startup()
         owner = object.__new__(cls)
         for name, value in (('_fds', []), ('_pins', None), ('_lock', threading.RLock()),
-                            ('_stopped', False), ('_close_errors', [])):
+                            ('_stopped', False), ('_close_errors', []), ('_started', started)):
             object.__setattr__(owner, name, value)
         channel = saved = None
-        cut = time.monotonic()+5
+        cut = started+5
         received_eof = False
         failures = []
         try:
@@ -139,6 +140,11 @@ class FixedDataControl(_PrivateOwner):
             _raise_cleanup(failures)
         return owner
 
+    @property
+    def startup_started(self):
+        """Original local origin before bootstrap waiting; data, never a permit."""
+        return self._started
+
     def check(self):
         with self._lock:
             if self._stopped or self._close_errors or len(self._fds) != 2:
@@ -156,7 +162,7 @@ class FixedDataControl(_PrivateOwner):
             return self._fds[0]
 
     def write_fileno(self):
-        """Owning main borrows write readiness until its send/close completes."""
+        """Original publisher borrows readiness until its send/close completes."""
         with self._lock:
             self.check()
             return self._fds[1]

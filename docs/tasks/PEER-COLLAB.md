@@ -23262,13 +23262,53 @@ silently promoted.
                           test owner cancels channels and waits its exact child on
                           every unwind; retain native failures. No broader suites.
                     - ID: `PEER-COLLAB.4.3.2.2.2.4.4.4.3.3`
-                      Status: `pending`
+                      Status: `active`
                       Goal: wire both original fixed source launch/control paths to
                         the selected data-only mechanism, preserve stdio/custody,
                         cancellation, source clock and original native exchange.
                       Acceptance: actual original native Node/VM/source/TLS plus
                         scoped inheritance/refusal controls; fix fixture assumptions
                         under this leaf without qualifying legacy families broadly.
+                      Activation: clean9497d839/R0903. Original Node/guest/fixture
+                        controllers and frame/clock code, Python fixed flows and
+                        shared consumers, source/reply custody and book reviewed.
+                        Split coherent integration before code; no production
+                        source-family switch until both sides are ready.
+                      - ID: `PEER-COLLAB.4.3.2.2.2.4.4.4.3.3.1`
+                        Status: `done`
+                        Owner: R0904, repo-local. Goal: actual typed-pipe consumer
+                          preparation/read/write readiness, parent watchers and
+                          consuming cleanup; fixed mains remain unchanged here.
+                        Scope before mutation: accept only exact FixedDataControl
+                          or legacy exact anonymous socket at data helpers; choose
+                          actual write readiness FD separately from read FD. Keep
+                          source-rights receivers/bridges socket-only. Use one
+                          original typed channel object for parent/call bindings.
+                          Capture the typed startup origin before bootstrap waiting
+                          and reuse it internally, with no caller timestamp/FD/role
+                          input. Join sole parent watcher before finishing read
+                          custody, and transfer channel cleanup once between flows.
+                        Acceptance: isolated actual stdin factory plus preparation
+                          bytes/source-clock write, both actual parent readers,
+                          flags/role and retained-read/EOF cleanup; existing direct
+                          controls remain positive. No Node/VM activation claim.
+                      - ID: `PEER-COLLAB.4.3.2.2.2.4.4.4.3.3.2`
+                        Status: `pending`
+                        Goal: integrate original Node controllers and fixed mains
+                          atomically on the qualified pipe mechanisms. Preserve
+                          original root/call/process/builder/source custody, source
+                          clock causal ordering and data schemas/once flags.
+                        Acceptance: one meaningful original Node/VM/source/TLS
+                          native positive plus directly affected small controls;
+                          no source family may fall back to active socket reads.
+                      - ID: `PEER-COLLAB.4.3.2.2.2.4.4.4.3.3.3`
+                        Status: `pending`
+                        Goal: consume original inheritance and source-clock
+                          qualification after pipe activation, reconcile limits and
+                          close data-control repair only on actual native evidence.
+                        Acceptance: selected existing native refusal/clock controls,
+                          no broad manual unchanged suite; remaining native/outer
+                          and full CI stay with their owners.
                   - ID: `PEER-COLLAB.4.3.2.2.2.4.4.4.4`
                     Status: `pending`
                     Goal: close this rights/inheritance lane only with all actual
@@ -23305,6 +23345,30 @@ silently promoted.
                       EOF/malformed/partial cancellation, custody, full root hold,
                       and explicit fact resolution. Small native/focused checks,
                       no timeout widening, copied completion or broad campaign.
+
+                  - ID: `PEER-COLLAB.4.3.2.2.2.4.4.5.2`
+                    Status: `pending`
+                    Priority: P1 native qualification after pipe feature integration,
+                      before trusted adapter opt-in. Owner: original guest/VM cut.
+                    Finding2026-10-28: Node GuestControlClock.begin samples original
+                      work before spawn; broker_preparation_frame encodes the full
+                      configured lifetime before spawn. Python run_execution samples
+                      started later at entry and adds that duration. Source inspection
+                      establishes different clock origins; it does not establish an
+                      actual late VM/provider operation or rule out another runtime
+                      cut. R0898's provider/source-clock proof is not guest/VM proof.
+                    Reproduction/acceptance: actual original Node/fixed source-broker
+                      with controlled interpreter startup and preparation delay,
+                      existing published runtime/VM interfaces and original root cut.
+                      Keep original worker/Call owners while observing actual VM/
+                      broker work at the cut before parent EOF; distinguish runtime
+                      enforcement from copied observation labels. Qualify/fix any
+                      renewed cut using causal local origin before Node remaining-
+                      time sampling, no shared epoch, timestamp grant or widened
+                      deadline. R0904 pipe consumers capture start before bootstrap
+                      waiting to avoid adding a new renewal; full guest-origin
+                      qualification stays here. Preserve failed logs, consuming
+                      cleanup, full root hold and no settlement/opt-in by implication.
 
 
             - ID: `PEER-COLLAB.4.3.2.2.2.5`
@@ -24234,7 +24298,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.4.3.3` | `pending` | Attach qualified pipe foundations to original Node/source launch ownership and fixed Python consumers |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.4.3.3.2` | `pending` | Attach original Node controllers and fixed mains atomically to the qualified pipe mechanisms |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -26214,3 +26278,75 @@ silently promoted.
   standard commands and macro qualification stay unchanged; no duplicate ledger.
   build_book_pages.py rc0 and make book rc0 (book-1/result.json); normal
   commit hooks retain mandatory integrity checks. No broad manual gate added.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.4.4.3.3.1
+
+- Change record: 2026-10-28 | REASONBRAID-REPAIR-0904 | Route Python consumers through typed pipe control
+- Behavior: Data helpers accept only exact FixedDataControl or the existing
+  exact anonymous socket. Pure live inspection checks actual pipe roles/flags;
+  publishers use the original write readiness FD, readers keep the original
+  read FD. Source-rights receivers/bridges remain socket-only. The same typed
+  owner stays bound to original parent/Inputs/Call objects and Event. Typed
+  startup captures its local origin before bootstrap waiting; consumer entry
+  reuses it without a caller timestamp. Prepared loops own channel cleanup once
+  and join their sole parent watcher before finishing held read custody.
+- Limits: Python consumer library only; fixed mains and original Node routing
+  are not activated yet. Legacy socket behavior remains explicitly unqualified
+  for unexpected rights. No original Node/VM/provider/grant/root-settlement or
+  Linux/full-verification claim from these local controls. Original pipe wiring
+  at3.3.2 and inheritance/source-clock qualification3.3.3 remain before boundary/
+  native/outer proof and opt-in. Guest/VM origin qualification is specifically
+  owned P1 at4.4.5.2; different code origins establish no late VM operation.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — existing consumers selected one socket FD for both
+  directions, exact-socket guards rejected typed control, and worker cleanup
+  closed data control before joining its reader. New split pipes require an
+  explicit write readiness descriptor and retained read cleanup. Integration
+  review also traces Node GuestControlClock.begin before spawn/full configured
+  broker frame versus later Python entry origin; no actual late VM result is
+  claimed. Native4.4.5.2 owns actual delay/VM-cut qualification before opt-in.
+- [x] **ROOT CAUSE** — reusing fileno for write readiness polls a pipe's read
+  endpoint. Broadening common preparation alone would also allow a data pipe
+  to reach source recvmsg; the dedicated source receiver must preserve its own
+  exact socket guard. A fresh entry clock after bootstrap would add that waiting
+  time to Python work. Finishing a read FD before its parent joins violates the
+  new ownership boundary even if byte framing itself is unchanged.
+- [x] **FIX** — shared exact-type prepare/check/write-FD/start/close/finish helpers
+  keep socket checks and typed ownership explicit; lazy type import preserves
+  fixed factory initialization. Read-only checks never perform a concurrent FD
+  census. Fixture readiness/completion, Call/observation, broker readiness and
+  source-clock publishers select the actual write end. Parent readers use the
+  same original object's recv/fileno, with binding identity unchanged. Typed
+  origin is captured once before waiting; legacy call points keep their previous
+  sampling. Source receiver explicitly rejects non-socket data control. Owning
+  worker flows join the watcher before finish; fixture/source handoff delegates
+  cleanup once so an outer wrapper cannot drain an unconfirmed reader. A proposed
+  extra prepare in ParentWatch was removed before execution because its caller
+  already prepares the original channel; no extra legacy peer-shape race added.
+- [x] **ADDRESSED** — check_script_controls.py --run
+  test_harness_data_control_consumers.py rc0, one test0.976s/four isolated actual
+  stdin cases (consumers-1). Native source-clock bytes arrive on the actual write
+  pipe; preparation bytes arrive on read. Data-as-rights receiver refuses while
+  owner remains usable; dedicated bridge stays a real socket. Both actual parent
+  implementations read the exact same owner: source frames data, unarmed guest
+  refuses. Original local start survives later entry. Cancel retains a live
+  reader FD, joins its actual watcher, then finishes; malformed preparation also
+  drains both imports. Independent complete fstat256-slot inventory exactly
+  matches remaining held originals after cleanup, including reused low slots;
+  zero imports or auxiliary FDs remain. No manufactured preparation/readiness,
+  protected input, VM, Node issuer or provider execution in that observer.
+- [x] **NO REGRESSION** — directly affected --run test_harness_fixture_worker.py
+  rc0, seventeen tests3.938s (fixture-1), preserves actual existing preparation/
+  dispatch/refusal/cleanup behavior after join ordering changes. Source/Call
+  formats, original once flags/cuts, protected scopes and source-clock marker
+  remain unchanged. Raw/status for both focused runs:
+  target/control_pipe_consumers_2026-10-28/. No broad manual unchanged collection,
+  full CI or trust/settlement promotion between implementation slices.
+- [x] **LOCKSTEP** — this single record, MEMORY.md, frontier/index and book state
+  actual typed consumer behavior, no main activation and specific native/clock
+  owners. Existing control plan still owns the architecture; no duplicate record
+  or live-ledger prose. README objective/layout/standard commands and macro
+  qualification are unchanged. Full CI/API38.3/remote38.4 remain later.
+  build_book_pages.py rc0 and make book rc0 (book-1/result.json); normal
+  commit hooks retain fresh affected Python controls and mandatory integrity.

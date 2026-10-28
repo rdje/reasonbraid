@@ -15,7 +15,8 @@ from harness_inference_broker import strict_json
 import harness_private_store as store
 from harness_runtime_profile import relative_path
 from harness_worker_control import (FixtureWorkerControl, IDENTIFIER, MAX_FRAME_BYTES,
-                                    prepare_channel, validate_dispatch)
+                                    prepare_channel, validate_dispatch, channel_started,
+                                    finish_channel)
 from harness_worker_parent import ParentWatch
 from harness_worker_completion import WorkerCompletion
 from harness_worker_session import FixtureWorkerSession
@@ -92,12 +93,15 @@ def read_offer(channel, *, deadline):
 
 def run_worker(channel):
     """Existing fixed fixture flow; transfer channel and join its sole reader."""
+    delegated = False
     try:
-        offer = read_offer(channel, deadline=time.monotonic()+5)
-        return _run_prepared_worker(channel, offer, started=time.monotonic())
+        offer = read_offer(channel, deadline=channel_started(channel)+5)
+        started = channel_started(channel)
+        delegated = True
+        return _run_prepared_worker(channel, offer, started=started)
     finally:
-        if type(channel) is socket.socket:
-            channel.close()
+        if not delegated:
+            finish_channel(channel)
 
 
 def _run_prepared_worker(channel, offer, *, started, input_capsule=None, call_offer=None,
@@ -182,16 +186,11 @@ def _run_prepared_worker(channel, offer, *, started, input_capsule=None, call_of
             raise BaseExceptionGroup('source response and completion publication failed',failures)
         return 'provider_completed'
     finally:
-        try:
-            if control is not None:
-                control.close()
-        finally:
-            try:
-                if watcher is not None:
-                    watcher.close()
-            finally:
-                if type(channel) is socket.socket:
-                    channel.close()
+        # This flow owns the channel. End its sole original reader before
+        # draining typed read custody; an unconfirmed join cannot close it.
+        if watcher is not None:
+            watcher.close()
+        finish_channel(channel)
 
 
 def main():

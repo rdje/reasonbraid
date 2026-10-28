@@ -16,7 +16,8 @@ from harness_guest_broker_execution import GuestBrokerExecution
 from harness_guest_reply_pipe import GuestReplyReader
 import harness_private_store as store
 from harness_runtime_profile import _preparation_guard
-from harness_worker_control import MAX_FRAME_BYTES, MAX_WAIT_SECONDS, prepare_channel
+from harness_worker_control import (MAX_FRAME_BYTES, MAX_WAIT_SECONDS, prepare_channel,
+                                    write_channel_fd, channel_started, finish_channel)
 from harness_guest_notice_parent import GuestNoticeParent as ParentWatch
 
 
@@ -51,7 +52,7 @@ def _announce(channel, prepared, deadline):
         raise store.Refused('bounded broker readiness required')
     data = len(payload).to_bytes(4, 'big')+payload
     with selectors.DefaultSelector() as selector:
-        selector.register(channel, selectors.EVENT_WRITE)
+        selector.register(write_channel_fd(channel), selectors.EVENT_WRITE)
         while data:
             prepared.check_preparation()
             remaining = deadline-time.monotonic()
@@ -83,7 +84,7 @@ def run_preparation(channel, *, source_bridge=None, reply_reader=None):
     """
     watcher = None
     try:
-        started = time.monotonic()
+        started = channel_started(channel)
         if source_bridge is not None:
             from harness_guest_source_bridge import prepare_bridge
             prepare_bridge(channel, source_bridge)
@@ -105,21 +106,18 @@ def run_preparation(channel, *, source_bridge=None, reply_reader=None):
                 prepared.check()
             return 'deadline'
     finally:
+        if watcher is not None:
+            watcher.close()
         try:
-            if watcher is not None:
-                watcher.close()
+            finish_channel(channel)
         finally:
-            try:
-                if type(channel) is socket.socket:
-                    channel.close()
-            finally:
-                # Borrowed endpoint stays held until input/pending cleanup and
-                # watcher join have finished. Caller owns its physical close.
-                if type(source_bridge) is socket.socket:
-                    try:
-                        source_bridge.shutdown(socket.SHUT_RDWR)
-                    except OSError:
-                        pass
+            # Borrowed endpoint stays held until input/pending cleanup and
+            # watcher join have finished. Caller owns its physical close.
+            if type(source_bridge) is socket.socket:
+                try:
+                    source_bridge.shutdown(socket.SHUT_RDWR)
+                except OSError:
+                    pass
 
 
 def run_execution(channel, *, source_bridge, reply_reader):
@@ -131,8 +129,8 @@ def run_execution(channel, *, source_bridge, reply_reader):
     their cleanup, usage or outcome. No caller command, port or renewed cut.
     """
     watcher = execution = None
-    started = time.monotonic()
     try:
+        started = channel_started(channel)
         if type(reply_reader) is not GuestReplyReader:
             raise store.Refused('original typed source reply reader required')
         reply_reader.check()
@@ -171,20 +169,17 @@ def run_execution(channel, *, source_bridge, reply_reader):
         execution.publish_observation()
         return 'guest_execution_observed'  # lifecycle data, never goal/usage
     finally:
+        if watcher is not None:
+            watcher.close()
         try:
-            if watcher is not None:
-                watcher.close()
+            finish_channel(channel)
         finally:
-            try:
-                if type(channel) is socket.socket:
-                    channel.close()
-            finally:
-                if type(source_bridge) is socket.socket:
-                    for direction in (socket.SHUT_WR, socket.SHUT_RD):
-                        try:
-                            source_bridge.shutdown(direction)
-                        except OSError:
-                            pass
+            if type(source_bridge) is socket.socket:
+                for direction in (socket.SHUT_WR, socket.SHUT_RD):
+                    try:
+                        source_bridge.shutdown(direction)
+                    except OSError:
+                        pass
 
 
 def main():

@@ -4226,6 +4226,56 @@ the existing active socket vulnerability and adapter opt-in gate remain open.
 These selected macOS controls do not qualify Linux or full verification.
 Evidence: `docs/tasks/PEER-COLLAB.md`, R0903.
 
+### Python consumers of the typed control pipes
+
+The Python library flows now accept the exact `FixedDataControl` owner alongside
+their existing exact anonymous sockets. Preparation and post-startup inspection
+check both actual pipe roles and flags. Read selectors borrow the read FD;
+readiness, source-clock, Call, completion and final observation publishers select
+the separate write FD. No pipe is wrapped as a socket, and no active data read
+uses `recvmsg`.
+
+The source `ParentWatch` and guest `GuestNoticeParent` keep that same original
+channel object. Existing input/Call/parent bindings still compare the actual
+objects and original cancellation Event; copying a descriptor number or label
+does not recreate them. The dedicated source bridge and source-rights receiver
+remain socket-only. Passing data control as an input-rights receiver refuses
+without consuming or closing the original control owner.
+
+`FixedDataControl.startup_started` captures one local monotonic origin before
+bootstrap waiting. Typed consumer entry reuses it rather than starting a fresh
+lifetime; no caller supplies a timestamp. Legacy socket entry retains its
+existing origin. Fixed fixture/source flows transfer channel cleanup once into
+their prepared loop. That loop and the broker flow join their sole original
+parent reader before finishing read custody. An unconfirmed join supplies no
+closed-read or cleanup proof.
+
+Run the focused native consumer control with:
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py \
+  --run test_harness_data_control_consumers.py
+```
+
+Four isolated actual-stdin cases cover preparation bytes, the original source
+clock preface on the write pipe, malformed preparation cleanup, framed source
+parent data and unarmed guest parent refusal. Each preserves the original start,
+finishes both imported control handles and leaves the independent FD inventory
+unchanged apart from those deliberately closed owners. A live source reader
+retains its read descriptor through cancellation and joins before final close.
+These cases create no protected preparation, Node, VM, provider or dispatch.
+The directly affected existing fixture flow also retains its focused controls.
+
+The **fixed mains still use their existing socket binding** in this slice.
+Original Node routing and fixed-main activation are integration3.3.2, followed
+by native inheritance/source-clock qualification3.3.3. Separately, remaining
+native4.4.5.2 owns guest/VM clock-origin qualification: Node starts its guest cut
+before spawn, while Python derives its cut later from the configured duration.
+Source inspection alone proves no late VM operation or independent runtime
+enforcement. The new typed start prevents bootstrap waiting from renewing its
+local lifetime; it does not close that original guest/VM qualification task or
+enable the trusted adapter. Evidence: `docs/tasks/PEER-COLLAB.md`, R0904.
+
 ### Original-call opened-input publication
 
 The sender library exports the exact original staged call's eight source handles.

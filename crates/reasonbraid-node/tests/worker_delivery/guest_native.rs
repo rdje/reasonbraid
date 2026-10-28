@@ -497,6 +497,21 @@ async fn bound_guest_native_original_post_cancel() {
     }
 }
 
+#[tokio::test]
+#[ignore = "actual original VM/source pending cleanup with labeled injected refusal/interruption; calibrated runtime required"]
+async fn bound_guest_native_original_pending_cleanup() {
+    if std::env::var("REASONBRAID_SOURCE_CLOCK_CHILD").as_deref() == Ok("pending-fault") {
+        native_exchange(Some("pending-fault")).await;
+    } else {
+        native_clock_arm(
+            "bound_guest_native_original_pending_cleanup",
+            "pending-fault",
+            false,
+            ClockChild::Guest,
+        );
+    }
+}
+
 fn native_source_arm(name: &str, mode: &str, delayed: bool) {
     native_clock_arm(name, mode, delayed, ClockChild::Source);
 }
@@ -527,14 +542,24 @@ fn native_clock_arm(name: &str, mode: &str, delayed: bool, child: ClockChild) {
     let wrapper = Fixture::create("native-clock", mode).unwrap();
     let pid_file = wrapper.join("source.pid");
     let interpreter = wrapper.join("python3");
+    let fault_driver = if mode == "pending-fault" {
+        format!(
+            "exec {} -I -B -S \"$task_root\"/scripts/tests/guest_pending_fault.py {} \"$@\"\n",
+            quote(python.trim()),
+            quote(&relative(&root, &wrapper.join("pending-facts.json"))),
+        )
+    } else {
+        String::new()
+    };
     let script = format!(
         "#!/bin/sh\nset -eu\numask 077\ncase \"${{4-}}\" in\n\
          */{script_name})\n\
          task_root=${{4%/scripts/{script_name}}}\n\
          set -C\nprintf '%s %s\\n' \"$$\" \"$PPID\" > \"$task_root\"/{}\n\
-         {};;\nesac\nexec {} \"$@\"\n",
+         {}{};;\nesac\nexec {} \"$@\"\n",
         quote(&relative(&root, &pid_file)),
         delay,
+        fault_driver,
         quote(python.trim()),
     );
     std::fs::write(&interpreter, script).unwrap();
@@ -543,7 +568,8 @@ fn native_clock_arm(name: &str, mode: &str, delayed: bool, child: ClockChild) {
         std::iter::once(wrapper.path().to_path_buf()).chain(std::env::split_paths(&path)),
     )
     .unwrap();
-    let status = std::process::Command::new(std::env::current_exe().unwrap())
+    let mut command = std::process::Command::new(std::env::current_exe().unwrap());
+    command
         .args([
             "--exact",
             &format!("guest_native::{name}"),
@@ -553,9 +579,14 @@ fn native_clock_arm(name: &str, mode: &str, delayed: bool, child: ClockChild) {
         .current_dir(&root)
         .env("PATH", isolated_path)
         .env("REASONBRAID_SOURCE_CLOCK_CHILD", mode)
-        .env("REASONBRAID_SOURCE_CLOCK_PID", relative(&root, &pid_file))
-        .status()
-        .unwrap();
+        .env("REASONBRAID_SOURCE_CLOCK_PID", relative(&root, &pid_file));
+    if mode == "pending-fault" {
+        command.env(
+            "REASONBRAID_NATIVE_PENDING_FACTS",
+            relative(&root, &wrapper.join("pending-facts.json")),
+        );
+    }
+    let status = command.status().unwrap();
     assert!(status.success(), "native source arm {mode}: {status}");
 }
 
@@ -762,7 +793,8 @@ async fn native_exchange(clock: Option<&str>) {
     .await;
     let scope = turn.scope().scope_id.clone();
     let attempt = turn.scope().attempt_id.clone();
-    let post_cancel = clock == Some("post-cancel");
+    let pending_fault = clock == Some("pending-fault");
+    let post_cancel = matches!(clock, Some("post-cancel" | "pending-fault"));
     let root = reasonbraid_core::repository_root().unwrap();
     host_process::native_inputs(&fixture, None);
     // This trusted fixture baseline is not the guest's eventual canonical body.
@@ -953,6 +985,9 @@ async fn native_exchange(clock: Option<&str>) {
             stopped.exit_status().is_some(),
             "exact original guest reaped"
         );
+        if pending_fault {
+            assert!(stopped.execution_observation().is_none());
+        }
         let active = stopped.into_turn();
         assert_eq!(active.scope().scope_id, scope);
         for pid in original_vm {
@@ -1025,6 +1060,52 @@ async fn native_exchange(clock: Option<&str>) {
         assert_eq!(local.consumed().await, reservation);
         assert!(node.journal().pending_events().await.unwrap().is_empty());
         assert!(stub.events().is_empty());
+        if pending_fault {
+            let path = root.join(std::env::var("REASONBRAID_NATIVE_PENDING_FACTS").unwrap());
+            let facts: Value = serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
+            for key in [
+                "faults_injected",
+                "joined_before_retry",
+                "images_after_wait",
+                "outer_after_images",
+                "first_cause_retained",
+                "second_cause_retained",
+                "original_pending_child",
+                "pending_receipt_unknown",
+                "result_absent",
+                "original_child_reaped",
+                "real_cleanup_confirmed",
+                "signal_order",
+            ] {
+                assert_eq!(facts[key], true, "original pending cleanup {key}: {facts}");
+            }
+            assert_eq!(facts["cleanup_calls"], 3);
+            assert_eq!(facts["real_cleanup_errors"], json!([]));
+            assert_eq!(facts["observer_errors"], json!([]));
+            assert_eq!(facts["held_across_faults"], json!([true, true, true]));
+            let events = facts["events"].as_array().unwrap();
+            let kinds: Vec<_> = events
+                .iter()
+                .map(|event| event["kind"].as_str().unwrap())
+                .collect();
+            assert_eq!(
+                kinds,
+                [
+                    "injected_refusal",
+                    "injected_interrupt",
+                    "signal",
+                    "signal",
+                    "wait",
+                    "wait_consumed"
+                ]
+            );
+            for event in &events[..5] {
+                assert_eq!(event["unreaped"], true);
+            }
+            assert_eq!(events[5]["reaped"], true);
+            println!("original native pending cleanup facts: {facts}");
+            println!("actual original QEMU pending owner/images/Call/CA/profile/work held across labeled injected pre-signal refusal and recovery interruption; original causes retained; real TERM/KILL before one wait and image release, no observation/result promotion");
+        }
         println!("actual original QEMU/Call/source held POST precedes borrowed uncertainty; exact source wait before response release, original guest/VM/TLS consumed, call/outer unknown with first evidence/time and full Root, exactly one POST/no terminal; hostile descendants and outer-known proof separate");
         return;
     }

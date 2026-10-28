@@ -4549,6 +4549,45 @@ This is selected supported macOS/arm64 proof, not hostile-descendant cleanup,
 actual central/PG, restart, Linux or a general known outer-result proof. See
 `docs/tasks/PEER-COLLAB.md`, R0911.
 
+### Original pending VM cleanup keeps inputs and causes
+
+A selected original native control now extends held-POST cancellation through
+pending VM cleanup and interrupted recovery. The original Node/VM/Call/source
+chain reaches its independently observed TLS1.3 POST before cancellation. A
+test-only isolated interpreter driver runs the unchanged fixed broker main and
+injects one pre-signal cleanup refusal and one recovery KeyboardInterrupt.
+These are labeled injected failures, not observed operating-system failures.
+
+The same actual QEMU Child and image, Call, CA, profile and work descriptors stay
+held across all three cleanup entries. The broker joins before recovery. The
+third entry uses the unchanged original owned reaper: real TERM/KILL attempts
+precede exactly one consumed wait, with successful cleanup confirmation and no
+observer/reaper errors. Images close only afterward; original local Call/outer
+input descriptors remain held through that release. Both exact injected cause
+objects and the original pending child/cleanup_unknown receipt survive in the
+retained coordinator errors. No execution result or observation is promoted.
+
+The Node side still consumes the exact source wait before releasing the held
+TLS response, records source OutcomeUnknown after admission closure, and consumes
+original guest/VM/TLS/helper ownership. Exactly one POST, first outer uncertainty
+evidence/time, empty terminal queue and full local root charge are retained.
+Guest18s, source2s, arrival3s and response-hold1s limits remain unchanged. The
+production child environment allowlist and original stdio/source invocation
+remain intact; the private facts path is only a fixed test-wrapper argument.
+
+With `REASONBRAID_NATIVE_GUEST_ARTIFACTS` set to an existing qualified repository-
+relative artifact directory, select the control with:
+
+```bash
+python3 -B scripts/project_env.py cargo test -p reasonbraid-node --test worker_delivery -- \
+  --exact guest_native::bound_guest_native_original_pending_cleanup --ignored --nocapture
+```
+
+This is selected macOS27.0.1/arm64/Python3.14.7 proof. It does not establish
+hostile-descendant confinement, hard/tree resource guarantees, actual central/PG,
+restart, Linux, a known outer result or trusted adapter opt-in. Evidence and
+retained failed driver qualifications: `docs/tasks/PEER-COLLAB.md`, R0915.
+
 ### Remaining original native qualification
 
 The clock, IPC and positive source results above are focused supported-profile
@@ -4562,18 +4601,18 @@ or outer-result obligation. The table uses task suffixes under
 | Source-family exec, startup rights, active control and reply | Actual inheritance refusals/valid source exchange plus local malformed/full-table ownership controls, R0900–R0907 | Legacy fixture/guest/broker socket hazard remains P1 at `.4.4.6`; source completion covers neither those paths nor arbitrary hostile host code |
 | Original successful VM/Call/source/TLS and completion after source exit | R0897/R0905 original exchange, R0908 exited-source collection; exact source facts/direct waits/FIFO/body/observations | General outer known/unknown proof remains `.4.3.4.3.5.3.2`; console or lifecycle data does not choose an outer outcome |
 | Pre-grant stop and early VM cancellation | R0896 original pre-grant EOF; source-clock cancellation records Unused; R0909 cancels an actual early VM and observes it gone | Distinct from actual outstanding-POST cancellation below |
-| Coupled active VM/source cancellation after actual POST | R0911 actual original QEMU/Call/source, independently observed held POST, borrowed outer uncertainty, exact source wait before release and stopped OutcomeUnknown; full root retained | Focused supported-profile pass; pending cleanup/fault ownership remains `.4.4.5.5` |
-| Pending cleanup, interruption and group/wait uncertainty | Native shared ownership/zombie-group mechanics R0685/R0895; injected coordinator owner/error retention R0891 | `.4.4.5.5`: missing original coupled fault leg; label injected faults, preserve exact pending owners and every cause; no hostile-tree claim |
+| Coupled active VM/source cancellation after actual POST | R0911 original held-POST cancellation; R0915 extends original pending/interrupted cleanup with the same source wait/release and unknown/full-root behavior | Focused supported-profile proof; fresh-authority/source/cap work remains `.4.4.5.6.1–.3` |
+| Pending cleanup, interruption and group/wait uncertainty | R0912–R0914 preserve original cleanup causes; R0915 actual original QEMU/source with injected refusal/interruption, held descriptor pins and real cleanup before release | R0915 faults are injected; unsupported hostile-tree guarantees still refuse; broader qualification remains `.3.3.4` and later gates |
 | Fresh authority, protected input and configured request ceilings | Local original-node/journal and source/codec refusals; actual allowed original source path | `.4.4.5.6.1–.3`: original revoke/closure, source/permission/version churn and policy/cap refusal with zero forbidden starts/POSTs |
 | Actual central/PG, killed-process/restart, broad caps, relocation and rollback | Scoped fixture/stub and journal-reopen evidence; monitored direct-process capability/refusal contracts | Later batch `.3.3.4.6–.10`, first-failure review `.3.3.4.3`, full local/API `.3.38.3` and remote `.3.38.4`; no broad pass is implied |
 
-The next original native slice addresses coupled pending cleanup and interruption:
-retain the actual child/call/guest owners and every primary/cleanup cause. Injected
-faults must be labeled as such; an injected result does not establish an actual
-operating-system failure. The completed held-POST slice above does not silently
-close that separate custody obligation.
+The next original native slice checks fresh authority after readiness: original
+scope closure/revocation must refuse execution/provider grants before forbidden
+VM or POST work, with original owners and full root retained. Protected source/
+permission/version churn and configured policy ceilings then follow in separate
+focused leaves. An owned local journal/stub is not actual central/PG authority.
 
-Remaining native source safety slices `.4.4.5.5–.6`, the known legacy repair `.4.4.6` and
+Remaining native source safety slices `.4.4.5.6.1–.3`, the known legacy repair `.4.4.6` and
 original outer proof precede trusted adapter opt-in. The existing broad parent
 `.3.3.4` now has explicit child owners for central/PG, real restart/replay,
 resource/profile refusal, relocated full writer and preserved rollback/custody.

@@ -23676,7 +23676,7 @@ silently promoted.
                       facts/evidence/time/full root and guest/VM/TLS cleanup pass.
                       Coupled pending/fault custody remains separate at5.5.
                   - ID: `PEER-COLLAB.4.3.2.2.2.4.4.5.5`
-                    Status: `active`
+                    Status: `done`
                     Priority: before original known outer proof/adapter opt-in.
                     Goal: coupled original VM/source pending-cleanup, interruption
                       and group/wait uncertainty retain original owners and causes.
@@ -23793,7 +23793,7 @@ silently promoted.
                         interrupt after child/images cleanup, not a static label.
                         Actual original coupled native fault leg remains3.
                     - ID: `PEER-COLLAB.4.3.2.2.2.4.4.5.5.3`
-                      Status: `active`
+                      Status: `done`
                       Goal: actual original Node/VM/Call/source pending-cleanup
                         and interrupted-recovery leg with labeled injected faults.
                       Acceptance: actual coupled VM/source enters original cleanup,
@@ -23857,7 +23857,7 @@ silently promoted.
                           cleanup controls, with unchanged signal/wait ownership.
                           Parent3/actual coupled VM/source proof remains at2.
                       - ID: `PEER-COLLAB.4.3.2.2.2.4.4.5.5.3.2`
-                        Status: `pending`
+                        Status: `done`
                         Goal: consume the actual coupled native pending/interrupted
                           cleanup proof planned by parent3, with labeled injected
                           faults and unchanged original work/fixture cuts.
@@ -23865,6 +23865,58 @@ silently promoted.
                           original owners/cause identities through real cleanup,
                           exact source wait before response release, unknown/full
                           root and no terminal/retry; no hostile-tree/OS-fault claim.
+                        Activation: clean40f536d4/R0914; R0915 owns the actual
+                          native leg after shared cause prerequisites. Follow the
+                          original parent3 fixed driver/fault plan; no production
+                          code change is currently needed. Snapshot exact held FD
+                          pins without assertions inside cleanup, always reach the
+                          original real reaper, then assert private facts only after
+                          original Node/source/guest/VM/TLS owners are consumed.
+                          Driver dispatch is restricted to the fixed broker branch
+                          of the test-only wrapper; source/helper invocations still
+                          exec their original installed Python unchanged. No new
+                          production selector, timeout widening or submodule access.
+                        Native-1 rc=101, compile27.58s: original launch reads EOF
+                          before readiness, isolated child0.44s/parent0.46s. No
+                          execution grant/fault leg reached; this is not a pass or
+                          an assumed guard classification. First output/fixtures
+                          retained under target/native_coupled_pending_2026-10-28/
+                          native-1. Isolated import-only driver probe passes without
+                          running main; original wrapper/PID record read. Add only
+                          first sanitized driver/main diagnostic (type/static frames,
+                          argv shape, no source/credential/output) in its fresh
+                          private test directory, then reproduce native startup
+                          under unchanged original bounds before repairing cause.
+                        Native-2 rc=101,0.45s child/0.48s parent: same pre-ready
+                          EOF, no diagnostic file. Root cause verified with original
+                          guest_control/process.rs env_clear plus fixed PATH/LANG/
+                          HOME/TMPDIR allowlist. A separate cleared-environment
+                          driver probe rc=1 reproduces exact missing test-variable
+                          KeyError before original main; retained in driver-env-
+                          baseline under the same target. This is a test-driver
+                          assumption defect, not a production environment defect.
+                          Pass only fresh private facts path as a literal test-
+                          wrapper driver argument, then restore fixed main argv;
+                          preserve production allowlist, stdio and source invocation.
+                        Native-3 rc=101, compile32.22s: actual original held POST,
+                          source OutcomeUnknown/exact wait-before-release, guest/
+                          QEMU/TLS cleanup and unknown/full Root pass. Original
+                          pending/cause/join/image-release flags all true, but FD
+                          pin observer reports false three times, so no native pass
+                          claimed (child4.35s/parent4.37s). Retained private facts
+                          show exact injected refusal/interruption, TERM/KILL before
+                          one consumed wait. Root cause is observer using synthetic
+                          Executable.closed; actual installed Executable probe
+                          confirms fd/close and AttributeError for closed. Use its
+                          original fd state, preserve observer errors explicitly,
+                          and require real cleanup return without unexpected error
+                          rather than counting attempted signals as confirmation.
+                        Completion: R0915 selected native-4 passes original
+                          actual pending/interrupted cleanup; original-cancel-1
+                          no-driver control also passes. Parent3/5.5 close only this
+                          scoped evidence plus R0912–R0914 cause repairs. Native
+                          faults remain labeled injected; no all-OS/hostile-tree or
+                          full-checkpoint claim. Fresh authority6.1 follows clean.
                   - ID: `PEER-COLLAB.4.3.2.2.2.4.4.5.6`
                     Status: `pending`
                     Priority: after5.4/5.5, before original outer/adapter opt-in.
@@ -24874,7 +24926,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.5.5.3.2` | `pending` | Qualify actual original coupled VM/source pending cleanup and interrupted recovery with retained causes/owners |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.5.6.1` | `pending` | Qualify original scope closure/revocation after readiness before execution/provider grants, with zero forbidden work and full root |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -27602,3 +27654,72 @@ silently promoted.
   doctrines pass. Correct native status spelling to rc=N and paste actual Ran/OK
   plus invocation inside each required evidence family; no source/gate/registry
   change or verification waiver. Commit-1 full output remains retained.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.4.5.5.3.2
+
+- Change record: 2026-10-28 | REASONBRAID-REPAIR-0915 | Qualify original coupled pending VM cleanup and interrupted recovery
+- Behavior: A selected actual original Node/VM/Call/source held-POST control now
+  enters original pending cleanup with labeled injected pre-signal refusal and
+  recovery KeyboardInterrupt. Exact original image/Call/CA/profile/work FD pins
+  remain held across three entries; broker joins before recovery. Unmodified
+  actual owned cleanup confirms TERM/KILL before its one consumed wait, images
+  release afterward and both exact causes/original pending owner survive.
+  Original source wait precedes TLS response release; source/outer stay unknown
+  with first evidence/time, no result/observation/retry/terminal or root refund.
+- Limits: Selected macOS27.0.1/arm64/Python3.14.7 installed public runtime and
+  qualified local artifacts only. Two failures are injected, not observed OS
+  faults. Driver/runpy/private facts are test support, not a production selector
+  or spending/cleanup receipt. Real original waits/cleanup run. No hostile-tree,
+  hard/tree cap, Linux, actual central/PG, restart, known outer outcome, macro
+  qualification, schema/SDK/submodule change or trusted adapter opt-in. Native
+  authority/source/caps5.6, legacy P1 repair6 and later full gates remain separate.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — parent3 originally needed actual coupled fault proof;
+  source/VM cancellation and simulated pending controls were insufficient. Read
+  actual Node env/stdio, fixed entrypoint, original coordinator/Images/reaper and
+  source leases before mutation. R0912–R0914 prerequisites repair actual lost-
+  cause sites; this leaf adds only test support and scoped native evidence.
+- [x] **ROOT CAUSE** — native-1/2 rc=101 refuse at original launch EOF before
+  readiness (child0.44/0.45s), no execution grant or fault leg. Cleared-environment
+  standalone probe rc=1 reproduces missing test-variable KeyError; actual Node
+  env_clear/allowlist is correct. Pass fresh private test facts path through the
+  wrapper's literal driver argument, preserve production allowlist and restore
+  fixed main argv. Native-3 rc=101 reaches actual chain/cleanup but FD observations
+  are false: driver used synthetic Executable.closed. Installed real Executable
+  probe confirms fd/close, held descriptor and AttributeError for closed; fix only
+  observer to original fd state. Preserve every failed log/fixture and first
+  sanitized diagnostic under target/native_coupled_pending_2026-10-28/.
+- [x] **FIX** — fixed test-only interpreter branch runs unchanged broker main via
+  isolated installed Python/runpy with original stdio/source files. Fault only
+  original QEMU cleanup: first Refused, second KeyboardInterrupt, third original
+  real reaper. Observe without assertions inside cleanup; after actual waits,
+  require held original FD pins, exact causes/pending child/unknown receipt,
+  broker join, image release after wait and retained local outer/Call inputs.
+  Require actual cleanup confirmation, no observer/reaper errors and no promoted
+  observation/result. Write one bounded private facts file, preserve sanitized
+  first failure separately; no console/credential/output/cause text enters facts.
+- [x] **ADDRESSED** — native-4 cargo test -p reasonbraid-node --test worker_delivery
+  -- --exact guest_native::bound_guest_native_original_pending_cleanup --ignored
+  --nocapture rc=0: test result: ok. 1 passed, outer4.33s/isolated4.31s,
+  compile29.75s without warnings. Actual facts: cleanup_calls3, held pins true
+  three times, both exact causes/pending owner retained, joined_before_retry,
+  real_cleanup_confirmed, images_after_wait and outer_after_images all true;
+  observer/reaper errors empty. Events are injected refusal/interruption, real
+  TERM/KILL while unreaped, one wait/consumed. Original source OutcomeUnknown,
+  source wait before response release, exactly one POST/no hold timeout, actual
+  guest/QEMU/TLS/helper cleanup and first unknown/full-root assertions all pass.
+- [x] **NO REGRESSION** — original-cancel-1 selected cargo test
+  guest_native::bound_guest_native_original_post_cancel --ignored --nocapture
+  rc=0: test result: ok. 1 passed, outer4.37s/isolated4.34s. Raw original fixed
+  mains still execute when no driver is selected; actual held-POST/source-fact/
+  cleanup/full-root behavior remains intact. Guest18s/source2s/arrival3s/hold1s
+  unchanged. Per-command native result/full logs stay under the same target;
+  no broad manual suite/CI/API/remote rerun between feature slices.
+- [x] **LOCKSTEP** — close only scoped parent3/5.5 plus this actual native leaf;
+  native5 remains active at fresh-authority5.6.1. Current book, existing image-
+  custody decision, task frontier/index and MEMORY.md agree. Raw original Node
+  environment/stdio and public interfaces remain unchanged. README objective/
+  layout/commands and macro LIVE_STATUS unchanged. build_book_pages rc=0
+  (32 records), make book rc=0 (book-1/result.json), git diff --check rc=0.
+  Normal commit/clear brief/verify clean before next slice; no extra ledger/push.

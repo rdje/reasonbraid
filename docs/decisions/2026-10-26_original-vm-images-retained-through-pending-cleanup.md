@@ -63,3 +63,16 @@ inferred from console output or a cleanup receipt.
 Final pages777486/book8dc08e/cached APIc2c538 exit=0 sequentially.
 Paragraph spacing only after pages, no new headings/terms. No fresh Rustdoc
 or broad bank.
+
+
+## 2026-10-28 — Original coupled native pending cleanup
+
+R0915 now qualifies one actual original Node/VM/Call/source held-POST cancellation
+through labeled injected pre-signal refusal and recovery interruption. Original
+image/Call/CA/profile/work descriptor pins remain held until the real original
+reaper consumes QEMU; images release afterward, both exact causes remain retained
+and original source/guest/TLS cleanup preserves unknown/full-root accounting.
+Production environment, stdio, work cuts and source selection remain unchanged.
+This extends scoped native evidence, not hostile-tree, actual OS-fault, Linux,
+known outer-result or trusted-adapter authority. Evidence: docs/tasks/PEER-COLLAB.md,
+PEER-COLLAB.4.3.2.2.2.4.4.5.5.3.2.

@@ -24315,7 +24315,7 @@ silently promoted.
                           legacy P1 managed-socket mapping6.1 is next after commit.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.4.4.6`
-                  Status: `pending`
+                  Status: `active`
                   Priority: P1 after current source native4.4.5, before trusted
                     adapter opt-in and feature-complete verification. Repo-local
                     owner; surfaced/owned during R0907 boundary reconciliation.
@@ -24335,8 +24335,10 @@ silently promoted.
                     no exec inheritance in those original socket families.
                   Goal: remove that mechanism from managed fixed legacy launches
                     with original ownership and explicit public compatibility.
+                    Retained raw compatibility safety has explicit P1 owner6.4;
+                    managed repair alone cannot close this whole legacy parent.
                   - ID: `PEER-COLLAB.4.3.2.2.2.4.4.6.1`
-                    Status: `pending`
+                    Status: `done`
                     Goal: map public raw-endpoint compatibility versus actual
                       managed legacy fixture/guest/broker launch and fixed mains;
                       qualify native original reachability and choose bounded
@@ -24344,6 +24346,44 @@ silently promoted.
                     Acceptance: original owner/call/child paths and actual native
                       reader result retained; no implementation assumptions from
                       submodules, speculative origin proof or arbitrary endpoint.
+                    Activation: clean6e4517ac/R0924; R0925 owns bounded current
+                      launch/compatibility mapping and native reader association.
+                      Read roadmap11/14/17.4, original controls/preparation/launch/
+                      clocks/fixed mains, raw FD/prepare records and book. Raw
+                      take_worker_fd is published; managed prepare_fixture requires
+                      untouched control, guest endpoints never expose to callers.
+                    Plan before code: selected original Node fixture/preparation/
+                      standalone-broker native readiness and EOF/direct waits,
+                      no grant/VM/provider. Test-only unchanged-main recv observer
+                      records actual socket-versus-pipe data reads (no supplied
+                      frames/FDs/results). Pair original association with existing
+                      native shared-reader/exec collection; label those distinct
+                      proofs, never a full original legacy rights exploit or safety.
+                      Preserve public raw FD/offer/old raw main contracts; choose
+                      separate fixed managed mains/private pipe routing, no socket
+                      fallback or actor/caller FD constructors. Map dependencies
+                      into coherent foundation/atomic routing/qualification leaves.
+                    Additional owned P1 clock requirement: code audit finds legacy
+                      fixture source=None sends unchanged full lifetime; Python
+                      anchors it at later channel_started+full duration.
+                      Node's grant cut remains launched_at+original duration and
+                      a queued grant carries no cut. This can extend consumer work
+                      past Node's intended cut; native late-POST reproduction not
+                      yet claimed. R0898/R0909 repair only fixed source families.
+                      Require original native queued legacy baseline before atomic
+                      routing changes, then causal clock/remaining-frame repair in
+                      6.2.2 and same-cut native refusal proof. Never preserve a known
+                      shifted lifetime as compatibility or renew it on pipe startup.
+                    Completion: R0925 native-1 rc=0 original fixture/guest/broker
+                      Ready/EOF/direct waits show active socket data408/343/773B,
+                      pipe data0, exit0/full Root; no provider/VM grant. Separate
+                      shared-readers-1 rc=0 collects actual import/inheritable/exec
+                      survival1 in each4 reader case with originals unchanged and
+                      duplicates drained. These are association plus mechanism
+                      proofs, not a full original legacy rights exploit/safe receipt.
+                      Choose separate fixed managed mains and original private
+                      pipes; retain explicit raw contract, with raw safety6.4 still
+                      P1. Python foundation6.2.1 precedes atomic routing/clock6.2.2.
                   - ID: `PEER-COLLAB.4.3.2.2.2.4.4.6.2`
                     Status: `pending`
                     Goal: migrate managed fixed legacy launch/main data control
@@ -24354,6 +24394,25 @@ silently promoted.
                       exact failed-builder/child/root custody, startup receipt,
                       original cuts, joined read cleanup and all native errors;
                       same-commit book/contract examples and normal hooks.
+                    - ID: `PEER-COLLAB.4.3.2.2.2.4.4.6.2.1`
+                      Status: `pending`
+                      Goal: fixed managed Python entrypoint/typed preparation
+                        and writer/cleanup foundation, unselected until atomic2.
+                      Acceptance: original stdio factory, new fixed no-selector
+                        mains, sole-reader join-before-close, original startup
+                        clock prefaces and existing raw compatibility controls.
+                        No managed Node routing or original-root proof yet.
+                    - ID: `PEER-COLLAB.4.3.2.2.2.4.4.6.2.2`
+                      Status: `pending`
+                      Goal: atomically route all three managed legacy families
+                        through original private pipe creators/fixed mains and
+                        preserve original cuts with causal remaining-time frames.
+                      Acceptance: before code, reproduce queued legacy fixture
+                        clock gap through actual original Node/source/valid TLS;
+                        then same original-cut positive/refusal after repair.
+                        Preserve public raw data/FD APIs/old mains explicitly,
+                        no used endpoint replacement or fallback, exact failed
+                        builder/child/root and all source/cleanup causes retained.
                   - ID: `PEER-COLLAB.4.3.2.2.2.4.4.6.3`
                     Status: `pending`
                     Goal: selected original managed legacy positive, unexpected
@@ -24362,6 +24421,27 @@ silently promoted.
                     Acceptance: no hidden imported/inherited data-control handles,
                       original owners/facts/holds preserved; Linux/full CI stays
                       with its separate owners and is not inferred from macOS.
+                  - ID: `PEER-COLLAB.4.3.2.2.2.4.4.6.4`
+                    Status: `pending`
+                    Priority: P1 after managed route/proof6.2–6.3 and before
+                      claiming whole legacy repair/qualified raw use or opt-in.
+                    Defect: preserved public raw FD/data API and old raw mains
+                      still reach socket byte readers whose native import/exec
+                      hazard R0901/R0925 measure. Compatibility is no safety proof.
+                    Goal: resolve retained raw-reader hazard with original owned
+                      byte isolation/safe successor or explicit supported-host
+                      refusal/retirement after concrete compatibility review.
+                      Keep published FD/data shapes explicit; no silent wire drift,
+                      caller-supplied cleanup receipt, unsafe concurrent FD census
+                      or blanket trusted-peer exception. Actual raw Node/native
+                      receiver behavior must be measured before choosing repair;
+                      Python helper evidence alone does not prove Rust imports.
+                    Acceptance: own detailed compatible repair/decision before
+                      implementation, actual positive/refusal/ownership and exec
+                      controls, exact helper/child/root custody and current book.
+                      If an irreducible API decision needs director authority,
+                      present the concrete review after independent managed work;
+                      keep this P1 open rather than silently waiving the hazard.
 
 
             - ID: `PEER-COLLAB.4.3.2.2.2.5`
@@ -25291,7 +25371,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.6.1` | `pending` | Map original managed legacy socket families and explicit public raw-endpoint compatibility before P1 migration |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.6.2.1` | `pending` | Add unselected fixed managed Python/typed-control foundation before atomic original Node migration |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -28636,3 +28716,67 @@ silently promoted.
   Task/index/MEMORY aligned; README objective/layout/commands and macro LIVE_STATUS
   unchanged. Derived review/book build and normal hooks consumed before commit;
   clear brief/verify clean before next leaf. No extra ledger or push.
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.4.6.1
+
+- Change record: 2026-10-28 | REASONBRAID-REPAIR-0925 | Map original managed legacy socket readers and explicit raw compatibility
+- Behavior: Original managed fixture/guest-preparation/standalone-broker Ready/
+  EOF/direct-wait controls observe active socket control data, typed-pipe data0,
+  full parent/no provider or VM grant. Separate current native shared-reader
+  collection measures imported inheritable canary FD surviving exec. Map published
+  raw FD/data versus untouched/private managed owners; choose fixed managed mains/
+  original pipes, retain raw compatibility with dedicated P1 safety owner6.4.
+- Limits: Mapping/diagnostic only, no production routing repair or safe-receipt
+  qualification. Original association and separate reader mechanism are not a
+  full original legacy rights exploit; Python results prove no Rust FD import.
+  Canary exec disables descriptor-closing sweep, not proof of inheritance into
+  every existing public-runtime child. Synthetic preparation CA/no TLS/VM work,
+  selected supported macOS profile/artifacts only. No known outer result, full
+  CI/API/remote/Linux/hard/tree qualification or opt-in. Legacy/raw P1 stays open.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — R0907 explicitly leaves legacy families on active
+  sockets; source-family native5 completion does not repair them. Read roadmap
+  11/14/17.4, original controls/source/preparation/launch/clocks/fixed mains,
+  raw readiness/prepare and fixed broker records plus book before code. Public
+  take_worker_fd transfers once; managed fixture requires untouched control and
+  guest endpoints never expose. Track known raw hazard rather than hiding it
+  behind compatibility, and clock-origin gap before atomic routing.
+- [x] **ROOT CAUSE** — managed fixture reuses raw pair/old fixed main; both other
+  managed legacy modes retain private raw pair/old mains. Python shared prepare
+  and parent readers consume socket0 with recv; source-only modes select original
+  pipes and causal prefaces. Source=None fixture unchanged full lifetime and
+  later Python clock re-anchor remain a code-level gap, not native late-work
+  proof yet. Own queued baseline/cut repair6.2.2 before routing. Raw contracts
+  and actual raw Node/native behavior need explicit P1 safety resolution6.4.
+- [x] **FIX** — add bounded unchanged-main data-reader observer and selected
+  original managed-family native diagnostic, no supplied frame/FD/result or
+  grant. Native collection reports socket versus typed-pipe bytes/EOF, never
+  treats a passing collection as safety. Canonical map chooses separate fixed
+  managed entrypoints, typed Python foundation6.2.1, atomic original Node/clock
+  migration6.2.2 and selected native6.3, with raw safety6.4 still open. Preserve
+  explicit raw FD/frame/old-main compatibility; no used endpoint replacement,
+  fallback, new caller role/command or SDK1/node7/schema drift.
+- [x] **ADDRESSED** — cargo test -p reasonbraid-node --test worker_delivery --
+  --exact guest_native::legacy::bound_guest_native_managed_control_readers
+  --ignored --nocapture rc=0: test result: ok. 1 passed, parent5.22s; fixture0.53/
+  guest2.03/broker2.54s. Actual socket data408/343/773B in this run, each pipe0/
+  socket EOF1/main exit0. Fixture original stopped resolver Unused1, guest/broker
+  original readiness/no Call/observation, no canary connection/dispatch, full
+  parent/empty terminal and exact waits pass. Command/result/full log:
+  target/native_legacy_control_map_2026-10-28/native-1/.
+- [x] **NO REGRESSION** — python3 -B -m unittest discover -s scripts/tests -p
+  test_harness_data_control_native.py rc=0: Ran 1 test in0.273s, OK. On actual
+  Darwin release27.0.0/arm64/Python3.14.7, each preparation/source-unarmed/source-
+  framed/guest-unarmed row observes import1/inheritable1/exec survivor1; originals
+  unchanged, test-owned duplicates drained. This verifies collection/mechanism,
+  not safe receipt or a production-fault repair. Actual evidence:
+  target/native_legacy_control_map_2026-10-28/shared-readers-1/. Native compile
+  34.08s/no warnings; cargo fmt --all rc=0, git diff --check rc=0. No broad suite.
+- [x] **LOCKSTEP** — close only mapping6.1; whole legacy6 stays active at managed
+  foundation6.2.1, with atomic clock/routing2.2/native3/raw safety4 explicit.
+  Current book/raw API caveat and canonical migration map/index distinguish
+  original association, mechanism evidence, raw compatibility and unresolved
+  clock/safety obligations; task/index/MEMORY aligned. README objective/layout/
+  commands and macro LIVE_STATUS unchanged. Derived review/book build and normal
+  hooks consumed before commit; clear brief/verify clean before next leaf.
+  No extra ledger, unsafe global FD cleanup, other-repository write or push.

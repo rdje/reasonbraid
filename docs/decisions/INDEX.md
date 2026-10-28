@@ -6,6 +6,7 @@ record must be listed below (the MEMORY-ARCH doctrine check enforces it). New re
 
 | Record | Type | One-line hook |
 | --- | --- | --- |
+| [2026-10-28 Managed legacy control and raw compatibility boundaries](2026-10-28_managed-legacy-control-and-raw-compatibility-boundaries.md) | actual native association; bounded migration plan | R0925 maps original3 legacy socket readers versus public raw FD/data contracts, preserves raw compatibility explicitly and owns managed pipes/causal cuts plus remaining P1 raw safety. |
 | [2026-10-28 Original runtime profile file is held through consumption](2026-10-28_original-runtime-profile-file-is-held-through-consumption.md) | reproduced native gap; original file lease | R0921 retains/rechecks original runtime profile FD through consumers; queued execution replacement now live-refuses before calibrated QEMU entry with published grant/unknown/full root retained. |
 | [2026-10-27 Original data control pipe plan](2026-10-27_original-data-control-pipe-plan.md) | measured active-reader imports; original directional pipes | R0901 reproduces hidden exec-inheritable rights in actual preparation and both watcher readers; owns fixed startup pipe bootstrap and launch integration before opt-in. |
 | [2026-10-27 Startup source receipt owns the native FD delta](2026-10-27_startup-source-receive-owns-the-native-fd-delta.md) | startup quiescence; complete native ownership | R0900 owns hidden imports around actual receive, reserves census capacity and retains protocol role order; the mechanism is forbidden on concurrent control reads. |

@@ -2200,6 +2200,10 @@ Pair creation starts no process, listener or filesystem socket. Both endpoints
 are close-on-exec; transferring the worker endpoint once does not itself launch
 or authenticate a worker. A later fixed launcher must establish that origin
 and keep this endpoint away from guest/provider children.
+This public raw endpoint remains an explicit compatibility path. Its socket
+descriptor flags do not establish safe receipt of ancillary rights; the native
+reader hazard and P1 raw safety owner6.4 are described below. Managed migration
+does not turn this raw data API into qualified worker or cleanup authority.
 
 Readiness is a four-byte big-endian length followed by at most4096 bytes of
 strict JSON. For example, with the original scope and call identifiers:
@@ -4951,6 +4955,59 @@ leg. This closes the scoped source-family native lane only. Legacy socket repair
 original outer-result proof and broader verification remain below; no trusted
 opt-in or all-host qualification follows. Evidence: `docs/tasks/PEER-COLLAB.md`, R0924.
 
+### Legacy managed sockets and raw compatibility
+
+The source-family results above do not cover three older managed launch paths.
+Selected original native readiness/EOF controls now confirm that all three
+still consume active socket control data:
+
+| Original managed path | Current held fixed main | Current reader association |
+| --- | --- | --- |
+| Untouched pending control → `prepare_fixture().launch()` | `harness_fixture_worker.py` | Shared prepare reader/ParentWatch on socket0 |
+| Private guest control → `prepare_sources()`/`launch()` | `harness_guest_worker.py` | Shared prepare reader/unarmed ParentWatch on socket0 |
+| Private guest control → `prepare_broker_sources()`/`launch_broker()` | `harness_guest_broker_worker.py` | Shared prepare reader/unarmed GuestNoticeParent on socket0; preparation only |
+
+Each original child reaches Ready, consumes parent EOF and is directly waited;
+the fixture's original stopped resolver records Unused without a grant. Parent
+charge stays full, with no VM/provider grant or terminal event. Separately, the
+actual shared-reader probe again observes an imported inheritable descriptor
+surviving ordinary exec in each reader case. Collection succeeds because it
+observes and drains the canary, not because the readers are safe. This is
+original launch association plus separate mechanism evidence, not a full
+original-launch rights exploit or evidence that Rust imports descriptors.
+
+```bash
+python3 -B scripts/project_env.py cargo test -p reasonbraid-node --test worker_delivery -- \
+  --exact guest_native::legacy::bound_guest_native_managed_control_readers --ignored --nocapture
+```
+
+Use the existing qualified repository-relative guest artifacts. The observer
+counts actual socket versus typed-pipe data reads while running unchanged fixed
+mains. A socket at stdin0 alone is insufficient to classify active transport:
+the repaired source families retain a startup socket but use pipes for data.
+
+The chosen next steps add separate fixed managed mains and typed preparation/
+write/cleanup support, then atomically route these original Node owners through
+their private pipe creators. Managed fixture control must still be untouched;
+guest endpoints remain private. Used endpoints are never replaced and migrated
+managed families get no active socket fallback. Public raw FD/data methods and
+old raw mains keep their explicit contract, with unresolved raw safety owned as
+P1 at6.4 before whole-legacy closure or qualified raw use.
+
+Original cuts also need preservation. The legacy fixture sends an unchanged full
+lifetime, which the child anchors at its later local start; Node's grant cut
+begins at the earlier launch origin. Queued-grant reproduction and causal
+remaining-time repair are
+required before atomic migration; no native late-work result is claimed yet.
+Guest/broker preparation keeps the same original-cut obligation. Source-family
+clock repairs remain separate and unchanged.
+
+No production routing changes in this mapping slice. Managed Python6.2.1,
+atomic Node/clock6.2.2, selected native6.3 and raw safety6.4 remain; no opt-in,
+Linux/full-suite, hard/tree or known outer-result qualification follows.
+Details: `docs/decisions/2026-10-28_managed-legacy-control-and-raw-compatibility-boundaries.md`;
+evidence: `docs/tasks/PEER-COLLAB.md`, R0925.
+
 ### Remaining original native qualification
 
 The clock, IPC and positive source results above are focused supported-profile
@@ -4969,9 +5026,10 @@ or outer-result obligation. The table uses task suffixes under
 | Fresh authority, protected input and configured request ceilings | R0916/R0917 fresh grants; R0918/R0919 work/preparation; R0920 queued provider input refusal; R0921 runtime-profile repair/queued guest refusal; R0922/R0923 caps/model/endpoint; R0924 actual one-call exhaustion, calibrated positives/full root | Scoped source-family native5 complete; actual central/PG and broader verification remain separate |
 | Actual central/PG, killed-process/restart, broad caps, relocation and rollback | Scoped fixture/stub and journal-reopen evidence; monitored direct-process capability/refusal contracts | Later batch `.3.3.4.6–.10`, first-failure review `.3.3.4.3`, full local/API `.3.38.3` and remote `.3.38.4`; no broad pass is implied |
 
-The next lane maps original managed legacy fixture/guest/broker socket paths and
-their explicit public raw-endpoint compatibility before repairing the known
-hidden-rights hazard. Source-family completion does not repair those families.
+The next lane adds the unselected managed Python/typed-control foundation, then
+atomic original Node routing/clock preservation and focused native proof. The
+known raw compatibility hazard retains P1 owner6.4. Source-family completion
+does not repair these paths or qualify retained raw readers.
 
 The known legacy repair `.4.4.6` and original outer proof precede trusted adapter
 opt-in. The existing broad parent

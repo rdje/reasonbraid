@@ -13,6 +13,8 @@ use std::time::Instant;
 mod authority;
 #[path = "guest_native/custody.rs"]
 mod custody;
+#[path = "guest_native/legacy.rs"]
+mod legacy;
 #[path = "guest_native/policy.rs"]
 mod policy;
 
@@ -487,6 +489,9 @@ async fn bound_guest_native_original_guest_clock() {
 enum ClockChild {
     Source,
     Guest,
+    Fixture,
+    Preparation,
+    Broker,
 }
 
 #[tokio::test]
@@ -528,11 +533,14 @@ fn native_clock_arm(name: &str, mode: &str, delayed: bool, child: ClockChild) {
     let script_name = match &child {
         ClockChild::Source => "harness_source_fixture_worker.py",
         ClockChild::Guest => "harness_guest_source_broker_worker.py",
+        ClockChild::Fixture => "harness_fixture_worker.py",
+        ClockChild::Preparation => "harness_guest_worker.py",
+        ClockChild::Broker => "harness_guest_broker_worker.py",
     };
     let delay = if delayed {
         match child {
-            ClockChild::Source => "sleep 0.75\n",
-            ClockChild::Guest => "sleep 2\n",
+            ClockChild::Source | ClockChild::Fixture => "sleep 0.75\n",
+            ClockChild::Guest | ClockChild::Preparation | ClockChild::Broker => "sleep 2\n",
         }
     } else {
         ""
@@ -566,6 +574,12 @@ fn native_clock_arm(name: &str, mode: &str, delayed: bool, child: ClockChild) {
             "exec {} -I -B -S \"$task_root\"/scripts/tests/guest_policy_observer.py {} \"$@\"\n",
             quote(python.trim()),
             quote(&relative(&root, &wrapper.join("policy-facts.json"))),
+        )
+    } else if mode.starts_with("legacy-control-") {
+        format!(
+            "exec {} -I -B -S \"$task_root\"/scripts/tests/legacy_control_observer.py {} \"$@\"\n",
+            quote(python.trim()),
+            quote(&relative(&root, &wrapper.join("legacy-control-facts.json"))),
         )
     } else {
         String::new()
@@ -683,6 +697,12 @@ fn native_clock_arm(name: &str, mode: &str, delayed: bool, child: ClockChild) {
         command.env(
             "REASONBRAID_NATIVE_POLICY_FACTS",
             relative(&root, &wrapper.join("policy-facts.json")),
+        );
+    }
+    if mode.starts_with("legacy-control-") {
+        command.env(
+            "REASONBRAID_NATIVE_LEGACY_CONTROL_FACTS",
+            relative(&root, &wrapper.join("legacy-control-facts.json")),
         );
     }
     let status = command.status().unwrap();

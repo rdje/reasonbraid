@@ -143,13 +143,14 @@ class CredentialStdinControls(unittest.TestCase):
             with patch.object(credentials.time,'monotonic',return_value=key.deadline+1):
                 with self.assertRaises(store.Refused):source.check()
             original=monitor.owned.kill_and_reap
+            failure=store.Refused('cleanup report unknown')
             def uncertain(child):
                 original(child)
-                raise store.Refused('cleanup report unknown')
-            with patch.object(monitor.owned,'kill_and_reap',side_effect=uncertain):out,err,result=run(source,work)
-            self.assertEqual(result['outcome'],'cleanup_unknown')
-            self.assertFalse(result['group_signals_confirmed']);self.assertTrue(result['direct_child_reaped'])
-            source.check()  # lease/pipe remain held until the consumed result
+                raise failure
+            with patch.object(monitor.owned,'kill_and_reap',side_effect=uncertain):
+                with self.assertRaises(store.Refused) as caught:run(source,work)
+            self.assertIs(caught.exception,failure)
+            source.check()  # original lease/pipe remain held after consumed cleanup
 
     def test_constructor_full_pipe_and_launch_failure_close_owned_descriptors(self):
         with key_fixture() as (work,profile,_),lease(profile) as key:

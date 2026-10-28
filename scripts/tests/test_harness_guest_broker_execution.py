@@ -1,4 +1,4 @@
-"""Original VM/broker ordering with controlled VM and actual source/pipe/FIFO I/O."""
+"""Controlled VM/work clock, actual source/pipe/FIFO ordering; no elapsed-time proof."""
 
 import copy
 from contextlib import ExitStack
@@ -36,8 +36,19 @@ from test_harness_guest_execution import report
 from test_harness_provider_credentials import frame
 from test_harness_worker_control import read
 
+REAL_MONOTONIC = time.monotonic
+
 
 def child(mode, write_fd):
+    # Functional custody/order is independent of host scheduling. Only this
+    # isolated fixture's work clock is synthetic. Event/subprocess timeouts and
+    # the I/O loops below retain their independent real clocks; actual fixed
+    # source/guest deadline qualification lives in the dedicated native controls.
+    with patch.object(time, 'monotonic', return_value=REAL_MONOTONIC()):
+        _child(mode, write_fd)
+
+
+def _child(mode, write_fd):
     reader = GuestReplyReader.from_stdio()
     bridge = receiver = source = node = execution = None
     gate_read = gate_write = -1
@@ -182,7 +193,8 @@ def child(mode, write_fd):
                 assert not parent.cancel.is_set()
                 send(inputs, frame(inputs._profile))
                 expected, body = response_frame(200, BODY), bytearray()
-                while len(body) < len(expected) and time.monotonic() < parent.deadline:
+                reply_cut = REAL_MONOTONIC()+2
+                while len(body) < len(expected) and REAL_MONOTONIC() < reply_cut:
                     try:
                         part = os.read(original_guest._fifos['inference.in'], len(expected)-len(body))
                     except BlockingIOError:
@@ -196,8 +208,8 @@ def child(mode, write_fd):
                               else (b'{}',)*MAX_REFUSAL_FRAMES)
                     for data in frames:
                         send(inputs, data)
-                        refused, cut = bytearray(), min(parent.deadline, time.monotonic()+0.5)
-                        while len(refused) < len(expected) and time.monotonic() < cut:
+                        refused, cut = bytearray(), REAL_MONOTONIC()+0.5
+                        while len(refused) < len(expected) and REAL_MONOTONIC() < cut:
                             try:
                                 refused.extend(os.read(original_guest._fifos['inference.in'],
                                                        len(expected)-len(refused)))
@@ -296,6 +308,8 @@ def child(mode, write_fd):
             if exchange is not None:
                 assert not exchange.call._closed  # retained until actual source wait
             if mode in ('normal', 'final-guard', 'live-source', 'exhausted', 'exhausted-partial'):
+                if raised is not None:
+                    print(''.join(traceback.format_exception(raised)), flush=True)
                 assert raised is None and result is execution.result, (execution.errors, peer_errors)
                 assert result.data()['provider_usage'] is None
                 assert result.data()['outer_outcome'] is None

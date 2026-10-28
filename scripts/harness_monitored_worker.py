@@ -25,9 +25,15 @@ from harness_provider_stdin import CredentialStdin
 class CleanupPending(RuntimeError):
     """Own the child/group and any unclosed pipes; finish them before handoff."""
 
-    def __init__(self, child, receipt):
+    def __init__(self, child, receipt, *, errors=()):
         super().__init__("monitored worker cleanup remains owned")
         self.child, self.receipt = child, receipt
+        self._errors = tuple(errors)
+
+    @property
+    def errors(self):
+        """Original observation/cleanup causes, never serialized as receipt data."""
+        return self._errors
 
 
 @dataclass(frozen=True)
@@ -181,6 +187,7 @@ def _run(arguments, work, limits, *, strength, accounting_scope, cancel,
                        input_identity_verified=False, artifact_qualified=False, image_qualified=False)
     output, previous, next_sample = {"stdout": bytearray(), "stderr": bytearray()}, None, started
     interruption = None
+    errors = []
     try:
         metric = OwnedMetrics(child, _api=api)
         with selectors.DefaultSelector() as selector:
@@ -246,7 +253,8 @@ def _run(arguments, work, limits, *, strength, accounting_scope, cancel,
                     if disk_stdout:
                         try:
                             stdout_file.write(data)
-                        except (store.Refused, OSError):
+                        except (store.Refused, OSError) as error:
+                            errors.append(error)
                             receipt["outcome"] = "output_io_unknown"
                             break
                     else:
@@ -257,6 +265,7 @@ def _run(arguments, work, limits, *, strength, accounting_scope, cancel,
                 if receipt["outcome"] in ("output_limit", "output_io_unknown"):
                     break
     except BaseException as error:
+        errors.append(error)
         if isinstance(error, (store.Refused, OSError)):
             receipt["outcome"] = "observation_unknown"
         else:
@@ -270,6 +279,7 @@ def _run(arguments, work, limits, *, strength, accounting_scope, cancel,
             owned.kill_and_reap(child)
             receipt["group_signals_confirmed"] = True
         except BaseException as error:
+            errors.append(error)
             receipt["outcome"] = "cleanup_unknown"
             if not isinstance(error, store.Refused) and interruption is None:
                 interruption = error
@@ -278,6 +288,7 @@ def _run(arguments, work, limits, *, strength, accounting_scope, cancel,
                 try:
                     pipe.close()
                 except BaseException as error:
+                    errors.append(error)
                     receipt["outcome"] = "cleanup_unknown"
                     if interruption is None:
                         interruption = error
@@ -288,9 +299,14 @@ def _run(arguments, work, limits, *, strength, accounting_scope, cancel,
                 receipt["stdout_known_written_bytes"] = stdout_file.entry["known_written_bytes"]
                 receipt["output_retained_bytes"] = receipt["stdout_known_written_bytes"] + receipt["stderr_retained_bytes"]
     if not receipt["direct_child_reaped"]:
-        raise CleanupPending(child, receipt) from interruption
-    if interruption is not None:
-        raise interruption
+        cause = interruption if interruption is not None else errors[0]
+        raise CleanupPending(child, receipt, errors=errors) from cause
+    if interruption is not None or receipt["outcome"] == "cleanup_unknown":
+        # A consumed child grants no cleanup retry. Preserve the actual causes
+        # instead of reducing a failed signal/wait/close to a receipt label.
+        if len(errors) == 1:
+            raise errors[0]
+        raise BaseExceptionGroup("monitored observation and cleanup failed", errors) from None
     if receipt["outcome"] == "completed" and child.returncode != 0:
         receipt["outcome"] = "child_failed"
     if input_asset is not None:

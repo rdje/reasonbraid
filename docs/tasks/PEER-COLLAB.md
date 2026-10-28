@@ -23676,7 +23676,7 @@ silently promoted.
                       facts/evidence/time/full root and guest/VM/TLS cleanup pass.
                       Coupled pending/fault custody remains separate at5.5.
                   - ID: `PEER-COLLAB.4.3.2.2.2.4.4.5.5`
-                    Status: `pending`
+                    Status: `active`
                     Priority: before original known outer proof/adapter opt-in.
                     Goal: coupled original VM/source pending-cleanup, interruption
                       and group/wait uncertainty retain original owners and causes.
@@ -23689,6 +23689,95 @@ silently promoted.
                       input release, no post-reap group signal/numeric retry, keep
                       all primary/cleanup errors and original unknown root charge.
                       Unsupported hostile-tree/hard guarantees continue to refuse.
+                    Activation: cleanf56be6ef/R0911; reviewed roadmap11/14/17.4,
+                      original monitored engine, Images/Session/coordinator,
+                      public pending owner, shared signal-before-reap contract,
+                      focused controls and current book. No submodule inspection.
+                    Scope census before code: primary monitor cleanup cause ->1;
+                      recovery/retry interruptions and group/wait causes ->2;
+                      actual coupled original VM/source pending fault leg ->3.
+                      Existing R0685/R0895 native group mechanics remain scoped;
+                      no duplicate broad verification campaign or host guarantee.
+                    Finding: monitor _run records cleanup_unknown but discards a
+                      store.Refused cleanup cause; PublicCommand finish_before_unwind
+                      suppresses retry/sleep interruptions after eventual success.
+                      These are diagnostic-integrity candidates, not evidence of a
+                      native orphan. Reproduce each with the smallest affected
+                      control, fix before reuse, then qualify actual coupled native
+                      custody with labeled injected faults. Own all causes and
+                      actual child/work/input cleanup, without new work or refund.
+                    - ID: `PEER-COLLAB.4.3.2.2.2.4.4.5.5.1`
+                      Status: `done`
+                      Goal: retain original monitored primary/cleanup exceptions
+                        through pending or already-reaped uncertain cleanup, without
+                        changing child ownership, signals/wait order or receipts.
+                      Plan before code: extend the existing small monitored control
+                        to expose exact refusal identity when cleanup is pending,
+                        and retain simultaneous observation/cleanup causes. Measure
+                        baseline, minimally preserve actual exceptions, run only
+                        affected controls, document/commit before2. R0912 owns it.
+                      Baseline-1: actual focused monitored bank rc1,11tests/6
+                        failures in0.919s, all exact original children consumed.
+                        Pending loses cleanup/observation error identities;
+                        already-reaped uncertainty returns only a label or throws
+                        just the first interrupt, losing the other cleanup cause.
+                        Minimal repair therefore preserves normal receipts but
+                        raises original cleanup cause(s) after reaped uncertainty,
+                        without offering a new pending/retry handle. Preserve
+                        pending child/receipt plus immutable original errors view;
+                        no raw errors enter JSON/usage or work authority. Update
+                        the directly affected provider-stdin expectation for this
+                        deliberate fail-closed diagnostic contract correction.
+                      Completion: R0912 preserves pending and reaped uncertainty
+                        causes; measured baseline6 failures and streamed-output
+                        baseline1 failure become31 directly affected passing
+                        controls. Actual coupled native pending proof stays at3.
+                      Commit-1 blocked (normal hooks, not permission rejection):
+                        affected broker-execution bank10 has1 failure17.929s;
+                        exhausted FIFO-denial child retains only Refused profile
+                        preparation expired or invalid, peer_errors empty. Other
+                        24 affected banks pass. First actual native failure retained
+                        at target/script-controls-failures/failure-pu74ndrz and
+                        checker80pqr8d8; current commit-1 log retains all results.
+                        Own/reproduce expiry here before retry; no deadline widening,
+                        dropping denial cases or unsupported timing classification.
+                      Isolated broker-reproduce-1 passes10 in8.771s, rc0.
+                        Root condition is concrete: original() creates finite
+                        monotonic+3, and the retained Refused text is raised only
+                        when that cut expires (or is invalid; fixture supplies a
+                        valid finite float). The failing functional VM/body test
+                        therefore assumed favorable real scheduling, unlike its
+                        claimed FIFO/order contract. Actual failed frame/branch
+                        time was not retained; do not invent it or an OS cause.
+                      Own the fixture defect here: explicit frozen work clock only
+                        in its isolated controlled-VM child; leave production and
+                        native source/guest cut proofs unchanged. Keep configured3s
+                        logical cut and independent real reply2s/denial0.5s/parent
+                        communicate10s guards; do not renew original work time or
+                        drop denial cases. Label simulated clock in the test/book
+                        evidence and retain failure-only original tracebacks.
+                      Recovery check: broker-fixed-1 rc0,10tests in8.814s.
+                        Only isolated functional work clock is controlled; real
+                        source/helper/pipe waits and production cuts unchanged.
+                        Normal hook retry remains required on final staged inputs.
+                    - ID: `PEER-COLLAB.4.3.2.2.2.4.4.5.5.2`
+                      Status: `pending`
+                      Goal: retain original public pending cleanup retry/wait/group
+                        and sleep interruptions through successful consumption,
+                        preserving exact child/work and no post-reap retry.
+                      Acceptance: actual error identities remain inspectable after
+                        cleanup; no silent success for prior uncertain execution,
+                        no new command/authority/refund and idempotent consumption.
+                    - ID: `PEER-COLLAB.4.3.2.2.2.4.4.5.5.3`
+                      Status: `pending`
+                      Goal: actual original Node/VM/Call/source pending-cleanup
+                        and interrupted-recovery leg with labeled injected faults.
+                      Acceptance: actual coupled VM/source enters original cleanup,
+                        pending child/images/Call/CA/profile/work remain original
+                        until consumed; all primary/retry/group/wait causes retained,
+                        no post-reap signal/numeric retry, unknown facts/full root.
+                        Injected faults are not observed native OS failures; actual
+                        process waits/cleanup still run and all owners are consumed.
                   - ID: `PEER-COLLAB.4.3.2.2.2.4.4.5.6`
                     Status: `pending`
                     Priority: after5.4/5.5, before original outer/adapter opt-in.
@@ -24698,7 +24787,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.5.5` | `pending` | Qualify original coupled pending-cleanup/interruption custody, retaining exact owners, all causes and unknown root |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.5.5.2` | `pending` | Preserve public pending-cleanup retry/interruption causes before the actual coupled native fault leg |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -27227,3 +27316,75 @@ silently promoted.
   unchanged. build_book_pages rc0 (28 records), make book rc0 (book-1/result.json)
   and git diff --check rc0. Normal commit then clear brief/verify clean before
   activating5.5. No push or extra evidence ledger.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.4.5.5.1
+
+- Change record: 2026-10-28 | REASONBRAID-REPAIR-0912 | Preserve original monitored cleanup failure causes
+- Behavior: Original monitored pending custody now retains immutable errors view
+  containing actual observation/output and cleanup exception identities, alongside
+  its original child/receipt. Pending cause keeps the original interruption when
+  present. Reaped cleanup uncertainty raises its actual single cause or a
+  BaseExceptionGroup with every captured primary/cleanup cause; it grants no new
+  pending handle or retry. Normal confirmed-cleanup receipts remain unchanged.
+  An affected isolated controlled-VM functional test now explicitly controls only
+  its work clock, preserving real I/O/child bounds and making no elapsed-time claim.
+- Limits: Faults are explicitly injected around actual owned short-lived children;
+  metric/host admission remains simulated by the existing fixture. No actual OS
+  group/wait failure or orphan was observed. No signal/wait order, retry, receipt
+  JSON, guard strength, deadline, VM/provider, Root accounting or qualification
+  promotion. Public pending retry/sleep cause repair5.5.2 and actual coupled
+  native fault leg5.5.3 remain; feature-complete full CI/API/remote stay deferred.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — diagnostic-integrity finding surfaced/owned before
+  product mutation. The old monitor reduced store.Refused cleanup failure to
+  cleanup_unknown, kept only a first interrupt and discarded streamed write
+  errors before later cleanup failure. Successful eventual reaping did not make
+  those lost causes correct. Added exact-identity controls retain every original
+  child and consume its actual wait before any failing assertion can hand off.
+- [x] **ROOT CAUSE** — baseline-1 focused python3 -B -m unittest discover -s
+  scripts/tests -p test_harness_monitored_worker.py rc1: Ran11 in0.919s,6 failures.
+  Pending had no errors view; reaped refusal returned only a label, simultaneous
+  primary/cleanup failures lost one or both identities. After initial repair,
+  output-baseline-1 directly affected monitored-file bank rc1: Ran11 in0.641s,
+  one failure shows only cleanup Refused survived the original output OSError.
+  Actual commands/results/full logs retained under
+  target/monitored_cleanup_causes_2026-10-28/; all actual child waits consumed.
+- [x] **FIX** — keep captured exception objects privately in the original pending
+  owner, with a tuple view. Record ordinary metric/output refusals for the case
+  cleanup also fails; retain all cleanup/pipe-close failures instead of silently
+  overwriting. Preserve original first interruption as pending cause, with all
+  failures inspectable. After actual reaping, raise original failure(s) instead
+  of returning only cleanup_unknown; no raw errors enter JSON and no new cleanup
+  owner is created. Update the provider-stdin control to require its original
+  reaped-cleanup failure identity while keeping original credential custody.
+- [x] **ADDRESSED** — final-1 focused monitored-worker bank rc0, Ran11 in0.917s;
+  pending refusal and simultaneous metric refusal/KeyboardInterrupt plus cleanup
+  failure retain exact original identities, before and after direct reaping.
+  Final monitored-file bank rc0, Ran11 in0.638s, including original output/write
+  plus cleanup cause, existing pipe/observation interrupts, actual bounded I/O
+  and signal-before-reap cleanup. Initial fixed-1 worker11 pass0.915s retained;
+  no check result or failing evidence was overwritten.
+- [x] **NO REGRESSION** — final-1 provider-stdin bank rc0, Ran9 in0.129s. Total31
+  directly affected controls pass with actual short-lived child cleanup and
+  unchanged positive/unknown observation, output caps, credential ownership and
+  post-reap refusal. Normal SCRIPT-CONTROLS remains enabled for final staged
+  inputs. No unchanged native/full bank is manually rerun for this repair.
+  Commit-1 then correctly blocks on affected broker-execution10, one expiry
+  failure17.929s;24 other affected banks pass. First native failure-pu74ndrz,
+  checker80pqr8d8 and commit-1 remain intact. Its original() fixture uses real
+  monotonic+3 and the failed guard explicitly reports expiry; initial failing
+  branch/time was not captured. Isolated reproduce10 passes8.771s, confirming
+  no deterministic cleanup-class break. Own scheduler-dependent functional
+  fixture: freeze only its isolated controlled-VM work clock, retain configured3s
+  logical cut and real reply2s/denial0.5s/parent10s bounds, keep original native
+  clock controls separate and add failure-only original tracebacks. broker-fixed-1
+  passes10 in8.814s, rc0; no production clock or timeout is widened. Normal hooks
+  will consume all final staged controls before commit.
+- [x] **LOCKSTEP** — owning decomposition maps primary monitor causes to1,
+  public retry/interruption causes to2 and actual original coupled proof to3.
+  Current book, existing monitored decision, frontier/index and MEMORY.md agree;
+  README objective/layout/commands and macro LIVE_STATUS unchanged.
+  build_book_pages rc0 (29 records), make book rc0 (book-1/result.json) and
+  git diff --check rc0. Normal commit then clear brief/verify clean before
+  activating2. Full original native proof is not inferred from small controls.

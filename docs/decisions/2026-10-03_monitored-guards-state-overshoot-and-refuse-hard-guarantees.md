@@ -140,3 +140,15 @@ Known file bytes, observed refused witnesses and null child-input byte totals
 remain distinct. Thirteen new/157 controls and eight actual native guard regressions
 pass; nine actual ISO reader results qualify the copy boundary, not image/launch.
 The follow-on record is docs/decisions/2026-10-04_public-readers-stream-into-private-reserved-files.md.
+
+
+## 2026-10-28 — Original cleanup causes stay with uncertain custody
+
+R0912 retains actual observation/output/cleanup exceptions in the original
+CleanupPending.errors tuple while child reaping remains unconfirmed. Causes are
+private diagnostics, not receipt JSON or work/accounting authority. After direct
+reaping, uncertain cleanup raises its original cause or BaseExceptionGroup;
+there is no new pending handle or post-reap retry. Ordinary receipts with
+confirmed cleanup keep their existing contract. This repairs lost causes without
+changing signal/wait order or monitored strength. Focused evidence and remaining
+coupled native owner: docs/tasks/PEER-COLLAB.md,5.5.1–.3 under4.3.2.2.2.4.4.

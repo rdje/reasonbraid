@@ -160,6 +160,24 @@ class MonitoredFileControls(unittest.TestCase):
                     if child.returncode is None:
                         monitor.owned.kill_and_reap(child, grace=0)
 
+    def test_output_and_cleanup_failures_keep_both_original_causes(self):
+        with fixture() as work, self.asset(work) as asset:
+            files = PreparedFiles(work, maximum_logical_bytes=4096, maximum_files=1)
+            output_error = OSError("synthetic streamed output failure")
+            cleanup_error = store.Refused("synthetic cleanup uncertainty")
+            pending = None
+            try:
+                with files.file("output-failure", maximum=4096) as output, \
+                        mock.patch.object(Writer, "write", side_effect=output_error), \
+                        mock.patch.object(monitor.owned, "kill_and_reap", side_effect=cleanup_error):
+                    with self.assertRaises(monitor.CleanupPending) as caught:
+                        self.call(work, asset, output, "import os,time;os.write(1,b'payload');time.sleep(3)")
+                    pending = caught.exception
+                    self.assertEqual(pending.errors, (output_error, cleanup_error))
+            finally:
+                if pending is not None and pending.child.returncode is None:
+                    monitor.owned.kill_and_reap(pending.child, grace=0)
+
     def test_cleanup_interrupt_retains_handle_and_successful_cleanup_propagates_original_interrupt(self):
         for uncertain in ("signal", "pipe", False):
             with self.subTest(uncertain=uncertain), fixture() as work, self.asset(work) as asset:

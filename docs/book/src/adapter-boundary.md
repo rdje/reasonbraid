@@ -828,6 +828,25 @@ Unknown/extra-member census still refuses, and no signal follows reaping.
 This adds no descendant-escape, whole-tree or hard realtime guarantee. Native
 discriminator and focused repair evidence: `docs/tasks/PEER-COLLAB.md`, R0895.
 
+Monitored cleanup now preserves its original exceptions alongside ownership.
+When direct reaping remains unconfirmed, `CleanupPending.errors` is a tuple of
+the actual observation, streamed-output and cleanup exception objects; the same
+pending object still owns its original child and receipt. These private causes
+are not serialized into receipt/usage data and grant no new cleanup authority.
+A first interruption cannot hide a later group/wait/pipe-close error.
+
+If the direct child was already reaped but cleanup is uncertain, the engine
+raises the original failure, or a `BaseExceptionGroup` retaining simultaneous
+causes. It supplies no new pending handle and never retries a numeric PID.
+Normal receipts, including observation/output refusal followed by confirmed
+cleanup, retain their existing shape and behavior. Small actual-child controls
+qualify these cause paths; coupled native pending/interruption remains separate
+at `.4.4.5.5`. The isolated broker-execution functional bank now labels its VM
+and work clock as controlled: it tests actual FIFO/source ordering with a fixed
+logical cut, independent real I/O/child timeouts and no elapsed-time claim.
+Actual source/guest clock qualification remains in the dedicated original native
+controls. Evidence: `docs/tasks/PEER-COLLAB.md`, R0912.
+
  Hard-cap, whole-tree, unsupported host/API and invalid/expired requirements
 refuse before creating a child. Eight native cases and twenty controls pass,
 including bounded combined output, CPU/footprint denial, TERM-ignore deadline/

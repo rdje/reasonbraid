@@ -245,9 +245,10 @@ class MonitoredWorkerControls(unittest.TestCase):
     def test_unconfirmed_reaping_keeps_owned_handle_until_caller_finishes_it(self):
         with fixture() as work:
             pending = None
+            failure = store.Refused("synthetic cleanup uncertainty")
             try:
                 with mock.patch.object(monitor.owned, "kill_and_reap",
-                                       side_effect=store.Refused("synthetic cleanup uncertainty")):
+                                       side_effect=failure):
                     with self.assertRaises(monitor.CleanupPending) as caught:
                         run("pass", work)
                 pending = caught.exception
@@ -255,10 +256,66 @@ class MonitoredWorkerControls(unittest.TestCase):
                 self.assertIsNone(pending.child.returncode)
                 self.assertFalse(pending.receipt["direct_child_reaped"])
                 self.assertTrue(pending.child.stdout.closed and pending.child.stderr.closed)
+                self.assertEqual(getattr(pending, "errors", ()), (failure,))
             finally:
                 if pending is not None:
                     monitor.owned.kill_and_reap(pending.child, grace=0)
             self.assertEqual(pending.child.returncode, 0)
+
+    def test_primary_and_cleanup_causes_survive_pending_or_reaped_uncertainty(self):
+        for reaped in (False, True):
+            for primary in (store.Refused("synthetic metric refusal"), KeyboardInterrupt()):
+                with self.subTest(reaped=reaped, primary=type(primary).__name__), fixture() as work:
+                    cleanup = store.Refused("synthetic group/wait uncertainty")
+                    children = []
+                    original_launch = monitor.subprocess.Popen
+                    original_cleanup = monitor.owned.kill_and_reap
+                    def launched(*args, **kwargs):
+                        child = original_launch(*args, **kwargs)
+                        children.append(child)
+                        return child
+                    def uncertain(child):
+                        if reaped:
+                            original_cleanup(child, grace=0)
+                        raise cleanup
+                    observed = None
+                    try:
+                        with mock.patch.object(monitor.subprocess, "Popen", launched), \
+                                mock.patch.object(FixtureMetric, "sample", side_effect=primary), \
+                                mock.patch.object(monitor.owned, "kill_and_reap", uncertain):
+                            try:
+                                run("import time; time.sleep(3)", work)
+                            except BaseException as error:
+                                observed = error
+                    finally:
+                        for child in children:
+                            if child.returncode is None:
+                                original_cleanup(child, grace=0)
+                    self.assertEqual(len(children), 1)
+                    if reaped:
+                        self.assertIsInstance(observed, BaseExceptionGroup)
+                        self.assertEqual(observed.exceptions, (primary, cleanup))
+                    else:
+                        self.assertIsInstance(observed, monitor.CleanupPending)
+                        self.assertIs(observed.child, children[0])
+                        self.assertEqual(getattr(observed, "errors", ()), (primary, cleanup))
+
+    def test_reaped_cleanup_refusal_keeps_actual_cause_without_retry(self):
+        with fixture() as work:
+            failure = store.Refused("synthetic reaped cleanup refusal")
+            original_cleanup = monitor.owned.kill_and_reap
+            children = []
+            def uncertain(child):
+                original_cleanup(child, grace=0)
+                children.append(child)
+                raise failure
+            with mock.patch.object(monitor.owned, "kill_and_reap", uncertain):
+                with self.assertRaises(store.Refused) as caught:
+                    run("pass", work)
+            self.assertIs(caught.exception, failure)
+            self.assertEqual(len(children), 1)
+            self.assertIsNotNone(children[0].returncode)
+            self.assertTrue(children[0].stdout.closed and children[0].stderr.closed)
 
 
 if __name__ == "__main__":

@@ -78,3 +78,16 @@ qualification3.3.4/38.3 precedes live activation. Full CI/fresh Rustdoc are late
 Final pagesf43e9d/book3db8eb/cached APId873f4 exit=0, sequential. README
 objective/layout/commands, Rust8/Python7/SDK1/server8/7/journal10/macros unchanged.
 Book/live/tree/INDEX sync; no generic lesson promoted or live route enabled.
+
+
+## 2026-10-28 — Original coupled native source-ready authority
+
+R0917 qualifies the actual original VM/Call/source-ready provider boundary with
+valid synthetic TLS: local closure and epoch revocation refuse before Dispatch/
+POST, retain the original failed-grant producer/hold and permit original stopped
+no-grant proof after closure/revocation/outer uncertainty. The paired positive
+actually completes one TLS1.3 POST through the same source2s cut. Exact source/
+guest/VM/TLS cleanup and full parent reservation/no terminal remain separate from
+call facts. No production grant logic or actual central/PG issuer authority is
+changed. Evidence: docs/tasks/PEER-COLLAB.md,
+PEER-COLLAB.4.3.2.2.2.4.4.5.6.1.2.

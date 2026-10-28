@@ -837,6 +837,18 @@ async fn native_exchange(clock: Option<&str>) {
     let attempt = turn.scope().attempt_id.clone();
     let pending_fault = clock == Some("pending-fault");
     let post_cancel = matches!(clock, Some("post-cancel" | "pending-fault"));
+    let provider_authority = matches!(
+        clock,
+        Some(
+            "provider-authority-positive"
+                | "provider-authority-closed"
+                | "provider-authority-revoked"
+        )
+    );
+    let provider_denied = matches!(
+        clock,
+        Some("provider-authority-closed" | "provider-authority-revoked")
+    );
     let root = reasonbraid_core::repository_root().unwrap();
     host_process::native_inputs(&fixture, None);
     // This trusted fixture baseline is not the guest's eventual canonical body.
@@ -882,7 +894,7 @@ async fn native_exchange(clock: Option<&str>) {
         &relative(&root, &fixture.join("provider.json")),
         provider_port,
         call_limits,
-        if clock.is_some() && !post_cancel {
+        if clock.is_some() && !post_cancel && !provider_authority {
             3000
         } else {
             2000
@@ -961,6 +973,52 @@ async fn native_exchange(clock: Option<&str>) {
             source.custody()
         );
         assert_eq!(ready, GuestSourceCallPhase::Ready, "{:?}", source.custody());
+    }
+    let authority_vms =
+        provider_authority.then(|| guest_vm_children(original_clock_child_pid(&root)));
+    if provider_denied {
+        let failures =
+            authority::refuse_provider(&mut source, &worker, &node, clock.unwrap()).await;
+        drop(source);
+        let stopped = worker.finish().unwrap();
+        assert!(stopped.exit_status().is_some());
+        assert!(stopped.execution_observation().is_none());
+        let active = stopped.into_turn();
+        assert_eq!(active.scope().scope_id, scope);
+        let finished = tls.finish();
+        assert_eq!(finished["phase"], "stopped");
+        assert_eq!(finished["state"]["threads_consumed"], true);
+        assert_eq!(finished["state"]["handler_errors"], 0);
+        assert!(finished["state"]["requests"].as_array().unwrap().is_empty());
+        assert_eq!(local.consumed().await, reservation);
+        assert!(node.journal().pending_events().await.unwrap().is_empty());
+        assert!(node
+            .journal()
+            .host_turn_finalization(&scope)
+            .await
+            .unwrap()
+            .is_none());
+        assert!(stub.events().is_empty());
+        let vms = authority_vms.unwrap();
+        assert_eq!(
+            vms.len(),
+            1,
+            "actual original VM already running before provider refusal"
+        );
+        for pid in vms {
+            let observed = std::process::Command::new("ps")
+                .args(["-o", "pid=", "-p", &pid.to_string()])
+                .output()
+                .unwrap();
+            assert_eq!(observed.status.code(), Some(1));
+            assert!(observed.stdout.is_empty() && observed.stderr.is_empty());
+        }
+        assert!(
+            failures.is_empty(),
+            "original provider authority failures: {failures:?}"
+        );
+        println!("original provider authority {clock:?}: actual VM/Call/source Ready, exact fresh local refusal before Dispatch/POST, original stopped Unused after closure/revocation/outer unknown, source/guest/VM/TLS consumed; full parent root and no terminal/retry");
+        return;
     }
     let paused = (clock == Some("late")).then(|| PausedChild::stop(&root));
     let cancelled = matches!(clock, Some("cancel" | "inherit-source"));
@@ -1314,6 +1372,21 @@ async fn native_exchange(clock: Option<&str>) {
     assert!(stopped.execution_observation().is_some());
     let active = stopped.into_turn();
     assert_eq!(active.scope().scope_id, scope);
+    if let Some(vms) = authority_vms {
+        assert_eq!(
+            vms.len(),
+            1,
+            "same positive original VM before provider grant"
+        );
+        for pid in vms {
+            let observed = std::process::Command::new("ps")
+                .args(["-o", "pid=", "-p", &pid.to_string()])
+                .output()
+                .unwrap();
+            assert_eq!(observed.status.code(), Some(1));
+            assert!(observed.stdout.is_empty() && observed.stderr.is_empty());
+        }
+    }
     let finished = tls.finish();
     assert_eq!(finished["phase"], "stopped");
     let state = &finished["state"];

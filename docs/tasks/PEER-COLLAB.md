@@ -23924,7 +23924,7 @@ silently promoted.
                       permission and configured-cap refusal at actual boundaries.
                     Children are focused missing proof, not a broad test matrix.
                     - ID: `PEER-COLLAB.4.3.2.2.2.4.4.5.6.1`
-                      Status: `active`
+                      Status: `done`
                       Goal: close/revoke original scope after readiness and before
                         execution/provider grants; actual fresh Node admission
                         refuses without new VM/provider work or charge release.
@@ -23973,7 +23973,7 @@ silently promoted.
                           parent reservation. Provider-grant boundary remains2;
                           no valid provider TLS or actual central issuer claimed.
                       - ID: `PEER-COLLAB.4.3.2.2.2.4.4.5.6.1.2`
-                        Status: `pending`
+                        Status: `done`
                         Goal: actual original VM/Call/source after-ready provider
                           grant rechecks closure/revoked epoch before Dispatch/POST.
                         Acceptance: valid positive TLS/provider capability, actual
@@ -23982,6 +23982,34 @@ silently promoted.
                           Dispatch/POST/retry/terminal/refund and explicit original
                           stopped fact/guest/source/TLS cleanup. Node-local scope
                           is not an actual central issuer/revocation proof.
+                        Activation: clean4dcad6e6/R0916; R0917 owns original
+                          provider-grant freshness after source Ready. Read current
+                          original source controller/grant/marker/frozen stopped
+                          resolution, closure/epoch admission and current book;
+                          roadmap11/14/17.4 and original outer limits stay binding.
+                        Plan before code: selected original native positive/closed/
+                          revoked arms, same valid owned TLS fixture and actual
+                          original VM/Call/source chain. Keep guest18s/source2s;
+                          observe actual QEMU after source Ready, inspect original
+                          no-marker/hold state, then change only journal closure or
+                          local tenant epoch before source.grant. Require exact
+                          original HostBudgetError in retained GrantFailed owner,
+                          no Dispatch/POST and no second grant attempt. Record
+                          original outer uncertainty while original loans remain,
+                          explicitly finish source and resolve its original stopped
+                          never-granted proof as Unused; preserve first refusal in
+                          stopped custody. Consume guest/QEMU/TLS/helper and retain
+                          full parent root/no terminal. Positive must actually POST/
+                          complete through the same2s source policy so malformed CA
+                          or broken transport cannot make denial pass. No producer
+                          outcome inferred from marker absence/exit alone, no raw
+                          receipt/usage/root constructor or production selector.
+                        Completion: R0917 actual native positive/closed/revoked
+                          provider arms pass; original fresh refusal before marker/
+                          POST, stopped Unused after closure/revocation/outer unknown,
+                          physical source/guest/VM/TLS cleanup and full Root. Close
+                          scoped fresh-authority parent6.1 only; protected inputs/
+                          caps and actual central/PG issuer remain separate.
                     - ID: `PEER-COLLAB.4.3.2.2.2.4.4.5.6.2`
                       Status: `pending`
                       Goal: protected profile/body/CA/work replacement/permission/
@@ -24977,7 +25005,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.5.6.1.2` | `pending` | Qualify fresh original provider grant after source Ready against closure/revocation before Dispatch/POST |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.5.6.2` | `pending` | Qualify protected profile/body/CA/work identity, permissions and version churn at actual original boundaries |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -27839,3 +27867,68 @@ silently promoted.
   LIVE_STATUS unchanged. build_book_pages rc=0 (33 records), make book rc=0
   (book-1/result.json), git diff --check rc=0. Normal commit/clear brief/verify
   clean before provider2; no push or duplicate evidence ledger.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.4.5.6.1.2
+
+- Change record: 2026-10-28 | REASONBRAID-REPAIR-0917 | Qualify fresh provider authority after original source readiness
+- Behavior: Actual original VM/Call/source Ready precedes local scope closure or
+  tenant-epoch revocation. The one original provider grant fails with exact
+  original HostBudgetError before Dispatch/POST, retaining producer/hold/refusal
+  through direct cleanup. Original stopped no-grant proof records Unused after
+  closure/revocation/outer uncertainty. The same valid TLS positive actually
+  completes one POST/source fact; all original source/guest/VM/TLS owners consume
+  cleanup, parent root stays full and no terminal or retry is produced.
+- Limits: Selected supported native macOS/arm64/Python, existing qualified guest
+  artifacts and owned synthetic TLS only. Local journal/epoch updates are not
+  actual central/PG issuer/revocation delivery; synthetic usage is not live
+  provider billing. No known outer goal, hard/tree guarantee, hostile-descendant,
+  Linux/full-suite/remote qualification or trusted opt-in. Production grant code,
+  source/env/stdio, guest18s/source2s and wire/schema/SDK remain unchanged.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — earlier simple-worker/local startup controls and
+  positive VM/source exchange did not qualify the original after-source-Ready
+  marker boundary under closure/revocation. Read current original controller/
+  grant/custody/frozen stopped resolver, canonical admission and book before
+  code. Keep the actual VM and original source/hold, including late proof, in
+  this focused leaf; execution-grant proof remains R0916's separate child.
+- [x] **ROOT CAUSE** — original grant_once checks source/time, then canonical
+  record_dispatch before any grant byte. Refused marker restores actual pending
+  custody; GuestSourceCall stores original GrantFailed owner/error. Stopped
+  resolution derives no-grant proof internally, validating original source/
+  runtime/input binding rather than accepting marker absence or child exit as
+  usage. native-1 rc=0 supplies the previously missing actual original source-
+  ready local closure/epoch leg, with positive transport capability preserved.
+- [x] **FIX** — add selected native positive/closed/revoked provider arms under
+  the same valid TLS fixture and source2s policy. Observe actual original QEMU
+  before source grant. Change only actual journal closure or epoch7→8 after
+  Ready; require original budget-refusal cause, retained hold/no marker and no
+  fact before stop. Repeat controller grant stays in the same phase; original
+  refusal survives source.finish. Record original outer uncertainty with actual
+  loans retained, consume exact source wait, resolve original stopped proof and
+  require exactly one Unused/no Dispatch. Collect metadata assertion failures
+  until guest/VM/TLS cleanup; keep full parent reservation/empty terminal queue.
+- [x] **ADDRESSED** — native-1 cargo test -p reasonbraid-node --test worker_delivery
+  -- --exact guest_native::authority::bound_guest_native_provider_authority
+  --ignored --nocapture rc=0: test result: ok. 1 passed, parent13.57s;
+  isolated positive5.16s, closed4.16s and revoked4.19s each pass. Compile3m14s,
+  no warnings. Both denied arms have exact original fresh cause before marker,
+  no POST, retained refused/stopped source custody and canonical Unused after
+  closure/revocation/outer unknown. Original VM seen before grant and gone after
+  cleanup; all direct/source/guest/TLS/helper waits and full-root assertions pass.
+  Actual command/result/full log: target/native_provider_authority_2026-10-28/native-1/.
+- [x] **NO REGRESSION** — the same selected cargo test rc=0 includes actual
+  valid TLS1.3 positive under unchanged guest18s/source2s: one matching original
+  Call body digest/Authorization POST, original completed source fact, FIFO
+  response/VM execution observation and direct waits consumed, root retained.
+  This prevents bad fixture material/transport from making denial pass. Both
+  negatives retain original hold sums and empty terminal/control-plane queues;
+  no caller receipt or new root is constructed. Normal format/doctrine hooks
+  remain enabled; no unchanged broad bank/CI/API/remote rerun between slices.
+- [x] **LOCKSTEP** — close only provider child2 and its scoped fresh-authority
+  parent6.1; native5 stays active at protected-input6.2. Current book, existing
+  fresh-marker decision, task frontier/index and MEMORY.md distinguish execution
+  versus provider boundary and actual local versus central issuer proof. README
+  objective/layout/commands and macro LIVE_STATUS unchanged. build_book_pages
+  rc=0 (34 records), make book rc=0 (book-1/result.json), git diff --check rc=0.
+  Normal commit/clear brief/verify clean before6.2; no extra ledger/push.

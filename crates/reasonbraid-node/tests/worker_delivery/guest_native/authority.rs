@@ -1,6 +1,151 @@
 //! Selected native grant boundaries; journal transitions are not central issuer proof.
 use super::*;
-use reasonbraid_node::HostBudgetError;
+use reasonbraid_node::{GuestSourceCall, HostBudgetError, HostGuestWorker};
+
+#[tokio::test]
+#[ignore = "actual original VM/source Ready and valid TLS; fresh local scope/epoch provider refusal, calibrated native runtime required"]
+async fn bound_guest_native_provider_authority() {
+    match std::env::var("REASONBRAID_SOURCE_CLOCK_CHILD") {
+        Ok(mode)
+            if matches!(
+                mode.as_str(),
+                "provider-authority-positive"
+                    | "provider-authority-closed"
+                    | "provider-authority-revoked"
+            ) =>
+        {
+            native_exchange(Some(&mode)).await
+        }
+        Err(_) => {
+            for mode in [
+                "provider-authority-positive",
+                "provider-authority-closed",
+                "provider-authority-revoked",
+            ] {
+                native_clock_arm(
+                    "authority::bound_guest_native_provider_authority",
+                    mode,
+                    false,
+                    ClockChild::Guest,
+                );
+            }
+        }
+        Ok(_) => panic!("fixed provider authority arm required"),
+    }
+}
+
+fn provider_cause(error: &std::io::Error, mode: &str) -> bool {
+    let expected = if mode == "provider-authority-closed" {
+        "host budget scope is closed"
+    } else {
+        "host cached allow is stale, future-dated or refused"
+    };
+    matches!(error.get_ref().and_then(|inner| inner.downcast_ref::<HostBudgetError>()),
+             Some(HostBudgetError::Refused(reason)) if *reason == expected)
+}
+
+// Collect assertion data while preserving the actual producer/guest loans.
+// The caller checks it after consuming original source/guest/VM/TLS ownership.
+pub(super) async fn refuse_provider(
+    source: &mut GuestSourceCall<'_>,
+    worker: &HostGuestWorker,
+    node: &Node,
+    mode: &str,
+) -> Vec<String> {
+    let scope = worker.turn().scope().scope_id.clone();
+    let GuestSourceCallCustody::Ready(owner) = source.custody() else {
+        unreachable!("actual original source Ready checked by caller")
+    };
+    let id = owner.hold().call_id.clone();
+    assert!(!owner.grant_attempted() && owner.dispatch_fact().is_none());
+    let held = node.journal().host_budget_held(&scope).await.unwrap();
+    assert!(node
+        .journal()
+        .host_call_facts(&id)
+        .await
+        .unwrap()
+        .is_empty());
+    if mode == "provider-authority-closed" {
+        node.journal()
+            .close_host_budget_scope(&scope, Utc::now())
+            .await
+            .unwrap();
+    } else {
+        assert_eq!(mode, "provider-authority-revoked");
+        node.journal()
+            .set_revocation_epoch_for(TENANT, 8)
+            .await
+            .unwrap();
+    }
+    let mut failures = Vec::new();
+    let phase = source.grant().await;
+    let original_refusal = match source.custody() {
+        GuestSourceCallCustody::GrantFailed { error, owner } => {
+            provider_cause(error, mode)
+                && owner.grant_attempted()
+                && owner.dispatch_fact().is_none()
+                && owner.hold().call_id == id
+        }
+        _ => false,
+    };
+    if phase != GuestSourceCallPhase::GrantFailed || !original_refusal {
+        failures.push(format!("fresh provider refusal: {:?}", source.custody()));
+    }
+    if source.grant().await != phase {
+        failures.push("one original grant attempt changed on repeat".into());
+    }
+    if !node
+        .journal()
+        .host_call_facts(&id)
+        .await
+        .unwrap()
+        .is_empty()
+    {
+        failures.push("fresh refused provider acquired a call fact".into());
+    }
+    let uncertainty = worker
+        .prepare_uncertainty(
+            "original provider grant refused after source readiness; outer work unresolved".into(),
+        )
+        .unwrap();
+    if let Err(error) = uncertainty.record().await {
+        failures.push(format!("original outer uncertainty: {error}"));
+    }
+    assert_eq!(
+        source.finish(),
+        GuestSourceCallPhase::Stopped,
+        "{:?}",
+        source.custody()
+    );
+    let GuestSourceCallCustody::Stopped { owner, prior } = source.custody() else {
+        unreachable!("actual stopped source owner required")
+    };
+    if !(owner.was_started()
+        && owner.exit_status().is_some()
+        && owner.completion().is_none()
+        && owner.hold().call_id == id
+        && owner.grant_attempted()
+        && owner.dispatch_fact().is_none()
+        && prior
+            .as_ref()
+            .is_some_and(|error| provider_cause(error, mode)))
+    {
+        failures.push("original source/refusal custody changed at direct cleanup".into());
+    }
+    let phase = source.record_fact().await;
+    if phase != GuestSourceCallPhase::FactRecorded {
+        failures.push(format!("original stopped proof: {:?}", source.custody()));
+    }
+    let facts = node.journal().host_call_facts(&id).await.unwrap();
+    if !(facts.len() == 1 && matches!(facts[0].event, HostCallEvent::Unused { .. })) {
+        failures.push(format!("original stopped provider fact: {facts:?}"));
+    }
+    if node.journal().host_budget_held(&scope).await.unwrap() != held {
+        failures.push("original source hold changed across refused grant".into());
+    }
+    drop(uncertainty);
+    failures
+}
 
 #[tokio::test]
 #[ignore = "actual fixed source-broker readiness, original local closure/epoch and VM-start marker; calibrated native runtime required"]

@@ -75,7 +75,13 @@ fn source_fixture_preparation_contains_time_and_derives_only_policy_and_call_dat
     assert_eq!(later.lifetime_ms(), 500);
     assert_eq!(config.lifetime_ms(), 1500, "old config remains data only");
     assert!(source_config(&policy, &offer, deadline, deadline).is_err());
-    assert!(source_config(&policy, &parse(2, offer.work()), deadline, started).is_err());
+    for sequence in [2, i64::MAX as u64] {
+        let later_call =
+            source_config(&policy, &parse(sequence, offer.work()), deadline, started).unwrap();
+        assert_eq!(later_call.profile(), config.profile());
+        assert_eq!(later_call.work(), config.work());
+        assert_eq!(later_call.lifetime_ms(), config.lifetime_ms());
+    }
     assert!(source_config(
         &policy,
         &parse(1, policy.provider_profile()),

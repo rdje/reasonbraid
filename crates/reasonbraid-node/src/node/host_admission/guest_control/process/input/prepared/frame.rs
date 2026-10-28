@@ -25,7 +25,7 @@ pub(super) fn source_frame(
 ) -> io::Result<Vec<u8>> {
     config.check_hold(hold)?;
     if offer.scope_id() != hold.scope_id
-        || offer.sequence() != 1
+        || !(1..=i64::MAX as u64).contains(&offer.sequence())
         || offer.work() != config.work()
         || offer.request_bytes() > hold.maximum.request_bytes()
         || Some(offer.output_tokens()) > hold.maximum.dimensions().output_tokens

@@ -153,6 +153,15 @@ worker membership and the same stored offer, not a mutable current-offer view.
 This creates no new slot, execution route or spending permission. Stable serial
 context allocation and per-slot proposals/reservations/source data remain5.3.2.
 
+R0957 extends source producer2 preparation data to later positive signed64-bit
+ordinals in both Rust and Python. The wrapper, capsule and reply stay2; each
+fresh producer remains one-shot and exact scope/work/input comparisons and fresh
+Node Dispatch stay mandatory. Codec acceptance of ordinal2 supplies no original
+slot or source permission, and the numeric bound does not enlarge capacity8.
+The existing one-call Node context still emits1. Actual serial contexts and
+once fresh reservation/source transfer remain5.3.2.2; active execution and native
+two-call qualification remain later5.6/6.
+
 ## Constraint recovered from actual owners
 
 `GuestSourceBridge` and its reply pipe move publisher/producer ends once. The

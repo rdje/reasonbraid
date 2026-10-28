@@ -21232,7 +21232,7 @@ silently promoted.
                                         custody plus typed compilation. Serial
                                         positive ownership remains2/native6.
                                     - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.3.2`
-                                      Status: `pending`
+                                      Status: `active`
                                       Goal: preallocated stable serial Call
                                         contexts from actual pool, strict3
                                         per-slot proposals/notices, once fresh
@@ -21240,6 +21240,35 @@ silently promoted.
                                         producer2 data with exact slot ordinal.
                                         Retain old context/input/source refs;
                                         no execution before coherent5.6.
+                                      Split after clean650a4702/R0956:
+                                        actual Python/Rust source preparation
+                                        also enforces ordinal1. Own coherent
+                                        source2 data extension1 before actual
+                                        Node slot/proposal/reservation wiring2;
+                                        control3 codecs promoted only with use.
+                                      - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.3.2.1`
+                                        Status: `done`
+                                        Goal: source producer2 preparation data
+                                          accepts bounded positive ordinals for
+                                          fresh later calls; actual source still
+                                          one-shot, same strict capsule/reply2,
+                                          scope/work/input checks and Node
+                                          authority remain mandatory. Data
+                                          creates no slot or spending grant.
+                                        Activation: R0957; source config/frame/
+                                          tests, actual Python offer/worker/
+                                          capsule and strict call parser read;
+                                          canonical source card/book reviewed.
+                                          Focus cross-language ordinal2 data
+                                          and exact bounds/family refusal.
+                                      - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.3.2.2`
+                                        Status: `pending`
+                                        Goal: actual preallocated Node serial
+                                          contexts from pool, strict3 proposal/
+                                          notice, frozen once fresh reservation
+                                          and exact producer slot transfer.
+                                          Retain old original contexts; known
+                                          advancement5.4/execution5.6 separate.
                                   - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.4`
                                     Status: `pending`
                                     Goal: only original source controller with
@@ -26434,7 +26463,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.3.2` | `pending` | Actual stable bounded serial Call slots/proposals/reservations/source data, preserving frozen original contexts |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.3.2.2` | `pending` | Actual preallocated stable Node slots/proposals/reservations/source transfer; positive ordinal source data ready |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -31861,3 +31890,57 @@ silently promoted.
   next. Existing qualification/default/operator/SDK wire unchanged; no push,
   submodule/other-repo write or full gate. Pinned formatter finding remains owned
   by later6.1 with local mitigation; cleanup due2026-10-29T16:53:22Z.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.3.2.1
+
+- Change record: 2026-10-28 | REASONBRAID-REPAIR-0957 | Preserve later positive ordinals in source producer preparation data
+- Behavior: Rust source configuration/frame helpers and Python source protocol2
+  preparation accept the exact positive signed64-bit call ordinal. Fresh later
+  producers can describe ordinal2 without resetting source1. Strict wrapper,
+  capsule/reply family, scope/work/profile/input/time/count bounds remain.
+- Limits: Data contract only. No original slot, pending call, source grant or
+  provider/VM/cleanup permission comes from an ordinal or copied hold. Existing
+  one-call Node context still selects1; serial capacity ceiling remains8 under
+  actual root. Actual Node slots/reservations5.3.2.2, known generation5.4, Python/
+  Node execution5.5/5.6 and post-feature native6/full gates remain pending.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — Read actual Rust source config/frame/tests and
+  Python source offer/worker/capsule/call decoder; source contract/book reviewed.
+  Both Rust helpers and Python nested source offer explicitly required ordinal1,
+  so a fresh second original source could not consume its exact ordinal2 data.
+  Split5.3.2 into coherent producer data1 and actual Node slot integration2
+  before code; preserve source one-shot behavior and original authorization.
+- [x] **ROOT CAUSE** — The source wrapper inherited the current one-call Node
+  selector as a data restriction. A fresh source for a later slot still executes
+  one call, but its ordinal must match actual original slot/capsule labels.
+  Positive signed64-bit bounds already exist in the strict nested call schema;
+  codec extent is independent of actual root capacity or spending authority.
+- [x] **FIX** — Rust helpers validate the same positive signed64-bit range;
+  Python reuses its exact strict nested parser rather than imposing1 afterward.
+  No dynamic descriptor/command/version/fallback fields added. Original source
+  scope/work/profile checks, fixed one-shot worker and protected input/Node
+  grant predicates remain. Source preparation/capsule/reply stay protocol2.
+- [x] **ADDRESSED** — python3 -B scripts/project_env.py cargo test -p
+  reasonbraid-node --lib guest_control::process::input::prepared:: -- --nocapture
+  --test-threads=1 rc=0/rust-1, two tests0.26s after31.45s compile, no warnings.
+  Actual Rust-to-isolated-Python frames preserve1/2/signed64 max with exact
+  scope/call/work/lifetime; all exact children consumed before assertions.
+  Configuration lifetime containment/truncation and frame foreign/budget/work/
+  oversized refusal remain. Copied hold inputs are explicitly data, no Node proof.
+- [x] **NO REGRESSION** — python3 -B scripts/project_env.py python3 -B -m unittest
+  discover -s scripts/tests -p test_harness_source_fixture_offer.py rc=0/python-1,
+  three tests0.002s. Later2/8/signed64 max retain frozen labels and legacy-family
+  refusal; zero/negative/overflow/bool/float/string ordinals and original strict
+  extra/missing/duplicate/path/scalar/count/hash bounds refuse. cargo fmt --all
+  and final cargo fmt --all -- --check rc=0; git diff --check rc=0. Full logs and
+  actual receipts under target/source_positive_ordinals_2026-10-28/. Normal
+  affected Python controls run fresh; no broad local/native qualification matrix.
+- [x] **LOCKSTEP** — Close producer data5.3.2.1 only; actual stable Node contexts/
+  proposals/reservations/source transfer5.3.2.2 next. Source canonical card labels
+  original R0865 evidence historical and states current ordinal contract; serial
+  plan/book distinguish numeric data, capacity and actual original permission.
+  MEMORY/index/frontier align; derive/build book, normal per-leaf commit and
+  clear untracked brief/clean before next. No default/operator/SDK wire change,
+  push/submodule/other-repo write; later gates remain. Formatter follow-up6.1
+  owned, cleanup due2026-10-29T16:53:22Z.

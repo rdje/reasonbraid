@@ -36,7 +36,7 @@ def parse_offer(payload):
         call = parse_call(json.dumps(value['call'], separators=(',', ':'),
                                     allow_nan=False).encode('ascii'))
         if (fixture.scope_id != call.scope_id or fixture.work != call.work
-                or fixture.profile == fixture.work or call.sequence != 1):
+                or fixture.profile == fixture.work):
             raise store.Refused('original source preparation labels required')
         return SourceFixtureOffer(fixture, call)
     except (ValueError, TypeError, OverflowError, UnicodeError):

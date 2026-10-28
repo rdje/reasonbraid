@@ -6,6 +6,26 @@ answers:
 ---
 # Source fixture preparation data contract
 
+## Current ordinal data extension
+
+R0957 / PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.3.2.1 extends
+the same strict source protocol2 data to positive signed64-bit ordinals. Rust
+source configuration/frame helpers and Python's nested call parser preserve
+that exact value; scope/work/profile, count, lifetime, family and input bounds
+remain. Each producer is still one-shot. The ordinal creates no original slot,
+pending call, permission or cleanup fact; the actual original Node/source
+capsule/protected input binding and fresh Dispatch remain mandatory.
+
+For example, ordinal2 prepares a fresh producer for a second original call,
+never a reset of producer1. The existing one-call Node path still selects1;
+actual serial contexts/reservations are owned by5.3.2.2 and active execution by
+5.6. The data integer bound is not the serial capacity ceiling8. The current
+one-call runtime composition has separate earlier native evidence in the book;
+this data extension supplies no new provider/VM or two-call qualification.
+Current focused checks/limits live once in R0957's owning task record.
+
+## Historical R0865 baseline
+
 Owner: PEER-COLLAB.4.3.2.2.2.4.3.4.3.4.1; REASONBRAID-REPAIR-0865.
 Context: cleanaaccd0aa/R0864 provides original fresh reserve/input custody.
 Before code, producer4 split into strict prepare data1, fixed Python source

@@ -6169,11 +6169,12 @@ trusted outer proof remain open; these helper controls establish neither. Detail
 
 ### Source-bound producer preparation data
 
-The next fixed producer has a separate bounded `prepare_source_fixture` data
+The fixed producer has a separate bounded `prepare_source_fixture` data
 contract. Its protocol2 wrapper contains the existing fixture configuration and
 the original guest-call labels. Scope and private work path must agree, the
-provider profile differs from work, and the sequence is1 for the current
-one-call policy. It carries no descriptor selector, command, key or model choice.
+provider profile differs from work, and the sequence is a positive signed
+64-bit integer. R0957 extends this data rule beyond1 so a fresh producer can
+describe a later ordinal. It carries no descriptor selector, command, key or model choice.
 For example, the parser returns two data views:
 
 ```python
@@ -6182,13 +6183,22 @@ assert prepared.fixture.scope_id == prepared.call.scope_id
 assert prepared.fixture.work == prepared.call.work
 ```
 
+For example, a preparation with ordinal2 describes a fresh one-shot producer
+for call2; it never resets or reuses producer1. The ordinal is data, not a slot
+or allowance. Actual original Node binding, the received source capsule and
+protected input comparison must agree on that exact ordinal, followed by fresh
+Node Dispatch. The existing one-call Node path still emits1. Actual serial
+slots/reservations remain5.3.2.2, and execution remains refused until integration.
+The codec's integer bound does not enlarge the serial route's capacity ceiling8.
+
 The full JSON payload is1–4096 bytes, with strict duplicate/unknown-field,
 scalar, path, count, hash and lifetime checks inherited from both schemas. Legacy
 workers refuse the wrapper and the source parser refuses legacy preparation.
 The result is frozen private-repr data; a copy creates no resource or permission.
 
-Two focused data controls pass. The parser opens no protected input or channel
-and starts no query, worker or provider. Actual fixed receipt of original source
+Focused Python data controls and Rust-to-isolated-Python frames pass for later
+ordinals while retaining the original bounds. The parser opens no protected
+input or channel and starts no query, worker or provider. Actual fixed receipt of original source
 handles, protected input matching and fresh Node Dispatch are still necessary.
 The fixed receiver/producer and original Rust launch wiring are implemented
 below. The native original Node/VM/source/TLS positive above supplies separate

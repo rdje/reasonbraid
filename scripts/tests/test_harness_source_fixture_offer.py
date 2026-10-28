@@ -41,6 +41,18 @@ class SourceFixtureOfferControls(unittest.TestCase):
         # A data copy confers no new resource or permission.
         self.assertEqual(copy.copy(parsed), parsed)
 
+    def test_later_ordinals_are_data_for_fresh_one_shot_producers(self):
+        for sequence in (2, 8, 2**63-1):
+            with self.subTest(sequence=sequence):
+                value = offer(); value['call']['sequence'] = sequence
+                parsed = source.parse_offer(encoded(value))
+                self.assertEqual(parsed.call.sequence, sequence)
+                self.assertEqual(parsed.fixture.scope_id, parsed.call.scope_id)
+                self.assertEqual(parsed.fixture.work, parsed.call.work)
+                self.assertEqual(parsed.fixture.call_id, 'original_call')
+                with self.assertRaises(store.Refused): legacy(encoded(value))
+                self.assertEqual(copy.copy(parsed), parsed)
+
     def test_bounded_strict_fields_and_nested_scalar_refusals(self):
         cases = [('protocol', True), ('protocol', 2.0), ('kind', 'prepare'),
                  ('fixture', []), ('call', None), ('descriptor', 1)]
@@ -60,7 +72,9 @@ class SourceFixtureOfferControls(unittest.TestCase):
                 ('fixture', 'port', 0), ('fixture', 'profile', '../foreign'),
                 ('fixture', 'work', '/outside'), ('fixture', 'scope_id', 'foreign'),
                 ('call', 'scope_id', 'foreign'), ('call', 'work', 'target/foreign'),
-                ('call', 'sequence', True), ('call', 'sequence', 2),
+                ('call', 'sequence', True), ('call', 'sequence', 0),
+                ('call', 'sequence', -1), ('call', 'sequence', 2.0),
+                ('call', 'sequence', '2'), ('call', 'sequence', 2**63),
                 ('call', 'request_bytes', 0), ('call', 'output_tokens', 2049),
                 ('call', 'request_sha256', 'A'*64)):
             value = offer(); value[section][name] = bad

@@ -7,6 +7,7 @@ fn data(
     profile: &str,
     work: &str,
     scope: &str,
+    sequence: u64,
 ) -> (HostGuestCallPolicy, GuestCallOffer, HostCallHold) {
     let policy = HostGuestCallPolicy::new(
         profile,
@@ -28,9 +29,9 @@ fn data(
     let offer = policy
         .parse_call_offer(
             scope,
-            1,
+            sequence,
             &serde_json::to_vec(&json!({
-                "protocol":2,"kind":"guest_call","scope_id":scope,"sequence":1,
+                "protocol":2,"kind":"guest_call","scope_id":scope,"sequence":sequence,
                 "work":work,"request_bytes":128,"output_tokens":64,
                 "request_sha256":"a".repeat(64),
             }))
@@ -97,6 +98,7 @@ fn source_fixture_frame_matches_actual_python_decoder_and_refuses_foreign_or_ove
         "target/private/provider.json",
         "target/private/call-0123",
         "original-scope",
+        1,
     );
     let now = Instant::now();
     let deadline = now + Duration::from_millis(1500);
@@ -115,6 +117,25 @@ fn source_fixture_frame_matches_actual_python_decoder_and_refuses_foreign_or_ove
     let later_frame = source_frame(&later, &offer, &hold).unwrap();
     let value: Value = serde_json::from_slice(&later_frame[4..]).unwrap();
     assert_eq!(value["fixture"]["lifetime_ms"], 500);
+
+    // Each is source preparation data for another fresh one-shot producer;
+    // no copied hold or ordinal manufactures an original Node/slot grant.
+    for sequence in [2, i64::MAX as u64] {
+        let (policy, offer, hold) = data(
+            "target/private/provider.json",
+            "target/private/call-later",
+            "original-scope",
+            sequence,
+        );
+        let config = source_config(&policy, &offer, deadline, now).unwrap();
+        let frame = source_frame(&config, &offer, &hold).unwrap();
+        let decoded = decode_in_python(&frame);
+        assert_eq!(decoded["sequence"], sequence);
+        assert_eq!(decoded["scope"], hold.scope_id);
+        assert_eq!(decoded["call"], hold.call_id);
+        assert_eq!(decoded["work"], offer.work());
+        assert_eq!(decoded["life"], 1500);
+    }
 
     let mut foreign = hold.clone();
     foreign.scope_id = "foreign-scope".into();
@@ -143,7 +164,7 @@ fn source_fixture_frame_matches_actual_python_decoder_and_refuses_foreign_or_ove
             .collect::<Vec<_>>()
             .join("/")
     };
-    let (policy, offer, mut hold) = data(&long_path('p'), &long_path('w'), &"s".repeat(256));
+    let (policy, offer, mut hold) = data(&long_path('p'), &long_path('w'), &"s".repeat(256), 1);
     hold.call_id = "c".repeat(256);
     let config = source_config(&policy, &offer, deadline, now).unwrap();
     assert!(

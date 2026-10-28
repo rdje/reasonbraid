@@ -119,7 +119,7 @@ fn source_config(
     deadline: Instant,
     now: Instant,
 ) -> io::Result<HostFixtureConfig> {
-    if offer.sequence() != 1 {
+    if !(1..=i64::MAX as u64).contains(&offer.sequence()) {
         return Err(refused());
     }
     HostFixtureConfig::new(

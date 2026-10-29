@@ -15,22 +15,7 @@ async fn bound_guest_native_execution_input_custody() {
     match std::env::var("REASONBRAID_SOURCE_CLOCK_CHILD") {
         Ok(mode) if modes.contains(&mode.as_str()) => {
             authority::execution(&mode).await;
-            let path = std::env::var("REASONBRAID_NATIVE_EXECUTION_INPUT_FACTS").unwrap();
-            let bytes = std::fs::read(path).unwrap();
-            assert!(bytes.len() <= 1024);
-            let facts: Value = serde_json::from_slice(&bytes).unwrap();
-            assert!(facts["checks"].as_u64().unwrap() > 0, "{mode}: {facts}");
-            assert_eq!(facts["observer_errors"], 0, "{mode}: {facts}");
-            if mode == "execution-custody-positive" {
-                assert_eq!(facts["live_refusals"], 0, "{mode}: {facts}");
-            } else {
-                assert!(
-                    facts["live_refusals"].as_u64().unwrap() >= 1,
-                    "{mode}: {facts}"
-                );
-                assert_eq!(facts["main_exit"], 1, "{mode}: {facts}");
-            }
-            println!("actual guest input observation {mode}: {facts}");
+            check_execution_input_facts(&mode);
         }
         Err(_) => {
             for mode in modes {
@@ -485,4 +470,23 @@ pub(super) async fn refuse_work(
     }
     drop(uncertainty);
     failures
+}
+
+pub(super) fn check_execution_input_facts(mode: &str) {
+    let path = std::env::var("REASONBRAID_NATIVE_EXECUTION_INPUT_FACTS").unwrap();
+    let bytes = std::fs::read(path).unwrap();
+    assert!(bytes.len() <= 1024);
+    let facts: Value = serde_json::from_slice(&bytes).unwrap();
+    assert!(facts["checks"].as_u64().unwrap() > 0, "{mode}: {facts}");
+    assert_eq!(facts["observer_errors"], 0, "{mode}: {facts}");
+    if mode == "execution-custody-positive" {
+        assert_eq!(facts["live_refusals"], 0, "{mode}: {facts}");
+    } else {
+        assert!(
+            facts["live_refusals"].as_u64().unwrap() >= 1,
+            "{mode}: {facts}"
+        );
+        assert_eq!(facts["main_exit"], 1, "{mode}: {facts}");
+    }
+    println!("actual guest input observation {mode}: {facts}");
 }

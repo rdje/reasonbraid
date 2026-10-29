@@ -14,11 +14,15 @@ from harness_runtime_profile import relative_path
 
 
 def main():
-    script = ROOT/'scripts/harness_guest_source_broker_worker.py'
-    if (len(sys.argv) != 6 or sys.argv[2:] != ['-I', '-B', '-S', str(script)]
+    invocation = sys.argv[2:]
+    mains = tuple(str(ROOT/'scripts'/name) for name in (
+        'harness_guest_source_broker_worker.py', 'harness_serial_broker_worker.py'))
+    if (len(invocation) != 4 or invocation[:3] != ['-I', '-B', '-S']
+            or invocation[3] not in mains
             or not sys.flags.isolated or not sys.flags.no_site
             or not sys.flags.ignore_environment or not sys.dont_write_bytecode):
         raise store.Refused('fixed isolated native guest input observation required')
+    script = Path(invocation[3])
     destination = sys.argv[1]
     relative_path(destination)
     parent, _, name = destination.rpartition('/')

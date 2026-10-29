@@ -4966,6 +4966,30 @@ qualification or opt-in follows. Details:
 `docs/decisions/2026-10-28_original-runtime-profile-file-is-held-through-consumption.md`;
 evidence: `docs/tasks/PEER-COLLAB.md`, R0921.
 
+R0980 separately composes those protected inputs with actual serial startup/
+parent/protocol3 execution. The exact Ready broker is paused, its fresh original
+grant is queued, then an equal-content runtime/provider/CA replacement or unsafe
+runtime mode is introduced. After resume, each actual live guard refuses before
+QEMU entry with at least500ms left on the original conservative cut. No entry
+marker, actual VM, forbidden gateway/provider connection, Call hold/source or
+final observation appears. Original scope/binding, actual guest wait and full
+parent charge remain. Grant publication stays true; it does not certify input
+consumption. The valid serial arm observes a real VM/one marker, then consumes
+cleanup. The shared original one-call five-arm collection passes again.
+
+```bash
+REASONBRAID_NATIVE_GUEST_ARTIFACTS=target/harness-gateway-probes/guest-composite/0eeedbe5c2c843dba6dc37ad4e621eae \
+python3 -B scripts/project_env.py cargo test -p reasonbraid-node \
+  --test worker_delivery bound_native_serial_execution_input_custody \
+  -- --ignored --nocapture --test-threads=1
+```
+
+This is selected local macOS/arm64 monitored input-guard evidence. Its synthetic
+preparation CA and VM-entry calibration do not prove a completed VM/provider
+run or hostile-host snapshot/hard/tree safety. Serial opened-source4.2, queued
+source/work, capacity/compat and formatter/full/API/remote/operator gates remain
+separate. R0980 records the actual native receipts.
+
 ### Configured canonical request and output ceilings
 
 The original guest receives its host-selected call maximum as preparation data.

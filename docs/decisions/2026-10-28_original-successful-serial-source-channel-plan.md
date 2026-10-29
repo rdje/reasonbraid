@@ -10,7 +10,7 @@ answers:
 Owner: PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.1; REASONBRAID-REPAIR-0940.
 
 Status: internal serial implementation and selected supported-profile native
-controls pass through R0979; remaining fault qualification and full/API/remote
+controls pass through R0980; remaining fault qualification and full/API/remote
 checks have separate owners. Operator/default routes remain unselected. This is
 an original-resource extension for the already owned successful-serial requirement,
 not mixed-provider swarm activation. The R0941 onward entries below record the
@@ -486,6 +486,15 @@ No execution receipt/slot/VM/source/hold occurs in negatives, control stays live
 until child exit, and original reader/root/slot cleanup/full charge remain.
 This is a labeled byte-consumption fault, not kernel/network or every frame kind.
 R0979 owns receipts; protected inputs/capacity/compat and later gates remain.
+
+R0980 qualifies actual serial protected guest inputs after a queued original
+execution grant. Equal-content runtime/provider/CA replacement or unsafe runtime
+mode causes live refusal before VM entry with at least500ms original-cut margin;
+valid actual VM calibrates the same observer. Original grant publication remains
+data, not consumption. Original scope/binding/hold/child cleanup/full charge and
+no forbidden Call/provider/terminal remain. Shared original one-call five-arm
+controls pass. R0980 owns evidence; opened/queued source/work inputs and remaining
+gates remain separate. No hostile-host snapshot or completed-provider proof.
 
 ## Compatibility and implementation owners
 

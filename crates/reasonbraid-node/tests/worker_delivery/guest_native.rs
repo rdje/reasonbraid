@@ -27,6 +27,8 @@ mod serial;
 mod serial_authority;
 #[path = "guest_native/serial_clock.rs"]
 mod serial_clock;
+#[path = "guest_native/serial_custody.rs"]
+mod serial_custody;
 #[path = "guest_native/serial_frame.rs"]
 mod serial_frame;
 #[path = "guest_native/serial_pending.rs"]
@@ -618,6 +620,8 @@ fn native_clock_arm(name: &str, mode: &str, delayed: bool, child: ClockChild) {
         || mode.starts_with("selection-")
         || mode.starts_with("serial-selection-")
         || mode == "exhaustion";
+    let observe_execution_inputs =
+        mode.starts_with("execution-custody-") || mode.starts_with("serial-execution-custody-");
     let delay = if mode.starts_with("legacy-inherit-") {
         "" // The fixed fault driver delays in the same original PID below.
     } else if delayed {
@@ -676,7 +680,7 @@ fn native_clock_arm(name: &str, mode: &str, delayed: bool, child: ClockChild) {
                 "hold"
             }),
         )
-    } else if mode.starts_with("execution-custody-") {
+    } else if observe_execution_inputs {
         format!(
             "exec {} -I -B -S \"$task_root\"/scripts/tests/guest_execution_input_observer.py {} \"$@\"\n",
             quote(python.trim()),
@@ -726,7 +730,7 @@ fn native_clock_arm(name: &str, mode: &str, delayed: bool, child: ClockChild) {
     std::fs::write(&interpreter, script).unwrap();
     std::fs::set_permissions(&interpreter, std::fs::Permissions::from_mode(0o700)).unwrap();
     let execution_authority = mode.starts_with("execution-authority-")
-        || mode.starts_with("execution-custody-")
+        || observe_execution_inputs
         || mode.starts_with("serial-frame-")
         || observe_policy;
     if execution_authority {
@@ -811,7 +815,7 @@ fn native_clock_arm(name: &str, mode: &str, delayed: bool, child: ClockChild) {
             relative(&root, &wrapper.join("vm-starts")),
         );
     }
-    if mode.starts_with("execution-custody-") {
+    if observe_execution_inputs {
         command.env(
             "REASONBRAID_NATIVE_EXECUTION_INPUT_FACTS",
             relative(&root, &wrapper.join("execution-input-facts.json")),

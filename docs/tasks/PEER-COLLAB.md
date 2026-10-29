@@ -21772,10 +21772,49 @@ silently promoted.
                                             root retains borrowed failed reader
                                             through VM cleanup per R0971.
                                       - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.4`
-                                        Status: `pending`
+                                        Status: `active`
                                         Goal: actual protected runtime/profile/
                                           CA/body input checks on serial path;
                                           preserve custody and prior evidence.
+                                        Split after clean706d3670: queued guest
+                                          execution inputs1, opened source2,
+                                          queued source3, source work custody4.
+                                      - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.4.1`
+                                        Status: `done`
+                                        Goal: actual serial Ready/queued grant,
+                                          runtime/provider/CA equal-content
+                                          replacement or unsafe runtime mode
+                                          refuses live before VM; valid actual
+                                          VM calibration and original custody/
+                                          full charge/no source work retained.
+                                        Activation: R0980; read full original
+                                          authority execution helper/route/
+                                          input mutations, custody fact checker,
+                                          fixed observer, serial grant/inputs
+                                          and original book input-check section.
+                                          Reuse helper with explicit original
+                                          route, exact serial main whitelist and
+                                          five native arms. First live refusal
+                                          must precede original cut by500ms;
+                                          no marker/VM/gateway/provider work.
+                                      - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.4.2`
+                                        Status: `pending`
+                                        Goal: original serial Call opened source
+                                          profile/body/CA/mode/version churn
+                                          before runtime/key/Dispatch is refused
+                                          with original fact/owner/full charge.
+                                      - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.4.3`
+                                        Status: `pending`
+                                        Goal: admitted queued original serial
+                                          source grant rechecks received inputs
+                                          before POST, retains original causes/
+                                          Unknown/custody and full charge.
+                                      - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.4.4`
+                                        Status: `pending`
+                                        Goal: original serial source work
+                                          identity/private-mode guards and
+                                          stopped no-grant proof retain original
+                                          failure rather than inventing Unused.
                                       - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.5`
                                         Status: `pending`
                                         Goal: actual full capacity retirement
@@ -27014,7 +27053,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.4` | `pending` | Recover/split actual serial protected runtime/profile/CA/body input checks and original custody; capacity5/compat6/formatter6.1 later |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.4.2` | `pending` | Actual serial opened source profile/body/CA/mode/version checks before runtime/key; queued3/work4 then capacity5/compat6/formatter6.1 |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -33863,3 +33902,63 @@ silently promoted.
   R0971. MEMORY/index/frontier align. Derive/build book, normal commit/hooks,
   clear brief/clean before next. No SDK/default/submodule/other-repo change or
   push. Cleanup due2026-10-29T16:53:22Z; no broad qualification inferred.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.4.1
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-0980 | Qualify original serial execution input custody
+- Behavior: Actual serial broker reaches Ready, its exact owned child is paused,
+  original fresh execution grant is queued, then runtime/provider/CA is replaced
+  with equal bytes/new identity or runtime mode changes from private0600 to0644.
+  Original live guard refuses after resume before VM entry, at least500ms before
+  the conservative original cut. Full grant publication remains true, not proof
+  of consumption. Valid actual VM calibration and original scope/binding/hold/
+  cleanup/full charge remain; no refused Call/source/provider/terminal appears.
+- Limits: Selected local macOS/arm64 monitored protected guest-input scope,
+  synthetic preparation CA and no completed VM/provider run in calibration.
+  Opened-source2/queued-source3/work4, capacity/compat/formatter/full/API/remote/
+  operator gates remain. No hostile-host snapshot, billing or hard/tree claim.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — After clean706d3670 own/split R0980 before code.
+  Read complete original execution authority/custody helper, actual queued grant/
+  input mutations, fixed observer/live-refusal checks, original serial source/
+  parent grant and book. One-call namespace/file guards require separate native
+  serial composition. Equal contents or prior Ready cannot replace original
+  protected file identity/private permissions when redeeming a queued grant.
+- [x] **ROOT CAUSE** — Grant publication authorizes neither changed input use
+  nor actual VM entry. Original held and named runtime/provider/CA state must
+  still match before the serial parent takes execution. A refusal after expiry
+  could hide broken input checking, so actual live refusal and500ms margin plus
+  no native VM marker are required; actual positive calibrates public observer.
+- [x] **FIX** — Reuse original execution helper with explicit private OneCall/
+  Serial route and shared input fact assertions. Fixed isolated observer accepts
+  exactly original source-broker or serial main, preserving constructor/results/
+  callbacks. New five-arm serial test uses actual original Ready/child/grant,
+  same5s cut and real mutations, not substituted metadata/permit/stopped owner.
+  Original one-call callers keep OneCall. No production code or policy change.
+- [x] **ADDRESSED** — python3 -B scripts/project_env.py cargo test -p
+  reasonbraid-node --test worker_delivery bound_native_serial_execution_input_custody
+  -- --ignored --nocapture --test-threads=1 rc0/check-1, selected/five isolated
+  actual arms10.39s after29.31s compile/no warnings. Default artifact0eeedbe5c2c843dba6dc37ad4e621eae.
+  Positive actual VM/one marker/cleanup, no live refusal. Each runtime/provider/
+  CA/mode mutation produces actual live refusal/exit1 before original cut500ms
+  margin, VM marker/observed VM/gateway/provider/accepted Call/new hold0. Same
+  original scope/binding, queued grant flag, exact child wait/full charge retained.
+- [x] **NO REGRESSION** — cargo test -p reasonbraid-node --test worker_delivery
+  bound_guest_native_execution_input_custody -- --ignored --nocapture --test-threads=1
+  rc0/check-2, selected/five isolated original arms10.33s after0.69s compile/no
+  warnings. Shared original one-call positive actual VM/marker/cleanup, all four
+  changed-input live refusals/no forbidden work and full parent/no terminal pass.
+  Both collections retain original held maxima/scope/binding, actual guest/VM
+  cleanup and empty journal/control-plane event queues. cargo fmt --all/final
+  --check rc0/check-1. Full logs/native receipts
+  target/native_serial_execution_inputs_2026-10-29/. No source-input scope inferred.
+- [x] **LOCKSTEP** — Close guest inputs4.1 only; original opened source4.2 next,
+  then queued source/work/capacity/compat/formatter and later full gates. Book/
+  canonical plan describe exact serial/live-guard scope. LIVE_STATUS qualification
+  row consolidated into current groups with detailed records linked, preserving
+  limits rather than growing a per-commit ledger. Task index had accumulated stale
+  future clauses for already closed cuts/wait work; replace them with one current
+  frontier and remaining scopes. MEMORY/index/frontier align.
+  Derive/build book, normal commit/hooks, clear brief/clean before next. No SDK/
+  defaults/tool/submodule/other-repo change or push. Cleanup due2026-10-29T16:53:22Z.

@@ -171,6 +171,10 @@ async fn bound_guest_native_execution_authority() {
 }
 
 pub(super) async fn execution(mode: &str) {
+    execution_case(mode, GuestBrokerRoute::OneCall).await;
+}
+
+pub(super) async fn execution_case(mode: &str, route: GuestBrokerRoute) {
     let input_custody = mode.starts_with("execution-custody-");
     let positive = matches!(
         mode,
@@ -232,18 +236,29 @@ pub(super) async fn execution(mode: &str) {
     // This earlier sample is conservative relative to the private launch cut;
     // it supplies no renewed time or worker authority.
     let guest_cut = Instant::now() + Duration::from_millis(config.lifetime_ms());
-    let worker = turn
+    let sources = match route {
+        GuestBrokerRoute::OneCall => config.prepare_source_broker_sources().unwrap(),
+        GuestBrokerRoute::Serial => config.prepare_serial_broker_sources().unwrap(),
+    };
+    let prepared = turn
         .prepare_guest_control()
         .unwrap()
-        .prepare_guest_worker(config.prepare_source_broker_sources().unwrap())
-        .unwrap()
-        .launch_source_broker(
-            policy,
-            relative(&root, &fixture.join("attempts/worker/certificate.pem")),
-            Instant::now() + Duration::from_secs(5),
-        )
-        .await
+        .prepare_guest_worker(sources)
         .unwrap();
+    let certificate = relative(&root, &fixture.join("attempts/worker/certificate.pem"));
+    let worker = match route {
+        GuestBrokerRoute::OneCall => {
+            prepared
+                .launch_source_broker(policy, certificate, Instant::now() + Duration::from_secs(5))
+                .await
+        }
+        GuestBrokerRoute::Serial => {
+            prepared
+                .launch_serial_broker(policy, certificate, Instant::now() + Duration::from_secs(5))
+                .await
+        }
+    }
+    .unwrap();
     assert_eq!(
         worker.receive_ready().unwrap().scope_id(),
         original.scope_id

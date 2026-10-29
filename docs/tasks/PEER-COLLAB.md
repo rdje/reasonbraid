@@ -27115,13 +27115,35 @@ silently promoted.
             serial image/program/source, host scope and integration decision.
 
         - ID: `PEER-COLLAB.4.3.3.2`
-          Status: `pending`
+          Status: `active`
           Goal: validate bounded task intent from existing contribute work,
             excluding runtime/credential/authority selectors, and bind it to
             the exact original journaled command rather than a copied scope.
           Acceptance: positive bounded Unicode work; ordinary/fixture mismatch,
             unknown selectors, invalid size/kind and changed original work fail
             before any child. Define original-owned async custody before use.
+          Children: .1 bounded pure task data/from-WorkItem API; .2 exact
+            original journal binding under retained original owner before start.
+
+          - ID: `PEER-COLLAB.4.3.3.2.1`
+            Status: `done`
+            Goal: implement strict bounded GuestTaskRun data, preserving
+              contribute role/subject/objective and explicit caller cut, without
+              runtime/capability/authority selection or fixture widening.
+            Acceptance: exact fields/types/profile/version, Unicode and final
+              encoded bounds, forbidden selectors/revise/target refusal and
+              roundtrip/data comparison controls pass. Data match is no permit.
+            Ownership: R1015 after cleandb5af332/brief0. Read R1014 contract,
+              core WorkItem/SDK RunRequest/fixture parser/node exports and current
+              book. Own new node data module/exports/tests/source-map review/docs.
+
+          - ID: `PEER-COLLAB.4.3.3.2.2`
+            Status: `pending`
+            Goal: compare validated task intent to exact original journaled
+              WorkItem through retained original host preparation before start.
+            Acceptance: changed/copied/mismatched work never becomes authority;
+              actual original owner/cut/operation and both admissions remain,
+              canceled/failed async inspection retains original custody.
 
         - ID: `PEER-COLLAB.4.3.3.3`
           Status: `pending`
@@ -28087,7 +28109,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.3.2` | `pending` | Bounded task intent from existing contribute work and exact original command binding. R1014 contract/ordered implementation plan complete; fixture profile remains separate and no operator/runtime capability enabled |
+| 1 | `PEER-COLLAB.4.3.3.2.2` | `pending` | Bind validated task data to exact original journaled work under retained owner. R1015 bounded task data API and selected controls pass; matching caller data grants no original custody/admission |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -36982,3 +37004,51 @@ silently promoted.
   MEMORY/index/frontier align; next task2 data/binding remains explicit. Normal
   derive/build/commit, brief0/clean before implementation. No push/submodule
   implementation/other-repository write. Cleanup due2026-10-29T16:53:22Z.
+
+## Change record — PEER-COLLAB.4.3.3.2.1
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-1015 | Add bounded ordinary-work task intent data
+- Behavior: GuestTaskRun parses exact internal version1 task envelope and copies
+  bounded contribute role/subject/objective from existing core WorkItem. Preserve
+  opaque Unicode, explicit deadline and fixed-field encoded JSON; check UTF-8
+  fields and final escaped extent. Existing SDK1 request output has no hint.
+  Pure text comparison explicitly grants no original journal/admission authority.
+- Limits: Data API only; no runtime/journal/process/provider opens, adapter/CLI,
+  task execution or qualification. Revision/targets and unknown selectors refuse.
+  Caller WorkItem can be fabricated, and metadata changes can still match text.
+  Actual original journal binding remains2.2; start/custody/transport/driver/host
+  proof/Worker and broader/live gates remain separately owned. Fixture unchanged.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — Cleandb5af332/brief0; split task data2.1 from original
+  journal binding2.2 before edits. R1014 contract specifies distinct bounded task
+  data without widening fixed fixture or SDK1 types. Read core WorkItem, SDK
+  RunRequest, existing fixture parser/exports and book before implementation.
+- [x] **ROOT CAUSE** — Existing fixture intent lacks ordinary contribution text;
+  using it would discard work. New data must carry exact text while excluding
+  authority/runtime selectors and bounding escaped serialized size, not just
+  character count or individual strings. Parsing alone cannot bind original work.
+- [x] **FIX** — Private immutable payload/encoded bytes/deadline, strict typed
+  parser, from_work/request/encoded_payload and explicit matches_work_data API.
+  Fixed serialization fields/order, pre-serialization field bounds and final
+  encoded32768 bound; generic refusal and Debug omit work text. Copying data
+  creates no owner/permit. Revise and target fields refuse without a fallback.
+- [x] **ADDRESSED** — cargo test -p reasonbraid-node --lib guest_task::tests --
+  --nocapture rc0/checks1: four tests cover Unicode/quotes/newlines/NUL/literal
+  instruction text roundtrip and independent copies; exact field/type/profile/
+  version/deadline/hint/selector refusal; multibyte field boundaries and actual
+  encoded32768 acceptance/32769 refusal; exact text differences/revise/target
+  refusal and metadata-independent comparison explicitly not authority.
+- [x] **NO REGRESSION** — cargo test -p reasonbraid-node --lib guest_adapter::tests
+  -- --nocapture rc0/checks1: both strict fixture intent/capability controls pass.
+  cargo fmt --all -- --check rc0 there. Required source guard first catches new
+  module/lib exports, explicit review updates only those two sources; actual285
+  audit0/premises1, qualification owners unchanged/no runtime extension. Existing
+  runtime/corpus execution code unchanged; no extra native replay/full suite.
+  Book derive/build and diff check pass/checks2. Evidence
+  target/guest_task_data_2026-10-29/.
+- [x] **LOCKSTEP** — Book has actual request/API, byte-boundary table, data-only
+  comparison and no-execution limits; canonical plan/INDEX note data implemented
+  and binding/lifecycle still pending. Task/MEMORY/index/frontier align. Derive/
+  build book, normal commit/brief0/clean before original journal binding2.2.
+  No push/provider spend/submodule implementation/other-repo write. Cleanup due
+  2026-10-29T16:53:22Z.

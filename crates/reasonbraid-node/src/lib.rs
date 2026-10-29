@@ -18,6 +18,7 @@
 
 mod channel;
 mod guest_adapter;
+mod guest_task;
 mod identity;
 mod journal;
 mod node;
@@ -34,6 +35,10 @@ pub use channel::{
 pub use guest_adapter::{
     GuestFixtureRun, GuestFixtureStartControl, GuestFixtureStartError, GuestFixtureStartExecution,
     GuestFixtureStartResult, GUEST_FIXTURE_PROFILE,
+};
+pub use guest_task::{
+    GuestTaskRun, GUEST_TASK_PROFILE, MAX_TASK_OBJECTIVE_BYTES, MAX_TASK_PAYLOAD_BYTES,
+    MAX_TASK_ROLE_BYTES, MAX_TASK_SUBJECT_BYTES,
 };
 pub use identity::{decode_identity_hex, load_workload_identity, persist_workload_identity};
 pub use journal::{

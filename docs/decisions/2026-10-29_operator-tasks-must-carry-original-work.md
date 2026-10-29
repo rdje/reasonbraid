@@ -7,7 +7,8 @@ answers:
 # Operator tasks must carry the original work
 
 Owner: PEER-COLLAB.4.3.3.1; REASONBRAID-REPAIR-1014.
-Status: implementation plan, not a runnable profile or new qualification.
+Status: R1015 implements bounded task data only; original journal binding and
+execution remain planned. No runnable profile or new qualification.
 
 ## Existing contract
 

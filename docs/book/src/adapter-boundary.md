@@ -1257,8 +1257,58 @@ stand for that proof or settle the root.
 The implementation plan is
 `docs/decisions/2026-10-29_operator-tasks-must-carry-original-work.md`. It orders
 work binding, original custody, task delivery, driver/host proof, then Worker/CLI
-selection and focused end-to-end checks. No new CLI or runtime capability is
+selection and focused end-to-end checks. The bounded task-data API below is implemented; original journal binding,
+execution and CLI selection remain pending. No runtime capability is
 implemented by the plan. Live providers and broader gates retain separate owners.
+
+### Bounded task data library
+
+R1015 implements `reasonbraid_node::GuestTaskRun` as data validation only.
+`GuestTaskRun::from_work(&work, deadline)` takes a
+`reasonbraid_core::WorkItem`, preserves contribution text and produces an
+existing SDK1 request with `request()`. `GuestTaskRun::try_from(&request)` validates
+the same envelope. A deadline is required; even a historical deadline is only
+data until original admission checks it. Budget hints are unsupported.
+
+```json
+{
+  "kind": "guest_task",
+  "profile": "darwin_arm64_serial_task",
+  "version": 1,
+  "work": {
+    "kind": "contribute",
+    "agent_role": "role-one",
+    "subject": "Compare the proposed approaches",
+    "objective": "Explain their tradeoffs using the supplied evidence."
+  }
+}
+```
+
+The envelope and nested work accept exactly those fields and types. Unknown
+selectors, another profile/version, revision work or a revision target refuse.
+Subject/objective text stays opaque Unicode, including quotes, newlines and
+instruction-looking text; the validator neither trims it nor executes it.
+
+| Boundary | Maximum accepted bytes |
+| --- | --- |
+| Role text in UTF-8 | 1024 |
+| Subject text in UTF-8 | 4096 |
+| Objective text in UTF-8 | 16384 |
+| Complete encoded task envelope | 32768 |
+
+`encoded_payload()` returns fixed-field JSON bytes. Encoded extent is checked
+after escaping, so text within a field limit can still exceed the complete
+payload limit and be refused. Exact-limit and one-step-over controls pass,
+including multibyte text and escaped NUL characters. Debug output omits work text;
+error messages do not repeat rejected content.
+
+`matches_work_data(&work)` compares task fields only. It can return true for a
+caller-created WorkItem with different reservation/retry metadata and therefore
+cannot authenticate work, grant admission or establish original journal custody.
+The next owned step binds the task to the exact original command before start.
+This API opens no file, process, runtime, provider or journal and implements no
+adapter/CLI selection or task execution. Fixture behavior and qualification
+remain separate.
 
 ### Actual CLI startup inside the outer boundary
 

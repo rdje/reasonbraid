@@ -7,6 +7,9 @@ use rustix::fs::{mkdirat, open, openat, statat, AtFlags, Mode, OFlags};
 
 use super::refused;
 
+mod request;
+use request::TaskRequest;
+
 pub(super) const SCRIPT: &str = "harness_managed_fixture_worker.py";
 const SOURCE_FIXTURE_SCRIPT: &str = "harness_source_fixture_worker.py";
 pub(in crate::node::host_admission) const GUEST_SCRIPT: &str = "harness_managed_guest_worker.py";
@@ -172,6 +175,7 @@ pub(in crate::node::host_admission) struct WorkerFiles {
     source: WorkerSource,
     work: File,
     work_relative: String,
+    task_request: Option<TaskRequest>,
 }
 impl WorkerFiles {
     pub(in crate::node::host_admission) fn script(&self) -> &'static str {
@@ -194,7 +198,30 @@ impl WorkerFiles {
             source,
             work,
             work_relative: work_relative.into(),
+            task_request: None,
         })
+    }
+
+    // Data checks used only by the actual retained task/Call preparation.
+    // Keep the original descriptor/bytes through launch, grant and cleanup.
+    pub(in crate::node::host_admission) fn bind_task_request(
+        &mut self,
+        offer: &crate::GuestCallOffer,
+        maximum: u64,
+        task: &crate::GuestTaskRun,
+    ) -> io::Result<()> {
+        if self.task_request.is_some() {
+            return Err(refused("original task request already held"));
+        }
+        self.check()?;
+        self.task_request = Some(TaskRequest::open(
+            &self.work,
+            offer.request_bytes(),
+            maximum,
+            offer.request_sha256(),
+            task,
+        )?);
+        self.check()
     }
 
     pub(in crate::node::host_admission) fn check(&self) -> io::Result<()> {
@@ -202,6 +229,9 @@ impl WorkerFiles {
         self.source.check_against(&current.source)?;
         if !same_directory(&self.work.metadata()?, &current.work.metadata()?) {
             return Err(refused("original fixed worker source or work changed"));
+        }
+        if let Some(request) = &self.task_request {
+            request.check(&self.work)?;
         }
         Ok(())
     }

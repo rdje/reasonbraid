@@ -1690,8 +1690,9 @@ qualification assertions. Each case retains the full outer parent charge, with
 one call hold and no task terminal, outgoing report or settlement. This verifies
 original prompt delivery to the synthetic provider. It supplies no semantic
 answer-quality proof, live-provider qualification or general injection guarantee.
-Focused task refusal/cancellation remains next, followed by the separately owned
-task driver, trusted host completion proof and SDK/CLI integration.
+Selected task refusal/cancellation is covered below. Bounded answer delivery,
+the original task driver, trusted host completion proof and SDK/CLI integration
+remain separately owned.
 
 ### Fresh task admission before source preparation
 
@@ -1779,12 +1780,31 @@ keys), malformed UTF-8/JSON or oversized input refuse. Task text is compared
 without trimming or reserializing it. For example, adding a newline to that text
 refuses even if the embedded task JSON would still parse.
 
-This API compares data only. It does not read the held original request or grant
-permission to start a source. Binding it to the actual original Call, protected
-request descriptor and task before source-child/key preparation is the next
-implementation leaf, PEER-COLLAB.4.3.3.5.2.1.2.
+This API compares data only. The actual task source preparation now uses it
+with the original task retained on the worker. It opens the fixed `request.json`
+name relative to the original held work-directory descriptor, with no-follow,
+read-only, nonblocking and close-on-exec flags. The file must be private, owned,
+same-volume, regular and single-link, with no extended ACL. Its exact extent must
+match the original Call and fit both the held policy maximum and2MiB; SHA-256
+must match that same Call before the whole task-text comparison can pass.
 
-The next implementation has four separate responsibilities:
+The preparation retains the descriptor, full bytes and metadata. Existing source
+checks compare the held bytes and reopened original name, before and after the
+checked launch's SQL wait and through source readiness/grant. For example, an
+identical-byte replacement after preparation refuses because it changes the
+held identity. An edit during the SQL wait also refuses before source launch.
+Canceling the wait retains the same preparation and spent launch claim. The
+protected Python capsule checks remain required at actual input use; generic
+source preparation does not add this task-only reader. Matching bytes remain
+data checks under original custody, never an independent execution permit.
+
+Focused protected-reader controls pass, plus four actual VM cases for edit,
+identical-byte replacement, edit during SQL wait and canceled wait. The same
+image still delivers239/299/32768-byte original tasks to the independent TLS
+fixture through this binding. This is selected synthetic request/lifecycle
+evidence; answer delivery and trusted host completion remain pending.
+
+The source foundation and remaining implementation have four responsibilities:
 
 | Boundary | Required behavior |
 | --- | --- |

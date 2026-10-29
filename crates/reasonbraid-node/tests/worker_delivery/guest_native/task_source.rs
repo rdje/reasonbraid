@@ -14,11 +14,27 @@ async fn bound_native_task_edit_after_reservation_refuses_source_child() {
     }
 }
 
+#[tokio::test]
+#[ignore = "actual original task request descriptor/SQL/cancel gate; qualified task artifacts/native runtime required"]
+async fn bound_native_task_request_changes_refuse_before_source_child() {
+    for case in [
+        LaunchCase::RequestEdited,
+        LaunchCase::RequestReplaced,
+        LaunchCase::RequestEditedDuringWait,
+        LaunchCase::CanceledWait,
+    ] {
+        source_case(case).await;
+    }
+}
+
 #[derive(Clone, Copy, Debug)]
 enum LaunchCase {
     SyncBypass,
     EditedTask,
     CanceledWait,
+    RequestEdited,
+    RequestReplaced,
+    RequestEditedDuringWait,
 }
 
 async fn source_case(case: LaunchCase) {
@@ -84,6 +100,9 @@ async fn source_case(case: LaunchCase) {
         worker.receive_serial_event().unwrap(),
         GuestSerialEvent::Call(_)
     ));
+    let request = root
+        .join(worker.received_broker_call().unwrap().work())
+        .join("request.json");
     let mut source = worker.prepare_source_call();
     assert_eq!(source.reserve().await, GuestSourceCallPhase::InputReady);
     let call_id = match source.custody() {
@@ -96,7 +115,21 @@ async fn source_case(case: LaunchCase) {
     )
     .await
     .unwrap();
-    let (launched, expected_phase) = if matches!(case, LaunchCase::CanceledWait) {
+    let (launched, expected_phase) = if matches!(case, LaunchCase::RequestEditedDuringWait) {
+        let writer = db.begin_with("BEGIN IMMEDIATE").await.unwrap();
+        let mut launching = Box::pin(source.launch_checked());
+        assert!(
+            tokio::time::timeout(Duration::from_millis(30), &mut launching)
+                .await
+                .is_err()
+        );
+        let mut bytes = std::fs::read(&request).unwrap();
+        bytes.push(b' ');
+        std::fs::write(&request, bytes).unwrap();
+        writer.rollback().await.unwrap();
+        db.close().await;
+        (launching.await, GuestSourceCallPhase::LaunchFailed)
+    } else if matches!(case, LaunchCase::CanceledWait) {
         let original_pointer = match source.custody() {
             GuestSourceCallCustody::Prepared(owner) => &**owner as *const _,
             _ => unreachable!("actual original preparation required"),
@@ -123,14 +156,28 @@ async fn source_case(case: LaunchCase) {
         assert_eq!(source.launch(), GuestSourceCallPhase::Launching);
         (source.phase(), GuestSourceCallPhase::Launching)
     } else {
-        let mut changed: Value = serde_json::from_str(&raw).unwrap();
-        changed["objective"] = json!("changed after original source reservation");
-        sqlx::query("UPDATE commands SET payload=? WHERE command_id=?")
-            .bind(changed.to_string())
-            .bind(scope.binding["command_id"].as_str().unwrap())
-            .execute(&db)
-            .await
-            .unwrap();
+        if matches!(
+            case,
+            LaunchCase::RequestEdited | LaunchCase::RequestReplaced
+        ) {
+            let mut bytes = std::fs::read(&request).unwrap();
+            if matches!(case, LaunchCase::RequestReplaced) {
+                std::fs::rename(&request, request.with_file_name("original-request.json")).unwrap();
+            } else {
+                bytes.push(b' ');
+            }
+            std::fs::write(&request, bytes).unwrap();
+            std::fs::set_permissions(&request, std::fs::Permissions::from_mode(0o600)).unwrap();
+        } else {
+            let mut changed: Value = serde_json::from_str(&raw).unwrap();
+            changed["objective"] = json!("changed after original source reservation");
+            sqlx::query("UPDATE commands SET payload=? WHERE command_id=?")
+                .bind(changed.to_string())
+                .bind(scope.binding["command_id"].as_str().unwrap())
+                .execute(&db)
+                .await
+                .unwrap();
+        }
         db.close().await;
         let phase = if matches!(case, LaunchCase::SyncBypass) {
             source.launch()
@@ -153,8 +200,10 @@ async fn source_case(case: LaunchCase) {
             assert_eq!(owner.hold().call_id, call_id);
             let expected = if matches!(case, LaunchCase::SyncBypass) {
                 "original task source requires checked launch"
-            } else {
+            } else if matches!(case, LaunchCase::EditedTask) {
                 "original task command payload changed"
+            } else {
+                "original task request identity"
             };
             assert!(error.to_string().contains(expected));
             false

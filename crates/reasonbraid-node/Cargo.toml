@@ -33,6 +33,9 @@ reasonbraid-adapter = { path = "../reasonbraid-adapter", version = "0.1.0" }
 reqwest = { version = "0.12", default-features = false, features = ["json"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+# Hash the actual protected task source request against its original Call.
+# Same already-resolved SHA-256 release used by the core crate.
+sha2 = "0.10"
 # The `.1.2.2` handshake: the node signs the canonical coverage with its
 # workload certificate's key (rcgen, the server-issued leaf's format) and
 # parses the leaf's validity window for the rotate-before-expiry trigger
@@ -65,9 +68,6 @@ uuid = { version = "1", features = ["v7"] }
 rustix = { version = "1.1.4", features = ["fs", "process", "net"] }
 
 [dev-dependencies]
-# Independent Rust SHA-256 comparisons for actual task/file/provider controls;
-# the core crate already resolves this release. No release-node dependency.
-sha2 = "0.10"
 # The fixture guard (`SIGNOFF-REPAIR.11.2.1.3.2.2`): a generated fixture that
 # removes itself when its test passes and retains itself, with everything in
 # it, when the test fails. Asked for HERE rather than in `[dependencies]` so

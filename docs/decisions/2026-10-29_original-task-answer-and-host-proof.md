@@ -7,7 +7,8 @@ answers:
 # Original task answer and host completion
 
 Owner: PEER-COLLAB.4.3.3.5.1; REASONBRAID-REPAIR-1033.
-Status: contract and implementation order; no runtime, SDK or CLI enablement.
+Status: source association implemented; answer/driver/host proof and SDK/CLI
+remain pending. No operator enablement.
 Delivery evidence/limits remain in
 docs/decisions/2026-10-29_operator-tasks-must-carry-original-work.md and its owning leaves.
 
@@ -63,24 +64,28 @@ R1034 / PEER-COLLAB.4.3.3.5.2.1.1 implements only the pure bounded
 GuestTaskRun.matches_source_request data comparison: strict unique-key JSON,
 2MiB ceiling, exact canonical task in the last user message's single input_text
 part, earlier environment/later non-user history allowed. Alternate string or
-multipart user content refuses. It does not implement the protected read or
-runtime launch condition; those remain5.2.1.2.
+multipart user content refuses. The pure API grants no runtime permission. R1035 /5.2.1.2 binds it only through
+the actual original source preparation as described below.
 
-Use the actual held source work directory and original received Call. Add a
-bounded descriptor-relative, no-follow private request read with same-volume,
-original name/metadata/content checks. The extent must equal the original Call,
-fit its held maximum and the existing request ceiling. Independently hash those
-bytes against the original Call digest, then compare the final user input text
-exactly with the original canonical task JSON bytes. Earlier CLI environment
+R1035 uses the actual held source work directory and original received Call.
+Task preparation opens the fixed request.json name descriptor-relative,
+read-only/no-follow/nonblocking/close-on-exec. It requires a private owned
+same-volume single-link regular file without extended ACL. Its extent must equal
+the original Call and fit the held maximum and2MiB ceiling. Hash those actual
+bytes independently against the original Call digest, then compare the final user
+input text exactly with the original canonical task JSON bytes. Earlier CLI environment
 messages and later non-user tool history are not replacement task input. Do not
 trim, reinterpret shell text or compare only the objective field.
 
-WorkerFiles already retains a private original work-directory descriptor but
-has no such request reader. The actual checked task source launcher retains the
-whole preparation across SQL; integrate the source association there before
-child/credential preparation. Recheck original sources/time and preserve the
-existing protected Python input-capsule comparison at actual producer use.
-Generic source behavior stays unchanged. Matching bytes/digest are data checks,
+WorkerFiles now retains the original request descriptor, bytes and metadata in
+the task preparation. Existing file checks re-read the held bytes and reopen the
+fixed name under original work, checking before/after the launch SQL gate and
+through readiness/grant. Changed bytes/metadata and identical-byte replacement
+after preparation refuse. The actual checked task launcher retains that whole
+preparation across SQL and cancellation before child/credential preparation;
+its once claim cannot retry. Original source/time checks and protected Python
+input-capsule comparison at actual producer use remain required. Generic source
+behavior stays unchanged. Matching bytes/digest are data checks,
 not independent authority: only the original task/worker/call/pending/endpoint
 binding can use them. No SDK/work field can supply an expected goal or path.
 

@@ -70,7 +70,16 @@ impl<'turn> GuestProducerInput<'turn> {
                 self.worker.clock.work_deadline()?,
                 policy.lifetime_ms(),
             )?;
-            let files = WorkerFiles::source_fixture(offer.work())?;
+            let mut files = WorkerFiles::source_fixture(offer.work())?;
+            if self.worker.turn().task_command.is_some() {
+                let task = self
+                    .worker
+                    .prepared()
+                    .control
+                    .task_run()
+                    .ok_or_else(refused)?;
+                files.bind_task_request(offer, self.hold().maximum.request_bytes(), task)?;
+            }
             self.check()?;
             let config = source_config(policy, offer, deadline, Instant::now())?;
             config.check_hold(self.hold())?;

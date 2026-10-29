@@ -27646,7 +27646,7 @@ silently promoted.
               answer data/projection/codec; .3 original task answer send/receive.
 
             - ID: `PEER-COLLAB.4.3.3.5.2.1`
-              Status: `active`
+              Status: `done` — `REASONBRAID-REPAIR-1035`.
               Goal: runtime source request belongs to the actual original task
                 before source-child/key preparation, not just native test equality.
               Children: .1 pure bounded task/request matcher; .2 protected original
@@ -27666,7 +27666,13 @@ silently promoted.
                   grant or proof. Existing request/call ceilings bound parsing.
 
               - ID: `PEER-COLLAB.4.3.3.5.2.1.2`
-                Status: `pending`
+                Status: `done` — `REASONBRAID-REPAIR-1035`.
+                Ownership: R1035 after cleanf0ff6175/brief0. Capture bounded
+                  request FD/data in actual task source preparation, original
+                  Call extent/hash/policy/task comparison, retained identity and
+                  bytes across checked launch SQL; focused protected/native
+                  refusal/cancel/positive controls. No generic/SDK change.
+                  Evidence target/task_source_binding_2026-10-29.
                 Goal: descriptor-relative original private request read/hash/
                   identity check tied to actual worker/Call/task, integrated in
                   original checked source launch before child/key access.
@@ -28688,7 +28694,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.3.5.2.1.2` | `pending` | Bind the pure matcher to protected original request/Call/task before source child/key preparation; then answer/driver/SDK/separate host proof |
+| 1 | `PEER-COLLAB.4.3.3.5.2.2.1` | `pending` | Project bounded opaque final task answer from actual original result; then private codec/transport, original driver/SDK and separate host proof |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -38678,6 +38684,65 @@ silently promoted.
 - [x] **LOCKSTEP** — Book describes pure API/shape/bounds and next actual runtime
   binding; canonical contract links implemented data foundation without claiming
   host proof. Task/index/MEMORY advance protected reader/checked launch5.2.1.2.
+  Derive/build book, normal hooks/commit, brief0/clean before next activation.
+  No live spend/submodule/other-repo write/push. Cleanup next due
+  2026-10-30T16:57:46Z; full PNT continues.
+
+
+## Change record — PEER-COLLAB.4.3.3.5.2.1.2
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-1035 | Bind protected original task source request through checked launch
+- Behavior: Actual task source preparation reads only fixed request.json under
+  its held original private work descriptor. Require read-only/no-follow/
+  nonblocking/close-on-exec, owned/private/same-volume/single-link regular file
+  without extended ACL, exact original Call extent/digest, held policy maximum
+  and2MiB cap, and exact original task text via R1034 matcher. Retain descriptor,
+  bytes and full metadata in WorkerFiles; existing source checks compare held
+  content/current name before/after launch SQL and through readiness/grant.
+  Same preparation stays outside canceled launch future, spent claim/no retry.
+- Limits: Request association and selected protected/native controls only;
+  SHA-256/data alone grants no authority. Python original input-capsule checks
+  remain at actual producer use. Identity is held from source preparation;
+  matching earlier bytes do not authenticate a replacement guest/source owner.
+  Generic preparation has no task request hold. Answer/driver/SDK/host proof/CLI
+  and broader full/API/remote/central/restart/release gates remain pending.
+- Documentation: current
+- [x] **ROOT CAUSE / RECOVERY** — Read actual WorkerFiles fixed script/work FD,
+  original GuestProducerInput/offer/policy, PreparedGuestSourceFixture and
+  checked launcher, task origin, Python canonical request/capsule validation and
+  affected book/canonical contract. WorkerFiles had no bounded request reader;
+  R1034 data matcher alone could not enforce task association. Integrate only
+  from actual task preparation, retaining original Call/root/pending/endpoint.
+  Focused-1/-2 compile exit=101 exposed Apple-excluded Rustix FIFO fixture APIs;
+  declaration cfg inspection pins cause. Follow existing repository public
+  mkfifo test convention; no product fallback or feature/dependency broadening.
+- [x] **ADDRESSED** — Actual `cargo test -p reasonbraid-node --lib
+  control::source::request::tests:: -- --nocapture` focused-3 exit=0, test result:
+  ok. 4 passed; 0 failed. Extent/policy/hash/exact-task mismatch, same-inode edit,
+  identical-byte replacement, symlink/hardlink/permissions/FIFO/empty/oversize/
+  directory refusal and repeatable held reads pass. Native exact selected
+  worker_delivery test
+  guest_native::task_source::bound_native_task_request_changes_refuse_before_source_child
+  exit=0, test result: ok. 1 passed; four actual original task VM cases:
+  RequestEdited/RequestReplaced/RequestEditedDuringWait all LaunchFailed before
+  source child, CanceledWait retains same prepared pointer/call/Launching and
+  both launch APIs refuse retry. All actual VM/direct-child/TLS cleanup consumed,
+  provider/Dispatch0, full outer and pending hold retained. Evidence
+  target/task_source_binding_2026-10-29.
+- [x] **NO REGRESSION** — Native exact original-input delivery test exit=0,
+  test result: ok. 1 passed; original239/299/32768-byte tasks/file/guest/final-user/
+  independent TLS body agree on unchanged qualified task image through new gate,
+  one original call each and all actual cleanup/full outer retained. Focused
+  existing generic source/work preparation test exit=0, test result: ok. 1 passed,
+  both source/legacy holds work without request file and original directory/
+  symlink replacement still refuses. SHA-256 moves existing resolved0.10.9 from
+  dev-only to runtime; no Cargo.lock/version inventory change. Source guard
+  first refuses exactly six owned inputs exit=1; explicit reviewed inventory
+  307→309 exit=0, eight qualification owners unchanged. No broad suite rerun.
+- [x] **LOCKSTEP** — Book/canonical contract/decision index describe actual task
+  request binding and separate remaining answer/driver/SDK/proof/CLI scope;
+  correct stale selected-delivery-pending prose. Task closes source association
+  parent5.2.1 only; MEMORY/frontier/index next bounded answer projection5.2.2.1.
   Derive/build book, normal hooks/commit, brief0/clean before next activation.
   No live spend/submodule/other-repo write/push. Cleanup next due
   2026-10-30T16:57:46Z; full PNT continues.

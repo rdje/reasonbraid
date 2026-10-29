@@ -4486,10 +4486,10 @@ Its retained original owner still consumes direct waits and an explicit Unused
 fact. There is no source grant or TLS POST; the original root/full charge remains
 held. EOF is only refusal data, never direct cleanup or release authority.
 
-All three delayed source-clock arms also pass. The in-cut arm completes the
+R0906's three delayed source-clock arms pass. The in-cut arm completes the
 original exchange. Cancellation records Unused with zero POSTs. The late arm
 resumes its exact paused source after the original at-most-three-second cut,
-observes source exit before parent EOF at preparation+3.135 seconds, and records
+observed source exit before parent EOF at preparation+3.135 seconds in that run, and records
 Dispatch/OutcomeUnknown with zero POSTs. Exact source/guest waits and TLS threads
 are consumed while the original outer hold and empty outer journal remain.
 
@@ -4510,9 +4510,10 @@ execs fixed Python unchanged; Node retains that exact unreaped Child, control
 pipes and original call/source/root loans. The observer requires the same direct
 parent and actual exited state. It supplies no production PID API or authority.
 
-The original source exits at preparation+604.8 ms. Node then collects its actual
-buffered completion before a conservative bound of 2.998 seconds from
-preparation. The test derives that bound from the actual Prepared owner's rounded-down remaining
+In R0908's retained run, Node observed the original source exit at preparation+
+604.8ms, then collected actual buffered completion before a conservative bound
+of 2.998s from preparation. Those are that run's observations, not fixed runtime
+latencies. The test derives that bound from the actual Prepared owner's rounded-down remaining
 lifetime, anchored to the preceding recorded start. It cannot exceed the
 original cut even if guest/root time clips the call. The bound is checked again
 after collection. It consumes existing exact source finish/Completed fact,
@@ -6811,6 +6812,37 @@ supported local monitored/synthetic evidence with a labeled broker process-crash
 fault and real native transport failure. It supplies no native lost-wait or
 graceful broker cleanup qualification. Lost-wait6.3.4.3, remaining cap/cut/input
 and formatter/full/API/remote/operator gates retain their separate owners.
+
+### Serial source cuts contain queued and buffered data
+
+R0978 uses the actual serial root/Call and original source controller in four
+native arms. With the fixed three-second source ceiling and 0.75s interpreter
+delay, an in-cut positive reaches one real authenticated TLS POST, actual source
+wait/Completed/consumed3 and final observation. Cancellation before Dispatch
+records Unused with no POST. A grant queued while its exact source is stopped
+cannot revive work when that source resumes after the original cut: it exits
+before parent EOF, records Dispatch/Unknown and makes no POST. Zero POSTs do
+not turn an admitted uncertain call into Unused or release the outer charge.
+
+The fourth arm observes the original source already exited and unreaped before
+reading completion. It collects the actual buffered frame inside the original
+conservative source bound, checks that bound again, consumes the exact wait and
+records known Completed before consumed/final. Exit or EOF alone grants none of
+those results. Actual source/guest/VM/TLS cleanup, original root charge and no
+outer terminal/event remain. The shared original one-call source-clock and
+buffered-completion controls pass again on their default image.
+
+```bash
+REASONBRAID_NATIVE_GUEST_ARTIFACTS=target/harness-gateway-probes/guest-composite/0e083a8a6b614050a2ea8905d50d68f2 \
+python3 -B scripts/project_env.py cargo test -p reasonbraid-node \
+  --test worker_delivery bound_native_serial_original_source_clock \
+  -- --ignored --nocapture --test-threads=1
+```
+
+This is selected local macOS/arm64 monitored/synthetic source-cut evidence.
+Actual serial partial-frame3.3, protected inputs/capacity/compat and formatter/
+full/API/remote/operator gates remain separate. R0978 records exact run receipts;
+individual run timings are observations, not promised latency.
 
 ### A separate instrument for uncertain waits
 

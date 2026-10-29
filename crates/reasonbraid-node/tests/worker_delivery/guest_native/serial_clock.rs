@@ -26,3 +26,27 @@ async fn bound_native_serial_original_guest_clock() {
         Ok(_) => panic!("fixed serial original guest clock arm required"),
     }
 }
+
+#[tokio::test]
+#[ignore = "actual serial original source clock/cancel/late/buffered completion; qualified completion image and native runtime required"]
+async fn bound_native_serial_original_source_clock() {
+    let modes = [
+        "serial-source-positive",
+        "serial-source-cancel",
+        "serial-source-late",
+        "serial-source-exit-completion",
+    ];
+    match std::env::var("REASONBRAID_SOURCE_CLOCK_CHILD") {
+        Ok(mode) if modes.contains(&mode.as_str()) => native_exchange(Some(&mode)).await,
+        Err(_) => {
+            for mode in modes {
+                native_source_arm(
+                    "serial_clock::bound_native_serial_original_source_clock",
+                    mode,
+                    mode != "serial-source-exit-completion",
+                );
+            }
+        }
+        Ok(_) => panic!("fixed serial original source clock arm required"),
+    }
+}

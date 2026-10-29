@@ -1016,6 +1016,15 @@ fn observe_guest_vm(parent: rustix::process::Pid, until: Instant) -> Vec<u32> {
 }
 
 async fn native_exchange(clock: Option<&str>) {
+    let serial_source_clock = matches!(
+        clock,
+        Some(
+            "serial-source-positive"
+                | "serial-source-cancel"
+                | "serial-source-late"
+                | "serial-source-exit-completion"
+        )
+    );
     let serial_policy_mode = matches!(
         clock,
         Some(
@@ -1026,13 +1035,15 @@ async fn native_exchange(clock: Option<&str>) {
                 | "serial-selection-model"
         )
     );
-    let clock = if serial_policy_mode {
+    let clock = if serial_source_clock {
+        clock.and_then(|mode| mode.strip_prefix("serial-source-"))
+    } else if serial_policy_mode {
         clock.and_then(|mode| mode.strip_prefix("serial-"))
     } else {
         clock
     };
     let serial_cancel = matches!(clock, Some("serial-unknown" | "serial-pending-fault"));
-    let serial_broker = serial_cancel || serial_policy_mode;
+    let serial_broker = serial_cancel || serial_policy_mode || serial_source_clock;
     let stub = StubControlPlane::start().await;
     // The pinned SDK omits max_output_tokens; the existing validator supplies
     // its documented 2048 default. This reservation covers that default without

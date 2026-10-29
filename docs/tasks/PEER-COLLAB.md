@@ -21708,11 +21708,25 @@ silently promoted.
                                             link current supported scope, no
                                             broader legacy audit in this leaf.
                                         - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.3.2`
-                                          Status: `pending`
+                                          Status: `done`
                                           Goal: original serial source cut and
                                             queued/buffered source data cannot
                                             renew time or resurrect permission;
                                             original owners/facts/full charge.
+                                          Activation: R0978 after clean98473442;
+                                            read original delayed source clock/
+                                            cancel/late/buffered exit helpers,
+                                            actual source binding/original cut/
+                                            grant/receipt contracts and book.
+                                            Select actual serial root with fixed
+                                            completion image; reuse exact owned
+                                            source wrapper/PID/cut and caller.
+                                            Positive known source/consumed/final,
+                                            cancel Unused/no POST, queued late
+                                            Dispatch/Unknown/no POST and actual
+                                            source exit before buffered read.
+                                            Shared original source clock/exit
+                                            controls remain native regressions.
                                         - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.3.3`
                                           Status: `pending`
                                           Goal: actual serial control frame
@@ -26963,7 +26977,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.3.2` | `pending` | Actual serial original source cut and queued/buffered data, then frame3; inputs4/capacity5/compat6/formatter6.1 later |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.3.3` | `pending` | Recover actual serial frame-cut qualification with original native control/clock, no time renewal; inputs4/capacity5/compat6/formatter6.1 later |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -33683,3 +33697,67 @@ silently promoted.
   historical legacy status corrected from current evidence; MEMORY/index/frontier
   align. Derive/build book, normal commit/hooks, clear brief/clean before next.
   No SDK/default/tool/submodule/other-repo change or push. Cleanup due2026-10-29T16:53:22Z.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.3.2
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-0978 | Qualify original serial source cut and buffered completion
+- Behavior: Four actual serial Node/VM/source/TLS arms reuse original source
+  clock/child owners. Delayed in-cut source completes known fact/consumed3/final.
+  Cancellation before Dispatch records actual Unused/no POST; queued original
+  grant redeemed after source cut records Dispatch/Unknown/no POST, source exits
+  before parent EOF. Actual exited-source completion is collected from original
+  buffer before conservative original cut, then actual wait/Completed/consumed/
+  final. Original root and source/controller custody/cleanup/full charge remain;
+  no new time, retry, terminal or usage inferred from EOF/exit alone.
+- Limits: Selected local macOS/arm64 monitored/synthetic original source boundary;
+  not serial partial-frame cut, hard/tree guard, billing or outer goal. Source
+  ceiling remains3s; cleanup may outlive work. Frame3/inputs4/capacity5/compat6/
+  formatter/full/API/remote/operator gates remain separately owned.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — After clean98473442 own R0978 before code.
+  Read actual source clock/cancel/late/exited helpers, original source binding/
+  captured cut/grant/receipt and book. Serial slot selection and completed reply
+  cannot shift original source time or turn a late queued grant into work. An
+  observed exited child still needs actual buffered completion/known fact; exit
+  or EOF supplies neither usage nor successful consumption by itself.
+- [x] **ROOT CAUSE** — Original producer receives remaining source time from
+  Node's causal preface under its same captured source/guest/root cut. Startup
+  delay shortens usable work. Actual stopped source/canonical Completed only
+  follows successful in-cut collection, whereas pre-grant cancellation is Unused
+  and late admitted uncertainty remains Unknown even with zero POSTs. Private
+  known-source proof remains mandatory for serial advancement.
+- [x] **FIX** — Add four exact serial-source test modes selecting original serial
+  root while retaining the original source wrapper/0.75s scheduling delay (none
+  for exit-buffer arm). Normalize only trusted test labels for unchanged source
+  clock behavior. Actual completion image finishes after one valid request, with
+  original known source retained through consumed/final. No product timer,
+  policy maximum, arbitrary PID/FD, stopped constructor or source work renewal.
+  Mark historical source timing prose as that run's observations, not constants.
+- [x] **ADDRESSED** — python3 -B scripts/project_env.py cargo test -p
+  reasonbraid-node --test worker_delivery bound_native_serial_original_source_clock
+  -- --ignored --nocapture --test-threads=1 rc0/check-1, selected/four isolated
+  actual arms23.00s after33.68s compile/no warnings. Completion artifact0e083a8a6b614050a2ea8905d50d68f2.
+  Positive5.88s actual POST/known source/consumed/final; cancel5.18s actual Unused/
+  zero POST; late7.41s exits preparation+3.130s before parent EOF, Dispatch/Unknown/
+  zero POST. Exit-buffer4.45s observes original unreaped source before read at
+  311.95ms, collects inside actual conservative2.999s bound, known source/final.
+  Actual child/guest/VM/TLS ownership consumed and full outer/no terminal retained.
+- [x] **NO REGRESSION** — cargo test -p reasonbraid-node --test worker_delivery
+  bound_guest_native_original_source_clock -- --ignored --nocapture --test-threads=1
+  rc0/check-2, selected/three isolated original arms22.47s after0.62s compile.
+  Original positive/cancel/late remain known/Unused/Unknown with zero negative
+  POSTs and actual source exit before EOF after3.165s. Original
+  bound_guest_native_original_exited_source_completion rc0/check-3,
+  outer6.80s/inner6.75s after0.58s compile, actual zombie before read at623.52ms,
+  collected before original2.999s bound, known source/actual final. Default image
+  0eeedbe5c2c843dba6dc37ad4e621eae; no warnings. Both collections retain actual
+  source/guest/VM/TLS cleanup, one authenticated positive POST/digest/facts per
+  positive, conservative full root/no event. cargo fmt --all/final --check rc0;
+  full logs/native receipts target/native_serial_source_clock_2026-10-29/.
+- [x] **LOCKSTEP** — Close source cut3.2 only; actual partial-frame3 remains next,
+  followed by protected inputs/capacity/compat/formatter and later full gates.
+  Book/canonical plan/LIVE_STATUS state serial-specific source/late/buffer scopes
+  and historical timing context. MEMORY/index/frontier align. Derive/build book,
+  normal commit/hooks, clear brief/clean before next. No SDK/default/tool/submodule/
+  other-repo change or push. Cleanup due2026-10-29T16:53:22Z.

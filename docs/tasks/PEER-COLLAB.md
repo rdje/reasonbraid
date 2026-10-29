@@ -27302,6 +27302,22 @@ silently promoted.
               instruction-looking text stays data, unsafe/changed input no work,
               actual joins/errors retained; no general/live/operator promotion.
 
+          - ID: `PEER-COLLAB.4.3.3.4.5`
+            Status: `done` — CLEANUP-0003
+            Goal: due2026-10-29 daily guarded same-volume artifact cleanup,
+              preserving cited evidence, compiler caches and active inputs.
+            Ownership: REASONBRAID-CLEANUP-0003 after clean7ee33d0f/brief0;
+              latest2026-10-28T16:53:22.754016Z is now over24h old. Own public
+              cluster guard dry/frozen-set/act/residue, named Rust roots/top-level
+              log/bin metadata, target/cleanup_2026-10-29 output and latest-only
+              ARTIFACT_CLEANUP record/book/task updates before any cleanup work.
+            Acceptance: public guard only; freeze eligible and retained original
+              identities and inspect native processes/volume before act. If no
+              individually safe deletion, retain material and record0. Never
+              delete evidence/cache/source/foreign-repo or run cargo clean.
+              Independently verify exact residue, commit normally/brief0/clean,
+              then resume original task handoff4.2.2. No feature pivot.
+
         - ID: `PEER-COLLAB.4.3.3.5`
           Status: `pending`
           Goal: compose original task/source/guest execution and SDK data with
@@ -28248,7 +28264,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.3.4.2.2` | `pending` | Bind original active task to private fixed-worker input. R1021 data/file custody passes; no original-work authority follows from data/hash/path |
+| 1 | `PEER-COLLAB.4.3.3.4.2.2` | `pending` | Bind original active task to private fixed-worker input. R1021 data/file custody and CLEANUP-0003 daily maintenance done; task authority/runtime remain separate |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -37491,3 +37507,47 @@ silently promoted.
   original handoff4.2.2. Derive/build book, normal commit/brief0/clean then check
   due cleanup2026-10-29T16:53:22Z before next feature. No provider spend/submodule
   implementation/other-repository write or push.
+
+
+## Change record — PEER-COLLAB.4.3.3.4.5
+
+- Change record: 2026-10-29 | REASONBRAID-CLEANUP-0003 | Complete due guarded daily artifact cleanup
+- Behavior: Public cluster guard dry/act removes0 paths/bytes after a frozen empty
+  retirement set. Independent exact residue preserves304 original directory
+  identities/keep reasons. Inspect required Rust roots/top-level target metadata;
+  retain caches/evidence without qualified individual deletion. Latest-only cleanup
+  timestamp updated after actual completion. No feature pivot or product changes.
+- Limits: Public guard main/own-worktree modeled populations and depth2 stray
+  reach, named Rust roots/top-level target only; no repository-wide absence or
+  retained file-content hash claim. Logical byte metadata is not recovered space.
+  No source/cache/evidence/foreign-repo deletion, cargo clean, broad suite or push.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — Clean7ee33d0f/brief0 before activation. Previous
+  cleanup2026-10-28T16:53:22.754016Z over24h old. Read latest record, canonical
+  SIGNOFF-REPAIR.11.4.3.1.10 and public guard/interface before action; owned all
+  output under target/cleanup_2026-10-29 before creation.
+- [x] **ROOT CAUSE** — Retained failures/cited evidence and compiler caches are
+  intentional. Age or extension is not a deletion permit. Dry617 lines fully
+  classified, no unknown output: eligible0/kept304, each kept for persistent
+  citation/reduced-receipt reason; one also carries a non-stopped receipt.
+- [x] **FIX** — python3 -B scripts/project_env.py python3 -B
+  scripts/census_pg_test_clusters.py --retire rc0/dry-1, freeze exact empty
+  retirement set and304 device/inode directory identities before public
+  --retire --confirm rc0/act-1. Native pgrep visibility first refuses in sandbox
+  (postgres rc3, retained metadata-1 failure); authorized read-only native retry
+  gives postgres/postmaster rc1 before act, no process observed. Same-volume
+  checks hold for root, original retained directories and inspected artifacts.
+- [x] **ADDRESSED** — Guard residue304/removed0bytes. Independent residue-1
+  derives actual main+own-worktree population set and verifies all304 original
+  directory device/inodes; exact keep reasons unchanged, no removed path. Final
+  completion2026-10-29T16:57:46.035920Z. No directory content-hash inference.
+- [x] **NO REGRESSION** — Fresh metadata-2 rg --files --one-file-system census:
+  release/deps0bin/0log; incremental10228bin/0log,57563888152 logical bytes;
+  top-level target2610 candidates/30525222 logical bytes. All retained without
+  qualified individual deletion. No product source, active input, cited evidence,
+  shared cache, submodule or other repository was changed. Guard/metadata/frozen
+  set/actual process and native exit receipts retained in target/cleanup_2026-10-29/.
+- [x] **LOCKSTEP** — Overwrite latest-only ARTIFACT_CLEANUP date/summary, current
+  book maintenance note and derived review, task/index/MEMORY next original
+  task-to-worker handoff4.2.2. Normal commit/brief0/clean before resume. No new
+  lesson/macro/README or qualification change; full PNT continues.

@@ -10,7 +10,7 @@ answers:
 Owner: PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.1; REASONBRAID-REPAIR-0940.
 
 Status: internal serial implementation and selected supported-profile native
-controls pass through R0971; remaining fault qualification and full/API/remote
+controls pass through R0972; remaining fault qualification and full/API/remote
 checks have separate owners. Operator/default routes remain unselected. This is
 an original-resource extension for the already owned successful-serial requirement,
 not mixed-provider swarm activation. The R0941 onward entries below record the
@@ -419,6 +419,16 @@ across injected pre-signal refusal/recovery interruption, preserving original
 pending Child/causes through real TERM/KILL/direct wait and image release. The
 original one-call pending control passes. This is labeled pending cleanup, not
 native lost-wait or consumed transport failure; task record R0971 owns evidence.
+
+R0972 adds actual native consumed publication EPIPE. A fixed test observer exits
+broker97 only after unchanged actual VM run returns completed/reaped/group/
+output/reverified evidence. Node observes its original unreaped child zombie
+before publication; no signal or stolen wait is used. The actual known source
+retains original stopped owner/Completed/first error through failure/repeat and
+SourceConsumptionFailed transfer. No next source/event/final follows; broker/TLS
+waits and full outer charge remain. Shared actual early-final capacities2/8 pass
+again. The process-crash fault is labeled; the EPIPE is real native transport,
+not lost-wait or graceful broker cleanup evidence. R0972 owns detailed evidence.
 
 ## Compatibility and implementation owners
 

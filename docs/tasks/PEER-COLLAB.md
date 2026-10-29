@@ -21538,11 +21538,27 @@ silently promoted.
                                           one-call exact-reader close semantics.
                                           Retain red/native regression evidence.
                                       - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.4.2`
-                                        Status: `pending`
+                                        Status: `done`
                                         Goal: actual native consumed publication
                                           transport failure preserves original
                                           known source/error/guest custody,
                                           no retry/advance or stranded QEMU.
+                                        Activation: R0972 after clean2c3f69ed;
+                                          recover actual known-source proof,
+                                          original serial writer/creator copies,
+                                          fixed completion image and native
+                                          VM receipt/direct wait contracts. Use
+                                          fixed test observer around actual
+                                          vm.run: only after completed/reaped/
+                                          group/output/reverified result write
+                                          bounded facts then labeled broker
+                                          exit97. Node observes its exact owned
+                                          unreaped child zombie before consumed;
+                                          prove actual EPIPE, no retry/advance,
+                                          same stopped source/error transfer,
+                                          full charge and original direct wait.
+                                          No signals/guessed PID, no observer
+                                          receipt as source/work authority.
                                       - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.4.3`
                                         Status: `pending`
                                         Goal: qualify uncertain native wait with
@@ -26783,7 +26799,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.4.2` | `pending` | Recover actual native consumed transport failure with original known source/guest owners; lost-wait3/cap/cut/input5/formatter6.1 later |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.4.3` | `pending` | Recover safe lost-wait custody seam with actual owners and no stolen/repeated wait; cap/cut/input5/formatter6.1 later |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -33130,3 +33146,65 @@ silently promoted.
   status/LIVE_STATUS/index/frontier/MEMORY align. Derive/build book, normal hooks/
   commit, clear brief/clean before next. No SDK/default/tool/submodule/other-repo
   change or push. Cleanup due2026-10-29T16:53:22Z; full gates remain separate.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.4.2
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-0972 | Qualify actual serial consumed transport failure
+- Behavior: After one actual completed source and real VM completion, a fixed
+  native test observer exits the original serial broker97. Original Node retains
+  its exact unreaped child, observes zombie/parent identity, then attempts source
+  consumed from the real known source. Native pipe write returns EPIPE, preserving
+  original stopped owner/canonical Completed and first publication error through
+  refusal/repeat/ownership transfer. No next source/event/final observation or
+  retry; one actual POST/hold/full outer charge, exact broker/TLS waits remain.
+- Limits: Selected supported local monitored/synthetic scope; actual native
+  transport failure after labeled broker process exit, not graceful guest close
+  or native wait loss. Observer data grants no source/work authority. Root source
+  proof remains the real successful controller/fact/child. Lost-wait4.3 and cap/
+  cut/input5/formatter6.1/full/API/remote/operator gates remain separate.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — After clean2c3f69ed own R0972, read actual source
+  proof, retained serial writer/creator-copy release, VM run/receipt/direct wait,
+  native serial helper/completion fixture and book. Pre-I/O eligibility refusal
+  alone cannot qualify transport failure. Do not kill a broker with a live VM or
+  steal a wait to induce error. Use actual completion fixture and fixed observer
+  whose fault occurs only after unchanged vm.run returns completed/reaped/group/
+  output/input/cut evidence; it writes bounded facts then deliberately exits97.
+- [x] **ROOT CAUSE** — Original serial startup releases creator read copies only
+  after successful transfer; after actual broker exit no peer read end remains.
+  Real known source passes private proof checks, then original native pipe write
+  returns BrokenPipe/raw EPIPE. A process exit or prior VM/source completion
+  cannot authorize slot advancement after failed publication. Existing original
+  controller already retains source and first error; this leaf adds native proof.
+- [x] **FIX** — Add one exact isolated test-only observer/main whitelist, no
+  arbitrary script override or product change. Reuse original native serial flow
+  with explicit Observation/Refusal/BrokenControl end condition and existing
+  owned-child zombie observer. Assert original error/stopped identity before and
+  after repeat, exact original SourceConsumptionFailed transfer and Completed
+  fact, no next event/hold/final, actual broker exit97. No signal or guessed FD/PID,
+  synthetic stopped receipt, lost-wait retry or hidden process cleanup.
+- [x] **ADDRESSED** — python3 -B scripts/project_env.py cargo test -p
+  reasonbraid-node --test worker_delivery
+  bound_native_serial_consumed_transport_failure -- --ignored --nocapture
+  --test-threads=1 rc0/check-2, one selected outer7.79s/inner7.74s after32.17s
+  compile/no warnings. Actual known source/VM/source waits/fact then original
+  unreaped broker zombie, actual native EPIPE, first-error identity/no retry,
+  same stopped source/Completed transfer and no next source/event/final pass.
+  Earlier check-1 also rc0 before helper reuse/log clarification. Exact fixed
+  completion artifact0e083a8a6b614050a2ea8905d50d68f2, capacity2/one actual call.
+- [x] **NO REGRESSION** — cargo test -p reasonbraid-node --test worker_delivery
+  bound_native_serial_early_final_with_unused_slots -- --ignored --nocapture
+  --test-threads=1 rc0/check-3, one selected/two actual capacities2/8 arms13.51s
+  after0.55s compile/no warnings. Actual one source consumed/final1/exit0, unused
+  slots1/7, original retained bindings/direct waits/full root/no terminal pass.
+  Both fault and positive paths retain exactly one authenticated TLSv1.3 POST/
+  digest/Dispatch+Completed per arm, actual guest/TLS cleanup, no result event.
+  cargo fmt --all/final --check rc0/check-2. Full logs/native receipts in
+  target/native_serial_transport_2026-10-29/. No native wait-loss claim inferred.
+- [x] **LOCKSTEP** — Close native transport4.2 only; lost-wait4.3 safe seam
+  recovery next, remaining cap/cut/input5/formatter6.1/full gates stay owned.
+  Book/canonical plan/LIVE_STATUS describe real transport versus labeled process
+  fault and limits; frontier/index/MEMORY align. Derive/build book, normal hooks/
+  commit, clear brief/clean before next. No SDK/default/tool/submodule/other-repo
+  changes or push. Cleanup due2026-10-29T16:53:22Z; operator opt-in remains later.

@@ -6711,6 +6711,38 @@ with explicit injected cleanup faults and real child consumption. Native consume
 transport failure6.3.4.2 and lost-wait6.3.4.3 remain separately owned, followed by
 remaining cap/cut/input and formatter/full/API/remote/operator gates.
 
+### Native consumed publication can fail after a known source
+
+A known successful source remains insufficient when its consumed frame cannot
+reach the original serial broker. The controller retains its stopped source and
+canonical Completed fact, stores the first native publication error, refuses
+repeats and transfers the original owner/error together. The serial index does
+not advance. A failed send cannot create a next source or final observation.
+
+R0972 qualifies this with the actual Node/serial broker/source/TLS chain and the
+fixed one-request completion image. A test-only observer waits for unchanged
+VM execution to return completed with actual direct wait, group cleanup, complete
+output, input revalidation and original deadline; it then writes bounded facts
+and deliberately exits broker97. Node still owns the exact unreaped broker and
+observes its zombie/parent identity before attempting publication. The actual
+pipe write returns EPIPE. Original source/error identity survives repeat and
+SourceConsumptionFailed transfer, no next event/hold/final appears, and original
+broker/TLS waits consume cleanup. One actual authenticated POST, Dispatch+
+Completed and full conservative outer charge remain; no outer result is inferred.
+
+```bash
+REASONBRAID_NATIVE_GUEST_ARTIFACTS=target/harness-gateway-probes/guest-composite/0e083a8a6b614050a2ea8905d50d68f2 \
+python3 -B scripts/project_env.py cargo test -p reasonbraid-node \
+  --test worker_delivery bound_native_serial_consumed_transport_failure \
+  -- --ignored --nocapture --test-threads=1
+```
+
+The shared actual early-final positive passes again at capacities2/8. This is
+supported local monitored/synthetic evidence with a labeled broker process-crash
+fault and real native transport failure. It supplies no native lost-wait or
+graceful broker cleanup qualification. Lost-wait6.3.4.3, remaining cap/cut/input
+and formatter/full/API/remote/operator gates retain their separate owners.
+
 ### Source-bound producer preparation data
 
 The fixed producer has a separate bounded `prepare_source_fixture` data

@@ -27,6 +27,8 @@ mod serial;
 mod serial_authority;
 #[path = "guest_native/serial_pending.rs"]
 mod serial_pending;
+#[path = "guest_native/serial_transport.rs"]
+mod serial_transport;
 #[path = "guest_native/serial_unknown.rs"]
 mod serial_unknown;
 
@@ -611,6 +613,12 @@ fn native_clock_arm(name: &str, mode: &str, delayed: bool, child: ClockChild) {
             quote(python.trim()),
             quote(&relative(&root, &wrapper.join("pending-facts.json"))),
         )
+    } else if mode == "serial-transport" {
+        format!(
+            "exec {} -I -B -S \"$task_root\"/scripts/tests/serial_transport_fault.py {} \"$@\"\n",
+            quote(python.trim()),
+            quote(&relative(&root, &wrapper.join("transport-facts.json"))),
+        )
     } else if mode.starts_with("execution-custody-") {
         format!(
             "exec {} -I -B -S \"$task_root\"/scripts/tests/guest_execution_input_observer.py {} \"$@\"\n",
@@ -717,6 +725,12 @@ fn native_clock_arm(name: &str, mode: &str, delayed: bool, child: ClockChild) {
         command.env(
             "REASONBRAID_NATIVE_PENDING_FACTS",
             relative(&root, &wrapper.join("pending-facts.json")),
+        );
+    }
+    if mode == "serial-transport" {
+        command.env(
+            "REASONBRAID_NATIVE_TRANSPORT_FACTS",
+            relative(&root, &wrapper.join("transport-facts.json")),
         );
     }
     if input_observer {

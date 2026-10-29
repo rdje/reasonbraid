@@ -6236,6 +6236,42 @@ wrong-order/custody and wire checks do not establish successful original serial
 publication, unknown/lost-wait native fault coverage or two admitted calls;
 post-feature native6 owns that qualification.
 
+### Serial broker turn and retained exchanges
+
+R0961 extends the same original `GuestBrokerTurn` with the exact
+`SerialGuestParent` and its actual startup routes. A caller cannot supply a
+replacement bridge or a copied execution permit. After consuming the original
+execution receipt once, the turn observes FIFO readiness under the original
+reader borrow before claiming the next slot. For example, a VM that uses one
+request from capacity2 can finish and join while slot2 remains unused.
+
+Each exchange is retained before publication. The turn writes its actual reply
+through the original FIFO writer, waits for the matching received
+`source_consumed` data and asks the actual parent to retire that exact delivered
+exchange. It then waits for the next request under the same reader, cancellation
+Event and original cutoff. All old exchanges, staged inputs, replies and delivery
+owners remain retained until the broker has joined and local cleanup can close
+them. Missing consumption data, unknown notice or error cannot advance a slot.
+
+Once all actual slots retire, at most16 extra bounded raw frames receive the
+fixed403 body `{"error":"source capacity exhausted"}`. This service stages no
+Call, publishes no proposal and starts no source; the denial still has to fit the
+original response bound. Join can stop idle readiness or this denial service.
+It cannot interrupt an admitted reply's final delivery guard. Cancellation wakes
+original routes while physical startup/control owners remain held by their
+outer cleanup scope.
+
+Eight focused resource controls cover two retirements, one/zero-request idle
+join, idle cancellation, capacity denial, missing consumption, unknown notice
+and absent execution grant. The existing VM denial control now inspects locked
+FIFO counters after broker join; a deterministic next-read borrow reproduces
+why reading them before the VM returns can deadlock the test. All original
+count/response checks and product cut guards remain.
+Their Node peer is controlled and their source
+children are actual isolated processes; they establish no original Node budget,
+VM/provider or outer result. Execution/private-observation/fixed-main composition
+and original Node selection remain5.5.3/5.6; native qualification remains6.
+
 ### Source-bound producer preparation data
 
 The fixed producer has a separate bounded `prepare_source_fixture` data

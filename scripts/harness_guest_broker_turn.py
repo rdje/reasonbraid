@@ -12,6 +12,7 @@ from harness_guest_broker_inputs import GuestBrokerInputs
 from harness_guest_exchange import GuestCallExchange
 from harness_guest_notice_parent import GuestNoticeParent
 from harness_guest_reply_pipe import GuestReplyReader
+from harness_serial_parent import SerialGuestParent
 import harness_private_store as store
 import harness_inference_broker as broker
 
@@ -19,6 +20,8 @@ import harness_inference_broker as broker
 MAX_REFUSAL_FRAMES = 16
 EXHAUSTED_BODY = b'{"error":"call budget exhausted"}'
 EXHAUSTED_RESPONSE = broker.response_frame(403, EXHAUSTED_BODY)
+CAPACITY_BODY = b'{"error":"source capacity exhausted"}'
+CAPACITY_RESPONSE = broker.response_frame(403, CAPACITY_BODY)
 
 
 class _RefusalsJoined(Exception):
@@ -46,23 +49,32 @@ class GuestBrokerTurn:
     """
     __slots__ = ('_lock', '_inputs', '_parent', '_bridge', '_thread', '_attempted',
                  '_closed', '_exchange', '_error', '_native_start_attempted',
-                 '_refusals_stop')
+                 '_refusals_stop', '_serial', '_exchanges')
 
-    def __init__(self, inputs, parent, *, source_bridge):
+    def __init__(self, inputs, parent, *, source_bridge=None):
         if hasattr(self, '_lock'):
             raise TypeError('guest broker turn cannot be reinitialized')
-        if (type(inputs) is not GuestBrokerInputs or type(parent) is not GuestNoticeParent
-                or type(source_bridge) is not socket.socket
-                or type(inputs._reply_reader) is not GuestReplyReader):
+        if type(inputs) is not GuestBrokerInputs or type(parent) not in (GuestNoticeParent, SerialGuestParent):
             raise store.Refused('original broker inputs, parent and reply/source route required')
-        parent._check_execution_inputs(inputs)
-        left, right = os.fstat(source_bridge.fileno()), os.fstat(parent.channel.fileno())
-        if os.path.samestat(left, right):
-            raise store.Refused('source and parent channels must differ')
+        serial = type(parent) is SerialGuestParent
+        if serial:
+            if source_bridge is not None or inputs._reply_reader is not None:
+                raise store.Refused('original serial startup routes required')
+            parent._check_inputs(inputs)
+        else:
+            if (inputs._serial_startup is not None or type(source_bridge) is not socket.socket
+                    or type(inputs._reply_reader) is not GuestReplyReader):
+                raise store.Refused('original one-call source/reply route required')
+            parent._check_execution_inputs(inputs)
+            left, right = os.fstat(source_bridge.fileno()), os.fstat(parent.channel.fileno())
+            if os.path.samestat(left, right):
+                raise store.Refused('source and parent channels must differ')
         object.__setattr__(self, '_lock', threading.RLock())
         object.__setattr__(self, '_inputs', inputs)
         object.__setattr__(self, '_parent', parent)
         object.__setattr__(self, '_bridge', source_bridge)
+        object.__setattr__(self, '_serial', serial)
+        object.__setattr__(self, '_exchanges', [])
         object.__setattr__(self, '_attempted', False)
         object.__setattr__(self, '_closed', False)
         object.__setattr__(self, '_exchange', None)
@@ -149,9 +161,11 @@ class GuestBrokerTurn:
 
     def _run(self):
         try:
+            if self._serial:
+                self._run_serial()
+                return
             exchange = GuestCallExchange(self._inputs, self._parent, source_bridge=self._bridge)
-            with self._lock:
-                object.__setattr__(self, '_exchange', exchange)
+            self._retain_exchange(exchange)
             exchange.receive_response()
             if exchange.reply is not None:
                 self._inputs._reader.write_response(exchange.reply)
@@ -164,8 +178,65 @@ class GuestBrokerTurn:
             except BaseException as cleanup:
                 self._record(cleanup)
 
+    def _retain_exchange(self, exchange):
+        with self._lock:
+            self._exchanges.append(exchange)
+            object.__setattr__(self, '_exchange', exchange)
+
+    def _wait_request(self):
+        """Observe readiness under an actual reader borrow, without consuming.
+
+        Idle join can stop before another slot/request is claimed. Once a
+        request becomes eligible, its original exchange/cut must finish or fail.
+        """
+        channel = self._inputs._reader
+        with channel._lock:
+            if channel._reader_thread is not None:
+                raise store.Refused('one original serial request wait required')
+            channel._reader_thread = threading.get_ident()
+            try:
+                with selectors.DefaultSelector() as selector:
+                    channel._guard()
+                    channel._check_source()
+                    selector.register(channel._fd, selectors.EVENT_READ)
+                    while True:
+                        with self._lock:
+                            if self._closed or self._refusals_stop.is_set():
+                                return False
+                        self._inputs.check_preparation()
+                        channel._guard()
+                        channel._check_source()
+                        ready = selector.select(min(.05, max(0, channel._deadline-time.monotonic())))
+                        with self._lock:
+                            if self._closed or self._refusals_stop.is_set():
+                                return False
+                        channel._guard()
+                        channel._check_source()
+                        if ready:
+                            return True
+            finally:
+                channel._reader_thread = None
+
+    def _run_serial(self):
+        while self._parent.next_sequence is not None:
+            if not self._wait_request():
+                return
+            exchange = GuestCallExchange(self._inputs, self._parent)
+            self._retain_exchange(exchange)  # before publication or source IO
+            exchange.receive_response()
+            if exchange.reply is None:
+                return  # notice/error never retires or starts another source
+            self._inputs._reader.write_response(exchange.reply)
+            while not self._parent.source_consumed_available.is_set():
+                self._inputs.check_preparation()
+                self._parent._live()
+                self._parent.source_consumed_available.wait(min(.05, max(
+                    0, self._parent.deadline-time.monotonic())))
+            self._parent.retire_success(exchange)
+        self._refuse_remaining()
+
     def _refuse_remaining(self):
-        # The single original Call is already consumed. Later bounded frames
+        # Original admitted calls have been delivered. Later bounded frames
         # receive only a fixed denial: no JSON validation, staging, publication,
         # source rights, Node hold, key access or provider execution is repeated.
         # join() can stop this service after the actual VM returns, including in
@@ -175,6 +246,11 @@ class GuestBrokerTurn:
         if (not call._response_delivered or call._inputs is not self._inputs
                 or threading.current_thread() is not self._thread):
             raise store.Refused('original delivered broker reply required')
+        if self._serial and (self._parent.next_sequence is not None
+                or not self._parent._retired or self._parent._retired[-1][0] is not self._exchange):
+            raise store.Refused('original serial capacity retirement required')
+        body = CAPACITY_BODY if self._serial else EXHAUSTED_BODY
+        response = CAPACITY_RESPONSE if self._serial else EXHAUSTED_RESPONSE
         cancellation = _RefusalCancellation(self)
 
         def check(*, writing=False):
@@ -202,22 +278,22 @@ class GuestBrokerTurn:
                     channel._writer_thread = threading.get_ident()
                     try:
                         check(writing=True)
-                        if len(EXHAUSTED_BODY) > self._inputs.offer.provider.maximum.response_bytes:
+                        if len(body) > self._inputs.offer.provider.maximum.response_bytes:
                             raise store.Refused('bounded fixed guest refusal required')
                         with selectors.DefaultSelector() as selector:
                             selector.register(channel._write_fd, selectors.EVENT_WRITE)
                             offset = 0
-                            while offset < len(EXHAUSTED_RESPONSE):
+                            while offset < len(response):
                                 check(writing=True)
                                 if not selector.select(min(0.05, max(
                                         0, channel._deadline-time.monotonic()))):
                                     continue
                                 check(writing=True)
                                 try:
-                                    size = os.write(channel._write_fd, EXHAUSTED_RESPONSE[offset:])
+                                    size = os.write(channel._write_fd, response[offset:])
                                 except (BlockingIOError, InterruptedError):
                                     continue
-                                if not 0 < size <= len(EXHAUSTED_RESPONSE)-offset:
+                                if not 0 < size <= len(response)-offset:
                                     raise store.Refused('fixed refusal write made no progress')
                                 offset += size
                                 check(writing=True)
@@ -234,14 +310,17 @@ class GuestBrokerTurn:
         failures = []
         # Darwin can reject SHUT_RDWR after SHUT_RD without stopping writes.
         # Drain directions independently, including an already-stopped side.
-        for direction in (socket.SHUT_WR, socket.SHUT_RD):
-            try:
-                self._bridge.shutdown(direction)
-            except OSError as error:
-                if error.errno not in (errno.ENOTCONN, errno.EBADF):
+        bridges = ([slot._bridge for slot in self._parent._startup._slots]
+                   if self._serial else [self._bridge])
+        for bridge in bridges:
+            for direction in (socket.SHUT_WR, socket.SHUT_RD):
+                try:
+                    bridge.shutdown(direction)
+                except OSError as error:
+                    if error.errno not in (errno.ENOTCONN, errno.EBADF):
+                        failures.append(error)
+                except BaseException as error:
                     failures.append(error)
-            except BaseException as error:
-                failures.append(error)
         try:
             self._inputs._reader.close()
         except BaseException as error:
@@ -293,9 +372,9 @@ class GuestBrokerTurn:
             failures.append(store.Refused('original broker join remains unconfirmed'))
             raise BaseExceptionGroup('guest broker cleanup deferred', failures) from None
         with self._lock:
-            if self._exchange is not None:
+            for exchange in self._exchanges:
                 try:
-                    self._exchange.close()
+                    exchange.close()
                 except BaseException as error:
                     failures.append(error)
                     self._record(error)
@@ -308,6 +387,11 @@ class GuestBrokerTurn:
     def exchange(self):
         with self._lock:
             return self._exchange
+
+    @property
+    def exchanges(self):
+        with self._lock:
+            return tuple(self._exchanges)
 
     @property
     def error(self):

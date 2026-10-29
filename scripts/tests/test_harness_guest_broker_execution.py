@@ -216,9 +216,17 @@ def _child(mode, write_fd):
                             except BlockingIOError:
                                 time.sleep(0.005)
                         assert refused == expected, 'post-call guest frame never received fixed refusal'
-                    assert inputs._reader.frames_read == 1+len(frames)
-                    assert inputs._reader.responses_written == 1+len(frames)
                     assert execution.turn.exchange.call._sequence == 1
+                    if mode == 'exhausted':
+                        # Exercise the next actual read borrow before returning.
+                        # Counter properties take that same lock; inspect them
+                        # only after run() has joined the original broker.
+                        for _ in range(200):
+                            if inputs._reader._reader_thread is not None:
+                                break
+                            threading.Event().wait(.005)
+                        else:
+                            raise AssertionError('next refusal read borrow never began')
                 if mode == 'exhausted-partial':
                     os.write(original_guest._fifos['inference.out'], b'RBINF1 6\nab')
                     assert partial_frame_read.wait(2), 'partial denial frame never consumed'
@@ -294,6 +302,10 @@ def _child(mode, write_fd):
             sys.settrace(saved_trace)
             assert join_finished.is_set()
             assert not execution.turn._thread.is_alive()
+            if mode in ('exhausted', 'exhausted-limit'):
+                expected_count = 3 if mode == 'exhausted' else 1+MAX_REFUSAL_FRAMES
+                assert inputs._reader.frames_read == expected_count
+                assert inputs._reader.responses_written == expected_count
             assert original_guest._closed and original_guest._qemu.closed
             assert not inputs._closed
             assert all(os.fstat(fd).st_ino > 0 for fd in outer_fds)

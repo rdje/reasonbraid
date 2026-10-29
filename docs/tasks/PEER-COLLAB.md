@@ -21334,13 +21334,14 @@ silently promoted.
                                         defer only denial-specific validation,
                                         never write an over-bound response.
                                     - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.5.2`
-                                      Status: `pending`
+                                      Status: `done`
                                       Goal: serial turn under original grant,
-                                        wait for request before claiming a slot,
-                                        deliver and retire actual exchanges only
-                                        after matching source data; retain old
-                                        owners, idle join and bounded capacity
-                                        refusals, pending/error stop custody.
+                                        request readiness before slot claim,
+                                        exact exchange retirement, retained old
+                                        owners, idle join and bounded refusals.
+                                      Verification: R0961 record below; eight
+                                        controlled resource cases pass/check-3.
+                                      Commit: REASONBRAID-REPAIR-0961.
                                     - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.5.3`
                                       Status: `pending`
                                       Goal: original serial execution/VM/root
@@ -26527,7 +26528,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.5.2` | `pending` | Serial turn loop/custody, exact retirement and idle join before execution/main composition3 |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.5.3` | `pending` | Compose original serial execution/VM and private final observation with fixed main/parent3 |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -32190,3 +32191,68 @@ silently promoted.
   normal per-leaf commit and clear untracked brief/clean before next. No default/
   SDK wire/capability change, push/submodule/other-repo write. Native6/full gates
   after features, formatter follow-up6.1 owned, cleanup due2026-10-29T16:53:22Z.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.5.2
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-0961 | Retain serial exchanges through exact retirement and idle join
+- Behavior: The original broker turn accepts the exact serial parent and its
+  actual startup routes, consumes its original execution receipt once and waits
+  for FIFO readiness before claiming another slot. Each exchange is retained
+  before publication, delivered through the original writer and retired only
+  after matching received source-consumed data. Keep all old owners until joined
+  local cleanup; idle join claims nothing. Exhausted capacity serves at most16
+  fixed bounded denials without another source or proposal.
+- Limits: Actual local inputs, FIFO, typed pool, parent and isolated source-child
+  controls; simulated Node peer, no actual Node grant/budget, VM/provider or outer
+  goal qualification. Execution/main3 and coherent Node5.6 remain, post-feature
+  native6/full gates deferred. No operator/default selection changes.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — Scoped turn/execution/main/parent/exchange/channel/
+  Session interfaces and serial startup/retirement controls read after clean
+  37d2cace. Existing turn accepted only one-call parent/socket/reply and retained
+  one exchange. Own R0961 before edits; reuse exact original turn/thread custody
+  rather than introduce a separate execution actor or copied permit.
+- [x] **ROOT CAUSE** — The next FIFO request may not exist after VM completion;
+  constructing a Call first would consume an unused source slot and block idle
+  join. Readiness must hold the original reader lock/thread borrow before close
+  can release its known FD. Actual retirement requires full guarded delivery and
+  matching actual reader data; old exchanges cannot be released on advancement.
+- [x] **FIX** — Select serial only by exact actual parent/root association, with
+  no caller bridge. Retain every exchange before publication; deliver then wait
+  under original Event/deadline and retire exact owners. Readiness selector holds
+  original reader borrow; join stops only idle/post-capacity service. Cancellation
+  shuts original slot bridges without physically releasing startup/control owners;
+  close releases exchanges only after confirmed join. Legacy route retained.
+- [x] **ADDRESSED** — python3 -B scripts/project_env.py python3 -B -m unittest
+  discover -s scripts/tests -p test_harness_serial_turn.py rc=0/check-3, eight
+  isolated cases6.294s. Actual two controlled source children consumed, two exact
+  exchanges retired, old Call/staged/reply leases held; one-call and zero-call
+  idle join keep unused slots unclaimed, same original reader/Event/cut retained.
+  Check-1 exposed a fixture race: full FIFO bytes preceded guarded delivery owner;
+  wait for that actual owner before missing-consumed stop, no forged flags.
+- [x] **NO REGRESSION** — Normal commit-1 refused: actual legacy execution
+  exhausted control timed out10s, retained failure-fb33fa71. First diagnostic
+  passed, confirming scheduling dependence; deterministic diagnostic-2 waits for
+  actual next-reader borrow before the assertion. Native stacks show main in
+  frames_read acquiring channel lock, broker holding it in next refusal read;
+  frames3/responses3. Own legacy control defect within this required check fix.
+  Move assertions after actual execution join, keep all counts/byte checks and
+  deliberately observe next read borrow before producer returns. Focused
+  unittest discover -s scripts/tests -p test_harness_guest_broker_execution.py
+  -k further_actual_fifo_frames rc=0/legacy-exhausted-after-1, one test0.931s;
+  no product cut/guard change. Diagnostic interrupt cleans exact owned child;
+  its nonzero120 is diagnostic failure, never a qualification pass.
+  Same focused serial check passes idle-reader cancellation/borrow,
+  capacity denial with exactly two sources/three reads/writes, missing-consumed
+  retaining first owner and refusing slot2, unknown notice/no source/retirement,
+  and absent grant/no native thread or Call. No copy/reinit/restart. Check-2 and
+  capacity diagnostic proved original cut expired because test queried the locked
+  frame counter before join; join before inspecting counters fixes the fixture,
+  preserving original deadline/guards. Full receipts/logs under
+  target/serial_turn_2026-10-29/. Normal affected Python banks run fresh on commit.
+- [x] **LOCKSTEP** — Close turn5.5.2 only; next execution/VM/private observation/
+  fixed-main5.5.3, then coherent Node5.6 and native6. Book explains loop, custody,
+  capacity-denial and check scope. MEMORY/index/frontier agree; derive/build book,
+  normal commit and clear brief/clean before next. No push/submodule/other-repo
+  write. Formatter6.1 remains owned; cleanup due2026-10-29T16:53:22Z.

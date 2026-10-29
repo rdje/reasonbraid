@@ -4764,6 +4764,32 @@ The original source-ready/provider-grant proof is described next at `.4.4.5.6.1.
 No known outer outcome, hostile-tree/hard guarantee or adapter opt-in follows.
 Evidence: `docs/tasks/PEER-COLLAB.md`, R0916.
 
+R0987 qualifies the same fresh execution boundary through actual serial startup
+and the original serial controller. Its live arm publishes one original grant
+and the public QEMU wrapper records actual workload entry; the original VM is
+observed and consumed. After Ready, local scope closure or epoch revocation
+instead returns the exact original authority error, keeps the attempt claimed
+and grant unpublished, and permits no late VM marker or provider/gateway
+connection after exact guest wait. Original scope/binding/holds and full parent
+charge remain, with no source Call, outer terminal or refund.
+
+```bash
+REASONBRAID_NATIVE_GUEST_ARTIFACTS=target/harness-gateway-probes/guest-composite/0eeedbe5c2c843dba6dc37ad4e621eae \
+python3 -B scripts/project_env.py cargo test -p reasonbraid-node \
+  --test worker_delivery bound_native_serial_execution_authority \
+  -- --ignored --nocapture --test-threads=1
+```
+
+The original one-call three-arm authority collection passes again. This is
+selected local journal/epoch evidence, not actual central/PG authority delivery.
+The certificate remains synthetic and no provider grant/TLS request is made.
+R0987 also replays existing raw compatibility: nine actual raw-main preparation/
+rights/EOF cases and six original public Node bytes/rights/exec/peer-exit cases.
+Their exact original owners and full holds remain; native NotConnected57 stays
+visible before explicit original cleanup. These fresh results do not turn raw
+CLI data into managed origin or an outer outcome. Earlier source/legacy controls
+retain their individual scopes. R0987's task record links the actual receipts.
+
 ### Fresh provider authority after original source readiness
 
 The provider boundary now has its own selected original native control. The VM
@@ -5522,28 +5548,27 @@ or outer-result obligation. The table uses task suffixes under
 | --- | --- | --- |
 | Original startup and queued grants keep their cuts | Actual source/provider clock R0898, guest/VM clock R0909 and managed legacy fixture clock R0927; positive and late controls, original root retained | Focused pass on selected macOS profile; other hosts/full verification remain separate |
 | Source-family exec, startup rights, active control and reply | Actual inheritance refusals/valid source exchange plus local malformed/full-table ownership controls, R0900–R0907 | Managed legacy routing/clock R0927 and selected managed faults R0928 pass; R0936 closes retained raw/native6.4 and legacy6 in the supported scope; other-host/full gates remain |
-| Original public raw Node and shared Python receivers/mains | R0934/R0936 original FD/prepare/Ready byte/rights/exec/peer-exit collection; R0935 current four Python consumers and exact bytes/cuts/pending ownership; R0936 all three actual old raw mains, preparation/EOF/active-rights | Selected supported-profile native qualification complete; outer known/unknown proof and broader verification remain before opt-in |
-| Original successful VM/Call/source/TLS and completion after source exit | R0897/R0905 exchange, R0908 exited-source collection; R0937 native direct/late-known host TLS-POST fixture goal; R0938 unknown-inner refuses settlement; R0939 actual original pipe binding/body/EOF/teardown | Selected original execution/reply and outer fixture proof complete; successful serial integration and broader gates remain. Fixture proof does not validate generic agent goals or use console/lifecycle data as outcome authority |
+| Original public raw Node and shared Python receivers/mains | R0934/R0936 original FD/prepare/Ready byte/rights/exec/peer-exit collection; R0935 current four Python consumers and exact bytes/cuts/pending ownership; R0936 all three actual old raw mains, preparation/EOF/active-rights | Current selected raw compatibility replayed R0987; original outer fixture proof R0937/R0938 is separate from raw lifecycle data, and broader gates remain |
+| Original successful VM/Call/source/TLS and completion after source exit | R0897/R0905 exchange, R0908 exited-source collection; R0937 native direct/late-known host TLS-POST fixture goal; R0938 unknown-inner refuses settlement; R0939 actual original pipe binding/body/EOF/teardown | Selected original execution/reply and outer fixture proof complete; actual serial source success and fault qualification also pass through R0987, while broader gates remain. Fixture proof does not validate generic agent goals or use console/lifecycle data as outcome authority |
 | Pre-grant stop and early VM cancellation | R0896 original pre-grant EOF; source-clock cancellation records Unused; R0909 cancels an actual early VM and observes it gone | Distinct from actual outstanding-POST cancellation below |
-| Coupled active VM/source cancellation after actual POST | R0911 original held-POST cancellation; R0915 extends original pending/interrupted cleanup with the same source wait/release and unknown/full-root behavior | Focused supported-profile proof; fresh-authority/source/cap work remains `.4.4.5.6.1–.3` |
+| Coupled active VM/source cancellation after actual POST | R0911 original held-POST cancellation; R0915 extends original pending/interrupted cleanup with the same source wait/release and unknown/full-root behavior | Focused supported-profile proof; R0916–R0924 close adjacent authority/input/cap seams, while broader gates remain |
 | Pending cleanup, interruption and group/wait uncertainty | R0912–R0914 preserve original cleanup causes; R0915 actual original QEMU/source with injected refusal/interruption, held descriptor pins and real cleanup before release | R0915 faults are injected; unsupported hostile-tree guarantees still refuse; broader qualification remains `.3.3.4` and later gates |
 | Fresh authority, protected input and configured request ceilings | R0916/R0917 fresh grants; R0918/R0919 work/preparation; R0920 queued provider input refusal; R0921 runtime-profile repair/queued guest refusal; R0922/R0923 caps/model/endpoint; R0924 actual one-call exhaustion, calibrated positives/full root | Scoped source-family native5 complete; actual central/PG and broader verification remain separate |
-| Original successful serial VM/Call/source/TLS and later tool refusal | R0964 actual capacity2/two admitted sources, known facts/consumed3/final2 and capacity4 typed-tool refusal, exact POST digests/cleanup/full outer charge | Selected local supported profile and synthetic TLS only; R0967 early final below also passes, remaining serial faults6.3 and later gates remain before opt-in |
-| Original serial early final with unused slots | R0967 actual fixed completion image, capacities2/8 with one known source/consumed3/final1, exact Node/VM/TLS cleanup and full unresolved outer charge | Maximum pool allocation with one source only; remaining serial faults6.3, formatter6.1/full gates and operator enablement remain |
+| Original successful serial VM/Call/source/TLS and later tool refusal | R0964 actual capacity2/two admitted sources, known facts/consumed3/final2 and capacity4 typed-tool refusal, exact POST digests/cleanup/full outer charge | Selected local supported profile and synthetic TLS only; R0967 early final and R0968–R0987 fault/authority/input/capacity/compatibility controls pass; formatter6.1 and later gates remain |
+| Original serial early final with unused slots | R0967 actual fixed completion image, capacities2/8 with one known source/consumed3/final1, exact Node/VM/TLS cleanup and full unresolved outer charge | Maximum pool allocation with one source only; serial fault lane6.3 passes through R0987, while formatter6.1/full gates and operator enablement remain |
 | Actual central/PG, killed-process/restart, broad caps, relocation and rollback | Scoped fixture/stub and journal-reopen evidence; monitored direct-process capability/refusal contracts | Later batch `.3.3.4.6–.10`, first-failure review `.3.3.4.3`, full local/API `.3.38.3` and remote `.3.38.4`; no broad pass is implied |
 
 Serial-slot advancement, Python execution and original Node execution/event
-reception now have focused component checks. Feature integration5 is implemented;
-selected native serial qualification6 follows before operator enablement. The design and implemented
-components and selected actual two-call native control are described below.
-Selected actual early-final qualification now passes; remaining fault checks
-stay open. A notice label alone
-may not advance a successful slot. Native outer proof is scoped to the trusted host fixture goal; source,
+reception are implemented. Selected native success/early-final and fault lane6.3
+now pass through R0987, including fresh root/later-call gates, uncertain cleanup,
+protected inputs, real cuts and full-capacity denial. Formatter6.1 and full/API/
+remote/operator gates remain. A notice label alone may not advance a successful
+slot. Native outer proof is scoped to the trusted host fixture goal; source,
 managed or raw lifecycle data does not choose an outer outcome or qualify other hosts.
 
 The legacy repair `.4.4.6` is complete within the selected supported scope;
-selected original outer fixture proof now passes too. Successful serial-call
-native qualification and later gates still precede trusted adapter opt-in. The existing broad parent
+selected original outer fixture proof now passes too. Remaining formatter/full/
+API/remote qualification still precedes trusted adapter opt-in. The existing broad parent
 `.3.3.4` now has explicit child owners for central/PG, real restart/replay,
 resource/profile refusal, relocated full writer and preserved rollback/custody.
 Those stay in the feature-complete verification batch instead of becoming a
@@ -5560,10 +5585,14 @@ positive, an owned HTTP stub, or a journal reopen. Evidence and sequencing:
 
 ### Planned successful serial calls
 
-The current source bridge and reply pipe are consumed once. The source ends its
+R0940's design below is implemented as an unselected internal serial family;
+selected native success and fault controls pass through R0987. It does not
+activate operator routes or mixed-provider swarm lifecycle management.
+
+On the existing one-call route, each source bridge and reply pipe is consumed once. The source ends its
 input direction, and the reply reader requires EOF after the body. Clearing a
-parent slot cannot recreate those resources. The current selected turn still
-serves fixed denials after its first reply.
+parent slot cannot recreate those resources. That one-call turn serves
+fixed denials after its first reply.
 
 R0940 selects an internal design for a separate serial broker family: the
 original Node creates a bounded pool of fresh per-call bridges and reply pipes
@@ -5572,10 +5601,11 @@ quiescent startup, before threads or runtime execution. Active code never import
 new FDs. Each source uses fresh original ends and retains its existing one-shot
 adoption, protected input binding and strict reply EOF.
 
-The planned capacity is `min(original root call maximum, 8)`, or8 when that
+The internal serial capacity is `min(original root call maximum, 8)`, or8 when that
 dimension is absent. A zero-capacity serial configuration refuses before startup.
-Eight is an implementation bound requiring later qualification, not a measured
-OS guarantee or current advertised capability. For example, a root maximum2
+Eight bounds allocation. Native early-final capacity8 qualifies one source
+with seven unused slots, not eight completed calls or an OS maximum. Operator
+routes remain unselected. For example, a root maximum2
 gives two separate pairs; using slot1 never resets or replaces it for slot2.
 Larger budget maxima do not promise more than the route's capacity, and capacity
 exhaustion grants no more work or time.
@@ -5591,8 +5621,8 @@ input or pending cleanup cancels conservatively and never retries a source.
 Original serial execution is **implemented with focused checks and unselected
 for operators**. The component foundations, Python execution and original Node
 composition are described below. Selected actual two-call native success and
-later tool refusal and early final now pass; remaining fault qualification stays
-open. Existing protocol1/2/raw and
+later tool refusal, early final and fault/compatibility lane6.3 pass through
+R0987; formatter6.1 and broader gates remain. Existing protocol1/2/raw and
 qualified one-call routes remain unchanged; public SDK1/node7/terminal8 data do
 not change. Original pool/slot custody, fixed bootstrap/typed owners, parent
 state, atomic integration and eventual native qualification have separate owned
@@ -6191,7 +6221,8 @@ The child is reaped and the original turn returns without call facts, events
 or added root debit; the reservation itself creates a held call. This qualifies creation and refusal, with actual held descriptor flag
 checks. Positive protected readiness, source export/adoption and original
 producer handoff are separately exercised by the native original exchange above;
-remaining native faults and outer proof are still open. Details:
+selected source/legacy fault and original trusted-host outer fixture proof
+subsequently pass in R0936–R0938; broader verification remains owned. Details:
 `docs/decisions/2026-10-27_original-node-source-bridge-and-launch-family.md`.
 
 ### Original producer input retains the pending call
@@ -6361,8 +6392,8 @@ original uncertainty instead of retrying. The selected actual Node control passe
 wrong-order/repeated steps before reserve and after refusal, same error/hold,
 no readiness or extra work, and both guest children reaped. Successful original
 source setup/readiness is separately exercised by the native broker-call/source
-exchange above; other native fault branches remain open.
-Details:
+exchange above; later selected source/serial fault controls pass in their
+recorded scopes through R0987, while broader native gates remain. Details:
 `docs/decisions/2026-10-27_retained-original-source-setup-and-readiness.md`.
 
 ### Retain the producer across fresh Dispatch
@@ -6390,8 +6421,9 @@ above reproduced and repaired the entry-origin gap: Node now waits for the fixed
 source-clock-started preface before deriving remaining milliseconds. The earlier
 helper controls establish no provider-boundary claim. The original native
 positive and source-clock cancellation/late arms above supply their own evidence.
-Completion/finish/source facts are implemented below; remaining faults, guest/VM
-clock origins and outer proof stay separately owned. Details:
+Completion/finish/source facts are implemented below. Selected guest/VM clock,
+source/legacy fault and trusted-host outer fixture proofs pass at their recorded
+scopes above; broader gates remain separately owned. Details:
 `docs/decisions/2026-10-27_contained-grant-clock-and-retained-dispatch.md`.
 
 ### Collect original completion and finish the retained producer
@@ -6709,8 +6741,9 @@ validation exception. A separate observer retained the exact underlying reason
 without request contents. This is an expected contract refusal, not an early-final
 pass or a reason to loosen tool validation. R0965/R0966 then provide the protected
 completion fixture and R0967 qualifies actual early final, described below. Other
-serial faults/fresh-authority/cap/cut/uncertain-cleanup qualification remains6.3;
-formatter follow-up6.1 and full/API/remote/operator gates remain separate.
+serial faults/fresh-authority/cap/cut/uncertain-cleanup qualification passes in
+its recorded scopes through R0987; formatter follow-up6.1 and full/API/remote/
+operator gates remain separate.
 
 ```bash
 REASONBRAID_NATIVE_GUEST_ARTIFACTS=target/harness-gateway-probes/guest-composite/0eeedbe5c2c843dba6dc37ad4e621eae \
@@ -6794,9 +6827,8 @@ unchanged and qualified.
 This qualifies fixed artifact production, not physical VM behavior, provider
 execution, agent outcome or launch authority. No VM/provider ran in R0966;
 primitive image/launch flags stay false. R0967 subsequently exercises actual
-original Node/VM/TLS early final below; remaining serial faults/fresh gates6.3,
-formatter6.1 and later full/
-API/remote/operator gates remain. R0966's task record owns the exact commands
+original Node/VM/TLS early final below; serial fault/fresh-gate lane6.3 now
+passes through R0987. Formatter6.1 and later full/API/remote/operator gates remain. R0966's task record owns the exact commands
 and evidence; all new outputs stay on the repository volume and untracked.
 
 ### Actual original native early final with unused slots

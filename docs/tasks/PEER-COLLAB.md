@@ -21416,7 +21416,7 @@ silently promoted.
                                       native check-2 passes both actual arms.
                                     Commit: REASONBRAID-REPAIR-0964.
                                   - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3`
-                                    Status: `active`
+                                    Status: `done`
                                     Goal: complete post-feature serial native
                                       fault/cap/cut/fresh-gate qualification:
                                       refusal, unknown/prior-error/lost-wait,
@@ -21628,7 +21628,7 @@ silently promoted.
                                             gone, no native wait retry or signal.
 
                                     - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5`
-                                      Status: `active`
+                                      Status: `done`
                                       Goal: complete scoped serial cap/cut/
                                         protected-input/old-route qualification,
                                         actual original bounds/fresh gates and
@@ -21893,7 +21893,7 @@ silently promoted.
                                           source/POST. Original one-call bank
                                           remains directly affected regression.
                                       - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.6`
-                                        Status: `active`
+                                        Status: `done`
                                         Goal: old-route compatibility/scoped
                                           native evidence closure, reuse or
                                           focused controls where directly
@@ -21977,7 +21977,7 @@ silently promoted.
                                           diagnostic report. No unexpected failure
                                           becomes pass or automatic retry.
                                       - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.6.2`
-                                        Status: `pending`
+                                        Status: `done`
                                         Goal: scoped native compatibility closure
                                           after calibration1; verify actual
                                           serial fresh root execution authority
@@ -21988,6 +21988,18 @@ silently promoted.
                                           Reuse unchanged shared evidence within
                                           scope; do not expand full CI/matrix
                                           ahead of separate full/API/remote gates.
+                                        Activation: R0987 after cleana4a93ba8;
+                                          read full actual execution_case route/
+                                          Ready/local journal+epoch/grant errors/
+                                          VM marker/wait/held-root checks and
+                                          book authority section. Three exact
+                                          serial labels reuse original helper;
+                                          old three-arm bank direct regression.
+                                          Reconcile R0936 raw baseline036a399b
+                                          and R0971 repaired shared exchange,
+                                          current original native receipts with
+                                          actual changed paths. No blanket
+                                          fresh legacy/raw/full qualification.
                                   - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.4`
                                     Status: `done`
                                     Goal: qualify actual fewer-than-capacity
@@ -27214,7 +27226,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.6.2` | `pending` | Actual serial fresh root authority and scoped compatibility closure after repaired readiness diagnostics; formatter6.1/full gates later |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.1` | `pending` | Post-feature pinned rustfmt counterexample/final-check recheck; selected serial native fault/compatibility lane6.3 done, full/API/remote/operator remain |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -34468,3 +34480,60 @@ silently promoted.
   LIVE_STATUS/MEMORY/index/frontier align; derive/build book, normal hooks/commit,
   clear brief/clean before next. No product/default/SDK/tool/submodule/other-repo
   edit or push. Cleanup due2026-10-29T16:53:22Z.
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.6.2
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-0987 | Qualify serial fresh root authority and scoped native compatibility
+- Behavior: Actual serial Ready still requires one fresh original execution
+  grant. Live authority starts actual QEMU; local scope closure or epoch
+  revocation after Ready returns exact original cause, claims attempt without
+  grant publication and permits no late VM/provider/gateway contact after exact
+  guest wait. Original scope/binding/holds/full parent/no terminal remain. Fresh
+  original authority and raw-main/public-Node compatibility collections pass.
+- Limits: Selected local macOS/arm64 monitored/synthetic evidence, not actual
+  central/PG revocation delivery, real provider grant/TLS, generic outer goal,
+  other-host/full/API/remote/operator or hard/tree qualification. Raw CLI data
+  is not managed origin. Labeled wait/preparation faults retain their scope;
+  formatter native6.1 remains before overall native6 closure. Historical first
+  Ready timeout exact internal timeline stays unknown; future diagnostics fixed.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — Own R0987 after cleana4a93ba8 before edits. Read
+  full execution_case routes/Ready/owned journal+epoch/grant errors/VM marker/
+  wait/hold checks, actual grant_execution original admission/serial frame and
+  book. Recover R0936 raw baseline036a399b/R0971 shared exchange repair. Book
+  current table still said completed source/cap and serial faults were pending;
+  reproduce by reading Remaining original native qualification and serial intro.
+- [x] **ROOT CAUSE** — Serial readiness/resource allocation cannot renew local
+  execution authority. Existing actual helper accepts an explicit original
+  route; wrapper VM observation previously selected only original authority
+  labels. Reuse the actual serial launcher and grant boundary, with exact local
+  journal/epoch errors distinguishing refusal from timeout. Current book rows
+  retained earlier-stage pending clauses after subsequent qualification.
+- [x] **FIX** — Add three exact serial authority labels selecting existing actual
+  execution_case(Serial) and original public QEMU marker. No product/grant/frame/
+  deadline policy changed. Reconcile current book qualification rows/serial
+  design intro and bounded pool scope; consolidate LIVE_STATUS current snapshot.
+- [x] **ADDRESSED** — cargo test -p reasonbraid-node --test worker_delivery
+  bound_native_serial_execution_authority -- --ignored --nocapture --test-threads=1
+  rc0/check-1, three isolated arms11.18s after32.19s compile/no warnings on
+  default artifact0eeedbe5c2c843dba6dc37ad4e621eae. Live3.93s observes actual
+  VM/one persistent entry/direct cleanup; closed3.42/revoked3.60 retain exact
+  HostBudgetError, attempt claimed/unpublished grant, no late marker/VM/contacts,
+  same scope/attempt/binding/full hold/root and empty terminal/event queues.
+- [x] **NO REGRESSION** — check-2 actual native cargo collections all0/no warnings:
+  original execution authority three arms10.40s after0.84s; raw mains nine actual
+  fixture/guest/broker preparation-rights/Ready/EOF/active-rights cases12.41s
+  after0.90s; public raw Node six bytes/rights/live/half/closed peer cases2.12s
+  after0.51s. Native imports/ordinary exec survivors/retained0, exact original
+  cleanup/full root/no outcome or refund; native NotConnected57 remains visible.
+  Existing six raw main/reader/control/probe paths verified to exist and unchanged
+  from036a399b (reuse-1 diff0), but current compiled Node is actually replayed.
+  Earlier source/legacy proofs keep individual scopes, not relabeled as fresh.
+  cargo fmt --all/final --check0/check-1. Actual logs/receipts:
+  target/native_serial_execution_authority_2026-10-29/.
+- [x] **LOCKSTEP** — Close compatibility6.2/parent6, remaining caps/cuts5 and
+  serial fault parent6.3 only. Overall native6 stays active for formatter6.1,
+  then later full/API/remote/operator owners. Book/table/canonical/LIVE_STATUS
+  correct current scope and stale pending clauses; MEMORY/index/frontier align.
+  Derive/build book, normal hooks/commit and brief0/clean before next. No default/
+  SDK/toolchain/submodule/other-repo edit or push. Cleanup due2026-10-29T16:53:22Z.

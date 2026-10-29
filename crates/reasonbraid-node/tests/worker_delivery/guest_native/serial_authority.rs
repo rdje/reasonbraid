@@ -2,6 +2,36 @@
 use super::*;
 use reasonbraid_node::{GuestProducerReserveError, GuestSerialEvent, HostBudgetError};
 
+#[tokio::test]
+#[ignore = "actual serial Ready/fresh root execution authority and VM marker; qualified default artifacts/native runtime required"]
+async fn bound_native_serial_execution_authority() {
+    let modes = [
+        "serial-execution-authority-positive",
+        "serial-execution-authority-closed",
+        "serial-execution-authority-revoked",
+    ];
+    match std::env::var("REASONBRAID_SOURCE_CLOCK_CHILD") {
+        Ok(mode) if modes.contains(&mode.as_str()) => {
+            super::authority::execution_case(
+                mode.strip_prefix("serial-").unwrap(),
+                GuestBrokerRoute::Serial,
+            )
+            .await;
+        }
+        Err(_) => {
+            for mode in modes {
+                native_clock_arm(
+                    "serial_authority::bound_native_serial_execution_authority",
+                    mode,
+                    false,
+                    ClockChild::Serial,
+                );
+            }
+        }
+        Ok(_) => panic!("fixed serial execution authority arm required"),
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Boundary {
     Reservation,

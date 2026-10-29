@@ -769,6 +769,12 @@ fn native_clock_arm(name: &str, mode: &str, delayed: bool, child: ClockChild) {
     std::fs::write(&interpreter, script).unwrap();
     std::fs::set_permissions(&interpreter, std::fs::Permissions::from_mode(0o700)).unwrap();
     let execution_authority = mode.starts_with("execution-authority-")
+        || matches!(
+            mode,
+            "serial-execution-authority-positive"
+                | "serial-execution-authority-closed"
+                | "serial-execution-authority-revoked"
+        )
         || observe_execution_inputs
         || mode.starts_with("serial-frame-")
         || mode.starts_with("serial-ready-")

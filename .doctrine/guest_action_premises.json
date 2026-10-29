@@ -22,7 +22,7 @@
   ],
   "sources": {
     "Cargo.lock": {
-      "sha256": "db3483116bb2d37ab200f0972653df4fb9d68bd0c47c05eae84d2c1541a76f68"
+      "sha256": "35461287452a2befd3a93789e783cccb2618ab41b2edf88adf72cb8491e70269"
     },
     "Cargo.toml": {
       "sha256": "ba4fb11fa331c7f3d8d787b8e4693900deb12e7e2f69e606431c2562bec0d870"
@@ -40,7 +40,7 @@
       "sha256": "1c7ef4c08da669fed41c1606a9884fe84c5c4b457ddb04281772433b535b262b"
     },
     "crates/reasonbraid-node/Cargo.toml": {
-      "sha256": "dad306ca52832078c14e389da07fe72b8bbb2b446fdf9062a3431b4b01795dfe"
+      "sha256": "6cc3c3a3374d1fc053870d5c25115de5d1bd4fa9a3688d53ca3d4ad00e77f158"
     },
     "crates/reasonbraid-node/build.rs": {
       "sha256": "f23047c70f3a2821edbb7ed2b3c0e563a5dd4ced3c8fd2e64dd47eab5bb343e8"
@@ -475,7 +475,7 @@
       "sha256": "028fe767d60888336cdbaa93c58b842f7658a2bb0ffda8864138bd024c23aa84"
     },
     "crates/reasonbraid-node/tests/worker_delivery/guest_native.rs": {
-      "sha256": "d7f19ae92b9074c4d5b041ef2a21df9f75c2acff017bb5a799dc7fe1cb3feddd"
+      "sha256": "faee70dd7a3ae838b452e021ccdd2b00f4bfb00b0ca89ddc0f289627c63b17e5"
     },
     "crates/reasonbraid-node/tests/worker_delivery/guest_native/action_failure.rs": {
       "sha256": "fcb7f21f2ba99c55c81ed9d2f15e00149b060cebde919126388117daf8d5bd96"
@@ -558,6 +558,9 @@
     "crates/reasonbraid-node/tests/worker_delivery/guest_native/task.rs": {
       "sha256": "f0c63635d0b5a5425340bf9cd749498e0d85983ad27bcf776dfa0693e914c00c"
     },
+    "crates/reasonbraid-node/tests/worker_delivery/guest_native/task_input.rs": {
+      "sha256": "e8ec2c83e7e71441c740961504dbde4d1c38c59f3c084c1d815cec0bcb126be6"
+    },
     "crates/reasonbraid-node/tests/worker_delivery/host_admission.rs": {
       "sha256": "c767b0cb5c79d0b29268cebee26045ceb37939ce2d41285a794bcb7a0b6ebbcc"
     },
@@ -598,7 +601,7 @@
       "sha256": "e07f18d12130027068d5e8f170f1b602199d6bf85b3463984d653f502df7e663"
     },
     "crates/reasonbraid-node/tests/worker_delivery/task_binding.rs": {
-      "sha256": "e95a1a4e90530e44c12887c4ce62a8f966a713ab3e991364928cabd6980878e3"
+      "sha256": "850fa8c8c6dbd67b2460ad74215adea8bda8514cc0d49dc96a48b958392a00a6"
     },
     "crates/reasonbraid-node/tests/worker_delivery/task_control.rs": {
       "sha256": "ac0be1b5d5d3c85a831f014af215d948e2b5b6f5ac9ff602779a97946c5fa12d"

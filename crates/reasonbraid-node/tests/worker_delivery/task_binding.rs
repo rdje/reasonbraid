@@ -33,9 +33,58 @@ pub(super) async fn prepared_with_lifetime(
     reasonbraid_core::WorkItem,
     String,
 ) {
+    let limits = HostBudgetLimits::new(
+        BudgetDimensions {
+            calls: Some(2),
+            input_tokens: Some(20),
+            output_tokens: Some(20),
+            wall_clock_seconds: Some(30),
+        },
+        64,
+        64,
+    )
+    .unwrap();
+    prepared_with_spec(
+        stub,
+        tag,
+        padded,
+        lifetime,
+        TaskSpec {
+            parent: host_calls::parent(),
+            limits,
+            objective: "keep this literal task; $(untrusted)".into(),
+        },
+    )
+    .await
+}
+
+pub(super) struct TaskSpec {
+    pub parent: BudgetDimensions,
+    pub limits: HostBudgetLimits,
+    pub objective: String,
+}
+
+pub(super) async fn prepared_with_spec(
+    stub: &StubControlPlane,
+    tag: &str,
+    padded: Option<usize>,
+    lifetime: chrono::Duration,
+    spec: TaskSpec,
+) -> (
+    Fixture,
+    Node,
+    Arc<LocalBudget>,
+    PreparedHostTurn,
+    reasonbraid_core::WorkItem,
+    String,
+) {
+    let TaskSpec {
+        parent,
+        limits,
+        objective,
+    } = spec;
     let (fixture, node) = node_at(stub, tag).await;
     node.reconcile().await.unwrap();
-    let parent = host_calls::parent();
     let command =
         seed_with_reservation(node.journal(), tag, serde_json::to_value(parent).unwrap()).await;
     let db = sqlx::SqlitePool::connect_with(
@@ -52,7 +101,7 @@ pub(super) async fn prepared_with_lifetime(
     // Complete the existing public wire work before its original admission.
     value["agent_role"] = json!("role-one");
     value["subject"] = json!("original bounded task 雪");
-    value["objective"] = json!("keep this literal task; $(untrusted)");
+    value["objective"] = json!(objective);
     value["reservation_reason"] = Value::Null;
     value["allow_possible_duplicate"] = json!(false);
     let work = serde_json::from_value(value.clone()).unwrap();
@@ -80,17 +129,6 @@ pub(super) async fn prepared_with_lifetime(
         .await
         .unwrap();
     let local = Arc::new(LocalBudget::new(parent));
-    let limits = HostBudgetLimits::new(
-        BudgetDimensions {
-            calls: Some(2),
-            input_tokens: Some(20),
-            output_tokens: Some(20),
-            wall_clock_seconds: Some(30),
-        },
-        64,
-        64,
-    )
-    .unwrap();
     let owner = node
         .prepare_host_turn("patt_task_binding", limits, now + lifetime, local.clone())
         .await

@@ -10,8 +10,9 @@ Owner: PEER-COLLAB.4.3.3.1; REASONBRAID-REPAIR-1014.
 Status: Original task data/preparation/start/control and protected input/session
 foundations are implemented. R1026 binds original task evidence to actual
 producer admission; R1027 adds fixed Rust task source selection and once-only
-original startup send with strict task readiness. Final task native/refusal/
-cancel qualification, driver/host proof and SDK/CLI opt-in remain pending; no
+original startup send with strict task readiness. R1029 selected actual original
+Node/VM/source/TLS input positives pass. Focused task refusal/cancel qualification,
+driver/host proof and SDK/CLI opt-in remain pending; no
 runnable operator task profile or new provider execution qualification.
 
 ## Existing contract
@@ -218,6 +219,20 @@ Six actual startup/preparation cases and existing generic controls pass without
 an execution grant, VM or provider. Preserve original errors alongside cleanup
 causes; shared flow consumes its control reader before closing control, while
 outer startup retains slot imports until exclusive finish.
+
+## Original Node/VM/provider input qualification
+
+R1029 compares239/299/32768-byte original canonical tasks across actual Node
+startup, the same selected task image and VM, original source pump and synthetic
+TLS provider. Original file, guest size/hash and final user input agree; actual
+source request bytes match the independently observed provider body hash. The
+pinned CLI's preceding environment message is separate from final task input.
+Each case consumes original source/VM/child/TLS cleanup and retains the full
+outer parent charge with no task terminal or settlement. These are selected
+prompt-delivery controls, not semantic answer proof, general injection resistance
+or live-provider qualification. Focused task refusal/cancel4.4.2 follows before
+driver/proof5 and SDK/CLI6. Exact evidence and first control corrections are in
+PEER-COLLAB.4.3.3.4.4.1, target/task_native_input_2026-10-29.
 
 ## Operator delivery order
 

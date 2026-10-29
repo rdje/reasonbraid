@@ -1669,6 +1669,30 @@ checks. This private handoff adds no task SDK/CLI selection, trusted completion
 proof, terminal report or settlement. Final task native/refusal/cancel controls
 remain separately owned before those later integration steps.
 
+### Original task input through actual execution
+
+Three selected native cases carry original contribution work through actual Node
+startup, the same fixed task image and VM, the original source pump, and an owned
+synthetic TLS provider. Their canonical task envelopes contain239,299 and32768
+bytes. The latter uses the full input ceiling and22 startup records. The opaque
+case includes Unicode, newlines, shell-looking text and JSON-escaped NUL.
+
+For each case, the original canonical task equals the protected task file and
+the CLI's final user text in the actual source request. The guest's size/hash
+markers and post-execution task readback agree. An independently observed TLS
+body hash matches those exact source request bytes, under one original call's
+Dispatch and known completion. The CLI also supplies its own preceding
+environment message; the task comparison applies to its final user message.
+The guest's task shell marker remains absent in these cases.
+
+All actual source controllers, VM/direct child and TLS threads finish before
+qualification assertions. Each case retains the full outer parent charge, with
+one call hold and no task terminal, outgoing report or settlement. This verifies
+original prompt delivery to the synthetic provider. It supplies no semantic
+answer-quality proof, live-provider qualification or general injection guarantee.
+Focused task refusal/cancellation remains next, followed by the separately owned
+task driver, trusted host completion proof and SDK/CLI integration.
+
 ### Actual CLI startup inside the outer boundary
 
 An offline experiment now wraps the installed Codex CLI itself with the public

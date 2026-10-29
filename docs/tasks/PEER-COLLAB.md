@@ -27484,7 +27484,7 @@ silently promoted.
                     complete4.2.2.2.2 before task native qualification4.4.
 
           - ID: `PEER-COLLAB.4.3.3.4.4`
-            Status: `pending`
+            Status: `active`
             Goal: consume actual distinct-task/delivery/host-input refusal
               controls and document exact task-program scope before driver5.
             Acceptance: correct original input reaches actual provider fixture,
@@ -27496,7 +27496,14 @@ silently promoted.
               regression campaign or SDK/CLI/terminal proof in this activity.
 
             - ID: `PEER-COLLAB.4.3.3.4.4.1`
-              Status: `pending`
+              Status: `done` — REPAIR-1029
+              Ownership: R1029 after cleanb96faf05/brief0. Own actual original
+                task admission test inputs/caps, selected same-image Node/VM/source
+                pump/TLS positives and independent original task/file/provider
+                comparisons, already-resolved test-only SHA256 dependency/lock
+                entry, source-premise/live/book qualification record. No
+                runtime implementation/SDK/CLI or settlement promotion. Evidence
+                target/task_native_input_2026-10-29; only synthetic own fixture.
               Goal: actual distinct original tasks, opaque input and exact32768
                 input across Node startup, same task image/VM, real source pump
                 and synthetic TLS fixture with independently compared final user
@@ -28476,7 +28483,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.3.4.4.1` | `pending` | Actual original task Node/VM/source/TLS input positives on same fixed image, then focused refusal/cancel4.4.2 before driver5 |
+| 1 | `PEER-COLLAB.4.3.3.4.4.2` | `pending` | Focused actual original task refusal/cancel and retained cleanup after R1029 same-image input positives; complete delivery4 before driver/proof5 |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -38148,3 +38155,70 @@ silently promoted.
   this completion record, task/index/MEMORY next4.4.1. Run focused book derivation/
   build and diff checks, then normal commit/brief0/clean. No provider spend/
   submodule/other-repo write/push. Cleanup next due2026-10-30T16:57:46Z.
+
+## Change record — PEER-COLLAB.4.3.3.4.4.1
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-1029 | Qualify original task prompt delivery through actual execution
+- Behavior: Selected actual original Node/task startup, same fixed task image/VM,
+  original source pump and owned synthetic TLS sink agree on239/299/32768-byte
+  canonical task inputs. Original task/file, guest size/hash and actual source
+  final-user text agree; independent provider body hash matches exact source
+  request bytes. Each case consumes original source/VM/child/TLS cleanup before
+  qualification assertions, records one known call and keeps full outer charge.
+  Explicit test admission setup preserves existing defaults. Independent Rust
+  hashing uses already-resolved sha2 0.10.9 as test-only dependency; no version
+  inventory, runtime implementation or release-node dependency change.
+- Limits: Three synthetic prompt-delivery cases, not semantic answer proof,
+  general prompt-injection resistance, live provider or operator task qualification.
+  Task refusal/cancel4.4.2, driver/host completion proof5 and SDK/CLI6 stay pending;
+  no task terminal/outgoing/settlement. Broad full/API/remote/central/restart/
+  release verification remains separately owned. No artifact rebuild/relabel.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — Cleanb96faf05/brief0 before activation. R1027
+  native preparation was212 bytes without execution grant. Original task across
+  actual selected VM/source/provider, distinct/opaque/max inputs and independent
+  provider comparison were unqualified. Own this exact positive scope before5.
+- [x] **ROOT CAUSE** — First native-1 cargo build refuses unlinked sha2 import
+  (E0432), before native execution. Existing shared policy_digest hashes policy
+  fields, not arbitrary input; add existing resolved library as dev-only explicit
+  dependency and consume compile-2 success. Native-2 then reaches actual simple
+  task after all source/VM/child/TLS cleanup but fails an overbroad test expectation
+  comparing all user texts with just the task. Retained actual source request
+  shows two user texts: CLI environment prefix plus exact original final task.
+  Existing task diagnostic already compares the final user input. Tool reproduction
+  context-reproduction-1 records actual29614-byte request/two texts/last match.
+- [x] **FIX** — Qualify original final user message rather than counting preceding
+  CLI context as task input. Keep full actual source/provider body hash agreement,
+  original file/guest readback and native cleanup checks. No runtime, source grant
+  or task transport repair/relaxation. Test-only hashing dependency adds exactly
+  Node's existing sha2 0.10.9 lock reference, no package version changes.
+- [x] **ADDRESSED** — cargo test -p reasonbraid-node --test worker_delivery
+  guest_native::task_input::bound_native_task_original_inputs_reach_actual_provider_on_same_image
+  -- --exact --ignored --nocapture: test result: ok. 1 passed; 0 failed; exit=0,
+  native-3,13.83s test body. Three actual original task cases: simple239 bytes,
+  opaque299 bytes (Unicode/newlines/shell-looking text/JSON-escaped NUL), and
+  exact32768 bytes/22 startup records. Actual file/guest size+SHA/source final
+  user input agree; independently observed TLS1.3 body hash matches source bytes.
+  Original call Dispatch/Completed facts and consumed source/VM/child/TLS cleanup
+  pass for each, guest shell marker absent, one call hold/full parent/no terminal
+  or outgoing event. Same exact task image165605093/bfc61672767fd7b31f1956180ac010a7c3130b5a0cc51207112137ead53bbc59.
+- [x] **NO REGRESSION** — cargo test -p reasonbraid-node --test worker_delivery
+  task_binding::task_preparation_keeps_original_work_custody_and_refuses_fabricated_intent
+  -- --exact --nocapture: test result: ok. 1 passed; 0 failed; exit=0,
+  regression-1, unchanged default original admission/typed-intent refusal.
+  cargo fmt --all exit=0. Explicit source-premise reviews: three new/changed test
+  inputs, then two dev dependency/lock inputs, then one corrected test expectation;
+  final audit301 exit=0, eight action qualification owners unchanged. Failed first
+  compile/control and retained original fixture consumed, no guessed cause.
+  Evidence target/task_native_input_2026-10-29.
+- [x] **CLAIM CHECKS** — Re-derive exact input extents/hash across original data,
+  held file, actual guest and source/provider body. Distinct input digests and
+  exact final-user equality falsify a reused constant fixture prompt; full ceiling
+  and opaque case preserve code/data boundary without a general injection claim.
+  Durability: tracked actual native control, fixed artifact pin, explicit commands,
+  source map and retained native-3 logs/receipts. No semantic/settlement inference.
+- [x] **LOCKSTEP** — Book/canonical plan and LIVE_STATUS qualification row reflect
+  only these selected actual input positives and remaining task gates. Task/index/
+  MEMORY next4.4.2 before driver5. Derive/build book and normal commit/brief0/clean
+  before next. No live provider spend/submodule/other-repo write/push. Cleanup
+  next due2026-10-30T16:57:46Z; full PNT continues.

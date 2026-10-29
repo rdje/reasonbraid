@@ -66,8 +66,9 @@ pub use node::{
 pub use node::{
     GuestCallNoticeKind, GuestCallOffer, GuestControlCreateError, GuestControlReady,
     GuestExecutionObservation, GuestProducerInput, GuestProducerInputError,
-    GuestProducerReserveError, GuestSourceCall, GuestSourceCallCustody, GuestSourceCallPhase,
-    GuestSourceLaunchError, GuestTurnControl, GuestTurnUncertainty, GuestWorkerPrepareError,
-    GuestWorkerSources, HostGuestCallPolicy, HostGuestConfig, HostGuestProcessError,
-    HostGuestWorker, PreparedGuestSourceFixture, PreparedHostGuest, StoppedHostGuest,
+    GuestProducerReserveError, GuestSerialEvent, GuestSourceCall, GuestSourceCallCustody,
+    GuestSourceCallPhase, GuestSourceLaunchError, GuestTurnControl, GuestTurnUncertainty,
+    GuestWorkerPrepareError, GuestWorkerSources, HostGuestCallPolicy, HostGuestConfig,
+    HostGuestProcessError, HostGuestWorker, PreparedGuestSourceFixture, PreparedHostGuest,
+    StoppedHostGuest,
 };

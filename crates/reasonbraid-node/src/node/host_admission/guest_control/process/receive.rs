@@ -4,7 +4,7 @@ use crate::node::host_admission::control::MAX_WAIT;
 #[cfg(test)]
 use std::os::unix::net::UnixStream;
 
-fn read_frame(stream: &impl ControlIo, work_cut: Instant) -> io::Result<Vec<u8>> {
+pub(super) fn read_frame(stream: &impl ControlIo, work_cut: Instant) -> io::Result<Vec<u8>> {
     stream.set_nonblocking(true)?;
     let mut prefix = [0; 4];
     // Waiting for a call uses original work time; a partial frame gets one
@@ -56,12 +56,23 @@ impl HostGuestWorker {
         self.check_work()
     }
 
-    /// Receive one first-call offer only from this original selected broker,
+    /// Receive one Call offer only from this original selected broker,
     /// after this owner's own execution grant was fully published.
     /// Exact scope/sequence/policy comparisons produce data, not authenticated
     /// body custody, a Node hold, Dispatch, provider permission or cleanup proof.
     /// Failure closes control while retaining this original child/root owner.
+    /// For serial work that can finish early, prefer receive_serial_event();
+    /// receiving its final observation here retains the data and refuses.
     pub fn receive_broker_call(&self) -> io::Result<&GuestCallOffer> {
+        if matches!(&self.mode, GuestLaunch::SerialBroker { .. }) {
+            return match self.receive_serial_event()? {
+                GuestSerialEvent::Call(offer) => Ok(offer),
+                GuestSerialEvent::ExecutionObserved(_) => {
+                    self.close_channel();
+                    Err(refused())
+                }
+            };
+        }
         let selected = self.current_call_state();
         let result = (|| {
             let state = selected?;
@@ -80,15 +91,8 @@ impl HostGuestWorker {
             let data = read_frame(self.channel()?, cut)?;
             self.check_call_sources()?;
             let policy = self.mode.broker_policy().ok_or_else(refused)?;
-            let offer = if matches!(&self.mode, GuestLaunch::SerialBroker { .. }) {
-                policy.parse_serial_call_offer(
-                    &self.turn().scope().scope_id,
-                    state.sequence,
-                    &data,
-                )?
-            } else {
-                policy.parse_call_offer(&self.turn().scope().scope_id, state.sequence, &data)?
-            };
+            let offer =
+                policy.parse_call_offer(&self.turn().scope().scope_id, state.sequence, &data)?;
             self.check_call_sources()?;
             state.offer.set(offer).map_err(|_| refused())?;
             Ok(state.offer.get().expect("original call stored once"))
@@ -102,11 +106,20 @@ impl HostGuestWorker {
         }
     }
 
-    /// Receive one bounded observation after this original worker's first Call.
+    /// Receive one bounded observation after this original worker's Call(s).
     /// Waiting uses the original work cut; late/missing data stays unknown. This
     /// neither waits for a remote producer nor resolves its actual per-call fact.
     /// Blocking receipt belongs on the same owning turn thread as call receipt.
     pub fn receive_execution_observation(&self) -> io::Result<&GuestExecutionObservation> {
+        if matches!(&self.mode, GuestLaunch::SerialBroker { .. }) {
+            return match self.receive_serial_event()? {
+                GuestSerialEvent::ExecutionObserved(observation) => Ok(observation),
+                GuestSerialEvent::Call(_) => {
+                    self.close_channel();
+                    Err(refused())
+                }
+            };
+        }
         let prior = self.observation_attempted.swap(true, Ordering::SeqCst);
         let result = (|| {
             if prior

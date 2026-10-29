@@ -27,9 +27,10 @@ mod process;
 pub(in crate::node::host_admission) use process::SerialChannels;
 pub(super) use process::SourceFixtureBinding;
 pub use process::{
-    GuestProducerInput, GuestProducerInputError, GuestProducerReserveError, GuestSourceCall,
-    GuestSourceCallCustody, GuestSourceCallPhase, GuestSourceLaunchError, GuestTurnUncertainty,
-    HostGuestProcessError, HostGuestWorker, PreparedGuestSourceFixture, StoppedHostGuest,
+    GuestProducerInput, GuestProducerInputError, GuestProducerReserveError, GuestSerialEvent,
+    GuestSourceCall, GuestSourceCallCustody, GuestSourceCallPhase, GuestSourceLaunchError,
+    GuestTurnUncertainty, HostGuestProcessError, HostGuestWorker, PreparedGuestSourceFixture,
+    StoppedHostGuest,
 };
 
 fn guest_pair() -> io::Result<(UnixStream, UnixStream)> {

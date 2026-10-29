@@ -41,8 +41,7 @@ fn frame(value: &serde_json::Value) -> io::Result<Vec<u8>> {
     Ok(frame)
 }
 
-#[cfg(test)]
-fn execution_frame(scope: &str) -> io::Result<Vec<u8>> {
+pub(super) fn execution_frame(scope: &str) -> io::Result<Vec<u8>> {
     lifecycle_frame(scope, None, "execute_guest")
 }
 

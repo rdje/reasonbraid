@@ -30,19 +30,25 @@ fn execution_frame(scope: &str) -> io::Result<Vec<u8>> {
 
 impl HostGuestWorker {
     fn check_execution(&self) -> io::Result<()> {
-        if !matches!(&self.mode, GuestLaunch::SourceBroker { .. })
-            || self.ready.get().is_none()
-            || self.child.is_none()
-            || self.wait_lost
-            || self.call_state.receive_attempted.load(Ordering::SeqCst)
-            || self.call_state.producer_attempted.load(Ordering::SeqCst)
-        {
+        let untouched = match &self.mode {
+            GuestLaunch::SourceBroker { .. } => {
+                !self.call_state.receive_attempted.load(Ordering::SeqCst)
+                    && !self.call_state.producer_attempted.load(Ordering::SeqCst)
+            }
+            GuestLaunch::SerialBroker { .. } => self
+                .serial_calls
+                .as_ref()
+                .ok_or_else(refused)?
+                .untouched()?,
+            _ => false,
+        };
+        if !untouched || self.ready.get().is_none() || self.child.is_none() || self.wait_lost {
             return Err(refused());
         }
         self.check_call_sources()
     }
 
-    /// Claim one execution attempt on this original fixed source broker.
+    /// Claim one execution attempt on this original fixed source/serial broker.
     /// No caller command, scope, channel or replacement deadline is accepted.
     /// Fresh canonical startup admission and held sources/time are checked at
     /// this boundary, independently of the earlier child launch. This adds no
@@ -79,7 +85,11 @@ impl HostGuestWorker {
         // Preparation's full requested-duration predicate belongs before
         // launch. Here preserve the original live work cut without renewal.
         self.check_execution()?;
-        let frame = execution_frame(&turn.scope.scope_id)?;
+        let frame = if matches!(&self.mode, GuestLaunch::SerialBroker { .. }) {
+            super::super::serial_wire::execution_frame(&turn.scope.scope_id)?
+        } else {
+            execution_frame(&turn.scope.scope_id)?
+        };
         let cut = self.check_call_time()?;
         publish::publish_frame(self.channel()?, &frame, cut)?;
         self.check_execution()?;

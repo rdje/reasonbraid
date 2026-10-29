@@ -26,6 +26,8 @@ use call_state::{GuestCallState, SerialCallStates};
 pub(in crate::node::host_admission) use input::SourceFixtureBinding;
 mod publish;
 mod receive;
+mod serial_receive;
+pub use serial_receive::GuestSerialEvent;
 mod source_bridge;
 pub use input::{
     GuestProducerInput, GuestProducerInputError, GuestProducerReserveError, GuestSourceLaunchError,
@@ -251,9 +253,10 @@ impl PreparedHostGuest {
         .await
     }
 
-    /// Launch only the explicitly held fixed serial preparation main. Derive
+    /// Launch only the explicitly held fixed serial main. Derive
     /// its bounded pool from this actual original root, send bootstrap once and
-    /// preserve the original causal clock. No execution/source grant is enabled;
+    /// preserve the original causal clock. Execution and each source still need
+    /// their separate fresh original admission and once-only transitions;
     /// failures retain the actual builder/child/channel pool through cleanup.
     pub async fn launch_serial_broker(
         self,

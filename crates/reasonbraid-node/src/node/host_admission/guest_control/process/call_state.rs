@@ -38,6 +38,7 @@ impl GuestCallState {
 pub(super) struct SerialCallStates {
     slots: Box<[GuestCallState]>,
     next: Mutex<usize>,
+    pub(super) receive: Mutex<()>,
 }
 
 impl SerialCallStates {
@@ -53,6 +54,7 @@ impl SerialCallStates {
                 .map(|sequence| GuestCallState::at(sequence as u64))
                 .collect(),
             next: Mutex::new(0),
+            receive: Mutex::new(()),
         })
     }
 
@@ -63,6 +65,32 @@ impl SerialCallStates {
     fn current(&self) -> io::Result<&GuestCallState> {
         let next = *self.next.lock().map_err(|_| refused())?;
         self.slots.get(next).ok_or_else(refused)
+    }
+
+    pub(super) fn untouched(&self) -> io::Result<bool> {
+        Ok(*self.next.lock().map_err(|_| refused())? == 0
+            && self.slots.iter().all(|state| {
+                !state.receive_attempted.load(Ordering::SeqCst)
+                    && !state.producer_attempted.load(Ordering::SeqCst)
+                    && !state.notice_attempted.load(Ordering::SeqCst)
+                    && !state.source_consumed_attempted.load(Ordering::SeqCst)
+                    && state.offer.get().is_none()
+                    && state.notice.get().is_none()
+            }))
+    }
+
+    /// Snapshot only the original guarded advancement index. A received offer
+    /// still in this slot prevents another read until its actual source retires.
+    pub(super) fn receive_position(&self) -> io::Result<(Option<&GuestCallState>, u64)> {
+        let next = *self.next.lock().map_err(|_| refused())?;
+        if next > self.slots.len() {
+            return Err(refused());
+        }
+        let current = self.slots.get(next);
+        if current.is_some_and(|state| state.offer.get().is_some()) {
+            return Err(refused());
+        }
+        Ok((current, next as u64))
     }
 
     fn owns(&self, state: &GuestCallState) -> bool {

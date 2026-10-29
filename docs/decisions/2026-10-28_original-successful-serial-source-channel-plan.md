@@ -198,6 +198,19 @@ separate from actual original Node/source/usage/outer ownership. Focused
 controlled-peer/injected-VM cases pass; original Node execution/control3 selection
 remains5.6 and positive native qualification remains6. No operator route.
 
+R0963 completes integration5 with focused implementation checks. The original
+serial worker now grants execution3 through the existing fresh startup admission
+only with untouched actual slot state. `receive_serial_event()` holds one receiver
+lock and returns either a borrowed retained Call or final execution observation.
+The actual guarded consumed-source index determines both expected next ordinal
+and final last ordinal; an unresolved current offer blocks another read. Early
+VM completion can therefore use fewer slots than capacity. Old contexts/owners
+remain held, source gates stay fresh and failure cancels without retry. Legacy
+Call/observation helpers delegate on serial mode but refuse unexpected variants;
+received data remains retained. No event is an admission/usage/outcome capability.
+Type/wire/resource checks pass; actual serial grants, two admitted sources, early
+final and faults remain native6, activated after this feature. No operator switch.
+
 ## Constraint recovered from actual owners
 
 `GuestSourceBridge` and its reply pipe move publisher/producer ends once. The

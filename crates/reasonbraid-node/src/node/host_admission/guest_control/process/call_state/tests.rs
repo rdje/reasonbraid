@@ -9,6 +9,16 @@ fn serial_call_contexts_keep_frozen_offers_and_original_pool_membership() {
     let mut channels = SerialChannels::create(Some(2)).unwrap();
     let calls = SerialCallStates::from_channels(&channels).unwrap();
     assert_eq!(calls.capacity(), 2);
+    assert!(calls.untouched().unwrap());
+    let (initial, consumed) = calls.receive_position().unwrap();
+    assert!(std::ptr::eq(initial.unwrap(), calls.current().unwrap()));
+    assert_eq!(consumed, 0);
+    let receive = calls.receive.try_lock().unwrap();
+    assert!(
+        calls.receive.try_lock().is_err(),
+        "one original reader at a time"
+    );
+    drop(receive);
     let policy = HostGuestCallPolicy::new(
         "target/private/provider.json",
         12345,
@@ -42,6 +52,11 @@ fn serial_call_contexts_keep_frozen_offers_and_original_pool_membership() {
     };
     let first = &calls.slots[0];
     first.offer.set(parse(1)).unwrap();
+    assert!(!calls.untouched().unwrap());
+    assert!(
+        calls.receive_position().is_err(),
+        "unresolved source forbids another read"
+    );
     let old_offer = first.offer.get().unwrap();
     let second = &calls.slots[1];
     second.offer.set(parse(2)).unwrap();

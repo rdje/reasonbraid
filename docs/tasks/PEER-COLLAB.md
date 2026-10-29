@@ -21120,7 +21120,7 @@ silently promoted.
                                       source-fact authority; original actor5 and
                                       native6/full qualification remain pending.
                                 - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5`
-                                  Status: `active`
+                                  Status: `done`
                                   Goal: atomically compose selected serial Node/
                                     fixed broker/Call/source fresh-slot route,
                                     original fresh admission/holds/child cleanup,
@@ -21362,13 +21362,27 @@ silently promoted.
                                         cleanup; original Node selection5.6
                                         remains gated, native6 post-feature.
                                   - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.6`
-                                    Status: `pending`
+                                    Status: `done`
                                     Goal: coherent original Node execution/
                                       control3 loop selection, actual producer
                                       known-source transitions/observation,
                                       cancellation/unknown custody/fresh gates.
                                       Operator opt-in and broader qualification
                                       remain separate native6/full-gate owners.
+                                    Activation: R0963 after clean57c46eea.
+                                      Actual Node receive/publish/execution/
+                                      frozen call states/controller proof,
+                                      strict observation2/serial3 codecs,
+                                      public reexports and relevant tests/book/
+                                      plan read. Compose one original event
+                                      receiver for next Call or final observed
+                                      data, including early VM completion; keep
+                                      once I/O, old owners, actual known-source
+                                      advance and fresh gates. Wire3 grant only
+                                      on exact untouched serial resources after
+                                      original fresh startup admission. Focused
+                                      type/wire checks now; actual native6 after
+                                      this coherent feature, no operator switch.
                                 - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6`
                                   Status: `pending`
                                   Goal: after implementation, selected actual
@@ -26540,7 +26554,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.6` | `pending` | Original Node execution/control3 event loop and actual source-controller composition before post-feature native6 |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6` | `pending` | Feature implementation complete with focused checks; activate selected original serial native qualification and owned formatter follow-up |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -32330,3 +32344,66 @@ silently promoted.
   custody and controlled evidence limits. MEMORY/index/frontier align; derive/
   build book and normal per-leaf commit, clear untracked brief/clean before next.
   No push/submodule/other-repo write. Formatter6.1 owned; cleanup due16:53:22Z.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.6
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-0963 | Connect original serial Node execution grant and next-or-final event reception
+- Behavior: Original serial mode now passes the existing fresh execution admission
+  only with its actual untouched slot states/resources and publishes execution3.
+  Original worker receives Call3 or final observation3 through one serialized
+  once-attempted channel path under the same work/first-byte cut. Actual guarded
+  source-consumed index determines next ordinal and final last sequence; an
+  unresolved prior offer forbids another read. Retain every old context/source
+  owner and require fresh source gates. Early final completion leaves unused
+  producer resources unclaimed. Legacy Call/observation methods delegate for
+  serial mode and refuse an unexpected event while retaining received data.
+- Limits: Implementation/type/wire/resource checks only; no new original serial
+  Node/VM/provider success qualification. Internal explicit API enabled, operator
+  route/default and public SDK/node wire unchanged. Post-feature native6 owns
+  actual two admitted calls, early finish and fault/cap/cut/cleanup/fresh gates;
+  full local/API/remote gates remain separately scheduled.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — After clean57c46eea, read original Node execution,
+  receive/publish, frozen call/controller proof and source routes, strict codecs,
+  exports and tests/book/plan. Execution still refused serial mode and sent only2;
+  separate next-Call and legacy final-observation readers could not accept an
+  early final frame from a capacity2/one-call VM. Own R0963 before edits.
+- [x] **ROOT CAUSE** — Capacity is an upper limit, not a promise of another Call.
+  The next frame must be decoded as either exact current proposal or exact final
+  data using the original guarded consumed count. Generic ordinal/data setters
+  would bypass the actual source proof; concurrent readers could split a frame.
+  Reuse original read_frame cutoff and actual fixed slot storage, with one
+  receiver lock and no reader while the current original offer remains unresolved.
+- [x] **FIX** — Enable serial grant through exact untouched-state checks plus
+  existing fresh original startup admission, before/after source/cut checks and
+  once execution attempt. Promote execution3 encoder. Add borrowed-data
+  GuestSerialEvent and original receive_serial_event; current context claims read
+  once, full capacity claims final observation once. Strict observation3 checks
+  exact original consumed sequence and full delivery, preserving legacy2 and
+  uncertainty fields. Store actual received data once, close on failure/overlap,
+  retain original owners. No reset, reimport or source/VM command selector.
+- [x] **ADDRESSED** — python3 -B scripts/project_env.py cargo test -p
+  reasonbraid-node --lib original_serial_execution_observation_ -- --nocapture
+  --test-threads=1 rc=0/check-1, one test0.00s after34.72s compile/no warnings.
+  Changed production paths type-check; strict3 accepts sequence1/2/8 data with
+  uncertainty preserved, refuses wrong version/scope/expected sequence/zero/bool/
+  duplicate/extra fields and false delivery/usage/outcome/qualification claims.
+  Legacy2 accepts old family and refuses3; execution3 exact scope-only frame.
+- [x] **NO REGRESSION** — cargo test -p reasonbraid-node --lib
+  serial_call_contexts_keep_frozen_ -- --nocapture --test-threads=1 rc=0/check-2,
+  one resource test0.00s after30.47s compile/no warnings. Actual pool contexts
+  start untouched at0consumed/first current, mutex refuses second reader, stored
+  unresolved first offer forbids next read; frozen old offers/membership/once
+  endpoint moves and retained uninstalled-builder resource checks pass. No fake
+  stopped source or manual successful index advance used. cargo fmt --all and
+  final cargo fmt --all -- --check rc=0; full receipts/output under
+  target/original_serial_execution_2026-10-29/. Actual serial grants/events and
+  controller success/fault runtime qualification remain6; not implied passed.
+- [x] **LOCKSTEP** — Close integration5.6 and implementation parent5 only, with
+  focused checks passing. Next activate post-feature native6, split selected
+  original two-call/early-final and faults before edits, retain formatter6.1.
+  Plan/book explain event API, once/current/final rules, retained owners and
+  limits; MEMORY/index/frontier align. Derive/build book, normal per-leaf commit,
+  clear brief/clean before next. No push/submodule/other-repo write. Cleanup
+  due2026-10-29T16:53:22Z; full gates remain their separately owned later batch.

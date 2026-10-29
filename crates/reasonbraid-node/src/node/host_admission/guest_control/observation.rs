@@ -47,15 +47,35 @@ impl std::fmt::Debug for GuestExecutionObservation {
 
 impl GuestExecutionObservation {
     pub(super) fn parse(scope: &str, payload: &[u8]) -> io::Result<Self> {
+        Self::parse_selected(scope, 1, 2, payload)
+    }
+
+    pub(super) fn parse_serial(scope: &str, sequence: u64, payload: &[u8]) -> io::Result<Self> {
+        if !(1..=i64::MAX as u64).contains(&sequence) {
+            return Err(io::Error::from(io::ErrorKind::InvalidData));
+        }
+        let value = Self::parse_selected(scope, sequence, 3, payload)?;
+        if !value.broker_response_delivered {
+            return Err(io::Error::from(io::ErrorKind::InvalidData));
+        }
+        Ok(value)
+    }
+
+    fn parse_selected(
+        scope: &str,
+        sequence: u64,
+        protocol: u8,
+        payload: &[u8],
+    ) -> io::Result<Self> {
         let refused = || io::Error::new(io::ErrorKind::InvalidData, "guest observation refused");
         if payload.is_empty() || payload.len() > HOST_CONTROL_FRAME_BYTES {
             return Err(refused());
         }
         let value: Self = serde_json::from_slice(payload).map_err(|_| refused())?;
-        if value.protocol != 2
+        if value.protocol != protocol
             || !matches!(value.kind, ObservationKind::GuestExecutionObserved)
             || value.scope_id != scope
-            || value.sequence != 1
+            || value.sequence != sequence
             || value.child_outcome.is_empty()
             || value.child_outcome.len() > 64
             || !value
@@ -128,6 +148,69 @@ mod tests {
             "original_deadline_applied":true,"stdout_bytes":20,"stderr_bytes":0,
             "broker_response_delivered":true,"provider_usage":null,
             "outer_outcome":null,"launch_qualified":false})
+    }
+
+    #[test]
+    fn original_serial_execution_observation_keeps_exact_family_sequence_and_uncertainty() {
+        for sequence in [1, 2, 8] {
+            let mut data = payload();
+            data["protocol"] = json!(3);
+            data["sequence"] = json!(sequence);
+            let bytes = serde_json::to_vec(&data).unwrap();
+            let observed =
+                GuestExecutionObservation::parse_serial("original", sequence, &bytes).unwrap();
+            assert_eq!(observed.sequence(), sequence);
+            assert!(!observed.group_signals_confirmed());
+            assert!(!observed.output_complete());
+            assert!(!observed.input_reverified());
+            assert!(!observed.launch_qualified());
+            assert!(GuestExecutionObservation::parse("original", &bytes).is_err());
+            for (scope, expected) in [
+                ("foreign", sequence),
+                ("original", 0),
+                ("original", sequence + 1),
+            ] {
+                assert!(GuestExecutionObservation::parse_serial(scope, expected, &bytes).is_err());
+            }
+            for (field, invalid) in [
+                ("protocol", json!(2)),
+                ("sequence", json!(true)),
+                ("broker_response_delivered", json!(false)),
+                ("provider_usage", json!(0)),
+                ("outer_outcome", json!("success")),
+                ("launch_qualified", json!(true)),
+                ("extra", json!(null)),
+            ] {
+                let mut bad = data.clone();
+                bad[field] = invalid;
+                assert!(
+                    GuestExecutionObservation::parse_serial(
+                        "original",
+                        sequence,
+                        &serde_json::to_vec(&bad).unwrap()
+                    )
+                    .is_err(),
+                    "{field}"
+                );
+            }
+            let mut duplicate = bytes[..bytes.len() - 1].to_vec();
+            duplicate.extend_from_slice(b",\"protocol\":3}");
+            assert!(
+                GuestExecutionObservation::parse_serial("original", sequence, &duplicate).is_err()
+            );
+        }
+        let legacy = serde_json::to_vec(&payload()).unwrap();
+        assert!(GuestExecutionObservation::parse("original", &legacy).is_ok());
+        assert!(GuestExecutionObservation::parse_serial("original", 1, &legacy).is_err());
+        let frame = super::super::serial_wire::execution_frame("original").unwrap();
+        assert_eq!(
+            u32::from_be_bytes(frame[..4].try_into().unwrap()) as usize,
+            frame.len() - 4
+        );
+        assert_eq!(
+            serde_json::from_slice::<Value>(&frame[4..]).unwrap(),
+            json!({"protocol":3,"kind":"execute_guest","scope_id":"original"})
+        );
     }
 
     #[test]

@@ -7,8 +7,8 @@ use std::sync::Mutex;
 mod reply;
 use reply::GuestReplyPipe;
 
-// Explicit preparation-only serial launch. Source admission/serial execution
-// remain separate; resource allocation itself grants no work.
+// Original serial resource allocation is separate from execution and each
+// source's fresh admission/controller transition; allocation grants no work.
 mod pool;
 mod serial_bootstrap;
 pub(in crate::node::host_admission) use serial_bootstrap::SerialChannels;

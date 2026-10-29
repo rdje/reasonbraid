@@ -1372,9 +1372,40 @@ it proves no task goal, terminal outcome or refund.
 Focused actual SQLite controls pass for once-only start, post-inspection task
 edits/revocation, retained first cause after repair, canceled start without retry,
 and active original-input checks. Existing task-preparation and generic host-start
-controls pass. This commits only the original outer marker: the fixed owning
-start thread is next, and task transport, guest/provider execution, trusted host
+controls pass. This commits only the original outer marker. The fixed owning thread below
+retains that custody; task transport, guest/provider execution, trusted host
 completion proof and operator selection remain pending.
+
+### Fixed owning task-start thread
+
+`GuestTaskStartExecution::spawn(attachment)` creates one fixed owning thread
+waiting for its original start signal. It accepts no function, script, runtime
+selector or replacement root. `control().start()` claims that signal once;
+fresh original task/admission checks still occur on the owning thread. A cloned
+control can request stop, but neither signal is a committed start or cleanup
+receipt.
+
+The execution owner stays outside cancelable observations. `body_finished()` is
+only a hint; native thread-local destruction can still be pending.
+`joined_result()` becomes available only after an actual consumed join. Blocking
+`join()` and `into_result()` belong off an async reactor while pending. Drop
+requests stop and joins the same handle; it has no detached fallback or retry.
+A spawn refusal returns the actual original attachment with its error.
+
+The returned `GuestTaskStartResult` retains that original attachment. Its
+separate runtime/cut error does not overwrite the attachment's first start error
+or establish unused work, provider contact, a goal or a refund. The private
+bounded start body is shared with the fixture wrapper, using each original
+absolute deadline, including time spent queued. A canceled observation does not
+cancel or lose the original execution; a stop request does not claim to interrupt
+an in-flight storage/native wait.
+
+Selected actual Node controls cover queued stop, successful single start,
+revocation, an original cut spent while queued and canceled observation under an
+actual SQLite writer lock. The existing fixture-thread controls and shared
+native thread-local cleanup control also pass. This closes original task-start
+custody only. Task transport, guest/provider execution, task SDK/completion proof
+and operator selection remain pending.
 
 ### Actual CLI startup inside the outer boundary
 

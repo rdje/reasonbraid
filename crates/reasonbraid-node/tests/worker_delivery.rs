@@ -20,6 +20,9 @@ mod host_ownership;
 #[path = "worker_delivery/host_start.rs"]
 mod host_start;
 
+#[path = "worker_delivery/task_thread.rs"]
+mod task_thread;
+
 #[path = "worker_delivery/task_start.rs"]
 mod task_start;
 

@@ -27,6 +27,8 @@ pub use serial::{
     GuestFixtureSerialSpawnError,
 };
 mod start;
+mod start_body;
+mod task_start;
 #[cfg(unix)]
 pub use preparation::{
     GuestFixturePreparationControl, GuestFixturePreparationCustody, GuestFixturePreparationError,
@@ -35,6 +37,9 @@ pub use preparation::{
 pub use start::{
     GuestFixtureStartControl, GuestFixtureStartError, GuestFixtureStartExecution,
     GuestFixtureStartResult,
+};
+pub use task_start::{
+    GuestTaskStartControl, GuestTaskStartError, GuestTaskStartExecution, GuestTaskStartResult,
 };
 
 /// The fixed synthetic profile, distinct from arbitrary model-task execution.

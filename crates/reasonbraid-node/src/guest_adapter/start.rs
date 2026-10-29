@@ -140,39 +140,7 @@ impl GuestFixtureStartExecution {
     }
 }
 
-fn start_original(mut attachment: GuestFixtureAttachment, stop: Stop) -> GuestFixtureStartResult {
-    if stop.requested() {
-        return GuestFixtureStartResult {
-            attachment,
-            error: None,
-        };
-    }
-    let runtime = tokio::runtime::Builder::new_current_thread()
-        .enable_all()
-        .build();
-    let error = match runtime {
-        Err(error) => Some(error),
-        Ok(runtime) => {
-            if stop.requested() {
-                return GuestFixtureStartResult {
-                    attachment,
-                    error: None,
-                };
-            }
-            // Use the original absolute cut, including time already spent queued.
-            // The timeout borrows attachment; it cannot strand the prepared owner.
-            let remaining = (attachment.run().deadline() - chrono::Utc::now())
-                .to_std()
-                .unwrap_or_default();
-            runtime.block_on(async {
-                tokio::time::timeout(remaining, attachment.begin())
-                    .await
-                    .err()
-                    .map(|_| {
-                        io::Error::new(io::ErrorKind::TimedOut, "original host start cut expired")
-                    })
-            })
-        }
-    };
+fn start_original(attachment: GuestFixtureAttachment, stop: Stop) -> GuestFixtureStartResult {
+    let (attachment, error) = super::start_body::start_original(attachment, stop);
     GuestFixtureStartResult { attachment, error }
 }

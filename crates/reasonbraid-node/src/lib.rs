@@ -36,6 +36,9 @@ pub use guest_adapter::{
     GuestFixtureRun, GuestFixtureStartControl, GuestFixtureStartError, GuestFixtureStartExecution,
     GuestFixtureStartResult, GUEST_FIXTURE_PROFILE,
 };
+pub use guest_adapter::{
+    GuestTaskStartControl, GuestTaskStartError, GuestTaskStartExecution, GuestTaskStartResult,
+};
 pub use guest_task::{
     GuestTaskRun, GUEST_TASK_PROFILE, MAX_TASK_COMMAND_BYTES, MAX_TASK_OBJECTIVE_BYTES,
     MAX_TASK_PAYLOAD_BYTES, MAX_TASK_ROLE_BYTES, MAX_TASK_SUBJECT_BYTES,

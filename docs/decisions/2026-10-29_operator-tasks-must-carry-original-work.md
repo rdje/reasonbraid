@@ -8,9 +8,9 @@ answers:
 
 Owner: PEER-COLLAB.4.3.3.1; REASONBRAID-REPAIR-1014.
 Status: R1015 bounded data, R1016 original preparation/inspection and R1017
-once-only retained original start are implemented. Fixed owning thread and task
-runtime execution remain pending; no runnable operator task profile or new
-provider execution qualification.
+once-only retained original start are implemented. R1018 adds the fixed owning
+start thread using shared private start/body/join mechanics. Task runtime execution remains pending; no runnable operator task
+profile or new provider execution qualification.
 
 ## Existing contract
 
@@ -66,7 +66,9 @@ custody with the caller. R1017 task start repeats this original-work comparison 
 its actual fresh Dispatch transaction, retaining the first clock/error and whole
 original prepared/active owner across cancellation. Active task custody keeps
 original input evidence. No cached inspection success authorizes later work;
-producer checks and fixed owning-thread/runtime delivery remain required.
+R1018 retains the original start on its fixed owning thread with actual join
+custody and contained cut handling. Future producer checks and actual runtime
+delivery remain required.
 
 ## Delivery and execution
 

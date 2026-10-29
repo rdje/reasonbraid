@@ -17,6 +17,22 @@ pub(super) async fn prepared(
     reasonbraid_core::WorkItem,
     String,
 ) {
+    prepared_with_lifetime(stub, tag, padded, chrono::Duration::seconds(20)).await
+}
+
+pub(super) async fn prepared_with_lifetime(
+    stub: &StubControlPlane,
+    tag: &str,
+    padded: Option<usize>,
+    lifetime: chrono::Duration,
+) -> (
+    Fixture,
+    Node,
+    Arc<LocalBudget>,
+    PreparedHostTurn,
+    reasonbraid_core::WorkItem,
+    String,
+) {
     let (fixture, node) = node_at(stub, tag).await;
     node.reconcile().await.unwrap();
     let parent = host_calls::parent();
@@ -76,12 +92,7 @@ pub(super) async fn prepared(
     )
     .unwrap();
     let owner = node
-        .prepare_host_turn(
-            "patt_task_binding",
-            limits,
-            now + chrono::Duration::seconds(20),
-            local.clone(),
-        )
+        .prepare_host_turn("patt_task_binding", limits, now + lifetime, local.clone())
         .await
         .unwrap();
     (fixture, node, local, owner, work, raw)

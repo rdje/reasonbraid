@@ -27152,7 +27152,7 @@ silently promoted.
               task owner/factory/error custody, focused controls/map/book updates.
 
         - ID: `PEER-COLLAB.4.3.3.3`
-          Status: `active`
+          Status: `done`
           Goal: original task attachment/start and retained thread custody,
             preserving both budgets/fresh admission and the generic SDK guard.
           Acceptance: exact operation/task/cut association, refused/canceled
@@ -27175,12 +27175,18 @@ silently promoted.
               focused actual SQLite controls, source-map review and book updates.
 
           - ID: `PEER-COLLAB.4.3.3.3.2`
-            Status: `pending`
+            Status: `done`
             Goal: fixed owning task-start thread with original signals, custody,
               actual join/result and cut handling, before runtime delivery work.
             Acceptance: queued stop/cut/receiver loss/failed start retain original
               root and actual handle; body-finished hint is not joined cleanup,
               no detached work or repeated start. No guest/provider claimed.
+            Ownership: R1018 after clean64f46bcb/brief0. Read actual shared
+              Execution and fixture start wrapper/body plus R1017 task attachment.
+              Own a private shared bounded start body, typed task wrapper, actual
+              node/thread/cut/observer controls, source-map review and book sync.
+              Keep fixed function selection and unchanged native join custody;
+              body-finished is a hint and stop intent is no confirmed cleanup.
 
         - ID: `PEER-COLLAB.4.3.3.4`
           Status: `pending`
@@ -28138,7 +28144,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.3.3.2` | `pending` | Fixed owning task-start thread/actual join and cut handling. R1017 atomic once-only start and retained active original task evidence pass focused controls; no guest/provider runtime enabled |
+| 1 | `PEER-COLLAB.4.3.3.4` | `pending` | Qualify bounded task delivery using published runtime/CLI interfaces before choosing transport. R1018 fixed owning task-start thread/actual join/cut controls pass; task VM/provider execution and operator selection remain pending |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -37185,3 +37191,53 @@ silently promoted.
   next. Derive/build book, normal commit/brief0/clean before next. No push/live
   provider spend/submodule implementation/other-repository write. Cleanup due
   2026-10-29T16:53:22Z.
+
+## Change record — PEER-COLLAB.4.3.3.3.2
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-1018 | Retain original task start on a fixed owning thread
+- Behavior: GuestTaskStartExecution/Control/Result/Error wrap the existing actual
+  owned-thread mechanism. Fixed start signal/stop intent, independent original
+  input handoff, native join/result and original absolute cut remain required.
+  Private bounded start body is shared with the existing fixture wrapper; only
+  its two original attachment types are implemented, no caller function/selector.
+- Limits: Original root marker only; no task guest/source/provider runtime, SDK
+  adapter/goal proof or CLI selection. Body-finished is a hint, not actual native
+  join; stop intent cannot claim to interrupt an in-flight native/storage wait.
+  Spawn-refusal custody uses existing common handoff mechanism, not a new actual
+  OS-failure claim. Broad/live/central/restart/release qualification remains.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — Clean64f46bcb/brief0. Read actual private Execution,
+  fixture start wrapper/body and task attachment before implementing thread3.2.
+  Original task owner must survive canceled observations outside the reactor;
+  a body hint/native destructor gap cannot substitute for actual join custody.
+- [x] **ROOT CAUSE** — SDK/async observer lifetime does not own the native start
+  or original root. Reconstructing from snapshots or detaching work would lose
+  custody/first cause; re-deriving a cut after queuing would renew authority.
+- [x] **FIX** — Typed fixed task wrapper over existing Execution, shared private
+  owner-borrowing start body, preserved original deadline/phase/error and actual
+  join/result. Native runtime/cut error stays separate from first start error.
+  No arbitrary callback/script/data closure enters public factory; Drop stops
+  and joins the actual handle, incomplete/native panic remains actual result.
+- [x] **ADDRESSED** — cargo test -p reasonbraid-node --test worker_delivery
+  task_thread:: -- --nocapture rc0/checks1, three actual Node/SQLite/thread tests:
+  queued stop/positive/revoked returns original prepared/active/failed custody;
+  canceled observer during actual writer-lock block keeps execution/result and
+  yields one original marker after release; original cut spent while queued
+  refuses Active/marker and keeps full original root. body hint leaves joined
+  result absent until actual off-reactor join is consumed. No terminal/refund.
+- [x] **NO REGRESSION** — cargo test -p reasonbraid-node --test worker_delivery
+  guest_attachment::original_host_start_thread_returns_same_owner_without_second_root
+  -- --exact --nocapture rc0/checks1. cargo test -p reasonbraid-node --lib
+  guest_adapter::execution::tests::body_finished_does_not_consume_join_or_thread_local_cleanup
+  -- --exact --nocapture rc0: actual blocked TLS destructor still needs its
+  original native join. cargo fmt --all -- --check rc0. Source guard catches
+  exactly8 reviewed inputs, explicit map audit292 rc0/premises1; qualification
+  owners unchanged, no task-runtime promotion. Static boundary/book/diff pass
+  checks2. Evidence target/task_start_thread_2026-10-29/.
+- [x] **LOCKSTEP** — Book documents actual typed thread API, fixed function,
+  start/stop/hint/join/original-cut and first-error/no-runtime semantics. Canonical
+  operator plan/INDEX, task/MEMORY/index/frontier align; parent3 closes original
+  task-start custody only. Next4 must qualify actual task-data delivery through
+  published interfaces before choosing a transport. Normal derive/build/commit,
+  brief0/clean before next. No push/provider spend/submodule implementation/
+  other-repository write. Cleanup due2026-10-29T16:53:22Z.

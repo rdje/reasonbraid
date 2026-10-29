@@ -27189,7 +27189,7 @@ silently promoted.
               body-finished is a hint and stop intent is no confirmed cleanup.
 
         - ID: `PEER-COLLAB.4.3.3.4`
-          Status: `active`
+          Status: `done` — REPAIR-1032
           Goal: qualify bounded task delivery into a distinct fixed guest
             program using published runtime/CLI interfaces, retaining fixture
             image bytes/pins and selected evidence as a separate profile.
@@ -27484,7 +27484,7 @@ silently promoted.
                     complete4.2.2.2.2 before task native qualification4.4.
 
           - ID: `PEER-COLLAB.4.3.3.4.4`
-            Status: `active`
+            Status: `done` — REPAIR-1032
             Goal: consume actual distinct-task/delivery/host-input refusal
               controls and document exact task-program scope before driver5.
             Acceptance: correct original input reaches actual provider fixture,
@@ -27569,7 +27569,14 @@ silently promoted.
                   delivery qualification/book closure; no SDK/CLI/settlement.
 
             - ID: `PEER-COLLAB.4.3.3.4.4.3`
-              Status: `pending`
+              Status: `done` — REPAIR-1032
+              Ownership: R1032 after cleanbe5825c5/brief0. Own one actual
+                original task startup with the retained qualified action artifact,
+                bounded independent original image pin readback, no task Ready/
+                VM disk/provider and exact child/root/input cleanup control,
+                source-premise/live/book delivery closure before driver5. Evidence
+                target/task_wrong_image_2026-10-29. No runtime/image rebuild or
+                broad verification; reuse retained positive native task evidence.
               Goal: qualify actual original task preparation refusing a retained
                 qualified legacy/action artifact before task readiness/VM disk/
                 execution, with original task/source/child cleanup and no fallback.
@@ -27605,6 +27612,44 @@ silently promoted.
           Acceptance: actual joins retained outside cancelable futures, first
             errors/cuts and per-call admissions preserved, no guest/model/SDK
             label mints settlement; opaque answers remain untrusted content.
+          Children: .1 recover/specify original task answer and trusted host
+            completion contract against actual source/guest/SDK interfaces;
+            .2 implement bounded answer/source binding; .3 original owning
+            task driver/SDK bridge and separate host proof; .4 focused shared
+            conformance/native qualification before Worker/CLI6. Grow exact
+            leaves when dependencies require it; no copied permit or fixture
+            constant answer may stand for task output.
+
+          - ID: `PEER-COLLAB.4.3.3.5.1`
+            Status: `pending`
+            Goal: tools-first recover current task/source/result/driver/SDK and
+              proof interfaces, specify bounded untrusted task answer delivery
+              and independently trusted original host completion conditions.
+            Acceptance: original task/input/source/answer association and actual
+              consumed joins, uncertainty/cancel/first causes/budget semantics
+              explicit; no console/model/SDK/hash/phase becomes authority. Own
+              detailed implementation/test/book slices before any code change.
+
+          - ID: `PEER-COLLAB.4.3.3.5.2`
+            Status: `pending`
+            Goal: implement the reviewed bounded task answer/source association
+              contract while retaining original data/owner/cut and refusal gates.
+            Dependency: .1 actual interface/host-proof contract, then detailed
+              per-slice ownership and focused checks; no SDK/CLI opt-in yet.
+
+          - ID: `PEER-COLLAB.4.3.3.5.3`
+            Status: `pending`
+            Goal: compose original owning task execution/SDK data and independent
+              trusted host proof, using actual retained roots/sources/joins.
+            Dependency: .1/.2; shared owning lifecycle primitives, source actual
+              proof and strict request/original operation binding, no fallback.
+
+          - ID: `PEER-COLLAB.4.3.3.5.4`
+            Status: `pending`
+            Goal: qualify the original task driver/bridge with shared SDK contract
+              kit and focused actual source/native/uncertain/cancel controls.
+            Dependency: implemented .2/.3; no general/live/operator/settlement
+              claim beyond exact original host proof and retained evidence.
 
         - ID: `PEER-COLLAB.4.3.3.6`
           Status: `pending`
@@ -28544,7 +28589,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.3.4.4.3` | `pending` | One actual original Node task wrong-image refusal before readiness/VM disk and final delivery4 closure; then driver/proof5 |
+| 1 | `PEER-COLLAB.4.3.3.5.1` | `pending` | Recover/specify bounded actual task answer and independent original host completion contracts, then implement driver/SDK/proof; delivery4 complete in selected scope |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -38398,3 +38443,52 @@ silently promoted.
   it is a focused original image-family contract check, not a broad campaign.
   Derive/build book and normal commit/brief0/clean before next. No live provider
   spend/submodule/other-repo write/push. Cleanup next due2026-10-30T16:57:46Z.
+
+## Change record — PEER-COLLAB.4.3.3.4.4.3
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-1032 | Qualify actual task wrong-image refusal and close delivery
+- Behavior: Actual original task startup with the retained qualified action
+  artifact refuses task readiness and produces no VM disk/output/receipt,
+  provider or inner hold. Independent bounded before/after SHA256 readback of
+  same original CLOEXEC action image confirms165604828 bytes and exact existing
+  c83566d487ad6b2843751bba30bfcd3f4a4004df52f1bd2a9e04c7ec88b72950
+  pin. Actual original child exit1/wait, task input/TLS cleanup/full parent retained.
+  Close task delivery4/selected native4.4; driver/answer/host proof5 remains.
+- Limits: One controlled original Node wrong-image case, not specific peer-cause
+  attestation from EOF alone. Retained matching task image positives are their
+  own existing native evidence; no unchanged broad bank repeats here. No runtime/
+  image rebuild/relabel, SDK/CLI, semantic/general injection/live-provider/task
+  terminal/settlement qualification. Broad full/API/remote/central/restart/release
+  verification remains separately owned before its required boundaries.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — Cleanbe5825c5/brief0 before activation. Exact task
+  pin actual-file controls and positive Node/task VM path exist, but original
+  Node negative with a valid other image family was unqualified before driver5.
+  Retained qualified action receipt identifies distinct serial-actions bytes,
+  avoiding a missing-file refusal being mistaken for an image-family control.
+- [x] **ROOT CAUSE** — Task input cannot reach an old fixed synthetic prompt
+  image by matching metadata/configuration labels. Actual task mode must refuse
+  another qualified family before readiness/VM preparation, while preserving
+  original refusal/root/child cleanup. Data receipt alone cannot qualify this.
+- [x] **ADDRESSED** — cargo test -p reasonbraid-node --test worker_delivery
+  guest_native::task_image::bound_native_task_qualified_action_image_refuses_before_ready_or_vm_disk
+  -- --exact --ignored --nocapture: test result: ok. 1 passed; 0 failed; exit=0,
+  native-1,12.73s body including two bounded image readbacks. Original task Node
+  startup admission succeeds, fixed task source child starts but readiness gets
+  UnexpectedEof and actual exit1/wait; no execution grant/Ready/VM disk/stdout/
+  stderr/producer receipt/VM receipt/provider/call hold. Original task file/full
+  parent/one outer marker retained; no outgoing/terminal/settlement. Original
+  action FD CLOEXEC, full SHA/bytes before/after and named dev/inode/size stable.
+- [x] **NO REGRESSION** — Runtime/helper code unchanged. cargo fmt --all exit=0;
+  selected native test compiles without warnings. Source guard first refuses two
+  new/changed registration/control inputs; explicit review/audit305 exit=0, eight
+  qualification owners unchanged. R1029/R1030 matching task-image positives and
+  R1031 refusal/cancel remain their recorded limited evidence, not claimed reruns.
+  Evidence target/task_wrong_image_2026-10-29.
+- [x] **LOCKSTEP** — Book/canonical decision/LIVE_STATUS close only selected
+  delivery/native scope; bounded task answer, original owning driver, separate
+  trusted host completion proof, SDK/CLI and broader gates remain required.
+  Task/index/MEMORY next5.1 actual interface/contract recovery and detailed
+  implementation ownership. Derive/build book, normal commit/brief0/clean before
+  next. No live provider spend/submodule/other-repo write/push. Cleanup next
+  due2026-10-30T16:57:46Z; full PNT continues.

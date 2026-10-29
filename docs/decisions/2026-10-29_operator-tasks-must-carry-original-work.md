@@ -10,10 +10,11 @@ Owner: PEER-COLLAB.4.3.3.1; REASONBRAID-REPAIR-1014.
 Status: Original task data/preparation/start/control and protected input/session
 foundations are implemented. R1026 binds original task evidence to actual
 producer admission; R1027 adds fixed Rust task source selection and once-only
-original startup send with strict task readiness. R1029 selected actual original
-Node/VM/source/TLS input positives pass. Focused task refusal/cancel qualification,
-driver/host proof and SDK/CLI opt-in remain pending; no
-runnable operator task profile or new provider execution qualification.
+original startup send with strict task readiness. R1029–R1032 selected actual
+task delivery/input/refusal/cancellation and wrong-image controls pass, including
+the source-preparation freshness repair. Delivery4 is complete in that scope.
+Bounded answer/source contract, driver/host proof and SDK/CLI opt-in remain
+pending; no runnable operator task profile or live-provider qualification.
 
 ## Existing contract
 
@@ -265,6 +266,22 @@ Original task file/readback and source/VM/child/TLS cleanup remain independent.
 No task terminal/report/settlement or general cancellation proof follows.
 Final actual wrong-image negative4.4.3 closes delivery before driver5; complete
 native evidence and limits are in PEER-COLLAB.4.3.3.4.4.2.2.
+
+## Selected delivery qualification complete
+
+R1032 actual original task startup with retained qualified action bytes produces
+no task Ready, VM disk/output/receipt, provider or inner hold. Same original
+CLOEXEC action image is independently read/hash-checked before and after. The
+actual fixed child exits1 and is joined; original task input/TLS cleanup/full
+parent remain. EOF alone attests no specific peer cause. Matching task-image
+positives remain separately recorded, with no rebuild/relabel.
+
+This closes delivery4 and its selected native input/refusal/cancel scope.
+Bounded task answer/source association, original owning execution driver, SDK
+data and independent trusted host completion proof5 remain required before
+Worker/CLI6. No console/model/SDK/hash/phase data can construct settlement or
+replace actual root/source/join ownership; task answers remain untrusted content.
+Next5.1 recovers actual interfaces and specifies those contracts before code.
 
 ## Operator delivery order
 

@@ -1738,8 +1738,28 @@ their conservative original charge.
 All three consume actual source/VM/direct-child/TLS cleanup before qualification,
 keep the original task file and post-execution readback, and retain the full outer
 charge without task terminal, outgoing report or settlement. These are selected
-synthetic refusal/cancellation controls. Actual wrong-image refusal qualification
-remains next, before the task driver/host completion proof and SDK/CLI work.
+synthetic refusal/cancellation controls. The actual wrong-image control below
+completes delivery qualification; driver/host proof and SDK/CLI stay separate.
+
+### Actual task wrong-image refusal
+
+An actual original task startup deliberately selects the retained, qualified
+serial-action artifact instead of the task artifact. Its165604828-byte initramfs
+and published action pin are independently read with bounded buffers before and
+after the control, while the same original read-only CLOEXEC descriptor stays
+held. This is a valid image for its existing scope, with different fixed bytes.
+
+Task startup produces no task Ready, VM disk, VM output/receipt, provider request
+or inner call hold. Its actual fixed child exits1 and is joined; original input,
+root, TLS cleanup and full parent charge remain. The controller observes EOF,
+which alone does not attest a specific internal peer cause. The matching task
+image's native preparation and actual task-input positives are separate retained
+controls. No image is rebuilt or relabeled for this check.
+
+The delivery implementation and its selected native input/refusal/cancellation
+qualification are complete in this stated scope. Original task execution driver,
+bounded answer data, trusted host completion proof, SDK/CLI integration and their
+broader verification remain required before operator task selection.
 
 ### Actual CLI startup inside the outer boundary
 

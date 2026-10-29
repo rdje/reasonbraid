@@ -1769,6 +1769,21 @@ summary rather than a task answer. A retained native console contains an actual
 38-byte final agent message; projecting those bytes is data extraction, not host
 completion or settlement proof.
 
+The pure data foundation now exposes
+`GuestTaskRun::matches_source_request(&request_bytes)`. It accepts at most2MiB
+of strict JSON and compares the last user message's single `input_text` string
+with the entire canonical task envelope. An earlier CLI environment message and
+later function/reasoning/assistant history are allowed. Changed text, alternate
+string/multipart content, missing task, duplicate keys (including nested or escaped
+keys), malformed UTF-8/JSON or oversized input refuse. Task text is compared
+without trimming or reserializing it. For example, adding a newline to that text
+refuses even if the embedded task JSON would still parse.
+
+This API compares data only. It does not read the held original request or grant
+permission to start a source. Binding it to the actual original Call, protected
+request descriptor and task before source-child/key preparation is the next
+implementation leaf, PEER-COLLAB.4.3.3.5.2.1.2.
+
 The next implementation has four separate responsibilities:
 
 | Boundary | Required behavior |

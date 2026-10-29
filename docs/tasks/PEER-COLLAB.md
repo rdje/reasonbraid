@@ -27637,7 +27637,7 @@ silently promoted.
               detailed implementation/test/book slices before any code change.
 
           - ID: `PEER-COLLAB.4.3.3.5.2`
-            Status: `pending`
+            Status: `active`
             Goal: implement the reviewed bounded task answer/source association
               contract while retaining original data/owner/cut and refusal gates.
             Dependency: .1 actual interface/host-proof contract, then detailed
@@ -27646,14 +27646,18 @@ silently promoted.
               answer data/projection/codec; .3 original task answer send/receive.
 
             - ID: `PEER-COLLAB.4.3.3.5.2.1`
-              Status: `pending`
+              Status: `active`
               Goal: runtime source request belongs to the actual original task
                 before source-child/key preparation, not just native test equality.
               Children: .1 pure bounded task/request matcher; .2 protected original
                 request reader and actual checked-launch integration/falsifiers.
 
               - ID: `PEER-COLLAB.4.3.3.5.2.1.1`
-                Status: `pending`
+                Status: `done` — `REASONBRAID-REPAIR-1034`.
+                Ownership: R1034 after clean6163a70d/brief0. Pure bounded strict
+                  JSON matcher and focused data controls; no request I/O, source
+                  launcher, credential, SDK or authority change. Evidence
+                  target/task_source_match_2026-10-29.
                 Goal: pure bounded data comparison of a source request's final
                   user input with exact original canonical task bytes, preserving
                   preceding CLI environment/tool history and opaque task text.
@@ -28684,7 +28688,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.3.5.2.1.1` | `pending` | Pure bounded original task/source-request matcher before protected reader/checked launch; then answer/driver/SDK/separate host proof from R1033 contract |
+| 1 | `PEER-COLLAB.4.3.3.5.2.1.2` | `pending` | Bind the pure matcher to protected original request/Call/task before source child/key preparation; then answer/driver/SDK/separate host proof |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -38633,3 +38637,47 @@ silently promoted.
   no hash/phase/console/SDK label creates settlement. Commit/brief0/clean before
   implementation. No live spend/submodule/other-repo write/push. Cleanup next
   due2026-10-30T16:57:46Z; full PNT continues.
+
+
+## Change record — PEER-COLLAB.4.3.3.5.2.1.1
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-1034 | Match bounded source request data to exact original task text
+- Behavior: GuestTaskRun.matches_source_request compares the entire canonical
+  original task UTF-8 with the final user message's single input_text part.
+  Earlier user environment and later non-user message/function/reasoning history
+  remain data. Parse at most2MiB, with recursive duplicate-key refusal and default
+  JSON recursion/UTF-8/finite-number checks. Refuse changed/missing/multipart or
+  incompatible input instead of trimming, reserializing or using objective only.
+- Limits: Pure copyable data check, not provider schema validation or original
+  source/request/admission/dispatch/completion authority. No file I/O or runtime
+  launch gate added. Protected original request reader and actual checked-launch
+  integration remain5.2.1.2; answer/driver/SDK/host proof and broader gates pending.
+- Documentation: current
+- [x] **ROOT CAUSE / RECOVERY** — Read actual GuestTaskRun and protocol2
+  MAX_REQUEST_BYTES=2*1024*1024, Python InputLimits/provider text/input schema,
+  canonical R1033 contract and affected book. Existing matcher compared WorkItem
+  only; no source request association. serde_json::Value ordinarily overwrites
+  duplicate object keys, so new private recursive UniqueJson refuses them.
+  Source guard captured actual refusal for exactly three owned Rust inputs,
+  exit=1; no unrelated input changed.
+- [x] **ADDRESSED** — Actual `cargo test -p reasonbraid-node --lib
+  guest_task::source::tests:: -- --nocapture` exit=0: test result: ok. 5 passed;
+  0 failed. Simple/opaque Unicode/newline/escaped-NUL and exact32768-byte task
+  match with earlier environment and later function/reasoning/assistant history.
+  Changed role/subject/objective/whitespace, objective-only, later changed user,
+  missing/malformed/ambiguous content/role/type, recursive duplicate/escaped-key,
+  invalid UTF-8/surrogate/nonfinite/deep/trailing JSON refuse. Exact2MiB accepts;
+  one byte over refuses without truncation. Evidence
+  target/task_source_match_2026-10-29/focused-1.
+- [x] **NO REGRESSION** — Same focused run compiles without warnings and all five
+  directly affected controls pass. No source launch, generic data, provider,
+  image, SDK or accounting path changed; no unchanged native/broad suite rerun.
+  Explicit three-input review updates static source inventory305→307; actual
+  GUEST-ACTION-PREMISES: OK — 307 reviewed source inputs, exit=0, eight unchanged
+  qualification records. This is static drift evidence, never a runtime permit.
+- [x] **LOCKSTEP** — Book describes pure API/shape/bounds and next actual runtime
+  binding; canonical contract links implemented data foundation without claiming
+  host proof. Task/index/MEMORY advance protected reader/checked launch5.2.1.2.
+  Derive/build book, normal hooks/commit, brief0/clean before next activation.
+  No live spend/submodule/other-repo write/push. Cleanup next due
+  2026-10-30T16:57:46Z; full PNT continues.

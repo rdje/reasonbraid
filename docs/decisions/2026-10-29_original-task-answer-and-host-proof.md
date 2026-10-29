@@ -59,6 +59,13 @@ CLI's final user text. Tests alone cannot implement this runtime condition for
 automatic host completion. Match each task source request against the actual
 worker's retained original task intent before source-child/key preparation.
 
+R1034 / PEER-COLLAB.4.3.3.5.2.1.1 implements only the pure bounded
+GuestTaskRun.matches_source_request data comparison: strict unique-key JSON,
+2MiB ceiling, exact canonical task in the last user message's single input_text
+part, earlier environment/later non-user history allowed. Alternate string or
+multipart user content refuses. It does not implement the protected read or
+runtime launch condition; those remain5.2.1.2.
+
 Use the actual held source work directory and original received Call. Add a
 bounded descriptor-relative, no-follow private request read with same-volume,
 original name/metadata/content checks. The extent must equal the original Call,

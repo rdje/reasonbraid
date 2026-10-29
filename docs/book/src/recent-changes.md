@@ -14,6 +14,21 @@ must already be accurate. Product qualification is reported separately in
 Twenty recent dated records and every pending documentation record are
 shown. Earlier records remain in their named task trees and Git history.
 
+## 2026-10-29 — Match bounded source request data to exact original task text
+
+`REASONBRAID-REPAIR-1034` · `PEER-COLLAB.4.3.3.5.2.1.1` · source: `docs/tasks/PEER-COLLAB.md`
+
+GuestTaskRun.matches_source_request compares the entire canonical original task UTF-8 with the final user message's single input_text part. Earlier user environment and later non-user message/function/reasoning history remain data. Parse at most2MiB, with recursive duplicate-key refusal and default JSON recursion/UTF-8/finite-number checks. Refuse changed/missing/multipart or incompatible input instead of trimming, reserializing or using objective only.
+
+**Limits:** Pure copyable data check, not provider schema validation or original source/request/admission/dispatch/completion authority. No file I/O or runtime launch gate added. Protected original request reader and actual checked-launch integration remain5.2.1.2; answer/driver/SDK/host proof and broader gates pending.
+
+**Documentation:** current
+
+- [x] **ROOT CAUSE / RECOVERY** — Read actual GuestTaskRun and protocol2 MAX_REQUEST_BYTES=2*1024*1024, Python InputLimits/provider text/input schema, canonical R1033 contract and affected book. Existing matcher compared WorkItem only; no source request association. serde_json::Value ordinarily overwrites duplicate object keys, so new private recursive UniqueJson refuses them. Source guard captured actual refusal for exactly three owned Rust inputs, exit=1; no unrelated input changed.
+- [x] **ADDRESSED** — Actual `cargo test -p reasonbraid-node --lib guest_task::source::tests:: -- --nocapture` exit=0: test result: ok. 5 passed; 0 failed. Simple/opaque Unicode/newline/escaped-NUL and exact32768-byte task match with earlier environment and later function/reasoning/assistant history. Changed role/subject/objective/whitespace, objective-only, later changed user, missing/malformed/ambiguous content/role/type, recursive duplicate/escaped-key, invalid UTF-8/surrogate/nonfinite/deep/trailing JSON refuse. Exact2MiB accepts; one byte over refuses without truncation. Evidence target/task_source_match_2026-10-29/focused-1.
+- [x] **NO REGRESSION** — Same focused run compiles without warnings and all five directly affected controls pass. No source launch, generic data, provider, image, SDK or accounting path changed; no unchanged native/broad suite rerun. Explicit three-input review updates static source inventory305→307; actual GUEST-ACTION-PREMISES: OK — 307 reviewed source inputs, exit=0, eight unchanged qualification records. This is static drift evidence, never a runtime permit.
+- [x] **LOCKSTEP** — Book describes pure API/shape/bounds and next actual runtime binding; canonical contract links implemented data foundation without claiming host proof. Task/index/MEMORY advance protected reader/checked launch5.2.1.2. Derive/build book, normal hooks/commit, brief0/clean before next activation. No live spend/submodule/other-repo write/push. Cleanup next due 2026-10-30T16:57:46Z; full PNT continues.
+
 ## 2026-10-29 — Define original task answer and trusted host completion contract
 
 `REASONBRAID-REPAIR-1033` · `PEER-COLLAB.4.3.3.5.1` · source: `docs/tasks/PEER-COLLAB.md`
@@ -334,20 +349,3 @@ GuestTaskRun parses exact internal version1 task envelope and copies bounded con
 - [x] **ADDRESSED** — cargo test -p reasonbraid-node --lib guest_task::tests -- --nocapture rc0/checks1: four tests cover Unicode/quotes/newlines/NUL/literal instruction text roundtrip and independent copies; exact field/type/profile/ version/deadline/hint/selector refusal; multibyte field boundaries and actual encoded32768 acceptance/32769 refusal; exact text differences/revise/target refusal and metadata-independent comparison explicitly not authority.
 - [x] **NO REGRESSION** — cargo test -p reasonbraid-node --lib guest_adapter::tests -- --nocapture rc0/checks1: both strict fixture intent/capability controls pass. cargo fmt --all -- --check rc0 there. Required source guard first catches new module/lib exports, explicit review updates only those two sources; actual285 audit0/premises1, qualification owners unchanged/no runtime extension. Existing runtime/corpus execution code unchanged; no extra native replay/full suite. Book derive/build and diff check pass/checks2. Evidence target/guest_task_data_2026-10-29/.
 - [x] **LOCKSTEP** — Book has actual request/API, byte-boundary table, data-only comparison and no-execution limits; canonical plan/INDEX note data implemented and binding/lifecycle still pending. Task/MEMORY/index/frontier align. Derive/ build book, normal commit/brief0/clean before original journal binding2.2. No push/provider spend/submodule implementation/other-repo write. Cleanup due 2026-10-29T16:53:22Z.
-
-## 2026-10-29 — Plan operator task binding without replacing user work with fixtures
-
-`REASONBRAID-REPAIR-1014` · `PEER-COLLAB.4.3.3.1` · source: `docs/tasks/PEER-COLLAB.md`
-
-Source-backed operator contract preserves explicit fixed fixture scope and defines a distinct bounded internal task profile over existing SDK1 and contribute WorkItem data. Record original command binding, task delivery, retained custody, separate host completion proof and ordered implementation children before Worker/CLI selection. No new runtime or public wire capability.
-
-**Limits:** Plan only. Task types/binding, transport/program/image, adapter/host proof, Worker/CLI and end-to-end checks remain2–7. Revise/context stays4.5; live providers4.3.4 and broader full/API/remote/central/restart/release owners remain. Design byte ceilings are not observed measurements or a safety claim.
-
-**Documentation:** current
-
-- [x] **REPRODUCE / ISSUE** — Cleanb1e41faa/brief0. Existing ordinary WorkItem carries contribute/revise role/subject/objective; strict fixture request accepts only explicit three-field intent and guest program has a constant startup prompt. Existing integration decision explicitly forbids silently substituting that exercise for ordinary work. Read actual six source contracts/book first.
-- [x] **ROOT CAUSE** — SDK bridge/action qualification is scoped to synthetic exercise, not a work-carrying task interface. Merely choosing that adapter in the ordinary Worker would omit the assigned goal or bypass its strict parser.
-- [x] **FIX** — Canonical bounded task contract/INDEX and detailed children2–7. Existing SDK1 envelope/WorkKind stay intact; distinct internal task identity, strict fields/UTF-8/encoded ceilings, exact original journal binding, typed retained ownership and independent completion proof precede any opt-in. Actual transport choice requires public-interface diagnostics, not guesses.
-- [x] **ADDRESSED** — Read-only source comparison rc0/source1 confirms eight explicit facts in core work, fixture data, fixed program, Worker, host scope and rb-node CLI. Receipt distinguishes textual evidence from execution; no runtime proof or new SDK/wire/capability inferred. Focused doc/book checks pass in checks1; no Rust/runtime change or extra replay required.
-- [x] **NO REGRESSION** — Runtime/corpus/static guard unchanged from committed R1013 qualification. The plan preserves generic host-owned SDK refusal, fresh parent/local/source admission, original cuts/joins and conservative uncertainty; fake path remains current. No broad tests/CI, provider access or work dispatch. Evidence target/operator_task_contract_2026-10-29/.
-- [x] **LOCKSTEP** — Canonical plan/routing, current book, task children and MEMORY/index/frontier align; next task2 data/binding remains explicit. Normal derive/build/commit, brief0/clean before implementation. No push/submodule implementation/other-repository write. Cleanup due2026-10-29T16:53:22Z.

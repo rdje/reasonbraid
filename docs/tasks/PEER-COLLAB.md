@@ -21772,7 +21772,7 @@ silently promoted.
                                             root retains borrowed failed reader
                                             through VM cleanup per R0971.
                                       - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.4`
-                                        Status: `active`
+                                        Status: `done`
                                         Goal: actual protected runtime/profile/
                                           CA/body input checks on serial path;
                                           preserve custody and prior evidence.
@@ -21835,11 +21835,47 @@ silently promoted.
                                           before original cut/no POST, retain
                                           actual owner/cause/Unknown/full hold.
                                       - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.4.4`
-                                        Status: `pending`
+                                        Status: `done`
                                         Goal: original serial source work
                                           identity/private-mode guards and
                                           stopped no-grant proof retain original
                                           failure rather than inventing Unused.
+                                        Activation: R0983 after clean9411629e;
+                                          read full original work mutation/grant/
+                                          repeated refusal/finish/fact helper,
+                                          WorkerFiles source/work identity guards,
+                                          stopped resolver and book. Three exact
+                                          serial labels reuse actual original
+                                          helper: valid completion-image TLS;
+                                          replaced/mode755 work refuses grant and
+                                          stopped no-grant proof with both causes
+                                          and actual stopped owner retained.
+                                        Investigation: check-1 fmt/final check0,
+                                          native positive101 before work mutation
+                                          at guest_native.rs1289 TimedOut. Actual
+                                          fixture retained; inspect fixed wrapper,
+                                          original Ready/grant/VM timeline before
+                                          retry or assertion change. No passing
+                                          work custody evidence from failed run.
+                                          diagnostic-1 actual three arms0:
+                                          bounded temporary call/return trace
+                                          shows Ready publication4.29–4.63s
+                                          against unchanged5s Node readiness
+                                          cut; GuestSession preparation spans
+                                          roughly4s. Concurrent external-repo
+                                          checks observed read-only, untouched.
+                                          First failure exact internal timing
+                                          remains unknown; no latency claim.
+                                          Remove diagnostic branch and run final
+                                          unchanged native bank. Follow-up
+                                          compatibility6.1 below owns calibration
+                                          failure observability/stability before
+                                          native qualification closure.
+                                          check-2 compile101 caught temporary
+                                          diagnostic removal also deleting old
+                                          legacy-only code binding. Restore exact
+                                          unchanged HEAD wrapper block; no native
+                                          test ran or passing evidence inferred.
                                       - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.5`
                                         Status: `pending`
                                         Goal: actual full capacity retirement
@@ -21852,6 +21888,41 @@ silently promoted.
                                           focused controls where directly
                                           affected; retain all qualification
                                           limits and later full/API ownership.
+                                      - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.6.1`
+                                        Status: `pending`
+                                        Goal: own P2 bounded native calibration
+                                          timeout observability/stability before
+                                          scoped compatibility/native closure.
+                                        Repro: R0983 check-1 serial work positive
+                                          readiness TimedOut before grant or work
+                                          mutation; retained fixture and rc101.
+                                          diagnostic-1 three arms pass with Ready
+                                          at4.29–4.63s inside unchanged5s cut;
+                                          guest preparation roughly4s, concurrent
+                                          external check CPU observed read-only.
+                                          First failure exact internal timing is
+                                          unknown; do not classify as host load
+                                          proven, relax cuts, retry lost waits or
+                                          claim fixed by a later successful run.
+                                        Acceptance: resolve calibration failure
+                                          diagnostics under actual owner cleanup,
+                                          reproduce bounded readiness mechanism
+                                          with fixed controls and identify cause
+                                          or explicit reproducibility limit;
+                                          preserve finite cut and record actual
+                                          successes separately from first failure.
+                                      - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.6.2`
+                                        Status: `pending`
+                                        Goal: scoped native compatibility closure
+                                          after calibration1; verify actual
+                                          serial fresh root execution authority
+                                          (live/closed/revoked) using original
+                                          execution_case route, and reconcile
+                                          already consumed legacy/source/raw
+                                          receipts with actual affected paths.
+                                          Reuse unchanged shared evidence within
+                                          scope; do not expand full CI/matrix
+                                          ahead of separate full/API/remote gates.
                                   - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.4`
                                     Status: `done`
                                     Goal: qualify actual fewer-than-capacity
@@ -27078,7 +27149,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.4.4` | `pending` | Actual serial source work identity/private-mode guards and stopped no-grant refusal; capacity5/compat6/formatter6.1 later |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.5` | `pending` | Actual serial full capacity retirement and bounded fixed denial/no extra work; compatibility6 includes calibration timeout, formatter6.1 later |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -34100,3 +34171,64 @@ silently promoted.
   read credential; MEMORY/index/frontier align. Derive/build book, normal commit
   hooks and brief0/clean before next leaf; broader gates retain owners. No
   SDK/default/tool/submodule/other-repo edit or push. Cleanup due2026-10-29T16:53:22Z.
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.4.4
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-0983 | Qualify serial source work custody and stopped refusal
+- Behavior: Actual serial source Ready followed by equal-content work directory
+  replacement or mode0700-to0755 change refuses the original grant before
+  Dispatch. Repeated grant retains refusal; exact source cleanup retains the
+  actual stopped owner and original cause. The stopped resolver also refuses
+  changed custody and mints no fact or Unused. Full call hold, parent charge and
+  outer uncertainty remain. Valid completion-image serial source/TLS/consumed/
+  final calibrates the path; original three-arm bank passes.
+- Limits: Selected local macOS/arm64 monitored/synthetic work custody evidence.
+  First positive Ready timeout remains separately owned by compatibility6.1;
+  later passing runs do not repair it or prove its exact internal timing. No
+  fixed preparation latency, known outer goal, billing, other-host, hard/tree,
+  full/API/remote or operator qualification inferred. Capacity/compat next.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — Own R0983 after clean9411629e before code changes.
+  Read full original work helper/change_work/repeated grant/finish/fact checks,
+  WorkerFiles held-vs-named source/work guards, stopped resolver and book.
+  check-1 native101: positive Ready TimedOut at guest_native.rs1289 before
+  execution grant or any work mutation; no passing custody evidence. Fixture
+  native-guest-source-01a18600-f9fc-7ce1-9cda-06771e4ca6cd retained. Read-only ps
+  showed no remaining owned guest/helper; later concurrent semulith doctrine
+  checks observed, untouched. First failure exact internal timing is unknown.
+- [x] **ROOT CAUSE** — Grant calls WorkerFiles.check, comparing original held
+  work identity/private mode to rediscovered named directory. Same bytes in a
+  new inode cannot substitute. StoppedHostFixture.resolve separately rechecks
+  original files/program/source before never-granted proof. Unchanged work is
+  therefore necessary for canonical Unused even after actual source wait.
+  Temporary bounded call/return diagnostic-1 rc0/three arms32.29s after43.46s
+  compile shows Ready at4.29–4.63s under unchanged5s cut, GuestSession preparation
+  roughly4s. This narrows timeout investigation without proving initial cause;
+  pending6.3.5.6.1 owns calibration diagnostics/stability before scoped closure.
+- [x] **FIX** — Add three exact serial-work labels selecting actual original
+  serial route, reuse unchanged source work helpers and completion-image valid
+  TLS. No deadline/predicate/namespace restoration or synthetic no-grant proof.
+  Temporary diagnostic removed from final wrapper. check-2 compile101 caught
+  diagnostic removal also dropping legacy-only local code binding; restored
+  exact unchanged HEAD wrapper block before final compilation/native run.
+- [x] **ADDRESSED** — cargo test -p reasonbraid-node --test worker_delivery
+  bound_native_serial_source_work_custody -- --ignored --nocapture --test-threads=1
+  rc0/check-3, three actual isolated arms33.92s after37.06s compile/no warnings.
+  Completion artifact0e083a8a6b614050a2ea8905d50d68f2; positive15.40s real
+  source/TLS/known fact/consumed/final. Work replaced11.86/mode6.43 each reaches
+  actual VM/Call/Ready, retains exact first grant cause through repeat/stop and
+  FactRecordFailed(stopped source custody changed), no Dispatch/POST/call fact,
+  unchanged maxima, actual source/guest/VM/TLS cleanup/full parent/no terminal.
+- [x] **NO REGRESSION** — cargo test -p reasonbraid-node --test worker_delivery
+  bound_guest_native_source_work_custody -- --ignored --nocapture --test-threads=1
+  rc0/check-4, original three isolated arms22.69s after0.67s compile/no warnings.
+  Default artifact0eeedbe5c2c843dba6dc37ad4e621eae; valid original TLS7.34s,
+  replaced6.12/mode9.07 exact dual refusal/retained causes/owners/full hold and
+  real cleanup pass. cargo fmt --all/final --check rc0/check-3. All actual logs,
+  failure/diagnostic/native receipts: target/native_serial_work_custody_2026-10-29/.
+- [x] **LOCKSTEP** — Close source work4.4 and protected input parent4; capacity5
+  next then compatibility6.1 calibration/6.2 fresh root+scoped closure and
+  formatter6.1. Book/canonical plan/LIVE_STATUS distinguish custody proof from
+  unresolved calibration; MEMORY/index/frontier align. Derive/build book,
+  normal commit/hooks, brief0/clean before next. No SDK/default/tool/submodule/
+  other-repo edit, external-process mutation or push. Cleanup due2026-10-29T16:53:22Z.

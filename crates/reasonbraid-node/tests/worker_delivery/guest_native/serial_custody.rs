@@ -88,3 +88,27 @@ async fn bound_native_serial_source_queued_input_custody() {
         Ok(_) => panic!("fixed serial queued source input arm required"),
     }
 }
+
+#[tokio::test]
+#[ignore = "actual serial source Ready/work identity and mode churn; calibrated TLS/completion image required"]
+async fn bound_native_serial_source_work_custody() {
+    let modes = [
+        "serial-work-custody-positive",
+        "serial-work-custody-replaced",
+        "serial-work-custody-mode",
+    ];
+    match std::env::var("REASONBRAID_SOURCE_CLOCK_CHILD") {
+        Ok(mode) if modes.contains(&mode.as_str()) => native_exchange(Some(&mode)).await,
+        Err(_) => {
+            for mode in modes {
+                native_clock_arm(
+                    "serial_custody::bound_native_serial_source_work_custody",
+                    mode,
+                    false,
+                    ClockChild::Serial,
+                );
+            }
+        }
+        Ok(_) => panic!("fixed serial source work custody arm required"),
+    }
+}

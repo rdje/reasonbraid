@@ -3,7 +3,7 @@
 ## Current state (OVERWRITE this block each update — do not append)
 
 - latest_commit: derive on read with `git log -1 --oneline`.
-- active_work_unit: `PEER-COLLAB` → frontier `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.4.4` (`pending`).
-- next_action: R0983 actual serial source work custody4.4. Read full custody::refuse_work/change_work helper, source grant and stopped resolver plus book. Add exact serial work-positive/replaced/mode controls; completion-image positive, real Ready then equal-byte directory replacement or mode755 must refuse original fresh grant and stopped fact, retain original error/owner/full maxima and no fabricatedUnused. Run original three-arm bank. Capacity5/compat6/formatter6.1/full gates later; cleanup due2026-10-29T16:53:22Z; DBIQNP discussion only.
-- in_flight_uncommitted: none; derive latest commit on read; R0982 focused serial/original queued input collections pass, normal commit workflow records evidence.
+- active_work_unit: `PEER-COLLAB` → frontier `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.5` (`pending`).
+- next_action: R0984 actual serial full capacity retirement then bounded fixed denial5. Read actual SerialBrokerTurn/parent capacity service, existing guest policy observer and original exhaustion/serial helpers/book. Qualify default image capacity1/2 with actual source retirement; observe fixed denial and zero new validation/staging/publication/Call/hold/source/POST. Compatibility6.1 owns R0983 initial Ready timeout (exact internal timing unknown; traced later Ready4.29–4.63s, no deadline change, final serial/original work banks pass);6.2 fresh root/closure then formatter6.1/full gates. Cleanup due2026-10-29T16:53:22Z; DBIQNP discussion only.
+- in_flight_uncommitted: none; derive latest commit on read; R0983 final focused serial/original work collections pass, normal commit workflow records evidence. Initial calibration timeout remains scheduled.
 - blockers: none.

@@ -4839,6 +4839,33 @@ TLS/provider usage. It does not qualify profile/body/CA churn, other hosts,
 hostile descendants, hard resource guarantees or a known outer result.
 Evidence: `docs/tasks/PEER-COLLAB.md`, R0918.
 
+R0983 adds actual serial source-work controls with the qualified completion
+image. The valid arm reaches one real source/TLS completion, consumed3 and final
+observation. After actual source Ready, either an equal-content replacement work
+directory or changing its mode0700 to0755 refuses the original grant before
+Dispatch. A repeat grant call retains that refusal. Actual source cleanup then
+leaves the stopped owner and original grant cause available alongside the
+resolver's `stopped source custody changed` refusal. No call fact is minted;
+full call maxima, outer charge and uncertainty stay held, with no POST or
+terminal event. The changed namespace is preserved throughout this proof.
+
+```bash
+REASONBRAID_NATIVE_GUEST_ARTIFACTS=target/harness-gateway-probes/guest-composite/0e083a8a6b614050a2ea8905d50d68f2 \
+python3 -B scripts/project_env.py cargo test -p reasonbraid-node \
+  --test worker_delivery bound_native_serial_source_work_custody \
+  -- --ignored --nocapture --test-threads=1
+```
+
+The first positive calibration timed out waiting for guest Ready before grant
+or work mutation. A bounded temporary trace subsequently observed preparation
+and Ready publication at4.29–4.63s inside the unchanged five-second readiness
+bound. That later pass does not establish the first timeout's exact internal
+cause. Compatibility leaf6.3.5.6.1 owns calibration observability/stability;
+no fixed startup latency or timeout repair is claimed. The trace is absent from
+the final test wrapper. R0983's record distinguishes the failed, diagnostic and
+final native runs. All results remain selected local macOS/arm64 monitored/
+synthetic evidence; broader verification and operator opt-in keep their owners.
+
 ### Original Call-to-source input preparation
 
 After an actual original VM emits its first Call, selected native controls
@@ -4904,8 +4931,8 @@ python3 -B scripts/project_env.py cargo test -p reasonbraid-node \
 ```
 
 This is selected local macOS/arm64 monitored/synthetic preparation evidence.
-Source work/capacity/compat and formatter/full/API/remote/operator gates keep
-separate owners; no completed outer goal, billing or hard/tree result
+Capacity/compat and formatter/full/API/remote/operator gates keep separate
+owners; no completed outer goal, billing or hard/tree result
 follows. R0981's task record retains the actual receipts.
 
 ### Queued provider grants recheck original inputs
@@ -4969,8 +4996,7 @@ python3 -B scripts/project_env.py cargo test -p reasonbraid-node \
 ```
 
 This is selected local macOS/arm64 monitored/synthetic queued-input evidence.
-Source work/capacity/compat, formatter/full/API/remote and operator gates remain
-separate; no known outer goal, billing or hard/tree qualification follows.
+Capacity/compat, formatter/full/API/remote and operator gates remain separate; no known outer goal, billing or hard/tree qualification follows.
 R0982's task record retains the actual native receipts.
 
 ### Original guest input checks before VM entry

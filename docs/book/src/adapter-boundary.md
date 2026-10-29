@@ -3786,6 +3786,16 @@ or echoed; malformed framing, excessive length/count, changed inputs and the
 original cancellation/deadline stop work. Denial writes use the existing
 response-byte cap, fixed FIFO pair and original work cut.
 
+R0960 checks whether the fixed denial fits only after an actual extra frame is
+read, before any denial byte is written. A completed first reply does not need
+room for an unused error body. For example, a valid27-byte reply under a27-byte
+bound completes when there is no further request, even though the fixed denial
+body is33 bytes. If another request arrives under that same bound, the turn
+refuses without writing the oversized denial or creating another source. The
+original delivered reply and its custody remain retained. Focused actual
+FIFO/controlled-source checks cover both cases; they grant no Node/provider/VM
+or outer-goal qualification.
+
 `stop()` requests cancellation and stops the borrowed source direction and FIFO
 copies. `join()` stops this post-call denial service and consumes the actual
 thread without releasing its exchange. The VM coordinator invokes it after the

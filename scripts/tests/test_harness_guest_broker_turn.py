@@ -1,7 +1,7 @@
 """Original granted broker thread, actual FIFO/source child, explicit joined custody."""
 
 import copy
-from contextlib import ExitStack
+from contextlib import ExitStack, contextmanager
 import json
 import os
 from pathlib import Path
@@ -11,6 +11,7 @@ import socket
 import subprocess
 import sys
 import threading
+import time
 import traceback
 import unittest
 from unittest.mock import patch
@@ -27,11 +28,25 @@ from test_harness_guest_exchange import original
 from test_harness_guest_exchange_reply import BODY, SOURCE
 from test_harness_provider_credentials import frame
 from test_harness_worker_control import read
+import test_harness_guest_exchange as exchange_fixture
 
 
 def contains(error, target):
     return error is target or (isinstance(error, BaseExceptionGroup)
         and any(contains(child, target) for child in error.exceptions))
+
+
+@contextmanager
+def original_for_mode(mode, reader):
+    with ExitStack() as changes:
+        if mode in ('small-response', 'small-response-extra'):
+            original_prepare = exchange_fixture.prepare
+            def prepare_small_reply(value, **options):
+                value['provider']['maximum']['response_bytes'] = len(BODY)
+                return original_prepare(value, **options)
+            changes.enter_context(patch.object(exchange_fixture, 'prepare', new=prepare_small_reply))
+        with original(reply_reader=reader) as value:
+            yield value
 
 
 def child(mode, write_fd):
@@ -40,7 +55,7 @@ def child(mode, write_fd):
     gate_read = gate_write = -1
     peer_errors = []
     try:
-        with original(reply_reader=reader) as (inputs, parent, peer), ExitStack() as cleanup:
+        with original_for_mode(mode, reader) as (inputs, parent, peer), ExitStack() as cleanup:
             bridge, receiver = socket.socketpair()
 
             def finish():
@@ -91,7 +106,8 @@ def child(mode, write_fd):
                 peer.sendall(len(grant).to_bytes(4, 'big')+grant)
                 assert parent.execution_available.wait(2), 'grant not received'
 
-            active_source = mode in ('normal', 'malformed', 'notice', 'join-error')
+            active_source = mode in ('normal', 'malformed', 'notice', 'join-error',
+                                     'small-response', 'small-response-extra')
             if active_source:
                 gate_read, gate_write = os.pipe()
                 source = subprocess.Popen([sys.executable, '-I', '-B', '-S', '-c', SOURCE,
@@ -217,6 +233,19 @@ def child(mode, write_fd):
                     assert receiver.recv(1) == b'', 'source write side remained open'
                 if mode == 'blocked':
                     turn.stop()  # cancels an actual outstanding FIFO request wait
+                first_response = bytearray()
+                if mode == 'small-response-extra':
+                    expected = response_frame(200, BODY)
+                    until = time.monotonic()+2
+                    while len(first_response) < len(expected) and time.monotonic() < until:
+                        first_response.extend(drain(inputs._guest._fifos['inference.in']))
+                        threading.Event().wait(.005)
+                    assert first_response == expected
+                    send(inputs, frame(inputs.profile))
+                    # Let the actual extra request reach its bounded refusal;
+                    # join's local stop must not suppress this negative check.
+                    turn._thread.join(timeout=2)
+                    assert not turn._thread.is_alive()
                 turn.join()
                 if closer is not None:
                     closer.join(timeout=2)
@@ -234,15 +263,24 @@ def child(mode, write_fd):
                     assert turn._thread.ident is None
                     assert signal.getsignal(signal.SIGINT) is signal.SIG_IGN
                 exchange = turn.exchange
-                if mode in ('normal', 'join-error'):
+                if mode in ('normal', 'join-error', 'small-response'):
                     assert exchange is not None and exchange.reply is not None
                     assert not exchange.call._closed and not exchange._closed
-                    assert turn.error is None
+                    exchange.call.response_delivery.require_original(exchange.call, exchange.reply, inputs.reader)
+                    assert turn.error is None, (repr(turn.error), inputs.reader.frames_read,
+                                                inputs.reader.responses_written)
                     assert drain(inputs._guest._fifos['inference.in']) == response_frame(200, BODY)
                     inputs.check_preparation()
                 if mode == 'malformed':
                     assert turn.error is not None and exchange.reply is None
                     assert not exchange.call._closed
+                if mode == 'small-response-extra':
+                    assert exchange.reply is not None and exchange.error is None
+                    exchange.call.response_delivery.require_original(exchange.call, exchange.reply, inputs.reader)
+                    assert isinstance(turn.error, store.Refused)
+                    assert str(turn.error) == 'bounded fixed guest refusal required'
+                    assert inputs.reader.frames_read == 2 and inputs.reader.responses_written == 1
+                    assert not drain(inputs._guest._fifos['inference.in'])
                 if mode == 'notice':
                     assert exchange.notice is not None and exchange.notice.disposition == 'unknown'
                     assert not exchange.call._closed
@@ -324,6 +362,12 @@ class GuestBrokerTurnControls(unittest.TestCase):
 
     def test_actual_grant_source_reply_fifo_and_custody_until_local_close(self):
         self.assertTrue(self.run_child('normal')['exchange'])
+
+    def test_first_valid_reply_does_not_require_room_for_an_unused_denial(self):
+        self.assertTrue(self.run_child('small-response')['exchange'])
+
+    def test_extra_request_still_refuses_an_over_bound_denial_without_writing_it(self):
+        self.assertTrue(self.run_child('small-response-extra')['exchange'])
 
     def test_actual_source_refusal_and_terminal_notice_retain_exchange(self):
         for mode in ('malformed', 'notice'):

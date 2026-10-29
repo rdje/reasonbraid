@@ -21299,12 +21299,55 @@ silently promoted.
                                       Focus actual wrong-order/refusal and wire;
                                       positive serial qualification stays6.
                                   - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.5`
-                                    Status: `pending`
+                                    Status: `active`
                                     Goal: Python serial execution/turn loop holds
                                       old exchanges/slots, exact retirement before
                                       next proposal, bounded capacity refusal/
                                       private final observation; main preserves
                                       original cut/reader and VM/source cleanup.
+                                    Split after cleanedac8749/R0959: inspect/
+                                      repair bounded post-call refusal timing1;
+                                      serial turn and old-exchange custody2;
+                                      execution/private observation/fixed-main
+                                      composition3. Scope may split by actual
+                                      VM/control interface before changes.
+                                    - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.5.1`
+                                      Status: `done`
+                                      Goal: diagnose suspected early denial-
+                                        bound failure before any extra request.
+                                        Actual one-call turn checks fixed denial
+                                        body against response bound immediately
+                                        after first delivery. Reproduce with
+                                        controlled original small valid reply/
+                                        bound and no extra request; if confirmed,
+                                        defer denial-specific validation until
+                                        actual extra request, retaining bounds.
+                                      Owner: R0960, priority current prerequisite
+                                        to serial refusal-service composition.
+                                        No VM/provider qualification from peers.
+                                      Confirmed: native before-1 delivers the
+                                        original 27-byte reply under27 bound,
+                                        then turn.error is set before another
+                                        request. Fixed denial body measures33.
+                                        Preserve actual delivery proof and
+                                        diagnose exact cause before correction;
+                                        defer only denial-specific validation,
+                                        never write an over-bound response.
+                                    - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.5.2`
+                                      Status: `pending`
+                                      Goal: serial turn under original grant,
+                                        wait for request before claiming a slot,
+                                        deliver and retire actual exchanges only
+                                        after matching source data; retain old
+                                        owners, idle join and bounded capacity
+                                        refusals, pending/error stop custody.
+                                    - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.5.3`
+                                      Status: `pending`
+                                      Goal: original serial execution/VM/root
+                                        and private final observation, fixed
+                                        main/parent3 binding and joined cleanup;
+                                        strict original cut/reader/Event. Split
+                                        before code if interfaces require it.
                                   - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.6`
                                     Status: `pending`
                                     Goal: coherent original Node execution/
@@ -26484,7 +26527,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.5` | `pending` | Python serial execution/turn loop/private final observation, retaining actual old exchanges and exact retirement under original reader/Event/cut |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.5.2` | `pending` | Serial turn loop/custody, exact retirement and idle join before execution/main composition3 |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -32096,3 +32139,54 @@ silently promoted.
   Derive/build book, normal per-leaf commit and clear untracked brief/clean before
   next. No operator/default/capability/SDK wire change, push/submodule/other-repo
   write. Formatter follow-up6.1 owned; cleanup due2026-10-29T16:53:22Z.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.5.1
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-0960 | Validate bounded denial only when an extra request needs it
+- Behavior: One-call broker denial-body bound is checked after an actual extra
+  frame and before any denial write. A valid delivered first reply no longer
+  fails because an unused future denial body would exceed its response limit.
+  Bounds, first reply/owners and no-additional-source behavior remain intact.
+- Limits: Actual original library/FIFO/controlled source-child proof only, no
+  original Node budget/grant, VM/provider or outer-goal qualification. Serial
+  turn2/execution3 and coherent Node5.6 remain; post-feature native6/full gates
+  stay deferred. Denial that cannot fit still refuses when actually requested.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — During scoped serial-turn interface recovery,
+  read actual one-call turn/execution/parent and fixtures/book. Denial bound was
+  validated immediately after first FIFO delivery, before extra request or join
+  stop. Own priority-current defect5.5.1/R0960 before changes; first valid reply
+  could be turned into run failure under an otherwise accepted small bound.
+- [x] **ROOT CAUSE** — Native focused first_valid_reply control rc=1/before-2,
+  actual writer-created original delivery owner passes, then actual turn error
+  is Refused('bounded fixed guest refusal required'), frames1/responses1 and no
+  extra request. Independent len derivation: normal controlled source body27,
+  fixed denial body33; offered response bound27. Early bound check ignores that
+  post-call service may never be used and join is allowed to stop it. Initial
+  before-1 also fails; exact cause/counters retained before correction.
+- [x] **FIX** — Move only denial-body extent validation into actual refusal
+  write scope after reading an extra bounded frame and guarding original work.
+  Keep fixed body/status, byte/count/cut/source guards and cancellation/join
+  behavior; no write or Node/source stage is added. Extend original fixture with
+  small-bound modes using the same protected inputs/source/FIFO/typed reply.
+- [x] **ADDRESSED** — python3 -B scripts/project_env.py python3 -B -m unittest
+  discover -s scripts/tests -p test_harness_guest_broker_turn.py -k denial
+  rc=0/after-1, two focused tests3.695s. First normal27-byte source reply with
+  bound27 now joins without error or extra frame; original delivery/Call/reply
+  remain held and exact controlled source child is consumed. Before same case
+  rc=1. This is a library peer, not original Node/provider permission.
+- [x] **NO REGRESSION** — Same focused check reads an actual extra request
+  after consuming the first FIFO response; oversized fixed denial still refuses
+  with frames2/responses1 and no further FIFO bytes. Actual first delivery owner
+  still matches, source peer reaped, no second exchange/source constructed.
+  Full commands/actual receipts/output under target/denial_bound_timing_2026-10-29/.
+  git diff --check rc=0. Normal affected turn/execution Python controls run fresh
+  in the commit workflow; no manual broad/native verification campaign.
+- [x] **LOCKSTEP** — Close owned denial-timing defect5.5.1 only; serial turn2
+  next, then execution/private observation/fixed-main3. Book states actual
+  conditional denial behavior and27/33 counterexample; task/MEMORY/index/frontier
+  align. Finding surfaced to director, no feature pivot. Derive/build book,
+  normal per-leaf commit and clear untracked brief/clean before next. No default/
+  SDK wire/capability change, push/submodule/other-repo write. Native6/full gates
+  after features, formatter follow-up6.1 owned, cleanup due2026-10-29T16:53:22Z.

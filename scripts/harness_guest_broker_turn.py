@@ -175,8 +175,6 @@ class GuestBrokerTurn:
         if (not call._response_delivered or call._inputs is not self._inputs
                 or threading.current_thread() is not self._thread):
             raise store.Refused('original delivered broker reply required')
-        if len(EXHAUSTED_BODY) > self._inputs.offer.provider.maximum.response_bytes:
-            raise store.Refused('bounded fixed guest refusal required')
         cancellation = _RefusalCancellation(self)
 
         def check(*, writing=False):
@@ -204,6 +202,8 @@ class GuestBrokerTurn:
                     channel._writer_thread = threading.get_ident()
                     try:
                         check(writing=True)
+                        if len(EXHAUSTED_BODY) > self._inputs.offer.provider.maximum.response_bytes:
+                            raise store.Refused('bounded fixed guest refusal required')
                         with selectors.DefaultSelector() as selector:
                             selector.register(channel._write_fd, selectors.EVENT_WRITE)
                             offset = 0

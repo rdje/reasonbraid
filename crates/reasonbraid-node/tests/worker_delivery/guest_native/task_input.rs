@@ -29,8 +29,21 @@ async fn bound_native_task_original_inputs_reach_actual_provider_on_same_image()
     }
 }
 
-async fn native_task(tag: &str, objective: String) -> String {
-    let stub = StubControlPlane::start().await;
+pub(super) struct TaskFixture {
+    pub fixture: Fixture,
+    pub node: Node,
+    pub local: std::sync::Arc<LocalBudget>,
+    pub task: reasonbraid_node::ActiveGuestTask,
+    pub parent: BudgetDimensions,
+    pub maximum: HostBudgetLimits,
+    pub raw: String,
+}
+
+pub(super) async fn original_task(
+    stub: &StubControlPlane,
+    tag: &str,
+    objective: String,
+) -> TaskFixture {
     let parent = BudgetDimensions {
         calls: Some(3),
         input_tokens: Some(6144),
@@ -59,8 +72,8 @@ async fn native_task(tag: &str, objective: String) -> String {
         262144,
     )
     .unwrap();
-    let (fixture, node, local, prepared, work, _) = task_binding::prepared_with_spec(
-        &stub,
+    let (fixture, node, local, prepared, work, raw) = task_binding::prepared_with_spec(
+        stub,
         tag,
         None,
         chrono::Duration::seconds(25),
@@ -73,17 +86,40 @@ async fn native_task(tag: &str, objective: String) -> String {
     .await;
     let scope = prepared.scope().clone();
     let run = GuestTaskRun::from_work(&work, scope.deadline).unwrap();
-    let expected = run.encoded_payload().to_vec();
-    if tag == "boundary" {
-        assert_eq!(expected.len(), reasonbraid_node::MAX_TASK_PAYLOAD_BYTES);
-    }
-    let task_sha = format!("{:x}", Sha256::digest(&expected));
     let operation = scope.binding["operation_id"].as_str().unwrap();
     let mut attachment = prepare_guest_task(prepared, &run.request(), operation)
         .unwrap()
         .attach();
     assert_eq!(attachment.begin().await, GuestTaskPhase::Active);
     let task = attachment.into_active().unwrap();
+    TaskFixture {
+        fixture,
+        node,
+        local,
+        task,
+        parent,
+        maximum,
+        raw,
+    }
+}
+
+async fn native_task(tag: &str, objective: String) -> String {
+    let stub = StubControlPlane::start().await;
+    let TaskFixture {
+        fixture,
+        node,
+        local,
+        task,
+        parent,
+        maximum,
+        ..
+    } = original_task(&stub, tag, objective).await;
+    let scope = task.scope().clone();
+    let expected = task.run().encoded_payload().to_vec();
+    if tag == "boundary" {
+        assert_eq!(expected.len(), reasonbraid_node::MAX_TASK_PAYLOAD_BYTES);
+    }
+    let task_sha = format!("{:x}", Sha256::digest(&expected));
     let root = reasonbraid_core::repository_root().unwrap();
     host_process::native_inputs(&fixture, None);
     for path in [

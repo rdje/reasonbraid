@@ -1693,6 +1693,34 @@ answer-quality proof, live-provider qualification or general injection guarantee
 Focused task refusal/cancellation remains next, followed by the separately owned
 task driver, trusted host completion proof and SDK/CLI integration.
 
+### Fresh task admission before source preparation
+
+Source preparation reads the protected credential before announcing source
+readiness; the later provider Dispatch is a separate boundary. An actual native
+control found that changing the task after its call hold still allowed the old
+synchronous source launch to reach readiness. No provider Dispatch occurred,
+and all original source/VM/TLS cleanup completed before the failing assertion.
+
+Task sources now use `GuestSourceCall::launch_checked().await`. It claims the
+attempt and retains the actual prepared source on the controller before waiting
+for the original Node's task/admission transaction. It also checks original
+sources and time before proceeding to child/credential preparation. The serial
+pump uses this path automatically. Public synchronous task-source launch refuses
+and returns its original preparation; generic source behavior is unchanged.
+
+For example, canceling this gate during a real SQLite writer lock leaves
+`Launching` with the same actual prepared source, pending hold and endpoint.
+Guest control closes, and neither checked nor synchronous launch retries that
+attempt. This state contains no transferred source child and fabricates no
+failure receipt. The original VM still needs its actual cleanup; the call hold
+and full parent charge remain retained.
+
+Three native controls cover synchronous bypass, changed task and canceled SQL
+wait. They start no source child or provider after refusal, preserve original
+task input and consume actual VM/child/TLS cleanup. The distinct/opaque/full-size
+task-input positives also pass through the new gate. Remaining task cancellation/
+refusal coverage and driver/SDK/CLI integration stay separately owned.
+
 ### Actual CLI startup inside the outer boundary
 
 An offline experiment now wraps the installed Codex CLI itself with the public

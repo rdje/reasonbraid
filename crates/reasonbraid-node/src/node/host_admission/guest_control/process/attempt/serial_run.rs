@@ -192,7 +192,7 @@ impl<'worker> GuestSerialSourceRun<'worker> {
         if !self.require(index, actual, GuestSourceCallPhase::Prepared) {
             return self.phase;
         }
-        let actual = self.sources[index].launch();
+        let actual = self.sources[index].launch_checked().await;
         if !self.require(index, actual, GuestSourceCallPhase::Running) {
             return self.phase;
         }
@@ -259,6 +259,7 @@ impl<'worker> GuestSerialSourceRun<'worker> {
             | GuestSourceCallCustody::Input(_)
             | GuestSourceCallCustody::ReservationFailed(_)
             | GuestSourceCallCustody::Prepared(_)
+            | GuestSourceCallCustody::Launching(_)
             | GuestSourceCallCustody::PreparationFailed(_)
             | GuestSourceCallCustody::FactRecorded { .. }
             | GuestSourceCallCustody::SourceConsumptionFailed { .. } => true,

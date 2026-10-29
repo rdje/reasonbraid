@@ -27513,13 +27513,51 @@ silently promoted.
                 facts; full outer hold retained with no task goal/settlement proof.
 
             - ID: `PEER-COLLAB.4.3.3.4.4.2`
-              Status: `pending`
+              Status: `active`
               Goal: focused actual task input/source refusal and cancellation,
                 original cut/first-cause/partial-send or pending execution custody,
                 retained input/source/VM/thread/child cleanup before driver5.
               Acceptance: no provider after refused original gate, no ambiguous
                 retry or guessed cleanup; close exact delivery qualification only
                 after actual receipts, keeping full/SDK/live/operator gates apart.
+              Children: .1 original task freshness before source-child/key
+                preparation; .2 remaining focused task refusal/cancellation and
+                pending VM/input/source cleanup before delivery closure.
+
+              - ID: `PEER-COLLAB.4.3.3.4.4.2.1`
+                Status: `done` — REPAIR-1030
+                Goal: enforce fresh original task/admission before fixed source
+                  child preparation while retaining actual pending/input/child
+                  ownership across a canceled SQL wait; no generic behavior change.
+                Ownership: R1030 after clean93666232/brief0. Own tools-first actual
+                  source-start reproduction, original once-only borrowed controller
+                  async launch gate, public synchronous task bypass refusal, source
+                  pump integration, focused Node/native/lock-cancel controls and
+                  premise/live/book/finding updates before edits. Evidence
+                  target/task_source_preparation_2026-10-29.
+                Finding / P1: FixtureWorkerSession preparation explicitly creates
+                  CredentialLease/Stdin before Ready and later provider Dispatch.
+                  Task reserve/Dispatch are fresh, but synchronous source launch
+                  checks only retained inputs/sources/time. Task can change after
+                  hold and before source child/key preparation. No model key access
+                  or provider after refused Dispatch is claimed; bounded freshness
+                  contract requires original task gate at this producer boundary.
+                Reproduce: actual task VM Call, original source hold/preparation,
+                  edit journaled objective, then old synchronous launch/Ready;
+                  consume exact source/VM/child/TLS cleanup before assertions.
+                Acceptance: changed task refuses before source child/key prep;
+                  canceled gate keeps exact prepared/pending/endpoint owner and
+                  consumes launch attempt, no retry/new cut/extra hold/marker.
+                  Actual positive task source still works, generic legacy unchanged.
+
+              - ID: `PEER-COLLAB.4.3.3.4.4.2.2`
+                Status: `pending`
+                Goal: final focused actual task reservation/Dispatch refusal and
+                  cancellation while original VM/source work is pending, keeping
+                  original input/cut/first causes and all actual cleanup before5.
+                Acceptance: actual no-provider refusals/cancel, preserved original
+                  full charge/pending owners, no ambiguous retry, plus precise
+                  delivery qualification/book closure; no SDK/CLI/settlement.
 
           - ID: `PEER-COLLAB.4.3.3.4.5`
             Status: `done` — CLEANUP-0003
@@ -28483,7 +28521,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.3.4.4.2` | `pending` | Focused actual original task refusal/cancel and retained cleanup after R1029 same-image input positives; complete delivery4 before driver/proof5 |
+| 1 | `PEER-COLLAB.4.3.3.4.4.2.2` | `pending` | Remaining focused actual task reservation/Dispatch refusal and pending VM/source cancellation after repaired source-start gate; then close delivery4 before driver/proof5 |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -38222,3 +38260,69 @@ silently promoted.
   MEMORY next4.4.2 before driver5. Derive/build book and normal commit/brief0/clean
   before next. No live provider spend/submodule/other-repo write/push. Cleanup
   next due2026-10-30T16:57:46Z; full PNT continues.
+
+## Change record — PEER-COLLAB.4.3.3.4.4.2.1
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-1030 | Gate original task source preparation before child and key access
+- Behavior: Actual original task source controller claims Launching and keeps
+  its whole prepared/pending/endpoint owner before fresh original Node/task
+  admission await. Original source/call/time checks precede actual source-child/
+  credential preparation. Canceled gate closes original guest control, retains
+  same preparation/claim and cannot retry. Synchronous public task-source launch
+  refuses before child; generic launch and prior-claim error remain unchanged.
+  Original serial pump uses checked launch; local cleanup accepts retained
+  Launching as no transferred source child, without claiming outer VM cleanup.
+- Limits: Fixed original task source boundary only; three selected native
+  refusal/canceled-wait cases plus repeated task-input positives and generic
+  controller control. Source preparation intentionally reads protected key before
+  Ready; later provider Dispatch is independently fresh. No generic key-order
+  redesign, live-provider/SDK/CLI/semantic/terminal/settlement promotion. Remaining
+  task refusal/cancel4.4.2.2 and driver/proof5 stay pending; broader full/API/
+  remote/central/restart/release verification remains separately owned.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — Clean93666232/brief0 before activation. Actual
+  native repro-1 compiles then fails: launched=Running, readiness=Ready,
+  source_started=true, finished_source=Stopped after journaled objective changes
+  between actual source hold/preparation and launch. No provider/Dispatch; exact
+  source/VM/child/TLS cleanup consumed before assertion. Original pending hold1/
+  full parent retained. Native body4.19s, failing fixture retained and consumed.
+  Own P1 before final task qualification/driver selection, not a model key-access
+  or provider-after-refused-Dispatch claim.
+- [x] **ROOT CAUSE** — FixtureWorkerSession.__init__ creates CredentialLease/
+  Stdin during source preparation before _run_prepared_worker announces Ready.
+  Original source reserve/Dispatch had fresh task checks, but synchronous
+  PreparedGuestSourceFixture.launch checked only original sources/inputs/time;
+  task could change after hold before this producer/key boundary. Actual native
+  source Ready confirms that constructor ran under the stale task.
+- [x] **FIX** — Once-claimed borrowed launch_checked controller retains actual
+  preparation across canonical original task/Node transaction; no cached permit
+  or reconstructed owner. Immediate original source/cut recheck before claimed
+  fixed launch. Cancellation guard closes guest and leaves Launching/whole
+  original preparation outside future. Sync tagged-task launch refuses; shared
+  pump chooses checked path, no new hold/marker/cut/refund or late-record gate.
+- [x] **ADDRESSED** — cargo test -p reasonbraid-node --test worker_delivery
+  guest_native::task_source::bound_native_task_edit_after_reservation_refuses_source_child
+  -- --exact --ignored --nocapture: test result: ok. 1 passed; 0 failed; exit=0,
+  checks-3/0.log,11.53s native body. Three actual Node/VM/Call cases: SyncBypass
+  and EditedTask return LaunchFailed before child/key prep; CanceledWait leaves
+  Launching through a real SQLite writer lock. Same prepared-box pointer/call
+  hold retained across dropped borrowed future; after rollback both launch APIs
+  refuse retry. All source_started=false, no provider/Dispatch, exact original
+  source/VM/child/TLS cleanup and task bytes/full parent/pending hold retained.
+- [x] **NO REGRESSION** — Same checks-3 reruns cargo test --test worker_delivery
+  guest_native::task_input::bound_native_task_original_inputs_reach_actual_provider_on_same_image
+  -- --exact --ignored --nocapture: test result: ok. 1 passed; 0 failed; exit=0,
+  three actual239/299/32768-byte original task inputs through new checked source
+  gate, exact independent TLS body agreement and all cleanup. Generic
+  guest_control::guest_source_call_controller_retains_original_reservation_failure_without_retry
+  exact test passes exit=0 (two existing routes). Compile-2 succeeds; cargo fmt
+  --all exit=0. Source guard explicit test/helper review3, then runtime gate/pump/
+  cancellation control review6; final audit303 exit=0, eight qualification owners
+  unchanged. Evidence target/task_source_preparation_2026-10-29.
+- [x] **LOCKSTEP / FINDING** — Finding raised to director and durably owned here;
+  actual repro/root cause repaired and verified, no unowned report. Book/canonical
+  decision/LIVE_STATUS distinguish credential preparation from provider Dispatch,
+  explain actual retained Launching/cancel/no-retry and precise proof limits.
+  Task/index/MEMORY next remaining4.4.2.2 before driver5. Derive/build book,
+  normal commit/brief0/clean before next. No live provider spend/submodule/
+  other-repo write/push. Cleanup next due2026-10-30T16:57:46Z; full PNT continues.

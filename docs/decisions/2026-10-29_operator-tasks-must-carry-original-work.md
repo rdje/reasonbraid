@@ -234,6 +234,26 @@ or live-provider qualification. Focused task refusal/cancel4.4.2 follows before
 driver/proof5 and SDK/CLI6. Exact evidence and first control corrections are in
 PEER-COLLAB.4.3.3.4.4.1, target/task_native_input_2026-10-29.
 
+## Source preparation is an original task producer
+
+R1030 actual native reproduction finds source preparation reads its protected
+credential before Ready, independently of later provider Dispatch. A task edit
+between original hold and old synchronous launch still reached source Ready.
+No provider Dispatch occurred; actual source/VM/TLS cleanup was consumed.
+
+Task sources now require the once-claimed borrowed controller's launch_checked
+path, with fresh original task/Node admission before source-child preparation.
+Actual preparation/pending/endpoint stay on the controller throughout SQL await;
+original source/time checks follow without a new cut. Canceled SQL wait closes
+original guest control and retains Launching with that same owner and consumed
+claim. Public synchronous task launch refuses; generic behavior stays unchanged.
+No phase/receipt can reconstruct an owner or authorize retry. Original outer VM
+cleanup, parent charge and pending hold remain independently required.
+
+The owning leaf PEER-COLLAB.4.3.3.4.4.2.1 records native before/after, cancellation
+pointer/hold controls and repeated actual task-input positives. Remaining focused
+task refusal/cancel4.4.2.2 precedes driver5; no SDK/CLI or settlement promotion.
+
 ## Operator delivery order
 
 R1026 keeps the canonical original task command on the actual active root, so

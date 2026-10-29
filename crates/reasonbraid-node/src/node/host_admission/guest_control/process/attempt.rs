@@ -8,6 +8,7 @@ mod completion;
 mod consumed;
 mod fact;
 mod grant;
+mod launch;
 mod serial_run;
 use crate::{HostBudgetError, HostCallFact};
 pub use serial_run::{
@@ -25,6 +26,8 @@ pub enum GuestSourceCallPhase {
     ReservationFailed,
     Transitioning,
     Prepared,
+    /// Original task admission is pending; actual preparation stays retained.
+    Launching,
     PreparationFailed,
     Running,
     LaunchFailed,
@@ -56,6 +59,9 @@ pub enum GuestSourceCallCustody<'turn> {
     ReservationFailed(Box<GuestProducerReserveError<'turn>>),
     Transitioning(&'turn HostGuestWorker),
     Prepared(Box<PreparedGuestSourceFixture<'turn>>),
+    /// Actual preparation retained while the original task gate awaits SQL.
+    /// A canceled gate keeps this owner/claim; no native child was transferred.
+    Launching(Box<PreparedGuestSourceFixture<'turn>>),
     PreparationFailed(Box<GuestProducerInputError<'turn>>),
     Running(Box<HostFixtureWorker<'turn>>),
     LaunchFailed(Box<GuestSourceLaunchError<'turn>>),
@@ -160,6 +166,7 @@ impl<'turn> GuestSourceCall<'turn> {
             GuestSourceCallCustody::ReservationFailed(_) => GuestSourceCallPhase::ReservationFailed,
             GuestSourceCallCustody::Transitioning(_) => GuestSourceCallPhase::Transitioning,
             GuestSourceCallCustody::Prepared(_) => GuestSourceCallPhase::Prepared,
+            GuestSourceCallCustody::Launching(_) => GuestSourceCallPhase::Launching,
             GuestSourceCallCustody::PreparationFailed(_) => GuestSourceCallPhase::PreparationFailed,
             GuestSourceCallCustody::Running(_) => GuestSourceCallPhase::Running,
             GuestSourceCallCustody::LaunchFailed(_) => GuestSourceCallPhase::LaunchFailed,

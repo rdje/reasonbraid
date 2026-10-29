@@ -140,8 +140,40 @@ impl<'turn> PreparedGuestSourceFixture<'turn> {
     /// This blocks for process setup; readiness/grant/completion remain explicit.
     pub fn launch(mut self) -> Result<HostFixtureWorker<'turn>, GuestSourceLaunchError<'turn>> {
         let prior = std::mem::replace(&mut self.launch_attempted, true);
+        if prior || self.input.worker.turn().task_command.is_some() {
+            self.input.worker.close_channel();
+            let error = if prior {
+                refused()
+            } else {
+                io::Error::new(
+                    io::ErrorKind::PermissionDenied,
+                    "original task source requires checked launch",
+                )
+            };
+            return Err(GuestSourceLaunchError::BeforeLaunch(error, Box::new(self)));
+        }
+        self.launch_claimed()
+    }
+
+    // Called only on the actual preparation retained in its controller before
+    // awaiting SQL. Cancellation consumes the claim without moving that owner.
+    pub(in crate::node::host_admission::guest_control::process) async fn check_task_launch(
+        &mut self,
+    ) -> io::Result<()> {
+        let prior = std::mem::replace(&mut self.launch_attempted, true);
+        if prior || self.input.worker.turn().task_command.is_none() {
+            return Err(refused());
+        }
+        self.check()?;
+        self.input.worker.check_task_source_start().await?;
+        self.check()
+    }
+
+    pub(in crate::node::host_admission::guest_control::process) fn launch_claimed(
+        self,
+    ) -> Result<HostFixtureWorker<'turn>, GuestSourceLaunchError<'turn>> {
         let result = (|| {
-            if prior {
+            if !self.launch_attempted {
                 return Err(refused());
             }
             self.check()?;

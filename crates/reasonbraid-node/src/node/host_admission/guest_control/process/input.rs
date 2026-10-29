@@ -15,6 +15,30 @@ struct ProducerAttempt<'turn> {
     state: &'turn GuestCallState,
     armed: bool,
 }
+
+impl HostGuestWorker {
+    // Actual original task/Node only. No caller evidence, cached permit, new
+    // hold or refreshed lifetime can authorize source/credential preparation.
+    async fn check_task_source_start(&self) -> io::Result<()> {
+        self.check_call_sources()?;
+        self.check_call_time()?;
+        let turn = self.turn();
+        let original = turn.task_command.as_deref().ok_or_else(refused)?;
+        {
+            let state = turn.node.state.read().await;
+            if *state != crate::node::host_admission::NodeState::Schedulable {
+                return Err(refused());
+            }
+            turn.node
+                .journal
+                .check_admitted_host_startup(&turn.scope, Some(original))
+                .await
+                .map_err(io::Error::other)?;
+        }
+        self.check_call_sources()?;
+        self.check_call_time().map(|_| ())
+    }
+}
 impl Drop for ProducerAttempt<'_> {
     fn drop(&mut self) {
         if self.armed {

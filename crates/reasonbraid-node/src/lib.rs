@@ -90,6 +90,8 @@ pub use guest_adapter::{
     GuestTaskSerialExecution, GuestTaskSerialObservation, GuestTaskSerialResult,
     GuestTaskSerialSpawnError,
 };
+#[cfg(unix)]
+pub use guest_adapter::{GuestTaskWorkerConfig, MAX_TASK_WORKER_CONFIG_BYTES};
 
 #[cfg(unix)]
 pub use node::{

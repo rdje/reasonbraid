@@ -27966,7 +27966,7 @@ silently promoted.
               operator data, fixed synthetic lineage and compatibility contract;
               remaining implementation and qualification individually owned.
           - ID: `PEER-COLLAB.4.3.3.6.2`
-            Status: `pending`
+            Status: `done` — `REASONBRAID-REPAIR-1048`.
             Goal: strict bounded repository-relative operator task configuration,
               reusing fixed guest/call policy data without opening runtimes/keys.
             Acceptance: closed schema, finite envelopes/cuts, path validation,
@@ -28922,7 +28922,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.3.6.2` | `pending` | Strict bounded operator task configuration; R1047 records original issuance and cancellation-safe Worker/CLI contract |
+| 1 | `PEER-COLLAB.4.3.3.6.3` | `pending` | Atomic original issuance and fixed owning Worker route; strict configuration6.2 passes focused parser controls |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -39610,3 +39610,48 @@ silently promoted.
   target/task_worker_contract_2026-10-30/derive-1 and book-1. No Rust/script/
   runtime change. MEMORY/index/frontier point to configuration6.2; normal commit,
   brief0 and clean required before activation. No live spend or push.
+
+
+## Change record — PEER-COLLAB.4.3.3.6.2
+
+- Change record: 2026-10-30 | REASONBRAID-REPAIR-1048 | Parse bounded fixed synthetic task operator configuration
+- Behavior: Add data-only GuestTaskWorkerConfig::parse and cloneable nested
+  HostGuestPreparationConfig. Complete version1 JSON is bounded8192 bytes with
+  closed typed nested fields; duplicate/unknown fields, scalar coercions, zero/
+  nonfinite/oversize amounts and unsupported versions refuse. Positive finite
+  six-dimensional turn/call limits, existing canonical repo-relative paths,
+  explicit compatible cuts and distinct nonzero ports are required. Turn calls
+  have operator ceiling8; calls remain one per source and no native eight-call
+  qualification follows. Public getters expose data only, Debug hides paths.
+- Limits: Parser/library configuration only, no file loader, Worker route,
+  incarnation registration or CLI selection. No file/runtime/key/journal opens
+  or producer authority from parsing/cloning. Actual source/admission/cut checks
+  remain independent; tiny remaining time may still refuse startup.6.3 owns
+  original issuance/custody,6.4 CLI,6.5 focused integration,7 E2E; broad gates stay
+  separate. No native runtime/image/source or SDK behavior changes.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Current rb-node is fake-only and no operator task
+  config parser existed. Read fixed HostGuestConfig/HostGuestCallPolicy/path and
+  HostBudgetLimits constructors, original remaining-wall checks and serial pool
+  bounded contract before changes. Use those existing constructors, no payload
+  provider/model/script selector or copied-root constructor. R1047 clean6409f35f/
+  brief0 verified before activation; all five changed source inputs reviewed.
+- [x] **ADDRESSED** — `cargo test -p reasonbraid-node --lib
+  guest_adapter::task_config::tests:: -- --nocapture`: test result: ok.3 passed;
+  0 failed; exit=0, parser-1. Valid data/cloning retains exact values; unknown/
+  nested duplicate fields, malformed/trailing/oversized JSON, float/string/bool/
+  null/negative/overflow amounts refuse. Incompatible finite/byte envelopes,
+  lifetime layout, zero/equal/overflow ports and absolute/parent/Git paths refuse.
+  `cargo fmt --all` exit=0; no warnings. No broader/runtime bank.
+- [x] **NO REGRESSION** — Existing canonical constructors and all producer/root/
+  SDK paths unchanged. Source-premise check first exit=1 names exactly five
+  owned source inputs; explicit data/parser/export/Clone/test review records
+  327→329 inputs/eight unchanged qualification owners. Final
+  check_guest_action_premises.py exit=0: GUEST-ACTION-PREMISES: OK.
+  Actual commands/logs/receipts and review in target/task_worker_config_2026-10-30.
+- [x] **LOCKSTEP** — Book includes exact JSON example/design ceilings/remaining
+  authority limits; canonical decision and task/index/MEMORY next6.3 align.
+  `python3 -B scripts/project_env.py python3 -B scripts/build_book_pages.py`
+  exit=0 (167 records); `make book` exit=0, warning-free, derive-1/book-1 receipts.
+  Normal commit/brief0/clean before next activation. No live spend/push; cleanup
+  due2026-10-30T16:57:46Z.

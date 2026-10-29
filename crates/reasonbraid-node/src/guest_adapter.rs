@@ -42,6 +42,8 @@ pub use task_serial::{
     GuestTaskSerialExecution, GuestTaskSerialObservation, GuestTaskSerialResult,
     GuestTaskSerialSpawnError,
 };
+#[cfg(unix)]
+mod task_config;
 mod task_start;
 #[cfg(unix)]
 pub use preparation::{
@@ -52,6 +54,8 @@ pub use start::{
     GuestFixtureStartControl, GuestFixtureStartError, GuestFixtureStartExecution,
     GuestFixtureStartResult,
 };
+#[cfg(unix)]
+pub use task_config::{GuestTaskWorkerConfig, MAX_TASK_WORKER_CONFIG_BYTES};
 #[cfg(unix)]
 pub use task_preparation::{
     GuestTaskPreparationControl, GuestTaskPreparationCustody, GuestTaskPreparationError,

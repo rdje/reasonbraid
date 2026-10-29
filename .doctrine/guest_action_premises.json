@@ -85,7 +85,7 @@
       "sha256": "b660b5a3548c9787a6811c6273afd79500a590389b4f82ca3cb9f05dbf8041c8"
     },
     "crates/reasonbraid-node/src/guest_adapter.rs": {
-      "sha256": "6d424463540b6c6fe976caf5dc32bccf087dfc8c0358f7fd56fe9b32b643ecc8"
+      "sha256": "df1054f46cd0d14cad3d1319f25ce33014fe0e6ff6fd265015dc2a09be429eb7"
     },
     "crates/reasonbraid-node/src/guest_adapter/execution.rs": {
       "sha256": "9c33526cd84cdef764c3309834ffd3c01ab043042312aa019b2c19126913ae6e"
@@ -110,6 +110,12 @@
     },
     "crates/reasonbraid-node/src/guest_adapter/start_body.rs": {
       "sha256": "8209c2765678fc5f4d6d9994f41e4566873092b30c234cdd967295742703d3cf"
+    },
+    "crates/reasonbraid-node/src/guest_adapter/task_config.rs": {
+      "sha256": "c4813c0443afb08fd664bdc1a6307fc8583a966a8ca68ba9ec61a975a9d9ff6d"
+    },
+    "crates/reasonbraid-node/src/guest_adapter/task_config/tests.rs": {
+      "sha256": "d9c3c5515f33f310c1a5cecc079073facf16ce5935b11734a2d8e8da7c33ac62"
     },
     "crates/reasonbraid-node/src/guest_adapter/task_preparation.rs": {
       "sha256": "3c2b35bb7daf89889ed9e13b1160018652824c9d51acc903e07e5cf3d9040b02"
@@ -208,7 +214,7 @@
       "sha256": "5676fab26831ab6c20fd719485ef03f63f9534b5a95059fd67982db57fbd46a7"
     },
     "crates/reasonbraid-node/src/lib.rs": {
-      "sha256": "772e01396067470bc3751d5e8bd659c7d5c7053140326a254ae6433b69329791"
+      "sha256": "fab2a6982331f1669532abb0e5ed6a9878686ee04b1ab2d57e15a22d81e1a7fd"
     },
     "crates/reasonbraid-node/src/node.rs": {
       "sha256": "c40104418a098858e645179dc47852310b1a58dd1119c842ed908d128fe3d8c5"
@@ -313,7 +319,7 @@
       "sha256": "21f110c058880e9e34ac8ce46f755b94cea4e998b90a2ec50088a6c537118d8f"
     },
     "crates/reasonbraid-node/src/node/host_admission/guest_control/config.rs": {
-      "sha256": "7b941823f9ee6928af228c65e4269df066f8f0672d1de706eb98d45491fdae34"
+      "sha256": "058c9c456f4a7af908d2ffa587558056b297b1a625df5eae7850d6d0717f1e3b"
     },
     "crates/reasonbraid-node/src/node/host_admission/guest_control/frame.rs": {
       "sha256": "5668c1396c3625e322eccc7d2282cbb4094276429d4af8916ba450aefdd64968"

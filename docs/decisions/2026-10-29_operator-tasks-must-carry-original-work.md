@@ -380,6 +380,19 @@ Do not open a runtime, protected provider profile or credential just to parse it
 Work text supplies only the supported original contribute fields; revise/target
 context and arbitrary script/provider/model selectors remain unsupported.
 
+R1048 /6.2 implements the data-only GuestTaskWorkerConfig parser. Complete JSON
+is bounded8192 bytes; version1 has exactly version/turn/guest/call/certificate,
+with closed nested typed fields. All six limits are positive exact unsigned
+integers within SQLite's range. Turn calls1..8 and turn lifetime1..30000ms are
+operator design ceilings, not native multi-call qualification. Per-call calls
+must equal1 and all six maxima fit the turn. Guest lifetime is strictly below
+turn lifetime; call lifetime fits guest and its own finite wall envelope; turn
+lifetime fits its wall envelope. Nonzero control/fixture ports must differ.
+Existing canonical path and fixed guest/call constructors remain responsible
+for their data validation. Configuration and nested preparation data may clone;
+there is no root/process/source/admission authority in those copies. The book
+shows the exact schema. Owning integration, file loading and CLI remain pending.
+
 The CLI gets one explicit task-config option, exclusive with fake execution,
 offline recovery and caller-selected incarnation selectors. Preserve fake-mode
 defaults and offline recovery's lack of worker/network activity. Register fixed

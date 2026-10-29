@@ -1277,7 +1277,7 @@ scope or repeat ambiguous work. Both central and local admission precede any
 producer child. Success comes only from the actual joined task result's private
 host completion checks and original durable terminal write.
 
-Planned operator configuration uses a closed bounded schema with canonical
+Operator configuration data uses a closed bounded schema with canonical
 repository-relative paths, finite envelopes and explicit lifetimes. The CLI
 selection must preserve fake/offline recovery behavior and register the fixed
 local synthetic transport truthfully. Runtime, key and provider preparation stay
@@ -1285,6 +1285,55 @@ behind original admission. Arbitrary/live providers and revision context retain
 their separate roadmap owners. The integration contract and implementation
 order are in
 `docs/decisions/2026-10-29_operator-tasks-must-carry-original-work.md`.
+
+The `GuestTaskWorkerConfig::parse` library accepts at most8192 bytes of version1
+JSON. This example contains explicit operator data; the paths do not name
+automatically generated or already qualified inputs:
+
+```json
+{
+  "version": 1,
+  "turn": {
+    "lifetime_ms": 25000,
+    "limits": {
+      "calls": 2, "input_tokens": 4096, "output_tokens": 4096,
+      "wall_clock_seconds": 30, "request_bytes": 262144,
+      "response_bytes": 262144
+    }
+  },
+  "guest": {
+    "runtime_profile": "target/task-operator/runtime.json",
+    "artifacts": "target/task-operator/artifacts",
+    "host_control_port": 4312,
+    "lifetime_ms": 18000
+  },
+  "call": {
+    "provider_profile": "target/task-operator/provider.json",
+    "fixture_port": 4313,
+    "lifetime_ms": 5000,
+    "limits": {
+      "calls": 1, "input_tokens": 2048, "output_tokens": 2048,
+      "wall_clock_seconds": 10, "request_bytes": 131072,
+      "response_bytes": 131072
+    }
+  },
+  "certificate": "target/task-operator/certificate.pem"
+}
+```
+
+Every listed field is required. Unknown or duplicate fields, scalar coercions,
+nonfinite numbers, zero amounts and amounts beyond SQLite's exact integer bound
+refuse. Turn calls are bounded1..8 by this operator contract; that ceiling does
+not qualify eight actual calls. Each call has exactly one call and its envelope
+must fit the turn, including request/response bytes. The turn lifetime is at most
+30000ms and within its wall envelope; guest lifetime is strictly shorter, and
+call lifetime fits both guest lifetime and its own wall envelope. The loopback
+control and TLS fixture ports must be nonzero and distinct. Actual remaining
+time can still refuse later startup.
+
+Parsing and cloning this configuration open no path or credential and create no
+worker or permission. Protected input/source qualification, current central/local
+admission and the original owning execution remain independently necessary.
 
 ### Bounded task data library
 

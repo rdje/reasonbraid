@@ -5,6 +5,7 @@ use super::super::control::relative_path;
 use super::HostGuestCallPolicy;
 
 /// Trusted out-of-band fixed serial data, not a permit or SDK request payload.
+#[derive(Clone)]
 pub struct HostGuestPreparationConfig {
     guest: HostGuestConfig,
     policy: HostGuestCallPolicy,

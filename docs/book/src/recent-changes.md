@@ -14,6 +14,21 @@ must already be accurate. Product qualification is reported separately in
 Twenty recent dated records and every pending documentation record are
 shown. Earlier records remain in their named task trees and Git history.
 
+## 2026-10-30 — Parse bounded fixed synthetic task operator configuration
+
+`REASONBRAID-REPAIR-1048` · `PEER-COLLAB.4.3.3.6.2` · source: `docs/tasks/PEER-COLLAB.md`
+
+Add data-only GuestTaskWorkerConfig::parse and cloneable nested HostGuestPreparationConfig. Complete version1 JSON is bounded8192 bytes with closed typed nested fields; duplicate/unknown fields, scalar coercions, zero/ nonfinite/oversize amounts and unsupported versions refuse. Positive finite six-dimensional turn/call limits, existing canonical repo-relative paths, explicit compatible cuts and distinct nonzero ports are required. Turn calls have operator ceiling8; calls remain one per source and no native eight-call qualification follows. Public getters expose data only, Debug hides paths.
+
+**Limits:** Parser/library configuration only, no file loader, Worker route, incarnation registration or CLI selection. No file/runtime/key/journal opens or producer authority from parsing/cloning. Actual source/admission/cut checks remain independent; tiny remaining time may still refuse startup.6.3 owns original issuance/custody,6.4 CLI,6.5 focused integration,7 E2E; broad gates stay separate. No native runtime/image/source or SDK behavior changes.
+
+**Documentation:** current
+
+- [x] **ROOT CAUSE / SCOPE** — Current rb-node is fake-only and no operator task config parser existed. Read fixed HostGuestConfig/HostGuestCallPolicy/path and HostBudgetLimits constructors, original remaining-wall checks and serial pool bounded contract before changes. Use those existing constructors, no payload provider/model/script selector or copied-root constructor. R1047 clean6409f35f/ brief0 verified before activation; all five changed source inputs reviewed.
+- [x] **ADDRESSED** — `cargo test -p reasonbraid-node --lib guest_adapter::task_config::tests:: -- --nocapture`: test result: ok.3 passed; 0 failed; exit=0, parser-1. Valid data/cloning retains exact values; unknown/ nested duplicate fields, malformed/trailing/oversized JSON, float/string/bool/ null/negative/overflow amounts refuse. Incompatible finite/byte envelopes, lifetime layout, zero/equal/overflow ports and absolute/parent/Git paths refuse. `cargo fmt --all` exit=0; no warnings. No broader/runtime bank.
+- [x] **NO REGRESSION** — Existing canonical constructors and all producer/root/ SDK paths unchanged. Source-premise check first exit=1 names exactly five owned source inputs; explicit data/parser/export/Clone/test review records 327→329 inputs/eight unchanged qualification owners. Final check_guest_action_premises.py exit=0: GUEST-ACTION-PREMISES: OK. Actual commands/logs/receipts and review in target/task_worker_config_2026-10-30.
+- [x] **LOCKSTEP** — Book includes exact JSON example/design ceilings/remaining authority limits; canonical decision and task/index/MEMORY next6.3 align. `python3 -B scripts/project_env.py python3 -B scripts/build_book_pages.py` exit=0 (167 records); `make book` exit=0, warning-free, derive-1/book-1 receipts. Normal commit/brief0/clean before next activation. No live spend/push; cleanup due2026-10-30T16:57:46Z.
+
 ## 2026-10-30 — Specify original task Worker and CLI integration custody
 
 `REASONBRAID-REPAIR-1047` · `PEER-COLLAB.4.3.3.6.1` · source: `docs/tasks/PEER-COLLAB.md`
@@ -305,21 +320,3 @@ Selected actual original Node/task startup, same fixed task image/VM, original s
 - [x] **NO REGRESSION** — cargo test -p reasonbraid-node --test worker_delivery task_binding::task_preparation_keeps_original_work_custody_and_refuses_fabricated_intent -- --exact --nocapture: test result: ok. 1 passed; 0 failed; exit=0, regression-1, unchanged default original admission/typed-intent refusal. cargo fmt --all exit=0. Explicit source-premise reviews: three new/changed test inputs, then two dev dependency/lock inputs, then one corrected test expectation; final audit301 exit=0, eight action qualification owners unchanged. Failed first compile/control and retained original fixture consumed, no guessed cause. Evidence target/task_native_input_2026-10-29.
 - [x] **CLAIM CHECKS** — Re-derive exact input extents/hash across original data, held file, actual guest and source/provider body. Distinct input digests and exact final-user equality falsify a reused constant fixture prompt; full ceiling and opaque case preserve code/data boundary without a general injection claim. Durability: tracked actual native control, fixed artifact pin, explicit commands, source map and retained native-3 logs/receipts. No semantic/settlement inference.
 - [x] **LOCKSTEP** — Book/canonical plan and LIVE_STATUS qualification row reflect only these selected actual input positives and remaining task gates. Task/index/ MEMORY next4.4.2 before driver5. Derive/build book and normal commit/brief0/clean before next. No live provider spend/submodule/other-repo write/push. Cleanup next due2026-10-30T16:57:46Z; full PNT continues.
-
-## 2026-10-29 — Close original private task delivery foundation
-
-`REASONBRAID-REPAIR-1028` · `PEER-COLLAB.4.3.3.4.2.2.2.2` · source: `docs/tasks/PEER-COLLAB.md`
-
-Original Node sender and fixed startup receiver now meet at protected TaskInput staging before readiness. Close this paired delivery dependency from committed R1027 source/handshake implementation, with its own unique completion unit/record after clean1fb6c4e5. No code or transport changes in this closure.
-
-**Limits:** Existing R1027 native212-byte preparation/control evidence is consumed, not rerun or promoted to VM/provider execution. Final task4.4 owns distinct/ opaque/max actual task execution plus focused refusal/cancel before driver5; no SDK/CLI, trusted completion, terminal or settlement authority here.
-
-**Documentation:** current
-
-- [x] **ROOT CAUSE** — Original process.rs source inspection exit=0 showed startup write_until of preparation only; original task records had no actual Node sender. Source implementation record .4.3.2.2.2 below owns R1027 repair.
-- [x] **ADDRESSED** — cargo test --test worker_delivery guest_native::task::bound_native_task_original_input_ready_and_edited_grant_refusal -- --exact --ignored --nocapture: test result: ok. 1 passed; 0 failed; exit=0. Actual212 original bytes staged before Ready4, then edited-work grant refusal and exact child join; native-1 under target/original_task_handshake_2026-10-29.
-- [x] **NO REGRESSION** — cargo test --test worker_delivery task_control:: -- --nocapture: test result: ok. 2 passed; 0 failed; exit=0 in regression-1, original task/legacy routing and canceled borrowed inspection preserved. Complete checked source behavior/limits are in .4.3.2.2.2 below.
-- [x] **ROOT CAUSE** — First R1027 normal hook CHANGE-VIEWS refused co-closing this leaf without its own record; derivation then refused repeated R1027 unit. Source implementation is committed1fb6c4e5; separate delivery closure preserves unique change units, commit-per-leaf and exact qualification limits.
-- [x] **ADDRESSED** — Consumed original R1027 cargo test -p reasonbraid-node --test worker_delivery guest_native::task::bound_native_task_original_input_ready_and_edited_grant_refusal -- --exact --ignored --nocapture: test result: ok. 1 passed; 0 failed; exit=0, native-1/result.json and full native.log under target/original_task_handshake_2026-10-29. Actual212 original bytes staged before Ready4; edited-work grant refusal and original child join preserve full charge. This is the existing native run against R1027 source, no fresh execution claim.
-- [x] **NO REGRESSION** — Consumed existing checks-1/result.json: task_handshake two tests and Rust-to-actual-Python serial/task wire three tests exit=0; existing task_control two tests regression-1 exit=0. No source/premise/runtime inputs change in this closure, so no unchanged native or broader suite is repeated.
-- [x] **LOCKSTEP** — Close paired4.2 parents, keep actual execution4.4 separate, and give its positives/refusal/cancel explicit pending child owners. Book derives this completion record, task/index/MEMORY next4.4.1. Run focused book derivation/ build and diff checks, then normal commit/brief0/clean. No provider spend/ submodule/other-repo write/push. Cleanup next due2026-10-30T16:57:46Z.

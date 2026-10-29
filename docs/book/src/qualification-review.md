@@ -40,8 +40,8 @@ This qualifies monitored trusted-direct-process/preparation behavior, with sampl
 overshoot and unknown whole-tree/peak usage. That calibration alone
 establishes no fresh grant/model/VM/TLS/provider/server permission. Subsequent
 selected original source/VM/TLS controls, including R0964's actual serial two-call
-success and later tool refusal, are scoped in `docs/book/src/adapter-boundary.md`.
-Actual early-final/remaining faults, broader server/other-host qualification and
+success/later tool refusal and R0967's early final with unused slots, are scoped in `docs/book/src/adapter-boundary.md`.
+Remaining serial faults, broader server/other-host qualification and
 trusted operator enablement remain separately gated. Other native diagnostics'
 historical profile labels are owned by `PEER-COLLAB.4.3.2.2.2.3.3.4.2` before
 current-host use or broader verification. Details:

@@ -21425,7 +21425,7 @@ silently promoted.
                                       before edits by real seam if needed;
                                       preserve actual first causes/full holds.
                                   - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.4`
-                                    Status: `active`
+                                    Status: `done`
                                     Goal: qualify actual fewer-than-capacity
                                       final observation with a protected guest
                                       fixture that finishes after valid calls,
@@ -21483,12 +21483,24 @@ silently promoted.
                                         readbacks before current qualification
                                         marker. No old artifact writes or VM.
                                     - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.4.3`
-                                      Status: `pending`
+                                      Status: `done`
                                       Goal: actual original Node/VM/TLS early
                                         final with qualified valid-only image,
                                         exact source/cleanup/known-fact/received
                                         observation and unused original slots;
                                         preserve all original/fresh/cut owners.
+                                      Activation: R0967 after clean3bf9bb8b.
+                                        Actual fixed program/new artifact
+                                        receipt, original Node event/source/
+                                        cleanup proof and existing native helper/
+                                        checks/book/plan read. Reuse shared
+                                        actual path with exact expected count1,
+                                        capacity2/8, final1, actual unused slots,
+                                        full outer charge and no terminal. This
+                                        qualifies one source with maximum pool
+                                        allocation, not eight provider calls or
+                                        other-host FD headroom. Old two-call/
+                                        typed-refusal control stays separate.
                             - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.3`
                               Status: `in_progress`
                               Goal: compose original staged publication/typed
@@ -26638,7 +26650,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.4.3` | `pending` | Actual original Node/VM/TLS early final with qualified one-request artifacts and unused original slot |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3` | `pending` | Recover/split remaining serial native fault/fresh/cap/cut/uncertain-cleanup checks; selected success/early final now pass, formatter6.1 follows |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -32679,3 +32691,65 @@ silently promoted.
   clear brief/clean before next. Generated artifacts stay untracked. No VM/
   provider/default/SDK/tool/submodule/other-repo change or push. Native faults6.3/
   formatter6.1 owned; cleanup due2026-10-29T16:53:22Z.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.4.3
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-0967 | Qualify actual native serial early final with unused slots
+- Behavior: Actual original Node/VM/source/TLS control consumes one isolated
+  Codex request from the qualified fixed completion image at capacities2 and8.
+  Original source readiness/fresh Dispatch/completion/direct wait/known canonical
+  fact and consumed3 precede final observation1. Old original source/controller/
+  offer stays held through final reception; no additional source or Node hold is
+  created. Both actual VM/guest/TLS cleanup paths finish and retain full unresolved
+  outer charge. Shared helper takes explicit expected count/refusal contract;
+  existing default-image two-call success/later typed-refusal checks still pass.
+- Limits: Supported local monitored profile and synthetic loopback TLS, no real
+  provider or arbitrary agent-goal/other-host/hard whole-tree claim. Capacity8
+  qualifies maximum pool allocation with one actual source, not eight provider
+  calls or universal FD headroom. Remaining native faults/fresh/cap/cut/uncertain
+  cleanup6.3, formatter6.1 and later full/API/remote/operator gates stay open.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — After clean3bf9bb8b, read actual fixed program/new
+  artifact receipt, original event/source/cleanup proof and native helper/checks/
+  book/plan. R0964 default image deliberately rejects remote/unknown frame3, so
+  cannot supply early-final evidence. R0966 actual artifact producer/readbacks
+  pass but run no VM. Own R0967 before native edits, no actual owner/receipt mocks.
+- [x] **ROOT CAUSE** — Existing native helper hardcodes two sources and relates
+  final/refusal to capacity2/4; this tests exhaustion/typed refusal, not a VM that
+  finishes while the original root has unused slots. Bind explicit expected
+  source count and expected refusal in the test, keeping all original owner,
+  fresh-admission, exact source fact/cleanup and outer-charge checks. Only actual
+  received observation following the new valid-only image can close this gap.
+- [x] **FIX** — Add selected native early-final control at capacity2/8 with one
+  expected source and no refusal; reuse full original Node/VM/source/TLS loop.
+  Refuse unexpected additional Calls in the test, require exact actual hold/POST/
+  canonical fact count and final last ordinal. Preserve original two-call/later
+  tool case with explicit count2 and its exact refusal expectations. No product
+  API, source grant, work cutoff, artifact or validation contract changes.
+- [x] **ADDRESSED** — python3 -B scripts/project_env.py cargo test -p
+  reasonbraid-node --test worker_delivery
+  bound_native_serial_early_final_with_unused_slots -- --ignored --nocapture
+  --test-threads=1 rc=0/check-1, one selected test/two actual arms14.47s after
+  45.22s compile/no warnings. REASONBRAID_NATIVE_GUEST_ARTIFACTS=
+  target/harness-gateway-probes/guest-composite/0e083a8a6b614050a2ea8905d50d68f2.
+  Actual one-source lifecycle/known fact/consumed3, final1, VM completed exit0/
+  reap/group/output/input readback/original deadline/delivery and direct original
+  guest wait0 pass with one and seven unused original source slots respectively.
+- [x] **NO REGRESSION** — cargo test -p reasonbraid-node --test worker_delivery
+  bound_native_serial_two_calls_and_later_typed_refusal -- --ignored --nocapture
+  --test-threads=1 rc=0/check-2, one selected test/two actual arms13.83s, compile
+  0.75s/no warnings, original default artifact0eeedbe5c2c843dba6dc37ad4e621eae.
+  Two actual source/POST/fact/hold/final2 at capacity2 and exact later tool refusal/
+  no third source or observation at capacity4 remain. All four arms keep exact
+  authenticated TLSv1.3 POST digests, no key in body, actual known facts/waits,
+  stopped old owners, TLS threads consumed/errors0, same scope/full local charge,
+  no outer terminal/event. cargo fmt --all/final --check rc=0; full receipts/logs
+  target/native_serial_early_final_2026-10-29/. No larger qualification implied.
+- [x] **LOCKSTEP** — Close native early-final3 and fixed-fixture parent6.4 only;
+  next recover/split remaining6.3 serial native faults/fresh/cap/cut/cleanup and
+  formatter6.1. LIVE_STATUS/book/canonical source and program contracts distinguish
+  actual early-final success from pending fault/full qualification. MEMORY/index/
+  frontier align; derive/build book, normal commit, clear brief/clean before next.
+  No operator/default/SDK/tool/submodule/other-repo change or push. Cleanup
+  due2026-10-29T16:53:22Z; qualification remains supported-profile/synthetic only.

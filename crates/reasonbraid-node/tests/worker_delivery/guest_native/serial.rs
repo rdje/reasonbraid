@@ -6,11 +6,19 @@ use reasonbraid_node::GuestSerialEvent;
 #[ignore = "post-feature actual original serial Node/VM/TLS, qualified protected guest artifacts and installed public runtime"]
 async fn bound_native_serial_two_calls_and_later_typed_refusal() {
     for capacity in [2, 4] {
-        native_serial(capacity).await;
+        native_serial(capacity, 2, capacity == 4).await;
     }
 }
 
-async fn native_serial(capacity: u64) {
+#[tokio::test]
+#[ignore = "actual original serial early final, explicitly qualified serial-completion artifacts and installed public native runtime"]
+async fn bound_native_serial_early_final_with_unused_slots() {
+    for capacity in [2, 8] {
+        native_serial(capacity, 1, false).await;
+    }
+}
+
+async fn native_serial(capacity: u64, expected_calls: usize, expect_refusal: bool) {
     let stub = StubControlPlane::start().await;
     let reservation = BudgetDimensions {
         calls: Some(capacity + 1),
@@ -96,6 +104,10 @@ async fn native_serial(capacity: u64) {
                 assert_eq!(offer.sequence(), sequence);
                 assert_eq!(offer.scope_id(), scope);
                 assert!(sequence <= capacity);
+                assert!(
+                    sequence <= expected_calls as u64,
+                    "selected fixed guest emitted an extra Call"
+                );
                 let digest = offer.request_sha256().to_owned();
                 offers.push(offer); // Actual original borrowed contexts, not cloned data.
                 let mut source = worker.prepare_source_call();
@@ -170,9 +182,9 @@ async fn native_serial(capacity: u64) {
                 }
             }
             Ok(GuestSerialEvent::ExecutionObserved(observed)) => {
-                assert_eq!(
-                    capacity, 2,
-                    "larger capacity must validate the fixture's refused tool request"
+                assert!(
+                    !expect_refusal,
+                    "tool-refusal fixture must not publish final observation"
                 );
                 assert_eq!(observed.sequence(), sources.len() as u64);
                 assert_eq!(observed.scope_id(), scope);
@@ -187,12 +199,15 @@ async fn native_serial(capacity: u64) {
                 break true;
             }
             Err(error) => {
-                assert_eq!(capacity, 4);
+                assert!(
+                    expect_refusal,
+                    "valid-only fixture must finish with its actual final observation"
+                );
                 assert_eq!(error.kind(), std::io::ErrorKind::UnexpectedEof);
                 assert_eq!(
                     sources.len(),
-                    2,
-                    "two completed sources precede typed frame3 refusal"
+                    expected_calls,
+                    "actual completed sources must precede the expected typed refusal"
                 );
                 assert!(worker.received_execution_observation().is_none());
                 assert_eq!(worker.received_broker_call().unwrap().sequence(), 2);
@@ -200,7 +215,11 @@ async fn native_serial(capacity: u64) {
             }
         }
     };
-    assert_eq!(sources.len(), 2, "actual two admitted sources required");
+    assert_eq!(
+        sources.len(),
+        expected_calls,
+        "exact admitted source count required"
+    );
     assert_eq!(
         node.journal()
             .host_budget_held(&scope)
@@ -208,8 +227,8 @@ async fn native_serial(capacity: u64) {
             .unwrap()
             .dimensions()
             .calls,
-        Some(2),
-        "later denied frames create no third Node call hold"
+        Some(expected_calls as u64),
+        "unused slots or denied frames create no extra Node call hold"
     );
     assert!(sources
         .iter()
@@ -264,6 +283,6 @@ async fn native_serial(capacity: u64) {
         .unwrap()
         .is_none());
     assert!(stub.events().is_empty());
-    println!("original serial capacity={capacity}: {} actual Node/VM Call/source/TLS POSTs, exact known facts/direct waits before consumed3, old controllers/offers retained, final observed={final_observed}, no third hold/source, actual guest/TLS cleanup, full unresolved outer charge/no terminal; synthetic provider only",
+    println!("original serial capacity={capacity}: {} actual Node/VM Call/source/TLS POSTs, exact known facts/direct waits before consumed3, old controllers/offers retained, final observed={final_observed}, exactly {expected_calls} source holds, actual guest/TLS cleanup, full unresolved outer charge/no terminal; synthetic provider only",
              calls.len());
 }

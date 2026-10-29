@@ -148,3 +148,12 @@ Native producer and all original independent readbacks pass; its fresh current
 receipt is reopened/compared after qualification. This qualifies complete fixed
 artifact bytes only. Actual original Node/VM early final remains6.4.3. Existing
 default outputs remain unchanged; R0966's task record owns measurements/evidence.
+
+
+R0967 then exercises that fixed completion image through the actual original
+Node/VM/source/TLS path at capacities2 and8. One known source/direct cleanup/fact/
+consumed3 precedes final observation1, with original unused slots and old owners
+retained through cleanup. Actual VM/guest/TLS cleanup and full unresolved outer
+charge pass. This is the supported local synthetic scope, not eight provider
+calls, arbitrary agent goals, other-host headroom or operator enablement.
+Remaining serial faults/full gates retain their owners; evidence is in R0967.

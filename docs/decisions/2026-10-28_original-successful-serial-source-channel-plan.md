@@ -237,6 +237,15 @@ after complete qualification/readback, at
 `target/harness-gateway-probes/guest-composite/0e083a8a6b614050a2ea8905d50d68f2`.
 No VM/provider runs in that leaf; original native early final remains6.4.3.
 
+R0967 qualifies actual native early final at capacities2 and8 using the fixed
+completion image. Each actual original Node/VM/source/TLS run completes one known
+source, direct cleanup/fact/consumed3 and final observation1 while retaining
+unused original source slots, old controller/offer and full unresolved outer
+charge. Maximum pool allocation is tested with one source, not eight provider
+calls or other-host FD headroom. Original default-image two-call/later-tool
+controls pass again. Fixture6.4 closes; remaining serial faults/fresh/cap/cut/
+uncertain cleanup6.3, formatter6.1/full gates/operator selection remain pending.
+
 ## Constraint recovered from actual owners
 
 `GuestSourceBridge` and its reply pipe move publisher/producer ends once. The

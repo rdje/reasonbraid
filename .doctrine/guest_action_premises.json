@@ -610,7 +610,7 @@
       "sha256": "201a31a729d7f26e9397b601756926cfad51eb6732a82407a4e96a462f7b5bd0"
     },
     "crates/reasonbraid-node/tests/worker_delivery/guest_native/task_driver.rs": {
-      "sha256": "fb85457a61498fd565bd144a731a0d2a62a52dfcc85c1f5cf9c8ad5696ac214f"
+      "sha256": "d3476b1f1d9595028602d019a8474b9db4dbc242ab74f62190c4aba92951ba53"
     },
     "crates/reasonbraid-node/tests/worker_delivery/guest_native/task_image.rs": {
       "sha256": "a1dfc49453673488638c4f0eed3dec835c7138f400e17210f4f130e54241332e"

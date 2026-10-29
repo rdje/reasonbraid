@@ -1532,7 +1532,7 @@ its exact task parser/profile/capabilities/invocation and absence from ordinary
 node dispatch. Its mutation checks cover widened binding, Ready-based ack and
 unexpected dispatch references. These are source checks, not runtime confinement
 or operator qualification. Task shared conformance is now qualified in the
-selected scope below; remaining native faults stay5.4.2.2. Original joined task
+selected scope below; selected native faults are also qualified below. Original joined task
 completion and atomic terminal task association are described next.
 
 ### Joined task host completion
@@ -1584,7 +1584,7 @@ TLS and owning joins, exact original task/request digest at the independent TLS
 sink, terminal8 delivery and once-only original settlement. Observer loss and
 queued stop refuse with the original uncertain/prepared result and full charge.
 This is focused synthetic evidence. Shared task conformance is described next;
-remaining metadata/native faults stay5.4.2.2 and fixture cleanup5.4.1 is repaired;
+selected metadata/native faults are now qualified and fixture cleanup5.4.1 is repaired;
 Worker/CLI selection and broader gates remain separately owned.
 
 ### Task SDK conformance on original operations
@@ -1626,8 +1626,47 @@ this kit assesses SDK behavior; the separate host-completion test owns its proof
 The existing fixture SDK and generated-operation callers remain unchanged.
 Twelve focused provider fixture controls pass, including the fixed missing-message
 response and existing default behavior. Evidence/operation map/report:
-`target/task_sdk_conformance_2026-10-29`. Remaining native task fault qualification
-is5.4.2.2, then Worker/CLI and separately owned broader gates.
+`target/task_sdk_conformance_2026-10-29`. Selected native task fault qualification is described next; Worker/CLI and
+separately owned broader gates remain.
+
+### Selected original task refusal and recovery qualification
+
+R1046 closes the deferred selected native task boundary checks on the current
+implementation, without broadening the profile's monitored resource limits.
+The full owning driver now has direct native controls for these paths:
+
+| Actual driver cut | Retained result |
+| --- | --- |
+| Labeled reservation write refusal | Original errors/uncertain root, zero inner holds or POSTs |
+| Actual command changed after original hold | Checked source launch refuses, original hold/error/root retained, no POST |
+| Labeled inner Dispatch write refusal | Source cleanup consumed; original errors/hold record/root retained, no Dispatch or POST |
+| Failed completed-fact write followed by metadata recovery | One POST; first errors remain after same-owner cleanup/retry, no task answer or settlement |
+
+After consuming actual source/guest/VM/TLS and owning joins, every failure still
+refuses `GuestTaskSerialResult::prepare_finish`. The returned unverified result
+retains the same original error-vector storage, task and uncertain root. No
+scope label, recovered record or completed cleanup can erase a first error and
+manufacture task completion. Full original parent charges remain and no
+terminal/outgoing report is written.
+
+Targeted current source controls also pass for synchronous task-launch bypass,
+changed task before source-child preparation, and canceled actual launch SQL wait
+with the original preparation held in Launching and no retry. Protected request
+edit, identical-byte replacement and edit during the real SQL wait refuse before
+source child/credential preparation. Reservation/Dispatch refusal and canceled
+Dispatch retain the same actual source and original hold snapshot/task file, with
+consumed VM/child/TLS cleanup and no provider work. The two source banks both
+include their canceled-launch case; these are scoped test executions, not a count
+of distinct failure families.
+
+Five selected native test functions pass. Existing current success/shared SDK
+controls remain separately recorded; this run changes only the native test
+fixture. It does not qualify arbitrary OS/kernel wait failures, native retry,
+hard/process-tree enforcement, live providers, other hosts, exhaustive capacity
+or full restart/central behavior. Those broader gates remain separately owned.
+Original driver/answer/SDK/host completion and selected qualification5 now close;
+explicit Worker/CLI6 and operator end-to-end7 follow. Evidence:
+`target/task_native_faults_2026-10-29`.
 
 ### Measured task input through firmware and stdin
 
@@ -1982,8 +2021,8 @@ controls. No image is rebuilt or relabeled for this check.
 The delivery implementation and its selected native input/refusal/cancellation
 qualification are complete in this stated scope. Bounded answer data/transport
 and the original owning driver, task SDK and joined host completion are now
-implemented with focused checks. Remaining native task faults, CLI integration and
-broader gates remain required before operator task selection.
+implemented with focused checks and selected native fault qualification. CLI
+integration and broader gates remain required before operator task selection.
 
 ### Task answer and trusted completion
 
@@ -2126,7 +2165,7 @@ Successful execution still does not prove the model's answer is true.
 Source/answer transport, owning driver and SDK data bridge are implemented
 under PEER-COLLAB.4.3.3.5, including verified original joined completion and
 atomic terminal association. Selected shared task SDK conformance passes;
-remaining native task faults and operator CLI remain pending.
+selected native task faults also pass. Operator CLI remains pending.
 The canonical design and exact implementation order are in
 docs/decisions/2026-10-29_original-task-answer-and-host-proof.md.
 

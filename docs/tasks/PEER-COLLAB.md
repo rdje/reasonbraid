@@ -27606,7 +27606,7 @@ silently promoted.
               then resume original task handoff4.2.2. No feature pivot.
 
         - ID: `PEER-COLLAB.4.3.3.5`
-          Status: `active`
+          Status: `done` — `REASONBRAID-REPAIR-1046`.
           Goal: compose original task/source/guest execution and SDK data with
             separate trusted task-completion proof and full unknown on doubt.
           Acceptance: actual joins retained outside cancelable futures, first
@@ -27870,7 +27870,7 @@ silently promoted.
                   native success/unknown checks before later conformance.
 
           - ID: `PEER-COLLAB.4.3.3.5.4`
-            Status: `active`
+            Status: `done` — `REASONBRAID-REPAIR-1046`.
             Goal: qualify the original task driver/bridge with shared SDK contract
               kit and focused actual source/native/uncertain/cancel controls.
             Dependency: implemented .2/.3; no general/live/operator/settlement
@@ -27904,7 +27904,7 @@ silently promoted.
                 target/task_answer_transport_2026-10-29/generic-1 and generic-2.
 
             - ID: `PEER-COLLAB.4.3.3.5.4.2`
-              Status: `active`
+              Status: `done` — `REASONBRAID-REPAIR-1046`.
               Goal: shared SDK conformance and selected original task native
                 success/uncertain/cancel/metadata controls after all agreed
                 implementation and repaired fixture failure path.
@@ -27934,7 +27934,16 @@ silently promoted.
                   consumed and other qualification boxes explicitly untested.
 
               - ID: `PEER-COLLAB.4.3.3.5.4.2.2`
-                Status: `pending`
+                Status: `done` — `REASONBRAID-REPAIR-1046`.
+                Ownership: R1046 after clean13c4278b/brief0. Read full task
+                  source/refusal/wrong-image/current owning driver controls,
+                  private source collector/actual known/cleanup and host finish.
+                  Add full-driver reservation/changed-work launch/Dispatch
+                  refusal controls and recovered-metadata host-proof refusal,
+                  then targeted existing original request/launch/Dispatch canceled
+                  SQL controls on current code. No general kernel-wait/hard/tree
+                  or exhaustive native matrix claim; broader gates stay separate.
+                  Evidence target/task_native_faults_2026-10-29.
                 Goal: selected actual original task launch/Dispatch cancel,
                   source/metadata uncertainty and fault cuts deferred from R1040.
                 Acceptance: retain first actual errors/roots/joins/full charge,
@@ -28879,7 +28888,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.3.5.4.2.2` | `pending` | Deferred original task native launch/Dispatch/metadata/uncertainty cuts after shared SDK7 conformance; preserve actual first errors/roots/joins/full charge |
+| 1 | `PEER-COLLAB.4.3.3.6` | `pending` | Explicit Worker/CLI original task opt-in with truthful lineage, strict flags and zero children on budget denial; split coherent implementation leaves before edits |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -39477,3 +39486,61 @@ silently promoted.
   separately owned broad gates. Derive/build book, normal hooks/commit, brief0/
   clean before next activation. No live spend/submodule/other-repo write/push.
   Cleanup next due2026-10-30T16:57:46Z; full PNT continues.
+
+
+## Change record — PEER-COLLAB.4.3.3.5.4.2.2
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-1046 | Qualify selected original task driver refusals recovery and canceled source cuts
+- Behavior: Native owning-task driver controls force actual reservation write
+  refusal, changed original command after hold, and inner Dispatch write refusal.
+  All preserve original errors/uncertain root with known0/no answer/no POST or
+  host terminal. After actual owning/source/guest/VM/TLS joins, private host finish
+  refuses and returns the identical retained error-vector storage. Recovered
+  completed-fact metadata also cannot erase first errors or create task proof.
+  Current direct source request/launch/Dispatch refusal/cancellation controls pass.
+- Limits: Selected supported-profile synthetic native qualification, not fully
+  verified project or exhaustive native fault matrix. No actual kernel wait-error,
+  arbitrary native retry, hard/process-tree, other-host/live-provider, capacity
+  saturation or central/restart qualification. Runtime/SDK/image/ordinary dispatch
+  implementation unchanged; only existing native test fixture grows. Strongest
+  current success/shared-kit evidence stays separately recorded, not rerun without
+  changed implementation. Worker/CLI and broader gates remain separate.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Read exact deferred leaf, full task source/refusal/
+  wrong-image/driver controls, original collector/known/cleanup and host finishing
+  before changes. Source-level earlier task gates lacked current full-driver
+  refusal/host-proof checks. Native fixture triggers target actual SQL hold/
+  changed-command launch/Dispatch boundaries, not caller callbacks or fabricated
+  roots. Existing metadata control gains actual host-proof refusal/error-pointer
+  retention after same-owner recovery. Source guard first refuses exact one
+  owned test input exit=1; no production or image change.
+- [x] **ADDRESSED** — `cargo test -p reasonbraid-node --test worker_delivery
+  guest_native::task_driver::bound_native_task_driver_retains_original_source_refusals_without_host_completion
+  -- --exact --ignored --nocapture` driver-1/refusals exit=0, test result: ok.
+  1 passed; 0 failed, three actual cases each known0/errors2/no answer/POST,
+  exact first cause/full root, Dispatch0 and holds0/1/1. Exact existing driver
+  metadata-recovery test driver-1/metadata exit=0, test result: ok.1 passed;
+  0 failed. One POST, first errors2 survive trigger-only recovery and private
+  host completion refuses with same error buffer/original task/root. All joins
+  consumed first, full parent/no terminal/event; no metadata-as-success shortcut.
+- [x] **NO REGRESSION** — Targeted actual `cargo test -p reasonbraid-node --test
+  worker_delivery <exact-original-task-test> -- --exact --ignored --nocapture`
+  source-cuts-1 launch/request/dispatch receipts all exit=0, each test result:
+  ok.1 passed; 0 failed. Launch3 cases: synchronous bypass/changed task refuse
+  before source child, canceled real SQL retains same Launching preparation/no
+  retry. Request4: edited/replaced/edited-during-wait/canceled launch retain
+  protected request/custody and refuse before source child. Dispatch3: changed
+  task before reserve/after Ready before Dispatch and canceled actual grant
+  retain same source/hold snapshot/task, all source/VM/child/TLS cleanup consumed,
+  POST/Dispatch0/full root/no terminal. Both source banks include canceled-launch
+  case; no inflated distinct-family count. Five selected functions, no warnings
+  or broad suite. Scoped source review/audit327→327 exit=0, eight unchanged action
+  qualification owners. Evidence target/task_native_faults_2026-10-29 contains
+  all actual commands/receipts/logs and single-input premise review.
+- [x] **LOCKSTEP** — Book selected native fault table/current scope/limits,
+  canonical contracts/current qualification and task/MEMORY/index/frontier align.
+  Close selected qualification5.4.2/5.4 and original task implementation5 in
+  this scope only. Next explicit Worker/CLI6, then operator E2E7 and separately
+  owned full/API/remote/central/restart/release. Derive/build book, normal hooks/
+  commit, brief0/clean before next activation. No live spend/submodule/other-repo
+  write/push. Cleanup next due2026-10-30T16:57:46Z; full PNT continues.

@@ -1,8 +1,8 @@
 //! Full original task owning driver/join and bounded answer, no SDK/host proof.
 use super::*;
 use reasonbraid_node::{
-    GuestTaskPhase, GuestTaskSerialCustody, GuestTaskSerialExecution, GuestTaskSerialObservation,
-    HostGuestPreparationConfig,
+    GuestTaskFinishError, GuestTaskPhase, GuestTaskSerialCustody, GuestTaskSerialExecution,
+    GuestTaskSerialObservation, HostGuestPreparationConfig,
 };
 
 #[tokio::test]
@@ -17,6 +17,14 @@ async fn bound_native_task_driver_retains_original_root_answer_and_join() {
 #[ignore = "actual original task frozen source metadata and owning stack recovery; qualified task artifacts/native runtime required"]
 async fn bound_native_task_driver_recovers_only_original_frozen_source_metadata() {
     driver_case("metadata-pending").await;
+}
+
+#[tokio::test]
+#[ignore = "actual original task owning source reservation/launch/Dispatch failures; qualified task artifacts/native runtime required"]
+async fn bound_native_task_driver_retains_original_source_refusals_without_host_completion() {
+    for case in ["reservation-refusal", "launch-edit", "dispatch-refusal"] {
+        driver_case(case).await;
+    }
 }
 
 async fn driver_case(case: &str) {
@@ -73,6 +81,24 @@ async fn driver_case(case: &str) {
         sqlx::query("CREATE TRIGGER refuse_task_driver_fact BEFORE INSERT ON host_call_facts WHEN NEW.kind='completed' BEGIN SELECT RAISE(FAIL,'labeled original task metadata failure'); END")
                 .execute(&pool).await.unwrap();
     }
+    match case {
+        "reservation-refusal" => {
+            sqlx::query("CREATE TRIGGER refuse_task_driver_reservation BEFORE INSERT ON host_call_holds BEGIN SELECT RAISE(FAIL,'labeled original task reservation failure'); END")
+                .execute(&pool).await.unwrap();
+        }
+        "launch-edit" => {
+            // Mutate only the actual fixture command after its original hold
+            // exists. The checked original launcher must refuse before a source
+            // child, rather than accepting a cached task match.
+            sqlx::query("CREATE TRIGGER edit_task_after_driver_hold AFTER INSERT ON host_call_holds BEGIN UPDATE commands SET payload=replace(payload,'Original owning task','changed launch task'); END")
+                .execute(&pool).await.unwrap();
+        }
+        "dispatch-refusal" => {
+            sqlx::query("CREATE TRIGGER refuse_task_driver_dispatch BEFORE INSERT ON host_call_facts WHEN NEW.kind='dispatch' BEGIN SELECT RAISE(FAIL,'labeled original task dispatch failure'); END")
+                .execute(&pool).await.unwrap();
+        }
+        _ => (),
+    }
     let mut pending_snapshot = None;
     let mut execution = GuestTaskSerialExecution::spawn(attachment, config).unwrap();
     let control = execution.control().unwrap();
@@ -115,6 +141,21 @@ async fn driver_case(case: &str) {
     let result = joining.await.unwrap().unwrap();
     let finished_tls = tls.finish();
     assert_eq!(finished_tls["state"]["threads_consumed"], true);
+    let result = if matches!(
+        case,
+        "metadata-pending" | "reservation-refusal" | "launch-edit" | "dispatch-refusal"
+    ) {
+        let first_errors = result.errors().as_ptr();
+        let GuestTaskFinishError::Unverified(retained) = result.prepare_finish().unwrap_err()
+        else {
+            panic!("original source failure must retain its actual unverified result")
+        };
+        assert_eq!(retained.errors().as_ptr(), first_errors);
+        assert_eq!(retained.run(), &run);
+        *retained
+    } else {
+        result
+    };
     assert_eq!(result.run(), &run);
     let known = result.known_sources();
     let error_count = result.errors().len();
@@ -151,7 +192,14 @@ async fn driver_case(case: &str) {
             assert!(answer.is_none());
         }
         GuestTaskSerialCustody::Uncertain(uncertain)
-            if matches!(case, "observer-drop" | "metadata-pending") =>
+            if matches!(
+                case,
+                "observer-drop"
+                    | "metadata-pending"
+                    | "reservation-refusal"
+                    | "launch-edit"
+                    | "dispatch-refusal"
+            ) =>
         {
             assert!(uncertain.recorded());
             assert!(!errors.is_empty());
@@ -185,6 +233,31 @@ async fn driver_case(case: &str) {
         signaled.unwrap();
         assert!(errors.iter().any(|error| matches!(error,reasonbraid_node::GuestTaskSerialError::Budget(error) if error.to_string().contains("labeled original task metadata failure"))));
     }
+    if matches!(
+        case,
+        "reservation-refusal" | "launch-edit" | "dispatch-refusal"
+    ) {
+        let expected = match case {
+            "reservation-refusal" => "labeled original task reservation failure",
+            "launch-edit" => "original task command payload changed",
+            _ => "labeled original task dispatch failure",
+        };
+        assert!(
+            format!("{errors:?}").contains(expected),
+            "{case}: {errors:?}"
+        );
+        let dispatches: i64 =
+            sqlx::query_scalar("SELECT COUNT(*) FROM host_call_facts WHERE kind='dispatch'")
+                .fetch_one(&pool)
+                .await
+                .unwrap();
+        assert_eq!(dispatches, 0);
+        let holds: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM host_call_holds")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+        assert_eq!(holds, i64::from(case != "reservation-refusal"));
+    }
     let requests = finished_tls["state"]["requests"].as_array().unwrap();
     assert_eq!(
         requests.len(),
@@ -198,7 +271,11 @@ async fn driver_case(case: &str) {
         .unwrap();
     let expected_history: &[&str] = match case {
         "normal" => &["dispatched"],
-        "observer-drop" | "metadata-pending" => &["dispatched", "outcome_unknown"],
+        "observer-drop"
+        | "metadata-pending"
+        | "reservation-refusal"
+        | "launch-edit"
+        | "dispatch-refusal" => &["dispatched", "outcome_unknown"],
         _ => &[],
     };
     assert_eq!(

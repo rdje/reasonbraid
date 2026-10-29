@@ -117,6 +117,12 @@ impl GuestTurnControl {
         sources: GuestWorkerSources,
     ) -> Result<PreparedHostGuest, GuestWorkerPrepareError> {
         let result = (|| {
+            if self.task_origin.is_some() {
+                return Err(io::Error::new(
+                    io::ErrorKind::PermissionDenied,
+                    "original task requires its fixed task worker integration",
+                ));
+            }
             remaining_wall(&self, &sources)?;
             sources.check()?;
             let program = WorkerProgram::find()?;

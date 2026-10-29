@@ -6,6 +6,9 @@ use super::control::ControlChannel;
 use super::ActiveHostTurn;
 use crate::HostBudgetScope;
 
+mod task;
+pub use task::GuestTaskControlCreateError;
+
 mod config;
 pub use config::{HostGuestConfig, HostGuestPreparationConfig};
 mod policy;
@@ -45,6 +48,7 @@ fn guest_pair() -> io::Result<(UnixStream, UnixStream)> {
 #[must_use = "retain original guest-turn custody through its lifecycle"]
 pub struct GuestTurnControl {
     active: ActiveHostTurn,
+    task_origin: Option<super::task_start::TaskOrigin>,
     // Kept private until an original fixed source/worker owner can take them.
     controller: Option<ControlChannel>,
     worker: Option<UnixStream>,
@@ -113,6 +117,7 @@ impl ActiveHostTurn {
         match guest_pair() {
             Ok((controller, worker)) => Ok(GuestTurnControl {
                 active: self,
+                task_origin: None,
                 controller: Some(ControlChannel::legacy(controller)),
                 worker: Some(worker),
             }),

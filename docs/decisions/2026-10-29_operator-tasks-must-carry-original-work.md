@@ -9,7 +9,7 @@ answers:
 Owner: PEER-COLLAB.4.3.3.1; REASONBRAID-REPAIR-1014.
 Status: R1015 bounded data, R1016 original preparation/inspection and R1017
 once-only retained original start are implemented. R1018 adds the fixed owning
-start thread using shared private start/body/join mechanics. R1020 measures a separate public firmware/CLI input diagnostic. Protected task runtime execution remains pending; no runnable operator task
+start thread using shared private start/body/join mechanics. R1020 measures public firmware/CLI input; R1021 holds private input bytes and R1022 retains original task/control with bounded data records. Protected task runtime execution remains pending; no runnable operator task
 profile or new provider execution qualification.
 
 ## Existing contract
@@ -136,6 +136,31 @@ keeps its original input cut when setting its VM deadline.
 This does not establish original active-task origin from matching bytes or a
 hash. PEER-COLLAB.4.3.3.4.2.2 owns that private handoff binding before protected
 runtime integration; later program selection/cancellation/driver/CLI gates remain.
+
+## Private startup frame boundary
+
+Inspection for R1022 finds the existing Rust and Python control frame ceiling is
+4096 bytes, including the typed data-control operation's derived bound. A task
+up to32768 bytes cannot be embedded in an ordinary preparation message. Keep
+that ceiling and SDK1 unchanged. The fixed task startup will use separately
+ordered bounded data records,1500 raw bytes encoded as hex per record, at most22
+records. Every encoded record must still fit4096 bytes, retain original scope,
+index/extent and cut, and assemble exact original bytes before validation/file
+creation. This is a planned private startup data family, not a new worker permit
+or current task-runtime qualification. The original controller must retain the
+actual task and reject legacy worker fallback until task integration exists.
+
+## Original task/control handoff foundation
+
+R1022 retains the original task data/command evidence alongside its actual active
+turn in GuestTurnControl, with shared fresh original-task inspection. Anonymous
+pair creation returns the whole original task on refusal; into_task recovers it,
+and generic control has no task origin. Data-only task_input_frames emits the
+bounded ordered protocol4 records above without writing a channel, consuming a
+send or creating a grant. A prior matching check cannot authorize transmission.
+Legacy guest-worker preparation refuses task-bearing control before preparation
+can silently select its constant fixture prompt. Actual fixed task startup input
+handoff remains PEER-COLLAB.4.3.3.4.2.2.2, followed by program/selection4.3.
 
 ## Operator delivery order
 

@@ -143,8 +143,11 @@ impl GuestTaskAttachment {
         } = self;
         Ok(ActiveGuestTask {
             turn: active.expect("original active task retained"),
-            run,
-            original_payload: original_payload.expect("original task input retained after start"),
+            origin: TaskOrigin {
+                run,
+                original_payload: original_payload
+                    .expect("original task input retained after start"),
+            },
         })
     }
 }
@@ -154,8 +157,31 @@ impl GuestTaskAttachment {
 #[must_use = "retain original active task custody until work/recovery finishes"]
 pub struct ActiveGuestTask {
     turn: ActiveHostTurn,
+    origin: TaskOrigin,
+}
+
+// Moved only with the actual original turn. No constructor from copied data.
+pub(super) struct TaskOrigin {
     run: GuestTaskRun,
     original_payload: String,
+}
+impl TaskOrigin {
+    pub(super) fn run(&self) -> &GuestTaskRun {
+        &self.run
+    }
+
+    pub(super) async fn check(&self, turn: &ActiveHostTurn) -> Result<(), HostBudgetError> {
+        let state = turn.node.state.read().await;
+        if *state != NodeState::Schedulable {
+            return Err(HostBudgetError::Refused(
+                "host task node is not schedulable",
+            ));
+        }
+        turn.node
+            .journal
+            .check_active_guest_task(&turn.scope, &self.original_payload)
+            .await
+    }
 }
 impl std::fmt::Debug for ActiveGuestTask {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -170,25 +196,25 @@ impl ActiveGuestTask {
         self.turn.scope()
     }
     pub fn run(&self) -> &GuestTaskRun {
-        &self.run
+        self.origin.run()
     }
     /// Read-only fresh active observation, not a reusable producer grant.
     pub async fn check_original(&self) -> Result<(), HostBudgetError> {
-        let state = self.turn.node.state.read().await;
-        if *state != NodeState::Schedulable {
-            return Err(HostBudgetError::Refused(
-                "host task node is not schedulable",
-            ));
-        }
-        self.turn
-            .node
-            .journal
-            .check_active_guest_task(&self.turn.scope, &self.original_payload)
-            .await
+        self.origin.check(&self.turn).await
     }
     /// Return the original turn for its trusted host lifecycle. This discards
     /// task data, proves no assigned goal and authorizes no terminal/refund.
     pub fn into_turn(self) -> ActiveHostTurn {
         self.turn
+    }
+
+    #[cfg(unix)]
+    pub(super) fn into_guest_parts(self) -> (ActiveHostTurn, TaskOrigin) {
+        (self.turn, self.origin)
+    }
+
+    #[cfg(unix)]
+    pub(super) fn from_guest_parts(turn: ActiveHostTurn, origin: TaskOrigin) -> Self {
+        Self { turn, origin }
     }
 }

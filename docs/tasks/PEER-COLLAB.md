@@ -27279,12 +27279,47 @@ silently promoted.
                 No source/VM/provider starts here. Original Node handoff is .2.
 
             - ID: `PEER-COLLAB.4.3.3.4.2.2`
-              Status: `pending`
+              Status: `active`
               Goal: carry exact original active task into the private fixed-worker
                 preparation channel while retaining original-work checks/custody.
               Acceptance: only actual original task factory supplies data; no
                 SDK/work-selected path/selector or copied scope establishes origin.
                 Refusal returns original root/first error; existing routes unchanged.
+              Constraint found2026-10-29: actual Rust/Python control frames are
+                limited4096 bytes; typed data-control ceiling also derives from
+                that limit. A32768-byte task cannot be embedded or silently enlarge
+                ordinary control messages. Own a bounded ordered startup chunk
+                family under a distinct fixed task worker; SDK1 stays unchanged.
+                Planned raw chunk1500 bytes encoded as hex, at most22 records,
+                each still within4096. Original cut/order/offset/extent and exact
+                assembly checks required; chunk labels confer no Node authority.
+              Children: .1 original task/control custody and bounded frame data;
+                .2 fixed task startup receiver and actual private handoff wiring.
+
+              - ID: `PEER-COLLAB.4.3.3.4.2.2.1`
+                Status: `done` — REPAIR-1022
+                Goal: retain actual original active task through private guest
+                  control preparation, expose only bounded ordered task-frame data
+                  and fresh original inspection; reject legacy-worker fallback.
+                Ownership: R1022 after clean e61b34e6/brief0. Own original task
+                  origin/control factory/error, exact original-task reconstruction,
+                  frame encoding4096/task32768/chunks1500 and Node/SQLite tests,
+                  source-premise review and live/book/canonical updates before edits.
+                  No task worker/VM/provider/SDK execution yet; next .2 wires startup.
+                  Evidence target/original_task_control_2026-10-29.
+                Acceptance: actual owner/error survives socket-pair/legacy-source
+                  refusal and canceled inspection; matching/copy/hash cannot
+                  construct origin. Exact original bytes/order/bounds, no root
+                  renewal/extra marker/hold, generic behavior preserved.
+
+              - ID: `PEER-COLLAB.4.3.3.4.2.2.2`
+                Status: `pending`
+                Goal: fixed task worker startup consumes bounded ordered input
+                  records from original retained controller under original cut,
+                  validates and stages exact TaskInput before readiness.
+                Acceptance: truncated/out-of-order/duplicate/oversized/unsupported
+                  records refuse before VM/provider; original root/cut/source
+                  custody retained. Task program/selection remains required4.3.
 
           - ID: `PEER-COLLAB.4.3.3.4.3`
             Status: `pending`
@@ -28264,7 +28299,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.3.4.2.2` | `pending` | Bind original active task to private fixed-worker input. R1021 data/file custody and CLEANUP-0003 daily maintenance done; task authority/runtime remain separate |
+| 1 | `PEER-COLLAB.4.3.3.4.2.2.2` | `pending` | Wire fixed task startup input receiver and actual once-only handoff under original custody/cut; R1022 original control/data foundation done, legacy fallback refused |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -37551,3 +37586,61 @@ silently promoted.
   book maintenance note and derived review, task/index/MEMORY next original
   task-to-worker handoff4.2.2. Normal commit/brief0/clean before resume. No new
   lesson/macro/README or qualification change; full PNT continues.
+
+
+## Change record — PEER-COLLAB.4.3.3.4.2.2.1
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-1022 | Retain original task in private guest control
+- Behavior: ActiveGuestTask moves actual turn/original task evidence into private
+  GuestTurnControl or returns whole task with actual pair error. Shared original
+  inspection checks current task/admission; borrowed cancellation keeps original
+  owner. task_run borrows data, into_task recovers same original task; generic
+  control cannot fabricate origin. Data-only task_input_frames emits at most22
+  ordered protocol4 records of1500 raw bytes/hex, each under existing4096 ceiling.
+  Legacy worker preparation refuses task origin and returns original control and
+  sources; it cannot execute a constant fixture prompt for task work.
+- Limits: Startup frame data only; no channel send/once-send proof, task-worker
+  selection, input receipt, runtime/provider/SDK/CLI or completion permission.
+  Actual fixed task startup handoff is4.2.2.2 and program/selection4.3. Pair error
+  custody is an implemented return path, not forced native OS-start failure
+  qualification. Full/broad/API/remote/live/central/restart/release remain deferred.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — Clean e61b34e6/brief0 before activation. Actual
+  Rust/Python control limit4096 and typed data-control derived ceiling prevent
+  embedding32768-byte task JSON. Track planned bounded startup chunks and preserve
+  generic control/SDK1 limits. Existing generic control erases original task
+  evidence and could otherwise fall back to fixture worker/source preparation.
+- [x] **ROOT CAUSE** — Original task evidence must move with actual root/control;
+  scope copies/JSON/hash cannot reconstruct it. Data framing cannot silently widen
+  ordinary control bounds or imply fresh admission, delivery or work completion.
+- [x] **FIX** — Private noncopyable TaskOrigin moves with actual turn between
+  ActiveGuestTask/control; shared original check preserves existing transaction.
+  Original factory/error and data-only frames, explicit generic no-origin and
+  legacy fallback refusal, original cut/root retained with no new marker/hold.
+- [x] **ADDRESSED** — cargo test -p reasonbraid-node --test worker_delivery
+  task_control:: -- --nocapture rc0/checks-2, two actual Node/SQLite/control-pair
+  tests. Original bytes/scope retained; task edits/revocation refuse, repairing
+  current data never replaces original data; stale frame snapshot is no permit.
+  Legacy source preparation returns PermissionDenied/original task/control/sources;
+  into_task recovers original root/run. Real SQLite writer-lock canceled inspection
+  retains owner; generic control has no task data but existing preparation/fresh
+  startup check still works. Full local hold retained, one original marker only,
+  no outgoing/pending events, source/VM/provider starts or terminal/refund.
+- [x] **NO REGRESSION** — cargo test -p reasonbraid-node --test worker_delivery
+  task_start::original_task_start_commits_once_and_retains_active_task_evidence
+  -- --exact --nocapture rc0; cargo test -p reasonbraid-node --lib
+  guest_control::task::tests:: -- --nocapture rc0: full32768-byte codec input and
+  longest256-char scope use22 bounded records; independent decode preserves every
+  byte/order/extent, empty/32769 refuse. cargo test -p reasonbraid-node --lib
+  node::host_admission::guest_control::tests::bound_guest_turn_control_pair_is_private_cloexec_and_closes
+  -- --exact --nocapture rc0; cargo fmt --all -- --check rc0. First checks-1
+  compile101 was test-only comparison against intentionally non-PartialEq scope;
+  corrected to compare all immutable fields, production scope trait unchanged.
+  Required source guard initially refuses exactly9 reviewed changed/new inputs;
+  explicit map review/audit294 rc0, qualification owners unchanged. Evidence
+  target/original_task_control_2026-10-29/.
+- [x] **LOCKSTEP** — Book and canonical operator plan/INDEX describe original
+  custody/fresh inspection, frame bounds and no-send/no-task-runtime limitations;
+  task/MEMORY/index next fixed startup handoff4.2.2.2. Derive/build book, normal
+  commit/brief0/clean before next. No submodule/provider spend/other-repo write or
+  push. Cleanup next due2026-10-30T16:57:46Z. Full PNT continues.

@@ -29,6 +29,10 @@ mod task_start;
 #[path = "worker_delivery/task_binding.rs"]
 mod task_binding;
 
+#[cfg(unix)]
+#[path = "worker_delivery/task_control.rs"]
+mod task_control;
+
 #[path = "worker_delivery/guest_attachment.rs"]
 mod guest_attachment;
 

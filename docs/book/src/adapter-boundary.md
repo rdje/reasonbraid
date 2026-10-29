@@ -1481,6 +1481,42 @@ integration. Nine real private-file controls and four diagnostic controls pass;
 one native opaque-input run through this owner preserves the original304 bytes
 with actual VM/thread/FD cleanup. The fixed image bytes are unchanged.
 
+### Original task custody in private guest control
+
+`ActiveGuestTask::prepare_guest_control()` moves the actual active task/root and
+its original command evidence into one anonymous control pair. Pair-creation
+refusal returns that entire original task with the actual error. The control
+cannot be constructed from a task JSON value, scope copy, hash or descriptors.
+`task_run()` borrows original data; `into_task()` returns the same original task
+and closes the remaining endpoints. Generic control has no task origin to return.
+
+`check_original_task().await` compares the original admitted command and current
+active admission under the same original Node. Cancellation leaves custody with
+the caller. A matching earlier observation grants no later execution permission.
+The existing original task owner and control share the same inspection logic.
+
+For example, this prepares data and returns its original owner:
+
+```rust
+let control = active_task.prepare_guest_control()?;
+control.check_original_task().await?;
+let records = control.task_input_frames()?;
+let active_task = control.into_task().expect("original task retained");
+```
+
+Each future startup data record uses protocol4, kind `guest_task_input`, original
+scope, sequence, byte offset, total input extent and a hex data chunk. At most1500
+raw bytes enter each record, so32768 bytes use22 records. Each record remains
+within the existing4096-byte control ceiling; SDK1 and ordinary control framing
+are unchanged. Producing these immutable records writes no channel and claims
+no once-only send, fresh grant or received-input proof. Even stale original data
+can be inspected, so actual transmission still needs its original producer gate.
+
+This slice does not connect a task worker. Existing worker preparation explicitly
+refuses task-bearing control and returns its original custody and sources; an
+ordinary fixture worker cannot silently run its startup prompt for task work.
+Fixed startup receive/send ordering and task program selection remain required.
+
 ### Actual CLI startup inside the outer boundary
 
 An offline experiment now wraps the installed Codex CLI itself with the public

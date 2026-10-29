@@ -27,6 +27,8 @@ mod serial;
 mod serial_authority;
 #[path = "guest_native/serial_clock.rs"]
 mod serial_clock;
+#[path = "guest_native/serial_frame.rs"]
+mod serial_frame;
 #[path = "guest_native/serial_pending.rs"]
 mod serial_pending;
 #[path = "guest_native/serial_policy.rs"]
@@ -662,6 +664,18 @@ fn native_clock_arm(name: &str, mode: &str, delayed: bool, child: ClockChild) {
             quote(python.trim()),
             quote(&relative(&root, &wrapper.join("transport-facts.json"))),
         )
+    } else if mode.starts_with("serial-frame-") {
+        format!(
+            r#"exec {} -I -B -S "$task_root"/scripts/tests/serial_frame_observer.py {} {} "$@"
+"#,
+            quote(python.trim()),
+            quote(&relative(&root, &wrapper.join("frame-facts.json"))),
+            quote(if mode == "serial-frame-positive" {
+                "pass"
+            } else {
+                "hold"
+            }),
+        )
     } else if mode.starts_with("execution-custody-") {
         format!(
             "exec {} -I -B -S \"$task_root\"/scripts/tests/guest_execution_input_observer.py {} \"$@\"\n",
@@ -713,6 +727,7 @@ fn native_clock_arm(name: &str, mode: &str, delayed: bool, child: ClockChild) {
     std::fs::set_permissions(&interpreter, std::fs::Permissions::from_mode(0o700)).unwrap();
     let execution_authority = mode.starts_with("execution-authority-")
         || mode.starts_with("execution-custody-")
+        || mode.starts_with("serial-frame-")
         || observe_policy;
     if execution_authority {
         let qemu = std::process::Command::new(python.trim())
@@ -772,6 +787,12 @@ fn native_clock_arm(name: &str, mode: &str, delayed: bool, child: ClockChild) {
         command.env(
             "REASONBRAID_NATIVE_TRANSPORT_FACTS",
             relative(&root, &wrapper.join("transport-facts.json")),
+        );
+    }
+    if mode.starts_with("serial-frame-") {
+        command.env(
+            "REASONBRAID_NATIVE_FRAME_FACTS",
+            relative(&root, &wrapper.join("frame-facts.json")),
         );
     }
     if input_observer {

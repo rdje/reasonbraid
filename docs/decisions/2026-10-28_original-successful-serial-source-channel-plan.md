@@ -10,7 +10,7 @@ answers:
 Owner: PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.1; REASONBRAID-REPAIR-0940.
 
 Status: internal serial implementation and selected supported-profile native
-controls pass through R0978; remaining fault qualification and full/API/remote
+controls pass through R0979; remaining fault qualification and full/API/remote
 checks have separate owners. Operator/default routes remain unselected. This is
 an original-resource extension for the already owned successful-serial requirement,
 not mixed-provider swarm activation. The R0941 onward entries below record the
@@ -476,6 +476,16 @@ buffered completion only inside original conservative bound. Source3s/0.75s
 interpreter delay and original ownership remain; no clock renewal or exit-to-
 usage promotion. Shared original source-clock and exit-buffer native controls
 pass. R0978 owns evidence; frame cut and remaining gates stay separately owned.
+
+R0979 qualifies actual parent execution-grant frame timing under real time.
+Full original grant calibrates actual VM entry. Labeled consumer-delay returns
+its actual first byte and retains remaining received bytes: original18s root
+allows only original5s partial window, shorter4s root clips it. Actual root
+input guard may expire before reader reason; native trace records that cause.
+No execution receipt/slot/VM/source/hold occurs in negatives, control stays live
+until child exit, and original reader/root/slot cleanup/full charge remain.
+This is a labeled byte-consumption fault, not kernel/network or every frame kind.
+R0979 owns receipts; protected inputs/capacity/compat and later gates remain.
 
 ## Compatibility and implementation owners
 

@@ -3673,9 +3673,11 @@ five seconds later, covering metadata, body and EOF together. The original
 parent Event and protected Call inputs are checked throughout. Neither another
 attempt nor a fresh Call wrapper resets the original reader's receipt slot.
 
-Failure cancels that original Event and closes only the owned reader duplicate;
-original stdio2, Call and outer input custody remain with their owners. Cleanup
-errors preserve the original cause. A successful reply is immutable transport
+On the one-call route, failure cancels that original Event and closes only the
+owned reader duplicate; original stdio2, Call and outer input custody stay owned.
+A serial Call borrows its root slot's reader: failure cancels work while retaining
+that physical reader through VM cleanup, as repaired by R0971. Cleanup errors
+preserve the original cause. A successful reply is immutable transport
 data, with no public constructor, copy or serializer. Exact-Call data inspection
 after closure renews no work permission; the later guest writer must check its
 actual Session, Event and the same frozen response deadline again.
@@ -6843,6 +6845,42 @@ This is selected local macOS/arm64 monitored/synthetic source-cut evidence.
 Actual serial partial-frame3.3, protected inputs/capacity/compat and formatter/
 full/API/remote/operator gates remain separate. R0978 records exact run receipts;
 individual run timings are observations, not promised latency.
+
+### Actual parent frame window remains inside the root
+
+R0979 sends the actual original Node execution grant through serial startup and
+its sole parent reader. Full-grant calibration starts a real observed QEMU. A
+test-only consumer-delay arm instead returns only the actual first byte and
+holds the received remainder in memory. It fabricates no grant or permission,
+changes no timer, and writes no held bytes to its facts file.
+
+With an eighteen-second guest ceiling, the original partial-grant window ends
+after at most five seconds. With a four-second ceiling, the earlier original
+root clips that window. Node keeps its original control open until the actual
+broker exits; EOF cannot supply the refusal. Both negative arms accept no
+execution receipt, claim no slot and start no VM, Call hold, source or provider
+work. Actual reader join, startup/slot cleanup, direct guest wait and full parent
+charge remain, with no outer terminal/event. The full-grant positive separately
+confirms actual VM entry and cleanup on the same original path.
+
+At the shorter root, the main input guard may expire before the reader records
+a reason. The native trace observes that exact original preparation guard after
+the cut. The control therefore requires the actual root guard or reader expiry,
+plus the same clipped cut/no-work/cleanup facts; a diagnostic string alone is
+insufficient. The separate serial-parent resource/partial-clock bank also passes.
+
+```bash
+REASONBRAID_NATIVE_GUEST_ARTIFACTS=target/harness-gateway-probes/guest-composite/0eeedbe5c2c843dba6dc37ad4e621eae \
+python3 -B scripts/project_env.py cargo test -p reasonbraid-node \
+  --test worker_delivery bound_native_serial_original_frame_cut \
+  -- --ignored --nocapture --test-threads=1
+```
+
+This is selected macOS/arm64 monitored evidence for an execution-grant frame
+under labeled byte-consumption delay. It is not a kernel/network-fault or
+all-frame/direction qualification. Protected inputs5.4, capacity/compat and
+formatter/full/API/remote/operator gates keep separate owners. R0979 records the
+failing diagnostic assumption, observed root cause and passing native receipts.
 
 ### A separate instrument for uncertain waits
 

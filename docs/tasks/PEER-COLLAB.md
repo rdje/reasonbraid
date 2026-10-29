@@ -21677,7 +21677,7 @@ silently promoted.
                                           one-call selection bank with default
                                           image after serial three-arm bank.
                                       - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.3`
-                                        Status: `active`
+                                        Status: `done`
                                         Goal: original serial root/frame/source
                                           cuts, no renewed work time/queued
                                           late bytes or permit resurrection.
@@ -21728,12 +21728,49 @@ silently promoted.
                                             Shared original source clock/exit
                                             controls remain native regressions.
                                         - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.3.3`
-                                          Status: `pending`
+                                          Status: `done`
                                           Goal: actual serial control frame
                                             cut remains contained by original
                                             root, no partial-frame time renewal;
                                             labeled delays and actual native
                                             pipe/control ownership as needed.
+                                          Activation: R0979 after cleancd6afe4c;
+                                            read full actual SerialGuestParent
+                                            watcher/contained frame cut, typed
+                                            ControlReader receive, fixed main
+                                            readiness/grant/cleanup, original
+                                            native root clock/VM observers and
+                                            controlled partial clock test/book.
+                                            Fixed observer returns actual first
+                                            grant byte, retains actual remainder
+                                            without fabricated data/time. Real
+                                            long18s root expires frame5s; short4s
+                                            root clips window. Full grant passes
+                                            to actual VM as calibration. Node
+                                            keeps control open until actual child
+                                            exit in negatives, no EOF shortcut.
+                                          Test defect owned: check-1 rc101 short
+                                            root has valid actual partial window
+                                            clipped to root/no execution/cleanup,
+                                            but parent.reason is None rather
+                                            than deadline. Trace exact original
+                                            input guard exception before changing
+                                            assertion; main input guard and sole
+                                            reader can race at same root cut.
+                                            diagnostic-2 rc101 records actual
+                                            check_preparation/_guard/runtime
+                                            _preparation_guard line31 after
+                                            original root deadline, no parent
+                                            reason, no grant receipt/VM/claim.
+                                            Correct test to require actual root
+                                            guard stack or reader deadline;
+                                            retain strict long-frame reason and
+                                            all no-work/ownership assertions.
+
+                                          Documentation: qualify earlier reply
+                                            failure paragraph as one-call; serial
+                                            root retains borrowed failed reader
+                                            through VM cleanup per R0971.
                                       - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.4`
                                         Status: `pending`
                                         Goal: actual protected runtime/profile/
@@ -26977,7 +27014,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.3.3` | `pending` | Recover actual serial frame-cut qualification with original native control/clock, no time renewal; inputs4/capacity5/compat6/formatter6.1 later |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.4` | `pending` | Recover/split actual serial protected runtime/profile/CA/body input checks and original custody; capacity5/compat6/formatter6.1 later |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -33761,3 +33798,68 @@ silently promoted.
   and historical timing context. MEMORY/index/frontier align. Derive/build book,
   normal commit/hooks, clear brief/clean before next. No SDK/default/tool/submodule/
   other-repo change or push. Cleanup due2026-10-29T16:53:22Z.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.3.3
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-0979 | Qualify actual serial parent frame cut under real time
+- Behavior: Actual Node serial execution grant passes unchanged in calibration
+  and starts a real observed VM. Labeled consumer-delay arms return only its
+  actual first byte and retain the actual remainder. With original18s guest
+  ceiling, the original parent refuses at its contained5s frame window; with4s
+  guest ceiling, the earlier root cuts it short. Node control remains live until
+  actual broker exits, so EOF cannot supply negative refusal. No execution receipt,
+  slot, VM, Call/hold/source/provider work occurs in negatives. Actual reader join/
+  startup/slot cleanup and full parent/no outer terminal remain.
+- Limits: Selected macOS/arm64 monitored native execution-grant frame, explicit
+  byte-consumption delay with unchanged real time; not kernel/network fault or
+  every frame kind/direction. Root main input guard or sole reader may expire
+  first at the same root cut. No outcome follows from its diagnostic label alone.
+  Inputs4/capacity5/compat6/formatter/full/API/remote/operator gates remain separate.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — After cleancd6afe4c own R0979; read actual parent
+  watcher/typed reader/contained cut, fixed main and native VM/child helpers,
+  controlled partial-time test and relevant book. Need real-time original-owner
+  composition beyond that controlled local clock. First native check-1 rc101:
+  full-grant and frame-window pass, root-clipped arm has no execution and joined
+  cleanup but parent reason Null. Initial test wrongly demanded reader deadline.
+- [x] **ROOT CAUSE** — diagnostic-2 rc101 records actual root expiry stack
+  check_preparation/_guard/harness_runtime_profile._preparation_guard line31,
+  after the original root cut, while parent reason is Null. Main input guard can
+  win before the reader sets its own reason; both enforce the same original cut.
+  Refusal diagnostics are not authority. Keep strict clipped-cut/no-work/cleanup
+  checks and require actual observed root guard or reader expiry, not one winner.
+- [x] **FIX** — Fixed isolated observer targets only original serial main, passes
+  actual bytes or returns original first byte/holds remainder; never substitutes
+  grant, permit, constructor result or clock. Observe exact parent/reader and
+  first actual root guard stack, bounded sanitized facts after main cleanup.
+  Native three-arm helper uses original Node admission/serial launch/VM and holds
+  control until negative child zombie before direct wait. Correct race-sensitive
+  assertion with observed original cause; no production code/bound change.
+- [x] **ADDRESSED** — python3 -B scripts/project_env.py cargo test -p
+  reasonbraid-node --test worker_delivery bound_native_serial_original_frame_cut
+  -- --ignored --nocapture --test-threads=1 rc0/check-3, selected/three isolated
+  actual arms16.68s after32.49s compile/no warnings. Default artifact0eeedbe5c2c843dba6dc37ad4e621eae.
+  Full grant3.90s observes actual VM then consumes cleanup. Long-root8.16s arm
+  observes original contained window4.99996s and serial_frame_deadline with no
+  execution receipt/taken/VM/slots. Short-root4.34s arm has actual cut==root,
+  window1.232s and exact observed root guard, also no execution/slot/VM. Held
+  remainder remains data; actual reader joined/root finished/all slots closed,
+  actual guest/VM direct wait, key absent/no hold/provider/full charge/no event.
+- [x] **NO REGRESSION** — python3 -B scripts/project_env.py python3 -B
+  scripts/check_script_controls.py --run test_harness_serial_parent.py rc0/
+  python-1, Ran1test/7.966s/OK, original controlled early/notice/foreign/legacy/
+  duplicate/EOF/unarmed/unpublished/Event/partial/pending join/resource cases pass.
+  Same native collection's full original grant/real VM calibrates the actual
+  partial fault path; all original bytes/real-clock callbacks and cleanup remain.
+  cargo fmt --all/final --check rc0/check-3. Full native receipts/logs, failing
+  diagnostic traces and corrected run target/native_serial_frame_cut_2026-10-29/.
+  No simulated clock, direct fake grant, PID signal or descriptor census used.
+- [x] **LOCKSTEP** — Close parent frame3.3 and root/source/frame collection3
+  at explicit scopes; protected inputs5.4 next, capacity/compat/formatter and full
+  gates remain. Book/canonical plan/LIVE_STATUS explain labeled consumer delay,
+  dual root guard ordering and actual no-work/cleanup. Earlier reply failure
+  contract now explicitly one-call; serial borrowed reader retention matches
+  R0971. MEMORY/index/frontier align. Derive/build book, normal commit/hooks,
+  clear brief/clean before next. No SDK/default/submodule/other-repo change or
+  push. Cleanup due2026-10-29T16:53:22Z; no broad qualification inferred.

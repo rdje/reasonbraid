@@ -1,7 +1,7 @@
 //! Actual protected 302 response; live forbidden destination remains uncontacted.
 use super::*;
 use reasonbraid_adapter::Adapter;
-use reasonbraid_node::{prepare_guest_fixture_sdk, GuestFixtureSerialCustody};
+use reasonbraid_node::{prepare_guest_actions_fixture_sdk, GuestFixtureSerialCustody};
 
 #[tokio::test]
 #[ignore = "actual original SDK/Node/VM protected TLS302 and live redirect destination; serial-actions artifacts"]
@@ -22,7 +22,7 @@ async fn bound_native_protected_redirect_keeps_live_destination_uncontacted() {
     canary.set_nonblocking(true).unwrap();
     actions::canary_pulse(&canary);
     let (adapter, execution) =
-        prepare_guest_fixture_sdk(prepared, &request, operation, config).unwrap();
+        prepare_guest_actions_fixture_sdk(prepared, &request, operation, config).unwrap();
     let mut invoking = Box::pin(adapter.invoke(&request, operation));
     let mut joining = tokio::task::spawn_blocking(move || execution.into_result());
     let (result, premature_outcome) = tokio::select! {

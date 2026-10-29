@@ -29,7 +29,7 @@ class GuestSession:
     a receipt. No sandbox against adversarial code in this host process is claimed.
     """
 
-    def __init__(self, profile_relative, artifact_relative, *, deadline, cancel):
+    def __init__(self, profile_relative, artifact_relative, *, deadline, cancel, require_serial_actions=False):
         if hasattr(self, '_stack'):
             raise TypeError('guest session cannot be reinitialized')
         self._stack, self._closed = ExitStack(), False
@@ -73,7 +73,8 @@ class GuestSession:
             # Enter last: pending cleanup is handled while qemu/channel/work/
             # profile scopes are still held. No VM or public query starts here.
             self._images = self._stack.enter_context(vm.Images(
-                self._artifacts, self._work, deadline=deadline, cancel=cancel))
+                self._artifacts, self._work, deadline=deadline, cancel=cancel,
+                require_serial_actions=require_serial_actions))
             self.check()
             self._guard()
         except BaseException:

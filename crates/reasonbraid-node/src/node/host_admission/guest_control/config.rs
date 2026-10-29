@@ -30,6 +30,10 @@ impl HostGuestPreparationConfig {
             certificate: certificate.into(),
         })
     }
+    pub(crate) fn require_serial_actions(mut self) -> Self {
+        self.guest.serial_actions = true;
+        self
+    }
     pub fn guest(&self) -> &HostGuestConfig {
         &self.guest
     }
@@ -53,6 +57,7 @@ pub struct HostGuestConfig {
     artifacts: String,
     host_control_port: u16,
     lifetime_ms: u64,
+    serial_actions: bool,
 }
 impl std::fmt::Debug for HostGuestConfig {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -85,7 +90,11 @@ impl HostGuestConfig {
             artifacts: artifacts.into(),
             host_control_port,
             lifetime_ms,
+            serial_actions: false,
         })
+    }
+    pub(crate) fn requires_serial_actions(&self) -> bool {
+        self.serial_actions
     }
     pub fn runtime_profile(&self) -> &str {
         &self.runtime_profile

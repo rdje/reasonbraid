@@ -1,6 +1,10 @@
 {
+  "version": 1,
+  "scope": "selected-synthetic-action-source-premises",
   "profile": "codex-0.160.0-alpine-3.24.2-darwin-arm64-hvf-v1",
+  "required_program_variant": "serial-actions",
   "python_roots": [
+    "scripts/harness_actions_broker_worker.py",
     "scripts/harness_serial_broker_worker.py",
     "scripts/harness_source_fixture_worker.py",
     "scripts/tests/host_turn_tls_fixture.py"
@@ -13,8 +17,6 @@
     "PEER-COLLAB.4.3.2.3.3.3.2",
     "PEER-COLLAB.4.3.2.3.3.4"
   ],
-  "required_program_variant": "serial-actions",
-  "scope": "selected-synthetic-action-source-premises",
   "sources": {
     "Cargo.lock": {
       "sha256": "db3483116bb2d37ab200f0972653df4fb9d68bd0c47c05eae84d2c1541a76f68"
@@ -164,7 +166,7 @@
       "sha256": "5676fab26831ab6c20fd719485ef03f63f9534b5a95059fd67982db57fbd46a7"
     },
     "crates/reasonbraid-node/src/lib.rs": {
-      "sha256": "b7feddbb1cf257085c6b2685fc4f7823bc7e2072f0bf3f4a1d14413cd16f706a"
+      "sha256": "e8f5dbccb0c9850ca6ddd23864e92567a0762b58ddc5004ebc3ba7e05f35aa7e"
     },
     "crates/reasonbraid-node/src/node.rs": {
       "sha256": "3db17bd20a8ac6f9a395cebe6f52d044d0a2cc4b1565cc175e4c0efbc2ccc066"
@@ -176,7 +178,7 @@
       "sha256": "28d67bbd6903d6a0ffcbc8d839c5c6476260803f11575209c2ddc059b3020934"
     },
     "crates/reasonbraid-node/src/node/host_admission/control.rs": {
-      "sha256": "a70a14847c80a75e63a7d1e8530fc262389485fa3e73be1bc983d529e014efe7"
+      "sha256": "662f05052a5e26e53714e06dd82b45ae271287c1074c58a4031bf9a80a4efcd4"
     },
     "crates/reasonbraid-node/src/node/host_admission/control/completion.rs": {
       "sha256": "7c0c358531f65f3fe831e1917739b2b08db858158b8abc26f2768847b821c5ff"
@@ -224,7 +226,7 @@
       "sha256": "c54dc91675248013b328eea8773b00100bbf001c39f34c22291be562652fa3fd"
     },
     "crates/reasonbraid-node/src/node/host_admission/control/source.rs": {
-      "sha256": "6f6233c9fb218ffa674f781cfcd658ff382d61a4147219d101a7dfcd6e55b9e4"
+      "sha256": "af8ab5a194433f74b0a4668c0d1c4f90d24cd54b7dab4cbd45cb782f10ab778f"
     },
     "crates/reasonbraid-node/src/node/host_admission/control/transport.rs": {
       "sha256": "732f95f2f1c69fde90fe2adcdd9d75c3098983a996edd0c40f31e47f0069c9d6"
@@ -263,7 +265,7 @@
       "sha256": "21f110c058880e9e34ac8ce46f755b94cea4e998b90a2ec50088a6c537118d8f"
     },
     "crates/reasonbraid-node/src/node/host_admission/guest_control/config.rs": {
-      "sha256": "cda1398730f57fff382c7bed46069fa10057de016f012f23ac73ff5da5d7a35b"
+      "sha256": "cb8400a5104e0bbc610661d529c09bd2c46d5016affd2212d5a25bb46cb7e621"
     },
     "crates/reasonbraid-node/src/node/host_admission/guest_control/frame.rs": {
       "sha256": "bef77737d06d167a263aac91451c5ee4acc7da340b09a402569b3a4cf97fedd2"
@@ -278,7 +280,7 @@
       "sha256": "4bc33c2dc4027e03e05b65610abb7579cbb79eaeae5e82c3562bae0ead479208"
     },
     "crates/reasonbraid-node/src/node/host_admission/guest_control/process.rs": {
-      "sha256": "80fe6b0d1da54e987c5dabc33b8b9b543913d2664a503818e181c690d59ea065"
+      "sha256": "010f19d40bc31df2ab21305cf70435e1b21901f8973e6c061feec2a5d435e4c2"
     },
     "crates/reasonbraid-node/src/node/host_admission/guest_control/process/attempt.rs": {
       "sha256": "677008139a2742ae2a0e2a659864f65617ca4e59a7cff432f5da8763af5e4c06"
@@ -377,7 +379,7 @@
       "sha256": "7e6d5dc28dbf08e28faf6110afb978d6064268ae0492bdcd7c9281148e751d69"
     },
     "crates/reasonbraid-node/src/node/host_admission/guest_control/source.rs": {
-      "sha256": "0150a9214438d4cc4baf22e5ebb915adf7a5d4466a0d2381025d0066de6b3b46"
+      "sha256": "1e86218bf0717660bfab6581a437e8d7d2c21ac07eb2fe93aafc7afb4d774221"
     },
     "crates/reasonbraid-node/src/node/host_admission/uncertainty.rs": {
       "sha256": "cfe63af4e1a008acfc1bc20105dbee9f48fff5d8c044e0f43f0fb4a96b7ad5c2"
@@ -386,7 +388,7 @@
       "sha256": "e9cd6729d7d63d620bc95b50e8e42792fc92f05f44573464a02485929c813cad"
     },
     "crates/reasonbraid-node/src/supervisor.rs": {
-      "sha256": "cff5a7e53862035d5bc7833f594a92a17c2fdb83d3a6b74465c8733d3f7213ae"
+      "sha256": "23be612d763feb0b154165e8f074ca506f7559aecd852df003470e014227afcd"
     },
     "crates/reasonbraid-node/src/worker.rs": {
       "sha256": "bd686315b1ddad807491a7beded82b52b4e859256380dd255612ebf2a61ead28"
@@ -455,10 +457,10 @@
       "sha256": "1aa2e32ee8c81575ff96b1c25d0a56fc127e6dbdec51aa8768130f79d1877c30"
     },
     "crates/reasonbraid-node/tests/worker_delivery/guest_native/action_failure.rs": {
-      "sha256": "7ee6305cea950bcdacfc967ec63de41c5eb4c44ac2c8a854e14df87017859ffe"
+      "sha256": "fcb7f21f2ba99c55c81ed9d2f15e00149b060cebde919126388117daf8d5bd96"
     },
     "crates/reasonbraid-node/tests/worker_delivery/guest_native/actions.rs": {
-      "sha256": "ec18891f14b7efdb1ce7502f14d4c648a9423160a8dd6ed33b868b15cac0db16"
+      "sha256": "4143e9f180dcdd0b65c3bfdc920ca91d87ec2c55ee1062cb7ee96fde821a580e"
     },
     "crates/reasonbraid-node/tests/worker_delivery/guest_native/authority.rs": {
       "sha256": "41ca7e24058b833cd8668e27d61f1cf95365d96d610668011d2ba8b7ac1de0c4"
@@ -473,7 +475,7 @@
       "sha256": "dc81e676269c8311a1a78b87bc0a817fef81a6858f3ecd9989b7e954f443ae46"
     },
     "crates/reasonbraid-node/tests/worker_delivery/guest_native/mcp_refusal.rs": {
-      "sha256": "5cc2734ceef8a904c74e5da382540e86ad28d70e21e25c2f0e409bf8c4367f14"
+      "sha256": "1dc7609004b21222a764cc3d831224a72dd373d6d0d51cbc2fd8ef62d520aa7d"
     },
     "crates/reasonbraid-node/tests/worker_delivery/guest_native/outer.rs": {
       "sha256": "311d3d9ece305ffe198b467a32d9af126953c32ffec6ba781e3b81eee42c3139"
@@ -488,7 +490,7 @@
       "sha256": "c88ec01df77dcde8560795bf5e7d0af8f2652103cd2e565e25d7faeef5e51cea"
     },
     "crates/reasonbraid-node/tests/worker_delivery/guest_native/redirect.rs": {
-      "sha256": "90e1e828d8fbb8eef391d5dea07cb72f47089605e828e18d10e1ea3cc5bc9b06"
+      "sha256": "8a87a0293909a1143652f24860dd362a96290ec3532183e18278677b5ad29772"
     },
     "crates/reasonbraid-node/tests/worker_delivery/guest_native/sdk.rs": {
       "sha256": "d3c487a6c1a12a8877006f65e4f7cceabf70486e8d014d3875b2d5200d37635b"
@@ -583,6 +585,9 @@
     "rust-toolchain.toml": {
       "sha256": "07487db9d6b45de2f308f9fb578c9c46041381c3ee44ef782eca64150a394772"
     },
+    "scripts/harness_actions_broker_worker.py": {
+      "sha256": "fee6a56236eeaf207c2046783aa271f4804b92c5c2ac21327f74744aa5f87f1b"
+    },
     "scripts/harness_apk_stream.py": {
       "sha256": "51d006f6c33c2ed810d8245e9766251cfe711b6e4c429fbd8c877e0549860609"
     },
@@ -608,7 +613,7 @@
       "sha256": "10cdad39db1db0e2e46334f1f757b0f7e244a419fa29d248493e82a0fa3e38ec"
     },
     "scripts/harness_guest_broker_inputs.py": {
-      "sha256": "1f6b1cf53582513e03c7f263a70a12e219116b68700f2829412dca1bb834dc49"
+      "sha256": "c094a403f3019d32659c895ab08fdd35e75e514e00b18dc546020ffa3cd391ed"
     },
     "scripts/harness_guest_broker_publish.py": {
       "sha256": "ec1009fb8b54152cd87bb497d9fd09dba13e84a13f060a27232ab670636dc889"
@@ -674,7 +679,7 @@
       "sha256": "43e4da42702f5a0dd0a3ecfb6272b0575673cd5f15a79e62e5e0385968bbf798"
     },
     "scripts/harness_guest_session.py": {
-      "sha256": "3165c1414298d08476d32c5361d5119955d9ee00933401f0c8c1c292278f8b87"
+      "sha256": "c07fed9ee040ec371279459c3c5dec48e095e621a1581677db4196b275ef75e4"
     },
     "scripts/harness_guest_source_bridge.py": {
       "sha256": "1e3ea5eb086471d6f4912e057c9b75977142dbcf867cfd1406f89b7e3e423b60"
@@ -689,7 +694,7 @@
       "sha256": "6c89d2207ecbdf714d55ae9184b906e986e261c6ac38c70d29a42c5a47f254af"
     },
     "scripts/harness_guest_vm.py": {
-      "sha256": "7b733e520501d296e46a96775a6bbd0354443545e5ccf815970e062042bf8db3"
+      "sha256": "077c1ae6fa051e9eac14f8a8e962ef04a72ee54de141261a964902620d83d0ed"
     },
     "scripts/harness_guest_worker.py": {
       "sha256": "9d4f2a930316dc2b41abb792d150cebc6d260260ec6ff2df01eb675ba779d3cb"
@@ -761,7 +766,7 @@
       "sha256": "f7ce94feb43b0782dae41fef272b5e0a5d4b728575439eb27ce62e27765a6ae4"
     },
     "scripts/harness_serial_broker_worker.py": {
-      "sha256": "fb840af516795e62cf313c9b16326fa8ca26619b9fcebf94a9121ac9c50494a8"
+      "sha256": "4d676cebbf9df4602423a3d449feb8bc72d52e7734d7aed58dffda370a4b743c"
     },
     "scripts/harness_serial_control.py": {
       "sha256": "e2e854d294286bb15e1cb565fd8b8b3c20bf217ff9da2bcd221cdeef2042b268"
@@ -865,6 +870,5 @@
     "scripts/tests/host_turn_tls_fixture.py": {
       "sha256": "9c2019f584d72aeff54dae1b67cd7314413d9b379712edcaa77c93d17ec0d5a1"
     }
-  },
-  "version": 1
+  }
 }

@@ -27,7 +27,8 @@ class GuestBrokerInputs:
                  '_profile', '_ca_directory', '_certificate', '_guest', '_reader', '_control_channel',
                  '_reply_reader', '_serial_startup')
 
-    def __init__(self, payload, *, deadline, cancel, control_channel=None, reply_reader=None):
+    def __init__(self, payload, *, deadline, cancel, control_channel=None, reply_reader=None,
+                 require_serial_actions=False):
         if hasattr(self, '_stack'):
             raise TypeError('guest broker inputs cannot be reinitialized')
         object.__setattr__(self, '_stack', ExitStack())
@@ -74,7 +75,7 @@ class GuestBrokerInputs:
             # any outer provider/CA descriptor can close. Add no callback above it.
             guest = self._stack.enter_context(GuestSession(
                 offer.guest.runtime_profile, offer.guest.artifacts,
-                deadline=deadline, cancel=cancel))
+                deadline=deadline, cancel=cancel, require_serial_actions=require_serial_actions))
             object.__setattr__(self, '_guest', guest)
             # Raw RBINF1 bytes include the envelope; the host's request maximum
             # meters canonical POST bytes and must be checked after staging.
@@ -90,7 +91,7 @@ class GuestBrokerInputs:
             raise
 
     @classmethod
-    def from_serial_startup(cls, payload, startup, *, deadline, cancel):
+    def from_serial_startup(cls, payload, startup, *, deadline, cancel, require_serial_actions=False):
         """Prepare one root from actual startup, borrowing no per-call slot.
 
         The original caller keeps startup outermost through reader/consumer
@@ -112,7 +113,7 @@ class GuestBrokerInputs:
             if deadline > startup.startup_started+offer.guest.lifetime_ms/1000:
                 raise store.Refused('original serial preparation origin required')
             owner = cls(normalized, deadline=deadline, cancel=cancel,
-                        control_channel=channel)
+                        control_channel=channel, require_serial_actions=require_serial_actions)
             object.__setattr__(owner, '_serial_startup', startup)
             owner.check_preparation()
             return owner

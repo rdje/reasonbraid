@@ -25,6 +25,9 @@ CPU_SECONDS = 30
 FOOTPRINT_BYTES = 3 * 1024 * 1024 * 1024
 WALL_SECONDS = 45
 LOG_BYTES = 65536
+# Exact R1005-R1010 native-qualified synthetic action image; no claimed label
+# or source-review record can substitute for the full held-FD verification.
+ACTION_INITRAMFS_PIN = (165604828, 'c83566d487ad6b2843751bba30bfcd3f4a4004df52f1bd2a9e04c7ec88b72950')
 DISK_SHA256 = '49bc20df15e412a64472421e13fe86ff1c5165e18b2afccf160d4dc19fe68a14'
 
 
@@ -58,7 +61,7 @@ class Images:
     Source directories stay host-only; stdio remains the ordinary bounded pipes.
     """
 
-    def __init__(self, artifact_work, work, *, deadline, cancel):
+    def __init__(self, artifact_work, work, *, deadline, cancel, require_serial_actions=False):
         self.stack, self.closed = ExitStack(), False
         self.work, self.artifact_work = work, artifact_work
         self.disk_fd = self.disk_read_fd = -1
@@ -68,6 +71,8 @@ class Images:
                     or artifact_work.relative == work.relative
                     or work.relative.startswith(artifact_work.relative + '/')):
                 raise store.Refused('private artifact and diagnostic working directories required')
+            if type(require_serial_actions) is not bool:
+                raise store.Refused('fixed action-selection boolean required')
             guard(deadline, cancel); work.check(); artifact_work.check()
             receipt_bytes = artifact_work.read_file('current-qualification.json', maximum=65536)
             receipt = json.loads(receipt_bytes)
@@ -78,6 +83,10 @@ class Images:
             encoded = receipt['encoding']['gzip']
             self.pins = {'kernel': composite.PINS['kernel'], 'drivers.squashfs': composite.PINS['drivers'],
                          'initramfs.gz': (encoded['encoded_bytes_known_written'], encoded['encoded_sha256_complete_chunks'])}
+            if require_serial_actions and self.pins['initramfs.gz'] != ACTION_INITRAMFS_PIN:
+                raise store.Refused('exact qualified serial-actions image required')
+            # PreparedSource fully hashes these original FDs before any disk or VM.
+            # In action mode the digest is the reviewed constant, not a label.
             self.held = {name: self.stack.enter_context(sources.PreparedSource(artifact_work, name, expected,
                                  deadline=deadline, cancel=cancel)) for name, expected in self.pins.items()}
             files = PreparedFiles(work, maximum_logical_bytes=composite.DISK_BYTES, maximum_files=1)

@@ -106,7 +106,7 @@ def run_preparation(startup):
         finish_flow(watcher, startup.control, sys.exception())
 
 
-def run_execution(startup):
+def run_execution(startup, *, require_serial_actions=False):
     """Keep original root/VM/turn and all slots through joined local cleanup.
 
     Readiness arms the actual sole serial reader before publication. Only its
@@ -122,7 +122,8 @@ def run_execution(startup):
         _preparation_guard(deadline, None)
         watcher = SerialGuestParent(startup, deadline=deadline)
         with GuestBrokerInputs.from_serial_startup(payload, startup,
-                deadline=deadline, cancel=watcher.cancel.is_set) as inputs:
+                deadline=deadline, cancel=watcher.cancel.is_set,
+                require_serial_actions=require_serial_actions) as inputs:
             watcher.arm_execution(inputs)
             execution = GuestBrokerExecution(inputs, watcher)
             try:
@@ -149,7 +150,7 @@ def run_execution(startup):
         finish_flow(watcher, startup.control, sys.exception())
 
 
-def main():
+def main(*, require_serial_actions=False):
     if (len(sys.argv) != 1 or not sys.flags.isolated or not sys.flags.no_site
             or not sys.flags.ignore_environment or not sys.dont_write_bytecode):
         return 2
@@ -161,7 +162,8 @@ def main():
         _require_null_stdio()
         startup = SerialStartup.from_stdio()
         _announce_clock(startup.control)
-        result = run_execution(startup)
+        result = (run_execution(startup, require_serial_actions=True) if require_serial_actions
+                  else run_execution(startup))
         status = 0 if result in ('parent_closed', 'guest_execution_observed') else 1
     except BaseException as error:
         # Pending reader custody stays on this main stack. This consumes cleanup

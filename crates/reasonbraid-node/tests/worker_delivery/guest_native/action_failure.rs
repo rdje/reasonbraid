@@ -2,7 +2,7 @@
 use super::*;
 use reasonbraid_adapter::Adapter;
 use reasonbraid_node::{
-    prepare_guest_fixture_sdk, GuestFixtureSerialCustody, GuestFixtureSerialError,
+    prepare_guest_actions_fixture_sdk, GuestFixtureSerialCustody, GuestFixtureSerialError,
     GuestSerialSourceError,
 };
 
@@ -30,7 +30,7 @@ async fn bound_native_action_reservation_failure_retains_original_diagnostic() {
     sqlx::query("CREATE TRIGGER reject_action_source_reservation BEFORE INSERT ON host_call_holds BEGIN SELECT RAISE(FAIL,'labeled action source reservation diagnostic'); END")
         .execute(&db).await.unwrap();
     let (adapter, execution) =
-        prepare_guest_fixture_sdk(prepared, &request, operation, config).unwrap();
+        prepare_guest_actions_fixture_sdk(prepared, &request, operation, config).unwrap();
     let mut invoking = Box::pin(adapter.invoke(&request, operation));
     let mut joining = tokio::task::spawn_blocking(move || execution.into_result());
     // SDK observation is polled so it starts this original execution, while its

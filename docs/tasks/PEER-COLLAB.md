@@ -27060,12 +27060,18 @@ silently promoted.
                 Static source review is not runtime confinement or operator permit.
 
             - ID: `PEER-COLLAB.4.3.2.3.4.2`
-              Status: `pending`
+              Status: `done`
               Goal: require the selected action-qualified program variant against
                 actual original protected artifact inputs before operator use.
               Acceptance: older/default/unqualified selections refuse before VM
                 execution, original custody/first cause and budget gates preserved;
                 no file snapshot or SDK data becomes admission authority.
+              Ownership: R1012 after clean a7f74f30/brief0. Add a fixed action
+                SDK factory and held entrypoint; require the exact reviewed
+                serial-actions image pin through original protected Images
+                before readiness/VM. Existing internal profiles remain separate.
+                Own Python propagation, Rust fixed selection, controls, native
+                positive/refusal evidence, source-map review and book updates.
 
             - ID: `PEER-COLLAB.4.3.2.3.4.3`
               Status: `pending`
@@ -28004,7 +28010,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.3.4.2` | `pending` | Bind action-qualified program variant to actual original protected artifact inputs before operator use. R1011 mandatory source-premise drift guard passes controls/audit; source map is no runtime permit. Final scoped native qualification3 and operator/broader gates remain |
+| 1 | `PEER-COLLAB.4.3.2.3.4.3` | `pending` | Final selected action corpus through the fixed pinned-image SDK path. R1012 qualified action/older image refusals and generic compatibility pass; source map remains review data. Operator/broader gates follow |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -36742,3 +36748,64 @@ silently promoted.
   operator; unsupported/general/live limits remain. Derive/build book and normal
   commit/brief0/clean before next. No submodule/other-repo writes/provider spend/
   push. Cleanup due2026-10-29T16:53:22Z.
+
+## Change record — PEER-COLLAB.4.3.2.3.4.2
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-1012 | Bind fixed action SDK selection to protected image bytes
+- Behavior: Trusted host factory prepare_guest_actions_fixture_sdk sets private
+  fixed selection data, holds the action serial entrypoint and requires the exact
+  reviewed serial-actions initramfs pin through original protected Images before
+  readiness/disk/VM. Original kernel/driver pins and full held-FD hashing remain.
+  Existing generic internal SDK path stays separate; SDK payload selects no mode.
+- Limits: Exact synthetic image/build only; same variant label over other bytes
+  requires explicit pin review/qualification. No checksum/map/SDK data grants
+  root/admission/settlement or general confinement authority. Enabled MCP/live/
+  other hosts/operator/default and full/API/remote/central/restart/release remain
+  unqualified. Final selected scoped native corpus remains2.3.4.3. EOF is the
+  returned readiness observation, not a general specific-refusal-cause encoding.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — Clean a7f74f30/brief0 before activation. R1011 guards
+  reviewed sources, while actual GuestSession/Images still accepts older program
+  variants. Read actual protected image/session/broker/serial paths, fixed held
+  Rust sources/config/launcher/SDK factory and native corpus/book before changing.
+- [x] **ROOT CAUSE** — No trusted fixed action selection reaches original image
+  preparation. A reviewed source map or claimed variant cannot establish which
+  image the original VM would consume. The qualified image has a known complete
+  native size/digest; requiring that exact input avoids trusting mutable labels.
+- [x] **FIX** — Add fixed held action entrypoint and additive host factory, with
+  a private configuration bit propagated through existing serial preparation.
+  Reject nonboolean Python selectors and mismatched image pins before disk;
+  PreparedSource fully hashes original descriptors and retains name/metadata
+  checks. Original causal clock, cancellation, fresh root/source admissions,
+  first-cause/custody and actual joins stay unchanged. No arbitrary selector.
+  Extend the existing production caller-scope guard to the new factory name;
+  a dedicated counterexample refuses unqualified ordinary-node selection.
+- [x] **ADDRESSED** — cargo test -p reasonbraid-node --test worker_delivery
+  guest_native::actions::bound_native_model_filesystem_process_actions_keep_host_canaries
+  -- --exact --ignored --nocapture rc0/native1: actual new fixed worker/tool work,
+  matching output/unchanged host canaries, two known sources/one SDK completion,
+  full original root unknown/no terminal. Same selected Cargo invocation for
+  bound_native_action_selection_rejects_older_artifacts_before_ready rc0 with
+  older completion/native1 and default/native2 images: original joined worker,
+  readiness EOF, no ack/source/POST/disk, full original root unknown/no terminal.
+  Four new Python controls rc0/python2 prove original full hash/name custody,
+  forged matching receipt/label over changed bytes refusal, old/nonboolean
+  refusal before disk and broker propagation with original cancel/deadline.
+- [x] **NO REGRESSION** — Existing generic original SDK/independent host-goal
+  proof Cargo test rc0/native2; old image still valid on that separate path.
+  Directly affected Python controls rc0/python3: session6/VM9/broker5/serial
+  inputs2/serial worker3. Initial sandbox FIFO access refused; authorized native
+  execution passes. Incorrect multi-module checker CLI refused before tests;
+  corrected per-module invocations pass. Source guard first refuses exactly16
+  reviewed changes/new action root; explicit map review then actual284 audit0.
+  Premise controls/format/static boundary/book recorded in checks4; no full CI.
+  First commit hooks catch an omitted task-index owner column; restore it.
+  All21 affected hook control modules pass; rerun normal hooks after the repair.
+  Evidence target/action_profile_selection_2026-10-29/.
+- [x] **LOCKSTEP** — Book documents host API, exact pin/held inputs, generic-path
+  distinction, refusal/unknown semantics and separate qualification owners.
+  Canonical premise record/INDEX, B3/LIVE_STATUS/MEMORY/index/frontier align;
+  source map includes actual action entrypoint. Derive/build book, mandatory
+  normal hooks/commit, brief0/clean before final scoped native leaf3. No push,
+  submodule implementation/other-repo writes or live-provider spend. Cleanup
+  due2026-10-29T16:53:22Z.

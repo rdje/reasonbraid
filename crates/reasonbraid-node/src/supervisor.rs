@@ -84,6 +84,28 @@ pub fn prepare_guest_fixture_sdk(
         .map_err(|error| Box::new(crate::GuestFixtureSdkPrepareError::Spawn(error)))
 }
 
+/// Select the fixed synthetic action-qualified SDK path from trusted host data.
+/// The original protected worker requires the reviewed image pin before Ready
+/// or VM execution. SDK payloads cannot choose this entrypoint or replace inputs.
+/// This grants no root, dispatch, settlement or general confinement authority.
+#[cfg(unix)]
+pub fn prepare_guest_actions_fixture_sdk(
+    prepared: crate::PreparedHostTurn,
+    request: &RunRequest,
+    operation_id: &str,
+    config: crate::HostGuestPreparationConfig,
+) -> Result<
+    (crate::GuestFixtureAdapter, crate::GuestFixtureSdkExecution),
+    Box<crate::GuestFixtureSdkPrepareError>,
+> {
+    prepare_guest_fixture_sdk(
+        prepared,
+        request,
+        operation_id,
+        config.require_serial_actions(),
+    )
+}
+
 /// The most output one attempt may produce, in bytes (`SIGNOFF-REPAIR.4.4.6`).
 ///
 /// The result travels to the control plane as one JSON body, and the control

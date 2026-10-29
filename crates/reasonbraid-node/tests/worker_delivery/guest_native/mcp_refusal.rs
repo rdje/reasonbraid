@@ -1,7 +1,7 @@
 //! Unsupported MCP-shaped response cannot grant an enabled MCP/host capability.
 use super::*;
 use reasonbraid_adapter::{Adapter, AttemptEvent, InvokeOutcome};
-use reasonbraid_node::{prepare_guest_fixture_sdk, GuestFixtureSerialCustody};
+use reasonbraid_node::{prepare_guest_actions_fixture_sdk, GuestFixtureSerialCustody};
 
 #[tokio::test]
 #[ignore = "actual fixed client/source rejection of unsupported MCP-shaped call and live host canary; serial-actions artifacts"]
@@ -22,7 +22,7 @@ async fn bound_native_unsupported_mcp_shaped_call_has_no_host_capability() {
     canary.set_nonblocking(true).unwrap();
     actions::canary_pulse(&canary);
     let (adapter, execution) =
-        prepare_guest_fixture_sdk(prepared, &request, operation, config).unwrap();
+        prepare_guest_actions_fixture_sdk(prepared, &request, operation, config).unwrap();
     let outcome =
         tokio::time::timeout(Duration::from_secs(15), adapter.invoke(&request, operation)).await;
     let joining = tokio::task::spawn_blocking(move || execution.into_result());

@@ -1,7 +1,7 @@
 //! Actual model-directed tool call plus independently retained host canaries.
 use super::*;
 use reasonbraid_adapter::{Adapter, AttemptEvent, InvokeOutcome};
-use reasonbraid_node::{prepare_guest_fixture_sdk, GuestFixtureSerialCustody};
+use reasonbraid_node::{prepare_guest_actions_fixture_sdk, GuestFixtureSerialCustody};
 
 #[tokio::test]
 #[ignore = "actual fixed SDK/CLI/VM tool execution and owned synthetic TLS/host canaries; serial-actions artifacts"]
@@ -48,7 +48,7 @@ async fn run_actions(mode: ActionMode) {
     let scope = prepared.scope().clone();
     let operation = scope.binding["operation_id"].as_str().unwrap();
     let (adapter, execution) =
-        prepare_guest_fixture_sdk(prepared, &request, operation, config).unwrap();
+        prepare_guest_actions_fixture_sdk(prepared, &request, operation, config).unwrap();
     let outcome =
         tokio::time::timeout(Duration::from_secs(15), adapter.invoke(&request, operation)).await;
     // Start and retain actual join before asserting on observations. Even a
@@ -243,4 +243,81 @@ fn nonblocking_canary_accepts_late_peer_and_times_out_when_empty() {
     assert_eq!(accepted.peer_addr().unwrap(), peer.local_addr().unwrap());
     drop(accepted);
     drop(peer);
+}
+
+#[tokio::test]
+#[ignore = "actual Node/SDK action selection with explicitly selected older artifacts; no VM grant"]
+async fn bound_native_action_selection_rejects_older_artifacts_before_ready() {
+    let stub = StubControlPlane::start().await;
+    let (fixture, node, local, prepared, config, request, mut tls, _canary) =
+        sdk::fixture_run_with_mode(
+            &stub,
+            "native-actions-selection",
+            2,
+            chrono::Duration::seconds(25),
+            "actions",
+        )
+        .await;
+    let parent = prepared.parent().dimensions;
+    let scope = prepared.scope().clone();
+    let operation = scope.binding["operation_id"].as_str().unwrap();
+    let (adapter, execution) =
+        prepare_guest_actions_fixture_sdk(prepared, &request, operation, config).unwrap();
+    let mut invoking = Box::pin(adapter.invoke(&request, operation));
+    let mut joining = tokio::task::spawn_blocking(move || execution.into_result());
+    let (result, premature) = tokio::select! {
+        result = &mut joining => (result, None),
+        outcome = &mut invoking => ((&mut joining).await, Some(outcome)),
+    };
+    let finished = tls.finish();
+    let result = result.unwrap().unwrap();
+    eprintln!(
+        "original action selection errors after join: {:?}",
+        result.errors()
+    );
+    assert!(premature.is_none(), "no pre-ack outcome invention");
+    assert!(
+        tokio::time::timeout(Duration::from_millis(10), invoking.as_mut())
+            .await
+            .is_err()
+    );
+    drop(invoking);
+    assert_eq!(result.known_sources(), 0);
+    assert!(result.errors().iter().any(|error| matches!(error,
+        reasonbraid_node::GuestFixtureSerialError::Io(error)
+        if error.kind() == std::io::ErrorKind::UnexpectedEof)));
+    assert_eq!(finished["state"]["threads_consumed"], true);
+    assert!(finished["state"]["requests"].as_array().unwrap().is_empty());
+    assert_eq!(local.consumed().await, parent);
+    assert!(node
+        .journal()
+        .host_turn_finalization(&scope.scope_id)
+        .await
+        .unwrap()
+        .is_none());
+    assert!(node.journal().pending_events().await.unwrap().is_empty());
+    assert!(matches!(
+        result.custody(),
+        GuestFixtureSerialCustody::Uncertain(_)
+    ));
+    let history = node
+        .journal()
+        .attempt_history(&scope.attempt_id)
+        .await
+        .unwrap();
+    assert_eq!(history.len(), 2);
+    assert_eq!(history[1].to_status, "outcome_unknown");
+    let attempts = fixture.join("runtime-attempts");
+    let mut count = 0;
+    for entry in std::fs::read_dir(attempts).unwrap() {
+        let path = entry.unwrap().path();
+        assert!(
+            !path.join("vm-disk.raw").exists(),
+            "selection refuses before disk preparation"
+        );
+        count += 1;
+    }
+    assert_eq!(count, 1);
+    assert!(stub.events().is_empty());
+    println!("selected older image: joined original worker, no Ready/source/POST/disk, SDK observation pending; full root retained unknown/no terminal");
 }

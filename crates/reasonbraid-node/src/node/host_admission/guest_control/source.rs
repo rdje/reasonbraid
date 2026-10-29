@@ -69,7 +69,7 @@ impl HostGuestConfig {
     /// Only this entrypoint is checked, not its imports. No child, slot, VM or
     /// provider starts, and this hold grants no execution or spending authority.
     pub fn prepare_serial_broker_sources(self) -> io::Result<GuestWorkerSources> {
-        let source = WorkerSource::guest_serial_broker()?;
+        let source = WorkerSource::guest_serial_broker(self.requires_serial_actions())?;
         Ok(GuestWorkerSources {
             config: self,
             source,

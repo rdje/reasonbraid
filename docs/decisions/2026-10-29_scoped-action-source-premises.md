@@ -15,7 +15,7 @@ hook compares current sources with the reviewed map in
 A changed input requires its owning task, review of affected contracts and
 appropriate focused checks before the reviewed record changes.
 
-Python roots are the original serial broker, source-bound fixture worker and
+Python roots are the original action/serial brokers, source-bound fixture worker and
 owned TLS test fixture. Static flat local imports are followed without executing
 modules, including conditional imports and helper imports. Direct dynamic
 execution/import calls, relative imports, local packages, untracked dependencies,
@@ -32,8 +32,17 @@ reproducible-build proof or external native/OS dependency qualification. Source
 formatting/comment changes also require review. Runtime configuration/artifact
 identity and protected selection remain separate original-owner checks.
 
-The next selection leaf must bind the action program variant to actual protected
-artifact inputs, rather than trusting this map or a claimed profile label.
-Final selected native qualification then closes only the supported scope.
+R1012 adds a distinct trusted-host `prepare_guest_actions_fixture_sdk` factory
+and held fixed action entrypoint. The action path requires the reviewed exact
+initramfs size/SHA-256 against actual fully hashed original input descriptors
+before readiness or VM disk creation. Kernel/driver pins and original ownership,
+causal clocks, fresh admission and joined cleanup stay required. The generic
+internal fixture path remains separate. No SDK request field chooses this mode.
+An equal variant label over another image does not qualify it; even another
+build of that variant needs explicit pin review and native qualification.
+
+The source map now also follows the actual action entrypoint. It grants no
+runtime permission and cannot substitute for original image validation.
+Final selected native qualification closes only the supported scope.
 Operator/default selection, real providers and full/API/remote/central/restart/
 release gates remain separate. Actual controls and limits live in the task leaf.

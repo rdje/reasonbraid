@@ -149,7 +149,7 @@ def guest_scope_breaches(sources):
     if capability is None or re.sub(r"\s+", "", capability) != "{GuestFixtureRun::capabilities()}":
         breaches.append(f"{GUEST_SDK}: reviewed capability delegate changed")
     for path, src in sources.items():
-        if path not in GUEST_CALLER_FILES and re.search(r"\b(?:GuestFixtureAdapter|prepare_guest_fixture_sdk|GUEST_FIXTURE_PROFILE)\b", src):
+        if path not in GUEST_CALLER_FILES and re.search(r"\b(?:GuestFixtureAdapter|prepare_guest_fixture_sdk|prepare_guest_actions_fixture_sdk|GUEST_FIXTURE_PROFILE)\b", src):
             breaches.append(f"{path}: guest fixture reached another production source; qualify B3 before node opt-in")
     return breaches
 
@@ -460,6 +460,9 @@ if SELF_TEST:
     changed = dict(actual)
     changed["crates/reasonbraid-node/src/worker.rs"] += "\n// prepare_guest_fixture_sdk selected here\n"
     scope_cases.append(("ordinary node selection appears", changed))
+    changed = dict(actual)
+    changed["crates/reasonbraid-node/src/worker.rs"] += "\n// prepare_guest_actions_fixture_sdk selected here\n"
+    scope_cases.append(("ordinary action factory selection appears", changed))
     for label, changed in scope_cases:
         if not guest_scope_breaches(changed):
             print(f"SELF-TEST: scope missed {label}", file=sys.stderr); fails += 1

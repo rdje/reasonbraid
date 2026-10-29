@@ -58,7 +58,7 @@ pub use supervisor::{
 pub use worker::{reconcile_backoff, Worker, WorkerError};
 
 #[cfg(unix)]
-pub use supervisor::prepare_guest_fixture_sdk;
+pub use supervisor::{prepare_guest_actions_fixture_sdk, prepare_guest_fixture_sdk};
 
 #[cfg(unix)]
 pub use guest_adapter::{

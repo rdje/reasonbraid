@@ -11,7 +11,7 @@ use std::time::{Duration, Instant};
 use super::clock::GuestControlClock;
 use super::{
     GuestCallNoticeKind, GuestCallOffer, GuestControlReady, GuestExecutionObservation,
-    HostGuestCallPolicy, PreparedHostGuest,
+    HostGuestCallPolicy, HostGuestConfig, PreparedHostGuest,
 };
 use crate::node::host_admission::control::{
     spawn_command, write_until, ControlChannel, ControlIo, GuestWork, GUEST_BROKER_SCRIPT,
@@ -72,11 +72,14 @@ enum GuestLaunch {
     },
 }
 impl GuestLaunch {
-    fn script(&self) -> &'static str {
+    fn script(&self, config: &HostGuestConfig) -> &'static str {
         match self {
             Self::Preparation => GUEST_SCRIPT,
             Self::Broker { .. } => GUEST_BROKER_SCRIPT,
             Self::SourceBroker { .. } => GUEST_SOURCE_BROKER_SCRIPT,
+            Self::SerialBroker { .. } if config.requires_serial_actions() => {
+                super::super::control::GUEST_ACTIONS_BROKER_SCRIPT
+            }
             Self::SerialBroker { .. } => GUEST_SERIAL_BROKER_SCRIPT,
         }
     }
@@ -426,7 +429,7 @@ impl HostGuestWorker {
         self.close_channel();
     }
     async fn start(&mut self) -> io::Result<()> {
-        if self.prepared().sources.script() != self.mode.script() {
+        if self.prepared().sources.script() != self.mode.script(self.prepared().config()) {
             return Err(refused());
         }
         self.check_deadline()?;

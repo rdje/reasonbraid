@@ -1148,7 +1148,7 @@ mandatory runtime-premise closure remains before operator opt-in.
 
 R1011 adds the mandatory `GUEST-ACTION-PREMISES` check. It compares the reviewed
 map in `.doctrine/guest_action_premises.json` with current inputs: static flat
-local imports from original serial/source workers and the owned TLS fixture,
+local imports from original action/serial/source workers and the owned TLS fixture,
 owned node Rust files/corpus/build script, embedded journal migrations and named
 interface/manifest/lock/toolchain files. It reads no submodule implementation.
 
@@ -1166,9 +1166,43 @@ exists. Exact fingerprints include comments and formatting.
 A green result is a source review alarm's pass, not runtime confinement,
 authenticated evidence or admission authority. The visitor is not full Python
 reflection/Rust/native dependency analysis or reproducible-build proof. It neither
-selects artifacts nor validates a claimed configuration label. Binding the action
-program variant to actual protected artifact inputs and final selected native
-qualification remain `PEER-COLLAB.4.3.2.3.4.2`–`.3` before operator opt-in.
+selects artifacts nor validates a claimed configuration label. R1012 separately
+binds the action path to actual protected image pins as described below. Final
+selected native qualification remains `PEER-COLLAB.4.3.2.3.4.3` before operator opt-in.
+
+### Fixed action-qualified SDK selection
+
+Trusted host code uses `prepare_guest_actions_fixture_sdk(prepared, &request,
+operation_id, config)` for the scoped synthetic action profile. It returns the
+same SDK data bridge and original execution owner; keep that owner outside
+cancelable SDK futures and consume its actual join. The SDK payload cannot select
+a worker, image, deadline or runtime configuration.
+
+The factory selects the held `harness_actions_broker_worker.py` entrypoint. That
+fixed entrypoint requires the reviewed `serial-actions` initramfs pin through
+original protected preparation, before readiness, disk creation or VM execution.
+The initramfs is exactly 165604828 bytes with SHA-256
+`c83566d487ad6b2843751bba30bfcd3f4a4004df52f1bd2a9e04c7ec88b72950`.
+Existing fixed kernel/driver pins remain mandatory. `PreparedSource` hashes the
+actual held descriptors completely; a claimed program label, mutable receipt or
+source-premise map cannot replace those bytes. Original metadata/name checks
+continue through execution. A different build, even with the same variant label,
+requires explicit review and qualification before changing this fixed pin.
+
+The earlier `prepare_guest_fixture_sdk` remains the internal generic fixture
+path. It does not acquire action qualification by being callable or by returning
+SDK completion. Operator CLI/default selection is still pending.
+
+Focused native checks pass for actual filesystem/process actions through the
+new entrypoint and for older completion/default image refusals. Refusals produce
+no readiness/source/provider request or VM disk; their original SDK observation
+stays pending, all actual owners are joined, and the full root remains unknown
+without a terminal/refund. Python controls independently reject forged labels/
+receipt pins over different actual bytes and retain original descriptor/name,
+cancellation and close behavior. This is the exact synthetic image scope, not
+general confinement, an enabled MCP server or live-provider qualification.
+Final selected network/redirect/configuration/MCP/failure controls remain owned
+by `PEER-COLLAB.4.3.2.3.4.3` before operator opt-in.
 
 ### Actual CLI startup inside the outer boundary
 

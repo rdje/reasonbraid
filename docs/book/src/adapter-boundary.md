@@ -4881,6 +4881,33 @@ focused macOS native proof with synthetic TLS/provider usage, not queued-grant
 redemption, other-host/full-suite, known outer result or hard/tree qualification.
 Evidence: `docs/tasks/PEER-COLLAB.md`, R0919.
 
+R0981 separately qualifies the opened-source boundary through actual serial
+startup/VM/Call/source ownership. Its completion-image positive makes one actual
+TLS call and records known source/consumed3/final, with each source-session
+runtime, transport, credential-entry and credential-read counter1. Equal-byte
+profile/body/CA replacement, unsafe profile mode and version change each refuse
+source readiness with all four counters0 and no observer error. These zeroes
+concern source-session construction; the Python process and Node/guest runtime
+have already started. No source grant, Dispatch or POST follows the refusal.
+
+The actual source owner and readiness cause remain through direct wait and the
+original resolver's Unused fact; fixed runtime/work custody and full held maxima
+stay intact. Actual guest/VM/TLS cleanup and full outer charge/no terminal remain.
+The same original sender/receiver race limits apply. The original one-call six-
+arm collection passes again with the stronger observer-integrity check.
+
+```bash
+REASONBRAID_NATIVE_GUEST_ARTIFACTS=target/harness-gateway-probes/guest-composite/0e083a8a6b614050a2ea8905d50d68f2 \
+python3 -B scripts/project_env.py cargo test -p reasonbraid-node \
+  --test worker_delivery bound_native_serial_source_input_preparation \
+  -- --ignored --nocapture --test-threads=1
+```
+
+This is selected local macOS/arm64 monitored/synthetic preparation evidence.
+Queued source4.3, source work/capacity/compat and formatter/full/API/remote/operator
+gates keep separate owners; no completed outer goal, billing or hard/tree result
+follows. R0981's task record retains the actual receipts.
+
 ### Queued provider grants recheck original inputs
 
 A ready source has already prepared its public runtimes and read the protected

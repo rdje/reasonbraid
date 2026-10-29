@@ -30,3 +30,33 @@ async fn bound_native_serial_execution_input_custody() {
         Ok(_) => panic!("fixed serial execution input custody arm required"),
     }
 }
+
+#[tokio::test]
+#[ignore = "actual serial Call/source input churn before source runtime/key; calibrated TLS and qualified completion image required"]
+async fn bound_native_serial_source_input_preparation() {
+    let modes = [
+        "serial-input-custody-positive",
+        "serial-input-custody-profile",
+        "serial-input-custody-body",
+        "serial-input-custody-ca",
+        "serial-input-custody-mode",
+        "serial-input-custody-version",
+    ];
+    match std::env::var("REASONBRAID_SOURCE_CLOCK_CHILD") {
+        Ok(mode) if modes.contains(&mode.as_str()) => {
+            native_exchange(Some(&mode)).await;
+            super::custody::check_source_input_facts(mode.strip_prefix("serial-").unwrap());
+        }
+        Err(_) => {
+            for mode in modes {
+                native_clock_arm(
+                    "serial_custody::bound_native_serial_source_input_preparation",
+                    mode,
+                    false,
+                    ClockChild::Serial,
+                );
+            }
+        }
+        Ok(_) => panic!("fixed serial opened source input arm required"),
+    }
+}

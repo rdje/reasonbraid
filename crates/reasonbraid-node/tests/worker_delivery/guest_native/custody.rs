@@ -194,21 +194,7 @@ async fn bound_guest_native_source_input_preparation() {
     match std::env::var("REASONBRAID_SOURCE_CLOCK_CHILD") {
         Ok(mode) if modes.contains(&mode.as_str()) => {
             native_exchange(Some(&mode)).await;
-            let path = std::env::var("REASONBRAID_NATIVE_INPUT_FACTS").unwrap();
-            let bytes = std::fs::read(path).unwrap();
-            assert!(bytes.len() <= 1024);
-            let facts: Value = serde_json::from_slice(&bytes).unwrap();
-            let positive = mode == "input-custody-positive";
-            for field in [
-                "python_entries",
-                "transport_entries",
-                "credential_entries",
-                "credential_reads",
-            ] {
-                assert_eq!(facts[field], u64::from(positive), "{mode}: {facts}");
-            }
-            assert_eq!(facts["main_exit"], u64::from(!positive), "{mode}: {facts}");
-            println!("actual source input observation {mode}: {facts}");
+            check_source_input_facts(&mode);
         }
         Err(_) => {
             for mode in modes {
@@ -489,4 +475,23 @@ pub(super) fn check_execution_input_facts(mode: &str) {
         assert_eq!(facts["main_exit"], 1, "{mode}: {facts}");
     }
     println!("actual guest input observation {mode}: {facts}");
+}
+
+pub(super) fn check_source_input_facts(mode: &str) {
+    let path = std::env::var("REASONBRAID_NATIVE_INPUT_FACTS").unwrap();
+    let bytes = std::fs::read(path).unwrap();
+    assert!(bytes.len() <= 1024);
+    let facts: Value = serde_json::from_slice(&bytes).unwrap();
+    let positive = mode == "input-custody-positive";
+    for field in [
+        "python_entries",
+        "transport_entries",
+        "credential_entries",
+        "credential_reads",
+    ] {
+        assert_eq!(facts[field], u64::from(positive), "{mode}: {facts}");
+    }
+    assert_eq!(facts["main_exit"], u64::from(!positive), "{mode}: {facts}");
+    println!("actual source input observation {mode}: {facts}");
+    assert_eq!(facts["observer_errors"], 0, "{mode}: {facts}");
 }

@@ -21798,11 +21798,24 @@ silently promoted.
                                           must precede original cut by500ms;
                                           no marker/VM/gateway/provider work.
                                       - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.4.2`
-                                        Status: `pending`
+                                        Status: `done`
                                         Goal: original serial Call opened source
                                           profile/body/CA/mode/version churn
                                           before runtime/key/Dispatch is refused
                                           with original fact/owner/full charge.
+                                        Activation: R0981 after cleanec85ff6a;
+                                          read original source input native
+                                          helper/fact assertions and actual
+                                          profile/body/CA/mode/version mutation,
+                                          fixed source observer, retained source
+                                          binding/ready/Unused cleanup and book.
+                                          Add six exact serial modes with real
+                                          completion-image positive and original
+                                          source observer/owners; existing six
+                                          one-call arms are direct regression.
+                                          Shared fact checker must also refuse
+                                          nonzero observer_errors, not count
+                                          broken observation as a zero boundary.
                                       - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.4.3`
                                         Status: `pending`
                                         Goal: admitted queued original serial
@@ -27053,7 +27066,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.4.2` | `pending` | Actual serial opened source profile/body/CA/mode/version checks before runtime/key; queued3/work4 then capacity5/compat6/formatter6.1 |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.4.3` | `pending` | Actual serial queued source grant input rechecks, retained Dispatch/Unknown/causes; work4/capacity5/compat6/formatter6.1 later |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -33962,3 +33975,63 @@ silently promoted.
   frontier and remaining scopes. MEMORY/index/frontier align.
   Derive/build book, normal commit/hooks, clear brief/clean before next. No SDK/
   defaults/tool/submodule/other-repo change or push. Cleanup due2026-10-29T16:53:22Z.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.4.2
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-0981 | Qualify serial opened-source input custody
+- Behavior: After an actual serial VM/Call and original source preparation,
+  equal-byte profile/body/CA replacement, unsafe profile mode or version1-to2
+  mutation refuses source readiness before source-session runtime/transport/
+  credential construction or key read. No grant/Dispatch/POST follows. Original
+  source owner/readiness cause/direct wait/Unused fact/full hold and outer charge
+  remain. Valid actual serial source/TLS known completion/consumed/final calibrates
+  each counter; shared original one-call six-arm input collection still passes.
+- Limits: Selected local macOS/arm64 monitored/synthetic input preparation scope.
+  Zero runtime counters concern source-session construction, not Python process
+  startup or Node/guest runtimes already used. Sender or receiver may win input
+  refusal; no race winner claimed. Queued source3/work4/capacity/compat/formatter/
+  full/API/remote/operator remain; no hard/tree/billing/outer-goal proof inferred.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — After cleanec85ff6a own R0981 before changes.
+  Read native original source-input helper/observer, actual Prepared.config paths
+  and mutation functions, source bindings/ready/Unused cleanup and book. Serial
+  resource slots and an actual Call cannot authorize changed input consumption.
+  Calibrate counters with actual successful serial source/TLS before interpreting
+  zeroes; observer errors must not masquerade as refusal evidence.
+- [x] **ROOT CAUSE** — Opened body/profile/CA contents and original named identity/
+  private mode/version are distinct obligations. Same bytes or current labels
+  cannot replace original source leases. Call/source publication can race with
+  input churn, so original sender or receiving session may refuse; both must
+  precede source runtime/key use. Original stopped no-grant resolver, rather than
+  zero POSTs or exit, supplies canonical Unused while fixed work/runtime stay held.
+- [x] **FIX** — Add six exact serial-input modes selecting original serial root
+  with actual completion-image positive. Reuse unchanged fixed source observer
+  and original source/VM/custody cleanup. Factor shared input assertions and
+  require observer_errors0; original check lacked that explicit integrity field.
+  No synthetic counter/permit, restored namespace, product predicate, arbitrary
+  profile/body selection, new grant or source work renewal.
+- [x] **ADDRESSED** — python3 -B scripts/project_env.py cargo test -p
+  reasonbraid-node --test worker_delivery bound_native_serial_source_input_preparation
+  -- --ignored --nocapture --test-threads=1 rc0/check-1, selected/six isolated
+  actual arms24.64s after37.51s compile/no warnings. Completion artifact0e083a8a6b614050a2ea8905d50d68f2.
+  Positive4.82s actual known source/TLS/consumed/final and four runtime/transport/
+  credential-entry/read counters1. All five negative profile/body/CA/mode/version
+  arms have actual VM/Call, source ReadinessFailed with retained original cause,
+  all four source-session counters0, observer0, source exit1/actual wait/Unused,
+  no Dispatch/POST and actual guest/VM/TLS cleanup/full hold/parent/no terminal.
+- [x] **NO REGRESSION** — cargo test -p reasonbraid-node --test worker_delivery
+  bound_guest_native_source_input_preparation -- --ignored --nocapture --test-threads=1
+  rc0/check-2, selected/six isolated original arms29.99s after0.61s compile/no
+  warnings. Default image0eeedbe5c2c843dba6dc37ad4e621eae. Original positive actual
+  TLS/source/FIFO/known fact/direct waits/final, five original input refusals with
+  source-session entry/read counters0 and strengthened observer0 all pass.
+  Canonical Unused/full maxima/outer uncertainty/charge and empty event queues
+  retain their original scope. cargo fmt --all/final --check rc0/check-1; full
+  output/native receipts target/native_serial_source_inputs_2026-10-29/.
+- [x] **LOCKSTEP** — Close opened source4.2 only; queued source4.3 next then work/
+  capacity/compat/formatter/full gates. Book/canonical plan/LIVE_STATUS describe
+  exact actual serial preparation boundary and original resolver, avoiding Python
+  startup or queued-grant inference. MEMORY/index/frontier align without stale
+  next clauses. Derive/build book, normal commit/hooks, clear brief/clean before
+  next. No SDK/default/tool/submodule/other-repo change or push. Cleanup due2026-10-29T16:53:22Z.

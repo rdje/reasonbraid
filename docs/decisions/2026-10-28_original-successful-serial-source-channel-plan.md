@@ -10,7 +10,7 @@ answers:
 Owner: PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.1; REASONBRAID-REPAIR-0940.
 
 Status: internal serial implementation and selected supported-profile native
-controls pass through R0980; remaining fault qualification and full/API/remote
+controls pass through R0981; remaining fault qualification and full/API/remote
 checks have separate owners. Operator/default routes remain unselected. This is
 an original-resource extension for the already owned successful-serial requirement,
 not mixed-provider swarm activation. The R0941 onward entries below record the
@@ -495,6 +495,15 @@ data, not consumption. Original scope/binding/hold/child cleanup/full charge and
 no forbidden Call/provider/terminal remain. Shared original one-call five-arm
 controls pass. R0980 owns evidence; opened/queued source/work inputs and remaining
 gates remain separate. No hostile-host snapshot or completed-provider proof.
+
+R0981 qualifies actual serial opened-source profile/body/CA identity, unsafe
+mode and version churn before source-session runtime/transport/credential entry
+or key read. Actual serial completion/TLS positive calibrates counters1; all
+five refusal arms observe counters0, original source readiness cause/direct
+wait/Unused/full maxima and outer charge/no POST. Sender or receiver may win;
+no race winner or Python-process-startup zero is claimed. Shared original six-
+arm input collection passes, including observer integrity. R0981 owns evidence;
+queued source/work inputs, capacity/compat and later gates remain separate.
 
 ## Compatibility and implementation owners
 

@@ -79,6 +79,11 @@ impl std::fmt::Debug for GuestTaskSdkExecution {
     }
 }
 impl GuestTaskSdkExecution {
+    // The original host supervisor may forward stop/frozen metadata intent while
+    // a separate blocking owner consumes this execution's actual join.
+    pub(crate) fn control(&self) -> Option<super::GuestTaskSerialControl> {
+        self.execution.control()
+    }
     /// Host stop intent only; SDK cancellation remains declared unsupported.
     pub fn request_stop(&self) {
         if let Some(control) = self.execution.control() {

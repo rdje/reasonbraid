@@ -91,6 +91,11 @@ pub use guest_adapter::{
     GuestTaskSerialSpawnError,
 };
 #[cfg(unix)]
+pub use guest_adapter::{
+    GuestTaskWorkControl, GuestTaskWorkCustody, GuestTaskWorkError, GuestTaskWorkExecution,
+    GuestTaskWorkPhase, GuestTaskWorkResult,
+};
+#[cfg(unix)]
 pub use guest_adapter::{GuestTaskWorkerConfig, MAX_TASK_WORKER_CONFIG_BYTES};
 
 #[cfg(unix)]

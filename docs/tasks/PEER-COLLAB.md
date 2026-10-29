@@ -27986,13 +27986,29 @@ silently promoted.
                 issuer or budget refusal leaves no candidate attempt/scope/charge;
                 existing prepared-attempt admission remains compatible.
             - ID: `PEER-COLLAB.4.3.3.6.3.2`
-              Status: `pending`
+              Status: `active`
               Goal: fixed owning task flow before asynchronous preparation,
                 retaining actual SDK execution/results and frozen host finishing
                 outside canceled observation/process futures.
               Acceptance: original command/Node/local ownership and actual joins;
-                same-owner recovery/first causes retained, no work retry/fallback;
-                subdivide coherent implementation before edits as needed.
+                same-owner recovery/first causes retained, no work retry/fallback.
+              Children:
+              - ID: `PEER-COLLAB.4.3.3.6.3.2.1`
+                Status: `done` — `REASONBRAID-REPAIR-1050`.
+                Goal: fixed original task execution owner from Node admission
+                  through separate SDK/native join and verified host finishing,
+                  retaining root/refusal/first causes and recovery controls.
+                Acceptance: selected actual normal execution and stopped SQL
+                  preparation preserve original command/cut/root/all joins;
+                  explicit new production reach review, no ordinary dispatch or
+                  caller-supplied outcome/proof. Worker integration stays next.
+              - ID: `PEER-COLLAB.4.3.3.6.3.2.2`
+                Status: `pending`
+                Goal: focused original owning-flow metadata/terminal recovery
+                  and pre-start/unknown controls after implementation.
+                Acceptance: same original roots/first causes/frozen terminal
+                  retry, no second producer/request or uncertainty downgrade;
+                  broader Worker/E2E/fault verification remains separately owned.
             - ID: `PEER-COLLAB.4.3.3.6.3.3`
               Status: `pending`
               Goal: explicit Worker task selection and original operation registry,
@@ -28944,7 +28960,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.3.6.3.2` | `pending` | Fixed owning task flow before async preparation; R1049 atomic issuance and focused race/budget/compatibility checks pass |
+| 1 | `PEER-COLLAB.4.3.3.6.3.2.2` | `pending` | Focused original owning-flow metadata/terminal/unknown controls; R1050 selected success and stopped SQL admission retain original proof/custody |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -39723,3 +39739,65 @@ silently promoted.
   scripts/build_book_pages.py` exit=0 (168 records); `make book` exit=0,
   warning-free, derive-1/book-1 receipts. Normal commit/brief0/clean before next
   activation. No live spend/push; cleanup due2026-10-30T16:57:46Z.
+
+
+## Change record — PEER-COLLAB.4.3.3.6.3.2.1
+
+- Change record: 2026-10-30 | REASONBRAID-REPAIR-1050 | Own fixed original task work before asynchronous admission
+- Behavior: Add GuestTaskWorkExecution on private fixed Execution mechanics,
+  retaining actual Node/local data before prepare_host_work through exact task
+  SDK binding, separate consumed SDK/native join and private joined-result host
+  completion. Its reactor drains SDK observations while joining off-thread;
+  phases/body hints confer no proof. Original frozen terminal writes/settlement
+  stay on that owner. Stop does not cancel original admission/cleanup; actual
+  prepared/refused/unverified/finishing roots and causes remain. Bounded recovery
+  signals forward only same-owner source metadata or frozen terminal retries.
+  Original task SDK gains crate-private control getter, no invoke/capability
+  change. Public result constructors remain private; no callback/SDK outcome
+  argument, copied receipt root, second root or ordinary supervision fallback.
+- Limits: Library flow only, no automatic Worker registry or CLI selection.
+  Selected native success and SQL-wait stop, not exhaustive faults/cancellation/
+  native wait/general confinement/operator/live B3, billing or semantic proof.
+  Original SDK/source/image/runtime/host terminal implementations unchanged.
+  Focused recovery/unknown2.2 and Worker registry6.3.3/CLI6.4/6.5/E2E7 remain;
+  broad full/API/remote/central/restart/release gates stay separate.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Atomic Node issuance existed, but no owning scope
+  retained its async preparation through task SDK/actual join/finishing. Read
+  actual fixed Execution, SDK/serial controls/join, private finish and Node/call
+  contracts before code. Clean1271786b/brief0 before activation. Factor unchanged
+  task command seed before host preparation so native flow owns actual admission.
+  Constructor bounds original run cut by config and refuses unsupported hosts;
+  failed thread spawn cannot have started an original hold.
+- [x] **ADDRESSED** — `cargo test -p reasonbraid-node --test worker_delivery
+  guest_native::task_work:: -- --ignored --nocapture` native-1: actual normal
+  function passes after all owning/SDK/source/guest/VM/TLS joins; original task
+  matches independently read actual source/TLS digest, exact38-byte answer, one
+  physical attempt/known call, original terminal8/once local settlement/exact
+  replay and delivery. Overall native-1 exit=101 because sibling SQL diagnostic
+  held up its own writer rollback; positive runtime/control unchanged afterward.
+  Exact corrected `cargo test --test worker_delivery
+  guest_native::task_work::bound_native_task_work_stop_during_admission_retains_original_prepared_root
+  -- --exact --ignored --nocapture` native-2 exit=0: test result: ok.1 passed;
+  0 failed. Actual blocked BEGIN/stop returns same original prepared root/run/cut
+  with full parent/one prepared attempt/no history/call hold/runtime work/report.
+- [x] **NO REGRESSION** — Exact existing `cargo test --test worker_delivery
+  task_binding::task_preparation_keeps_original_work_custody_and_refuses_fabricated_intent
+  -- --exact --nocapture` binding-1 exit=0: test result: ok.1 passed;0 failed;
+  factored earlier seed preserves legacy original prepared task behavior. Final
+  cargo fmt --all exit=0; no warnings. First SQL-wait diagnostic awaited journal's
+  sole connection before rolling back fixture writer, causing actual5s busy
+  refusal. Read-only retained DB proves attempts/scopes/holds0; actual max1/
+  busy5 source verified. Change test-only read to independent fixture pool;
+  native-2 passes, no production repair or unchanged positive rerun. Source guard
+  first refuses exact7 owned files, explicit review329→331/eight unchanged action
+  owners, final audit exit=0. Action boundary first refuses new production reach;
+  explicit fixed-body review pins original issuer/cut/actual join/private proof,
+  unchanged six declarations/seven toolsfalse, audit/self-test exit=0 with19
+  scope negatives. No ordinary Worker reach. Evidence target/task_work_owner_2026-10-30.
+- [x] **LOCKSTEP** — Book explains entire ownership/result/recovery contract and
+  current Worker/CLI absence; canonical decision/LIVE_STATUS/task/MEMORY/index
+  synchronize selected scope only. `python3 -B scripts/project_env.py python3 -B
+  scripts/build_book_pages.py` exit=0 (169 records); `make book` exit=0,
+  warning-free, derive-1/book-1 receipts. Normal commit/brief0/clean before2.2.
+  No live spend/push; cleanup due2026-10-30T16:57:46Z.

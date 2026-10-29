@@ -81,6 +81,8 @@ mod task_refusal;
 mod task_sdk;
 #[path = "guest_native/task_source.rs"]
 mod task_source;
+#[path = "guest_native/task_work.rs"]
+mod task_work;
 
 fn relative(root: &Path, path: &Path) -> String {
     path.strip_prefix(root)

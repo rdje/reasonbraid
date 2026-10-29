@@ -46,6 +46,8 @@ pub use task_serial::{
 mod task_config;
 mod task_start;
 #[cfg(unix)]
+mod task_work;
+#[cfg(unix)]
 pub use preparation::{
     GuestFixturePreparationControl, GuestFixturePreparationCustody, GuestFixturePreparationError,
     GuestFixturePreparationExecution, GuestFixturePreparationReady, GuestFixturePreparationResult,
@@ -63,6 +65,11 @@ pub use task_preparation::{
 };
 pub use task_start::{
     GuestTaskStartControl, GuestTaskStartError, GuestTaskStartExecution, GuestTaskStartResult,
+};
+#[cfg(unix)]
+pub use task_work::{
+    GuestTaskWorkControl, GuestTaskWorkCustody, GuestTaskWorkError, GuestTaskWorkExecution,
+    GuestTaskWorkPhase, GuestTaskWorkResult,
 };
 
 /// The fixed synthetic profile, distinct from arbitrary model-task execution.

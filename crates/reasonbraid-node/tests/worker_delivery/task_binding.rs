@@ -78,10 +78,38 @@ pub(super) async fn prepared_with_spec(
     reasonbraid_core::WorkItem,
     String,
 ) {
+    let limits = spec.limits;
+    let (fixture, node, local, operation, work, raw) =
+        seeded_with_spec(stub, tag, padded, spec).await;
+    let now = Utc::now();
+    node.journal()
+        .prepare_attempt("patt_task_binding", &operation, now)
+        .await
+        .unwrap();
+    let owner = node
+        .prepare_host_turn("patt_task_binding", limits, now + lifetime, local.clone())
+        .await
+        .unwrap();
+    (fixture, node, local, owner, work, raw)
+}
+
+// Seed the same actual command/Node/local data before any original host
+// preparation. Fixed owning-flow controls must own admission themselves.
+pub(super) async fn seeded_with_spec(
+    stub: &StubControlPlane,
+    tag: &str,
+    padded: Option<usize>,
+    spec: TaskSpec,
+) -> (
+    Fixture,
+    Node,
+    Arc<LocalBudget>,
+    String,
+    reasonbraid_core::WorkItem,
+    String,
+) {
     let TaskSpec {
-        parent,
-        limits,
-        objective,
+        parent, objective, ..
     } = spec;
     let (fixture, node) = node_at(stub, tag).await;
     node.reconcile().await.unwrap();
@@ -124,16 +152,8 @@ pub(super) async fn prepared_with_spec(
         .await
         .unwrap()
         .operation_id;
-    node.journal()
-        .prepare_attempt("patt_task_binding", &operation, now)
-        .await
-        .unwrap();
     let local = Arc::new(LocalBudget::new(parent));
-    let owner = node
-        .prepare_host_turn("patt_task_binding", limits, now + lifetime, local.clone())
-        .await
-        .unwrap();
-    (fixture, node, local, owner, work, raw)
+    (fixture, node, local, operation, work, raw)
 }
 
 #[tokio::test]

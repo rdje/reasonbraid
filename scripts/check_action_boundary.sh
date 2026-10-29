@@ -5,7 +5,8 @@
 # declarations do not disable internal commands or prevent private host reads.
 # Count declarations across project-owned tracked src, including the fixed node
 # fixture and task adapters. Its strict request/capability scope and absence from ordinary
-# node dispatch remain pinned; selected synthetic evidence grants no node opt-in.
+# node dispatch remain pinned. The fixed owning task library flow is reviewed
+# separately; selected synthetic evidence grants no automatic Worker/CLI opt-in.
 # No submodule implementation is read. The census is textual, not a full Rust
 # type/dataflow analysis; unsupported alias/derive forms fail for review.
 # Legacy CLI/payload premises: SIGNOFF-REPAIR.13.1 and .10.1.1.
@@ -26,6 +27,7 @@ GUEST_DATA = "crates/reasonbraid-node/src/guest_adapter.rs"
 GUEST_SDK = "crates/reasonbraid-node/src/guest_adapter/sdk.rs"
 TASK_DATA = "crates/reasonbraid-node/src/guest_task.rs"
 TASK_SDK = "crates/reasonbraid-node/src/guest_adapter/task_sdk.rs"
+TASK_WORK = "crates/reasonbraid-node/src/guest_adapter/task_work.rs"
 PINNED_IMPLEMENTERS = {
     ("crates/reasonbraid-adapter/src/claude.rs", "ClaudeCliAdapter"),
     ("crates/reasonbraid-adapter/src/codex.rs", "CodexCliAdapter"),
@@ -39,7 +41,7 @@ GUEST_CALLER_FILES = {
     "crates/reasonbraid-node/src/supervisor.rs",
 }
 
-TASK_CALLER_FILES = GUEST_CALLER_FILES | {TASK_DATA, TASK_SDK}
+TASK_CALLER_FILES = GUEST_CALLER_FILES | {TASK_DATA, TASK_SDK, TASK_WORK}
 
 # The payload keys the dispatch is allowed to carry. A NEW key is the breach:
 # it is how "acquired bytes" or "evidence" would first reach a run.
@@ -98,6 +100,8 @@ PINNED_GUEST_INVOKE = "1a5d41c93dcfaf79fad17fff453f4d143b3104247a073125d4483da22
 PINNED_TASK_REQUEST = "0590f321927d2abc7c3bff55258292193deeef42baf72b0cf7f9e5d5ebf6798c"
 PINNED_TASK_CAPABILITIES = "b6ae8140f3bfdbfa1da22feaf0239a63f103c320b44db527f399883a270a7e7d"
 PINNED_TASK_INVOKE = "aa58be21bb8f990668e79fc91b19e27a560f0ebb9d5bbec26e7aeb81b93cd3ae"
+# Reviewed original issuer→separate actual join→private proof→frozen finishing.
+PINNED_TASK_WORK_FLOW = "e692bbb4527578f535f08aeec145f5ee17973d475b3c9f550ae369c418d0e017"
 
 def production_sources():
     paths = subprocess.run(
@@ -163,6 +167,7 @@ def guest_scope_breaches(sources):
         (TASK_DATA, task, "impl TryFrom<&RunRequest> for GuestTaskRun", PINNED_TASK_REQUEST, "request parser"),
         (TASK_DATA, task, "pub fn capabilities()", PINNED_TASK_CAPABILITIES, "capability source"),
         (TASK_SDK, task_sdk, "async fn invoke(&self", PINNED_TASK_INVOKE, "invocation binding"),
+        (TASK_WORK, sources.get(TASK_WORK, ""), "async fn run_admitted(", PINNED_TASK_WORK_FLOW, "original owning work flow"),
     ):
         start = source.find(marker)
         body = braced(source, start) if start >= 0 else None
@@ -500,6 +505,10 @@ if SELF_TEST:
         ("task operation binding widens", TASK_SDK, "operation_id != self.operation", "false"),
         ("task request binding widens", TASK_SDK, "Some(&self.run)", "None"),
         ("task acknowledgement moves to Ready", TASK_SDK, "GuestTaskSerialObservation::SourceReady { count: 1 }", "GuestTaskSerialObservation::Ready"),
+        ("owning work replaces atomic issuer", TASK_WORK, ".prepare_host_work(", ".prepare_host_turn("),
+        ("owning work replaces original cut", TASK_WORK, "input.run.deadline()", "chrono::Utc::now()"),
+        ("owning work loses actual join", TASK_WORK, "spawn_blocking(move || execution.into_result())", "spawn_blocking(move || execution.joined_result())"),
+        ("owning work bypasses private host proof", TASK_WORK, "result.prepare_finish()", "result.into_parts()"),
     ):
         changed = dict(actual)
         changed[path] = changed[path].replace(old, new, 1)

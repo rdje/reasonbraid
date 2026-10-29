@@ -1356,6 +1356,44 @@ storage uncertainty retain the existing conservative recovery contract; an
 automatic Worker must own the whole preparation outside cancelable ticks. The
 fixed owning Worker integration is still pending.
 
+`GuestTaskWorkExecution` adds the fixed owning library scope before asynchronous
+admission. Its constructor takes the actual Node/local ledger, operation, bounded
+task intent and out-of-band worker configuration. It starts queued; its original
+control claims start once. The original task cut must already fit the configured
+duration, and queued time cannot renew it. Unsupported hosts refuse before the
+owning thread.
+
+The fixed body performs original Node issuance, exact task SDK attachment and
+observation, then consumes the separately owned actual SDK/native result while
+its reactor keeps running. SDK chunks and Completed remain data. Only the actual
+joined result's private `prepare_finish` check can select the original host
+answer. The original frozen finisher then writes terminal8 and settles locally
+after durability. Channel delivery remains a later operation on that durable
+event; this library does not send an event itself.
+
+| Returned custody | Meaning |
+| --- | --- |
+| Unprepared | No turn returned to this flow; a storage/native failure still permits durable uncertainty |
+| Prepared | The actual original root returned after stop intent during admission; full parent remains held |
+| Binding | The actual task preparation/spawn refusal retains its original root and cause |
+| Completion | The actual joined task result failed private host-completion checks; original recovery custody remains |
+| Finishing | Stop intent returns the actual frozen finisher after a terminal persistence failure |
+| Finished | The actual original finisher committed and settled; its durable event owns delivery |
+
+Stop intent does not drop an admission or cleanup future. If it arrives during a
+real SQL wait, the fixed body retains that wait and keeps any returned original
+prepared root before starting a task child. Original source metadata and frozen
+terminal writes may retry only on the same owner's recovery signal. A first
+terminal storage cause remains in the result even after successful frozen retry;
+driver errors still refuse host completion. No work, VM, provider request,
+publication or lost native wait is restarted.
+
+Phase and body-finished observations are scheduling data. Callers must consume
+the actual owning join, including thread-local cleanup. Drop requests stop and
+joins; unresolved cleanup can keep it pending. The automatic Worker still needs
+its separate per-operation registry outside cancelable process futures; that
+integration and CLI selection remain pending.
+
 ### Bounded task data library
 
 R1015 implements `reasonbraid_node::GuestTaskRun` as data validation only.

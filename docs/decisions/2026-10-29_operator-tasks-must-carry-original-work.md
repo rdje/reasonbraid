@@ -417,3 +417,30 @@ before edits),6.4 CLI/static-boundary review and6.5 focused integration controls
 Operator end-to-end7 follows. Full/API/remote/central/restart/release gates and
 separately authorized live-provider4.3.4 remain distinct. New production task
 reach requires explicit ACTION-BOUNDARY review; a whitelist edit is not proof.
+
+
+## Fixed owning work scope before admission
+
+R1050 /6.3.2.1 adds GuestTaskWorkExecution, retaining actual Node/local data
+before asynchronous prepare_host_work and all original task/SDK/native/result/
+finishing owners thereafter. The constructor bounds the original task cut by
+configured duration and refuses unsupported hosts; fixed start remains once.
+No caller callback/body or ordinary supervision fallback is accepted. Its own
+reactor drives SDK observations while a separate blocking owner consumes the
+actual SDK/native join. Only joined result.prepare_finish selects host content.
+Original terminal durability/settlement precedes returned Finished custody;
+channel delivery remains separate.
+
+Stop during admission does not drop the async preparation. A returned original
+prepared root stays held before any task child. Binding/completion refusal keeps
+its original error/root/result; native/storage failure with no returned turn is
+not proof of unused durable state. Same-owner recovery signals may forward only
+original source metadata or frozen terminal retries. Retain the first terminal
+persistence cause even after successful retry; original driver errors continue
+to refuse host proof. Phase/body hints are data, actual outer join remains
+required, and Drop stops/joins without detaching unresolved owners.
+
+Selected native scope and exact checks are owned by6.3.2.1; remaining focused
+metadata/terminal/unknown controls are6.3.2.2. The automatic per-operation Worker
+registry6.3.3, CLI6.4 and operator E2E7 remain pending. No operator/live B3,
+general confinement, enabled MCP, semantic truth or billing qualification follows.

@@ -1721,6 +1721,26 @@ task input and consume actual VM/child/TLS cleanup. The distinct/opaque/full-siz
 task-input positives also pass through the new gate. Remaining task cancellation/
 refusal coverage and driver/SDK/CLI integration stay separately owned.
 
+### Task refusal and cancellation with pending work
+
+Selected actual task VM controls change the original work before reservation
+and after protected source readiness before Dispatch. The former retains the
+same reservation error and creates no call hold; the latter retains the actual
+source and first dispatch error, with its existing hold and no marker/provider.
+
+A third control cancels the original grant while a real SQLite writer blocks
+Dispatch. The same source box remains `Dispatching`, and another grant cannot
+retry. The control retains the original unresolved hold snapshot; it does not
+reconstruct a pending capability. This particular blocked-BEGIN case writes no
+marker. Other cancellation points can leave marker uncertainty and must keep
+their conservative original charge.
+
+All three consume actual source/VM/direct-child/TLS cleanup before qualification,
+keep the original task file and post-execution readback, and retain the full outer
+charge without task terminal, outgoing report or settlement. These are selected
+synthetic refusal/cancellation controls. Actual wrong-image refusal qualification
+remains next, before the task driver/host completion proof and SDK/CLI work.
+
 ### Actual CLI startup inside the outer boundary
 
 An offline experiment now wraps the installed Codex CLI itself with the public

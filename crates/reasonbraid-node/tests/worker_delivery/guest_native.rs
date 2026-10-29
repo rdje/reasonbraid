@@ -65,6 +65,8 @@ mod serial_wait;
 mod task;
 #[path = "guest_native/task_input.rs"]
 mod task_input;
+#[path = "guest_native/task_refusal.rs"]
+mod task_refusal;
 #[path = "guest_native/task_source.rs"]
 mod task_source;
 

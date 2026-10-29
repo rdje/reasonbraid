@@ -27492,8 +27492,9 @@ silently promoted.
               actual joins/errors retained; no general/live/operator promotion.
             Children: .1 actual original Node/VM/source/provider task-input
               positives using the selected fixed artifact; .2 focused original
-              refusal/cancellation/native cleanup, then close delivery4. No broad
-              regression campaign or SDK/CLI/terminal proof in this activity.
+              refusal/cancellation/native cleanup; .3 actual wrong-image refusal
+              before delivery closure4. No broad regression campaign or SDK/CLI/
+              terminal proof in this activity.
 
             - ID: `PEER-COLLAB.4.3.3.4.4.1`
               Status: `done` — REPAIR-1029
@@ -27513,7 +27514,7 @@ silently promoted.
                 facts; full outer hold retained with no task goal/settlement proof.
 
             - ID: `PEER-COLLAB.4.3.3.4.4.2`
-              Status: `active`
+              Status: `done` — REPAIR-1031
               Goal: focused actual task input/source refusal and cancellation,
                 original cut/first-cause/partial-send or pending execution custody,
                 retained input/source/VM/thread/child cleanup before driver5.
@@ -27551,13 +27552,35 @@ silently promoted.
                   Actual positive task source still works, generic legacy unchanged.
 
               - ID: `PEER-COLLAB.4.3.3.4.4.2.2`
-                Status: `pending`
+                Status: `done` — REPAIR-1031
+                Ownership: R1031 after cleanbc9d7e46/brief0. Own actual task
+                  Native Call/source controls for edited work before reserve,
+                  after protected source Ready before Dispatch, and canceled SQL
+                  Dispatch wait; retain original source/task/VM/child/TLS/cause/
+                  hold ownership, public no-retry paths and precise delivery
+                  qualification/live/book closure. No driver/SDK/CLI/runtime
+                  implementation change unless an actual control exposes a defect.
+                  Evidence target/task_refusal_cancel_2026-10-29.
                 Goal: final focused actual task reservation/Dispatch refusal and
                   cancellation while original VM/source work is pending, keeping
                   original input/cut/first causes and all actual cleanup before5.
                 Acceptance: actual no-provider refusals/cancel, preserved original
                   full charge/pending owners, no ambiguous retry, plus precise
                   delivery qualification/book closure; no SDK/CLI/settlement.
+
+            - ID: `PEER-COLLAB.4.3.3.4.4.3`
+              Status: `pending`
+              Goal: qualify actual original task preparation refusing a retained
+                qualified legacy/action artifact before task readiness/VM disk/
+                execution, with original task/source/child cleanup and no fallback.
+              Reason: exact image pin is implemented/tested with actual files and
+                task positive native path; final native acceptance also needs this
+                actual original Node negative before driver5. Keep it one focused
+                artifact-family control, no broad audit or verification matrix.
+              Acceptance: valid task image prepares in retained native evidence;
+                deliberate wrong fixed artifact gives no task Ready/VM/provider,
+                source/root/cut/first error/actual cleanup/full hold retained. No
+                internal peer-cause claim from EOF alone. Then close delivery4.
 
           - ID: `PEER-COLLAB.4.3.3.4.5`
             Status: `done` — CLEANUP-0003
@@ -28521,7 +28544,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.3.4.4.2.2` | `pending` | Remaining focused actual task reservation/Dispatch refusal and pending VM/source cancellation after repaired source-start gate; then close delivery4 before driver/proof5 |
+| 1 | `PEER-COLLAB.4.3.3.4.4.3` | `pending` | One actual original Node task wrong-image refusal before readiness/VM disk and final delivery4 closure; then driver/proof5 |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -38326,3 +38349,52 @@ silently promoted.
   Task/index/MEMORY next remaining4.4.2.2 before driver5. Derive/build book,
   normal commit/brief0/clean before next. No live provider spend/submodule/
   other-repo write/push. Cleanup next due2026-10-30T16:57:46Z; full PNT continues.
+
+## Change record — PEER-COLLAB.4.3.3.4.4.2.2
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-1031 | Qualify original task refusal and canceled source Dispatch
+- Behavior: Actual original task VM/Call controls refuse edited work before call
+  reservation and after protected source Ready before Dispatch. Reservation keeps
+  same error/no hold; dispatch keeps actual source/first cause and existing hold.
+  Canceled writer-lock Dispatch retains same actual source in Dispatching and
+  original unresolved hold snapshot, never recreating pending authority or retry.
+  Each consumes original source/VM/child/TLS cleanup with original task file/
+  readback/full parent and no task terminal/report/settlement.
+- Limits: Three selected synthetic native cases; controlled canceled-BEGIN writes
+  no marker, but cancellation at other points can leave marker uncertainty and
+  conservative charge. No runtime implementation change, general cancellation/
+  injection/live-provider/SDK/CLI or semantic completion qualification. One actual
+  original task wrong-image negative4.4.3 remains before delivery closure/driver5;
+  broader full/API/remote/central/restart/release verification stays separate.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — Cleanbc9d7e46/brief0 before activation. Source
+  start repair and original input positives pass, but original task-specific
+  reservation/Dispatch refusal and canceled live-source grant lacked final native
+  controls. Own these actual producer/cancellation boundaries before driver5.
+- [x] **ROOT CAUSE** — Task start/input evidence alone cannot qualify refusal
+  once a VM emits a real Call or a protected source is Ready. Cancellation during
+  marker await intentionally retains Dispatching/held snapshot uncertainty;
+  copied phase or absent SDK completion cannot reconstruct pending authority,
+  infer provider consumption, reset the attempt or release root charge.
+- [x] **ADDRESSED** — cargo test -p reasonbraid-node --test worker_delivery
+  guest_native::task_refusal::bound_native_task_refusal_and_canceled_dispatch_keep_original_custody
+  -- --exact --ignored --nocapture: test result: ok. 1 passed; 0 failed; exit=0,
+  native-1,11.62s native body. BeforeReserve → ReservationFailed/same original
+  error, no hold. BeforeDispatch → GrantFailed then actual Stopped exit0, original
+  cause retained and call hold1/no fact. CanceledDispatch → same actual source-box
+  pointer/hold in Dispatching during real writer lock, repeat grant no retry,
+  actual Stopped exit0/hold1/no fact. All provider/Dispatch0, original task file/
+  post-VM readback preserved, VM direct wait/group cleanup/TLS threads consumed,
+  full parent/one outer marker/no outgoing/report/terminal/settlement.
+- [x] **NO REGRESSION** — Runtime/helper behavior unchanged in this leaf; no
+  unchanged broad/native bank is repeated. cargo fmt --all exit=0; focused native
+  test compiles without warnings. Source guard first refuses exactly two test/
+  registration inputs; explicit review/audit304 exit=0, eight qualification owners
+  unchanged. Existing R1029/R1030 positives and source-gate controls remain their
+  recorded limited evidence. Evidence target/task_refusal_cancel_2026-10-29.
+- [x] **LOCKSTEP** — Book/canonical decision/LIVE_STATUS describe actual producer
+  refusal/cancellation, unresolved snapshot/no-retry and precise native limits.
+  Task/index/MEMORY owns final actual wrong-image negative4.4.3 before driver5;
+  it is a focused original image-family contract check, not a broad campaign.
+  Derive/build book and normal commit/brief0/clean before next. No live provider
+  spend/submodule/other-repo write/push. Cleanup next due2026-10-30T16:57:46Z.

@@ -254,6 +254,18 @@ The owning leaf PEER-COLLAB.4.3.3.4.4.2.1 records native before/after, cancellat
 pointer/hold controls and repeated actual task-input positives. Remaining focused
 task refusal/cancel4.4.2.2 precedes driver5; no SDK/CLI or settlement promotion.
 
+## Actual task refusal and canceled marker wait
+
+R1031 selected native task controls refuse changed work before reservation and
+at Dispatch after actual source Ready, retaining original errors/source/full
+charge. A canceled real writer-lock grant retains same source/hold snapshot in
+Dispatching without retry or reconstructed pending capability. Its blocked-BEGIN
+case writes no marker; arbitrary cancellation can leave marker uncertainty.
+Original task file/readback and source/VM/child/TLS cleanup remain independent.
+No task terminal/report/settlement or general cancellation proof follows.
+Final actual wrong-image negative4.4.3 closes delivery before driver5; complete
+native evidence and limits are in PEER-COLLAB.4.3.3.4.4.2.2.
+
 ## Operator delivery order
 
 R1026 keeps the canonical original task command on the actual active root, so

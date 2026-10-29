@@ -11,7 +11,8 @@ Owner: PEER-COLLAB.4.3.2.2.2.5.1; REASONBRAID-REPAIR-0990.
 Status: R0991 implements strict fixture request/capability/unknown-usage data
 under5.2. R0992 implements original supervisor attachment/retained start5.3;
 R0995 composes the normal-build fixed root-start thread under5.4.2.2; R0996
-implements and qualifies the selected original serial source pump3.1. Launcher4 is implemented in its recorded selected local scope. The runnable
+implements and qualifies the selected original serial source pump3.1. R0997
+adds fixed preparation/Ready/joined stop3.2.1, without an execution grant. Launcher4 is implemented in its recorded selected local scope. The runnable
 compiled SDK fixture driver and focused conformance remain5.4–5.5. No operator/default route is selected by this decision.
 
 ## Actual contracts
@@ -179,3 +180,16 @@ execution/recovery, not a data-only return. Two selected actual fixture cases
 qualify natural final and later typed-refusal/EOF through direct waits/TLS cleanup,
 with full unresolved outer hold/no terminal. Fixed guest/thread composition3.2,
 SDK4, selected broader native5 and conformance5.5 remain; no node option is enabled.
+
+
+R0997 composes fixed original guest preparation on the owning thread under
+5.4.3.2.1, with immutable out-of-band guest/policy/relative CA data and a data-only
+Ready receiver. It consumes actual ActiveHostTurn, reuses original protected
+preparation/serial launch and returns actual stopped/error custody through native
+join. No VM execution or source grant is sent. Standalone Ready IO error remains
+beside a later cleanup error owner. Current supported-host Ready-stop, dropped
+receiver and queued-stop controls preserve original roots, absent credentials,
+no contact/Call/final/terminal, with existing preparation control also passing.
+The internal prepare helper returns actual worker within its owning runtime,
+before source loans, for consuming VM/source/pending-owner entry3.2.2. That entry,
+SDK4, selected native faults5 and conformance5.5 remain; no node option is enabled.

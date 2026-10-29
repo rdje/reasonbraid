@@ -19,6 +19,8 @@ mod legacy;
 mod outer;
 #[path = "guest_native/policy.rs"]
 mod policy;
+#[path = "guest_native/prepare_thread.rs"]
+mod prepare_thread;
 #[path = "guest_native/raw_compatibility.rs"]
 mod raw_compatibility;
 #[path = "guest_native/serial.rs"]

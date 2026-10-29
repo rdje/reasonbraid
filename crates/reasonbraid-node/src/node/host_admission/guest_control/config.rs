@@ -2,6 +2,47 @@
 use std::io;
 
 use super::super::control::relative_path;
+use super::HostGuestCallPolicy;
+
+/// Trusted out-of-band fixed serial data, not a permit or SDK request payload.
+pub struct HostGuestPreparationConfig {
+    guest: HostGuestConfig,
+    policy: HostGuestCallPolicy,
+    certificate: String,
+}
+impl std::fmt::Debug for HostGuestPreparationConfig {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("HostGuestPreparationConfig { private fixed operator data }")
+    }
+}
+impl HostGuestPreparationConfig {
+    /// Validate the existing canonical repository-relative CA label. Opens no
+    /// profile, key or artifact; original protected preparation remains required.
+    pub fn new(
+        guest: HostGuestConfig,
+        policy: HostGuestCallPolicy,
+        certificate: &str,
+    ) -> io::Result<Self> {
+        relative_path(certificate)?;
+        Ok(Self {
+            guest,
+            policy,
+            certificate: certificate.into(),
+        })
+    }
+    pub fn guest(&self) -> &HostGuestConfig {
+        &self.guest
+    }
+    pub fn policy(&self) -> &HostGuestCallPolicy {
+        &self.policy
+    }
+    pub fn certificate(&self) -> &str {
+        &self.certificate
+    }
+    pub fn into_parts(self) -> (HostGuestConfig, HostGuestCallPolicy, String) {
+        (self.guest, self.policy, self.certificate)
+    }
+}
 
 /// Immutable configuration for fixed guest-worker preparation.
 /// Paths remain data until protected preparation validates their original

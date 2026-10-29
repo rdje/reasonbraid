@@ -58,6 +58,12 @@ pub use supervisor::{
 pub use worker::{reconcile_backoff, Worker, WorkerError};
 
 #[cfg(unix)]
+pub use guest_adapter::{
+    GuestFixturePreparationControl, GuestFixturePreparationCustody, GuestFixturePreparationError,
+    GuestFixturePreparationExecution, GuestFixturePreparationReady, GuestFixturePreparationResult,
+};
+
+#[cfg(unix)]
 pub use node::{
     HostCallControl, HostControlCreateError, HostControlReady, HostFixtureConfig,
     HostFixturePrepareError, PreparedHostFixture, HOST_CONTROL_FRAME_BYTES,
@@ -76,6 +82,6 @@ pub use node::{
     GuestSerialSourcePhase, GuestSerialSourceRun, GuestSourceCall, GuestSourceCallCustody,
     GuestSourceCallPhase, GuestSourceLaunchError, GuestTurnControl, GuestTurnUncertainty,
     GuestWorkerPrepareError, GuestWorkerSources, HostGuestCallPolicy, HostGuestConfig,
-    HostGuestProcessError, HostGuestWorker, PreparedGuestSourceFixture, PreparedHostGuest,
-    StoppedHostGuest,
+    HostGuestPreparationConfig, HostGuestProcessError, HostGuestWorker, PreparedGuestSourceFixture,
+    PreparedHostGuest, StoppedHostGuest,
 };

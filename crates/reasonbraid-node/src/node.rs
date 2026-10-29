@@ -116,8 +116,8 @@ pub use host_admission::{
     GuestSerialSourcePhase, GuestSerialSourceRun, GuestSourceCall, GuestSourceCallCustody,
     GuestSourceCallPhase, GuestSourceLaunchError, GuestTurnControl, GuestTurnUncertainty,
     GuestWorkerPrepareError, GuestWorkerSources, HostGuestCallPolicy, HostGuestConfig,
-    HostGuestProcessError, HostGuestWorker, PreparedGuestSourceFixture, PreparedHostGuest,
-    StoppedHostGuest,
+    HostGuestPreparationConfig, HostGuestProcessError, HostGuestWorker, PreparedGuestSourceFixture,
+    PreparedHostGuest, StoppedHostGuest,
 };
 
 /// What became of a journaled event handed to [`Node::deliver_journaled_event`].

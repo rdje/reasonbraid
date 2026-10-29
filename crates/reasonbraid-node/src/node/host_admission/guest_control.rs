@@ -7,7 +7,7 @@ use super::ActiveHostTurn;
 use crate::HostBudgetScope;
 
 mod config;
-pub use config::HostGuestConfig;
+pub use config::{HostGuestConfig, HostGuestPreparationConfig};
 mod policy;
 pub use policy::HostGuestCallPolicy;
 mod call;

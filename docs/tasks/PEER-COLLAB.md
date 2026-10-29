@@ -26558,7 +26558,7 @@ silently promoted.
                       Native cleanup from body_finished or copied scope data.
 
                   - ID: `PEER-COLLAB.4.3.2.2.2.5.4.3.2`
-                    Status: `pending`
+                    Status: `active`
                     Goal: compose actual fixed guest preparation/launch and
                       source pump on the original owning execution thread.
                     Acceptance: original attachment/first cut and protected
@@ -26571,6 +26571,62 @@ silently promoted.
                       separate from SDK events and trusted host goal/finisher.
                       Focused actual fixture lifecycle, with honest pending
                       failure/other-host/full/operator limits before SDK4.
+                    Activation: R0997 after clean9640e2cf. Recover fixed
+                      root-start/runtime helper, original consuming guest
+                      preparation/launch/finish/error wrappers, protected
+                      out-of-band HostGuestConfig/CallPolicy/CA data and source
+                      pump/parts. Define typed entry/result/data-only channel
+                      ownership before code. Original sources borrow worker:
+                      unresolved native/frozen-metadata owners must stay on
+                      owning stack, not cross thread join as copied labels or
+                      be dropped merely to return Root. Known source pause is
+                      existing validated SourceReady before consumption; actual
+                      joined guest/turn remains separate from SDK/host goal.
+                      No public callback/plugin path, second root or renewed cut;
+                      body_finished stays a hint, never actual cleanup proof.
+                    Children: .3.2.1 fixed guest preparation/Ready/stop thread;
+                      .3.2.2 consuming VM/source run and pending-owner retention.
+
+                    - ID: `PEER-COLLAB.4.3.2.2.2.5.4.3.2.1`
+                      Status: `done`
+                      Goal: compose fixed original guest preparation on owned
+                        thread with out-of-band config and data-only Ready,
+                        retaining actual roots/errors through joined stop.
+                      Acceptance: consume original ActiveHostTurn, canonical
+                        immutable guest/policy/CA data and fixed entry only;
+                        original cut/startup checks, no VM execution grant or
+                        source/provider work. Actual Ready is not SDK/provider
+                        ack. Receiver loss/stop requests cannot detach worker;
+                        actual stopped or unconfirmed original worker custody
+                        is returned by consumed native join, first IO causes
+                        retained beside cleanup error owners. Unsupported host
+                        refuses before a thread/child. Focused actual original
+                        Ready/stop/receiver-loss and existing preparation control.
+                      Activation: R0997 after clean9640e2cf; one complete
+                        preparation milestone before live VM/source composition.
+                        Shared internal helper may return actual HostGuestWorker
+                        within its owning thread, before any source loans, for
+                        2.2 to consume on that same stack. Preparatory thread
+                        itself never publishes execution grant. Composite data
+                        lives beside current HostGuestConfig to reuse canonical
+                        relative-path validation; no SDK config/command selector.
+
+                    - ID: `PEER-COLLAB.4.3.2.2.2.5.4.3.2.2`
+                      Status: `pending`
+                      Goal: consume original prepared attachment through fixed
+                        guest preparation and actual VM/source pump on one owned
+                        execution stack with bounded data observations.
+                      Acceptance: one original root start/cut, actual execution
+                        grant and SourceReady-before-consumed observation;
+                        all original sources/first errors retained through final
+                        and explicit cleanup. Actual native/frozen metadata
+                        pending owners cannot be returned as static copied
+                        error/receipt or dropped to end loans. Retain owning
+                        execution until safe original cleanup/recovery; lost
+                        waits never retry. Joined returned original turn remains
+                        separate from SDK events, trusted host goal and finisher.
+                        Focused actual fixture behavior; no broad fault/full/
+                        operator qualification claim before later owners.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.5.4.4`
                   Status: `pending`
@@ -27549,7 +27605,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.5.4.3.2` | `pending` | Compose actual fixed guest/thread entry and source pump with retained pending owners; R0996 pump positive/refusal and original-route control pass. No body-hint cleanup/copied authority. SDK4/native5/conformance5.5 remain |
+| 1 | `PEER-COLLAB.4.3.2.2.2.5.4.3.2.2` | `pending` | Compose consuming VM/source run with original root/preparation/pump and pending-owner retention. R0997 actual preparation Ready/stop/receiver-loss/queued-stop controls pass; no execution grant. SDK4/native5/conformance5.5 follow |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -35347,3 +35403,65 @@ silently promoted.
   MEMORY/index/frontier point3.2. Derive/build book, normal hooks/commit, brief0/
   clean before next. SDK1/node7/report8/defaults unchanged; no full/push/submodule/
   other-repository writes. Cleanup due2026-10-29T16:53:22Z.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.5.4.3.2.1
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-0997 | Prepare original fixed guest on owned thread through Ready and joined stop
+- Behavior: Add immutable out-of-band HostGuestPreparationConfig using existing
+  guest/policy types and canonical relative CA validation. Fixed
+  GuestFixturePreparationExecution consumes actual ActiveHostTurn on the owning
+  thread, with one preparation signal, contained original startup/work cut and
+  data-only Ready receiver. Preserve actual control/preparation/process/stopped
+  custody and first standalone Ready IO error beside any later cleanup owner.
+  Stop or undelivered Ready consumes original finish; no execution/source grant.
+- Limits: Preparation/Ready/stop only, not complete consuming VM/source entry2.2
+  or SDK Adapter. Unsupported hosts refuse before thread/child, but actual
+  qualification remains current supported local Darwin arm64 profile. No new
+  Ready-timeout/cleanup-fault/ambiguous-commit/spawn-failure matrix, VM/provider/
+  real-harness or central/restart/operator/full qualification. Receiver carries
+  no authority; failed cleanup returns its actual original worker owner. Body
+  hint is not a native join receipt. Parent root stays fully held/no terminal.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — R0997 after clean9640e2cf, split fixed preparation
+  milestone2.1 from consuming VM/source/pending-owner entry2.2 before code. Read
+  actual original launch/preparation/finish/error wrappers, private capsule and
+  original preparation native control. Source controllers borrow worker, so
+  prepare helper must return an actual worker on same owning stack before loans,
+  not a reconstructed scope/child or copied first-cause string.
+- [x] **ROOT CAUSE** — Actual ActiveHostTurn/control/prepared worker/child must
+  remain owned outside readiness futures. Ready is neither VM execution nor
+  source/provider acceptance. Existing preparation/launch errors retain actual
+  original owners; a new Ready failure must survive a later finish error too.
+  Reuse those interfaces and private actual join capsule rather than detached
+  tasks or caller-selected commands/runtime paths from RunRequest.
+- [x] **FIX** — Add preparation.rs fixed entry and typed custody/result/control/
+  data Ready API, plus composite operator-data config through current exports.
+  Existing source/interpreter/Node checks and serial launcher are reused. One
+  original cut captured before preparation, startup capped5s; no renewal or root
+  reservation/dispatch/settlement. Native helper returns actual worker within its
+  owning runtime before loans for2.2. No supplied callback, execution grant or
+  source factory call. Unsupported host/spawn error retains original turn/config.
+- [x] **ADDRESSED** — cargo check -p reasonbraid-node --lib rc0/check-1,27.57s.
+  cargo test -p reasonbraid-node --test worker_delivery
+  guest_native::prepare_thread::bound_native_original_preparation_thread_retains_turn_and_join
+  -- --exact --ignored --nocapture rc0/native-1:1 passed/0 failed/0 ignored,
+  compile84s/tests4.13s, three actual cases. Ready-stop and dropped receiver
+  return original stopped child/exit0/Ready with no execution flag/Call/final;
+  queued stop returns untouched actual active turn. Native join consumed off
+  reactor, exact original binding/parent/full local root/zero call holds/events/
+  terminal. Only owned synthetic key removed; it stays absent and actual canary
+  listener sees no contact. Relative CA traversal refuses before preparation.
+- [x] **NO REGRESSION** — Original
+  guest_native::bound_guest_native_original_source_preparation_and_pregrant_stop
+  with same cargo/flags rc0/native-1:1 passed/0 failed,compile0.44s/tests1.82s;
+  actual original readiness/pregrant EOF/direct wait, absent key and full root
+  retained. Final cargo fmt --all then -- --check rc0; all compiler output
+  warning-free. Full logs/native statuses at
+  target/guest_fixture_prepare_thread_2026-10-29/{check-1,native-1}/.
+- [x] **LOCKSTEP** — Book documents exact preparation-only API, data Ready,
+  original custody/first error/join and selected native limits. Canonical plan/
+  LIVE_STATUS current row and MEMORY/index/frontier align; consuming VM/source
+  entry2.2, SDK4/native5/conformance5.5 stay pending. Derive/build book, normal
+  hooks/commit, brief0/clean before next. SDK1/node7/report8/defaults unchanged;
+  no full/push/submodule/other-repository write. Cleanup due2026-10-29T16:53:22Z.

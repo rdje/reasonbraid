@@ -390,6 +390,44 @@ hold without a terminal. The original serial route's matching controls also pass
 These are synthetic provider fixtures; pending cleanup, metadata faults, SDK
 conformance and operator/live qualification keep their later owners.
 
+The fixed preparation milestone is also implemented. Construct
+`HostGuestPreparationConfig::new(guest, policy, certificate)` from trusted
+out-of-band `HostGuestConfig`, `HostGuestCallPolicy` and canonical relative CA
+label. It opens no runtime input or credential. SDK payloads cannot select any
+of these paths or commands.
+
+`GuestFixturePreparationExecution::spawn(active, config)` consumes the actual
+original active turn and creates a thread waiting for one preparation signal.
+Only the qualified Darwin arm64 host profile is admitted. The fixed entry uses
+the existing protected source/interpreter preparation, fresh original startup
+checks and serial launcher under the original cut, with a contained startup
+wait. No VM execution grant or source call is published.
+
+```rust
+let mut preparation = GuestFixturePreparationExecution::spawn(active, config)?;
+let control = preparation.control().expect("original execution retained");
+let ready = preparation.take_ready().expect("one data receiver");
+control.start()?;
+let observation = ready.await; // preparation still owns all actual resources
+control.request_stop();
+// Consume preparation.into_result() off the reactor before any cleanup claim.
+```
+
+The Ready value contains only a scope label; it is not SDK/provider acceptance.
+A dropped receiver cannot detach the actual worker. Stop requests cancellation,
+then the owning thread consumes original finish and returns typed original
+custody through native join. Control/preparation/process refusals retain their
+original owners; a standalone Ready error stays beside any later finish error.
+`Stopped` custody proves only this preparation's actual direct cleanup, with no
+outer goal or budget release. Failed cleanup remains owned by its returned error.
+
+Actual local controls pass for Ready then stop, receiver dropped before Ready,
+and queued stop before preparation. Original binding/parent/root charge remains,
+credential stays absent, and no execution flag/Call/final/contact/terminal appears.
+The existing pregrant readiness/stop control also passes. The consuming original
+VM/source thread entry remains `PEER-COLLAB.4.3.2.2.2.5.4.3.2.2`; these preparation
+results do not qualify its pending sources, SDK bridge or live node execution.
+
 ### The one exception to *verbatim*: U+0000
 
 No store in the platform can hold the NUL character: PostgreSQL refuses it in

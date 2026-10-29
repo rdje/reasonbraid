@@ -12,7 +12,14 @@ use reasonbraid_adapter::{
 use serde_json::Value;
 
 mod execution;
+#[cfg(unix)]
+mod preparation;
 mod start;
+#[cfg(unix)]
+pub use preparation::{
+    GuestFixturePreparationControl, GuestFixturePreparationCustody, GuestFixturePreparationError,
+    GuestFixturePreparationExecution, GuestFixturePreparationReady, GuestFixturePreparationResult,
+};
 pub use start::{
     GuestFixtureStartControl, GuestFixtureStartError, GuestFixtureStartExecution,
     GuestFixtureStartResult,

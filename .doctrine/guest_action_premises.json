@@ -645,7 +645,7 @@
       "sha256": "10cdad39db1db0e2e46334f1f757b0f7e244a419fa29d248493e82a0fa3e38ec"
     },
     "scripts/harness_guest_broker_inputs.py": {
-      "sha256": "c094a403f3019d32659c895ab08fdd35e75e514e00b18dc546020ffa3cd391ed"
+      "sha256": "add3c57d1b46d7966135522553278a7679cb79c741deecdc7d2f4033520ecbe6"
     },
     "scripts/harness_guest_broker_publish.py": {
       "sha256": "ec1009fb8b54152cd87bb497d9fd09dba13e84a13f060a27232ab670636dc889"
@@ -728,6 +728,9 @@
     "scripts/harness_guest_task_input.py": {
       "sha256": "15720310a67cc7f989d19fc912a50ac1de1cff7132a23dbd90675f3dada80dcf"
     },
+    "scripts/harness_guest_task_wire.py": {
+      "sha256": "338d748d0e168e5dae45b39ae8345e234bba6069ff503ccae494f30667e6e46f"
+    },
     "scripts/harness_guest_vm.py": {
       "sha256": "ad6eb12826dd24c72be908d27efa8330146fe5ffc49977e527504c60896d479e"
     },
@@ -801,7 +804,7 @@
       "sha256": "f7ce94feb43b0782dae41fef272b5e0a5d4b728575439eb27ce62e27765a6ae4"
     },
     "scripts/harness_serial_broker_worker.py": {
-      "sha256": "4d676cebbf9df4602423a3d449feb8bc72d52e7734d7aed58dffda370a4b743c"
+      "sha256": "2e5c5dbf24d0fe1e41ddbde47ee3604368bede100259dcbeb41b3bb430a688fa"
     },
     "scripts/harness_serial_control.py": {
       "sha256": "e2e854d294286bb15e1cb565fd8b8b3c20bf217ff9da2bcd221cdeef2042b268"
@@ -810,7 +813,7 @@
       "sha256": "f759942cbd292aaf288d4540104c085bbaae462027e2da687293c469f111b306"
     },
     "scripts/harness_serial_startup.py": {
-      "sha256": "b489477b8ea6a7d32af4789fd214a37a5f372680f8f03912fccedfa841e77d9c"
+      "sha256": "cea030f539971c955ff22fba6905c30b0fccd6a935d00275732c52c93b335d9a"
     },
     "scripts/harness_source_fixture_offer.py": {
       "sha256": "e7bc59284183368fd8fd930dbd89bc0158b00a52802b4b381346a118a3b69402"

@@ -5,6 +5,7 @@ import time
 
 from harness_guest_broker import parse_offer
 from harness_guest_session import GuestSession
+from harness_guest_task_input import validate_task
 import harness_private_store as store
 from harness_provider_credentials import InputLimits
 from harness_provider_fixture import ENDPOINT, HeldBytes
@@ -28,7 +29,7 @@ class GuestBrokerInputs:
                  '_reply_reader', '_serial_startup')
 
     def __init__(self, payload, *, deadline, cancel, control_channel=None, reply_reader=None,
-                 require_serial_actions=False):
+                 require_serial_actions=False, task_data=None):
         if hasattr(self, '_stack'):
             raise TypeError('guest broker inputs cannot be reinitialized')
         object.__setattr__(self, '_stack', ExitStack())
@@ -40,6 +41,10 @@ class GuestBrokerInputs:
         object.__setattr__(self, '_reply_reader', reply_reader)
         object.__setattr__(self, '_serial_startup', None)
         try:
+            if task_data is not None:
+                if require_serial_actions:
+                    raise store.Refused('exclusive fixed task/action preparation required')
+                validate_task(task_data)
             offer = parse_offer(payload)  # Data validation before input opens.
             object.__setattr__(self, '_offer', offer)
             if deadline is None or not callable(cancel):
@@ -73,9 +78,10 @@ class GuestBrokerInputs:
             self._guard()
             # Last owned scope: its Images consumes pending VM cleanup before
             # any outer provider/CA descriptor can close. Add no callback above it.
+            task_options = {'task_data':task_data} if task_data is not None else {}
             guest = self._stack.enter_context(GuestSession(
                 offer.guest.runtime_profile, offer.guest.artifacts,
-                deadline=deadline, cancel=cancel, require_serial_actions=require_serial_actions))
+                deadline=deadline, cancel=cancel, require_serial_actions=require_serial_actions, **task_options))
             object.__setattr__(self, '_guest', guest)
             # Raw RBINF1 bytes include the envelope; the host's request maximum
             # meters canonical POST bytes and must be checked after staging.
@@ -98,22 +104,46 @@ class GuestBrokerInputs:
         cleanup. Failure stops its claims/control writes, retaining all read/
         slot custody. Wire normalization copies data, never admission authority.
         """
+        return cls._from_startup(payload,startup,deadline=deadline,cancel=cancel,
+                                 require_serial_actions=require_serial_actions,task=False)
+
+    @classmethod
+    def from_task_startup(cls, payload, startup, *, deadline, cancel):
+        """Borrow only this actual startup's completed original task input.
+
+        Fixed task worker selection is out of band. Payload labels and matched
+        bytes confer no original Node, source, execution or spending authority.
+        """
+        return cls._from_startup(payload,startup,deadline=deadline,cancel=cancel,
+                                 require_serial_actions=False,task=True)
+
+    @classmethod
+    def _from_startup(cls,payload,startup,*,deadline,cancel,require_serial_actions,task):
         from harness_serial_startup import SerialStartup
         from harness_serial_broker import _one_call_payload
+        from harness_guest_task_wire import _serial_payload
         if type(startup) is not SerialStartup:
             raise store.Refused('actual fixed serial startup required')
         owner = None
         try:
-            channel = startup._claim_preparation()  # Before parse/open/callback.
-            normalized = _one_call_payload(payload)
+            if task:
+                channel,data = startup._claim_task_preparation()
+                normalized = _one_call_payload(_serial_payload(payload))
+            else:
+                channel = startup._claim_preparation()  # Before parse/open/callback.
+                data = None
+                normalized = _one_call_payload(payload)
             offer = parse_offer(normalized)
+            if task and offer.guest.scope_id != startup._task_input_scope:
+                raise store.Refused('original received task scope required')
             if deadline is None or not callable(cancel):
                 raise store.Refused('original serial preparation cut/cancel required')
             _preparation_guard(deadline, cancel)
             if deadline > startup.startup_started+offer.guest.lifetime_ms/1000:
                 raise store.Refused('original serial preparation origin required')
+            task_options = {'task_data':data} if task else {}
             owner = cls(normalized, deadline=deadline, cancel=cancel,
-                        control_channel=channel, require_serial_actions=require_serial_actions)
+                        control_channel=channel, require_serial_actions=require_serial_actions, **task_options)
             object.__setattr__(owner, '_serial_startup', startup)
             owner.check_preparation()
             return owner
@@ -163,6 +193,11 @@ class GuestBrokerInputs:
             self._serial_startup.check()
             if self._control_channel is not self._serial_startup.control:
                 raise store.Refused('original serial control association required')
+            task_input = self._guest._task_input
+            if ((task_input is None) != (self._serial_startup._task_input is None)
+                    or task_input is not None and (task_input.data is not self._serial_startup._task_input
+                        or self._offer.guest.scope_id != self._serial_startup._task_input_scope)):
+                raise store.Refused('original startup task input association required')
         self.check()
         if self._reply_reader is not None: self._reply_reader.check()
         self._guard()

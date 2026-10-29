@@ -198,6 +198,25 @@ run exercises this protected backend; the child-ordering fault control simulates
 its wait. Node task selection/send/staging4.3.2 and4.2.2.2.2, final refusal/cancel4.4,
 SDK/host proof and operator CLI remain unimplemented, with no runtime promotion.
 
+## Fixed Python task-worker preparation
+
+R1025 adds the fixed task entrypoint and strict protocol4 task preparation/Ready
+families, reusing original serial execution/call/notice protocol3 ordering.
+Input receive precedes the parent reader; the startup-bound task factory then
+stages its actual TaskInput/exact task session before Ready. Mixed task/action
+selection and wire/script selectors refuse. Rust source selection/send remains
+pending; no Node/SDK/CLI task runtime or completion permit follows.
+
+A pre-commit native reproduction found that byte identity alone allowed scope A
+input with changed scope B preparation labels. Startup now stores scope/bytes
+atomically, and preparation plus later checks reject changed context before
+profile/file opens. Scope binding is local data association, not Node authority.
+The task leaf records the reproduction, regression and exact fixture limits.
+Six actual startup/preparation cases and existing generic controls pass without
+an execution grant, VM or provider. Preserve original errors alongside cleanup
+causes; shared flow consumes its control reader before closing control, while
+outer startup retains slot imports until exclusive finish.
+
 ## Operator delivery order
 
 1. PEER-COLLAB.4.3.3.2: bounded task data and exact original command binding.

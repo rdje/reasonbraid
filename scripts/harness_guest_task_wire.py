@@ -1,6 +1,9 @@
 """Bounded startup task data; actual original Node/worker gates remain separate."""
+import json
+
 from harness_fixture_worker import _read
 from harness_guest_task_input import MAX_TASK_BYTES, validate_task
+from harness_guest_worker import FIELDS as GUEST_FIELDS
 from harness_inference_broker import strict_json
 import harness_private_store as store
 from harness_runtime_profile import _preparation_guard
@@ -10,6 +13,35 @@ from harness_worker_control import IDENTIFIER, MAX_FRAME_BYTES, MAX_WAIT_SECONDS
 CHUNK_BYTES = 1500
 MAX_RECORDS = (MAX_TASK_BYTES + CHUNK_BYTES - 1) // CHUNK_BYTES
 FIELDS = frozenset({'protocol','kind','scope_id','sequence','offset','total_bytes','data_hex'})
+
+
+def _serial_payload(payload):
+    """Normalize fixed task preparation labels only, never its input or origin."""
+    try:
+        if type(payload) is not bytes or not 1 <= len(payload) <= MAX_FRAME_BYTES:
+            raise store.Refused('bounded task preparation required')
+        value = strict_json(payload)
+        if (type(value) is not dict or set(value) != GUEST_FIELDS | {'provider'}
+                or type(value['protocol']) is not int or value['protocol'] != 4
+                or value['kind'] != 'prepare_guest_task_broker'):
+            raise store.Refused('fixed task preparation family required')
+        value.update(protocol=3,kind='prepare_guest_serial_broker')
+        return json.dumps(value,separators=(',',':'),allow_nan=False).encode('ascii')
+    except (store.Refused,ValueError,TypeError,OverflowError):
+        raise store.Refused('private task preparation refused') from None
+
+
+def parse_offer(payload):
+    from harness_serial_broker import parse_offer as parse_serial
+    return parse_serial(_serial_payload(payload))
+
+
+def ready_frame(scope_id):
+    if type(scope_id) is not str or not IDENTIFIER.fullmatch(scope_id):
+        raise store.Refused('bounded task readiness scope required')
+    payload = json.dumps({'protocol':4,'kind':'guest_task_broker_ready','scope_id':scope_id},
+                         separators=(',',':')).encode('ascii')
+    return len(payload).to_bytes(4,'big')+payload
 
 
 def _chunk(payload, scope, sequence, offset, total):
@@ -75,6 +107,6 @@ def receive_task_input(startup, scope_id, *, deadline, cancel):
             original = bytes(data)
             validate_task(original)
             guard()
-            startup._complete_task_input(original)
+            startup._complete_task_input(scope_id,original)
             return original
     raise store.Refused('bounded task startup record count exceeded')

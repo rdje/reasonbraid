@@ -23,6 +23,7 @@ import harness_private_store as store
 from harness_provider_credentials import guard
 from harness_runtime_profile import _preparation_guard
 from harness_serial_broker import parse_offer, ready_frame
+import harness_guest_task_wire as task_wire
 from harness_serial_startup import SerialStartup
 from harness_serial_parent import SerialGuestParent
 from harness_worker_control import MAX_FRAME_BYTES, MAX_WAIT_SECONDS, write_channel_fd
@@ -40,21 +41,22 @@ def _require_null_stdio():
         os.set_inheritable(fd, False)
 
 
-def _offer(startup):
+def _offer(startup, *, task=False):
     cut = startup.startup_started+MAX_WAIT_SECONDS
     startup.check()
     size = int.from_bytes(_read(startup.control, 4, cut), 'big')
     if not 0 < size <= MAX_FRAME_BYTES:
         raise store.Refused('bounded serial preparation frame required')
     payload = _read(startup.control, size, cut)
-    offer = parse_offer(payload)
+    offer = task_wire.parse_offer(payload) if task else parse_offer(payload)
     guard(cut, None)
     return payload, offer
 
 
-def _announce(startup, inputs):
+def _announce(startup, inputs, *, task=False):
     cut = min(inputs._deadline, startup.startup_started+MAX_WAIT_SECONDS)
-    data = memoryview(ready_frame(inputs.offer.guest.scope_id))
+    data = memoryview(task_wire.ready_frame(inputs.offer.guest.scope_id) if task
+                      else ready_frame(inputs.offer.guest.scope_id))
     with selectors.DefaultSelector() as selector:
         selector.register(write_channel_fd(startup.control), selectors.EVENT_WRITE)
         while data:
@@ -106,7 +108,7 @@ def run_preparation(startup):
         finish_flow(watcher, startup.control, sys.exception())
 
 
-def run_execution(startup, *, require_serial_actions=False):
+def run_execution(startup, *, require_serial_actions=False, require_task_input=False):
     """Keep original root/VM/turn and all slots through joined local cleanup.
 
     Readiness arms the actual sole serial reader before publication. Only its
@@ -115,20 +117,31 @@ def run_execution(startup, *, require_serial_actions=False):
     """
     if type(startup) is not SerialStartup:
         raise store.Refused('actual fixed serial startup required')
+    if require_task_input and require_serial_actions:
+        raise store.Refused('exclusive fixed task/action execution required')
     watcher = execution = None
     try:
-        payload, offer = _offer(startup)
+        payload, offer = _offer(startup,task=True) if require_task_input else _offer(startup)
         deadline = startup.startup_started+offer.guest.lifetime_ms/1000
         _preparation_guard(deadline, None)
+        if require_task_input:
+            task_wire.receive_task_input(startup,offer.guest.scope_id,deadline=deadline,cancel=lambda:False)
         watcher = SerialGuestParent(startup, deadline=deadline)
-        with GuestBrokerInputs.from_serial_startup(payload, startup,
-                deadline=deadline, cancel=watcher.cancel.is_set,
-                require_serial_actions=require_serial_actions) as inputs:
+        if require_task_input:
+            prepared = GuestBrokerInputs.from_task_startup(payload,startup,deadline=deadline,
+                                                           cancel=watcher.cancel.is_set)
+        else:
+            prepared = GuestBrokerInputs.from_serial_startup(payload, startup,
+                deadline=deadline, cancel=watcher.cancel.is_set, require_serial_actions=require_serial_actions)
+        with prepared as inputs:
             watcher.arm_execution(inputs)
             execution = GuestBrokerExecution(inputs, watcher)
             try:
                 try:
-                    _announce(startup, inputs)
+                    if require_task_input:
+                        _announce(startup,inputs,task=True)
+                    else:
+                        _announce(startup,inputs)
                     while not watcher.execution_available.is_set():
                         if watcher.cancel.is_set():
                             return watcher.reason or 'cancelled'
@@ -150,9 +163,10 @@ def run_execution(startup, *, require_serial_actions=False):
         finish_flow(watcher, startup.control, sys.exception())
 
 
-def main(*, require_serial_actions=False):
+def main(*, require_serial_actions=False, require_task_input=False):
     if (len(sys.argv) != 1 or not sys.flags.isolated or not sys.flags.no_site
-            or not sys.flags.ignore_environment or not sys.dont_write_bytecode):
+            or not sys.flags.ignore_environment or not sys.dont_write_bytecode
+            or require_serial_actions and require_task_input):
         return 2
     startup = None
     status = 1
@@ -162,8 +176,10 @@ def main(*, require_serial_actions=False):
         _require_null_stdio()
         startup = SerialStartup.from_stdio()
         _announce_clock(startup.control)
-        result = (run_execution(startup, require_serial_actions=True) if require_serial_actions
-                  else run_execution(startup))
+        if require_task_input:
+            result = run_execution(startup,require_task_input=True)
+        else:
+            result = run_execution(startup, require_serial_actions=True) if require_serial_actions else run_execution(startup)
         status = 0 if result in ('parent_closed', 'guest_execution_observed') else 1
     except BaseException as error:
         # Pending reader custody stays on this main stack. This consumes cleanup

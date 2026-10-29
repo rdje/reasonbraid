@@ -19,7 +19,7 @@ from harness_guest_reply_pipe import GuestReplyReader, _pin as reply_pin
 import harness_private_store as store
 from harness_provider_credentials import guard
 from harness_startup_rights import _StartupRightsReader, _startup, _drain, _raise_cleanup
-from harness_worker_control import prepare_channel
+from harness_worker_control import IDENTIFIER, prepare_channel
 
 BOOTSTRAP = b'RB-SERIAL-PIPES-1\n'
 MAX_SLOTS = 8
@@ -123,7 +123,7 @@ class SerialStartup(_PrivateOwner):
     """
     __slots__ = ('_pending', '_control', '_slots', '_claimed', '_lock', '_stopped',
                  '_finished', '_errors', '_started', '_preparation_attempted', '_parent_attempted',
-                 '_task_input_attempted', '_task_input')
+                 '_task_input_attempted', '_task_input_binding')
 
     def __init__(self):
         raise TypeError('fixed serial startup factory required')
@@ -145,7 +145,7 @@ class SerialStartup(_PrivateOwner):
                             ('_stopped', False), ('_finished', False),
                             ('_errors', []), ('_started', started),
                             ('_preparation_attempted', False), ('_parent_attempted', False),
-                            ('_task_input_attempted', False), ('_task_input', None)):
+                            ('_task_input_attempted', False), ('_task_input_binding', None)):
             object.__setattr__(owner, name, value)
         channel = saved = None
         received_eof = False
@@ -299,14 +299,23 @@ class SerialStartup(_PrivateOwner):
                 raise store.Refused('task input before parent/preparation/Calls required')
             return self._control
 
-    def _complete_task_input(self, data):
+    @property
+    def _task_input(self):
+        return None if self._task_input_binding is None else self._task_input_binding[1]
+
+    @property
+    def _task_input_scope(self):
+        return None if self._task_input_binding is None else self._task_input_binding[0]
+
+    def _complete_task_input(self, scope_id, data):
         with self._lock:
             self.check()
             if (not self._task_input_attempted or self._task_input is not None
                     or self._preparation_attempted or self._parent_attempted
+                    or type(scope_id) is not str or not IDENTIFIER.fullmatch(scope_id)
                     or type(data) is not bytes or not 1 <= len(data) <= 32768):
                 raise store.Refused('original complete task startup input required')
-            object.__setattr__(self, '_task_input', data)
+            object.__setattr__(self, '_task_input_binding', (scope_id,data))
 
     def _claim_task_preparation(self):
         """Borrow only this startup's completed data to the fixed task factory."""

@@ -27380,12 +27380,46 @@ silently promoted.
                 No Node task worker/driver/SDK/CLI opt-in from this backend slice.
 
             - ID: `PEER-COLLAB.4.3.3.4.3.2`
-              Status: `pending`
+              Status: `active`
               Goal: selected fixed task worker/profile and original controller
                 startup send/staging before readiness, completing4.2.2.2.2.
               Acceptance: actual original-work/admission/cut gates, one send,
                 exact startup TaskInput/selected image, all refusal and native
                 source/VM/thread custody retained; no ordinary fixture fallback.
+              Children: .1 fixed Python task worker/input preparation contract;
+                .2 Rust selected original task source/handshake and producer gates,
+                completing actual4.2.2.2.2 before final task qualification4.4.
+
+              - ID: `PEER-COLLAB.4.3.3.4.3.2.1`
+                Status: `done` — REPAIR-1025
+                Goal: fixed task worker receives bounded original startup data
+                  before parent, stages only its actual TaskInput/selected session
+                  before strict task Ready, retaining original cuts/readers/cleanup.
+                Ownership: R1025 after clean b87fc9fe/brief0. Own strict task
+                  preparation/ready data family, startup-bound GuestBrokerInputs
+                  task factory, shared fixed serial body/task entrypoint and
+                  actual bootstrap/preparation/no-grant/cleanup controls. Outputs
+                  target/fixed_task_worker_2026-10-29 before creation.
+                Acceptance: only fixed code selects task mode, no work/wire script
+                  selector; exact startup data/context association before image/
+                  Ready, mixed/legacy/malformed/refused input no VM/provider.
+                  Original Node task source remains unselected until .2; no task
+                  runtime/SDK/CLI authority from Python labels or readiness.
+                Owned defect before commit: new task preparation checks byte
+                  identity but startup stores no validated scope with those bytes;
+                  a changed preparation scope may be accepted. Reproduce through
+                  actual imported pipes/TaskInput before classifying, then retain
+                  scope+bytes atomically and reject mismatched context before
+                  input/profile opens. Priority P1 before Rust selection .2.
+
+              - ID: `PEER-COLLAB.4.3.3.4.3.2.2`
+                Status: `pending`
+                Goal: select fixed task source only with actual TaskOrigin and
+                  send original startup records once under fresh work/admission/
+                  original cut, with strict task readiness and producer checks.
+                Acceptance: generic/task source mismatch refuses before child;
+                  every actual task producer retains fresh original work/admission,
+                  root/cause/cut/source/native cleanup; no SDK/CLI opt-in yet.
 
           - ID: `PEER-COLLAB.4.3.3.4.4`
             Status: `pending`
@@ -28357,7 +28391,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.3.4.3.2` | `pending` | Fixed task worker/profile and actual original startup send/staging, completing4.2.2.2.2. R1024 backend passes; legacy task fallback remains refused |
+| 1 | `PEER-COLLAB.4.3.3.4.3.2.2` | `pending` | Rust fixed task source/original startup send and producer gates after R1025 Python preparation. Complete4.2.2.2.2 before native task qualification; no CLI yet |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -37813,3 +37847,68 @@ silently promoted.
   task worker and original send/staging, completing4.2.2.2.2 before final task4.4.
   Derive/build book, normal commit/brief0/clean before next. No provider spend/
   submodule/other-repo write/push. Cleanup next due2026-10-30T16:57:46Z.
+
+
+## Change record — PEER-COLLAB.4.3.3.4.3.2.1
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-1025 | Prepare fixed Python task worker from original startup context
+- Behavior: Fixed task entrypoint selects shared serial body with literal task
+  mode, no selector arguments. Strict protocol4 preparation/data/Ready before
+  existing protocol3 execution/call/notice ordering. Receive complete task before
+  parent reader; startup-bound GuestBrokerInputs task factory stages exact task
+  input/image/session and arms original reader before task Ready. No supplied
+  replacement task data; mixed task/action and legacy task preparation refuse.
+  Scope/bytes retained atomically and checked together before profile/file opens
+  and later input checks. Preserve original read/preparation and cleanup causes.
+- Limits: Fixed Python preparation only; runtime/image pins simulated in the six
+  native-bootstrap preparation cases, actual files/pipes/readers/controllers used.
+  No execution grant, claimed slot, VM/provider, original Node authentication,
+  Rust selected source/handoff, SDK/CLI or completion/settlement authority.
+  Rust task control still refuses legacy sources; .2 must register fixed source/
+  readiness and transmit once under fresh original work/admission/cuts. Broader
+  final task/native/full/live/central/restart/release qualification stays pending.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — Clean b87fc9fe/brief0 before activation. Original
+  task backend exists but no fixed Python preparation path. During implementation
+  reproduced actual startup scope A input accepted with changed B preparation
+  despite exact byte identity; no VM/provider. Evidence scope-repro-1/result.json
+  under target/fixed_task_worker_2026-10-29. Own P1 before Rust source selection.
+- [x] **ROOT CAUSE** — Startup retained bytes without their validated scope, so a
+  new factory could compare only byte identity and discard original context.
+  Reading after a parent begins would race its sole reader, and legacy reuse
+  could otherwise stage the wrong fixed image/prompt for task data.
+- [x] **FIX** — Immutable atomic (scope,bytes) startup binding, strict task family
+  normalization and original scope check before input opens, exact startup loan
+  through selected TaskInput/session; shared fixed body consumes data before
+  reader and announces separate task Ready. Original generic path remains
+  protocol3; fixed new main flags accept only trusted code, not peer data.
+- [x] **ADDRESSED** — python3 -B scripts/project_env.py python3 -B
+  scripts/check_script_controls.py --run test_harness_task_broker_worker.py
+  → Ran 3 tests in 1.655s; OK; exit=0 (final checks-3). Three tests:
+  closed preparation/Ready grammar, six actual
+  bootstrap/pipe/controller cases and fixed-entry flags/args/stdio refusal.
+  Opaque304/exact32768 stage original input before task Ready; wrong image,
+  malformed input, legacy offer and changed scope give no Ready. Scope mismatch
+  refuses before any attempt/profile/file staging. All imported control/slots,
+  task FD and controller/reader joins consumed; no VM/provider/slot claim.
+- [x] **NO REGRESSION** — Final checks-3 also runs task-wire2 (11 native cases),
+  serial-broker-input2 (eight native cases), serial-worker3 (valid/extra/pending),
+  broker-input5 and serial-startup1 (16 native cases), all rc0:16 test methods in
+  six directly affected modules. First checks-1 failed test expectations: shared
+  flow already consumes joined control before returning, and preserves grouped
+  original/cleanup causes. Corrected controls without suppressing errors or
+  changing cleanup; checks-2/final checks-3 pass. Consumed full first-failure log
+  and retained target/script-controls-failures/failure-rkx_wx9v. Source guard first
+  refuses exactly4 reviewed changed/new inputs; explicit map audit296 rc0, task
+  wire now in shared import closure, qualification owners unchanged. Fixed task
+  entrypoint source selection/registration remains .2 before use by Node.
+  Evidence target/fixed_task_worker_2026-10-29/.
+- [x] **LOCKSTEP** — Book/canonical plan/INDEX show task preparation phases,
+  atomic context repair, no-grant example and exact fixture/Node limitations.
+  Task/index/MEMORY next Rust original task source/handshake/producer gates .2,
+  retaining parent4.2 open until actual handoff. Derive/build book, normal commit/
+  brief0/clean before next. No provider spend/submodule/other-repo write/push.
+  Cleanup next due2026-10-30T16:57:46Z. Full PNT continues. First commit hook
+  refuses abbreviated tool evidence; all13 affected script modules pass. Paste
+  exact captured invocation/Ran3/OK/exit=0 above, derive/build and retry normal
+  workflow without source/gate changes.

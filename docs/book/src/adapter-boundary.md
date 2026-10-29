@@ -1588,6 +1588,45 @@ worker selection, original startup send and protected staging remain the next
 slice; final task refusal/cancellation qualification and trusted completion proof
 remain separate.
 
+### Fixed Python task-worker preparation
+
+`harness_task_broker_worker.py` selects the shared fixed worker body with its
+literal task mode. It accepts no selector arguments and requires the existing
+isolated interpreter, anonymous startup channel and null output roles. Task and
+action modes cannot be combined. Ordinary serial/action entrypoints keep their
+current preparation family.
+
+| Startup phase | Protocol | Kind |
+| --- | --- | --- |
+| Fixed task preparation labels/policy | 4 | `prepare_guest_task_broker` |
+| Ordered task data | 4 | `guest_task_input` |
+| Prepared task readiness | 4 | `guest_task_broker_ready` |
+
+The worker receives and validates complete input before starting its parent
+reader. `GuestBrokerInputs.from_task_startup` then borrows the completed bytes
+from that same startup owner, prepares the exact task image/file/session and
+arms the original execution reader before publishing task Ready. Callers cannot
+supply replacement task bytes to this factory. Later execution/call/notice
+ordering uses the existing serial protocol3 machinery; readiness is no grant.
+
+The validated scope and bytes are stored together in one immutable startup
+binding. Both preparation and later input checks require that original context.
+For example, receiving data for scope A then preparing labels for scope B refuses
+before profile/task-file creation, even if the bytes are identical. This repairs
+a gap found while implementing the new factory; byte identity alone lost the
+validated scope. The binding still authenticates no original Node by itself.
+
+Six actual bootstrap/pipe/preparation scenarios pass with small runtime/image
+fixtures: opaque304 and exact32768 bytes reach task Ready; wrong image, malformed
+input, legacy offer and changed scope produce no task Ready. No execution grant
+is sent, no slot is claimed and no VM/provider starts. Actual control reader and
+controller joins, task input and imported descriptors are consumed. The existing
+startup/input/worker controls also pass, including preserved cleanup causes.
+
+Rust task source selection and original startup send are the next slice. The
+current Node task control continues refusing legacy worker preparation; there
+is no Task SDK/CLI opt-in or completed Rust-to-worker handoff yet.
+
 ### Actual CLI startup inside the outer boundary
 
 An offline experiment now wraps the installed Codex CLI itself with the public

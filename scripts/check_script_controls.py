@@ -7,7 +7,7 @@ sixty commits went by before a checkpoint ran the suite (`SIGNOFF-REPAIR.11.84`)
 That commit staged the checker, and `test_task_acceptance.py` names it.
 
 - **Which modules a commit asks** is derived from the modules, never kept by
-  hand: a module's subjects are the `name.sh` and `name.py` tokens in its source,
+  hand: a module's subjects are the `name.sh`, `name.py` and native `name.c` tokens in its source,
   and the scripts it imports (`import run_pg_tests` where `scripts/run_pg_tests.py`
   exists). A commit asks every module one of whose subjects it stages under
   `scripts/`, and every module it stages itself.
@@ -42,7 +42,7 @@ import control_receipts
 
 ROOT = Path(__file__).resolve().parents[1]
 TESTS = "scripts/tests"
-FILE_TOKEN = re.compile(r"\b([A-Za-z0-9_-]+\.(?:sh|py))\b")
+FILE_TOKEN = re.compile(r"\b([A-Za-z0-9_-]+\.(?:sh|py|c))\b")
 IMPORT = re.compile(r"^\s*(?:import|from)\s+([A-Za-z_][A-Za-z0-9_]*)", re.MULTILINE)
 TIMEOUT_S = 600
 
@@ -75,7 +75,7 @@ def index_modules() -> dict[str, str]:
 
 def script_names() -> set[str]:
     return {Path(p).name for p in git("ls-files", "scripts").split()
-            if p.endswith((".py", ".sh"))}
+            if p.endswith((".py", ".sh", ".c"))}
 
 
 def retain_failure(module: str, command: list[str], output: bytes,
@@ -193,12 +193,13 @@ def check(*, fresh: bool = False) -> int:
 
 def self_test() -> int:
     failures = []
-    names = {"check_x.sh", "run_y.py", "helper.py"}
+    names = {"check_x.sh", "run_y.py", "helper.py", "native_probe.c"}
     modules = {
         "test_x.py": 'CHECKER = ROOT / "scripts/check_x.sh"\n',
         "test_y.py": "import json\nimport run_y as runner\n",
         "test_z.py": 'for name in ("helper.py",):\n    pass\n',
         "test_none.py": "import os\nimport json\n",
+        "test_native.py": 'Subjects: native_probe.c.\n',
     }
 
     def expect(case: str, staged: list[str], want: list[str]) -> None:
@@ -210,6 +211,8 @@ def self_test() -> int:
     expect("a module importing a staged script", ["scripts/run_y.py"], ["test_y.py"])
     expect("a module naming a staged script by its bare file name", ["scripts/helper.py"],
            ["test_z.py"])
+    expect("a staged native C input asks its control", ["scripts/tests/native_probe.c"],
+           ["test_native.py"])
     expect("a staged module asks itself", [f"{TESTS}/test_none.py"], ["test_none.py"])
     expect("a docs-only commit asks nothing", ["docs/book/src/cli.md"], [])
     expect("an unrelated script asks nothing", ["scripts/other.sh"], [])
@@ -220,8 +223,8 @@ def self_test() -> int:
         for failure in failures:
             print(f"SELF-TEST FAILED: {failure}", file=sys.stderr)
         return 1
-    print("self-test: 8 cases pass (a path, an import, a bare file name, the module itself, "
-          "docs only, an unrelated script, a same-named file elsewhere, a stdlib import)")
+    print("self-test: 9 cases pass (a path, an import, a bare file name, the module itself, "
+          "docs only, an unrelated script, a same-named file elsewhere, a native C input, a stdlib import)")
     return 0
 
 

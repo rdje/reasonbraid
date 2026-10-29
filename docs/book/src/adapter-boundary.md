@@ -6743,6 +6743,38 @@ fault and real native transport failure. It supplies no native lost-wait or
 graceful broker cleanup qualification. Lost-wait6.3.4.3, remaining cap/cut/input
 and formatter/full/API/remote/operator gates retain their separate owners.
 
+### A separate instrument for uncertain waits
+
+Transport EPIPE and pending group cleanup do not prove wait-loss custody. R0973
+first qualifies a test-only Darwin arm64 instrument: a private fixture arms one
+exact original parent/child pair, and a blocking wait for that child gets labeled
+EIO before entering the native wait. Unarmed, wrong-parent, wrong-PID and
+nonblocking waits remain native. An existing private ledger counts selected
+entries without copying process output or credentials. No product build links
+this library or accepts a fault selector.
+
+The real fork/pipe probe keeps its own child live, observes two labeled failures
+with status unchanged, then disarms its known instrument, releases the child and
+reaps it once. Other actual child waits remain normal. The same probe rejects a
+fixed broken shim with rc1; a never-failing probe would supply no qualification.
+The script control mapper includes native `.c` subjects and its inventory, so a
+C-only edit selects this bank; its own positive mapping case covers that input.
+Build outputs and logs stay under repository-local target directories. Installed
+clang/SDK are read-only OS toolchain dependencies. [Apple's public interposition
+interface](https://raw.githubusercontent.com/apple-oss-distributions/dyld/main/include/mach-o/dyld-interposing.h)
+and [waitpid contract](https://developer.apple.com/library/archive/documentation/System/Conceptual/ManPages_iPhoneOS/man2/waitpid.2.html)
+are references; the actual local probe supplies the current platform evidence.
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py \
+  --run test_native_wait_fault.py
+```
+
+This qualifies the instrument only. Original serial owner6.3.4.3.2 remains next;
+no Node/VM wait-loss result follows yet. Injected boundary EIO is not a kernel-
+origin EIO/ECHILD claim. The standalone probe knows its selected calls never
+entered the kernel; it is not a production controller retrying a lost wait.
+
 ### Source-bound producer preparation data
 
 The fixed producer has a separate bounded `prepare_source_fixture` data

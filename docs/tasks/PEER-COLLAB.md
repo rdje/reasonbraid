@@ -21560,11 +21560,56 @@ silently promoted.
                                           No signals/guessed PID, no observer
                                           receipt as source/work authority.
                                       - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.4.3`
-                                        Status: `pending`
+                                        Status: `active`
                                         Goal: qualify uncertain native wait with
                                           actual retained child and no guessed
                                           PID, stolen wait or lost-wait retry;
                                           recover safe public test seam first.
+                                        Split after clean6540a1c4: qualify
+                                          fixed test-only wait boundary shim1,
+                                          then actual original serial owner2.
+                                          A labeled EIO boundary fault is not
+                                          claimed as kernel-origin EIO/ECHILD.
+                                        - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.4.3.1`
+                                          Status: `done`
+                                          Goal: fixed native test waitpid shim
+                                            targets only exact owned PID/parent
+                                            armed by private fixture data;
+                                            inject EIO without consuming wait,
+                                            count calls, leave others native.
+                                            Qualify bounded native probe before
+                                            using on original Node owner.
+                                          Activation: R0973; inspect actual test
+                                            binary symbols (waitpid imported),
+                                            actual owner.finish/wait_lost guard,
+                                            installed clang/public Apple dyld
+                                            interposition/waitpid contract.
+                                            All outputs/cache/temp repository-
+                                            local. Installed SDK/compiler are
+                                            necessary read-only OS toolchain
+                                            inputs, no external repository write.
+                                          Durability defect owned before commit:
+                                            existing SCRIPT-CONTROLS name parser/
+                                            inventory omit C source. A C-only
+                                            future edit would bypass the native
+                                            bank. Extend this instrument slice
+                                            to recognize .c and self-test its
+                                            staged mapping; same affected bank
+                                            must be selected without Python edit.
+
+                                            No live FD census/PID guessing or
+                                            original-controller wait retry.
+                                        - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.4.3.2`
+                                          Status: `pending`
+                                          Goal: actual serial owner retains
+                                            original child/root/data/error after
+                                            labeled native wait boundary EIO;
+                                            repeated finish never invokes wait,
+                                            no next source/refund/observation.
+                                            Keep lost-wait owner through isolated
+                                            process end; external parent verifies
+                                            actual child gone without stealing
+                                            or retrying its original wait.
                                     - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5`
                                       Status: `pending`
                                       Goal: complete scoped serial cap/cut/
@@ -26799,7 +26844,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.4.3` | `pending` | Recover safe lost-wait custody seam with actual owners and no stolen/repeated wait; cap/cut/input5/formatter6.1 later |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.4.3.2` | `pending` | Apply qualified labeled wait boundary shim to actual original serial owner; no stolen/repeated wait, cap/cut/input5/formatter6.1 later |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -33208,3 +33253,70 @@ silently promoted.
   fault and limits; frontier/index/MEMORY align. Derive/build book, normal hooks/
   commit, clear brief/clean before next. No SDK/default/tool/submodule/other-repo
   changes or push. Cleanup due2026-10-29T16:53:22Z; operator opt-in remains later.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.4.3.1
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-0973 | Qualify fixed native wait boundary instrument
+- Behavior: A test-only Darwin arm64 interpose library injects EIO before native
+  waitpid only for a blocking positive PID selected by a private fixture's exact
+  parent/child pair. Each selected call appends bounded constant observation to
+  an existing private ledger; unrelated waits stay native. A real fork/pipe probe
+  qualifies unarmed/wrong-parent/wrong-PID/nonblocking passthrough and two injected
+  errors with untouched status, then releases its known live child and reaps once.
+  A fixed broken shim returning0 instead of-1 makes that same probe fail rc1.
+  SCRIPT-CONTROLS now recognizes native .c inputs so later C-only changes select
+  the bank; its self-test covers this previously omitted source family.
+- Limits: Instrument only, Darwin arm64/installed clang. No original Node/VM/source
+  or lost-wait owner qualification yet; native owner6.3.4.3.2 is next. Injected
+  boundary EIO is explicitly not kernel-origin EIO/ECHILD. The standalone probe
+  knows its injected calls never entered the kernel; it is not a lost-wait
+  controller retry. No product selector, arbitrary library/source or authority.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — After clean6540a1c4 own/split R0973 before code.
+  Read actual original stop_and_wait/wait_lost/retained process error interfaces,
+  existing labeled raw wait-loss scope and fixed VM-crash/native transport seam.
+  Before commit, actual mapper returns[] for staged native_wait_fault.c despite
+  test subject naming it: C-only control selection gap reproduced and owned here.
+  xcrun nm -u on actual worker_delivery binary reports _waitpid. Public Apple
+  dyld interpose ABI and waitpid manual checked. Installed clang/SDK are strictly
+  necessary read-only OS toolchain inputs; project outputs/temp/cache stay local.
+- [x] **ROOT CAUSE** — An EPIPE or pre-signal cleanup fault proves no wait-loss
+  behavior. A safe fault must not reap/steal the original child or guess/retry
+  uncertain PID data. Interpose one exact trusted test pair before native wait,
+  retain its child, and count entries so later original owner can demonstrate
+  no repeated wait. Existing owner APIs need no new production fault selector.
+  Mapper FILE_TOKEN/script_names supported only py/sh; native C was omitted from
+  future input-trigger durability. Add C to both and a selected-control case.
+- [x] **FIX** — Fixed C shim validates private relative regular arm/count files,
+  exact parent/current PID/positive child and options0; other waits call native.
+  Observer ledger failures cannot consume selected wait; return labeled EIO.
+  Fixed build helper derives fresh repository-local dylib/probe paths at runtime,
+  compiler -std=c11/-Wall/-Wextra/-Werror, no external writes/dependencies added.
+  Native probe owns actual forked children and pipe, no process census/signals.
+  Add deterministic broken compile variant to falsify the probe; normal product
+  builds link no shim. Future original owner must keep lost-wait custody held.
+- [x] **ADDRESSED** — python3 -B scripts/project_env.py python3 -B
+  scripts/check_script_controls.py --run test_native_wait_fault.py rc0/check-2,
+  Ran2tests/0.233s/OK. Actual positive native probe rc0 and ledger exactly two EIO
+  lines; status sentinel unchanged across injected calls, actual pipe-held child
+  remains unconsumed until released then native wait observes exit31. Other real
+  child exits11/13/17 and nonblocking zero pass. Fresh compile receipts/logs under
+  target/native-wait-fault/f7028cbcf5ac478d97bb1cb69c843411/.
+- [x] **NO REGRESSION** — Same selected check-2 runs fixed broken shim; actual
+  identical probe fails rc1 with native wait instrument control failed, observed
+  by the control. Negative receipts/logs target/native-wait-fault/3c16ca677dc648de844c774acebee6f3/.
+  Earlier check-1 native positive rc0. Final hook reruns affected bank after small
+  helper cleanup. Final check-3 actual native bank2tests/0.246s passes; fixed
+  broken shim again rc1. Mapper --self-test rc0/9cases includes C-only mapping;
+  test_script_controls_failure.py rc0/7tests, test_control_receipts.py rc0/check-4
+  validate directly affected mapper consumers. No Rust/product behavior changed,
+  no format-only behavior claim. Full unit/native command output/rc retained in
+  target/native_serial_wait_instrument_2026-10-29/. No Node/VM qualification inferred.
+- [x] **LOCKSTEP** — Close instrument3.1 only; actual original serial owner3.2
+  remains next before cap/cut/input5/formatter6.1/full gates. Book explains labeled
+  boundary versus kernel wait error and links public reference; task frontier/
+  index/MEMORY align. Underlying LIVE_STATUS qualification unchanged by an
+  instrument alone. Book also documents C-only control triggering. Derive/build
+  book, normal commit/hooks, empty/untracked brief and clean tree before next. No SDK/default/submodule/other-repo change or push.
+  Cleanup due2026-10-29T16:53:22Z; no original lost-wait retry introduced.

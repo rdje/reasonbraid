@@ -1476,8 +1476,8 @@ on disk. Refused context entry closes the unused descriptor. The owner cannot be
 copied, serialized, reinitialized or mutated through its interface.
 
 This is data/file custody. It supplies no original Node-task binding or execution
-permission. That handoff remains the next slice, before protected worker/runtime
-integration. Nine real private-file controls and four diagnostic controls pass;
+permission; the actual Node handoff is described below. Nine real private-file
+controls and four diagnostic controls pass;
 one native opaque-input run through this owner preserves the original304 bytes
 with actual VM/thread/FD cleanup. The fixed image bytes are unchanged.
 
@@ -1525,10 +1525,10 @@ are unchanged. Producing these immutable records writes no channel and claims
 no once-only send, fresh grant or received-input proof. Even stale original data
 can be inspected, so actual transmission still needs its original producer gate.
 
-This slice does not connect a task worker. Existing worker preparation explicitly
-refuses task-bearing control and returns its original custody and sources; an
-ordinary fixture worker cannot silently run its startup prompt for task work.
-Fixed startup receive/send ordering and task program selection remain required.
+Task-bearing control accepts only its fixed task source and configuration.
+Legacy source preparation refuses and returns the original custody and sources;
+an ordinary fixture worker cannot silently run its startup prompt for task work.
+The fixed handoff below preserves this distinction through actual startup.
 
 ### Once-claimed task startup input
 
@@ -1542,7 +1542,7 @@ The receiver requires exact fields, original scope, sequence, byte offset,
 consistent total extent and lower-hex chunks. Records stay within4096 bytes;
 chunks contain at most1500 raw bytes and at most22 records assemble32768 bytes.
 It validates the completed task JSON without changing bytes or creating a file.
-Only the completed immutable bytes become associated with that startup owner.
+Only the completed immutable scope/bytes pair becomes associated with that startup owner.
 Ordinary preparation refuses task-bearing startup; a separate private task
 preparation claim borrows its original control/data association once.
 
@@ -1559,9 +1559,8 @@ including opaque/full-size input, partial EOF, changed total, oversized frame,
 expiry/cancellation, cancellation between reads, original read-error identity,
 late input and legacy preparation refusal. Original startup/worker controls pass.
 These are data-receipt and local-custody controls without a Node, task file, VM
-or provider. The task program/session must support protected input before actual
-fixed controller send and worker staging can be wired; no task readiness or
-execution qualification follows from this receiver.
+or provider. The fixed Node send and worker staging below supply the separate
+actual handoff; no execution qualification follows from this receiver alone.
 
 ### Protected task image and session binding
 
@@ -1595,11 +1594,9 @@ and existing session/VM controls pass. One actual opaque-input VM run through
 this backend preserves304 bytes and consumes its original VM/thread/FD cleanup.
 The pending-child ordering control uses a simulated child wait.
 
-This backend is not the selected Node task worker or an SDK/CLI opt-in. The
-original task control still refuses legacy worker preparation. Actual fixed
-worker selection, original startup send and protected staging remain the next
-slice; final task refusal/cancellation qualification and trusted completion proof
-remain separate.
+The fixed Node task handoff below selects this backend while continuing to refuse
+legacy worker preparation. SDK/CLI opt-in, final task refusal/cancellation
+qualification and trusted completion proof remain separate.
 
 ### Fixed Python task-worker preparation
 
@@ -1636,9 +1633,41 @@ is sent, no slot is claimed and no VM/provider starts. Actual control reader and
 controller joins, task input and imported descriptors are consumed. The existing
 startup/input/worker controls also pass, including preserved cleanup causes.
 
-Rust task source selection and original startup send are the next slice. The
-current Node task control continues refusing legacy worker preparation; there
-is no Task SDK/CLI opt-in or completed Rust-to-worker handoff yet.
+### Original Node task startup handoff
+
+`HostGuestConfig::prepare_task_broker_sources()` holds only the fixed
+`harness_task_broker_worker.py` entrypoint and marks its configuration as task
+input. This remains read-only source/configuration preparation. Attaching it
+requires the actual original task control. A generic root with a task source,
+a task root with a legacy source, or copied task configuration paired with a
+legacy script refuses before child creation and returns the original owners.
+
+```rust
+let sources = config.prepare_task_broker_sources()?;
+let prepared = active_task.prepare_guest_control()?.prepare_guest_worker(sources)?;
+let worker = prepared.launch_serial_broker(policy, certificate, startup_cut).await?;
+let ready = worker.receive_ready()?;
+```
+
+The original launcher selects the fixed task script through the existing serial
+route. After its actual child's clock preface, it sends task preparation and
+the original bounded input records once. Each task send rechecks original
+command/admission, held sources and the original contained cut. Partial sends
+retain the actual root, channel pool and child for cleanup; no public retry or
+replacement-input API is added. Strict protocol4 task readiness cannot be
+replaced by ordinary serial readiness. Execution/call/notice remain protocol3.
+
+Focused actual Node/native preparation delivers212 original task bytes to its
+protected file before Ready4. Editing original work after readiness refuses the
+once-only execution grant; its actual child is joined, no VM/provider or call
+hold starts, and the original parent charge remains. This control uses the
+retained exact task image and installed runtime with no credential available.
+
+Readiness grants no VM or provider execution. The existing once-only execution
+grant and each actual call reserve/Dispatch retain their fresh original task
+checks. This private handoff adds no task SDK/CLI selection, trusted completion
+proof, terminal report or settlement. Final task native/refusal/cancel controls
+remain separately owned before those later integration steps.
 
 ### Actual CLI startup inside the outer boundary
 

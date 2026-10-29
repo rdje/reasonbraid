@@ -77,6 +77,9 @@ impl GuestLaunch {
             Self::Preparation => GUEST_SCRIPT,
             Self::Broker { .. } => GUEST_BROKER_SCRIPT,
             Self::SourceBroker { .. } => GUEST_SOURCE_BROKER_SCRIPT,
+            Self::SerialBroker { .. } if config.requires_task_input() => {
+                super::super::control::GUEST_TASK_BROKER_SCRIPT
+            }
             Self::SerialBroker { .. } if config.requires_serial_actions() => {
                 super::super::control::GUEST_ACTIONS_BROKER_SCRIPT
             }
@@ -567,8 +570,27 @@ impl HostGuestWorker {
                 .prepared()
                 .serial_broker_frame_with_lifetime(policy, certificate, millis)?,
         };
+        let task = self.prepared().config().requires_task_input();
+        if task {
+            self.prepared().check_startup_admission().await?;
+            self.check_deadline()?;
+            self.check_work()?;
+        }
         let stream = self.controller.as_mut().ok_or_else(refused)?;
-        write_until(stream, &frame, self.clock.readiness_deadline())
+        write_until(stream, &frame, self.clock.readiness_deadline())?;
+        if task {
+            // The actual once-started owner retains all input and child custody
+            // on partial sends. No public data constructor can retry this phase.
+            let frames = self.prepared().control.task_input_frames()?;
+            for frame in frames {
+                self.prepared().check_startup_admission().await?;
+                self.check_deadline()?;
+                self.check_work()?;
+                let stream = self.controller.as_mut().ok_or_else(refused)?;
+                write_until(stream, &frame, self.clock.readiness_deadline())?;
+            }
+        }
+        Ok(())
     }
 
     /// Receive readiness once on the exact fixed child channel and original cut.

@@ -18,6 +18,8 @@ pub(in crate::node::host_admission) const GUEST_SERIAL_BROKER_SCRIPT: &str =
     "harness_serial_broker_worker.py";
 pub(in crate::node::host_admission) const GUEST_ACTIONS_BROKER_SCRIPT: &str =
     "harness_actions_broker_worker.py";
+pub(in crate::node::host_admission) const GUEST_TASK_BROKER_SCRIPT: &str =
+    "harness_task_broker_worker.py";
 const DIRECTORY: OFlags = OFlags::RDONLY
     .union(OFlags::DIRECTORY)
     .union(OFlags::NOFOLLOW)
@@ -56,6 +58,7 @@ enum FixedScript {
     GuestSourceBroker,
     GuestSerialBroker,
     GuestActionsBroker,
+    GuestTaskBroker,
     RawRead,
 }
 impl FixedScript {
@@ -68,6 +71,7 @@ impl FixedScript {
             Self::GuestSourceBroker => GUEST_SOURCE_BROKER_SCRIPT,
             Self::GuestSerialBroker => GUEST_SERIAL_BROKER_SCRIPT,
             Self::GuestActionsBroker => GUEST_ACTIONS_BROKER_SCRIPT,
+            Self::GuestTaskBroker => GUEST_TASK_BROKER_SCRIPT,
             Self::RawRead => "harness_raw_read_helper.py",
         }
     }
@@ -138,6 +142,10 @@ impl WorkerSource {
         } else {
             FixedScript::GuestSerialBroker
         })
+    }
+
+    pub(in crate::node::host_admission) fn guest_task_broker() -> io::Result<Self> {
+        Self::open(FixedScript::GuestTaskBroker)
     }
 
     pub(in crate::node::host_admission) fn script(&self) -> &'static str {

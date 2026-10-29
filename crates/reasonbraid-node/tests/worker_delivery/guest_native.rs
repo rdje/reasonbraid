@@ -61,6 +61,8 @@ mod serial_transport;
 mod serial_unknown;
 #[path = "guest_native/serial_wait.rs"]
 mod serial_wait;
+#[path = "guest_native/task.rs"]
+mod task;
 
 fn relative(root: &Path, path: &Path) -> String {
     path.strip_prefix(root)

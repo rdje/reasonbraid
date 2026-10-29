@@ -117,7 +117,12 @@ impl GuestTurnControl {
         sources: GuestWorkerSources,
     ) -> Result<PreparedHostGuest, GuestWorkerPrepareError> {
         let result = (|| {
-            if self.task_origin.is_some() {
+            let task = self.task_origin.is_some();
+            let task_source = sources.script() == super::super::control::GUEST_TASK_BROKER_SCRIPT;
+            if task != sources.config().requires_task_input()
+                || task != task_source
+                || (task && sources.config().requires_serial_actions())
+            {
                 return Err(io::Error::new(
                     io::ErrorKind::PermissionDenied,
                     "original task requires its fixed task worker integration",

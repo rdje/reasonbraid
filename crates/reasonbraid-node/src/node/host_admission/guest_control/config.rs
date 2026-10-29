@@ -58,6 +58,7 @@ pub struct HostGuestConfig {
     host_control_port: u16,
     lifetime_ms: u64,
     serial_actions: bool,
+    serial_task: bool,
 }
 impl std::fmt::Debug for HostGuestConfig {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -91,10 +92,24 @@ impl HostGuestConfig {
             host_control_port,
             lifetime_ms,
             serial_actions: false,
+            serial_task: false,
         })
     }
     pub(crate) fn requires_serial_actions(&self) -> bool {
         self.serial_actions
+    }
+    pub(crate) fn requires_task_input(&self) -> bool {
+        self.serial_task
+    }
+    pub(super) fn select_task_input(&mut self) -> io::Result<()> {
+        if self.serial_actions {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidInput,
+                "exclusive fixed task configuration required",
+            ));
+        }
+        self.serial_task = true;
+        Ok(())
     }
     pub fn runtime_profile(&self) -> &str {
         &self.runtime_profile

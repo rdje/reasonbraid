@@ -24,6 +24,8 @@ pub(super) enum ReadyKind {
     Broker,
     #[serde(rename = "guest_serial_broker_ready")]
     SerialBroker,
+    #[serde(rename = "guest_task_broker_ready")]
+    TaskBroker,
 }
 impl std::fmt::Debug for GuestControlReady {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -44,6 +46,7 @@ impl GuestControlReady {
             ReadyKind::Guest => 1,
             ReadyKind::Broker => 2,
             ReadyKind::SerialBroker => 3,
+            ReadyKind::TaskBroker => 4,
         };
         if ready.protocol != protocol || ready.kind != kind || ready.scope_id != expected_scope {
             return Err(refused());
@@ -103,10 +106,16 @@ impl PreparedHostGuest {
         self.parse_selected_readiness(payload, ReadyKind::Broker)
     }
 
-    /// Decode strict protocol3 serial readiness matching this original scope.
+    /// Decode strict serial readiness matching this original scope: protocol4
+    /// for the selected task source, protocol3 for other serial sources.
     /// Parsing labels is not actual receipt, execution or cleanup authority.
     pub fn parse_serial_broker_readiness(&self, payload: &[u8]) -> io::Result<GuestControlReady> {
-        self.parse_selected_readiness(payload, ReadyKind::SerialBroker)
+        let kind = if self.config().requires_task_input() {
+            ReadyKind::TaskBroker
+        } else {
+            ReadyKind::SerialBroker
+        };
+        self.parse_selected_readiness(payload, kind)
     }
 
     fn parse_selected_readiness(

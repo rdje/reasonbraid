@@ -33,6 +33,18 @@ impl GuestWorkerSources {
     }
 }
 impl HostGuestConfig {
+    /// Hold only the fixed task-input serial entrypoint. This selects data and
+    /// source preparation; only an actual original task can attach it later.
+    /// No child, task input send, VM, provider or spending authority is created.
+    pub fn prepare_task_broker_sources(mut self) -> io::Result<GuestWorkerSources> {
+        self.select_task_input()?;
+        let source = WorkerSource::guest_task_broker()?;
+        Ok(GuestWorkerSources {
+            config: self,
+            source,
+        })
+    }
+
     /// Consume configuration into read-only fixed entrypoint preparation.
     /// Opens only protected repository/source objects, never the profile or
     /// artifacts, and accepts no alternative script or descriptor.

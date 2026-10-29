@@ -1,4 +1,4 @@
-//! Strict protocol3 preparation/notice data; execution generation stays separate.
+//! Serial preparation (task4/ordinary3) and protocol3 lifecycle data.
 use super::GuestCallNoticeKind;
 use super::{HostGuestCallPolicy, HostGuestConfig};
 use crate::node::host_admission::control::{relative_path, HOST_CONTROL_FRAME_BYTES};
@@ -83,7 +83,9 @@ pub(super) fn preparation_frame(
     let maximum = policy.maximum();
     let dimensions = maximum.dimensions();
     let payload = serde_json::to_vec(&serde_json::json!({
-        "protocol":3, "kind":"prepare_guest_serial_broker", "scope_id":scope,
+        "protocol":if config.requires_task_input() { 4 } else { 3 },
+        "kind":if config.requires_task_input() { "prepare_guest_task_broker" } else { "prepare_guest_serial_broker" },
+        "scope_id":scope,
         "runtime_profile":config.runtime_profile(), "artifacts":config.artifacts(),
         "port":config.host_control_port(), "lifetime_ms":remaining_ms,
         "provider":{

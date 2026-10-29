@@ -1,4 +1,4 @@
-//! Original task/control custody and bounded startup data, no worker selection.
+//! Original task/control custody and bounded startup data, no execution grant.
 use std::io;
 
 use super::{guest_pair, GuestTurnControl};
@@ -31,7 +31,7 @@ impl std::error::Error for GuestTaskControlCreateError {
 impl ActiveGuestTask {
     /// Move the actual active task/root into an anonymous control pair. Opens
     /// no task file/runtime profile and starts no worker, VM or provider.
-    /// Legacy worker preparation refuses this owner until task wiring exists.
+    /// Worker preparation requires this owner's distinct fixed task source.
     pub fn prepare_guest_control(self) -> Result<GuestTurnControl, GuestTaskControlCreateError> {
         match guest_pair() {
             Ok((controller, worker)) => {
@@ -67,7 +67,7 @@ impl GuestTurnControl {
             .await
     }
 
-    /// Data only for a future fixed task startup phase. Every ordered record
+    /// Data only for the fixed task startup phase. Every ordered record
     /// stays within the existing control ceiling; this writes no channel and
     /// claims no delivery, task-worker selection, fresh grant or once-only send.
     pub fn task_input_frames(&self) -> io::Result<Vec<Vec<u8>>> {

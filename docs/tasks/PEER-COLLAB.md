@@ -27347,9 +27347,30 @@ silently promoted.
                     once and worker stages protected TaskInput before readiness.
                   Dependency: task program/session selection4.3; retain actual
                     original task/root/source/cut through send/read/refusal/joins.
+                  Implementation: R1027 .4.3.2.2.2 below supplies actual sender
+                    and native handoff. Own completion record/closure follows in
+                    the next separate leaf commit after clean R1027, preserving
+                    unique change-unit and commit-per-leaf requirements. Final
+                    native4.4 remains separate; no SDK/CLI/settlement promotion.
+                  Acceptance citations for this jointly completed handoff:
+                  - [x] **ROOT CAUSE** — Original process.rs source inspection
+                    exit=0 showed startup write_until of preparation only;
+                    original task records had no actual Node sender. Source
+                    implementation record .4.3.2.2.2 below owns R1027 repair.
+                  - [x] **ADDRESSED** — cargo test --test worker_delivery
+                    guest_native::task::bound_native_task_original_input_ready_and_edited_grant_refusal
+                    -- --exact --ignored --nocapture: test result: ok. 1 passed;
+                    0 failed; exit=0. Actual212 original bytes staged before
+                    Ready4, then edited-work grant refusal and exact child join;
+                    native-1 under target/original_task_handshake_2026-10-29.
+                  - [x] **NO REGRESSION** — cargo test --test worker_delivery
+                    task_control:: -- --nocapture: test result: ok. 2 passed;
+                    0 failed; exit=0 in regression-1, original task/legacy routing
+                    and canceled borrowed inspection preserved. Complete checked
+                    source behavior/limits are in .4.3.2.2.2 below.
 
           - ID: `PEER-COLLAB.4.3.3.4.3`
-            Status: `active`
+            Status: `done` — REPAIR-1027
             Goal: distinct fixed task program/image and constrained runtime
               arguments consume protected task data through measured interface.
             Acceptance: constant code/arguments, data-only input and same selected
@@ -27380,7 +27401,7 @@ silently promoted.
                 No Node task worker/driver/SDK/CLI opt-in from this backend slice.
 
             - ID: `PEER-COLLAB.4.3.3.4.3.2`
-              Status: `active`
+              Status: `done` — REPAIR-1027
               Goal: selected fixed task worker/profile and original controller
                 startup send/staging before readiness, completing4.2.2.2.2.
               Acceptance: actual original-work/admission/cut gates, one send,
@@ -27413,7 +27434,7 @@ silently promoted.
                   input/profile opens. Priority P1 before Rust selection .2.
 
               - ID: `PEER-COLLAB.4.3.3.4.3.2.2`
-                Status: `active`
+                Status: `done` — REPAIR-1027
                 Goal: select fixed task source only with actual TaskOrigin and
                   send original startup records once under fresh work/admission/
                   original cut, with strict task readiness and producer checks.
@@ -27442,10 +27463,19 @@ silently promoted.
                     No task source/worker selection in this foundation slice.
 
                 - ID: `PEER-COLLAB.4.3.3.4.3.2.2.2`
-                  Status: `pending`
+                  Status: `done` — REPAIR-1027
                   Goal: fixed Rust task source/config matched to actual TaskOrigin,
                     original once-only startup send after causal preface and strict
                     Ready4, with fresh original producer gates from .1.
+                  Ownership: R1027 after clean3839e498/brief0. Own fixed task
+                    entrypoint/config/source-origin matching, protocol4 preparation/
+                    Ready and actual once-only bounded input send after original
+                    preface under fresh work/admission and unchanged original cut.
+                    Own directly affected Rust codec/Node and actual native no-grant
+                    preparation/refusal controls, source-root/premise registration
+                    and live/book/canonical updates before edits. Evidence
+                    target/original_task_handshake_2026-10-29. Existing serial
+                    execution/call/notice3 and all native cleanup retained.
                   Acceptance: source/profile mismatch before child, original task
                     bytes across actual handoff and all root/source/native cleanup;
                     complete4.2.2.2.2 before task native qualification4.4.
@@ -28420,7 +28450,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.3.4.3.2.2.2` | `pending` | Fixed Rust task source/actual startup send/Ready4 using R1026 original-root atomic producer gates; complete original handoff before native4.4 |
+| 1 | `PEER-COLLAB.4.3.3.4.2.2.2.2` | `pending` | Close paired original delivery record from R1027 actual native handoff in its own unique unit/commit; then final task4.4 |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -37994,3 +38024,67 @@ silently promoted.
   book and normal commit/brief0/clean before activation. No provider spend,
   submodule/other-repo write or push; full PNT continues. Cleanup next
   due2026-10-30T16:57:46Z.
+
+## Change record — PEER-COLLAB.4.3.3.4.3.2.2.2
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-1027 | Send original task through its fixed startup handoff
+- Behavior: Fixed task entrypoint/configuration attaches only to actual original
+  task control. Generic/task source mismatch and copied task configuration with
+  legacy script refuse before child. Existing original serial route selects
+  the literal task entrypoint, consumes its causal clock preface and sends
+  protocol4 preparation plus original bounded input records once, with fresh
+  original command/admission/source/cut checks before each task send. Strict
+  Ready4 remains distinct; later execution/call/notice stay protocol3. Original
+  builder/child/root/channel pool retained on partial send or refusal.
+- Limits: Focused implementation plus actual native no-grant preparation only;
+  native control stages212 task bytes on exact retained task image/runtime, no
+  VM/provider execution grant or live spend. Final distinct/large task native,
+  refusal/cancel4.4, driver/host proof5 and SDK/CLI6 remain pending. No trusted
+  goal/usage/terminal/settlement proof from readiness, file bytes or metadata.
+  Existing broad full/API/remote/central/restart/release owners remain deferred.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — Clean3839e498/brief0 before activation. R1026
+  producer gates are present but task control still refuses all fixed worker
+  preparation; Python task preparation has no actual original Node sender.
+- [x] **ROOT CAUSE** — Rust fixed source/configuration and Ready parser only
+  select ordinary guest families; startup sends a single preparation frame
+  without task records. Matching data cannot supply actual task origin. Reusing
+  legacy route could run a constant synthetic prompt for unrelated task work.
+- [x] **FIX** — Fixed task script/source/configuration and exact actual-origin
+  matching, with no caller script selector. Extend private serial preparation/
+  readiness to task4, keep runtime3. Once-started actual launcher sends original
+  records after preface with fresh original checks before each send; no retry
+  API, renewed cut, new root/marker or reconstructed channel/child authority.
+  Register task entrypoint as a mandatory static source-premise root before use.
+- [x] **ADDRESSED** — cargo test -p reasonbraid-node --test worker_delivery
+  task_handshake:: -- --nocapture: test result: ok. 2 passed; 0 failed; exit=0.
+  Task/generic/source/config mismatch, copied-task-config legacy script, strict
+  Ready4/foreign/duplicate/extra labels and wrong launch mode refuse; edited
+  original command refuses actual startup before child with root/caps retained.
+  Selected native cargo test --test worker_delivery
+  guest_native::task::bound_native_task_original_input_ready_and_edited_grant_refusal
+  -- --exact --ignored --nocapture: test result: ok. 1 passed; 0 failed; exit=0,
+  native-1. Actual original pipes/worker/runtime/image stage exact212 bytes before
+  Ready4. No credential available. Edit after readiness refuses original once-only
+  execution grant and closes control; repeated grant refuses, exact child exit0/
+  wait consumed, task file unchanged, zero call holds/provider connections, full
+  original parent charge/one outer marker retained; no outgoing/terminal/refund.
+- [x] **NO REGRESSION** — cargo test -p reasonbraid-node --lib
+  guest_control::serial_wire::tests:: -- --nocapture: test result: ok. 3 passed;
+  0 failed; exit=0. Actual isolated Python parsers/Ready writers agree with Rust
+  ordinary3 and task4 data and reject opposite/legacy families; existing strict
+  serial refusal checks unchanged. task_control:: two existing tests pass exit=0
+  in regression-1; eight selected tests total. cargo fmt --all exit=0. Source
+  guard first refuses exactly16 reviewed inputs plus explicit root metadata;
+  audit300 exit=0 and instrument self-test exit=0, eight qualification owners
+  unchanged. No first-failure repair required. Evidence
+  target/original_task_handshake_2026-10-29/.
+- [x] **LOCKSTEP** — Book/canonical decision describe actual fixed source/send/
+  readiness, distinct admission and no-grant evidence/limits. Original handoff
+  implementation4.3 closes here. First normal commit gate requires paired
+  delivery4.2.2.2.2 to have its own record, and change-view derivation refuses a
+  repeated unit ID. Keep that paired leaf pending for its own unique unit/commit
+  after clean R1027; do not bypass either rule. Task frontier/MEMORY points to
+  paired record closure, then final task4.4 before driver5. Derive/build book, normal
+  commit/brief0/clean before next. No submodule/other-repo write/provider spend/
+  push; full PNT continues. Cleanup next due2026-10-30T16:57:46Z.

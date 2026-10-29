@@ -12,7 +12,8 @@ fn refused() -> io::Error {
 }
 
 impl PreparedHostGuest {
-    /// Encode strict protocol3 preparation from this original scope/config.
+    /// Encode serial preparation from this original scope/config: protocol4
+    /// for the selected task source, protocol3 for other serial sources.
     /// This opens no input or channel and grants no launch, VM or provider work.
     /// Pool capacity comes from actual startup ownership, never these labels.
     pub fn serial_broker_preparation_frame(

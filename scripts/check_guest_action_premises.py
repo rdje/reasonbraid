@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RECORD = '.doctrine/guest_action_premises.json'
 PROFILE = 'codex-0.160.0-alpine-3.24.2-darwin-arm64-hvf-v1'
 PYTHON_ROOTS = ('scripts/harness_actions_broker_worker.py',
+                'scripts/harness_task_broker_worker.py',
                 'scripts/harness_serial_broker_worker.py',
                 'scripts/harness_source_fixture_worker.py',
                 'scripts/tests/host_turn_tls_fixture.py')

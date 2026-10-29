@@ -7,10 +7,12 @@ answers:
 # Operator tasks must carry the original work
 
 Owner: PEER-COLLAB.4.3.3.1; REASONBRAID-REPAIR-1014.
-Status: R1015 bounded data, R1016 original preparation/inspection and R1017
-once-only retained original start are implemented. R1018 adds the fixed owning
-start thread using shared private start/body/join mechanics. R1020 measures public firmware/CLI input; R1021 holds private input bytes and R1022 retains original task/control with bounded data records. Protected task runtime execution remains pending; no runnable operator task
-profile or new provider execution qualification.
+Status: Original task data/preparation/start/control and protected input/session
+foundations are implemented. R1026 binds original task evidence to actual
+producer admission; R1027 adds fixed Rust task source selection and once-only
+original startup send with strict task readiness. Final task native/refusal/
+cancel qualification, driver/host proof and SDK/CLI opt-in remain pending; no
+runnable operator task profile or new provider execution qualification.
 
 ## Existing contract
 
@@ -227,6 +229,15 @@ and refuses generic guest routing. This is the producer foundation before fixed
 Rust task source selection/send; it does not enable a task worker or qualify
 source-child preparation, VM/provider execution or SDK/CLI task selection.
 
+R1027 adds the fixed task source/configuration and requires matching actual task
+origin before worker preparation. Copied configuration cannot make a legacy
+script a task source. The original serial launcher selects the fixed entrypoint,
+consumes its clock preface and sends task preparation plus original bounded
+records once, rechecking original task/admission/source/cut before each task
+send. Ready4 is exclusive to this route; later execution/call/notice stay3.
+Actual child/root/channel custody remains through partial send or refusal.
+No task SDK/CLI, completion proof or final execution qualification is added.
+
 1. PEER-COLLAB.4.3.3.2: bounded task data and exact original command binding.
 2. PEER-COLLAB.4.3.3.3: original task attachment/start and retained custody.
 3. PEER-COLLAB.4.3.3.4: actual bounded task delivery and fixed program/pin.
@@ -244,4 +255,5 @@ under PEER-COLLAB.4.3.4 with separately authorized bounded inputs and actual spe
 Each implementation slice uses focused checks and a normal commit. Existing
 full/API/remote/central/restart/release owners remain active; complete the full
 clean checkpoint before any push or qualification that requires it. This plan
-neither enables a CLI nor changes a wire schema or current runtime behavior.
+adds no operator task CLI. Private task startup additions leave SDK1 and the
+public server work schema unchanged.

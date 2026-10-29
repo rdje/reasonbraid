@@ -37,6 +37,10 @@ mod task_control;
 #[path = "worker_delivery/task_producer.rs"]
 mod task_producer;
 
+#[cfg(unix)]
+#[path = "worker_delivery/task_handshake.rs"]
+mod task_handshake;
+
 #[path = "worker_delivery/guest_attachment.rs"]
 mod guest_attachment;
 

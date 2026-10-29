@@ -4860,11 +4860,46 @@ The first positive calibration timed out waiting for guest Ready before grant
 or work mutation. A bounded temporary trace subsequently observed preparation
 and Ready publication at4.29–4.63s inside the unchanged five-second readiness
 bound. That later pass does not establish the first timeout's exact internal
-cause. Compatibility leaf6.3.5.6.1 owns calibration observability/stability;
+cause. Compatibility lane6.3.5.6.1 owns calibration observability/stability;
 no fixed startup latency or timeout repair is claimed. The trace is absent from
 the final test wrapper. R0983's record distinguishes the failed, diagnostic and
 final native runs. All results remain selected local macOS/arm64 monitored/
 synthetic evidence; broader verification and operator opt-in keep their owners.
+
+### Bounded readiness calibration retains the original cause
+
+R0985 adds two preparation-only serial controls using the original Node startup
+cut and actual fixed main. The normal arm reaches Ready with no execution grant.
+The delayed arm first completes real GuestSession preparation, including the
+full held-FD pin of its fresh1GiB disk, then adds a fixed labeled5.1s delay before
+Ready can be published. Node reports the actual TimedOut result at5.003s from
+launch request. Its original fifteen-second guest work lifetime and parent
+reservation are not renewed. This delay models preparation latency; no clock,
+read result, readiness frame or source permit is supplied to product.
+
+The original readiness Result, including its actual I/O error, remains through
+explicit cancellation and exact direct-child finish. The delayed child exits1;
+the normal pre-grant child exits0. Both join the sole reader and finish original
+startup with both slots unclaimed and closed. No execution grant is received or
+taken, no VM marker appears, and no source/provider work or terminal event
+follows. The synthetic key is absent throughout. Actual preparation takes1.72–
+1.79s in this run, with1.35–1.36s of disk verification; these are observations,
+not startup latency guarantees or replacements for the original bound.
+
+```bash
+REASONBRAID_NATIVE_GUEST_ARTIFACTS=target/harness-gateway-probes/guest-composite/0eeedbe5c2c843dba6dc37ad4e621eae \
+python3 -B scripts/project_env.py cargo test -p reasonbraid-node \
+  --test worker_delivery bound_native_serial_readiness_cut_custody \
+  -- --ignored --nocapture --test-threads=1
+```
+
+This establishes the unchanged finite readiness mechanism and actual cleanup
+under a labeled delay. R0983's first untraced timeout still has no exact internal
+timeline. Passing later runs cannot reconstruct it. Compatibility child6.1.2
+still owns durable failure diagnostics on that original source-work exchange
+path; calibration parent6.1 stays active until that repair is qualified. R0985's
+receipts belong to child6.1.1. Broader native/full/API/remote/operator gates and
+all monitored/synthetic qualification limits remain.
 
 ### Original Call-to-source input preparation
 

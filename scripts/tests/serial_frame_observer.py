@@ -12,13 +12,15 @@ from harness_control_reader import ControlReader
 from harness_guest_session import GuestSession
 from harness_guest_broker_inputs import GuestBrokerInputs
 from harness_serial_parent import SerialGuestParent
+import harness_guest_vm as vm
 import harness_private_store as store
 from harness_runtime_profile import relative_path
 
 
 def main():
     script = ROOT/'scripts/harness_serial_broker_worker.py'
-    if (len(sys.argv) != 7 or sys.argv[2] not in ('pass', 'hold')
+    if (len(sys.argv) != 7 or sys.argv[2] not in (
+            'pass', 'hold', 'preparation-pass', 'preparation-delay')
             or sys.argv[3:] != ['-I', '-B', '-S', str(script)]
             or not sys.flags.isolated or not sys.flags.no_site
             or not sys.flags.ignore_environment or not sys.dont_write_bytecode):
@@ -30,10 +32,36 @@ def main():
         raise store.Refused('fixed private frame facts required')
     state = {'parent': None, 'data_seen': False, 'held': b'', 'window': None,
              'root_remaining': None, 'cut_is_root': None, 'vm_entries': 0,
-             'observer_errors': 0, 'main_exit': None, 'root_guard_refusals': []}
+             'observer_errors': 0, 'main_exit': None, 'root_guard_refusals': [],
+             'preparation_started': None, 'preparation_finished': None,
+             'delay_started': None, 'delay_finished': None,
+             'disk_verified_bytes': 0, 'disk_verify_seconds': None}
     native_init, native_receive = SerialGuestParent.__init__, ControlReader.receive
     native_vm = GuestSession._execute_for_broker
     native_check = GuestBrokerInputs.check_preparation
+    native_guest, native_verify = GuestSession.__init__, vm.verify_fd
+
+    def prepare(owner, *args, **options):
+        if hasattr(owner, '_stack'):
+            return native_guest(owner, *args, **options)
+        state['preparation_started'] = time.monotonic()
+        result = native_guest(owner, *args, **options)
+        state['preparation_finished'] = time.monotonic()
+        if mode == 'preparation-delay':
+            # Fixed labeled preparation latency, after real held disk pinning.
+            # Original Node/root clocks and all checks remain untouched.
+            state['delay_started'] = time.monotonic()
+            time.sleep(5.1)
+            state['delay_finished'] = time.monotonic()
+        return result
+
+    def verify(*args, **options):
+        started = time.monotonic()
+        result = native_verify(*args, **options)
+        if state['preparation_finished'] is None:
+            state['disk_verified_bytes'] += result['bytes']
+            state['disk_verify_seconds'] = time.monotonic()-started
+        return result
 
     def initialize(owner, *args, **options):
         native_init(owner, *args, **options)
@@ -81,6 +109,8 @@ def main():
     sys.argv = [str(script)]
     try:
         with patch.object(GuestBrokerInputs, 'check_preparation', check), \
+                patch.object(GuestSession, '__init__', prepare), \
+                patch.object(vm, 'verify_fd', verify), \
                 patch.object(SerialGuestParent, '__init__', initialize), \
                 patch.object(ControlReader, 'receive', receive), \
                 patch.object(GuestSession, '_execute_for_broker', execute):
@@ -93,7 +123,9 @@ def main():
         startup = None if parent is None else parent._startup
         facts = {key: state[key] for key in (
             'data_seen', 'window', 'root_remaining', 'cut_is_root',
-            'vm_entries', 'observer_errors', 'main_exit', 'root_guard_refusals')}
+            'vm_entries', 'observer_errors', 'main_exit', 'root_guard_refusals',
+            'preparation_started', 'preparation_finished', 'delay_started',
+            'delay_finished', 'disk_verified_bytes', 'disk_verify_seconds')}
         facts.update(mode=mode, held_bytes=len(state['held']),
             reason=None if parent is None else parent.reason,
             execution_received=parent is not None and parent._execution_received,

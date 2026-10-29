@@ -21893,14 +21893,14 @@ silently promoted.
                                           source/POST. Original one-call bank
                                           remains directly affected regression.
                                       - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.6`
-                                        Status: `pending`
+                                        Status: `active`
                                         Goal: old-route compatibility/scoped
                                           native evidence closure, reuse or
                                           focused controls where directly
                                           affected; retain all qualification
                                           limits and later full/API ownership.
                                       - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.6.1`
-                                        Status: `pending`
+                                        Status: `active`
                                         Goal: own P2 bounded native calibration
                                           timeout observability/stability before
                                           scoped compatibility/native closure.
@@ -21922,6 +21922,49 @@ silently promoted.
                                           or explicit reproducibility limit;
                                           preserve finite cut and record actual
                                           successes separately from first failure.
+                                        Activation: R0985 after clean92367443;
+                                          read actual immutable Node startup/work
+                                          cuts, Ready read and source-owner
+                                          cleanup, serial preparation/GuestSession
+                                          full held disk verification, R0983
+                                          failed/diagnostic/final receipts and
+                                          original frame observer/book. Retain
+                                          actual readiness error through finish;
+                                          normal and fixed pre-Ready delay arms
+                                          observe preparation/verification and
+                                          actual bounded timeout/no VM, no cut
+                                          relaxation or retry-as-repair claim.
+                                        Split during R0985: bounded readiness
+                                          evidence1 then original failed-path
+                                          diagnostics2. Parent stays active;
+                                          initial gap not closed by1 alone.
+                                      - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.6.1.1`
+                                        Status: `done`
+                                        Goal: actual normal/pre-Ready delay
+                                          controls under original finite cut,
+                                          preparation/disk-pin timing and first
+                                          Ready cause retained through actual
+                                          direct wait/no grant/VM/slot/source.
+                                        Ownership: R0985 implementation started
+                                          under active parent before this safe
+                                          split; existing ownership preserved.
+                                      - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.6.1.2`
+                                        Status: `pending`
+                                        Goal: apply/test durable readiness-failure
+                                          diagnostics on actual serial source-
+                                          work exchange path that failed R0983;
+                                          retain first cause through original
+                                          guest/TLS cleanup before reporting a
+                                          failed calibration. Wire bounded
+                                          preparation facts and reproduce one
+                                          fixed delayed Ready failure there,
+                                          with no automatic retry/cut renewal.
+                                        Acceptance: original failure exact
+                                          internal timing may be unrecoverable;
+                                          state that limit, fix future diagnostic
+                                          loss and qualify actual affected path
+                                          plus normal work controls before
+                                          closing calibration parent6.1.
                                       - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.6.2`
                                         Status: `pending`
                                         Goal: scoped native compatibility closure
@@ -27160,7 +27203,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.6.1` | `pending` | Own native Ready calibration timeout diagnostics/stability before scoped compatibility closure6.2; formatter6.1 and full gates later |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.6.1.2` | `pending` | Actual failed source-work Ready diagnostics/cleanup before closing calibration parent6.1; fresh root/scoped closure6.2 then formatter/full gates |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -34303,3 +34346,56 @@ silently promoted.
   receipt. Canonical plan/LIVE_STATUS/MEMORY/index/frontier align; derive/build
   book and normal hooks/commit, clear brief/clean before next. No default/SDK/
   tool/submodule/other-repo edit or push. Cleanup due2026-10-29T16:53:22Z.
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.6.1.1
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-0985 | Qualify bounded serial readiness and retained first error
+- Behavior: Actual normal serial preparation reaches Ready without execution.
+  After real preparation/full1GiB held-disk pin, a fixed labeled5.1s delay makes
+  original Node Ready collection time out at5.003s. The actual readiness Result
+  stays through cancellation/direct wait and exit1; original reader/startup/slots
+  finish with no grant/VM/Call/source, absent synthetic key and full parent charge.
+- Limits: Selected local macOS/arm64 preparation-only proof. Neither arm executes
+  a VM/provider. Fixed delay is labeled instrumentation; clocks/cuts unchanged.
+  Preparation/disk timing is a run observation, not latency guarantee. R0983's
+  first untraced timeout exact internal timeline remains unknown. This child1
+  does not close parent6.1: original source-work failed-path diagnostics2 next,
+  then fresh root/scoped compatibility/formatter/full/API/remote/operator gates.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — Own R0985 under active6.1 after clean92367443, then
+  split same owned work into readiness proof1/original failed-path diagnostics2
+  before extending that path. Read actual GuestControlClock readiness=min(startup,
+  work), immutable root-contained begin/read cuts, actual serial preparation,
+  GuestSession/Images full pin, first failed and later R0983 receipts and book.
+- [x] **ROOT CAUSE** — Original five-second startup cut bounds preparation/Ready,
+  distinct from configured fifteen-second guest work lifetime and thirty-second
+  parent limit. Real preparation reopens/pins assets and fully verifies a fresh
+  1GiB disk before Ready; latency can consume the startup window. This mechanism
+  explains a possible bounded refusal, not the exact first untraced timeline.
+  Existing helper reduced the actual readiness error to a bool before finish;
+  retain its original Result so it remains evidence alongside actual cleanup.
+- [x] **FIX** — Share native_preparation_custody retaining actual readiness/launch
+  cause and observed elapsed time through direct wait; old wrapper selects its
+  original behavior. Add two exact serial-ready labels, fixed observer preparation/
+  full-disk timing and optional5.1s real delay after actual pin. No readiness,
+  grant, pin result or clock fabricated; no automatic retry or cut extension.
+- [x] **ADDRESSED** — cargo test -p reasonbraid-node --test worker_delivery
+  bound_native_serial_readiness_cut_custody -- --ignored --nocapture --test-threads=1
+  rc0/check-1, two isolated arms9.45s after28.49s compile/no warnings. Default
+  artifact0eeedbe5c2c843dba6dc37ad4e621eae. Normal2.17s: Ready/exit0; delayed7.12s:
+  actual TimedOut retained through actual finish at5.002590417s/exit1. Both actual
+  disk_verified_bytes1073741824, preparation1.72–1.79s/disk1.35–1.36s, observer0,
+  reader joined/startup finished/all slots closed and unclaimed, no received/taken
+  execution or VM marker/source work, absent key/full parent/no terminal.
+- [x] **NO REGRESSION** — check-2 actual cargo native controls all0/no warnings:
+  serial original frame bank3 arms13.46s after0.57s compile, valid original VM,
+  five-second frame refusal and root-clipped original guard retain cleanup/facts;
+  original source preparation/pre-grant stop1.85s after0.57s, actual Ready/exit0;
+  inherited-descriptor refusal0.21s after0.18s, actual launch EOF/no Ready/canary
+  intact/direct wait/full parent. cargo fmt --all/final --check0/check-1. Actual
+  full logs/native receipts target/native_serial_ready_custody_2026-10-29/.
+- [x] **LOCKSTEP** — Close calibration child1 only; parent6.1/failed-path child2
+  stay owned and next. Book/canonical/LIVE_STATUS preserve original failure limit
+  and labeled mechanism scope; MEMORY/index/frontier align. Derive/build book,
+  normal hooks/commit, clear brief/clean before next. No product/default/SDK/tool/
+  submodule/other-repo edit or push. Cleanup due2026-10-29T16:53:22Z.

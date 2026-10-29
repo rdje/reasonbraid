@@ -2,6 +2,63 @@
 use super::*;
 
 #[tokio::test]
+#[ignore = "actual serial preparation and original Ready timeout, fixed labeled latency; qualified native default image required"]
+async fn bound_native_serial_readiness_cut_custody() {
+    let modes = ["serial-ready-positive", "serial-ready-timeout"];
+    match std::env::var("REASONBRAID_SOURCE_CLOCK_CHILD") {
+        Ok(mode) if modes.contains(&mode.as_str()) => {
+            let late = mode == "serial-ready-timeout";
+            native_preparation_custody(false, None, GuestBrokerRoute::Serial, late).await;
+            let root = reasonbraid_core::repository_root().unwrap();
+            let bytes =
+                std::fs::read(root.join(std::env::var("REASONBRAID_NATIVE_FRAME_FACTS").unwrap()))
+                    .unwrap();
+            assert!(bytes.len() <= 2048);
+            let facts: Value = serde_json::from_slice(&bytes).unwrap();
+            for field in ["observer_errors", "vm_entries"] {
+                assert_eq!(facts[field], 0, "{mode}/{field}: {facts}");
+            }
+            for field in ["reader_joined", "startup_finished", "slots_closed"] {
+                assert_eq!(facts[field], true, "{mode}/{field}: {facts}");
+            }
+            assert_eq!(facts["slots_claimed"], json!([false, false]));
+            assert_eq!(facts["data_seen"], false);
+            assert_eq!(facts["execution_received"], false);
+            assert_eq!(facts["execution_taken"], false);
+            assert_eq!(facts["disk_verified_bytes"], 1073741824_u64);
+            let started = facts["preparation_started"].as_f64().unwrap();
+            let finished = facts["preparation_finished"].as_f64().unwrap();
+            assert!(finished > started);
+            assert!(facts["disk_verify_seconds"].as_f64().unwrap() > 0.0);
+            if late {
+                let delay = facts["delay_finished"].as_f64().unwrap()
+                    - facts["delay_started"].as_f64().unwrap();
+                assert!(delay >= 5.1);
+            } else {
+                assert!(facts["delay_started"].is_null() && facts["delay_finished"].is_null());
+                assert_eq!(facts["main_exit"], 0);
+            }
+            assert!(!root
+                .join(std::env::var("REASONBRAID_NATIVE_VM_MARKER").unwrap())
+                .try_exists()
+                .unwrap());
+            println!("actual original serial Ready preparation/cut custody {mode}: {facts}");
+        }
+        Err(_) => {
+            for mode in modes {
+                native_clock_arm(
+                    "serial_frame::bound_native_serial_readiness_cut_custody",
+                    mode,
+                    false,
+                    ClockChild::Serial,
+                );
+            }
+        }
+        Ok(_) => panic!("fixed serial readiness calibration arm required"),
+    }
+}
+
+#[tokio::test]
 #[ignore = "actual serial parent real frame/root cuts with labeled byte-consumption delay; qualified native runtime/default image required"]
 async fn bound_native_serial_original_frame_cut() {
     let modes = [

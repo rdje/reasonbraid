@@ -224,6 +224,15 @@ async fn native_preparation_case(
     guest_clock: Option<GuestClockArm>,
     route: GuestBrokerRoute,
 ) {
+    native_preparation_custody(inherit_canary, guest_clock, route, false).await;
+}
+
+async fn native_preparation_custody(
+    inherit_canary: bool,
+    guest_clock: Option<GuestClockArm>,
+    route: GuestBrokerRoute,
+    expect_ready_timeout: bool,
+) {
     let stub = StubControlPlane::start().await;
     let limits = HostBudgetLimits::new(
         BudgetDimensions {
@@ -349,20 +358,22 @@ async fn native_preparation_case(
     if let Some((file, flags)) = &canary {
         rustix::io::fcntl_setfd(file, *flags).unwrap();
     }
-    let (worker, ready) = match launched {
+    let (worker, readiness, launch_succeeded) = match launched {
         Ok(worker) => {
             let ready = worker
                 .receive_ready()
                 .map(|ready| ready.scope_id().to_owned());
             println!("actual original inherited-canary={inherit_canary} readiness: {ready:?}");
-            (worker, ready.is_ok())
+            (worker, ready, true)
         }
         Err(error) => {
             let (cause, worker) = error.into_parts();
             println!("actual original inherited-canary={inherit_canary} launch refusal: {cause}");
-            (worker, false)
+            (worker, Err(cause), false)
         }
     };
+    let ready = readiness.is_ok();
+    let readiness_observed_after = launch_requested.elapsed();
     let mut vm_observed_at = None;
     let observed_vm = if let Some(arm) = guest_clock {
         // These original configured bounds ensure5s guest time dominates the
@@ -422,7 +433,24 @@ async fn native_preparation_case(
     let stopped = worker.finish().unwrap();
     assert!(stopped.was_started());
     let status = stopped.exit_status().unwrap();
-    if !inherit_canary && guest_clock.is_none() {
+    if expect_ready_timeout {
+        assert!(
+            launch_succeeded,
+            "timeout must be in Ready collection, not launch"
+        );
+        assert!(!ready && stopped.readiness().is_none());
+        assert_eq!(
+            readiness.as_ref().unwrap_err().kind(),
+            std::io::ErrorKind::TimedOut
+        );
+        assert!(readiness_observed_after >= Duration::from_secs(5));
+        assert!(readiness_observed_after < Duration::from_secs(10));
+        assert!(
+            status.code().is_some(),
+            "actual direct-child status required"
+        );
+        println!("original Ready timeout retained through actual finish: {readiness:?}, after={readiness_observed_after:?}, child={status}");
+    } else if !inherit_canary && guest_clock.is_none() {
         assert!(ready, "normal original readiness required");
         assert!(status.success(), "original pre-grant source exit: {status}");
         assert_eq!(stopped.readiness().unwrap().scope_id(), original.scope_id);
@@ -669,16 +697,17 @@ fn native_clock_arm(name: &str, mode: &str, delayed: bool, child: ClockChild) {
             quote(python.trim()),
             quote(&relative(&root, &wrapper.join("transport-facts.json"))),
         )
-    } else if mode.starts_with("serial-frame-") {
+    } else if mode.starts_with("serial-frame-") || mode.starts_with("serial-ready-") {
         format!(
             r#"exec {} -I -B -S "$task_root"/scripts/tests/serial_frame_observer.py {} {} "$@"
 "#,
             quote(python.trim()),
             quote(&relative(&root, &wrapper.join("frame-facts.json"))),
-            quote(if mode == "serial-frame-positive" {
-                "pass"
-            } else {
-                "hold"
+            quote(match mode {
+                "serial-ready-positive" => "preparation-pass",
+                "serial-ready-timeout" => "preparation-delay",
+                "serial-frame-positive" => "pass",
+                _ => "hold",
             }),
         )
     } else if observe_execution_inputs {
@@ -736,6 +765,7 @@ fn native_clock_arm(name: &str, mode: &str, delayed: bool, child: ClockChild) {
     let execution_authority = mode.starts_with("execution-authority-")
         || observe_execution_inputs
         || mode.starts_with("serial-frame-")
+        || mode.starts_with("serial-ready-")
         || observe_policy;
     if execution_authority {
         let qemu = std::process::Command::new(python.trim())
@@ -797,7 +827,7 @@ fn native_clock_arm(name: &str, mode: &str, delayed: bool, child: ClockChild) {
             relative(&root, &wrapper.join("transport-facts.json")),
         );
     }
-    if mode.starts_with("serial-frame-") {
+    if mode.starts_with("serial-frame-") || mode.starts_with("serial-ready-") {
         command.env(
             "REASONBRAID_NATIVE_FRAME_FACTS",
             relative(&root, &wrapper.join("frame-facts.json")),

@@ -1259,8 +1259,8 @@ The implementation plan is
 work binding, original custody, task delivery, driver/host proof, then Worker/CLI
 selection and focused end-to-end checks. Original journal/task binding, input/
 source/answer transport and the owning driver are implemented with the focused
-checks described below. Task SDK, trusted host completion and CLI selection
-remain pending. The plan itself grants no runtime capability; live providers
+checks described below. The task SDK bridge is implemented; trusted host
+completion and CLI selection remain pending. The plan itself grants no runtime capability; live providers
 and broader gates retain separate owners.
 
 ### Bounded task data library
@@ -1408,8 +1408,8 @@ revocation, an original cut spent while queued and canceled observation under an
 actual SQLite writer lock. The existing fixture-thread controls and shared
 native thread-local cleanup control also pass. This closes original task-start
 custody only. Task input/source/answer foundations are described below; the task
-SDK/completion proof and operator selection remain pending; the full driver is
-described below.
+owning driver and SDK bridge are described below. Trusted host completion
+proof and operator selection remain pending.
 
 ### Owning task preparation and stopped custody
 
@@ -1478,8 +1478,62 @@ one deliberately failed completed-fact write. Repairing only that fixture trigge
 and retrying metadata preserves the first error, one provider request, original
 uncertain root and full charge. Original task source/VM/child/TLS and owning joins
 are consumed before assessment. The broader task fault matrix remains5.4.2.
-This driver is implemented with focused checks; task SDK, independently verified
-host completion/terminal binding and operator selection remain pending.
+This driver is implemented with focused checks. Its SDK bridge is described
+next; independently verified host completion/terminal binding and operator
+selection remain pending.
+
+### Exact task SDK bridge
+
+`prepare_guest_task_sdk(original_prepared, &request, operation_id, config)` binds
+SDK1 task data to the actual admission-captured command and original operation.
+The request must preserve the original contribution fields and deadline, with no
+budget hint or selector. The configuration is trusted out-of-band data. Binding
+refusal returns the same original preparation and configuration; no root is
+replaced and no ordinary `execute_attempt` fallback runs.
+
+```rust,ignore
+let request = original_task_data.request();
+let (adapter, original_execution) = reasonbraid_node::prepare_guest_task_sdk(
+    original_prepared, &request, original_operation, config,
+)?;
+// Retain original_execution outside adapter.invoke() and its event stream.
+// Drive stop/metadata recovery there, and consume its blocking join off reactor.
+```
+
+The returned `GuestTaskAdapter` holds only data and control. An exact valid
+invocation can start once. Changed work, operation, deadline, budget hint or extra
+payload key refuses before starting; a refusal does not consume the valid claim.
+Acknowledgement follows actual original SourceReady count1, rather than guest
+Ready. If that proof never arrives, SDK1 observation stays pending because it
+cannot represent pre-acknowledgement uncertainty. Canceling observation requests
+stop while the separate supervisor retains actual root/source/cleanup/result
+custody. Dropping an unused adapter requests stop so its inert thread can join.
+
+`GuestTaskSdkExecution` exposes stop intent, same-owner metadata retry, pending
+cleanup/body hints and actual joined result. Only its consumed actual join can
+publish successful SDK completion data. Success requires no retained errors,
+known original sources, the complete answer and matching actual stopped task/
+answer/lifecycle. Native exit and final source sequence must agree. All other
+joined outcomes end observation without a terminal success; they retain their
+actual original custody for host recovery.
+
+The task stream buffers one complete UTF-8 answer, at most32768 bytes, into one
+`OutputChunk`, followed by one `Completed { usage: None }`. An actual empty answer
+still produces an empty chunk. No progress or fixture diagnostic text is mixed
+into it, and canceling a pending `next()` cannot lose the answer. Streaming is
+declared false; cancellation strength is None, cancellation returns Ignored,
+status lookup is unsupported, and tool/policy/idempotency support is absent.
+Untrusted receipt fields normalize to unknown usage. SDK completion does not
+select a host outcome, publish a task report, settle a root or establish that the
+answer is true.
+
+The static ACTION-BOUNDARY review now includes this sixth production Adapter,
+its exact task parser/profile/capabilities/invocation and absence from ordinary
+node dispatch. Its mutation checks cover widened binding, Ready-based ack and
+unexpected dispatch references. These are source checks, not runtime confinement
+or operator qualification. Shared seven-invariant task conformance and remaining
+native fault cuts stay owned by5.4.2 after implementation; trusted task completion
+and atomic terminal task association stay5.3.3.
 
 ### Measured task input through firmware and stdin
 
@@ -1843,7 +1897,8 @@ The Python result now projects bounded opaque answer bytes with
 `result.task_answer()`. Task workers send bounded answer records before the
 existing final lifecycle observation. The original Node worker retains complete
 answer data with `received_task_answer()`. The fixture SDK still outputs its
-diagnostic summary; task SDK and trusted completion remain pending.
+diagnostic summary; the distinct task SDK returns the complete answer after
+actual join. Trusted host completion remains pending.
 
 Projection requires successful complete child/capture/input observations and
 one ordered fixed CLI JSON section with one thread and successful turn. It
@@ -1970,8 +2025,9 @@ transaction: a task changed during a writer-lock wait cannot receive an earlier
 task's answer. This does not gate late cleanup on fresh spending admission.
 Successful execution still does not prove the model's answer is true.
 
-These are planned contracts under PEER-COLLAB.4.3.3.5, not a runnable task SDK or
-CLI. The canonical design and exact implementation order are in
+Source/answer transport, owning driver and SDK data bridge are implemented
+under PEER-COLLAB.4.3.3.5. Trusted completion and operator CLI remain pending.
+The canonical design and exact implementation order are in
 docs/decisions/2026-10-29_original-task-answer-and-host-proof.md.
 
 ### Actual CLI startup inside the outer boundary

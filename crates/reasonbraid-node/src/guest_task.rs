@@ -2,7 +2,10 @@
 use std::io;
 
 use chrono::{DateTime, Utc};
-use reasonbraid_adapter::RunRequest;
+use reasonbraid_adapter::{
+    AdapterCapabilities, CancellationStrength, NormalizedUsage, PolicyInjectionMode, RunRequest,
+    UsageConfidence,
+};
 use reasonbraid_core::{WorkItem, WorkKind};
 use serde::Serialize;
 use serde_json::Value;
@@ -112,6 +115,29 @@ impl GuestTaskRun {
             return Err(refused());
         }
         Self::new(&work.agent_role, &work.subject, &work.objective, deadline)
+    }
+
+    /// Conservative SDK1 declarations; answer delivery is buffered until join.
+    /// No SDK stop confirmation, lookup, tool or policy support is promised.
+    pub fn capabilities() -> AdapterCapabilities {
+        AdapterCapabilities {
+            streaming: false,
+            cancellation: CancellationStrength::None,
+            provider_idempotency: false,
+            status_lookup: false,
+            tool_support: false,
+            policy_injection: PolicyInjectionMode::None,
+        }
+    }
+
+    /// Untrusted task/provider data never establishes original host usage.
+    pub fn normalize_usage(_raw_receipt: &Value) -> NormalizedUsage {
+        NormalizedUsage {
+            input_tokens: None,
+            output_tokens: None,
+            cost: None,
+            confidence: UsageConfidence::Unknown,
+        }
     }
 
     /// Task-text comparison only. A caller's WorkItem may be fabricated or

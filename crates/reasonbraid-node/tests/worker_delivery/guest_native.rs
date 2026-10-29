@@ -73,6 +73,8 @@ mod task_input;
 mod task_prepare;
 #[path = "guest_native/task_refusal.rs"]
 mod task_refusal;
+#[path = "guest_native/task_sdk.rs"]
+mod task_sdk;
 #[path = "guest_native/task_source.rs"]
 mod task_source;
 

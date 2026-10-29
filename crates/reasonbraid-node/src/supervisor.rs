@@ -57,6 +57,32 @@ pub fn prepare_guest_task(
     crate::PreparedGuestTask::new(prepared, request, operation_id)
 }
 
+/// Bind exact original task data to the fixed owning task SDK bridge.
+/// Runtime configuration stays out of band; actual supervisor custody must stay
+/// outside cancelable SDK futures. No ordinary execute_attempt or second root.
+#[cfg(unix)]
+pub fn prepare_guest_task_sdk(
+    prepared: crate::PreparedHostTurn,
+    request: &RunRequest,
+    operation_id: &str,
+    config: crate::HostGuestPreparationConfig,
+) -> Result<
+    (crate::GuestTaskAdapter, crate::GuestTaskSdkExecution),
+    Box<crate::GuestTaskSdkPrepareError>,
+> {
+    let attachment = match prepare_guest_task(prepared, request, operation_id) {
+        Ok(prepared) => prepared.attach(),
+        Err(error) => {
+            return Err(Box::new(crate::GuestTaskSdkPrepareError::Attachment {
+                error,
+                config,
+            }))
+        }
+    };
+    crate::GuestTaskAdapter::bind(attachment, config)
+        .map_err(|error| Box::new(crate::GuestTaskSdkPrepareError::Spawn(error)))
+}
+
 /// Attach a strict fixture request to its original prepared host turn.
 /// This reserves/dispatches nothing and invokes no adapter. Unlike ordinary
 /// SDK execution, it retains the existing host root rather than creating one.

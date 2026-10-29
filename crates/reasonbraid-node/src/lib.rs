@@ -68,7 +68,9 @@ pub use supervisor::{
 pub use worker::{reconcile_backoff, Worker, WorkerError};
 
 #[cfg(unix)]
-pub use supervisor::{prepare_guest_actions_fixture_sdk, prepare_guest_fixture_sdk};
+pub use supervisor::{
+    prepare_guest_actions_fixture_sdk, prepare_guest_fixture_sdk, prepare_guest_task_sdk,
+};
 
 #[cfg(unix)]
 pub use guest_adapter::{
@@ -81,8 +83,9 @@ pub use guest_adapter::{
 };
 #[cfg(unix)]
 pub use guest_adapter::{
-    GuestTaskPreparationControl, GuestTaskPreparationCustody, GuestTaskPreparationError,
-    GuestTaskPreparationExecution, GuestTaskPreparationReady, GuestTaskPreparationResult,
+    GuestTaskAdapter, GuestTaskPreparationControl, GuestTaskPreparationCustody,
+    GuestTaskPreparationError, GuestTaskPreparationExecution, GuestTaskPreparationReady,
+    GuestTaskPreparationResult, GuestTaskSdkExecution, GuestTaskSdkPrepareError,
     GuestTaskSerialControl, GuestTaskSerialCustody, GuestTaskSerialError, GuestTaskSerialExecution,
     GuestTaskSerialObservation, GuestTaskSerialResult, GuestTaskSerialSpawnError,
 };

@@ -4,7 +4,7 @@
 # remain before opt-in; this static check neither executes nor qualifies them. CLI
 # declarations do not disable internal commands or prevent private host reads.
 # Count declarations across project-owned tracked src, including the fixed node
-# fixture adapter. Its strict request/capability scope and absence from ordinary
+# fixture and task adapters. Its strict request/capability scope and absence from ordinary
 # node dispatch remain pinned; selected synthetic evidence grants no node opt-in.
 # No submodule implementation is read. The census is textual, not a full Rust
 # type/dataflow analysis; unsupported alias/derive forms fail for review.
@@ -24,17 +24,22 @@ THREADS = "crates/reasonbraid-server/src/threads.rs"
 WORK = "crates/reasonbraid-core/src/work.rs"
 GUEST_DATA = "crates/reasonbraid-node/src/guest_adapter.rs"
 GUEST_SDK = "crates/reasonbraid-node/src/guest_adapter/sdk.rs"
+TASK_DATA = "crates/reasonbraid-node/src/guest_task.rs"
+TASK_SDK = "crates/reasonbraid-node/src/guest_adapter/task_sdk.rs"
 PINNED_IMPLEMENTERS = {
     ("crates/reasonbraid-adapter/src/claude.rs", "ClaudeCliAdapter"),
     ("crates/reasonbraid-adapter/src/codex.rs", "CodexCliAdapter"),
     ("crates/reasonbraid-adapter/src/fake.rs", "FakeAdapter"),
     ("crates/reasonbraid-adapter/src/bench/scripted.rs", "ScriptedAgent"),
     (GUEST_SDK, "GuestFixtureAdapter"),
+    (TASK_SDK, "GuestTaskAdapter"),
 }
 GUEST_CALLER_FILES = {
     GUEST_DATA, GUEST_SDK, "crates/reasonbraid-node/src/lib.rs",
     "crates/reasonbraid-node/src/supervisor.rs",
 }
+
+TASK_CALLER_FILES = GUEST_CALLER_FILES | {TASK_DATA, TASK_SDK}
 
 # The payload keys the dispatch is allowed to carry. A NEW key is the breach:
 # it is how "acquired bytes" or "evidence" would first reach a run.
@@ -51,7 +56,7 @@ TOOL_DECL_FILES = [
     "crates/reasonbraid-adapter/src/bench/scripted.rs",
     "crates/reasonbraid-adapter/src/contract.rs",
     "crates/reasonbraid-node/src/bin/rb-node.rs",
-    GUEST_DATA,
+    GUEST_DATA, TASK_DATA,
 ]
 
 
@@ -90,6 +95,9 @@ PINNED_GUEST_REQUEST = "44204fad4cd972831df615a482c6db98a63c9000b6fa2ac4d826ef06
 PINNED_GUEST_CAPABILITIES = "b6ae8140f3bfdbfa1da22feaf0239a63f103c320b44db527f399883a270a7e7d"
 PINNED_GUEST_INVOKE = "1a5d41c93dcfaf79fad17fff453f4d143b3104247a073125d4483da22a19e735"
 
+PINNED_TASK_REQUEST = "0590f321927d2abc7c3bff55258292193deeef42baf72b0cf7f9e5d5ebf6798c"
+PINNED_TASK_CAPABILITIES = "b6ae8140f3bfdbfa1da22feaf0239a63f103c320b44db527f399883a270a7e7d"
+PINNED_TASK_INVOKE = "aa58be21bb8f990668e79fc91b19e27a560f0ebb9d5bbec26e7aeb81b93cd3ae"
 
 def production_sources():
     paths = subprocess.run(
@@ -149,9 +157,29 @@ def guest_scope_breaches(sources):
     capability = braced(sdk, start) if start >= 0 else None
     if capability is None or re.sub(r"\s+", "", capability) != "{GuestFixtureRun::capabilities()}":
         breaches.append(f"{GUEST_SDK}: reviewed capability delegate changed")
+    task = sources.get(TASK_DATA, "")
+    task_sdk = sources.get(TASK_SDK, "")
+    for path, source, marker, pin, label in (
+        (TASK_DATA, task, "impl TryFrom<&RunRequest> for GuestTaskRun", PINNED_TASK_REQUEST, "request parser"),
+        (TASK_DATA, task, "pub fn capabilities()", PINNED_TASK_CAPABILITIES, "capability source"),
+        (TASK_SDK, task_sdk, "async fn invoke(&self", PINNED_TASK_INVOKE, "invocation binding"),
+    ):
+        start = source.find(marker)
+        body = braced(source, start) if start >= 0 else None
+        if body is None or hashlib.sha256(body.encode()).hexdigest() != pin:
+            breaches.append(f"{path}: reviewed task {label} changed; task qualification remains DUE")
+    profile = re.search(r'pub const GUEST_TASK_PROFILE:\s*&str\s*=\s*"([^\"]+)"', task)
+    if profile is None or profile.group(1) != "darwin_arm64_serial_task":
+        breaches.append(f"{TASK_DATA}: fixed task profile label changed")
+    start = task_sdk.find("fn capabilities(&self)")
+    capability = braced(task_sdk, start) if start >= 0 else None
+    if capability is None or re.sub(r"\s+", "", capability) != "{GuestTaskRun::capabilities()}":
+        breaches.append(f"{TASK_SDK}: reviewed task capability delegate changed")
     for path, src in sources.items():
         if path not in GUEST_CALLER_FILES and re.search(r"\b(?:GuestFixtureAdapter|prepare_guest_fixture_sdk|prepare_guest_actions_fixture_sdk|GUEST_FIXTURE_PROFILE)\b", src):
             breaches.append(f"{path}: guest fixture reached another production source; qualify B3 before node opt-in")
+        if path not in TASK_CALLER_FILES and re.search(r"\b(?:GuestTaskAdapter|prepare_guest_task_sdk|GUEST_TASK_PROFILE)\b", src):
+            breaches.append(f"{path}: task adapter reached another production source; qualify before node opt-in")
     return breaches
 
 def struct_keys(src, name):
@@ -464,6 +492,23 @@ if SELF_TEST:
     changed = dict(actual)
     changed["crates/reasonbraid-node/src/worker.rs"] += "\n// prepare_guest_actions_fixture_sdk selected here\n"
     scope_cases.append(("ordinary action factory selection appears", changed))
+    for label, path, old, new in (
+        ("task request widens", TASK_DATA, "root.len() != 4", "root.len() < 4"),
+        ("task profile changes", TASK_DATA, '"darwin_arm64_serial_task"', '"other-task-profile"'),
+        ("task capability source changes", TASK_DATA, "tool_support: false", "tool_support: true"),
+        ("task capability delegate changes", TASK_SDK, "GuestTaskRun::capabilities()", "other_capabilities()"),
+        ("task operation binding widens", TASK_SDK, "operation_id != self.operation", "false"),
+        ("task request binding widens", TASK_SDK, "Some(&self.run)", "None"),
+        ("task acknowledgement moves to Ready", TASK_SDK, "GuestTaskSerialObservation::SourceReady { count: 1 }", "GuestTaskSerialObservation::Ready"),
+    ):
+        changed = dict(actual)
+        changed[path] = changed[path].replace(old, new, 1)
+        if changed[path] == actual[path]:
+            print(f"SELF-TEST: mutation absent: {label}", file=sys.stderr); fails += 1
+        scope_cases.append((label, changed))
+    changed = dict(actual)
+    changed["crates/reasonbraid-node/src/worker.rs"] += "\n// prepare_guest_task_sdk selected here\n"
+    scope_cases.append(("ordinary task selection appears", changed))
     for label, changed in scope_cases:
         if not guest_scope_breaches(changed):
             print(f"SELF-TEST: scope missed {label}", file=sys.stderr); fails += 1
@@ -505,7 +550,7 @@ if breaches:
 
 print(f"ACTION-BOUNDARY: OK — CLI flags/payload pins observed; "
       f"{sum(len(v) for v in decls.values())} tool_support declarations false; "
-      f"{impls} production Adapter declarations including node fixture; "
+      f"{impls} production Adapter declarations including fixed node fixture/task; "
       "no guest reference in ordinary node dispatch. Selected synthetic action evidence "
       "is recorded in PEER-COLLAB.4.3.2.3; operator/live/full B3 gates remain. "
       "This static check does not replay or qualify runtime confinement.")

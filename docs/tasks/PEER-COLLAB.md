@@ -27798,7 +27798,14 @@ silently promoted.
                   uncertain recovery; no new root or callback or SDK proof.
 
             - ID: `PEER-COLLAB.4.3.3.5.3.2`
-              Status: `pending`
+              Status: `done` — `REASONBRAID-REPAIR-1041`.
+              Ownership: R1041 after clean3e13300c/brief0. Read exact original
+                task binding/driver, fixture SDK and shared conformance mapping,
+                full static boundary gate and relevant book. Add distinct task
+                SDK1 bridge/factory with out-of-band configuration and separately
+                owned actual join; focused binding/answer/join checks plus explicit
+                Adapter/parser/capability/invoke review. No host proof/CLI opt-in.
+                Evidence target/task_sdk_bridge_2026-10-29.
               Goal: exact original task SDK1 binding, actual known-source ack,
                 complete bounded answer chunks and completion after consumed join,
                 with supervisor custody separate and pre-ack uncertainty honest.
@@ -28792,7 +28799,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.3.5.3.2` | `pending` | Exact task SDK1 bridge from original owning driver, actual known-source ack/complete answer/join and explicit static Adapter review; host proof stays separate |
+| 1 | `PEER-COLLAB.4.3.3.5.3.3` | `pending` | Independent trusted original task completion from actual joined custody and atomic original command comparison in terminal SQL; preserve frozen late cleanup/full charge |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -39113,3 +39120,60 @@ silently promoted.
   P2 fixture cleanup5.4.1 stay owned. Derive/build book, normal hooks/commit,
   brief0/clean before next activation. No live spend/submodule/other-repo write/
   push. Cleanup next due2026-10-30T16:57:46Z; full PNT continues.
+
+
+## Change record — PEER-COLLAB.4.3.3.5.3.2
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-1041 | Bind exact task SDK data to original owning execution and joined answer
+- Behavior: Distinct GuestTaskAdapter/GuestTaskSdkExecution and
+  prepare_guest_task_sdk bind actual original task/operation/cut with configuration
+  out of band. Refusal returns actual original preparation/config. One valid
+  invocation starts the existing fixed task driver; actual known source count1
+  acknowledges, never Ready. Unknown pre-ack observation stays pending with
+  supervisor root/stop/recovery/join retained outside cancelable futures. Only
+  consumed successful actual join publishes complete bounded answer: one exact
+  OutputChunk, then Completed with no usage, including empty answer. SDK usage
+  remains unknown and conservative capabilities unchanged from declared SDK1.
+- Limits: Implemented with focused checks, not fully verified. No trusted host
+  outcome/terminal/settlement, semantic truth, Worker/CLI selection, live provider,
+  broad fault matrix or shared task conformance claim. Those remain5.3.3/5.4/6/7.
+  Body hints/data/event/phase/hash are not actual joins or authority. Existing
+  fixture SDK remains separate and unchanged. SDK_VERSION stays1.
+- Documentation: current
+- [x] **ROOT CAUSE / RECOVERY** — Read exact task admission/attachment/driver,
+  full fixture SDK/static boundary gate, supervisor factories and actual shared
+  conformance operation mapping. Fixture SDK accepts no task work or answer;
+  new typed original bridge avoids fallback/root recreation. First boundary
+  run exit=1 detects sixth Adapter; source guard exit=1 lists exact seven owned
+  Rust changes. Native-1 exit=101: normal case passes, second setup mistakenly
+  calls once-only native_config twice; source read shows create_dir runtime-
+  attempts refusal AlreadyExists. Reuse one original guest config, not a runtime
+  repair. TLS Drop consumes its exact child; no native child/job was abandoned.
+- [x] **ADDRESSED** — Actual `cargo test -p reasonbraid-node --test worker_delivery
+  guest_native::task_sdk::bound_native_task_sdk_preserves_exact_binding_answer_and_join
+  -- --exact --ignored --nocapture` native-2 exit=0, test result: ok.
+  1 passed; 0 failed, no warnings. Three selected cases: normal known1/errors0/
+  answer38; pre-ack failure known0/errors1/no answer, SDK timeout pending and
+  recorded original uncertainty; unused binding returns original prepared
+  attachment/known0/no answer. Factory wrong-operation refusal preserves actual
+  prepared scope/config and subsequent valid binding. Invalid work/operation/
+  deadline/budget/selector invokes refuse without start; second valid refuses.
+  Canceled pre-join next remains pending, then exact answer and one completion
+  follow actual join. Source/VM/TLS joins consumed, full parent/no terminal/report.
+- [x] **NO REGRESSION** — `bash scripts/check_action_boundary.sh` boundary-1
+  exit=0, six production declarations/seven false tool declarations. Explicit
+  task parser/profile/capability/invocation/production-reach review; original
+  fixture pins unchanged. `bash scripts/check_action_boundary.sh --self-test`
+  exit=0:20 audit cases,3 real parses,2 struct,5 census and15 scope negatives,
+  including changed task request/operation, capability, Ready ack and ordinary
+  selection. Source review320→322 inputs/audit exit=0 with eight unchanged action
+  qualification records; no runtime qualification inferred. No broad suite.
+  Evidence target/task_sdk_bridge_2026-10-29 includes retained failed/native,
+  boundary-before/boundary-1 and exact premises-after review/receipts.
+- [x] **LOCKSTEP** — Book exact task SDK API/example/custody/output/limits and
+  canonical contracts/decision index/current status align. MEMORY/index/frontier
+  next5.3.3 independent actual task host proof/atomic terminal comparison.
+  P2 fixture failure cleanup5.4.1 precedes shared conformance/fault5.4.2 after
+  implementation. Derive/build book, normal hooks/commit, brief0/clean before
+  next activation. No live spend/submodule/other-repo write/push. Cleanup next
+  due2026-10-30T16:57:46Z; full PNT continues.

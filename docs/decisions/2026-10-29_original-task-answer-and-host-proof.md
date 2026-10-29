@@ -8,7 +8,7 @@ answers:
 
 Owner: PEER-COLLAB.4.3.3.5.1; REASONBRAID-REPAIR-1033.
 Status: original source/answer transport and owning task driver implemented with
-focused checks; SDK/host proof/CLI pending. No operator enablement.
+focused checks; task SDK bridge implemented, host proof/CLI pending. No operator enablement.
 Delivery evidence/limits remain in
 docs/decisions/2026-10-29_operator-tasks-must-carry-original-work.md and its owning leaves.
 
@@ -22,7 +22,7 @@ docs/decisions/2026-10-29_operator-tasks-must-carry-original-work.md and its own
 | GuestExecutionResult | Bounded original stdout/stderr/lifecycle and task_answer data projection; console untrusted | Owning task driver retains actual data and consumed joins |
 | GuestBrokerExecution.publish_observation | Task answer records then lifecycle3, once after original cleanup/source retirement | Original task driver consumes under retained root/cut |
 | GuestExecutionObservation / HostGuestWorker | Strict lifecycle data plus separate complete received_task_answer data on actual task worker | Owning driver/SDK and independent host proof |
-| GuestFixtureAdapter | Fixed fixture binding; emits fixture_sources/guest_exit summary | Distinct exact task binding and actual answer chunks |
+| GuestFixtureAdapter / GuestTaskAdapter | Separate exact original bindings; fixture diagnostic versus buffered joined task answer | Task shared conformance and independent trusted finishing |
 | ActiveHostTurn.prepare_finish / FinishingHostTurn | Trusted actual root, frozen outcome/time/id and durable-before-local settlement | Verified original task execution path and atomic task association at terminal write |
 | crates/reasonbraid-node/tests/worker_delivery/guest_native/outer.rs host_goal | Independent test-owned TLS POST predicate | Not a production HostFixtureProof type or automatic task proof |
 | ACTION-BOUNDARY | Textual reviewed Adapter implementers/request/capability/invoke premises | Explicit review for the new task adapter; SDK1/shared conformance unchanged |
@@ -193,6 +193,17 @@ the separate supervisor still owns stop/join/result. SDK chunks contain only
 complete bounded answer data. Completed can follow actual consumed join, but
 remains an observation separate from host outcome/settlement. Apply the shared
 seven-invariant conformance kit and explicit static adapter-boundary review.
+
+R1041 / PEER-COLLAB.4.3.3.5.3.2 implements the distinct GuestTaskAdapter and
+prepare_guest_task_sdk factory on the original fixed driver. Exact original
+request/operation/deadline and once claim precede start; source count1 proves
+acknowledgement, not Ready. Unknown pre-ack observation remains pending with
+separate supervisor custody. GuestTaskSdkExecution publishes complete bounded
+answer data only after its actual join and successful original stopped/source/
+answer/lifecycle checks. The stream emits one exact answer chunk then SDK
+Completed without usage; neither establishes host proof or settlement. Static
+boundary review includes the sixth Adapter, task parser/profile/capabilities/
+invoke and ordinary-dispatch refusal. Shared task conformance remains5.4.2.
 
 Trusted task completion requires original task/source association, known durable
 source results, complete bounded answer, successful actual VM/capture/input

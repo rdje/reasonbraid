@@ -25,7 +25,12 @@ inspection, not full Rust type, macro or dataflow analysis.
 
 Exact guest request-parser, capability-source and invocation body fingerprints,
 the profile label and permitted production-reference locations pin the current
-fixture-only, unselected scope. Fingerprints contain exact source/literal bytes;
+fixed, unselected scope. R1041 explicitly reviews the sixth production Adapter,
+GuestTaskAdapter, and its distinct task parser/profile/capability/invoke pins.
+Known-source acknowledgement is pinned separately from Ready; mutation controls
+refuse widened task request/operation binding, changed capabilities, moved ack
+and ordinary task dispatch selection. Task host proof/operator selection and
+shared task SDK conformance remain separate. Fingerprints contain exact source/literal bytes;
 a source-only formatting change also needs explicit review. These pins detect
 premise drift, not confinement. R1005–R1013 complete the recorded synthetic
 filesystem/process, selected network/redirect/config and unsupported MCP-shaped

@@ -31,6 +31,10 @@ mod start_body;
 #[cfg(unix)]
 mod task_preparation;
 #[cfg(unix)]
+mod task_sdk;
+#[cfg(unix)]
+pub use task_sdk::{GuestTaskAdapter, GuestTaskSdkExecution, GuestTaskSdkPrepareError};
+#[cfg(unix)]
 mod task_serial;
 #[cfg(unix)]
 pub use task_serial::{

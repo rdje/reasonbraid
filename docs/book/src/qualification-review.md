@@ -37,8 +37,12 @@ monitored outcomes before adding exact27.0.1 support. Nine focused controls keep
 unsupported hosts closed; actual configured Node readiness and parent EOF/reap
 now pass through the real guard. Historical27.0 results retain their scope.
 This qualifies monitored trusted-direct-process/preparation behavior, with sampled
-overshoot and unknown whole-tree/peak usage. Fresh grants/model execution and
-unrun VM/TLS/provider/server workloads remain gated. Other native diagnostics'
+overshoot and unknown whole-tree/peak usage. That calibration alone
+establishes no fresh grant/model/VM/TLS/provider/server permission. Subsequent
+selected original source/VM/TLS controls, including R0964's actual serial two-call
+success and later tool refusal, are scoped in `docs/book/src/adapter-boundary.md`.
+Actual early-final/remaining faults, broader server/other-host qualification and
+trusted operator enablement remain separately gated. Other native diagnostics'
 historical profile labels are owned by `PEER-COLLAB.4.3.2.2.2.3.3.4.2` before
 current-host use or broader verification. Details:
 `docs/decisions/2026-10-26_exact-macos-patch-monitored-calibration.md`.

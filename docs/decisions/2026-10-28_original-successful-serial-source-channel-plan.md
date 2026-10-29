@@ -211,6 +211,18 @@ received data remains retained. No event is an admission/usage/outcome capabilit
 Type/wire/resource checks pass; actual serial grants, two admitted sources, early
 final and faults remain native6, activated after this feature. No operator switch.
 
+R0964 qualifies selected actual native serial behavior on the supported local
+profile: capacity2 consumes two real original Node/VM/source/TLS calls, actual
+source cleanup/Completed facts/consumed3 and final observation2 before original
+worker cleanup. Capacity4 also completes two calls, then correctly refuses the
+existing guest fixture's deliberate remote/unknown-tool third request before
+another proposal/source/hold. Actual native observers locate that typed refusal;
+EOF is not classified as early completion. Both preserve old controllers/offers,
+exact POST digests, original cleanup and full unresolved outer charge. Actual
+early-final positive requires a protected valid-only fixture, owned next6.4;
+remaining faults6.3/formatter6.1/full gates stay open. No operator route or real
+provider/arbitrary-agent/other-host qualification follows.
+
 ## Constraint recovered from actual owners
 
 `GuestSourceBridge` and its reply pipe move publisher/producer ends once. The

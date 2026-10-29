@@ -21384,7 +21384,7 @@ silently promoted.
                                       type/wire checks now; actual native6 after
                                       this coherent feature, no operator switch.
                                 - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6`
-                                  Status: `pending`
+                                  Status: `active`
                                   Goal: after implementation, selected actual
                                     two successful admitted native calls plus
                                     denied/unknown/failed-cleanup next-call cases,
@@ -21405,6 +21405,42 @@ silently promoted.
                                       third pass. Local short binding must pass
                                       final mandatory formatting check. This
                                       finding opens no feature pivot.
+                                  - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.2`
+                                    Status: `done`
+                                    Goal: selected actual original serial Node/
+                                      VM/TLS two-admitted-call positive and
+                                      later typed-tool refusal, actual source
+                                      cleanup/known facts/consumed3, old owners,
+                                      exact POSTs/full unresolved outer charge.
+                                    Verification: R0964 record below; selected
+                                      native check-2 passes both actual arms.
+                                    Commit: REASONBRAID-REPAIR-0964.
+                                  - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3`
+                                    Status: `pending`
+                                    Goal: complete post-feature serial native
+                                      fault/cap/cut/fresh-gate qualification:
+                                      refusal, unknown/prior-error/lost-wait,
+                                      cleanup uncertainty/cancellation, actual
+                                      capacity/roots/unchanged old routes. Split
+                                      before edits by real seam if needed;
+                                      preserve actual first causes/full holds.
+                                  - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.4`
+                                    Status: `pending`
+                                    Goal: qualify actual fewer-than-capacity
+                                      final observation with a protected guest
+                                      fixture that finishes after valid calls,
+                                      retaining original Node/VM/typed source/
+                                      TLS owners and fresh gates. Priority next
+                                      after6.2. Existing image intentionally
+                                      emits remote/unknown tool frame3, so cannot
+                                      be an early-final positive. Recover fixed
+                                      program/artifact qualification contracts;
+                                      use a bounded explicit trusted fixture,
+                                      preserve old image/defaults, no relaxed
+                                      request/tool schema or synthetic result.
+                                      Split coherent fixture/build/native tasks
+                                      before changes if needed. Native6.3 faults
+                                      and formatter6.1 remain owned afterward.
                             - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.3`
                               Status: `in_progress`
                               Goal: compose original staged publication/typed
@@ -26554,7 +26590,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6` | `pending` | Feature implementation complete with focused checks; activate selected original serial native qualification and owned formatter follow-up |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.4` | `pending` | Protected guest fixture and actual early-final positive; existing image frame3 correctly refuses remote/unknown tool. Other native faults6.3/formatter6.1 follow |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -32407,3 +32443,71 @@ silently promoted.
   limits; MEMORY/index/frontier align. Derive/build book, normal per-leaf commit,
   clear brief/clean before next. No push/submodule/other-repo write. Cleanup
   due2026-10-29T16:53:22Z; full gates remain their separately owned later batch.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.2
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-0964 | Qualify original native serial two-call success and later typed-tool refusal
+- Behavior: A selected original Node/VM/source/TLS control drives two actual
+  admitted calls through retained controllers, exact direct Child cleanup,
+  canonical Completed facts and guarded consumed3 publication. Old offers and
+  stopped controllers stay held through final reception. Capacity2 receives
+  final observation2/exit0; capacity4 correctly refuses the existing fixture's
+  third remote/unknown-tool request before another proposal/source/Node hold,
+  cancels VM, sends no observation and exits1. Both retain full outer charge.
+- Limits: Supported local monitored native profile, actual protected existing
+  guest image and synthetic loopback TLS only. First call is the original guest
+  Codex request, second the guest's fixed HTTP request. No mixed swarm, real
+  provider, arbitrary agent-goal or other-host claim. Actual early-final positive
+  remains6.4, broader serial faults/fresh-gate/cap/cut/cleanup6.3 and formatter6.1
+  remain; full local/API/remote/operator gates are separate. No product change.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — Activate post-feature6 after clean9c1bce10 and
+  read native Node/VM/TLS/source lifecycle, protected artifact/guest scripts and
+  book/plan. Own R0964 before native test edits. Initial check-1 rc101: capacity2
+  passes actual two-call success, capacity4 EOF before expected final. Treat as
+  priority-current finding, retain fixture and actual cause before classification;
+  director informed and early-final qualification withheld.
+- [x] **ROOT CAUSE** — Native interpreter observers in diagnostic-2/3 wrap the
+  actual original coordinator and broker.safe_body, preserving fixed startup/
+  null stdio/actual VM/source/cleanup. Original turn has two retired exchanges,
+  frames3/responses2, joined, then GuestBrokerCall/ValidatedRequest refuses3.
+  Actual underlying message: 'remote or unknown tool refused'. Existing guest
+  SYNTHETIC_EXTRA deliberately runs Codex without ignore-user-config after its
+  first Codex and fixed HTTP requests; that MCP control is not a valid early-final
+  fixture. Both diagnostic commands rc101 preserve this test-assumption failure,
+  not a pass or product defect. Retained VM receipt confirms cancellation/reap/
+  group cleanup and input readback; no timing/cut hypothesis substituted.
+- [x] **FIX** — Correct native test to two-call success plus exact later refusal
+  contract, preserve strict tool validation and original artifacts. Require two
+  actual sources/POSTs/known facts in both arms; success final2/exit0 at capacity2,
+  no final/exit1 and latest proposal2 at capacity4. Check actual Node held calls2,
+  no third source/hold, old offers/ordinals/digests frozen and real cleanup before
+  Root return. Own protected early-final fixture/native positive as next6.4,
+  leaving native fault/cap/cut/cleanup/fresh-gate6.3 and formatter6.1 scheduled.
+- [x] **ADDRESSED** — python3 -B scripts/project_env.py cargo test -p
+  reasonbraid-node --test worker_delivery
+  bound_native_serial_two_calls_and_later_typed_refusal -- --ignored --nocapture
+  --test-threads=1 rc=0/check-2, one selected test/two actual arms17.50s after
+  31.33s compile/no warnings. REASONBRAID_NATIVE_GUEST_ARTIFACTS=
+  target/harness-gateway-probes/guest-composite/0eeedbe5c2c843dba6dc37ad4e621eae.
+  Actual source-ready/fresh Dispatch/completion/wait/known fact/consumed3 twice,
+  original VM/FIFO replies, final scope/sequence/status/reap/group/output/readback/
+  cut/delivery data at capacity2 and exact direct worker exit consumed.
+- [x] **NO REGRESSION** — Same native check keeps two exact TLSv1.3 authenticated
+  POST digests matching their original Call, no credential in bodies, each actual
+  journal Dispatch/Completed pair, TLS threads consumed/errors0, unchanged local
+  reservation/full outer charge, no terminal/event or original scope replacement.
+  Capacity4 refusal keeps two known controllers/facts and closes original guest/
+  VM/TLS without third proposal/hold. Diagnostic-3 separately identifies exact
+  typed failure under unchanged production code; EOF alone is not its cause.
+  cargo fmt --all and final cargo fmt --all -- --check rc=0. Full commands/native
+  receipts/output under target/native_serial_2026-10-29/. Original non-serial
+  qualification is unchanged; broader matrix/full CI remain their owners.
+- [x] **LOCKSTEP** — Close selected native6.2 only; next6.4 fixed protected guest
+  fixture/native early final, then remaining6.3/6.1. LIVE_STATUS/book distinguish
+  implemented, selected native pass and still-unrun qualification. Existing plan
+  gains measured scope; MEMORY/index/frontier agree. Derive/build book, normal
+  per-leaf commit and clear brief/clean before next. Finding/correction/follow-up
+  durable and surfaced; no defaults/tool schema/SDK wire, artifact/submodule/
+  other-repo change or push. Cleanup due2026-10-29T16:53:22Z.

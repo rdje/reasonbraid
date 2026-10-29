@@ -5282,13 +5282,15 @@ or outer-result obligation. The table uses task suffixes under
 | Coupled active VM/source cancellation after actual POST | R0911 original held-POST cancellation; R0915 extends original pending/interrupted cleanup with the same source wait/release and unknown/full-root behavior | Focused supported-profile proof; fresh-authority/source/cap work remains `.4.4.5.6.1–.3` |
 | Pending cleanup, interruption and group/wait uncertainty | R0912–R0914 preserve original cleanup causes; R0915 actual original QEMU/source with injected refusal/interruption, held descriptor pins and real cleanup before release | R0915 faults are injected; unsupported hostile-tree guarantees still refuse; broader qualification remains `.3.3.4` and later gates |
 | Fresh authority, protected input and configured request ceilings | R0916/R0917 fresh grants; R0918/R0919 work/preparation; R0920 queued provider input refusal; R0921 runtime-profile repair/queued guest refusal; R0922/R0923 caps/model/endpoint; R0924 actual one-call exhaustion, calibrated positives/full root | Scoped source-family native5 complete; actual central/PG and broader verification remain separate |
+| Original successful serial VM/Call/source/TLS and later tool refusal | R0964 actual capacity2/two admitted sources, known facts/consumed3/final2 and capacity4 typed-tool refusal, exact POST digests/cleanup/full outer charge | Selected local supported profile and synthetic TLS only; actual early-final6.4, remaining serial faults6.3 and later gates remain before opt-in |
 | Actual central/PG, killed-process/restart, broad caps, relocation and rollback | Scoped fixture/stub and journal-reopen evidence; monitored direct-process capability/refusal contracts | Later batch `.3.3.4.6–.10`, first-failure review `.3.3.4.3`, full local/API `.3.38.3` and remote `.3.38.4`; no broad pass is implied |
 
 Serial-slot advancement, Python execution and original Node execution/event
 reception now have focused component checks. Feature integration5 is implemented;
 selected native serial qualification6 follows before operator enablement. The design and implemented
-components are described below. A notice label alone may not advance a successful
-slot. Native outer proof is scoped to the trusted host fixture goal; source,
+components and selected actual two-call native control are described below.
+Early-final and remaining fault qualification stay open. A notice label alone
+may not advance a successful slot. Native outer proof is scoped to the trusted host fixture goal; source,
 managed or raw lifecycle data does not choose an outer outcome or qualify other hosts.
 
 The legacy repair `.4.4.6` is complete within the selected supported scope;
@@ -5340,7 +5342,8 @@ input or pending cleanup cancels conservatively and never retries a source.
 
 Original serial execution is **implemented with focused checks and unselected
 for operators**. The component foundations, Python execution and original Node
-composition are described below; native qualification remains pending. Existing protocol1/2/raw and
+composition are described below. Selected actual two-call native success and
+later tool refusal now pass; early-final and remaining fault qualification remain. Existing protocol1/2/raw and
 qualified one-call routes remain unchanged; public SDK1/node7/terminal8 data do
 not change. Original pool/slot custody, fixed bootstrap/typed owners, parent
 state, atomic integration and eventual native qualification have separate owned
@@ -6385,6 +6388,57 @@ uninstalled builder; these checks establish no actual serial Node grant or two
 admitted sources. Integration5 is implemented with focused checks. Post-feature
 native6 owns actual Node/VM/provider success, early final and failure qualification;
 full/API/remote gates and operator enablement remain separately owned.
+
+### Original serial native two-call control
+
+R0964 passes a selected actual native control using the existing qualified guest
+artifacts on the supported local profile. Capacity2 completes two original
+Node-admitted calls: the guest's Codex request and its fixed additional HTTP
+request. Each uses a fresh actual source child, exact source Ready/Dispatch,
+received completion, direct cleanup, canonical Completed fact and guarded
+`source_consumed` publication. The test retains both actual stopped controllers
+and original offer references through final observation2. It checks the first
+ordinal/digest remain unchanged after the second source.
+
+The actual VM receives both replies. Final lifecycle data reports completed
+exit0, direct reap, group cleanup, complete output, input readback, original cut
+and delivery; the original worker's exact wait then consumes exit0. Independent
+TLS state records exactly two authenticated TLSv1.3 POSTs matching the two actual
+Call digests, with no credential in either body. Each source journal has its
+Dispatch/Completed pair. TLS threads finish without handler errors. Original
+scope and full local outer reservation remain, with no outer terminal or event.
+These are synthetic provider requests, not real-provider or arbitrary-agent-goal
+qualification, and no mixed swarm is activated.
+
+A capacity4 arm completes the same two calls, then correctly refuses the existing
+guest fixture's third request. That image deliberately runs a later Codex MCP
+configuration control; the actual typed validator rejects it with
+`remote or unknown tool refused`. The broker stops before a third proposal,
+source or Node hold. It sends no final observation, cancels/cleans the actual VM,
+and its original direct wait consumes exit1. Both known source facts and old
+controllers survive until the caller inspects the refusal. The Node journal
+retains exactly two call holds and the full outer reservation remains unresolved.
+
+The initial native test mistakenly expected early VM completion at capacity4.
+Actual fixed-main/coordinator/turn observers located the third typed refusal:
+two retired exchanges, three frames, two replies, joined broker and the original
+validation exception. A separate observer retained the exact underlying reason
+without request contents. This is an expected contract refusal, not an early-final
+pass or a reason to loosen tool validation. A protected fixture that finishes
+after valid calls, and actual early-final success, are owned next by6.4. Other
+serial faults/fresh-authority/cap/cut/uncertain-cleanup qualification remains6.3;
+formatter follow-up6.1 and full/API/remote/operator gates remain separate.
+
+```bash
+REASONBRAID_NATIVE_GUEST_ARTIFACTS=target/harness-gateway-probes/guest-composite/0eeedbe5c2c843dba6dc37ad4e621eae \
+python3 -B scripts/project_env.py cargo test -p reasonbraid-node \
+  --test worker_delivery bound_native_serial_two_calls_and_later_typed_refusal \
+  -- --ignored --nocapture --test-threads=1
+```
+
+The selected two-arm check passes. Original Node/VM/source/TLS ownership and
+cleanup are exercised; the separate controlled-peer/injected-VM checks above
+remain narrower evidence. The whole serial qualification task is still open.
 
 ### Source-bound producer preparation data
 

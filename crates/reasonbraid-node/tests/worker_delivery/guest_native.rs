@@ -9,6 +9,8 @@ use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
 use std::path::Path;
 use std::time::Instant;
 
+#[path = "guest_native/action_failure.rs"]
+mod action_failure;
 #[path = "guest_native/actions.rs"]
 mod actions;
 #[path = "guest_native/authority.rs"]

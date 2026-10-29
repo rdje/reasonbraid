@@ -1027,6 +1027,36 @@ closure. Redirect and configuration/MCP cases remain owned by
 `PEER-COLLAB.4.3.2.3.3.2` and `PEER-COLLAB.4.3.2.3.3.3`, with premise closure and
 operator opt-in still gated.
 
+### Original pre-grant failure diagnostics
+
+R1007 deliberately rejects inner source-reservation metadata in the test's own
+journal with a fixed label. The original guest produces its first call, and the
+actual execution result retains both source index zero / `ReservationFailed`
+and the original SQLite error after native/source/VM/TLS cleanup. The test removes
+its trigger and closes its SQL pool before asserting or printing the result.
+
+```bash
+REASONBRAID_NATIVE_GUEST_ARTIFACTS=target/harness-gateway-probes/guest-composite/<qualified-serial-actions-id> \
+  python3 -B scripts/project_env.py cargo test -p reasonbraid-node \
+  --test worker_delivery \
+  guest_native::action_failure::bound_native_action_reservation_failure_retains_original_diagnostic \
+  -- --exact --ignored --nocapture
+```
+
+The selected control passes with zero protected POSTs and known sources, no
+premature SDK acknowledgment or completion, and no host terminal or refund.
+The independently joined result retains the original full root as unknown;
+repeating its record adds no duplicate history. Diagnostic output precedes
+assertions, so an absent acknowledgment does not discard the retained cause.
+There is no production fault hook or change to admission, deadlines or policy.
+
+This qualifies a controlled reservation-failure observation. It does not
+reproduce R1006's first untraced refusal or establish its historical cause;
+that information was not captured and cannot be inferred from a later pass.
+No startup-time guarantee, retry safety, broader confinement or live-provider
+qualification follows. Redirect/configuration/MCP and premise closure remain
+separate before operator opt-in.
+
 ### Actual CLI startup inside the outer boundary
 
 An offline experiment now wraps the installed Codex CLI itself with the public

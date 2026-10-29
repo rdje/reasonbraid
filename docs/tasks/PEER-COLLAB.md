@@ -26953,7 +26953,7 @@ silently promoted.
                 explicit rather than being labeled tested or safe.
 
             - ID: `PEER-COLLAB.4.3.2.3.3.4`
-              Status: `pending`
+              Status: `done`
               Goal: retain and qualify original action-test pre-grant failure
                 diagnostics before action-suite closure/operator opt-in.
               Acceptance: deliberately refused actual source retains its first
@@ -26966,6 +26966,16 @@ silently promoted.
                 action qualification; next R1007. native1 source factUnused0/
                 no POST/VMcancel3.992s, new diagnostics native2 passes unchanged
                 admission/budgets/image. No guessed timing/resource explanation.
+              Ownership: R1007 after clean5f70cc20/brief0. Read current book,
+                serial result/source-cause extraction, original reserve controller,
+                immutable preparation policy and SDK1 pending-before-ack contract.
+                Use an owned journal trigger rejecting only inner call-hold
+                insertion with a fixed label. Actual VM produces its first call;
+                original reserve failure/stage must survive complete cleanup,
+                with no protected POST/known source/SDK ack/refund/terminal.
+                This qualifies error retention, not the first untraced refusal's
+                historical cause. No arbitrary fault hook or production policy
+                change; remove trigger/close its pool before result assertions.
 
           - ID: `PEER-COLLAB.4.3.2.3.4`
             Status: `pending`
@@ -27905,7 +27915,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.3.3.4` | `pending` | Qualify original pre-grant failure diagnostics before suite closure. R1006 selected actual network attempts pass with live host listener controls and zero unexpected connections; first untraced pre-grant refusal cause remains unknown. Redirect/config/MCP and premise/operator gates remain |
+| 1 | `PEER-COLLAB.4.3.2.3.3.2` | `pending` | Actual protected-provider redirect refusal against a controlled live destination. R1007 deliberately refused source preserves original stage/SQL cause after joins with SDK observation pending/full root unknown; historical first refusal cause remains unknown. Config/MCP and premise/operator gates remain |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -36369,3 +36379,58 @@ silently promoted.
   normal hooks/commit/brief0/clean before next2.3.3.4. No submodule implementation
   or other-repository writes, no provider spend or push. Cleanup remains due
  2026-10-29T16:53:22Z.
+
+
+## Change record — PEER-COLLAB.4.3.2.3.3.4
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-1007 | Qualify retained original pre-grant source failure diagnostics
+- Behavior: A selected actual native control rejects only first inner call-hold
+  insertion with a labeled trigger in its private journal. The same original
+  guest/SDK execution returns actual ReservationFailed stage0 and original
+  HostBudgetError::Journal/Sql cause after all joins. No protected POST, known
+  source, SDK acknowledgment/completion, host terminal or refund is invented.
+  Original full root is unknown and repeated record preserves two-edge history.
+  Diagnostic is emitted before assertions, after original VM/source/execution/
+  TLS cleanup; trigger removal/SQL pool closure precede result assertions.
+- Limits: Test-only labeled metadata refusal, not a production fault selector,
+  deadline/policy change or reproduction of R1006's historical lost cause.
+  That first refusal's exact internal cause remains unknown. No fixed startup
+  latency, retry safety, network/confinement/live/full qualification is inferred.
+  Redirect/config/MCP/premise/operator and broader verification gates remain.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — Clean5f70cc20/brief0 before activation. R1006's
+  absent-ack assertion discarded its retained errors after complete cleanup;
+  a later successful replay cannot reconstruct them. Read result/source extraction
+  and original reserve/uncertainty contracts: causes are already moved into the
+  original returned result, not lost by the product. Qualify their failure-path
+  observation with an actual controlled refusal before closing the action suite.
+- [x] **ROOT CAUSE** — Test capture gap: generic absent acknowledgment was checked
+  before inspecting the returned original errors. Source indices/stages alone
+  cannot replace underlying causes. Use an exact labeled insertion failure and
+  verify both actual stage and actual storage error, with the SDK observation
+  kept pending and original supervisor result independently joined.
+- [x] **FIX** — Add one isolated native control through existing public original
+  fixture/SDK APIs; install/remove only a private test-journal trigger. Capture
+  returned original errors before assertions; no new runtime API, hook, selector,
+  surrogate owner or reconstructed cleanup permit. Original parent remains full
+  and unknown despite independent zero inner holds/POST observations.
+- [x] **ADDRESSED** — cargo test -p reasonbraid-node --test worker_delivery
+  guest_native::action_failure::bound_native_action_reservation_failure_retains_original_diagnostic
+  -- --exact --ignored --nocapture rc0/native1,4.43s after compile38.88s. Actual
+  output retains Source index0/ReservationFailed and Budget Journal Sql1811 with
+  exact labeled cause. TLS threads consumed/handler errors0/requests0; known0,
+  no premature SDK outcome and future still pending after actual join; holds0,
+  full parent/no terminal/no events; same root scope in unknown evidence and
+  history dispatched→outcome_unknown remains exactly2 after repeated record.
+  Selected unchanged serial-actions artifact eb7d219b4b264e39b5b7ad2879257481.
+- [x] **NO REGRESSION** — New test module only; no production/runtime/shared
+  fixture or policy edits. Selected actual native compile and control rc0;
+  cargo fmt --all -- --check and git diff --check complete the focused check.
+  All native/TLS/SQL owners consumed; no broad suite or CI claimed. Evidence:
+  target/action_failure_diagnostic_2026-10-29/native-1/.
+- [x] **LOCKSTEP** — Book gives exact command, retained-cause result and explicit
+  historical-unknown limit. B3/LIVE_STATUS/MEMORY/index/frontier point actual
+  redirect2.3.3.2 next, then config/MCP2.3.3.3/premise2.3.4 before operator4.3.3.
+  Derive/build book, normal hooks/commit/brief0/clean before next. No submodule
+  implementation or other-repo writes, real-provider spend or push. Cleanup
+  due2026-10-29T16:53:22Z.

@@ -1,5 +1,5 @@
 //! Same original root and fixed guest preparation/execution gates.
-use super::sources::run_sources;
+use super::sources::{run_sources, SourceSignals};
 use super::*;
 
 pub(super) fn run_original(input: Input, stop: Stop) -> GuestFixtureSerialResult {
@@ -8,6 +8,7 @@ pub(super) fn run_original(input: Input, stop: Stop) -> GuestFixtureSerialResult
         config,
         observations,
         retry,
+        pending,
     } = input;
     if stop.requested() {
         return attachment_result(attachment, None);
@@ -75,10 +76,13 @@ pub(super) fn run_original(input: Input, stop: Stop) -> GuestFixtureSerialResult
         Ok(()) => run_sources(
             &worker,
             &runtime,
-            &stop,
-            cut,
-            &observations,
-            &retry,
+            SourceSignals {
+                stop: &stop,
+                cut,
+                observations: &observations,
+                retry: &retry,
+                pending: &pending,
+            },
             &mut errors,
         ),
         Err(error) => {

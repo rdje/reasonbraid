@@ -254,8 +254,9 @@ owner. The ordinary SDK supervisor refuses operations with a host scope; it
 cannot be used to reserve or dispatch that root again. The compiled guest SDK
 integration has a strict request-data parser and retained original host-start
 attachment. The fixed owning root/guest/source driver is implemented; its SDK
-bridge and conformance remain `PEER-COLLAB.4.3.2.2.2.5.4.4`–`.5.5`.
-It does not yet accept ordinary goal prompts or expose a node option. The planned adapter preserves SDK1 and
+bridge is implemented; selected broader native qualification and conformance
+remain `PEER-COLLAB.4.3.2.2.2.5.4.5`–`.5.5`.
+It does not yet accept ordinary goal prompts or expose a node option. The adapter preserves SDK1 and
 keeps original source/guest cleanup and host settlement custody outside the
 cancelable event stream. Readiness and VM exit cannot acknowledge provider
 acceptance or prove the requested goal. See the
@@ -287,8 +288,8 @@ payload. The profile label alone establishes no platform or model identity.
 The current metadata advertises no streaming, cancellation, idempotency,
 status lookup, general tools or policy injection. Usage normalization returns
 unknown input/output tokens and cost even if raw data claims exact numbers.
-Original host accounting remains separate. This is a request-data boundary;
-there is no runnable fixture adapter yet.
+Original host accounting remains separate. This request-data boundary is also used by the fixed fixture adapter below;
+ordinary goal prompts and operator selection remain unsupported.
 
 `reasonbraid_node::prepare_guest_fixture(prepared, &request, &operation_id)`
 consumes the original `PreparedHostTurn`. The operation and deadline must match
@@ -342,8 +343,8 @@ one start, fresh revocation, queued stop and result ownership after an
 interrupted observation; five affected capsule controls also pass. These prove
 no VM/provider/central behavior or actual OS spawn failure. The full SDK fixture
 driver now has one owning blocking thread retaining all original source loans
-through final cleanup, described below. SDK bridge and selected broader native
-qualification remain `PEER-COLLAB.4.3.2.2.2.5.4.4`–`.5.4.5`. SDK fixture completion
+through final cleanup, described below. The SDK data bridge is implemented;
+selected broader native qualification remains `PEER-COLLAB.4.3.2.2.2.5.4.5`. SDK fixture completion
 will remain separate from trusted host fixture-goal proof and root settlement.
 
 `GuestFixtureSerialExecution::spawn(attachment, config)` composes the original
@@ -395,7 +396,8 @@ intent/root after direct guest cleanup. An uncertainty write failure stays
 available for original owned recovery. Early preparation/process failures return
 their actual owner instead of inferring a refund. Even clean final/exit/join and
 known source data require independent host fixture-goal proof before any original
-finisher. The SDK adapter and node operator selection are still pending.
+finisher. The SDK adapter is described below; node operator selection remains
+pending.
 
 Focused actual local Node/VM/source/TLS controls pass for normal completion and
 an injected fact-write failure. While recovery is pending, journal reads remain
@@ -408,6 +410,59 @@ queue-pressure/native-fault qualification remains under
 `PEER-COLLAB.4.3.2.2.2.5.4.5`; strict conformance remains
 `PEER-COLLAB.4.3.2.2.2.5.5`.
 
+`prepare_guest_fixture_sdk(prepared, &request, &operation_id, config)` returns
+`(GuestFixtureAdapter, GuestFixtureSdkExecution)` from the existing original
+preparation. This additive supervisor path never calls ordinary
+`execute_attempt`, whose host-owned-operation guard remains in force. Binding
+and spawn refusals retain the original prepared/attachment owner and config in
+the returned error. Neither object creates a second reservation or root Dispatch.
+
+The SDK adapter owns only the exact run/operation binding and bounded data/control
+channels. Keep the returned supervisor execution outside every invoke/event wait:
+
+```rust
+let (adapter, execution) = prepare_guest_fixture_sdk(
+    prepared, &request, &operation_id, config,
+)?;
+let outcome = tokio::time::timeout(wait, adapter.invoke(&request, &operation_id)).await;
+// execution remains owned even if the observation expires. Request stop when
+// abandoning it, and consume actual join off the reactor. Never detach it.
+```
+
+A wrong operation, payload or deadline refuses before starting this invocation.
+The exact valid request claims one start only; duplicate invocation starts no
+work. `Accepted` waits for the first actual validated SourceReady, and its
+`provider_request_id` is `None`. Preparation Ready, root Dispatch and VM activity
+cannot acknowledge provider acceptance. The stream carries only bounded fixed
+fixture data, never raw guest output or credentials. Its `Completed { usage:
+None }` is published only by the supervisor's actual consumed native join after
+clean original sources/guest/final observations. Unconfirmed/error results end
+an accepted stream without a terminal, preserving unknown outcome. Status is
+`Unsupported`, cancellation is declared `None` and returns `Ignored`, and all
+normalized token/cost values stay unknown. Abandoning an invoke wait or stream
+requests stop intent; actual cleanup/root custody remains with the supervisor.
+Dropping an unused adapter also stops its otherwise queued execution.
+
+SDK1 has no unknown-before-acknowledgement outcome. If the original observation
+ends without known-source proof, `invoke` remains pending; it must never report
+`FailedBeforeDispatch` after possible contact. The supervisor consumes its
+independent actual result and cancels that observation. Even a conservative
+pre-ack failure may therefore need this supervisor path. `request_stop()`,
+`retry_metadata()` and data-only `cleanup_pending()` remain available on the
+supervisor execution independently of canceled SDK futures. False pending status
+can mean queued or running; it proves no cleanup. Keep any pending original
+source/native owner until explicit safe recovery; join/Drop has no detached path.
+
+An SDK Completed event describes only the fixed execution. The returned original
+stopped turn must remain fully held or become original uncertainty while trusted
+host fixture-goal proof is missing. Only after the owned sink has consumed its
+threads and independently verified the exact TLS POST does the host use the
+original finisher. SDK data supplies no host outcome or settlement selection.
+A selected actual native SDK test exercises this order through one original
+Dispatch, unknown while awaiting host proof, and one original terminal/settlement.
+Broader SDK stop/receiver/deadline/failure qualification and strict conformance
+remain under the next two owners.
+
 `worker.prepare_serial_source_run()` claims one inert pump from the untouched
 original serial worker. It accepts no request, maximum, scope, command or provider
 selector. The worker must still have actual Ready/execution admission before the
@@ -417,7 +472,7 @@ pump reads events. Keep this pump on its owning blocking turn thread; each
 A Call step runs the existing reserve, prepare, launch, Ready, fresh grant,
 completion, direct finish and fact workflow. It returns `SourceReady` only after
 the actual stopped source passes the same private known-source validator used by
-consumed publication. This pause lets the future SDK bridge observe acceptance
+consumed publication. This pause lets the SDK bridge observe acceptance
 before another step publishes source-consumed. The publication rechecks the
 original source/cut and advances once; only then can another Call be received.
 

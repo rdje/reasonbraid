@@ -57,6 +57,33 @@ pub fn prepare_guest_fixture(
     crate::GuestFixtureAttachment::new(prepared, request, operation_id)
 }
 
+/// Bind the fixture SDK data bridge and retain the actual supervisor execution.
+/// This additive host-owned path never calls ordinary execute_attempt or reserves
+/// a second root. Keep returned execution outside cancelable SDK futures; join
+/// off the reactor and use original uncertainty/finisher only after host proof.
+#[cfg(unix)]
+pub fn prepare_guest_fixture_sdk(
+    prepared: crate::PreparedHostTurn,
+    request: &RunRequest,
+    operation_id: &str,
+    config: crate::HostGuestPreparationConfig,
+) -> Result<
+    (crate::GuestFixtureAdapter, crate::GuestFixtureSdkExecution),
+    Box<crate::GuestFixtureSdkPrepareError>,
+> {
+    let attachment = match prepare_guest_fixture(prepared, request, operation_id) {
+        Ok(attachment) => attachment,
+        Err(error) => {
+            return Err(Box::new(crate::GuestFixtureSdkPrepareError::Attachment {
+                error,
+                config,
+            }))
+        }
+    };
+    crate::GuestFixtureAdapter::bind(attachment, config)
+        .map_err(|error| Box::new(crate::GuestFixtureSdkPrepareError::Spawn(error)))
+}
+
 /// The most output one attempt may produce, in bytes (`SIGNOFF-REPAIR.4.4.6`).
 ///
 /// The result travels to the control plane as one JSON body, and the control

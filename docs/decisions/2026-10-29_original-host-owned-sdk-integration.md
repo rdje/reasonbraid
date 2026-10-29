@@ -14,8 +14,9 @@ R0995 composes the normal-build fixed root-start thread under5.4.2.2; R0996
 implements and qualifies the selected original serial source pump3.1. R0997
 adds fixed preparation/Ready/joined stop3.2.1, without an execution grant.
 R1000 composes the full fixed owning root/guest/source execution under3.2.2.2.2.
-Launcher4 is implemented in its recorded selected local scope. The SDK bridge4,
-selected broader native5 and focused conformance5.5 remain. No operator/default route is selected by this decision.
+Launcher4 is implemented in its recorded selected local scope. R1001 implements
+SDK1 bridge4 with separate original supervisor execution/result. Selected
+broader native5 and focused conformance5.5 remain. No operator/default route is selected by this decision.
 
 ## Actual contracts
 
@@ -241,3 +242,26 @@ while pending, repairs metadata and consumes original join; normal and directly
 affected original-route controls also pass. The owning leaf retains the initial
 failed receipt and final passing logs. This is selected local synthetic evidence;
 queue-pressure and other driver faults keep their later qualification owner.
+
+
+R1001 implements `prepare_guest_fixture_sdk` and the paired one-shot
+`GuestFixtureAdapter`/`GuestFixtureSdkExecution`. The adapter holds only bound
+run/operation and private data/control channels; original execution/result stays
+with the supervisor outside SDK futures. Exact request first claims one start;
+ack follows actual SourceReady1/None provider ID. Accepted stream completion is
+published only after actual consumed join and clean original result, with
+unknown usage. Unknown/error joined result yields EOF without terminal.
+SDK cancellation remains None/Ignored, lookup Unsupported and no idempotency.
+Dropped invoke/stream requests stop intent; unused adapter drop stops queued
+execution. Source cleanup-pending data remains independently observable on the
+supervisor owner and cannot authorize work or establish cleanup.
+
+SDK1 invoke has no unknown-before-ack variant. After possible contact without
+known-source proof, leave invoke pending for supervisor cancellation while its
+independent actual joined owner/result remains retained. Never manufacture safe
+pre-dispatch refusal. A selected native SDK fixture proves separate boundaries:
+actual ack, SDK completion after join, full original charge/unknown while host
+proof is absent, exact independent owned TLS sink validation, then existing
+original resolution/terminal/settlement. No SDK event chooses that outcome.
+Broader stop/refusal/deadline/pending/receiver cases and strict conformance remain
+5/5.5; no general goal, operator route or real-provider claim follows.

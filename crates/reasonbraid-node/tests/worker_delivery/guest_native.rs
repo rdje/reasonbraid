@@ -25,6 +25,8 @@ mod policy;
 mod prepare_thread;
 #[path = "guest_native/raw_compatibility.rs"]
 mod raw_compatibility;
+#[path = "guest_native/sdk.rs"]
+mod sdk;
 #[path = "guest_native/serial.rs"]
 mod serial;
 #[path = "guest_native/serial_authority.rs"]

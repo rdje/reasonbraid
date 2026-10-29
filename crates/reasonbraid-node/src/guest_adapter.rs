@@ -1,4 +1,4 @@
-//! Data for the compiled guest fixture profile; no runnable adapter or permit.
+//! Fixed compiled guest fixture data/SDK bridge with original supervisor custody.
 //!
 //! Original host admission, runtime preparation and settlement remain separate.
 //! Parsing this request neither checks the current host nor authorizes work.
@@ -14,6 +14,10 @@ use serde_json::Value;
 mod execution;
 #[cfg(unix)]
 mod preparation;
+#[cfg(unix)]
+mod sdk;
+#[cfg(unix)]
+pub use sdk::{GuestFixtureAdapter, GuestFixtureSdkExecution, GuestFixtureSdkPrepareError};
 #[cfg(unix)]
 mod serial;
 #[cfg(unix)]

@@ -26729,7 +26729,7 @@ silently promoted.
                             pending diagnostics asserted only after repair/join.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.5.4.4`
-                  Status: `pending`
+                  Status: `done`
                   Goal: implement SDK1 Adapter/AttemptStream on the private data
                     bridge and connect original supervisor result custody.
                   Acceptance: exact once-only request binding, provider ID None,
@@ -26741,6 +26741,17 @@ silently promoted.
                     actual join/returned original owner, retains unknown through
                     missing host-goal proof and uses existing finisher only after
                     trusted fixture-goal validation. No event selects authority.
+                  Activation: R1001 after cleanbf53848f/brief0. SDK1 invoke has
+                    only FailedBeforeDispatch or Accepted; no unknown variant.
+                    Bind exact original run/operation once, keep execution/root
+                    outside SDK futures. Adapter reads bounded data; first actual
+                    SourceReady supplies ack/None ID. No proof after possible
+                    contact leaves invoke pending for supervisor cancellation,
+                    never false safe refusal. Separate original supervisor join
+                    publishes only data completion after actual native join and
+                    returns typed custody independently. Missing trusted host
+                    goal retains original uncertainty/full hold; native selected
+                    SDK test proves independent sink before existing finisher.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.5.4.5`
                   Status: `pending`
@@ -27705,7 +27716,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.5.4.4` | `pending` | SDK1 data bridge/original supervisor result. R1000 full original owning root/VM/source driver and explicit metadata recovery pass selected native controls; actual source ack before consumed, original joined custody separate from host goal. SDK4/native5/conformance5.5 follow |
+| 1 | `PEER-COLLAB.4.3.2.2.2.5.4.5` | `pending` | Selected actual SDK/serial fixture refusals, abandonment/deadline/stop and pending failures. R1001 SDK1 bridge/original supervisor custody passes native actual ack/join/full-root/unknown-before-independent-host-proof/original settlement; strict conformance5.5 follows |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -35746,3 +35757,75 @@ silently promoted.
   MEMORY/index/frontier advance SDK4. Derive/build book and normal hook commit,
   brief0/clean before next. SDK1/node7/report8/defaults unchanged; no full/push/
   submodule/other-repository writes. Cleanup due2026-10-29T16:53:22Z.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.5.4.4
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-1001 | Bridge SDK1 fixture data while original supervisor keeps execution and settlement custody
+- Behavior: Add prepare_guest_fixture_sdk returning paired GuestFixtureAdapter
+  and GuestFixtureSdkExecution. Exact original operation/run binds once, invalid
+  or duplicate invocation starts no work; actual SourceReady1 supplies ack/None
+  provider ID. Private SDK stream emits bounded fixed-profile data and Completed
+  only after actual consumed native join/clean original result. Errors/unknown
+  yield accepted EOF without terminal. Original typed result remains independent
+  of invoke/event waits; no generic SDK reservation/Dispatch. Missing host-goal
+  proof retains original uncertainty/full hold until trusted sink proof and
+  existing finisher. SDK cancel None/Ignored, lookup Unsupported/idempotency
+  unsupported and normalized usage unknown. Abandoned observation/stream requests
+  stop intent; unused adapter Drop stops queued execution. Cleanup-pending data
+  remains available to the supervisor outside SDK futures; false proves no cleanup.
+- Limits: Fixed synthetic fixture SDK1 only; no ordinary prompts, operator route,
+  real provider or incarnation/ID authority. SDK1 has no pre-ack unknown variant:
+  absent known-source proof leaves invoke pending for supervisor cancellation,
+  actual joined result/root retained independently, never false safe refusal.
+  Actual pending source/native owners still stay on owning stack; no lost-wait
+  retry, detach or cleanup claim from body_finished. Selected positive/refusal/
+  duplicate and independent host-goal path pass; broader SDK stop/receiver/
+  deadline/pending cases remain5, strict focused conformance5.5. Full/central/
+  restart/remote/other-host gates retain later owners. No SDK event chooses outcome.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — R1001 after cleanbf53848f/brief0. Read actual SDK1
+  invoke/AttemptStream/metadata contract, supervisor generic host guard and
+  original driver typed result/observations. SDK1 invoke returns only safe
+  FailedBeforeDispatch or Accepted: no unknown-before-ack variant. Existing
+  component has original VM/source custody but no SDK object/stream. Initial
+  cargo check --lib catches E0369 ioError comparison and E0277 private control
+  Debug; fix data comparison via ok and opaque Debug, final native compiles0.
+- [x] **ROOT CAUSE** — AttemptStream requires static Send data, while actual
+  sources borrow their original worker and root. SDK completion cannot carry
+  that owner or select settlement. Pair private data bridge with separately
+  retained original execution; actual join must publish fixture-completion data,
+  trusted host proof must remain independent. Actual native SDK test before host
+  proof observes full local hold/no terminal even after SDK Completed.
+- [x] **FIX** — One-shot exact bound adapter, private watch completion published
+  by actual join, bounded original observations and opaque numeric output.
+  Additive supervisor factory returns original input on refusal. Observation
+  lifetime guard requests stop on abandoned futures/streams, unused binding Drop
+  stops queued owner; loop checks intent/receiver before another source. Pending
+  recovery atomic is data on same owner, not a copied permit; runtime remains
+  driven and actual frozen metadata/native custody retained. No SDK1 type change.
+- [x] **ADDRESSED** — cargo test -p reasonbraid-node --test worker_delivery
+  guest_native::sdk::bound_native_original_sdk_fixture_keeps_host_goal_separate
+  -- --exact --ignored --nocapture rc0/native-3:1 passed/0 failed/0 ignored,
+  compile1m16s/tests4.20s. Actual Node/VM/source/TLS SDK1, invalid payload before
+  start/history0, valid once/duplicate refusal, actual source ack/None ID and one
+  Completed/usageNone after native join; cancelIgnored/statusUnsupported/unknown
+  normalized usage. Full original root/no terminal remains, then original
+  unknown while independent host proof absent. Owned TLS sink consumes threads,
+  exact POST/hash/TLS/auth/host/path/content-type/no credential in body passes;
+  original resolution yields one finalization/event/local settlement, history
+  Dispatch→unknown→Completed and one original attempt, no report transmitted.
+- [x] **NO REGRESSION** — Directly affected original
+  guest_native::serial_thread::bound_native_original_serial_thread_and_metadata_recovery
+  with same cargo/flags rc0/native-3:1 passed/0 failed,compile0.40s/tests8.29s.
+  Both normal and explicit metadata-fault/recovery still one original provider
+  request/full root/no terminal; first storage error/original uncertainty survives
+  actual join, journal reads remain available while pending and independent
+  cleanup_pending data is true. Final cargo fmt --all then -- --check rc0,
+  warning-free Rust output. Logs/receipts target/guest_fixture_sdk_bridge_2026-10-29/.
+- [x] **LOCKSTEP** — Book documents paired ownership/usage, no-ack unknown
+  constraint, stop intent and actual join/independent goal/finisher order.
+  Canonical integration/INDEX/LIVE_STATUS and MEMORY/frontier/index align.
+  Derive/build book, normal hooks/commit, brief0/clean before native5. SDK1/
+  node7/report8/defaults unchanged; no full/push/submodule/other-repository writes.
+  Cleanup due2026-10-29T16:53:22Z.

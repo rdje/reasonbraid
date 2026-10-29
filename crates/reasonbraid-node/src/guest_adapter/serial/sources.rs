@@ -2,15 +2,27 @@
 use super::run::freeze_uncertainty;
 use super::*;
 
+pub(super) struct SourceSignals<'a> {
+    pub(super) stop: &'a Stop,
+    pub(super) cut: Instant,
+    pub(super) observations: &'a observations::Sender<GuestFixtureSerialObservation>,
+    pub(super) retry: &'a mpsc::Receiver<()>,
+    pub(super) pending: &'a AtomicBool,
+}
+
 pub(super) fn run_sources(
     worker: &HostGuestWorker,
     runtime: &tokio::runtime::Runtime,
-    stop: &Stop,
-    cut: Instant,
-    observations: &observations::Sender<GuestFixtureSerialObservation>,
-    retry: &mpsc::Receiver<()>,
+    signals: SourceSignals<'_>,
     errors: &mut Vec<GuestFixtureSerialError>,
 ) -> usize {
+    let SourceSignals {
+        stop,
+        cut,
+        observations,
+        retry,
+        pending,
+    } = signals;
     let mut pump = match worker.prepare_serial_source_run() {
         Ok(pump) => pump,
         Err(error) => {
@@ -20,6 +32,12 @@ pub(super) fn run_sources(
         }
     };
     loop {
+        // Observe abandonment before advancing another spending source. An
+        // already running step still retains its actual owner and finite cut.
+        if stop.requested() || observations.is_closed() || Instant::now() >= cut {
+            errors.push(GuestFixtureSerialError::Io(interrupted()));
+            break;
+        }
         let phase = runtime.block_on(async {
             tokio::select! {
                 phase = pump.step() => Ok(phase),
@@ -68,6 +86,7 @@ pub(super) fn run_sources(
         if worker.uncertainty().is_none() {
             freeze_uncertainty(worker, runtime, errors);
         }
+        pending.store(true, Ordering::SeqCst);
         let mut pending_queued = false;
         // These original borrowing controllers cannot cross a static join result.
         // Keep the actual stack/handle here until explicit safe metadata recovery.
@@ -105,6 +124,7 @@ pub(super) fn run_sources(
                 }
             }
         }
+        pending.store(false, Ordering::SeqCst);
         errors.extend(
             first_storage
                 .into_iter()

@@ -58,9 +58,13 @@ pub use supervisor::{
 pub use worker::{reconcile_backoff, Worker, WorkerError};
 
 #[cfg(unix)]
+pub use supervisor::prepare_guest_fixture_sdk;
+
+#[cfg(unix)]
 pub use guest_adapter::{
-    GuestFixturePreparationControl, GuestFixturePreparationCustody, GuestFixturePreparationError,
-    GuestFixturePreparationExecution, GuestFixturePreparationReady, GuestFixturePreparationResult,
+    GuestFixtureAdapter, GuestFixturePreparationControl, GuestFixturePreparationCustody,
+    GuestFixturePreparationError, GuestFixturePreparationExecution, GuestFixturePreparationReady,
+    GuestFixturePreparationResult, GuestFixtureSdkExecution, GuestFixtureSdkPrepareError,
     GuestFixtureSerialControl, GuestFixtureSerialCustody, GuestFixtureSerialError,
     GuestFixtureSerialExecution, GuestFixtureSerialObservation, GuestFixtureSerialResult,
     GuestFixtureSerialSpawnError,

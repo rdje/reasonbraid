@@ -110,6 +110,7 @@ async fn bound_native_original_serial_thread_and_metadata_recovery() {
             if event == GuestFixtureSerialObservation::CleanupPending {
                 // Capture diagnostics without unwinding while the actual owner
                 // awaits recovery. Repair/signal first, then assert after join.
+                let retained_recovery = execution.cleanup_pending();
                 let body_finished = execution.body_finished();
                 let joined = execution.joined_result().is_some();
                 let held = local.consumed().await;
@@ -118,7 +119,15 @@ async fn bound_native_original_serial_thread_and_metadata_recovery() {
                     .execute(&pool)
                     .await;
                 let signaled = control.retry_metadata();
-                pending_snapshot = Some((body_finished, joined, held, status, removed, signaled));
+                pending_snapshot = Some((
+                    retained_recovery,
+                    body_finished,
+                    joined,
+                    held,
+                    status,
+                    removed,
+                    signaled,
+                ));
             }
             seen.push(event);
         }
@@ -126,8 +135,12 @@ async fn bound_native_original_serial_thread_and_metadata_recovery() {
         let result = (&mut joining).await.unwrap().unwrap();
         assert_eq!(seen.first(), Some(&GuestFixtureSerialObservation::Ready));
         if pending {
-            let (body_finished, joined, held, status, removed, signaled) =
+            let (retained_recovery, body_finished, joined, held, status, removed, signaled) =
                 pending_snapshot.unwrap();
+            assert!(
+                retained_recovery,
+                "pending source data remains observable outside SDK futures"
+            );
             assert!(
                 !body_finished && !joined,
                 "original stack/join must remain held"

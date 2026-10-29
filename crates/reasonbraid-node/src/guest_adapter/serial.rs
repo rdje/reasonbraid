@@ -1,6 +1,7 @@
 //! Fixed original root/guest/source composition on one owning thread.
 use std::io;
-use std::sync::mpsc;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{mpsc, Arc};
 use std::thread;
 use std::time::{Duration, Instant};
 
@@ -77,6 +78,7 @@ struct Input {
     config: HostGuestPreparationConfig,
     observations: observations::Sender<GuestFixtureSerialObservation>,
     retry: mpsc::Receiver<()>,
+    pending: Arc<AtomicBool>,
 }
 
 #[derive(Debug)]
@@ -150,6 +152,7 @@ pub struct GuestFixtureSerialExecution {
     joined: Option<thread::Result<GuestFixtureSerialResult>>,
     observations: Option<observations::Receiver<GuestFixtureSerialObservation>>,
     retry: mpsc::SyncSender<()>,
+    pending: Arc<AtomicBool>,
 }
 impl std::fmt::Debug for GuestFixtureSerialExecution {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -165,7 +168,9 @@ impl GuestFixtureSerialExecution {
     ) -> Result<Self, GuestFixtureSerialSpawnError> {
         let (sender, receiver) = observations::channel(4);
         let (retry, commands) = mpsc::sync_channel(1);
+        let pending = Arc::new(AtomicBool::new(false));
         let input = Input {
+            pending: pending.clone(),
             attachment,
             config,
             observations: sender,
@@ -191,6 +196,7 @@ impl GuestFixtureSerialExecution {
                 joined: None,
                 observations: Some(receiver),
                 retry,
+                pending,
             }),
             Err(error) => Err(refused(error.error, error.owner)),
         }
@@ -207,6 +213,11 @@ impl GuestFixtureSerialExecution {
         &mut self,
     ) -> Option<observations::Receiver<GuestFixtureSerialObservation>> {
         self.observations.take()
+    }
+    /// Retained source recovery observation only. False may mean queued/running;
+    /// neither value proves native cleanup or authorizes a retry of work.
+    pub fn cleanup_pending(&self) -> bool {
+        self.pending.load(Ordering::SeqCst)
     }
     /// Hint only. This does not consume the native join or TLS destruction.
     pub fn body_finished(&self) -> bool {

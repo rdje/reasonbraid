@@ -83,11 +83,12 @@ pub use guest_adapter::{
 };
 #[cfg(unix)]
 pub use guest_adapter::{
-    GuestTaskAdapter, GuestTaskPreparationControl, GuestTaskPreparationCustody,
-    GuestTaskPreparationError, GuestTaskPreparationExecution, GuestTaskPreparationReady,
-    GuestTaskPreparationResult, GuestTaskSdkExecution, GuestTaskSdkPrepareError,
-    GuestTaskSerialControl, GuestTaskSerialCustody, GuestTaskSerialError, GuestTaskSerialExecution,
-    GuestTaskSerialObservation, GuestTaskSerialResult, GuestTaskSerialSpawnError,
+    GuestTaskAdapter, GuestTaskFinishError, GuestTaskPreparationControl,
+    GuestTaskPreparationCustody, GuestTaskPreparationError, GuestTaskPreparationExecution,
+    GuestTaskPreparationReady, GuestTaskPreparationResult, GuestTaskSdkExecution,
+    GuestTaskSdkPrepareError, GuestTaskSerialControl, GuestTaskSerialCustody, GuestTaskSerialError,
+    GuestTaskSerialExecution, GuestTaskSerialObservation, GuestTaskSerialResult,
+    GuestTaskSerialSpawnError,
 };
 
 #[cfg(unix)]

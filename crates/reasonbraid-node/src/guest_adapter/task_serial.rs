@@ -122,6 +122,8 @@ impl GuestTaskSerialControl {
     }
 }
 
+mod completion;
+pub use completion::GuestTaskFinishError;
 mod run;
 use run::run_original;
 

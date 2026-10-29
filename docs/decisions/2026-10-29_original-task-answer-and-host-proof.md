@@ -8,7 +8,8 @@ answers:
 
 Owner: PEER-COLLAB.4.3.3.5.1; REASONBRAID-REPAIR-1033.
 Status: original source/answer transport and owning task driver implemented with
-focused checks; task SDK bridge implemented, host proof/CLI pending. No operator enablement.
+focused checks; task SDK bridge and joined host completion implemented. Task
+conformance/CLI and broader verification pending. No operator enablement.
 Delivery evidence/limits remain in
 docs/decisions/2026-10-29_operator-tasks-must-carry-original-work.md and its owning leaves.
 
@@ -17,13 +18,13 @@ docs/decisions/2026-10-29_operator-tasks-must-carry-original-work.md and its own
 | Current interface | Actual behavior | Required task addition |
 | --- | --- | --- |
 | GuestTaskAttachment / GuestTaskStartExecution | Original once-only task start, actual thread/result custody | Compose full execution without another root or public callback |
-| GuestTaskSerialExecution | Fixed original attachment/root/VM/source/answer with actual joined custody and frozen metadata recovery | Exact task SDK bridge and independent host completion |
+| GuestTaskSerialExecution / GuestTaskSerialResult | Fixed original attachment/root/VM/source/answer and consumed joins; result can privately verify original host completion | Shared task qualification and operator integration |
 | GuestTaskPreparationExecution | Actual active task, fixed task-source preparation/Ready/stop with original joined custody | Reuse private task preparation helper on full owning execution thread |
 | GuestExecutionResult | Bounded original stdout/stderr/lifecycle and task_answer data projection; console untrusted | Owning task driver retains actual data and consumed joins |
 | GuestBrokerExecution.publish_observation | Task answer records then lifecycle3, once after original cleanup/source retirement | Original task driver consumes under retained root/cut |
 | GuestExecutionObservation / HostGuestWorker | Strict lifecycle data plus separate complete received_task_answer data on actual task worker | Owning driver/SDK and independent host proof |
 | GuestFixtureAdapter / GuestTaskAdapter | Separate exact original bindings; fixture diagnostic versus buffered joined task answer | Task shared conformance and independent trusted finishing |
-| ActiveHostTurn.prepare_finish / FinishingHostTurn | Trusted actual root, frozen outcome/time/id, atomic captured task association and durable-before-local settlement | Verified original task execution path |
+| ActiveHostTurn.prepare_finish / FinishingHostTurn | Trusted actual root, frozen outcome/time/id, atomic captured task association and durable-before-local settlement; joined task path selects its bounded answer | Remaining task fault/operation qualification |
 | crates/reasonbraid-node/tests/worker_delivery/guest_native/outer.rs host_goal | Independent test-owned TLS POST predicate | Not a production HostFixtureProof type or automatic task proof |
 | ACTION-BOUNDARY | Textual reviewed Adapter implementers/request/capability/invoke premises | Explicit review for the new task adapter; SDK1/shared conformance unchanged |
 
@@ -227,7 +228,20 @@ refuses before state/history/outgoing/finalization writes or local settlement;
 the original frozen finisher/charge remains. Existing durable exact replay keeps
 its already-committed original association, even after later edits. No fresh
 spending/deadline/revocation/schedulability gate is added to late cleanup. The
-private verified actual joined-task completion path remains5.3.3.2.
+private verified actual joined-task completion path is implemented by5.3.3.2.
+
+R1043 / PEER-COLLAB.4.3.3.5.3.3.2 adds GuestTaskSerialResult.prepare_finish.
+It consumes actual original joined result custody with no caller outcome/proof
+fields. Private verification requires no retained errors, known original sources,
+complete answer, matching actual stopped task/answer/readiness/scope/final source
+and all successful original VM/capture/input/reap/group/deadline/delivery checks.
+Private result construction and public consumed owning join provide provenance;
+no SDK event or copied label/result field can substitute. Success selects the
+opaque retained answer into the original frozen finisher. Unverified returns the
+whole original result; finisher refusal retains actual root plus task/answer.
+Verification itself writes/releases nothing. The answer remains untrusted and
+existing native monitored/resource/live qualification limits do not expand.
+Shared task conformance and broader fault scope remain5.4.2 before Worker/CLI.
 
 ## Delivery order and qualification
 

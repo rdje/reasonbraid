@@ -27744,7 +27744,7 @@ silently promoted.
                 no partial answer success; focused native answer path before5.3.
 
           - ID: `PEER-COLLAB.4.3.3.5.3`
-            Status: `active`
+            Status: `done` — `REASONBRAID-REPAIR-1043`.
             Goal: compose original owning task execution/SDK data and independent
               trusted host proof, using actual retained roots/sources/joins.
             Dependency: .1/.2; shared owning lifecycle primitives, source actual
@@ -27814,7 +27814,7 @@ silently promoted.
                 shared SDK1 types unchanged; driver/host proof remain independent.
 
             - ID: `PEER-COLLAB.4.3.3.5.3.3`
-              Status: `active`
+              Status: `done` — `REASONBRAID-REPAIR-1043`.
               Goal: private verified original task completion path from actual
                 root/source/answer/results/joins, then trusted frozen finishing
                 with original command comparison inside terminal transaction.
@@ -27853,7 +27853,16 @@ silently promoted.
                   expiry/revocation/closed admission cannot block valid cleanup.
 
               - ID: `PEER-COLLAB.4.3.3.5.3.3.2`
-                Status: `pending`
+                Status: `done` — `REASONBRAID-REPAIR-1043`.
+                Ownership: R1043 after clean85085925/brief0. Read actual private
+                  task result/driver, shared owning join and source known/cleanup
+                  provenance, stopped task/lifecycle, terminal finisher and book.
+                  Consume actual joined task result only, no SDK/data proof input.
+                  Refusal retains actual root/first errors/answer; success selects
+                  opaque complete answer into original frozen finisher. Focused
+                  actual native success/uncertain/unused custody checks before
+                  deferred conformance/fault matrix. Evidence
+                  target/task_host_completion_2026-10-29.
                 Goal: verified completion only from actual original joined task
                   result/custody/source/answer/lifecycle and no first error.
                 Acceptance: no data-only proof constructor or SDK authority;
@@ -28837,7 +28846,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.3.5.3.3.2` | `pending` | Private verified completion from actual original joined task/root/source/answer/errors/lifecycle, then original frozen finisher; no SDK/data-only proof |
+| 1 | `PEER-COLLAB.4.3.3.5.4.1` | `pending` | Repair owned generic serial fixture preparation-failure cleanup/first cause before shared task SDK conformance and deferred fault scope5.4.2 |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -39273,4 +39282,61 @@ silently promoted.
   normal hooks/commit and brief0/clean before next activation. Deferred fixture
   cleanup5.4.1/shared task conformance/faults5.4.2/Worker/CLI/broader gates retain
   owners. No live spend/submodule/other-repo write/push. Cleanup next due
+  2026-10-30T16:57:46Z; full PNT continues.
+
+
+## Change record — PEER-COLLAB.4.3.3.5.3.3.2
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-1043 | Verify actual joined original task into frozen host completion
+- Behavior: GuestTaskSerialResult.prepare_finish consumes only actual original
+  joined task result with private construction/provenance. No outcome/proof/
+  receipt/data argument. Requires no first errors, known original sources,
+  complete bounded answer and original stopped task/answer/readiness/scope/
+  source sequence, execution grant and successful original child/VM/reap/group/
+  capture/input/deadline/response observations. Actual source collector already
+  retains original borrowing owners through native/frozen metadata cleanup;
+  owning APIs expose movable result only after consumed actual thread join.
+  Success selects exact opaque answer into original frozen finisher. Unverified
+  returns entire original result; rare finisher refusal retains actual root
+  error/task/answer. Preparation itself writes/releases nothing.
+- Limits: Implemented with focused synthetic native checks, not fully verified.
+  Execution completion is not semantic answer truth or general hard/tree/live
+  qualification. SDK Completed/data never supplies authority. Shared task SDK
+  conformance and remaining fault cuts stay5.4.2 after fixture cleanup5.4.1;
+  Worker/CLI and full/API/remote/central/restart/release remain separate.
+- Documentation: current
+- [x] **ROOT CAUSE / RECOVERY** — Read actual private task result/driver and
+  shared Execution join, original KnownSource/source-consumed/native/frozen
+  collector, stopped task/lifecycle and original terminal finisher before code.
+  Root trusted prepare_finish accepts a host assertion; a task-specific path
+  must independently select from actual joined original ownership. Keep full
+  actual result on refusal, no copied constructor/boolean/SDK or replacement
+  root. First native-1 passes all three cases exit=0. Final code boxes retained
+  refusal task data to keep error representation compact; same focused check
+  repeats because public representation changed, not a broad verification pass.
+- [x] **ADDRESSED** — `cargo test -p reasonbraid-node --test worker_delivery
+  guest_native::task_completion::bound_native_joined_task_completion_preserves_original_goal_and_refuses_unknown
+  -- --exact --ignored --nocapture` native-final-2 exit=0, test result: ok.
+  1 passed; 0 failed, no warnings. Three cases consume actual owning/source/
+  guest/VM/TLS joins first. Success independently reads original source bytes,
+  hashes exact Call/provider body and checks complete task matcher/TLS goal,
+  then actual result selects38-byte answer into original finisher. Preparation
+  retains full parent/no receipt; explicit finish writes original terminal8
+  answer/call1, settles once, exact replay preserves id/time/charge, HTTP stub
+  receives same original counted8 event. No live model/provider identity claimed.
+- [x] **NO REGRESSION** — Same focused native-final-2 observer-loss and queued-
+  stop refuse through Unverified, returning actual uncertain/prepared result,
+  same task/first error/no answer/known0 and full parent, no terminal/event or
+  release. Existing SDK/fixture interfaces and ordinary dispatch unchanged;
+  no broad suite. Mandatory source guard refuses exact six Rust inputs exit=1;
+  scoped original-completion review324→326/audit exit=0 with eight unchanged
+  action qualification records. Evidence target/task_host_completion_2026-10-29
+  contains both actual native runs and explicit source review/receipts. Neither
+  first errors, body hints nor matching lifecycle data alone count as joins.
+- [x] **LOCKSTEP** — Book actual joined task API/example/refusal/execution-truth
+  limits and terminal association, canonical contracts/current qualification,
+  task/MEMORY/index/frontier align. Close implementation parents5.3.3 and5.3 only;
+  next owned P2 fixture failure cleanup5.4.1 then shared conformance/faults5.4.2.
+  Derive/build book, normal hooks/commit, brief0/clean before next activation.
+  No live spend/submodule/other-repo write/push. Cleanup next due
   2026-10-30T16:57:46Z; full PNT continues.

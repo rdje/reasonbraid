@@ -1259,8 +1259,8 @@ The implementation plan is
 work binding, original custody, task delivery, driver/host proof, then Worker/CLI
 selection and focused end-to-end checks. Original journal/task binding, input/
 source/answer transport and the owning driver are implemented with the focused
-checks described below. The task SDK bridge is implemented; trusted host
-completion and CLI selection remain pending. The plan itself grants no runtime capability; live providers
+checks described below. The task SDK bridge and joined host completion are implemented; CLI selection
+remains pending. The plan itself grants no runtime capability; live providers
 and broader gates retain separate owners.
 
 ### Bounded task data library
@@ -1376,8 +1376,8 @@ edits/revocation, retained first cause after repair, canceled start without retr
 and active original-input checks. Existing task-preparation and generic host-start
 controls pass. This start component commits only the original outer marker.
 The following components retain that custody through task input/source/answer
-execution and owning join. Trusted host completion and operator selection remain
-pending.
+execution and owning join. Joined host completion is described below; operator
+selection remains pending.
 
 ### Fixed owning task-start thread
 
@@ -1408,8 +1408,8 @@ revocation, an original cut spent while queued and canceled observation under an
 actual SQLite writer lock. The existing fixture-thread controls and shared
 native thread-local cleanup control also pass. This closes original task-start
 custody only. Task input/source/answer foundations are described below; the task
-owning driver and SDK bridge are described below. Trusted host completion
-proof and operator selection remain pending.
+owning driver, SDK bridge and joined host completion are described below.
+Operator selection remains pending.
 
 ### Owning task preparation and stopped custody
 
@@ -1479,8 +1479,8 @@ and retrying metadata preserves the first error, one provider request, original
 uncertain root and full charge. Original task source/VM/child/TLS and owning joins
 are consumed before assessment. The broader task fault matrix remains5.4.2.
 This driver is implemented with focused checks. Its SDK bridge is described
-next; independently verified host completion/terminal binding and operator
-selection remain pending.
+next; original joined host completion/terminal binding follows, while operator
+selection remains pending.
 
 ### Exact task SDK bridge
 
@@ -1532,8 +1532,60 @@ its exact task parser/profile/capabilities/invocation and absence from ordinary
 node dispatch. Its mutation checks cover widened binding, Ready-based ack and
 unexpected dispatch references. These are source checks, not runtime confinement
 or operator qualification. Shared seven-invariant task conformance and remaining
-native fault cuts stay owned by5.4.2 after implementation; trusted task completion
-and atomic terminal task association stay5.3.3.
+native fault cuts stay owned by5.4.2 after implementation. Original joined task
+completion and atomic terminal task association are described next.
+
+### Joined task host completion
+
+`GuestTaskSerialResult::prepare_finish()` consumes the actual original joined
+result and returns its original `FinishingHostTurn`. It accepts no outcome,
+answer, scope, receipt or proof argument. Result constructors remain private;
+public owning execution APIs expose the movable result only after consuming the
+actual owning-thread join, including thread-local cleanup. SDK observation and
+copied data cannot construct this path.
+
+The private verification requires no retained first error, at least one known
+original source, complete bounded answer and actual stopped task custody. The
+stopped task/answer must match the retained original run/answer. Readiness and
+final source sequence must match the same original scope; the original execution
+grant and successful fixed child must be present. Completed VM outcome, child
+reap, group signals, complete output, reverified input, original deadline and
+broker response delivery must all pass. The source collector has already kept
+its actual borrowing owners until native cleanup/frozen metadata are safe;
+errors or uncertainty cannot disappear through this verification.
+
+```rust,ignore
+// Drive/drain observations and recovery while retaining the original owner.
+// Once it can finish, consume its actual blocking join off the reactor.
+let joined = tokio::task::spawn_blocking(move || original_execution.into_result())
+    .await??;
+let mut finishing = joined.prepare_finish()?;
+// Verification freezes intent; it has not released the original local charge.
+let receipt = finishing.finish().await?;
+```
+
+Success selects `HostTurnOutcome::Completed` with the exact retained UTF-8 answer,
+including actual empty text and NUL data. The existing report encoding records
+NUL replacement positions. This verifies execution of the original task and
+bounded answer delivery; the answer's reasoning and assertions remain untrusted.
+It does not qualify general process-tree/hard resource enforcement or live
+providers. The selected native profile retains its existing monitored limits.
+
+`GuestTaskFinishError::Unverified` returns the entire original result, including
+actual root/uncertainty/preparation/process custody, first errors and answer.
+It neither settles nor reruns. If original finisher preparation refuses, the
+Finisher variant retains its actual root error and original task/answer data.
+No refusal discards an original owner or replaces it with a matching receipt.
+The returned finisher separately enforces atomic captured-command association
+at terminal write, durable-before-local settlement and exact frozen retry.
+
+Selected actual native checks cover successful original Node/VM/source/answer/
+TLS and owning joins, exact original task/request digest at the independent TLS
+sink, terminal8 delivery and once-only original settlement. Observer loss and
+queued stop refuse with the original uncertain/prepared result and full charge.
+This is focused synthetic evidence. Shared task conformance and remaining
+metadata/native fault cuts stay5.4.2, following the owned fixture cleanup5.4.1;
+Worker/CLI selection and broader gates remain separately owned.
 
 ### Measured task input through firmware and stdin
 
@@ -1887,9 +1939,9 @@ controls. No image is rebuilt or relabeled for this check.
 
 The delivery implementation and its selected native input/refusal/cancellation
 qualification are complete in this stated scope. Bounded answer data/transport
-and the original owning driver are now implemented with focused checks. Trusted
-host completion, SDK/CLI integration and remaining qualification are still
-required before operator task selection.
+and the original owning driver, task SDK and joined host completion are now
+implemented with focused checks. Shared task qualification, CLI integration and
+broader gates remain required before operator task selection.
 
 ### Task answer and trusted completion
 
@@ -1898,7 +1950,8 @@ The Python result now projects bounded opaque answer bytes with
 existing final lifecycle observation. The original Node worker retains complete
 answer data with `received_task_answer()`. The fixture SDK still outputs its
 diagnostic summary; the distinct task SDK returns the complete answer after
-actual join. Trusted host completion remains pending.
+actual join. The original joined result can separately prepare the host finisher
+through the verified path described above.
 
 Projection requires successful complete child/capture/input observations and
 one ordered fixed CLI JSON section with one thread and successful turn. It
@@ -2003,7 +2056,8 @@ Focused protected-reader controls pass, plus four actual VM cases for edit,
 identical-byte replacement, edit during SQL wait and canceled wait. The same
 image still delivers239/299/32768-byte original tasks to the independent TLS
 fixture through this binding. This is selected synthetic request/lifecycle
-evidence; answer delivery and trusted host completion remain pending.
+evidence. Full answer transport and joined host completion are described in
+their own sections; source matching alone supplies neither.
 
 The source foundation and remaining implementation have four responsibilities:
 
@@ -2028,7 +2082,9 @@ late cleanup on fresh spending admission.
 Successful execution still does not prove the model's answer is true.
 
 Source/answer transport, owning driver and SDK data bridge are implemented
-under PEER-COLLAB.4.3.3.5. Trusted completion and operator CLI remain pending.
+under PEER-COLLAB.4.3.3.5, including verified original joined completion and
+atomic terminal association. Shared task qualification and operator CLI remain
+pending.
 The canonical design and exact implementation order are in
 docs/decisions/2026-10-29_original-task-answer-and-host-proof.md.
 
@@ -4315,8 +4371,8 @@ The task comparison adds no current-deadline, tenant-epoch, cached allow or
 Node-schedulability gate to cleanup. Expired or revoked work can still finish
 under its original frozen intent. A canceled storage wait keeps that same
 owner and local once-only settlement follows durable commit. Calling the generic
-trusted finisher remains an explicit host assertion; automatic completion from
-actual joined task execution is a separate pending path.
+trusted finisher remains an explicit host assertion. The separate joined-task
+completion path described above accepts only its actual original result.
 
 Admission closure persists even when unresolved calls refuse the
 known terminal. That refusal keeps the full local root and queues no invented

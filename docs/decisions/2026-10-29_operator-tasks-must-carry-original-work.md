@@ -21,8 +21,10 @@ success/stop/uncertainty/metadata recovery checks. R1041 adds exact original
 task SDK1 binding, actual source acknowledgement and buffered complete answer
 after consumed join, with selected native checks and explicit static review.
 R1042 binds actual terminal writes to the captured original command while
-preserving frozen late cleanup. Private joined task host proof and CLI opt-in
-remain pending; no runnable operator task profile or live-provider qualification.
+preserving frozen late cleanup. R1043 consumes actual joined original task
+result into its frozen host finisher after private source/answer/lifecycle/error
+verification; focused actual success/unknown/prepared refusal checks pass.
+Shared task conformance and CLI opt-in remain pending; no runnable operator task profile or live-provider qualification.
 
 ## Existing contract
 

@@ -21877,10 +21877,21 @@ silently promoted.
                                           unchanged HEAD wrapper block; no native
                                           test ran or passing evidence inferred.
                                       - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.5`
-                                        Status: `pending`
+                                        Status: `done`
                                         Goal: actual full capacity retirement
                                           then fixed bounded denial service,
                                           no new JSON/Call/hold/source/POST.
+                                        Activation: R0984 after cleanacf30aa9;
+                                          read original serial turn/retirement/
+                                          fixed denial writer, original native
+                                          serial/exhaustion helper and policy
+                                          observer plus book. Actual default
+                                          image capacity1/2 retirement followed
+                                          by extra frames; observe actual fixed
+                                          FIFO writes and zero new JSON/Call/
+                                          validation/staging/publication/holds/
+                                          source/POST. Original one-call bank
+                                          remains directly affected regression.
                                       - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.6`
                                         Status: `pending`
                                         Goal: old-route compatibility/scoped
@@ -27149,7 +27160,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.5` | `pending` | Actual serial full capacity retirement and bounded fixed denial/no extra work; compatibility6 includes calibration timeout, formatter6.1 later |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.6.1` | `pending` | Own native Ready calibration timeout diagnostics/stability before scoped compatibility closure6.2; formatter6.1 and full gates later |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -34232,3 +34243,63 @@ silently promoted.
   unresolved calibration; MEMORY/index/frontier align. Derive/build book,
   normal commit/hooks, brief0/clean before next. No SDK/default/tool/submodule/
   other-repo edit, external-process mutation or push. Cleanup due2026-10-29T16:53:22Z.
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.5
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-0984 | Qualify actual serial capacity retirement and fixed denial
+- Behavior: Actual default-image serial capacities1/2 fully retire their original
+  sources, then consume later raw frames through the fixed403 capacity service.
+  Native observer sees actual complete denial FIFO bytes and no new JSON decode,
+  Call, validation, staging or publication. Exactly capacity-many Node holds and
+  TLS POSTs remain; actual source controllers/facts/consumed/direct waits/final
+  and source/guest/VM/TLS cleanup plus full unresolved parent charge are retained.
+- Limits: Selected local macOS/arm64 monitored/synthetic evidence. Actual guest
+  supplies two extra frames at capacity1 and one at capacity2, not all16 allowed
+  frames. Actual complete FIFO write is not guest receipt or semantic acceptance.
+  No extra hold/source/POST or new deadline follows a denial. Compatibility,
+  calibration timeout, formatter/full/API/remote/operator gates remain separate;
+  no known outer goal/billing/other-host/hard/tree inference.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — Own R0984 after cleanacf30aa9 before edits. Read
+  original GuestBrokerTurn._run_serial/retire_success/_refuse_remaining and
+  actual raw frame/FIFO writer, native serial/exhaustion helpers, fixed observer
+  and book. Full capacity needs actual successful retirement, not consumed
+  labels or pending slots; later frames must not create fresh work authority.
+- [x] **ROOT CAUSE** — The original turn enters fixed denial only after actual
+  parent.next_sequence becomes absent and its last delivered exchange retires.
+  Its read_frame path is raw bytes; actual FIFO writes and locked frame/reply
+  counters reveal service without a JSON/Call pipeline or source grant. Native
+  Node/source/TLS counts distinguish denial from extra admitted work. Observed
+  local writes cannot establish a guest-side receipt or completion of an outer
+  goal. Existing fixed sixteen-frame upper bound is unchanged.
+- [x] **FIX** — Add two exact serial exhaustion modes with actual default image
+  and original native_serial helper. Extend fixed policy observer with bounded
+  actual turn-thread JSON decode/FIFO successful-byte observation, retirement
+  snapshot and2KiB fact bound. Other-route facts retain their old shape/size.
+  No synthetic frame/write result/retirement/clock supplied to product. Small
+  observer controls use actual owned pipes and JSON decoder; metadata grants
+  no broker authority. Subject mapping names changed observer for normal hooks.
+- [x] **ADDRESSED** — cargo test -p reasonbraid-node --test worker_delivery
+  bound_native_serial_capacity_exhaustion -- --ignored --nocapture --test-threads=1
+  rc0/check-2 command2, two isolated arms16.10s after1.14s compile/no warnings.
+  Default artifact0eeedbe5c2c843dba6dc37ad4e621eae; capacity1 7.83s:1 actual
+  source/hold/POST/retirement then2 complete denials/102bytes; capacity2 8.03s:
+  2 actual sources/holds/POSTs/retirements then1 denial/51bytes. Exact fixed bytes,
+  next_sequence absent, new JSON/Call/validation/staging/publication0, observer0,
+  actual known facts/consumed/final/direct waits and full parent/no terminal pass.
+- [x] **NO REGRESSION** — check_script_controls.py --run test_guest_policy_observer.py
+  rc0/check-2 command1:2 actual pipe/decoder tests0.001s; split writes match,
+  unrelated-thread decode excluded, wrong actual bytes falsify match, actual
+  turn-thread decode increments1. Native original bound_guest_native_one_call_exhaustion
+  rc0/check-2 command3,7.48s after0.86s compile/no warnings: one original source/
+  hold/POST and2 fixed call-budget denials, no extra Call/validation/staging/
+  publication or cleanup/charge regression. Initial serial check-1 also0/12.18s
+  after52.60s compile; then fresh native rerun after factoring observer for its
+  falsification controls. cargo fmt --all/final --check0/check-1. Actual full
+  logs/native receipts target/native_serial_capacity_2026-10-29/.
+- [x] **LOCKSTEP** — Close capacity5; compatibility6.1 calibration timeout next,
+  then6.2 fresh root/scoped evidence closure and formatter6.1/full gates. Book
+  distinguishes observed extra frames from16 upper bound and writes from guest
+  receipt. Canonical plan/LIVE_STATUS/MEMORY/index/frontier align; derive/build
+  book and normal hooks/commit, clear brief/clean before next. No default/SDK/
+  tool/submodule/other-repo edit or push. Cleanup due2026-10-29T16:53:22Z.

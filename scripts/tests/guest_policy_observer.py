@@ -1,8 +1,11 @@
 """Selected native test only: count unchanged original policy/refusal work."""
+from contextlib import contextmanager
 import json
+import os
 from pathlib import Path
 import runpy
 import sys
+import threading
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -15,6 +18,43 @@ from harness_guest_request import GuestRequestInput
 from harness_provider_credentials import ValidatedRequest
 import harness_private_store as store
 from harness_runtime_profile import relative_path
+
+
+@contextmanager
+def capacity_writes(state, owner, channel):
+    if not owner._serial:
+        yield
+        return
+    state.update(serial_capacity=owner._parent._startup.capacity,
+                 retired=len(owner._parent._retired),
+                 next_sequence=owner._parent.next_sequence,
+                 new_json_reads=0)
+    # Observe only successful bytes on this turn's actual denial FIFO.
+    # Do not supply a frame, write result, parse result or clock to product.
+    native_write, native_loads = os.write, json.loads
+    expected = b'RBOUT1 403 37\n{"error":"source capacity exhausted"}'
+    written = bytearray()
+
+    def write(fd, data):
+        count = native_write(fd, data)
+        if fd == channel._write_fd and threading.current_thread() is owner._thread:
+            if len(written)+count <= 16*len(expected):
+                written.extend(data[:count])
+            else:
+                state['observer_errors'] += 1
+        return count
+
+    def loads(*args, **options):
+        if threading.current_thread() is owner._thread:
+            state['new_json_reads'] += 1
+        return native_loads(*args, **options)
+
+    try:
+        with patch.object(os, 'write', write), patch.object(json, 'loads', loads):
+            yield
+    finally:
+        state['fixed_write_bytes'] = len(written)
+        state['fixed_write_matches'] = written == (expected*16)[:len(written)]
 
 
 def main():
@@ -58,7 +98,8 @@ def main():
             state['observer_errors'] += 1
             return native_remaining(owner)
         try:
-            return native_remaining(owner)
+            with capacity_writes(state, owner, channel):
+                return native_remaining(owner)
         finally:
             try:
                 state['additional_frames'] += channel._frames-frames
@@ -136,7 +177,7 @@ def main():
         raise
     finally:
         with store.Directory.root() as root, root.walk(parent, private=True) as directory:
-            directory.create_file(name, json.dumps(state).encode(), maximum=1024)
+            directory.create_file(name, json.dumps(state).encode(), maximum=2048)
 
 
 if __name__ == '__main__':

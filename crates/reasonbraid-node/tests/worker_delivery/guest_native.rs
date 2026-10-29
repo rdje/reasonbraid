@@ -619,6 +619,7 @@ fn native_clock_arm(name: &str, mode: &str, delayed: bool, child: ClockChild) {
         || mode.starts_with("serial-cap-")
         || mode.starts_with("selection-")
         || mode.starts_with("serial-selection-")
+        || matches!(mode, "serial-exhaustion-one" | "serial-exhaustion-two")
         || mode == "exhaustion";
     let observe_execution_inputs =
         mode.starts_with("execution-custody-") || mode.starts_with("serial-execution-custody-");

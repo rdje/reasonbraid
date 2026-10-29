@@ -6462,6 +6462,40 @@ VM/provider or outer result. Python execution/private-observation/fixed-main
 composition is implemented in5.5.3 and original Node event reception in5.6;
 native qualification remains6.
 
+R0984 separately qualifies actual native capacity exhaustion through original
+Node/VM/source/TLS ownership at capacities1 and2, using the default guest image.
+All slots first complete actual source work and retire after original known
+facts, consumed3 and guarded FIFO replies. Capacity1 then handles two extra raw
+frames; capacity2 handles one. Each receives the fixed403 capacity body. A
+bounded observer sees the successful bytes written on the actual turn's denial
+FIFO:102 bytes for two complete51-byte frames, or51 bytes for one. This proves
+local FIFO writes, not receipt or semantic acceptance by guest code.
+
+At exhaustion the original next sequence is absent, retirement count equals
+capacity, and frame/reply counters already equal the completed call count. The
+service adds no JSON decode, Call construction, validation, staging or proposal
+publication. Node holds and actual TLS requests remain exactly1 or2; no extra
+source is prepared. Source controllers remain held through final reception,
+actual direct waits and VM/TLS cleanup complete, and the full unresolved outer
+charge/no terminal result remains. No slot, root cut or spending time is reset.
+
+```bash
+REASONBRAID_NATIVE_GUEST_ARTIFACTS=target/harness-gateway-probes/guest-composite/0eeedbe5c2c843dba6dc37ad4e621eae \
+python3 -B scripts/project_env.py cargo test -p reasonbraid-node \
+  --test worker_delivery bound_native_serial_capacity_exhaustion \
+  -- --ignored --nocapture --test-threads=1
+```
+
+The observer's small control uses actual split pipe writes and actual JSON
+decoding. An incorrect denial fails its byte match and a turn-thread decode
+increments the counter; an unrelated thread's decode is excluded. Its labels
+supply no broker authority. Original one-call exhaustion remains a direct native
+regression. These are selected local macOS/arm64 monitored/synthetic controls;
+the native guest exercises one or two extra frames, not the sixteen-frame bound.
+The sixteen-frame product upper bound remains unchanged. Compatibility,
+calibration-timeout investigation, formatter/full/API/remote and operator gates
+remain separate. Actual receipts and limits: R0984 in `docs/tasks/PEER-COLLAB.md`.
+
 ### Serial execution and final local observation
 
 R0962 connects the fixed serial main to the original VM execution coordinator.

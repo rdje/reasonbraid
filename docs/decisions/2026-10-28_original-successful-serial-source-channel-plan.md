@@ -10,7 +10,7 @@ answers:
 Owner: PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.1; REASONBRAID-REPAIR-0940.
 
 Status: internal serial implementation and selected supported-profile native
-controls pass through R0974; remaining fault qualification and full/API/remote
+controls pass through R0975; remaining fault qualification and full/API/remote
 checks have separate owners. Operator/default routes remain unselected. This is
 an original-resource extension for the already owned successful-serial requirement,
 not mixed-provider swarm activation. The R0941 onward entries below record the
@@ -441,6 +441,15 @@ its own Node and observes broker gone. Guest wait remains unconfirmed in the
 owner. This is labeled boundary-fault evidence, not kernel-origin EIO/ECHILD or
 per-FD measurement of opaque serial custody. R0974 owns detailed scope/receipts;
 remaining cap/cut/input, formatter/full/API/remote/operator gates stay separate.
+
+R0975 qualifies actual serial canonical request/output cap refusals through the
+original fixed serial main, native VM and unchanged normalized Call predicate.
+Request1B or output2047 versus actual normalized2048 refuses before staging/
+proposal/hold/source/POST, with actual guest/VM/TLS cleanup and full outer charge.
+Shared original one-call allowed/request/output native controls pass again.
+This bounds canonical/requested extent, not a hard input-token meter or provider
+billing/outer goal. R0975 owns evidence; endpoint/model/cuts/input/capacity/compat
+and formatter/full/API/remote/operator gates remain separately owned.
 
 ## Compatibility and implementation owners
 

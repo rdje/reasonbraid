@@ -4977,6 +4977,25 @@ selection and actual one-call exhaustion remain separate; no other-host/full-
 suite/actual-central qualification or adapter opt-in follows.
 Evidence: `docs/tasks/PEER-COLLAB.md`, R0922.
 
+R0975 separately qualifies both negative ceilings through the actual serial
+startup/main/VM and the unchanged canonical Call predicate. The fixed observer
+accepts exactly the original one-call or serial main and returns all constructor
+results unchanged. Each serial arm observes actual QEMU entry and one cap refusal
+before staging/publication, with no accepted Call, hold, source, Dispatch or POST.
+Actual guest/VM/TLS cleanup and full outer charge remain. Shared original one-call
+allowed/request/output native controls pass again, including the valid TLS path.
+
+```bash
+REASONBRAID_NATIVE_GUEST_ARTIFACTS=target/harness-gateway-probes/guest-composite/0eeedbe5c2c843dba6dc37ad4e621eae \
+python3 -B scripts/project_env.py cargo test -p reasonbraid-node \
+  --test worker_delivery bound_native_serial_canonical_caps \
+  -- --ignored --nocapture --test-threads=1
+```
+
+This adds selected serial cap evidence with the same metering/outer-outcome limits.
+Serial endpoint/model5.2, cuts/protected inputs/capacity/compat and formatter/full/
+API/remote/operator gates remain separate. Details: R0975's task record.
+
 ### Fixed endpoint and model policy
 
 Provider intent can describe a canonical DNS HTTPS route, but the fixed

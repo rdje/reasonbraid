@@ -27,6 +27,8 @@ mod serial;
 mod serial_authority;
 #[path = "guest_native/serial_pending.rs"]
 mod serial_pending;
+#[path = "guest_native/serial_policy.rs"]
+mod serial_policy;
 #[path = "guest_native/serial_transport.rs"]
 mod serial_transport;
 #[path = "guest_native/serial_unknown.rs"]
@@ -575,6 +577,10 @@ fn native_clock_arm(name: &str, mode: &str, delayed: bool, child: ClockChild) {
         ClockChild::Preparation => "harness_managed_guest_worker.py",
         ClockChild::Broker => "harness_managed_guest_broker_worker.py",
     };
+    let observe_policy = mode.starts_with("cap-")
+        || mode.starts_with("serial-cap-")
+        || mode.starts_with("selection-")
+        || mode == "exhaustion";
     let delay = if mode.starts_with("legacy-inherit-") {
         "" // The fixed fault driver delays in the same original PID below.
     } else if delayed {
@@ -627,7 +633,7 @@ fn native_clock_arm(name: &str, mode: &str, delayed: bool, child: ClockChild) {
             quote(python.trim()),
             quote(&relative(&root, &wrapper.join("execution-input-facts.json"))),
         )
-    } else if mode.starts_with("cap-") || mode.starts_with("selection-") || mode == "exhaustion" {
+    } else if observe_policy {
         format!(
             "exec {} -I -B -S \"$task_root\"/scripts/tests/guest_policy_observer.py {} \"$@\"\n",
             quote(python.trim()),
@@ -672,9 +678,7 @@ fn native_clock_arm(name: &str, mode: &str, delayed: bool, child: ClockChild) {
     std::fs::set_permissions(&interpreter, std::fs::Permissions::from_mode(0o700)).unwrap();
     let execution_authority = mode.starts_with("execution-authority-")
         || mode.starts_with("execution-custody-")
-        || mode.starts_with("cap-")
-        || mode.starts_with("selection-")
-        || mode == "exhaustion";
+        || observe_policy;
     if execution_authority {
         let qemu = std::process::Command::new(python.trim())
             .args([
@@ -757,7 +761,7 @@ fn native_clock_arm(name: &str, mode: &str, delayed: bool, child: ClockChild) {
             relative(&root, &wrapper.join("execution-input-facts.json")),
         );
     }
-    if mode.starts_with("cap-") || mode.starts_with("selection-") || mode == "exhaustion" {
+    if observe_policy {
         command.env(
             "REASONBRAID_NATIVE_POLICY_FACTS",
             relative(&root, &wrapper.join("policy-facts.json")),
@@ -977,7 +981,14 @@ fn observe_guest_vm(parent: rustix::process::Pid, until: Instant) -> Vec<u32> {
 }
 
 async fn native_exchange(clock: Option<&str>) {
+    let serial_caps = matches!(clock, Some("serial-cap-request" | "serial-cap-output"));
+    let clock = if serial_caps {
+        clock.and_then(|mode| mode.strip_prefix("serial-"))
+    } else {
+        clock
+    };
     let serial_cancel = matches!(clock, Some("serial-unknown" | "serial-pending-fault"));
+    let serial_broker = serial_cancel || serial_caps;
     let stub = StubControlPlane::start().await;
     // The pinned SDK omits max_output_tokens; the existing validator supplies
     // its documented 2048 default. This reservation covers that default without
@@ -1089,7 +1100,7 @@ async fn native_exchange(clock: Option<&str>) {
     let prepared = turn
         .prepare_guest_control()
         .unwrap()
-        .prepare_guest_worker(if serial_cancel {
+        .prepare_guest_worker(if serial_broker {
             config.prepare_serial_broker_sources().unwrap()
         } else {
             config.prepare_source_broker_sources().unwrap()
@@ -1134,7 +1145,7 @@ async fn native_exchange(clock: Option<&str>) {
         },
     )
     .unwrap();
-    let launched = if serial_cancel {
+    let launched = if serial_broker {
         prepared
             .launch_serial_broker(
                 policy,

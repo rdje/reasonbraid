@@ -21628,13 +21628,62 @@ silently promoted.
                                             gone, no native wait retry or signal.
 
                                     - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5`
-                                      Status: `pending`
+                                      Status: `active`
                                       Goal: complete scoped serial cap/cut/
                                         protected-input/old-route qualification,
                                         actual original bounds/fresh gates and
                                         denial-only exhaustion. Keep existing
                                         shared-native evidence scopes explicit;
                                         split only where concrete seams require.
+                                      Split after cleanc45773cf: canonical caps1,
+                                        endpoint/model2, original cuts3, protected
+                                        inputs4, actual capacity refusal5 and
+                                        old-route/scoped closure6. Reuse shared
+                                        original evidence honestly; no complete
+                                        cross-product matrix or inferred scope.
+                                      - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.1`
+                                        Status: `done`
+                                        Goal: actual serial request/output cap
+                                          refusals before staging/Call/source,
+                                          real VM entry, no hold/Dispatch/POST,
+                                          original cleanup/full outer charge.
+                                        Activation: R0975 after cleanc45773cf;
+                                          native policy helper/facts observer,
+                                          original normalized Call caps/serial
+                                          selector and slot failure/VM cleanup,
+                                          HostGuestCallPolicy/book ceilings read.
+                                          Extend fixed observer whitelist to
+                                          original serial main and share cap
+                                          fact assertions; explicit two serial
+                                          negative modes, keep legacy positive
+                                          and request/output controls passing.
+                                      - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.2`
+                                        Status: `pending`
+                                        Goal: actual serial fixed endpoint and
+                                          model refusal at original boundaries,
+                                          no forbidden VM/source/provider work.
+                                      - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.3`
+                                        Status: `pending`
+                                        Goal: original serial root/frame/source
+                                          cuts, no renewed work time/queued
+                                          late bytes or permit resurrection.
+                                      - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.4`
+                                        Status: `pending`
+                                        Goal: actual protected runtime/profile/
+                                          CA/body input checks on serial path;
+                                          preserve custody and prior evidence.
+                                      - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.5`
+                                        Status: `pending`
+                                        Goal: actual full capacity retirement
+                                          then fixed bounded denial service,
+                                          no new JSON/Call/hold/source/POST.
+                                      - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.6`
+                                        Status: `pending`
+                                        Goal: old-route compatibility/scoped
+                                          native evidence closure, reuse or
+                                          focused controls where directly
+                                          affected; retain all qualification
+                                          limits and later full/API ownership.
                                   - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.4`
                                     Status: `done`
                                     Goal: qualify actual fewer-than-capacity
@@ -26861,7 +26910,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5` | `pending` | Recover/split remaining actual serial cap/cut/protected-input/old-route qualification with existing shared evidence scopes; formatter6.1 later |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.2` | `pending` | Actual serial fixed endpoint/model policy before forbidden work; cuts3/inputs4/capacity5/compat6 then formatter6.1 |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -33405,3 +33454,59 @@ silently promoted.
   failure, retained owner and unconfirmed guest wait. MEMORY/index/frontier align.
   Derive/build book, normal commit/hooks, clear brief/clean before next. No SDK/
   defaults/tool/submodule/other-repo change or push. Cleanup due2026-10-29T16:53:22Z.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.1
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-0975 | Qualify actual serial canonical request and output ceilings
+- Behavior: Original selected serial broker/actual VM reaches the same canonical
+  normalization and per-call cap checks. Request1B or output2047 versus actual
+  normalized output2048 refuses before staging/Call publication. Each native arm
+  has one original cap refusal, actual QEMU entry, no accepted Call/hold/source/
+  Dispatch/POST and actual guest/VM/TLS cleanup/full outer charge. The shared
+  original one-call allowed/request/output controls still pass through real TLS.
+- Limits: Supported local macOS monitored/synthetic scope, canonical request and
+  requested output ceilings, not hard input-token metering, provider billing,
+  process-tree guarantees or known outer outcome. Serial endpoint/model2, cuts3,
+  protected inputs4, capacity5/compat6/formatter6.1/full/API/remote/operator remain.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — After cleanc45773cf own/split R0975 before code.
+  Read original HostGuestCallPolicy, Call normalization/cap/slot failure and VM
+  cleanup, fixed policy observer, original native cap collection and relevant
+  book ceilings. Shared one-call evidence alone does not qualify the selected
+  serial startup/Call failure composition. Use actual fixed serial main and
+  same observer/explicit negative policy, not copied request/results.
+- [x] **ROOT CAUSE** — Serial Call claims its original resource slot before
+  canonical request validation, but gets no spending hold or producer authority
+  from that slot. Actual normalized request must fit host-selected byte/output
+  maximum before staging or proposal. Existing shared predicate is unchanged;
+  new selected native arms prove the serial path refuses at that boundary.
+- [x] **FIX** — Extend fixed isolated policy observer whitelist to exactly the
+  two original one-call/serial mains. Reuse original cap fact assertions in a
+  small shared helper. Explicit serial-cap-request/output modes select original
+  serial source preparation/launcher, then normalize only test mode labels for
+  existing cap setup. Share native QEMU entry/observer routing; no product code,
+  arbitrary script/profile replacement or relaxed validation/maximum.
+- [x] **ADDRESSED** — python3 -B scripts/project_env.py cargo test -p
+  reasonbraid-node --test worker_delivery bound_native_serial_canonical_caps --
+  --ignored --nocapture --test-threads=1 rc0/check-1, one selected/two isolated
+  actual arms8.42s, inner4.25s/4.08s after33.61s compile/no warnings. Default
+  artifact0eeedbe5c2c843dba6dc37ad4e621eae. Both actual VM markers present, one
+  normalized Call construction/cap refusal, staging/publication0, observer0,
+  actual broker exit1/no accepted Call/final/hold/source/POST, consumed guest/VM/
+  TLS and full conservative root/local charge pass. Output2048 versus2047 held.
+- [x] **NO REGRESSION** — cargo test -p reasonbraid-node --test worker_delivery
+  bound_guest_native_canonical_caps -- --ignored --nocapture --test-threads=1
+  rc0/check-2, selected/three isolated actual arms12.97s after0.63s compile/no
+  warnings. Positive stages/publishes once, actual source/eight rights/TLS POST/
+  Completed/direct waits/FIFO/final and later fixed refusals pass; request/output
+  negatives retain original cap/no staging/hold/POST. Both collections consume
+  owned native cleanup and retain full outer charge/no terminal/event. cargo fmt
+  --all/final --check rc0/check-1; full receipts/output in
+  target/native_serial_caps_2026-10-29/. No hard meter or outer-goal claim.
+- [x] **LOCKSTEP** — Close caps5.1 only, serial endpoint/model5.2 next then cuts/
+  inputs/capacity/compat and formatter6.1. Book/current canonical plan/LIVE_STATUS
+  describe exact shared ceilings and separate serial negative native scope;
+  MEMORY/index/frontier align. Derive/build book, normal commit/hooks, clear
+  brief/clean before next. No SDK/default/tool/submodule/other-repo change or
+  push. Cleanup due2026-10-29T16:53:22Z; broad/API/remote/operator gates remain.

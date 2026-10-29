@@ -2610,6 +2610,22 @@ Root cause, exact receipts and replay boundaries:
 Prepared guest boot needs independent file opens (`docs/decisions/2026-10-04_prepared-guest-boot-needs-independent-file-opens.md`).
 
 
+### Diagnostic cleanup retains its FIFO borrowers
+
+R1019 repairs the older prepared-guest diagnostic's timed-join error path. It
+cancels/releases the provider gate, then consumes the original broker and
+observer joins before closing their FIFO descriptors or leaving provider/work
+scopes. An uncertain native start retains custody; cleanup may outlive the work
+deadline. Interrupted Python joins retain their causes alongside the original
+execution error, and cleanup drains both owners before reporting those failures.
+For example, a VM refusal while a broker still borrows its FIFOs keeps those
+exact descriptors open until that broker joins.
+
+Seven focused controls pass, including real threads/FIFOs with simulated
+VM/provider fixtures. These controls establish local diagnostic descriptor
+lifetime, without adding task delivery, a hard cleanup deadline or new guest
+execution qualification. Existing image variants and pins are unchanged.
+
 ### Cancellation is measured after an actual admitted request
 
 REPAIR-0705 adds a fixed synthetic response gate. The host records the admitted

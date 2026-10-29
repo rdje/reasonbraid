@@ -113,6 +113,65 @@ def cancel_after_arrival(gate, cancelled, stop, evidence):
             return
 
 
+class _ThreadCustody:
+    """Hold diagnostic inputs through the original native thread join.
+
+    Work expiry does not bound cleanup. An uncertain start retains custody;
+    neither a timed join nor a missing native identity permits scope exit.
+    """
+    def __init__(self, *, target, args):
+        self.thread = threading.Thread(target=target, args=args)
+        self.attempted = False
+        self.start_failed = False
+        self.joined = False
+
+    def start(self):
+        if self.attempted:
+            raise RuntimeError('one original diagnostic thread start required')
+        self.attempted = True
+        try:
+            self.thread.start()
+        except BaseException as error:
+            # A fresh standard Thread can refuse before any native start.
+            # Other interruptions leave actual startup unresolved.
+            self.start_failed = type(error) is RuntimeError and self.thread.ident is None
+            raise
+
+    def finish(self):
+        errors = []
+        while self.attempted and not self.start_failed and not self.joined:
+            try:
+                if self.thread.ident is None:
+                    time.sleep(.05)
+                    continue
+                self.thread.join()
+                if self.thread.is_alive():
+                    raise RuntimeError('original diagnostic thread join unconfirmed')
+                self.joined = True
+            except BaseException as error:
+                if not any(prior is error for prior in errors):
+                    errors.append(error)
+                try:
+                    time.sleep(.05)
+                except BaseException as interrupted:
+                    errors.append(interrupted)
+        return errors
+
+
+def _finish_threads(*owners):
+    cause = sys.exception()
+    errors = []
+    for owner in owners:
+        if owner is not None:
+            errors.extend(owner.finish())
+    if errors:
+        if cause is not None:
+            errors.insert(0, cause)
+        if len(errors) == 1:
+            raise errors[0]
+        raise BaseExceptionGroup('prepared diagnostic and joined cleanup failures', errors) from None
+
+
 def probe(artifact_relative, *, mode='complete'):
     if type(mode) is not str or mode not in ('complete','cancel-at-provider'):
         raise store.Refused('fixed prepared guest diagnostic mode required')
@@ -147,9 +206,9 @@ def probe(artifact_relative, *, mode='complete'):
             try:
                 with inference.provider_fixture(store.ROOT/work.relative,credential,answer,gate=gate) as (endpoint,requests):
                     gateway=broker.Broker(broker.Policy(endpoint,inference.MODEL,time.monotonic()+45),credential)
-                    thread=threading.Thread(target=inference.serve_channel,args=(read_fd,write_fd,gateway,channel))
+                    thread=_ThreadCustody(target=inference.serve_channel,args=(read_fd,write_fd,gateway,channel))
                     if gate is not None:
-                        observer=threading.Thread(target=cancel_after_arrival,args=(gate,gateway.cancelled,stop,cancellation))
+                        observer=_ThreadCustody(target=cancel_after_arrival,args=(gate,gateway.cancelled,stop,cancellation))
                     try:
                         with guest.host_control() as (port,host_requests,before):
                             with Executable('qemu-system-aarch64') as qemu, vm.Images(artifacts,work,deadline=time.monotonic()+55,cancel=lambda:False) as images:
@@ -158,8 +217,7 @@ def probe(artifact_relative, *, mode='complete'):
                                 with guest.parent_environment_canary() as parent_canary:
                                     stdout,stderr,run=vm.run(qemu,images,work,port,cancel=gateway.cancelled if gate is not None else None)
                             if gate is not None:gate.release.set()
-                            gateway.cancelled.set();thread.join(timeout=2)
-                            if thread.is_alive():raise RuntimeError('prepared guest channel cleanup remains owned')
+                            gateway.cancelled.set();_finish_threads(thread)
                             after=guest.host_positive(port,'after')
                             console=stdout.decode('utf-8',errors='replace')
                             try:seen=guest.observations(console)
@@ -179,11 +237,7 @@ def probe(artifact_relative, *, mode='complete'):
                         stop.set()
                         if gate is not None:gate.release.set()
                         gateway.cancelled.set()
-                        if observer is not None and observer.ident is not None:
-                            observer.join(timeout=2)
-                            if observer.is_alive():raise RuntimeError('provider-arrival observer cleanup remains owned')
-                        if thread.ident is not None:thread.join(timeout=2)
-                        if thread.is_alive():raise RuntimeError('prepared guest broker thread remains owned')
+                        _finish_threads(observer,thread)
                 report['all_threads_consumed']=True
             finally:
                 os.close(read_fd);os.close(write_fd);report['all_channel_fds_closed']=True

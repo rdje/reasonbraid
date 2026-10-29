@@ -1,15 +1,21 @@
 import copy
+from contextlib import ExitStack, nullcontext
 import json
 import os
 from pathlib import Path
 import sys
+import tempfile
+import threading
+from types import SimpleNamespace
 import unittest
+from unittest import mock
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import probe_harness_prepared_guest as probe
 import harness_private_store as store
 from test_harness_guest_inference_probe import successful_report
 from test_harness_monitored_worker import fixture
+from project_env import local_directory
 
 
 def report():
@@ -41,6 +47,113 @@ def report():
 
 
 class PreparedGuestControls(unittest.TestCase):
+    def test_fifo_borrow_survives_vm_error_join_interruption_and_uncertain_start(self):
+        # Actual threads/FIFOs, with only VM/provider/host fixtures simulated.
+        for fault in ('vm', 'join', 'start'):
+            with self.subTest(fault=fault):
+                parent = local_directory(store.ROOT, 'target/harness-gateway-probes/test-tmp')
+                with tempfile.TemporaryDirectory(dir=parent) as temporary, ExitStack() as patches:
+                    patches.enter_context(mock.patch.object(store, 'ROOT', Path(temporary)))
+                    with store.Directory.root() as root, root.walk('artifacts',create=True,private=True) as artifacts:
+                        artifacts.create_file('current-qualification.json',b'{"private_relative":"fixture/canary"}')
+                    entered, release, done = threading.Event(), threading.Event(), threading.Event()
+                    captured, failures = {}, []
+                    vm_error = OSError('controlled diagnostic VM refusal')
+                    join_error = InterruptedError('controlled Python join interruption')
+                    start_error = InterruptedError('controlled start acknowledgement interruption')
+                    gateway = SimpleNamespace(cancelled=threading.Event(), receipts=[], calls_used=0)
+
+                    def serve(read_fd, write_fd, *_):
+                        captured['thread'] = threading.current_thread()
+                        captured['fds'] = (read_fd, write_fd)
+                        captured['stamps'] = [(os.fstat(fd).st_dev,os.fstat(fd).st_ino) for fd in captured['fds']]
+                        original_join = captured['thread'].join
+                        if fault == 'join':
+                            calls = []
+                            def interrupted_join(*args, **kwargs):
+                                if not calls:
+                                    calls.append(True)
+                                    raise join_error
+                                return original_join(*args, **kwargs)
+                            captured['thread'].join = interrupted_join
+                        entered.set()
+                        release.wait()
+
+                    def run(*_, **__):
+                        if not entered.wait(5):
+                            raise AssertionError('actual FIFO borrower did not enter')
+                        raise vm_error
+
+                    original_start = probe._ThreadCustody.start
+                    def interrupted_start(owner):
+                        original_start(owner)
+                        if not entered.wait(5):
+                            raise AssertionError('actual FIFO borrower did not enter')
+                        raise start_error
+
+                    replacements = (
+                        (probe.vm.artifacts,'qualifies',lambda _:True),
+                        (probe.inference,'provider_fixture',lambda *_,**__:nullcontext(('http://127.0.0.1:9/v1/responses',[]))),
+                        (probe.broker,'Broker',lambda *_:gateway),
+                        (probe.guest,'host_control',lambda:nullcontext((9,[],True))),
+                        (probe.guest,'parent_environment_canary',lambda:nullcontext(True)),
+                        (probe,'Executable',lambda *_:nullcontext(object())),
+                        (probe.vm,'Images',lambda *_,**__:nullcontext(object())),
+                        (probe.vm,'run',run), (probe.inference,'serve_channel',serve))
+                    for module,name,value in replacements:
+                        patches.enter_context(mock.patch.object(module,name,value))
+                    if fault == 'start':
+                        patches.enter_context(mock.patch.object(probe._ThreadCustody,'start',interrupted_start))
+
+                    def controller():
+                        try:
+                            probe.probe('artifacts')
+                        except BaseException as error:
+                            failures.append(error)
+                        finally:
+                            done.set()
+
+                    owner = threading.Thread(target=controller)
+                    owner.start()
+                    try:
+                        self.assertTrue(entered.wait(5))
+                        self.assertFalse(done.wait(.15), 'diagnostic unwound under its FIFO borrower')
+                        for fd,stamp in zip(captured['fds'],captured['stamps']):
+                            stat = os.fstat(fd)
+                            self.assertEqual((stat.st_dev,stat.st_ino),stamp)
+                        self.assertTrue(captured['thread'].is_alive())
+                    finally:
+                        release.set()
+                        owner.join()
+                        if 'thread' in captured:
+                            captured['thread'].join()
+                    self.assertEqual(len(failures),1)
+                    if fault == 'join':
+                        self.assertIsInstance(failures[0],BaseExceptionGroup)
+                        self.assertEqual(failures[0].exceptions,(vm_error,join_error))
+                    else:
+                        self.assertIs(failures[0],start_error if fault == 'start' else vm_error)
+                    for fd in captured['fds']:
+                        with self.assertRaises(OSError):
+                            os.fstat(fd)
+
+    def test_failed_start_and_joined_cleanup_are_consumed_once(self):
+        owner = probe._ThreadCustody(target=lambda:None,args=())
+        refusal = RuntimeError('controlled native start refusal')
+        with mock.patch.object(owner.thread,'start',side_effect=refusal):
+            with self.assertRaises(RuntimeError) as caught:
+                owner.start()
+        self.assertIs(caught.exception,refusal)
+        self.assertEqual(owner.finish(),[])
+        self.assertTrue(owner.start_failed)
+        with self.assertRaises(RuntimeError):
+            owner.start()
+        joined = probe._ThreadCustody(target=lambda:None,args=())
+        joined.start()
+        self.assertEqual(joined.finish(),[])
+        with mock.patch.object(joined.thread,'join',side_effect=AssertionError('second join')):
+            self.assertEqual(joined.finish(),[])
+
     def test_full_judge_requires_every_physical_and_existing_inference_control(self):
         original=report();self.assertTrue(probe.qualifies(original))
         for key in probe.PHYSICAL_POSITIVES:

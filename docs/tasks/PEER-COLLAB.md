@@ -27189,7 +27189,7 @@ silently promoted.
               body-finished is a hint and stop intent is no confirmed cleanup.
 
         - ID: `PEER-COLLAB.4.3.3.4`
-          Status: `pending`
+          Status: `active`
           Goal: qualify bounded task delivery into a distinct fixed guest
             program using published runtime/CLI interfaces, retaining fixture
             image bytes/pins and selected evidence as a separate profile.
@@ -27197,6 +27197,71 @@ silently promoted.
             instruction-looking text stays data, no shell/source interpolation,
             bounds/cancel/partial/changed input fail conservatively. Select the
             concrete transport only after public-interface diagnostic evidence.
+          Children: .1 public runtime/CLI data-interface diagnostic and choice;
+            .2 protected bounded original task-data input custody;
+            .3 distinct fixed task program/image/arguments and original delivery;
+            .4 actual distinct-task/input-refusal qualification before driver5.
+
+          - ID: `PEER-COLLAB.4.3.3.4.1`
+            Status: `active`
+            Goal: measure published pinned guest CLI input and runtime data
+              interface before choosing a bounded fixed task-delivery transport.
+            Acceptance: actual synthetic input reaches the fixed guest/public
+              CLI/provider fixture as data, bounds/cause/joins explicit; no
+              submodule internals, arbitrary command selector or inferred permit.
+              Diagnostic scope is separate from protected production integration.
+            Ownership: R1019 after cleanf275ecf7/brief0. Read current program/VM
+              original inputs and candidate public runtime/CLI contracts; own any
+              diagnostic variant/scripts/controls/native outputs/docs before edits.
+              Keep original fixture/action program variants and qualified pins.
+            Children: .1 blocking legacy diagnostic thread/descriptor cleanup;
+              .2 actual public firmware/CLI stdin diagnostic and transport choice.
+
+            - ID: `PEER-COLLAB.4.3.3.4.1.1`
+              Status: `done` — REPAIR-1019
+              Goal: reproduce and repair legacy prepared-guest diagnostic
+                timed thread joins before descriptor/scope unwinding.
+              Reproduction: probe_harness_prepared_guest.py joins broker/observer
+                with timeout2, then raises if alive; outer finally closes FIFO
+                descriptors despite an unjoined borrower. Need actual owned
+                thread/FIFO control before classification or reuse in new probe.
+              Impact / priority: P1 before delivery diagnostic reuse; possible
+                input close under a live borrower on error/late cleanup. Preserve
+                original cause, known/unknown startup and actual join ownership;
+                no timed/liveness-only cleanup proof or detached fallback.
+              Ownership: R1019 within active4.1, no production transport edits yet.
+
+            - ID: `PEER-COLLAB.4.3.3.4.1.2`
+              Status: `pending`
+              Goal: actual public runtime firmware/task input and pinned CLI
+                stdin measurement, then choose bounded fixed task transport.
+              Acceptance: synthetic bytes/length/hash reach guest/CLI/provider,
+                instruction-looking input stays data; published contracts alone
+                do not qualify installed binaries or protected task integration.
+
+          - ID: `PEER-COLLAB.4.3.3.4.2`
+            Status: `pending`
+            Goal: hold bounded original task bytes in protected same-volume
+              per-attempt storage/inputs, separate from runtime/admission authority.
+            Acceptance: exact input extent/content/origin retained, replaced/
+              partial/expired/canceled inputs refuse with original cleanup; no
+              per-prompt image generation or arbitrary task-selected path.
+
+          - ID: `PEER-COLLAB.4.3.3.4.3`
+            Status: `pending`
+            Goal: distinct fixed task program/image and constrained runtime
+              arguments consume protected task data through measured interface.
+            Acceptance: constant code/arguments, data-only input and same selected
+              image across different tasks; physical/runtime prerequisites and
+              image pins qualified, legacy fixture/action variants preserved.
+
+          - ID: `PEER-COLLAB.4.3.3.4.4`
+            Status: `pending`
+            Goal: consume actual distinct-task/delivery/host-input refusal
+              controls and document exact task-program scope before driver5.
+            Acceptance: correct original input reaches actual provider fixture,
+              instruction-looking text stays data, unsafe/changed input no work,
+              actual joins/errors retained; no general/live/operator promotion.
 
         - ID: `PEER-COLLAB.4.3.3.5`
           Status: `pending`
@@ -28144,7 +28209,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.3.4` | `pending` | Qualify bounded task delivery using published runtime/CLI interfaces before choosing transport. R1018 fixed owning task-start thread/actual join/cut controls pass; task VM/provider execution and operator selection remain pending |
+| 1 | `PEER-COLLAB.4.3.3.4.1.2` | `pending` | Measure actual public firmware/CLI stdin task delivery; R1019 repaired legacy thread/FIFO cleanup first. No transport selected |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -37241,3 +37306,47 @@ silently promoted.
   published interfaces before choosing a transport. Normal derive/build/commit,
   brief0/clean before next. No push/provider spend/submodule implementation/
   other-repository write. Cleanup due2026-10-29T16:53:22Z.
+
+
+## Change record — PEER-COLLAB.4.3.3.4.1.1
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-1019 | Join diagnostic borrowers before closing their FIFOs
+- Behavior: Legacy prepared-guest diagnostic retains original broker/observer
+  threads through actual joins before releasing FIFO/provider/work scopes.
+  Fresh known start refusal is separate from uncertain native startup; repeated
+  start is refused and consumed joins are idempotent. Cleanup drains both owners
+  before propagating original execution and simultaneous join causes.
+- Limits: Diagnostic only; no production task transport, image pin or runtime
+  qualification changes. Cleanup has no hard time bound. Python join interruption
+  is controlled; no lost kernel child wait or OS start-failure qualification.
+  VM/provider are simulated in this descriptor-lifetime control; actual threads
+  and FIFO descriptors are used and consumed. Full verification remains deferred.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — Cleanf275ecf7 before activation. Controlled actual
+  borrower survives legacy timeout2 while diagnostic returns and both exact FIFO
+  descriptors are closed. Original VM refusal is replaced by cleanup RuntimeError.
+  Controller and borrower are released/joined by the reproducer, no leaked thread.
+  Evidence target/diagnostic_thread_custody_2026-10-29/repro-1/result.json.
+- [x] **ROOT CAUSE** — Timed joins raise through an unconditional outer descriptor
+  close; the observer failure can also skip broker cleanup. Native identity and
+  liveness observations cannot replace original join consumption or excuse
+  unwinding a borrow. Original pending VM cause must survive cleanup failure.
+- [x] **FIX** — Private once-start thread custody retains uncertain starts and
+  joins original handles without a work deadline. Join interruptions are retained
+  while cleanup proceeds; both owners finish before aggregated errors are raised.
+  Existing provider release/cancel precede cleanup; FDs close only afterward.
+- [x] **ADDRESSED** — python3 -B scripts/project_env.py python3 -B
+  scripts/check_script_controls.py --run test_probe_harness_prepared_guest.py
+  rc0/checks-1, all7 tests. Actual FIFO borrower controls cover VM refusal,
+  controlled interrupted Python join and interrupted acknowledgement after actual
+  native start: controller stays blocked and exact descriptors remain held until
+  release; actual joins consumed then descriptors close. Original exception
+  identity survives, with both original VM and join causes retained together.
+- [x] **NO REGRESSION** — Existing five physical/input/judge/canary controls pass
+  in the same focused run. Known pre-native start refusal and repeated-start/
+  idempotent joined cleanup controls pass. Actual source-premise audit292 rc0,
+  map unchanged: this legacy diagnostic is outside the selected action closure.
+- [x] **LOCKSTEP** — Book describes repaired cleanup scope and limits; task/index/
+  MEMORY point to public-interface diagnostic4.1.2. Derive/build book and normal
+  commit/brief0/clean before next. No provider spend, submodule inspection or
+  other-repository write. Evidence target/diagnostic_thread_custody_2026-10-29/.

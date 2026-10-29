@@ -249,6 +249,18 @@ A stream that ends without a result is a lost response: `outcome_unknown` in
 the journal, moved only by a proven lookup (`completed`/`failed_known`) or an
 authorized adjudication (`reconciled`).
 
+The existing host-provider route has its own original reservation and turn
+owner. The ordinary SDK supervisor refuses operations with a host scope; it
+cannot be used to reserve or dispatch that root again. The compiled guest SDK
+integration is planned under `PEER-COLLAB.4.3.2.2.2.5.2`–`.5.5`, beginning with
+an explicit fixed synthetic fixture request. It does not yet accept ordinary
+goal prompts or expose a node option. The planned adapter preserves SDK1 and
+keeps original source/guest cleanup and host settlement custody outside the
+cancelable event stream. Readiness and VM exit cannot acknowledge provider
+acceptance or prove the requested goal. See the
+canonical decision `docs/decisions/2026-10-29_original-host-owned-sdk-integration.md`
+for the implementation split and qualification limits.
+
 ### The one exception to *verbatim*: U+0000
 
 No store in the platform can hold the NUL character: PostgreSQL refuses it in

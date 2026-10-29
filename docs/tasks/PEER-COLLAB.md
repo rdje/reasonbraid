@@ -26334,13 +26334,81 @@ silently promoted.
 
 
             - ID: `PEER-COLLAB.4.3.2.2.2.5`
-              Status: `pending`
+              Status: `active`
               Goal: integrate the qualified compiled-in guest adapter through
                 the existing SDK contract and supervisor before node selection.
+              Activation: R0990 after clean2b8f1ba9; recover actual SDK1
+                Adapter/RunRequest/ack/event/usage contract, generic supervisor
+                reservation/dispatch/settlement and original host-turn admission/
+                custody/finalization before splitting executable integration.
+                No Node authority from adapter data or VM lifecycle; no second
+                root reservation, duplicate marker or settlement. Scope truthful
+                unsupported profiles, fixture lifecycle and fake compatibility;
+                operator selection/action-boundary/full qualification stay later.
               Acceptance: truthful capabilities/incarnation/provider IDs/usage,
                 actual fixture lifecycle plus fake compatibility/conformance,
                 strict focused Rust lint/tests; unsupported profile refusal.
                 No dynamic plugin loader or unqualified legacy adapter opt-in.
+              Children: .5.1 contract/ownership plan; .5.2 fixed fixture request
+                and capability data; .5.3 original-owner supervisor attachment;
+                .5.4 actual serial fixture driver and SDK lifecycle; .5.5 focused
+                compatibility/conformance and integration closure.
+
+              - ID: `PEER-COLLAB.4.3.2.2.2.5.1`
+                Status: `done`
+                Goal: map actual SDK1 and original host-owner contracts and
+                  commit the executable integration split before code.
+                Acceptance: canonical plan and book distinguish SDK data from
+                  original dispatch/settlement custody, fixture from arbitrary
+                  prompts, and current implementation from later qualification.
+                Activation: R0990 owns recovery and plan after clean2b8f1ba9.
+
+              - ID: `PEER-COLLAB.4.3.2.2.2.5.2`
+                Status: `pending`
+                Goal: add strict fixed fixture run-spec and truthful compiled
+                  guest capability/usage metadata without starting work.
+                Acceptance: reject arbitrary prompts, unknown fields, unsupported
+                  profile/version and forged provider/usage data; no credentials,
+                  commands or runtime paths from RunRequest. Selected SDK1 data
+                  controls pass; no runtime, identity or authority claim.
+
+              - ID: `PEER-COLLAB.4.3.2.2.2.5.3`
+                Status: `pending`
+                Goal: add a supervisor attachment consuming the original host
+                  preparation and retaining it through refusal/cancellation.
+                Acceptance: original attempt/operation/reservation/deadline only;
+                  no second reservation, Dispatch or local settlement; generic
+                  SDK host-owned guard unchanged. Refused input starts no child;
+                  actual owner and first error remain recoverable. Define the
+                  one-shot Adapter binding and acknowledgement boundary against
+                  actual host source proof before enabling invocation.
+
+              - ID: `PEER-COLLAB.4.3.2.2.2.5.4`
+                Status: `pending`
+                Goal: drive the existing fixed serial fixture lifecycle through
+                  the bound SDK1 adapter and original host supervisor owner.
+                Acceptance: owning blocking thread retains original worker and
+                  each borrowed source through direct cleanup/facts; exact Call,
+                  consumed publication and original cuts; no guessed waits or
+                  fire-and-forget cleanup. Ack requires observed provider contact,
+                  never Ready/execution/VM exit alone. Unknown outcome/usage keep
+                  full root. A known fixture result requires trusted host proof
+                  of that explicit fixture intent and completed cleanup before
+                  original finisher; SDK events cannot select settlement.
+                  Actual fixture positive and selected refusal/cancel controls
+                  pass, with first errors and ownership retained on failures.
+
+              - ID: `PEER-COLLAB.4.3.2.2.2.5.5`
+                Status: `pending`
+                Goal: qualify the completed internal compiled integration in
+                  focused SDK/fake and original host ownership scope.
+                Acceptance: selected conformance, unsupported status/idempotency,
+                  unknown normalized usage, once-only invocation, request refusal
+                  and fake/generic host guard compatibility pass; strict focused
+                  Rust lint/tests and book examples reflect actual fixture-only
+                  behavior. No invented incarnation, provider ID or cancellation
+                  confirmation. Operator/action-boundary/live/full gates retain
+                  later owners; SDK1 changes require explicit version decision.
 
         - ID: `PEER-COLLAB.4.3.2.3`
           Status: `pending`
@@ -27280,7 +27348,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.5` | `pending` | Integrate qualified compiled guest adapter through existing SDK/supervisor before node selection; recover contract/capability/lifecycle ownership and split before code. Launcher4 and response/serial prerequisites complete in selected scope; broad/operator gates remain |
+| 1 | `PEER-COLLAB.4.3.2.2.2.5.2` | `pending` | Implement strict fixture-only run-spec and truthful SDK capability/usage data under committed original-owner integration plan5.1; supervisor binding/driver/conformance follow5.3–5.5. No operator opt-in |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -34699,3 +34767,51 @@ silently promoted.
   Macro qualification unchanged; no extra general lesson or release claim.
   Derive/build book, normal hooks/commit, brief0/clean before next. No README/
   toolchain/SDK/default/submodule/other-repo change or push. Cleanup due2026-10-29T16:53:22Z.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.5.1
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-0990 | Plan original host-owned SDK integration before implementation
+- Behavior: Map the actual SDK1 contract and original host lifecycle, choose an
+  additive original-owner supervisor attachment, and split executable work into
+  strict fixture data5.2, attachment5.3, actual serial driver5.4 and focused
+  conformance5.5. Preserve generic SDK host-operation refusal and existing SDK1.
+- Limits: Plan only; no compiled guest adapter, runnable SDK lifecycle, new
+  incarnation or node option implemented. Fixed synthetic fixture intent is
+  distinct from arbitrary goal prompts; later operator/action/live/full gates
+  remain. Runtime claims retain their existing recorded qualification scope.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — R0990 activated after clean2b8f1ba9. Read README,
+  COMMIT, MEMORY/frontier, roadmap11/14/17.4, Knowledge Map/current launcher and
+  book; inspect actual contract.rs, supervisor.rs, adapter_dispatch.rs,
+  host_admission/admission/scope/finish/uncertainty, guest preparation/process/
+  execution/source-call and actual serial fixture consumer. SDK1 has no
+  PreparedRun or incarnation constructor; host root already owns its local hold.
+- [x] **ROOT CAUSE** — Ordinary supervise creates/reserves/dispatches an SDK
+  attempt; prepare_adapter_dispatch refuses an existing host scope atomically.
+  HostOwnedOperation handling in Worker and direct host_ownership test preserve
+  that boundary. Feeding the prepared host root through the generic path would
+  not integrate it. Original source loans require retaining their actual worker
+  and blocking cleanup owner, independently of cancelable SDK event futures.
+- [x] **FIX** — Commit canonical original-owner integration plan, explicit
+  fixture-only request scope and five executable children. Node-side adapter
+  avoids reverse crate dependency. No Ready/VM-exit acknowledgement, fabricated
+  provider identity/usage or SDK-selected root settlement. Concrete one-shot
+  handoff/observed-contact boundary remains5.3 before runnable invocation5.4.
+- [x] **ADDRESSED** — git diff --check rc0; source recovery identifies exact
+  existing Adapter/RunRequest/DispatchAck/AttemptEvent, PreparedHostTurn,
+  HostGuestWorker, GuestSourceCall, StoppedHostGuest and original finisher
+  contracts. The new plan uses these interfaces and labels absent richer
+  roadmap methods as target architecture, not present SDK APIs.
+- [x] **NO REGRESSION** — Documentation/task-tree changes only; no runtime,
+  SDK/schema, permission, budget, default or toolchain input changes. Review
+  retains host_ownership direct paid-gate refusal and serial fixture actual
+  borrowed-source cleanup/fact/consumed ordering; no prior test relabeled fresh.
+  Normal doctrine hooks and warning-free book build required before commit.
+- [x] **LOCKSTEP** — Canonical plan/INDEX and supervisor book explain current
+  ownership and planned fixture-only scope; MEMORY/index/frontier point5.2.
+  Derive/build book, normal commit, clear brief0 and verify clean before code.
+  No push/submodule/other-repository writes. Cleanup due2026-10-29T16:53:22Z.
+  First commit rc1: BOOK-LINKS correctly refuses the new navigation link outside
+  book source. Replace it with an inline repository-relative canonical path,
+  derive/build again and retry normal hooks; no gate waiver.

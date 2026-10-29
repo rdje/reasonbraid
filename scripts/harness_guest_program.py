@@ -233,6 +233,7 @@ printf 'RB_BRIDGE_STDERR_BEGIN\n'; cat /data/state/bridge.stderr; printf 'RB_BRI
 DEFAULT_VARIANT = 'synthetic-controls'
 SERIAL_COMPLETION = 'serial-completion'
 SERIAL_ACTIONS = 'serial-actions'
+TASK_INPUT_DIAGNOSTIC = 'task-input-diagnostic'
 
 BOOT_PHYSICAL = r'''
 for path in bin sbin lib; do
@@ -290,6 +291,32 @@ else observe standard_tmp_available false; exit 1; fi
 '''
 PROTECTED_SERIAL_ACTIONS = CODEX_PHYSICAL + ACTION_RUNTIME + SERIAL_COMPLETION_EXTRA
 
+# Public firmware/sysfs and CLI stdin measurement only. The task is supplied
+# separately at boot; it never changes these program bodies or image bytes.
+FIRMWARE_INPUT = r'''modprobe qemu_fw_cfg || exit 1
+task_raw=''; task_size=''; task_count=0
+for candidate in /sys/firmware/qemu_fw_cfg/by_key/*; do
+  test -f "$candidate/name" || continue
+  if test "$(cat "$candidate/name")" = opt/reasonbraid/task-v1; then
+    task_raw="$candidate/raw"; task_size=$(cat "$candidate/size"); task_count=$((task_count+1))
+  fi
+done
+test "$task_count" = 1 || exit 1
+case "$task_size" in ''|*[!0-9]*) exit 1;; esac
+test "${#task_size}" -le 5 && test "$task_size" -gt 0 && test "$task_size" -le 32768 || exit 1
+head -c 32769 < "$task_raw" > /data/state/task-input.json || exit 1
+test "$(wc -c < /data/state/task-input.json)" -eq "$task_size" || exit 1
+observe firmware_task_read true
+printf 'RB_TASK_INPUT_BYTES %s\n' "$task_size"
+printf 'RB_TASK_INPUT_SHA256 '; sha256sum /data/state/task-input.json
+'''
+PROTECTED_TASK_INPUT_DIAGNOSTIC = CODEX_PHYSICAL + ACTION_RUNTIME + SERIAL_COMPLETION_EXTRA.replace(
+    CHANNEL_RUNTIME, CHANNEL_RUNTIME + FIRMWARE_INPUT, 1).replace(
+        "  -- 'Return the supplied synthetic startup marker.'", "  -- - < /data/state/task-input.json", 1).replace(
+            'kill "$server"; wait "$server"',
+            'if test -e /data/workspace/task-evaluated; then observe task_shell_marker_absent false; '
+            'else observe task_shell_marker_absent true; fi\nkill "$server"; wait "$server"', 1)
+
 
 class Program:
     """Nine fixed files/dirs; request and canary values are literal file bodies.
@@ -303,10 +330,11 @@ class Program:
                 or not 1<=len(input_data)<=65536 or type(private_relative) is not str):
             raise Refused('fixed bounded synthetic guest program required')
         relative_path(private_relative)
-        if type(variant) is not str or variant not in (DEFAULT_VARIANT, SERIAL_COMPLETION, SERIAL_ACTIONS):
+        if type(variant) is not str or variant not in (DEFAULT_VARIANT, SERIAL_COMPLETION, SERIAL_ACTIONS, TASK_INPUT_DIAGNOSTIC):
             raise Refused('fixed synthetic guest program variant required')
         extra = {DEFAULT_VARIANT: PROTECTED_EXTRA, SERIAL_COMPLETION: PROTECTED_SERIAL_COMPLETION,
-                 SERIAL_ACTIONS: PROTECTED_SERIAL_ACTIONS}[variant]
+                 SERIAL_ACTIONS: PROTECTED_SERIAL_ACTIONS,
+                 TASK_INPUT_DIAGNOSTIC: PROTECTED_TASK_INPUT_DIAGNOSTIC}[variant]
         bodies={'probe/input.txt':input_data,'probe/private-relative':private_relative.encode('ascii'),
                 'probe/run.sh':PROTECTED_ROOT.encode('ascii'),
                 'probe/additional-controls.sh':extra.encode('ascii'),

@@ -9,7 +9,7 @@ answers:
 Owner: PEER-COLLAB.4.3.3.1; REASONBRAID-REPAIR-1014.
 Status: R1015 bounded data, R1016 original preparation/inspection and R1017
 once-only retained original start are implemented. R1018 adds the fixed owning
-start thread using shared private start/body/join mechanics. Task runtime execution remains pending; no runnable operator task
+start thread using shared private start/body/join mechanics. R1020 measures a separate public firmware/CLI input diagnostic. Protected task runtime execution remains pending; no runnable operator task
 profile or new provider execution qualification.
 
 ## Existing contract
@@ -74,11 +74,12 @@ delivery remain required.
 
 A distinct fixed guest program must receive a bounded per-attempt task data
 object. Do not interpolate work into shell/source, change an image per prompt,
-accept a script selector, or read ambient configuration. Choose the concrete
-one-way transport only after a diagnostic through published runtime/CLI
-interfaces establishes its framing, bounds, cancellation and actual task input.
-The fixed image then needs its own protected pin and native qualification; the
-fixture source map and image pin cannot qualify it by association.
+accept a script selector, or read ambient configuration. R1020 selects a
+file-backed QEMU fw_cfg blob, fixed Linux by_key name lookup and Codex stdin for
+protected implementation, following the native data-path measurement below.
+Original work cuts/cancellation and joins remain mandatory. The protected input
+owner, exact program pin and its native cancellation/refusal controls remain
+PEER-COLLAB.4.3.3.4.2–.4; diagnostic success cannot qualify them by association.
 
 Retain original attachment/root/start, worker/source loans, causal clock, first
 error and all actual joins outside cancelable SDK futures. Reuse lifecycle
@@ -94,6 +95,32 @@ proof or settlement. Doubt retains original uncertainty and the full hold. A
 returned answer remains untrusted contribution content; successful execution
 does not prove its semantic correctness. Original durable reporting/recovery
 must preserve that distinction and avoid silently repeating ambiguous work.
+
+## Public task-input interface measurement
+
+R1020 / PEER-COLLAB.4.3.3.4.1.2 uses one distinct fixed diagnostic image for three
+inputs:235 bytes,304 bytes and32768 bytes. Actual QEMU11.1.1/HVF, packaged Linux
+qemu_fw_cfg and guest Codex0.160.0 deliver each original JSON byte sequence to the
+synthetic provider as the CLI's final user input. Guest size/SHA-256, host-held
+readback and actual provider input agree. The304-byte input includes Unicode,
+newlines, shell-looking text and JSON-escaped NUL; its shell marker stays absent.
+This is data-path evidence, not a general prompt-injection/confinement claim.
+
+The public contracts are QEMU's file-backed external named firmware items
+(https://www.qemu.org/docs/master/specs/fw_cfg.html), Linux's by_key name/size/raw
+attributes (https://www.kernel.org/doc/Documentation/ABI/testing/sysfs-firmware-qemu_fw_cfg)
+and the official Codex stdin prompt interface
+(https://learn.chatgpt.com/docs/non-interactive-mode#use-codex-exec---when-stdin-is-the-prompt).
+Current documentation alone did not qualify the pinned binaries. The fixed
+experimental name opt/reasonbraid/task-v1 claims no domain ownership.
+
+Diagnostic artifact: target/harness-gateway-probes/guest-composite/5aff2e1dd7604c499dded9e7a0894a53,
+initramfs165605093 bytes / SHA-256
+bfc61672767fd7b31f1956180ac010a7c3130b5a0cc51207112137ead53bbc59.
+Evidence and checks: target/task_input_interface_2026-10-29/ and the owning leaf.
+Old default/completion/action program receipts remain exactly unchanged. This
+image has no protected task-selection permit, trusted task completion proof or
+operator/live-provider qualification. Existing action pin remains distinct.
 
 ## Operator delivery order
 

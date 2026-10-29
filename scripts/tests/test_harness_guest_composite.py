@@ -250,6 +250,14 @@ class GuestCompositeControls(unittest.TestCase):
         with self.assertRaises(store.Refused):
             composite.bound_program(self.value)
 
+    def test_task_input_variant_requires_its_own_complete_readbacks(self):
+        original = self.qualified_fixture(variant=program.TASK_INPUT_DIAGNOSTIC)
+        self.assertTrue(diagnostic.qualifies(original))
+        for variant in (program.DEFAULT_VARIANT,program.SERIAL_COMPLETION,program.SERIAL_ACTIONS):
+            changed = copy.deepcopy(original)
+            changed['program_variant'] = variant
+            self.assertFalse(diagnostic.qualifies(changed))
+
     def test_diagnostic_requires_complete_private_readback_and_consumed_pins(self):
         original = self.qualified_fixture()
         mutations = [(('parent_outputs_reverified',), False), (('stderr_empty',), False),

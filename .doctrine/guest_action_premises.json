@@ -693,7 +693,7 @@
       "sha256": "06da18524e0e07c45c880bb0c1469c73748a92cc430ab5d4082dc523b8e7b778"
     },
     "scripts/harness_guest_program.py": {
-      "sha256": "3b8330d9b1246463f750b4417f884b6684dfc0e4be58a1347f1cb10917fb9c34"
+      "sha256": "23fc874fa0024e4bc61e55284925c246d71c58d60f142ce1273a54e13bc4d39b"
     },
     "scripts/harness_guest_reply_pipe.py": {
       "sha256": "dead633e02f40c2fb4e3b04e53fbce1ec89f6e60914f2f9d0173e8733aeae8eb"
@@ -849,7 +849,7 @@
       "sha256": "b5882507f882220c87bfd677383f074fa3e34bbba826c2a381220fd15c8de1b7"
     },
     "scripts/probe_harness_guest_composite.py": {
-      "sha256": "7b3ab34df7685d4aa8a670af8a062b8b25740e12cbcc9949846e2af7db7d2880"
+      "sha256": "091082776d51afe9e54a06c2e1a0381dc034e6a71954cef71f9f928859683777"
     },
     "scripts/probe_harness_guest_layers.py": {
       "sha256": "82bc971b374298e1fb60531a6e1c1bc385f990700457fa72e5cf6e1adf4d3b44"

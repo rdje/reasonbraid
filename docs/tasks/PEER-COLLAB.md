@@ -27203,7 +27203,7 @@ silently promoted.
             .4 actual distinct-task/input-refusal qualification before driver5.
 
           - ID: `PEER-COLLAB.4.3.3.4.1`
-            Status: `active`
+            Status: `done`
             Goal: measure published pinned guest CLI input and runtime data
               interface before choosing a bounded fixed task-delivery transport.
             Acceptance: actual synthetic input reaches the fixed guest/public
@@ -27232,9 +27232,21 @@ silently promoted.
               Ownership: R1019 within active4.1, no production transport edits yet.
 
             - ID: `PEER-COLLAB.4.3.3.4.1.2`
-              Status: `pending`
+              Status: `done` — REPAIR-1020
               Goal: actual public runtime firmware/task input and pinned CLI
                 stdin measurement, then choose bounded fixed task transport.
+              Ownership: R1020 after clean d7b5465a/brief0. Own distinct fixed
+                firmware-input diagnostic Program/composite variant and closed
+                CLI flags, separate native probe/controls, private task JSON and
+                artifact/native outputs under target/task_input_interface_2026-10-29.
+                Public QEMU fw_cfg file contract, Linux qemu_fw_cfg sysfs ABI and
+                official Codex exec stdin docs were fetched before selection;
+                installed guest driver/CLI behavior remains unmeasured. Reuse
+                original Images/owned-child guards and R1019 thread custody;
+                fixed old variant bytes/pins remain unchanged. Full readbacks
+                precede diagnostic artifact use. Candidate is not yet selected
+                for protected production integration; no Node factory/SDK/CLI
+                task opt-in or live provider spend in this diagnostic slice.
               Acceptance: synthetic bytes/length/hash reach guest/CLI/provider,
                 instruction-looking input stays data; published contracts alone
                 do not qualify installed binaries or protected task integration.
@@ -28209,7 +28221,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.3.4.1.2` | `pending` | Measure actual public firmware/CLI stdin task delivery; R1019 repaired legacy thread/FIFO cleanup first. No transport selected |
+| 1 | `PEER-COLLAB.4.3.3.4.2` | `pending` | Hold protected bounded original task input for measured firmware/stdin transport. R1020 diagnostic passes; task selection/cancellation/driver/CLI still pending |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -37350,3 +37362,54 @@ silently promoted.
   MEMORY point to public-interface diagnostic4.1.2. Derive/build book and normal
   commit/brief0/clean before next. No provider spend, submodule inspection or
   other-repository write. Evidence target/diagnostic_thread_custody_2026-10-29/.
+
+
+## Change record — PEER-COLLAB.4.3.3.4.1.2
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-1020 | Measure fixed firmware and CLI stdin task delivery
+- Behavior: Separate task-input-diagnostic Program/composite variant and closed
+  builder flags produce one fixed image. New public-interface diagnostic holds
+  bounded original JSON, supplies a file-backed fixed fw_cfg item, reads Linux
+  by_key name/size/raw, then feeds constant Codex stdin. No task text enters shell
+  source/arguments or rebuilds an image. Select this data path for protected
+  implementation; original input custody/selection/cancellation remain4.2–4.4.
+- Limits: Synthetic provider and diagnostic image only. No protected task permit,
+  Node/SDK driver, trusted completion proof or operator/live-provider qualification.
+  JSON-escaped NUL is tested, not raw NUL in a CLI prompt. Shell-looking data
+  preservation is not general prompt-injection/confinement qualification. Monitored
+  direct-child metrics are not hard/tree/peak caps. Full verification deferred.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — Clean d7b5465a/brief0 before activation. Existing
+  task data/start has no measured runtime input route. Published QEMU fw_cfg,
+  Linux sysfs ABI and official Codex exec stdin contracts fetched before choosing
+  candidate; docs do not qualify installed QEMU11.1.1/guest Codex0.160.0.
+- [x] **ROOT CAUSE** — Current fixed startup prompt is unrelated to original
+  WorkItem. Per-task source interpolation/image rebuilding would mix data with
+  trusted code; metadata or newer documentation cannot prove pinned CLI delivery.
+- [x] **FIX** — Closed distinct diagnostic variant plus private finite data file,
+  fixed experimental name/size ceiling32768, by_key lookup and bounded copy,
+  constant stdin command, held-FD readback and provider-input comparison. Reuse
+  original Images/owned-child guards and R1019 once-start/native join custody.
+  Existing old variant bytes and action pin remain unchanged; no runtime permit.
+- [x] **ADDRESSED** — Actual artifact-1 rc0, complete independent generated/newc/
+  gzip/copy/zero-disk readbacks and fresh current qualification before VM use.
+  Diagnostic image165605093 bytes/SHA-256 bfc61672767fd7b31f1956180ac010a7c3130b5a0cc51207112137ead53bbc59,
+  work target/harness-gateway-probes/guest-composite/5aff2e1dd7604c499dded9e7a0894a53.
+  native-simple-1 rc0/235 bytes/elapsed1.849s, native-opaque-1 rc0/304 bytes/2.014s,
+  native-boundary-1 rc0/32768 bytes/2.627s, same image throughout. Guest length/
+  hash, host original and actual provider final input match; opaque shell marker
+  absent; each one synthetic POST/fixed answer/completed0, actual reaping/groups/
+  output/final CPU and broker/server joins/FD cleanup consumed. No live calls.
+- [x] **NO REGRESSION** — checks-1 ran only final --run argument (four task-input
+  controls); checks-2 separately ran12 program and15 composite controls, all rc0.
+  Includes exact boundary/UTF8/refuse-before-filesystem, fixed shell syntax,
+  variant reconstruction/relabel refusal. Native opaque/boundary qualifier
+  mutations refuse wrong guest hash/provider input, unjoined/changed inputs and
+  claimed production authority. Exact old default/completion/action program
+  receipts compared with retained qualified originals and unchanged. Source
+  guard initially refuses exactly2 reviewed sources; explicit map review/audit292
+  rc0, qualification owners unchanged. Evidence target/task_input_interface_2026-10-29/.
+- [x] **LOCKSTEP** — Canonical operator plan and book describe measured data path,
+  examples/limits and protected integration still pending; task/index/MEMORY next
+ 4.2. Derive/build book and normal commit/brief0/clean before next. No submodule
+  implementation, pin change, provider spend or other-repository write.

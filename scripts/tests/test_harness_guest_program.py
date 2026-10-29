@@ -93,6 +93,25 @@ class GuestProgramControls(unittest.TestCase):
         self.assertEqual(result.bodies['probe/private-relative'],b'target/private/key')
         self.assertNotIn(b'target/private/key',result.bodies['probe/run.sh'])
 
+    def test_task_input_diagnostic_uses_fixed_firmware_and_cli_stdin(self):
+        value = program.Program(b'permitted input','target/private/key',profile=program.PROFILE_ID,
+                                variant=program.TASK_INPUT_DIAGNOSTIC)
+        extra = value.bodies['probe/additional-controls.sh']
+        self.assertIn(b'modprobe qemu_fw_cfg',extra)
+        self.assertIn(b'/sys/firmware/qemu_fw_cfg/by_key/*',extra)
+        self.assertIn(b'opt/reasonbraid/task-v1',extra)
+        self.assertIn(b'head -c 32769',extra)
+        self.assertIn(b'-- - < /data/state/task-input.json',extra)
+        self.assertNotIn(b'Return the supplied synthetic startup marker.',extra)
+        self.assertLess(extra.index(b'firmware_task_read'),extra.index(b'run_codex isolated >'))
+        self.assertIn(b'--sandbox read-only',extra)
+        self.assertIn(b'--ignore-user-config',extra)
+        self.assertEqual(subprocess.run(['/bin/sh','-n'],input=extra,capture_output=True).returncode,0)
+        original = self.build()
+        for name in original.bodies:
+            if name != 'probe/additional-controls.sh':
+                self.assertEqual(value.bodies[name],original.bodies[name])
+
     def test_typed_input_path_profile_bounds_refuse_before_program(self):
         for value in (b'',b'x'*65537,'text',bytearray(b'input'),None):
             with self.assertRaises(Refused):self.build(value)

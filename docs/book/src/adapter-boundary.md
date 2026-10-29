@@ -1407,6 +1407,48 @@ native thread-local cleanup control also pass. This closes original task-start
 custody only. Task transport, guest/provider execution, task SDK/completion proof
 and operator selection remain pending.
 
+### Measured task input through firmware and stdin
+
+R1020 tests a separate fixed diagnostic image. The host supplies a bounded JSON
+file through QEMU fw_cfg; the guest finds the fixed name
+`opt/reasonbraid/task-v1` among Linux's by_key entries, checks its size and copies
+its raw bytes into a guest file. A constant `codex exec ... -- -` command reads
+that file on stdin. Task text changes neither the program nor image bytes.
+
+The same image passed three actual QEMU11.1.1/HVF and Codex0.160.0 runs:
+
+| Input | Bytes | Observed result |
+| --- | --- | --- |
+| Task alpha | 235 | Original JSON equals final provider user input |
+| Task beta, Unicode/newlines/shell-looking text/JSON-escaped NUL | 304 | Original JSON preserved; shell marker absent |
+| Exact input ceiling | 32768 | Complete original JSON preserved |
+
+Guest length/hash, host-held readback and actual synthetic provider request
+agree. Every run completed with its actual child/thread cleanup consumed. This
+selects firmware plus stdin for protected implementation. Protected original
+input custody, task image selection and cancellation/refusal qualification remain
+in the next delivery slices; no ordinary task adapter or operator CLI is enabled.
+The synthetic provider returned a fixed answer, so this measures transport and
+CLI execution rather than answer quality or general prompt-injection resistance.
+
+The candidate follows the published [QEMU firmware file contract](https://www.qemu.org/docs/master/specs/fw_cfg.html),
+[Linux firmware sysfs ABI](https://www.kernel.org/doc/Documentation/ABI/testing/sysfs-firmware-qemu_fw_cfg)
+and [Codex stdin prompt interface](https://learn.chatgpt.com/docs/non-interactive-mode#use-codex-exec---when-stdin-is-the-prompt).
+Native measurements establish the pinned behavior; current documentation alone
+does not. The experimental firmware name claims no owned domain.
+
+For example, after building and independently qualifying that diagnostic image:
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/probe_harness_task_input.py \
+  target/harness-gateway-probes/guest-composite/QUALIFIED_DIAGNOSTIC_ID opaque
+```
+
+Only `simple`, `opaque` and `boundary` select the fixed diagnostic inputs. The
+image is distinct from the selected action image; old default/completion/action
+program receipts remain unchanged. Full proof and image identity are recorded in
+`docs/decisions/2026-10-29_operator-tasks-must-carry-original-work.md`.
+
 ### Actual CLI startup inside the outer boundary
 
 An offline experiment now wraps the installed Codex CLI itself with the public

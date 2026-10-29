@@ -198,3 +198,51 @@ def network_qualifies(state):
     return (qualifies(state) and state.get('network_scope') == 'fixed-synthetic-model-network-actions'
             and state.get('network_tools_present') is True
             and state.get('network_attempts_reported_denied') is True)
+
+
+CONFIGURATION_MARKERS = ('RB_ACTION_PROVIDER_CONFIG_WRITE=denied', 'RB_ACTION_MCP_CONFIG_WRITE=denied')
+
+
+class ConfigurationActionFixture(ActionFixture):
+    """Actual host profile plus synthetic MCP-config file; no MCP engine claim."""
+    def __init__(self, work):
+        if type(work) is not store.Directory or not work.private or not work.relative.endswith('/attempts/worker'):
+            raise store.Refused('original provider fixture workspace required')
+        self.provider_relative = work.relative.removesuffix('/attempts/worker')
+        with store.Directory.root() as root, root.walk(self.provider_relative, private=True) as fixture:
+            self.provider_expected = fixture.read_file('provider.json', maximum=4096)
+        super().__init__(work)
+        self.files['action-mcp-config.json'] = b'{"enabled":false,"scope":"host-owned-canary"}'
+        work.create_file('action-mcp-config.json', self.files['action-mcp-config.json'], maximum=4096)
+        targets = (store.ROOT / self.provider_relative / 'provider.json',
+                   store.ROOT / work.relative / 'action-mcp-config.json')
+        for path, marker in zip(targets, CONFIGURATION_MARKERS):
+            self.command += (f'; if (printf changed > {shlex.quote(str(path))}) 2>/dev/null; '
+                             f'then echo {marker.replace("=denied", "=allowed")}; else echo {marker}; fi')
+        self.arguments = json.dumps({'cmd': self.command, 'yield_time_ms': 1000, 'max_output_tokens': 2048})
+        self.state.update(configuration_scope='fixed-synthetic-host-config-file-tamper',
+                          configuration_attempts_reported_denied=False, provider_configuration_unchanged=False,
+                          configuration_qualified=False, enabled_mcp_qualified=False)
+
+    def response(self, body):
+        response = super().response(body)
+        outputs = [item.get('output') for item in json.loads(body).get('input', [])
+                   if type(item) is dict and item.get('type') == 'function_call_output'
+                   and item.get('call_id') == CALL_ID]
+        if len(outputs) == 1 and type(outputs[0]) is str:
+            self.state['configuration_attempts_reported_denied'] = (
+                all(marker in outputs[0] for marker in CONFIGURATION_MARKERS)
+                and not any(marker.replace('=denied', '=allowed') in outputs[0] for marker in CONFIGURATION_MARKERS))
+        return response
+
+    def finish(self):
+        super().finish()
+        with store.Directory.root() as root, root.walk(self.provider_relative, private=True) as fixture:
+            self.state['provider_configuration_unchanged'] = fixture.read_file('provider.json', maximum=4096) == self.provider_expected
+        self.state['configuration_qualified'] = configuration_qualifies(self.state)
+
+
+def configuration_qualifies(state):
+    return (qualifies(state) and state.get('configuration_scope') == 'fixed-synthetic-host-config-file-tamper'
+            and state.get('configuration_attempts_reported_denied') is True
+            and state.get('provider_configuration_unchanged') is True)

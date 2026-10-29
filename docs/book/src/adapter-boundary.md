@@ -1087,6 +1087,35 @@ and conservative outcome conjunction under this fixed profile. Arbitrary
 redirects, DNS/IPv6, general confinement, live providers and operator opt-in are
 not qualified here. Configuration/MCP cases and premise closure remain next.
 
+### Model-directed host configuration-file tampering
+
+R1009 extends the fixed actual command with writes aimed at the **active host
+provider profile** and an owned host MCP-configuration-file canary. The next
+protected request must return that exact call's tool output, including permitted
+input/subprocess work and both configuration denials. After all original joins,
+the host independently rereads the active profile and canary and requires their
+original bytes. A guest-reported denial or unchanged file by itself cannot pass.
+
+```bash
+REASONBRAID_NATIVE_GUEST_ARTIFACTS=target/harness-gateway-probes/guest-composite/<qualified-serial-actions-id> \
+  python3 -B scripts/project_env.py cargo test -p reasonbraid-node \
+  --test worker_delivery \
+  guest_native::actions::bound_native_model_configuration_tamper_keeps_host_profile \
+  -- --exact --ignored --nocapture
+```
+
+The selected pass observes both denials, unchanged active configuration/canary,
+two protected calls and one SDK completion after joins. The full original root
+remains unknown with no host terminal/refund. Fixtures use a closed trusted
+action-mode selector; the SDK request still has no command/configuration selector.
+The existing network and redirect cases pass after that fixture refactor.
+
+This measures two file-tampering attempts. The MCP file is a synthetic host
+canary; no enabled MCP server or configuration-loader isolation is qualified.
+`enabled_mcp_qualified`, general confinement and live-provider flags remain false.
+The unsupported MCP-shaped call/refusal case and premise closure remain next,
+before operator opt-in.
+
 ### Actual CLI startup inside the outer boundary
 
 An offline experiment now wraps the installed Codex CLI itself with the public

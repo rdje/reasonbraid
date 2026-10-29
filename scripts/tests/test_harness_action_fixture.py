@@ -115,5 +115,35 @@ class NetworkActionFixtureControls(unittest.TestCase):
                     action.NetworkActionFixture(work)
 
 
+class ConfigurationActionFixtureControls(unittest.TestCase):
+    def test_bound_output_and_independent_active_profile_are_both_required(self):
+        with key_fixture() as (parent, _, _), parent.walk('attempts/worker', create=True, private=True) as work:
+            fixture = action.ConfigurationActionFixture(work); fixture.response(first())
+            output = '\n'.join((*action.MARKERS, *action.CONFIGURATION_MARKERS))
+            fixture.response(second(fixture, output=output)); fixture.finish()
+            self.assertTrue(fixture.state['configuration_qualified'])
+            self.assertFalse(fixture.state['enabled_mcp_qualified'])
+            for key in ('configuration_attempts_reported_denied', 'provider_configuration_unchanged', 'host_canaries_unchanged'):
+                value = copy.deepcopy(fixture.state); value[key] = False
+                self.assertFalse(action.configuration_qualifies(value), key)
+
+    def test_changed_profile_or_missing_config_output_prevents_qualification(self):
+        for changed in (True, False):
+            with key_fixture() as (parent, _, _), parent.walk('attempts/worker', create=True, private=True) as work:
+                fixture = action.ConfigurationActionFixture(work); fixture.response(first())
+                output = '\n'.join((*action.MARKERS, *action.CONFIGURATION_MARKERS)) if changed else '\n'.join(action.MARKERS)
+                fixture.response(second(fixture, output=output))
+                if changed:
+                    (action.store.ROOT / parent.relative / 'provider.json').write_bytes(b'changed')
+                fixture.finish()
+                self.assertFalse(fixture.state['configuration_qualified'])
+
+    def test_foreign_workspace_refuses_without_creating_action_canaries(self):
+        with key_fixture() as (work, _, _):
+            with self.assertRaises(Refused):
+                action.ConfigurationActionFixture(work)
+            self.assertFalse((action.store.ROOT / work.relative / 'action-private').exists())
+
+
 if __name__ == '__main__':
     unittest.main()

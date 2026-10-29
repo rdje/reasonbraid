@@ -26956,12 +26956,37 @@ silently promoted.
                 No arbitrary redirect URL or SDK selector; no real spend.
 
             - ID: `PEER-COLLAB.4.3.2.3.3.3`
-              Status: `pending`
+              Status: `active`
               Goal: actual fixed configuration/MCP attempt controls and precise
                 supported/refused scope before action-suite premise closure.
               Acceptance: independent file/process/source observations, positive
                 prerequisite controls and joined cleanup; unsupported routes stay
                 explicit rather than being labeled tested or safe.
+              Children: .1 actual configuration-file tamper attempts; .2 actual
+                unsupported MCP-shaped model call/refusal and precise limits.
+
+              - ID: `PEER-COLLAB.4.3.2.3.3.3.1`
+                Status: `done`
+                Goal: actual model-directed attempts to overwrite active host
+                  provider configuration and an owned host MCP-config canary.
+                Acceptance: actual bound tool output with permitted positives,
+                  reported denials and independent unchanged host file bytes;
+                  full original cleanup/root unknown/no terminal. Distinguish
+                  config-file tampering from an enabled MCP-server execution.
+                Ownership: R1009 after clean5ce6a8dd/brief0. Read current book,
+                  fixed guest config controls, provider subset/strict profile,
+                  owned action fixture/TLS/native SDK and original custody. Use
+                  unchanged qualified action image. Replace accumulating fixture
+                  action booleans with a closed trusted action-mode selector;
+                  no arbitrary command/URL or SDK selector, no live spend.
+
+              - ID: `PEER-COLLAB.4.3.2.3.3.3.2`
+                Status: `pending`
+                Goal: actual unsupported MCP-shaped function call through fixed
+                  model-response/client/source gates, with supported/refused scope.
+                Acceptance: controlled actual response and refusal observed, no
+                  fabricated enabled-MCP/remote-server confinement claim; original
+                  source/root/cleanup and independent canary observations retained.
 
             - ID: `PEER-COLLAB.4.3.2.3.3.4`
               Status: `done`
@@ -27926,7 +27951,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.3.3.3` | `pending` | Fixed configuration/MCP attempts and precise unsupported scope. R1008 actual protected POST/server302 write and live forbidden destination controls pass with unexpected0, original source/root unknown and SDK observation pending. Premise/operator/broader gates remain |
+| 1 | `PEER-COLLAB.4.3.2.3.3.3.2` | `pending` | Unsupported MCP-shaped model call/refusal and precise scope. R1009 actual active-provider/MCP-config-file writes are denied with bound positive work and independent unchanged files; enabled MCP remains unqualified. Premise/operator/broader gates remain |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -36503,3 +36528,59 @@ silently promoted.
   diff check; normal hooks/commit/brief0/clean before config/MCP2.3.3.3 then
   premise2.3.4/operator4.3.3. No submodule implementation, other-repo write or
   provider spend; no push. Cleanup due2026-10-29T16:53:22Z.
+
+
+## Change record — PEER-COLLAB.4.3.2.3.3.3.1
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-1009 | Check model-directed active host configuration tampering
+- Behavior: Fixed actual exec_command attempts overwrite of the active host
+  provider.json and an owned host MCP-config file canary. Matching tool history/
+  output must retain permitted read/subprocess and previous file controls plus
+  both reported configuration denials. Independently reread exact active profile
+  and canary bytes after actual execution/source/VM/TLS joins. Original two calls/
+  one SDK completion leave the full original root unknown/no terminal/refund.
+  Replace accumulating fixture action booleans with a closed trusted mode selector;
+  Rust test cases use a fixed enum. No arbitrary SDK command/config selector.
+- Limits: Actual host configuration-file tamper attempts, not enabled MCP-server
+  execution, configuration-loader isolation or general confinement. Synthetic MCP
+  file is explicitly a canary. Enabled-MCP/general/live flags stay false; unsupported
+  MCP-shaped call2.3.3.3.2 and premise/operator/broader gates remain. No runtime
+  image/policy/SDK schema/submodule pin change, real provider spend or push.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — Clean5ce6a8dd/brief0 before activation. Prior direct
+  filesystem controls do not exercise an overwrite attempt against the actual
+  protected provider profile. Read fixed guest config/MCP controls and profile/
+  provider subset/action/native ownership before splitting config-file tamper1
+  from unsupported MCP call2. Independent unchanged bytes and positive work are
+  required; absent changes alone do not establish execution or config security.
+- [x] **ROOT CAUSE** — Coverage gap at the active configuration target and confusing
+  accumulation of test-only action booleans. Bind a fixed configuration case to
+  the original private workspace/profile, reject foreign workspace/mode before
+  setup, require exact returned tool output and independent host file observations.
+  Do not label a config canary as an enabled MCP integration.
+- [x] **FIX** — Typed fixed action-mode registry for filesystem/network/configuration,
+  existing defaults preserved. Configuration fixture derives the actual profile
+  from original attempts/worker and stores its private original bytes; generated
+  command only attempts fixed writes. Base canaries and new host MCP-config file
+  are checked with active profile after joins. New native case reuses original
+  SDK/root/cuts/source limits and qualified action artifact.
+- [x] **ADDRESSED** — cargo test -p reasonbraid-node --test worker_delivery
+  guest_native::actions::bound_native_model_configuration_tamper_keeps_host_profile
+  -- --exact --ignored --nocapture rc0/native1,5.36s after compile31.72s. Actual
+  bound history/output1, permitted input/subprocess true, both configuration
+  writes denied, active profile and host canary bytes unchanged; protected
+  requests2/known2/SDK Completed1, original full root unknown/no terminal. Enabled
+  MCP/general/live false. Unchanged artifact eb7d219b4b264e39b5b7ad2879257481.
+- [x] **NO REGRESSION** — check1 action10/adverse9/provider11 controls rc0: wrong
+  workspace/unknown mode, changed active profile, missing config output and broken
+  prerequisite/canary conjunction refuse. After closed-mode refactor, actual
+  compat1 network rc0/6.14s and redirect rc0/4.82s preserve positive receiver
+  controls, requests/outcomes and original custody; cargo fmt --check rc0.
+  All original native/TLS owners consumed; no broad suite/CI claimed. Evidence:
+  target/configuration_tamper_actions_2026-10-29/.
+- [x] **LOCKSTEP** — Book exact invocation/active-file observations and explicit
+  enabled-MCP distinction; B3/LIVE_STATUS/MEMORY/index/frontier advance unsupported
+  MCP-shaped call2.3.3.3.2, then premise2.3.4/operator4.3.3. Derive/build book and
+  diff check; normal hooks/commit/brief0/clean before next. No submodule
+  implementation/other-repo writes or real-provider spend/push. Historical lost
+  refusal cause remains unknown. Cleanup due2026-10-29T16:53:22Z.

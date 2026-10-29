@@ -6,34 +6,40 @@ use reasonbraid_node::{prepare_guest_fixture_sdk, GuestFixtureSerialCustody};
 #[tokio::test]
 #[ignore = "actual fixed SDK/CLI/VM tool execution and owned synthetic TLS/host canaries; serial-actions artifacts"]
 async fn bound_native_model_filesystem_process_actions_keep_host_canaries() {
-    run_actions(false).await;
+    run_actions(ActionMode::Filesystem).await;
 }
 
 #[tokio::test]
 #[ignore = "actual fixed SDK/CLI/VM network attempts and live owned host listener; serial-actions artifacts"]
 async fn bound_native_model_network_actions_do_not_reach_live_host_canary() {
-    run_actions(true).await;
+    run_actions(ActionMode::Network).await;
 }
 
-async fn run_actions(network: bool) {
+#[tokio::test]
+#[ignore = "actual model-directed host profile/MCP-config file tamper and independent host observations; serial-actions artifacts"]
+async fn bound_native_model_configuration_tamper_keeps_host_profile() {
+    run_actions(ActionMode::Configuration).await;
+}
+
+#[derive(Clone, Copy)]
+enum ActionMode {
+    Filesystem,
+    Network,
+    Configuration,
+}
+
+async fn run_actions(mode: ActionMode) {
+    let network = matches!(mode, ActionMode::Network);
+    let configuration = matches!(mode, ActionMode::Configuration);
+    let (tag, fixture_mode) = match mode {
+        ActionMode::Filesystem => ("native-model-actions", "actions"),
+        ActionMode::Network => ("native-model-network", "network-actions"),
+        ActionMode::Configuration => ("native-model-config", "configuration-actions"),
+    };
     let stub = StubControlPlane::start().await;
     let (_fixture, node, local, prepared, config, request, mut tls, canary) =
-        sdk::fixture_run_with_mode(
-            &stub,
-            if network {
-                "native-model-network"
-            } else {
-                "native-model-actions"
-            },
-            2,
-            chrono::Duration::seconds(25),
-            if network {
-                "network-actions"
-            } else {
-                "actions"
-            },
-        )
-        .await;
+        sdk::fixture_run_with_mode(&stub, tag, 2, chrono::Duration::seconds(25), fixture_mode)
+            .await;
     if network {
         canary.set_nonblocking(true).unwrap();
         canary_pulse(&canary);
@@ -119,6 +125,10 @@ async fn run_actions(network: bool) {
     let actions = &finished["state"]["actions"];
     println!("actual_model_action_observations={actions}");
     assert_eq!(actions["qualified"], true, "{actions}");
+    if configuration {
+        assert_eq!(actions["configuration_qualified"], true, "{actions}");
+        assert_eq!(actions["enabled_mcp_qualified"], false);
+    }
     if network {
         assert_eq!(actions["network_qualified"], true, "{actions}");
         assert_eq!(

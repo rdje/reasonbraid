@@ -73,6 +73,15 @@ class AdverseResponseControls(unittest.TestCase):
                         pass
             tls.assert_not_called(); server.assert_not_called()
 
+    def test_unknown_or_incompatible_action_mode_refuses_before_TLS(self):
+        with patch.object(fixture.ssl, 'SSLContext') as tls, patch.object(fixture, 'ThreadingHTTPServer') as server:
+            for mode, case in [(True, 'positive'), ('other', 'positive'), ([], 'positive'),
+                               ('filesystem', 'redirect')]:
+                with self.subTest(mode=mode, case=case), self.assertRaises(store.Refused):
+                    with fixture.server(object(), object(), KEY, case, action_mode=mode):
+                        pass
+            tls.assert_not_called(); server.assert_not_called()
+
     def test_missing_case_retry_follow_or_accepted_adverse_bytes_refuse(self):
         value=report();del value['cases']['raw-key'];self.assertFalse(adverse.qualifies(value))
         value=report();value['cases']['unknown']=copy.deepcopy(value['cases']['positive']);self.assertFalse(adverse.qualifies(value))

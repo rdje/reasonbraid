@@ -106,7 +106,7 @@ pub(super) fn run_original(input: Input, stop: Stop) -> GuestFixtureSerialResult
     }
 }
 
-pub(super) fn freeze_uncertainty(
+pub(in crate::guest_adapter) fn freeze_uncertainty(
     worker: &HostGuestWorker,
     runtime: &tokio::runtime::Runtime,
     errors: &mut Vec<GuestFixtureSerialError>,

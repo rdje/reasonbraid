@@ -83,6 +83,8 @@ pub use guest_adapter::{
 pub use guest_adapter::{
     GuestTaskPreparationControl, GuestTaskPreparationCustody, GuestTaskPreparationError,
     GuestTaskPreparationExecution, GuestTaskPreparationReady, GuestTaskPreparationResult,
+    GuestTaskSerialControl, GuestTaskSerialCustody, GuestTaskSerialError, GuestTaskSerialExecution,
+    GuestTaskSerialObservation, GuestTaskSerialResult, GuestTaskSerialSpawnError,
 };
 
 #[cfg(unix)]

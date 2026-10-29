@@ -85,7 +85,7 @@
       "sha256": "b660b5a3548c9787a6811c6273afd79500a590389b4f82ca3cb9f05dbf8041c8"
     },
     "crates/reasonbraid-node/src/guest_adapter.rs": {
-      "sha256": "ccc116e096b29e9bb94f954a98ec50afa3ee3c0f3be914fe6405de3748388ebb"
+      "sha256": "a2dbe444c3867a857a8911c9f4f11da4e181e8a3c2550429f5f37f3aa51ff772"
     },
     "crates/reasonbraid-node/src/guest_adapter/execution.rs": {
       "sha256": "9c33526cd84cdef764c3309834ffd3c01ab043042312aa019b2c19126913ae6e"
@@ -97,13 +97,13 @@
       "sha256": "f045b9ab172593d3fd52763e89790e470c874d158b60a37d3e7318d9c8ac02f4"
     },
     "crates/reasonbraid-node/src/guest_adapter/serial.rs": {
-      "sha256": "26d4e95474e66c58dad9a1b008a0bcf2d9e78ea53ddc617c0aebb380284ea3c6"
+      "sha256": "525ecb8adead2b20e13faa7ce5759f781a3be014e760a63b8116f7520f86afe3"
     },
     "crates/reasonbraid-node/src/guest_adapter/serial/run.rs": {
-      "sha256": "e31088b13f8807dc4b1dc3af408f5797af42c517f1e331b49643c14f811da5d3"
+      "sha256": "a1af1c5a5a67a089ba0840bb3bed31bbc4fdadd0e8ad7e3c9beb366afbd2e893"
     },
     "crates/reasonbraid-node/src/guest_adapter/serial/sources.rs": {
-      "sha256": "c13ccfe648cdddc2839d5e08a1006ab38fdceb8ac00399505b76135a49a7d15c"
+      "sha256": "a6f550036f108bd008e78b2cf9b765e274d52263e3e387e1cfb921a806deb504"
     },
     "crates/reasonbraid-node/src/guest_adapter/start.rs": {
       "sha256": "20879dac513377b889f93fc5710e2ca0f0604b6d37558af4fe9dcda62bd96ec0"
@@ -113,6 +113,12 @@
     },
     "crates/reasonbraid-node/src/guest_adapter/task_preparation.rs": {
       "sha256": "3c2b35bb7daf89889ed9e13b1160018652824c9d51acc903e07e5cf3d9040b02"
+    },
+    "crates/reasonbraid-node/src/guest_adapter/task_serial.rs": {
+      "sha256": "3d45770925c8f3269d81215c6fec9947b9d9846e30bbbf35712d64732f760d38"
+    },
+    "crates/reasonbraid-node/src/guest_adapter/task_serial/run.rs": {
+      "sha256": "accc86505dc86bbaacbe224675f28f78c275e0dd1c64f4159c66799590fd9c37"
     },
     "crates/reasonbraid-node/src/guest_adapter/task_start.rs": {
       "sha256": "942c6fdc8c7c5f16bf0f33cfc32c34534e0638cff5b9050dec6d0a22b1f1badf"
@@ -193,7 +199,7 @@
       "sha256": "5676fab26831ab6c20fd719485ef03f63f9534b5a95059fd67982db57fbd46a7"
     },
     "crates/reasonbraid-node/src/lib.rs": {
-      "sha256": "92d81ce7aea08caadf684975f537dc126c6b5720d73c7348adc954d8f0be81b8"
+      "sha256": "355b2a51e6c70075cd74179ccb9ec749eba7d1893c7491e05b45d9787fba12e4"
     },
     "crates/reasonbraid-node/src/node.rs": {
       "sha256": "c40104418a098858e645179dc47852310b1a58dd1119c842ed908d128fe3d8c5"
@@ -505,7 +511,7 @@
       "sha256": "028fe767d60888336cdbaa93c58b842f7658a2bb0ffda8864138bd024c23aa84"
     },
     "crates/reasonbraid-node/tests/worker_delivery/guest_native.rs": {
-      "sha256": "0085dab3c2d847df823049eec9ddf421dc852fd3c716e2112a67e43d26f1d714"
+      "sha256": "74d7fc8d68117c8563a73d7ab68024868060de5bbb46ec1ddc12fc96ec8b328f"
     },
     "crates/reasonbraid-node/tests/worker_delivery/guest_native/action_failure.rs": {
       "sha256": "fcb7f21f2ba99c55c81ed9d2f15e00149b060cebde919126388117daf8d5bd96"
@@ -588,11 +594,14 @@
     "crates/reasonbraid-node/tests/worker_delivery/guest_native/task.rs": {
       "sha256": "f0c63635d0b5a5425340bf9cd749498e0d85983ad27bcf776dfa0693e914c00c"
     },
+    "crates/reasonbraid-node/tests/worker_delivery/guest_native/task_driver.rs": {
+      "sha256": "fb85457a61498fd565bd144a731a0d2a62a52dfcc85c1f5cf9c8ad5696ac214f"
+    },
     "crates/reasonbraid-node/tests/worker_delivery/guest_native/task_image.rs": {
       "sha256": "a1dfc49453673488638c4f0eed3dec835c7138f400e17210f4f130e54241332e"
     },
     "crates/reasonbraid-node/tests/worker_delivery/guest_native/task_input.rs": {
-      "sha256": "7c52c0fbbe681933a743688bf20013e9788f72381628dcd3a94b970fbb9fc529"
+      "sha256": "dafe453c9672c0bb0cbdf75811dc1536c450b93743e42aef00f96ce46487864f"
     },
     "crates/reasonbraid-node/tests/worker_delivery/guest_native/task_prepare.rs": {
       "sha256": "aa1bdf876766657ce526a83992487d46bd94a390d0c31fa0983c5da5725e44c2"

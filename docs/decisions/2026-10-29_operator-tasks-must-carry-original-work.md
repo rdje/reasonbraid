@@ -16,8 +16,9 @@ the source-preparation freshness repair. Delivery4 is complete in that scope.
 R1034–R1038 add original source-request association and bounded task answer
 projection/codec/once transport. Selected actual task inputs239/299/32768 each
 return the expected38-byte answer with original cleanup and full outer retained.
-Owning driver/host proof and SDK/CLI opt-in remain pending; no runnable operator
-task profile or live-provider qualification.
+R1040 adds original owning task/source/answer driver with focused selected
+success/stop/uncertainty/metadata recovery checks. Host proof and SDK/CLI opt-in
+remain pending; no runnable operator task profile or live-provider qualification.
 
 ## Existing contract
 

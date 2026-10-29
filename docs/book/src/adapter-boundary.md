@@ -1257,9 +1257,11 @@ stand for that proof or settle the root.
 The implementation plan is
 `docs/decisions/2026-10-29_operator-tasks-must-carry-original-work.md`. It orders
 work binding, original custody, task delivery, driver/host proof, then Worker/CLI
-selection and focused end-to-end checks. The bounded task-data API below is implemented; original journal binding,
-execution and CLI selection remain pending. No runtime capability is
-implemented by the plan. Live providers and broader gates retain separate owners.
+selection and focused end-to-end checks. Original journal/task binding, input/
+source/answer transport and the owning driver are implemented with the focused
+checks described below. Task SDK, trusted host completion and CLI selection
+remain pending. The plan itself grants no runtime capability; live providers
+and broader gates retain separate owners.
 
 ### Bounded task data library
 
@@ -1372,9 +1374,10 @@ it proves no task goal, terminal outcome or refund.
 Focused actual SQLite controls pass for once-only start, post-inspection task
 edits/revocation, retained first cause after repair, canceled start without retry,
 and active original-input checks. Existing task-preparation and generic host-start
-controls pass. This commits only the original outer marker. The fixed owning thread below
-retains that custody; task transport, guest/provider execution, trusted host
-completion proof and operator selection remain pending.
+controls pass. This start component commits only the original outer marker.
+The following components retain that custody through task input/source/answer
+execution and owning join. Trusted host completion and operator selection remain
+pending.
 
 ### Fixed owning task-start thread
 
@@ -1404,8 +1407,9 @@ Selected actual Node controls cover queued stop, successful single start,
 revocation, an original cut spent while queued and canceled observation under an
 actual SQLite writer lock. The existing fixture-thread controls and shared
 native thread-local cleanup control also pass. This closes original task-start
-custody only. Task input/source/answer foundations are described below; the full
-owning task driver, SDK/completion proof and operator selection remain pending.
+custody only. Task input/source/answer foundations are described below; the task
+SDK/completion proof and operator selection remain pending; the full driver is
+described below.
 
 ### Owning task preparation and stopped custody
 
@@ -1436,7 +1440,46 @@ receiver, queued stop and missing-runtime refusal. They retain original task,
 scope/binding/time limit and actual joins, with no execution grant, source/provider
 contact, call hold or terminal report. The synthetic credential file is absent
 and the full parent charge remains. This component prepares only; the full
-owning task/source/answer driver remains PEER-COLLAB.4.3.3.5.3.1.2.
+owning task/source/answer driver is described next; SDK and host completion are
+separate.
+
+### Full owning task execution
+
+`GuestTaskSerialExecution::spawn(original_attachment, config)` now composes
+original task start, fixed task preparation, VM/source work and answer receipt on
+one owning thread. The caller supplies the actual attachment and trusted host
+configuration. It cannot supply a callback, script, replacement root or renewed
+time limit. `control.start()` is once-only. Stop is intent; `join()` and
+`into_result()` consume the actual owning-thread join off the async reactor.
+
+`take_observations()` yields bounded data: Ready, SourceReady, ExecutionObserved
+or CleanupPending. SourceReady follows an actual original stopped source's
+known-source check and precedes its separate consumed publication. These data
+types share the existing fixture observer/error definitions; they create no
+source, root, budget or completion authority.
+
+The joined `GuestTaskSerialResult` keeps actual attachment/preparation/process/
+stopped/uncertain custody, original causes, known-source count and exact task/
+answer data. For example, the selected success returns38 answer bytes, one known
+source and stopped original task custody with no errors. A queued stop returns
+the prepared attachment unchanged. Losing the observer returns recorded original
+uncertainty and retains the full charge; it does not manufacture success.
+
+All borrowing source controllers remain on the owning stack until native cleanup
+and frozen metadata are safe. A canceled checked launch retains `Launching`
+preparation; the collector handles that unlaunched state explicitly. Lost native
+waits remain pending. `retry_metadata()` only signals the same original frozen
+record, without restarting a producer or refreshing work time. While metadata is
+pending, `cleanup_pending()` is data; the actual stack/join remain held and the
+runtime keeps storage maintenance tasks progressing.
+
+Focused actual task controls pass for success, queued stop, observer loss and
+one deliberately failed completed-fact write. Repairing only that fixture trigger
+and retrying metadata preserves the first error, one provider request, original
+uncertain root and full charge. Original task source/VM/child/TLS and owning joins
+are consumed before assessment. The broader task fault matrix remains5.4.2.
+This driver is implemented with focused checks; task SDK, independently verified
+host completion/terminal binding and operator selection remain pending.
 
 ### Measured task input through firmware and stdin
 
@@ -1721,9 +1764,9 @@ qualification assertions. Each case retains the full outer parent charge, with
 one call hold and no task terminal, outgoing report or settlement. This verifies
 original prompt delivery to the synthetic provider. It supplies no semantic
 answer-quality proof, live-provider qualification or general injection guarantee.
-Selected task refusal/cancellation is covered below. Bounded answer delivery,
-the original task driver, trusted host completion proof and SDK/CLI integration
-remain separately owned.
+Selected task refusal/cancellation is covered below. Bounded answer delivery
+and the original task driver are implemented in their stated focused scope;
+trusted host completion and SDK/CLI integration remain separately owned.
 
 ### Fresh task admission before source preparation
 
@@ -1750,8 +1793,8 @@ and full parent charge remain retained.
 Three native controls cover synchronous bypass, changed task and canceled SQL
 wait. They start no source child or provider after refusal, preserve original
 task input and consume actual VM/child/TLS cleanup. The distinct/opaque/full-size
-task-input positives also pass through the new gate. Remaining task cancellation/
-refusal coverage and driver/SDK/CLI integration stay separately owned.
+task-input positives also pass through the new gate. Broader task fault/cancellation
+coverage and SDK/host proof/CLI integration stay separately owned.
 
 ### Task refusal and cancellation with pending work
 
@@ -1789,17 +1832,18 @@ image's native preparation and actual task-input positives are separate retained
 controls. No image is rebuilt or relabeled for this check.
 
 The delivery implementation and its selected native input/refusal/cancellation
-qualification are complete in this stated scope. Original task execution driver,
-bounded answer data, trusted host completion proof, SDK/CLI integration and their
-broader verification remain required before operator task selection.
+qualification are complete in this stated scope. Bounded answer data/transport
+and the original owning driver are now implemented with focused checks. Trusted
+host completion, SDK/CLI integration and remaining qualification are still
+required before operator task selection.
 
-### Planned task answer and trusted completion
+### Task answer and trusted completion
 
 The Python result now projects bounded opaque answer bytes with
 `result.task_answer()`. Task workers send bounded answer records before the
 existing final lifecycle observation. The original Node worker retains complete
 answer data with `received_task_answer()`. The fixture SDK still outputs its
-diagnostic summary; the task driver/SDK and trusted completion remain pending.
+diagnostic summary; task SDK and trusted completion remain pending.
 
 Projection requires successful complete child/capture/input observations and
 one ordered fixed CLI JSON section with one thread and successful turn. It

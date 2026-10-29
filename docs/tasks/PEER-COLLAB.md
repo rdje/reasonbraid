@@ -27754,7 +27754,7 @@ silently promoted.
               verified host completion and atomic terminal task association.
 
             - ID: `PEER-COLLAB.4.3.3.5.3.1`
-              Status: `active`
+              Status: `done` — `REASONBRAID-REPAIR-1040`.
               Goal: compose actual original task/source/guest/answer on the shared
                 private owning lifecycle, keeping roots/causes/cuts/joins through
                 SDK cancellation and frozen metadata recovery, no copied callback.
@@ -27781,7 +27781,14 @@ silently promoted.
                   retained after cleanup; generic fixture behavior preserved.
 
               - ID: `PEER-COLLAB.4.3.3.5.3.1.2`
-                Status: `pending`
+                Status: `done` — `REASONBRAID-REPAIR-1040`.
+                Ownership: R1040 after clean7c99dc9e/brief0. Fixed actual task
+                  attachment/root/VM/source/answer driver on shared private
+                  execution and source-recovery mechanics; retain task-specific
+                  preparation/custody, all task states/cuts/first causes/joins.
+                  Focused actual normal/queued/observer-loss/recovery controls;
+                  no SDK/host proof/CLI opt-in. Evidence
+                  target/task_owned_driver_2026-10-29.
                 Goal: full original task attachment/root/VM/source/answer on
                   shared private fixed owning lifecycle, with first causes/
                   frozen metadata recovery and actual joined result custody.
@@ -27842,7 +27849,9 @@ silently promoted.
                 success/uncertain/cancel/metadata controls after all agreed
                 implementation and repaired fixture failure path.
               Acceptance: exact current root/source/answer/joins and truthful
-                uncertainty, separate semantic/host proof, scoped evidence/book;
+                uncertainty, including actual task launch/Dispatch cancellation
+                and broader fault cuts deferred from R1040 focused checks;
+                separate semantic/host proof, scoped evidence/book;
                 broader full/API/remote/central/restart/release gates stay owned.
 
         - ID: `PEER-COLLAB.4.3.3.6`
@@ -28783,7 +28792,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.3.5.3.1.2` | `pending` | Full fixed original task driver/result/source recovery on shared owning thread; preserve all task states/cuts/causes/joins, then SDK and separate host proof |
+| 1 | `PEER-COLLAB.4.3.3.5.3.2` | `pending` | Exact task SDK1 bridge from original owning driver, actual known-source ack/complete answer/join and explicit static Adapter review; host proof stays separate |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -39046,3 +39055,61 @@ silently promoted.
   P2 generic fixture preparation-failure cleanup remains5.4.1 before5.4.2; no
   scope pivot. No live spend/submodule/other-repo write/push. Cleanup next due
   2026-10-30T16:57:46Z; full PNT continues.
+
+
+## Change record — PEER-COLLAB.4.3.3.5.3.1.2
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-1040 | Run original task root source and answer on fixed owning driver
+- Behavior: GuestTaskSerialExecution accepts only actual task attachment and
+  out-of-band configuration. Shared private Execution owns once start/stop/join;
+  actual attachment.begin/task preparation/VM/source/answer/custody stay on its
+  fixed body. Reuse private source/frozen metadata recovery and bounded observer/
+  error data, preserving fixture interfaces. Task Launching retained preparation
+  is handled as unlaunched cleanup custody; unresolved native/metadata owners
+  stay on original stack. Result retains original task data, bounded answer,
+  known-source observation, errors and actual attachment/preparation/process/
+  stopped/uncertain root through consumed join. No SDK or host outcome inferred.
+- Limits: Implemented with focused selected native checks, not fully verified.
+  No new Adapter/SDK invocation, automatic semantic/host completion, settlement,
+  CLI/live provider or broad qualification. Remaining task launch/Dispatch/fault
+  matrix belongs5.4.2 after agreed implementation. Body-finished/data/event/hash
+  is not joined root/goal proof. Copied run/answer values remain untrusted data.
+- Documentation: current
+- [x] **ROOT CAUSE / RECOVERY** — Read actual task attachment/preparation and
+  fixture serial body/source recovery/Execution before changes. Generic driver
+  cannot accept actual task origin; its source collector lacked task Launching
+  cleanup arm. Add fixed typed task body/result and private shared recovery
+  visibility, without callback or alternate root/start/time. Native-1 compile
+  exit=101 exposes assumed uncertainty scope getter and unused import; use
+  actual recorded()/journal interfaces and remove import. Native-2 after actual
+  cleanup fails incorrect one-edge observer-loss expectation. Read-only retained
+  journal diagnostic confirms prepared→dispatched→outcome_unknown, exactly two
+  original transitions; assert exact histories instead, no runtime alteration.
+- [x] **ADDRESSED** — Actual `cargo test -p reasonbraid-node --test worker_delivery
+  guest_native::task_driver::bound_native_task_driver_retains_original_root_answer_and_join
+  -- --exact --ignored --nocapture` native-final-4 exit=0, test result: ok.
+  1 passed; 0 failed, no warnings. Normal actual original Node/VM/source/TLS
+  returns38-byte answer/one known source/errors0, exact Ready/SourceReady/final
+  observations and stopped original task/cut. Queued stop returns same prepared
+  attachment/no boundary; observer loss returns recorded actual uncertainty/
+  errors1/no source/answer, exact original history. All owning/source/guest/TLS
+  cleanup consumed before qualification, full parent/no report/terminal retained.
+- [x] **NO REGRESSION / RECOVERY** — Exact focused task metadata recovery test
+  metadata-1 exit=0, test result: ok. 1 passed; 0 failed. Deliberate completed-
+  fact trigger failure leaves cleanup_pending true and actual body/join pending,
+  full original charge and outcome_unknown. Repair only fixture trigger and
+  signal frozen metadata retry; first storage cause preserved, source/root
+  owners join, one original provider request, no redispatch/answer/settlement.
+  New original pre-start fixture shares exact existing task budgets/work data;
+  no generic API/wire/fixture execution change beyond private recovery reuse/
+  unlaunched Task Launching handling. No broad suite repeated. Source guard
+  first refuses exact ten owned Rust inputs exit=1; scoped review/audit317→320
+  exit=0, eight unchanged action owners. Evidence
+  target/task_owned_driver_2026-10-29, including actual failed runs/diagnostic.
+- [x] **LOCKSTEP** — Book/canonical original task execution interfaces and current
+  qualification distinguish selected driver/recovery from SDK and independent
+  host proof. Owning driver parent5.3.1 closes; MEMORY/index/frontier next5.3.2
+  exact SDK binding/static Adapter review. Deferred task fault matrix5.4.2 and
+  P2 fixture cleanup5.4.1 stay owned. Derive/build book, normal hooks/commit,
+  brief0/clean before next activation. No live spend/submodule/other-repo write/
+  push. Cleanup next due2026-10-30T16:57:46Z; full PNT continues.

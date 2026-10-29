@@ -7,8 +7,8 @@ answers:
 # Original task answer and host completion
 
 Owner: PEER-COLLAB.4.3.3.5.1; REASONBRAID-REPAIR-1033.
-Status: source association and bounded answer data/transport implemented;
-driver/host proof and SDK/CLI pending. No operator enablement.
+Status: original source/answer transport and owning task driver implemented with
+focused checks; SDK/host proof/CLI pending. No operator enablement.
 Delivery evidence/limits remain in
 docs/decisions/2026-10-29_operator-tasks-must-carry-original-work.md and its owning leaves.
 
@@ -17,6 +17,7 @@ docs/decisions/2026-10-29_operator-tasks-must-carry-original-work.md and its own
 | Current interface | Actual behavior | Required task addition |
 | --- | --- | --- |
 | GuestTaskAttachment / GuestTaskStartExecution | Original once-only task start, actual thread/result custody | Compose full execution without another root or public callback |
+| GuestTaskSerialExecution | Fixed original attachment/root/VM/source/answer with actual joined custody and frozen metadata recovery | Exact task SDK bridge and independent host completion |
 | GuestTaskPreparationExecution | Actual active task, fixed task-source preparation/Ready/stop with original joined custody | Reuse private task preparation helper on full owning execution thread |
 | GuestExecutionResult | Bounded original stdout/stderr/lifecycle and task_answer data projection; console untrusted | Owning task driver retains actual data and consumed joins |
 | GuestBrokerExecution.publish_observation | Task answer records then lifecycle3, once after original cleanup/source retirement | Original task driver consumes under retained root/cut |
@@ -26,10 +27,11 @@ docs/decisions/2026-10-29_operator-tasks-must-carry-original-work.md and its own
 | crates/reasonbraid-node/tests/worker_delivery/guest_native/outer.rs host_goal | Independent test-owned TLS POST predicate | Not a production HostFixtureProof type or automatic task proof |
 | ACTION-BOUNDARY | Textual reviewed Adapter implementers/request/capability/invoke premises | Explicit review for the new task adapter; SDK1/shared conformance unchanged |
 
-Actual source and fixture driver code must be read before reuse. The fixture
-source-recovery collector currently handles its own states, not task Launching;
-a task driver must handle all retained task states without an unreachable path.
-Body-finished hints are not consumed thread joins.
+Actual source and driver code must be read before reuse. R1033 recovered that
+the fixture collector lacked task Launching handling; R1040 explicitly handles
+that retained unlaunched task preparation in shared private source recovery.
+Unresolved native/metadata states stay on the owning stack. Body-finished hints
+are not consumed thread joins.
 
 A retained native console projects five CLI events, one completed agent message,
 one completed turn and38 UTF-8 answer bytes. This is old retained fixture data,
@@ -172,6 +174,17 @@ all source loans and actual joins outside cancelable SDK futures. No caller body
 script selector, replacement deadline, second root or ordinary execute_attempt
 fallback. Handle frozen metadata recovery and Launching/Dispatching uncertainty
 without resetting work or inferring unused state.
+
+R1040 / PEER-COLLAB.4.3.3.5.3.1.2 implements the fixed owning task driver on
+shared private Execution/source-recovery machinery. Actual attachment.begin,
+task preparation, source pump and answer/custody/error retention stay on its
+owning stack through stop, observer loss and metadata recovery; body hints are
+not joins. The collector handles retained task Launching preparation, with
+unresolved native/metadata owners staying held. Original task/answer data and
+actual stopped/uncertain root survive consumed join. Selected actual normal/
+queued-stop/observer-loss/frozen-metadata controls pass; one request/first storage
+cause/full charge persist through recovery. Remaining task fault cuts5.4.2,
+SDK binding5.3.2 and independent host proof/terminal comparison5.3.3 remain.
 
 SDK1 request/operation must exactly match the original task binding. Known-source
 acknowledgement follows actual original source acceptance, not guest Ready. Keep

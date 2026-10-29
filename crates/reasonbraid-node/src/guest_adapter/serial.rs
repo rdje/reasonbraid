@@ -137,8 +137,8 @@ impl GuestFixtureSerialControl {
     }
 }
 
-mod run;
-mod sources;
+pub(super) mod run;
+pub(super) mod sources;
 use run::run_original;
 
 type SerialThread = Execution<Input, GuestFixtureSerialResult>;

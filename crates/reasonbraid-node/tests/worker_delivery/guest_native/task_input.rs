@@ -39,11 +39,48 @@ pub(super) struct TaskFixture {
     pub raw: String,
 }
 
+pub(super) struct TaskAttachmentFixture {
+    pub fixture: Fixture,
+    pub node: Node,
+    pub local: std::sync::Arc<LocalBudget>,
+    pub attachment: reasonbraid_node::GuestTaskAttachment,
+    pub parent: BudgetDimensions,
+    pub maximum: HostBudgetLimits,
+    pub raw: String,
+}
+
 pub(super) async fn original_task(
     stub: &StubControlPlane,
     tag: &str,
     objective: String,
 ) -> TaskFixture {
+    let TaskAttachmentFixture {
+        fixture,
+        node,
+        local,
+        mut attachment,
+        parent,
+        maximum,
+        raw,
+    } = original_task_attachment(stub, tag, objective).await;
+    assert_eq!(attachment.begin().await, GuestTaskPhase::Active);
+    let task = attachment.into_active().unwrap();
+    TaskFixture {
+        fixture,
+        node,
+        local,
+        task,
+        parent,
+        maximum,
+        raw,
+    }
+}
+
+pub(super) async fn original_task_attachment(
+    stub: &StubControlPlane,
+    tag: &str,
+    objective: String,
+) -> TaskAttachmentFixture {
     let parent = BudgetDimensions {
         calls: Some(3),
         input_tokens: Some(6144),
@@ -87,16 +124,14 @@ pub(super) async fn original_task(
     let scope = prepared.scope().clone();
     let run = GuestTaskRun::from_work(&work, scope.deadline).unwrap();
     let operation = scope.binding["operation_id"].as_str().unwrap();
-    let mut attachment = prepare_guest_task(prepared, &run.request(), operation)
+    let attachment = prepare_guest_task(prepared, &run.request(), operation)
         .unwrap()
         .attach();
-    assert_eq!(attachment.begin().await, GuestTaskPhase::Active);
-    let task = attachment.into_active().unwrap();
-    TaskFixture {
+    TaskAttachmentFixture {
         fixture,
         node,
         local,
-        task,
+        attachment,
         parent,
         maximum,
         raw,

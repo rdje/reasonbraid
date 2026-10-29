@@ -63,6 +63,8 @@ mod serial_unknown;
 mod serial_wait;
 #[path = "guest_native/task.rs"]
 mod task;
+#[path = "guest_native/task_driver.rs"]
+mod task_driver;
 #[path = "guest_native/task_image.rs"]
 mod task_image;
 #[path = "guest_native/task_input.rs"]

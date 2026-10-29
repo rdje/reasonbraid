@@ -30,6 +30,13 @@ mod start;
 mod start_body;
 #[cfg(unix)]
 mod task_preparation;
+#[cfg(unix)]
+mod task_serial;
+#[cfg(unix)]
+pub use task_serial::{
+    GuestTaskSerialControl, GuestTaskSerialCustody, GuestTaskSerialError, GuestTaskSerialExecution,
+    GuestTaskSerialObservation, GuestTaskSerialResult, GuestTaskSerialSpawnError,
+};
 mod task_start;
 #[cfg(unix)]
 pub use preparation::{

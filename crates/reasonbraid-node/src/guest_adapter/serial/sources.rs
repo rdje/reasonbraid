@@ -2,15 +2,16 @@
 use super::run::freeze_uncertainty;
 use super::*;
 
-pub(super) struct SourceSignals<'a> {
-    pub(super) stop: &'a Stop,
-    pub(super) cut: Instant,
-    pub(super) observations: &'a observations::Sender<GuestFixtureSerialObservation>,
-    pub(super) retry: &'a mpsc::Receiver<()>,
-    pub(super) pending: &'a AtomicBool,
+pub(in crate::guest_adapter) struct SourceSignals<'a> {
+    pub(in crate::guest_adapter) stop: &'a Stop,
+    pub(in crate::guest_adapter) cut: Instant,
+    pub(in crate::guest_adapter) observations:
+        &'a observations::Sender<GuestFixtureSerialObservation>,
+    pub(in crate::guest_adapter) retry: &'a mpsc::Receiver<()>,
+    pub(in crate::guest_adapter) pending: &'a AtomicBool,
 }
 
-pub(super) fn run_sources(
+pub(in crate::guest_adapter) fn run_sources(
     worker: &HostGuestWorker,
     runtime: &tokio::runtime::Runtime,
     signals: SourceSignals<'_>,
@@ -176,7 +177,8 @@ pub(super) fn run_sources(
             GuestSourceCallCustody::NotStarted(_)
             | GuestSourceCallCustody::Reserving(_)
             | GuestSourceCallCustody::Input(_)
-            | GuestSourceCallCustody::Prepared(_) => (),
+            | GuestSourceCallCustody::Prepared(_)
+            | GuestSourceCallCustody::Launching(_) => (),
             _ => unreachable!("unresolved original source stays on owning execution stack"),
         }
     }

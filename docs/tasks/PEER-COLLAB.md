@@ -21465,7 +21465,7 @@ silently promoted.
                                         literal program variant, bounded fixed
                                         CLI mode; no Node/default/tool change.
                                     - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.4.2`
-                                      Status: `pending`
+                                      Status: `done`
                                       Goal: build actual fixed completion
                                         artifacts with existing held/pinned
                                         public inputs and supported monitored
@@ -21473,6 +21473,15 @@ silently promoted.
                                         independent readbacks, qualify new
                                         repository-local output without changing
                                         existing artifacts or donor repositories.
+                                      Activation: R0966 after clean07c0e3a3;
+                                        source/default receipt compatibility and
+                                        actual CLI/readback/VM consumer contracts
+                                        recovered. Use original artifact's eight
+                                        input_paths plus private_relative, fresh
+                                        explicit serial mode, complete actual
+                                        producer status and all independent
+                                        readbacks before current qualification
+                                        marker. No old artifact writes or VM.
                                     - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.4.3`
                                       Status: `pending`
                                       Goal: actual original Node/VM/TLS early
@@ -26629,7 +26638,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.4.2` | `pending` | Build/read back fixed serial-completion artifacts with existing pinned inputs; actual early-final native3 follows |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.4.3` | `pending` | Actual original Node/VM/TLS early final with qualified one-request artifacts and unused original slot |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -32613,3 +32622,60 @@ silently promoted.
   Derive/build book and normal per-leaf commit, clear brief/clean before next.
   No existing artifact/submodule/other-repo/default/SDK wire change or push.
   Native faults6.3/formatter6.1 owned, cleanup due2026-10-29T16:53:22Z.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.4.2
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-0966 | Build and independently read back fixed serial-completion artifacts
+- Behavior: Actual monitored producer builds the fixed serial-completion image
+  from existing pinned metadata/source inputs into fresh private repository-local
+  output. All source/generated/gzip/kernel/drivers/zero-disk independent readbacks
+  pass and current receipt is created only after the actual judge accepts, then
+  reopened and compared. New qualified artifact work is
+  target/harness-gateway-probes/guest-composite/0e083a8a6b614050a2ea8905d50d68f2.
+- Limits: Fixed synthetic artifact bytes only, no actual VM/provider or early-
+  final qualification in this leaf. Primitive image/launch flags remain false.
+  Native early-final6.4.3, broader serial faults/fresh/cap/cut/cleanup6.3 and
+  formatter6.1 remain; full/API/remote/operator gates stay separate. Old qualified
+  artifacts and tool schema unchanged; no product-code change.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — After clean07c0e3a3, own actual production2 before
+  any output. Existing default image is deliberately a later-tool negative;
+  R0965's new fixed program/codec has only fixture evidence. A copied label or
+  receipt cannot qualify actual new bytes. Recover original default current
+  qualification's eight input_paths plus private_relative and native producer/
+  all independent readback contracts, no old artifact write or submodule access.
+- [x] **ROOT CAUSE** — Actual serial VM input requires complete current fixed
+  artifact qualification, not a script-only check or reused default receipt.
+  Preserve full original input pins/source EOF, exact generated content/geometry,
+  bounded encoder/storage and monitored actual child/cleanup, followed by the
+  independent parent's actual readbacks before writing any current marker.
+- [x] **FIX** — Invoke explicit --serial-completion with the same nine validated
+  repository-relative paths, fresh owned output and original native guards. After
+  native exit0/actual artifacts_qualified=true and judge pass, write fresh current-
+  qualification.json using original protected Directory creation and reopen/
+  compare complete data. Existing default/output directories remain read-only.
+- [x] **ADDRESSED** — python3 -B scripts/project_env.py python3 -B
+  scripts/probe_harness_guest_composite.py --serial-completion with the original
+  nine input paths rc=0/build-1; full exact argv in
+  target/serial_guest_artifacts_2026-10-29/build-1/command.json/result.json.
+  Actual producer completed/exit0, original child cleanup and empty stderr pass.
+  Parent reverified all outputs, both generated readbacks complete, compressed
+  165604659B and decoded440098048B; actual source/extent/CRC/hash/copy/full sparse
+  zero-disk contracts pass. VM children0/provider calls0; current receipt equals
+  actual qualified result. Original guards/pins/whole profile remain intact.
+- [x] **NO REGRESSION** — Fresh process check-1/result.json rc=0 reopens current
+  receipt and actual gzip: stat165604659B, binary trailer size440098048B, trailer
+  CRC equals independent readback, sum of original extents equals actual decoded
+  size, judge true. Copies with changed variant/compressed size/decoded size or
+  parent-readback flag each refuse. No actual output is mutated for negatives.
+  Full source/producer/parent measurements remain in actual receipt; default
+  compatibility R0965 remains unchanged. Counts re-derived from independent
+  binary metadata and reopened after producer cleanup; no performance claim.
+- [x] **LOCKSTEP** — Close actual artifact production6.4.2 only; next original
+  Node/VM/TLS early-final6.4.3 with one known source and unused slot. Book and
+  fixed-program/serial canonical records name actual work, how to consume and
+  retained limits; MEMORY/index/frontier align. Derive/build book, normal commit,
+  clear brief/clean before next. Generated artifacts stay untracked. No VM/
+  provider/default/SDK/tool/submodule/other-repo change or push. Native faults6.3/
+  formatter6.1 owned; cleanup due2026-10-29T16:53:22Z.

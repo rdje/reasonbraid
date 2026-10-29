@@ -231,6 +231,12 @@ backward compatibility are defined in
 Focused checks pass; actual new artifacts/readbacks6.4.2 and native early final
 6.4.3 remain pending. No default image, tool schema or operator route changes.
 
+R0966 produces and independently verifies the actual fixed serial-completion
+artifacts. The native producer exits0 and the current receipt is written only
+after complete qualification/readback, at
+`target/harness-gateway-probes/guest-composite/0e083a8a6b614050a2ea8905d50d68f2`.
+No VM/provider runs in that leaf; original native early final remains6.4.3.
+
 ## Constraint recovered from actual owners
 
 `GuestSourceBridge` and its reply pipe move publisher/producer ends once. The

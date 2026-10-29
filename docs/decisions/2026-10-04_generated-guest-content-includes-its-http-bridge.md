@@ -140,3 +140,11 @@ fixture-codec controls pass; actual serial-completion artifact production and
 native early-final verification remain their separately owned6.4.2/6.4.3 tasks.
 R0965's single task record owns evidence and limits; this section owns the
 updated fixed-program contract.
+
+
+R0966 subsequently builds the actual fixed serial-completion artifacts at
+`target/harness-gateway-probes/guest-composite/0e083a8a6b614050a2ea8905d50d68f2`.
+Native producer and all original independent readbacks pass; its fresh current
+receipt is reopened/compared after qualification. This qualifies complete fixed
+artifact bytes only. Actual original Node/VM early final remains6.4.3. Existing
+default outputs remain unchanged; R0966's task record owns measurements/evidence.

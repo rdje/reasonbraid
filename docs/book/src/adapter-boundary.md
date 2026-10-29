@@ -6484,6 +6484,38 @@ native early-final6.4.3 remain; old artifacts, operator defaults and strict tool
 validation are unchanged. The fixed program contract is in
 `docs/decisions/2026-10-04_generated-guest-content-includes-its-http-bridge.md`.
 
+### Actual fixed completion artifacts
+
+R0966 produces the fixed serial-completion artifacts with the original supported
+monitored encoder and existing pinned inputs. Actual child exit/cleanup and all
+independent parent readbacks pass: source pins/EOF, generated newc bodies,
+bounded single gzip member/extents/CRC/hash, kernel/drivers copies and complete
+sparse zero-disk verification. The fresh artifact work is:
+
+```text
+target/harness-gateway-probes/guest-composite/0e083a8a6b614050a2ea8905d50d68f2
+```
+
+Its compressed file is165604659 bytes and decoded extents total440098048 bytes.
+An independent reopening checks actual file size, binary gzip trailer size/CRC
+and extent sum against the completed parent readback. Mutated receipt copies
+with wrong variant, sizes or false parent verification refuse. The actual
+outputs remain intact. A fresh `current-qualification.json` was created only
+after native qualification and is reopened/compared with that exact result.
+
+For the later selected early-final native control, set
+`REASONBRAID_NATIVE_GUEST_ARTIFACTS` to this repository-relative work. It is a
+one-request completion fixture, so it does not replace the default artifact for
+the separate two-call/later-tool control. The original default image remains
+unchanged and qualified.
+
+This qualifies fixed artifact production, not physical VM behavior, provider
+execution, agent outcome or launch authority. No VM/provider ran in R0966;
+primitive image/launch flags stay false. Actual original Node/VM/TLS early final
+is next6.4.3; remaining serial faults/fresh gates6.3, formatter6.1 and later full/
+API/remote/operator gates remain. R0966's task record owns the exact commands
+and evidence; all new outputs stay on the repository volume and untracked.
+
 ### Source-bound producer preparation data
 
 The fixed producer has a separate bounded `prepare_source_fixture` data

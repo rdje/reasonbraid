@@ -13,6 +13,8 @@ use std::time::Instant;
 mod authority;
 #[path = "guest_native/custody.rs"]
 mod custody;
+#[path = "guest_native/fact_retry.rs"]
+mod fact_retry;
 #[path = "guest_native/legacy.rs"]
 mod legacy;
 #[path = "guest_native/outer.rs"]

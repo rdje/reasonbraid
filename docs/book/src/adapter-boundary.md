@@ -375,8 +375,8 @@ match pump.step().await {
 
 `ExecutionObserved` retains final data and all actual controllers. It proves no
 outer goal. `cleanup().await` requests stop, finishes actual producers and records
-same-owner frozen facts where applicable. A failed metadata record or lost wait
-is retained for explicit recovery, never reset. `CleanupPending` must remain
+same-owner frozen facts where applicable. A failed metadata record is retained for explicit same-owner recovery;
+a native lost wait is never retried. `CleanupPending` must remain
 owned. `into_parts()` transfers actual controllers and the first error; a source
 error's index points to its original controller and cause. Drop only requests
 stop and supplies no cleanup/refund receipt. The owning guest/thread composition
@@ -389,6 +389,29 @@ cleanup/parts, consume actual source/guest/TLS cleanup and keep the full outer
 hold without a terminal. The original serial route's matching controls also pass.
 These are synthetic provider fixtures; pending cleanup, metadata faults, SDK
 conformance and operator/live qualification keep their later owners.
+
+For a controller in `FactRecordFailed`, prepare its metadata retry synchronously:
+
+```rust
+let first_error = source.prepare_fact_retry()
+    .expect("retain original failed storage cause");
+let phase = source.record_fact().await;
+// Keep first_error alongside the actual source until recovery is resolved.
+```
+
+`prepare_fact_retry()` returns the actual original storage error and leaves the
+same stopped producer in `RecordingFact` before an await begins. A canceled write
+wait therefore retains its original owner and frozen evidence/time while the
+caller retains the first cause. Calling the preparator in any other state does
+nothing. This changes no producer/grant/publication attempt or native wait and
+permits no renewed work. It does not automatically resume a failed pump.
+
+An actual local fixture control fails the first fact insert with an owned
+trigger, cancels a retry behind an independent SQLite write lock, then writes one
+completion at the first frozen timestamp. The independent TLS sink observes
+exactly one original request; source/VM/TLS cleanup finishes and outer charge
+stays fully held without a terminal. Other metadata/pending/native failure
+qualification remains separately owned.
 
 The fixed preparation milestone is also implemented. Construct
 `HostGuestPreparationConfig::new(guest, policy, certificate)` from trusted

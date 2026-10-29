@@ -193,3 +193,13 @@ no contact/Call/final/terminal, with existing preparation control also passing.
 The internal prepare helper returns actual worker within its owning runtime,
 before source loans, for consuming VM/source/pending-owner entry3.2.2. That entry,
 SDK4, selected native faults5 and conformance5.5 remain; no node option is enabled.
+
+
+R0998 adds explicit same-stopped-owner fact retry under5.4.3.2.2.1. The
+synchronous must-use preparator moves actual FactRecordFailed custody into
+RecordingFact and transfers the original storage error to caller custody before
+await. Existing record_fact retains the same frozen owner/time across a canceled
+write wait, with no source/native-wait/spending reset. Actual one-request fixture
+storage-failure/canceled-wait/retry and original early-final controls pass; full
+outer charge/no terminal remains. This enables consuming entry2.2.2 to retain
+first causes and actual pending owners without reconstructing a source.

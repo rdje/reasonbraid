@@ -2,6 +2,35 @@
 use super::*;
 
 impl GuestSourceCall<'_> {
+    /// Prepare an explicit metadata-only retry from the actual failed stopped
+    /// owner. The caller receives the original storage error synchronously and
+    /// must retain it outside the next `record_fact` future. Frozen evidence/time
+    /// stays with the same owner in RecordingFact; no producer, grant, clock or
+    /// native wait is reset. Every other state is unchanged.
+    #[must_use = "retain the original storage error before awaiting metadata retry"]
+    pub fn prepare_fact_retry(&mut self) -> Option<HostBudgetError> {
+        if !matches!(
+            &self.custody,
+            GuestSourceCallCustody::FactRecordFailed { .. }
+        ) {
+            return None;
+        }
+        let previous = std::mem::replace(
+            &mut self.custody,
+            GuestSourceCallCustody::Transitioning(self.worker),
+        );
+        let GuestSourceCallCustody::FactRecordFailed {
+            error,
+            owner,
+            prior,
+        } = previous
+        else {
+            unreachable!("actual failed metadata owner checked without await")
+        };
+        self.custody = GuestSourceCallCustody::RecordingFact { owner, prior };
+        Some(error)
+    }
+
     /// Record the original stopped call with no caller usage/receipt/reason.
     /// The actual stopped owner stays in this controller during storage await;
     /// cancellation leaves its frozen evidence/time available for the same

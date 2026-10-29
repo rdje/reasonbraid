@@ -26612,7 +26612,7 @@ silently promoted.
                         relative-path validation; no SDK config/command selector.
 
                     - ID: `PEER-COLLAB.4.3.2.2.2.5.4.3.2.2`
-                      Status: `pending`
+                      Status: `active`
                       Goal: consume original prepared attachment through fixed
                         guest preparation and actual VM/source pump on one owned
                         execution stack with bounded data observations.
@@ -26627,6 +26627,47 @@ silently promoted.
                         separate from SDK events, trusted host goal and finisher.
                         Focused actual fixture behavior; no broad fault/full/
                         operator qualification claim before later owners.
+                      Children: .2.2.1 explicit frozen metadata retry;
+                        .2.2.2 full original consuming execution/pending scope.
+
+                      - ID: `PEER-COLLAB.4.3.2.2.2.5.4.3.2.2.1`
+                        Status: `done`
+                        Goal: prepare explicit same-stopped-owner fact retry
+                          while transferring the actual first storage error to
+                          caller custody before any awaited retry.
+                        Acceptance: only FactRecordFailed can move its actual
+                          frozen stopped owner into RecordingFact; return actual
+                          original HostBudgetError synchronously, no reconstructed
+                          source or reset grant/time/publication/native wait.
+                          Caller keeps first error outside future; canceled
+                          metadata retry retains same owner/frozen evidence.
+                          Actual completed source plus labeled storage failure,
+                          canceled write wait and retry gives one original
+                          Dispatch/Completed/TLS request, no new root/terminal.
+                        Activation: R0998 after cleanb60b153b. Existing controller
+                          supports explicit into_custody recovery but consuming
+                          full entry needs a non-consuming retained metadata
+                          transition. Add synchronous must-use preparator only;
+                          record_fact performs the existing original frozen retry.
+                          Reuse public contracts, no spending retry or copied fact
+                          permit; native lost-wait states remain unchanged.
+
+                      - ID: `PEER-COLLAB.4.3.2.2.2.5.4.3.2.2.2`
+                        Status: `pending`
+                        Goal: compose original attachment/root/runtime/prepared
+                          guest and actual VM/source pump with bounded data-only
+                          observations and actual pending-owner retention.
+                        Acceptance: same original start/cut/Node/local owner,
+                          fixed protected config only, actual SourceReady before
+                          consumed and known cleanup before result transfer.
+                          Source loans/errors stay on owning execution stack;
+                          explicit frozen metadata recovery does no new work;
+                          unconfirmed native cleanup cannot be discarded or
+                          returned as a copied static error. Actual root return
+                          and consumed native join precede trusted host-goal
+                          finisher; no SDK event selects settlement. Selected
+                          actual fixture behavior, broader faults/native5 and
+                          strict conformance5.5 stay separately owned.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.5.4.4`
                   Status: `pending`
@@ -27605,7 +27646,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.5.4.3.2.2` | `pending` | Compose consuming VM/source run with original root/preparation/pump and pending-owner retention. R0997 actual preparation Ready/stop/receiver-loss/queued-stop controls pass; no execution grant. SDK4/native5/conformance5.5 follow |
+| 1 | `PEER-COLLAB.4.3.2.2.2.5.4.3.2.2.2` | `pending` | Full original consuming execution/pending scope. R0998 same-owner frozen fact retry passes actual storage-failure/canceled-write test with one provider request and first error/time retained. SDK4/native5/conformance5.5 remain |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -35465,3 +35506,61 @@ silently promoted.
   entry2.2, SDK4/native5/conformance5.5 stay pending. Derive/build book, normal
   hooks/commit, brief0/clean before next. SDK1/node7/report8/defaults unchanged;
   no full/push/submodule/other-repository write. Cleanup due2026-10-29T16:53:22Z.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.5.4.3.2.2.1
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-0998 | Prepare frozen fact retry while transferring the actual first storage error before await
+- Behavior: Add synchronous must-use GuestSourceCall::prepare_fact_retry. Only
+  actual FactRecordFailed moves its same stopped owner/prior IO into
+  RecordingFact and returns the actual storage error to caller custody before
+  any await. Existing record_fact retries the original frozen evidence/time;
+  canceling its future retains that same owner in the controller. All other
+  states stay unchanged. No source, grant, time, publication or native wait reset.
+- Limits: Metadata-only explicit recovery primitive; no automatic source pump
+  resumption or spending retry. Caller must keep returned first error outside
+  the awaited retry. Native fixture qualifies one successful stopped source,
+  labeled storage trigger failure and canceled write-lock wait on current local
+  supported profile. Broader metadata/native/lost-wait/power-loss/restart/central/
+  SDK/live/operator/full gates remain. Full consuming entry2 follows; outer root
+  stays charged with no goal/terminal/report from receipt or retry phase.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — R0998 after cleanb60b153b. Split explicit frozen
+  metadata transition1 from consuming entry/pending scope2 before code. Actual
+  FactRecordFailed owns storage error plus stopped producer/prior IO. Existing
+  into_custody permits recovery, but an awaited helper moving the error into its
+  future could drop first cause on cancellation; prepare it synchronously first.
+- [x] **ROOT CAUSE** — Source record_fact accepts Stopped/RecordingFact, never
+  automatically resets FactRecordFailed. Actual StoppedHostFixture::resolve
+  freezes original evidence/time before storage; the same object must remain
+  owned during retry. Error ownership must cross the prepare boundary before
+  the awaited write; no copied fact/phase or reconstructed producer can replace it.
+- [x] **FIX** — Add one synchronous checked transition in attempt/fact.rs. Claim
+  actual failure without await, move same owner/prior into RecordingFact, return
+  original HostBudgetError with must-use instruction. No new field/schema,
+  selector, callback, spending path or native-wait retry. Failed/nonfailed other
+  stages remain intact; next record_fact uses existing same-owner metadata code.
+- [x] **ADDRESSED** — cargo test -p reasonbraid-node --test worker_delivery
+  guest_native::fact_retry::bound_native_original_fact_retry_keeps_frozen_source
+  -- --exact --ignored --nocapture rc0/native-1:1 passed/0 failed/0 ignored,
+  compile68s/tests4.65s. Actual one Node/VM/source/TLS call completes/stops, owned
+  trigger rejects completed-fact insert, original labeled storage error transfers
+  before20ms canceled write-lock wait; RecordingFact/first error survive.
+  Actual retry records one Completed at the first attempt's frozen timestamp;
+  wrong-stage/repeated preparators do nothing. Original consumed/final1/exit0,
+  direct waits/TLS threads consumed, exact authenticated request/body digest,
+  one Dispatch+Completed, one call hold/full outer/no terminal/event. No provider
+  or native-wait retry; serial-completion artifacts explicitly selected.
+- [x] **NO REGRESSION** — Original
+  guest_native::serial::bound_native_serial_early_final_with_unused_slots with
+  same cargo/flags rc0/native-1:1 passed/0 failed,compile0.43s/tests8.65s,
+  capacities2/8 with one source and unused original slots. Final cargo fmt --all
+  then -- --check rc0; no Rust warnings. Full logs/native statuses at
+  target/guest_original_fact_retry_2026-10-29/native-1/. These selected controls
+  do not qualify eight completed calls, kernel-origin wait errors or full CI.
+- [x] **LOCKSTEP** — Book/canonical integration plan describe explicit synchronous
+  error transfer and same frozen owner/time through canceled metadata wait;
+  LIVE_STATUS row reflects selected receipt. MEMORY/index/frontier point2.
+  Derive/build book, normal hooks/commit, brief0/clean before next. SDK1/node7/
+  report8/defaults unchanged; no full/push/submodule/other-repository writes.
+  Cleanup due2026-10-29T16:53:22Z.

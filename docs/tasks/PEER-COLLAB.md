@@ -21817,11 +21817,23 @@ silently promoted.
                                           nonzero observer_errors, not count
                                           broken observation as a zero boundary.
                                       - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.4.3`
-                                        Status: `pending`
+                                        Status: `done`
                                         Goal: admitted queued original serial
                                           source grant rechecks received inputs
                                           before POST, retains original causes/
                                           Unknown/custody and full charge.
+                                        Activation: R0982 after cleane3c27622;
+                                          read original queued grant helper,
+                                          source observer/actual input mutations,
+                                          actual Ready/grant/Dispatch/cut/finish
+                                          and book queued input contract. Add
+                                          four exact serial labels and shared
+                                          fact assertions; actual completion
+                                          positive calibrates one runtime/key
+                                          read. Profile/body/CA identity churn
+                                          after queued Dispatch must refuse live
+                                          before original cut/no POST, retain
+                                          actual owner/cause/Unknown/full hold.
                                       - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.4.4`
                                         Status: `pending`
                                         Goal: original serial source work
@@ -27066,7 +27078,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.4.3` | `pending` | Actual serial queued source grant input rechecks, retained Dispatch/Unknown/causes; work4/capacity5/compat6/formatter6.1 later |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.4.4` | `pending` | Actual serial source work identity/private-mode guards and stopped no-grant refusal; capacity5/compat6/formatter6.1 later |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -34035,3 +34047,56 @@ silently promoted.
   startup or queued-grant inference. MEMORY/index/frontier align without stale
   next clauses. Derive/build book, normal commit/hooks, clear brief/clean before
   next. No SDK/default/tool/submodule/other-repo change or push. Cleanup due2026-10-29T16:53:22Z.
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.4.3
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-0982 | Qualify serial queued source input rechecks
+- Behavior: Actual serial source Ready is paused while its original valid grant
+  and Dispatch are published. Equal-byte profile/body/CA identity replacement
+  then refuses through the receiving source's live check before POST. Original
+  grant/hold/owner/completion failure/stopped prior cause survive; actual resolver
+  records Dispatch then OutcomeUnknown with full maxima. Unchanged queued-grant
+  positive completes real TLS/source fact/consumed/final; original one-call bank
+  passes through the shared source observer assertions.
+- Limits: Selected local macOS/arm64 monitored/synthetic queued source input proof.
+  Runtime/transport/credential preparation and key read occurred once before
+  Ready in all arms; no POST cannot imply Unused or no key read. Work/capacity/
+  compat/formatter/full/API/remote/operator remain; no billing, known outer goal,
+  other-host or hard/tree qualification inferred.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — Own R0982 after cleane3c27622 before code changes.
+  Read actual queued source native helper, exact source PID observer and input
+  mutations, Ready/grant/Dispatch/direct wait/Unknown custody plus book. Reuse
+  unchanged original source deadline, not expiry/cancel or a synthetic permit.
+- [x] **ROOT CAUSE** — Native helper source.grant commits Dispatch and writes the
+  original grant while the owned source is paused. Replacing equal bytes after
+  sender admission leaves the receiving original session's retained identity
+  check responsible before transport. Conservative source bound plus observer's
+  live deadline/cancellation predicate distinguish input refusal from expiry or
+  parent EOF. Original admitted grant forbids stopped no-grant Unused inference.
+- [x] **FIX** — Add four exact serial-queued-custody modes selecting actual serial
+  root and existing fixed source observer; share unchanged queued input facts
+  with original test. No product predicate, granted authority, deadline, source
+  command, namespace restoration or alternate source changed.
+- [x] **ADDRESSED** — cargo test -p reasonbraid-node --test worker_delivery
+  bound_native_serial_source_queued_input_custody -- --ignored --nocapture
+  --test-threads=1 rc0/check-1, four isolated arms25.96s after30.62s compile/no
+  warnings. Completion artifact0e083a8a6b614050a2ea8905d50d68f2. Positive7.15s
+  actual TLS/source known fact/consumed/final; profile6.04/body6.45/CA6.10 each
+  source Ready/Dispatch then exactly one live session refusal, exit1/observer0,
+  four runtime/transport/credential-entry/read counters1, at least500ms before
+  conservative original cut, no POST, retained original cause/Unknown/full hold.
+  Actual source/guest/VM/TLS cleanup/full parent charge/no terminal all pass.
+- [x] **NO REGRESSION** — cargo test -p reasonbraid-node --test worker_delivery
+  bound_guest_native_source_queued_input_custody -- --ignored --nocapture
+  --test-threads=1 rc0/check-2, original four isolated arms26.98s after0.77s
+  compile/no warnings on default artifact0eeedbe5c2c843dba6dc37ad4e621eae.
+  Original TLS positive and all three live refusals retain original facts,
+  owners/direct waits, full charge and observer integrity. cargo fmt --all and
+  final --check rc0/check-1. Full output and actual receipts:
+  target/native_serial_queued_inputs_2026-10-29/.
+- [x] **LOCKSTEP** — Close queued source4.3 only; work4.4 next. Book/canonical
+  plan/LIVE_STATUS describe actual serial queued Dispatch/Unknown and already
+  read credential; MEMORY/index/frontier align. Derive/build book, normal commit
+  hooks and brief0/clean before next leaf; broader gates retain owners. No
+  SDK/default/tool/submodule/other-repo edit or push. Cleanup due2026-10-29T16:53:22Z.

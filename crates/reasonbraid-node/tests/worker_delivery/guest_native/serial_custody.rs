@@ -60,3 +60,31 @@ async fn bound_native_serial_source_input_preparation() {
         Ok(_) => panic!("fixed serial opened source input arm required"),
     }
 }
+
+#[tokio::test]
+#[ignore = "actual serial Ready source paused across queued Dispatch and input churn; calibrated TLS/completion image required"]
+async fn bound_native_serial_source_queued_input_custody() {
+    let modes = [
+        "serial-queued-custody-positive",
+        "serial-queued-custody-profile",
+        "serial-queued-custody-body",
+        "serial-queued-custody-ca",
+    ];
+    match std::env::var("REASONBRAID_SOURCE_CLOCK_CHILD") {
+        Ok(mode) if modes.contains(&mode.as_str()) => {
+            native_exchange(Some(&mode)).await;
+            super::custody::check_queued_input_facts(mode.strip_prefix("serial-").unwrap());
+        }
+        Err(_) => {
+            for mode in modes {
+                native_clock_arm(
+                    "serial_custody::bound_native_serial_source_queued_input_custody",
+                    mode,
+                    false,
+                    ClockChild::Serial,
+                );
+            }
+        }
+        Ok(_) => panic!("fixed serial queued source input arm required"),
+    }
+}

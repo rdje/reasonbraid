@@ -43,38 +43,7 @@ async fn bound_guest_native_source_queued_input_custody() {
     match std::env::var("REASONBRAID_SOURCE_CLOCK_CHILD") {
         Ok(mode) if modes.contains(&mode.as_str()) => {
             native_exchange(Some(&mode)).await;
-            let path = std::env::var("REASONBRAID_NATIVE_INPUT_FACTS").unwrap();
-            let bytes = std::fs::read(path).unwrap();
-            assert!(bytes.len() <= 1024);
-            let facts: Value = serde_json::from_slice(&bytes).unwrap();
-            for field in [
-                "python_entries",
-                "transport_entries",
-                "credential_entries",
-                "credential_reads",
-            ] {
-                assert_eq!(
-                    facts[field], 1,
-                    "actual source already Ready {mode}: {facts}"
-                );
-            }
-            let positive = mode == "queued-custody-positive";
-            assert_eq!(facts["main_exit"], u64::from(!positive), "{mode}: {facts}");
-            assert_eq!(facts["observer_errors"], 0, "{mode}: {facts}");
-            if positive {
-                assert_eq!(facts["session_refusals"], 0, "{mode}: {facts}");
-                assert_eq!(facts["live_session_refusals"], 0, "{mode}: {facts}");
-            } else {
-                assert!(
-                    facts["session_refusals"].as_u64().unwrap() >= 1,
-                    "{mode}: {facts}"
-                );
-                assert!(
-                    facts["live_session_refusals"].as_u64().unwrap() >= 1,
-                    "{mode}: {facts}"
-                );
-            }
-            println!("actual queued-input observation {mode}: {facts}");
+            check_queued_input_facts(&mode);
         }
         Err(_) => {
             for mode in modes {
@@ -88,6 +57,41 @@ async fn bound_guest_native_source_queued_input_custody() {
         }
         Ok(_) => panic!("fixed original queued input arm required"),
     }
+}
+
+pub(super) fn check_queued_input_facts(mode: &str) {
+    let path = std::env::var("REASONBRAID_NATIVE_INPUT_FACTS").unwrap();
+    let bytes = std::fs::read(path).unwrap();
+    assert!(bytes.len() <= 1024);
+    let facts: Value = serde_json::from_slice(&bytes).unwrap();
+    for field in [
+        "python_entries",
+        "transport_entries",
+        "credential_entries",
+        "credential_reads",
+    ] {
+        assert_eq!(
+            facts[field], 1,
+            "actual source already Ready {mode}: {facts}"
+        );
+    }
+    let positive = mode == "queued-custody-positive";
+    assert_eq!(facts["main_exit"], u64::from(!positive), "{mode}: {facts}");
+    assert_eq!(facts["observer_errors"], 0, "{mode}: {facts}");
+    if positive {
+        assert_eq!(facts["session_refusals"], 0, "{mode}: {facts}");
+        assert_eq!(facts["live_session_refusals"], 0, "{mode}: {facts}");
+    } else {
+        assert!(
+            facts["session_refusals"].as_u64().unwrap() >= 1,
+            "{mode}: {facts}"
+        );
+        assert!(
+            facts["live_session_refusals"].as_u64().unwrap() >= 1,
+            "{mode}: {facts}"
+        );
+    }
+    println!("actual queued-input observation {mode}: {facts}");
 }
 
 pub(super) async fn refuse_queued(

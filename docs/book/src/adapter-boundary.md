@@ -4904,8 +4904,8 @@ python3 -B scripts/project_env.py cargo test -p reasonbraid-node \
 ```
 
 This is selected local macOS/arm64 monitored/synthetic preparation evidence.
-Queued source4.3, source work/capacity/compat and formatter/full/API/remote/operator
-gates keep separate owners; no completed outer goal, billing or hard/tree result
+Source work/capacity/compat and formatter/full/API/remote/operator gates keep
+separate owners; no completed outer goal, billing or hard/tree result
 follows. R0981's task record retains the actual receipts.
 
 ### Queued provider grants recheck original inputs
@@ -4946,6 +4946,32 @@ Use the existing qualified repository-relative artifact selection. This remains
 selected macOS native proof with synthetic TLS/provider usage. It supplies no
 known outer goal, actual central issuer, Linux/full-suite, hard/tree guarantee
 or trusted adapter opt-in. Evidence: `docs/tasks/PEER-COLLAB.md`, R0920.
+
+R0982 exercises this same paused-source/queued-grant boundary through the actual
+serial root. Four fixed controls use the qualified completion image. The
+unchanged arm records a real TLS completion, canonical source fact, consumed3
+and final observation. Profile/body/CA replacement each records exactly one
+live source-session refusal and exits with at least500ms left before the
+conservative original source cut. Runtime/transport/credential preparation and
+credential read have already occurred once in every arm; observer errors stay0.
+
+Each refusal preserves the original admitted grant, source owner, completion
+failure and stopped prior cause. Dispatch becomes OutcomeUnknown with the full
+hold, no POST, consumed publication, next slot, final observation or retry.
+Actual source/guest/VM/TLS cleanup and full outer charge/no terminal are checked.
+The shared original one-call four-arm collection remains the direct regression.
+
+```bash
+REASONBRAID_NATIVE_GUEST_ARTIFACTS=target/harness-gateway-probes/guest-composite/0e083a8a6b614050a2ea8905d50d68f2 \
+python3 -B scripts/project_env.py cargo test -p reasonbraid-node \
+  --test worker_delivery bound_native_serial_source_queued_input_custody \
+  -- --ignored --nocapture --test-threads=1
+```
+
+This is selected local macOS/arm64 monitored/synthetic queued-input evidence.
+Source work/capacity/compat, formatter/full/API/remote and operator gates remain
+separate; no known outer goal, billing or hard/tree qualification follows.
+R0982's task record retains the actual native receipts.
 
 ### Original guest input checks before VM entry
 

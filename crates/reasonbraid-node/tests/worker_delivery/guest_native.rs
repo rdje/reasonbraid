@@ -703,7 +703,8 @@ fn native_clock_arm(name: &str, mode: &str, delayed: bool, child: ClockChild) {
     };
     let input_observer = mode.starts_with("input-custody-")
         || mode.starts_with("queued-custody-")
-        || mode.starts_with("serial-input-custody-");
+        || mode.starts_with("serial-input-custody-")
+        || mode.starts_with("serial-queued-custody-");
     let input_arm = if input_observer {
         format!(
             "*/harness_source_fixture_worker.py)\n\
@@ -1043,6 +1044,15 @@ fn observe_guest_vm(parent: rustix::process::Pid, until: Instant) -> Vec<u32> {
 }
 
 async fn native_exchange(clock: Option<&str>) {
+    let serial_queued_custody = matches!(
+        clock,
+        Some(
+            "serial-queued-custody-positive"
+                | "serial-queued-custody-profile"
+                | "serial-queued-custody-body"
+                | "serial-queued-custody-ca"
+        )
+    );
     let serial_input_custody = matches!(
         clock,
         Some(
@@ -1073,7 +1083,7 @@ async fn native_exchange(clock: Option<&str>) {
                 | "serial-selection-model"
         )
     );
-    let clock = if serial_input_custody {
+    let clock = if serial_input_custody || serial_queued_custody {
         clock.and_then(|mode| mode.strip_prefix("serial-"))
     } else if serial_source_clock {
         clock.and_then(|mode| mode.strip_prefix("serial-source-"))
@@ -1083,8 +1093,11 @@ async fn native_exchange(clock: Option<&str>) {
         clock
     };
     let serial_cancel = matches!(clock, Some("serial-unknown" | "serial-pending-fault"));
-    let serial_broker =
-        serial_cancel || serial_policy_mode || serial_source_clock || serial_input_custody;
+    let serial_broker = serial_cancel
+        || serial_policy_mode
+        || serial_source_clock
+        || serial_input_custody
+        || serial_queued_custody;
     let stub = StubControlPlane::start().await;
     // The pinned SDK omits max_output_tokens; the existing validator supplies
     // its documented 2048 default. This reservation covers that default without

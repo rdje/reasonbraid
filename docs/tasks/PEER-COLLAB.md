@@ -27252,7 +27252,7 @@ silently promoted.
                 do not qualify installed binaries or protected task integration.
 
           - ID: `PEER-COLLAB.4.3.3.4.2`
-            Status: `active`
+            Status: `done` — REPAIR-1028
             Goal: hold bounded original task bytes in protected same-volume
               per-attempt storage/inputs, separate from runtime/admission authority.
             Acceptance: exact input extent/content/origin retained, replaced/
@@ -27279,7 +27279,7 @@ silently promoted.
                 No source/VM/provider starts here. Original Node handoff is .2.
 
             - ID: `PEER-COLLAB.4.3.3.4.2.2`
-              Status: `active`
+              Status: `done` — REPAIR-1028
               Goal: carry exact original active task into the private fixed-worker
                 preparation channel while retaining original-work checks/custody.
               Acceptance: only actual original task factory supplies data; no
@@ -27313,7 +27313,7 @@ silently promoted.
                   renewal/extra marker/hold, generic behavior preserved.
 
               - ID: `PEER-COLLAB.4.3.3.4.2.2.2`
-                Status: `active`
+                Status: `done` — REPAIR-1028
                 Goal: fixed task worker startup consumes bounded ordered input
                   records from original retained controller under original cut,
                   validates and stages exact TaskInput before readiness.
@@ -27342,16 +27342,19 @@ silently promoted.
                     generic startup unchanged; legacy preparation refuses task input.
 
                 - ID: `PEER-COLLAB.4.3.3.4.2.2.2.2`
-                  Status: `pending`
+                  Status: `done` — REPAIR-1028
                   Goal: actual fixed task controller sends its original records
                     once and worker stages protected TaskInput before readiness.
+                  Ownership: R1028 after clean1fb6c4e5/brief0. Own paired
+                    delivery completion record, existing R1027 native evidence
+                    consumption and parent/live/book closure. No code/transport
+                    change or fresh task execution claim; next final task4.4.
                   Dependency: task program/session selection4.3; retain actual
                     original task/root/source/cut through send/read/refusal/joins.
-                  Implementation: R1027 .4.3.2.2.2 below supplies actual sender
-                    and native handoff. Own completion record/closure follows in
-                    the next separate leaf commit after clean R1027, preserving
-                    unique change-unit and commit-per-leaf requirements. Final
-                    native4.4 remains separate; no SDK/CLI/settlement promotion.
+                  Completion: R1027 .4.3.2.2.2 supplies actual sender/native
+                    handoff; R1028 closes this delivery record separately after
+                    clean1fb6c4e5. Final native4.4 remains separate; no SDK/CLI/
+                    settlement promotion.
                   Acceptance citations for this jointly completed handoff:
                   - [x] **ROOT CAUSE** — Original process.rs source inspection
                     exit=0 showed startup write_until of preparation only;
@@ -27487,6 +27490,29 @@ silently promoted.
             Acceptance: correct original input reaches actual provider fixture,
               instruction-looking text stays data, unsafe/changed input no work,
               actual joins/errors retained; no general/live/operator promotion.
+            Children: .1 actual original Node/VM/source/provider task-input
+              positives using the selected fixed artifact; .2 focused original
+              refusal/cancellation/native cleanup, then close delivery4. No broad
+              regression campaign or SDK/CLI/terminal proof in this activity.
+
+            - ID: `PEER-COLLAB.4.3.3.4.4.1`
+              Status: `pending`
+              Goal: actual distinct original tasks, opaque input and exact32768
+                input across Node startup, same task image/VM, real source pump
+                and synthetic TLS fixture with independently compared final user
+                text/body hashes, consumed original source/VM/child/TLS cleanup.
+              Acceptance: no rebuilt/per-task image, no selector/second root,
+                original data/file/provider agreement and typed conservative call
+                facts; full outer hold retained with no task goal/settlement proof.
+
+            - ID: `PEER-COLLAB.4.3.3.4.4.2`
+              Status: `pending`
+              Goal: focused actual task input/source refusal and cancellation,
+                original cut/first-cause/partial-send or pending execution custody,
+                retained input/source/VM/thread/child cleanup before driver5.
+              Acceptance: no provider after refused original gate, no ambiguous
+                retry or guessed cleanup; close exact delivery qualification only
+                after actual receipts, keeping full/SDK/live/operator gates apart.
 
           - ID: `PEER-COLLAB.4.3.3.4.5`
             Status: `done` — CLEANUP-0003
@@ -28450,7 +28476,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.3.4.2.2.2.2` | `pending` | Close paired original delivery record from R1027 actual native handoff in its own unique unit/commit; then final task4.4 |
+| 1 | `PEER-COLLAB.4.3.3.4.4.1` | `pending` | Actual original task Node/VM/source/TLS input positives on same fixed image, then focused refusal/cancel4.4.2 before driver5 |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -38088,3 +38114,37 @@ silently promoted.
   paired record closure, then final task4.4 before driver5. Derive/build book, normal
   commit/brief0/clean before next. No submodule/other-repo write/provider spend/
   push; full PNT continues. Cleanup next due2026-10-30T16:57:46Z.
+
+## Change record — PEER-COLLAB.4.3.3.4.2.2.2.2
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-1028 | Close original private task delivery foundation
+- Behavior: Original Node sender and fixed startup receiver now meet at protected
+  TaskInput staging before readiness. Close this paired delivery dependency from
+  committed R1027 source/handshake implementation, with its own unique completion
+  unit/record after clean1fb6c4e5. No code or transport changes in this closure.
+- Limits: Existing R1027 native212-byte preparation/control evidence is consumed,
+  not rerun or promoted to VM/provider execution. Final task4.4 owns distinct/
+  opaque/max actual task execution plus focused refusal/cancel before driver5;
+  no SDK/CLI, trusted completion, terminal or settlement authority here.
+- Documentation: current
+- [x] **ROOT CAUSE** — First R1027 normal hook CHANGE-VIEWS refused co-closing
+  this leaf without its own record; derivation then refused repeated R1027 unit.
+  Source implementation is committed1fb6c4e5; separate delivery closure preserves
+  unique change units, commit-per-leaf and exact qualification limits.
+- [x] **ADDRESSED** — Consumed original R1027 cargo test -p reasonbraid-node
+  --test worker_delivery
+  guest_native::task::bound_native_task_original_input_ready_and_edited_grant_refusal
+  -- --exact --ignored --nocapture: test result: ok. 1 passed; 0 failed; exit=0,
+  native-1/result.json and full native.log under
+  target/original_task_handshake_2026-10-29. Actual212 original bytes staged before
+  Ready4; edited-work grant refusal and original child join preserve full charge.
+  This is the existing native run against R1027 source, no fresh execution claim.
+- [x] **NO REGRESSION** — Consumed existing checks-1/result.json: task_handshake
+  two tests and Rust-to-actual-Python serial/task wire three tests exit=0; existing
+  task_control two tests regression-1 exit=0. No source/premise/runtime inputs
+  change in this closure, so no unchanged native or broader suite is repeated.
+- [x] **LOCKSTEP** — Close paired4.2 parents, keep actual execution4.4 separate,
+  and give its positives/refusal/cancel explicit pending child owners. Book derives
+  this completion record, task/index/MEMORY next4.4.1. Run focused book derivation/
+  build and diff checks, then normal commit/brief0/clean. No provider spend/
+  submodule/other-repo write/push. Cleanup next due2026-10-30T16:57:46Z.

@@ -1,4 +1,4 @@
-//! Private test-built owning execution scope; no SDK event is an owner.
+//! Private owning execution scope; no SDK event is an owner.
 use std::io;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{mpsc, Arc, Mutex};
@@ -7,21 +7,21 @@ use std::time::Duration;
 
 /// Intent only, never confirmed stop or cleanup.
 #[derive(Clone)]
-struct Stop(Arc<AtomicBool>);
+pub(super) struct Stop(Arc<AtomicBool>);
 impl Stop {
-    fn requested(&self) -> bool {
+    pub(super) fn requested(&self) -> bool {
         self.0.load(Ordering::SeqCst)
     }
 }
 
 #[derive(Clone)]
-struct Control {
+pub(super) struct Control {
     start: mpsc::SyncSender<()>,
     claimed: Arc<AtomicBool>,
     stop: Stop,
 }
 impl Control {
-    fn start(&self) -> io::Result<()> {
+    pub(super) fn start(&self) -> io::Result<()> {
         if self.claimed.swap(true, Ordering::SeqCst) {
             return Err(io::Error::new(
                 io::ErrorKind::AlreadyExists,
@@ -43,34 +43,34 @@ impl Control {
         })
     }
 
-    fn request_stop(&self) {
+    pub(super) fn request_stop(&self) {
         self.stop.0.store(true, Ordering::SeqCst);
     }
 }
 
 /// A returned value, not a known goal, cleanup receipt or settlement permit.
 #[derive(Debug)]
-enum Returned<T, R> {
+pub(super) enum Returned<T, R> {
     NotStarted(T),
     Value(R),
 }
 
-struct SpawnError<T> {
-    error: io::Error,
-    owner: T,
+pub(super) struct SpawnError<T> {
+    pub(super) error: io::Error,
+    pub(super) owner: T,
 }
 
 type Entry<T, R> = Box<dyn FnOnce() -> Returned<T, R> + Send + 'static>;
 
 /// Original input and result never belong to a cancelable observation future.
 /// An unresolved worker keeps Drop/join pending; there is no detached fallback.
-struct Execution<T: Send + 'static, R: Send + 'static> {
+pub(super) struct Execution<T: Send + 'static, R: Send + 'static> {
     control: Control,
     thread: Option<JoinHandle<Returned<T, R>>>,
     joined: Option<thread::Result<Returned<T, R>>>,
 }
 impl<T: Send + 'static, R: Send + 'static> Execution<T, R> {
-    fn spawn(owner: T, run: fn(T, Stop) -> R) -> Result<Self, SpawnError<T>> {
+    pub(super) fn spawn(owner: T, run: fn(T, Stop) -> R) -> Result<Self, SpawnError<T>> {
         Self::spawn_with(owner, run, |entry| {
             thread::Builder::new()
                 .name("rb-guest-fixture".into())
@@ -130,8 +130,13 @@ impl<T: Send + 'static, R: Send + 'static> Execution<T, R> {
         }
     }
 
-    fn control(&self) -> Control {
+    pub(super) fn control(&self) -> Control {
         self.control.clone()
+    }
+
+    /// Body-finished hint only. Native TLS destruction may still be running.
+    pub(super) fn body_finished(&self) -> bool {
+        self.joined.is_some() || self.thread.as_ref().is_some_and(JoinHandle::is_finished)
     }
 
     /// Blocking join keeps its actual result in this owner. Native panic stays
@@ -144,7 +149,7 @@ impl<T: Send + 'static, R: Send + 'static> Execution<T, R> {
         self.joined.as_ref().expect("actual join consumed")
     }
 
-    fn into_result(mut self) -> thread::Result<Returned<T, R>> {
+    pub(super) fn into_result(mut self) -> thread::Result<Returned<T, R>> {
         self.join();
         self.joined.take().expect("actual joined result retained")
     }
@@ -161,6 +166,63 @@ impl<T: Send + 'static, R: Send + 'static> Drop for Execution<T, R> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::cell::RefCell;
+
+    struct TlsTail {
+        entered: mpsc::SyncSender<()>,
+        release: mpsc::Receiver<()>,
+    }
+    impl Drop for TlsTail {
+        fn drop(&mut self) {
+            self.entered.send(()).unwrap();
+            self.release.recv_timeout(Duration::from_secs(5)).unwrap();
+        }
+    }
+    thread_local! {
+        static TAIL: RefCell<Option<TlsTail>> = const { RefCell::new(None) };
+    }
+    fn hold_thread_local_tail(tail: TlsTail, _stop: Stop) {
+        TAIL.with(|held| *held.borrow_mut() = Some(tail));
+    }
+
+    #[test]
+    fn body_finished_does_not_consume_join_or_thread_local_cleanup() {
+        let (entered, observed) = mpsc::sync_channel(1);
+        let (release, wait) = mpsc::sync_channel(1);
+        let execution = Execution::spawn(
+            TlsTail {
+                entered,
+                release: wait,
+            },
+            hold_thread_local_tail,
+        )
+        .unwrap_or_else(|_| panic!("spawn"));
+        execution.control().start().unwrap();
+        observed.recv_timeout(Duration::from_secs(5)).unwrap();
+        let hinted = execution.body_finished();
+        let no_join = execution.joined.is_none();
+        let premature = thread::scope(|scope| {
+            let (finished, done) = mpsc::sync_channel(1);
+            let joiner = scope.spawn(move || {
+                let result = execution.into_result();
+                finished.send(result.is_ok()).unwrap();
+            });
+            let premature = done.recv_timeout(Duration::from_millis(20));
+            let released = release.send(());
+            let joined = done.recv_timeout(Duration::from_secs(5));
+            let finished = joiner.join();
+            released.unwrap();
+            assert!(joined.unwrap());
+            finished.unwrap();
+            premature
+        });
+        assert!(
+            hinted,
+            "native body-finished flag precedes the blocked TLS tail"
+        );
+        assert!(no_join, "observing the hint must not consume native join");
+        assert!(matches!(premature, Err(mpsc::RecvTimeoutError::Timeout)));
+    }
 
     // Nonclone original input with observable ownership, not a fabricated Node.
     struct Original {

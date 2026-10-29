@@ -11,10 +11,12 @@ use reasonbraid_adapter::{
 };
 use serde_json::Value;
 
-// Test-built lifetime foundation. The fixed original-host entry owns promotion
-// to the normal build; this does not expose a partial runnable adapter.
-#[cfg(test)]
 mod execution;
+mod start;
+pub use start::{
+    GuestFixtureStartControl, GuestFixtureStartError, GuestFixtureStartExecution,
+    GuestFixtureStartResult,
+};
 
 /// The fixed synthetic profile, distinct from arbitrary model-task execution.
 /// This label is not host qualification, model lineage or an incarnation ID.

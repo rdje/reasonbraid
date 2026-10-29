@@ -31,7 +31,10 @@ pub use channel::{
     HandshakeResponse, HeartbeatResponse, KnownEvent, NodeChannel, PollResponse, ProofCoverage,
     ReplayCommand, ResultRefusal, RotateRequest, RotateResponse, CHANNEL_VERSION,
 };
-pub use guest_adapter::{GuestFixtureRun, GUEST_FIXTURE_PROFILE};
+pub use guest_adapter::{
+    GuestFixtureRun, GuestFixtureStartControl, GuestFixtureStartError, GuestFixtureStartExecution,
+    GuestFixtureStartResult, GUEST_FIXTURE_PROFILE,
+};
 pub use identity::{decode_identity_hex, load_workload_identity, persist_workload_identity};
 pub use journal::{
     AttemptSummary, ClockCorrection, CommandInput, CommandRecorded, EventSummary,

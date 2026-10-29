@@ -26438,7 +26438,7 @@ silently promoted.
                   Activation: R0993 after clean5cb19103; no runtime changes.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.5.4.2`
-                  Status: `active`
+                  Status: `done`
                   Goal: implement private owned thread/channel execution scope
                     retaining original attachment and actual join handle.
                   Acceptance: one start command bound to original run/op/cut,
@@ -26469,7 +26469,7 @@ silently promoted.
                       production promotion; source loop3/SDK4/native5 remain.
 
                   - ID: `PEER-COLLAB.4.3.2.2.2.5.4.2.2`
-                    Status: `pending`
+                    Status: `done`
                     Goal: compose execution capsule with the actual original
                       attachment and fixed root-start entry before source work.
                     Acceptance: exact original binding/first cut; actual Node/
@@ -26479,6 +26479,23 @@ silently promoted.
                       private trusted entry, no arbitrary function/plugin API.
                       Promote only used compiled implementation; no unused-code
                       suppression. Source/SDK lifecycle still3/4.
+                    Activation: R0995 after clean01993002. Promote private
+                      capsule only through fixed original-host start component;
+                      no caller entry function or SDK/VM launch API. Typed
+                      GuestFixtureStartExecution owns original attachment and
+                      thread; cloneable control carries one start/stop intent
+                      only. Fixed entry creates its own runtime, borrows retained
+                      begin under original absolute cut and returns actual
+                      attachment/runtime error through consumed join. Nonblocking
+                      joined-result observation cannot lose its owner on await
+                      interruption. Test actual reconciled Node/SQLite original
+                      roots, queued stop and blocked wait/release/revocation;
+                      no native source/VM or fresh full gate.
+                    In-flight observer audit: native JoinHandle::is_finished
+                      may precede thread-local destruction. Own actual bounded
+                      std-thread TLS-drop barrier diagnostic before claiming
+                      try_join nonblocking; fix any mismatch here before commit,
+                      retaining actual join and no detached cleanup.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.5.4.3`
                   Status: `pending`
@@ -27471,7 +27488,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.5.4.2.2` | `pending` | Compose R0994 test-built capsule with actual original attachment/fixed root entry; promote only used normal-build implementation. Actual original-root/thread controls before source3/SDK4/native5/conformance5.5 |
+| 1 | `PEER-COLLAB.4.3.2.2.2.5.4.3` | `pending` | Implement original serial guest/source loop on owned thread; root-start/thread component2 complete. R0995 native body-finished hint is not a join receipt. SDK bridge4, selected actual native5 and focused conformance5.5 follow |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -35143,3 +35160,65 @@ silently promoted.
   First book rc0 included unclosed HTML-tag warning from this record's plain
   generic type spelling. Format it as inline code; derive/build again and require
   warning-free output before commit. No runtime change or check repetition.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.5.4.2.2
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-0995 | Bind owned thread execution to original host start and correct native join observation
+- Behavior: Promote only the used private capsule through fixed public
+  GuestFixtureStartExecution. Spawn retains original attachment; one control
+  starts the existing original bound turn on its own runtime under the original
+  absolute cut. Result retains actual attachment/runtime error, native join and
+  first host-start error; no caller function/script, second root or settlement.
+  Remove in-flight automatic try_join after native body hint. body_finished is
+  diagnostic; joined_result only reads a consumed actual join. Native TLS-tail
+  regression preserves this distinction and explicit off-reactor join custody.
+- Limits: Fixed original host start only; no guest/source child, SDK Adapter or
+  provider execution. Reconciled Node tests use a stub control plane, not central
+  issuer qualification. Interrupted observation is while an independent SQLite
+  write lock holds; scheduling does not prove exact transaction-entry timing.
+  Runtime construction/OS spawn failure, ambiguous start commit, panic recovery,
+  full deadline/source/VM/SDK fault matrix remain later qualification owners.
+  body_finished cannot prove native TLS cleanup. No unknown hold is refunded.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — Own R0995 after clean01993002; read capsule and
+  original attachment/fresh admission/cut contracts. check-1 original Node1/
+  observer1/capsule4 passed before observer audit. In-flight try_join called
+  blocking join when std is_finished was true, despite a nonblocking promise.
+  Stop and own native TLS-destructor barrier probe under this leaf before commit.
+- [x] **ROOT CAUSE** — Native pinned rustc1.98.0 (88d9e12ae,2026-08-18),
+  rustc --edition=2021 target/guest_sdk_original_start_thread_2026-10-29/tls-join-1/probe.rs
+  -o same-root probe rc0; actual probe rc0 prints
+  finished_while_tls_drop_blocked=true; actual_release_then_join=consumed.
+  Thread-local destructor signals actual entry and remains behind independent
+  release; body flag is already true. It cannot establish native join completion.
+  Narrow rg is_finished in node/adapter source finds only the new capsule seam.
+- [x] **FIX** — Typed fixed start component owns normal-build capsule and actual
+  input/result; no arbitrary entry API. Own-runtime timeout borrows original
+  attachment, preserving Starting custody on cut. Nonblocking body hint never
+  joins; joined_result reads only stored native result. Explicit join/transfer
+  remains blocking and stays off async reactor. Add real TLS-tail regression;
+  native actual join must wait for original release. No detached reaper/retry.
+- [x] **ADDRESSED** — cargo test -p reasonbraid-node --test worker_delivery
+  guest_attachment::original_host_start_thread_returns_same_owner_without_second_root
+  -- --exact --nocapture rc0/check-2:1 passed/0 failed/0 ignored, compile73s/
+  tests0.05s, three actual reconciled Node/root cases: queued stop leaves
+  Prepared, positive one original Dispatch/Active, fresh revocation StartFailed.
+  Original binding/parent/local full hold/one attempt preserved; no call hold,
+  terminal/event or provider child. Interrupted_host_start_observer_retains_thread_and_original_result
+  with same prefix/flags rc0:1 passed/tests0.06s;20ms observation expires while
+  independent write lock holds, original handle/root persists, then actual
+  off-reactor join returns original attachment with no second marker/refund.
+- [x] **NO REGRESSION** — cargo test -p reasonbraid-node --lib
+  guest_adapter::execution::tests -- --nocapture rc0/check-2:5 passed/0 failed/
+  0 ignored, compile38.75s/tests0.03s. Original once/start/stop/spawn-refusal/
+  Drop-join controls plus new actual TLS-tail body-hint/no-consumed-join/blocked
+  native join control pass. cargo fmt --all then final -- --check rc0; no Rust
+  warnings. Full logs/native receipts in target/guest_sdk_original_start_thread_2026-10-29/check-2/;
+  native standalone probe/receipts in tls-join-1/. No broad/full/live claim.
+- [x] **LOCKSTEP** — Canonical native-thread fact/INDEX durably surface confirmed
+  counterexample and fix; integration plan/book describe compiled fixed-root
+  component, exact body-hint/join contract, example and remaining source/SDK
+  scope. Close satisfied thread-scope parent2; MEMORY/index/frontier point3.
+  Derive/build book, normal hooks/commit, brief0/clean before next. No SDK1/
+  wire/default/operator/submodule/other-repository change or push. Cleanup due2026-10-29T16:53:22Z.

@@ -306,20 +306,45 @@ active owner or refund the hold. `into_active()` transfers the same original
 active turn only after successful start, otherwise returning the whole
 attachment. No guest/source process or SDK invocation is implemented here.
 
-The actual SDK fixture driver is planned as one owning blocking thread. Source
-controllers borrow the original guest worker and must stay in that execution
-scope through their final cleanup. Private channels will carry SDK data while
-the supervisor retains the actual join handle. A dropped stream or canceled
-await cannot stand in for thread/source cleanup. This thread/SDK composition is
-not implemented yet. A private test-built lifetime capsule now passes four
-focused controls for once-only start, queued stop, original object retention,
-actual join/Drop ordering and labeled spawn refusal. It is excluded from the
-normal build and proves no Node/VM/provider or actual OS spawn-failure behavior.
-Original attachment/fixed-entry composition and normal-build promotion remain
-`PEER-COLLAB.4.3.2.2.2.5.4.2.2`, before the source loop, SDK bridge and actual
-qualification under `.5.4.3`–`.5.4.5`. Planned SDK fixture
-completion remains separate from the trusted host's independent fixture-goal
-proof and original root settlement.
+`GuestFixtureStartExecution::spawn(attachment)` now provides the fixed original
+host-start thread in the normal build. It accepts no supplied function or script.
+Its control publishes one start signal; the thread creates its own runtime and
+runs the existing retained begin under the original absolute cut, including time
+already queued. Queued stop preserves the untouched preparation. A successful
+start returns the same active root; fresh refusal retains the original owner and
+first host error. Runtime/cut errors are separate on `GuestFixtureStartResult`.
+No guest/source child or provider request is started by this component.
+
+Keep the execution owner outside a cancelable observation:
+
+```rust
+let mut execution = GuestFixtureStartExecution::spawn(attachment)?;
+let control = execution.control().expect("original execution retained");
+control.start()?;
+let observation = tokio::time::timeout(wait, async {
+    while !execution.body_finished() {
+        tokio::task::yield_now().await;
+    }
+}).await;
+// The supervisor still owns execution after this wait completes or expires.
+```
+
+`body_finished()` is only a native body-finished hint. An actual local control
+observes it true while a thread-local destructor is still blocked; it proves no
+cleanup and cannot make a join nonblocking. `joined_result()` never starts a
+join: it reads a result already retained by an explicit consumed native join.
+`join()`/`into_result()` belong off the async reactor while cleanup may still be
+pending. Drop requests stop and joins; it has no detached fallback. Read the
+canonical fact `docs/decisions/2026-10-29_native-thread-body-finished-is-not-joined.md`.
+
+Focused actual reconciled Node/SQLite tests preserve original binding/parent,
+one start, fresh revocation, queued stop and result ownership after an
+interrupted observation; five affected capsule controls also pass. These prove
+no VM/provider/central behavior or actual OS spawn failure. The full SDK fixture
+driver remains planned as one owning blocking thread retaining all original
+source loans through final cleanup. Source loop, SDK bridge and selected actual
+qualification remain `PEER-COLLAB.4.3.2.2.2.5.4.3`–`.5.4.5`. SDK fixture completion
+will remain separate from trusted host fixture-goal proof and root settlement.
 
 ### The one exception to *verbatim*: U+0000
 

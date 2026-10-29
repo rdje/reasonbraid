@@ -9,8 +9,8 @@ answers:
 Owner: PEER-COLLAB.4.3.2.2.2.5.1; REASONBRAID-REPAIR-0990.
 
 Status: R0991 implements strict fixture request/capability/unknown-usage data
-under5.2. R0992 implements original supervisor attachment/retained start5.3.
-Launcher4 is implemented in its recorded selected local scope. The runnable
+under5.2. R0992 implements original supervisor attachment/retained start5.3;
+R0995 composes the normal-build fixed root-start thread under5.4.2.2. Launcher4 is implemented in its recorded selected local scope. The runnable
 compiled SDK fixture driver and focused conformance remain5.4–5.5. No operator/default route is selected by this decision.
 
 ## Actual contracts
@@ -152,3 +152,17 @@ use actual threads and an observed nonclone object; refusal is labeled injected
 ioError with consumed/dropped closure. It does not qualify original Node/FD/VM
 custody or actual OS spawn failure. Normal-build promotion and actual original
 attachment/fixed-entry composition remain5.4.2.2 before source/SDK integration.
+
+
+R0995 completes thread-scope2 with a fixed original-host start component in the
+normal build. It accepts only the actual attachment, keeps one start/stop control,
+creates its own runtime under the original absolute cut, and returns the original
+attachment through actual native join. No guest/source/SDK invocation is connected.
+Original reconciled Node/root and interrupted-observer controls pass. This promotes
+the used R0994 capsule; its earlier test-only scope describes that landing stage.
+
+The new native fact `2026-10-29_native-thread-body-finished-is-not-joined.md`
+records the confirmed in-flight observer defect and repair: std is_finished can
+be true during blocked TLS cleanup. body_finished is only a hint; joined_result
+observes an already consumed join. No automatic joining in a polling observer or
+cleanup claim from this flag. Source3/SDK4/actual native5/conformance5.5 remain.

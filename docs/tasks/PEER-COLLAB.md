@@ -21416,7 +21416,7 @@ silently promoted.
                                       native check-2 passes both actual arms.
                                     Commit: REASONBRAID-REPAIR-0964.
                                   - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3`
-                                    Status: `pending`
+                                    Status: `active`
                                     Goal: complete post-feature serial native
                                       fault/cap/cut/fresh-gate qualification:
                                       refusal, unknown/prior-error/lost-wait,
@@ -21424,6 +21424,53 @@ silently promoted.
                                       capacity/roots/unchanged old routes. Split
                                       before edits by real seam if needed;
                                       preserve actual first causes/full holds.
+                                    Split after clean065ff66a: later-call fresh
+                                      reservation1, later-source Dispatch2,
+                                      unknown/prior-error consumption refusal3,
+                                      uncertain cleanup/lost-wait/publication4,
+                                      remaining cap/cut/protected-input/old-route
+                                      qualification5. Reuse shared original
+                                      contracts and existing evidence with its
+                                      scopes; no synthetic stopped proof or
+                                      unbounded combination matrix.
+                                    - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.1`
+                                      Status: `done`
+                                      Goal: known actual predecessor then exact
+                                        closed/revoked second reservation
+                                        refusal, no second hold/source/POST,
+                                        original error/owners/full charge kept.
+                                      Verification: R0968 record below; two
+                                        actual native arms pass/check-2.
+                                      Commit: REASONBRAID-REPAIR-0968.
+                                    - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.2`
+                                      Status: `pending`
+                                      Goal: after a known first source and
+                                        actual second source Ready, close/revoke
+                                        authority before fresh Dispatch; exact
+                                        cause/no second POST, actual cleanup/
+                                        unused fact, no consumed advancement.
+                                    - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.3`
+                                      Status: `pending`
+                                      Goal: actual unknown/prior-I/O-error source
+                                        custody/facts cannot publish consumed or
+                                        start another source; preserve canonical
+                                        first evidence/error and full charge.
+                                    - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.4`
+                                      Status: `pending`
+                                      Goal: actual retained source/guest cleanup
+                                        uncertainty, lost-wait or publication
+                                        failure cannot advance/retry/release
+                                        loans; use labeled fault injection with
+                                        actual owners, no guessed PID/FD actions
+                                        or replacement stopped constructor.
+                                    - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5`
+                                      Status: `pending`
+                                      Goal: complete scoped serial cap/cut/
+                                        protected-input/old-route qualification,
+                                        actual original bounds/fresh gates and
+                                        denial-only exhaustion. Keep existing
+                                        shared-native evidence scopes explicit;
+                                        split only where concrete seams require.
                                   - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.4`
                                     Status: `done`
                                     Goal: qualify actual fewer-than-capacity
@@ -26650,7 +26697,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3` | `pending` | Recover/split remaining serial native fault/fresh/cap/cut/uncertain-cleanup checks; selected success/early final now pass, formatter6.1 follows |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.2` | `pending` | Known first source then actual second Ready: fresh Dispatch closure/revocation refusal and retained unused/error custody |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -32753,3 +32800,62 @@ silently promoted.
   frontier align; derive/build book, normal commit, clear brief/clean before next.
   No operator/default/SDK/tool/submodule/other-repo change or push. Cleanup
   due2026-10-29T16:53:22Z; qualification remains supported-profile/synthetic only.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.1
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-0968 | Qualify fresh later-call reservation after known serial success
+- Behavior: Actual original Node/VM/source/TLS first Call completes, directly
+  cleans, records canonical Completed and publishes consumed3. The same original
+  scope is then closed or its tenant epoch revoked before reservation2. Actual
+  second proposal data arrives, but the original canonical Node reservation
+  refuses with the exact closure/stale-allow cause. Keep first controller/offer
+  and failed second reservation custody through inspection; repeated reserve/
+  prepare performs no retry and retains the same error. No second hold/source/
+  POST/final observation, exact original guest/VM/TLS cleanup and full outer charge.
+- Limits: Supported monitored local native profile and owned local-journal
+  closure/epoch transitions, not central issuer/federation/restart authority
+  qualification. Synthetic TLS/default protected guest image only. Fresh
+  second-source Dispatch2, unknown/prior-error3, cleanup/lost-wait/publication4,
+  remaining caps/cuts/input5, formatter6.1 and later full/operator gates remain.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — After clean065ff66a, activate/split remaining
+  native6.3 and own R0968 before edits. Read original serial event/source/reserve,
+  actual native authority helpers/custody/book and successful predecessor path.
+  Earlier success alone cannot authorize reservation2; actual mutable canonical
+  scope/epoch must be rechecked while old owners and root charge remain held.
+- [x] **ROOT CAUSE** — Source-consumed is original local sequencing, not fresh
+  authority or budget. Current-slot labels may describe proposal2 even after
+  closure/revocation; only original Node reserve_call can check live canonical
+  scope/epoch before creating hold2. Verify the actual error enum/cause and same
+  original worker, not a copied phase, timeout or generic refused message.
+- [x] **FIX** — Add selected original native known-first/closed-or-revoked
+  reservation controls. Require actual first lifecycle/known fact/consumed, then
+  change only owned local journal state, receive exact proposal2 and inspect
+  original GuestProducerReserveError::Reservation(HostBudgetError, worker).
+  Check same error identity on repeated no-op steps, first offer frozen, one
+  original hold/POST and actual cleanup before Root return. No product change.
+- [x] **ADDRESSED** — python3 -B scripts/project_env.py cargo test -p
+  reasonbraid-node --test worker_delivery
+  bound_native_serial_later_reservation_authority -- --ignored --nocapture
+  --test-threads=1 rc=0/check-2, one selected test/two actual arms10.12s after
+  32.99s compile/no warnings. Default artifact0eeedbe5c2c843dba6dc37ad4e621eae.
+  Known source1/fact/consumed3 precedes proposal2 and exact actual canonical
+  'host budget scope is closed' or 'host cached allow is stale, future-dated or
+  refused'. Original worker/error retained; no second hold/source/POST.
+- [x] **NO REGRESSION** — Same native check proves each actual first source
+  Ready/fresh Dispatch/completion/direct wait/known fact, TLSv1.3/auth/body digest
+  without key in body, Dispatch/Completed pair, frozen old ordinal/digest and
+  SourceConsumed phase. Original denied error pointer identical on repeat,
+  original guest/VM cleanup/exit1, no final data, TLS threads consumed/errors0,
+  same scope/held maximum/full local charge and no outer terminal/event. Check-1
+  rc101 compiled no native work: test assumed io::Error/BeforeReserve, actual
+  API returns retained enum with direct Reservation cause. Read exact public
+  enum and correct only test inspection. cargo fmt --all/final --check rc=0;
+  full receipts/logs target/native_serial_later_authority_2026-10-29/.
+- [x] **LOCKSTEP** — Close reservation freshness6.3.1 only; next second actual
+  source Ready/fresh Dispatch6.3.2, remaining faults3–5/formatter6.1 afterward.
+  Book/LIVE_STATUS/canonical plan describe local-journal scope, retained original
+  causes/owners and unrun gates; MEMORY/index/frontier align. Derive/build book,
+  normal per-leaf commit and clear brief/clean before next. No default/SDK/tool/
+  submodule/other-repo change or push. Cleanup due2026-10-29T16:53:22Z.

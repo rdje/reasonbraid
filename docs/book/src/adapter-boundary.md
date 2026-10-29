@@ -6564,6 +6564,41 @@ uncertain cleanup stay owned by6.3; formatter6.1 and full local/API/remote/opera
 gates remain. No real-provider, arbitrary-agent-goal or hard whole-tree guarantee
 follows from these selected native positives.
 
+### Fresh second reservation after a known first source
+
+R0968 exercises the original native Node/VM/source/TLS chain through a known
+first Call and guarded consumed3. It then closes that actual local scope or
+raises its tenant revocation epoch before reservation2. The same guest stages
+proposal2 as data, but the original canonical Node reserve_call refuses before
+creating another hold. Success of source1 and a matching proposal never grant
+spending for source2.
+
+The controller retains the actual
+`GuestProducerReserveError::Reservation(HostBudgetError, worker)`. The closure
+case reports `host budget scope is closed`; the epoch case reports
+`host cached allow is stale, future-dated or refused`. The referenced worker is
+the exact original. Repeating reserve or prepare preserves the failed phase and
+same error object without work. Original source1 controller, canonical Completed
+fact and frozen ordinal/digest remain inspectable through the refusal.
+
+Both native arms pass: one actual authenticated TLSv1.3 POST/fact/hold, no second
+source/POST/hold or final observation, exact original guest/VM exit1 cleanup,
+consumed TLS threads and no handler errors. Original scope and full local outer
+reservation remain; no terminal or event is created. These mutations use the
+owned local journal, not a live central issuer, federation or restart boundary.
+
+```bash
+REASONBRAID_NATIVE_GUEST_ARTIFACTS=target/harness-gateway-probes/guest-composite/0eeedbe5c2c843dba6dc37ad4e621eae \
+python3 -B scripts/project_env.py cargo test -p reasonbraid-node \
+  --test worker_delivery bound_native_serial_later_reservation_authority \
+  -- --ignored --nocapture --test-threads=1
+```
+
+This closes later-reservation freshness6.3.1 in the supported synthetic native
+scope. Second source Ready/fresh Dispatch6.3.2 and remaining unknown/prior-error,
+cleanup/lost-wait/publication, cap/cut/input and full/operator gates stay owned.
+No phase/error label reconstructs source, cleanup or budget authority.
+
 ### Source-bound producer preparation data
 
 The fixed producer has a separate bounded `prepare_source_fixture` data

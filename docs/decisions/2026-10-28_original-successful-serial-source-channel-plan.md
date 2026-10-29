@@ -246,6 +246,14 @@ calls or other-host FD headroom. Original default-image two-call/later-tool
 controls pass again. Fixture6.4 closes; remaining serial faults/fresh/cap/cut/
 uncertain cleanup6.3, formatter6.1/full gates/operator selection remain pending.
 
+R0968 qualifies fresh reservation2 after an actual known source1/consumed3.
+Original owned local scope closure or tenant-epoch revocation produces the exact
+canonical GuestProducerReserveError::Reservation cause, preserving the actual
+worker/error identity, old controller/offer, one hold/POST and full unresolved
+outer charge. No second source starts and actual guest/VM/TLS cleanup completes.
+This is local journal freshness, not central issuer proof. Later-source Dispatch
+and remaining serial faults/full gates remain6.3.2 onward.
+
 ## Constraint recovered from actual owners
 
 `GuestSourceBridge` and its reply pipe move publisher/producer ends once. The

@@ -23,6 +23,8 @@ mod policy;
 mod raw_compatibility;
 #[path = "guest_native/serial.rs"]
 mod serial;
+#[path = "guest_native/serial_authority.rs"]
+mod serial_authority;
 
 fn relative(root: &Path, path: &Path) -> String {
     path.strip_prefix(root)

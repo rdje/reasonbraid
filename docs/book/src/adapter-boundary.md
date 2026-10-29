@@ -311,7 +311,13 @@ controllers borrow the original guest worker and must stay in that execution
 scope through their final cleanup. Private channels will carry SDK data while
 the supervisor retains the actual join handle. A dropped stream or canceled
 await cannot stand in for thread/source cleanup. This thread/SDK composition is
-not implemented yet (`PEER-COLLAB.4.3.2.2.2.5.4.2`–`.5.4.5`). Planned SDK fixture
+not implemented yet. A private test-built lifetime capsule now passes four
+focused controls for once-only start, queued stop, original object retention,
+actual join/Drop ordering and labeled spawn refusal. It is excluded from the
+normal build and proves no Node/VM/provider or actual OS spawn-failure behavior.
+Original attachment/fixed-entry composition and normal-build promotion remain
+`PEER-COLLAB.4.3.2.2.2.5.4.2.2`, before the source loop, SDK bridge and actual
+qualification under `.5.4.3`–`.5.4.5`. Planned SDK fixture
 completion remains separate from the trusted host's independent fixture-goal
 proof and original root settlement.
 

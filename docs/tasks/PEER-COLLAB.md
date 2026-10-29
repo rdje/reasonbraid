@@ -26438,7 +26438,7 @@ silently promoted.
                   Activation: R0993 after clean5cb19103; no runtime changes.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.5.4.2`
-                  Status: `pending`
+                  Status: `active`
                   Goal: implement private owned thread/channel execution scope
                     retaining original attachment and actual join handle.
                   Acceptance: one start command bound to original run/op/cut,
@@ -26448,6 +26448,37 @@ silently promoted.
                     Explicit join/drop keeps actual pending execution owned;
                     controlled thread barriers prove no early cleanup claim or
                     handle loss. No VM/provider work until3; no SDK claim yet.
+                  Children: .2.1 test-built execution capsule; .2.2 original
+                    attachment/fixed entry composition and normal-build promotion.
+
+                  - ID: `PEER-COLLAB.4.3.2.2.2.5.4.2.1`
+                    Status: `done`
+                    Goal: implement test-built private one-shot execution
+                      capsule retaining input owner on spawn refusal, thread
+                      handle through join, result outside cancelable waits, and
+                      stop intent without confirmed-cleanup promotion.
+                    Acceptance: real thread/control barriers prove once-only
+                      start, queued stop, blocked join and Drop join; original
+                      nonclone resources remain owned. Labeled spawn failure
+                      consumes/drops closure but returns original owner. This
+                      does not qualify actual OS spawn failure or Node/VM work.
+                    Activation: R0994 after cleana22beb87; no public incomplete
+                      driver API. Test-built private generic lifetime capsule,
+                      bounded single start signal, no caller callback/plugin
+                      surface. Original attachment/fixed entry belongs2.2 before
+                      production promotion; source loop3/SDK4/native5 remain.
+
+                  - ID: `PEER-COLLAB.4.3.2.2.2.5.4.2.2`
+                    Status: `pending`
+                    Goal: compose execution capsule with the actual original
+                      attachment and fixed root-start entry before source work.
+                    Acceptance: exact original binding/first cut; actual Node/
+                      SQLite original root survives queued stop, receiver/wait
+                      interruption and joined result; no extra reserve/Dispatch/
+                      root settlement, thread joined before test handoff. Fixed
+                      private trusted entry, no arbitrary function/plugin API.
+                      Promote only used compiled implementation; no unused-code
+                      suppression. Source/SDK lifecycle still3/4.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.5.4.3`
                   Status: `pending`
@@ -27440,7 +27471,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.5.4.2` | `pending` | Implement original owning thread/channel execution scope under R0993 plan; no detached pending owners or data-selected settlement. Serial source loop3, SDK bridge4, selected actual qualification5 and focused conformance5.5 follow |
+| 1 | `PEER-COLLAB.4.3.2.2.2.5.4.2.2` | `pending` | Compose R0994 test-built capsule with actual original attachment/fixed root entry; promote only used normal-build implementation. Actual original-root/thread controls before source3/SDK4/native5/conformance5.5 |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -35058,3 +35089,57 @@ silently promoted.
   MEMORY/index/frontier advance5.4.2; source loop3/SDK bridge4/actual native5 and
   focused conformance5.5 stay pending. Derive/build book, normal commit/brief0/
   clean before implementation. No submodule/other-repo writes or push.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.5.4.2.1
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-0994 | Add test-built one-shot execution capsule with retained join custody
+- Behavior: Add private cfg(test) execution capsule with bounded one-signal
+  start, shared once claim and stop intent. Independent input handoff preserves
+  original nonclone owner if spawn consumes/drops its closure on refusal.
+  Actual JoinHandle and consumed result remain owned until explicit transfer;
+  Drop requests stop and joins, with no detached fallback. Returned values and
+  stop flags supply no cleanup/goal/accounting authority.
+- Limits: Test-built generic lifetime foundation only; no public partial driver,
+  normal node route, original Node attachment/thread composition, VM or provider
+  work. Tests use a nonclone original object with observed Drop and actual thread
+  barriers; they do not prove actual host resource/FD custody. Spawn refusal is
+  explicitly labeled injected ioError/closure drop, not OS resource exhaustion.
+  Original fixed entry/promotion2.2, source3, SDK4, actual qualification5 and
+  strict focused conformance5.5 remain.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — Own R0994 after cleana22beb87 under new2.1 before
+  code. Actual SDK owning-thread plan requires original input, native handle and
+  joined result outside observation futures. A closure moved directly into std
+  spawn can be dropped on refusal, so putting the sole original input inside it
+  would discard custody before a caller receives a handle or recovery owner.
+- [x] **ROOT CAUSE** — New execution lifetime needs independent input handoff,
+  one bounded start and actual native join custody. A stop bit/closed channel
+  cannot substitute for an actual returned thread. Source loops/SDK futures are
+  not connected yet; generic private controls isolate this resource contract.
+- [x] **FIX** — execution.rs is test-built from guest_adapter, with no unused-code
+  suppression or public callback/plugin API. Independent `Arc<Mutex<Option<T>>>`
+  handoff, fn entry, sync_channel1, one claimed start and stop intent. Native join
+  result is retained; repeated join reads same result. Drop joins before result/
+  owner release. Nonstarted execution returns its untouched original input.
+- [x] **ADDRESSED** — cargo test -p reasonbraid-node --lib
+  guest_adapter::execution::tests -- --nocapture rc0/check-1:4 passed/0 failed/
+  0 ignored, compile35.36s/tests0.03s. Actual thread retains original object
+  through stop and consumed/repeated join; duplicate start AlreadyExists; queued
+  stop Interrupted/no entry; explicit result transfer retains original until
+  drop. Scoped dropper observes stop but remains blocked by the actual worker
+  release barrier, then joins before original release. Labeled spawn refusal
+  drops entry and returns exact original object, with no entry invocation.
+- [x] **NO REGRESSION** — cargo fmt --all rc0 then cargo fmt --all -- --check rc0.
+  Actual library/test compilation and four capsule controls have no warnings.
+  Existing SDK1 request/normal-build paths unchanged except cfg(test) module
+  declaration; no original Node/VM or broader conformance claim from this bank.
+  Full logs/native receipts at target/guest_sdk_thread_capsule_2026-10-29/check-1/.
+- [x] **LOCKSTEP** — Parent2 split into lifetime capsule2.1 and actual original
+  fixed-entry composition/promotion2.2 before code; canonical/book label exact
+  test-built scope and later original-root controls. MEMORY/index/frontier point
+  2.2. Derive/build book, normal hooks/commit, brief0/clean before next. No SDK/
+  schema/default/operator/submodule/other-repository change or push.
+  First book rc0 included unclosed HTML-tag warning from this record's plain
+  generic type spelling. Format it as inline code; derive/build again and require
+  warning-free output before commit. No runtime change or check repetition.

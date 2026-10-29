@@ -143,3 +143,12 @@ Delivery:5.4.2 thread/channel execution scope;5.4.3 original serial source loop;
 5.4.4 SDK1 bridge and original supervisor result;5.4.5 selected actual fixture
 positive/refusal/deadline/stop/receiver-loss/first-failure controls. Focused strict
 conformance5.5 follows completed integration; broader qualification is unchanged.
+
+
+R0994 implements the private test-built lifetime capsule under5.4.2.1: bounded
+one-shot start, independent original-input handoff across spawn refusal, retained
+native handle/result, and joined Drop without a detached fallback. Its controls
+use actual threads and an observed nonclone object; refusal is labeled injected
+ioError with consumed/dropped closure. It does not qualify original Node/FD/VM
+custody or actual OS spawn failure. Normal-build promotion and actual original
+attachment/fixed-entry composition remain5.4.2.2 before source/SDK integration.

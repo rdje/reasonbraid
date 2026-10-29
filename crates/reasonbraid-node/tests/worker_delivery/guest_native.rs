@@ -31,6 +31,8 @@ mod serial_pending;
 mod serial_transport;
 #[path = "guest_native/serial_unknown.rs"]
 mod serial_unknown;
+#[path = "guest_native/serial_wait.rs"]
+mod serial_wait;
 
 fn relative(root: &Path, path: &Path) -> String {
     path.strip_prefix(root)
@@ -613,7 +615,7 @@ fn native_clock_arm(name: &str, mode: &str, delayed: bool, child: ClockChild) {
             quote(python.trim()),
             quote(&relative(&root, &wrapper.join("pending-facts.json"))),
         )
-    } else if mode == "serial-transport" {
+    } else if matches!(mode, "serial-transport" | "serial-wait") {
         format!(
             "exec {} -I -B -S \"$task_root\"/scripts/tests/serial_transport_fault.py {} \"$@\"\n",
             quote(python.trim()),
@@ -727,7 +729,7 @@ fn native_clock_arm(name: &str, mode: &str, delayed: bool, child: ClockChild) {
             relative(&root, &wrapper.join("pending-facts.json")),
         );
     }
-    if mode == "serial-transport" {
+    if matches!(mode, "serial-transport" | "serial-wait") {
         command.env(
             "REASONBRAID_NATIVE_TRANSPORT_FACTS",
             relative(&root, &wrapper.join("transport-facts.json")),
@@ -767,8 +769,29 @@ fn native_clock_arm(name: &str, mode: &str, delayed: bool, child: ClockChild) {
             relative(&root, &wrapper.join("legacy-control-facts.json")),
         );
     }
-    let status = command.status().unwrap();
+    let wait_instrument = if mode == "serial-wait" {
+        let work = serial_wait::build_instrument(&root, python.trim());
+        command
+            .env(
+                "DYLD_INSERT_LIBRARIES",
+                root.join(&work).join("wait-fault.dylib"),
+            )
+            .env("REASONBRAID_WAIT_FAULT_ARM", format!("{work}/fault-arm"))
+            .env(
+                "REASONBRAID_WAIT_FAULT_COUNT",
+                format!("{work}/fault-count"),
+            );
+        Some(work)
+    } else {
+        None
+    };
+    let mut isolated = command.spawn().unwrap();
+    let isolated_pid = isolated.id();
+    let status = isolated.wait().unwrap();
     assert!(status.success(), "native source arm {mode}: {status}");
+    if let Some(work) = wait_instrument {
+        serial_wait::after_isolated_exit(&root, &pid_file, isolated_pid, &work);
+    }
 }
 
 // The test-only interpreter records its own PID immediately before exec. The

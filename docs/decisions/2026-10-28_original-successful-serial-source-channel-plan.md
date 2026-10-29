@@ -10,7 +10,7 @@ answers:
 Owner: PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.1; REASONBRAID-REPAIR-0940.
 
 Status: internal serial implementation and selected supported-profile native
-controls pass through R0972; remaining fault qualification and full/API/remote
+controls pass through R0974; remaining fault qualification and full/API/remote
 checks have separate owners. Operator/default routes remain unselected. This is
 an original-resource extension for the already owned successful-serial requirement,
 not mixed-provider swarm activation. The R0941 onward entries below record the
@@ -429,6 +429,18 @@ SourceConsumptionFailed transfer. No next source/event/final follows; broker/TLS
 waits and full outer charge remain. Shared actual early-final capacities2/8 pass
 again. The process-crash fault is labeled; the EPIPE is real native transport,
 not lost-wait or graceful broker cleanup evidence. R0972 owns detailed evidence.
+
+R0973 first qualifies the fixed Darwin arm64 wait boundary instrument and its
+broken RED control, including C-only control triggering. R0974 then applies it
+to the actual original serial owner after source/VM cleanup and labeled broker
+exit97. Original finish returns injected EIO without consuming native wait; exact
+first error/Call/uncertainty and actual owner remain across two later finish
+refusals, with native entry ledger1 and no next/final/refund. Actual uncertain
+owner stays held through isolated process end; original outer parent waits only
+its own Node and observes broker gone. Guest wait remains unconfirmed in the
+owner. This is labeled boundary-fault evidence, not kernel-origin EIO/ECHILD or
+per-FD measurement of opaque serial custody. R0974 owns detailed scope/receipts;
+remaining cap/cut/input, formatter/full/API/remote/operator gates stay separate.
 
 ## Compatibility and implementation owners
 

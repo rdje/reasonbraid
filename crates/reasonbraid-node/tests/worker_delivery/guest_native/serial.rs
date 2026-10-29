@@ -31,11 +31,13 @@ pub(super) enum SerialEnd {
     Observation,
     Refusal,
     BrokenControl,
+    LostWait,
 }
 
 pub(super) async fn native_serial(capacity: u64, expected_calls: usize, end: SerialEnd) {
     let expect_refusal = matches!(end, SerialEnd::Refusal);
-    let transport_failure = matches!(end, SerialEnd::BrokenControl);
+    let transport_failure = matches!(end, SerialEnd::BrokenControl | SerialEnd::LostWait);
+    let wait_failure = matches!(end, SerialEnd::LostWait);
     let stub = StubControlPlane::start().await;
     let reservation = BudgetDimensions {
         calls: Some(capacity + 1),
@@ -265,27 +267,31 @@ pub(super) async fn native_serial(capacity: u64, expected_calls: usize, end: Ser
         drop(sources); // Actual direct waits/facts/publication already consumed; end original loans.
     }
     drop(offers);
-    let stopped = worker.finish().unwrap();
-    assert_eq!(
-        stopped.exit_status().unwrap().code(),
-        Some(if transport_failure {
-            97
-        } else if final_observed {
-            0
-        } else {
-            1
-        })
-    );
-    if final_observed {
-        assert_eq!(
-            stopped.execution_observation().unwrap().sequence(),
-            calls.len() as u64
-        );
+    if wait_failure {
+        super::serial_wait::finish_uncertain(worker).await;
     } else {
-        assert!(stopped.execution_observation().is_none());
+        let stopped = worker.finish().unwrap();
+        assert_eq!(
+            stopped.exit_status().unwrap().code(),
+            Some(if transport_failure {
+                97
+            } else if final_observed {
+                0
+            } else {
+                1
+            })
+        );
+        if final_observed {
+            assert_eq!(
+                stopped.execution_observation().unwrap().sequence(),
+                calls.len() as u64
+            );
+        } else {
+            assert!(stopped.execution_observation().is_none());
+        }
+        let active = stopped.into_turn();
+        assert_eq!(active.scope().scope_id, scope);
     }
-    let active = stopped.into_turn();
-    assert_eq!(active.scope().scope_id, scope);
     let finished = tls.finish();
     assert_eq!(finished["phase"], "stopped");
     let state = &finished["state"];
@@ -310,6 +316,14 @@ pub(super) async fn native_serial(capacity: u64, expected_calls: usize, end: Ser
         assert!(matches!(facts[0].event, HostCallEvent::Dispatch));
         assert!(matches!(facts[1].event, HostCallEvent::Completed { .. }));
     }
+    if wait_failure {
+        assert!(node
+            .journal()
+            .host_budget_closure(&scope)
+            .await
+            .unwrap()
+            .is_some());
+    }
     assert_eq!(local.consumed().await, reservation);
     assert!(node.journal().pending_events().await.unwrap().is_empty());
     assert!(node
@@ -319,6 +333,6 @@ pub(super) async fn native_serial(capacity: u64, expected_calls: usize, end: Ser
         .unwrap()
         .is_none());
     assert!(stub.events().is_empty());
-    println!("original serial capacity={capacity}: {} actual Node/VM Call/source/TLS POSTs, exact known facts/direct waits, consumed published={}, original source custody retained until final reception or failed transfer, final observed={final_observed}, exactly {expected_calls} source holds, actual guest/TLS cleanup, full unresolved outer charge/no terminal; synthetic provider only",
-             calls.len(), !transport_failure);
+    println!("original serial capacity={capacity}: {} actual Node/VM Call/source/TLS POSTs, exact known facts/direct waits, consumed published={}, original source custody retained until final reception or failed transfer, final observed={final_observed}, exactly {expected_calls} source holds, actual source/VM/TLS cleanup, guest wait confirmed={}, full unresolved outer charge/no terminal; synthetic provider only",
+             calls.len(), !transport_failure, !wait_failure);
 }

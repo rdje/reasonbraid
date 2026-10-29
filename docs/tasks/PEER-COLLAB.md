@@ -21480,7 +21480,7 @@ silently promoted.
                                         this is canceled/Unknown, not transport
                                         publication or lost-wait qualification.
                                     - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.4`
-                                      Status: `active`
+                                      Status: `done`
                                       Goal: actual retained source/guest cleanup
                                         uncertainty, lost-wait or publication
                                         failure cannot advance/retry/release
@@ -21560,7 +21560,7 @@ silently promoted.
                                           No signals/guessed PID, no observer
                                           receipt as source/work authority.
                                       - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.4.3`
-                                        Status: `active`
+                                        Status: `done`
                                         Goal: qualify uncertain native wait with
                                           actual retained child and no guessed
                                           PID, stolen wait or lost-wait retry;
@@ -21600,7 +21600,7 @@ silently promoted.
                                             No live FD census/PID guessing or
                                             original-controller wait retry.
                                         - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.4.3.2`
-                                          Status: `pending`
+                                          Status: `done`
                                           Goal: actual serial owner retains
                                             original child/root/data/error after
                                             labeled native wait boundary EIO;
@@ -21610,6 +21610,23 @@ silently promoted.
                                             process end; external parent verifies
                                             actual child gone without stealing
                                             or retrying its original wait.
+                                          Activation: R0974 after clean9aac55c8;
+                                            actual worker finish/error into_parts/
+                                            wait_lost guard, original frozen Call
+                                            context, uncertainty record, fixed
+                                            native transport helper and wait
+                                            instrument build/environment read.
+                                            Build fixed shim before isolated
+                                            Node; post-VM exit97, real EPIPE and
+                                            known source transfer precede exact
+                                            arm/finish EIO. Retain original first
+                                            error/root owner across two refused
+                                            finish attempts, ledger remains1.
+                                            Forget held tuple only at isolated
+                                            process exit; external test parent
+                                            reads exact original zombie PID until
+                                            gone, no native wait retry or signal.
+
                                     - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5`
                                       Status: `pending`
                                       Goal: complete scoped serial cap/cut/
@@ -26844,7 +26861,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.4.3.2` | `pending` | Apply qualified labeled wait boundary shim to actual original serial owner; no stolen/repeated wait, cap/cut/input5/formatter6.1 later |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5` | `pending` | Recover/split remaining actual serial cap/cut/protected-input/old-route qualification with existing shared evidence scopes; formatter6.1 later |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -33320,3 +33337,71 @@ silently promoted.
   instrument alone. Book also documents C-only control triggering. Derive/build
   book, normal commit/hooks, empty/untracked brief and clean tree before next. No SDK/default/submodule/other-repo change or push.
   Cleanup due2026-10-29T16:53:22Z; no original lost-wait retry introduced.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.4.3.2
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-0974 | Qualify original serial wait-fault custody without retry
+- Behavior: Actual known source/VM cleanup and labeled broker exit97 precede
+  real consumed EPIPE and source/error custody transfer. After source loans end,
+  the qualified fixed wait shim arms this exact original Node/broker pair.
+  Original worker.finish returns labeled waitpid-boundary EIO with original owner;
+  first error/frozen Call/root uncertainty remain held across two subsequent
+  finish refusals, while the native entry ledger stays exactly one. No next
+  event/source/final/refund or confirmed guest wait. Keep the actual uncertain
+  owner/error tuple through isolated process end; external original parent waits
+  its own Node and observes original broker gone without stealing/retrying wait.
+- Limits: Selected Darwin arm64 monitored/synthetic original-owner evidence with
+  explicit injected wait boundary EIO, not kernel-origin EIO/ECHILD. Actual source/
+  VM/TLS cleanup is confirmed, guest wait remains unconfirmed in the owner; OS
+  process teardown is test-fixture cleanup, not a production stopped receipt.
+  Physical serial pool retention follows actual opaque owner/control path; no
+  live-FD census or native per-endpoint measurement claimed in this wait arm.
+  Cap/cut/input5/formatter6.1/full/API/remote/operator gates remain separate.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — After clean9aac55c8 own R0974, read actual finish/
+  error into_parts/wait_lost guard, stable boxed Call context, uncertainty intent,
+  native transport helper and qualified shim build/environment. A real EPIPE and
+  state label alone do not qualify original wait-error retention/no retry. Preserve
+  exact child ownership and actual Root instead of stealing a wait or manufacturing
+  StoppedHostGuest. Use one fixed isolated test with exact owned pair only.
+- [x] **ROOT CAUSE** — Original stop_and_wait sets wait_lost after a non-interrupted
+  error and returns before serial controller/pool release. Subsequent finish must
+  refuse before invoking native wait again. Public process error transfers actual
+  owner plus first error; caller must keep them together. Instrument count1 and
+  frozen original Call/uncertainty after owner moves observe this path without
+  treating injected EIO as an OS-origin error or process exit as a known result.
+- [x] **FIX** — Add fixed serial-wait test arm, build original qualified shim
+  before isolated Node and derive loader path at runtime. Reuse actual source/
+  VM/TLS/transport flow, then write private exact parent/child arm and call actual
+  worker.finish. Retain first error/owner, record original uncertainty, refuse
+  finish twice and event receipt with unchanged native count1/Call/intention.
+  Hold tuple with mem::forget until isolated process death, then original outer
+  parent consumes its own Node wait and checks exact old broker PID absent via
+  read-only ps. No production code/API, signal, foreign wait or new authority.
+- [x] **ADDRESSED** — python3 -B scripts/project_env.py cargo test -p
+  reasonbraid-node --test worker_delivery
+  bound_native_serial_lost_wait_retains_original_owner -- --ignored --nocapture
+  --test-threads=1 rc0/check-3, selected outer8.32s/inner8.00s after32.47s compile/
+  no warnings. Actual source/VM/broker path, first EIO and same frozen Call across
+  transfers, stable recorded uncertainty, two refused finishes/no additional
+  wait entry, no next/final, conservative budget closure/full charge and external
+  post-process broker absence pass. Actual completion artifact0e083a8a6b614050a2ea8905d50d68f2.
+  Earlier check-1 rc0 before explicit closure check and unconfirmed-wait reporting.
+- [x] **NO REGRESSION** — cargo test -p reasonbraid-node --test worker_delivery
+  bound_native_serial_consumed_transport_failure -- --ignored --nocapture
+  --test-threads=1 rc0/check-2, outer9.44s/inner9.34s after0.81s compile/no warnings.
+  Shared original transport arm still observes actual EPIPE, same known stopped
+  source/error transfer, actual broker exit97/direct wait and TLS cleanup without
+  wait fault. Both paths retain exactly one authenticated TLSv1.3 POST/digest/
+  Dispatch+Completed and full outer maximum/no terminal/event. cargo fmt --all/
+  final --check rc0/check-3. Full receipts/output in
+  target/native_serial_lost_wait_2026-10-29/. Guest wait explicitly false for
+  uncertain arm, no source/VM cleanup or outer-result promotion from teardown.
+- [x] **LOCKSTEP** — Close wait owner4.3.2 and now completed instrument/wait4.3/
+  pending-cleanup/transport4 collection at these explicit scopes. Remaining cap/
+  cut/protected-input/old-route5 is next; formatter6.1 and later full gates stay
+  owned. Book/canonical plan/LIVE_STATUS state labeled boundary versus kernel
+  failure, retained owner and unconfirmed guest wait. MEMORY/index/frontier align.
+  Derive/build book, normal commit/hooks, clear brief/clean before next. No SDK/
+  defaults/tool/submodule/other-repo change or push. Cleanup due2026-10-29T16:53:22Z.

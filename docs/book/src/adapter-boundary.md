@@ -6770,10 +6770,43 @@ python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py \
   --run test_native_wait_fault.py
 ```
 
-This qualifies the instrument only. Original serial owner6.3.4.3.2 remains next;
-no Node/VM wait-loss result follows yet. Injected boundary EIO is not a kernel-
-origin EIO/ECHILD claim. The standalone probe knows its selected calls never
-entered the kernel; it is not a production controller retrying a lost wait.
+R0973 qualifies the instrument only; the original owner result follows below.
+Injected boundary EIO is not a kernel-origin EIO/ECHILD claim. The standalone
+probe knows its selected calls never entered the kernel; it is not a production
+controller retrying a lost wait.
+
+### Original serial owner retains an uncertain wait
+
+R0974 uses the qualified wait instrument on the actual original serial owner.
+Actual known source/VM cleanup and broker exit97 precede real consumed EPIPE.
+After source loans end, the test arms the exact original parent/child pair and
+calls the original worker's finish. It returns labeled wait-boundary EIO with
+the actual owner. The first error and frozen original Call survive ownership
+transfer. Original root uncertainty is recorded; two subsequent finish calls
+refuse while the native entry ledger remains exactly one. No second native wait,
+new source/event/final, refund or confirmed guest wait is produced. Full charge
+and conservative budget closure remain, with one actual authenticated POST and
+Dispatch+Completed source fact.
+
+The isolated test holds the original owner/error tuple until its process ends.
+Its outer parent waits only for its own isolated Node, then observes the old
+broker gone using read-only process inspection. This is test-fixture teardown,
+not production cleanup confirmation or permission to retry an uncertain wait.
+Source/VM/TLS cleanup is confirmed; guest wait remains unconfirmed in the owner.
+
+```bash
+REASONBRAID_NATIVE_GUEST_ARTIFACTS=target/harness-gateway-probes/guest-composite/0e083a8a6b614050a2ea8905d50d68f2 \
+python3 -B scripts/project_env.py cargo test -p reasonbraid-node \
+  --test worker_delivery bound_native_serial_lost_wait_retains_original_owner \
+  -- --ignored --nocapture --test-threads=1
+```
+
+The original transport-only control passes again with its real broker wait.
+These are supported Darwin arm64 monitored/synthetic results under an explicit
+injected boundary fault. They do not qualify kernel-origin EIO/ECHILD or directly
+measure every descriptor in the opaque Rust owner. Remaining serial cap/cut/
+protected-input/old-route6.3.5, formatter6.1 and full/API/remote/operator gates
+remain separately owned.
 
 ### Source-bound producer preparation data
 

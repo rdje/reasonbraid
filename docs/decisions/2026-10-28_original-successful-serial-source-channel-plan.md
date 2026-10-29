@@ -254,6 +254,15 @@ outer charge. No second source starts and actual guest/VM/TLS cleanup completes.
 This is local journal freshness, not central issuer proof. Later-source Dispatch
 and remaining serial faults/full gates remain6.3.2 onward.
 
+R0969 qualifies fresh Dispatch2 after actual known source1 and actual source2
+Ready. Local scope closure/epoch revocation refuses the original grant with no
+POST2, then exact source cleanup records Unused with prior error. Actual consumed
+eligibility refuses before frame I/O, retains stopped/prior/first publication
+errors and transfers them together without retry or advancement. Original first
+owner and full outer charge survive actual guest/VM/TLS cleanup. Both new arms
+and refactored reservation negatives pass. This is local freshness/pre-I/O proof;
+unknown, native transport/lost-wait/cleanup and other remaining gates stay open.
+
 ## Constraint recovered from actual owners
 
 `GuestSourceBridge` and its reply pipe move publisher/producer ends once. The

@@ -6599,6 +6599,48 @@ scope. Second source Ready/fresh Dispatch6.3.2 and remaining unknown/prior-error
 cleanup/lost-wait/publication, cap/cut/input and full/operator gates stay owned.
 No phase/error label reconstructs source, cleanup or budget authority.
 
+### Fresh second-source Dispatch and consumed refusal
+
+R0969 continues past actual reservation2 to the original second source's Ready
+state. Source1 has already completed, cleaned, stored its canonical Completed
+fact and published consumed3; its actual controller/offer remains held. Closing
+the owned local scope or revoking its tenant epoch now refuses source2's fresh
+Dispatch with the original canonical closure/stale-allow error. Earlier success,
+reservation and actual Ready cannot replace that check.
+
+Both native arms pass with no second POST or Dispatch fact. Original source2
+cleanup consumes its exact Child and records one Unused fact with the prior grant
+error. Calling `publish_source_consumed()` then reports `SourceConsumptionFailed`
+before generating or writing a lifecycle frame. Unused or prior-error custody
+cannot construct the actual known-success proof. This is an eligibility refusal;
+it does not qualify native transport-write failure.
+
+The same actual stopped owner and prior I/O error remain after this failed step.
+Repeating it retains the same first publication error without another attempt.
+`into_custody()` transfers that publication error, original stopped owner and
+prior grant cause together as `GuestSourceCallCustody::SourceConsumptionFailed`.
+The second source does not advance serial state; another event receive refuses.
+No source, budget or cleanup owner is reconstructed from the error or fact labels.
+
+The original first POST/digest/Dispatch/Completed and controller remain intact.
+At the Dispatch boundary both original call holds stay conservative; the second
+Unused fact releases no outer reservation. Actual original guest/VM exit1 and
+TLS thread cleanup complete, with one authenticated TLSv1.3 POST, no credential
+in body, no final observation and no outer terminal/event. Refactored later-
+reservation negatives pass again. All closure/epoch transitions are owned local
+journal evidence, not central issuer/federation/restart qualification.
+
+```bash
+REASONBRAID_NATIVE_GUEST_ARTIFACTS=target/harness-gateway-probes/guest-composite/0eeedbe5c2c843dba6dc37ad4e621eae \
+python3 -B scripts/project_env.py cargo test -p reasonbraid-node \
+  --test worker_delivery bound_native_serial_later_dispatch_authority \
+  -- --ignored --nocapture --test-threads=1
+```
+
+This closes fresh Dispatch6.3.2. Actual Unknown-source eligibility remains6.3.3;
+uncertain cleanup/lost-wait/native publication transport6.3.4, remaining cap/cut/
+input6.3.5 and formatter/full/API/remote/operator gates remain separately owned.
+
 ### Source-bound producer preparation data
 
 The fixed producer has a separate bounded `prepare_source_fixture` data

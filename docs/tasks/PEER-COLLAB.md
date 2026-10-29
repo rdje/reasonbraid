@@ -21443,12 +21443,23 @@ silently promoted.
                                         actual native arms pass/check-2.
                                       Commit: REASONBRAID-REPAIR-0968.
                                     - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.2`
-                                      Status: `pending`
+                                      Status: `done`
                                       Goal: after a known first source and
                                         actual second source Ready, close/revoke
                                         authority before fresh Dispatch; exact
                                         cause/no second POST, actual cleanup/
                                         unused fact, no consumed advancement.
+                                      Activation: R0969 after clean29368b82;
+                                        actual reservation/Dispatch authority
+                                        helper, retained source controller/
+                                        grant/fact/consumed and into_custody
+                                        variants, native serial setup and book
+                                        read. Extend shared actual native helper
+                                        by explicit reservation/Dispatch phase;
+                                        after Ready reuse actual existing fresh
+                                        grant refusal/direct cleanup/Unused fact,
+                                        then test consumed failure retains first
+                                        publication/prior error and stopped owner.
                                     - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.3`
                                       Status: `pending`
                                       Goal: actual unknown/prior-I/O-error source
@@ -26697,7 +26708,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.2` | `pending` | Known first source then actual second Ready: fresh Dispatch closure/revocation refusal and retained unused/error custody |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.3` | `pending` | Actual unknown source/fact must refuse consumed and further work; prior grant-error/Unused eligibility now covered by2 |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -32859,3 +32870,62 @@ silently promoted.
   causes/owners and unrun gates; MEMORY/index/frontier align. Derive/build book,
   normal per-leaf commit and clear brief/clean before next. No default/SDK/tool/
   submodule/other-repo change or push. Cleanup due2026-10-29T16:53:22Z.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.2
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-0969 | Qualify fresh later-source Dispatch and retained consumption refusal
+- Behavior: After actual known source1/consumed3 and proposal2, original Node
+  reserves, prepares and launches actual source2 through Ready. Closing the local
+  scope or revoking its epoch then refuses fresh Dispatch2 with the exact original
+  cause, no second POST/Dispatch fact. Original direct source2 cleanup records
+  Unused with prior grant error. Consumed eligibility fails before frame I/O,
+  retains first publication/prior errors and exact stopped owner, refuses repeats
+  and transfers all actual custody together. No next event, final or advancement;
+  first known source and full unresolved outer charge remain held.
+- Limits: Supported monitored local native profile/synthetic TLS and owned local
+  journal transitions, not central issuer proof. This tests actual unused/prior-
+  error eligibility refusal, not native transport publication failure. Unknown3,
+  cleanup/lost-wait/transport4, remaining cap/cut/input5, formatter6.1 and later
+  full/API/remote/operator gates remain. No product behavior change.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — After clean29368b82, own R0969 and read original
+  native authority helper, actual retained controller/grant/fact/consumed/error
+  transfer interfaces and book. Reservation success or actual source Ready after
+  predecessor success must not replace fresh canonical Dispatch. An unused source
+  with a prior refusal must not become known successful serial advancement.
+- [x] **ROOT CAUSE** — Source2's actual Ready/process/hold is separate from fresh
+  Dispatch authority; original source cleanup plus Unused differs from Completed.
+  The private consumed proof requires actual canonical Completed and no earlier
+  I/O error. Match original owner/error identity across eligibility failure and
+  transfer, rather than inferring success from Ready, exit or copied fact data.
+- [x] **FIX** — Extend original native helper with explicit Reservation/Dispatch
+  boundary. In Dispatch arms reuse existing actual fresh grant refusal/direct
+  cleanup/Unused-fact helper on source2, then test original consumed eligibility.
+  Assert same stopped Box/prior error during failure, same first publication error
+  on repeat and SourceConsumptionFailed transfer with original owner/prior cause.
+  Original first controller/offer stays held, no second POST or next event.
+- [x] **ADDRESSED** — python3 -B scripts/project_env.py cargo test -p
+  reasonbraid-node --test worker_delivery
+  bound_native_serial_later_dispatch_authority -- --ignored --nocapture
+  --test-threads=1 rc=0/check-1, one selected test/two actual arms13.65s after
+  32.61s compile/no warnings. Default artifact0eeedbe5c2c843dba6dc37ad4e621eae.
+  Actual first known lifecycle then source2 Ready, exact closed/stale-allow grant
+  refusal, actual wait/Unused/prior cause, consumed failure/no retry and same
+  original stopped/error transfer pass. Source2 has one Unused fact/no Dispatch.
+- [x] **NO REGRESSION** — cargo test -p reasonbraid-node --test worker_delivery
+  bound_native_serial_later_reservation_authority -- --ignored --nocapture
+  --test-threads=1 rc=0/check-2, one selected test/two actual arms14.05s after
+  0.58s compile/no warnings. Refactored original reservation path still returns
+  exact original canonical cause/worker/error, no hold2/source2. Both boundary
+  collections retain one actual authenticated TLSv1.3 POST/digest/known first
+  fact, exact guest/VM exit1/TLS cleanup, full original held maximum/local charge,
+  no outer terminal/event or final observation. cargo fmt --all/final --check
+  rc=0; full receipts/output target/native_serial_later_dispatch_2026-10-29/.
+- [x] **LOCKSTEP** — Close fresh Dispatch6.3.2 only; prior grant-error/Unused
+  eligibility now has actual native evidence, unknown3 remains next and actual
+  uncertain cleanup/lost-wait/transport4/cap/cut/input5 stay owned. Book/LIVE_STATUS/
+  canonical plan state local journal and pre-I/O refusal limits; MEMORY/index/
+  frontier align. Derive/build book, normal per-leaf commit, clear brief/clean
+  before next. No default/SDK/tool/submodule/other-repo change or push. Cleanup
+  due2026-10-29T16:53:22Z; formatter6.1/full gates later.

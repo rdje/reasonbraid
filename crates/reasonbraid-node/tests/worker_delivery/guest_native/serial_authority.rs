@@ -2,15 +2,29 @@
 use super::*;
 use reasonbraid_node::{GuestProducerReserveError, GuestSerialEvent, HostBudgetError};
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Boundary {
+    Reservation,
+    Dispatch,
+}
+
 #[tokio::test]
 #[ignore = "actual original serial Node/VM/TLS, known first source then closed/revoked second reservation; qualified default guest artifacts required"]
 async fn bound_native_serial_later_reservation_authority() {
     for revoked in [false, true] {
-        later_reservation(revoked).await;
+        later_authority(revoked, Boundary::Reservation).await;
     }
 }
 
-async fn later_reservation(revoked: bool) {
+#[tokio::test]
+#[ignore = "actual known serial source1 then actual source2 Ready with closed/revoked fresh Dispatch, unused/prior-error consumption refusal; qualified default guest artifacts required"]
+async fn bound_native_serial_later_dispatch_authority() {
+    for revoked in [false, true] {
+        later_authority(revoked, Boundary::Dispatch).await;
+    }
+}
+
+async fn later_authority(revoked: bool, boundary: Boundary) {
     let stub = StubControlPlane::start().await;
     let reservation = BudgetDimensions {
         calls: Some(3),
@@ -155,18 +169,20 @@ async fn later_reservation(revoked: bool) {
         "{:?}",
         source.source_consumption_error()
     );
-    let held = node.journal().host_budget_held(&scope).await.unwrap();
+    let mut held = node.journal().host_budget_held(&scope).await.unwrap();
     assert_eq!(held.dimensions().calls, Some(1));
-    if revoked {
-        node.journal()
-            .set_revocation_epoch_for(TENANT, 8)
-            .await
-            .unwrap();
-    } else {
-        node.journal()
-            .close_host_budget_scope(&scope, Utc::now())
-            .await
-            .unwrap();
+    if boundary == Boundary::Reservation {
+        if revoked {
+            node.journal()
+                .set_revocation_epoch_for(TENANT, 8)
+                .await
+                .unwrap();
+        } else {
+            node.journal()
+                .close_host_budget_scope(&scope, Utc::now())
+                .await
+                .unwrap();
+        }
     }
     let second = match worker.receive_serial_event().unwrap() {
         GuestSerialEvent::Call(offer) => offer,
@@ -176,40 +192,140 @@ async fn later_reservation(revoked: bool) {
     assert_eq!(first.sequence(), 1);
     assert_eq!(first.request_sha256(), digest);
     let mut denied = worker.prepare_source_call();
-    assert_eq!(
-        denied.reserve().await,
-        GuestSourceCallPhase::ReservationFailed
-    );
     let expected = if revoked {
         "host cached allow is stale, future-dated or refused"
     } else {
         "host budget scope is closed"
     };
-    let error = denied.reservation_error().unwrap();
-    assert!(std::ptr::eq(error.worker(), &worker));
-    match error {
-        GuestProducerReserveError::Reservation(cause, _) => {
-            assert!(
-                matches!(cause, HostBudgetError::Refused(reason) if *reason == expected),
-                "{cause:?}"
-            );
+    if boundary == Boundary::Reservation {
+        assert_eq!(
+            denied.reserve().await,
+            GuestSourceCallPhase::ReservationFailed
+        );
+        let error = denied.reservation_error().unwrap();
+        assert!(std::ptr::eq(error.worker(), &worker));
+        match error {
+            GuestProducerReserveError::Reservation(cause, _) => {
+                assert!(
+                    matches!(cause, HostBudgetError::Refused(reason) if *reason == expected),
+                    "{cause:?}"
+                );
+            }
+            _ => panic!("actual canonical Node reservation refusal required"),
         }
-        _ => panic!("actual canonical Node reservation refusal required"),
+        let original_error = std::ptr::from_ref(error);
+        assert_eq!(
+            denied.reserve().await,
+            GuestSourceCallPhase::ReservationFailed
+        );
+        assert_eq!(denied.prepare(), GuestSourceCallPhase::ReservationFailed);
+        assert!(std::ptr::eq(
+            denied.reservation_error().unwrap(),
+            original_error
+        ));
+        drop(denied);
+    } else {
+        assert_eq!(
+            denied.reserve().await,
+            GuestSourceCallPhase::InputReady,
+            "{:?}",
+            denied.custody()
+        );
+        let second_id = match denied.custody() {
+            GuestSourceCallCustody::Input(input) => input.hold().call_id.clone(),
+            _ => unreachable!("actual second input required"),
+        };
+        assert_eq!(
+            denied.prepare(),
+            GuestSourceCallPhase::Prepared,
+            "{:?}",
+            denied.custody()
+        );
+        assert_eq!(
+            denied.launch(),
+            GuestSourceCallPhase::Running,
+            "{:?}",
+            denied.custody()
+        );
+        assert_eq!(
+            denied.receive_ready(),
+            GuestSourceCallPhase::Ready,
+            "{:?}",
+            denied.custody()
+        );
+        held = node.journal().host_budget_held(&scope).await.unwrap();
+        assert_eq!(held.dimensions().calls, Some(2));
+        let mode = if revoked {
+            "provider-authority-revoked"
+        } else {
+            "provider-authority-closed"
+        };
+        let failures = authority::refuse_provider(&mut denied, &worker, &node, mode).await;
+        assert!(
+            failures.is_empty(),
+            "actual later Dispatch failures: {failures:?}"
+        );
+        assert!(matches!(
+            denied.recorded_fact().unwrap().event,
+            HostCallEvent::Unused { .. }
+        ));
+        let (stopped, prior) = match denied.custody() {
+            GuestSourceCallCustody::FactRecorded {
+                owner,
+                prior: Some(prior),
+            } => (std::ptr::from_ref(&**owner), std::ptr::from_ref(prior)),
+            _ => panic!("actual stopped unused source and prior grant error required"),
+        };
+        assert_eq!(
+            denied.publish_source_consumed(),
+            GuestSourceCallPhase::SourceConsumptionFailed
+        );
+        let first_publication_error =
+            std::ptr::from_ref(denied.source_consumption_error().unwrap());
+        assert_eq!(
+            denied.publish_source_consumed(),
+            GuestSourceCallPhase::SourceConsumptionFailed
+        );
+        assert!(std::ptr::eq(
+            denied.source_consumption_error().unwrap(),
+            first_publication_error
+        ));
+        match denied.custody() {
+            GuestSourceCallCustody::FactRecorded {
+                owner,
+                prior: Some(error),
+            } => {
+                assert!(std::ptr::eq(&**owner, stopped));
+                assert!(std::ptr::eq(error, prior));
+            }
+            _ => panic!("publication failure replaced original stopped custody"),
+        }
+        match denied.into_custody() {
+            GuestSourceCallCustody::SourceConsumptionFailed {
+                error,
+                owner,
+                prior,
+            } => {
+                assert_eq!(error.kind(), std::io::ErrorKind::InvalidData);
+                assert!(std::ptr::eq(&*owner, stopped));
+                assert_eq!(owner.hold().call_id, second_id);
+                assert!(matches!(prior.as_ref().unwrap().get_ref()
+                    .and_then(|cause| cause.downcast_ref::<HostBudgetError>()),
+                    Some(HostBudgetError::Refused(reason)) if *reason == expected));
+            }
+            _ => panic!("actual publication error/stopped owner/prior error transfer required"),
+        }
+        let facts = node.journal().host_call_facts(&second_id).await.unwrap();
+        assert_eq!(facts.len(), 1);
+        assert!(matches!(facts[0].event, HostCallEvent::Unused { .. }));
+        assert!(
+            worker.receive_serial_event().is_err(),
+            "failed source must not permit another event read"
+        );
     }
-    let original_error = std::ptr::from_ref(error);
-    assert_eq!(
-        denied.reserve().await,
-        GuestSourceCallPhase::ReservationFailed
-    );
-    assert_eq!(denied.prepare(), GuestSourceCallPhase::ReservationFailed);
-    assert!(std::ptr::eq(
-        denied.reservation_error().unwrap(),
-        original_error
-    ));
     assert_eq!(source.phase(), GuestSourceCallPhase::SourceConsumed);
     assert!(worker.received_execution_observation().is_none());
     assert_eq!(node.journal().host_budget_held(&scope).await.unwrap(), held);
-    drop(denied); // No second child/hold was created; retain its cause through all assertions.
     drop(source); // First actual source wait/fact/publication already consumed.
     let stopped = worker.finish().unwrap();
     assert_eq!(stopped.exit_status().unwrap().code(), Some(1));
@@ -241,5 +357,5 @@ async fn later_reservation(revoked: bool) {
         .unwrap()
         .is_none());
     assert!(stub.events().is_empty());
-    println!("original serial later reservation revoked={revoked}: actual known first source/consumed3 then proposal2, exact fresh refusal '{expected}', same retained error on repeats, no second hold/source/POST or final observation, original guest/VM/TLS cleanup and full outer charge; local journal only");
+    println!("original serial later {boundary:?} revoked={revoked}: actual known first source/consumed3 then proposal2, exact fresh refusal '{expected}', original causes/owners retained without retry, no second POST/final or consumed advancement, original guest/VM/TLS cleanup and full outer charge; local journal only");
 }

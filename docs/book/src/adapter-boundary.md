@@ -1144,6 +1144,32 @@ and an empty-queue timeout control both pass; no source deadline was extended.
 Normal network/configuration cases still pass. Scoped action cases are recorded;
 mandatory runtime-premise closure remains before operator opt-in.
 
+### Required source-premise review
+
+R1011 adds the mandatory `GUEST-ACTION-PREMISES` check. It compares the reviewed
+map in `.doctrine/guest_action_premises.json` with current inputs: static flat
+local imports from original serial/source workers and the owned TLS fixture,
+owned node Rust files/corpus/build script, embedded journal migrations and named
+interface/manifest/lock/toolchain files. It reads no submodule implementation.
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/check_guest_action_premises.py
+python3 -B scripts/project_env.py python3 -B scripts/check_guest_action_premises.py --self-test
+```
+
+Changed/added/removed inputs, unsupported local package/relative/dynamic imports,
+source symlinks, unsafe paths, or omitted profile/variant/qualification-owner
+fields fail review. An owning task must inspect the change and choose appropriate
+focused checks before updating the reviewed map. No automatic update/bless CLI
+exists. Exact fingerprints include comments and formatting.
+
+A green result is a source review alarm's pass, not runtime confinement,
+authenticated evidence or admission authority. The visitor is not full Python
+reflection/Rust/native dependency analysis or reproducible-build proof. It neither
+selects artifacts nor validates a claimed configuration label. Binding the action
+program variant to actual protected artifact inputs and final selected native
+qualification remain `PEER-COLLAB.4.3.2.3.4.2`–`.3` before operator opt-in.
+
 ### Actual CLI startup inside the outer boundary
 
 An offline experiment now wraps the installed Codex CLI itself with the public

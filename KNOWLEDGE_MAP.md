@@ -571,6 +571,7 @@
 - [`2026-10-29_native-thread-body-finished-is-not-joined.md`](docs/decisions/2026-10-29_native-thread-body-finished-is-not-joined.md) — Can JoinHandle::is_finished prove that native thread cleanup has ended?; Why must an asynchronous observer not automatically join a body-finished thread?; How does the fixture start component distinguish a hint from an actual join result?
 - [`2026-10-29_original-host-owned-sdk-integration.md`](docs/decisions/2026-10-29_original-host-owned-sdk-integration.md) — How will the compiled guest adapter use SDK1 without reserving the host root twice?; What can the first fixture-only SDK profile claim?; Which original owners must survive SDK cancellation and failure?
 - [`2026-10-29_original-stopped-guest-uncertainty-transfer.md`](docs/decisions/2026-10-29_original-stopped-guest-uncertainty-transfer.md) — How can guest uncertainty survive a failed write followed by actual guest cleanup?; Why is returning only the active turn insufficient for frozen guest recovery?; What proves that uncertainty transfer preserves the first reason and timestamp?
+- [`2026-10-29_scoped-action-source-premises.md`](docs/decisions/2026-10-29_scoped-action-source-premises.md) — What causes scoped guest action qualification to require source review?; Do matching source fingerprints authorize an operator or prove confinement?; Which runtime and corpus sources does the premise check inspect?
 
 ## Promoted lessons
 

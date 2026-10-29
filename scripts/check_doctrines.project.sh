@@ -186,6 +186,13 @@ if ! scripts/check_action_boundary.sh >/dev/null 2>&1; then
     exit 1
 fi
 
+# Reviewed local runtime/corpus source drift only. Protected action-profile
+# selection and final scoped qualification remain PEER-COLLAB.4.3.2.3.4.2–.3.
+if ! python3 -B scripts/check_guest_action_premises.py >/dev/null 2>&1; then
+    python3 -B scripts/check_guest_action_premises.py >&2
+    exit 1
+fi
+
 # A cleanup plan that deletes a parent must delete the children that reference it
 # (`SIGNOFF-REPAIR.11.14.1.2`). The shared runtime checker already refuses such a
 # plan — and only when the suite RUNS. `migrations/0062` added a table with a key

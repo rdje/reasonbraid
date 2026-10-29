@@ -27034,13 +27034,46 @@ silently promoted.
                 change; remove trigger/close its pool before result assertions.
 
           - ID: `PEER-COLLAB.4.3.2.3.4`
-            Status: `pending`
+            Status: `active`
             Goal: bind actual scoped action qualification to required runtime
               premise controls, docs and operator-selection gate.
             Acceptance: changed required premises fail mechanically, adversarial
               evidence matches exact supported profile, all unqualified limits
               stay explicit; close only supported action scope before4.3.3,
               preserve separate live/full/central/restart/release gate owners.
+            Children: .1 mandatory source-premise drift controls; .2 required
+              action-profile selection against original protected artifact inputs;
+              .3 selected final native action qualification and scoped closure.
+
+            - ID: `PEER-COLLAB.4.3.2.3.4.1`
+              Status: `done`
+              Goal: require explicit review when the scoped runtime/corpus input
+                closure changes, retaining no-authority/static-only limits.
+              Acceptance: actual serial/provider entrypoint local Python import
+                closure and owned Rust/interface/corpus premises pinned; changed,
+                added, removed, unsafe or unsupported dependency inputs refuse
+                with two-sided controls. Required hook runs the check. No native
+                binary/submodule internals or arbitrary source auto-blessing.
+              Ownership: R1011 after clean3396065f/brief0. Read current B3/book,
+                ACTION-BOUNDARY/project hook, actual serial/provider workers,
+                protected GuestSession/Images/source ownership and qualifications.
+                Static source review is not runtime confinement or operator permit.
+
+            - ID: `PEER-COLLAB.4.3.2.3.4.2`
+              Status: `pending`
+              Goal: require the selected action-qualified program variant against
+                actual original protected artifact inputs before operator use.
+              Acceptance: older/default/unqualified selections refuse before VM
+                execution, original custody/first cause and budget gates preserved;
+                no file snapshot or SDK data becomes admission authority.
+
+            - ID: `PEER-COLLAB.4.3.2.3.4.3`
+              Status: `pending`
+              Goal: consume final selected native action controls and close only
+                the exact supported profile/premises before operator opt-in.
+              Acceptance: updated source/selection premises and actual corpus
+                match, unsupported scopes remain explicit; full/API/remote/live/
+                central/restart/release gate owners remain separate.
 
       - ID: `PEER-COLLAB.4.3.3`
         Status: `pending`
@@ -27971,7 +28004,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.3.4` | `pending` | Bind scoped action evidence to required runtime premises before operator opt-in. R1010 unoffered MCP-shaped response yields known1/no second protected request or SDK completion/host target0/full root unknown; EOF is not a specific client-cause attestation. Enabled MCP/general/live remain unqualified |
+| 1 | `PEER-COLLAB.4.3.2.3.4.2` | `pending` | Bind action-qualified program variant to actual original protected artifact inputs before operator use. R1011 mandatory source-premise drift guard passes controls/audit; source map is no runtime permit. Final scoped native qualification3 and operator/broader gates remain |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -36654,3 +36687,58 @@ silently promoted.
   Close scoped config/MCP and network/redirect/config parents only. Derive/build
   book/diff, normal hooks/commit/brief0/clean before next; no submodule/other-repo
   writes/provider spend/push. Cleanup due2026-10-29T16:53:22Z.
+
+
+## Change record — PEER-COLLAB.4.3.2.3.4.1
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-1011 | Require scoped action source-premise review on drift
+- Behavior: Required project hook compares reviewed source map/profile/variant/
+  qualification-owner records with actual static local Python import closure from
+  serial/source worker and TLS fixture roots, all owned node Rust/corpus/build
+  inputs, embedded journal migrations and named interface/dependency files.
+  Changed/added/removed source or unsafe/unsupported import/path inputs refuse.
+  No automatic update/bless CLI; original runtime/selection/admission remain separate.
+- Limits: Static review alarm, not full reflection/Rust dependency/native/OS/build
+  proof, confinement, authenticated certificate or operator/root permit. Exact bytes
+  include comments/formatting. Runtime configuration/artifact identity and action-
+  qualified variant enforcement remain2.3.4.2; final scoped native checks3 before
+  operator4.3.3. No new VM/provider execution or full/API/remote/live qualification.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — Clean3396065f/brief0. R1004 pins SDK parser/invoke/
+  capability scope, but not the runtime/corpus basis of R1005–10 evidence. Read
+  actual serial/source entrypoints, protected Session/Images and hooks/book before
+  adding source review ownership; do not promote a source checksum to authority.
+- [x] **ROOT CAUSE** — Missing durable/mechanical link between scoped evidence and
+  its required inputs. Static local imports cross helpers with probe names; name-
+  prefix shortcuts omit real dependencies. Actual node build.rs names journal
+  migrations, so Rust src/tests alone omits a real build input. Review explicitly
+  includes build.rs and its schema data, without inspecting external implementations.
+- [x] **FIX** — AST-only flat local dependency visitor, conservative owned node
+  Rust/schema census and fixed interface/build files. Require tracked safe same-
+  volume bounded regular files, reject symlink ancestors, duplicate record keys,
+  unsupported imports and omitted profile/variant/owner fields. Mandatory project
+  hook/DOCTRINE row; reviewed data record has no runtime permission semantics.
+- [x] **ADDRESSED** — python3 -B scripts/check_guest_action_premises.py rc0/check4:
+  actual283 reviewed inputs match. python3 -B scripts/check_guest_action_premises.py
+  --self-test rc0: changed/added/removed inputs, schema/profile/variant and unsafe
+  imports refuse. Seven native filesystem/pure controls rc0/check4 verify transitive
+  changes/new dependency, local packages/reflection, source/ancestor symlinks,
+  noncanonical/oversize inputs, build/schema census, duplicate/omitted fields.
+  Actual initial expansion catches missing node build.rs, then its ten embedded
+  migrations are explicitly reviewed and included. No auto-bless option added.
+  First normal commit refused generic-api-key on a source filename keyed directly
+  to its SHA-256; the redacted finding is checksum data, not a credential. Each
+  digest now has an explicit sha256 field; controls reject bare/boolean/extra hash
+  fields. Fresh staged secret scan passes without allowlisting or disabling it.
+- [x] **NO REGRESSION** — Existing bash scripts/check_action_boundary.sh rc0/check1:
+  original flags/payload/census/capability pins and explicit due status preserved.
+  bash -n scripts/check_doctrines.project.sh and git diff --check rc0/check4.
+  Read-only source instrument/docs only; no Rust/runtime behavior or VM replay
+  needed. Mandatory normal hooks/instrument controls remain active; no broad
+  project suite/CI claimed. Evidence target/guest_action_premises_2026-10-29/.
+- [x] **LOCKSTEP** — Canonical source-premise record/INDEX, doctrine/project hook,
+  book examples/static limits, B3/LIVE_STATUS/MEMORY/index/frontier updated. Exact
+  protected action-profile selection2/final scoped qualification3 remain before
+  operator; unsupported/general/live limits remain. Derive/build book and normal
+  commit/brief0/clean before next. No submodule/other-repo writes/provider spend/
+  push. Cleanup due2026-10-29T16:53:22Z.

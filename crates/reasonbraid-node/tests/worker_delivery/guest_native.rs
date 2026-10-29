@@ -27,6 +27,8 @@ mod prepare_thread;
 mod raw_compatibility;
 #[path = "guest_native/sdk.rs"]
 mod sdk;
+#[path = "guest_native/sdk_lifecycle.rs"]
+mod sdk_lifecycle;
 #[path = "guest_native/serial.rs"]
 mod serial;
 #[path = "guest_native/serial_authority.rs"]

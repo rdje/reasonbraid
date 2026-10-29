@@ -75,6 +75,28 @@ pub(super) async fn prepared_with_budgets(
     Arc<LocalBudget>,
     reasonbraid_node::PreparedHostTurn,
 ) {
+    prepared_with_cut(
+        stub,
+        tag,
+        reservation,
+        limits,
+        chrono::Duration::seconds(20),
+    )
+    .await
+}
+
+pub(super) async fn prepared_with_cut(
+    stub: &StubControlPlane,
+    tag: &str,
+    reservation: BudgetDimensions,
+    limits: HostBudgetLimits,
+    lifetime: chrono::Duration,
+) -> (
+    Fixture,
+    Node,
+    Arc<LocalBudget>,
+    reasonbraid_node::PreparedHostTurn,
+) {
     let (fixture, node) = node_at(stub, tag).await;
     node.reconcile().await.unwrap();
     let command = seed_with_reservation(
@@ -96,12 +118,7 @@ pub(super) async fn prepared_with_budgets(
         .unwrap();
     let local = Arc::new(LocalBudget::new(reservation));
     let prepared = node
-        .prepare_host_turn(
-            "patt_bound_calls",
-            limits,
-            now + chrono::Duration::seconds(20),
-            local.clone(),
-        )
+        .prepare_host_turn("patt_bound_calls", limits, now + lifetime, local.clone())
         .await
         .unwrap();
     (fixture, node, local, prepared)

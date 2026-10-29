@@ -254,8 +254,8 @@ owner. The ordinary SDK supervisor refuses operations with a host scope; it
 cannot be used to reserve or dispatch that root again. The compiled guest SDK
 integration has a strict request-data parser and retained original host-start
 attachment. The fixed owning root/guest/source driver is implemented; its SDK
-bridge is implemented; selected broader native qualification and conformance
-remain `PEER-COLLAB.4.3.2.2.2.5.4.5`–`.5.5`.
+bridge and selected native lifecycle qualification are implemented; strict
+conformance remains `PEER-COLLAB.4.3.2.2.2.5.5`.
 It does not yet accept ordinary goal prompts or expose a node option. The adapter preserves SDK1 and
 keeps original source/guest cleanup and host settlement custody outside the
 cancelable event stream. Readiness and VM exit cannot acknowledge provider
@@ -344,7 +344,8 @@ interrupted observation; five affected capsule controls also pass. These prove
 no VM/provider/central behavior or actual OS spawn failure. The full SDK fixture
 driver now has one owning blocking thread retaining all original source loans
 through final cleanup, described below. The SDK data bridge is implemented;
-selected broader native qualification remains `PEER-COLLAB.4.3.2.2.2.5.4.5`. SDK fixture completion
+selected native lifecycle qualification is described below; strict conformance
+remains `PEER-COLLAB.4.3.2.2.2.5.5`. SDK fixture completion
 will remain separate from trusted host fixture-goal proof and root settlement.
 
 `GuestFixtureSerialExecution::spawn(attachment, config)` composes the original
@@ -405,10 +406,9 @@ available and actual stack/join custody stays held. Removing the storage trigger
 and explicitly retrying records the same frozen source fact without another
 provider request; the first error and original uncertain root survive actual
 join. Both cases retain the full outer hold and produce no terminal/event. The
-original metadata-retry route also passes. Broader driver stop/receiver/deadline/
-queue-pressure/native-fault qualification remains under
-`PEER-COLLAB.4.3.2.2.2.5.4.5`; strict conformance remains
-`PEER-COLLAB.4.3.2.2.2.5.5`.
+original metadata-retry route also passes. Selected SDK stop/receiver/deadline cases also pass below. Queue-pressure
+saturation and a full native-fault matrix remain unqualified; strict conformance
+remains `PEER-COLLAB.4.3.2.2.2.5.5`.
 
 `prepare_guest_fixture_sdk(prepared, &request, &operation_id, config)` returns
 `(GuestFixtureAdapter, GuestFixtureSdkExecution)` from the existing original
@@ -460,8 +460,26 @@ threads and independently verified the exact TLS POST does the host use the
 original finisher. SDK data supplies no host outcome or settlement selection.
 A selected actual native SDK test exercises this order through one original
 Dispatch, unknown while awaiting host proof, and one original terminal/settlement.
-Broader SDK stop/receiver/deadline/failure qualification and strict conformance
-remain under the next two owners.
+R1002 adds these selected native SDK lifecycle controls:
+
+| Case | Actual selected result |
+| --- | --- |
+| Wrong profile, operation or bound deadline | Same original preparation/config returned; no guest/source runtime, inner hold, root Dispatch or provider request |
+| Unused adapter dropped or queued host stop | Actual owning join returns untouched original preparation; full root remains held |
+| Fresh revocation | Original start refusal retained; no child/contact or root Dispatch |
+| Original cut expires before invocation | Actual Prepared/Starting plus first IO if cut wins, or original consumed refusal; no renewed clock or invented StartFailed |
+| Invocation observation canceled before source ack | Stop intent, actual retained result/join, provider requests0 in this controlled arm |
+| Accepted stream dropped | Actual cleanup/join and one original provider request; no root terminal or refund |
+| First source fact write fails before ack | Original pending source stack/join stays held; storage repair/explicit same-frozen-owner retry keeps first error and one request. SDK invoke stays pending even after actual original uncertainty returns, never a false safe refusal |
+| Typed serial refusal after two known sources | Accepted EOF without a known terminal, original unknown/full root, two actual requests and no extra source |
+
+Every case consumes actual owned joins and TLS fixture cleanup. The original
+SDK success/independent host proof/original settlement test also passes after the
+fixture-helper refactor. These are local synthetic controls; they do not qualify
+queue-pressure saturation, eight completed calls, kernel-origin lost waits,
+hard/tree guarantees, real provider, other hosts, central/restart/full/remote or
+operator selection. Strict focused conformance remains
+`PEER-COLLAB.4.3.2.2.2.5.5`.
 
 `worker.prepare_serial_source_run()` claims one inert pump from the untouched
 original serial worker. It accepts no request, maximum, scope, command or provider

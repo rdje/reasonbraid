@@ -15,8 +15,8 @@ implements and qualifies the selected original serial source pump3.1. R0997
 adds fixed preparation/Ready/joined stop3.2.1, without an execution grant.
 R1000 composes the full fixed owning root/guest/source execution under3.2.2.2.2.
 Launcher4 is implemented in its recorded selected local scope. R1001 implements
-SDK1 bridge4 with separate original supervisor execution/result. Selected
-broader native5 and focused conformance5.5 remain. No operator/default route is selected by this decision.
+SDK1 bridge4 with separate original supervisor execution/result. R1002 qualifies selected native5 refusal/abandonment/cut/pending paths; focused
+conformance5.5 remains. No operator/default route is selected by this decision.
 
 ## Actual contracts
 
@@ -265,3 +265,16 @@ proof is absent, exact independent owned TLS sink validation, then existing
 original resolution/terminal/settlement. No SDK event chooses that outcome.
 Broader stop/refusal/deadline/pending/receiver cases and strict conformance remain
 5/5.5; no general goal, operator route or real-provider claim follows.
+
+
+R1002 closes the selected native5 scope: original binding/profile/deadline/
+operation refusals and unused/queued stop before any guest/source child, fresh
+revocation and expired original cut, canceled invoke and accepted stream,
+pre-ack frozen fact failure/recovery with retained original uncertainty, actual
+typed serial refusal after two known sources, and the original independent host
+proof/settlement path. Exact native logs/limits live in the owning leaf. Expired
+cut may interrupt before a consumed host refusal; preserve Prepared/Starting and
+original IO rather than fabricating StartFailed. Queue saturation, eight
+completed calls, kernel-origin lost waits, hard/tree guarantees and broader
+host/provider/central/restart/full/operator scope remain unqualified. Strict
+focused SDK/fake/original host compatibility follows5.5.

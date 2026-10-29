@@ -12,69 +12,10 @@ use reasonbraid_node::{
 #[ignore = "actual SDK1/original Node/VM/source/TLS and independent host-goal finisher; qualified serial-completion artifacts"]
 async fn bound_native_original_sdk_fixture_keeps_host_goal_separate() {
     let stub = StubControlPlane::start().await;
-    let reservation = BudgetDimensions {
-        calls: Some(3),
-        input_tokens: Some(6144),
-        output_tokens: Some(6144),
-        wall_clock_seconds: Some(60),
-    };
-    let limits = HostBudgetLimits::new(
-        BudgetDimensions {
-            calls: Some(2),
-            input_tokens: Some(4096),
-            output_tokens: Some(4096),
-            wall_clock_seconds: Some(30),
-        },
-        262144,
-        262144,
-    )
-    .unwrap();
-    let (fixture, node, local, prepared) =
-        host_calls::prepared_with_budgets(&stub, "native-sdk-serial", reservation.clone(), limits)
-            .await;
+    let (_fixture, node, local, prepared, config, request, mut tls, _canary) =
+        fixture_run(&stub, "native-sdk-serial", 2, chrono::Duration::seconds(20)).await;
+    let reservation = prepared.parent().dimensions.clone();
     let scope = prepared.scope().clone();
-    let root = reasonbraid_core::repository_root().unwrap();
-    host_process::native_inputs(&fixture, None);
-    for path in [
-        fixture.join("provider.json"),
-        fixture.join("attempts/worker/request.json"),
-    ] {
-        let mut value: Value = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
-        value["model"] = json!("reasonbraid-probe-model");
-        std::fs::write(path, serde_json::to_vec(&value).unwrap()).unwrap();
-    }
-    let mut tls = host_complete::TlsFixture::start(&relative(&root, fixture.path()), "positive");
-    let ready = tls.read();
-    assert_eq!(ready["phase"], "ready");
-    let port = u16::try_from(ready["port"].as_u64().unwrap()).unwrap();
-    let canary = std::net::TcpListener::bind(("127.0.0.1", 0)).unwrap();
-    let config = HostGuestPreparationConfig::new(
-        native_config(&fixture, canary.local_addr().unwrap().port(), 18000),
-        HostGuestCallPolicy::new(
-            &relative(&root, &fixture.join("provider.json")),
-            port,
-            HostBudgetLimits::new(
-                BudgetDimensions {
-                    calls: Some(1),
-                    input_tokens: Some(2048),
-                    output_tokens: Some(2048),
-                    wall_clock_seconds: Some(10),
-                },
-                131072,
-                131072,
-            )
-            .unwrap(),
-            4000,
-        )
-        .unwrap(),
-        &relative(&root, &fixture.join("attempts/worker/certificate.pem")),
-    )
-    .unwrap();
-    let request = RunRequest {
-        payload: json!({"kind":"guest_fixture","profile":GUEST_FIXTURE_PROFILE,"version":1}),
-        deadline: Some(scope.deadline),
-        budget_hint: None,
-    };
     let operation = scope.binding["operation_id"].as_str().unwrap();
     let (adapter, execution) =
         prepare_guest_fixture_sdk(prepared, &request, operation, config).unwrap();
@@ -211,4 +152,86 @@ async fn bound_native_original_sdk_fixture_keeps_host_goal_separate() {
         "no report transmitted without delivery workflow"
     );
     println!("original SDK1 fixture: exact once binding/actual source ack/None ID, bounded opaque output/one Completed after actual join, unknown usage/cancel ignored/status unsupported; original root stays full/unknown until independent exact TLS host-goal proof, then one original terminal/settlement");
+}
+
+// Guard remains first in the tuple binding, so original Node/owners drop before
+// its fixture directory. Runtime inputs stay explicit and repository-relative.
+pub(super) async fn fixture_run(
+    stub: &StubControlPlane,
+    tag: &str,
+    calls: u64,
+    lifetime: chrono::Duration,
+) -> (
+    Fixture,
+    Node,
+    std::sync::Arc<LocalBudget>,
+    reasonbraid_node::PreparedHostTurn,
+    HostGuestPreparationConfig,
+    RunRequest,
+    host_complete::TlsFixture,
+    std::net::TcpListener,
+) {
+    let reservation = BudgetDimensions {
+        calls: Some(calls + 1),
+        input_tokens: Some(2048 * (calls + 1)),
+        output_tokens: Some(2048 * (calls + 1)),
+        wall_clock_seconds: Some(if calls == 2 { 60 } else { 90 }),
+    };
+    let limits = HostBudgetLimits::new(
+        BudgetDimensions {
+            calls: Some(calls),
+            input_tokens: Some(2048 * calls),
+            output_tokens: Some(2048 * calls),
+            wall_clock_seconds: Some(if calls == 2 { 30 } else { 60 }),
+        },
+        131072 * calls,
+        131072 * calls,
+    )
+    .unwrap();
+    let (fixture, node, local, prepared) =
+        host_calls::prepared_with_cut(stub, tag, reservation.clone(), limits, lifetime).await;
+    let scope = prepared.scope().clone();
+    let root = reasonbraid_core::repository_root().unwrap();
+    host_process::native_inputs(&fixture, None);
+    for path in [
+        fixture.join("provider.json"),
+        fixture.join("attempts/worker/request.json"),
+    ] {
+        let mut value: Value = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+        value["model"] = json!("reasonbraid-probe-model");
+        std::fs::write(path, serde_json::to_vec(&value).unwrap()).unwrap();
+    }
+    let mut tls = host_complete::TlsFixture::start(&relative(&root, fixture.path()), "positive");
+    let ready = tls.read();
+    assert_eq!(ready["phase"], "ready");
+    let port = u16::try_from(ready["port"].as_u64().unwrap()).unwrap();
+    let canary = std::net::TcpListener::bind(("127.0.0.1", 0)).unwrap();
+    let config = HostGuestPreparationConfig::new(
+        native_config(&fixture, canary.local_addr().unwrap().port(), 18000),
+        HostGuestCallPolicy::new(
+            &relative(&root, &fixture.join("provider.json")),
+            port,
+            HostBudgetLimits::new(
+                BudgetDimensions {
+                    calls: Some(1),
+                    input_tokens: Some(2048),
+                    output_tokens: Some(2048),
+                    wall_clock_seconds: Some(10),
+                },
+                131072,
+                131072,
+            )
+            .unwrap(),
+            4000,
+        )
+        .unwrap(),
+        &relative(&root, &fixture.join("attempts/worker/certificate.pem")),
+    )
+    .unwrap();
+    let request = RunRequest {
+        payload: json!({"kind":"guest_fixture","profile":GUEST_FIXTURE_PROFILE,"version":1}),
+        deadline: Some(scope.deadline),
+        budget_hint: None,
+    };
+    (fixture, node, local, prepared, config, request, tls, canary)
 }

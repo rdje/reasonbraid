@@ -26404,7 +26404,7 @@ silently promoted.
                   or VM readiness; terminal still needs fixture goal/cleanup.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.5.4`
-                Status: `active`
+                Status: `done`
                 Goal: drive the existing fixed serial fixture lifecycle through
                   the bound SDK1 adapter and original host supervisor owner.
                 Acceptance: owning blocking thread retains original worker and
@@ -26754,7 +26754,7 @@ silently promoted.
                     SDK test proves independent sink before existing finisher.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.5.4.5`
-                  Status: `pending`
+                  Status: `done`
                   Goal: qualify selected original SDK/serial fixture integration
                     and reconcile implementation limits before conformance5.5.
                   Acceptance: actual Node/VM/source/TLS fixture lifecycle,
@@ -26765,6 +26765,18 @@ silently promoted.
                     test end; original cleanup consumed or isolated exact owning
                     process ended under qualified controls. No real-provider,
                     restart/central/full/operator claim from synthetic evidence.
+                  Activation: R1002 after cleanf086aec7/brief0. Selected actual
+                    fixed-profile tests: zero-child binding/payload/deadline/
+                    operation refusals and unused/queued-stop owner; canceled
+                    invoke/stream, explicit stop, same first frozen metadata
+                    failure/recovery without pre-ack false refusal; actual typed
+                    serial refusal yields accepted EOF/unknown. Reuse qualified
+                    public fixture artifacts and existing original root/TLS
+                    helpers; no arbitrary callback or kernel-wait simulation.
+                    Keep actual execution outside observation futures, repair/
+                    signal before assertions and consume joins/TLS owners. Strict
+                    lint/conformance remain5.5; kernel wait, saturation, central/
+                    restart/live/full/operator limits stay explicitly separate.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.5.5`
                 Status: `pending`
@@ -27716,7 +27728,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.5.4.5` | `pending` | Selected actual SDK/serial fixture refusals, abandonment/deadline/stop and pending failures. R1001 SDK1 bridge/original supervisor custody passes native actual ack/join/full-root/unknown-before-independent-host-proof/original settlement; strict conformance5.5 follows |
+| 1 | `PEER-COLLAB.4.3.2.2.2.5.5` | `pending` | Strict focused SDK/fake conformance and original host guard compatibility. R1002 selected native binding/unused/stop/revocation/expired cut, canceled invoke/stream, pre-ack metadata recovery and typed refusal pass; actual success/independent host proof rerun0. Full/central/restart/operator limits remain |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -35829,3 +35841,76 @@ silently promoted.
   Derive/build book, normal hooks/commit, brief0/clean before native5. SDK1/
   node7/report8/defaults unchanged; no full/push/submodule/other-repository writes.
   Cleanup due2026-10-29T16:53:22Z.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.5.4.5
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-1002 | Qualify selected original SDK fixture refusal, abandonment and pending recovery paths
+- Behavior: Add selected actual SDK lifecycle controls with original preparation/
+  root/guest/source/TLS owners and exact qualified artifact selection. Failed
+  profile/deadline/operation binding returns original preparation/config; unused
+  adapter Drop and queued stop consume actual join without child work. Fresh
+  revocation/original expired cut retains actual preparation/first cause, never
+  fabricates a consumed refusal. Canceled invoke/stream and pre-ack frozen fact
+  recovery keep original result/hold independent, never detach/redeliver or
+  claim safe refusal after contact. Actual typed serial refusal yields accepted
+  EOF/unknown after two known sources. Reuse explicit bounded fixture helper;
+  standard original prepared helper still uses20s, new test-only cut parameter
+  supplies a short original lifetime without replacing an existing cut.
+- Limits: Selected current local Darwin arm64 synthetic fixture scope. No real
+  provider/central/restart/full/remote/other-host/operator qualification. Timed
+  invoke observation cancellation occurs before source ack in this controlled
+  arm; SDK cancellation stays None/Ignored, no hard stop claim. Queue-pressure
+  saturation, eight completed calls, kernel-origin lost waits and hard/tree
+  guarantees remain unqualified; earlier component controls are not a full SDK
+  fault matrix. Strict focused conformance5.5 remains next; no broader CI run.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — R1002 after cleanf086aec7/brief0. Read actual SDK
+  observation Drop guards, independent cleanup_pending/retry/join, no-ack
+  contract and guest/root first-cut paths. Existing SDK native proof covers
+  positive/bad payload/duplicate; selected refusal/abandonment/failure lifecycle
+  needs direct evidence. native-1 compile rc101 catches three TLS mutable
+  fixture bindings, corrected before runtime. native-2 before-start3 arms pass;
+  expired assertion rejects actual IO Interrupted at line100, rc101.
+- [x] **ROOT CAUSE** — Test assumed expired original cut must yield a consumed
+  StartFailed. Actual serial run selects retained borrowed begin against the
+  original cut; zero remaining time can win before start poll or before its
+  transaction completes. Correct states are original Prepared/Starting plus
+  standalone IO, or consumed StartFailed with original HostBudgetError. No
+  replacement clock, fabricated admission refusal or change to product needed.
+  Actual native-2 output identifies original serial execution stopped or expired.
+- [x] **FIX** — Preserve original source/runtime code; selected test owns exact
+  preparation through refused binding, uses same original cut, consumes actual
+  joins/TLS cleanup, repairs/signals metadata before assertions. Scope expired
+  assertion to the actual retained state/error and consumed-refusal alternative.
+  Exercise invoke cancellation without extra host stop masking observation Drop;
+  metadata case proves SDK observation remains pending even after actual joined
+  original uncertainty returns. Shared SDK fixture helper uses explicit roots/
+  protected config/artifacts and keeps directory guard until Node/owners drop.
+- [x] **ADDRESSED** — cargo test -p reasonbraid-node --test worker_delivery
+  guest_native::sdk_lifecycle::bound_native_sdk_before_start_refusals_keep_original_owner
+  -- --exact --ignored --nocapture rc0/native-3:1 passed/0 failed/0 ignored,
+  compile43.90s/tests3.64s, unused/queued-stop/revoked/expired arms plus repeated
+  exact-owner profile/deadline/operation refusals. Runtime-attempts/inner hold/
+  root Dispatch/TLS requests0, full local root/no terminal/event. Same cargo/flags
+  bound_native_sdk_abandonment_and_preack_metadata_recovery rc0,compile0.25s/
+  tests9.78s: invoke-drop requests0, stream-drop1, metadata-fault1. Actual first
+  error, original pending stack/join and uncertainty retained; repair/same frozen
+  retry causes no redispatch, pre-ack invoke stays pending after actual result,
+  not FailedBeforeDispatch. Actual source/guest/TLS cleanup consumed. Same
+  bound_native_sdk_typed_serial_refusal_stays_unknown rc0,compile0.24s/tests4.88s,
+  qualified default artifacts: actual two sources/POSTs, no extra hold/source,
+  accepted EOF/no known terminal, original unknown/full root/no terminal/event.
+- [x] **NO REGRESSION** — Original
+  guest_native::sdk::bound_native_original_sdk_fixture_keeps_host_goal_separate
+  with same cargo/flags rc0/native-3:1 passed/0 failed,compile0.24s/tests4.42s;
+  qualified serial-completion artifacts. Ack/one SDK Completed follows actual
+  source/native join; original root remains full/unknown before independent
+  exact TLS host-goal proof, then existing original resolution/terminal/settlement.
+  Final cargo fmt --all then -- --check rc0; warning-free Rust. Exact selection,
+  full logs/native receipts target/guest_fixture_sdk_qualification_2026-10-29/.
+- [x] **LOCKSTEP** — Book qualification table/examples/limits and canonical SDK
+  integration/INDEX reflect selected evidence only; LIVE_STATUS current row,
+  MEMORY/index/frontier advance strict conformance5.5. Derive/build book, normal
+  hook commit, brief0/clean before next. SDK1/node7/report8/defaults unchanged;
+  no full/push/submodule/other-repository writes. Cleanup due2026-10-29T16:53:22Z.

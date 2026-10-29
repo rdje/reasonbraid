@@ -13,7 +13,7 @@ import harness_monitored_worker as monitor
 import harness_private_store as store
 from harness_provider_credentials import CredentialLease, ValidatedRequest
 from harness_provider_stdin import CredentialStdin
-from probe_harness_provider_fixture import consume_pending
+from probe_harness_provider_fixture import consume_pending, missing_task_answer_response
 from probe_harness_startup import response_stream
 from test_harness_provider_credentials import key_fixture, frame, KEY
 from test_harness_provider_response import output, process
@@ -42,6 +42,20 @@ def inputs():
 
 
 class ProviderFixtureControls(unittest.TestCase):
+    def test_missing_task_answer_fixture_completes_source_without_agent_message(self):
+        data = missing_task_answer_response()
+        self.assertLessEqual(len(data), 2048)
+        events = [json.loads(line[6:]) for line in data.decode().splitlines()
+                  if line.startswith('data: ')]
+        self.assertEqual([event['type'] for event in events],
+                         ['response.created', 'response.completed'])
+        self.assertEqual([event['sequence_number'] for event in events], [0, 1])
+        self.assertTrue(all(event['response']['output'] == [] for event in events))
+        self.assertEqual(events[-1]['response']['status'], 'completed')
+        self.assertEqual(events[-1]['response']['usage']['output_tokens'], 0)
+        self.assertNotIn(b'output_text', data)
+        self.assertNotEqual(data, response_stream())
+
     def test_held_private_file_is_readonly_cursor_independent_and_closes(self):
         with inputs() as (_,_,_,body,_,_):
             os.lseek(body.fd,0,os.SEEK_END);body.check();body.rewind()

@@ -38,3 +38,16 @@ The owning leaf records actual commands, negative controls, digest, native
 counts, focused compatibility/lint results and remaining limits. Original IDs
 are printed alongside the report in its retained evidence. The report digest
 covers conformance results, not provider-request counts or a host-goal receipt.
+
+
+R1045 / PEER-COLLAB.4.3.3.5.4.2.1 applies the same kit to GuestTaskAdapter with
+four actual original task operations. Refusal0 POSTs, missing-agent-message loss1,
+accepted cancellation declaration1 and complete answer1 pass all seven SDK1
+invariants. Exact38-byte answer/result and all actual joins are retained; the kit
+keeps full roots with no host terminal or settlement. Its report qualifies only
+conformance and selected synthetic mechanics, leaving the other four boxes
+Untested. The missing-message case is fixed bounded out-of-band fixture data,
+not an empty message or a synthetic SDK wrapper. Actual SourceReady acknowledges;
+missing task answer returns no invented terminal. EOF gives no finer guest cause.
+The map and report are retained under target/task_sdk_conformance_2026-10-29;
+remaining task native fault cuts stay5.4.2.2 before Worker/CLI and broader gates.

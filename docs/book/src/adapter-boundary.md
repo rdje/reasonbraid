@@ -1531,8 +1531,8 @@ The static ACTION-BOUNDARY review now includes this sixth production Adapter,
 its exact task parser/profile/capabilities/invocation and absence from ordinary
 node dispatch. Its mutation checks cover widened binding, Ready-based ack and
 unexpected dispatch references. These are source checks, not runtime confinement
-or operator qualification. Shared seven-invariant task conformance and remaining
-native fault cuts stay owned by5.4.2 after implementation. Original joined task
+or operator qualification. Task shared conformance is now qualified in the
+selected scope below; remaining native faults stay5.4.2.2. Original joined task
 completion and atomic terminal task association are described next.
 
 ### Joined task host completion
@@ -1583,9 +1583,51 @@ Selected actual native checks cover successful original Node/VM/source/answer/
 TLS and owning joins, exact original task/request digest at the independent TLS
 sink, terminal8 delivery and once-only original settlement. Observer loss and
 queued stop refuse with the original uncertain/prepared result and full charge.
-This is focused synthetic evidence. Shared task conformance and remaining
-metadata/native fault cuts stay5.4.2; fixture cleanup5.4.1 is now repaired;
+This is focused synthetic evidence. Shared task conformance is described next;
+remaining metadata/native faults stay5.4.2.2 and fixture cleanup5.4.1 is repaired;
 Worker/CLI selection and broader gates remain separately owned.
+
+### Task SDK conformance on original operations
+
+R1045 runs the same public SDK1 seven-invariant kit against the actual
+`GuestTaskAdapter`, using `certify_with_bound_operations`. Each scenario's map
+contains its actual admission-bound operation. The map is retained beside the
+report because the report digest does not include operation IDs. Neither the
+mapping nor the report creates original ownership or a spending permit.
+
+| Actual task scenario | Observed synthetic POSTs | SDK result |
+| --- | --- | --- |
+| Unsupported profile before invocation | 0 | Deterministic refusal; original prepared attachment remains |
+| Fixed response with no agent message | 1 | Actual known-source acknowledgement, then no answer or invented terminal |
+| Cancellation declaration during accepted work | 1 | None/Ignored, with original supervisor stop/join retained |
+| Complete bounded answer | 1 | Exact38-byte retained answer and terminal Completed after actual join |
+
+The missing-answer fixture sends a complete bounded Responses stream with
+`response.created` and `response.completed`, and an empty output list. This
+contains no agent message; an actual empty message text remains a different,
+valid answer. It is fixed trusted fixture data, selected out of band. The loss
+case retains original source/error/root uncertainty rather than promoting a
+successful source HTTP exchange to task completion. EOF alone attests no more
+specific guest-internal cause.
+
+All seven invariants pass across these four actual scenarios. The report keeps
+SDK version1 and has digest
+`sha256:348a24095ae20d94a0e7bd52f08683f38777ab330166348389fa0547d147ed5c`.
+Conformance and selected synthetic mechanics are qualified by this run; live
+dispatch, full credential containment, manifest entry and dependency ledger
+remain explicitly Untested. Cancellation checks the declared response during
+bounded accepted work, not an infinite hang or native preemption guarantee.
+
+Actual execution/result owners remain outside the certification future. The
+test consumes every owning/source/guest/VM/TLS join before assessing the report,
+keeps each full original parent charge and produces no terminal report or
+settlement. Known stopped roots are retained as original uncertainty because
+this kit assesses SDK behavior; the separate host-completion test owns its proof.
+The existing fixture SDK and generated-operation callers remain unchanged.
+Twelve focused provider fixture controls pass, including the fixed missing-message
+response and existing default behavior. Evidence/operation map/report:
+`target/task_sdk_conformance_2026-10-29`. Remaining native task fault qualification
+is5.4.2.2, then Worker/CLI and separately owned broader gates.
 
 ### Measured task input through firmware and stdin
 
@@ -1940,7 +1982,7 @@ controls. No image is rebuilt or relabeled for this check.
 The delivery implementation and its selected native input/refusal/cancellation
 qualification are complete in this stated scope. Bounded answer data/transport
 and the original owning driver, task SDK and joined host completion are now
-implemented with focused checks. Shared task qualification, CLI integration and
+implemented with focused checks. Remaining native task faults, CLI integration and
 broader gates remain required before operator task selection.
 
 ### Task answer and trusted completion
@@ -2083,8 +2125,8 @@ Successful execution still does not prove the model's answer is true.
 
 Source/answer transport, owning driver and SDK data bridge are implemented
 under PEER-COLLAB.4.3.3.5, including verified original joined completion and
-atomic terminal association. Shared task qualification and operator CLI remain
-pending.
+atomic terminal association. Selected shared task SDK conformance passes;
+remaining native task faults and operator CLI remain pending.
 The canonical design and exact implementation order are in
 docs/decisions/2026-10-29_original-task-answer-and-host-proof.md.
 

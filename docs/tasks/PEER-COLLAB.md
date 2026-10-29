@@ -27904,7 +27904,7 @@ silently promoted.
                 target/task_answer_transport_2026-10-29/generic-1 and generic-2.
 
             - ID: `PEER-COLLAB.4.3.3.5.4.2`
-              Status: `pending`
+              Status: `active`
               Goal: shared SDK conformance and selected original task native
                 success/uncertain/cancel/metadata controls after all agreed
                 implementation and repaired fixture failure path.
@@ -27913,6 +27913,33 @@ silently promoted.
                 and broader fault cuts deferred from R1040 focused checks;
                 separate semantic/host proof, scoped evidence/book;
                 broader full/API/remote/central/restart/release gates stay owned.
+
+              Children: .1 shared seven-invariant task SDK kit on actual original
+                operations; .2 deferred original task native uncertainty/fault cuts.
+
+              - ID: `PEER-COLLAB.4.3.3.5.4.2.1`
+                Status: `done` — `REASONBRAID-REPAIR-1045`.
+                Ownership: R1045 after cleanda0b763f/brief0. Read actual task
+                  SDK/driver/host completion and shared kit/mapping, existing
+                  original fixture conformance/TLS sources/book. Qualify task
+                  refusal, acknowledged loss, declared cancellation and completion
+                  with actual retained original operations/root/joins. Add bounded
+                  fixed synthetic missing-answer fixture if needed; no live spend,
+                  fabricated operation, ordinary SDK fallback or data host proof.
+                  Evidence target/task_sdk_conformance_2026-10-29.
+                Goal: same SDK1 seven-invariant kit for actual task adapter, with
+                  independent actual root/source/answer/cleanup and scoped report.
+                Acceptance: exact operation mapping, no copied ownership,
+                  unsupported/unknown usage/cancellation honesty, all actual joins
+                  consumed and other qualification boxes explicitly untested.
+
+              - ID: `PEER-COLLAB.4.3.3.5.4.2.2`
+                Status: `pending`
+                Goal: selected actual original task launch/Dispatch cancel,
+                  source/metadata uncertainty and fault cuts deferred from R1040.
+                Acceptance: retain first actual errors/roots/joins/full charge,
+                  no guessed native retry or SDK/phase/hash authority; strongest
+                  already-supported task success rerun only where inputs changed.
 
         - ID: `PEER-COLLAB.4.3.3.6`
           Status: `pending`
@@ -28852,7 +28879,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.3.5.4.2` | `pending` | Shared original-task SDK conformance and deferred native task faults after implementation and verified fixture failure cleanup; split coherent verification leaves before activation |
+| 1 | `PEER-COLLAB.4.3.3.5.4.2.2` | `pending` | Deferred original task native launch/Dispatch/metadata/uncertainty cuts after shared SDK7 conformance; preserve actual first errors/roots/joins/full charge |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -39396,3 +39423,57 @@ silently promoted.
   then Worker/CLI and separately owned broad gates. Derive/build book, normal
   hooks/commit, brief0/clean before next activation. No live spend/submodule/
   other-repo write/push. Cleanup next due2026-10-30T16:57:46Z; full PNT continues.
+
+
+## Change record — PEER-COLLAB.4.3.3.5.4.2.1
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-1045 | Qualify task SDK1 with shared kit and actual original operations
+- Behavior: Actual GuestTaskAdapter runs the public seven-invariant kit over
+  four actual original task request/operation/root scenarios: refusal, acknowledged
+  loss, declared cancellation and completion. Actual supervisor/owning/source/
+  guest/VM/TLS joins and results remain outside certification observation.
+  Fixed out-of-band missing-task-answer TLS mode returns complete Responses
+  source stream without an agent message; no SDK wrapper or fabricated terminal.
+  Full original roots retained as actual uncertainty, no terminal/settlement.
+- Limits: Qualified shared SDK1 conformance and selected synthetic mechanics
+  only. Other four report boxes Untested: live dispatch, full credential
+  containment, manifest entry and dependency ledger. No infinite hang/native
+  preemption, semantic truth, actual billing, operator/CLI or broader fault/full
+  qualification. EOF supplies no more specific guest-internal cause. Existing
+  default/fixture SDK and generated-operation callers unchanged.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Read actual task SDK/driver/host completion,
+  shared certification branches/original-operation mapping and original fixture
+  native kit/TLS source before changes. A task profile needs the same kit on its
+  own original operations; replacing an original binding invalidates custody.
+  Fixed missing-agent-message response separates known source from task answer,
+  while empty actual message text stays valid. Inputs/source map first refuses
+  exact four owned runtime/corpus paths exit=1; no auto-blessing or new permit.
+- [x] **ADDRESSED** — Actual `cargo test -p reasonbraid-node --test worker_delivery
+  guest_native::task_conformance::bound_native_original_task_passes_shared_sdk_conformance
+  -- --exact --ignored --nocapture` native-1 exit=0, test result: ok.
+  1 passed; 0 failed, no warnings. Seven invariants across four actual scenarios
+  pass, report version1/digest verifies. Observed POSTs0/1/1/1, no forbidden
+  credential body/header/route/TLS mismatch, all actual joins consumed. Complete
+  retains38-byte answer/errors0/known1; loss acknowledges known source then no
+  answer/terminal with original errors. Cancellation matches None/Ignored only.
+  All parents fully held, no host terminal/event; original operation map and
+  report retained beside native log. Report digest
+  sha256:348a24095ae20d94a0e7bd52f08683f38777ab330166348389fa0547d147ed5c.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B
+  scripts/check_script_controls.py --run test_harness_provider_fixture.py`
+  fixture-1 exit=0, Ran12 tests, OK. New bounded two-event/no-agent fixture
+  control plus existing default provider/private-file/dispatch/cleanup controls.
+  Native kit includes actual unchanged positive task response in completion and
+  cancellation scenarios. No runtime/SDK/image/admission/ordinary dispatch code
+  change or broad suite. Scoped additive fixture/default/action preservation
+  review326→327/source audit exit=0 with eight unchanged action qualification
+  owners. Evidence target/task_sdk_conformance_2026-10-29 includes exact mapping,
+  certification.json, fixture/native receipts and premises-before/after review.
+- [x] **LOCKSTEP** — Book selected task SDK conformance table/digest/limits and
+  actual fixed missing-message response, canonical contracts/decision index/
+  current qualification and task/MEMORY/index/frontier align. Close shared kit
+  child only; remaining native task faults5.4.2.2 precede Worker/CLI/E2E and
+  separately owned broad gates. Derive/build book, normal hooks/commit, brief0/
+  clean before next activation. No live spend/submodule/other-repo write/push.
+  Cleanup next due2026-10-30T16:57:46Z; full PNT continues.

@@ -21,7 +21,7 @@ from harness_provider_profile import QualifiedProviderProfile
 from harness_provider_stdin import CredentialStdin
 from harness_guest_assets import PROFILE_ID
 from probe_harness_provider_tls import material, connection_boundary, completed
-from probe_harness_startup import response_stream
+from probe_harness_startup import MODEL, response_stream
 
 RESPONSE_CASES = ('positive','raw-key','escaped-value','escaped-key','status','redirect','type','duplicate','partial','oversize')
 
@@ -44,6 +44,25 @@ def response_case(case, value):
             'application/json' if case=='type' else 'text/event-stream',body)
 
 
+def missing_task_answer_response():
+    """Fixed successful Responses turn with no agent message, not empty text.
+
+    Used only by the explicit synthetic task-loss fixture. Source HTTP/SSE can
+    complete while original bounded task-answer projection must still refuse.
+    """
+    response = {'id':'resp_missing_task_answer','object':'response','created_at':1,
+                'model':MODEL,'status':'completed','output':[],
+                'usage':{'input_tokens':1,'output_tokens':0,'total_tokens':1,
+                         'input_tokens_details':{'cached_tokens':0},
+                         'output_tokens_details':{'reasoning_tokens':0}}}
+    events = [
+        {'type':'response.created','response':{**response,'status':'in_progress'}},
+        {'type':'response.completed','response':response},
+    ]
+    return ''.join(f'event: {event["type"]}\ndata: {json.dumps({**event,"sequence_number":i})}\n\n'
+                   for i,event in enumerate(events)).encode()
+
+
 def redirect_location(case, port):
     if port is None:
         return 'https://forbidden.example.invalid/forbidden-follow' if case == 'redirect' else None
@@ -53,8 +72,13 @@ def redirect_location(case, port):
 
 
 @contextmanager
-def server(work, request, value, case='positive', *, tls_version='1.3', tls_directory=None, arrival=None, release=None, action_mode=None, redirect_port=None):
+def server(work, request, value, case='positive', *, tls_version='1.3', tls_directory=None, arrival=None, release=None, action_mode=None, redirect_port=None, missing_task_answer=False):
+    if (type(missing_task_answer) is not bool or missing_task_answer and
+            (case != 'positive' or action_mode is not None or arrival is not None)):
+        raise store.Refused('fixed unheld missing-task-answer fixture required')
     status, content_type, response = response_case(case, value)
+    if missing_task_answer:
+        response = missing_task_answer_response()
     location = redirect_location(case, redirect_port)
     if action_mode is not None and (type(action_mode) is not str
             or action_mode not in ('filesystem', 'network', 'configuration', 'unsupported-mcp')

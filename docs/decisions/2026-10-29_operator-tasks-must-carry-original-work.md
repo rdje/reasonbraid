@@ -24,7 +24,9 @@ R1042 binds actual terminal writes to the captured original command while
 preserving frozen late cleanup. R1043 consumes actual joined original task
 result into its frozen host finisher after private source/answer/lifecycle/error
 verification; focused actual success/unknown/prepared refusal checks pass.
-Shared task conformance and CLI opt-in remain pending; no runnable operator task profile or live-provider qualification.
+R1045 shared task SDK1 conformance passes seven invariants/four actual original
+operations with all joins/full roots retained. Remaining native faults and CLI
+opt-in stay pending; no runnable operator task profile or live-provider qualification.
 
 ## Existing contract
 

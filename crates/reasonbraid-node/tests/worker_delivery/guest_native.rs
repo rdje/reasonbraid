@@ -65,6 +65,8 @@ mod serial_wait;
 mod task;
 #[path = "guest_native/task_completion.rs"]
 mod task_completion;
+#[path = "guest_native/task_conformance.rs"]
+mod task_conformance;
 #[path = "guest_native/task_driver.rs"]
 mod task_driver;
 #[path = "guest_native/task_image.rs"]

@@ -24,7 +24,7 @@ from probe_harness_provider_tls import material
 
 
 def run(relative, mode):
-    if mode not in ('positive', 'held', 'held-armed', 'actions', 'network-actions', 'redirect-canary', 'configuration-actions', 'unsupported-mcp'):
+    if mode not in ('positive', 'held', 'held-armed', 'actions', 'network-actions', 'redirect-canary', 'configuration-actions', 'unsupported-mcp', 'missing-task-answer'):
         raise store.Refused('fixed TLS fixture mode required')
     relative_path(relative)
     with store.Directory.root() as root, root.walk(relative, private=True) as fixture:
@@ -52,8 +52,8 @@ def run(relative, mode):
                 value = credential['value']
                 if type(value) is not str or not value.startswith('synthetic-node-'):
                     raise store.Refused('synthetic fixture credential required')
-                arrival = threading.Event() if mode not in ('positive', 'actions', 'network-actions', 'redirect-canary', 'configuration-actions', 'unsupported-mcp') else None
-                release = threading.Event() if mode not in ('positive', 'actions', 'network-actions', 'redirect-canary', 'configuration-actions', 'unsupported-mcp') else None
+                arrival = threading.Event() if mode not in ('positive', 'actions', 'network-actions', 'redirect-canary', 'configuration-actions', 'unsupported-mcp', 'missing-task-answer') else None
+                release = threading.Event() if mode not in ('positive', 'actions', 'network-actions', 'redirect-canary', 'configuration-actions', 'unsupported-mcp', 'missing-task-answer') else None
                 redirect_port = None
                 if mode == 'redirect-canary':
                     from probe_harness_action_fixture import read_canary_port
@@ -62,7 +62,8 @@ def run(relative, mode):
                                'configuration-actions': 'configuration', 'unsupported-mcp': 'unsupported-mcp'}.get(mode)
                 with server(work, request, value, 'redirect' if mode == 'redirect-canary' else 'positive',
                             tls_directory=tls, redirect_port=redirect_port,
-                            arrival=arrival, release=release, action_mode=action_mode) as (port, state):
+                            arrival=arrival, release=release, action_mode=action_mode,
+                            missing_task_answer=mode == 'missing-task-answer') as (port, state):
                     print(json.dumps({'phase': 'ready', 'port': port}), flush=True)
                     try:
                         # VM startup precedes source Ready. The original caller

@@ -9,7 +9,8 @@ answers:
 Owner: PEER-COLLAB.4.3.3.5.1; REASONBRAID-REPAIR-1033.
 Status: original source/answer transport and owning task driver implemented with
 focused checks; task SDK bridge and joined host completion implemented. Task
-conformance/CLI and broader verification pending. No operator enablement.
+shared conformance passes in its selected scope; remaining native faults/CLI and
+broader verification pending. No operator enablement.
 Delivery evidence/limits remain in
 docs/decisions/2026-10-29_operator-tasks-must-carry-original-work.md and its owning leaves.
 
@@ -23,7 +24,7 @@ docs/decisions/2026-10-29_operator-tasks-must-carry-original-work.md and its own
 | GuestExecutionResult | Bounded original stdout/stderr/lifecycle and task_answer data projection; console untrusted | Owning task driver retains actual data and consumed joins |
 | GuestBrokerExecution.publish_observation | Task answer records then lifecycle3, once after original cleanup/source retirement | Original task driver consumes under retained root/cut |
 | GuestExecutionObservation / HostGuestWorker | Strict lifecycle data plus separate complete received_task_answer data on actual task worker | Owning driver/SDK and independent host proof |
-| GuestFixtureAdapter / GuestTaskAdapter | Separate exact original bindings; fixture diagnostic versus buffered joined task answer | Task shared conformance and independent trusted finishing |
+| GuestFixtureAdapter / GuestTaskAdapter | Separate exact original bindings; fixture diagnostic versus buffered joined task answer; both pass shared SDK1 kit in recorded scope | Remaining task faults/operator qualification |
 | ActiveHostTurn.prepare_finish / FinishingHostTurn | Trusted actual root, frozen outcome/time/id, atomic captured task association and durable-before-local settlement; joined task path selects its bounded answer | Remaining task fault/operation qualification |
 | crates/reasonbraid-node/tests/worker_delivery/guest_native/outer.rs host_goal | Independent test-owned TLS POST predicate | Not a production HostFixtureProof type or automatic task proof |
 | ACTION-BOUNDARY | Textual reviewed Adapter implementers/request/capability/invoke premises | Explicit review for the new task adapter; SDK1/shared conformance unchanged |
@@ -204,7 +205,7 @@ answer data only after its actual join and successful original stopped/source/
 answer/lifecycle checks. The stream emits one exact answer chunk then SDK
 Completed without usage; neither establishes host proof or settlement. Static
 boundary review includes the sixth Adapter, task parser/profile/capabilities/
-invoke and ordinary-dispatch refusal. Shared task conformance remains5.4.2.
+invoke and ordinary-dispatch refusal. Shared task conformance is qualified by R1045/5.4.2.1 in its selected scope.
 
 Trusted task completion requires original task/source association, known durable
 source results, complete bounded answer, successful actual VM/capture/input
@@ -241,7 +242,8 @@ opaque retained answer into the original frozen finisher. Unverified returns the
 whole original result; finisher refusal retains actual root plus task/answer.
 Verification itself writes/releases nothing. The answer remains untrusted and
 existing native monitored/resource/live qualification limits do not expand.
-Shared task conformance and broader fault scope remain5.4.2 before Worker/CLI.
+R1045/5.4.2.1 qualifies the shared task SDK kit in its selected synthetic scope;
+remaining native faults5.4.2.2 precede Worker/CLI.
 
 ## Delivery order and qualification
 

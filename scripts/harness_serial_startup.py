@@ -122,7 +122,8 @@ class SerialStartup(_PrivateOwner):
     have ended. Python-local types and metadata authenticate no original Node.
     """
     __slots__ = ('_pending', '_control', '_slots', '_claimed', '_lock', '_stopped',
-                 '_finished', '_errors', '_started', '_preparation_attempted', '_parent_attempted')
+                 '_finished', '_errors', '_started', '_preparation_attempted', '_parent_attempted',
+                 '_task_input_attempted', '_task_input')
 
     def __init__(self):
         raise TypeError('fixed serial startup factory required')
@@ -143,7 +144,8 @@ class SerialStartup(_PrivateOwner):
                             ('_claimed', []), ('_lock', threading.RLock()),
                             ('_stopped', False), ('_finished', False),
                             ('_errors', []), ('_started', started),
-                            ('_preparation_attempted', False), ('_parent_attempted', False)):
+                            ('_preparation_attempted', False), ('_parent_attempted', False),
+                            ('_task_input_attempted', False), ('_task_input', None)):
             object.__setattr__(owner, name, value)
         channel = saved = None
         received_eof = False
@@ -282,7 +284,40 @@ class SerialStartup(_PrivateOwner):
                 raise store.Refused('serial preparation already attempted')
             object.__setattr__(self, '_preparation_attempted', True)
             self.check()
+            if self._task_input_attempted:
+                raise store.Refused('task startup requires its fixed task preparation')
             return self._control
+
+    def _claim_task_input(self):
+        """Exclusive startup read before any parent/preparation or slot borrow."""
+        with self._lock:
+            if self._task_input_attempted:
+                raise store.Refused('original task input already attempted')
+            object.__setattr__(self, '_task_input_attempted', True)
+            self.check()
+            if self._preparation_attempted or self._parent_attempted or any(self._claimed):
+                raise store.Refused('task input before parent/preparation/Calls required')
+            return self._control
+
+    def _complete_task_input(self, data):
+        with self._lock:
+            self.check()
+            if (not self._task_input_attempted or self._task_input is not None
+                    or self._preparation_attempted or self._parent_attempted
+                    or type(data) is not bytes or not 1 <= len(data) <= 32768):
+                raise store.Refused('original complete task startup input required')
+            object.__setattr__(self, '_task_input', data)
+
+    def _claim_task_preparation(self):
+        """Borrow only this startup's completed data to the fixed task factory."""
+        with self._lock:
+            if self._preparation_attempted:
+                raise store.Refused('serial preparation already attempted')
+            object.__setattr__(self, '_preparation_attempted', True)
+            self.check()
+            if not self._task_input_attempted or self._task_input is None:
+                raise store.Refused('completed original task startup required')
+            return self._control, self._task_input
 
     def _claim_parent(self):
         """Claim the original parent before its reader/thread can exist."""
@@ -291,7 +326,8 @@ class SerialStartup(_PrivateOwner):
                 raise store.Refused('original serial parent already attempted')
             object.__setattr__(self, '_parent_attempted', True)
             self.check()
-            if self._preparation_attempted or any(self._claimed):
+            if (self._preparation_attempted or any(self._claimed)
+                    or self._task_input_attempted and self._task_input is None):
                 raise store.Refused('original parent before preparation/Calls required')
             return self._control
 
@@ -299,7 +335,8 @@ class SerialStartup(_PrivateOwner):
         """Once-only resource claim; original parent still enforces order/work."""
         with self._lock:
             if (self._stopped or self._errors or type(sequence) is not int
-                    or not 1 <= sequence <= len(self._slots)):
+                    or not 1 <= sequence <= len(self._slots)
+                    or self._task_input_attempted and self._task_input is None):
                 raise store.Refused('unused original serial slot required')
             index = sequence-1
             if self._claimed[index]:

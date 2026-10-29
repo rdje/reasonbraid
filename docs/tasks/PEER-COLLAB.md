@@ -27313,13 +27313,40 @@ silently promoted.
                   renewal/extra marker/hold, generic behavior preserved.
 
               - ID: `PEER-COLLAB.4.3.3.4.2.2.2`
-                Status: `pending`
+                Status: `active`
                 Goal: fixed task worker startup consumes bounded ordered input
                   records from original retained controller under original cut,
                   validates and stages exact TaskInput before readiness.
                 Acceptance: truncated/out-of-order/duplicate/oversized/unsupported
                   records refuse before VM/provider; original root/cut/source
                   custody retained. Task program/selection remains required4.3.
+                Children: .1 bounded once-claimed startup receiver/data custody;
+                  .2 actual fixed task send/preparation wiring after task program/
+                  session selection4.3 supports protected task input. Do not mark
+                  handoff complete from a data parser or unused frame generator.
+
+                - ID: `PEER-COLLAB.4.3.3.4.2.2.2.1`
+                  Status: `done` — REPAIR-1023
+                  Goal: once-claimed bounded ordered startup task receiver before
+                    parent/preparation, preserving exact original task bytes and
+                    control/slot custody on all refusals; no legacy fallback.
+                  Ownership: R1023 after clean12c6880e/brief0. Own private task
+                    startup claim/result association, strict protocol4 bounded
+                    assembly/receive module and real original bootstrap/pipe/
+                    writer-thread controls, source-premise review and book/docs.
+                    Outputs target/task_startup_input_2026-10-29 before creation.
+                  Acceptance: data32768/chunk1500/record4096/at most22, actual scope/
+                    order/sequence/offset/total and original cut checks; malformed/
+                    partial/duplicate/expired/canceled input refuses and cannot
+                    retry. No file/VM/provider/authority from assembly. Existing
+                    generic startup unchanged; legacy preparation refuses task input.
+
+                - ID: `PEER-COLLAB.4.3.3.4.2.2.2.2`
+                  Status: `pending`
+                  Goal: actual fixed task controller sends its original records
+                    once and worker stages protected TaskInput before readiness.
+                  Dependency: task program/session selection4.3; retain actual
+                    original task/root/source/cut through send/read/refusal/joins.
 
           - ID: `PEER-COLLAB.4.3.3.4.3`
             Status: `pending`
@@ -28299,7 +28326,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.3.4.2.2.2` | `pending` | Wire fixed task startup input receiver and actual once-only handoff under original custody/cut; R1022 original control/data foundation done, legacy fallback refused |
+| 1 | `PEER-COLLAB.4.3.3.4.3` | `pending` | Protected task program/session/input selection next; required before actual original send/staging4.2.2.2.2. R1023 receiver passes, no completed task handoff implied |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -37644,3 +37671,59 @@ silently promoted.
   task/MEMORY/index next fixed startup handoff4.2.2.2. Derive/build book, normal
   commit/brief0/clean before next. No submodule/provider spend/other-repo write or
   push. Cleanup next due2026-10-30T16:57:46Z. Full PNT continues.
+
+
+## Change record — PEER-COLLAB.4.3.3.4.2.2.2.1
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-1023 | Receive task startup data under one original claim
+- Behavior: Strict bounded protocol4 receiver assembles exact original task bytes
+  through actual SerialStartup pipe control. Claim precedes reads/parent/preparation/
+  slots and survives failure without retry. Exact scope/sequence/offset/total,
+  lower-hex/chunk1500/record4096/total32768/count22 and completed task JSON checks;
+  original cut bounds receive, cancellation surrounds each read. Completed bytes
+  associate with original startup; one private task preparation borrows control/
+  data. Legacy preparation refuses task input; incomplete input cannot prepare,
+  start parent or claim slots. Native read/cleanup errors propagate unwrapped.
+- Limits: Data receipt/local custody only, no Node-origin authentication, task
+  file/Ready/VM/provider/SDK/completion authority or actual Rust-to-worker handoff.
+  A blocked read may await original startup cut; no hard instant cancellation.
+  Fixed outer caller retains startup through actual joined consumer cleanup.
+  Actual send/staging4.2.2.2.2 depends on protected program/session4.3; parent4.2
+  stays active. Controlled read fault is not real lost OS-read qualification.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — Clean12c6880e/brief0 before activation. Read actual
+  SerialStartup claim/import lifecycle, fixed control4096, serial worker offer/
+  reader ownership and R1022 frame fields. A parser/new frame snapshot alone is
+  not private startup receipt or task runtime; split receiver from actual send/
+  staging after selected task session/program exists.
+- [x] **ROOT CAUSE** — Reading task data after a parent reader/preparation begins
+  would race the sole control reader. Partial input cannot be restarted or
+  converted to a legacy fixture preparation. A copied assembled byte string is
+  data, not Node admission or a new startup owner.
+- [x] **FIX** — Once-claimed quiescent task read and original startup association,
+  bounded strict data-only receive, explicit complete-task preparation claim and
+  legacy/partial-input refusal. Ordinary startup flags default false; control/
+  slot custody and original cut remain held. No new thread/file/child from receive.
+- [x] **ADDRESSED** — python3 -B scripts/project_env.py python3 -B
+  scripts/check_script_controls.py --run test_harness_guest_task_wire.py rc0,
+  two tests/final checks-3: grammar mutations and11 actual isolated bootstrap/
+  pipe/writer scenarios. Opaque304/exact32768 preserve original bytes, partial
+  EOF/oversized/changed-total/expired/pre-canceled/between-read-cancel/late-parent
+  refuse with claim retained. Injected read failure preserves actual error
+  identity, no subsequent read. Legacy preparation refuses completed task input.
+  Each original4 imported descriptors held unchanged until writer joined and
+  startup finish consumes them; no FD census after writer startup. Checks-1
+  nine scenarios passed before two targeted cancellation/cause controls added.
+- [x] **NO REGRESSION** — test_harness_serial_startup.py rc0/checks-2, one bank/
+  16 native startup/import/flags/signal/close controls; test_harness_serial_broker_worker.py
+  rc0/checks-2, three tests including actual valid/extra/pending-reader cleanup
+  controls. Actual source guard initially refuses exactly1 reviewed input,
+  harness_serial_startup.py; explicit map audit294 rc0, qualification owners
+  unchanged. Receiver remains unselected by production roots. Evidence
+  target/task_startup_input_2026-10-29/.
+- [x] **LOCKSTEP** — Book/canonical plan/INDEX and task/MEMORY/frontier describe
+  exact receiver scope, original claims/cuts/causes and no handoff/runtime claim.
+  Next protected task program/session selection4.3, then actual original fixed
+  send/staging4.2.2.2.2; keep4.2 active. Derive/build book, normal commit/brief0/
+  clean before next. No provider spend/submodule/other-repo write/push. Cleanup
+  next due2026-10-30T16:57:46Z. Full PNT continues.

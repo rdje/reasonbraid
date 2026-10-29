@@ -1517,6 +1517,39 @@ refuses task-bearing control and returns its original custody and sources; an
 ordinary fixture worker cannot silently run its startup prompt for task work.
 Fixed startup receive/send ordering and task program selection remain required.
 
+### Once-claimed task startup input
+
+`receive_task_input(startup, scope_id, deadline=..., cancel=...)` consumes bounded
+protocol4 startup records through the actual imported pipe-control owner. It
+claims input before any read, parent reader, preparation or slot borrow. The
+claim is consumed even if input is malformed, incomplete, expired or canceled.
+It cannot retry a read on that startup owner.
+
+The receiver requires exact fields, original scope, sequence, byte offset,
+consistent total extent and lower-hex chunks. Records stay within4096 bytes;
+chunks contain at most1500 raw bytes and at most22 records assemble32768 bytes.
+It validates the completed task JSON without changing bytes or creating a file.
+Only the completed immutable bytes become associated with that startup owner.
+Ordinary preparation refuses task-bearing startup; a separate private task
+preparation claim borrows its original control/data association once.
+
+For example, a partial body at EOF leaves input incomplete: parent/preparation
+and slot use remain refused, but the original descriptors stay held for cleanup.
+Cancellation checks surround each bounded read; an already blocked read can
+await the original startup cut. Native read/cleanup failures propagate with their
+actual causes and owners. The fixed caller must finish all borrows before
+`startup.finish()`; no timed join, descriptor census or detached cleanup appears
+in this receiver.
+
+Focused controls cover eleven isolated actual bootstrap/pipe/writer scenarios,
+including opaque/full-size input, partial EOF, changed total, oversized frame,
+expiry/cancellation, cancellation between reads, original read-error identity,
+late input and legacy preparation refusal. Original startup/worker controls pass.
+These are data-receipt and local-custody controls without a Node, task file, VM
+or provider. The task program/session must support protected input before actual
+fixed controller send and worker staging can be wired; no task readiness or
+execution qualification follows from this receiver.
+
 ### Actual CLI startup inside the outer boundary
 
 An offline experiment now wraps the installed Codex CLI itself with the public

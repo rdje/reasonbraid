@@ -807,7 +807,7 @@
       "sha256": "f759942cbd292aaf288d4540104c085bbaae462027e2da687293c469f111b306"
     },
     "scripts/harness_serial_startup.py": {
-      "sha256": "a9ad5fe2f56800cbf9f6f7c4d9451c933277f2d1fd7ac75c2ba0d1ee92261f60"
+      "sha256": "b489477b8ea6a7d32af4789fd214a37a5f372680f8f03912fccedfa841e77d9c"
     },
     "scripts/harness_source_fixture_offer.py": {
       "sha256": "e7bc59284183368fd8fd930dbd89bc0158b00a52802b4b381346a118a3b69402"

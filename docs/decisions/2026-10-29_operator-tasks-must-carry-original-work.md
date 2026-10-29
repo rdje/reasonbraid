@@ -162,6 +162,24 @@ Legacy guest-worker preparation refuses task-bearing control before preparation
 can silently select its constant fixture prompt. Actual fixed task startup input
 handoff remains PEER-COLLAB.4.3.3.4.2.2.2, followed by program/selection4.3.
 
+## Once-claimed task startup receiver
+
+R1023 adds bounded ordered record assembly over actual SerialStartup pipe
+control, claimed before parent/preparation or slot use. Completed bytes remain
+associated with the original startup; a partial/failed read never retries.
+Legacy preparation rejects task input, while a separate private task preparation
+claim lends its completed original control/data. Every existing control bound
+remains unchanged. Native read failures propagate; the fixed outer owner keeps
+startup through actual joined cleanup. Cancellation is checked around bounded
+reads and may await an already blocked read's original cut.
+
+Eleven isolated native bootstrap/pipe/writer controls pass, plus existing generic
+startup/worker controls. No original Node authority, file staging, task readiness
+or VM/provider result comes from data assembly. Actual handoff4.2.2.2.2 follows
+protected task program/session selection4.3; do not close parent4.2 from this
+receiver. The fixed task controller must transmit its original records once under
+fresh original work/admission and its retained cut before selected worker staging.
+
 ## Operator delivery order
 
 1. PEER-COLLAB.4.3.3.2: bounded task data and exact original command binding.

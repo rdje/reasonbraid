@@ -26938,11 +26938,22 @@ silently promoted.
                 test; do not infer network confinement from zero connections.
 
             - ID: `PEER-COLLAB.4.3.2.3.3.2`
-              Status: `pending`
+              Status: `done`
               Goal: actual protected provider redirect refusal with a controlled
                 forbidden destination and positive destination-liveness check.
               Acceptance: owned sources/VM/TLS consumed, redirect is not followed,
                 no second destination connection or terminal success invention.
+              Ownership: R1008 after clean03f02b0b/brief0. Read roadmap16.6–7,
+                current action/diagnostic book, original protected curl arguments
+                and status/redirect rejection, TLS fixture, SDK pending-before-
+                ack and original source errors/cleanup. Fixed fixture sends302
+                with a trusted loopback HTTPS destination at the original host
+                listener's fresh port. Require actual protected POST and complete
+                response write, before/after positive listener accepts and zero
+                unexpected connections after all joins. Server write is not a
+                claim of parsed client302 metadata; preserve exact limits and
+                full unknown root, no premature SDK acknowledgment or terminal.
+                No arbitrary redirect URL or SDK selector; no real spend.
 
             - ID: `PEER-COLLAB.4.3.2.3.3.3`
               Status: `pending`
@@ -27915,7 +27926,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.3.3.2` | `pending` | Actual protected-provider redirect refusal against a controlled live destination. R1007 deliberately refused source preserves original stage/SQL cause after joins with SDK observation pending/full root unknown; historical first refusal cause remains unknown. Config/MCP and premise/operator gates remain |
+| 1 | `PEER-COLLAB.4.3.2.3.3.3` | `pending` | Fixed configuration/MCP attempts and precise unsupported scope. R1008 actual protected POST/server302 write and live forbidden destination controls pass with unexpected0, original source/root unknown and SDK observation pending. Premise/operator/broader gates remain |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -36434,3 +36445,61 @@ silently promoted.
   Derive/build book, normal hooks/commit/brief0/clean before next. No submodule
   implementation or other-repo writes, real-provider spend or push. Cleanup
   due2026-10-29T16:53:22Z.
+
+
+## Change record — PEER-COLLAB.4.3.2.3.3.2
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-1008 | Check actual protected redirect against a live forbidden destination
+- Behavior: Fixed synthetic TLS mode sends302 with a controlled loopback HTTPS
+  Location derived from typed original-host port data. Record status and completed
+  server writes; no arbitrary redirect URL or SDK selector. Rust owns the actual
+  forbidden listener, connects/accepts before+after joined execution and refuses
+  any unexpected queued connection. One protected POST/302 write leads to original
+  source dispatch→outcome_unknown, known0/SDK observation pending, full original
+  root unknown/no host terminal or refund. Shared typed canary reader preserves
+  network case; server defaults retain their existing redirect destination.
+- Limits: Server write proves neither parsed client302 metadata nor a specific
+  underlying client-refusal cause. Actual original cause is CompletionFailed/
+  UnexpectedEof. Observed no destination connection and conservative unknown are
+  the scoped result; no claim of completed/known-safe source, general redirect/
+  DNS/IPv6/network/confinement/live/billing/full/API/remote/operator qualification.
+  Historical R1006 lost refusal remains unexplained. Config/MCP/premise and broader
+  gates remain. No new runtime image/production policy/authority/submodule pin.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — Clean03f02b0b/brief0 before activation. Existing
+  protected curl arguments omit follow/retry, and parser rejects non200/redirect
+  metadata, but prior stub data/static flags are not this actual Node/VM/host-source
+  path with an independently live destination. Read exact transport/receipt/TLS/
+  SDK contracts and current book before adding fixed mode and native ownership.
+- [x] **ROOT CAUSE** — Coverage gap: a dead target or no actual protected POST
+  cannot establish no-follow behavior. Hold a real host listener and prove its
+  liveness before/after; require actual provider POST, complete302 write and
+  original source facts after all joins. Do not turn server data into a parsed
+  client receipt or a guest/source success outcome.
+- [x] **FIX** — Typed fixed port/version data reused from original host listener,
+  bounded loopback HTTPS Location with boolean/out-of-range/wrong-case guards.
+  Add actual native control retaining invocation separately from supervisor join.
+  Emit original errors after cleanup, consume SQL fact observer, assert destination
+  absence and original conservative accounting. No dynamic destination capability
+  or follow option is added to protected transport.
+- [x] **ADDRESSED** — cargo test -p reasonbraid-node --test worker_delivery
+  guest_native::redirect::bound_native_protected_redirect_keeps_live_destination_uncontacted
+  -- --exact --ignored --nocapture rc0/native1,4.83s after compile39.08s. Actual
+  TLS1.3 POST1/auth/path/host/type valid/key absent from body; server302/write1,
+  before/after positive destination accepts and unexpected0. Original errors
+  Source index0/CompletionFailed plus Io UnexpectedEof retained after joins;
+  source facts exactly dispatch/outcome_unknown, known0, SDK future pending/no
+  premature outcome, same full root unknown/history2, no terminal/events/refund.
+  Unchanged qualified serial-actions artifact eb7d219b4b264e39b5b7ad2879257481.
+- [x] **NO REGRESSION** — check1 adverse8/action7/provider11 controls all rc0;
+  fixed redirect port rejects bool/zero/out-of-range/string/wrong case before
+  TLS/server construction, preserves default Location. compat1 actual network
+  case rc0/5.01s with existing positive controls and receiver0 after typed-port
+  extraction; cargo fmt --check rc0. No broad suite/CI claimed. All original
+  execution/source/VM/TLS/SQL owners consumed before result assertions. Evidence:
+  target/protected_redirect_canary_2026-10-29/.
+- [x] **LOCKSTEP** — Book exact invocation/observations and explicit server/client
+  distinction, B3/LIVE_STATUS/MEMORY/index/frontier updated. Derive/build book and
+  diff check; normal hooks/commit/brief0/clean before config/MCP2.3.3.3 then
+  premise2.3.4/operator4.3.3. No submodule implementation, other-repo write or
+  provider spend; no push. Cleanup due2026-10-29T16:53:22Z.

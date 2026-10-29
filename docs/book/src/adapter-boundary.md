@@ -1057,6 +1057,36 @@ No startup-time guarantee, retry safety, broader confinement or live-provider
 qualification follows. Redirect/configuration/MCP and premise closure remain
 separate before operator opt-in.
 
+### Protected redirect and live forbidden destination
+
+R1008 runs the original SDK/Node/guest/host-source path against an owned TLS
+provider that sends HTTP 302. Its Location is a fixed loopback HTTPS path at a
+fresh host-owned listener, supplied as typed port data outside the SDK request.
+The host listener accepts positive controls before and after joined work; any
+unexpected connection fails the test. The fixture accepts no arbitrary URL.
+
+```bash
+REASONBRAID_NATIVE_GUEST_ARTIFACTS=target/harness-gateway-probes/guest-composite/<qualified-serial-actions-id> \
+  python3 -B scripts/project_env.py cargo test -p reasonbraid-node \
+  --test worker_delivery \
+  guest_native::redirect::bound_native_protected_redirect_keeps_live_destination_uncontacted \
+  -- --exact --ignored --nocapture
+```
+
+The selected pass observes one protected TLS1.3 POST, one completed server302
+write and zero forbidden-destination connections. All original execution,
+source, VM, TLS and SQL observer owners are consumed before assertions. Source
+facts are `dispatch` then `outcome_unknown`; its retained error is
+`CompletionFailed` / `UnexpectedEof`. There is no known source or premature SDK
+acknowledgment/completion. The original full root remains unknown, with no host
+terminal event or refund.
+
+A completed server write is not a parsed client302 receipt or proof of the
+specific internal refusal cause. The test qualifies its observed no-connection
+and conservative outcome conjunction under this fixed profile. Arbitrary
+redirects, DNS/IPv6, general confinement, live providers and operator opt-in are
+not qualified here. Configuration/MCP cases and premise closure remain next.
+
 ### Actual CLI startup inside the outer boundary
 
 An offline experiment now wraps the installed Codex CLI itself with the public

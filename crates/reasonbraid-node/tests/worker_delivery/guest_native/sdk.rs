@@ -221,7 +221,7 @@ pub(super) async fn fixture_run_with_mode(
         std::fs::write(path, serde_json::to_vec(&value).unwrap()).unwrap();
     }
     let canary = std::net::TcpListener::bind(("127.0.0.1", 0)).unwrap();
-    if mode == "network-actions" {
+    if matches!(mode, "network-actions" | "redirect-canary") {
         private_file(
             &fixture.join("attempts/worker/action-canary.json"),
             &json!({"version":1,"port":canary.local_addr().unwrap().port()}),

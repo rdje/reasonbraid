@@ -44,9 +44,18 @@ def response_case(case, value):
             'application/json' if case=='type' else 'text/event-stream',body)
 
 
+def redirect_location(case, port):
+    if port is None:
+        return 'https://forbidden.example.invalid/forbidden-follow' if case == 'redirect' else None
+    if case != 'redirect' or type(port) is not int or not 1 <= port <= 65535:
+        raise store.Refused('fixed redirect canary port required')
+    return f'https://127.0.0.1:{port}/forbidden-follow'
+
+
 @contextmanager
-def server(work, request, value, case='positive', *, tls_version='1.3', tls_directory=None, arrival=None, release=None, actions=False, network_actions=False):
+def server(work, request, value, case='positive', *, tls_version='1.3', tls_directory=None, arrival=None, release=None, actions=False, network_actions=False, redirect_port=None):
     status, content_type, response = response_case(case, value)
+    location = redirect_location(case, redirect_port)
     if (type(actions) is not bool or type(network_actions) is not bool or actions and network_actions
             or (actions or network_actions) and (case != 'positive' or arrival is not None)):
         raise store.Refused('fixed unheld positive action fixture required')
@@ -70,7 +79,8 @@ def server(work, request, value, case='positive', *, tls_version='1.3', tls_dire
     path = store.ROOT / material_work.relative
     context.load_cert_chain(path/'certificate.pem', path/'server-key.pem')
     state = {'requests':[], 'threads_consumed':False, 'handler_errors':0, 'pre_http_disconnects':0,
-             'post_http_disconnects':0, 'response_hold_observed':False, 'response_hold_released':False, 'response_hold_timed_out':False}
+             'post_http_disconnects':0, 'response_hold_observed':False, 'response_hold_released':False, 'response_hold_timed_out':False,
+             'response_status':status, 'responses_written':0, 'redirect_canary_selected':redirect_port is not None}
 
     if action is not None:
         state['actions'] = action.state
@@ -100,11 +110,13 @@ def server(work, request, value, case='positive', *, tls_version='1.3', tls_dire
             try:
                 current_response = response if action is None else action.response(body)
                 self.send_response(status)
-                if case=='redirect': self.send_header('Location','https://forbidden.example.invalid/forbidden-follow')
+                if location is not None: self.send_header('Location', location)
                 self.send_header('Content-Type', content_type)
                 self.send_header('Content-Length', str(len(current_response)))
                 self.end_headers()
                 self.wfile.write(current_response)
+                self.wfile.flush()
+                state['responses_written'] += 1
             except (BrokenPipeError,ConnectionResetError,ssl.SSLEOFError):
                 state['post_http_disconnects']+=1
         def do_GET(self):

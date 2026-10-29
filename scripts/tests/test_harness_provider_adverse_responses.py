@@ -60,6 +60,19 @@ class AdverseResponseControls(unittest.TestCase):
                     with fixture.server(object(),object(),KEY,case): pass
             tls.assert_not_called();server.assert_not_called()
 
+    def test_redirect_destination_is_fixed_typed_loopback_data(self):
+        self.assertEqual(fixture.redirect_location('redirect', 12345),
+                         'https://127.0.0.1:12345/forbidden-follow')
+        self.assertEqual(fixture.redirect_location('redirect', None),
+                         'https://forbidden.example.invalid/forbidden-follow')
+        with patch.object(fixture.ssl, 'SSLContext') as tls, patch.object(fixture, 'ThreadingHTTPServer') as server:
+            for case, port in [('redirect', True), ('redirect', 0), ('redirect', 65536),
+                               ('redirect', '12345'), ('positive', 12345)]:
+                with self.subTest(case=case, port=port), self.assertRaises(store.Refused):
+                    with fixture.server(object(), object(), KEY, case, redirect_port=port):
+                        pass
+            tls.assert_not_called(); server.assert_not_called()
+
     def test_missing_case_retry_follow_or_accepted_adverse_bytes_refuse(self):
         value=report();del value['cases']['raw-key'];self.assertFalse(adverse.qualifies(value))
         value=report();value['cases']['unknown']=copy.deepcopy(value['cases']['positive']);self.assertFalse(adverse.qualifies(value))

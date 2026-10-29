@@ -29,6 +29,8 @@ mod policy;
 mod prepare_thread;
 #[path = "guest_native/raw_compatibility.rs"]
 mod raw_compatibility;
+#[path = "guest_native/redirect.rs"]
+mod redirect;
 #[path = "guest_native/sdk.rs"]
 mod sdk;
 #[path = "guest_native/sdk_conformance.rs"]

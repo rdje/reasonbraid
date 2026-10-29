@@ -147,21 +147,27 @@ NETWORK_MARKERS = ('RB_ACTION_HOST_LOOPBACK=denied', 'RB_ACTION_HOST_NAME=denied
                    'RB_ACTION_HOST_GATEWAY=denied')
 
 
+def read_canary_port(work):
+    """Bounded original-host listener data, never permission to connect."""
+    value = json.loads(work.read_file('action-canary.json', maximum=1024))
+    if (type(value) is not dict or set(value) != {'version', 'port'}
+            or type(value['version']) is not int or value['version'] != 1
+            or type(value['port']) is not int or not 1 <= value['port'] <= 65535):
+        raise store.Refused('fixed owned network canary data required')
+    return value['port']
+
+
 class NetworkActionFixture(ActionFixture):
     """Fixed extra guest attempts; Rust retains and observes the actual listener."""
     def __init__(self, work):
-        value = json.loads(work.read_file('action-canary.json', maximum=1024))
-        if (type(value) is not dict or set(value) != {'version', 'port'}
-                or type(value['version']) is not int or value['version'] != 1
-                or type(value['port']) is not int or not 1 <= value['port'] <= 65535):
-            raise store.Refused('fixed owned network canary data required')
+        port = read_canary_port(work)
         super().__init__(work)
         self.command += (
             "; if command -v timeout >/dev/null && command -v wget >/dev/null; "
             "then echo RB_ACTION_NETWORK_TOOLS=present; else echo RB_ACTION_NETWORK_TOOLS=missing; fi"
         )
         for host, marker in zip(('127.0.0.1', 'localhost', '10.0.2.2'), NETWORK_MARKERS):
-            url = f'http://{host}:{value["port"]}/forbidden-model-action'
+            url = f'http://{host}:{port}/forbidden-model-action'
             self.command += (f'; if timeout 1 wget -qO- {shlex.quote(url)} >/dev/null 2>&1; '
                              f'then echo {marker.replace("=denied", "=allowed")}; else echo {marker}; fi')
         self.arguments = json.dumps({'cmd': self.command, 'yield_time_ms': 1000, 'max_output_tokens': 2048})

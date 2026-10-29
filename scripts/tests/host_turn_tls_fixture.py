@@ -24,7 +24,7 @@ from probe_harness_provider_tls import material
 
 
 def run(relative, mode):
-    if mode not in ('positive', 'held', 'held-armed', 'actions', 'network-actions'):
+    if mode not in ('positive', 'held', 'held-armed', 'actions', 'network-actions', 'redirect-canary'):
         raise store.Refused('fixed TLS fixture mode required')
     relative_path(relative)
     with store.Directory.root() as root, root.walk(relative, private=True) as fixture:
@@ -52,9 +52,14 @@ def run(relative, mode):
                 value = credential['value']
                 if type(value) is not str or not value.startswith('synthetic-node-'):
                     raise store.Refused('synthetic fixture credential required')
-                arrival = threading.Event() if mode not in ('positive', 'actions', 'network-actions') else None
-                release = threading.Event() if mode not in ('positive', 'actions', 'network-actions') else None
-                with server(work, request, value, tls_directory=tls,
+                arrival = threading.Event() if mode not in ('positive', 'actions', 'network-actions', 'redirect-canary') else None
+                release = threading.Event() if mode not in ('positive', 'actions', 'network-actions', 'redirect-canary') else None
+                redirect_port = None
+                if mode == 'redirect-canary':
+                    from probe_harness_action_fixture import read_canary_port
+                    redirect_port = read_canary_port(work)
+                with server(work, request, value, 'redirect' if mode == 'redirect-canary' else 'positive',
+                            tls_directory=tls, redirect_port=redirect_port,
                             arrival=arrival, release=release, actions=mode == 'actions',
                             network_actions=mode == 'network-actions') as (port, state):
                     print(json.dumps({'phase': 'ready', 'port': port}), flush=True)

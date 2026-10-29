@@ -169,7 +169,7 @@ async fn run_actions(network: bool) {
     assert!(stub.events().is_empty());
 }
 
-fn canary_pulse(listener: &std::net::TcpListener) {
+pub(super) fn canary_pulse(listener: &std::net::TcpListener) {
     let peer = std::net::TcpStream::connect_timeout(
         &listener.local_addr().unwrap(),
         Duration::from_secs(1),

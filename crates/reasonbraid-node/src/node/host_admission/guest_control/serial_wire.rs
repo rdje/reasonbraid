@@ -19,7 +19,6 @@ fn identifier(value: &str) -> bool {
             .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'-'))
 }
 
-#[cfg(test)]
 fn lifecycle_frame(scope: &str, sequence: Option<u64>, kind: &str) -> io::Result<Vec<u8>> {
     if !identifier(scope) || sequence.is_some_and(|n| !(1..=i64::MAX as u64).contains(&n)) {
         return Err(refused());
@@ -47,8 +46,7 @@ fn execution_frame(scope: &str) -> io::Result<Vec<u8>> {
     lifecycle_frame(scope, None, "execute_guest")
 }
 
-#[cfg(test)]
-fn source_consumed_frame(scope: &str, sequence: u64) -> io::Result<Vec<u8>> {
+pub(super) fn source_consumed_frame(scope: &str, sequence: u64) -> io::Result<Vec<u8>> {
     lifecycle_frame(scope, Some(sequence), "source_consumed")
 }
 

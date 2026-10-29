@@ -21280,13 +21280,24 @@ silently promoted.
                                           frozen resource/data membership,
                                           strict3 wire and original Node refusal.
                                   - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.4`
-                                    Status: `pending`
+                                    Status: `done`
                                     Goal: only original source controller with
                                       consumed Child/cleanup, prior=None and
                                       canonical known Completed may publish its
                                       exact source_consumed3 once. No snapshot
                                       constructor, unknown/pending next work,
                                       replay or reservation retry.
+                                    Activation: R0959 after clean66abfa78;
+                                      actual controller/reserve/finish/fact,
+                                      stopped owner/resolution, source binding,
+                                      stable contexts/typed transport/wire and
+                                      parent retirement/book contract read.
+                                      Derive a private borrowed proof only from
+                                      this actual controller's stopped known
+                                      owner; retain custody/first causes through
+                                      native publication. No data advance API.
+                                      Focus actual wrong-order/refusal and wire;
+                                      positive serial qualification stays6.
                                   - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.5`
                                     Status: `pending`
                                     Goal: Python serial execution/turn loop holds
@@ -26473,7 +26484,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.4` | `pending` | Original source controller actual Child/cleanup/known Completed with no prior error may publish source_consumed3 once; no snapshot or generic advance |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.5` | `pending` | Python serial execution/turn loop/private final observation, retaining actual old exchanges and exact retirement under original reader/Event/cut |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -32021,3 +32032,67 @@ silently promoted.
   normal per-leaf commit, clear untracked brief/clean before next. No operator/
   default/capability/SDK wire change, push/submodule/other-repo write. Native6/full
   gates after features; cleanup due2026-10-29T16:53:22Z.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.4
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-0959 | Gate source-consumed publication on actual stopped controller custody
+- Behavior: Actual source controller retains its claimed context and may derive
+  a private borrowed proof only from its stopped known Completed source with
+  successful direct cleanup/exit, received completion and prior=None. Exact
+  source/turn/offer/interpreter/work checks surround bounded consumed3 send.
+  Original slot advances once only after full guarded publication. Actual
+  stopped/fact/prior/publication-error custody remains held, with no resend.
+- Limits: Implementation with focused wrong-order/custody and wire checks,
+  not positive original serial-source publication or induced unknown/prior-error/
+  lost-wait/send-failure/recovery native proof. Actual execution remains refused
+  pending Python5.5/Node5.6; post-feature native6/full gates own qualification.
+  Direct source cleanup is no hard process-tree/outer goal proof. Lifecycle data
+  renews no budget/time or fresh admission; no public generic advance/reset API.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — Read original controller/reserve/finish/fact,
+  stopped source resolution and actual binding, stable contexts/transport/wire,
+  serial parent retirement and book contract. R0958 only wires fixed contexts;
+  nothing could generate consumed3 from actual stopped source/known fact or
+  permit next ordinal. Own5.4 before code; preserve original custody/causes and
+  keep successful native qualification after coherent feature integration.
+- [x] **ROOT CAUSE** — Phase/fact/exit snapshots cannot establish original source
+  ownership, direct cleanup or absence of earlier error. Proof must borrow the
+  actual controller and its stopped source, compare exact retained bindings and
+  canonical saved fact, and hold them through native publication. Moving an
+  endpoint or serial data receipt alone never permits Node advancement.
+- [x] **FIX** — Retain actual claimed context when input reserve succeeds. Private
+  KnownSource constructor accepts only actual FactRecorded owner/prior=None,
+  started/successful direct exit/received completion/saved Completed and original
+  source binding; recheck held work/interpreter/turn/context/offer. Original
+  serial transition accepts only that proof, claims once under current-index
+  lock, refuses notices/foreign/replay and sends bounded3 under same live cut.
+  Recheck after send before increment; retain all old contexts/owners/flags.
+  Concrete controller tracks Publishing/Published/Failed, closes control on
+  failure/unwind and never resends; into_custody transfers publication error,
+  actual stopped owner and earlier source error together without replacement.
+- [x] **ADDRESSED** — python3 -B scripts/project_env.py cargo test -p
+  reasonbraid-node --test worker_delivery
+  guest_source_call_controller_retains_original_reservation_failure_without_retry
+  -- --nocapture --test-threads=1 rc=0/check-1, one selected test/two actual Node
+  cases0.38s after69s compile, no warnings. Changed production paths type check;
+  wrong-order source-consumed calls preserve NotStarted/ReservationFailed and
+  original source error/custody with no publication error or new hold. Existing
+  unpolled/repeated lifecycle/actual error identity and exact Child waits pass.
+- [x] **NO REGRESSION** — cargo test -p reasonbraid-node --lib
+  serial_lifecycle_wire_ -- --nocapture --test-threads=1 rc=0/check-2, two tests
+  0.09s after44.07s compile. Actual Rust/Python consumed3/execution/notice data
+  and strict proposal decoder, bounded labels/extent and legacy2 mutual refusal
+  pass. These codec peers create no original grant/owner. Full commands/actual
+  receipts/output under target/original_source_consumed_2026-10-29/. cargo fmt
+  --all and final cargo fmt --all -- --check rc=0; git diff --check rc=0.
+  No synthetic stopped-controller constructor or copied fact used as capability;
+  positive/unknown/native fault branches remain6, not implied passed here.
+- [x] **LOCKSTEP** — Close actual controller generation5.4 implementation only;
+  next Python serial execution/turn loop/private final observation5.5, retaining
+  old exchanges and exact retirement under original reader/Event/cut. Coherent
+  Node execution5.6 and post-feature native6/full gates remain. Plan/source card/
+  book include API/custody/error/retry limits; MEMORY/index/frontier align.
+  Derive/build book, normal per-leaf commit and clear untracked brief/clean before
+  next. No operator/default/capability/SDK wire change, push/submodule/other-repo
+  write. Formatter follow-up6.1 owned; cleanup due2026-10-29T16:53:22Z.

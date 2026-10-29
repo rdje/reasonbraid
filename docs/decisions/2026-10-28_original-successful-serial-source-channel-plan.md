@@ -173,6 +173,18 @@ refused, and no generic advancement/reset API exists; only the later actual
 known-source controller5.4 may permit a next context. Resource/data controls
 are not original Node/Child/adoption or successful source permission.
 
+R0959 adds actual controller-derived source-consumed generation. Its private
+borrowed proof requires this controller's actual stopped source, successful
+direct-child exit, received completion, saved canonical Completed and no earlier
+IO error. Exact retained source/context/offer/interpreter/work identity is
+rechecked before and after publication. Only that proof can enter the original
+serial slot transition, once under its current-index lock and original cut.
+Old owners/contexts stay held; only the index advances after full guarded send.
+The controller retains publication uncertainty/error and stopped custody; wrong
+order never publishes, failed/unknown/prior-error work cannot advance or retry.
+This implements generation, not active execution or positive native two-source
+qualification; Python/Node composition5.5/5.6 and post-feature native6 remain.
+
 ## Constraint recovered from actual owners
 
 `GuestSourceBridge` and its reply pipe move publisher/producer ends once. The

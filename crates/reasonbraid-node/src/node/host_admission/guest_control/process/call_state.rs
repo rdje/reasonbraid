@@ -11,6 +11,7 @@ pub(super) struct GuestCallState {
     pub(super) producer_attempted: AtomicBool,
     pub(super) notice_attempted: AtomicBool,
     pub(super) notice: OnceLock<GuestCallNoticeKind>,
+    source_consumed_attempted: AtomicBool,
 }
 
 impl GuestCallState {
@@ -26,6 +27,7 @@ impl GuestCallState {
             producer_attempted: AtomicBool::new(false),
             notice_attempted: AtomicBool::new(false),
             notice: OnceLock::new(),
+            source_consumed_attempted: AtomicBool::new(false),
         }
     }
 }
@@ -80,6 +82,42 @@ impl SerialCallStates {
 }
 
 impl HostGuestWorker {
+    /// The only advancement entry requires the borrowed actual controller proof.
+    /// Holding the index lock serializes publication with current-slot selection.
+    pub(super) fn publish_consumed_source(
+        &self,
+        proof: &super::attempt::KnownSource<'_, '_>,
+    ) -> io::Result<()> {
+        if !std::ptr::eq(self, proof.worker())
+            || !matches!(&self.mode, GuestLaunch::SerialBroker { .. })
+        {
+            return Err(refused());
+        }
+        proof.check()?;
+        let state = proof.state();
+        let calls = self.serial_calls.as_ref().ok_or_else(refused)?;
+        let mut next = calls.next.lock().map_err(|_| refused())?;
+        if !calls
+            .slots
+            .get(*next)
+            .is_some_and(|current| std::ptr::eq(current, state))
+            || state.source_consumed_attempted.swap(true, Ordering::SeqCst)
+            || state.notice_attempted.load(Ordering::SeqCst)
+        {
+            return Err(refused());
+        }
+        self.check_call_sources()?;
+        let frame = super::super::serial_wire::source_consumed_frame(
+            &self.turn().scope().scope_id,
+            state.sequence,
+        )?;
+        super::publish::publish_frame(self.channel()?, &frame, self.check_call_time()?)?;
+        proof.check()?;
+        self.check_call_sources()?;
+        *next += 1; // Never reset old contexts, flags, offers, owners or time.
+        Ok(())
+    }
+
     pub(super) fn current_call_state(&self) -> io::Result<&GuestCallState> {
         if matches!(&self.mode, GuestLaunch::SerialBroker { .. }) {
             self.serial_calls.as_ref().ok_or_else(refused)?.current()

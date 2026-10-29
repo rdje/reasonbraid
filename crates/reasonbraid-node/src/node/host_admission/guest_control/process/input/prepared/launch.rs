@@ -39,6 +39,18 @@ pub(in crate::node::host_admission) struct SourceFixtureBinding<'turn> {
     deadline: Instant,
 }
 impl SourceFixtureBinding<'_> {
+    pub(in crate::node::host_admission) fn check_original(
+        &self,
+        worker: &HostGuestWorker,
+        offer: &GuestCallOffer,
+        control: &HostCallControl<'_>,
+    ) -> io::Result<()> {
+        if !std::ptr::eq(self.worker, worker) || !std::ptr::eq(self.offer, offer) {
+            return Err(refused());
+        }
+        self.check_custody(control)
+    }
+
     pub(in crate::node::host_admission) fn deadline(&self) -> Instant {
         self.deadline
     }

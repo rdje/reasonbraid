@@ -5975,8 +5975,8 @@ original offer, independent of the current slot. Equal copied labels refuse.
 The diagnostic call/notice getters return the latest retained data; they grant
 no current work permission and never replace an old input's stored references.
 Moving an endpoint or receiving labels cannot advance the slot. There is no
-general advance/reset API: actual source-controller cleanup/known completion
-and source-consumed publication remain5.4. Execution remains refused until the
+general advance/reset API: R0959 gates advancement on actual source-controller
+cleanup/known completion and guarded source-consumed publication. Execution remains refused until the
 later Python/Node integration; operator selection and native qualification stay
 separate. Component resource/wire checks do not qualify two original sources.
 
@@ -6185,6 +6185,47 @@ source cancellation/late arms record Unused/OutcomeUnknown. Canceled storage and
 trusted outer proof remain open; these helper controls establish neither. Details:
 `docs/decisions/2026-10-27_retained-original-stopped-call-fact.md`.
 
+### Publish consumed source from the actual stopped controller
+
+The original source controller now has an explicit serial consumption step
+(R0959), after its actual stopped call has recorded a known completion:
+
+```rust,ignore
+source.record_fact().await;
+let phase = source.publish_source_consumed();
+// Inspect the retained owner and errors; phase alone grants no work.
+```
+
+The private proof borrows that actual controller and its stopped source owner.
+It requires successful direct-child cleanup/exit, an original received completion,
+the saved canonical Completed fact and no earlier I/O error. It compares the
+actual source/turn/context/offer and rechecks held work/interpreter sources.
+Copied facts, scope labels, exit flags or a `FactRecorded` phase cannot create
+this proof. Recording or cleanup still in flight cannot publish it.
+
+The original serial worker requires this proof and the exact current context,
+claims one send, holds the sequencing lock and applies the original live cut.
+Only full publication plus final source/cut checks advances to the next unused
+ordinal. It retains every old context/offer and the actual source owner; it
+resets no claim, resource, cancellation or deadline. The broker's separate
+reader still needs the exact delivered exchange before retiring its side.
+The lifecycle message grants no budget, fresh admission, outer result or refund.
+
+`PublishingSourceConsumed` means an attempt remains uncertain; never resend.
+Success reports `SourceConsumed`. A failure reports `SourceConsumptionFailed`,
+retains the first publication error through `source_consumption_error()` and
+cancels original control. The stopped custody still holds its canonical fact
+and any earlier source I/O error. `into_custody()` transfers the publication
+error, actual stopped owner and prior error together in
+`GuestSourceCallCustody::SourceConsumptionFailed`; it does not rebuild an owner.
+Wrong-order calls preserve their existing phase without work. No generic
+advance/reset function or caller-supplied completion constructor is exposed.
+
+Execution remains refused pending Python/Node composition5.5/5.6. Focused
+wrong-order/custody and wire checks do not establish successful original serial
+publication, unknown/lost-wait native fault coverage or two admitted calls;
+post-feature native6 owns that qualification.
+
 ### Source-bound producer preparation data
 
 The fixed producer has a separate bounded `prepare_source_fixture` data
@@ -6207,7 +6248,7 @@ or allowance. Actual original Node binding, the received source capsule and
 protected input comparison must agree on that exact ordinal, followed by fresh
 Node Dispatch. The existing one-call Node path still emits1. Actual serial
 slot/reservation wiring is implemented with focused checks; known-source
-advancement and execution remain5.4–5.6.
+advancement now has an actual-controller gate; execution remains5.5/5.6.
 The codec's integer bound does not enlarge the serial route's capacity ceiling8.
 
 The full JSON payload is1–4096 bytes, with strict duplicate/unknown-field,

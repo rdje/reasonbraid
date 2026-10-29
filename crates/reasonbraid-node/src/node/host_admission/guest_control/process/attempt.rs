@@ -5,6 +5,7 @@ use crate::node::host_admission::control::{
     StoppedHostFixture,
 };
 mod completion;
+mod consumed;
 mod fact;
 mod grant;
 use crate::{HostBudgetError, HostCallFact};
@@ -35,6 +36,9 @@ pub enum GuestSourceCallPhase {
     RecordingFact,
     FactRecorded,
     FactRecordFailed,
+    PublishingSourceConsumed,
+    SourceConsumed,
+    SourceConsumptionFailed,
 }
 
 /// Exact original owners retained by this controller and transferable for
@@ -88,6 +92,11 @@ pub enum GuestSourceCallCustody<'turn> {
         owner: Box<StoppedHostFixture<'turn>>,
         prior: Option<io::Error>,
     },
+    SourceConsumptionFailed {
+        error: io::Error,
+        owner: Box<StoppedHostFixture<'turn>>,
+        prior: Option<io::Error>,
+    },
 }
 
 /// Retain the original worker and reservation state outside an awaited future.
@@ -96,6 +105,36 @@ pub enum GuestSourceCallCustody<'turn> {
 pub struct GuestSourceCall<'turn> {
     worker: &'turn HostGuestWorker,
     custody: GuestSourceCallCustody<'turn>,
+    state: Option<&'turn GuestCallState>,
+    consumption: SourceConsumption,
+}
+
+enum SourceConsumption {
+    NotAttempted,
+    Publishing,
+    Published,
+    Failed(io::Error),
+}
+
+/// Borrowed only from an actual controller's stopped, resolved owner. No
+/// constructor from fact/phase/labels exists outside this module's workflow.
+pub(super) struct KnownSource<'a, 'turn> {
+    controller: &'a GuestSourceCall<'turn>,
+    stopped: &'a StoppedHostFixture<'turn>,
+    state: &'turn GuestCallState,
+}
+impl<'turn> KnownSource<'_, 'turn> {
+    pub(super) fn worker(&self) -> &'turn HostGuestWorker {
+        self.controller.worker
+    }
+    pub(super) fn state(&self) -> &'turn GuestCallState {
+        self.state
+    }
+    pub(super) fn check(&self) -> io::Result<()> {
+        self.worker().require_call_state(self.state)?;
+        let offer = self.state.offer.get().ok_or_else(refused)?;
+        self.stopped.check_guest_source(self.worker(), offer)
+    }
 }
 impl std::fmt::Debug for GuestSourceCall<'_> {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -104,6 +143,12 @@ impl std::fmt::Debug for GuestSourceCall<'_> {
 }
 impl<'turn> GuestSourceCall<'turn> {
     pub fn phase(&self) -> GuestSourceCallPhase {
+        match &self.consumption {
+            SourceConsumption::Publishing => return GuestSourceCallPhase::PublishingSourceConsumed,
+            SourceConsumption::Published => return GuestSourceCallPhase::SourceConsumed,
+            SourceConsumption::Failed(_) => return GuestSourceCallPhase::SourceConsumptionFailed,
+            SourceConsumption::NotAttempted => (),
+        }
         match &self.custody {
             GuestSourceCallCustody::NotStarted(_) => GuestSourceCallPhase::NotStarted,
             GuestSourceCallCustody::Reserving(_) => GuestSourceCallPhase::Reserving,
@@ -131,6 +176,9 @@ impl<'turn> GuestSourceCall<'turn> {
             GuestSourceCallCustody::FactRecorded { .. } => GuestSourceCallPhase::FactRecorded,
             GuestSourceCallCustody::FactRecordFailed { .. } => {
                 GuestSourceCallPhase::FactRecordFailed
+            }
+            GuestSourceCallCustody::SourceConsumptionFailed { .. } => {
+                GuestSourceCallPhase::SourceConsumptionFailed
             }
         }
     }
@@ -162,7 +210,8 @@ impl<'turn> GuestSourceCall<'turn> {
             GuestSourceCallCustody::Stopped { owner, .. }
             | GuestSourceCallCustody::RecordingFact { owner, .. }
             | GuestSourceCallCustody::FactRecorded { owner, .. }
-            | GuestSourceCallCustody::FactRecordFailed { owner, .. } => owner.readiness(),
+            | GuestSourceCallCustody::FactRecordFailed { owner, .. }
+            | GuestSourceCallCustody::SourceConsumptionFailed { owner, .. } => owner.readiness(),
             _ => None,
         }
     }
@@ -174,7 +223,8 @@ impl<'turn> GuestSourceCall<'turn> {
             GuestSourceCallCustody::Stopped { owner, .. }
             | GuestSourceCallCustody::RecordingFact { owner, .. }
             | GuestSourceCallCustody::FactRecorded { owner, .. }
-            | GuestSourceCallCustody::FactRecordFailed { owner, .. } => owner.completion(),
+            | GuestSourceCallCustody::FactRecordFailed { owner, .. }
+            | GuestSourceCallCustody::SourceConsumptionFailed { owner, .. } => owner.completion(),
             _ => None,
         }
     }
@@ -183,7 +233,10 @@ impl<'turn> GuestSourceCall<'turn> {
     /// known outcome or permission follows from a copied fact or phase.
     pub fn recorded_fact(&self) -> Option<&HostCallFact> {
         match &self.custody {
-            GuestSourceCallCustody::FactRecorded { owner, .. } => owner.resolved_fact(),
+            GuestSourceCallCustody::FactRecorded { owner, .. }
+            | GuestSourceCallCustody::SourceConsumptionFailed { owner, .. } => {
+                owner.resolved_fact()
+            }
             _ => None,
         }
     }
@@ -199,7 +252,10 @@ impl<'turn> GuestSourceCall<'turn> {
         let worker: &'turn HostGuestWorker = self.worker;
         self.custody = GuestSourceCallCustody::Reserving(worker);
         self.custody = match worker.reserve_producer_input().await {
-            Ok(input) => GuestSourceCallCustody::Input(Box::new(input)),
+            Ok(input) => {
+                self.state = input.original_state();
+                GuestSourceCallCustody::Input(Box::new(input))
+            }
             Err(error) => GuestSourceCallCustody::ReservationFailed(Box::new(error)),
         };
         self.phase()
@@ -270,7 +326,17 @@ impl<'turn> GuestSourceCall<'turn> {
     /// Transfer exact original custody, not a reconstructed capability. Pending
     /// or failed reservation observations grant no refund/retry/redelivery.
     pub fn into_custody(self) -> GuestSourceCallCustody<'turn> {
-        self.custody
+        match (self.consumption, self.custody) {
+            (
+                SourceConsumption::Failed(error),
+                GuestSourceCallCustody::FactRecorded { owner, prior },
+            ) => GuestSourceCallCustody::SourceConsumptionFailed {
+                error,
+                owner,
+                prior,
+            },
+            (_, custody) => custody,
+        }
     }
 }
 
@@ -282,6 +348,8 @@ impl HostGuestWorker {
         GuestSourceCall {
             worker: self,
             custody: GuestSourceCallCustody::NotStarted(self),
+            state: None,
+            consumption: SourceConsumption::NotAttempted,
         }
     }
 }

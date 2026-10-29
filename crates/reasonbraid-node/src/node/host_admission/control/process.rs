@@ -86,6 +86,26 @@ impl std::fmt::Debug for StoppedHostFixture<'_> {
     }
 }
 impl StoppedHostFixture<'_> {
+    /// Original source identity after this owner's successful direct cleanup.
+    /// This creates no completion or admission from copied data or an exit flag.
+    pub(in crate::node::host_admission) fn check_guest_source(
+        &self,
+        worker: &crate::HostGuestWorker,
+        offer: &crate::GuestCallOffer,
+    ) -> io::Result<()> {
+        self.owner.files.check()?;
+        self.owner
+            .program
+            .as_ref()
+            .ok_or_else(|| refused("original interpreter missing"))?
+            .check()?;
+        self.owner
+            .source
+            .as_ref()
+            .ok_or_else(|| refused("original guest source missing"))?
+            .check_original(worker, offer, &self.owner.control)
+    }
+
     pub fn hold(&self) -> &HostCallHold {
         self.owner.hold()
     }

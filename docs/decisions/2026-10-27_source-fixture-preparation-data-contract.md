@@ -19,7 +19,8 @@ capsule/protected input binding and fresh Dispatch remain mandatory.
 For example, ordinal2 prepares a fresh producer for a second original call,
 never a reset of producer1. The existing one-call Node path still selects1;
 R0958 now wires stable serial contexts/reservations under5.3.2.2 with focused
-checks. Actual known-source advancement and active execution remain5.4–5.6. The data integer bound is not the serial capacity ceiling8. The current
+checks. R0959 adds the actual-controller advancement gate with focused negative/wire
+checks; active execution remains5.5/5.6 and post-feature native qualification6. The data integer bound is not the serial capacity ceiling8. The current
 one-call runtime composition has separate earlier native evidence in the book;
 this data extension supplies no new provider/VM or two-call qualification.
 Current focused checks/limits live once in R0957's owning task record.

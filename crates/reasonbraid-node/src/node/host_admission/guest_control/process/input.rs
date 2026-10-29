@@ -60,6 +60,10 @@ impl<'turn> GuestProducerInput<'turn> {
         self.offer
     }
 
+    pub(super) fn original_state(&self) -> Option<&'turn GuestCallState> {
+        self.state
+    }
+
     fn check_binding(&self) -> io::Result<&'turn GuestCallOffer> {
         let worker = self.worker;
         if !std::ptr::eq(self.pending.turn(), worker.turn()) {

@@ -9,10 +9,12 @@ answers:
 
 Owner: PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.1; REASONBRAID-REPAIR-0940.
 
-Status: selected internal design, partly implemented and unselected. Existing qualified
-one-call routes remain unchanged. This is an original-resource extension for the
-already owned successful-serial requirement, not mixed-provider swarm activation.
-No serial capability, operator route or native qualification is claimed.
+Status: internal serial implementation and selected supported-profile native
+controls pass through R0971; remaining fault qualification and full/API/remote
+checks have separate owners. Operator/default routes remain unselected. This is
+an original-resource extension for the already owned successful-serial requirement,
+not mixed-provider swarm activation. The R0941 onward entries below record the
+successive implementation stages; their pending statements describe those stages.
 
 R0941 now provides a test-built unselected Rust pool using the original private
 bridge/reply constructors. Allocation bounds, whole publisher/producer split,
@@ -406,6 +408,17 @@ delivery can retire slot1. Slot2 uses fresh original ends after fresh Node check
 A late grant, unknown source1 fact, failed wait or refused source2 budget retains
 actual owners/full conservative charge and starts no unapproved source2. Finishing
 source2 still does not declare an outer agent goal successful.
+
+R0971 traces and repairs two premature serial root leases on cancellation:
+exchange error cleanup drained control after reader join, and response error
+cleanup closed the used root slot reply. Serial exchange now joins without
+physical control finish; failed response retains the borrowed reader. Fixed
+outer main owns final drains through actual VM cleanup. The actual held-POST
+native pending test retains control read and both used/unused slot channel pairs
+across injected pre-signal refusal/recovery interruption, preserving original
+pending Child/causes through real TERM/KILL/direct wait and image release. The
+original one-call pending control passes. This is labeled pending cleanup, not
+native lost-wait or consumed transport failure; task record R0971 owns evidence.
 
 ## Compatibility and implementation owners
 

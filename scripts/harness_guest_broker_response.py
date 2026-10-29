@@ -127,9 +127,12 @@ def receive_response(call):
                 call._cancel.set()
             except BaseException as cleanup:
                 failures.append(cleanup)
-            if type(reader) is GuestReplyReader:
+            # A serial Call borrows its root slot's reader through VM cleanup.
+            # Cancellation poisons this once-only receipt without releasing that
+            # physical owner; the fixed outer startup later drains every slot.
+            if type(reader) is GuestReplyReader and call._source_slot is None:
                 try:
-                    reader.close()  # Exact owned reader; no source/root owner released.
+                    reader.close()  # One-call input owner; no source/root owner released.
                 except BaseException as cleanup:
                     failures.append(cleanup)
             if len(failures) > 1:

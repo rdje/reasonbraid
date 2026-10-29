@@ -25,6 +25,8 @@ mod raw_compatibility;
 mod serial;
 #[path = "guest_native/serial_authority.rs"]
 mod serial_authority;
+#[path = "guest_native/serial_pending.rs"]
+mod serial_pending;
 #[path = "guest_native/serial_unknown.rs"]
 mod serial_unknown;
 
@@ -603,7 +605,7 @@ fn native_clock_arm(name: &str, mode: &str, delayed: bool, child: ClockChild) {
             quote(python.trim()),
             quote(code)
         )
-    } else if mode == "pending-fault" {
+    } else if matches!(mode, "pending-fault" | "serial-pending-fault") {
         format!(
             "exec {} -I -B -S \"$task_root\"/scripts/tests/guest_pending_fault.py {} \"$@\"\n",
             quote(python.trim()),
@@ -711,7 +713,7 @@ fn native_clock_arm(name: &str, mode: &str, delayed: bool, child: ClockChild) {
         .env("PATH", isolated_path)
         .env("REASONBRAID_SOURCE_CLOCK_CHILD", mode)
         .env("REASONBRAID_SOURCE_CLOCK_PID", relative(&root, &pid_file));
-    if mode == "pending-fault" {
+    if matches!(mode, "pending-fault" | "serial-pending-fault") {
         command.env(
             "REASONBRAID_NATIVE_PENDING_FACTS",
             relative(&root, &wrapper.join("pending-facts.json")),
@@ -938,7 +940,7 @@ fn observe_guest_vm(parent: rustix::process::Pid, until: Instant) -> Vec<u32> {
 }
 
 async fn native_exchange(clock: Option<&str>) {
-    let serial_unknown = clock == Some("serial-unknown");
+    let serial_cancel = matches!(clock, Some("serial-unknown" | "serial-pending-fault"));
     let stub = StubControlPlane::start().await;
     // The pinned SDK omits max_output_tokens; the existing validator supplies
     // its documented 2048 default. This reservation covers that default without
@@ -970,10 +972,16 @@ async fn native_exchange(clock: Option<&str>) {
     let scope = turn.scope().scope_id.clone();
     let attempt = turn.scope().attempt_id.clone();
     let outer_late = outer::mode(clock);
-    let pending_fault = clock == Some("pending-fault");
+    let pending_fault = matches!(clock, Some("pending-fault" | "serial-pending-fault"));
     let post_cancel = matches!(
         clock,
-        Some("post-cancel" | "pending-fault" | "outer-unresolved" | "serial-unknown")
+        Some(
+            "post-cancel"
+                | "pending-fault"
+                | "outer-unresolved"
+                | "serial-unknown"
+                | "serial-pending-fault"
+        )
     );
     let provider_authority = matches!(
         clock,
@@ -1044,7 +1052,7 @@ async fn native_exchange(clock: Option<&str>) {
     let prepared = turn
         .prepare_guest_control()
         .unwrap()
-        .prepare_guest_worker(if serial_unknown {
+        .prepare_guest_worker(if serial_cancel {
             config.prepare_serial_broker_sources().unwrap()
         } else {
             config.prepare_source_broker_sources().unwrap()
@@ -1089,7 +1097,7 @@ async fn native_exchange(clock: Option<&str>) {
         },
     )
     .unwrap();
-    let launched = if serial_unknown {
+    let launched = if serial_cancel {
         prepared
             .launch_serial_broker(
                 policy,
@@ -1387,7 +1395,7 @@ async fn native_exchange(clock: Option<&str>) {
             source.recorded_fact().unwrap().event,
             HostCallEvent::OutcomeUnknown { .. }
         ));
-        if serial_unknown {
+        if serial_cancel {
             let stopped = match source.custody() {
                 GuestSourceCallCustody::FactRecorded { owner, prior: None } => {
                     std::ptr::from_ref(&**owner)
@@ -1435,7 +1443,7 @@ async fn native_exchange(clock: Option<&str>) {
             stopped.exit_status().is_some(),
             "exact original guest reaped"
         );
-        if pending_fault || serial_unknown {
+        if pending_fault || serial_cancel {
             assert!(stopped.execution_observation().is_none());
         }
         let active = stopped.into_turn();
@@ -1538,6 +1546,14 @@ async fn native_exchange(clock: Option<&str>) {
             assert_eq!(facts["real_cleanup_errors"], json!([]));
             assert_eq!(facts["observer_errors"], json!([]));
             assert_eq!(facts["held_across_faults"], json!([true, true, true]));
+            assert_eq!(facts["serial"], serial_cancel);
+            if serial_cancel {
+                assert_eq!(facts["serial_states"], json!([true, true, true]));
+                assert_eq!(facts["serial_after_images"], true);
+                assert_eq!(facts["serial_held_count"], 5);
+                assert_eq!(facts["serial_control_finishes"], json!([]));
+            }
+
             let events = facts["events"].as_array().unwrap();
             let kinds: Vec<_> = events
                 .iter()

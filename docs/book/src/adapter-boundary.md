@@ -6677,6 +6677,40 @@ isolate an unknown-metrics/successful-child case, qualify transport-write failur
 or a lost wait. Actual pending-cleanup/publication/lost-wait6.3.4, remaining cap/
 cut/input6.3.5 and formatter/full/API/remote/operator gates stay separately owned.
 
+### Serial channels survive actual pending VM cleanup
+
+A failed serial Call borrows channels owned by the original startup root. Its
+error path cancels work and joins the parent reader while the fixed outer main
+retains physical control custody. A failed response similarly retains the used
+slot's reply reader. The outer main drains those channels after VM and input
+cleanup. Existing one-call error cleanup keeps its original ownership behavior.
+
+R0971's native regression found and traced two early closes: generic exchange
+cleanup drained control, then response cleanup closed the borrowed reply reader,
+both before actual VM wait. Both paths are repaired. The test uses an actual
+Node/serial broker/QEMU/source chain and one held TLS POST. Cancellation consumes
+the original source before releasing the response, records canonical Unknown
+and refuses consumed/next-source advancement. A labeled pre-signal refusal and
+cleanup recovery interruption leave the actual pending VM Child and both first
+cause objects retained. The broker joins before recovery; real TERM/KILL and one
+direct wait precede image release. Call/CA/profile/work, control read and both
+used/unused source/reply channel pairs remain held across all three cleanup
+calls and through image cleanup. No next slot, result or final observation is
+published. Original first uncertainty evidence/time and full charge remain.
+
+```bash
+REASONBRAID_NATIVE_GUEST_ARTIFACTS=target/harness-gateway-probes/guest-composite/0eeedbe5c2c843dba6dc37ad4e621eae \
+python3 -B scripts/project_env.py cargo test -p reasonbraid-node \
+  --test worker_delivery bound_native_serial_pending_cleanup_retains_channels \
+  -- --ignored --nocapture --test-threads=1
+```
+
+The directly shared original one-call pending-cleanup control and six affected
+Python banks pass. This is selected supported local monitored/synthetic evidence
+with explicit injected cleanup faults and real child consumption. Native consumed
+transport failure6.3.4.2 and lost-wait6.3.4.3 remain separately owned, followed by
+remaining cap/cut/input and formatter/full/API/remote/operator gates.
+
 ### Source-bound producer preparation data
 
 The fixed producer has a separate bounded `prepare_source_fixture` data

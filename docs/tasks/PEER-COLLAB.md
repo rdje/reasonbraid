@@ -21480,13 +21480,75 @@ silently promoted.
                                         this is canceled/Unknown, not transport
                                         publication or lost-wait qualification.
                                     - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.4`
-                                      Status: `pending`
+                                      Status: `active`
                                       Goal: actual retained source/guest cleanup
                                         uncertainty, lost-wait or publication
                                         failure cannot advance/retry/release
                                         loans; use labeled fault injection with
                                         actual owners, no guessed PID/FD actions
                                         or replacement stopped constructor.
+                                      Split after cleanb6ff8fab: actual pending
+                                        VM cleanup1, native consumed transport2,
+                                        lost-wait custody3. Keep distinct proof
+                                        scopes and actual direct-child owners.
+                                      - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.4.1`
+                                        Status: `done`
+                                        Goal: actual serial held-POST cancellation
+                                          with injected pre-signal refusal and
+                                          recovery interruption retains original
+                                          QEMU/images/Call/CA/profile/work plus
+                                          used/unused serial channels; join then
+                                          real TERM/KILL/direct wait before close,
+                                          no next slot/result/observation.
+                                        Activation: R0971 after cleanb6ff8fab;
+                                          read existing pending fault driver,
+                                          native helper, actual SerialStartup/
+                                          FixedDataControl/reply owners/parent/
+                                          execution cleanup and book. Extend
+                                          fixed test whitelist to serial main,
+                                          observe only already-held FDs, reuse
+                                          existing actual source/VM/TLS path.
+                                        Defect owned now: check-1 real serial
+                                          pending cleanup observer sees an empty
+                                          root control FD list before VM wait;
+                                          used/unused slots still belong to
+                                          startup. Trace FixedDataControl.finish
+                                          before repair. Suspect exchange error
+                                          calls generic finish_flow, draining
+                                          shared root control early. Reproduce
+                                          actual held POST plus injected VM
+                                          cleanup refusal; impact premature
+                                          root lease release, no observed extra
+                                          POST/result. diagnostic-2 rc101 traces
+                                          turn._run_serial/exchange._run error
+                                          cleanup -> finish_flow/finish_channel
+                                          -> original control.finish, with real
+                                          VM wait not consumed. Fix serial-only
+                                          exchange error to join parent reader
+                                          while fixed main retains physical
+                                          root control through VM cleanup; keep
+                                          one-call finish_flow unchanged.
+                                          Check-3 now retains control but finds
+                                          OSError in known held channel pins.
+                                          Actual receive_response error closes
+                                          used reply reader despite root serial
+                                          slot ownership. Trace original reply
+                                          close, repair same lifetime defect for
+                                          serial borrowed reply; preserve old
+                                          one-call exact-reader close semantics.
+                                          Retain red/native regression evidence.
+                                      - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.4.2`
+                                        Status: `pending`
+                                        Goal: actual native consumed publication
+                                          transport failure preserves original
+                                          known source/error/guest custody,
+                                          no retry/advance or stranded QEMU.
+                                      - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.4.3`
+                                        Status: `pending`
+                                        Goal: qualify uncertain native wait with
+                                          actual retained child and no guessed
+                                          PID, stolen wait or lost-wait retry;
+                                          recover safe public test seam first.
                                     - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5`
                                       Status: `pending`
                                       Goal: complete scoped serial cap/cut/
@@ -26721,7 +26783,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.4` | `pending` | Recover/split actual serial pending cleanup, native publication failure and lost-wait custody; remaining cap/cut/input5/formatter6.1 follow |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.4.2` | `pending` | Recover actual native consumed transport failure with original known source/guest owners; lost-wait3/cap/cut/input5/formatter6.1 later |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -32999,3 +33061,72 @@ silently promoted.
   limits; MEMORY/index/frontier align. Derive/build book, normal commit, clear
   brief/clean before next. No default/SDK/tool/submodule/other-repo change or
   push. Cleanup due2026-10-29T16:53:22Z; full/operator gates remain separate.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.4.1
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-0971 | Retain serial root channels through actual pending VM cleanup
+- Behavior: Failed serial exchanges join their original parent reader without
+  draining the shared physical control; failed serial response receipt retains
+  the root slot's borrowed reply reader. The fixed outer main remains the close
+  owner through VM cleanup. Actual held-POST/canceled source and real QEMU pending
+  cleanup now preserve control read plus both used/unused source/reply slots,
+  original images/Call/CA/profile/work and both injected causes until real cleanup.
+  No source-consumed advancement, next slot, result or final observation follows.
+- Limits: Supported local monitored/synthetic native scope, labeled pre-signal
+  refusal/recovery interruption with actual retained QEMU and real TERM/KILL/wait.
+  This is pending cleanup, not a lost/uncertain OS wait or transport-write failure.
+  Remaining transport2/lost-wait3/cap/cut/input5/formatter6.1/full/API/remote/operator
+  gates remain. No provider credentials or operator/default route enabled.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — After cleanb6ff8fab own R0971 before changes.
+  Extend existing fixed pending driver to exact serial main. check-1 rc101 saw
+  root control drained before cleanup; diagnostic-2 rc101 traced actual broker
+  exchange error through finish_flow/finish_channel/FixedDataControl.finish with
+  vm_wait_consumed=false. First repair/check-3 rc101 exposed used reply close;
+  diagnostic-4 rc101 traced actual response error/GuestReplyReader.close before
+  VM wait. Both runs consume original VM/source/TLS despite assertions failing.
+- [x] **ROOT CAUSE** — Actual instrumented stacks in diagnostic-2/4 identify two
+  one-call error cleanup assumptions in harness_guest_exchange.py and
+  harness_guest_broker_response.py. Serial Call borrows root-owned control/reply;
+  joining its reader permits no physical lease release while QEMU cleanup is
+  pending. IndexError then OSError were symptom observations of these actual
+  early closes, not justification to omit those FDs from the check. Both defects
+  logged/owned/repaired here; canonical plan's stale partly-implemented status
+  also corrected to current selected internal/native scope.
+- [x] **FIX** — Serial exchange error cancels and joins exact parent, leaving
+  physical control to fixed outer main. Response error closes reply only for
+  existing one-call ownership; serial root retains failed reader until startup
+  finish. No new close/retry/owner constructor or changed success/authority path.
+  Actual native control observes only already-held FDs, exact once-only source/
+  proposal and real source-before-response cancellation. Driver preserves actual
+  first refusal/interruption objects and original pending Child without guessing
+  PID/FD or replacing cleanup. Fixed whitelist admits only two original mains.
+- [x] **ADDRESSED** — python3 -B scripts/project_env.py cargo test -p
+  reasonbraid-node --test worker_delivery
+  bound_native_serial_pending_cleanup_retains_channels -- --ignored --nocapture
+  --test-threads=1 rc=0/check-5, selected outer4.57s/inner4.54s, compile0.51s.
+  Actual held TLS POST/canceled source/Unknown refuses consumed; all five known
+  serial channel endpoints same across three cleanup calls, claims[true,false],
+  ordinal1/no retired/consumed, same endpoints after actual wait/image close.
+  No early control/reply close or observer error. Both injected original causes
+  and original cleanup_unknown Child retained, broker joined before recovery,
+  real TERM15/KILL9/one direct wait precede image release; no result/observation.
+- [x] **NO REGRESSION** — cargo test -p reasonbraid-node --test worker_delivery
+  bound_guest_native_original_pending_cleanup -- --ignored --nocapture
+  --test-threads=1 rc=0/check-6, outer4.21s/inner4.19s, compile0.18s/no warnings.
+  Original one-call injected fault/cause/pin/join/real cleanup behavior passes.
+  Both paths retain one actual TLSv1.3 POST/digest, stable first outer evidence/
+  time and full root charge, no terminal/result event, actual guest/VM/TLS waits.
+  Six directly affected Python banks pass via check_script_controls.py --run
+  individually: guest_exchange(11), guest_exchange_reply(8), serial_retirement(1),
+  serial_turn(1), guest_broker_response(6), serial_call_routes(1). First multi-module
+  invocation rc2 was a CLI misuse and ran no bank; corrected single-module runs
+  pass. cargo fmt --all/final --check rc0/check-3. Full receipts/logs/traces in
+  target/native_serial_pending_2026-10-29/; no lost-wait claim inferred.
+- [x] **LOCKSTEP** — Close pending-cleanup4.1 only; native transport4.2 then
+  lost-wait4.3 remain explicit next owners. Book explains actual root ownership,
+  reproduced premature closes, fix and labeled scope; canonical plan/current
+  status/LIVE_STATUS/index/frontier/MEMORY align. Derive/build book, normal hooks/
+  commit, clear brief/clean before next. No SDK/default/tool/submodule/other-repo
+  change or push. Cleanup due2026-10-29T16:53:22Z; full gates remain separate.

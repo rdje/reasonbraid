@@ -154,8 +154,14 @@ class GuestCallExchange:
                          BaseExceptionGroup('guest exchange operation failures', [prior, caught]))
                 object.__setattr__(self, '_error', error)
                 failures = [error]
-                actions = [lambda:self._parent._cancel('exchange_failed'),
-                           lambda:finish_flow(self._parent, self._parent.channel, None)]
+                actions = [lambda:self._parent._cancel('exchange_failed')]
+                if self._inputs._serial_startup is not None:
+                    # This exchange borrows a root shared by every serial slot.
+                    # Join the failed reader now, but leave physical control
+                    # custody with the fixed outer main through VM cleanup.
+                    actions.append(self._parent.close)
+                else:
+                    actions.append(lambda:finish_flow(self._parent, self._parent.channel, None))
                 if self._source is not None:
                     actions.insert(0,self._source.close)
                 for action in actions:

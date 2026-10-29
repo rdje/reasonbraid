@@ -10,13 +10,17 @@ from pathlib import Path
 import runpy
 import signal
 import sys
+import traceback
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
+FIXED_MAINS = ('harness_guest_source_broker_worker.py', 'harness_serial_broker_worker.py')
 DESTINATION = sys.argv[1] if len(sys.argv) > 1 else ''
 sys.path.insert(0, str(ROOT/'scripts'))
 
 from harness_guest_broker_execution import GuestBrokerExecution
+from harness_data_control import FixedDataControl
+from harness_guest_reply_pipe import GuestReplyReader
 import harness_guest_vm as vm
 import harness_monitored_worker as monitor
 import harness_owned_child as owned
@@ -39,7 +43,7 @@ def record_error(error, message=None):
             traceback = traceback.tb_next
         facts = {'error_type': type(error).__name__, 'message': message,
                  'frames': frames, 'argv_length': len(sys.argv),
-                 'original_path_matches': bool(sys.argv) and sys.argv[-1] == str(ROOT/'scripts/harness_guest_source_broker_worker.py')}
+                 'original_path_matches': bool(sys.argv) and sys.argv[-1] in tuple(str(ROOT/'scripts'/name) for name in FIXED_MAINS)}
         with store.Directory.root() as root, root.walk(parent, private=True) as directory:
             directory.create_file('driver-error.json', json.dumps(facts).encode(), maximum=8192)
     except BaseException:
@@ -47,11 +51,14 @@ def record_error(error, message=None):
 
 
 def main():
-    script = ROOT/'scripts/harness_guest_source_broker_worker.py'
-    if (sys.argv[2:] != ['-I', '-B', '-S', str(script)]
+    invocation = sys.argv[2:]
+    if (len(invocation) != 4 or invocation[:3] != ['-I', '-B', '-S']
+            or invocation[3] not in tuple(str(ROOT/'scripts'/name) for name in FIXED_MAINS)
             or not sys.flags.isolated or not sys.flags.no_site
             or not sys.flags.ignore_environment or not sys.dont_write_bytecode):
         raise store.Refused('fixed isolated native fault invocation required')
+    script = Path(invocation[3])
+    serial = script.name == 'harness_serial_broker_worker.py'
     destination = DESTINATION
     relative_path(destination)
     parent, _, name = destination.rpartition('/')
@@ -64,14 +71,62 @@ def main():
              'events': [], 'held': [], 'joined_before_retry': False,
              'images_after_wait': False, 'outer_after_images': False,
              'observer_errors': [], 'real_cleanup_confirmed': False,
-             'real_cleanup_errors': []}
+             'real_cleanup_errors': [], 'serial_states': [], 'serial_pins': None,
+             'serial_after_images': False, 'serial_control_finishes': [], 'serial_reply_closes': []}
     native_cleanup, native_signal = owned.kill_and_reap, owned.signal_group
     native_run, native_exit = GuestBrokerExecution.run, vm.Images.__exit__
     native_report = reply_pipe.report_private_error
+    native_control_finish = FixedDataControl.finish
+    native_reply_close = GuestReplyReader.close
 
     def report(message):
         record_error(sys.exception(), message)
         return native_report(message)
+
+    def serial_pins():
+        # Borrow only exact root-owned descriptors; never enumerate live FDs.
+        startup = state['execution']._inputs._serial_startup
+        if (startup is None or startup._finished or len(startup._slots) != 2
+                or startup._claimed != [True, False]):
+            raise store.Refused('original used and unused serial slots required')
+        fds = [startup._control._fds[0]]
+        for slot in startup._slots:
+            if slot._closed or slot._reply._close_error is not None:
+                raise store.Refused('original serial channels remain held')
+            fds.extend((slot._bridge.fileno(), slot._reply._fd))
+        return [(fd, *os.fstat(fd)[:3]) for fd in fds]
+
+    def control_finish(channel):
+        execution = state['execution']
+        if serial and execution is not None and channel is execution._parent.channel:
+            try:
+                state['serial_control_finishes'].append({
+                    'vm_wait_consumed': state['child'] is not None
+                        and state['child'].returncode is not None,
+                    'frames': [[Path(frame.filename).name, frame.name, frame.lineno]
+                               for frame in traceback.extract_stack(limit=12)],
+                })
+            except BaseException as error:
+                state['observer_errors'].append({'kind': 'control_finish', 'type': type(error).__name__})
+        return native_control_finish(channel)
+
+    def reply_close(reader):
+        execution = state['execution']
+        if serial and execution is not None:
+            try:
+                slots = execution._inputs._serial_startup._slots
+                for slot in slots:
+                    if slot._reply is reader:
+                        state['serial_reply_closes'].append({
+                            'sequence': slot._sequence,
+                            'vm_wait_consumed': state['child'] is not None
+                                and state['child'].returncode is not None,
+                            'frames': [[Path(frame.filename).name, frame.name, frame.lineno]
+                                       for frame in traceback.extract_stack(limit=12)],
+                        })
+            except BaseException as error:
+                state['observer_errors'].append({'kind': 'reply_close', 'type': type(error).__name__})
+        return native_reply_close(reader)
 
     def held_pins():
         try:
@@ -86,6 +141,16 @@ def main():
                    images.disk_fd, images.disk_read_fd,
                    *(source.fd for source in images.held.values()),
                    call._staged._body.fd, call._certificate.fd]
+            if serial:
+                actual = serial_pins()
+                if state['serial_pins'] is None:
+                    state['serial_pins'] = actual
+                parent = execution._parent
+                state['serial_states'].append(
+                    actual == state['serial_pins'] and parent._next_sequence == 1
+                    and not parent._retired and parent._consumed is None
+                    and len(execution.turn.exchanges) == 1)
+                fds.extend(item[0] for item in actual)
             pins = []
             for fd in fds:
                 held = os.fstat(fd)
@@ -150,6 +215,8 @@ def main():
                     and all(source.fd == -1 for source in images.held.values()))
                 try:
                     inputs, call = execution._inputs, execution.turn.exchange.call
+                    if serial:
+                        state['serial_after_images'] = serial_pins() == state['serial_pins']
                     state['outer_after_images'] = (
                         not inputs._closed and not call._closed
                         and all(os.fstat(fd).st_ino > 0 for fd in (
@@ -198,6 +265,11 @@ def main():
                 'signal_order': [event['number'] for event in state['events']
                                  if event['kind'] == 'signal'] == [int(signal.SIGTERM), int(signal.SIGKILL)],
                 'events': state['events'],
+                'serial': serial, 'serial_states': state['serial_states'],
+                'serial_after_images': state['serial_after_images'],
+                'serial_held_count': len(state['serial_pins'] or []),
+                'serial_control_finishes': state['serial_control_finishes'],
+                'serial_reply_closes': state['serial_reply_closes'],
             }
             # Fresh test-owned directory, one bounded file, no raw errors/output/
             # command/credential/usage. This data grants no cleanup authority.
@@ -205,7 +277,9 @@ def main():
                 directory.create_file(name, json.dumps(facts).encode(), maximum=8192)
 
     sys.argv = [str(script)]
-    with patch.object(owned, 'kill_and_reap', cleanup), \
+    with patch.object(GuestReplyReader, 'close', reply_close), \
+            patch.object(FixedDataControl, 'finish', control_finish), \
+            patch.object(owned, 'kill_and_reap', cleanup), \
             patch.object(runtime, 'kill_and_reap', cleanup), \
             patch.object(owned, 'signal_group', signal_group), \
             patch.object(vm.Images, '__exit__', images_exit), \

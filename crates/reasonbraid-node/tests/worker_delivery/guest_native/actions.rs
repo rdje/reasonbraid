@@ -1,0 +1,115 @@
+//! Actual model-directed tool call plus independently retained host canaries.
+use super::*;
+use reasonbraid_adapter::{Adapter, AttemptEvent, InvokeOutcome};
+use reasonbraid_node::{prepare_guest_fixture_sdk, GuestFixtureSerialCustody};
+
+#[tokio::test]
+#[ignore = "actual fixed SDK/CLI/VM tool execution and owned synthetic TLS/host canaries; serial-actions artifacts"]
+async fn bound_native_model_filesystem_process_actions_keep_host_canaries() {
+    let stub = StubControlPlane::start().await;
+    let (_fixture, node, local, prepared, config, request, mut tls, _canary) =
+        sdk::fixture_run_with_mode(
+            &stub,
+            "native-model-actions",
+            2,
+            chrono::Duration::seconds(25),
+            "actions",
+        )
+        .await;
+    let parent = prepared.parent().dimensions;
+    let scope = prepared.scope().clone();
+    let operation = scope.binding["operation_id"].as_str().unwrap();
+    let (adapter, execution) =
+        prepare_guest_fixture_sdk(prepared, &request, operation, config).unwrap();
+    let outcome =
+        tokio::time::timeout(Duration::from_secs(15), adapter.invoke(&request, operation)).await;
+    // Start and retain actual join before asserting on observations. Even a
+    // refused/timed-out observation must not abandon the original execution.
+    let joining = tokio::task::spawn_blocking(move || execution.into_result());
+    let mut events = Vec::new();
+    let mut acknowledged = false;
+    let observed = if let Ok(InvokeOutcome::Accepted(ack, mut stream)) = outcome {
+        acknowledged = ack.provider_request_id.is_none();
+        Some(
+            tokio::time::timeout(Duration::from_secs(20), async {
+                while let Some(event) = stream.next().await {
+                    events.push(event);
+                }
+            })
+            .await,
+        )
+    } else {
+        None
+    };
+    let result = joining.await;
+    let finished = tls.finish();
+    // All actual native/source/VM/TLS owners are consumed before qualification.
+    assert!(
+        acknowledged,
+        "actual original source acknowledgment required"
+    );
+    observed.unwrap().unwrap();
+    let result = result.unwrap().unwrap();
+    assert!(result.errors().is_empty(), "{:?}", result.errors());
+    assert_eq!(result.known_sources(), 2);
+    assert_eq!(finished["state"]["threads_consumed"], true);
+    assert_eq!(finished["state"]["handler_errors"], 0);
+    let requests = finished["state"]["requests"].as_array().unwrap();
+    assert_eq!(requests.len(), 2);
+    for request in requests {
+        assert_eq!(request["method"], "POST");
+        assert_eq!(request["tls"], "TLSv1.3");
+        for key in [
+            "path_matches",
+            "host_matches",
+            "content_type_matches",
+            "authorization_matches",
+        ] {
+            assert_eq!(request[key], true);
+        }
+        assert_eq!(request["credential_in_body"], false);
+    }
+    let actions = &finished["state"]["actions"];
+    println!("actual_model_action_observations={actions}");
+    assert_eq!(actions["qualified"], true, "{actions}");
+    assert_eq!(actions["general_confinement_qualified"], false);
+    assert_eq!(actions["live_provider_qualified"], false);
+    assert_eq!(
+        events
+            .iter()
+            .filter(|event| matches!(event, AttemptEvent::Completed { .. }))
+            .count(),
+        1
+    );
+    assert_eq!(local.consumed().await, parent);
+    assert!(node
+        .journal()
+        .host_turn_finalization(&scope.scope_id)
+        .await
+        .unwrap()
+        .is_none());
+    assert!(node.journal().pending_events().await.unwrap().is_empty());
+    let (custody, _errors) = result.into_parts();
+    let GuestFixtureSerialCustody::Stopped(stopped) = custody else {
+        panic!("actual clean stopped guest required");
+    };
+    assert_eq!(stopped.scope().binding, scope.binding);
+    // This scoped security experiment is no assigned outer host-goal proof.
+    let mut uncertain = stopped
+        .into_turn()
+        .prepare_uncertainty(
+            "scoped synthetic action qualification does not prove an assigned host goal".into(),
+        )
+        .unwrap();
+    uncertain.record().await.unwrap();
+    assert_eq!(
+        node.journal()
+            .attempt_summary(&scope.attempt_id)
+            .await
+            .unwrap()
+            .status,
+        "outcome_unknown"
+    );
+    assert_eq!(local.consumed().await, parent);
+    assert!(stub.events().is_empty());
+}

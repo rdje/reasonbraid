@@ -171,6 +171,25 @@ pub(super) async fn fixture_run(
     host_complete::TlsFixture,
     std::net::TcpListener,
 ) {
+    fixture_run_with_mode(stub, tag, calls, lifetime, "positive").await
+}
+
+pub(super) async fn fixture_run_with_mode(
+    stub: &StubControlPlane,
+    tag: &str,
+    calls: u64,
+    lifetime: chrono::Duration,
+    mode: &str,
+) -> (
+    Fixture,
+    Node,
+    std::sync::Arc<LocalBudget>,
+    reasonbraid_node::PreparedHostTurn,
+    HostGuestPreparationConfig,
+    RunRequest,
+    host_complete::TlsFixture,
+    std::net::TcpListener,
+) {
     let reservation = BudgetDimensions {
         calls: Some(calls + 1),
         input_tokens: Some(2048 * (calls + 1)),
@@ -201,7 +220,7 @@ pub(super) async fn fixture_run(
         value["model"] = json!("reasonbraid-probe-model");
         std::fs::write(path, serde_json::to_vec(&value).unwrap()).unwrap();
     }
-    let mut tls = host_complete::TlsFixture::start(&relative(&root, fixture.path()), "positive");
+    let mut tls = host_complete::TlsFixture::start(&relative(&root, fixture.path()), mode);
     let ready = tls.read();
     assert_eq!(ready["phase"], "ready");
     let port = u16::try_from(ready["port"].as_u64().unwrap()).unwrap();

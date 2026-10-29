@@ -64,6 +64,26 @@ class GuestProgramControls(unittest.TestCase):
             with self.subTest(invalid=invalid), self.assertRaises(Refused):
                 program.Program(b'input', 'target/private/key', profile=program.PROFILE_ID, variant=invalid)
 
+    def test_actions_variant_uses_packaged_bwrap_without_bypassing_sandbox(self):
+        value = program.Program(b'permitted input', 'target/private/key',
+                                profile=program.PROFILE_ID, variant=program.SERIAL_ACTIONS)
+        self.assertEqual(value.receipt()['program_variant'], 'serial-actions')
+        extra = value.bodies['probe/additional-controls.sh']
+        self.assertIn(b'export PATH=/opt/codex/codex-resources:$PATH', extra)
+        self.assertIn(b'/opt/codex/codex-resources/bwrap --version', extra)
+        self.assertIn(b'--sandbox read-only', extra)
+        self.assertIn(b'mkdir -m 1777 /tmp', extra)
+        self.assertIn(b'1777:0:0', extra)
+        self.assertNotIn(b'dangerously-bypass', extra)
+        self.assertNotIn(b'run_codex load-config >', extra)
+        self.assertLess(extra.index(b'bwrap --version'), extra.index(b'run_codex isolated >'))
+        parsed = subprocess.run(['/bin/sh', '-n'], input=extra, capture_output=True, timeout=5)
+        self.assertEqual(parsed.returncode, 0, parsed.stderr)
+        original = self.build()
+        for name in original.bodies:
+            if name != 'probe/additional-controls.sh':
+                self.assertEqual(value.bodies[name], original.bodies[name])
+
     def test_prompt_is_literal_binary_body_and_never_a_shell_interpolation(self):
         payload=b'$(touch sentinel) `command` \x00\xff\n'
         result=self.build(payload)

@@ -24,7 +24,7 @@ from probe_harness_provider_tls import material
 
 
 def run(relative, mode):
-    if mode not in ('positive', 'held', 'held-armed'):
+    if mode not in ('positive', 'held', 'held-armed', 'actions'):
         raise store.Refused('fixed TLS fixture mode required')
     relative_path(relative)
     with store.Directory.root() as root, root.walk(relative, private=True) as fixture:
@@ -52,10 +52,10 @@ def run(relative, mode):
                 value = credential['value']
                 if type(value) is not str or not value.startswith('synthetic-node-'):
                     raise store.Refused('synthetic fixture credential required')
-                arrival = threading.Event() if mode != 'positive' else None
-                release = threading.Event() if mode != 'positive' else None
+                arrival = threading.Event() if mode not in ('positive', 'actions') else None
+                release = threading.Event() if mode not in ('positive', 'actions') else None
                 with server(work, request, value, tls_directory=tls,
-                            arrival=arrival, release=release) as (port, state):
+                            arrival=arrival, release=release, actions=mode == 'actions') as (port, state):
                     print(json.dumps({'phase': 'ready', 'port': port}), flush=True)
                     try:
                         # VM startup precedes source Ready. The original caller

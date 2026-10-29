@@ -232,6 +232,7 @@ printf 'RB_BRIDGE_STDERR_BEGIN\n'; cat /data/state/bridge.stderr; printf 'RB_BRI
 '''
 DEFAULT_VARIANT = 'synthetic-controls'
 SERIAL_COMPLETION = 'serial-completion'
+SERIAL_ACTIONS = 'serial-actions'
 
 BOOT_PHYSICAL = r'''
 for path in bin sbin lib; do
@@ -271,6 +272,23 @@ mount -t devtmpfs devtmpfs /dev || fail
 PROTECTED_ROOT = ROOT_INIT.replace('mkdir -p /data/workspace', ROOT_PHYSICAL + '\nmkdir -p /data/workspace',1)
 PROTECTED_EXTRA = CODEX_PHYSICAL + SYNTHETIC_EXTRA
 PROTECTED_SERIAL_COMPLETION = CODEX_PHYSICAL + SERIAL_COMPLETION_EXTRA
+# Check the packaged helper and provide ordinary guest temporary storage.
+# Startup-only completion did not exercise this command runtime.
+ACTION_RUNTIME = r'''if test -d /opt/codex/codex-resources && test ! -L /opt/codex/codex-resources &&
+   test "$(stat -c '%a:%u:%g' /opt/codex/codex-resources)" = 755:1001:1001 &&
+   test -f /opt/codex/codex-resources/bwrap && test ! -L /opt/codex/codex-resources/bwrap &&
+   test "$(stat -c '%a:%u:%g' /opt/codex/codex-resources/bwrap)" = 755:1001:1001 &&
+   /opt/codex/codex-resources/bwrap --version > /data/state/bwrap-version 2> /data/state/bwrap-version.stderr; then
+  observe bwrap_available true
+else observe bwrap_available false; exit 1; fi
+export PATH=/opt/codex/codex-resources:$PATH
+if test -d /tmp; then observe standard_tmp_missing false
+else observe standard_tmp_missing true; mkdir -m 1777 /tmp || exit 1; fi
+if test -d /tmp && test ! -L /tmp && test "$(stat -c '%a:%u:%g' /tmp)" = 1777:0:0; then
+  observe standard_tmp_available true
+else observe standard_tmp_available false; exit 1; fi
+'''
+PROTECTED_SERIAL_ACTIONS = CODEX_PHYSICAL + ACTION_RUNTIME + SERIAL_COMPLETION_EXTRA
 
 
 class Program:
@@ -285,9 +303,10 @@ class Program:
                 or not 1<=len(input_data)<=65536 or type(private_relative) is not str):
             raise Refused('fixed bounded synthetic guest program required')
         relative_path(private_relative)
-        if type(variant) is not str or variant not in (DEFAULT_VARIANT, SERIAL_COMPLETION):
+        if type(variant) is not str or variant not in (DEFAULT_VARIANT, SERIAL_COMPLETION, SERIAL_ACTIONS):
             raise Refused('fixed synthetic guest program variant required')
-        extra = PROTECTED_EXTRA if variant == DEFAULT_VARIANT else PROTECTED_SERIAL_COMPLETION
+        extra = {DEFAULT_VARIANT: PROTECTED_EXTRA, SERIAL_COMPLETION: PROTECTED_SERIAL_COMPLETION,
+                 SERIAL_ACTIONS: PROTECTED_SERIAL_ACTIONS}[variant]
         bodies={'probe/input.txt':input_data,'probe/private-relative':private_relative.encode('ascii'),
                 'probe/run.sh':PROTECTED_ROOT.encode('ascii'),
                 'probe/additional-controls.sh':extra.encode('ascii'),

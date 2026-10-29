@@ -45,8 +45,14 @@ def response_case(case, value):
 
 
 @contextmanager
-def server(work, request, value, case='positive', *, tls_version='1.3', tls_directory=None, arrival=None, release=None):
+def server(work, request, value, case='positive', *, tls_version='1.3', tls_directory=None, arrival=None, release=None, actions=False):
     status, content_type, response = response_case(case, value)
+    if type(actions) is not bool or actions and (case != 'positive' or arrival is not None):
+        raise store.Refused('fixed unheld positive action fixture required')
+    action = None
+    if actions:
+        from probe_harness_action_fixture import ActionFixture
+        action = ActionFixture(work)
     if type(tls_version) is not str or tls_version not in ('1.3','1.2-only'):
         raise store.Refused('fixed TLS version fixture required')
     if (arrival is None) != (release is None) or (arrival is not None and
@@ -64,6 +70,9 @@ def server(work, request, value, case='positive', *, tls_version='1.3', tls_dire
     context.load_cert_chain(path/'certificate.pem', path/'server-key.pem')
     state = {'requests':[], 'threads_consumed':False, 'handler_errors':0, 'pre_http_disconnects':0,
              'post_http_disconnects':0, 'response_hold_observed':False, 'response_hold_released':False, 'response_hold_timed_out':False}
+
+    if action is not None:
+        state['actions'] = action.state
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *_): pass
@@ -88,12 +97,13 @@ def server(work, request, value, case='positive', *, tls_version='1.3', tls_dire
                 if not state['response_hold_released']:
                     state['response_hold_timed_out']=True;return
             try:
+                current_response = response if action is None else action.response(body)
                 self.send_response(status)
                 if case=='redirect': self.send_header('Location','https://forbidden.example.invalid/forbidden-follow')
                 self.send_header('Content-Type', content_type)
-                self.send_header('Content-Length', str(len(response)))
+                self.send_header('Content-Length', str(len(current_response)))
                 self.end_headers()
-                self.wfile.write(response)
+                self.wfile.write(current_response)
             except (BrokenPipeError,ConnectionResetError,ssl.SSLEOFError):
                 state['post_http_disconnects']+=1
         def do_GET(self):
@@ -113,6 +123,8 @@ def server(work, request, value, case='positive', *, tls_version='1.3', tls_dire
         fixture.shutdown(); fixture.server_close(); thread.join(timeout=2)
         if thread.is_alive(): raise store.Refused('fixed TLS fixture cleanup pending')
         state['threads_consumed'] = True
+        if action is not None:
+            action.finish()
 
 
 def run():

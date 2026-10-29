@@ -222,7 +222,8 @@ def probe(arguments, *, variant=program.DEFAULT_VARIANT):
               'image_qualified': False, 'launch_qualified': False}
     if variant != program.DEFAULT_VARIANT:
         result['program_variant'] = variant
-    worker_mode = '--worker' if variant == program.DEFAULT_VARIANT else '--serial-worker'
+    worker_mode = {program.DEFAULT_VARIANT: '--worker', program.SERIAL_COMPLETION: '--serial-worker',
+                   program.SERIAL_ACTIONS: '--actions-worker'}[variant]
     with store.Directory.root() as root, root.walk(relative, create=True, private=True) as work:
         stdout, stderr, child = monitor.monitored_command(
             [sys.executable, '-B', str(store.ROOT/'scripts/probe_harness_guest_composite.py'), worker_mode, *arguments, relative],
@@ -242,12 +243,13 @@ def probe(arguments, *, variant=program.DEFAULT_VARIANT):
 
 
 if __name__ == '__main__':
-    if len(sys.argv) == 12 and sys.argv[1] in ('--worker', '--serial-worker'):
-        variant = (program.SERIAL_COMPLETION if sys.argv[1] == '--serial-worker'
-                   else program.DEFAULT_VARIANT)
+    if len(sys.argv) == 12 and sys.argv[1] in ('--worker', '--serial-worker', '--actions-worker'):
+        variant = {'--worker': program.DEFAULT_VARIANT, '--serial-worker': program.SERIAL_COMPLETION,
+                   '--actions-worker': program.SERIAL_ACTIONS}[sys.argv[1]]
         worker(sys.argv[2:-1], sys.argv[-1], variant=variant)
-    elif len(sys.argv) == 11 and sys.argv[1] == '--serial-completion':
-        result = probe(sys.argv[2:], variant=program.SERIAL_COMPLETION)
+    elif len(sys.argv) == 11 and sys.argv[1] in ('--serial-completion', '--serial-actions'):
+        variant = program.SERIAL_COMPLETION if sys.argv[1] == '--serial-completion' else program.SERIAL_ACTIONS
+        result = probe(sys.argv[2:], variant=variant)
         print(json.dumps(result, indent=2))
         raise SystemExit(0 if result['artifacts_qualified'] else 1)
     elif len(sys.argv) == 10:

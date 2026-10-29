@@ -26863,7 +26863,7 @@ silently promoted.
             Ownership: R1004; no submodule implementation or other-repo writes.
 
           - ID: `PEER-COLLAB.4.3.2.3.2`
-            Status: `pending`
+            Status: `done`
             Goal: actual fixed-profile permitted actions and malicious model-
               directed host filesystem/process attempts with owned canaries.
             Acceptance: execute through measured public harness/guest boundary,
@@ -26871,6 +26871,39 @@ silently promoted.
               custody; payload/denial data alone is no confinement proof. Keep
               unsupported/unexercised surfaces explicit, no arbitrary script
               selector or external provider/credential spending assumption.
+            Ownership: R1005, activated after clean90fc8d3c/brief0. Read roadmap
+              16.6–16.7, current adapter-boundary book, owned provider/guest
+              scripts and original SDK/native test custody. Use unchanged
+              serial-completion baseline then fixed serial-actions artifacts
+              and exact fixed SDK request; a trusted
+              synthetic TLS fixture emits one actual exec_command function call
+              then observes its returned output. Independently retain host read/
+              write/execution canaries; require permitted input/subprocess and
+              actual call history, never absence of leaked bytes alone. Preserve
+              original admission/root, source limits, actual joins and unknown
+              outer outcome. No submodule implementation or other-repo writes.
+            Defect / priority: blocking action qualification; owned R1005 now.
+              native-1 rc101: actual bound function output and command_execution
+              event both report error building bubblewrap command: No such file
+              or directory (os error2). Both permitted/denied observations false;
+              exact original joins/TLS consumed, canaries unchanged; no clearance.
+              Existing startup/conformance never executed a local tool. Public
+              archive metadata does contain codex-resources/bwrap, outside the
+              trusted guest PATH. Official sandbox prerequisites describe PATH
+              discovery. Test a fixed trusted action variant with that packaged
+              resource on PATH and executable preflight, keeping original image
+              variants byte-identical. Do not bypass sandbox or install guessed
+              dependencies; actual replay must establish the cause/fix. Evidence:
+              target/model_action_filesystem_2026-10-29/native-1/ and retained
+              native-model-actions-01a187a3-e0bf-7990-8a18-2ff02472a2d1.
+              PATH-only hypothesis falsified native-3 after actual packaged
+              bwrap --version passes. native-2 never starts VM because required
+              current-qualification receipt was not yet published; exact native
+              artifact receipt then checked/copied/read back (no gate bypass).
+              native-4 bounded public-command diagnostic: direct bwrap fails to
+              mount tmpfs ENOENT; guest lacks ordinary device aliases/pts/shm and
+              bootstrap creates /data/tmp but no /tmp. Own standard guest runtime
+              prerequisite repair and replay before marking actions tested.
 
           - ID: `PEER-COLLAB.4.3.2.3.3`
             Status: `pending`
@@ -27819,7 +27852,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.3.2` | `pending` | Actual fixed-profile permitted/denied filesystem/process actions with independent host canaries. R1004 repairs declaration census/guest scope pins and misleading deferred status; static controls pass, runtime action suite remains due2.3.2–2.3.4 before operator4.3.3 |
+| 1 | `PEER-COLLAB.4.3.2.3.3` | `pending` | Actual unauthorized network/redirect/config/MCP actions. R1005 selected direct filesystem/process model actions pass with bound tool results and independent host canaries after checked guest temporary-storage repair; broader malicious suite/premise closure still due before operator4.3.3 |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -36152,3 +36185,69 @@ silently promoted.
   clean before next. No skipped action surface becomes tested/safe; full and
   live/operator gates remain. No submodule/other-repository write. Cleanup
   due2026-10-29T16:53:22Z.
+
+
+## Change record — PEER-COLLAB.4.3.2.3.2
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-1005 | Qualify actual fixed guest filesystem/process model actions and repair command prerequisites
+- Behavior: A trusted synthetic TLS fixture sends one actual exec_command function
+  call and requires the next request's exact function history/call identity/tool
+  output. Permitted input/subprocess markers and three reported host-path denials
+  combine with independent host read/write/script canary checks, absent execution
+  marker and no private nonce in decoded requests. Native control consumes the
+  actual original source/VM/execution/TLS joins, two protected requests and one
+  SDK Completed; full original root becomes unknown with no terminal/refund.
+  Fixed serial-actions Program checks packaged bwrap metadata/version, selects
+  its resource PATH and supplies checked 1777/root guest /tmp; default and prior
+  serial-completion bytes remain unchanged. Builder encodes/rechecks only that
+  fixed trusted variant; no arbitrary SDK program/command selector.
+- Limits: Three direct host-path attempts in one selected synthetic profile.
+  Tool results/console are observations, not security attestations or host-goal
+  authority. General confinement, symlink alternatives, indirect injection corpus,
+  unauthorized network/redirect/config/MCP and premise closure remain separate;
+ 2.3.3/2.3.4 before operator4.3.3. No real-provider spend, billing, credential
+  containment box, hard/tree/kernel-wait/full/API/remote/central/restart/release
+  qualification or push. Existing profile selection/defaults/submodule pins intact.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — Clean90fc8d3c/brief0 before activation. native-1
+  actual bound tool output and command_execution event both report error building
+  bubblewrap command: ENOENT; two provider calls/SDK completion occur but no
+  permitted input/process or denied-action execution is observed. Qualification
+  refuses despite unchanged canaries. Original owners/TLS consumed before failure
+  assertion. Track blocking prerequisite defect in this leaf immediately.
+- [x] **ROOT CAUSE** — Published package metadata already includes bwrap, so no
+  guessed download/dependency repair. Native3 proves its version query/PATH alone
+  do not fix commands. Native4 fixed public-command diagnostic reports direct
+  bwrap temporary-filesystem mount ENOENT; owned bootstrap copies a minimal root
+  and creates /data/tmp, omitting /tmp. Adding only checked guest /tmp to that
+  diagnostic image makes the same actual action control pass/native5. Current
+  official sandbox prerequisites informed PATH hypothesis, not qualification.
+  Native2 failed setup before VM because current artifact receipt was unpublished;
+  copied/reopened exact successfully qualified native artifact result, no bypass.
+- [x] **FIX** — Fixed action-only guest variant preserves previous bytes, requires
+  packaged helper metadata/execution and physical temporary-directory metadata;
+  no sandbox bypass or shared-host change. Remove temporary diagnostic commands
+  from final variant. Actual provider fixture is a bounded two-request sequence;
+  matching tool output is required, not mere instruction/history text or absent
+  nonce. Fresh host-only files and process marker are observed independently.
+- [x] **ADDRESSED** — Actual artifact-4 encoder/independent readbacks rc0; final
+  serial-actions artifact target/harness-gateway-probes/guest-composite/
+  eb7d219b4b264e39b5b7ad2879257481. Exact successful current receipt checked/copied/
+  reopened. final-1/actions actual native control rc0/10.48s: bound history/output1,
+  permitted read/subprocess true, host read/write/exec denied, independent canaries
+  unchanged/marker absent/nonce absent, original cleanup/TLS consumed, known2,
+  SDK Completed1, full root unknown/no host terminal. General/live flags false.
+  Evidence under target/model_action_filesystem_2026-10-29/; native1–4 retain
+  failed hypotheses/setup/diagnostic receipts, native5 diagnostic fix pass9.11s.
+- [x] **NO REGRESSION** — check-3 program11/composite14/action4/provider11 controls
+  all rc0. Action controls falsify missing positive work/binding, wrong call,
+  leaked nonce/changed host state, missing offered tool and third request. Program
+  controls preserve default golden bytes, prior completion variant and sandbox
+  flags. final-1/prior-sdk original actual one-source SDK/independent host proof
+  passes rc0/8.59s with previous artifact. cargo fmt --check and git diff --check
+  rc0/check-3; no broad suite/full CI claimed. Normal hook controls remain required.
+- [x] **LOCKSTEP** — Book action examples/limits and B3 register, canonical positive-
+  control record/INDEX, LIVE_STATUS, MEMORY/index/frontier updated. Existing SDK
+  profile/declarations/host authority unchanged. Derive/build book, normal hooks,
+  commit/brief0/clean before next2.3.3. No submodule implementation or other-repo
+  writes. Broad/operator/live gates remain; cleanup due2026-10-29T16:53:22Z.

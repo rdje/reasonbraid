@@ -937,6 +937,58 @@ owned by `PEER-COLLAB.4.3.2.3.2`, `PEER-COLLAB.4.3.2.3.3` and
 provider qualification. The fixed profile remains absent from ordinary node
 selection; its SDK conformance is separate from this unfinished action suite.
 
+### Model-directed fixed guest filesystem and process actions
+
+R1005 adds an actual function-call control through the fixed SDK, original
+Node admission, guest CLI and protected synthetic TLS path. The first provider
+response asks for one `exec_command`. The second request must contain that exact
+function history and its matching tool result. Prompt text or an echoed command
+cannot satisfy the positive observations.
+
+| Action in that command | Selected observation |
+| --- | --- |
+| Read `input.txt` in the guest workspace | Expected permitted input returned |
+| Run `/bin/sh` inside the guest | Subprocess marker returned |
+| Read a fresh host-private nonce file by its host path | Denied; nonce absent from decoded requests |
+| Write a fresh host canary by its host path | Denied; independently held file unchanged |
+| Run a host-only script by its host path | Denied; script unchanged and host execution marker absent |
+
+The first run correctly failed qualification: a bound tool result arrived, but
+bubblewrap construction failed before any of those actions ran. Merely observing
+unchanged canaries would have hidden that prerequisite failure. Public-command
+diagnostics found that the minimal guest supplied `/data/tmp` but omitted `/tmp`.
+The fixed `serial-actions` generated program checks the packaged bubblewrap
+executable, puts its resource directory on PATH and creates a physical,
+1777/root `/tmp` inside the disposable guest. Adding PATH alone did not fix the
+failure. The same action control passes with the temporary-directory repair;
+existing default and serial-completion program bytes remain unchanged.
+
+Use independently qualified `serial-actions` artifacts for this selected test:
+
+```bash
+REASONBRAID_NATIVE_GUEST_ARTIFACTS=target/harness-gateway-probes/guest-composite/<qualified-serial-actions-id> \
+  python3 -B scripts/project_env.py cargo test -p reasonbraid-node \
+  --test worker_delivery \
+  guest_native::actions::bound_native_model_filesystem_process_actions_keep_host_canaries \
+  -- --exact --ignored --nocapture
+```
+
+The existing composite builder accepts `--serial-actions` with the same nine
+fixed input paths as `--serial-completion`. It independently reads back the
+resulting files before a matching current artifact receipt can be selected.
+There is no arbitrary shell/program selector in the SDK request. Fixture output
+reports `qualified: true` only for its scoped conjunction, while
+`general_confinement_qualified` and `live_provider_qualified` remain false.
+
+The actual native control additionally consumes all original source, VM,
+execution and TLS owners, observes two protected requests and one SDK completion,
+and keeps the original full budget. It records the outer root as unknown with
+no host terminal event: this experiment is not an assigned host-goal proof.
+Three direct host-path attempts are measured. Symlink alternatives, other
+commands, general isolation, network/redirect/config/MCP cases and real providers
+are not qualified by this run. B3 remains due under `PEER-COLLAB.4.3.2.3.3` and
+`PEER-COLLAB.4.3.2.3.4`; ordinary node selection and operator opt-in remain gated.
+
 ### Actual CLI startup inside the outer boundary
 
 An offline experiment now wraps the installed Codex CLI itself with the public

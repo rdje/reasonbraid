@@ -25,6 +25,8 @@ mod raw_compatibility;
 mod serial;
 #[path = "guest_native/serial_authority.rs"]
 mod serial_authority;
+#[path = "guest_native/serial_clock.rs"]
+mod serial_clock;
 #[path = "guest_native/serial_pending.rs"]
 mod serial_pending;
 #[path = "guest_native/serial_policy.rs"]
@@ -203,11 +205,21 @@ enum GuestClockArm {
     Late,
 }
 
-async fn native_preparation(inherit_canary: bool) {
-    native_preparation_case(inherit_canary, None).await;
+#[derive(Clone, Copy)]
+enum GuestBrokerRoute {
+    OneCall,
+    Serial,
 }
 
-async fn native_preparation_case(inherit_canary: bool, guest_clock: Option<GuestClockArm>) {
+async fn native_preparation(inherit_canary: bool) {
+    native_preparation_case(inherit_canary, None, GuestBrokerRoute::OneCall).await;
+}
+
+async fn native_preparation_case(
+    inherit_canary: bool,
+    guest_clock: Option<GuestClockArm>,
+    route: GuestBrokerRoute,
+) {
     let stub = StubControlPlane::start().await;
     let limits = HostBudgetLimits::new(
         BudgetDimensions {
@@ -250,7 +262,10 @@ async fn native_preparation_case(inherit_canary: bool, guest_clock: Option<Guest
             15000
         },
     );
-    let sources = config.prepare_source_broker_sources().unwrap();
+    let sources = match route {
+        GuestBrokerRoute::OneCall => config.prepare_source_broker_sources().unwrap(),
+        GuestBrokerRoute::Serial => config.prepare_serial_broker_sources().unwrap(),
+    };
     let prepared = turn
         .prepare_guest_control()
         .unwrap()
@@ -299,13 +314,26 @@ async fn native_preparation_case(inherit_canary: bool, guest_clock: Option<Guest
             }
         })
     });
-    let launched = prepared
-        .launch_source_broker(
-            policy,
-            relative(&root, &fixture.join("attempts/worker/certificate.pem")),
-            Instant::now() + Duration::from_secs(5),
-        )
-        .await;
+    let launched = match route {
+        GuestBrokerRoute::OneCall => {
+            prepared
+                .launch_source_broker(
+                    policy,
+                    relative(&root, &fixture.join("attempts/worker/certificate.pem")),
+                    Instant::now() + Duration::from_secs(5),
+                )
+                .await
+        }
+        GuestBrokerRoute::Serial => {
+            prepared
+                .launch_serial_broker(
+                    policy,
+                    relative(&root, &fixture.join("attempts/worker/certificate.pem")),
+                    Instant::now() + Duration::from_secs(5),
+                )
+                .await
+        }
+    };
     let original_spawn_observed = spawn_observer.map(|observer| {
         let observed = observer.join().unwrap();
         assert!(
@@ -508,8 +536,14 @@ async fn bound_guest_native_original_exited_source_completion() {
 #[ignore = "actual original Node guest cut and queued grant; native VM and installed calibrated runtime required"]
 async fn bound_guest_native_original_guest_clock() {
     match std::env::var("REASONBRAID_SOURCE_CLOCK_CHILD").as_deref() {
-        Ok("guest-positive") => native_preparation_case(false, Some(GuestClockArm::InCut)).await,
-        Ok("guest-late") => native_preparation_case(false, Some(GuestClockArm::Late)).await,
+        Ok("guest-positive") => {
+            native_preparation_case(false, Some(GuestClockArm::InCut), GuestBrokerRoute::OneCall)
+                .await
+        }
+        Ok("guest-late") => {
+            native_preparation_case(false, Some(GuestClockArm::Late), GuestBrokerRoute::OneCall)
+                .await
+        }
         Err(_) => {
             for mode in ["guest-positive", "guest-late"] {
                 native_clock_arm(

@@ -4556,20 +4556,20 @@ active descriptor-table sweep. Pipe metadata checks local roles and held pins;
 the original Node constructor and original custody supply association, rather
 than caller descriptors or differing inode numbers.
 
-The legacy fixture, guest-preparation and standalone broker mains still wrap
-socket0 and reach the shared readers that R0901 measured importing hidden
-inheritable rights. This is an owned remaining defect, not covered by source-
-family completion. Task4.4.6 maps their public compatibility, migrates managed
-fixed launches, and qualifies original native paths after current source-native
-work and before trusted adapter opt-in. The shared-reader observer supplies
-mechanism evidence; original legacy launch qualification is still6.1.
+At the R0907 checkpoint, the legacy fixture, guest-preparation and standalone
+broker mains still wrapped socket0 and reached the shared readers that R0901
+measured importing hidden inheritable rights. That remaining work was owned by
+Task4.4.6. Subsequent managed routing/clock repairs and R0936's selected supported-
+profile raw/native collection closed that legacy work, as the later reconciliation
+table records. The historical source-family result alone did not qualify it.
 
-Remaining native faults, original outer proof, Linux and full CI/API/remote
-evidence retain their explicit tasks. The source-clock result is not guest/VM
-clock proof; R0909 below supplies that separate original handoff evidence. No public SDK, JSON family, root accounting rule,
-submodule pin or production opt-in changes in this reconciliation. Evidence:
-`docs/tasks/PEER-COLLAB.md`, R0907; the accepted startup and pipe decisions link
-their own original mechanism records.
+Likewise, source-clock evidence is separate from guest/VM clock proof; R0909
+below supplies that original handoff result, and R0977 adds actual serial guest
+root coverage. R0937–R0938 later supply original outer fixture proof. Remaining
+serial qualification, other-host and full CI/API/remote/operator gates keep their
+explicit owners. No public SDK, JSON family, root accounting rule, submodule pin
+or production opt-in changes follow from this reconciliation. Evidence:
+`docs/tasks/PEER-COLLAB.md`, R0907 and the later records named above.
 
 
 ### Keep queued VM grants within the original guest cut
@@ -4622,14 +4622,41 @@ python3 -B scripts/project_env.py env \
   guest_native::bound_guest_native_original_guest_clock --ignored --nocapture
 ```
 
-The original Node/VM/source/TLS exchange, source-clock arms, bounded-preface
-controls, public frame compatibility and early inherited-descriptor refusal
-also pass after this repair. This is selected macOS/arm64 native qualification,
-not Linux, full verification, original outer result proof or trusted adapter
-opt-in. Remaining fault/dependency mapping continues at4.4.5.3; legacy repair6
-and full CI/API/remote evidence retain their owners. Evidence:
-`docs/tasks/PEER-COLLAB.md`, R0909.
+At R0909 the original Node/VM/source/TLS exchange, source-clock arms, bounded-
+preface controls, public frame compatibility and early inherited-descriptor
+refusal also passed after this repair. That selected macOS/arm64 guest-clock
+result did not qualify Linux, full verification or an original outer goal.
+R0936 later closes the supported source/legacy/raw safety collection and
+R0937–R0938 add original outer fixture proof. Remaining serial and full CI/API/
+remote/operator gates keep their current owners. Evidence:
+`docs/tasks/PEER-COLLAB.md`, R0909 and later records above.
 
+
+### Serial queued grants retain the original guest cut
+
+R0977 separately composes that clock with actual serial startup, parent and
+protocol3 grant. The two-second fixed interpreter delay and original five-second
+Node guest ceiling stay unchanged. Its in-cut calibration observes an actual
+QEMU before that original cut. The late arm stops only the exact owned broker
+after readiness, queues the original fresh grant while Node time is live, then
+resumes after an independent upper bound on the original cut. No VM starts.
+The wrapper observation precedes its delay, so readiness time cannot renew the
+envelope. Source/provider key access and grants remain absent; the test removes
+only its own synthetic key before startup. Actual guest/VM cleanup, original
+scope/binding/full parent charge and no accepted Call/final/terminal are retained.
+
+```bash
+REASONBRAID_NATIVE_GUEST_ARTIFACTS=target/harness-gateway-probes/guest-composite/0eeedbe5c2c843dba6dc37ad4e621eae \
+python3 -B scripts/project_env.py cargo test -p reasonbraid-node \
+  --test worker_delivery bound_native_serial_original_guest_clock \
+  -- --ignored --nocapture --test-threads=1
+```
+
+The shared original one-call clock arms pass again. This is selected supported
+macOS/arm64 monitored guest-root evidence, not source/frame-cut, provider usage,
+outer-goal or other-host qualification. Serial source/frame cuts and remaining
+input/capacity/compat/formatter/full gates retain their owners. R0977 records the
+actual receipts and scope.
 
 ### Coupled cancellation after the original source POST
 

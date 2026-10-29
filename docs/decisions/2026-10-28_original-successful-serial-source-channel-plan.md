@@ -10,7 +10,7 @@ answers:
 Owner: PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.1; REASONBRAID-REPAIR-0940.
 
 Status: internal serial implementation and selected supported-profile native
-controls pass through R0976; remaining fault qualification and full/API/remote
+controls pass through R0977; remaining fault qualification and full/API/remote
 checks have separate owners. Operator/default routes remain unselected. This is
 an original-resource extension for the already owned successful-serial requirement,
 not mixed-provider swarm activation. The R0941 onward entries below record the
@@ -459,6 +459,14 @@ then typed refusal before staging/Call/source/POST. No alternate endpoint networ
 or relaxed validation. Shared original one-call three-arm controls pass again
 on default image. R0976 owns evidence; cuts/inputs/capacity/compat, formatter and
 full/API/remote/operator gates remain separate.
+
+R0977 composes the original guest root cut with actual serial startup/parent/
+grant. Under fixed2s interpreter delay and unchanged5s Node cut, calibrated
+in-cut observes actual VM before cut; a stopped owned broker queues a fresh grant
+then resumes after independently bounded original cut with no VM. Actual cleanup,
+absent key/no source grant/full charge and empty outer events remain. Shared
+original one-call clock controls pass. R0977 owns evidence; source/frame cuts,
+inputs/capacity/compat, formatter and full/API/remote/operator remain separate.
 
 ## Compatibility and implementation owners
 

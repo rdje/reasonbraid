@@ -21677,10 +21677,49 @@ silently promoted.
                                           one-call selection bank with default
                                           image after serial three-arm bank.
                                       - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.3`
-                                        Status: `pending`
+                                        Status: `active`
                                         Goal: original serial root/frame/source
                                           cuts, no renewed work time/queued
                                           late bytes or permit resurrection.
+                                        Split after clean20b5fa37: original
+                                          serial root/queued grant clock1,
+                                          source clock2, frame-cut qualification3.
+                                        - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.3.1`
+                                          Status: `done`
+                                          Goal: actual serial original5s guest
+                                            cut under2s interpreter delay; VM
+                                            entry before cut versus stopped
+                                            broker/queued grant resumed after
+                                            independently bounded cut with no
+                                            VM/source/provider/accounting grant.
+                                          Activation: R0977; full original
+                                            native preparation/clock helper,
+                                            strict startup/preface/original
+                                            source/serial selectors, exact owned
+                                            PID pause/resume/VM observer, book
+                                            queued-grant section read. Preserve
+                                            all bounds and shared original test;
+                                            add explicit internal route enum.
+                                          Documentation defect owned: nearby
+                                            R0907 historical paragraph still
+                                            calls legacy safety a current open
+                                            defect despite R0936 closure. Mark
+                                            that checkpoint as historical and
+                                            link current supported scope, no
+                                            broader legacy audit in this leaf.
+                                        - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.3.2`
+                                          Status: `pending`
+                                          Goal: original serial source cut and
+                                            queued/buffered source data cannot
+                                            renew time or resurrect permission;
+                                            original owners/facts/full charge.
+                                        - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.3.3`
+                                          Status: `pending`
+                                          Goal: actual serial control frame
+                                            cut remains contained by original
+                                            root, no partial-frame time renewal;
+                                            labeled delays and actual native
+                                            pipe/control ownership as needed.
                                       - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.4`
                                         Status: `pending`
                                         Goal: actual protected runtime/profile/
@@ -26924,7 +26963,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.3` | `pending` | Recover/split actual serial root/frame/source cuts under original owners; inputs4/capacity5/compat6 then formatter6.1 |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.3.2` | `pending` | Actual serial original source cut and queued/buffered data, then frame3; inputs4/capacity5/compat6/formatter6.1 later |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -33585,3 +33624,62 @@ silently promoted.
   work boundaries with exact artifact scopes; MEMORY/index/frontier align.
   Derive/build book, normal commit/hooks, clear brief/clean before next. No SDK/
   defaults/tool/submodule/other-repo change or push. Cleanup due2026-10-29T16:53:22Z.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.3.1
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-0977 | Qualify original serial root clock and queued grant cut
+- Behavior: Actual serial startup/parent/grant uses the original Node guest5s
+  cut under a fixed2s interpreter delay. Calibrated in-cut arm observes an actual
+  QEMU before original cut. Late arm stops the exact owned broker after Ready,
+  queues its fresh original grant while Node time is live, resumes after the
+  independently bounded original cut and observes no VM. Both consume actual
+  guest/VM cleanup and retain absent key/no source/provider grant/full parent
+  charge/no accepted Call/final/terminal. Shared original one-call arms pass.
+- Limits: Selected supported macOS/arm64 monitored native guest-root boundary,
+  not source/frame cut or provider completion/usage/outer-goal proof. The observer
+  reports actual child identity/VM arguments, not a guessed process or shifted
+  startup clock. Source2/frame3/inputs4/capacity5/compat6/formatter/full gates remain.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — After clean20b5fa37 own/split R0977 before code.
+  Read full original native preparation/clock helper, startup/preface/route/grant
+  contracts, exact child pause/resume and VM observer, book queued grant section.
+  Original one-call clock evidence must be separately composed with serial
+  startup/parent/grant; no assumed origin shift or copied time label. Nearby
+  historical R0907/R0909 prose still described legacy repair as current open work;
+  rg R0936/current reconciliation and LIVE_STATUS confirm later scoped closure.
+- [x] **ROOT CAUSE** — Earliest original Node cut must contain the broker's
+  startup and redemption delay. Receiving grant bytes later cannot add2s back
+  into work. Separate serial framing/resources still need that original causal
+  preface/contained remaining duration. Same actual observer must see in-cut VM
+  before its late negative means anything. Historical checkpoint language needs
+  explicit time context rather than asserting superseded open legacy status.
+- [x] **FIX** — Reuse original preparation/clock flow with narrow private
+  OneCall/Serial route enum selecting existing fixed sources/launcher. Add two
+  isolated actual serial modes with unchanged2s delay,5s guest ceiling, earliest
+  wrapper-spawn observer, original held child stop/resume-before-wait and QEMU
+  identity filter. Original one-call callers remain explicit OneCall. No product
+  clock/maximum/grant policy change. Contextualize historical book paragraphs
+  and point to later R0936/outer proof/current pending native/full limits.
+- [x] **ADDRESSED** — python3 -B scripts/project_env.py cargo test -p
+  reasonbraid-node --test worker_delivery bound_native_serial_original_guest_clock
+  -- --ignored --nocapture --test-threads=1 rc0/check-1, selected/two isolated
+  actual arms9.47s after40.41s compile/no warnings. Default artifact0eeedbe5c2c843dba6dc37ad4e621eae.
+  In-cut4.21s observes original VM before5s; late5.23s resumes after independent
+  spawn-plus5.1s upper bound and sees no VM. Both Ready/original grant/child wait,
+  actual observed VM gone after cleanup, absent key, original scope/binding/full
+  parent charge and no accepted Call/final/outer event pass. Bounds unchanged.
+- [x] **NO REGRESSION** — cargo test -p reasonbraid-node --test worker_delivery
+  bound_guest_native_original_guest_clock -- --ignored --nocapture --test-threads=1
+  rc0/check-2, selected/two isolated actual arms9.43s after0.58s compile/no warnings.
+  Same shared original OneCall observer sees in-cut VM (4.17s arm), no late VM
+  (5.21s arm), actual broker/VM cleanup, key absent/no provider grant/full charge
+  and no terminal/event. cargo fmt --all/final --check rc0/check-1; full logs/
+  native receipts target/native_serial_guest_clock_2026-10-29/. No source/frame/
+  usage/outer outcome qualification inferred from guest-root observation.
+- [x] **LOCKSTEP** — Close guest-root clock3.1 only, source clock3.2 next then
+  frame3/protected inputs/capacity/compat/formatter6.1/full gates. Book/canonical
+  plan/LIVE_STATUS describe exact serial original cut and separate scopes, with
+  historical legacy status corrected from current evidence; MEMORY/index/frontier
+  align. Derive/build book, normal commit/hooks, clear brief/clean before next.
+  No SDK/default/tool/submodule/other-repo change or push. Cleanup due2026-10-29T16:53:22Z.

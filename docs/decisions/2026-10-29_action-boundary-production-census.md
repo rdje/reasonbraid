@@ -4,7 +4,7 @@ answers:
   - Does a green action-boundary premise gate qualify runtime confinement?
   - Which guest scope changes now force action-boundary review?
 ---
-# Action-boundary production census and due qualification
+# Action-boundary production census and scoped qualification
 
 Owner: PEER-COLLAB.4.3.2.3.1; REASONBRAID-REPAIR-1004.
 
@@ -27,9 +27,12 @@ Exact guest request-parser, capability-source and invocation body fingerprints,
 the profile label and permitted production-reference locations pin the current
 fixture-only, unselected scope. Fingerprints contain exact source/literal bytes;
 a source-only formatting change also needs explicit review. These pins detect
-premise drift, not confinement. Actual filesystem/process and unauthorized
-network/redirect/config/MCP qualification remain owned by2.3.2–2.3.4, before
-operator selection. A green gate explicitly keeps B3 due and grants no authority.
+premise drift, not confinement. R1005–R1013 complete the recorded synthetic
+filesystem/process, selected network/redirect/config and unsupported MCP-shaped
+cases, required source review and actual fixed image selection under2.3.2–2.3.4.
+The gate points to that evidence without replaying it. Operator/live/full B3 gates
+remain; enabled MCP, general confinement and other unexercised scopes stay
+unqualified. Matching static premises grant no authority.
 
 The owning leaf keeps reproduction, actual self-control/audit results and limits.
 The static repair changes no runtime, SDK1/node7/report8 schema, profile choice,

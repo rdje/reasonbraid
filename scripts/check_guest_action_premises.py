@@ -38,7 +38,8 @@ FIXED = ('Cargo.toml', 'Cargo.lock', 'rust-toolchain.toml',
 RUST_PREFIXES = ('crates/reasonbraid-node/',)
 QUALIFICATIONS = ('PEER-COLLAB.4.3.2.3.2', 'PEER-COLLAB.4.3.2.3.3.1',
                   'PEER-COLLAB.4.3.2.3.3.2', 'PEER-COLLAB.4.3.2.3.3.3.1',
-                  'PEER-COLLAB.4.3.2.3.3.3.2', 'PEER-COLLAB.4.3.2.3.3.4')
+                  'PEER-COLLAB.4.3.2.3.3.3.2', 'PEER-COLLAB.4.3.2.3.3.4',
+                  'PEER-COLLAB.4.3.2.3.4.2', 'PEER-COLLAB.4.3.2.3.4.3')
 MAX_SOURCE = 4 * 1024 * 1024
 
 

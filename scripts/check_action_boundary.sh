@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # ACTION-BOUNDARY pins reviewed source premises, not runtime confinement.
-# B3 is DUE before real-node opt-in (PEER-COLLAB.4.3.2.3). Read-only CLI
+# Selected synthetic action evidence: PEER-COLLAB.4.3.2.3. Real-node B3 gates
+# remain before opt-in; this static check neither executes nor qualifies them. CLI
 # declarations do not disable internal commands or prevent private host reads.
 # Count declarations across project-owned tracked src, including the fixed node
 # fixture adapter. Its strict request/capability scope and absence from ordinary
-# node dispatch are pinned until actual malicious-action qualification closes.
+# node dispatch remain pinned; selected synthetic evidence grants no node opt-in.
 # No submodule implementation is read. The census is textual, not a full Rust
 # type/dataflow analysis; unsupported alias/derive forms fail for review.
 # Legacy CLI/payload premises: SIGNOFF-REPAIR.13.1 and .10.1.1.
@@ -498,13 +499,14 @@ if breaches:
     print("ACTION-BOUNDARY: reviewed production premises moved", file=sys.stderr)
     for breach in breaches:
         print(f"  - {breach}", file=sys.stderr)
-    print("  B3 remains DUE: PEER-COLLAB.4.3.2.3; read docs/book/src/blockers.md. "
+    print("  Changed premises require scoped requalification; read docs/book/src/blockers.md. "
           "No runtime confinement follows from this static gate.", file=sys.stderr)
     sys.exit(1)
 
 print(f"ACTION-BOUNDARY: OK — CLI flags/payload pins observed; "
       f"{sum(len(v) for v in decls.values())} tool_support declarations false; "
       f"{impls} production Adapter declarations including node fixture; "
-      "no guest reference in ordinary node dispatch. B3 action suite DUE "
-      "before node opt-in (PEER-COLLAB.4.3.2.3); static premises are not confinement proof.")
+      "no guest reference in ordinary node dispatch. Selected synthetic action evidence "
+      "is recorded in PEER-COLLAB.4.3.2.3; operator/live/full B3 gates remain. "
+      "This static check does not replay or qualify runtime confinement.")
 PY

@@ -43,6 +43,9 @@ build of that variant needs explicit pin review and native qualification.
 
 The source map now also follows the actual action entrypoint. It grants no
 runtime permission and cannot substitute for original image validation.
-Final selected native qualification closes only the supported scope.
+R1013 passes the remaining five selected native controls through the same fixed
+action path and unchanged pinned image, closing only the supported synthetic
+scope. The source record names selection/final-qualification owners and remains
+review data. Detailed case limits and actual receipts live in the owning leaf.
 Operator/default selection, real providers and full/API/remote/central/restart/
 release gates remain separate. Actual controls and limits live in the task leaf.

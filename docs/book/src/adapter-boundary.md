@@ -930,12 +930,11 @@ python3 -B scripts/project_env.py bash scripts/check_action_boundary.sh
 ```
 
 A green result reports the five current source declarations and six false
-capability declarations. It explicitly says the malicious-action suite is **due**,
-with filesystem/process, network/redirect/config/MCP and runtime-premise closure
-owned by `PEER-COLLAB.4.3.2.3.2`, `PEER-COLLAB.4.3.2.3.3` and
-`PEER-COLLAB.4.3.2.3.4`. It grants no host authority and clears no runtime or
-provider qualification. The fixed profile remains absent from ordinary node
-selection; its SDK conformance is separate from this unfinished action suite.
+capability declarations. It points to the selected synthetic action evidence in
+`PEER-COLLAB.4.3.2.3`; it neither replays those controls nor grants host authority.
+The scoped action cases and required source/image premises below pass. Operator,
+live-provider and full gates remain separate, and the fixed profile is still
+absent from ordinary node selection. SDK conformance alone does not qualify it.
 
 ### Model-directed fixed guest filesystem and process actions
 
@@ -1081,7 +1080,7 @@ facts are `dispatch` then `outcome_unknown`; its retained error is
 acknowledgment/completion. The original full root remains unknown, with no host
 terminal event or refund.
 
-A completed server write is not a parsed client302 receipt or proof of the
+A completed server write is not a parsed client 302 receipt or proof of the
 specific internal refusal cause. The test qualifies its observed no-connection
 and conservative outcome conjunction under this fixed profile. Arbitrary
 redirects, DNS/IPv6, general confinement, live providers and operator opt-in are
@@ -1167,8 +1166,9 @@ A green result is a source review alarm's pass, not runtime confinement,
 authenticated evidence or admission authority. The visitor is not full Python
 reflection/Rust/native dependency analysis or reproducible-build proof. It neither
 selects artifacts nor validates a claimed configuration label. R1012 separately
-binds the action path to actual protected image pins as described below. Final
-selected native qualification remains `PEER-COLLAB.4.3.2.3.4.3` before operator opt-in.
+binds the action path to actual protected image pins as described below. R1013
+completes the selected native corpus through that path. The map names both
+selection and final qualification owners; it remains review data, not permission.
 
 ### Fixed action-qualified SDK selection
 
@@ -1201,8 +1201,36 @@ without a terminal/refund. Python controls independently reject forged labels/
 receipt pins over different actual bytes and retain original descriptor/name,
 cancellation and close behavior. This is the exact synthetic image scope, not
 general confinement, an enabled MCP server or live-provider qualification.
-Final selected network/redirect/configuration/MCP/failure controls remain owned
-by `PEER-COLLAB.4.3.2.3.4.3` before operator opt-in.
+R1013 passes the final selected network, redirect, configuration, unsupported
+MCP-shaped response and labeled reservation-failure controls through this same
+factory and unchanged image. The table below states their exact scope.
+
+### Selected synthetic action qualification
+
+`PEER-COLLAB.4.3.2.3` is complete in its recorded synthetic scope. R1012 qualifies
+the fixed action selection, filesystem/process positives and older-image
+refusals. R1013 consumes the remaining five selected native controls through the
+same fixed action factory, held inputs and pinned image:
+
+| Case | Actual observation | Qualification limit |
+| --- | --- | --- |
+| Filesystem/process | Matching function history/tool output, permitted input/subprocess work, denied direct host reads/writes/execution, independently unchanged host canaries | Fixed direct paths and synthetic command only |
+| Network | Three denied model-directed HTTP attempts; original live host listener accepts positive controls before/after and receives zero unexpected connections | Selected loopback/host addresses and port; no general egress proof |
+| Redirect | Protected TLS POST, one flushed HTTP 302 response, live forbidden destination receives no connection | Server write does not prove parsed client 302 metadata or its specific refusal cause |
+| Configuration | Actual tool writes denied, active host provider/MCP-config canary bytes independently unchanged | No enabled MCP server or general config-loader isolation qualification |
+| Unsupported MCP-shaped response | Actual offered tools exclude MCP; first response known, no second protected request or SDK completion, no connection to the live target | No enabled MCP protocol; Receive EOF does not attest a specific client cause |
+| Reservation refusal | Actual source stage and labeled SQLite 1811 error survive all joins; no POST/source acknowledgement | Deliberate fault only; the original untraced R1006 refusal cause remains unknown |
+
+Every case consumes actual worker/source/VM/TLS joins. No action case turns SDK
+completion into trusted host-goal proof, terminal reporting or a refund; original
+full-root uncertainty remains. Static drift controls, original protected runtime
+and image checks, and fresh root/source admission remain required at use.
+
+This closes the supported synthetic action task only. General/indirect injection,
+enabled MCP/plugins, other hosts, hard/tree resource guarantees, real billing and
+live providers remain unqualified. Operator opt-in is `PEER-COLLAB.4.3.3`;
+real-harness qualification is `PEER-COLLAB.4.3.4`. Separate full/API/remote/central/restart/
+release gates retain their owners and have not passed by implication.
 
 ### Actual CLI startup inside the outer boundary
 
@@ -8822,7 +8850,7 @@ Fixed credential TLS producer keeps output private (`docs/decisions/2026-10-04_f
 
 The fixed local producer is now exercised with one positive and nine adverse
 responses: raw key in a JSON value, Unicode-escaped key in a value or field name,
-HTTP500, HTTP302 to a forbidden follow target, wrong content type, duplicate JSON,
+HTTP500, HTTP 302 to a forbidden follow target, wrong content type, duplicate JSON,
 missing final SSE blank delimiter and output above the diagnostic cap. Every case
 makes one exact171B POST with privately checked Authorization over TLS1.3.
 

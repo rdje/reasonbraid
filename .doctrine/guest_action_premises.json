@@ -15,7 +15,9 @@
     "PEER-COLLAB.4.3.2.3.3.2",
     "PEER-COLLAB.4.3.2.3.3.3.1",
     "PEER-COLLAB.4.3.2.3.3.3.2",
-    "PEER-COLLAB.4.3.2.3.3.4"
+    "PEER-COLLAB.4.3.2.3.3.4",
+    "PEER-COLLAB.4.3.2.3.4.2",
+    "PEER-COLLAB.4.3.2.3.4.3"
   ],
   "sources": {
     "Cargo.lock": {

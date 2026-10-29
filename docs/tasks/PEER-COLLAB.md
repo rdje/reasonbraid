@@ -26829,7 +26829,7 @@ silently promoted.
                   rc0 after private config box/shared-reader/child-slot fixes.
 
         - ID: `PEER-COLLAB.4.3.2.3`
-          Status: `active`
+          Status: `done` — selected synthetic scope only; broader gates remain.
           Goal: reconcile ACTION-BOUNDARY with measured internal commands and
             qualify malicious model-directed actions through the actual profile.
           Acceptance: positive permitted actions and denied host reads/writes,
@@ -27034,7 +27034,7 @@ silently promoted.
                 change; remove trigger/close its pool before result assertions.
 
           - ID: `PEER-COLLAB.4.3.2.3.4`
-            Status: `active`
+            Status: `done` — selected synthetic scope only; broader gates remain.
             Goal: bind actual scoped action qualification to required runtime
               premise controls, docs and operator-selection gate.
             Acceptance: changed required premises fail mechanically, adversarial
@@ -27074,12 +27074,18 @@ silently promoted.
                 positive/refusal evidence, source-map review and book updates.
 
             - ID: `PEER-COLLAB.4.3.2.3.4.3`
-              Status: `pending`
+              Status: `done` — selected synthetic scope only; broader gates remain.
               Goal: consume final selected native action controls and close only
                 the exact supported profile/premises before operator opt-in.
               Acceptance: updated source/selection premises and actual corpus
                 match, unsupported scopes remain explicit; full/API/remote/live/
                 central/restart/release gate owners remain separate.
+              Ownership: R1013 after clean2ee0123d/brief0. Consume final selected
+                network/redirect/configuration/unsupported-MCP/labeled-reserve
+                controls through the fixed action factory and unchanged pinned
+                image; R1012 qualified filesystem/process and old-image refusal
+                evidence remains. Update scoped status/premise ownership and book,
+                keeping enabled MCP/general/live/full gates separate. No broad CI.
 
       - ID: `PEER-COLLAB.4.3.3`
         Status: `pending`
@@ -28010,7 +28016,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.3.4.3` | `pending` | Final selected action corpus through the fixed pinned-image SDK path. R1012 qualified action/older image refusals and generic compatibility pass; source map remains review data. Operator/broader gates follow |
+| 1 | `PEER-COLLAB.4.3.3` | `pending` | Define and implement explicit operator opt-in through original host supervision; inspect strict fixture-vs-ordinary-work contract first. R1013 selected synthetic action/premise task complete; generic goals/live/full gates remain separate |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -36809,3 +36815,58 @@ silently promoted.
   normal hooks/commit, brief0/clean before final scoped native leaf3. No push,
   submodule implementation/other-repo writes or live-provider spend. Cleanup
   due2026-10-29T16:53:22Z.
+
+## Change record — PEER-COLLAB.4.3.2.3.4.3
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-1013 | Close selected synthetic action qualification through fixed image path
+- Behavior: Final five selected native cases pass through the R1012 fixed action
+  SDK/held entrypoint and unchanged qualified image. Source-premise record names
+  selection/final-qualification owners; source bytes remain unchanged. Static
+  boundary output points to selected evidence while retaining operator/live/full
+  gates and explicit no-runtime-proof semantics. Close2.3.4/2.3 synthetic scope.
+- Limits: No general/indirect injection, enabled MCP/plugins, other hosts, hard/
+  tree resource guarantees, actual billing or live-provider qualification. Server
+  redirect write/Receive EOF do not attest a specific parsed-client refusal cause.
+  R1006 historical discarded cause remains unknown. Full/API/remote/central/
+  restart/release and broader parent owners remain; operator4.3.3 is pending.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — Clean2ee0123d/brief0. Earlier synthetic cases used
+  the generic internal fixture factory; R1012 introduces fixed action selection.
+  Read original owner/image/source limits, selected native controls, B3/book and
+  task acceptance. Final selected replay is required before scoped closure.
+- [x] **ROOT CAUSE** — Passing a prior generic path cannot qualify a newly chosen
+  fixed entrypoint by implication. Static data/SDK completion is no runtime proof
+  or host-goal authority; qualify exact selected execution and retain limits.
+- [x] **FIX** — Use unchanged actual scoped corpus and exact pinned image through
+  new factory, consuming every original native/TLS join. Record the selection/
+  qualification owners in required review data, update gate wording and book
+  scope table, without changing runtime code or broadening a caller allowlist.
+- [x] **ADDRESSED** — cargo test -p reasonbraid-node --test worker_delivery
+  CASE -- --exact --ignored --nocapture rc0 for each native1 case:
+  guest_native::actions::bound_native_model_network_actions_do_not_reach_live_host_canary;
+  guest_native::redirect::bound_native_protected_redirect_keeps_live_destination_uncontacted;
+  guest_native::actions::bound_native_model_configuration_tamper_keeps_host_profile;
+  guest_native::mcp_refusal::bound_native_unsupported_mcp_shaped_call_has_no_host_capability;
+  guest_native::action_failure::bound_native_action_reservation_failure_retains_original_diagnostic.
+  Network/config matching tool positives+denials and independent host observations
+  pass; redirect actual TLS POST/server302write/live destination0, unsupported
+  MCP-shaped first known response/no second request/SDK completion/live target0,
+  labeled reservation stage/SQLite1811 preserved after joins/no POST. All full
+  roots remain unknown/no terminal; no SDK or observer data settles a host goal.
+- [x] **NO REGRESSION** — R1012 same unchanged runtime/corpus inputs retain exact
+  qualified filesystem/process, older completion/default refusal and generic SDK/
+  independent host-goal evidence. Source corpus remains284; only qualification
+  owner metadata added. Required premise controls7/self/actual audit and boundary
+  self/actual checks pass in checks1; book derive/build and diff check pass in
+  checks2 after replacing an unescaped angle-bracket command placeholder that
+  mdBook interpreted as an unclosed HTML tag. Final build has no warnings.
+  Normal hook controls remain mandatory; no broad project verification implied.
+  Evidence target/final_selected_actions_2026-10-29/.
+- [x] **LOCKSTEP** — Current book scope table and static/no-authority text, B3/
+  LIVE_STATUS, both canonical premise records/INDEX, source record, MEMORY/index/
+  frontier agree. Parent2.3.4/2.3 close only supported synthetic scope; broader
+  parents stay active with their separate owners. Next operator4.3.3 must retain
+  exact fixture intent vs ordinary goal distinction and original supervision.
+  Derive/build book, normal commit/brief0/clean before next. No push, provider
+  spend, submodule implementation or other-repository write. Cleanup due
+  2026-10-29T16:53:22Z.

@@ -180,6 +180,24 @@ protected task program/session selection4.3; do not close parent4.2 from this
 receiver. The fixed task controller must transmit its original records once under
 fresh original work/admission and its retained cut before selected worker staging.
 
+## Protected task session binding
+
+R1024 binds the exact measured R1020 task-image pin to retained TaskInput/work
+and fixed VM arguments. Reuse those unchanged program/image bytes rather than
+rebuild or relabel them; diagnostic success remains separate from original Node
+permission. Task/action modes are exclusive, wrong task image refuses before
+VM disk creation, and malformed/mixed task data refuses before a fresh attempt.
+
+TaskInput is also the original cancellation signal. VM execution requires that
+same signal and an explicit no-later deadline, with original input checks before
+arguments/after the runtime query and after execution. The new firmware option
+contains only a runtime-derived fixed file path. Its descriptor is not inherited.
+Task input enters before Images, preserving the original pending VM exception and
+all task/channel/work/runtime scopes through actual cleanup. One native opaque
+run exercises this protected backend; the child-ordering fault control simulates
+its wait. Node task selection/send/staging4.3.2 and4.2.2.2.2, final refusal/cancel4.4,
+SDK/host proof and operator CLI remain unimplemented, with no runtime promotion.
+
 ## Operator delivery order
 
 1. PEER-COLLAB.4.3.3.2: bounded task data and exact original command binding.

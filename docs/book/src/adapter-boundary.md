@@ -1550,6 +1550,44 @@ or provider. The task program/session must support protected input before actual
 fixed controller send and worker staging can be wired; no task readiness or
 execution qualification follows from this receiver.
 
+### Protected task image and session binding
+
+`GuestSession(..., task_data=original_bytes)` now retains a TaskInput in the
+fresh private attempt before entering Images. Task preparation selects the exact
+measured task initramfs:165605093 bytes, SHA-256
+`bfc61672767fd7b31f1956180ac010a7c3130b5a0cc51207112137ead53bbc59`.
+The program/image bytes are reused from R1020 without rebuild or relabel; they
+are distinct from the old fixture/action images. A claimed artifact variant or
+matching metadata cannot replace full original held-FD pin checks.
+
+Task and action selection are mutually exclusive. Wrong task image refuses
+before creating the VM disk; malformed task data or mixed selection refuses
+before creating an attempt. VM arguments require the same retained input/work
+and selected image together. The only new option is the fixed file-backed
+`-fw_cfg` entry; task text never enters arguments or source. The task descriptor
+stays host-held and the inherited driver/disk set remains three descriptors.
+Existing no-task arguments are unchanged.
+
+The task owner itself supplies its original cancellation signal. `vm.run`
+requires that same owner and an explicit deadline no later than its original
+cut. Input is checked before arguments and after the runtime version query;
+replacement during that query refuses before VM creation. After execution,
+original image and task-file checks feed diagnostic readback metadata, which
+explicitly grants no Node authority.
+
+Images remains the last entered scope. Pending VM cleanup consumes its original
+child while the task descriptor, channels, work and runtime are still held;
+only then can the task input close. Seven focused private-file/session controls
+and existing session/VM controls pass. One actual opaque-input VM run through
+this backend preserves304 bytes and consumes its original VM/thread/FD cleanup.
+The pending-child ordering control uses a simulated child wait.
+
+This backend is not the selected Node task worker or an SDK/CLI opt-in. The
+original task control still refuses legacy worker preparation. Actual fixed
+worker selection, original startup send and protected staging remain the next
+slice; final task refusal/cancellation qualification and trusted completion proof
+remain separate.
+
 ### Actual CLI startup inside the outer boundary
 
 An offline experiment now wraps the installed Codex CLI itself with the public

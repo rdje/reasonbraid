@@ -37,12 +37,6 @@ def samples():
             'boundary':boundary}
 
 
-def firmware_argument(work):
-    # QEMU's public key/value option grammar doubles literal path commas.
-    path = str(store.ROOT / work.relative / 'task-input.json').replace(',', ',,')
-    return 'name=' + FIRMWARE_NAME + ',file=' + path
-
-
 def user_texts(body):
     return [part['text'] for item in body['input'] if item.get('role') == 'user'
             for part in item['content'] if part.get('type') == 'input_text']
@@ -76,6 +70,13 @@ def qualifies(report, task):
                 and child['hard_caps'] is False and child['launch_qualified'] is False
                 and report['vm']['inputs']['source_artifact_disk_modified'] is False
                 and report['vm']['input_reverified'] is True
+                and report['vm']['immutable_input_pins']['initramfs.gz'] == list(vm.TASK_INITRAMFS_PIN)
+                and report['vm']['task_input']['transport'] == 'qemu-fw-cfg-file'
+                and report['vm']['task_input']['name'] == FIRMWARE_NAME
+                and report['vm']['task_input']['bytes'] == len(task)
+                and report['vm']['task_input']['sha256'] == report['task_sha256']
+                and report['vm']['task_input']['original_file_reverified'] is True
+                and report['vm']['task_input']['node_authority'] is False
                 and len(rows) == 1 and rows[0]['auth_matches'] is True
                 and rows[0]['credential_in_body'] is False and rows[0]['model'] == inference.MODEL
                 and report['broker_channel']['exchanges'] == [{'status':200,'response_bytes':report['response_bytes']}]
@@ -92,28 +93,8 @@ def run_vm(qemu, images, work, port, task_input):
     if type(task_input) is not TaskInput or task_input.work is not work:
         raise store.Refused('original diagnostic task input required')
     task_input.check_preparation()
-    args = vm.arguments(qemu,images,work,port) + ['-fw_cfg',firmware_argument(work)]
-    version = qemu.query(['-no-user-config','--version'],work,
-                         deadline=min(time.monotonic()+5,task_input.deadline),cancel=None)
-    if version.split(b'\n',1)[0] != b'QEMU emulator version ' + vm.QEMU_VERSION.encode():
-        raise store.Refused('pinned public diagnostic QEMU version required')
-    images.check(); qemu.check(); vm.check_channel(work); task_input.check_preparation()
-    stdout,stderr,child = vm.monitor._run(args,work,
-        vm.monitor.Limits(vm.CPU_SECONDS,vm.FOOTPRINT_BYTES,min(time.monotonic()+vm.WALL_SECONDS,task_input.deadline),
-                          output_bytes=vm.LOG_BYTES),
-        strength='monitored',accounting_scope='trusted-direct-process',cancel=None,
-        _admission=vm.admission,_pass_fds=images.pass_fds)
-    result = {'scope':'public-task-input-diagnostic-vm','qemu_version':vm.QEMU_VERSION,
-              'firmware_name':FIRMWARE_NAME,'child':child,'input_reverified':False,
-              'immutable_input_pins':{name:list(pin) for name,pin in images.pins.items()},
-              'artifact_qualification_sha256':images.artifact_sha256,
-              'production_task_qualified':False,'launch_qualified':False}
-    work.create_file('vm.stdout',stdout,maximum=vm.LOG_BYTES)
-    work.create_file('vm.stderr',stderr,maximum=vm.LOG_BYTES)
-    work.create_file('vm-producer-receipt.json',json.dumps(result,indent=2).encode(),maximum=65536)
-    result['inputs'] = images.reverify(deadline=time.monotonic()+15,cancel=lambda:False)
-    qemu.check(); result['input_reverified'] = True
-    return stdout,stderr,result
+    return vm.run(qemu,images,work,port,task_input=task_input,cancel=task_input,
+                  deadline=task_input.deadline)
 
 
 def probe(artifact_relative, task):
@@ -146,7 +127,8 @@ def probe(artifact_relative, task):
             try:
                 with TaskInput(work,task,deadline=time.monotonic()+55,cancel=lambda:False) as task_input, \
                         guest.host_control() as (port,_,_), Executable('qemu-system-aarch64') as qemu, \
-                        vm.Images(artifacts,work,deadline=time.monotonic()+55,cancel=lambda:False) as images:
+                        vm.Images(artifacts,work,deadline=time.monotonic()+55,cancel=lambda:False,
+                                  require_task_input=True) as images:
                     thread.start()
                     stdout,stderr,run = run_vm(qemu,images,work,port,task_input)
                     task_input.check()

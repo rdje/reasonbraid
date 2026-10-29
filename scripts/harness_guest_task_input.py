@@ -81,6 +81,10 @@ class TaskInput:
     def deadline(self):
         return self._deadline  # Original cut; metadata inspection cannot renew it.
 
+    def is_set(self):
+        """The original cancellation signal; never a stopped/cleanup receipt."""
+        return self._closed or bool(self._cancel())
+
     def check(self):
         """Inspect original held/named bytes, also after the work cut for cleanup."""
         if self._closed or self._held is None:

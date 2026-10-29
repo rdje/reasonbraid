@@ -13,6 +13,7 @@ import time
 
 import harness_guest_composite as composite
 import harness_guest_sources as sources
+from harness_guest_task_input import TaskInput, FIRMWARE_NAME
 import harness_monitored_worker as monitor
 from harness_prepared_storage import PreparedFiles
 import harness_private_store as store
@@ -28,6 +29,9 @@ LOG_BYTES = 65536
 # Exact R1005-R1010 native-qualified synthetic action image; no claimed label
 # or source-review record can substitute for the full held-FD verification.
 ACTION_INITRAMFS_PIN = (165604828, 'c83566d487ad6b2843751bba30bfcd3f4a4004df52f1bd2a9e04c7ec88b72950')
+# R1020 measured fixed task-input program, reused without rebuild/relabel.
+# This exact image/data binding is separate from original Node permission.
+TASK_INITRAMFS_PIN = (165605093, 'bfc61672767fd7b31f1956180ac010a7c3130b5a0cc51207112137ead53bbc59')
 DISK_SHA256 = '49bc20df15e412a64472421e13fe86ff1c5165e18b2afccf160d4dc19fe68a14'
 
 
@@ -61,7 +65,8 @@ class Images:
     Source directories stay host-only; stdio remains the ordinary bounded pipes.
     """
 
-    def __init__(self, artifact_work, work, *, deadline, cancel, require_serial_actions=False):
+    def __init__(self, artifact_work, work, *, deadline, cancel, require_serial_actions=False,
+                 require_task_input=False):
         self.stack, self.closed = ExitStack(), False
         self.work, self.artifact_work = work, artifact_work
         self.disk_fd = self.disk_read_fd = -1
@@ -71,8 +76,10 @@ class Images:
                     or artifact_work.relative == work.relative
                     or work.relative.startswith(artifact_work.relative + '/')):
                 raise store.Refused('private artifact and diagnostic working directories required')
-            if type(require_serial_actions) is not bool:
-                raise store.Refused('fixed action-selection boolean required')
+            if (type(require_serial_actions) is not bool or type(require_task_input) is not bool
+                    or require_serial_actions and require_task_input):
+                raise store.Refused('exclusive fixed action/task image selection required')
+            self.task_input_required = require_task_input
             guard(deadline, cancel); work.check(); artifact_work.check()
             receipt_bytes = artifact_work.read_file('current-qualification.json', maximum=65536)
             receipt = json.loads(receipt_bytes)
@@ -85,6 +92,8 @@ class Images:
                          'initramfs.gz': (encoded['encoded_bytes_known_written'], encoded['encoded_sha256_complete_chunks'])}
             if require_serial_actions and self.pins['initramfs.gz'] != ACTION_INITRAMFS_PIN:
                 raise store.Refused('exact qualified serial-actions image required')
+            if require_task_input and self.pins['initramfs.gz'] != TASK_INITRAMFS_PIN:
+                raise store.Refused('exact fixed task-input image required')
             # PreparedSource fully hashes these original FDs before any disk or VM.
             # In action mode the digest is the reviewed constant, not a label.
             self.held = {name: self.stack.enter_context(sources.PreparedSource(artifact_work, name, expected,
@@ -209,12 +218,16 @@ def check_channel(work):
             os.close(fd)
 
 
-def arguments(qemu, images, work, port, *, start_paused=False):
+def arguments(qemu, images, work, port, *, start_paused=False, task_input=None):
     if (type(qemu) is not Executable or type(images) is not Images or not isinstance(work, store.Directory)
             or work is not images.work or type(port) is not int or not 1 <= port <= 65535
             or type(start_paused) is not bool):
         raise store.Refused('fixed diagnostic executable/inputs/host control port required')
     qemu.check(); images.check(); check_channel(work)
+    if (images.task_input_required != (task_input is not None)
+            or task_input is not None and (type(task_input) is not TaskInput or task_input.work is not work
+                or images.pins['initramfs.gz'] != TASK_INITRAMFS_PIN)):
+        raise store.Refused('original task input and exact selected image required')
     drivers, disk, disk_read = images.pass_fds
     boot = store.ROOT / images.artifact_work.relative
     pipe = store.ROOT / work.relative / 'inference'
@@ -230,6 +243,9 @@ def arguments(qemu, images, work, port, *, start_paused=False):
             '-device', 'virtio-blk-pci,drive=drivers', '-device', 'virtio-serial-pci',
             '-chardev', 'pipe,id=inference,path=' + str(pipe).replace(',', ',,'),
             '-device', 'virtserialport,chardev=inference,name=reasonbraid.inference']
+    if task_input is not None:
+        path = str(task_input.checked_path()).replace(',', ',,')
+        result.extend(['-fw_cfg', 'name='+FIRMWARE_NAME+',file='+path])
     if start_paused: result.append('-S')
     return result
 
@@ -253,10 +269,16 @@ def admission(arguments, limits, strength, accounting_scope, cancel):
     monitor.owned.available()
 
 
-def run(qemu, images, work, port, *, cancel=None, start_paused=False, deadline=None):
+def run(qemu, images, work, port, *, cancel=None, start_paused=False, deadline=None, task_input=None):
     if deadline is not None:
         admitted(deadline, cancel)
-    args = arguments(qemu, images, work, port, start_paused=start_paused)
+    if task_input is not None:
+        if (type(task_input) is not TaskInput or cancel is not task_input
+                or deadline is None or deadline > task_input.deadline):
+            raise store.Refused('original task input cut required')
+        args = arguments(qemu, images, work, port, start_paused=start_paused, task_input=task_input)
+    else:
+        args = arguments(qemu, images, work, port, start_paused=start_paused)
     # Query the public installed version from local private cwd/HOME/TMP. No
     # implementation inspection; master docs do not qualify this installed tool.
     query_deadline = time.monotonic()+5
@@ -266,6 +288,8 @@ def run(qemu, images, work, port, *, cancel=None, start_paused=False, deadline=N
     if version.split(b'\n', 1)[0] != b'QEMU emulator version ' + QEMU_VERSION.encode():
         raise store.Refused('fixed qualified QEMU version required')
     images.check(); qemu.check(); check_channel(work)
+    if task_input is not None:
+        task_input.check_preparation()
     work_deadline = time.monotonic()+WALL_SECONDS
     if deadline is not None:
         admitted(deadline, cancel)
@@ -287,11 +311,18 @@ def run(qemu, images, work, port, *, cancel=None, start_paused=False, deadline=N
               'console_limit_bytes': LOG_BYTES, 'child': child, 'stdout_bytes': len(stdout), 'stderr_bytes': len(stderr),
               'wall_guard_seconds': WALL_SECONDS, 'original_deadline_applied': deadline is not None,
               'input_reverified': False, 'image_qualified': False, 'launch_qualified': False}
+    if task_input is not None:
+        result['task_input'] = {'transport':'qemu-fw-cfg-file','name':FIRMWARE_NAME,
+            'bytes':len(task_input.data),'sha256':hashlib.sha256(task_input.data).hexdigest(),
+            'original_file_reverified':False,'node_authority':False}
     # Save lifecycle before readback; an independent source refusal cannot strand
     # knowledge of a consumed VM. Unknown cleanup propagates the actual handle.
     work.create_file('vm-producer-receipt.json', json.dumps(result, indent=2).encode(), maximum=65536)
     try:
         result['inputs'] = images.reverify(deadline=time.monotonic()+15, cancel=lambda: False)
+        if task_input is not None:
+            task_input.check()
+            result['task_input']['original_file_reverified'] = True
         qemu.check(); result['input_reverified'] = True
     except (store.Refused, OSError) as error: result['readback_refused'] = type(error).__name__
     work.create_file('vm-receipt.json', json.dumps(result, indent=2).encode(), maximum=65536)

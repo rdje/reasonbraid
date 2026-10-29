@@ -27349,12 +27349,43 @@ silently promoted.
                     original task/root/source/cut through send/read/refusal/joins.
 
           - ID: `PEER-COLLAB.4.3.3.4.3`
-            Status: `pending`
+            Status: `active`
             Goal: distinct fixed task program/image and constrained runtime
               arguments consume protected task data through measured interface.
             Acceptance: constant code/arguments, data-only input and same selected
               image across different tasks; physical/runtime prerequisites and
               image pins qualified, legacy fixture/action variants preserved.
+            Children: .1 exact task image/input/VM/session binding; .2 selected
+              fixed task worker/profile and actual original send/staging together
+              with4.2.2.2.2. Complete before delivery qualification4.4.
+
+            - ID: `PEER-COLLAB.4.3.3.4.3.1`
+              Status: `done` — REPAIR-1024
+              Goal: bind measured fixed task image and retained TaskInput to
+                protected Images/VM arguments/GuestSession under original cut.
+              Ownership: R1024 after clean e54070a3/brief0. Own exact task pin,
+                mutually exclusive task/action modes, fixed fw_cfg arguments,
+                private task input in correct exception-aware session scope and
+                focused actual-file/argument/pending-cleanup controls. Outputs
+                target/protected_task_session_2026-10-29 before creation.
+              Decision: reuse exact R1020 task-input image/code, distinct from
+                fixture/action images, without rebuild/relabel/per-task source.
+                Full held-FD pin remains165605093/bfc61672767fd7b31f1956180ac010a7c3130b5a0cc51207112137ead53bbc59;
+                diagnostic success supplies no Node permit. Protected final native
+                task selection/refusal/cancel remains4.4 after original handoff.
+              Acceptance: correct exact task file/image/work/cut association,
+                no task data in commands, missing/mixed/wrong image refuses before
+                VM; retained task descriptor/work survives actual pending VM
+                cleanup before input close. Old no-task argument bytes preserved.
+                No Node task worker/driver/SDK/CLI opt-in from this backend slice.
+
+            - ID: `PEER-COLLAB.4.3.3.4.3.2`
+              Status: `pending`
+              Goal: selected fixed task worker/profile and original controller
+                startup send/staging before readiness, completing4.2.2.2.2.
+              Acceptance: actual original-work/admission/cut gates, one send,
+                exact startup TaskInput/selected image, all refusal and native
+                source/VM/thread custody retained; no ordinary fixture fallback.
 
           - ID: `PEER-COLLAB.4.3.3.4.4`
             Status: `pending`
@@ -28326,7 +28357,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.3.4.3` | `pending` | Protected task program/session/input selection next; required before actual original send/staging4.2.2.2.2. R1023 receiver passes, no completed task handoff implied |
+| 1 | `PEER-COLLAB.4.3.3.4.3.2` | `pending` | Fixed task worker/profile and actual original startup send/staging, completing4.2.2.2.2. R1024 backend passes; legacy task fallback remains refused |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -37727,3 +37758,58 @@ silently promoted.
   send/staging4.2.2.2.2; keep4.2 active. Derive/build book, normal commit/brief0/
   clean before next. No provider spend/submodule/other-repo write/push. Cleanup
   next due2026-10-30T16:57:46Z. Full PNT continues.
+
+
+## Change record — PEER-COLLAB.4.3.3.4.3.1
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-1024 | Bind protected task session to exact image and input
+- Behavior: Protected Images requires exact measured task-image pin for task
+  selection, exclusive with actions. GuestSession retains strict TaskInput before
+  entering Images last; original task/work/image/cut/cancel stay associated.
+  Fixed fw_cfg file argument only, task bytes absent from source/arguments and
+  descriptor absent from three inherited driver/disk FDs. VM run requires actual
+  TaskInput as original cancellation signal and explicit no-later cut. Recheck
+  after runtime query/before VM, and after execution; diagnostic input metadata
+  grants no Node authority. Existing no-task argument code/bytes preserved.
+- Limits: Backend binding and one diagnostic native run only; selected Node task
+  worker/original startup send/staging4.3.2/4.2.2.2.2 still pending. Exact task image
+  reused without rebuild/relabel from R1020, not a permit by association. Final
+  task refusal/cancel4.4, driver/SDK/host proof5/CLI6 and full gates remain.
+  Pending-child wait is simulated in ordering control; no real lost-wait claim.
+  No host-Python adversarial isolation, semantic answer quality or hard cap claim.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — Clean e54070a3/brief0 before activation. Read actual
+  Images/VM/Session/TaskInput, fixed image and existing file/argument/cleanup tests.
+  Data receipt and image labels alone do not bind protected input to selected
+  original VM work or keep it held through pending cleanup.
+- [x] **ROOT CAUSE** — Missing task file/image/work/cut association permits absent
+  or wrong inputs, renewed deadlines or dropped cancellation; a new scope entered
+  above Images could erase the original pending VM exception and close inputs.
+- [x] **FIX** — Exact held-FD task pin165605093/bfc61672767fd7b31f1956180ac010a7c3130b5a0cc51207112137ead53bbc59,
+  exclusive action/task modes, actual TaskInput ownership and fixed firmware file
+  option, original signal/deadline association, pre/post full checks. Input below
+  Images on exception-aware stack. Diagnostic reuses protected vm.run, removing
+  its duplicate runtime runner/dead option helper and strengthening readback judge.
+- [x] **ADDRESSED** — python3 -B scripts/project_env.py python3 -B
+  scripts/check_script_controls.py --run test_harness_guest_task_session.py rc0,
+  seven real private-file controls/checks-2: retained read-only/noninherited data,
+  wrong image before VM disk, malformed/mixed input before attempt, exact image/
+  work/firmware path and comma escaping, missing/foreign input/cut/cancel refusal,
+  same-byte replacement during query before VM, original task/cut passed through
+  session, pending original child cleanup before task/channel/work/runtime close.
+  Runtime and pending-child wait simulated; original file descriptors actual.
+- [x] **NO REGRESSION** — Existing test_harness_guest_session.py6,
+  test_harness_guest_vm.py9 and test_probe_harness_task_input.py3 controls rc0/
+  checks-2 (25 focused tests total). Seven task controls initially pass/checks-1.
+  One actual native opaque run rc0/native-opaque-1 through protected backend,
+  same unchanged task image,304 original bytes/guest hash/provider input agree,
+  original deadline applied, post-task/image readback true, completed0/elapsed
+  2.056s, actual reaping/groups/output/final CPU and broker/server joins/FD closure.
+  Judge refuses forged post-file/authority/hash facts. Source guard refuses exactly
+  three reviewed changed/new inputs; map audit295 rc0, TaskInput now in protected
+  closure, qualification owners unchanged. Evidence target/protected_task_session_2026-10-29/.
+- [x] **LOCKSTEP** — Book/canonical plan/INDEX, task/index/MEMORY describe exact
+  binding, usage/cleanup/cuts and no Node selection/SDK/CLI permit. Next4.3.2 fixed
+  task worker and original send/staging, completing4.2.2.2.2 before final task4.4.
+  Derive/build book, normal commit/brief0/clean before next. No provider spend/
+  submodule/other-repo write/push. Cleanup next due2026-10-30T16:57:46Z.

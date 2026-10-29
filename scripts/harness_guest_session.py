@@ -6,6 +6,7 @@ import threading
 import uuid
 
 import harness_guest_vm as vm
+from harness_guest_task_input import TaskInput, validate_task
 import harness_private_store as store
 import harness_runtime_profile as policy
 from harness_guest_result import GuestExecutionResult
@@ -29,7 +30,8 @@ class GuestSession:
     a receipt. No sandbox against adversarial code in this host process is claimed.
     """
 
-    def __init__(self, profile_relative, artifact_relative, *, deadline, cancel, require_serial_actions=False):
+    def __init__(self, profile_relative, artifact_relative, *, deadline, cancel, require_serial_actions=False,
+                 task_data=None):
         if hasattr(self, '_stack'):
             raise TypeError('guest session cannot be reinitialized')
         self._stack, self._closed = ExitStack(), False
@@ -37,11 +39,16 @@ class GuestSession:
         self._inference_claimed = False
         self._inference_channel = None
         self._used = False
+        self._task_input = None
         self._deadline, self._cancel = deadline, cancel
         try:
             if deadline is None or not callable(cancel):
                 raise store.Refused('original bounded preparation deadline/cancel required')
             self._guard()
+            if task_data is not None:
+                if require_serial_actions:
+                    raise store.Refused('exclusive task/action preparation required')
+                validate_task(task_data)
             policy.relative_path(profile_relative)
             policy.relative_path(artifact_relative)
             self._profile = self._stack.enter_context(policy.QualifiedProfile(
@@ -68,13 +75,17 @@ class GuestSession:
                 self._stack.callback(os.close, fd)
                 self._fifos[name] = fd
             vm.check_channel(self._work)
+            if task_data is not None:
+                self._task_input = self._stack.enter_context(TaskInput(
+                    self._work, task_data, deadline=deadline, cancel=cancel))
             self._qemu = self._stack.enter_context(Executable('qemu-system-aarch64'))
             self._guard()
             # Enter last: pending cleanup is handled while qemu/channel/work/
             # profile scopes are still held. No VM or public query starts here.
+            image_options = {'require_task_input':True} if self._task_input is not None else {}
             self._images = self._stack.enter_context(vm.Images(
                 self._artifacts, self._work, deadline=deadline, cancel=cancel,
-                require_serial_actions=require_serial_actions))
+                require_serial_actions=require_serial_actions, **image_options))
             self.check()
             self._guard()
         except BaseException:
@@ -123,6 +134,8 @@ class GuestSession:
             if (held.st_dev, held.st_ino) != (named.st_dev, named.st_ino):
                 raise store.Refused('original guest FIFO changed')
         self._qemu.check()
+        if self._task_input is not None:
+            self._task_input.check()
         if live_disk:
             self._images.check_live()
         else:
@@ -155,10 +168,11 @@ class GuestSession:
     def _execute_body(self, host_control_port):
         self.check()
         self._guard()
-        signal = _OriginalCancellation(self._cancel)
+        signal = self._task_input if self._task_input is not None else _OriginalCancellation(self._cancel)
+        task_options = {'task_input':self._task_input} if self._task_input is not None else {}
         stdout, stderr, report = vm.run(
             self._qemu, self._images, self._work, host_control_port,
-            cancel=signal, deadline=self._deadline)
+            cancel=signal, deadline=self._deadline, **task_options)
         self._check(consumed=True)
         return GuestExecutionResult._observed(self, stdout, stderr, report)
 

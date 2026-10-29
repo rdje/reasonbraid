@@ -711,7 +711,7 @@
       "sha256": "43e4da42702f5a0dd0a3ecfb6272b0575673cd5f15a79e62e5e0385968bbf798"
     },
     "scripts/harness_guest_session.py": {
-      "sha256": "c07fed9ee040ec371279459c3c5dec48e095e621a1581677db4196b275ef75e4"
+      "sha256": "6ef18700f07a8a5a350ba7b58638d6d7ca11a1fbc21e894d159feac3f34d1ff2"
     },
     "scripts/harness_guest_source_bridge.py": {
       "sha256": "1e3ea5eb086471d6f4912e057c9b75977142dbcf867cfd1406f89b7e3e423b60"
@@ -725,8 +725,11 @@
     "scripts/harness_guest_sources.py": {
       "sha256": "6c89d2207ecbdf714d55ae9184b906e986e261c6ac38c70d29a42c5a47f254af"
     },
+    "scripts/harness_guest_task_input.py": {
+      "sha256": "15720310a67cc7f989d19fc912a50ac1de1cff7132a23dbd90675f3dada80dcf"
+    },
     "scripts/harness_guest_vm.py": {
-      "sha256": "077c1ae6fa051e9eac14f8a8e962ef04a72ee54de141261a964902620d83d0ed"
+      "sha256": "ad6eb12826dd24c72be908d27efa8330146fe5ffc49977e527504c60896d479e"
     },
     "scripts/harness_guest_worker.py": {
       "sha256": "9d4f2a930316dc2b41abb792d150cebc6d260260ec6ff2df01eb675ba779d3cb"

@@ -30,13 +30,6 @@ class TaskInputControls(unittest.TestCase):
                 with self.assertRaises(store.Refused):
                     probe.probe('unused',bad)
 
-    def test_firmware_file_option_escapes_commas_without_embedding_task(self):
-        work = mock.Mock(relative='target/fixture,comma')
-        argument = probe.firmware_argument(work)
-        self.assertTrue(argument.startswith('name=opt/reasonbraid/task-v1,file='))
-        self.assertIn('fixture,,comma/task-input.json',argument)
-        self.assertNotIn('$(touch',argument)
-
     def test_provider_task_is_distinct_from_cli_environment_context(self):
         task = probe.samples()['opaque'].decode()
         body = {'input':[{'role':'system','content':[{'type':'input_text','text':'system'}]},

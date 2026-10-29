@@ -181,7 +181,7 @@ class GuestVMControls(unittest.TestCase):
         with fixture() as work:
             for name in ('inference.in','inference.out'):os.mkfifo(name,0o600,dir_fd=work.fd)
             qemu=Executable.__new__(Executable);qemu.path=Path('/public/installed/qemu');qemu.fd=-1
-            images=vm.Images.__new__(vm.Images);images.work=work;images.held={}
+            images=vm.Images.__new__(vm.Images);images.work=work;images.held={};images.task_input_required=False
             images.artifact_work=work
             class Held:
                 def __init__(self,fd):self.fd=fd

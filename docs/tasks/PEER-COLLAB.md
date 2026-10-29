@@ -27681,14 +27681,24 @@ silently promoted.
                   original preparation; generic sources unchanged, no data proof.
 
             - ID: `PEER-COLLAB.4.3.3.5.2.2`
-              Status: `pending`
+              Status: `active`
               Goal: bounded actual result answer projection and strict task-only
                 Rust/Python answer record data, with no runtime/settlement permit.
               Children: .1 actual pinned CLI result projection; .2 shared exact
                 protocol4 answer codec and focused cross-language boundaries.
 
               - ID: `PEER-COLLAB.4.3.3.5.2.2.1`
-                Status: `pending`
+                Status: `done` — `REASONBRAID-REPAIR-1036`.
+                Ownership: R1036 after clean7219ddc2/brief0. Actual result data
+                  projection, strict bounded marker/event/turn parsing and
+                  focused controls; no wire/publisher/SDK/host proof change.
+                  Evidence target/task_answer_projection_2026-10-29.
+                Finding: focused-1 fails deep-input refusal. Actual Python3.14.7
+                  accepts1100 nested arrays with recursion_limit1000; strict_json
+                  has no explicit depth budget. R1036 owns explicit projection
+                  depth bound and controls now, without altering shared parser.
+                  Evidence depth-diagnostic-1; explicit depth32/pre-decode bound
+                  fixed and focused-3 boundary/control verification passes.
                 Goal: strict projection of final completed agent message from
                   actual bounded original result, successful single turn only.
                 Acceptance: Unicode/newlines/NUL/empty final text preserved;
@@ -28694,7 +28704,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.3.5.2.2.1` | `pending` | Project bounded opaque final task answer from actual original result; then private codec/transport, original driver/SDK and separate host proof |
+| 1 | `PEER-COLLAB.4.3.3.5.2.2.2` | `pending` | Exact bounded task-only answer record codec in Rust/Python; then once transport, original driver/SDK and separate host proof |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -38746,3 +38756,58 @@ silently promoted.
   Derive/build book, normal hooks/commit, brief0/clean before next activation.
   No live spend/submodule/other-repo write/push. Cleanup next due
   2026-10-30T16:57:46Z; full PNT continues.
+
+
+## Change record — PEER-COLLAB.4.3.3.5.2.2.1
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-1036 | Project bounded opaque task answer from original result data
+- Behavior: GuestExecutionResult.task_answer returns unchanged UTF-8 bytes from
+  the final completed agent_message in exactly one framed CLI JSON section and
+  successful ordered thread/turn. Earlier completed progress and the observed
+  native pre-turn metadata diagnostic stay data. Require successful complete
+  child/capture/input observations; reject missing/failed/ambiguous/duplicate/
+  partial data, malformed UTF-8/JSON/surrogates/nonfinite values, incompatible
+  ordering/item identities and bounds. Raw answer32768, combined capture65536,
+  explicit JSON value depth32 and pre-decode container bound; no trim/truncate.
+- Limits: Opaque data projection only, including actual empty final text. Not
+  semantic answer truth, task/source custody, cleanup, SDK/usage/host proof or
+  settlement. Actual publisher still owns original task/source and all local
+  cleanup/joins; wire codec5.2.2.2 and once transport5.2.3 remain pending. Retained
+  native projection does not reconstruct current ownership or native rerun.
+- Documentation: current
+- [x] **ROOT CAUSE / RECOVERY** — Read actual GuestExecutionResult/session and
+  broker publication, fixed CLI marker program, existing probe/parser/public
+  adapter contract and retained original native five events. Native model
+  metadata item.completed/error precedes turn.started; do not turn it into an
+  answer/fatal-turn claim. Existing result retained console but had no task
+  projection. Focused-1 exit=1 exposes deep JSON refusal missing; actual
+  depth-diagnostic-1 on Python3.14.7/recursion_limit1000 accepts1100 nested arrays.
+  strict_json has no structural budget. Own/fix within this bounded projection:
+  pre-decode quote/escape-aware container guard plus depth32 value validation,
+  without modifying shared parser. No inferred interpreter implementation cause.
+- [x] **ADDRESSED** — Actual `python3 -B scripts/check_script_controls.py --run
+  test_harness_guest_task_answer.py` focused-3 exit=0, Ran 6 tests, OK. Preserve
+  final opaque Unicode/newline/NUL/U+2028/quotes/whitespace, earlier progress,
+  native prelude, LF/CRLF and actual empty final. Exact32768 raw UTF-8 and65536
+  combined capture accept; one-byte excess refuses. Marker/turn/item/type/order/
+  duplicate/nested escaped-key/surrogate/nonfinite/invalid UTF-8/JSON refuse;
+  depth32 accepts/33 refuses, over-nested input never reaches decoder, literal
+  braces/escapes remain answer data. Actual result method refuses incomplete/
+  uncertain observations and leaves provider_usage/outer_outcome null and
+  launch_qualified false. Evidence target/task_answer_projection_2026-10-29.
+- [x] **NO REGRESSION** — Focused existing test_harness_guest_execution.py via
+  script-controls exit=0, Ran 6 tests, OK. Original once producer/closed inputs,
+  canceled cuts, conservative uncertain data and cleanup controls still pass.
+  Final production parser retained-native-2 independently projects38 UTF-8 bytes
+  from4186-byte console, hash
+  f316589664b71aa0d0ce6b6e291e4ab1f1e77a17873ef1c7bf010a8f0ca20ba6
+  agrees with R1033 data diagnostic; no current root/proof inferred. Source guard
+  refuses exactly changed result/new flat projection module exit=1; explicit
+  scoped review/audit309→310 exit=0, eight action qualification owners unchanged.
+  No VM/provider replay or broad suite in this data-only leaf.
+- [x] **LOCKSTEP** — Book/result example and canonical contract/index distinguish
+  implemented projection/depth32 from pending codec/transport/driver/SDK/host proof.
+  Finding and verified repair persist in this leaf, not only chat. Task/frontier/
+  MEMORY next5.2.2.2; derive/build book, mandatory affected Python controls and
+  normal hooks/commit, brief0/clean before next activation. No live spend/
+  submodule/other-repo write/push. Cleanup next due2026-10-30T16:57:46Z; PNT continues.

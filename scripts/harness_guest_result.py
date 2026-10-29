@@ -64,6 +64,21 @@ class GuestExecutionResult:
     def data(self):
         return dict(self._data)
 
+    def task_answer(self):
+        """Bounded opaque answer data only, never a host completion proof.
+
+        Local broker/source/session cleanup and original task association remain
+        the actual publisher's responsibility. Repeated projection creates no
+        execution, acknowledgement, publication or accounting permission.
+        """
+        from harness_guest_task_answer import project_answer
+        if (self._data['child_outcome'] != 'completed' or self._data['child_exit'] != 0
+                or not all(self._data[key] is True for key in (
+                    'direct_child_reaped', 'group_signals_confirmed',
+                    'output_complete', 'input_reverified', 'original_deadline_applied'))):
+            raise store.Refused('complete original task capture required')
+        return project_answer(self._stdout, self._stderr)
+
     def __setattr__(self, name, value):
         raise AttributeError('guest observations are immutable')
 

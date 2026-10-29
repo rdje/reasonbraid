@@ -7,8 +7,8 @@ answers:
 # Original task answer and host completion
 
 Owner: PEER-COLLAB.4.3.3.5.1; REASONBRAID-REPAIR-1033.
-Status: source association implemented; answer/driver/host proof and SDK/CLI
-remain pending. No operator enablement.
+Status: source association and answer projection implemented; answer wire,
+driver/host proof and SDK/CLI remain pending. No operator enablement.
 Delivery evidence/limits remain in
 docs/decisions/2026-10-29_operator-tasks-must-carry-original-work.md and its owning leaves.
 
@@ -17,7 +17,7 @@ docs/decisions/2026-10-29_operator-tasks-must-carry-original-work.md and its own
 | Current interface | Actual behavior | Required task addition |
 | --- | --- | --- |
 | GuestTaskAttachment / GuestTaskStartExecution | Original once-only task start, actual thread/result custody | Compose full execution without another root or public callback |
-| GuestExecutionResult | Bounded original stdout/stderr and native lifecycle data; console untrusted | Project bounded answer data from that same result |
+| GuestExecutionResult | Bounded original stdout/stderr/lifecycle and task_answer data projection; console untrusted | Publish only through original cleaned task/source context |
 | GuestBrokerExecution.publish_observation | Lifecycle-only protocol3 serial observation after local cleanup | Task-only bounded answer records before final observation |
 | GuestExecutionObservation | Strict lifecycle fields, no console/answer | Retain complete answer data on original task worker |
 | GuestFixtureAdapter | Fixed fixture binding; emits fixture_sources/guest_exit summary | Distinct exact task binding and actual answer chunks |
@@ -90,6 +90,17 @@ not independent authority: only the original task/worker/call/pending/endpoint
 binding can use them. No SDK/work field can supply an expected goal or path.
 
 ## Bounded answer projection and private transport
+
+R1036 / PEER-COLLAB.4.3.3.5.2.2.1 implements GuestExecutionResult.task_answer
+and its pure project_answer helper. This is data only: actual successful complete
+child/capture/input observations, one ordered thread/turn and framed CLI section,
+last completed agent message, exact empty/Unicode/newline/NUL bytes. The observed
+native metadata diagnostic before turn.started is permitted as data, never a
+message or accounting fact. Duplicate/malformed/failed/incomplete/oversize and
+nonfinite/surrogate data refuse. Explicit value depth32 and a pre-decode container
+budget do not rely on interpreter recursion defaults; literal quoted braces do
+not consume container depth. Six new/six original result controls and retained
+native data projection pass. No publisher/codec/SDK or host proof is added.
 
 Keep the existing task image and capture limit. Inspect only the original
 GuestExecutionResult after its actual VM capture/local cleanup. Require one

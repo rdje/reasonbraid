@@ -1764,11 +1764,30 @@ broader verification remain required before operator task selection.
 
 ### Planned task answer and trusted completion
 
-The current Python result retains bounded console bytes, but Node's final serial
-observation carries lifecycle fields only. The fixture SDK outputs a diagnostic
-summary rather than a task answer. A retained native console contains an actual
-38-byte final agent message; projecting those bytes is data extraction, not host
-completion or settlement proof.
+The Python result now projects bounded opaque answer bytes with
+`result.task_answer()`. Node's final serial observation still carries lifecycle
+fields only, and the fixture SDK outputs a diagnostic summary. Answer wire
+transport, the task driver/SDK and trusted completion remain pending.
+
+Projection requires successful complete child/capture/input observations and
+one ordered fixed CLI JSON section with one thread and successful turn. It
+returns the final completed `agent_message` text without trimming or truncation;
+earlier progress is allowed. For example, an actual empty final message returns
+`b""`, while a missing message refuses. Unicode, newlines, NUL, quotes and leading
+or trailing whitespace stay exact UTF-8 data. An observed native metadata warning
+before `turn.started` is a diagnostic, never an answer or accounting fact.
+
+Duplicate markers/keys/item completions, failed/missing/duplicate turns, malformed
+UTF-8/JSON, lone surrogates, nonfinite numbers, invalid ordering, partial or
+oversized capture/answer refuse. JSON values have an explicit depth32 budget,
+with a quote/escape-aware container guard before decoding; parser defaults are
+not that bound. Literal braces inside answer strings remain data. The raw answer
+limit is32768 bytes and combined console limit65536 bytes. Escape-heavy maximum
+answers may exceed capture and must refuse; success never returns a truncation.
+
+Six focused projection and six original result controls pass. The production
+parser also projects the expected38-byte answer from retained native console;
+this is data extraction, not a new native run, original ownership or host proof.
 
 The pure data foundation now exposes
 `GuestTaskRun::matches_source_request(&request_bytes)`. It accepts at most2MiB

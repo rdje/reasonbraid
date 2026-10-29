@@ -39,6 +39,8 @@ pub use guest_control::{
 
 mod calls;
 pub use calls::{DispatchedHostCall, HostCallDispatchError, PendingHostCall};
+mod task_start;
+pub use task_start::{ActiveGuestTask, GuestTaskAttachment, GuestTaskPhase};
 mod task_preparation;
 pub use task_preparation::{GuestTaskPrepareError, PreparedGuestTask};
 mod fixture_adapter;

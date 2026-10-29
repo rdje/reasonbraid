@@ -50,11 +50,11 @@ pub use journal::{
     DURABILITY_JOURNAL_MODE, DURABILITY_SYNCHRONOUS,
 };
 pub use node::{
-    ActiveHostTurn, DispatchedHostCall, EventDelivery, FinishingHostTurn, GuestFixtureAttachError,
-    GuestFixtureAttachment, GuestFixturePhase, GuestTaskPrepareError, HostCallDispatchError,
-    HostTurnFinishError, HostTurnResolutionError, HostTurnStartError, HostTurnUncertaintyError,
-    Node, NodeError, NodeState, PendingHostCall, PreparedGuestTask, PreparedHostTurn,
-    UncertainHostTurn,
+    ActiveGuestTask, ActiveHostTurn, DispatchedHostCall, EventDelivery, FinishingHostTurn,
+    GuestFixtureAttachError, GuestFixtureAttachment, GuestFixturePhase, GuestTaskAttachment,
+    GuestTaskPhase, GuestTaskPrepareError, HostCallDispatchError, HostTurnFinishError,
+    HostTurnResolutionError, HostTurnStartError, HostTurnUncertaintyError, Node, NodeError,
+    NodeState, PendingHostCall, PreparedGuestTask, PreparedHostTurn, UncertainHostTurn,
 };
 pub use supervisor::{
     execute_attempt, execute_attempt_emitting, execute_attempt_reporting, prepare_guest_fixture,

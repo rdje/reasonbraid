@@ -27152,12 +27152,35 @@ silently promoted.
               task owner/factory/error custody, focused controls/map/book updates.
 
         - ID: `PEER-COLLAB.4.3.3.3`
-          Status: `pending`
+          Status: `active`
           Goal: original task attachment/start and retained thread custody,
             preserving both budgets/fresh admission and the generic SDK guard.
           Acceptance: exact operation/task/cut association, refused/canceled
             start retains first cause and original owner; no second root,
             inferred refund, snapshot permit or silently repeated work.
+          Children: .1 original once-only atomic task start/retained attachment;
+            .2 fixed owning start thread/actual join and cancellation controls.
+
+          - ID: `PEER-COLLAB.4.3.3.3.1`
+            Status: `done`
+            Goal: retain original prepared/active task custody through once-only
+              start, comparing actual work in the same fresh Dispatch transaction.
+            Acceptance: matching original task starts one outer marker only;
+              post-inspection edit/revocation refuses, failed/canceled begin
+              preserves first clock/error and original owner without retry. Active
+              task retains original input evidence; no guest/provider is started.
+            Ownership: R1017 after cleanbd5c1290/brief0. Read R1016 task preparation,
+              current journal start/admission and existing fixture attachment/
+              start thread. Own task attachment/active owner, atomic task marker,
+              focused actual SQLite controls, source-map review and book updates.
+
+          - ID: `PEER-COLLAB.4.3.3.3.2`
+            Status: `pending`
+            Goal: fixed owning task-start thread with original signals, custody,
+              actual join/result and cut handling, before runtime delivery work.
+            Acceptance: queued stop/cut/receiver loss/failed start retain original
+              root and actual handle; body-finished hint is not joined cleanup,
+              no detached work or repeated start. No guest/provider claimed.
 
         - ID: `PEER-COLLAB.4.3.3.4`
           Status: `pending`
@@ -28115,7 +28138,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.3.3` | `pending` | Original task start/retained execution custody, with fresh atomic work comparison at actual Dispatch. R1016 original admission payload capture/task preparation and canceled/read-only inspection controls pass; no inspection is a permit |
+| 1 | `PEER-COLLAB.4.3.3.3.2` | `pending` | Fixed owning task-start thread/actual join and cut handling. R1017 atomic once-only start and retained active original task evidence pass focused controls; no guest/provider runtime enabled |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -37112,3 +37135,53 @@ silently promoted.
   closes, actual task start/custody3 next. Normal commit/brief0/clean before next.
   No push/provider spend/submodule implementation/other-repository write. Cleanup
   due2026-10-29T16:53:22Z.
+
+## Change record — PEER-COLLAB.4.3.3.3.1
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-1017 | Start original tasks once with atomic work binding
+- Behavior: PreparedGuestTask attaches to retained GuestTaskAttachment; begin
+  claims once/first clock before await, compares original work in the same fresh
+  transaction as outer Dispatch and retains first error or unresolved Starting.
+  Success transfers actual root, run and original input evidence into active
+  task custody; read-only active checks grant no reusable producer permission.
+- Limits: Original outer marker only; no guest/source/provider runtime, fixed
+  start thread, task adapter/CLI or settlement. Cancellation leaves Starting with
+  no invented storage result or retry. Future actual producer boundaries require
+  their own original-work/admission checks. Full/API/remote/live/central/restart/
+  release and other profile owners remain; task runtime qualification unchanged.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — Cleanbd5c1290/brief0. Activate3.1 before changes,
+  retain fixed thread3.2 separately. R1016 inspection is read-only and cannot
+  authorize a later marker. Read original task/root/start transactions and fixture
+  attachment/owning thread plus current book before implementing once-only start.
+- [x] **ROOT CAUSE** — An earlier work/admission pass can become stale. Actual
+  Dispatch must compare the original payload and current scope/admission in one
+  transaction, with original owner/first clock outside any cancelable await.
+  A canceled/failed start cannot safely become a fresh automatic attempt.
+- [x] **FIX** — Shared original marker transaction retains generic behavior;
+  task entry adds exact payload check inside it. New noncloneable attachment/
+  active owner retains root/run/origin; Prepared/Starting/Active/StartFailed are
+  observations only. First cause/clock retained, repeat begin performs no I/O,
+  incomplete extraction returns the entire owner, no root reconstruction/refund.
+- [x] **ADDRESSED** — cargo test -p reasonbraid-node --test worker_delivery
+  task_start:: -- --nocapture rc0/checks1, three actual SQLite/stub controls:
+  exactly one marker/original parent and active origin retained; later active
+  edit refuses; post-inspection payload/epoch change refuses before marker;
+  repairing inputs cannot repeat failed start or overwrite first cause/clock;
+  actual write-lock canceled begin retains Starting/original preparation with
+  no fabricated error, no retry or marker after lock release. All full holds
+  remain, no child/provider/terminal work or outgoing contribution.
+- [x] **NO REGRESSION** — cargo test -p reasonbraid-node --test worker_delivery
+  task_binding:: -- --nocapture rc0/checks1, all4 original preparation controls;
+  host_start::bound_host_start_commits_original_marker_or_retains_refused_custody
+  -- --exact --nocapture rc0; cargo fmt --all -- --check rc0. Required guard
+  catches exactly8 changed/new inputs; explicit review updates map, actual289
+  audit0/premises1, qualification owners unchanged. Static boundary/book derive/
+  build/diff check pass/checks2. No broad/native VM suite needed for marker-only
+  slice. Evidence target/original_task_start_2026-10-29/.
+- [x] **LOCKSTEP** — Book documents actual attachment/phases/once claim, canceled
+  start, retained active origin and no runtime/goal-proof authority. Canonical
+  operator plan/INDEX, task/MEMORY/index/frontier align; fixed owning thread3.2
+  next. Derive/build book, normal commit/brief0/clean before next. No push/live
+  provider spend/submodule implementation/other-repository write. Cleanup due
+  2026-10-29T16:53:22Z.

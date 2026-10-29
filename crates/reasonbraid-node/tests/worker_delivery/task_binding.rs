@@ -5,7 +5,7 @@ use reasonbraid_node::{
 };
 use std::sync::Arc;
 
-async fn prepared(
+pub(super) async fn prepared(
     stub: &StubControlPlane,
     tag: &str,
     padded: Option<usize>,

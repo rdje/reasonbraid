@@ -1335,11 +1335,46 @@ task profile because no oversized command body is copied into its retained
 origin. The bounded SQL read measures bytes, including multibyte text. Error and
 Debug output omit captured work text.
 
-This implements task preparation and inspection only. No task start, child,
-provider, adapter/CLI selection or settlement is enabled. A successful inspection
-cannot authorize a later boundary: task start and producer code must recheck the
-same original work under fresh admission when those paths are implemented.
+Task preparation and inspection alone enable no start, child, provider or
+settlement. The once-only start path below repeats the original-work comparison
+in its fresh Dispatch transaction. Future producer code must repeat the relevant
+checks at its actual boundary; a successful inspection cannot authorize it.
 Existing generic host start and fixed fixture behavior remain separate.
+
+### Once-only original task start
+
+R1017 adds `PreparedGuestTask::attach()` and a retained
+`GuestTaskAttachment`. Keep the attachment outside its borrowed `begin().await`
+future. Start is claimed before I/O, with one first elapsed clock. The original
+command comparison, fresh scope/admission checks and outer Dispatch marker
+share one transaction; an earlier inspection cannot authorize changed work.
+
+| Phase | Meaning |
+| --- | --- |
+| Prepared | Original root and task retained; start has not been claimed |
+| Starting | Start claimed; a canceled or interrupted await stays unresolved here |
+| Active | Actual original outer Dispatch committed; no guest/provider work is implied |
+| StartFailed | First actual start error retained with the original prepared root |
+
+Calling `begin()` again returns the retained phase without repeating I/O. Repairing
+current inputs after a refusal does not retry start or erase its first cause.
+Cancellation does not fabricate a storage error or a known outcome; it retains
+Starting and the original clock/root. Use `start_error()` and `start_elapsed()`
+as observations, not permissions or usage receipts.
+
+`into_active()` succeeds only with actual active custody. The returned
+`ActiveGuestTask` retains the original turn, task data and original admitted
+command evidence together. Its read-only `check_original()` still detects later
+payload or admission changes and grants no reusable producer permission.
+`into_turn()` returns the same original turn for the trusted host lifecycle;
+it proves no task goal, terminal outcome or refund.
+
+Focused actual SQLite controls pass for once-only start, post-inspection task
+edits/revocation, retained first cause after repair, canceled start without retry,
+and active original-input checks. Existing task-preparation and generic host-start
+controls pass. This commits only the original outer marker: the fixed owning
+start thread is next, and task transport, guest/provider execution, trusted host
+completion proof and operator selection remain pending.
 
 ### Actual CLI startup inside the outer boundary
 

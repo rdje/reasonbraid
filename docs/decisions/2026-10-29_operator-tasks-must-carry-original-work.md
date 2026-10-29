@@ -7,9 +7,10 @@ answers:
 # Operator tasks must carry the original work
 
 Owner: PEER-COLLAB.4.3.3.1; REASONBRAID-REPAIR-1014.
-Status: R1015 bounded task data and R1016 original task preparation/inspection
-are implemented. Task start/execution remain planned; no runnable task profile
-or new execution qualification.
+Status: R1015 bounded data, R1016 original preparation/inspection and R1017
+once-only retained original start are implemented. Fixed owning thread and task
+runtime execution remain pending; no runnable operator task profile or new
+provider execution qualification.
 
 ## Existing contract
 
@@ -61,8 +62,11 @@ the actual root outside its borrowed asynchronous inspection.
 Inspection compares current exact bytes to the captured bytes before fresh
 scope/admission checks in one transaction. It writes no marker or hold and grants
 no later permission. A canceled or refused inspection leaves actual original
-custody with the caller. Task start must repeat this original-work comparison in
-its actual fresh boundary transaction; no cached success may authorize it.
+custody with the caller. R1017 task start repeats this original-work comparison in
+its actual fresh Dispatch transaction, retaining the first clock/error and whole
+original prepared/active owner across cancellation. Active task custody keeps
+original input evidence. No cached inspection success authorizes later work;
+producer checks and fixed owning-thread/runtime delivery remain required.
 
 ## Delivery and execution
 

@@ -17,12 +17,7 @@ impl Journal {
         original_payload: &str,
     ) -> Result<(), HostBudgetError> {
         let mut tx = self.pool.begin_with("BEGIN IMMEDIATE").await?;
-        let current = admission::task_payload(&mut tx, &expected.attempt_id).await?;
-        if current.as_deref() != Some(original_payload) {
-            return Err(HostBudgetError::Refused(
-                "original task command payload changed",
-            ));
-        }
+        check_task_payload(&mut tx, expected, original_payload).await?;
         checked_scope(
             &mut tx,
             expected,
@@ -56,7 +51,44 @@ impl Journal {
         &self,
         expected: &HostBudgetScope,
     ) -> Result<(), HostBudgetError> {
+        self.start_host_turn(expected, None).await
+    }
+
+    pub(crate) async fn start_admitted_guest_task(
+        &self,
+        expected: &HostBudgetScope,
+        original_payload: &str,
+    ) -> Result<(), HostBudgetError> {
+        self.start_host_turn(expected, Some(original_payload)).await
+    }
+
+    pub(crate) async fn check_active_guest_task(
+        &self,
+        expected: &HostBudgetScope,
+        original_payload: &str,
+    ) -> Result<(), HostBudgetError> {
         let mut tx = self.pool.begin_with("BEGIN IMMEDIATE").await?;
+        check_task_payload(&mut tx, expected, original_payload).await?;
+        checked_scope(
+            &mut tx,
+            expected,
+            ProviderAttemptState::Dispatched,
+            Utc::now(),
+        )
+        .await?;
+        tx.commit().await?;
+        Ok(())
+    }
+
+    async fn start_host_turn(
+        &self,
+        expected: &HostBudgetScope,
+        original_payload: Option<&str>,
+    ) -> Result<(), HostBudgetError> {
+        let mut tx = self.pool.begin_with("BEGIN IMMEDIATE").await?;
+        if let Some(payload) = original_payload {
+            check_task_payload(&mut tx, expected, payload).await?;
+        }
         let now = Utc::now();
         let scope = checked_scope(&mut tx, expected, ProviderAttemptState::Prepared, now).await?;
         transition::write(
@@ -74,6 +106,20 @@ impl Journal {
         tx.commit().await?;
         Ok(())
     }
+}
+
+async fn check_task_payload(
+    conn: &mut SqliteConnection,
+    expected: &HostBudgetScope,
+    original_payload: &str,
+) -> Result<(), HostBudgetError> {
+    let current = admission::task_payload(conn, &expected.attempt_id).await?;
+    if current.as_deref() != Some(original_payload) {
+        return Err(HostBudgetError::Refused(
+            "original task command payload changed",
+        ));
+    }
+    Ok(())
 }
 
 /// Recheck the immutable original turn at each new-spend boundary. Late evidence

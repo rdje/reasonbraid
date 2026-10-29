@@ -95,7 +95,9 @@ fresh fixed-stdio role controls cover ownership, access/flags, adoption failures
 and released-close/fd-reuse custody. This qualifies supported-profile fixed
 binding/teardown, not guest consumption, hostile descendants, usage or outcome
 from EOF. R0937–R0938 own separate original outer fixture proof. Successful serial
-advancement, other hosts and central/broad/full/API/remote remain separate.
+advancement now has its own implemented/selected native scope through R0988;
+other hosts and central/broad/full/API/remote remain separate. R0989 reconciles
+the original response/VM integration owner without changing these contracts.
 Commands/receipts/limits live once in R0939's task record.
 
 Director2026-10-27 explicitly approved workflow streamlining while retaining high

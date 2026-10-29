@@ -69,5 +69,7 @@ README objective/layout/standard commands, public product wire/SDK/schema/macros
 unchanged. Actual Node endpoint transfer/Python binding and exact Call receipt/
 exchange/inference/VM join now have selected native qualification, reconciled by
 R0939. Fresh role controls retain the foundation's scope; no authority is inferred
-from pipe shape/access. Successful serial integration, other hosts and full CI/
-fresh API38.3/remote38.4 stay later; no broad manual unchanged suite.
+from pipe shape/access. Successful serial integration is implemented and selected
+native qualification closes through R0988; other hosts and full CI/fresh API38.3/
+remote38.4 remain separate. R0989 reconciles the completed original response/VM
+owner; no broad manual unchanged suite or expanded role guarantee follows.

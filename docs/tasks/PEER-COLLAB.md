@@ -18700,7 +18700,7 @@ silently promoted.
                   not close the repair.
 
             - ID: `PEER-COLLAB.4.3.2.2.2.4`
-              Status: `active`
+              Status: `done`
               Goal: implement/qualify the trusted bounded private guest launcher
                 lifecycle and host-only structured result surface.
               Acceptance: fixed config/channel, bounded image preparation/logs/
@@ -18794,7 +18794,7 @@ silently promoted.
                   Typed fixed launcher session/config4.2 next after normal
                   hooks/clean commit; actual VM/native qualification stays later.
               - ID: `PEER-COLLAB.4.3.2.2.2.4.2`
-                Status: `active`
+                Status: `done`
                 Goal: typed fixed guest session/config and host structured-result
                   foundation after original cleanup boundary is safe; no console
                   data becomes authority and no unqualified live opt-in.
@@ -19033,7 +19033,7 @@ silently promoted.
                     creates no broker/provider. Original Node control/broker
                     ownership4.3 next after clean normal commit.
               - ID: `PEER-COLLAB.4.3.2.2.2.4.3`
-                Status: `active`
+                Status: `done`
                 Goal: bind original Node-owned guest control/broker/channel
                   custody to original turn and existing fresh per-call allowance,
                   before attaching inference to consuming guest session. Guest
@@ -19737,7 +19737,7 @@ silently promoted.
                     Acceptance: focused actual fixed-process lifecycle and
                       original owner failure return; actual VM remains4.4.
                 - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4`
-                  Status: `active`
+                  Status: `done`
                   Goal: bind guest request data to fresh original Node per-call
                     allowance/grant/producer fact before broker inference; known
                     and unknown turn settlement remain original-owner flows.
@@ -20003,7 +20003,7 @@ silently promoted.
                         owner2 complete scoped request-channel foundation, not
                         actual guest/VM/provider/native broker qualification.
                   - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3`
-                    Status: `in_progress`
+                    Status: `done`
                     Goal: bind exact staged request to original Node per-call
                       maxima, fresh hold/Dispatch before any original producer
                       bytes, protected completion/facts and retained uncertainty.
@@ -20061,7 +20061,7 @@ silently promoted.
                         staged-call offer/channel codec before code, after clean
                         normal commit and empty untracked brief.
                     - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2`
-                      Status: `in_progress`
+                      Status: `done`
                       Goal: strict private staged-call offer and original worker
                         request-channel custody; host policy supplies selectors,
                         guest only typed input. Split codec/lifecycle before code.
@@ -20158,7 +20158,7 @@ silently promoted.
                           exit=0; historical API cache is not fresh qualification.
                         Completion: REASONBRAID-REPAIR-0841; exact commit via Git.
                       - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3`
-                        Status: `in_progress`
+                        Status: `done`
                         Goal: original guest broker policy/preparation/channel
                           ownership and one staged-call exchange; explicitly
                           version startup, split lifecycle/receive before code.
@@ -20271,7 +20271,7 @@ silently promoted.
                             exit=0; historical cached API not fresh qualification.
                           Completion: REASONBRAID-REPAIR-0843; exact commit via Git.
                         - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3`
-                          Status: `in_progress`
+                          Status: `done`
                           Goal: original protocol2 readiness/sole-parent-reader
                             cancellation and staged-call exchange under original
                             cut; split lifecycle and refusal controls before code.
@@ -20554,7 +20554,7 @@ silently promoted.
                                 db2c65/diffedc289 exit=0; no fresh API/full CI.
                               Completion: REASONBRAID-REPAIR-0847; exact commit via Git.
                           - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3`
-                            Status: `in_progress`
+                            Status: `done`
                             Goal: serial sole-parent typed call reply/lifetime/
                               cancellation exchange, keeping original scopes and
                               no reply/usage authority from copied data; split
@@ -22114,7 +22114,7 @@ silently promoted.
                                       mitigated input. Native feature scope is
                                       qualified with that explicit limitation.
                             - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.3`
-                              Status: `in_progress`
+                              Status: `done`
                               Goal: compose original staged publication/typed
                                 notice consumption under same parent/root cut,
                                 preserving scopes and no notice-derived budget
@@ -22177,10 +22177,28 @@ silently promoted.
                                   normal hooks retry without source/test change.
                                 Completion: REASONBRAID-REPAIR-0850; exact commit via Git.
                               - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.3.2`
-                                Status: `pending`
+                                Status: `done`
                                 Goal: original admitted successful response and
                                   VM reply integration under4 before successful
                                   serial advancement; split when prerequisites met.
+                                Activation: R0989 after clean7e1faf94. Recover
+                                  pending goal against actual response4/R0939
+                                  and serial R0940–R0988 rather than duplicate
+                                  implemented behavior. Read original exchange,
+                                  protected reply/FIFO delivery, broker execution
+                                  and turn/source/Node/native contracts; targeted
+                                  history R0887–R0894/R0897/R0939 and later serial
+                                  commits. Scope evidence/status reconciliation
+                                  if all obligations already satisfied; one
+                                  meaningful existing coupled-response control,
+                                  preserve actual native versus controlled
+                                  limits and deferred full/operator gates.
+                                Finding: current canonical INDEX calls serial
+                                  design unimplemented and earlier response/
+                                  role delivery future after R0939/R0988. Own
+                                  retrieval/status drift here; review underlying
+                                  cards, correct current scope without rewriting
+                                  historical results or activating operator route.
                         - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.4`
                           Status: `done`
                           Scoped completion R0851–R0854: fixed preparation/control
@@ -22406,7 +22424,7 @@ silently promoted.
                                 cached API retained, no fresh API qualification.
                               Completion: REASONBRAID-REPAIR-0854; exact commit via Git.
                     - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.3`
-                      Status: `in_progress`
+                      Status: `done`
                       Goal: bind exact staged body/extent to original Node call
                         maxima and fresh hold; copied labels grant no authority.
                       Acceptance: actual original scope/request, admission denial
@@ -27262,7 +27280,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.3.2` | `pending` | Recover successful original response/VM reply integration leaf against existing response4 and serial code/native evidence before implementing or reconciling status; native serial6 complete in scope, external formatter6.5 deferred |
+| 1 | `PEER-COLLAB.4.3.2.2.2.5` | `pending` | Integrate qualified compiled guest adapter through existing SDK/supervisor before node selection; recover contract/capability/lifecycle ownership and split before code. Launcher4 and response/serial prerequisites complete in selected scope; broad/operator gates remain |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -34624,3 +34642,60 @@ silently promoted.
   Read exact gate contract, add public trigger/limit/full owner row, derive/build
   again and retry normal hooks. No guard/threshold waiver. No push or other-repo
   write. Cleanup due2026-10-29T16:53:22Z.
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.3.2
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-0989 | Reconcile original successful response and VM integration
+- Behavior: Close the stale successful response/VM integration owner against
+  already implemented original protected reply/FIFO/execution and actual native
+  evidence. Reconcile satisfied launcher/staged-body/session ancestors after
+  reviewing each goal/direct-child status. Correct canonical retrieval hooks
+  that still presented response wiring and serial implementation as future.
+  No runtime, wire, permission, deadline or default route changes.
+- Limits: Existing native original Node/VM/source/TLS scope stays R0897/R0939
+  and current R0986 original work bank; serial scope R0964–R0988. Two fresh
+  controls use controlled VM/work clocks and actual source/pipe/FIFO resources,
+  not fresh actual QEMU/provider or elapsed-time evidence. Console/reply/EOF/
+  local delivery supplies no usage, source cleanup or outer-goal authority.
+  Compiled SDK adapter5, action boundary, full/API/remote/operator/central/restart
+  qualification remain; external formatter6.5 retains explicit deferral.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — Own R0989 after clean7e1faf94. Read roadmap11/14/17.4,
+  Knowledge Map/canonical cards, actual exchange/protected body/FIFO writer/
+  retained turn/execution, R0889/R0939 records and relevant book. Targeted
+  eighteen-commit history maps original R0887–R0894 through R0897/R0935 and
+  serial R0947/R0948/R0951/R0960–R0962/R0971. Leaf3.3.3.3.2 stayed pending;
+  canonical INDEX still called serial unimplemented and receipt/VM wiring next.
+- [x] **ROOT CAUSE** — Behavior landed under response4's typed receipt/exchange/
+  FIFO/coordinator leaves and later serial leaves; the dependent placeholder and
+  retrieval hooks retained their earlier stage. Actual code already requires
+  exact Call/Inputs/Event/cut, protected original body plus strict EOF, full
+  original guarded FIFO delivery, broker join before guest cleanup and separately
+  owned source cleanup/facts. Data/notice never supplies those authorities.
+- [x] **FIX** — Reconcile owner and reviewed completed ancestors through launcher4,
+  including typed session4.2 and staged-body4.3.4.3.3; explicit direct-child
+  done/deferred checks before status changes. Update current INDEX hooks and
+  distinguish historical landing scopes in allocation/body/publication cards.
+  Book maps implemented composition to original/serial native evidence without
+  duplicating code or enabling operator routes.
+- [x] **ADDRESSED** — python3 -B scripts/project_env.py python3 -B
+  scripts/tests/test_harness_guest_broker_execution.py
+  GuestBrokerExecutionControls.test_original_vm_reply_then_join_before_guest_close_and_no_console_authority
+  GuestBrokerExecutionControls.test_reply_eof_and_vm_return_keep_call_while_source_process_remains_live
+  rc0/check-1,2 tests1.687s/OK. Normal protected response/FIFO/join ordering and
+  Call/input retention after EOF/VM return while actual source remains alive
+  pass. This controlled VM/work-clock bank cannot qualify actual runtime timing.
+- [x] **NO REGRESSION** — No runtime input changed; current consumed actual native
+  R0986 one-call work positive/refusals and R0987 authority/raw collections keep
+  their scope, not relabeled as fresh here. Source review maps R0888 protected
+  receipt, R0889 FIFO delivery, R0890 turn, R0891 retained VM composition, R0894
+  data-only observations, R0939 actual binding/teardown and R0971 serial borrowed
+  channels through pending cleanup. Actual focused control/log/receipt retained
+  at target/original_response_recovery_2026-10-29/check-1/; git diff --check0.
+- [x] **LOCKSTEP** — Close response3.3.3.3.2 and satisfied launcher4 ancestors in
+  selected monitored/synthetic scope; compiled adapter5 next, split after reading
+  SDK/supervisor/original root integration contracts. Canonical INDEX/cards/book/
+  MEMORY/index/frontier align with current behavior and historical limits.
+  Macro qualification unchanged; no extra general lesson or release claim.
+  Derive/build book, normal hooks/commit, brief0/clean before next. No README/
+  toolchain/SDK/default/submodule/other-repo change or push. Cleanup due2026-10-29T16:53:22Z.

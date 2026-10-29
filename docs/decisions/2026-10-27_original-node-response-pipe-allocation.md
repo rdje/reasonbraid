@@ -7,6 +7,12 @@ answers:
 # Original Node response-pipe allocation
 
 Owner: PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3.2.1; REASONBRAID-REPAIR-0883.
+Current scope: R0886 later wires original paired ends into matching fixed
+roles, and R0939 qualifies actual original Node/source/VM pipe binding and
+teardown on the selected native profile. The allocation-only statements and
+checks below record R0883's landing stage; allocation itself grants no work or
+inheritance guarantee. Broader/full/operator limits remain separate.
+
 Parent4fe2baf5/R0882 disqualifies socket reply reads on the selected runtime.
 Original pipe work is split before code: allocation/check/custody here; exact
 fixed-role/Command transfer next, coordinated with actual Python binding. No

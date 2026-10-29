@@ -3896,6 +3896,21 @@ qualification follows. Fixed source-main wiring is described below; standalone
 broker and protocol1 guest entrypoints remain preparation-only. Evidence: `docs/tasks/PEER-COLLAB.md`,
 change record for `REASONBRAID-REPAIR-0891`.
 
+R0989 reconciles the original successful response/VM integration leaf with this
+implemented path. Protected reply receipt, exact original Call/FIFO delivery and
+retained broker/VM composition landed under R0887–R0894; R0897/R0939 supply actual
+original Node/VM/source/TLS/strict-EOF qualification. Later serial integration
+and selected fault qualification pass through R0988. No duplicate response
+implementation or new permission/clock/frame is introduced by that closure.
+
+Two focused existing controls pass again for normal reply/join order and a
+source still alive after EOF/VM return. They use a controlled VM/work clock and
+actual source/pipe/FIFO resources; they do not create fresh actual VM/provider
+qualification or elapsed-time proof. The recorded native evidence remains
+separate. Canonical retrieval hooks now point to these completed stages instead
+of presenting wiring or serial implementation as future work. Full/API/remote,
+central/restart, operator and generic-goal verification keep their owners.
+
 ### Broker copies and source leases have separate owners
 
 After actual local broker I/O has joined and its VM cleanup has finished, the

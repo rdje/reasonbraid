@@ -8,6 +8,13 @@ answers:
 # Original protected source response publication
 
 Owner: PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.2; REASONBRAID-REPAIR-0881.
+Current scope: the fixed Node route subsequently uses the original dedicated
+reply pipe and exact Call/FIFO receipt path, qualified by R0939. R0989 reconciles
+response/VM integration against those original owners and later serial proof.
+The socket-publisher/next-receiver statements below record R0881's landing
+stage. The unselected library socket candidate does not qualify an active raw
+broker reply reader; broader/full/operator gates remain separate.
+
 Parent3ea279a2. This wires actual fixed source publication, not the broker
 receipt/guest inference writer or VM coordinator. Fixed broker remains preparation
 only. Actual positive Node/provider/VM/native qualification remains4.4.

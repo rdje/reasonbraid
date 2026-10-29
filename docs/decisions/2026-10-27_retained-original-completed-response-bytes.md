@@ -7,6 +7,13 @@ answers:
 # Retained original completed response bytes
 
 Owner: PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.1; REASONBRAID-REPAIR-0879.
+Current scope: R0888–R0894 implement protected receipt, original FIFO delivery
+and retained VM/broker composition; R0897/R0939 qualify the actual original
+Node/source/VM path. R0989 reconciles the satisfied response-integration owner.
+The body-retention-only statements below describe R0879's landing scope; bytes
+still supply no usage, cleanup or outer-outcome authority. Operator/default
+routes and broader qualification retain their separate gates.
+
 Parentc6e9d622. Protected reply is split before code into original body retention,
 source publication/exact broker receipt, then original inference response writer.
 Fixed broker remains preparation-only; actual VM/outer join follows these.

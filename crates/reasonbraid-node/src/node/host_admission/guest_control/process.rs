@@ -18,7 +18,7 @@ use crate::node::host_admission::control::{
     GUEST_SCRIPT, GUEST_SERIAL_BROKER_SCRIPT, GUEST_SOURCE_BROKER_SCRIPT, HOST_CONTROL_FRAME_BYTES,
 };
 use crate::node::host_admission::uncertainty::UncertaintyIntent;
-use crate::{ActiveHostTurn, HostBudgetScope};
+use crate::{ActiveHostTurn, HostBudgetScope, UncertainHostTurn};
 
 mod call_state;
 mod input;
@@ -195,8 +195,27 @@ impl StoppedHostGuest {
             .is_some_and(|intent| intent.recorded())
     }
 
+    /// Transfer this stopped guest's exact original intent/root, including a
+    /// failed or interrupted first uncertainty write. No reason, timestamp or
+    /// snapshot is accepted, no new record/charge is created. Missing intent
+    /// returns this same stopped owner untouched. Native cleanup is already
+    /// consumed; provider outcome and root settlement remain unresolved.
+    pub fn into_uncertain(mut self) -> Result<UncertainHostTurn, Box<Self>> {
+        let Some(intent) = self.owner.uncertainty.take() else {
+            return Err(Box::new(self));
+        };
+        let prepared = self
+            .owner
+            .prepared
+            .take()
+            .expect("stopped original preparation");
+        let active = prepared.control.into_turn();
+        Ok(UncertainHostTurn::from_original(active, intent))
+    }
+
     /// Transfer the exact original active turn only after owned direct cleanup.
     /// This is no known-outcome, descendant cleanup, usage or settlement proof.
+    /// Use `into_uncertain` to retain an existing frozen guest uncertainty intent.
     pub fn into_turn(mut self) -> ActiveHostTurn {
         let prepared = self
             .owner

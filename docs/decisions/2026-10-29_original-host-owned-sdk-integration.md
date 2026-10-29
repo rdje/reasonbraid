@@ -203,3 +203,13 @@ write wait, with no source/native-wait/spending reset. Actual one-request fixtur
 storage-failure/canceled-wait/retry and original early-final controls pass; full
 outer charge/no terminal remains. This enables consuming entry2.2.2 to retain
 first causes and actual pending owners without reconstructing a source.
+
+
+R0999 completes the stopped guest's original uncertainty handoff under
+5.4.3.2.2.2.1. Unlike returning active turn alone, the no-selector transfer carries
+actual private intent/root and its recorded flag into owned UncertainHostTurn.
+Selected actual failed unknown write/guest cleanup/retry preserves first reason/
+time and one unknown edge, with full charge/no terminal; no-intent refusal keeps
+the same stopped owner. See `2026-10-29_original-stopped-guest-uncertainty-transfer.md`.
+This closes frozen evidence continuity for full consuming entry2, not SDK/goal
+or cleanup authority from data. Remaining SDK/native/conformance gates are unchanged.

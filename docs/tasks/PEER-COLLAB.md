@@ -26653,7 +26653,7 @@ silently promoted.
                           permit; native lost-wait states remain unchanged.
 
                       - ID: `PEER-COLLAB.4.3.2.2.2.5.4.3.2.2.2`
-                        Status: `pending`
+                        Status: `active`
                         Goal: compose original attachment/root/runtime/prepared
                           guest and actual VM/source pump with bounded data-only
                           observations and actual pending-owner retention.
@@ -26668,6 +26668,39 @@ silently promoted.
                           finisher; no SDK event selects settlement. Selected
                           actual fixture behavior, broader faults/native5 and
                           strict conformance5.5 stay separately owned.
+                        Children: .2.2.2.1 original stopped-guest uncertainty
+                          transfer; .2.2.2.2 full consuming entry/observations.
+
+                        - ID: `PEER-COLLAB.4.3.2.2.2.5.4.3.2.2.2.1`
+                          Status: `done`
+                          Goal: transfer actual stopped guest's original frozen
+                            uncertainty intent and active turn into owned recovery,
+                            including a failed first uncertainty write.
+                          Acceptance: no caller reason/time/scope selectors;
+                            consume actual intent/root only after direct guest
+                            finish; no intent returns same stopped owner untouched.
+                            Preserve first reason/time/recorded state across failed
+                            storage, cleanup and retry; no new unknown transition,
+                            root refund, provider dispatch or goal/terminal.
+                          Activation: R0999 after cleanc3a58a2a. Source review:
+                            worker keeps UncertaintyIntent in OnceLock; Stopped
+                            exposes only recorded flag and into_turn drops that
+                            frozen context. Full entry needs same-owner recovery
+                            after cleanup without recreating first reason/time.
+                            Add private actual-intent constructor and consuming
+                            stopped transfer, not a data/snapshot constructor.
+
+                        - ID: `PEER-COLLAB.4.3.2.2.2.5.4.3.2.2.2.2`
+                          Status: `pending`
+                          Goal: implement full original consuming entry, bounded
+                            source observations and pending-owner retention.
+                          Acceptance: actual original root/guest/source stack,
+                            explicit same-owner metadata/uncertainty recovery,
+                            SourceReady before consumed, retained first errors and
+                            unconfirmed native custody; no copied static source
+                            owner, detached task or lost-wait retry. Actual joined
+                            return precedes trusted host-goal settlement; SDK4/
+                            selected native5/strict conformance5.5 follow.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.5.4.4`
                   Status: `pending`
@@ -27646,7 +27679,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.5.4.3.2.2.2` | `pending` | Full original consuming execution/pending scope. R0998 same-owner frozen fact retry passes actual storage-failure/canceled-write test with one provider request and first error/time retained. SDK4/native5/conformance5.5 remain |
+| 1 | `PEER-COLLAB.4.3.2.2.2.5.4.3.2.2.2.2` | `pending` | Full consuming entry/observations with retained pending source and original uncertainty. R0999 native failed unknown write/guest cleanup/transfer/retry preserves actual first reason/time/one unknown edge. SDK4/native5/conformance5.5 follow |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -35564,3 +35597,60 @@ silently promoted.
   Derive/build book, normal hooks/commit, brief0/clean before next. SDK1/node7/
   report8/defaults unchanged; no full/push/submodule/other-repository writes.
   Cleanup due2026-10-29T16:53:22Z.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.5.4.3.2.2.2.1
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-0999 | Transfer original stopped-guest uncertainty intent and root without recreating first evidence
+- Behavior: Add consuming StoppedHostGuest::into_uncertain transferring exact
+  private original intent and active turn after actual guest finish. Preserve
+  unrecorded/recorded state, first reason/time and original clock/charge. Missing
+  intent returns same stopped owner untouched. Private from_original constructor
+  accepts only original nonpublic intent/root; no caller reason/time/scope or
+  receipt selector, record, refund or goal is introduced by transfer.
+- Limits: Original frozen recovery handoff, not full consuming entry2/SDK4 or
+  provider status lookup. Selected current local synthetic fixture fails first
+  unknown storage after closure, then consumes actual guest cleanup and retries
+  same original intent. No unconfirmed guest enters stopped transfer. Native
+  lost waits, other storage/power-loss/restart/central/other-host/live/operator/
+  full qualification remain later owners. Full outer charge/no terminal remains.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — R0999 after cleanc3a58a2a. Read actual guest
+  uncertainty OnceLock, stopped recorded getter/into_turn, original Uncertain
+  record and journal unknown transition. into_turn returns active root while
+  private intent drops with worker. Failed first write followed by actual cleanup
+  therefore needs typed transfer rather than recreated first reason/time. Track
+  handoff gap and planned consuming entry under owned children before code.
+- [x] **ROOT CAUSE** — Existing borrowed guest uncertainty retains original
+  intent during active loans; stopped API had no path transferring it into owned
+  recovery. Reconstructing via active.prepare_uncertainty would freeze new
+  metadata after a failed record. Actual original root and intent must move
+  together, with native stopped type establishing the direct-finish boundary.
+- [x] **FIX** — Add no-selector consuming stopped transfer, with boxed same-owner
+  refusal when no intent. Move original OnceLock value and original prepared
+  control's active turn into existing UncertainHostTurn through ancestor-private
+  constructor. No copied data, new scope, provider/native-wait action or storage
+  occurs. Document using transfer instead of discarding intent via into_turn.
+- [x] **ADDRESSED** — cargo test -p reasonbraid-node --test worker_delivery
+  guest_native::fact_retry::bound_native_original_guest_uncertainty_survives_stopped_transfer
+  -- --exact --ignored --nocapture rc0/native-1:1 passed/0 failed/0 ignored,
+  compile65s/tests4.50s. Actual one source/TLS/VM plus frozen fact retry; original
+  guest uncertainty freezes while source loan held, owned trigger fails unknown
+  update after bound closure. Original first IO error remains held across direct
+  guest exit0 and into_uncertain with recorded=false. Actual retry uses first
+  reason/time, one Dispatch+unknown outer history; repeated record preserves
+  identical evidence/history. Exact source Dispatch+Completed/single authenticated
+  request/direct source/VM/TLS cleanup/full outer/no terminal/event retained.
+- [x] **NO REGRESSION** — Original
+  guest_native::fact_retry::bound_native_original_fact_retry_keeps_frozen_source
+  with same cargo/flags rc0/native-1:1 passed/0 failed,compile0.22s/tests4.20s.
+  Explicit no-intent transfer returns actual same stopped exit0 owner and active
+  scope; prior storage-trigger/canceled-retry/frozen-source proof remains. Final
+  cargo fmt --all then -- --check rc0/native-1; compiler outputs warning-free.
+  Full logs/native receipts at target/guest_original_uncertainty_transfer_2026-10-29/native-1/.
+  Last Rust edit is explanatory doc comment only; runtime inputs unchanged.
+- [x] **LOCKSTEP** — Canonical original-uncertainty handoff record/INDEX surface
+  gap and verified transfer. Book/integration plan/LIVE_STATUS row and MEMORY/
+  index/frontier align, full consuming entry2 next. Derive/build book, normal
+  hooks/commit, brief0/clean before next. SDK1/node7/report8/defaults unchanged;
+  no full/push/submodule/other-repository writes. Cleanup due2026-10-29T16:53:22Z.

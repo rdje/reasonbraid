@@ -5,6 +5,16 @@ use reasonbraid_node::{GuestSerialEvent, GuestSourceCallCustody};
 #[tokio::test]
 #[ignore = "actual original Node/VM/source/TLS with qualified serial-completion artifacts; metadata-only retry"]
 async fn bound_native_original_fact_retry_keeps_frozen_source() {
+    native_fact_retry(false).await;
+}
+
+#[tokio::test]
+#[ignore = "actual original source plus failed uncertainty write, direct guest cleanup and same-intent recovery"]
+async fn bound_native_original_guest_uncertainty_survives_stopped_transfer() {
+    native_fact_retry(true).await;
+}
+
+async fn native_fact_retry(transfer_uncertainty: bool) {
     let stub = StubControlPlane::start().await;
     let reservation = BudgetDimensions {
         calls: Some(3),
@@ -27,6 +37,7 @@ async fn bound_native_original_fact_retry_keeps_frozen_source() {
         host_calls::active_with_budgets(&stub, "native-fact-retry", reservation.clone(), limits)
             .await;
     let scope = turn.scope().scope_id.clone();
+    let attempt = turn.scope().attempt_id.clone();
     let root = reasonbraid_core::repository_root().unwrap();
     host_process::native_inputs(&fixture, None);
     for path in [
@@ -157,11 +168,89 @@ async fn bound_native_original_fact_retry_keeps_frozen_source() {
     assert_eq!(observed.sequence(), 1);
     assert_eq!(observed.child_exit(), 0);
     assert!(!observed.launch_qualified());
+    let original_intent = if transfer_uncertainty {
+        sqlx::query("CREATE TRIGGER refuse_original_guest_unknown BEFORE UPDATE OF status ON attempts WHEN NEW.status='outcome_unknown' BEGIN SELECT RAISE(FAIL,'labeled original guest uncertainty failure'); END")
+            .execute(&pool).await.unwrap();
+        let before = Utc::now();
+        let uncertain = worker
+            .prepare_uncertainty("original guest frozen intent before cleanup".into())
+            .unwrap();
+        let after = Utc::now();
+        let first = uncertain.record().await.unwrap_err();
+        assert!(!uncertain.recorded());
+        assert!(first
+            .to_string()
+            .contains("labeled original guest uncertainty failure"));
+        assert_eq!(
+            node.journal()
+                .attempt_summary(&attempt)
+                .await
+                .unwrap()
+                .status,
+            "dispatched"
+        );
+        assert!(node
+            .journal()
+            .host_budget_closure(&scope)
+            .await
+            .unwrap()
+            .is_some());
+        Some((before, after, first))
+    } else {
+        None
+    };
     drop(source); // All actual stopped/fact/publication owners retained through final.
     let stopped = worker.finish().unwrap();
     assert_eq!(stopped.exit_status().unwrap().code(), Some(0));
-    let active = stopped.into_turn();
-    assert_eq!(active.scope().scope_id, scope);
+    assert!(!stopped.uncertainty_recorded());
+    if let Some((before, after, first)) = original_intent {
+        let mut uncertain = stopped.into_uncertain().unwrap();
+        assert!(
+            !uncertain.recorded(),
+            "failed first write stays pending after actual cleanup"
+        );
+        assert!(first
+            .to_string()
+            .contains("labeled original guest uncertainty failure"));
+        sqlx::query("DROP TRIGGER refuse_original_guest_unknown")
+            .execute(&pool)
+            .await
+            .unwrap();
+        uncertain.record().await.unwrap();
+        assert!(uncertain.recorded());
+        let saved = node.journal().attempt_summary(&attempt).await.unwrap();
+        assert_eq!(saved.status, "outcome_unknown");
+        let evidence: Value = serde_json::from_str(saved.evidence.as_ref().unwrap()).unwrap();
+        assert_eq!(evidence["host_scope_id"], scope);
+        assert_eq!(
+            evidence["reason"],
+            "original guest frozen intent before cleanup"
+        );
+        let history = node.journal().attempt_history(&attempt).await.unwrap();
+        assert_eq!(history.len(), 2);
+        assert_eq!(history[1].to_status, "outcome_unknown");
+        let frozen = chrono::DateTime::parse_from_rfc3339(&history[1].at)
+            .unwrap()
+            .with_timezone(&Utc);
+        assert!(
+            frozen >= before && frozen <= after,
+            "same original uncertainty time, not cleanup/retry time"
+        );
+        uncertain.record().await.unwrap();
+        assert_eq!(
+            node.journal().attempt_history(&attempt).await.unwrap(),
+            history
+        );
+        assert_eq!(
+            node.journal().attempt_summary(&attempt).await.unwrap(),
+            saved
+        );
+    } else {
+        let returned = stopped.into_uncertain().unwrap_err();
+        assert_eq!(returned.exit_status().unwrap().code(), Some(0));
+        let active = (*returned).into_turn();
+        assert_eq!(active.scope().scope_id, scope);
+    }
     let finished = tls.finish();
     let state = &finished["state"];
     assert_eq!(state["threads_consumed"], true);
@@ -207,5 +296,5 @@ async fn bound_native_original_fact_retry_keeps_frozen_source() {
         .is_none());
     assert!(stub.events().is_empty());
     pool.close().await;
-    println!("original frozen fact retry: actual one Node/VM/source/TLS request; labeled storage failure, actual first error transferred before canceled metadata wait, same frozen stopped owner/time and one Completed fact; source/VM/TLS cleanup, full outer/no terminal; no provider or native-wait retry");
+    println!("original frozen fact retry and stopped uncertainty transfer={transfer_uncertainty}: actual one Node/VM/source/TLS request, frozen first storage error/time through canceled retry; guest uncertainty first write failure survives actual guest cleanup into same owned intent/root and one unknown edge, or no-intent refusal preserves same stopped owner; full outer/no terminal");
 }

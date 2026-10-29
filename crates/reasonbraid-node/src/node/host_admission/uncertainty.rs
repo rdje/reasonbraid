@@ -126,6 +126,12 @@ impl ActiveHostTurn {
     }
 }
 impl UncertainHostTurn {
+    // Only original guest cleanup can supply this nonpublic intent and root.
+    // No data/reason/time constructor is exposed by this ownership transfer.
+    pub(super) fn from_original(active: ActiveHostTurn, intent: UncertaintyIntent) -> Self {
+        Self { active, intent }
+    }
+
     /// Whether this owner consumed a successful durable uncertainty write/read.
     /// This is no terminal receipt, cleanup proof or settlement authorization.
     pub fn recorded(&self) -> bool {

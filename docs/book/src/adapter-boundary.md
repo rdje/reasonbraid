@@ -451,6 +451,23 @@ The existing pregrant readiness/stop control also passes. The consuming original
 VM/source thread entry remains `PEER-COLLAB.4.3.2.2.2.5.4.3.2.2`; these preparation
 results do not qualify its pending sources, SDK bridge or live node execution.
 
+After actual guest finish, `stopped.into_uncertain()` can transfer the exact
+original guest uncertainty intent and active root into `UncertainHostTurn`.
+It accepts no replacement reason, time, scope or receipt. This includes an
+unrecorded intent whose first storage attempt failed. The caller can then invoke
+`record().await` on that same owned recovery object, retaining the original first
+reason/time and conservative root charge. Without an existing intent, transfer
+returns the same stopped guest untouched.
+
+Use this transfer when retaining guest uncertainty; `into_turn()` returns the
+active root alone. The stopped type already requires direct guest finish, so
+an unconfirmed process remains with its original error owner. An actual local
+control fails the first unknown update after closure, finishes guest cleanup,
+transfers original intent/root and records once at the original frozen time.
+Repeating record changes neither history nor evidence. No terminal, goal or
+refund follows from transfer. The canonical handoff record is
+`docs/decisions/2026-10-29_original-stopped-guest-uncertainty-transfer.md`.
+
 ### The one exception to *verbatim*: U+0000
 
 No store in the platform can hold the NUL character: PostgreSQL refuses it in

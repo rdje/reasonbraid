@@ -567,6 +567,7 @@
 - [`2026-10-28_raw-native-byte-reads-require-isolation.md`](docs/decisions/2026-10-28_raw-native-byte-reads-require-isolation.md) — Does the actual public raw Node readiness receiver import ancillary descriptors?; Can replacing Python recv with a direct read syscall repair raw compatibility?; Why does compatible raw control need a separate byte-isolation owner?
 - [`2026-10-29_native-thread-body-finished-is-not-joined.md`](docs/decisions/2026-10-29_native-thread-body-finished-is-not-joined.md) — Can JoinHandle::is_finished prove that native thread cleanup has ended?; Why must an asynchronous observer not automatically join a body-finished thread?; How does the fixture start component distinguish a hint from an actual join result?
 - [`2026-10-29_original-host-owned-sdk-integration.md`](docs/decisions/2026-10-29_original-host-owned-sdk-integration.md) — How will the compiled guest adapter use SDK1 without reserving the host root twice?; What can the first fixture-only SDK profile claim?; Which original owners must survive SDK cancellation and failure?
+- [`2026-10-29_original-stopped-guest-uncertainty-transfer.md`](docs/decisions/2026-10-29_original-stopped-guest-uncertainty-transfer.md) — How can guest uncertainty survive a failed write followed by actual guest cleanup?; Why is returning only the active turn insufficient for frozen guest recovery?; What proves that uncertainty transfer preserves the first reason and timestamp?
 
 ## Promoted lessons
 

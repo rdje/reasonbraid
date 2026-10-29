@@ -5,6 +5,7 @@ harness_serial_parent.py, harness_guest_session.py, serial_call_source_probe.py.
 No actual Node grant/budget, VM process, provider or outer-goal qualification.
 """
 import copy
+from contextlib import ExitStack
 import io
 import json
 import os
@@ -13,7 +14,7 @@ import select
 import subprocess
 import sys
 import threading
-import traceback
+import time
 import unittest
 from unittest.mock import patch
 
@@ -30,14 +31,40 @@ from test_harness_guest_broker_call import configure, send
 from test_harness_guest_broker_inputs import sources
 from test_harness_guest_execution import report
 from test_harness_provider_credentials import frame
-from test_harness_serial_broker_worker import exact
 from test_harness_serial_call_routes import original_slots, assert_refused
 from test_harness_serial_parent import message
 from test_harness_serial_turn import until, response
 
 
+class _FixturePeerStopped(Exception):
+    """Explicit fixture stop after the worker's original flow ended."""
+
+
+def _peer_exact(stream, size, cut, stopped):
+    """Keep the exact borrowed reader alive until its thread consumes stop.
+
+    This in-process bootstrap retains creator writers, so peer EOF alone cannot
+    end a failed preparation. Stop only an empty wait; buffered protocol bytes
+    still undergo their original checks. Never close a descriptor under select.
+    """
+    result = bytearray()
+    while len(result) < size:
+        remaining = cut-time.monotonic()
+        if remaining <= 0:
+            raise AssertionError('fixture report deadline')
+        if not select.select([stream], [], [], min(.05, remaining))[0]:
+            if stopped.is_set():
+                raise _FixturePeerStopped()
+            continue
+        piece = stream.read(size-len(result))
+        if not piece:
+            raise AssertionError('fixture report ended before complete frame')
+        result.extend(piece)
+    return bytes(result)
+
+
 def run_case(case):
-    count = 2 if case == 'two' else 0 if case in ('zero', 'no-grant') else 1
+    count = 2 if case == 'two' else 0 if case in ('zero', 'no-grant', 'preparation-error') else 1
     with original_slots(control=True) as (startup, producers, node_write, node_read), \
             sources() as (value, _, _, _):
         configure(value)
@@ -46,6 +73,9 @@ def run_case(case):
         cut = startup.startup_started+value['lifetime_ms']/1000
         owners, errors, observations, statuses, reaped = [], [], [], [], []
         flow_finished = threading.Event()
+        peer_stopped = threading.Event()
+        parents = []
+        preparation_error = RuntimeError('controlled original preparation failure')
         producer_error = RuntimeError('controlled original VM failure')
 
         class Child:
@@ -67,6 +97,14 @@ def run_case(case):
             else:
                 raise AssertionError('execution custody copied')
             return original
+
+        def parent(*args, **kwargs):
+            original = SerialGuestParent(*args, **kwargs)
+            parents.append(original)
+            return original
+
+        def exact(stream, size, cut):
+            return _peer_exact(stream, size, cut, flow_finished)
 
         def node_peer():
             try:
@@ -106,6 +144,8 @@ def run_case(case):
                 # They prevent EOF; check actual owner closure below instead.
                 if select.select([node_read], [], [], 0)[0]:
                     assert node_read.read(1) == b'', 'finished flow sent extra lifecycle data'
+            except _FixturePeerStopped:
+                peer_stopped.set()
             except BaseException as error:
                 errors.append(error)
                 node_write.close()
@@ -151,19 +191,40 @@ def run_case(case):
         controller = threading.Thread(target=node_peer, name='controlled-serial-execution-node')
         controller.start()
         try:
-            with patch.object(worker, 'GuestBrokerExecution', side_effect=create), \
-                    patch.object(session.vm, 'run', side_effect=producer) as vm, \
-                    patch.object(runtime, 'kill_and_reap', side_effect=reap):
+            with ExitStack() as patches:
+                patches.enter_context(patch.object(worker, 'GuestBrokerExecution', side_effect=create))
+                patches.enter_context(patch.object(worker, 'SerialGuestParent', side_effect=parent))
+                vm = patches.enter_context(patch.object(session.vm, 'run', side_effect=producer))
+                patches.enter_context(patch.object(runtime, 'kill_and_reap', side_effect=reap))
+                if case in ('preparation-error', 'unexpected-preparation-error'):
+                    patches.enter_context(patch.object(worker.GuestBrokerInputs,
+                        'from_serial_startup', side_effect=preparation_error))
                 try:
                     result = worker.run_execution(startup)
                     raised = None
                 except BaseException as error:
                     raised, result = error, None
             flow_finished.set()
-            if raised is not None and case in ('one', 'two'):
-                traceback.print_exception(raised)
             controller.join(timeout=7)
-            assert not controller.is_alive() and not errors, errors
+            assert not controller.is_alive(), 'fixture peer stop must join before closing its descriptors'
+            if raised is not None and (not owners and case != 'preparation-error'
+                                       or case not in ('preparation-error', 'vm-error', 'pending', 'zero')):
+                if errors:
+                    raise BaseExceptionGroup('original flow and fixture peer failures', [raised, *errors])
+                raise raised
+            assert not errors, errors
+            assert len(parents) == 1 and parents[0].reader_closed
+            assert startup.control._fds == []
+            if case == 'preparation-error':
+                assert raised is preparation_error
+                assert result is None and not owners and not observations and not statuses
+                assert peer_stopped.is_set() and not reaped
+                assert startup._claimed == [False, False]
+                assert all(os.fstat(slot._reply._fd) for slot in startup._slots)
+                vm.assert_not_called()
+                return {'case': case, 'original_cause_retained': raised is preparation_error,
+                        'fixture_peer_joined': True, 'parent_reader_joined': True,
+                        'source_children': 0, 'actual_node_or_vm': False}
             execution = owners[0]
             inputs, parent = execution._inputs, execution._parent
             assert not execution.turn._thread.is_alive() and parent.reader_closed
@@ -201,12 +262,35 @@ def run_case(case):
         finally:
             flow_finished.set()
             if controller.is_alive():
-                node_write.close()
+                # Keep the fixture's original read/write objects alive until
+                # this exact peer consumes stop; never close beneath select.
                 controller.join(timeout=7)
                 assert not controller.is_alive()
 
 
 class SerialExecutionControls(unittest.TestCase):
+    def test_preparation_failure_retains_original_cause_and_joins_exact_fixture_threads(self):
+        result = subprocess.run([sys.executable, '-I', '-B', '-S', __file__,
+                                 '--child', 'preparation-error'], cwd=ROOT,
+                                capture_output=True, timeout=10)
+        self.assertEqual(result.returncode, 0, (result.stdout, result.stderr))
+        observed = json.loads(result.stdout)
+        self.assertTrue(observed['original_cause_retained'])
+        self.assertTrue(observed['fixture_peer_joined'] and observed['parent_reader_joined'])
+        self.assertEqual(observed['source_children'], 0)
+        self.assertEqual(result.stderr, b'')
+        print(result.stdout.decode().strip())
+
+    def test_unexpected_preparation_failure_survives_fixture_cleanup(self):
+        result = subprocess.run([sys.executable, '-I', '-B', '-S', __file__,
+                                 '--child', 'unexpected-preparation-error'], cwd=ROOT,
+                                capture_output=True, timeout=10)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(b'RuntimeError: controlled original preparation failure', result.stderr)
+        self.assertNotIn(b'AssertionError', result.stderr)
+        self.assertNotIn(b'Bad file descriptor', result.stderr)
+        self.assertEqual(result.stdout, b'')
+
     def test_original_flow_cleanup_observation_and_no_grant_or_failed_vm(self):
         for case in ('two', 'one', 'zero', 'no-grant', 'vm-error', 'pending'):
             with self.subTest(case=case):

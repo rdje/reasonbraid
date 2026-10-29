@@ -1584,7 +1584,7 @@ TLS and owning joins, exact original task/request digest at the independent TLS
 sink, terminal8 delivery and once-only original settlement. Observer loss and
 queued stop refuse with the original uncertain/prepared result and full charge.
 This is focused synthetic evidence. Shared task conformance and remaining
-metadata/native fault cuts stay5.4.2, following the owned fixture cleanup5.4.1;
+metadata/native fault cuts stay5.4.2; fixture cleanup5.4.1 is now repaired;
 Worker/CLI selection and broader gates remain separately owned.
 
 ### Measured task input through firmware and stdin
@@ -8274,6 +8274,21 @@ with a controlled Node peer and injected VM producer: two/one calls, zero calls,
 no grant, VM error and pending cleanup. They establish local composition only;
 original Node execution/control3 reception is implemented in5.6 and post-feature
 native VM/provider qualification remains6. No operator/default or public protocol is widened.
+
+The controlled fixture also handles failure before readiness. R1044 reproduces
+an injected preparation exception whose peer kept waiting because this
+in-process bootstrap retains creator pipe writers. Closing the fixture context
+while that peer was in `select` caused secondary `EBADF` and thread assertions,
+hiding the original exception. The repaired fixture signals flow stop, lets the
+exact peer finish its empty wait, and joins it before closing its known objects.
+Buffered protocol data still undergoes the original checks.
+
+Two added failure cases verify both expected cause retention and unexpected
+exception propagation, with the actual parent reader/fixture peer joined and
+zero source children or VM calls. The original six cases still pass. These are
+three Python test methods over eight controlled cases; they repair test custody
+and diagnostics without changing worker runtime behavior or adding native
+provider/VM qualification. Ownership: `PEER-COLLAB.4.3.3.5.4.1`.
 
 ### Original Node serial grant and event reception
 

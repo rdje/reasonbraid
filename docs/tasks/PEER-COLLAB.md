@@ -27870,7 +27870,7 @@ silently promoted.
                   native success/unknown checks before later conformance.
 
           - ID: `PEER-COLLAB.4.3.3.5.4`
-            Status: `pending`
+            Status: `active`
             Goal: qualify the original task driver/bridge with shared SDK contract
               kit and focused actual source/native/uncertain/cancel controls.
             Dependency: implemented .2/.3; no general/live/operator/settlement
@@ -27879,7 +27879,13 @@ silently promoted.
               .2 shared SDK/native original task qualification.
 
             - ID: `PEER-COLLAB.4.3.3.5.4.1`
-              Status: `pending`
+              Status: `done` — `REASONBRAID-REPAIR-1044`.
+              Ownership: R1044 after clean000670d2/brief0. Read original R1038
+                failed/elevated logs, full controlled serial fixture/worker and
+                relevant original startup/reader/control paths. Reproduce exact
+                preparation exception under native access, retain actual first
+                cause and trace known pipe/thread owners before fixture repair.
+                Evidence target/serial_fixture_cleanup_2026-10-29.
               Priority: P2; owned by repo-local, scheduled before5.4.2 verification
                 after agreed task driver/SDK/proof implementation, not a feature pivot.
               Goal: diagnose and repair controlled serial-execution fixture cleanup
@@ -28846,7 +28852,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.3.5.4.1` | `pending` | Repair owned generic serial fixture preparation-failure cleanup/first cause before shared task SDK conformance and deferred fault scope5.4.2 |
+| 1 | `PEER-COLLAB.4.3.3.5.4.2` | `pending` | Shared original-task SDK conformance and deferred native task faults after implementation and verified fixture failure cleanup; split coherent verification leaves before activation |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -39340,3 +39346,53 @@ silently promoted.
   Derive/build book, normal hooks/commit, brief0/clean before next activation.
   No live spend/submodule/other-repo write/push. Cleanup next due
   2026-10-30T16:57:46Z; full PNT continues.
+
+
+## Change record — PEER-COLLAB.4.3.3.5.4.1
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-1044 | Preserve preparation failure through exact controlled serial fixture cleanup
+- Behavior: Controlled serial execution peer uses explicit stop-aware bounded
+  reads while retaining actual stream objects. Flow completion stops an empty
+  wait; buffered protocol bytes still validate. Join exact peer before fixture
+  context closes, without closing its descriptor under select. Capture actual
+  original parent reader and consume its close. Expected injected preparation
+  failure retains identical cause/no source or VM work; unexpected preparation
+  failures propagate original cause, grouping separate peer errors if present.
+- Limits: Fixture/test-only repair; production worker/control/Node/VM/provider/
+  SDK or qualification behavior unchanged. No guessed descriptor close, process
+  kill, global FD census or new runtime permission. Existing source-premise
+  runtime closure unchanged326; no redundant review/qualification promotion.
+- Documentation: current
+- [x] **ROOT CAUSE** — Read retained R1038 generic-1 failure and elevated
+  generic-2, full actual fixture and original worker/startup/reader/control code.
+  `python3 -B scripts/project_env.py python3 -B
+  target/serial_fixture_cleanup_2026-10-29/diagnose.py` before-1 exit=0 injects
+  labeled RuntimeError into actual preparation on native access at original
+  000670d2 source: original cause printed, final AssertionError,
+  exact Node read gets EBADF after14.07s when fixture context closes before peer
+  joins. Both exact captured threads then joined by diagnostic; no abandoned
+  job. pipe-diagnostic exit=0 proves actual received startup control finishes
+  while retained creator writer blocks EOF; outer creator close reveals EOF to
+  an explicitly held original reader duplicate. Trace uses known owners only.
+- [x] **ADDRESSED** — `python3 -B scripts/project_env.py python3 -B
+  scripts/check_script_controls.py --run test_harness_serial_execution.py`
+  focused-final-2 exit=0, Ran 3 tests, OK. Expected preparation-error preserves
+  identical original RuntimeError, original reader/control closed, exact fixture
+  peer joined before descriptor teardown, no claimed slots/source children/VM
+  invocation, held source reply objects intact until their original owner closes.
+  Unexpected preparation-error child exits nonzero with original RuntimeError
+  and no AssertionError/Bad file descriptor or output; normal failure remains
+  visible rather than accepted as success.
+- [x] **NO REGRESSION** — Same focused-final-2 exit=0 includes all six unchanged
+  two/one/zero/no-grant/VM-error/pending cases, original source retirement/strict
+  observation/no-grant and actual pending-child cleanup consumed. First focused-1
+  Ran2 tests/7cases exit=0; final adds unexpected-failure propagation and handles
+  early original failure in every case, repeats only this affected bank. Evidence
+  target/serial_fixture_cleanup_2026-10-29 includes both diagnostics and all
+  receipts/logs. No broad suite or production/source/image change.
+- [x] **LOCKSTEP** — Book records fixture creator-writer/EOF/stop/join/root-cause
+  and exact controlled scope. Task/MEMORY/index/frontier closes owned P2 only,
+  next5.4.2 shared original task conformance and deferred native fault scope,
+  then Worker/CLI and separately owned broad gates. Derive/build book, normal
+  hooks/commit, brief0/clean before next activation. No live spend/submodule/
+  other-repo write/push. Cleanup next due2026-10-30T16:57:46Z; full PNT continues.

@@ -27814,13 +27814,51 @@ silently promoted.
                 shared SDK1 types unchanged; driver/host proof remain independent.
 
             - ID: `PEER-COLLAB.4.3.3.5.3.3`
-              Status: `pending`
+              Status: `active`
               Goal: private verified original task completion path from actual
                 root/source/answer/results/joins, then trusted frozen finishing
                 with original command comparison inside terminal transaction.
               Acceptance: edited task during SQL wait, unresolved sources/metadata/
                 native joins or data-only receipt cannot settle; retain actual
                 finisher/first cause/full charge, late cleanup not fresh spending.
+
+              Children: .1 actual terminal original-task comparison/retained
+                frozen finisher; .2 private verified original joined task completion.
+
+              - ID: `PEER-COLLAB.4.3.3.5.3.3.1`
+                Status: `done` — `REASONBRAID-REPAIR-1042`.
+                Ownership: R1042 after cleanea8c636d/brief0. Read actual root
+                  finishing/terminal/closure/task capture and focused storage/
+                  Node tests. Bind captured command inside terminal SQL, retain
+                  frozen id/outcome/time/elapsed and full charge after refusal/
+                  cancellation. Exact terminal writer-lock and same-owner retry/
+                  late cleanup controls, generic finish focused compatibility.
+                  Evidence target/task_terminal_binding_2026-10-29.
+                Commit maintenance: commit-1 refuses LIVE_STATUS runway620B
+                  versus derived p90 652B. Own normal lossless ledger rotation
+                  here, preserve current snapshot, derive retained target and
+                  verify retired exact bytes against committed predecessor before
+                  normal commit retry. No code/test scope change.
+                Reproduction: before-1 actual Node test exit101: edited task
+                  during SQL writer wait wrongly receives original terminal.
+                  Read-only retained DB diagnostic confirms changed objective,
+                  attempt completed, one finalization/outgoing event. Owned P1
+                  fix here: captured task bytes inside actual terminal BEGIN,
+                  frozen original finisher/charge preserved. Focused Node2/direct SQL1/
+                  generic finisher1 pass; automatic task completion3.3.2 pending.
+                Goal: original command association at actual terminal write,
+                  rather than a cached precheck or fresh spending gate.
+                Acceptance: edited task during SQL wait refuses with no terminal/
+                  release; original owner/intent retries after exact restoration;
+                  expiry/revocation/closed admission cannot block valid cleanup.
+
+              - ID: `PEER-COLLAB.4.3.3.5.3.3.2`
+                Status: `pending`
+                Goal: verified completion only from actual original joined task
+                  result/custody/source/answer/lifecycle and no first error.
+                Acceptance: no data-only proof constructor or SDK authority;
+                  owning joins consumed before original frozen finishing, focused
+                  native success/unknown checks before later conformance.
 
           - ID: `PEER-COLLAB.4.3.3.5.4`
             Status: `pending`
@@ -28799,7 +28837,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.3.5.3.3` | `pending` | Independent trusted original task completion from actual joined custody and atomic original command comparison in terminal SQL; preserve frozen late cleanup/full charge |
+| 1 | `PEER-COLLAB.4.3.3.5.3.3.2` | `pending` | Private verified completion from actual original joined task/root/source/answer/errors/lifecycle, then original frozen finisher; no SDK/data-only proof |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -39177,3 +39215,62 @@ silently promoted.
   implementation. Derive/build book, normal hooks/commit, brief0/clean before
   next activation. No live spend/submodule/other-repo write/push. Cleanup next
   due2026-10-30T16:57:46Z; full PNT continues.
+
+
+## Change record — PEER-COLLAB.4.3.3.5.3.3.1
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-1042 | Compare original task inside actual terminal transaction and retain frozen cleanup
+- Behavior: Actual FinishingHostTurn passes its privately retained admission-
+  captured task command to the bound terminal transaction. A new terminal checks
+  exact original command after BEGIN IMMEDIATE and immutable scope/replay checks,
+  before canonical terminal state/history/event/finalization or local settlement.
+  Changed work refuses and retains actual frozen finisher/full charge. Same-owner
+  retry after exact restoration preserves intent/time/elapsed/id. Already-durable
+  first association remains recoverable by exact replay after later edits. No
+  fresh admission/deadline/epoch/schedulability gate blocks late cleanup.
+- Limits: Implemented with focused Node/SQLite checks, not fully verified.
+  Tests supply explicitly trusted synthetic outcomes; no guest/model/task goal
+  proof or operator selection follows. Private actual joined task completion is
+  next3.3.2. Generic trusted-root/storage APIs remain explicitly trusted, not a
+  data-created settlement permit. SDK1/node7/terminal8 schema unchanged.
+- Documentation: current
+- [x] **ROOT CAUSE / RECOVERY** — Actual before-1 `cargo test -p reasonbraid-node
+  --test worker_delivery task_finish::original_task_terminal_refuses_edit_during_sql_wait_and_retries_same_owner
+  -- --exact --nocapture` exit=101: replaced task wrongly receives original
+  terminal. Read-only before-diagnostic retained SQLite confirms changed objective,
+  completed attempt, finalizations1/outgoing1. Root retained original task command
+  but bound terminal call omitted it. Own/fix P1 here with no cached-precheck
+  shortcut or new spending gate; first failed fixture/evidence retained.
+- [x] **ADDRESSED** — `cargo test -p reasonbraid-node --test worker_delivery
+  task_finish:: -- --nocapture` focused-1/node exit=0, test result: ok.
+  2 passed; 0 failed. Actual writer-wait edit refuses with no terminal/event or
+  release, same frozen owner succeeds after exact restoration despite tenant
+  epoch change. Canceled SQL wait preserves full charge/no receipt; original
+  finisher succeeds after actual original cut and epoch change, exact replay
+  preserves event/time/outcome/elapsed and settles once. No producer or provider.
+- [x] **NO REGRESSION** — `cargo test -p reasonbraid-node --lib
+  journal::host_budget::terminal::tests::task_terminal_checks_original_command_inside_actual_terminal_transaction
+  -- --exact --nocapture` focused-1/terminal exit=0, test result: ok.1 passed;
+  0 failed. Closure predates the actual terminal BEGIN wait; changed bytes refuse
+  after lock release, exact restore succeeds past cut, already-committed receipt
+  replays after later edit without new event/time/outcome. Changed event id still
+  refuses. Exact existing generic durable-before-local/NUL/exact-retry Node check
+  focused-1/generic exit=0, test result: ok.1 passed; 0 failed. No warnings or
+  broad suite. Source guard refuses exact five Rust inputs exit=1; scoped review
+  322→324/audit exit=0 with eight unchanged qualification owners. Evidence
+  target/task_terminal_binding_2026-10-29 contains all actual receipts/logs and
+  read-only before-diagnostic; no runtime qualification inferred from source pins.
+- [x] **CONTAINMENT** — Normal commit-1 exit=1 solely LEDGER-RUNWAY620B
+  versus derived p90 652B. Owned standard live-status rotation52 retires9 old
+  records/keeps47 using committed ea8c636d predecessor/blob. rotation-1 exit=0,
+  check exit=0; current status section unchanged. Independent reconstruction
+  from retained prefix plus exact Git predecessor suffix recovers all54380B
+  with identical SHA-256 d0774170306c0028d4af7db6d7dc77c7c7087f4a4357f3554ba20245f5c8a5e2.
+  New live size47809B/headroom7191B; thresholds unchanged, no historical loss.
+- [x] **LOCKSTEP** — Book generic finisher and task terminal descriptions,
+  canonical contracts/status and task/MEMORY/index/frontier align actual storage
+  association versus pending automatic joined task proof3.3.2. Derive/build book,
+  normal hooks/commit and brief0/clean before next activation. Deferred fixture
+  cleanup5.4.1/shared task conformance/faults5.4.2/Worker/CLI/broader gates retain
+  owners. No live spend/submodule/other-repo write/push. Cleanup next due
+  2026-10-30T16:57:46Z; full PNT continues.

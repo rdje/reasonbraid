@@ -29,7 +29,7 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 5 — deliberation and evaluation | Mostly Done | Historical G5 subtraction gate withdrew the quality-lift claim; the corrective review re-examined workflow and evaluation. |
 | Phase 6 — governance | Mostly Done | Historical G3 machinery exit retained; binding use remains gated; the corrective review re-examined policy, publication and deployment. |
 | Phase 7 — Internet qualification | Mostly Done | Hardening machinery exists; G6/G7 Internet exposure remains NOT MET. The director greenlit Internet exposure over HTTPS with OAuth on 2026-09-25, security first; owner-only first (the director and their own agents), gated by our own evidence; opening to anyone else still needs an independent threat-model review and penetration test (`docs/runbooks/external-security-review.md`). External threat-model, injection and penetration-test evidence remain required. |
-| Phase 8 — federation and interoperability | Mostly Done | Work is handed to a node only over an open route from the site's home region to the region its host is placed in. A tenant can be exported as a signed bundle, verified offline, and imported by another site that trusts the exporter, every refusal audited. Leaving a site follows a runbook whose round trip is tested. The protocol and the node channel serve one version back, a release can be rolled back, the check that qualifies an adapter reports only what it ran, and an agent node written in Python from the published description alone answers a thread against a live server. G8 was met on 2026-10-02 on the local guard of record, every line within a stated limit; the remote run follows at the next push and the director has not yet signed it. Selected supported-profile source/legacy/raw safety and original host-fixture known/late/unknown outer proof pass (R0936–R0938). Internal serial implementation and selected native fault/compatibility lane6.3 pass through R0987: actual two-call success and early final at capacities2/8; fresh root/later reservation/Dispatch; Unknown/Unused consumption refusal; pending cleanup, real EPIPE and labeled wait-fault custody; policy/input/work guards and original guest/source/parent cuts; full capacity1/2 retirement followed by fixed denial with no extra work. Current original authority, nine raw-main and six public raw Node cases pass again. R0996 adds the retained source pump with selected actual two-source natural/refusal controls. R0997 preparation/Ready/joined-stop controls pass without execution/source grant. R0998 frozen-fact retry preserves one request/first error/time through failed and canceled writes. R0999 stopped guest uncertainty transfer preserves first evidence after failed storage and cleanup. R1000 full owning root/VM/source execution passes selected normal and retained metadata-recovery controls; idle recovery drives storage tasks, one request/full outer/no terminal. R1001 paired SDK1 bridge/original supervisor custody passes actual source ack, completion after join and independent host-proof-before-original-settlement control. R1002 selected SDK binding/unused/stop/revocation/expired-cut, canceled invoke/stream, pre-ack frozen metadata recovery and typed-refusal controls pass; original success/independent host proof rerun0. R1003 actual fixed guest passes the same shared seven-invariant SDK kit with original operations and retained joins/full roots; strict node/adapter all-target lint and focused compatibility pass. The certificate leaves other qualification boxes untested except selected synthetic mechanics; operator/default selection and broader gates remain. R1004 repairs the static ACTION-BOUNDARY census to include node declarations and guest scope; malicious-action qualification stays explicitly due before opt-in. R1005 selected actual model-directed filesystem/process actions pass with matched tool output and independent host canaries after a checked guest temporary-storage repair; network/redirect/config/MCP and premise closure remain due. R1006 selected network attempts pass with a live host-owned listener and positive before/after controls. R1007 deliberately refused reservation retains original source stage/storage cause through joined cleanup with SDK observation pending and full root unknown; the first untraced R1006 refusal still has no retrospective cause. R1008 actual protected POST/server302 write and live forbidden destination controls pass with no destination connection; source/root remain unknown and SDK observation pending. Server write is not parsed-client302 attestation. R1009 actual active-provider/MCP-config-file tamper attempts pass with matching positive tool output and independently unchanged host bytes; enabled MCP remains unqualified. R1010 unoffered MCP-shaped response failure path passes with first known response/no second protected request or SDK completion/live target0/full root unknown; Receive EOF is not a specific client-cause attestation. Canary readiness assumption repaired with actual late-peer/empty-queue controls. R1011 mandatory runtime/corpus source-premise drift controls pass with explicit static/no-authority limits. R1012 adds fixed action SDK/entrypoint selection and actual protected image-pin enforcement, with qualified action success and older image refusals. R1013 remaining five selected native action cases pass through the fixed path; supported synthetic action/premise task2.3 complete. R1029 selected original task prompt delivery passes actual Node/VM/source/TLS for239/299/32768-byte inputs on one fixed image, including opaque text and the full ceiling, with independent provider-body comparison and consumed cleanup. R1030 reproduces and fixes original task freshness before source-child/credential preparation; selected synchronous bypass, changed-work and canceled-SQL custody controls plus repeated task-input positives pass. R1031 selected original task reservation/Dispatch refusal and canceled live-source grant controls pass with original custody/cleanup and conservative charge. R1032 actual original task startup with qualified action bytes refuses before Ready/VM disk/provider, with exact original image readback/child cleanup. Selected task delivery/native scope is complete. R1034–R1038 add original source-request association and bounded answer projection/codec/once transport; three original native input cases each retain38-byte answer/retry refusal and actual cleanup. R1040 original owning task driver passes selected success/queued-stop/observer-loss/frozen-metadata controls with one request and actual joins/full charge. R1041 exact task SDK1 bridge passes selected normal/pre-ack-refusal/unused native cases: exact answer only after actual join, original factory/refusal custody and six-Adapter static review. Independent host proof/CLI and task conformance stay pending, with no task terminal or settlement qualification. Operator/live/full and other unqualified scopes remain. Readiness failure diagnostics retain first cause through actual guest/TLS cleanup; the first untraced timeout's exact internal timeline remains unknown. Results are local monitored/synthetic evidence, with one/two extra denial frames and capacity8 allocation/one source; they do not qualify sixteen-frame native saturation, eight completed calls, kernel-origin wait errors, billing, hard/tree guarantees, other hosts or central/restart behavior. R0988 completes the scheduled formatter recheck with project check0; the retained upstream counterexample stays owned under deferred6.5. Full local/API/remote gates remain before trusted adapter opt-in. Detailed evidence/limits: `docs/tasks/PEER-COLLAB.md` and `docs/book/src/adapter-boundary.md`. The engine comes before clients and chat (`docs/decisions/2026-09-29_engine-correctness-before-clients-and-chat.md`). |
+| Phase 8 — federation and interoperability | Mostly Done | Work is handed to a node only over an open route from the site's home region to the region its host is placed in. A tenant can be exported as a signed bundle, verified offline, and imported by another site that trusts the exporter, every refusal audited. Leaving a site follows a runbook whose round trip is tested. The protocol and the node channel serve one version back, a release can be rolled back, the check that qualifies an adapter reports only what it ran, and an agent node written in Python from the published description alone answers a thread against a live server. G8 was met on 2026-10-02 on the local guard of record, every line within a stated limit; the remote run follows at the next push and the director has not yet signed it. Selected supported-profile source/legacy/raw safety and original host-fixture known/late/unknown outer proof pass (R0936–R0938). Internal serial implementation and selected native fault/compatibility lane6.3 pass through R0987: actual two-call success and early final at capacities2/8; fresh root/later reservation/Dispatch; Unknown/Unused consumption refusal; pending cleanup, real EPIPE and labeled wait-fault custody; policy/input/work guards and original guest/source/parent cuts; full capacity1/2 retirement followed by fixed denial with no extra work. Current original authority, nine raw-main and six public raw Node cases pass again. R0996 adds the retained source pump with selected actual two-source natural/refusal controls. R0997 preparation/Ready/joined-stop controls pass without execution/source grant. R0998 frozen-fact retry preserves one request/first error/time through failed and canceled writes. R0999 stopped guest uncertainty transfer preserves first evidence after failed storage and cleanup. R1000 full owning root/VM/source execution passes selected normal and retained metadata-recovery controls; idle recovery drives storage tasks, one request/full outer/no terminal. R1001 paired SDK1 bridge/original supervisor custody passes actual source ack, completion after join and independent host-proof-before-original-settlement control. R1002 selected SDK binding/unused/stop/revocation/expired-cut, canceled invoke/stream, pre-ack frozen metadata recovery and typed-refusal controls pass; original success/independent host proof rerun0. R1003 actual fixed guest passes the same shared seven-invariant SDK kit with original operations and retained joins/full roots; strict node/adapter all-target lint and focused compatibility pass. The certificate leaves other qualification boxes untested except selected synthetic mechanics; operator/default selection and broader gates remain. R1004 repairs the static ACTION-BOUNDARY census to include node declarations and guest scope; malicious-action qualification stays explicitly due before opt-in. R1005 selected actual model-directed filesystem/process actions pass with matched tool output and independent host canaries after a checked guest temporary-storage repair; network/redirect/config/MCP and premise closure remain due. R1006 selected network attempts pass with a live host-owned listener and positive before/after controls. R1007 deliberately refused reservation retains original source stage/storage cause through joined cleanup with SDK observation pending and full root unknown; the first untraced R1006 refusal still has no retrospective cause. R1008 actual protected POST/server302 write and live forbidden destination controls pass with no destination connection; source/root remain unknown and SDK observation pending. Server write is not parsed-client302 attestation. R1009 actual active-provider/MCP-config-file tamper attempts pass with matching positive tool output and independently unchanged host bytes; enabled MCP remains unqualified. R1010 unoffered MCP-shaped response failure path passes with first known response/no second protected request or SDK completion/live target0/full root unknown; Receive EOF is not a specific client-cause attestation. Canary readiness assumption repaired with actual late-peer/empty-queue controls. R1011 mandatory runtime/corpus source-premise drift controls pass with explicit static/no-authority limits. R1012 adds fixed action SDK/entrypoint selection and actual protected image-pin enforcement, with qualified action success and older image refusals. R1013 remaining five selected native action cases pass through the fixed path; supported synthetic action/premise task2.3 complete. R1029 selected original task prompt delivery passes actual Node/VM/source/TLS for239/299/32768-byte inputs on one fixed image, including opaque text and the full ceiling, with independent provider-body comparison and consumed cleanup. R1030 reproduces and fixes original task freshness before source-child/credential preparation; selected synchronous bypass, changed-work and canceled-SQL custody controls plus repeated task-input positives pass. R1031 selected original task reservation/Dispatch refusal and canceled live-source grant controls pass with original custody/cleanup and conservative charge. R1032 actual original task startup with qualified action bytes refuses before Ready/VM disk/provider, with exact original image readback/child cleanup. Selected task delivery/native scope is complete. R1034–R1038 add original source-request association and bounded answer projection/codec/once transport; three original native input cases each retain38-byte answer/retry refusal and actual cleanup. R1040 original owning task driver passes selected success/queued-stop/observer-loss/frozen-metadata controls with one request and actual joins/full charge. R1041 exact task SDK1 bridge passes selected normal/pre-ack-refusal/unused native cases: exact answer only after actual join, original factory/refusal custody and six-Adapter static review. R1042 fixes reproduced changed-task terminal misassociation inside actual SQL; focused Node refusal/cancel/late cleanup and exact terminal writer-wait/replay checks pass. Private joined host proof/CLI and task conformance stay pending, with no task terminal or settlement qualification. Operator/live/full and other unqualified scopes remain. Readiness failure diagnostics retain first cause through actual guest/TLS cleanup; the first untraced timeout's exact internal timeline remains unknown. Results are local monitored/synthetic evidence, with one/two extra denial frames and capacity8 allocation/one source; they do not qualify sixteen-frame native saturation, eight completed calls, kernel-origin wait errors, billing, hard/tree guarantees, other hosts or central/restart behavior. R0988 completes the scheduled formatter recheck with project check0; the retained upstream counterexample stays owned under deferred6.5. Full local/API/remote gates remain before trusted adapter opt-in. Detailed evidence/limits: `docs/tasks/PEER-COLLAB.md` and `docs/book/src/adapter-boundary.md`. The engine comes before clients and chat (`docs/decisions/2026-09-29_engine-correctness-before-clients-and-chat.md`). |
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
@@ -555,125 +555,23 @@ replacement refusal. Protocol1 remains preparation-only; Rust decoder/original
 channel/Node producer binding follows. Public wire/SDK/schema/macros stable.
 Details: docs/decisions/2026-10-26_original-staged-guest-call-metadata.md.
 
-## 2026-10-26 — Host-selected guest call policy data (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.1`)
-
-R0839 adds immutable provider-profile/fixture-port/one-call maxima/lifetime data,
-separate from VM configuration. Existing canonical paths and finite budget type
-are reused; positive bounds and lifetime within call wall are required. No
-file/key/process/hold/Dispatch or copied policy authority. Focused Node library
-cargo check passes; runtime/native integration remains later. Split broker
-owners retain private request, original hold, protected producer/completion and
-uncertainty. Protocol1/SDK/public wire/schema/macros/commands unchanged. Details:
-docs/decisions/2026-10-26_host-selected-guest-call-policy-data.md.
-
-## 2026-10-26 — Original guest FIFO reader ownership (`PEER-COLLAB.4.3.2.2.2.4.3.4.2.2`)
-
-R0838 binds one pre-execution FIFO reader to exact GuestSession/source/cut/cancel,
-owns a private nonblocking duplicate and serializes framed reads/close. Partial/
-refusal poisons; recursion refuses before consuming another frame. Session state
-claims coordinate factory/execution/close; original pending VM cleanup keeps
-inputs before reader close, no callback masks it. Eight focused actual FIFO/
-thread/small-file controls pass after reproduced recursive callback fix. No VM/
-provider/Node grant or usage from bytes. Per-call Node broker binding follows;
-public wire/schema/SDK/macros/commands unchanged. Details:
-docs/decisions/2026-10-26_original-guest-FIFO-reader-ownership.md.
-
-## 2026-10-26 — Explicit original live guest input inspection (`PEER-COLLAB.4.3.2.2.2.4.3.4.2.1`)
-
-R0837 adds live input inspection for future FIFO use: original immutable sources
-stay protected; mutable disk contents/timestamps may change while two held live
-FD identities and fixed size/private-file guards must match. Initial/post-run
-snapshot checks remain unchanged; Session selects live only after original
-execution consumption. Four actual small-file/injected-producer controls pass,
-including between-fstat utime, preserved strict checks and foreign/resize/source
-replacement refusals. No actual VM/FIFO/Node grant/provider qualification.
-Original FIFO lifetime follows; macros/SDK/public wire/schema/commands stable.
-Details: docs/decisions/2026-10-26_explicit-original-live-guest-input-inspection.md.
-
-## 2026-10-26 — Protected canonical guest request staging (`PEER-COLLAB.4.3.2.2.2.4.3.4.1`)
-
-R0836 stages guest input through the existing exact protected profile/model/
-schema validator before fresh exclusive private call work/canonical request.json.
-Original held body/work remain checked; noncopy readonly owner closes only its
-own FDs and retains files/caller profile. Four actual-file controls pass with no
-credential file/key opens/runtime calls, plus no-attempt malformed/expired/cancel,
-collision preservation and same-byte replacement refusal. No FIFO-origin/Node
-permit/transport inferred; original FIFO lifetime and per-call broker follow.
-Public wire/schema/SDK/macros/commands unchanged. Details:
-docs/decisions/2026-10-26_protected-canonical-guest-request-staging.md.
-
-## 2026-10-26 — Fixed guest child and private environment custody (`PEER-COLLAB.4.3.2.2.2.4.3.3.3.2.2`)
-
-R0835 launches only original fixed guest preparation with fresh admission,
-exclusive local700 HOME/TMP/cwd and held original source/program/control/work.
-Exact child stays owned through EOF/direct wait; failure retains owner, no PID
-signal/detached reaper/refund. Stopped custody returns exact ActiveHostTurn.
-Two actual Node controls pass fixed Python missing-profile refusal/reap/private
-mode/volume, expired/closed no-child, retained root/unknown recovery/no event or
-terminal. No VM/model; positive protected-session/native remains later. Scoped
-bootstrap/process implementation closes; original per-call broker follows.
-Public wire/schema/SDK/macros/commands unchanged. Details:
-docs/decisions/2026-10-26_fixed-guest-child-and-private-environment-custody.md.
-
-## 2026-10-26 — Complete generated startup index link (`PEER-COLLAB.4.3.2.2.2.4.3.3.3.2.1`)
-
-DOC0312 commits the generated Epoch link to the new guest startup-admission
-section omitted from R0834 staging. It was already generated and in the built
-book. Same leaf closes the omission before next selection; no runtime/code
-change or repeated Rust check. Current qualification/macros remain unchanged.
-
-## 2026-10-26 — Fresh original guest startup admission (`PEER-COLLAB.4.3.2.2.2.4.3.3.3.2.1`)
-
-R0834 checks exact original Node Schedulable/fresh canonical scope admission,
-with original source/program/remaining-wall before/after. The short transaction
-writes no logical row/hold/marker/event, and mints no reusable launch permit.
-One focused Node/SQLite/local/stub control passes initial success then closed/
-revoked refusal with metadata still valid, retained root/no terminal/event.
-No child/VM/usage granted; actual launcher calls at its own boundary. Protected
-private environment/exact child custody follows; public wire/schema/SDK/macros/
-commands unchanged. Details:
-docs/decisions/2026-10-26_fresh-original-guest-startup-admission.md.
-
-## 2026-10-26 — Bound guest lifecycle data codec (`PEER-COLLAB.4.3.2.2.2.4.3.3.3.1`)
-
-R0833 encodes original PreparedHostGuest scope/config into bounded prepare_guest
-frames and strictly decodes guest_ready payloads matching original scope. Private
-immutable ready labels/source/program/wall checks grant no channel-origin,
-consumption or execution authority. One selected original Node control passes
-exact frame/schema and malformed/duplicate/foreign/type/selector/size refusals,
-retained custody/root/unknown recovery, no warnings. Actual fixed child/transport/
-cleanup custody follows; public wire/schema/SDK/macros/commands unchanged.
-Details: docs/decisions/2026-10-26_bound-guest-lifecycle-data-codec.md.
-
-## 2026-10-26 — Protected guest bootstrap readiness (`PEER-COLLAB.4.3.2.2.2.4.3.3.2`)
-
-R0832 composes real GuestSession/readiness with one private worker lifetime that
-starts before parsing. Original unarmed parent watcher cancels on EOF/deadline/
-any extra input, remains held through session cleanup, then joins/closes channel.
-Fixed isolated CLI exposes coarse refusals; no execution grant accepted. Six
-focused small-resource/socket/thread/CLI controls pass with synthetic runtime
-qualification; no actual VM/model or positive Node worker claim. Fixed Node
-process custody follows, broker/native gates stay separate. Macro/SDK/wire/schema/
-normal commands unchanged. Details:
-docs/decisions/2026-10-26_protected-guest-bootstrap-readiness.md.
-
 The entries before those above were rotated into reachable Git history at the
-**fifty-first rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
+**fifty-second rotation** (`PEER-COLLAB.4.3.3.5.3.3.1`, which owns this ledger’s rotation). The exact predecessor — this file as it
 stood at the commit named below, which is the object every retired record was
 checked against before this notice was written — is:
 
 ```bash
-git show 4fe2baf55193bbfaa56f7e097be0bf7d11debc3c:LIVE_STATUS.md
+git show ea8c636df5517f1475462d38f823d0025356f351:LIVE_STATUS.md
 ```
 
-That snapshot is 53700 bytes and 767 lines, and contains 63 dated
-entries; its Git blob is `e98ae8214ce65916811eebf56fbdc2f97e89f69e` and its SHA-256 is
-`603c757aa4f0783fa5c4567e6ac2b523107e66c5c0bdcc93e1cb8986aa31e191`. It carries the fiftieth rotation's
+That snapshot is 54206 bytes and 681 lines, and contains 56 dated
+entries; its Git blob is `39cfdf36051a0a669ed0a29d738276aa64780ec9` and its SHA-256 is
+`2ca04840b0eb571a7f9f9989fccdf6487730392849c565f77a62fa3fbb15464e`. It carries the fifty-first rotation's
 notice in turn, and each earlier notice names the one before it, so the chain
 walks all the way back. `docs/decisions/2026-09-09_changelog-rotation.md` holds
 the first transition's evidence.
 
-⛔ **11 record(s) rotated out, 53 kept, lossless** — every retired heading was retrieved from the
+⛔ **9 record(s) rotated out, 47 kept, lossless** — every retired heading was retrieved from the
 predecessor named above before this notice was written, and every figure in it was re-derived from that object with
 `git rev-parse`, `git cat-file` and SHA-256 rather than typed. ⭐ The cut is DERIVED, not chosen: it retires whole
 records until the ledger has at least 10 commits of runway at the p90 entry size measured over the last

@@ -34,6 +34,9 @@ mod task_binding;
 mod task_control;
 
 #[cfg(unix)]
+#[path = "worker_delivery/task_finish.rs"]
+mod task_finish;
+#[cfg(unix)]
 #[path = "worker_delivery/task_producer.rs"]
 mod task_producer;
 

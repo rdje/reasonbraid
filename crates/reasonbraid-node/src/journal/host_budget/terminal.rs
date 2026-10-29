@@ -258,6 +258,7 @@ impl Journal {
     pub(crate) async fn record_bound_host_terminal_v8(
         &self,
         expected: &HostBudgetScope,
+        original_task: Option<&str>,
         event_id: &str,
         whole_turn_seconds: u64,
         outcome: &HostTurnOutcome,
@@ -269,7 +270,7 @@ impl Journal {
             whole_turn_seconds,
             outcome,
             at,
-            Some(expected),
+            Some((expected, original_task)),
         )
         .await
     }
@@ -281,7 +282,7 @@ impl Journal {
         whole_turn_seconds: u64,
         outcome: &HostTurnOutcome,
         at: DateTime<Utc>,
-        expected: Option<&HostBudgetScope>,
+        expected: Option<(&HostBudgetScope, Option<&str>)>,
     ) -> Result<HostTurnFinalization, HostBudgetError> {
         if event_id.is_empty() || whole_turn_seconds == 0 {
             return Err(HostBudgetError::Refused(
@@ -295,7 +296,7 @@ impl Journal {
         })?;
         let mut tx = self.pool.begin_with("BEGIN IMMEDIATE").await?;
         let actual = read_scope(&mut tx, scope_id).await?;
-        if expected.is_some_and(|expected| !super::same_scope(&actual, expected)) {
+        if expected.is_some_and(|(expected, _)| !super::same_scope(&actual, expected)) {
             return Err(HostBudgetError::Refused(
                 "terminal scope differs from original",
             ));
@@ -311,6 +312,13 @@ impl Journal {
             }
             tx.commit().await?;
             return Ok(first);
+        }
+        // Only a new terminal write associates an answer with current work.
+        // The original bound owner supplies captured task bytes; inspect them
+        // after acquiring this transaction, never before a writer-lock await.
+        // Exact replay above retains the already-durable first association.
+        if let Some((expected, Some(original))) = expected {
+            super::start::check_task_payload(&mut tx, expected, original).await?;
         }
         let accounting = turn::read(&mut tx, scope_id, whole_turn_seconds).await?;
         if accounting.measured().calls.is_none() {
@@ -354,3 +362,6 @@ impl Journal {
         Ok(receipt)
     }
 }
+
+#[cfg(test)]
+mod tests;

@@ -2020,9 +2020,11 @@ the existing protocol3 final lifecycle observation. Neither a frame/hash nor SDK
 Completed can construct a host proof. The actual trusted result must retain the
 original owners through canceled observation, metadata recovery and join.
 
-At terminal reporting, original task comparison must occur inside the actual
-transaction: a task changed during a writer-lock wait cannot receive an earlier
-task's answer. This does not gate late cleanup on fresh spending admission.
+At terminal reporting, the original task comparison now occurs inside the
+actual terminal transaction: a task changed during a writer-lock wait refuses
+the earlier task's answer. The actual finisher supplies its admission-captured
+command bytes; no SDK payload or caller proof supplies them. This does not gate
+late cleanup on fresh spending admission.
 Successful execution still does not prove the model's answer is true.
 
 Source/answer transport, owning driver and SDK data bridge are implemented
@@ -4300,7 +4302,23 @@ or outcome text over256KiB return original active custody before any DB write.
 Representations expose no outcome text.
 
 Original immutable scope checks run inside canonical closure and terminal
-transactions. Admission closure persists even when unresolved calls refuse the
+transactions. Task-tagged roots also compare their exact admission-captured
+command bytes after acquiring the terminal `BEGIN IMMEDIATE`, before creating
+any new terminal/history/outgoing record. This survives discarding the typed
+task wrapper. A changed command refuses, keeping the same frozen finisher and
+full local charge. Restoring the exact original command permits cleanup retry;
+no spending, provider or child is restarted. An already-durable first terminal
+receipt keeps its original association and remains recoverable after later
+command edits; exact replay cannot rewrite its outcome/id/time.
+
+The task comparison adds no current-deadline, tenant-epoch, cached allow or
+Node-schedulability gate to cleanup. Expired or revoked work can still finish
+under its original frozen intent. A canceled storage wait keeps that same
+owner and local once-only settlement follows durable commit. Calling the generic
+trusted finisher remains an explicit host assertion; automatic completion from
+actual joined task execution is a separate pending path.
+
+Admission closure persists even when unresolved calls refuse the
 known terminal. That refusal keeps the full local root and queues no invented
 result. The existing terminal8 transaction freezes original state/history/body/
 link atomically; unknown measurements use the original parent's charge and raw

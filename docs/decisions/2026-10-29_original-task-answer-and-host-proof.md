@@ -23,7 +23,7 @@ docs/decisions/2026-10-29_operator-tasks-must-carry-original-work.md and its own
 | GuestBrokerExecution.publish_observation | Task answer records then lifecycle3, once after original cleanup/source retirement | Original task driver consumes under retained root/cut |
 | GuestExecutionObservation / HostGuestWorker | Strict lifecycle data plus separate complete received_task_answer data on actual task worker | Owning driver/SDK and independent host proof |
 | GuestFixtureAdapter / GuestTaskAdapter | Separate exact original bindings; fixture diagnostic versus buffered joined task answer | Task shared conformance and independent trusted finishing |
-| ActiveHostTurn.prepare_finish / FinishingHostTurn | Trusted actual root, frozen outcome/time/id and durable-before-local settlement | Verified original task execution path and atomic task association at terminal write |
+| ActiveHostTurn.prepare_finish / FinishingHostTurn | Trusted actual root, frozen outcome/time/id, atomic captured task association and durable-before-local settlement | Verified original task execution path |
 | crates/reasonbraid-node/tests/worker_delivery/guest_native/outer.rs host_goal | Independent test-owned TLS POST predicate | Not a production HostFixtureProof type or automatic task proof |
 | ACTION-BOUNDARY | Textual reviewed Adapter implementers/request/capability/invoke premises | Explicit review for the new task adapter; SDK1/shared conformance unchanged |
 
@@ -219,6 +219,15 @@ is original-work association, not a new spending/admission requirement for late
 cleanup. Preserve frozen outcome/event/time and durable-before-local settlement;
 any failure retains the same actual finishing owner and full unresolved charge.
 A generic trusted-root finish API is not itself an automatic task proof.
+
+R1042 / PEER-COLLAB.4.3.3.5.3.3.1 binds actual FinishingHostTurn task_command
+to the terminal transaction. After BEGIN IMMEDIATE and original scope/replay
+checks, a new terminal write compares the exact captured command. A changed task
+refuses before state/history/outgoing/finalization writes or local settlement;
+the original frozen finisher/charge remains. Existing durable exact replay keeps
+its already-committed original association, even after later edits. No fresh
+spending/deadline/revocation/schedulability gate is added to late cleanup. The
+private verified actual joined-task completion path remains5.3.3.2.
 
 ## Delivery order and qualification
 

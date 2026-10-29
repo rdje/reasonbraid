@@ -102,6 +102,8 @@ impl FinishingHostTurn {
     /// Persist original admission closure and canonical terminal8 before settling
     /// the same original local root once. Unresolved calls refuse and keep the
     /// hold; retry uses the same frozen id/outcome/time/clock, never more work.
+    /// Task roots compare their admission-captured command inside the terminal
+    /// transaction; this association check renews no spending admission.
     /// A canceled future leaves this owner available. Local mutation and setting
     /// its once flag execute in one poll after acquiring the local mutex.
     pub async fn finish(&mut self) -> Result<&HostTurnFinalization, HostBudgetError> {
@@ -117,6 +119,7 @@ impl FinishingHostTurn {
                 .journal
                 .record_bound_host_terminal_v8(
                     &self.active.scope,
+                    self.active.task_command.as_deref(),
                     &self.event_id,
                     self.seconds,
                     &self.outcome,

@@ -190,7 +190,10 @@
       "sha256": "8041c1055035fe2db3088897490e5ba9f18981ee1bfe078e696d854489857968"
     },
     "crates/reasonbraid-node/src/journal/host_budget/terminal.rs": {
-      "sha256": "c23b13627a8efda8c3a39cd2b40e42b68100586b40614a4ceffaa6073d073bb8"
+      "sha256": "d9bd1abd03a2f608b8ad52c524cdf90bcfa1741524e9db15aaef97b9f92c8b08"
+    },
+    "crates/reasonbraid-node/src/journal/host_budget/terminal/tests.rs": {
+      "sha256": "88378dd60b50acdf055aa99fa59f4f471564e740cb8d56c2c4ad73e66fc50ef0"
     },
     "crates/reasonbraid-node/src/journal/host_budget/turn.rs": {
       "sha256": "d5bc630a4407ea8d79600c1d380850ad1533c2b06c91fd1fb24f0ba23c2da05b"
@@ -286,7 +289,7 @@
       "sha256": "210a4c933d8dace25ae8fd16111d64bf46d39bb5883fa50659a074e4f65b945e"
     },
     "crates/reasonbraid-node/src/node/host_admission/finish.rs": {
-      "sha256": "d03e5f88ff888acac893c35d92b35dc271d2f1b45c298919b6dc553cbc429638"
+      "sha256": "43f888bb94dd51886a05c5c9ded9e72502ea5f03d20f3e4bd3de0d79e1077c54"
     },
     "crates/reasonbraid-node/src/node/host_admission/fixture_adapter.rs": {
       "sha256": "871dca5055c2bfed7e1126fc7891730e67aa8c6145fd6c8a7913e4cdecb368fa"
@@ -505,7 +508,7 @@
       "sha256": "882d0bd3ba93bf031372a79e5749e4091a2e5ff07c1a986bfeb2eb55a5faaa5b"
     },
     "crates/reasonbraid-node/tests/worker_delivery.rs": {
-      "sha256": "3d673176af0b7a81260fc7552dd858599bf19863e7e1f1dd4232634c6cd796eb"
+      "sha256": "0dd8613edd08e5cce9a2077d0d026a61b540edcb161c1879182212b51693ea25"
     },
     "crates/reasonbraid-node/tests/worker_delivery/guest_attachment.rs": {
       "sha256": "44a97a3c3495bd4f44bf9e5b5c8fde5730a0f25afc9e6024225226650e90efdb"
@@ -662,6 +665,9 @@
     },
     "crates/reasonbraid-node/tests/worker_delivery/task_control.rs": {
       "sha256": "ac0be1b5d5d3c85a831f014af215d948e2b5b6f5ac9ff602779a97946c5fa12d"
+    },
+    "crates/reasonbraid-node/tests/worker_delivery/task_finish.rs": {
+      "sha256": "c335c62f203907c41b71f18fde13d90bd68415c1b542b3a06c0883288578fa8d"
     },
     "crates/reasonbraid-node/tests/worker_delivery/task_handshake.rs": {
       "sha256": "b84e717d302aaa03857ef5035d2cddd71055d3d5c31d5273e3c5c7ffa4d832df"

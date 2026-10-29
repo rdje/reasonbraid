@@ -20,7 +20,9 @@ R1040 adds original owning task/source/answer driver with focused selected
 success/stop/uncertainty/metadata recovery checks. R1041 adds exact original
 task SDK1 binding, actual source acknowledgement and buffered complete answer
 after consumed join, with selected native checks and explicit static review.
-Host proof and CLI opt-in remain pending; no runnable operator task profile or live-provider qualification.
+R1042 binds actual terminal writes to the captured original command while
+preserving frozen late cleanup. Private joined task host proof and CLI opt-in
+remain pending; no runnable operator task profile or live-provider qualification.
 
 ## Existing contract
 

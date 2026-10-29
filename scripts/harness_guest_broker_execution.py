@@ -25,7 +25,7 @@ class GuestBrokerExecution(_PrivateOwner):
                  '_running_thread', '_result', '_vm_error', '_errors',
                  '_observation_attempted')
 
-    def __init__(self, inputs, parent, *, source_bridge):
+    def __init__(self, inputs, parent, *, source_bridge=None):
         if hasattr(self, '_lock'):
             raise TypeError('guest broker execution cannot be reinitialized')
         turn = GuestBrokerTurn(inputs, parent, source_bridge=source_bridge)
@@ -175,13 +175,28 @@ class GuestBrokerExecution(_PrivateOwner):
                     or self._turn._thread.is_alive() or self._turn.error is not None
                     or exchange is None or exchange.call._inputs is not self._inputs):
                 raise store.Refused('cleaned original guest observation required')
+            if self._turn._serial:
+                exchanges = self._turn.exchanges
+                with self._parent._lock:
+                    retired = tuple(self._parent._retired)
+                if (len(exchanges) != len(retired) or not exchanges
+                        or any(old is not actual for old, (actual, _) in zip(exchanges, retired))):
+                    raise store.Refused('all original serial exchanges retired before observation')
+                for old in exchanges:
+                    if (old.call._inputs is not self._inputs or not old._closed
+                            or not old.call._closed or old.error is not None
+                            or old.notice is not None or not old.call._response_delivered
+                            or old.call.response_delivery is None):
+                        raise store.Refused('cleaned original delivered serial exchanges required')
+                    old.call.response_delivery.require_original(
+                        old.call, old.reply, self._inputs._reader)
             observed = self._result.data()
             value = {key: observed[key] for key in (
                 'child_outcome', 'child_exit', 'direct_child_reaped',
                 'group_signals_confirmed', 'output_complete', 'input_reverified',
                 'original_deadline_applied', 'stdout_bytes', 'stderr_bytes',
                 'provider_usage', 'outer_outcome', 'launch_qualified')}
-            value.update(protocol=2, kind='guest_execution_observed',
+            value.update(protocol=3 if self._turn._serial else 2, kind='guest_execution_observed',
                 scope_id=self._inputs.offer.guest.scope_id,
                 sequence=exchange.call._sequence,
                 broker_response_delivered=exchange.call._response_delivered)

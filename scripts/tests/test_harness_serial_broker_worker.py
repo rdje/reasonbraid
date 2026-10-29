@@ -166,7 +166,7 @@ def observed(startup):
  assert not any(os.get_inheritable(fd) for fd in (0,1,2))
  assert startup.control.send(b'BOUND')==5
  return 'parent_closed'
-worker.run_preparation=observed
+worker.run_execution=observed
 raise SystemExit(worker.main())
 '''
         with roles() as (bootstrap, incoming, outgoing, _, _, publish):

@@ -104,6 +104,10 @@ class SerialGuestParent(_PrivateOwner):
             raise store.Refused('exact original serial root/Event/cut required')
         inputs.check_preparation()
 
+    def _check_execution_inputs(self, inputs):
+        """Bind the original Session coordinator to this actual serial root."""
+        self._check_inputs(inputs)
+
     def arm_execution(self, inputs):
         try:
             self._check_inputs(inputs)

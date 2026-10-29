@@ -5284,9 +5284,10 @@ or outer-result obligation. The table uses task suffixes under
 | Fresh authority, protected input and configured request ceilings | R0916/R0917 fresh grants; R0918/R0919 work/preparation; R0920 queued provider input refusal; R0921 runtime-profile repair/queued guest refusal; R0922/R0923 caps/model/endpoint; R0924 actual one-call exhaustion, calibrated positives/full root | Scoped source-family native5 complete; actual central/PG and broader verification remain separate |
 | Actual central/PG, killed-process/restart, broad caps, relocation and rollback | Scoped fixture/stub and journal-reopen evidence; monitored direct-process capability/refusal contracts | Later batch `.3.3.4.6–.10`, first-failure review `.3.3.4.3`, full local/API `.3.38.3` and remote `.3.38.4`; no broad pass is implied |
 
-Successful serial-slot advancement remains unimplemented. The selected next
-design is described below. Original execution/reply and selected native
-prerequisites are complete; a notice label alone may not advance a successful
+Serial-slot advancement and Python execution now have focused component checks.
+Original Node execution/control-loop selection remains pending; successful native
+serial qualification follows feature completion. The design and implemented
+components are described below. A notice label alone may not advance a successful
 slot. Native outer proof is scoped to the trusted host fixture goal; source,
 managed or raw lifecycle data does not choose an outer outcome or qualify other hosts.
 
@@ -5337,7 +5338,9 @@ remain owned through cleanup. The next proposal still needs fresh original Node
 authority, budget, cap, input and deadline checks. Unknown, refusal, malformed
 input or pending cleanup cancels conservatively and never retries a source.
 
-The active serial route is **unimplemented and unselected**. Existing protocol1/2/raw and
+Original serial execution remains **gated and unselected for operators**. The
+component foundations and Python execution are implemented below; original Node
+composition and native qualification remain pending. Existing protocol1/2/raw and
 qualified one-call routes remain unchanged; public SDK1/node7/terminal8 data do
 not change. Original pool/slot custody, fixed bootstrap/typed owners, parent
 state, atomic integration and eventual native qualification have separate owned
@@ -5471,7 +5474,7 @@ python3 -B scripts/project_env.py python3 -B -m unittest discover \
   -s scripts/tests -p test_harness_serial_broker_inputs.py
 ```
 
-R0946 implements the private preparation-only entrypoint
+R0946 introduced the preparation-only foundation of the private entrypoint
 `scripts/harness_serial_broker_worker.py`. It requires `-I -B -S`, no arguments,
 no extra inherited descriptors, and actual OS null stdout1/stderr2. It marks
 stdio noninheritable, adopts the fixed serial bootstrap before threads, then
@@ -5479,12 +5482,13 @@ emits the existing literal `RB-GUEST-CLOCK-1` preface on its actual control pipe
 The original caller must calculate remaining time only after that preface.
 This causal order is not launcher authentication or execution permission.
 
-The flow accepts strict protocol3 preparation, opens its actual protected root,
-and emits protocol3 readiness before waiting on the same original cut/Event.
-Its single parent reader stays unarmed: parent EOF ends preparation, while any
-post-prepare bytes refuse. No execution grant or source slot is accepted and no
-VM/provider starts. This main is not selected by the current Node launcher;
-original Node/parent/per-call execution integration remains pending.
+The preparation-only library flow accepts strict protocol3 preparation, opens
+its actual protected root, emits readiness and waits on the original cut/Event.
+Its reader stays unarmed: EOF ends preparation and later bytes refuse. R0955
+adds original Node preparation launch; R0962 changes the fixed main to the actual
+serial-parent execution flow described below. Original Node execution/control3
+selection remains gated pending5.6; no operator route or native qualification
+follows from either preparation or controlled execution.
 
 R0948 implements the unselected immutable per-call route foundation. A
 `GuestBrokerCall` made from actual serial inputs claims its actual startup slot
@@ -5508,9 +5512,10 @@ eight opened inputs before threads, send known data on distinct reply pipes,
 and exit. Each exact Call reads its bound body/EOF and completes a local FIFO
 write. Call1's earlier partial-response cut/reader/delivery remain unchanged
 after Call2. The source probes are test peers, with no provider or original
-Node authority. Original successful parent retirement, fresh Node gates and
-active serial control/launch integration remain pending; these two local
-deliveries are not qualification of two authorized provider calls.
+Node authority. These route checks alone establish no original successful
+parent retirement or fresh Node gates. Parent retirement is composed below;
+active original Node execution/control integration and native qualification
+remain pending. Two local deliveries do not qualify two authorized provider calls.
 
 ```bash
 python3 -B scripts/project_env.py python3 -B -m unittest discover \
@@ -5986,8 +5991,9 @@ The diagnostic call/notice getters return the latest retained data; they grant
 no current work permission and never replace an old input's stored references.
 Moving an endpoint or receiving labels cannot advance the slot. There is no
 general advance/reset API: R0959 gates advancement on actual source-controller
-cleanup/known completion and guarded source-consumed publication. Execution remains refused until the
-later Python/Node integration; operator selection and native qualification stay
+cleanup/known completion and guarded source-consumed publication. Original Node
+execution remains refused pending5.6; Python execution composition is implemented
+below. Operator selection and native qualification stay
 separate. Component resource/wire checks do not qualify two original sources.
 
 A refusal returns an error containing the actual custody owner, preserving the
@@ -6231,7 +6237,8 @@ error, actual stopped owner and prior error together in
 Wrong-order calls preserve their existing phase without work. No generic
 advance/reset function or caller-supplied completion constructor is exposed.
 
-Execution remains refused pending Python/Node composition5.5/5.6. Focused
+Original Node execution remains refused pending composition5.6; Python
+composition5.5 is implemented below. Focused
 wrong-order/custody and wire checks do not establish successful original serial
 publication, unknown/lost-wait native fault coverage or two admitted calls;
 post-feature native6 owns that qualification.
@@ -6269,8 +6276,56 @@ why reading them before the VM returns can deadlock the test. All original
 count/response checks and product cut guards remain.
 Their Node peer is controlled and their source
 children are actual isolated processes; they establish no original Node budget,
-VM/provider or outer result. Execution/private-observation/fixed-main composition
-and original Node selection remain5.5.3/5.6; native qualification remains6.
+VM/provider or outer result. Python execution/private-observation/fixed-main
+composition is implemented in5.5.3. Original Node selection remains5.6;
+native qualification remains6.
+
+### Serial execution and final local observation
+
+R0962 connects the fixed serial main to the original VM execution coordinator.
+It receives the original typed startup before threads, publishes the same causal
+clock, prepares protected inputs and arms its exact serial parent before Ready3.
+Only that parent's matching, once-received execution grant can start the broker
+and original Session VM path. The same original port, cancellation Event and
+cutoff apply to all calls; there is no command, bridge or renewed-time selector.
+Original Node execution selection is still gated pending5.6.
+
+After the VM returns, the coordinator joins the broker before unwinding VM and
+input cleanup. Pending VM cleanup retains its actual exception/child and the
+Call/body/CA/profile owners while the original cleanup consumes it. Local close
+then closes all retained exchanges; root inputs close before final observation.
+The parent reader joins before outer startup finish releases physical routes.
+Neither a joined thread nor these local closes prove remote source cleanup,
+provider accounting, budget settlement or goal completion.
+
+A serial final observation uses protocol3 and the existing bounded fields. For
+example, after both original exchanges retire:
+
+```json
+{"protocol":3,"kind":"guest_execution_observed","scope_id":"original-scope",
+ "sequence":2,"child_outcome":"completed","child_exit":0,
+ "direct_child_reaped":true,"group_signals_confirmed":true,
+ "output_complete":true,"input_reverified":true,
+ "original_deadline_applied":true,"stdout_bytes":32,"stderr_bytes":0,
+ "broker_response_delivered":true,"provider_usage":null,"outer_outcome":null,
+ "launch_qualified":false}
+```
+
+The coordinator compares every actual retained exchange with the actual parent's
+retired list and each original delivery owner after cleanup. `sequence` is the
+last retired ordinal; capacity2 with one request can therefore publish1 while
+slot2 stays unused. Zero requests can clean up but produce no final observation,
+preserving the existing at-least-one-Call contract. Unknown notice, missing
+consumption, VM failure or cleanup failure cannot manufacture this observation.
+The optional send claims once and remains within the original cutoff; failure
+permits no retry. Console text contributes bounded byte counts, never usage or
+outer result. Legacy observation2 stays separate.
+
+Six focused cases pass using actual typed routes/protected inputs/source children
+with a controlled Node peer and injected VM producer: two/one calls, zero calls,
+no grant, VM error and pending cleanup. They establish local composition only;
+actual Node execution/control3 reception is5.6 and post-feature native VM/provider
+qualification is6. No operator/default or public protocol is widened.
 
 ### Source-bound producer preparation data
 
@@ -6294,7 +6349,8 @@ or allowance. Actual original Node binding, the received source capsule and
 protected input comparison must agree on that exact ordinal, followed by fresh
 Node Dispatch. The existing one-call Node path still emits1. Actual serial
 slot/reservation wiring is implemented with focused checks; known-source
-advancement now has an actual-controller gate; execution remains5.5/5.6.
+advancement has an actual-controller gate and Python execution is composed;
+original Node execution selection remains5.6.
 The codec's integer bound does not enlarge the serial route's capacity ceiling8.
 
 The full JSON payload is1–4096 bytes, with strict duplicate/unknown-field,

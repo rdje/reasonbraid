@@ -185,6 +185,19 @@ order never publishes, failed/unknown/prior-error work cannot advance or retry.
 This implements generation, not active execution or positive native two-source
 qualification; Python/Node composition5.5/5.6 and post-feature native6 remain.
 
+R0961/R0962 compose the original serial turn, Session coordinator and fixed main.
+The actual serial parent arms before Ready, receives execution once and keeps the
+same root/reader/Event/cut. The turn waits for request readiness before claiming
+an unused slot and retains all old exchanges through joined local cleanup.
+Final `guest_execution_observed` selects protocol3 with the existing observation
+fields and last retired sequence. It requires at least one exchange and every
+actual retained exchange retired/delivered/closed after VM/input cleanup; fewer
+requests than capacity may finish without claiming the next slot. No observation
+follows zero requests, absent grant or failed cleanup. Lifecycle data remains
+separate from actual original Node/source/usage/outer ownership. Focused
+controlled-peer/injected-VM cases pass; original Node execution/control3 selection
+remains5.6 and positive native qualification remains6. No operator route.
+
 ## Constraint recovered from actual owners
 
 `GuestSourceBridge` and its reply pipe move publisher/producer ends once. The

@@ -1,6 +1,6 @@
-"""Unselected fixed serial preparation main; starts no VM/provider or slot.
+"""Unselected fixed serial main; original parent receipt gates VM execution.
 
-Actual execution/serial parent and original Node admission remain separate.
+Original Node execution selection and native qualification remain separate.
 Only quiescent fixed startup receives rights; later I/O uses typed data pipes.
 """
 import fcntl
@@ -15,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from harness_control_reader import finish_flow, finish_before_exit
 from harness_fixture_worker import _read
 from harness_guest_broker_inputs import GuestBrokerInputs
+from harness_guest_broker_execution import GuestBrokerExecution
 from harness_guest_notice_parent import GuestNoticeParent
 from harness_guest_source_bridge import require_fixed_stdio
 from harness_guest_source_broker_worker import _announce_clock, GUEST_CLOCK_STARTED
@@ -23,6 +24,7 @@ from harness_provider_credentials import guard
 from harness_runtime_profile import _preparation_guard
 from harness_serial_broker import parse_offer, ready_frame
 from harness_serial_startup import SerialStartup
+from harness_serial_parent import SerialGuestParent
 from harness_worker_control import MAX_FRAME_BYTES, MAX_WAIT_SECONDS, write_channel_fd
 
 
@@ -76,8 +78,8 @@ def _announce(startup, inputs):
 def run_preparation(startup):
     """Own protected inputs and one unarmed cancellation reader, never execute.
 
-    Any post-prepare input refuses. The later serial execution parent replaces
-    this preparation-only flow atomically with its original Node integration.
+    Any post-prepare input refuses. This remains a preparation-only library
+    control; the fixed main selects run_execution with its actual serial parent.
     The outer fixed main retains startup through pending/joined reader cleanup.
     """
     if type(startup) is not SerialStartup:
@@ -104,6 +106,49 @@ def run_preparation(startup):
         finish_flow(watcher, startup.control, sys.exception())
 
 
+def run_execution(startup):
+    """Keep original root/VM/turn and all slots through joined local cleanup.
+
+    Readiness arms the actual sole serial reader before publication. Only its
+    matching once-received grant enters the original execution coordinator.
+    Protocol3 observation is bounded lifecycle data, never usage/goal authority.
+    """
+    if type(startup) is not SerialStartup:
+        raise store.Refused('actual fixed serial startup required')
+    watcher = execution = None
+    try:
+        payload, offer = _offer(startup)
+        deadline = startup.startup_started+offer.guest.lifetime_ms/1000
+        _preparation_guard(deadline, None)
+        watcher = SerialGuestParent(startup, deadline=deadline)
+        with GuestBrokerInputs.from_serial_startup(payload, startup,
+                deadline=deadline, cancel=watcher.cancel.is_set) as inputs:
+            watcher.arm_execution(inputs)
+            execution = GuestBrokerExecution(inputs, watcher)
+            try:
+                try:
+                    _announce(startup, inputs)
+                    while not watcher.execution_available.is_set():
+                        if watcher.cancel.is_set():
+                            return watcher.reason or 'cancelled'
+                        inputs.check_preparation()
+                        watcher.execution_available.wait(min(.05, max(
+                            0, deadline-time.monotonic())))
+                except store.Refused:
+                    if watcher.cancel.is_set():
+                        return watcher.reason or 'cancelled'
+                    raise
+                if watcher.cancel.is_set():
+                    return watcher.reason or 'cancelled'
+                execution.run()
+            finally:
+                execution.close()
+        execution.publish_observation()
+        return 'guest_execution_observed'
+    finally:
+        finish_flow(watcher, startup.control, sys.exception())
+
+
 def main():
     if (len(sys.argv) != 1 or not sys.flags.isolated or not sys.flags.no_site
             or not sys.flags.ignore_environment or not sys.dont_write_bytecode):
@@ -116,8 +161,8 @@ def main():
         _require_null_stdio()
         startup = SerialStartup.from_stdio()
         _announce_clock(startup.control)
-        result = run_preparation(startup)
-        status = 0 if result == 'parent_closed' else 1
+        result = run_execution(startup)
+        status = 0 if result in ('parent_closed', 'guest_execution_observed') else 1
     except BaseException as error:
         # Pending reader custody stays on this main stack. This consumes cleanup
         # only, never repeats work or renews a cut. Unknown joins may stay held.

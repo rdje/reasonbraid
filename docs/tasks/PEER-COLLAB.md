@@ -21299,7 +21299,7 @@ silently promoted.
                                       Focus actual wrong-order/refusal and wire;
                                       positive serial qualification stays6.
                                   - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.5`
-                                    Status: `active`
+                                    Status: `done`
                                     Goal: Python serial execution/turn loop holds
                                       old exchanges/slots, exact retirement before
                                       next proposal, bounded capacity refusal/
@@ -21343,12 +21343,24 @@ silently promoted.
                                         controlled resource cases pass/check-3.
                                       Commit: REASONBRAID-REPAIR-0961.
                                     - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.5.3`
-                                      Status: `pending`
+                                      Status: `done`
                                       Goal: original serial execution/VM/root
                                         and private final observation, fixed
                                         main/parent3 binding and joined cleanup;
                                         strict original cut/reader/Event. Split
                                         before code if interfaces require it.
+                                      Activation: R0962 after cleana2181ed5.
+                                        Actual execution/Session gate, serial
+                                        parent, fixed worker/clock/finish_flow,
+                                        observation2 contract, relevant book/
+                                        plan and controlled runtime/source
+                                        fixtures read. Keep exact coordinator,
+                                        same root/reader/Event/cut, no caller
+                                        selectors or transferable grant. Send
+                                        observation3 only for retained retired
+                                        exchanges after original joined local
+                                        cleanup; original Node selection5.6
+                                        remains gated, native6 post-feature.
                                   - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.6`
                                     Status: `pending`
                                     Goal: coherent original Node execution/
@@ -26528,7 +26540,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.5.3` | `pending` | Compose original serial execution/VM and private final observation with fixed main/parent3 |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.6` | `pending` | Original Node execution/control3 event loop and actual source-controller composition before post-feature native6 |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -32256,3 +32268,65 @@ silently promoted.
   capacity-denial and check scope. MEMORY/index/frontier agree; derive/build book,
   normal commit and clear brief/clean before next. No push/submodule/other-repo
   write. Formatter6.1 remains owned; cleanup due2026-10-29T16:53:22Z.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.5.3
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-0962 | Compose original serial VM execution and cleaned final observation
+- Behavior: The fixed serial main now arms its actual serial parent before Ready,
+  waits for its matching original once-received grant and reuses the exact VM/
+  broker coordinator. The Session checks the same actual root/Event/cut binding.
+  After broker join, VM cleanup, local exchange close and root-input close,
+  protocol3 final observation requires every retained exchange to be actually
+  retired and delivered. Its sequence is the last retired Call; a VM using fewer
+  than capacity can finish. Data sends once within the original cutoff, then
+  the parent joins before physical startup finish.
+- Limits: Controlled Node peer, injected VM/runtime, actual protected inputs,
+  FIFO/pool/control and isolated source children. No original Node execution
+  selection, provider/VM process, source accounting or outer goal qualification.
+  Zero-request cleanup sends no observation, preserving the at-least-one-Call
+  contract. Coherent Node5.6/native6/full gates remain; no operator/default change.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — Read actual original execution/Session/worker,
+  serial parent/startup/retirement, observation2 and relevant book/plan before
+  edits after cleana2181ed5. R0961 turn existed but the fixed main still selected
+  preparation-only flow, the Session expected an execution-input binding method,
+  and final observation was legacy2/single latest exchange. Own R0962 first.
+- [x] **ROOT CAUSE** — A new thread or copied result cannot substitute the exact
+  coordinator admitted by Session. Serial parent must validate original startup,
+  typed control, Event callback and cutoff at that existing gate. Final latest
+  Call data alone omits old exchanges; compare every retained actual exchange
+  with the actual parent's retired list and delivery owner after joined cleanup.
+- [x] **FIX** — Delegate serial execution-input check to its original binding,
+  let original coordinator construct the exact serial turn without replacement
+  bridge, and require all retained serial exchanges retired/closed/delivered for
+  observation3. Preserve legacy2. Fixed main selects explicit run_execution,
+  original preparation/Ready/grant/VM/turn/close/observation/parent finish order;
+  no selector flags, command or replacement deadline. Existing preparation-only
+  library flow remains available for its scoped controls; entry seam follows
+  actual execution flow. Startup remains outermost through pending cleanup.
+- [x] **ADDRESSED** — python3 -B scripts/project_env.py python3 -B -m unittest
+  discover -s scripts/tests -p test_harness_serial_execution.py rc=0/check-3,
+  six isolated cases7.017s. Two/one actual source peers exit0, exact exchanges
+  retire and close before one observation3 with sequence2/1. Capacity2/one call
+  finishes with slot2 unclaimed. Same original port/cut/Event/session/coordinator
+  used; unstarted/foreign execution, copying, repeated run/send refuse. Console
+  usage999/goal-success text yields no usage/outer outcome or qualification.
+- [x] **NO REGRESSION** — Same check passes no-grant/no VM/thread/Call, zero
+  requests/no source/final observation, VM error retaining original cause and
+  pending VM cleanup retaining exact exception/child and all actual Call/body/
+  CA/profile owners after broker join. No failed case sends observation. Check-1
+  fixture assumed12s while offer/main use15s; diagnostic-1 preserves original
+  assertion cause. It also expected EOF despite fixture-retained creator pipe
+  ends. Derive cut from actual offer and inspect actual control-owner closure,
+  not copied EOF. Check-2 five pass; pending fixture falsely expected Session's
+  work-closed flag false during cleanup, but actual __exit__ marks it before
+  Images drains. Check actual qemu/Call/outer descriptors held; no product guard
+  change. Full logs/receipts target/serial_execution_2026-10-29/. Normal affected
+  banks run fresh on commit; no broad verification between feature slices.
+- [x] **LOCKSTEP** — Close Python composition5.5 and child5.5.3 only; next
+  coherent original Node execution/control3/known-source event loop5.6 before
+  native6. Plan/book explain final fields, idle completion, original cleanup
+  custody and controlled evidence limits. MEMORY/index/frontier align; derive/
+  build book and normal per-leaf commit, clear untracked brief/clean before next.
+  No push/submodule/other-repo write. Formatter6.1 owned; cleanup due16:53:22Z.

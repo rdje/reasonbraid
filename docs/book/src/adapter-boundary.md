@@ -1232,6 +1232,34 @@ live providers remain unqualified. Operator opt-in is `PEER-COLLAB.4.3.3`;
 real-harness qualification is `PEER-COLLAB.4.3.4`. Separate full/API/remote/central/restart/
 release gates retain their owners and have not passed by implication.
 
+### Planned operator tasks carry the requested work
+
+Operator selection is still being implemented under `PEER-COLLAB.4.3.3`. The
+existing fixed fixture cannot answer normal contribution work: its explicit
+request has no subject/objective and its guest program asks for a startup marker.
+Selecting it for an ordinary goal would discard that goal. Its synthetic action
+qualification does not change this contract.
+
+The planned task profile uses the existing SDK1 data envelope and existing
+contribute work, preserving the original role, subject and objective. It rejects
+revise until its challenged-contribution context is supported. Runtime paths,
+credentials, commands, provider/model selection and policy remain outside work
+text. The profile has explicit field/encoded-byte limits and must bind its data
+to the exact original journaled work before starting any child.
+
+Delivery needs a separately qualified fixed program and bounded task-data
+transport. Original root/source admission, causal cuts, first errors and actual
+joins remain with the supervisor; the ordinary host-owned SDK refusal stays.
+Trusted host completion proof must be specified separately, and returned answers
+remain untrusted content. No startup marker, SDK completion or model claim can
+stand for that proof or settle the root.
+
+The implementation plan is
+`docs/decisions/2026-10-29_operator-tasks-must-carry-original-work.md`. It orders
+work binding, original custody, task delivery, driver/host proof, then Worker/CLI
+selection and focused end-to-end checks. No new CLI or runtime capability is
+implemented by the plan. Live providers and broader gates retain separate owners.
+
 ### Actual CLI startup inside the outer boundary
 
 An offline experiment now wraps the installed Codex CLI itself with the public

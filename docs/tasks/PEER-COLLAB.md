@@ -27088,11 +27088,82 @@ silently promoted.
                 keeping enabled MCP/general/live/full gates separate. No broad CI.
 
       - ID: `PEER-COLLAB.4.3.3`
-        Status: `pending`
+        Status: `active`
         Goal: expose operator opt-in in rb-node through the existing supervisor,
           preserving central/local budget gating and truthful incarnation facts.
         Acceptance: exact CLI conflicts/defaults, both budget denials with zero
           child starts, durable results/retry semantics and book examples pass.
+        Children: .1 bounded work-carrying contract/implementation plan;
+          .2 strict ordinary-work task intent and original payload binding;
+          .3 original attachment/start and retained host task custody;
+          .4 bounded task delivery and fixed guest program qualification;
+          .5 original task driver/SDK/result proof;
+          .6 Worker/CLI opt-in and truthful incarnation;
+          .7 focused end-to-end feature qualification before broader gates.
+
+        - ID: `PEER-COLLAB.4.3.3.1`
+          Status: `done`
+          Goal: define the explicit operator task contract against actual
+            ordinary WorkItem, strict fixture SDK and fixed guest program,
+            before writing an opt-in that could silently discard user work.
+          Acceptance: concrete source-backed gap and bounded interfaces,
+            original custody/admission/goal-proof rules and implementation
+            children recorded; no new wire capability or runtime qualification
+            implied by the plan. Book/current pointers agree.
+          Ownership: R1014 after cleanb1e41faa/brief0. Read actual rb-node Args,
+            Worker process, core WorkItem, fixture Run/SDK/attachment, protected
+            serial image/program/source, host scope and integration decision.
+
+        - ID: `PEER-COLLAB.4.3.3.2`
+          Status: `pending`
+          Goal: validate bounded task intent from existing contribute work,
+            excluding runtime/credential/authority selectors, and bind it to
+            the exact original journaled command rather than a copied scope.
+          Acceptance: positive bounded Unicode work; ordinary/fixture mismatch,
+            unknown selectors, invalid size/kind and changed original work fail
+            before any child. Define original-owned async custody before use.
+
+        - ID: `PEER-COLLAB.4.3.3.3`
+          Status: `pending`
+          Goal: original task attachment/start and retained thread custody,
+            preserving both budgets/fresh admission and the generic SDK guard.
+          Acceptance: exact operation/task/cut association, refused/canceled
+            start retains first cause and original owner; no second root,
+            inferred refund, snapshot permit or silently repeated work.
+
+        - ID: `PEER-COLLAB.4.3.3.4`
+          Status: `pending`
+          Goal: qualify bounded task delivery into a distinct fixed guest
+            program using published runtime/CLI interfaces, retaining fixture
+            image bytes/pins and selected evidence as a separate profile.
+          Acceptance: actual distinct task reaches actual provider fixture;
+            instruction-looking text stays data, no shell/source interpolation,
+            bounds/cancel/partial/changed input fail conservatively. Select the
+            concrete transport only after public-interface diagnostic evidence.
+
+        - ID: `PEER-COLLAB.4.3.3.5`
+          Status: `pending`
+          Goal: compose original task/source/guest execution and SDK data with
+            separate trusted task-completion proof and full unknown on doubt.
+          Acceptance: actual joins retained outside cancelable futures, first
+            errors/cuts and per-call admissions preserved, no guest/model/SDK
+            label mints settlement; opaque answers remain untrusted content.
+
+        - ID: `PEER-COLLAB.4.3.3.6`
+          Status: `pending`
+          Goal: explicit Worker/CLI fixed task opt-in with truthful lineage,
+            preserving fake defaults, exact argument conflicts and host path.
+          Acceptance: no ordinary execute_attempt fallback for host-owned work;
+            both budget denials start zero children, no authority/config from
+            work text, strict unsupported modes refused before execution.
+
+        - ID: `PEER-COLLAB.4.3.3.7`
+          Status: `pending`
+          Goal: consume focused operator task end-to-end controls and update
+            current qualification before activating separately owned broad gates.
+          Acceptance: actual distinct work/output, both budget denials, original
+            uncertain/retry/restart semantics and current book examples pass;
+            live/full/API/remote/central/release claims remain separately owned.
 
       - ID: `PEER-COLLAB.4.3.4`
         Status: `pending`
@@ -28016,7 +28087,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.3` | `pending` | Define and implement explicit operator opt-in through original host supervision; inspect strict fixture-vs-ordinary-work contract first. R1013 selected synthetic action/premise task complete; generic goals/live/full gates remain separate |
+| 1 | `PEER-COLLAB.4.3.3.2` | `pending` | Bounded task intent from existing contribute work and exact original command binding. R1014 contract/ordered implementation plan complete; fixture profile remains separate and no operator/runtime capability enabled |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -36870,3 +36941,44 @@ silently promoted.
   Derive/build book, normal commit/brief0/clean before next. No push, provider
   spend, submodule implementation or other-repository write. Cleanup due
   2026-10-29T16:53:22Z.
+
+## Change record — PEER-COLLAB.4.3.3.1
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-1014 | Plan operator task binding without replacing user work with fixtures
+- Behavior: Source-backed operator contract preserves explicit fixed fixture
+  scope and defines a distinct bounded internal task profile over existing SDK1
+  and contribute WorkItem data. Record original command binding, task delivery,
+  retained custody, separate host completion proof and ordered implementation
+  children before Worker/CLI selection. No new runtime or public wire capability.
+- Limits: Plan only. Task types/binding, transport/program/image, adapter/host
+  proof, Worker/CLI and end-to-end checks remain2–7. Revise/context stays4.5;
+  live providers4.3.4 and broader full/API/remote/central/restart/release owners
+  remain. Design byte ceilings are not observed measurements or a safety claim.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — Cleanb1e41faa/brief0. Existing ordinary WorkItem
+  carries contribute/revise role/subject/objective; strict fixture request accepts
+  only explicit three-field intent and guest program has a constant startup
+  prompt. Existing integration decision explicitly forbids silently substituting
+  that exercise for ordinary work. Read actual six source contracts/book first.
+- [x] **ROOT CAUSE** — SDK bridge/action qualification is scoped to synthetic
+  exercise, not a work-carrying task interface. Merely choosing that adapter in
+  the ordinary Worker would omit the assigned goal or bypass its strict parser.
+- [x] **FIX** — Canonical bounded task contract/INDEX and detailed children2–7.
+  Existing SDK1 envelope/WorkKind stay intact; distinct internal task identity,
+  strict fields/UTF-8/encoded ceilings, exact original journal binding, typed
+  retained ownership and independent completion proof precede any opt-in.
+  Actual transport choice requires public-interface diagnostics, not guesses.
+- [x] **ADDRESSED** — Read-only source comparison rc0/source1 confirms eight
+  explicit facts in core work, fixture data, fixed program, Worker, host scope
+  and rb-node CLI. Receipt distinguishes textual evidence from execution; no
+  runtime proof or new SDK/wire/capability inferred. Focused doc/book checks
+  pass in checks1; no Rust/runtime change or extra replay required.
+- [x] **NO REGRESSION** — Runtime/corpus/static guard unchanged from committed
+  R1013 qualification. The plan preserves generic host-owned SDK refusal, fresh
+  parent/local/source admission, original cuts/joins and conservative uncertainty;
+  fake path remains current. No broad tests/CI, provider access or work dispatch.
+  Evidence target/operator_task_contract_2026-10-29/.
+- [x] **LOCKSTEP** — Canonical plan/routing, current book, task children and
+  MEMORY/index/frontier align; next task2 data/binding remains explicit. Normal
+  derive/build/commit, brief0/clean before implementation. No push/submodule
+  implementation/other-repository write. Cleanup due2026-10-29T16:53:22Z.

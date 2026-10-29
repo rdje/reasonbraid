@@ -306,6 +306,15 @@ active owner or refund the hold. `into_active()` transfers the same original
 active turn only after successful start, otherwise returning the whole
 attachment. No guest/source process or SDK invocation is implemented here.
 
+The actual SDK fixture driver is planned as one owning blocking thread. Source
+controllers borrow the original guest worker and must stay in that execution
+scope through their final cleanup. Private channels will carry SDK data while
+the supervisor retains the actual join handle. A dropped stream or canceled
+await cannot stand in for thread/source cleanup. This thread/SDK composition is
+not implemented yet (`PEER-COLLAB.4.3.2.2.2.5.4.2`–`.5.4.5`). Planned SDK fixture
+completion remains separate from the trusted host's independent fixture-goal
+proof and original root settlement.
+
 ### The one exception to *verbatim*: U+0000
 
 No store in the platform can hold the NUL character: PostgreSQL refuses it in

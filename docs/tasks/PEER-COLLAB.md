@@ -26404,7 +26404,7 @@ silently promoted.
                   or VM readiness; terminal still needs fixture goal/cleanup.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.5.4`
-                Status: `pending`
+                Status: `active`
                 Goal: drive the existing fixed serial fixture lifecycle through
                   the bound SDK1 adapter and original host supervisor owner.
                 Acceptance: owning blocking thread retains original worker and
@@ -26417,6 +26417,78 @@ silently promoted.
                   original finisher; SDK events cannot select settlement.
                   Actual fixture positive and selected refusal/cancel controls
                   pass, with first errors and ownership retained on failures.
+                Activation: R0993 after clean5cb19103; recover actual SDK
+                  stream/adapter subprocess ownership and original source/guest
+                  failure/Drop/custody interfaces. Split executable driver before
+                  code. Source controllers borrow worker, so unresolved originals
+                  require an owned execution lifetime, never self-referential
+                  data reconstruction, copied recovery receipt or detached task.
+                Children: .5.4.1 lifetime plan; .5.4.2 owned thread/channel
+                  execution scope; .5.4.3 original serial fixture/source loop;
+                  .5.4.4 SDK1 bridge and supervisor result custody; .5.4.5 selected
+                  actual fixture lifecycle/unknown/refusal/cancel qualification.
+
+                - ID: `PEER-COLLAB.4.3.2.2.2.5.4.1`
+                  Status: `done`
+                  Goal: choose original owning execution lifetime and split
+                    driver integration against actual borrowed-source APIs.
+                  Acceptance: channels carry data only; original worker/source
+                    owners survive canceled futures and unresolved cleanup;
+                    exact ack/SDK-terminal/host-result distinctions are durable.
+                  Activation: R0993 after clean5cb19103; no runtime changes.
+
+                - ID: `PEER-COLLAB.4.3.2.2.2.5.4.2`
+                  Status: `pending`
+                  Goal: implement private owned thread/channel execution scope
+                    retaining original attachment and actual join handle.
+                  Acceptance: one start command bound to original run/op/cut,
+                    no work for refused/duplicate requests; original owner lives
+                    outside SDK futures. Closing receiver or canceling wait
+                    cannot detach thread, release root or manufacture a result.
+                    Explicit join/drop keeps actual pending execution owned;
+                    controlled thread barriers prove no early cleanup claim or
+                    handle loss. No VM/provider work until3; no SDK claim yet.
+
+                - ID: `PEER-COLLAB.4.3.2.2.2.5.4.3`
+                  Status: `pending`
+                  Goal: run actual fixed serial worker and each original source
+                    on the owning thread using existing admission/custody APIs.
+                  Acceptance: existing protected out-of-band config only;
+                    original root/startup/Ready/execution/call/source/fact/
+                    consumed/final/direct-wait ordering. Retain every source
+                    borrow through final reception/cleanup and first failures.
+                    Lost-wait/unresolved source custody stays in the execution
+                    scope, never returned as copied labels or retried. No new
+                    provider work after stop is observed; original cuts remain.
+                    First stopped known source receipt can publish ack data;
+                    guest exit/final alone cannot do so. Focused actual controls.
+
+                - ID: `PEER-COLLAB.4.3.2.2.2.5.4.4`
+                  Status: `pending`
+                  Goal: implement SDK1 Adapter/AttemptStream on the private data
+                    bridge and connect original supervisor result custody.
+                  Acceptance: exact once-only request binding, provider ID None,
+                    status Unsupported/no idempotency, unknown normalized usage;
+                    truthful cancellation declaration and bounded opaque output.
+                    Ack after actual first known source/fact only. SDK completion
+                    may describe finished fixture execution after original clean
+                    waits; it grants no root outcome/refund. Supervisor consumes
+                    actual join/returned original owner, retains unknown through
+                    missing host-goal proof and uses existing finisher only after
+                    trusted fixture-goal validation. No event selects authority.
+
+                - ID: `PEER-COLLAB.4.3.2.2.2.5.4.5`
+                  Status: `pending`
+                  Goal: qualify selected original SDK/serial fixture integration
+                    and reconcile implementation limits before conformance5.5.
+                  Acceptance: actual Node/VM/source/TLS fixture lifecycle,
+                    independent sink proof before original terminal/settlement,
+                    zero-child request/profile refusals, duplicate/receiver-drop/
+                    deadline/stop cases and retained first/pending failures in
+                    explicitly selected supported scope. No detached owner at
+                    test end; original cleanup consumed or isolated exact owning
+                    process ended under qualified controls. No real-provider,
+                    restart/central/full/operator claim from synthetic evidence.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.5.5`
                 Status: `pending`
@@ -27368,7 +27440,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.5.4` | `pending` | Implement actual one-shot compiled SDK fixture driver on original attachment; split owning thread/source/ack/cleanup lifecycle before code. R0992 binding/retained start implemented; focused conformance5.5 and operator gates remain |
+| 1 | `PEER-COLLAB.4.3.2.2.2.5.4.2` | `pending` | Implement original owning thread/channel execution scope under R0993 plan; no detached pending owners or data-selected settlement. Serial source loop3, SDK bridge4, selected actual qualification5 and focused conformance5.5 follow |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -34936,3 +35008,53 @@ silently promoted.
   advance5.4 with split-before-code instruction. Derive/build book, normal hooks/
   commit, brief0/clean before next. No SDK1/schema/default/operator/submodule/
   other-repository change or push. Cleanup due2026-10-29T16:53:22Z.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.5.4.1
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-0993 | Plan owning SDK fixture execution lifetime and recovery custody
+- Behavior: Select one original owning thread for blocking guest/source work,
+  with private data channels and an explicit supervisor-owned join handle.
+  Split thread scope2, original serial loop3, SDK/supervisor bridge4 and selected
+  actual native lifecycle5. Keep SDK completion distinct from original host goal
+  and accounting; no detached reaper or reconstructed borrowed owner.
+- Limits: Plan only; no thread, adapter, guest or provider is started by this
+  slice. Current runtime remains strict fixture data plus original retained
+  start. Missing/lost cleanup keeps actual originals and root unresolved; no
+  new automatic recovery or supported cancellation strength claimed. Existing
+  broad/restart/central/operator/live gates remain separate.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — R0993 after clean5cb19103. rg actual finish/Drop/
+  into_custody methods and read GuestSourceCall/HostFixtureWorker lifetime types,
+  completion/fact/consumed transitions, original guest finish, SDK AttemptHandle/
+  AttemptStream, CLI subprocess plumbing and independent native outer host_goal.
+  Original source worker/controller carries a borrow of HostGuestWorker; SDK
+  stream is boxed Send without a caller lifetime. Data channels cannot return
+  those source owners or replace actual thread lifetime.
+- [x] **ROOT CAUSE** — Existing native loop keeps worker and all source loans on
+  its owning stack through final reception/cleanup. Returning an SDK stream
+  after ack cannot move borrowed source custody into copied receipts. Existing
+  CLI settle/Drop behavior is not this host ownership contract; it cannot be
+  substituted. Native outer test separately validates owned sink state before
+  HostTurnOutcome, even after clean known inner source and guest observations.
+- [x] **FIX** — Durable owning-thread/channel/actual join plan and executable
+  children. Ack awaits original first known stopped source/fact before consumed
+  publication; completed SDK fixture execution is data until actual join and
+  independent trusted host goal/cleanup proof permit original finisher. Failure
+  retains actual source/guest/first cause; lost waits are never retried. Drop/
+  cancel/receiver loss cannot detach unresolved execution or claim cleanup.
+- [x] **ADDRESSED** — git diff --check rc0. Actual contract review maps planned
+  driver to prepare_guest_fixture/retained begin, fixed launch_serial_broker,
+  receive_serial_event and original GuestSourceCall controller, finish errors
+  carrying actual owners, original uncertainty and finisher. Independent
+  outer::host_goal validates exact TLS POST at owned sink; no console/final-frame
+  goal promotion. Task children own implementation and actual checks before use.
+- [x] **NO REGRESSION** — Documentation/task-tree only; R0992 attachment2/shared
+  start1/generic guard1 receipts remain selected prior evidence, not fresh or
+  thread qualification. No runtime/default/SDK/wire/toolchain changes. Normal
+  hooks and warning-free book build required; no broad verification campaign.
+- [x] **LOCKSTEP** — Canonical original-host-owned integration plan and book
+  describe planned owning lifetime and exact current implementation boundary.
+  MEMORY/index/frontier advance5.4.2; source loop3/SDK bridge4/actual native5 and
+  focused conformance5.5 stay pending. Derive/build book, normal commit/brief0/
+  clean before implementation. No submodule/other-repo writes or push.

@@ -101,3 +101,45 @@ Each slice has its own task/commit and smallest meaningful check. The final
 integration leaf owns strict focused Rust lint/conformance, not a full matrix.
 ACTION-BOUNDARY remains `.4.3.2.3`, operator opt-in `.4.3.3`, bounded real-harness
 qualification `.4.3.4`; existing full/API/remote/central/restart gates remain.
+
+
+## R0993 owning driver lifetime (planned)
+
+`GuestSourceCall<'turn>` and `HostFixtureWorker<'turn>` borrow the original
+`HostGuestWorker`. The existing native serial loop retains these actual stopped
+sources through final reception before ending the loans and finishing the guest.
+`AttemptHandle` instead holds a boxed Send stream without that caller lifetime.
+Do not convert source custody to copied error/receipt data to satisfy it, or
+introduce self-referential ownership or unsafe lifetime extension.
+
+Use one owning blocking thread with an explicit supervisor-held join handle.
+It retains the original attachment, guest worker and all source controllers on
+its execution stack. SDK invoke/event futures communicate through private bounded
+data channels; they own no replacement root, process or admission authority.
+A valid request claims this execution once; refusals/duplicates start no work.
+Closing a receiver or canceling an await cannot detach the thread or drop an
+unresolved source owner. The execution scope must keep its handle until actual
+join, including shutdown/Drop. Unresolved native cleanup stays in the scope with
+its first cause and full root; no lost-wait retry, guessed PID action or automatic
+resolution is introduced. The thread-scope leaf must implement and test this
+custody before actual guest/source work is connected.
+
+Ack data follows first actual known stopped source completion/fact, before its
+source-consumed publication and remaining guest completion. Provider ID stays
+None. An absent ack after possible contact cannot become FailedBeforeDispatch.
+Unsupported lookup is not retry advice. Select cancellation strength from actual
+implemented behavior; current metadata declares None, not confirmed stop.
+
+A completed SDK stream may describe finished fixed fixture execution only after
+original sources and guest have actually finished. That event cannot settle the
+host root. The supervisor must consume actual join and the returned original
+owner, then await separate trusted fixture-goal proof. The existing native
+`outer::host_goal` shows the current proof boundary: exact POST acceptance at its
+owned TLS sink after the sink's threads finish. Without that proof, use original
+uncertainty/full hold even if SDK completion and clean VM observations exist.
+General goal execution remains outside this fixed fixture profile.
+
+Delivery:5.4.2 thread/channel execution scope;5.4.3 original serial source loop;
+5.4.4 SDK1 bridge and original supervisor result;5.4.5 selected actual fixture
+positive/refusal/deadline/stop/receiver-loss/first-failure controls. Focused strict
+conformance5.5 follows completed integration; broader qualification is unchanged.

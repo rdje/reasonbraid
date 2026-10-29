@@ -17,7 +17,7 @@ impl Journal {
         limits: HostBudgetLimits,
         deadline: DateTime<Utc>,
         local: &LocalBudget,
-    ) -> Result<(HostBudgetScope, ReservationReference), HostBudgetError> {
+    ) -> Result<(HostBudgetScope, ReservationReference, Option<String>), HostBudgetError> {
         if !local.has_finite_ceiling() {
             return Err(HostBudgetError::Refused(
                 "host local ceiling must be finite",
@@ -60,6 +60,7 @@ impl Journal {
         // The prepared issuer needs finite original root amounts, independently
         // of the smaller six-dimensional envelope validated by scope::write.
         HostBudgetLimits::new(parent.dimensions, 0, 0)?;
+        let command_payload = task_payload(&mut tx, attempt_id).await?;
         local.try_reserve(&parent.dimensions).await.map_err(|_| {
             HostBudgetError::Refused("local headroom does not cover original host parent")
         })?;
@@ -71,8 +72,25 @@ impl Journal {
         }
         // Cancellation after reservation, or dropping the returned owner, does
         // not infer unused work or silently refund the local allowance.
-        Ok((scope, parent))
+        Ok((scope, parent, command_payload))
     }
+}
+
+// Capture from the same original admission transaction, not a later read or a
+// caller snapshot. SQLite returns no oversized string to this bounded owner.
+pub(super) async fn task_payload(
+    conn: &mut SqliteConnection,
+    attempt_id: &str,
+) -> Result<Option<String>, HostBudgetError> {
+    Ok(sqlx::query_scalar(
+        "SELECT CASE WHEN length(CAST(c.payload AS BLOB)) <= ? THEN c.payload ELSE NULL END \
+         FROM attempts a JOIN operations o ON o.operation_id=a.operation_id \
+         JOIN commands c ON c.command_id=o.command_id WHERE a.attempt_id=?",
+    )
+    .bind(crate::guest_task::MAX_TASK_COMMAND_BYTES as i64)
+    .bind(attempt_id)
+    .fetch_one(&mut *conn)
+    .await?)
 }
 
 pub(super) async fn fresh_server_time(

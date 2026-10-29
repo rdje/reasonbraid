@@ -37,8 +37,8 @@ pub use guest_adapter::{
     GuestFixtureStartResult, GUEST_FIXTURE_PROFILE,
 };
 pub use guest_task::{
-    GuestTaskRun, GUEST_TASK_PROFILE, MAX_TASK_OBJECTIVE_BYTES, MAX_TASK_PAYLOAD_BYTES,
-    MAX_TASK_ROLE_BYTES, MAX_TASK_SUBJECT_BYTES,
+    GuestTaskRun, GUEST_TASK_PROFILE, MAX_TASK_COMMAND_BYTES, MAX_TASK_OBJECTIVE_BYTES,
+    MAX_TASK_PAYLOAD_BYTES, MAX_TASK_ROLE_BYTES, MAX_TASK_SUBJECT_BYTES,
 };
 pub use identity::{decode_identity_hex, load_workload_identity, persist_workload_identity};
 pub use journal::{
@@ -51,14 +51,15 @@ pub use journal::{
 };
 pub use node::{
     ActiveHostTurn, DispatchedHostCall, EventDelivery, FinishingHostTurn, GuestFixtureAttachError,
-    GuestFixtureAttachment, GuestFixturePhase, HostCallDispatchError, HostTurnFinishError,
-    HostTurnResolutionError, HostTurnStartError, HostTurnUncertaintyError, Node, NodeError,
-    NodeState, PendingHostCall, PreparedHostTurn, UncertainHostTurn,
+    GuestFixtureAttachment, GuestFixturePhase, GuestTaskPrepareError, HostCallDispatchError,
+    HostTurnFinishError, HostTurnResolutionError, HostTurnStartError, HostTurnUncertaintyError,
+    Node, NodeError, NodeState, PendingHostCall, PreparedGuestTask, PreparedHostTurn,
+    UncertainHostTurn,
 };
 pub use supervisor::{
     execute_attempt, execute_attempt_emitting, execute_attempt_reporting, prepare_guest_fixture,
-    ExecutionReport, FailureEventBuilder, LocalBudget, ResultEventBuilder, SupervisorError,
-    TerminalEventBuilders, MAX_OUTPUT_BYTES,
+    prepare_guest_task, ExecutionReport, FailureEventBuilder, LocalBudget, ResultEventBuilder,
+    SupervisorError, TerminalEventBuilders, MAX_OUTPUT_BYTES,
 };
 pub use worker::{reconcile_backoff, Worker, WorkerError};
 

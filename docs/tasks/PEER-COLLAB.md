@@ -27115,7 +27115,7 @@ silently promoted.
             serial image/program/source, host scope and integration decision.
 
         - ID: `PEER-COLLAB.4.3.3.2`
-          Status: `active`
+          Status: `done`
           Goal: validate bounded task intent from existing contribute work,
             excluding runtime/credential/authority selectors, and bind it to
             the exact original journaled command rather than a copied scope.
@@ -27138,12 +27138,18 @@ silently promoted.
               book. Own new node data module/exports/tests/source-map review/docs.
 
           - ID: `PEER-COLLAB.4.3.3.2.2`
-            Status: `pending`
+            Status: `done`
             Goal: compare validated task intent to exact original journaled
               WorkItem through retained original host preparation before start.
             Acceptance: changed/copied/mismatched work never becomes authority;
               actual original owner/cut/operation and both admissions remain,
               canceled/failed async inspection retains original custody.
+            Ownership: R1016 after cleanfbd6860d/brief0. Inspect original scope
+              preparation transaction/physical binding and start rechecks before
+              implementing retained task preparation. A later matching journal
+              edit must not replace the goal captured by original admission.
+              Own required private payload-origin capture, bounded inspection,
+              task owner/factory/error custody, focused controls/map/book updates.
 
         - ID: `PEER-COLLAB.4.3.3.3`
           Status: `pending`
@@ -28109,7 +28115,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.3.2.2` | `pending` | Bind validated task data to exact original journaled work under retained owner. R1015 bounded task data API and selected controls pass; matching caller data grants no original custody/admission |
+| 1 | `PEER-COLLAB.4.3.3.3` | `pending` | Original task start/retained execution custody, with fresh atomic work comparison at actual Dispatch. R1016 original admission payload capture/task preparation and canceled/read-only inspection controls pass; no inspection is a permit |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -37052,3 +37058,57 @@ silently promoted.
   build book, normal commit/brief0/clean before original journal binding2.2.
   No push/provider spend/submodule implementation/other-repo write. Cleanup due
   2026-10-29T16:53:22Z.
+
+## Change record — PEER-COLLAB.4.3.3.2.2
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-1016 | Bind task preparation to original admission-captured work
+- Behavior: Original scope preparation transaction privately captures at most
+  65536 bytes of command JSON without changing larger generic host eligibility.
+  prepare_guest_task validates task text/deadline/operation against that original
+  capture and returns a retained PreparedGuestTask. Borrowed read-only inspection
+  compares exact current command bytes, then original fresh scope/admission in
+  one transaction. Refusal/cancellation retains original owner and full root.
+- Limits: No task start, child, provider, task adapter/CLI or settlement enabled.
+  Inspection is not a reusable permit; actual later task Dispatch/producer gates
+  must compare original work again under fresh admission. Commands beyond the
+  retained byte cap cannot use this task profile; generic host behavior remains.
+  Byte-identical original binding is conservative, including formatting changes.
+  Full/API/remote/live/central/restart/release and other profile owners remain.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — Cleanfbd6860d/brief0 before activation. Read actual
+  original scope/admission/start transactions, fixture attachment, task data,
+  Worker/core work/exports and current book. Scope freezes authorization/parent
+  metadata but not task text; a later matching row alone cannot prove the goal
+  present at original preparation. Own origin capture before task association.
+- [x] **ROOT CAUSE** — A data comparison or late journal snapshot can accept a
+  replacement goal under unchanged physical identifiers. The capture must come
+  from actual original admission, remain private to its original prepared owner,
+  and be compared with current data; no scope/receipt may reconstruct it.
+- [x] **FIX** — Bounded SQL CASE/byte-length capture in same admitted transaction,
+  private PreparedHostTurn field and retained task owner/error custody. Strict
+  from-original WorkItem comparison before async work; borrowed inspection keeps
+  exact root and rechecks payload/scope/closure/deadline/current cached allow and
+  parent window. No new marker, hold, root debit, fallback or refreshed cut.
+- [x] **ADDRESSED** — cargo test -p reasonbraid-node --test worker_delivery
+  task_binding:: -- --nocapture rc0/checks1, four actual SQLite/stub controls:
+  text/deadline/operation/fixture mismatches return same prepared root; later
+  journal edit and a newly matching replacement request cannot replace original
+  captured goal; restored read-only inspection and revoked-epoch refusal; actual
+  writer-lock cancellation retains same original owner/full prepared hold; raw
+  multibyte command65536 accepted,65537 task refusal with generic start retained.
+  No task/child/provider boundary occurs; no terminal/refund or duplicate root.
+- [x] **NO REGRESSION** — cargo test -p reasonbraid-node --test worker_delivery
+  host_start::bound_host_start_commits_original_marker_or_retains_refused_custody
+  -- --exact --nocapture rc0/checks1; existing original start/cut/epoch/closure/
+  physical binding/refusal custody preserved. cargo fmt --all -- --check rc0.
+  Required source guard catches exactly ten changed/new inputs; explicit reviewed
+  map update yields actual287 audit0/premises1 with same qualification owners.
+  No native image/program/source execution code changed or broad replay needed.
+  Static boundary/book derive/build/diff check pass/checks2. Evidence
+  target/original_task_binding_2026-10-29/.
+- [x] **LOCKSTEP** — Book has actual factory/owner/cancel/current-origin contract,
+  retained-command cap and explicit later-boundary recheck/no-execution limits.
+  Canonical operator plan/INDEX, task/MEMORY/index/frontier agree; data/binding2
+  closes, actual task start/custody3 next. Normal commit/brief0/clean before next.
+  No push/provider spend/submodule implementation/other-repository write. Cleanup
+  due2026-10-29T16:53:22Z.

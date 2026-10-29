@@ -104,9 +104,9 @@ impl From<ChannelError> for NodeError {
 mod host_admission;
 pub use host_admission::{
     ActiveHostTurn, DispatchedHostCall, FinishingHostTurn, GuestFixtureAttachError,
-    GuestFixtureAttachment, GuestFixturePhase, HostCallDispatchError, HostTurnFinishError,
-    HostTurnResolutionError, HostTurnStartError, HostTurnUncertaintyError, PendingHostCall,
-    PreparedHostTurn, UncertainHostTurn,
+    GuestFixtureAttachment, GuestFixturePhase, GuestTaskPrepareError, HostCallDispatchError,
+    HostTurnFinishError, HostTurnResolutionError, HostTurnStartError, HostTurnUncertaintyError,
+    PendingHostCall, PreparedGuestTask, PreparedHostTurn, UncertainHostTurn,
 };
 #[cfg(unix)]
 pub use host_admission::{

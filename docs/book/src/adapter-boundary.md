@@ -1305,10 +1305,41 @@ error messages do not repeat rejected content.
 `matches_work_data(&work)` compares task fields only. It can return true for a
 caller-created WorkItem with different reservation/retry metadata and therefore
 cannot authenticate work, grant admission or establish original journal custody.
-The next owned step binds the task to the exact original command before start.
+The original preparation path below binds these fields to its captured command;
+the comparison helper alone still cannot supply that proof.
 This API opens no file, process, runtime, provider or journal and implements no
 adapter/CLI selection or task execution. Fixture behavior and qualification
 remain separate.
+
+### Original command binding for task preparation
+
+`prepare_guest_task(original_preparation, &request, operation_id)` returns a
+`PreparedGuestTask` that retains the same original prepared root. The original
+admission transaction captures command JSON up to 65536 UTF-8 bytes, together
+with its existing scope and parent/local checks. Later task preparation validates
+its deadline/operation and compares task text to that captured WorkItem. It does
+not accept a caller's copy as proof of original work.
+
+Keep this owner outside its borrowed `check_original().await` future. The
+read-only transaction compares the current exact command bytes to the captured
+bytes, then rechecks original scope, cached admission, closure, parent window and
+deadline. A later edit cannot authorize a replacement goal, even when a new task
+request matches that edited row. Cancellation of inspection retains the owner;
+inspection may repeat because it starts no work and returns no reusable permit.
+`into_parts()` returns the same original preparation and task data, without a
+start, refund or renewed deadline.
+
+The original-command limit is separate from the 32768-byte task-envelope limit.
+Larger generic host work retains its prior behavior, but is ineligible for this
+task profile because no oversized command body is copied into its retained
+origin. The bounded SQL read measures bytes, including multibyte text. Error and
+Debug output omit captured work text.
+
+This implements task preparation and inspection only. No task start, child,
+provider, adapter/CLI selection or settlement is enabled. A successful inspection
+cannot authorize a later boundary: task start and producer code must recheck the
+same original work under fresh admission when those paths are implemented.
+Existing generic host start and fixed fixture behavior remain separate.
 
 ### Actual CLI startup inside the outer boundary
 

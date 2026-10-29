@@ -13,6 +13,9 @@ pub const MAX_TASK_ROLE_BYTES: usize = 1024;
 pub const MAX_TASK_SUBJECT_BYTES: usize = 4096;
 pub const MAX_TASK_OBJECTIVE_BYTES: usize = 16384;
 pub const MAX_TASK_PAYLOAD_BYTES: usize = 32768;
+/// Original command JSON retained for task binding; larger generic host work
+/// keeps its existing behavior but is ineligible for this task profile.
+pub const MAX_TASK_COMMAND_BYTES: usize = 65536;
 
 fn refused() -> io::Error {
     io::Error::new(

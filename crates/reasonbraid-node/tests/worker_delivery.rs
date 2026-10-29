@@ -20,6 +20,9 @@ mod host_ownership;
 #[path = "worker_delivery/host_start.rs"]
 mod host_start;
 
+#[path = "worker_delivery/task_binding.rs"]
+mod task_binding;
+
 #[path = "worker_delivery/guest_attachment.rs"]
 mod guest_attachment;
 

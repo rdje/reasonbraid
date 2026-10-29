@@ -39,6 +39,8 @@ pub use guest_control::{
 
 mod calls;
 pub use calls::{DispatchedHostCall, HostCallDispatchError, PendingHostCall};
+mod task_preparation;
+pub use task_preparation::{GuestTaskPrepareError, PreparedGuestTask};
 mod fixture_adapter;
 pub use fixture_adapter::{GuestFixtureAttachError, GuestFixtureAttachment, GuestFixturePhase};
 
@@ -51,6 +53,7 @@ pub struct PreparedHostTurn {
     node: Node,
     scope: HostBudgetScope,
     parent: ReservationReference,
+    command_payload: Option<String>,
     // Retain this exact ledger for the future trusted dispatch/cleanup owner.
     _local: Arc<LocalBudget>,
 }
@@ -116,7 +119,7 @@ impl Node {
         if *state != NodeState::Schedulable {
             return Err(HostBudgetError::Refused("host node is not schedulable"));
         }
-        let (scope, parent) = self
+        let (scope, parent, command_payload) = self
             .journal
             .prepare_admitted_host_scope(attempt_id, limits, deadline, &local)
             .await?;
@@ -124,6 +127,7 @@ impl Node {
             node: self.clone(),
             scope,
             parent,
+            command_payload,
             _local: local,
         })
     }

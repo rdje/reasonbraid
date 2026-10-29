@@ -46,6 +46,17 @@ use tokio::sync::Mutex;
 
 use crate::journal::{Journal, JournalError, ResultEvent};
 
+/// Bind bounded task data to the command captured by original preparation.
+/// Opens no runtime or child. Keep the returned owner outside its borrowed
+/// check_original future; that inspection is not a reusable start permit.
+pub fn prepare_guest_task(
+    prepared: crate::PreparedHostTurn,
+    request: &RunRequest,
+    operation_id: &str,
+) -> Result<crate::PreparedGuestTask, crate::GuestTaskPrepareError> {
+    crate::PreparedGuestTask::new(prepared, request, operation_id)
+}
+
 /// Attach a strict fixture request to its original prepared host turn.
 /// This reserves/dispatches nothing and invokes no adapter. Unlike ordinary
 /// SDK execution, it retains the existing host root rather than creating one.

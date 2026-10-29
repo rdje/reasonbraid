@@ -7,8 +7,9 @@ answers:
 # Operator tasks must carry the original work
 
 Owner: PEER-COLLAB.4.3.3.1; REASONBRAID-REPAIR-1014.
-Status: R1015 implements bounded task data only; original journal binding and
-execution remain planned. No runnable profile or new qualification.
+Status: R1015 bounded task data and R1016 original task preparation/inspection
+are implemented. Task start/execution remain planned; no runnable task profile
+or new execution qualification.
 
 ## Existing contract
 
@@ -47,6 +48,21 @@ that intent with the exact original journaled command's typed WorkItem under
 retained original ownership. A caller's scope copy, matching operation string,
 observer hash or edited request cannot establish the match. Original admission
 metadata and both parent/local budget checks remain independently mandatory.
+
+## Original task preparation
+
+R1016 captures bounded original command bytes inside the same transaction that
+creates the original admitted scope. The capture is private to PreparedHostTurn;
+a later scope or journal read cannot reconstruct it. Commands over 65536 bytes
+remain valid for existing generic host preparation, but cannot enter this task
+profile. The new task owner validates against that captured WorkItem and retains
+the actual root outside its borrowed asynchronous inspection.
+
+Inspection compares current exact bytes to the captured bytes before fresh
+scope/admission checks in one transaction. It writes no marker or hold and grants
+no later permission. A canceled or refused inspection leaves actual original
+custody with the caller. Task start must repeat this original-work comparison in
+its actual fresh boundary transaction; no cached success may authorize it.
 
 ## Delivery and execution
 

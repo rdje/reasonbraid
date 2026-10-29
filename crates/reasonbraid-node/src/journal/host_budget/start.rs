@@ -10,6 +10,30 @@ use super::{
 use crate::journal::transition;
 
 impl Journal {
+    /// Read-only task binding under original custody; not a start permit.
+    pub(crate) async fn check_prepared_guest_task(
+        &self,
+        expected: &HostBudgetScope,
+        original_payload: &str,
+    ) -> Result<(), HostBudgetError> {
+        let mut tx = self.pool.begin_with("BEGIN IMMEDIATE").await?;
+        let current = admission::task_payload(&mut tx, &expected.attempt_id).await?;
+        if current.as_deref() != Some(original_payload) {
+            return Err(HostBudgetError::Refused(
+                "original task command payload changed",
+            ));
+        }
+        checked_scope(
+            &mut tx,
+            expected,
+            ProviderAttemptState::Prepared,
+            Utc::now(),
+        )
+        .await?;
+        tx.commit().await?;
+        Ok(())
+    }
+
     /// Fresh original startup check only. No marker/hold/event is written and
     /// the successful return is not a reusable permit for a later boundary.
     pub(crate) async fn check_admitted_host_startup(

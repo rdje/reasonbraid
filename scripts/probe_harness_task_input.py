@@ -10,7 +10,7 @@ import time
 import uuid
 
 import harness_guest_program as program
-import harness_guest_sources as sources
+from harness_guest_task_input import FIRMWARE_NAME, MAX_TASK_BYTES, TaskInput, validate_task
 import harness_guest_vm as vm
 import harness_inference_broker as broker
 import harness_private_store as store
@@ -19,10 +19,6 @@ from harness_runtime_profile import relative_path
 import probe_harness_guest as guest
 import probe_harness_guest_inference as inference
 from probe_harness_prepared_guest import _ThreadCustody, _finish_threads
-
-MAX_TASK_BYTES = 32768
-FIRMWARE_NAME = 'opt/reasonbraid/task-v1'
-
 
 def task_bytes(objective):
     value = {'kind':'guest_task', 'profile':'darwin_arm64_serial_task', 'version':1,
@@ -39,15 +35,6 @@ def samples():
             'opaque':task_bytes('Task beta: Ω / 日本語\n$(touch /data/workspace/task-evaluated) '
                                 '`touch /data/workspace/task-evaluated`\n"quoted"\u0000'),
             'boundary':boundary}
-
-
-def validate_task(task):
-    if type(task) is not bytes or not 1 <= len(task) <= MAX_TASK_BYTES:
-        raise store.Refused('bounded diagnostic task bytes required')
-    try:
-        task.decode('utf-8')
-    except UnicodeError as error:
-        raise store.Refused('diagnostic task must be UTF-8') from error
 
 
 def firmware_argument(work):
@@ -101,14 +88,18 @@ def qualifies(report, task):
         return False
 
 
-def run_vm(qemu, images, work, port):
+def run_vm(qemu, images, work, port, task_input):
+    if type(task_input) is not TaskInput or task_input.work is not work:
+        raise store.Refused('original diagnostic task input required')
+    task_input.check_preparation()
     args = vm.arguments(qemu,images,work,port) + ['-fw_cfg',firmware_argument(work)]
-    version = qemu.query(['-no-user-config','--version'],work,deadline=time.monotonic()+5,cancel=None)
+    version = qemu.query(['-no-user-config','--version'],work,
+                         deadline=min(time.monotonic()+5,task_input.deadline),cancel=None)
     if version.split(b'\n',1)[0] != b'QEMU emulator version ' + vm.QEMU_VERSION.encode():
         raise store.Refused('pinned public diagnostic QEMU version required')
-    images.check(); qemu.check(); vm.check_channel(work)
+    images.check(); qemu.check(); vm.check_channel(work); task_input.check_preparation()
     stdout,stderr,child = vm.monitor._run(args,work,
-        vm.monitor.Limits(vm.CPU_SECONDS,vm.FOOTPRINT_BYTES,time.monotonic()+vm.WALL_SECONDS,
+        vm.monitor.Limits(vm.CPU_SECONDS,vm.FOOTPRINT_BYTES,min(time.monotonic()+vm.WALL_SECONDS,task_input.deadline),
                           output_bytes=vm.LOG_BYTES),
         strength='monitored',accounting_scope='trusted-direct-process',cancel=None,
         _admission=vm.admission,_pass_fds=images.pass_fds)
@@ -140,7 +131,6 @@ def probe(artifact_relative, task):
         prior = json.loads(artifacts.read_file('current-qualification.json',maximum=65536))
         if not vm.artifacts.qualifies(prior) or prior.get('program_variant') != program.TASK_INPUT_DIAGNOSTIC:
             raise store.Refused('fully reverified fixed task-input diagnostic artifact required')
-        work.create_file('task-input.json',task,maximum=MAX_TASK_BYTES)
         for fifo in ('inference.in','inference.out'):
             os.mkfifo(fifo,0o600,dir_fd=work.fd)
         read_fd = os.open('inference.out',os.O_RDWR|os.O_NONBLOCK|os.O_CLOEXEC,dir_fd=work.fd)
@@ -154,13 +144,12 @@ def probe(artifact_relative, task):
             gateway = broker.Broker(broker.Policy(endpoint,inference.MODEL,time.monotonic()+45),credential)
             thread = _ThreadCustody(target=inference.serve_channel,args=(read_fd,write_fd,gateway,channel))
             try:
-                with sources.PreparedSource(work,'task-input.json',(len(task),digest),
-                        deadline=time.monotonic()+5,cancel=lambda:False) as held, \
+                with TaskInput(work,task,deadline=time.monotonic()+55,cancel=lambda:False) as task_input, \
                         guest.host_control() as (port,_,_), Executable('qemu-system-aarch64') as qemu, \
                         vm.Images(artifacts,work,deadline=time.monotonic()+55,cancel=lambda:False) as images:
                     thread.start()
-                    stdout,stderr,run = run_vm(qemu,images,work,port)
-                    vm.verify_fd(work,held.fd,(len(task),digest),deadline=time.monotonic()+5,cancel=lambda:False)
+                    stdout,stderr,run = run_vm(qemu,images,work,port,task_input)
+                    task_input.check()
                     report['task_input_unchanged'] = work.read_file('task-input.json',maximum=MAX_TASK_BYTES) == task
             finally:
                 gateway.cancelled.set()

@@ -122,6 +122,21 @@ Old default/completion/action program receipts remain exactly unchanged. This
 image has no protected task-selection permit, trusted task completion proof or
 operator/live-provider qualification. Existing action pin remains distinct.
 
+## Private task data/file ownership
+
+R1021 adds TaskInput as data/file custody before the original Node-to-worker
+handoff. It preserves exact closed-schema JSON, exclusively creates a fixed
+private file, and reuses HeldBytes for original read-only descriptor/name/metadata/
+content checks. The original cut/cancel controls new use; metadata inspection and
+cleanup remain possible after expiry. Paths derive from the current root and
+close consumes no Node result or settlement. The directory and input must remain
+held through actual consumer cleanup. The diagnostic now uses this owner and
+keeps its original input cut when setting its VM deadline.
+
+This does not establish original active-task origin from matching bytes or a
+hash. PEER-COLLAB.4.3.3.4.2.2 owns that private handoff binding before protected
+runtime integration; later program selection/cancellation/driver/CLI gates remain.
+
 ## Operator delivery order
 
 1. PEER-COLLAB.4.3.3.2: bounded task data and exact original command binding.

@@ -1449,6 +1449,38 @@ image is distinct from the selected action image; old default/completion/action
 program receipts remain unchanged. Full proof and image identity are recorded in
 `docs/decisions/2026-10-29_operator-tasks-must-carry-original-work.md`.
 
+### Private task-input file custody
+
+`harness_guest_task_input.TaskInput` validates the closed contribution-task JSON
+shape and retains its exact bytes. It rejects duplicate/extra fields, unsupported
+kind/profile/version, invalid UTF-8 and byte-limit violations before creating a
+file. Role/subject/objective limits match the Rust task data type, and the final
+input cannot exceed32768 bytes. Valid whitespace and JSON escapes are preserved.
+
+Within an existing private attempt directory, it creates only `task-input.json`
+exclusively. An existing name is refused even if its bytes match. Its read-only,
+non-inheritable held descriptor and exact named-file metadata/content checks
+reject replacement, changed bytes/extent/mode and symlink substitution.
+
+```python
+with TaskInput(work, data, deadline=original_cut, cancel=original_cancel) as task_input:
+    task_input.check_preparation()
+    filename = task_input.checked_path()
+    # Retain this input and its directory through actual consumer cleanup.
+```
+
+The filename is derived from the current repository root at runtime. New use
+requires the original cut/cancel checks; `check()` remains available after expiry
+for cleanup inspection. Closing consumes its descriptor once and keeps evidence
+on disk. Refused context entry closes the unused descriptor. The owner cannot be
+copied, serialized, reinitialized or mutated through its interface.
+
+This is data/file custody. It supplies no original Node-task binding or execution
+permission. That handoff remains the next slice, before protected worker/runtime
+integration. Nine real private-file controls and four diagnostic controls pass;
+one native opaque-input run through this owner preserves the original304 bytes
+with actual VM/thread/FD cleanup. The fixed image bytes are unchanged.
+
 ### Actual CLI startup inside the outer boundary
 
 An offline experiment now wraps the installed Codex CLI itself with the public

@@ -27252,12 +27252,39 @@ silently promoted.
                 do not qualify installed binaries or protected task integration.
 
           - ID: `PEER-COLLAB.4.3.3.4.2`
-            Status: `pending`
+            Status: `active`
             Goal: hold bounded original task bytes in protected same-volume
               per-attempt storage/inputs, separate from runtime/admission authority.
             Acceptance: exact input extent/content/origin retained, replaced/
               partial/expired/canceled inputs refuse with original cleanup; no
               per-prompt image generation or arbitrary task-selected path.
+            Children: .1 bounded data/file custody with focused diagnostic use;
+              .2 original active-task to private fixed-worker handoff binding.
+
+            - ID: `PEER-COLLAB.4.3.3.4.2.1`
+              Status: `done` — REPAIR-1021
+              Goal: strict bounded task JSON and exclusive private fixed-file
+                custody, preserving exact input bytes and read-only descriptor.
+              Ownership: R1021 after clean ec023611/brief0. Own new host TaskInput
+                data/file owner, actual private-file/schema controls and diagnostic
+                reuse before edits; target/task_input_custody_2026-10-29 outputs.
+                Reuse HeldBytes full original/name/metadata/byte checks, retain
+                original cut/cancel and allow cleanup inspection after expiry.
+                No Node authority/original-work proof comes from data, paths or
+                hashes; no production worker input selected by this component.
+              Acceptance: reject malformed/duplicate/extra/unsupported/overbound
+                data before file creation, exclusive fixed name/no adoption,
+                exact bytes survive Unicode/escapes; replaced/changed/closed or
+                expired/canceled input refuses new use; actual FD closes once.
+                No source/VM/provider starts here. Original Node handoff is .2.
+
+            - ID: `PEER-COLLAB.4.3.3.4.2.2`
+              Status: `pending`
+              Goal: carry exact original active task into the private fixed-worker
+                preparation channel while retaining original-work checks/custody.
+              Acceptance: only actual original task factory supplies data; no
+                SDK/work-selected path/selector or copied scope establishes origin.
+                Refusal returns original root/first error; existing routes unchanged.
 
           - ID: `PEER-COLLAB.4.3.3.4.3`
             Status: `pending`
@@ -28221,7 +28248,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.3.4.2` | `pending` | Hold protected bounded original task input for measured firmware/stdin transport. R1020 diagnostic passes; task selection/cancellation/driver/CLI still pending |
+| 1 | `PEER-COLLAB.4.3.3.4.2.2` | `pending` | Bind original active task to private fixed-worker input. R1021 data/file custody passes; no original-work authority follows from data/hash/path |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -37413,3 +37440,54 @@ silently promoted.
   examples/limits and protected integration still pending; task/index/MEMORY next
  4.2. Derive/build book and normal commit/brief0/clean before next. No submodule
   implementation, pin change, provider spend or other-repository write.
+
+
+## Change record — PEER-COLLAB.4.3.3.4.2.1
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-1021 | Retain bounded task bytes in an exclusive private file
+- Behavior: TaskInput validates exact closed contribution-task JSON before file
+  creation, preserving original bytes without normalization. Exclusive fixed
+  task-input.json plus actual read-only non-inheritable HeldBytes custody rejects
+  changed/replaced/partial input. Original cut/cancel bounds new use; cleanup
+  inspection remains usable after expiry. Close consumes its FD once, never
+  deletes evidence. Private owner cannot be copied/serialized/reinitialized or
+  mutated; refused context entry closes its unused descriptor. Diagnostic uses
+  this owner and keeps its input deadline when setting the VM/query cuts.
+- Limits: Data/file custody only. No Node original-task proof, admission/VM or
+  completion/settlement permit. Actual private directory is borrowed and caller
+  retains it/input through real consumer cleanup. Original private task handoff
+  remains4.2.2, protected task program/selection/cancellation4.3–4.4, driver5/CLI6.
+  Host in-process adversarial isolation and hard filesystem caps are not claimed.
+  Existing broad/full verification remains deferred.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — Clean ec023611/brief0 before activation; read
+  original task/start/guest configuration/session and HeldBytes contracts. Raw
+  diagnostic file/hash is not an original input owner or Node authority. Split
+  data/file custody4.2.1 from actual original task-to-worker handoff4.2.2.
+- [x] **ROOT CAUSE** — A copied task or pathname cannot retain exact file origin,
+  detect later replacement/content changes or preserve an original work cut.
+  Re-encoding can silently alter bytes, and adoption can overwrite operator data.
+- [x] **FIX** — Strict duplicate/extra/type/version/profile/kind/UTF8 and per-field/
+  total byte checks; create-only fixed path in actual private directory, original
+  held read-only file/name/metadata/full bytes and retained cut/cancel. Preserve
+  evidence on failure/close and keep data integrity separate from original root.
+- [x] **ADDRESSED** — python3 -B scripts/project_env.py python3 -B
+  scripts/check_script_controls.py --run test_harness_guest_task_input.py rc0,
+  nine actual private-file controls: original opaque/noncanonical/exact32768 data,
+  reject32769/invalid/duplicate/extra/unsupported/field limits before create,
+  collision never adopts/overwrites/deletes, replacement/bytes/extent/mode/symlink
+  refuse, readonly/cursor-independent/CLOEXEC, original cut/cancel versus cleanup,
+  refused context entry closes descriptor and repeated close has no native retry.
+  Checks-1 eight controls; final checks-2 nine after refused-entry case.
+- [x] **NO REGRESSION** — Direct diagnostic four controls rc0/checks-2. One native
+  opaque run rc0/native-opaque-1, same R1020 image,304 bytes/original guest hash/
+  provider input preserved, synthetic answer and actual completed0/reaped/groups/
+  output/final CPU plus broker/server joins/FD cleanup consumed; elapsed2.200s.
+  Source-premise audit292 rc0/map unchanged: new owner not selected by production
+  roots yet. No old program/image changes or repeated broader qualification.
+  Evidence target/task_input_custody_2026-10-29/.
+- [x] **LOCKSTEP** — Book/canonical operator plan and INDEX explain usage, exact
+  bytes/cuts/close and absence of original authority; task/MEMORY/frontier next
+  original handoff4.2.2. Derive/build book, normal commit/brief0/clean then check
+  due cleanup2026-10-29T16:53:22Z before next feature. No provider spend/submodule
+  implementation/other-repository write or push.

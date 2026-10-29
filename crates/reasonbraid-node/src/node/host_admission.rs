@@ -105,6 +105,40 @@ impl PreparedHostTurn {
 }
 
 impl Node {
+    /// Atomically create an original prepared attempt and its admitted host
+    /// scope for an existing physical operation. Fresh Node/admission and both
+    /// finite parent/local checks precede any producer. An admission refusal
+    /// leaves no new attempt or scope; competing SDK/host dispatch cannot win
+    /// the same operation. Existing prepared attempts keep their separate API.
+    ///
+    /// The returned owner captures the actual journal command, never caller
+    /// work/usage data. Storage uncertainty or cancellation is no unused-work
+    /// proof. Canceling after local reservation remains conservative;
+    /// automatic callers must retain preparation outside cancelable futures.
+    pub async fn prepare_host_work(
+        &self,
+        operation_id: &str,
+        limits: HostBudgetLimits,
+        deadline: DateTime<Utc>,
+        local: Arc<LocalBudget>,
+    ) -> Result<PreparedHostTurn, HostBudgetError> {
+        let state = self.state.read().await;
+        if *state != NodeState::Schedulable {
+            return Err(HostBudgetError::Refused("host node is not schedulable"));
+        }
+        let (scope, parent, command_payload) = self
+            .journal
+            .prepare_admitted_host_work(operation_id, limits, deadline, &local)
+            .await?;
+        Ok(PreparedHostTurn {
+            node: self.clone(),
+            scope,
+            parent,
+            command_payload,
+            _local: local,
+        })
+    }
+
     /// Prepare one original host scope after current cached admission and both
     /// finite parent/local checks. This starts no producer or dispatch boundary.
     /// The existing prepared attempt supplies its physical command and parent;

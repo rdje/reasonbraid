@@ -1335,6 +1335,27 @@ Parsing and cloning this configuration open no path or credential and create no
 worker or permission. Protected input/source qualification, current central/local
 admission and the original owning execution remain independently necessary.
 
+`Node::prepare_host_work` is the library issuer for a physical operation that
+already exists in the journal. Under the actual Node's schedulable guard it
+creates the new prepared attempt, captures the original command and admits its
+host scope in the same `BEGIN IMMEDIATE` transaction. It holds the full original
+parent against the supplied local ledger, independently of the smaller host
+envelope. The existing `prepare_host_turn` API still accepts an already prepared
+attempt.
+
+| Competing actions | Issuance result |
+| --- | --- |
+| Two host issuers for the same operation | One original owner and one new prepared attempt; the losing candidate rolls back |
+| Host issuance and ordinary SDK dispatch | One path wins; no extra losing host attempt survives |
+| Central envelope or local headroom refusal | No new candidate attempt, host scope or local charge |
+
+These are preparation outcomes. This issuer starts no producer, records no
+Dispatch or outgoing event, and does not settle the parent. Dropping the returned
+owner retains its conservative charge. Cancellation after local reservation and
+storage uncertainty retain the existing conservative recovery contract; an
+automatic Worker must own the whole preparation outside cancelable ticks. The
+fixed owning Worker integration is still pending.
+
 ### Bounded task data library
 
 R1015 implements `reasonbraid_node::GuestTaskRun` as data validation only.

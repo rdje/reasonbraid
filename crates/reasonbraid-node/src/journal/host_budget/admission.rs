@@ -1,19 +1,49 @@
 //! Prepared node admission/hold composition; no producer is launched.
 use chrono::{DateTime, Utc};
-use reasonbraid_core::{CacheVerdict, ReservationReference};
+use reasonbraid_core::{CacheVerdict, ProviderAttemptId, ReservationReference};
 use sqlx::SqliteConnection;
 
 use super::{
     correction, corrupt, operation_has_scope, scope, HostBudgetError, HostBudgetLimits,
     HostBudgetScope, Journal,
 };
-use crate::journal::cached_admission;
+use crate::journal::{attempt_prepare, cached_admission};
 use crate::supervisor::LocalBudget;
 
 impl Journal {
     pub(crate) async fn prepare_admitted_host_scope(
         &self,
         attempt_id: &str,
+        limits: HostBudgetLimits,
+        deadline: DateTime<Utc>,
+        local: &LocalBudget,
+    ) -> Result<(HostBudgetScope, ReservationReference, Option<String>), HostBudgetError> {
+        self.prepare_host_scope_transaction(attempt_id, None, limits, deadline, local)
+            .await
+    }
+
+    pub(crate) async fn prepare_admitted_host_work(
+        &self,
+        operation_id: &str,
+        limits: HostBudgetLimits,
+        deadline: DateTime<Utc>,
+        local: &LocalBudget,
+    ) -> Result<(HostBudgetScope, ReservationReference, Option<String>), HostBudgetError> {
+        let attempt_id = ProviderAttemptId::new().to_string();
+        self.prepare_host_scope_transaction(
+            &attempt_id,
+            Some(operation_id),
+            limits,
+            deadline,
+            local,
+        )
+        .await
+    }
+
+    async fn prepare_host_scope_transaction(
+        &self,
+        attempt_id: &str,
+        new_operation: Option<&str>,
         limits: HostBudgetLimits,
         deadline: DateTime<Utc>,
         local: &LocalBudget,
@@ -25,6 +55,11 @@ impl Journal {
         }
         let mut tx = self.pool.begin_with("BEGIN IMMEDIATE").await?;
         let now = Utc::now();
+        if let Some(operation_id) = new_operation {
+            // The candidate and its scope share this transaction. A losing
+            // owner, stale admission or budget refusal rolls both back.
+            attempt_prepare::write(&mut tx, attempt_id, operation_id, now).await?;
+        }
         let row: Option<(String, String, String, String)> = sqlx::query_as(
             "SELECT a.status,a.operation_id,c.command_id,c.tenant_id FROM attempts a \
              JOIN operations o ON o.operation_id=a.operation_id \

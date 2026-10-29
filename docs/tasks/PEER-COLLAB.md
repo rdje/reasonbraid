@@ -27972,12 +27972,34 @@ silently promoted.
             Acceptance: closed schema, finite envelopes/cuts, path validation,
               malformed/unsupported selectors refused; meaningful parser checks.
           - ID: `PEER-COLLAB.4.3.3.6.3`
-            Status: `pending`
+            Status: `active`
             Goal: atomic original task issuance and fixed owning Worker route,
               keeping preparation/execution/finishing outside canceled futures.
             Acceptance: actual original root and separate task SDK execution;
-              retained first cause/joins/finisher, no ordinary fallback or rerun;
-              split coherent implementation leaves before code as needed.
+              retained first cause/joins/finisher, no ordinary fallback or rerun.
+            Children:
+            - ID: `PEER-COLLAB.4.3.3.6.3.1`
+              Status: `done` — `REASONBRAID-REPAIR-1049`.
+              Goal: actual Node prepares a new attempt and admitted original
+                host scope atomically on the physical operation, without children.
+              Acceptance: competing host/SDK consumers choose one owner; losing
+                issuer or budget refusal leaves no candidate attempt/scope/charge;
+                existing prepared-attempt admission remains compatible.
+            - ID: `PEER-COLLAB.4.3.3.6.3.2`
+              Status: `pending`
+              Goal: fixed owning task flow before asynchronous preparation,
+                retaining actual SDK execution/results and frozen host finishing
+                outside canceled observation/process futures.
+              Acceptance: original command/Node/local ownership and actual joins;
+                same-owner recovery/first causes retained, no work retry/fallback;
+                subdivide coherent implementation before edits as needed.
+            - ID: `PEER-COLLAB.4.3.3.6.3.3`
+              Status: `pending`
+              Goal: explicit Worker task selection and original operation registry,
+                observing retained custody before ordinary host-scope skip.
+              Acceptance: canceled tick cannot strand the only owner, known
+                durable reporting is delivered once, unknown work never reruns;
+                default ordinary Worker compatibility remains.
           - ID: `PEER-COLLAB.4.3.3.6.4`
             Status: `pending`
             Goal: explicit rb-node task configuration flag and truthful fixed
@@ -28922,7 +28944,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.3.6.3` | `pending` | Atomic original issuance and fixed owning Worker route; strict configuration6.2 passes focused parser controls |
+| 1 | `PEER-COLLAB.4.3.3.6.3.2` | `pending` | Fixed owning task flow before async preparation; R1049 atomic issuance and focused race/budget/compatibility checks pass |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -39655,3 +39677,49 @@ silently promoted.
   exit=0 (167 records); `make book` exit=0, warning-free, derive-1/book-1 receipts.
   Normal commit/brief0/clean before next activation. No live spend/push; cleanup
   due2026-10-30T16:57:46Z.
+
+
+## Change record — PEER-COLLAB.4.3.3.6.3.1
+
+- Change record: 2026-10-30 | REASONBRAID-REPAIR-1049 | Issue original host attempt and admitted scope atomically
+- Behavior: Add actual Node::prepare_host_work for an existing physical
+  operation. Create candidate attempt inside the same BEGIN IMMEDIATE as original
+  admission/scope/captured command and full-parent local hold. Logical denial or
+  competing owner rolls the candidate back. Existing prepare_host_turn delegates
+  to shared unchanged guards without creating a new attempt. Returned actual
+  PreparedHostTurn retains the same Node/local Arc, captured command/parent/cut.
+- Limits: Library issuance only; no task SDK/Worker route, producer child,
+  Dispatch, outgoing event or settlement. Original cancellation/storage recovery
+  contract stays conservative; caller must retain async preparation outside
+  canceled Worker futures. Owning flow6.3.2/registry6.3.3, CLI6.4/focused6.5/E2E7
+  remain pending; no native/image/runtime/live or broad gate promotion.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Current prepare_attempt and prepare_host_turn
+  are separate public operations; automatic competing issuance needs its new
+  candidate and scope under one actual transaction. Read actual attempt writer,
+  admission/parent/local/command capture, paid SDK ownership transaction and
+  existing host admission/SDK controls before changes. Cleanf435612d/brief0
+  confirmed before owning6.3.1. No root reconstruction or caller body added.
+- [x] **ADDRESSED** — `cargo test -p reasonbraid-node --test worker_delivery
+  host_admission::work_host_issuance_ -- --nocapture`: test result: ok.3 passed;
+  0 failed; exit=0, issuance-2. Concurrent hosts produce one actual prepared
+  owner/attempt/scope with full original charge/no Dispatch/history/event; drop
+  retains charge. Central/local denial each leaves zero candidate/scope/charge.
+  Host-first, SDK-first and concurrent routes each leave one physical attempt,
+  one consumer and correct separate local balances. No VM/provider execution.
+- [x] **NO REGRESSION** — `cargo test -p reasonbraid-node --test worker_delivery
+  host_admission::prepared_host_admission_binds_one_parent_or_refuses_without_partial_writes
+  -- --exact --nocapture`: test result: ok.1 passed; 0 failed; exit=0, prepared-1,
+  actual existing prepared admission/control remains compatible. cargo fmt --all
+  exit=0. First issuance-1 compile refused E0624 because new integration test
+  called crate-private operation_has_host_scope; corrected test to read actual
+  fixture SQL count, no visibility widening. Final no warnings. Source guard
+  first refuses exact three owned files; reviewed shared transaction/new issuer/
+  controls329→329/eight unchanged owners, final GUEST-ACTION-PREMISES: OK exit=0.
+  Actual commands/receipts/full logs/review in target/task_work_issuance_2026-10-30.
+- [x] **LOCKSTEP** — Book/canonical contract describe atomic issuer and rollback
+  scope without claiming automatic Worker execution. Task/index/MEMORY advance
+  to fixed owning flow6.3.2. `python3 -B scripts/project_env.py python3 -B
+  scripts/build_book_pages.py` exit=0 (168 records); `make book` exit=0,
+  warning-free, derive-1/book-1 receipts. Normal commit/brief0/clean before next
+  activation. No live spend/push; cleanup due2026-10-30T16:57:46Z.

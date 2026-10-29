@@ -360,6 +360,16 @@ operation. Keep the current prepared-attempt library interface compatible.
 The existing full-parent conservative charge and explicit commit-error behavior
 remain. The automatic route does not call ordinary execute_attempt_reporting.
 
+R1049 /6.3.1 adds Node::prepare_host_work for an actual existing operation.
+The actual Node guard and shared original admission transaction retain the old
+prepared-attempt interface; the additive path creates its candidate attempt in
+that same transaction. Logical admission/local denial or a competing original
+host/SDK owner rolls the candidate back. The captured command, full original
+parent, scope and exact local Arc move into PreparedHostTurn on success; there
+is no child, Dispatch, report or settlement here. Cancellation and storage
+uncertainty keep the existing conservative contract. The owning flow6.3.2 must
+retain this entire asynchronous preparation outside canceled Worker futures.
+
 After original task validation/attachment, use GuestTaskAdapter with its separate
 GuestTaskSdkExecution. Drive observations while retaining the actual execution
 outside those futures. Only its consumed original result.prepare_finish chooses

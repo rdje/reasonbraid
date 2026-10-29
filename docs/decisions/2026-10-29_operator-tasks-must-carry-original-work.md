@@ -219,6 +219,14 @@ outer startup retains slot imports until exclusive finish.
 
 ## Operator delivery order
 
+R1026 keeps the canonical original task command on the actual active root, so
+call reservation/Dispatch compare it in their actual write transactions and
+guest startup/execution admission checks it under the original Node. Typed task
+and control moves retain that evidence. Discarding typed intent keeps the checks
+and refuses generic guest routing. This is the producer foundation before fixed
+Rust task source selection/send; it does not enable a task worker or qualify
+source-child preparation, VM/provider execution or SDK/CLI task selection.
+
 1. PEER-COLLAB.4.3.3.2: bounded task data and exact original command binding.
 2. PEER-COLLAB.4.3.3.3: original task attachment/start and retained custody.
 3. PEER-COLLAB.4.3.3.4: actual bounded task delivery and fixed program/pin.

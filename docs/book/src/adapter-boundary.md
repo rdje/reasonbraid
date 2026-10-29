@@ -1495,6 +1495,19 @@ active admission under the same original Node. Cancellation leaves custody with
 the caller. A matching earlier observation grants no later execution permission.
 The existing original task owner and control share the same inspection logic.
 
+The actual active turn retains the original admitted command privately. Each
+task call reservation and Dispatch compares the current exact command inside
+the same SQLite write transaction that checks admission and writes its hold or
+marker. Waiting for a writer lock cannot preserve an earlier matching result.
+Guest startup and execution admission use that same original-command check;
+late evidence and cleanup remain recordable after work changes or expires.
+
+`ActiveGuestTask::into_turn()` discards typed task intent while retaining these
+original-command gates. Generic `prepare_guest_control()` refuses that turn and
+returns it with the error; discarding the wrapper cannot select a fixture guest.
+Use the actual typed task's control preparation to preserve its input and origin.
+Generic host turns retain their existing admission behavior.
+
 For example, this prepares data and returns its original owner:
 
 ```rust

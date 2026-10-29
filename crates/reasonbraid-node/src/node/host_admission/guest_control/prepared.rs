@@ -57,7 +57,7 @@ impl PreparedHostGuest {
             }
             turn.node
                 .journal
-                .check_admitted_host_startup(&turn.scope)
+                .check_admitted_host_startup(&turn.scope, turn.task_command.as_deref())
                 .await
                 .map_err(io::Error::other)?;
         }

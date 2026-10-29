@@ -114,6 +114,15 @@ impl ActiveHostTurn {
     /// grants no source/worker authentication or fresh execution permission.
     /// Endpoints are not exposed to callers before fixed-worker attachment.
     pub fn prepare_guest_control(self) -> Result<GuestTurnControl, GuestControlCreateError> {
+        if self.task_command.is_some() {
+            return Err(GuestControlCreateError {
+                error: io::Error::new(
+                    io::ErrorKind::PermissionDenied,
+                    "original task control required",
+                ),
+                active: Box::new(self),
+            });
+        }
         match guest_pair() {
             Ok((controller, worker)) => Ok(GuestTurnControl {
                 active: self,

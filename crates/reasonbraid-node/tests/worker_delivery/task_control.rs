@@ -16,7 +16,7 @@ fn assert_scope(
     assert_eq!(actual.deadline, expected.deadline);
 }
 
-async fn active(
+pub(super) async fn active(
     stub: &StubControlPlane,
     tag: &str,
 ) -> (Fixture, Node, Arc<LocalBudget>, ActiveGuestTask, String) {

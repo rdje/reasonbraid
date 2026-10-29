@@ -34,8 +34,12 @@ impl Journal {
     pub(crate) async fn check_admitted_host_startup(
         &self,
         expected: &HostBudgetScope,
+        original_task: Option<&str>,
     ) -> Result<(), HostBudgetError> {
         let mut tx = self.pool.begin_with("BEGIN IMMEDIATE").await?;
+        if let Some(original) = original_task {
+            check_task_payload(&mut tx, expected, original).await?;
+        }
         checked_scope(
             &mut tx,
             expected,
@@ -67,17 +71,8 @@ impl Journal {
         expected: &HostBudgetScope,
         original_payload: &str,
     ) -> Result<(), HostBudgetError> {
-        let mut tx = self.pool.begin_with("BEGIN IMMEDIATE").await?;
-        check_task_payload(&mut tx, expected, original_payload).await?;
-        checked_scope(
-            &mut tx,
-            expected,
-            ProviderAttemptState::Dispatched,
-            Utc::now(),
-        )
-        .await?;
-        tx.commit().await?;
-        Ok(())
+        self.check_admitted_host_startup(expected, Some(original_payload))
+            .await
     }
 
     async fn start_host_turn(
@@ -108,7 +103,7 @@ impl Journal {
     }
 }
 
-async fn check_task_payload(
+pub(super) async fn check_task_payload(
     conn: &mut SqliteConnection,
     expected: &HostBudgetScope,
     original_payload: &str,

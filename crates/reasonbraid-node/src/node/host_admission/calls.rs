@@ -83,7 +83,7 @@ impl ActiveHostTurn {
         let hold = self
             .node
             .journal
-            .reserve_bound_host_call(&self.scope, maximum)
+            .reserve_bound_host_call(&self.scope, maximum, self.task_command.as_deref())
             .await?;
         Ok(PendingHostCall { turn: self, hold })
     }
@@ -113,7 +113,11 @@ impl<'turn> PendingHostCall<'turn> {
                 self.turn
                     .node
                     .journal
-                    .record_bound_host_dispatch(&self.turn.scope, &self.hold)
+                    .record_bound_host_dispatch(
+                        &self.turn.scope,
+                        &self.hold,
+                        self.turn.task_command.as_deref(),
+                    )
                     .await
             }
         };

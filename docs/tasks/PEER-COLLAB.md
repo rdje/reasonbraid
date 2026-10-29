@@ -27413,13 +27413,42 @@ silently promoted.
                   input/profile opens. Priority P1 before Rust selection .2.
 
               - ID: `PEER-COLLAB.4.3.3.4.3.2.2`
-                Status: `pending`
+                Status: `active`
                 Goal: select fixed task source only with actual TaskOrigin and
                   send original startup records once under fresh work/admission/
                   original cut, with strict task readiness and producer checks.
                 Acceptance: generic/task source mismatch refuses before child;
                   every actual task producer retains fresh original work/admission,
                   root/cause/cut/source/native cleanup; no SDK/CLI opt-in yet.
+                Children: .1 canonical original task evidence on actual active
+                  root and atomic per-call producer freshness; .2 fixed Rust task
+                  source/profile/startup send/Ready4 using those original gates.
+                  Do not enable task selection before producer freshness exists.
+
+                - ID: `PEER-COLLAB.4.3.3.4.3.2.2.1`
+                  Status: `done` — REPAIR-1026
+                  Goal: keep original task command on actual active root and
+                    compare it atomically at call reservation/Dispatch and guest
+                    startup/execution gates, without changing generic host work.
+                  Ownership: R1026 after clean6670adfe/brief0. Own private active
+                    task evidence capture/movement, shared original inspection,
+                    journal transaction checks and directly affected Node/SQLite
+                    controls; source-premise and live/book updates before edits.
+                    Outputs target/task_producer_binding_2026-10-29.
+                  Acceptance: copied scope/payload cannot construct owner; edited
+                    original work refuses before hold/marker/new producer, including
+                    SQL-lock delay. Original pending/root/cause/cut retained, no
+                    second root/outer marker or implicit refund. Generic unchanged.
+                    No task source/worker selection in this foundation slice.
+
+                - ID: `PEER-COLLAB.4.3.3.4.3.2.2.2`
+                  Status: `pending`
+                  Goal: fixed Rust task source/config matched to actual TaskOrigin,
+                    original once-only startup send after causal preface and strict
+                    Ready4, with fresh original producer gates from .1.
+                  Acceptance: source/profile mismatch before child, original task
+                    bytes across actual handoff and all root/source/native cleanup;
+                    complete4.2.2.2.2 before task native qualification4.4.
 
           - ID: `PEER-COLLAB.4.3.3.4.4`
             Status: `pending`
@@ -28391,7 +28420,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.3.4.3.2.2` | `pending` | Rust fixed task source/original startup send and producer gates after R1025 Python preparation. Complete4.2.2.2.2 before native task qualification; no CLI yet |
+| 1 | `PEER-COLLAB.4.3.3.4.3.2.2.2` | `pending` | Fixed Rust task source/actual startup send/Ready4 using R1026 original-root atomic producer gates; complete original handoff before native4.4 |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -37912,3 +37941,56 @@ silently promoted.
   refuses abbreviated tool evidence; all13 affected script modules pass. Paste
   exact captured invocation/Ran3/OK/exit=0 above, derive/build and retry normal
   workflow without source/gate changes.
+
+## Change record — PEER-COLLAB.4.3.3.4.3.2.2.1
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-1026 | Retain original task evidence at actual producer admission
+- Behavior: Actual ActiveHostTurn privately retains the canonical admission-captured
+  task command after original start. Task/control movement keeps that root; shared
+  original inspection, call reservation/Dispatch and guest startup/execution
+  admission compare exact current command inside their actual SQL transaction.
+  Discarding typed task intent keeps the original checks and refuses generic
+  guest-control routing while returning the same actual root. Generic host
+  admission and late evidence/cleanup remain unchanged.
+- Limits: Producer foundation only. No fixed Rust task source selection, actual
+  startup send, source-child preparation qualification, VM/provider or SDK/CLI
+  task execution. Native handoff/refusal/cancel4.4, driver/proof5 and broader
+  full/API/remote/central/restart/release verification remain pending.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — Clean6670adfe/brief0 before activation. Existing
+  task origin held command evidence separately from generic actual-root call
+  gates. Those gates checked scope/reservation but could not compare original
+  goal text. Own this P1 foundation before enabling the task source.
+- [x] **ROOT CAUSE** — Original command lived only on TaskOrigin; the actual
+  pending call borrowed ActiveHostTurn without that evidence. An earlier separate
+  inspection cannot authorize a hold/Dispatch after SQL writer-lock delay.
+- [x] **FIX** — Move the single canonical original command onto actual active
+  root at successful original start, with no intervening await. Pass its private
+  optional borrowed evidence to the existing BEGIN IMMEDIATE producer gates;
+  compare before sampling admission time/writing hold or marker. None preserves
+  generic behavior. Typed intent cannot be discarded to choose generic guest.
+- [x] **ADDRESSED** — cargo test -p reasonbraid-node --test worker_delivery
+  task_producer:: -- --nocapture: test result: ok. 2 passed; 0 failed; exit=0.
+  Real Node/SQLite writer updates original goal while exact pinned reserve and
+  Dispatch futures wait; after writer commit those same futures refuse. No new
+  hold on reserve refusal, no call marker on Dispatch refusal; actual pending
+  pointer/hold/caps and original root deadline retained. Static edited-work
+  refusal and dropped-task-wrapper refusal pass. Parent charge retained, only
+  original outer marker, no outgoing events/provider/terminal/refund.
+- [x] **NO REGRESSION** — Same checks-2 runs task_control:: two tests, original
+  task_start::original_task_start_commits_once_and_retains_active_task_evidence
+  one test, and host_calls::bound_host_calls_preserve_original_custody_caps_and_fresh_dispatch
+  one test, all exit=0. Six focused tests total. Generic changed non-binding work
+  still reserves/Dispatches under its existing contract; canceled inspection and
+  typed task/control recovery retain owners. cargo fmt --all exit=0. First
+  checks-1 compiles successfully but sandbox denies loopback bind before both
+  tests execute; consumed full log and reran unchanged with native stub access.
+  Source guard first refuses exactly11 reviewed inputs; explicit review/audit297
+  exit=0, eight qualification owners unchanged. Evidence
+  target/task_producer_binding_2026-10-29/.
+- [x] **LOCKSTEP** — Book/canonical decision explain original-root atomic gates,
+  wrapper disposal and generic routing refusal, with actual selection still
+  pending. Task/index/MEMORY next fixed Rust source/send/Ready4 .2. Derive/build
+  book and normal commit/brief0/clean before activation. No provider spend,
+  submodule/other-repo write or push; full PNT continues. Cleanup next
+  due2026-10-30T16:57:46Z.

@@ -13,8 +13,12 @@ impl Journal {
         &self,
         expected: &HostBudgetScope,
         maximum: HostBudgetLimits,
+        original_task: Option<&str>,
     ) -> Result<HostCallHold, HostBudgetError> {
         let mut tx = self.pool.begin_with("BEGIN IMMEDIATE").await?;
+        if let Some(original) = original_task {
+            start::check_task_payload(&mut tx, expected, original).await?;
+        }
         let now = Utc::now();
         start::checked_scope(&mut tx, expected, ProviderAttemptState::Dispatched, now).await?;
         let hold = hold::write(&mut tx, &expected.scope_id, maximum, now).await?;
@@ -26,8 +30,12 @@ impl Journal {
         &self,
         expected: &HostBudgetScope,
         original: &HostCallHold,
+        original_task: Option<&str>,
     ) -> Result<HostCallFact, HostBudgetError> {
         let mut tx = self.pool.begin_with("BEGIN IMMEDIATE").await?;
+        if let Some(task) = original_task {
+            start::check_task_payload(&mut tx, expected, task).await?;
+        }
         let now = Utc::now();
         start::checked_scope(&mut tx, expected, ProviderAttemptState::Dispatched, now).await?;
         let row = sqlx::query("SELECT * FROM host_call_holds WHERE call_id=?")

@@ -86,6 +86,7 @@ impl PreparedHostTurn {
             parent: self.parent,
             _local: self._local,
             started,
+            task_command: None,
         }
     }
 
@@ -144,6 +145,9 @@ pub struct ActiveHostTurn {
     parent: ReservationReference,
     _local: Arc<LocalBudget>,
     started: tokio::time::Instant,
+    // Only original task start installs this admission-captured command. It
+    // moves with the actual root, never a caller scope or serialized permit.
+    task_command: Option<String>,
 }
 
 impl std::fmt::Debug for ActiveHostTurn {

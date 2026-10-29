@@ -33,6 +33,10 @@ mod task_binding;
 #[path = "worker_delivery/task_control.rs"]
 mod task_control;
 
+#[cfg(unix)]
+#[path = "worker_delivery/task_producer.rs"]
+mod task_producer;
+
 #[path = "worker_delivery/guest_attachment.rs"]
 mod guest_attachment;
 

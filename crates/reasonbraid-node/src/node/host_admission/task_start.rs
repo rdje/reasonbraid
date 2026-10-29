@@ -21,7 +21,6 @@ pub struct GuestTaskAttachment {
     prepared: Option<PreparedHostTurn>,
     active: Option<ActiveHostTurn>,
     run: GuestTaskRun,
-    original_payload: Option<String>,
     phase: GuestTaskPhase,
     started: Option<Instant>,
     start_error: Option<HostBudgetError>,
@@ -42,7 +41,6 @@ impl PreparedGuestTask {
             prepared: Some(prepared),
             active: None,
             run,
-            original_payload: None,
             phase: GuestTaskPhase::Prepared,
             started: None,
             start_error: None,
@@ -115,10 +113,14 @@ impl GuestTaskAttachment {
         match result {
             Ok(()) => {
                 let mut prepared = self.prepared.take().expect("original task owner retained");
-                self.original_payload = prepared.command_payload.take();
-                self.active = Some(
-                    prepared.into_active(self.started.expect("original start clock retained")),
-                );
+                let original_payload = prepared
+                    .command_payload
+                    .take()
+                    .expect("original task input retained");
+                let mut active =
+                    prepared.into_active(self.started.expect("original start clock retained"));
+                active.task_command = Some(original_payload);
+                self.active = Some(active);
                 self.phase = GuestTaskPhase::Active;
             }
             Err(error) => {
@@ -135,19 +137,10 @@ impl GuestTaskAttachment {
         if self.active.is_none() {
             return Err(Box::new(self));
         }
-        let Self {
-            active,
-            run,
-            original_payload,
-            ..
-        } = self;
+        let Self { active, run, .. } = self;
         Ok(ActiveGuestTask {
             turn: active.expect("original active task retained"),
-            origin: TaskOrigin {
-                run,
-                original_payload: original_payload
-                    .expect("original task input retained after start"),
-            },
+            origin: TaskOrigin { run },
         })
     }
 }
@@ -163,7 +156,6 @@ pub struct ActiveGuestTask {
 // Moved only with the actual original turn. No constructor from copied data.
 pub(super) struct TaskOrigin {
     run: GuestTaskRun,
-    original_payload: String,
 }
 impl TaskOrigin {
     pub(super) fn run(&self) -> &GuestTaskRun {
@@ -171,6 +163,12 @@ impl TaskOrigin {
     }
 
     pub(super) async fn check(&self, turn: &ActiveHostTurn) -> Result<(), HostBudgetError> {
+        let original = turn
+            .task_command
+            .as_deref()
+            .ok_or(HostBudgetError::Refused(
+                "original active task command required",
+            ))?;
         let state = turn.node.state.read().await;
         if *state != NodeState::Schedulable {
             return Err(HostBudgetError::Refused(
@@ -179,7 +177,7 @@ impl TaskOrigin {
         }
         turn.node
             .journal
-            .check_active_guest_task(&turn.scope, &self.original_payload)
+            .check_active_guest_task(&turn.scope, original)
             .await
     }
 }
@@ -203,7 +201,8 @@ impl ActiveGuestTask {
         self.origin.check(&self.turn).await
     }
     /// Return the original turn for its trusted host lifecycle. This discards
-    /// task data, proves no assigned goal and authorizes no terminal/refund.
+    /// typed task intent, proves no assigned goal and authorizes no terminal/refund.
+    /// Original command checks stay on the turn; generic guest routing refuses it.
     pub fn into_turn(self) -> ActiveHostTurn {
         self.turn
     }

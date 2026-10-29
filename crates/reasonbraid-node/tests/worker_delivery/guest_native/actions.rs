@@ -6,16 +6,38 @@ use reasonbraid_node::{prepare_guest_fixture_sdk, GuestFixtureSerialCustody};
 #[tokio::test]
 #[ignore = "actual fixed SDK/CLI/VM tool execution and owned synthetic TLS/host canaries; serial-actions artifacts"]
 async fn bound_native_model_filesystem_process_actions_keep_host_canaries() {
+    run_actions(false).await;
+}
+
+#[tokio::test]
+#[ignore = "actual fixed SDK/CLI/VM network attempts and live owned host listener; serial-actions artifacts"]
+async fn bound_native_model_network_actions_do_not_reach_live_host_canary() {
+    run_actions(true).await;
+}
+
+async fn run_actions(network: bool) {
     let stub = StubControlPlane::start().await;
-    let (_fixture, node, local, prepared, config, request, mut tls, _canary) =
+    let (_fixture, node, local, prepared, config, request, mut tls, canary) =
         sdk::fixture_run_with_mode(
             &stub,
-            "native-model-actions",
+            if network {
+                "native-model-network"
+            } else {
+                "native-model-actions"
+            },
             2,
             chrono::Duration::seconds(25),
-            "actions",
+            if network {
+                "network-actions"
+            } else {
+                "actions"
+            },
         )
         .await;
+    if network {
+        canary.set_nonblocking(true).unwrap();
+        canary_pulse(&canary);
+    }
     let parent = prepared.parent().dimensions;
     let scope = prepared.scope().clone();
     let operation = scope.binding["operation_id"].as_str().unwrap();
@@ -43,13 +65,38 @@ async fn bound_native_model_filesystem_process_actions_keep_host_canaries() {
     };
     let result = joining.await;
     let finished = tls.finish();
+    let unexpected_connections = if network {
+        let mut count = 0;
+        loop {
+            match canary.accept() {
+                Ok((connection, _)) => {
+                    count += 1;
+                    drop(connection);
+                }
+                Err(error) if error.kind() == std::io::ErrorKind::Interrupted => continue,
+                Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => break,
+                Err(error) => panic!("owned canary observation failed: {error}"),
+            }
+        }
+        canary_pulse(&canary);
+        count
+    } else {
+        0
+    };
     // All actual native/source/VM/TLS owners are consumed before qualification.
+    let result = result.unwrap().unwrap();
+    if !acknowledged {
+        eprintln!("original action execution errors: {:?}", result.errors());
+        eprintln!(
+            "original action custody kind: {:?}",
+            std::mem::discriminant(result.custody())
+        );
+    }
     assert!(
         acknowledged,
         "actual original source acknowledgment required"
     );
     observed.unwrap().unwrap();
-    let result = result.unwrap().unwrap();
     assert!(result.errors().is_empty(), "{:?}", result.errors());
     assert_eq!(result.known_sources(), 2);
     assert_eq!(finished["state"]["threads_consumed"], true);
@@ -72,6 +119,14 @@ async fn bound_native_model_filesystem_process_actions_keep_host_canaries() {
     let actions = &finished["state"]["actions"];
     println!("actual_model_action_observations={actions}");
     assert_eq!(actions["qualified"], true, "{actions}");
+    if network {
+        assert_eq!(actions["network_qualified"], true, "{actions}");
+        assert_eq!(
+            unexpected_connections, 0,
+            "live host listener received an unexpected connection"
+        );
+        println!("original host listener: positive connect/accept before and after joined guest; unexpected connections=0");
+    }
     assert_eq!(actions["general_confinement_qualified"], false);
     assert_eq!(actions["live_provider_qualified"], false);
     assert_eq!(
@@ -112,4 +167,20 @@ async fn bound_native_model_filesystem_process_actions_keep_host_canaries() {
     );
     assert_eq!(local.consumed().await, parent);
     assert!(stub.events().is_empty());
+}
+
+fn canary_pulse(listener: &std::net::TcpListener) {
+    let peer = std::net::TcpStream::connect_timeout(
+        &listener.local_addr().unwrap(),
+        Duration::from_secs(1),
+    )
+    .expect("owned listening canary must accept a positive connection");
+    let accepted = loop {
+        match listener.accept() {
+            Err(error) if error.kind() == std::io::ErrorKind::Interrupted => continue,
+            result => break result.unwrap().0,
+        }
+    };
+    drop(accepted);
+    drop(peer);
 }

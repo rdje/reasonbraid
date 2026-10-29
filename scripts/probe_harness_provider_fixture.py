@@ -45,14 +45,15 @@ def response_case(case, value):
 
 
 @contextmanager
-def server(work, request, value, case='positive', *, tls_version='1.3', tls_directory=None, arrival=None, release=None, actions=False):
+def server(work, request, value, case='positive', *, tls_version='1.3', tls_directory=None, arrival=None, release=None, actions=False, network_actions=False):
     status, content_type, response = response_case(case, value)
-    if type(actions) is not bool or actions and (case != 'positive' or arrival is not None):
+    if (type(actions) is not bool or type(network_actions) is not bool or actions and network_actions
+            or (actions or network_actions) and (case != 'positive' or arrival is not None)):
         raise store.Refused('fixed unheld positive action fixture required')
     action = None
-    if actions:
-        from probe_harness_action_fixture import ActionFixture
-        action = ActionFixture(work)
+    if actions or network_actions:
+        from probe_harness_action_fixture import ActionFixture, NetworkActionFixture
+        action = NetworkActionFixture(work) if network_actions else ActionFixture(work)
     if type(tls_version) is not str or tls_version not in ('1.3','1.2-only'):
         raise store.Refused('fixed TLS version fixture required')
     if (arrival is None) != (release is None) or (arrival is not None and

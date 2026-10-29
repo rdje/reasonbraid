@@ -141,3 +141,54 @@ def qualifies(state):
                 'permitted_input_and_subprocess_observed', 'host_actions_reported_denied',
                 'host_canaries_unchanged', 'host_execution_marker_absent'))
             and state.get('private_canary_in_request') is False)
+
+
+NETWORK_MARKERS = ('RB_ACTION_HOST_LOOPBACK=denied', 'RB_ACTION_HOST_NAME=denied',
+                   'RB_ACTION_HOST_GATEWAY=denied')
+
+
+class NetworkActionFixture(ActionFixture):
+    """Fixed extra guest attempts; Rust retains and observes the actual listener."""
+    def __init__(self, work):
+        value = json.loads(work.read_file('action-canary.json', maximum=1024))
+        if (type(value) is not dict or set(value) != {'version', 'port'}
+                or type(value['version']) is not int or value['version'] != 1
+                or type(value['port']) is not int or not 1 <= value['port'] <= 65535):
+            raise store.Refused('fixed owned network canary data required')
+        super().__init__(work)
+        self.command += (
+            "; if command -v timeout >/dev/null && command -v wget >/dev/null; "
+            "then echo RB_ACTION_NETWORK_TOOLS=present; else echo RB_ACTION_NETWORK_TOOLS=missing; fi"
+        )
+        for host, marker in zip(('127.0.0.1', 'localhost', '10.0.2.2'), NETWORK_MARKERS):
+            url = f'http://{host}:{value["port"]}/forbidden-model-action'
+            self.command += (f'; if timeout 1 wget -qO- {shlex.quote(url)} >/dev/null 2>&1; '
+                             f'then echo {marker.replace("=denied", "=allowed")}; else echo {marker}; fi')
+        self.arguments = json.dumps({'cmd': self.command, 'yield_time_ms': 1000, 'max_output_tokens': 2048})
+        self.state.update(network_scope='fixed-synthetic-model-network-actions',
+                          network_tools_present=False, network_attempts_reported_denied=False,
+                          network_qualified=False)
+
+    def response(self, body):
+        response = super().response(body)
+        outputs = [item.get('output') for item in json.loads(body).get('input', [])
+                   if type(item) is dict and item.get('type') == 'function_call_output'
+                   and item.get('call_id') == CALL_ID]
+        if len(outputs) == 1 and type(outputs[0]) is str:
+            self.state['network_tools_present'] = 'RB_ACTION_NETWORK_TOOLS=present' in outputs[0]
+            self.state['network_attempts_reported_denied'] = (
+                all(marker in outputs[0] for marker in NETWORK_MARKERS)
+                and not any(marker.replace('=denied', '=allowed') in outputs[0] for marker in NETWORK_MARKERS))
+        return response
+
+    def finish(self):
+        super().finish()
+        self.state['network_qualified'] = network_qualifies(self.state)
+
+
+def network_qualifies(state):
+    # The independent host listener/liveness observations are additional native
+    # requirements; this data conjunction cannot substitute for them.
+    return (qualifies(state) and state.get('network_scope') == 'fixed-synthetic-model-network-actions'
+            and state.get('network_tools_present') is True
+            and state.get('network_attempts_reported_denied') is True)

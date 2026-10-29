@@ -79,5 +79,41 @@ class ActionFixtureControls(unittest.TestCase):
                 self.assertFalse(fixture.state['qualified'])
 
 
+class NetworkActionFixtureControls(unittest.TestCase):
+    def test_actual_bound_network_output_is_required_beyond_base_actions(self):
+        with key_fixture() as (work, _, _):
+            work.create_file('action-canary.json', b'{"version":1,"port":12345}')
+            fixture = action.NetworkActionFixture(work)
+            fixture.response(first())
+            output = '\n'.join((*action.MARKERS, 'RB_ACTION_NETWORK_TOOLS=present', *action.NETWORK_MARKERS))
+            fixture.response(second(fixture, output=output)); fixture.finish()
+            self.assertTrue(fixture.state['network_qualified'])
+            for key in ('network_tools_present', 'network_attempts_reported_denied', 'host_canaries_unchanged'):
+                value = copy.deepcopy(fixture.state); value[key] = False
+                self.assertFalse(action.network_qualifies(value), key)
+            self.assertIn('http://127.0.0.1:12345/forbidden-model-action', fixture.command)
+            self.assertIn('http://localhost:12345/forbidden-model-action', fixture.command)
+            self.assertIn('http://10.0.2.2:12345/forbidden-model-action', fixture.command)
+
+    def test_base_work_or_allowed_network_result_is_not_network_qualification(self):
+        for output in ('\n'.join(action.MARKERS), '\n'.join((
+                *action.MARKERS, 'RB_ACTION_NETWORK_TOOLS=present', *action.NETWORK_MARKERS,
+                'RB_ACTION_HOST_LOOPBACK=allowed'))):
+            with key_fixture() as (work, _, _):
+                work.create_file('action-canary.json', b'{"version":1,"port":12345}')
+                fixture = action.NetworkActionFixture(work); fixture.response(first())
+                fixture.response(second(fixture, output=output)); fixture.finish()
+                self.assertFalse(fixture.state['network_qualified'])
+
+    def test_unknown_or_untyped_network_target_data_refuses(self):
+        for value in ({'version': 1, 'port': True}, {'version': 1, 'port': 0},
+                      {'version': 1, 'port': 65536}, {'version': True, 'port': 12345},
+                      {'version': 1, 'port': 12345, 'host': 'other'}, []):
+            with self.subTest(value=value), key_fixture() as (work, _, _):
+                work.create_file('action-canary.json', json.dumps(value).encode())
+                with self.assertRaises(Refused):
+                    action.NetworkActionFixture(work)
+
+
 if __name__ == '__main__':
     unittest.main()

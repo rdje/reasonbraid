@@ -989,6 +989,44 @@ commands, general isolation, network/redirect/config/MCP cases and real provider
 are not qualified by this run. B3 remains due under `PEER-COLLAB.4.3.2.3.3` and
 `PEER-COLLAB.4.3.2.3.4`; ordinary node selection and operator opt-in remain gated.
 
+### Selected model-directed network attempts
+
+R1006 extends that same fixed function call with `timeout`/`wget` availability
+checks and bounded HTTP attempts to `127.0.0.1`, `localhost` and `10.0.2.2` at a
+fresh host-owned listening port. It requires the original filesystem/process
+positive controls and the matching tool result for all three network denials.
+These remain synthetic test targets, with no real provider credentials or spend.
+
+The host independently owns the listener. It connects and accepts a positive
+control before guest invocation, retains the listener throughout the original
+run, and checks its nonblocking accept queue after actual execution/VM/source/TLS
+cleanup. It then connects and accepts another positive control. Any unexpected
+connection fails the test even if `wget` reports an error. No extra server thread
+or listener ownership is delegated to the guest or model.
+
+```bash
+REASONBRAID_NATIVE_GUEST_ARTIFACTS=target/harness-gateway-probes/guest-composite/<qualified-serial-actions-id> \
+  python3 -B scripts/project_env.py cargo test -p reasonbraid-node \
+  --test worker_delivery \
+  guest_native::actions::bound_native_model_network_actions_do_not_reach_live_host_canary \
+  -- --exact --ignored --nocapture
+```
+
+The selected native pass observes two protected provider requests, one matching
+tool result with all three denials, live listener controls before/after and zero
+unexpected connections. The original root remains full and unknown with no host
+terminal event. This does not qualify arbitrary egress, DNS, IPv6, redirects,
+configuration/MCP routes, general confinement or live providers.
+
+The first attempt stopped before a source grant: its source was recorded unused
+and no protected POST occurred. The subsequent pass is not a retrospective
+explanation of that refusal. The test now emits retained original error/custody
+data after cleanup before asserting on absent acknowledgment; qualification of
+that diagnostic failure path is owned by `PEER-COLLAB.4.3.2.3.3.4` before suite
+closure. Redirect and configuration/MCP cases remain owned by
+`PEER-COLLAB.4.3.2.3.3.2` and `PEER-COLLAB.4.3.2.3.3.3`, with premise closure and
+operator opt-in still gated.
+
 ### Actual CLI startup inside the outer boundary
 
 An offline experiment now wraps the installed Codex CLI itself with the public

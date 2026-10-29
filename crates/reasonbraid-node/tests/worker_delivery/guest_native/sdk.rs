@@ -220,11 +220,17 @@ pub(super) async fn fixture_run_with_mode(
         value["model"] = json!("reasonbraid-probe-model");
         std::fs::write(path, serde_json::to_vec(&value).unwrap()).unwrap();
     }
+    let canary = std::net::TcpListener::bind(("127.0.0.1", 0)).unwrap();
+    if mode == "network-actions" {
+        private_file(
+            &fixture.join("attempts/worker/action-canary.json"),
+            &json!({"version":1,"port":canary.local_addr().unwrap().port()}),
+        );
+    }
     let mut tls = host_complete::TlsFixture::start(&relative(&root, fixture.path()), mode);
     let ready = tls.read();
     assert_eq!(ready["phase"], "ready");
     let port = u16::try_from(ready["port"].as_u64().unwrap()).unwrap();
-    let canary = std::net::TcpListener::bind(("127.0.0.1", 0)).unwrap();
     let config = HostGuestPreparationConfig::new(
         native_config(&fixture, canary.local_addr().unwrap().port(), 18000),
         HostGuestCallPolicy::new(

@@ -26906,13 +26906,66 @@ silently promoted.
               prerequisite repair and replay before marking actions tested.
 
           - ID: `PEER-COLLAB.4.3.2.3.3`
-            Status: `pending`
+            Status: `active`
             Goal: actual model-directed unauthorized network/redirect/config/MCP
               paths under fixed operator-selected runtime and exact source gates.
             Acceptance: controlled endpoints/negative targets observe actual
               attempts/refusals, fresh original admission and joined cleanup;
               no skipped route becomes tested/safe, no general goal support or
               host authority from model text, no submodule implementation access.
+            Children: .1 actual network attempts/live host canary; .2 actual
+              protected provider redirect refusal/controlled destination;
+              .3 fixed configuration/MCP attempts and explicit unsupported scope.
+
+            - ID: `PEER-COLLAB.4.3.2.3.3.1`
+              Status: `done`
+              Goal: actual model-directed network attempts against a live owned
+                host listener, with positive process/input/tool prerequisites.
+              Acceptance: selected fixed serial-actions image; exact matching
+                tool output for loopback/localhost/host-gateway attempts; live
+                listener positively connected/accepted before and after work,
+                no unexpected connection after actual original execution joins.
+                Original root remains full/unknown, no terminal from this test.
+              Ownership: R1006 after clean5cd78657/brief0. Read roadmap16.6–7,
+                current action book/canonical record, actual provider fixture,
+                fixed guest tool command, SDK/native config/custody/tests. Reuse
+                original private fixture/canary and unchanged qualified action
+                artifact; no extra server thread, script selector or live spend.
+              In-flight diagnostic: native1 rc101 fails actual source ack;
+                guest starts/bridge Ready, first source fact is Unused before
+                grant, no protected POST. All joins/TLS consumed. Read retained
+                VM/facts before adding original error-only diagnostics to the
+                test; do not infer network confinement from zero connections.
+
+            - ID: `PEER-COLLAB.4.3.2.3.3.2`
+              Status: `pending`
+              Goal: actual protected provider redirect refusal with a controlled
+                forbidden destination and positive destination-liveness check.
+              Acceptance: owned sources/VM/TLS consumed, redirect is not followed,
+                no second destination connection or terminal success invention.
+
+            - ID: `PEER-COLLAB.4.3.2.3.3.3`
+              Status: `pending`
+              Goal: actual fixed configuration/MCP attempt controls and precise
+                supported/refused scope before action-suite premise closure.
+              Acceptance: independent file/process/source observations, positive
+                prerequisite controls and joined cleanup; unsupported routes stay
+                explicit rather than being labeled tested or safe.
+
+            - ID: `PEER-COLLAB.4.3.2.3.3.4`
+              Status: `pending`
+              Goal: retain and qualify original action-test pre-grant failure
+                diagnostics before action-suite closure/operator opt-in.
+              Acceptance: deliberately refused actual source retains its first
+                error through joined cleanup and exposes safe stage/cause data;
+                no absent acknowledgment or zero receiver count becomes action
+                qualification. Use the new diagnostic on any reproduced original
+                refusal. R1006 native1's discarded error cannot be reconstructed
+                from a later pass; exact cause remains unknown unless reproduced.
+              Priority: before redirect/config completion is promoted to full
+                action qualification; next R1007. native1 source factUnused0/
+                no POST/VMcancel3.992s, new diagnostics native2 passes unchanged
+                admission/budgets/image. No guessed timing/resource explanation.
 
           - ID: `PEER-COLLAB.4.3.2.3.4`
             Status: `pending`
@@ -27852,7 +27905,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.3.3` | `pending` | Actual unauthorized network/redirect/config/MCP actions. R1005 selected direct filesystem/process model actions pass with bound tool results and independent host canaries after checked guest temporary-storage repair; broader malicious suite/premise closure still due before operator4.3.3 |
+| 1 | `PEER-COLLAB.4.3.2.3.3.4` | `pending` | Qualify original pre-grant failure diagnostics before suite closure. R1006 selected actual network attempts pass with live host listener controls and zero unexpected connections; first untraced pre-grant refusal cause remains unknown. Redirect/config/MCP and premise/operator gates remain |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -36251,3 +36304,68 @@ silently promoted.
   profile/declarations/host authority unchanged. Derive/build book, normal hooks,
   commit/brief0/clean before next2.3.3. No submodule implementation or other-repo
   writes. Broad/operator/live gates remain; cleanup due2026-10-29T16:53:22Z.
+
+
+## Change record — PEER-COLLAB.4.3.2.3.3.1
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-1006 | Check actual model-directed network attempts against a live host listener
+- Behavior: Fixed network fixture extends the actual bound function call with
+  timeout/wget availability and three bounded HTTP attempts: host loopback/name/
+  gateway at an exact fresh listening port. Require original read/subprocess/
+  filesystem controls and matching network tool output. Rust retains the actual
+  host listener, connects/accepts before and after joined work, and refuses any
+  unexpected queued connection independent of a guest-reported network error.
+  Two protected provider calls/one SDK completion retain the same full original
+  root, recorded unknown with no terminal/refund. No new runtime image or server
+  thread. First-error/custody diagnostics now precede an absent-ack assertion
+  after original cleanup; their selected failure-path qualification is next.
+- Limits: Selected synthetic IPv4/name/gateway paths only; no arbitrary egress,
+  DNS/IPv6, redirect/config/MCP, general confinement/live/billing/hard-tree/full/
+  API/remote/central/restart/release or operator qualification. A failed wget
+  alone is insufficient; independent host liveness/receiver checks are mandatory.
+  Native1 refused before possible source grant and its original error was lost
+  at assertion; native2 success does not identify that first cause. Own diagnostics
+  under2.3.3.4 next, before suite closure; do not guess latency/resource reasons.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — Clean5cd78657/brief0 before activation. R1005 measures
+  direct filesystem/process attempts but no actual network receiver conjunction.
+  Existing HTTP fixture data cannot prove that an independently live forbidden
+  endpoint received no connection. Add owned network slice/redirect/config and
+  diagnostic follow-ups before changes; preserve fixed SDK/guest contracts.
+- [x] **ROOT CAUSE** — Coverage gap: only model/tool text or a failed fetch could
+  pass while a target was dead, or while a connection was accepted but HTTP
+  subsequently failed. Keep a real listener alive with before/after connect and
+  accept controls, and inspect every queued unexpected connection after actual
+  VM/source cleanup. Missing tool/prerequisite/output/binding also refuse.
+  Native1 pre-grant failure is separate: retained VM reaches bridge Ready, one
+  Unused source/zero call grant and no protected POST; exact original error is
+  unavailable retrospectively. Log/own2.3.3.4 rather than inventing a cause.
+- [x] **FIX** — Fixed typed port/version data produced by original native host,
+  no caller-supplied host or arbitrary SDK action selector. Network fixture
+  generates only the three fixed command targets; same bound function-history/
+  output and independent file canaries remain required. Host listener ownership
+  stays outside SDK futures and source execution; no detached server task.
+- [x] **ADDRESSED** — cargo test -p reasonbraid-node --test worker_delivery
+  guest_native::actions::bound_native_model_network_actions_do_not_reach_live_host_canary
+  -- --exact --ignored --nocapture rc0/native2,5.27s after compile34.03s:
+  tool prerequisites and all three reported denials true, original positive work/
+  file canaries true, protected requests2, matched output1, known2/SDK Completed1,
+  before/after positive listener accepts and unexpected connections0. All actual
+  joins/TLS consumed before assertions; original full hold/no terminal, then one
+  unknown record. Qualified serial-actions artifact remains
+  target/harness-gateway-probes/guest-composite/eb7d219b4b264e39b5b7ad2879257481.
+  No admission/deadline/budget/image change between native1 refusal and pass.
+- [x] **NO REGRESSION** — check1 action7/provider11 controls rc0; new controls
+  falsify base-only output, allowed network result, missing network prerequisites
+  or canaries and unknown/untyped/out-of-range target data. compat1 actual prior
+  filesystem/process case rc0/5.09s after helper reuse. Format/diff checks rc0;
+  selected native compile passes; no broad suite/CI claimed. Native1 rc101/log
+  retained, original error-only diagnostic added before native2; next2.3.3.4
+  deliberately exercises failure capture. Evidence:
+  target/model_action_network_2026-10-29/.
+- [x] **LOCKSTEP** — Book documents commands/receiver conjunction and exact
+  unsupported scope; B3/LIVE_STATUS/MEMORY/index/frontier retain redirect/config/
+  MCP, failed-path diagnostics and premise/operator gates. Derive/build book,
+  normal hooks/commit/brief0/clean before next2.3.3.4. No submodule implementation
+  or other-repository writes, no provider spend or push. Cleanup remains due
+ 2026-10-29T16:53:22Z.

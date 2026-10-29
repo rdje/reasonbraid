@@ -32,7 +32,7 @@ async fn bound_native_original_serial_thread_and_metadata_recovery() {
         let (fixture, node, local, prepared) = host_calls::prepared_with_budgets(
             &stub,
             "native-full-serial-thread",
-            reservation.clone(),
+            reservation,
             limits,
         )
         .await;

@@ -85,7 +85,7 @@ struct Input {
 pub struct GuestFixtureSerialSpawnError {
     error: io::Error,
     attachment: Box<GuestFixtureAttachment>,
-    config: HostGuestPreparationConfig,
+    config: Box<HostGuestPreparationConfig>,
 }
 impl GuestFixtureSerialSpawnError {
     pub fn into_parts(
@@ -95,7 +95,7 @@ impl GuestFixtureSerialSpawnError {
         GuestFixtureAttachment,
         HostGuestPreparationConfig,
     ) {
-        (self.error, *self.attachment, self.config)
+        (self.error, *self.attachment, *self.config)
     }
 }
 impl std::fmt::Display for GuestFixtureSerialSpawnError {
@@ -179,7 +179,7 @@ impl GuestFixtureSerialExecution {
         let refused = |error, input: Input| GuestFixtureSerialSpawnError {
             error,
             attachment: Box::new(input.attachment),
-            config: input.config,
+            config: Box::new(input.config),
         };
         if !cfg!(all(target_os = "macos", target_arch = "aarch64")) {
             return Err(refused(

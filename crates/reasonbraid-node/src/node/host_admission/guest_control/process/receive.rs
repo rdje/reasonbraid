@@ -182,42 +182,42 @@ mod tests {
     #[test]
     fn guest_broker_call_frame_keeps_exact_bytes_bounds_and_original_cut() {
         let (original, mut peer) = UnixStream::pair().unwrap();
-        let mut original = ControlChannel::legacy(original);
+        let original = ControlChannel::legacy(original);
         let payload = b"original private labels";
         peer.write_all(&(payload.len() as u32).to_be_bytes())
             .unwrap();
         peer.write_all(payload).unwrap();
         peer.write_all(b"next frame remains unread").unwrap();
         assert_eq!(
-            read_frame(&mut original, Instant::now() + MAX_WAIT).unwrap(),
+            read_frame(&original, Instant::now() + MAX_WAIT).unwrap(),
             payload
         );
         let mut next = [0; 4];
-        read_control_piece(&mut original, &mut next, Instant::now() + MAX_WAIT).unwrap();
+        read_control_piece(&original, &mut next, Instant::now() + MAX_WAIT).unwrap();
         assert_eq!(&next, b"next");
 
         for size in [0_u32, (HOST_CONTROL_FRAME_BYTES + 1) as u32] {
             let (original, mut peer) = UnixStream::pair().unwrap();
-            let mut original = ControlChannel::legacy(original);
+            let original = ControlChannel::legacy(original);
             peer.write_all(&size.to_be_bytes()).unwrap();
-            assert!(read_frame(&mut original, Instant::now() + MAX_WAIT).is_err());
+            assert!(read_frame(&original, Instant::now() + MAX_WAIT).is_err());
         }
         for partial in [vec![0], vec![0, 0], vec![0, 0, 0, 5, b'x']] {
             let (original, mut peer) = UnixStream::pair().unwrap();
-            let mut original = ControlChannel::legacy(original);
+            let original = ControlChannel::legacy(original);
             peer.write_all(&partial).unwrap();
             let started = Instant::now();
-            let error = read_frame(&mut original, started + Duration::from_millis(30)).unwrap_err();
+            let error = read_frame(&original, started + Duration::from_millis(30)).unwrap_err();
             assert_eq!(error.kind(), io::ErrorKind::TimedOut);
             assert!(started.elapsed() < Duration::from_secs(1));
             peer.write_all(b"retained original peer").unwrap();
         }
         let (original, mut peer) = UnixStream::pair().unwrap();
-        let mut original = ControlChannel::legacy(original);
+        let original = ControlChannel::legacy(original);
         peer.write_all(&[0, 0]).unwrap();
         drop(peer);
         assert_eq!(
-            read_frame(&mut original, Instant::now() + MAX_WAIT)
+            read_frame(&original, Instant::now() + MAX_WAIT)
                 .unwrap_err()
                 .kind(),
             io::ErrorKind::UnexpectedEof

@@ -34,8 +34,7 @@ async fn native_fact_retry(transfer_uncertainty: bool) {
     )
     .unwrap();
     let (fixture, node, local, turn) =
-        host_calls::active_with_budgets(&stub, "native-fact-retry", reservation.clone(), limits)
-            .await;
+        host_calls::active_with_budgets(&stub, "native-fact-retry", reservation, limits).await;
     let scope = turn.scope().scope_id.clone();
     let attempt = turn.scope().attempt_id.clone();
     let root = reasonbraid_core::repository_root().unwrap();

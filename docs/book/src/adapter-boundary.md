@@ -142,9 +142,9 @@ certification actually produces, digest included:
 }
 ```
 
-The check always finishes, whatever the adapter does (`PHASE-8.6.7.2`). Every call
-into the adapter, and the whole stream it returns, has a time limit, and the stream
-has a limit on events and on output bytes. An adapter that goes past one is
+The harness bounds awaited calls and streams when the adapter yields control
+(`PHASE-8.6.7.2`). Every async call into the adapter, and the whole stream it
+returns, has a time limit; the stream also has limits on events and output bytes. An adapter that goes past one is
 refused, and the refusal names the check it was being put through and the limit it
 broke:
 
@@ -166,6 +166,39 @@ only reaches an adapter that hands control back while it waits. An adapter whose
 code spins without ever pausing cannot be interrupted from inside the same program;
 the event and byte limits stop a stream that never pauses, but not a method that
 never returns.
+
+An adapter already bound to a host operation must keep that exact original ID.
+`certify_with_bound_operations` accepts a map from each scenario name to its
+original operation ID instead of generating a new ID:
+
+```rust
+let report = certify_with_bound_operations(
+    suite,
+    boxes,
+    HarnessLimits::default(),
+    original_operations_by_scenario,
+).await?;
+```
+
+Every scenario must have a unique name and exactly one nonempty operation entry.
+Missing, foreign, empty or ambiguous mappings return `InvalidInput` before
+invocation. These are call arguments, never turn owners or admission permits;
+the adapter must still check its actual original binding. Keep original
+executions and native joins outside a cancelable certification future. Existing
+`certify`/`certify_with_limits` callers keep their generated IDs, and SDK1/report
+shapes stay unchanged. Save the operation map with the run's evidence because
+the existing report records scenario checks, not operation IDs.
+
+The fixed guest profile passes this same seven-invariant kit with actual
+original Node/VM/source/synthetic TLS scenarios for refusal, accepted ambiguity,
+cancellation declaration and completion. The cancellation branch checks the
+returned None/Ignored strength during accepted bounded work; it does not qualify
+an infinite hang or confirmed stop. Actual original joins/TLS cleanup are
+consumed, and all roots remain fully held without a host terminal or refund.
+Conformance data cannot prove the host goal. Its other qualification boxes stay
+explicitly untested except selected synthetic mechanics; actual provider,
+release, full credential/dependency and broader gates remain separate. See the
+scope record `docs/decisions/2026-10-29_bound-operation-sdk-conformance.md`.
 
 The fixture corpus behind the fake is a PERMANENT replay oracle: a versioned
 manifest (`fixtures/MANIFEST.json`) records one entry per fixture — the §19.4
@@ -254,8 +287,9 @@ owner. The ordinary SDK supervisor refuses operations with a host scope; it
 cannot be used to reserve or dispatch that root again. The compiled guest SDK
 integration has a strict request-data parser and retained original host-start
 attachment. The fixed owning root/guest/source driver is implemented; its SDK
-bridge and selected native lifecycle qualification are implemented; strict
-conformance remains `PEER-COLLAB.4.3.2.2.2.5.5`.
+bridge, selected native lifecycle and shared seven-invariant conformance are
+implemented. ACTION-BOUNDARY reconciliation, operator selection and broader
+qualification remain under their separate owners.
 It does not yet accept ordinary goal prompts or expose a node option. The adapter preserves SDK1 and
 keeps original source/guest cleanup and host settlement custody outside the
 cancelable event stream. Readiness and VM exit cannot acknowledge provider
@@ -344,8 +378,8 @@ interrupted observation; five affected capsule controls also pass. These prove
 no VM/provider/central behavior or actual OS spawn failure. The full SDK fixture
 driver now has one owning blocking thread retaining all original source loans
 through final cleanup, described below. The SDK data bridge is implemented;
-selected native lifecycle qualification is described below; strict conformance
-remains `PEER-COLLAB.4.3.2.2.2.5.5`. SDK fixture completion
+selected native lifecycle and shared SDK conformance are described below.
+Strict focused lint and compatibility pass; broader qualification remains separate. SDK fixture completion
 will remain separate from trusted host fixture-goal proof and root settlement.
 
 `GuestFixtureSerialExecution::spawn(attachment, config)` composes the original
@@ -407,8 +441,8 @@ and explicitly retrying records the same frozen source fact without another
 provider request; the first error and original uncertain root survive actual
 join. Both cases retain the full outer hold and produce no terminal/event. The
 original metadata-retry route also passes. Selected SDK stop/receiver/deadline cases also pass below. Queue-pressure
-saturation and a full native-fault matrix remain unqualified; strict conformance
-remains `PEER-COLLAB.4.3.2.2.2.5.5`.
+saturation and a full native-fault matrix remain unqualified. Scoped shared SDK
+conformance and strict focused lint/compatibility pass.
 
 `prepare_guest_fixture_sdk(prepared, &request, &operation_id, config)` returns
 `(GuestFixtureAdapter, GuestFixtureSdkExecution)` from the existing original
@@ -478,8 +512,11 @@ SDK success/independent host proof/original settlement test also passes after th
 fixture-helper refactor. These are local synthetic controls; they do not qualify
 queue-pressure saturation, eight completed calls, kernel-origin lost waits,
 hard/tree guarantees, real provider, other hosts, central/restart/full/remote or
-operator selection. Strict focused conformance remains
-`PEER-COLLAB.4.3.2.2.2.5.5`.
+operator selection. R1003's same shared SDK kit passes all seven invariants with
+original operation IDs; node/adapter strict all-target lint, fake conformance,
+original host guard and affected component checks pass. The original report
+example still matches its produced JSON. This closes internal SDK integration;
+ACTION-BOUNDARY reconciliation and node operator/live/full gates remain separate.
 
 `worker.prepare_serial_source_run()` claims one inert pump from the untouched
 original serial worker. It accepts no request, maximum, scope, command or provider

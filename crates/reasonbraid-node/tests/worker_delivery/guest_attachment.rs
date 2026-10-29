@@ -290,8 +290,7 @@ async fn bound_guest_fixture_start_refusal_and_cancellation_retain_original_cust
             scope.binding["operation_id"].as_str().unwrap(),
         )
         .unwrap();
-        let expected;
-        if case == "revoked" {
+        let expected = if case == "revoked" {
             node.journal()
                 .set_revocation_epoch_for(TENANT, 8)
                 .await
@@ -300,7 +299,7 @@ async fn bound_guest_fixture_start_refusal_and_cancellation_retain_original_cust
             let first = attached.start_error().unwrap().to_string();
             assert_eq!(attached.begin().await, GuestFixturePhase::StartFailed);
             assert_eq!(attached.start_error().unwrap().to_string(), first);
-            expected = GuestFixturePhase::StartFailed;
+            GuestFixturePhase::StartFailed
         } else {
             let pool = sqlx::SqlitePool::connect_with(
                 sqlx::sqlite::SqliteConnectOptions::new().filename(node.journal().path()),
@@ -326,8 +325,8 @@ async fn bound_guest_fixture_start_refusal_and_cancellation_retain_original_cust
                 "canceled start is not retried"
             );
             pool.close().await;
-            expected = GuestFixturePhase::Starting;
-        }
+            GuestFixturePhase::Starting
+        };
         assert!(attached.start_elapsed().is_some());
         assert!(attached.active_turn().is_none());
         let retained = attached.into_active().unwrap_err();

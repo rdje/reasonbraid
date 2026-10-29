@@ -73,13 +73,9 @@ async fn later_authority(revoked: bool, boundary: Boundary) {
         262144,
     )
     .unwrap();
-    let (fixture, node, local, turn) = host_calls::active_with_budgets(
-        &stub,
-        "native-serial-reservation",
-        reservation.clone(),
-        limits,
-    )
-    .await;
+    let (fixture, node, local, turn) =
+        host_calls::active_with_budgets(&stub, "native-serial-reservation", reservation, limits)
+            .await;
     let scope = turn.scope().scope_id.clone();
     let root = reasonbraid_core::repository_root().unwrap();
     host_process::native_inputs(&fixture, None);

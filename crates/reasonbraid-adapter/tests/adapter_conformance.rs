@@ -168,3 +168,165 @@ async fn claude_adapter_passes_the_conformance_suite() {
     )
     .await;
 }
+
+// Data-only control, not an original Node/turn or manufactured permit.
+struct BoundOperationControl {
+    inner: FakeAdapter,
+    operation: String,
+    seen: std::sync::Arc<std::sync::Mutex<Vec<String>>>,
+}
+impl reasonbraid_adapter::Adapter for BoundOperationControl {
+    fn capabilities(&self) -> AdapterCapabilities {
+        self.inner.capabilities()
+    }
+    async fn invoke(
+        &self,
+        request: &RunRequest,
+        operation: &str,
+    ) -> reasonbraid_adapter::InvokeOutcome {
+        self.seen.lock().unwrap().push(operation.to_owned());
+        if operation != self.operation {
+            return reasonbraid_adapter::InvokeOutcome::FailedBeforeDispatch {
+                reason: "different bound operation".into(),
+                usage: None,
+            };
+        }
+        self.inner.invoke(request, operation).await
+    }
+    async fn cancel(&self, operation: &str) -> reasonbraid_adapter::CancellationOutcome {
+        assert_eq!(operation, self.operation);
+        self.inner.cancel(operation).await
+    }
+    async fn query_status(&self, operation: &str) -> reasonbraid_adapter::StatusLookupOutcome {
+        self.inner.query_status(operation).await
+    }
+    fn normalize_usage(&self, receipt: &serde_json::Value) -> reasonbraid_adapter::NormalizedUsage {
+        self.inner.normalize_usage(receipt)
+    }
+}
+
+struct BoundSuite {
+    suite: reasonbraid_adapter::ConformanceSuite<BoundOperationControl>,
+    operations: std::collections::BTreeMap<String, String>,
+    seen: std::sync::Arc<std::sync::Mutex<Vec<String>>>,
+}
+
+fn bound_suite() -> BoundSuite {
+    let seen = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+    let mut operations = std::collections::BTreeMap::new();
+    let mut scenarios = Vec::new();
+    for (fixture, trigger) in [
+        ("fail_before_dispatch", Trigger::Refuse),
+        ("lose_response_no_lookup", Trigger::Lose),
+        ("hang_forever", Trigger::Hang),
+        ("complete_single", Trigger::Complete),
+    ] {
+        let source = fake(fixture, trigger);
+        let operation = format!("original-operation-{fixture}");
+        operations.insert(source.name.clone(), operation.clone());
+        scenarios.push(ConformanceScenario {
+            name: source.name,
+            expected: source.expected,
+            request: source.request,
+            trigger,
+            adapter: BoundOperationControl {
+                inner: source.adapter,
+                operation,
+                seen: seen.clone(),
+            },
+        });
+    }
+    BoundSuite {
+        suite: reasonbraid_adapter::ConformanceSuite {
+            adapter: "bound-operation-control".into(),
+            scenarios,
+        },
+        operations,
+        seen,
+    }
+}
+
+#[tokio::test]
+async fn original_operation_mapping_exercises_same_seven_invariants_without_rebinding() {
+    use reasonbraid_adapter::{
+        certify, certify_with_bound_operations, dev_six_box_evidence, HarnessLimits, Verdict,
+    };
+    let BoundSuite { suite, seen, .. } = bound_suite();
+    let before = certify(suite, dev_six_box_evidence()).await;
+    assert!(matches!(before.verdict, Verdict::Refused { .. }));
+    assert!(seen
+        .lock()
+        .unwrap()
+        .iter()
+        .all(|operation| operation.ends_with("-cert-op")));
+    let BoundSuite {
+        suite,
+        operations,
+        seen,
+    } = bound_suite();
+    let expected = operations
+        .values()
+        .cloned()
+        .collect::<std::collections::BTreeSet<_>>();
+    let after = certify_with_bound_operations(
+        suite,
+        dev_six_box_evidence(),
+        HarnessLimits::default(),
+        operations,
+    )
+    .await
+    .unwrap();
+    assert_eq!(after.verdict, Verdict::Passed);
+    assert!(after.digest_verifies() && after.sdk_version_matches());
+    assert_eq!(
+        seen.lock()
+            .unwrap()
+            .iter()
+            .cloned()
+            .collect::<std::collections::BTreeSet<_>>(),
+        expected
+    );
+    assert_eq!(after.scenarios.len(), 4);
+}
+
+#[tokio::test]
+async fn incomplete_foreign_empty_or_duplicate_operation_mapping_refuses_before_invoke() {
+    use reasonbraid_adapter::{certify_with_bound_operations, dev_six_box_evidence, HarnessLimits};
+    for invalid in ["missing", "foreign", "empty", "duplicate"] {
+        let BoundSuite {
+            mut suite,
+            mut operations,
+            seen,
+        } = bound_suite();
+        let first = suite.scenarios[0].name.clone();
+        match invalid {
+            "missing" => {
+                operations.remove(&first);
+            }
+            "foreign" => {
+                let operation = operations.remove(&first).unwrap();
+                operations.insert("foreign-scenario".into(), operation);
+            }
+            "empty" => {
+                operations.insert(first, String::new());
+            }
+            "duplicate" => {
+                suite.scenarios[1].name = first;
+            }
+            _ => unreachable!(),
+        }
+        let error = certify_with_bound_operations(
+            suite,
+            dev_six_box_evidence(),
+            HarnessLimits::default(),
+            operations,
+        )
+        .await
+        .unwrap_err();
+        assert_eq!(error.kind(), std::io::ErrorKind::InvalidInput);
+        assert!(
+            seen.lock().unwrap().is_empty(),
+            "invalid mapping must start no invocation"
+        );
+    }
+}

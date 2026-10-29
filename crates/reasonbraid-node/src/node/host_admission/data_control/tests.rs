@@ -51,20 +51,26 @@ impl Probe {
                 }
             }
         };
-        let mut child = self.child.take().unwrap();
         let (mut stdout, mut stderr) = (Vec::new(), Vec::new());
-        child
+        self.child
+            .as_mut()
+            .unwrap()
             .stdout
             .take()
             .unwrap()
             .read_to_end(&mut stdout)
             .unwrap();
-        child
+        self.child
+            .as_mut()
+            .unwrap()
             .stderr
             .take()
             .unwrap()
             .read_to_end(&mut stderr)
             .unwrap();
+        // The wait above consumed this exact retained child's status. Remove
+        // its completed slot after taking output, without a new wait/retry.
+        drop(self.child.take());
         assert!(
             status.success(),
             "child {:?}; stdout={}; stderr={}",

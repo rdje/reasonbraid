@@ -14,6 +14,7 @@
 //! These invariants are the kit's own, not §19.4's ten items; how each of the
 //! ten is covered is mapped separately.
 
+use std::collections::{BTreeMap, BTreeSet};
 use std::future::Future;
 use std::time::Duration;
 
@@ -38,9 +39,10 @@ pub enum Trigger {
     /// The dispatch is acknowledged, then the response is lost (no terminal
     /// event).
     Lose,
-    /// The attempt hangs until cancelled (the harness never waits on a wall
-    /// clock — the hang is a cancellation Notify in the deterministic
-    /// adapters).
+    /// Check cancellation strength on an acknowledged attempt. Deterministic
+    /// adapters hang on a cancellation Notify; bounded native profiles may
+    /// exercise their declared response during accepted work. This branch
+    /// checks the returned strength, not preemption or hung-resource cleanup.
     Hang,
     /// The attempt completes with a terminal `Completed` event.
     Complete,
@@ -393,7 +395,7 @@ pub async fn certify_with_limits<A: Adapter>(
     let mut versions: Vec<&'static str> = Vec::new();
     let mut scenarios = Vec::with_capacity(suite.scenarios.len());
     for scenario in suite.scenarios {
-        let (record, version) = run_scenario(scenario, limits).await;
+        let (record, version) = run_scenario(scenario, limits, None).await;
         if !versions.contains(&version) {
             versions.push(version);
         }
@@ -402,11 +404,56 @@ pub async fn certify_with_limits<A: Adapter>(
     finish(suite.adapter, &versions, scenarios, boxes)
 }
 
+/// Certify adapters already bound to caller-owned operation identifiers.
+/// The mapping must name each uniquely named scenario exactly once, with a
+/// nonempty operation. Invalid mappings return before calling an adapter.
+/// These strings convey no execution/admission authority: the adapter must
+/// still validate its actual original binding. Keep the mapping with the run's
+/// evidence; the existing certification report/SDK1 shapes remain unchanged.
+/// Other callers retain the generated identifiers used by [`certify_with_limits`].
+pub async fn certify_with_bound_operations<A: Adapter>(
+    suite: ConformanceSuite<A>,
+    boxes: SixBoxEvidence,
+    limits: HarnessLimits,
+    mut operations: BTreeMap<String, String>,
+) -> std::io::Result<CertificationReport> {
+    let names: BTreeSet<_> = suite
+        .scenarios
+        .iter()
+        .map(|scenario| scenario.name.as_str())
+        .collect();
+    if names.len() != suite.scenarios.len()
+        || operations.len() != names.len()
+        || names
+            .iter()
+            .any(|name| operations.get(*name).is_none_or(String::is_empty))
+    {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "exact nonempty operation mapping required for uniquely named scenarios",
+        ));
+    }
+    let mut versions = Vec::new();
+    let mut scenarios = Vec::with_capacity(suite.scenarios.len());
+    for scenario in suite.scenarios {
+        let operation = operations
+            .remove(&scenario.name)
+            .expect("complete original operation mapping validated");
+        let (record, version) = run_scenario(scenario, limits, Some(operation)).await;
+        if !versions.contains(&version) {
+            versions.push(version);
+        }
+        scenarios.push(record);
+    }
+    Ok(finish(suite.adapter, &versions, scenarios, boxes))
+}
+
 /// One scenario's checks, in [`INVARIANTS`] order, and the contract version
 /// its adapter reported.
 async fn run_scenario<A: Adapter>(
     scenario: ConformanceScenario<A>,
     limits: HarnessLimits,
+    operation: Option<String>,
 ) -> (ScenarioRecord, &'static str) {
     let ConformanceScenario {
         name,
@@ -415,7 +462,7 @@ async fn run_scenario<A: Adapter>(
         expected,
         request,
     } = scenario;
-    let op = format!("{name}-cert-op");
+    let op = operation.unwrap_or_else(|| format!("{name}-cert-op"));
     let mut checks = Vec::new();
 
     // 1. The capability manifest agrees with the verified boundary.

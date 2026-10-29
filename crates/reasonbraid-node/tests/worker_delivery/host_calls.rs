@@ -102,7 +102,7 @@ pub(super) async fn prepared_with_cut(
     let command = seed_with_reservation(
         node.journal(),
         tag,
-        serde_json::to_value(&reservation).unwrap(),
+        serde_json::to_value(reservation).unwrap(),
     )
     .await;
     let now = Utc::now();

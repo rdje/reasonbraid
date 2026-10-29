@@ -27,6 +27,8 @@ mod prepare_thread;
 mod raw_compatibility;
 #[path = "guest_native/sdk.rs"]
 mod sdk;
+#[path = "guest_native/sdk_conformance.rs"]
+mod sdk_conformance;
 #[path = "guest_native/sdk_lifecycle.rs"]
 mod sdk_lifecycle;
 #[path = "guest_native/serial.rs"]
@@ -1211,13 +1213,9 @@ async fn native_exchange(clock: Option<&str>) {
         262144,
     )
     .unwrap();
-    let (fixture, node, local, turn) = host_calls::active_with_budgets(
-        &stub,
-        "native-guest-source",
-        reservation.clone(),
-        root_limits,
-    )
-    .await;
+    let (fixture, node, local, turn) =
+        host_calls::active_with_budgets(&stub, "native-guest-source", reservation, root_limits)
+            .await;
     let scope = turn.scope().scope_id.clone();
     let attempt = turn.scope().attempt_id.clone();
     let outer_late = outer::mode(clock);

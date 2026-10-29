@@ -18,11 +18,11 @@ fn packet(body: &[u8]) -> Vec<u8> {
 }
 fn through(bytes: &[u8]) -> io::Result<HostFixtureCompletion> {
     let (reader, mut peer) = UnixStream::pair().unwrap();
-    let mut reader = ControlChannel::legacy(reader);
+    let reader = ControlChannel::legacy(reader);
     peer.write_all(bytes).unwrap();
     drop(peer);
     read_completion(
-        &mut reader,
+        &reader,
         "original-scope",
         "original-call",
         Instant::now() + Duration::from_secs(1),
@@ -111,12 +111,12 @@ fn fixture_completion_bounds_partial_eof_and_absolute_deadline() {
         assert!(through(&bytes).is_err());
     }
     let (reader, _peer) = UnixStream::pair().unwrap();
-    let mut reader = ControlChannel::legacy(reader);
+    let reader = ControlChannel::legacy(reader);
     for deadline in [Instant::now(), Instant::now() + Duration::from_secs(6)] {
-        assert!(read_completion(&mut reader, "original-scope", "original-call", deadline).is_err());
+        assert!(read_completion(&reader, "original-scope", "original-call", deadline).is_err());
     }
     let error = read_completion(
-        &mut reader,
+        &reader,
         "original-scope",
         "original-call",
         Instant::now() + Duration::from_millis(20),

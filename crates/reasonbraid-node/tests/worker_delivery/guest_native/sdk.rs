@@ -14,7 +14,7 @@ async fn bound_native_original_sdk_fixture_keeps_host_goal_separate() {
     let stub = StubControlPlane::start().await;
     let (_fixture, node, local, prepared, config, request, mut tls, _canary) =
         fixture_run(&stub, "native-sdk-serial", 2, chrono::Duration::seconds(20)).await;
-    let reservation = prepared.parent().dimensions.clone();
+    let reservation = prepared.parent().dimensions;
     let scope = prepared.scope().clone();
     let operation = scope.binding["operation_id"].as_str().unwrap();
     let (adapter, execution) =
@@ -189,7 +189,7 @@ pub(super) async fn fixture_run(
     )
     .unwrap();
     let (fixture, node, local, prepared) =
-        host_calls::prepared_with_cut(stub, tag, reservation.clone(), limits, lifetime).await;
+        host_calls::prepared_with_cut(stub, tag, reservation, limits, lifetime).await;
     let scope = prepared.scope().clone();
     let root = reasonbraid_core::repository_root().unwrap();
     host_process::native_inputs(&fixture, None);

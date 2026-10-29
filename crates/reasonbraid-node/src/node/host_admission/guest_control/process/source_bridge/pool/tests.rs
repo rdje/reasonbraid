@@ -78,7 +78,7 @@ fn serial_source_pool_keeps_fresh_second_pair_and_failed_builder_custody() {
     let (input, reply) = second.into_stdio();
     let mut builder = std::process::Command::new(missing);
     builder.stdin(Stdio::null()).stdout(input).stderr(reply);
-    let error = builder.spawn().err().expect("absent program refuses spawn");
+    let error = builder.spawn().expect_err("absent program refuses spawn");
     assert_eq!(error.kind(), io::ErrorKind::NotFound);
     assert_eq!(
         publishers.slots[1]

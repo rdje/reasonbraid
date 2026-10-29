@@ -16,7 +16,8 @@ adds fixed preparation/Ready/joined stop3.2.1, without an execution grant.
 R1000 composes the full fixed owning root/guest/source execution under3.2.2.2.2.
 Launcher4 is implemented in its recorded selected local scope. R1001 implements
 SDK1 bridge4 with separate original supervisor execution/result. R1002 qualifies selected native5 refusal/abandonment/cut/pending paths; focused
-conformance5.5 remains. No operator/default route is selected by this decision.
+R1003 closes scoped conformance5.5 through original-operation shared kit and
+strict focused lint/compatibility. No operator/default route is selected.
 
 ## Actual contracts
 
@@ -278,3 +279,17 @@ original IO rather than fabricating StartFailed. Queue saturation, eight
 completed calls, kernel-origin lost waits, hard/tree guarantees and broader
 host/provider/central/restart/full/operator scope remain unqualified. Strict
 focused SDK/fake/original host compatibility follows5.5.
+
+
+R1003 closes internal SDK integration5 with actual original-operation shared
+seven-invariant conformance, negative mapping controls, fake/original host guard
+compatibility and strict node/adapter all-target lint. Existing certification
+APIs retain generated IDs; the additive mapped API validates exact scenario
+coverage before invocation and accepts only data, never root authority. SDK1/
+report shapes stay unchanged. Actual native suite keeps original supervisor
+joins outside certification futures; roots stay fully held/unknown without
+trusted host-goal proof, no terminal/refund. Cancellation verifies declared
+None/Ignored during bounded accepted work, not an injected infinite hang. Other
+boxes remain untested by this run except selected synthetic mechanics. Details:
+`2026-10-29_bound-operation-sdk-conformance.md` and the owning leaf. Operator/
+action-boundary/live/full/central/restart/remote/release gates remain separate.

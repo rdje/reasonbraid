@@ -633,7 +633,7 @@ silently promoted.
             gate or live adapter qualification promoted.
 
         - ID: `PEER-COLLAB.4.3.2.2`
-          Status: `pending`
+          Status: `active`
           Goal: implement only the experimentally qualified fixed launch profile
             behind the compiled-in adapter contract, including private attempt
             storage, explicit environment and credential separation.
@@ -26334,7 +26334,7 @@ silently promoted.
 
 
             - ID: `PEER-COLLAB.4.3.2.2.2.5`
-              Status: `active`
+              Status: `done`
               Goal: integrate the qualified compiled-in guest adapter through
                 the existing SDK contract and supervisor before node selection.
               Activation: R0990 after clean2b8f1ba9; recover actual SDK1
@@ -26779,7 +26779,7 @@ silently promoted.
                     restart/live/full/operator limits stay explicitly separate.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.5.5`
-                Status: `pending`
+                Status: `done`
                 Goal: qualify the completed internal compiled integration in
                   focused SDK/fake and original host ownership scope.
                 Acceptance: selected conformance, unsupported status/idempotency,
@@ -26789,6 +26789,44 @@ silently promoted.
                   behavior. No invented incarnation, provider ID or cancellation
                   confirmation. Operator/action-boundary/live/full gates retain
                   later owners; SDK1 changes require explicit version decision.
+                Activation: R1003 after clean7923a327/brief0. Strict focused
+                  node/adapter lint, metadata/thread controls, fake conformance
+                  and original host guard. Concrete harness gap owned now:
+                  certification.rs run_scenario synthesizes name-cert-op, while
+                  guest adapter must match original opaque host operation ID.
+                  Existing public suite cannot choose original binding; do not
+                  weaken exact binding or fake IDs. Reproduce with data-only
+                  bound-operation adapter control. Additive harness function
+                  supplies exact per-scenario operation data after validation,
+                  preserving existing default calls and SDK1 contract/report
+                  types. Full actual fixed-profile seven-invariant suite retains
+                  separate original joins outside certification futures; keep
+                  all nonconformance boxes/limits honest and mapping in evidence.
+                Initial controls-1 rc0,2 passed/0 failed (compile8m28s/
+                  runtime0.00s), generated IDs refuse bound data control while
+                  exact operation mapping passes all7; invalid mappings invoke0.
+                  Preliminary lint-1 rc101 was source-invalidated stale-import
+                  metadata, never counted as qualification. Final evidence and
+                  completed lint repairs are in the attached change record.
+                Lint ownership: lint-2 rejects complex bound-test return tuple,
+                  replaced by named BoundSuite. lint-3 reports192-byte serial
+                  spawn error at serial.spawn/sdk.bind and stale completion/
+                  guest-frame mutable test borrows, pool err().expect, plus
+                  Probe child reassignment obscuring a wait already consumed in
+                  the original field. Own all now: box private config without
+                  changing error interfaces, use shared reader refs/expect_err,
+                  take output handles from same already-waited child slot before
+                  removing it. Never add/retry a native wait or suppress lints.
+                  Native-1 refused test's60s cut against Root30 before children;
+                  actual scope.rs45–51 enforces it. Native-2 uses25s and passes
+                  all7/4 scenarios, requests0/2/1/2, actual joins/TLS/full root/no
+                  terminal. checks-1 guest7/host guard1/fake1/mapping2/report1 rc0.
+                  lint-4 library passes; worker_delivery catches late expected
+                  initialization, needless Copy-dimension borrow/clone sites in
+                  existing/native SDK test helpers. Resolve now without cloning
+                  any Root owner or changing test behavior. checks-2 guest7,
+                  completion3, exact frame1, original pipe1 and failed builder1
+                  rc0 after private config box/shared-reader/child-slot fixes.
 
         - ID: `PEER-COLLAB.4.3.2.3`
           Status: `pending`
@@ -27728,7 +27766,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.5.5` | `pending` | Strict focused SDK/fake conformance and original host guard compatibility. R1002 selected native binding/unused/stop/revocation/expired cut, canceled invoke/stream, pre-ack metadata recovery and typed refusal pass; actual success/independent host proof rerun0. Full/central/restart/operator limits remain |
+| 1 | `PEER-COLLAB.4.3.2.3` | `pending` | Reconcile ACTION-BOUNDARY with measured internal commands and qualify malicious model-directed actions in actual fixed profile. R1003 closes internal SDK integration5: exact original-operation shared7/native conformance, scoped compatibility and strict node/adapter all-target lint pass. Operator/live/full/API/remote/central/restart gates remain |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -35914,3 +35952,83 @@ silently promoted.
   MEMORY/index/frontier advance strict conformance5.5. Derive/build book, normal
   hook commit, brief0/clean before next. SDK1/node7/report8/defaults unchanged;
   no full/push/submodule/other-repository writes. Cleanup due2026-10-29T16:53:22Z.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.5.5
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-1003 | Qualify original host-bound SDK through shared conformance and strict focused lint
+- Behavior: Add certify_with_bound_operations to the existing public kit. Exact
+  complete nonempty per-scenario operation mapping is data; original adapter
+  binding/admission remains mandatory. Invalid maps refuse before invocation;
+  existing defaults still generate IDs, SDK1/report shapes unchanged. Actual
+  guest suite uses original Node operations and separate supervisor join owners,
+  passes all7 shared invariants over4 scenarios, keeps full roots/no terminal.
+  Scope cancellation to returned None/Ignored strength on accepted bounded work,
+  not an injected infinite hang or preemption. Other boxes explicitly untested
+  except selected synthetic mechanics. Resolve scheduled strict lint debt: box
+  private config in spawn error (public into_parts/signatures preserved), shared
+  reader refs, direct expect_err, Copy dimensions and expression initialization;
+  keep already-waited test child in original slot until output handles are taken.
+- Limits: Fixed local Darwin arm64/synthetic fixture conformance, not operator
+  opt-in or ordinary prompt execution. Record digest is conformance metadata,
+  not a host-goal/provider-count receipt; keep original operation map with run
+  evidence. No fabricated IDs/turns, new root/Dispatch/refund, or SDK1 field/
+  semantic change. Kernel-origin wait faults, saturation/eight completed calls,
+  hard/tree guarantees, real-provider/central/restart/full/API/remote/other-host/
+  release and full credential/dependency gates remain. ACTION-BOUNDARY2.3 next,
+  operator4.3.3/live4.3.4 and existing broader3.38/3.39 owners stay open.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — R1003 after clean7923a327/brief0. Read SDK1
+  certification.rs run_scenario: generated name-cert-op conflicts with actual
+  original host operation binding. New public data-only control reproduces
+  default kit refusal, then exact-ID mapping passes all7; malformed maps invoke0.
+  controls-1 cargo test -p reasonbraid-adapter --test adapter_conformance
+  operation_mapping -- --nocapture rc0:2 passed/0 failed/0.00s after cold8m28s.
+  Initial native-1 test wrongly supplied60s to Root30; actual scope.rs45–51
+  refuses before guest/source. Correct test25s original cut, no product gate
+  weakened. Source-invalidated preliminary lint-1 not counted as qualification.
+- [x] **ROOT CAUSE** — SDK invoke accepts opaque operation data but this adapter
+  must match its original host owner; test harness could not supply that ID.
+  Rebinding a root or loosening adapter checks would violate custody. Share same
+  invariant evaluator with optional validated original operation data, preserving
+  default path/report. Strict lint-2/3/4 actual diagnostics identify complex test
+  tuple,192-byte spawn-error return, stale mutable test borrows, err-expect,
+  late initialization and Copy clones/borrow. Probe already waits exact child
+  before extraction: reassignment obscured that consumed wait to lint, not an
+  observed zombie. Retain same original slot, add no new/lost-wait retry.
+- [x] **FIX** — Additive mapped certification API with exact name coverage/
+  unique scenario labels/nonempty operations, before adapter invocation. Public
+  SDK1/report types unchanged, mapping retained separately with evidence. Native
+  suite owns original joins outside certification future and consumes all before
+  report assertions; no SDK result chooses host goal. Named BoundSuite and
+  minimal scheduled lint repairs, no suppression. Correct stale parent2.2 from
+  pending to active; close SDK5 only, keep broader implementation/gate owners open.
+- [x] **ADDRESSED** — cargo test -p reasonbraid-node --test worker_delivery
+  guest_native::sdk_conformance::bound_native_original_guest_passes_shared_sdk_conformance
+  -- --exact --ignored --nocapture rc0/final-1:1 passed/0 failed/0 ignored,
+  compile1m21s/tests13.95s. Explicit qualified default composite artifacts;
+  actual original operations with all7 checks over4 scenarios, actual joins/TLS
+  consumed. Refuse/ambiguous/cancel-declaration/complete requests observed0/2/1/2;
+  cancel test permits1–2, no hard stop claim. Full original roots, no host
+  terminal/refund/report; nonrefused roots retain original unknown without trusted
+  host-goal proof. Report digest re-derives/sdk1 matches:
+  sha256:0a8ea394ac9da43142ef57fa8366ab99d67a79f449184e6f63b0aa3977926644.
+  Original mapping printed alongside record; all nonconformance boxes untested
+  except selected synthetic mechanics. Negative data controls falsify generated
+  and malformed bindings; final map2 tests also rc0/checks-1. Scope/replay/source
+  and complete native logs/receipts durable at target/guest_fixture_conformance_2026-10-29/.
+- [x] **NO REGRESSION** — cargo clippy -p reasonbraid-node -p reasonbraid-adapter
+  --all-targets -- -D warnings rc0/lint-5,35.36s. checks-1 guest module7, original
+  host guard1, fake shared conformance1, map2 and old report example1 all rc0.
+  checks-2 after rare-error/test-lint fixes: guest7, completion3, original frame1,
+  exact original pipe child1 and failed builder1 all rc0, fmt0. Final-1 original
+  attachment refusal/cancellation1 rc0/tests0.05s, original host guard1 rc0/0.03s,
+  existing book report matches produced JSON1 rc0/0.00s after doc/API changes;
+  final fmt0. No broadened project regression/full CI or push. Final sources
+  warning-free; native replay after all lint fixes preserves same record digest.
+- [x] **LOCKSTEP** — New canonical original-operation conformance record/INDEX,
+  book API examples/limits and qualified SDK narrative align; scope bound
+  synchronous/non-yielding harness caveat accurately. LIVE_STATUS current row,
+  MEMORY/index/frontier advance ACTION-BOUNDARY2.3. Derive/build book, normal
+  hooks/commit, brief0/clean before next. SDK1/node7/report8/defaults unchanged;
+  no submodule/other-repository writes. Cleanup due2026-10-29T16:53:22Z.

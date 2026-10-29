@@ -10,8 +10,9 @@ answers:
 Owner: PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.1; REASONBRAID-REPAIR-0940.
 
 Status: internal serial implementation and selected supported-profile native
-controls and fault/compatibility lane6.3 pass through R0987; formatter6.1 and
-full/API/remote checks retain separate owners. Operator/default routes remain unselected. This is
+controls and fault/compatibility lane6.3 pass through R0987. R0988 completes the
+scheduled formatting recheck with project check0; external formatter follow-up6.5
+is deferred with an explicit trigger. Full/API/remote checks retain their owners. Operator/default routes remain unselected. This is
 an original-resource extension for the already owned successful-serial requirement,
 not mixed-provider swarm activation. The R0941 onward entries below record the
 successive implementation stages; their pending statements describe those stages.

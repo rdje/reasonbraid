@@ -20617,7 +20617,7 @@ silently promoted.
                                 exit=0; historical API cache not fresh qualification.
                               Completion: REASONBRAID-REPAIR-0848; exact commit via Git.
                             - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2`
-                              Status: `in_progress`
+                              Status: `done`
                               Goal: original persistent parent cancellation and
                                 serial call notice slot, one bounded reader/frame
                                 and original Call identity, source/input lifetime.
@@ -20693,7 +20693,7 @@ silently promoted.
                                   lossless operation; normal commit retry next.
                                 Completion: REASONBRAID-REPAIR-0849; exact commit via Git.
                               - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2`
-                                Status: `active`
+                                Status: `done`
                                 Goal: successful serial slot advance only through
                                   original admitted producer/response ownership
                                   under4, never notice labels. Dependency: actual
@@ -21384,7 +21384,7 @@ silently promoted.
                                       type/wire checks now; actual native6 after
                                       this coherent feature, no operator switch.
                                 - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6`
-                                  Status: `active`
+                                  Status: `done`
                                   Goal: after implementation, selected actual
                                     two successful admitted native calls plus
                                     denied/unknown/failed-cleanup next-call cases,
@@ -21392,7 +21392,7 @@ silently promoted.
                                     source/VM/pipe custody. Broad/full gates remain
                                     separate; no matrix between feature slices.
                                   - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.1`
-                                    Status: `pending`
+                                    Status: `done`
                                     Goal: recheck the retained pinned-rustfmt
                                       non-fixed-point input at post-feature
                                       toolchain qualification and any proposed
@@ -21405,6 +21405,15 @@ silently promoted.
                                       third pass. Local short binding must pass
                                       final mandatory formatting check. This
                                       finding opens no feature pivot.
+                                    Activation: R0988 after clean59eab394;
+                                      canonical retained input card and pinned
+                                      rust-toolchain1.98.0 read. Re-derive exact
+                                      parser bytes in fresh local target, retain
+                                      format/check statuses and snapshots for
+                                      three passes, binary versions and final
+                                      project format check. No compiling probe,
+                                      automatic format-until-green loop, hook
+                                      waiver, pin upgrade or external write.
                                   - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.2`
                                     Status: `done`
                                     Goal: selected actual original serial Node/
@@ -22077,6 +22086,33 @@ silently promoted.
                                         allocation, not eight provider calls or
                                         other-host FD headroom. Old two-call/
                                         typed-refusal control stays separate.
+                                  - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.5`
+                                    Status: `deferred`
+                                    Priority: P2, known external formatter;
+                                      current project input mitigated R0955 and
+                                      final mandatory check passes R0988.
+                                    Goal: track retained rustfmt counterexample
+                                      until candidate pinned-version adoption
+                                      no longer exhibits first format0/check1.
+                                    Trigger: any proposed repository toolchain
+                                      pin update, or an available candidate
+                                      upstream fix selected for evaluation.
+                                    Repro: exact canonical card input and R0988
+                                      snapshots/receipts; pinned rustfmt1.9.0
+                                      on rustc1.98.0 still yields0/1 then0/0
+                                      then unchanged0/0. This is not fixed by
+                                      repo-local input mitigation or repeated
+                                      format commands.
+                                    Acceptance: qualify candidate toolchain with
+                                      retained counterexample and normal project
+                                      checks, retain regression input and final
+                                      check, update canonical card/book/owner.
+                                      No external repository write, silent pin
+                                      upgrade, automatic repeat loop or waiver.
+                                    Limit: upstream behavior unresolved; no
+                                      project formatting failure remains in the
+                                      mitigated input. Native feature scope is
+                                      qualified with that explicit limitation.
                             - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.3`
                               Status: `in_progress`
                               Goal: compose original staged publication/typed
@@ -27226,7 +27262,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.1` | `pending` | Post-feature pinned rustfmt counterexample/final-check recheck; selected serial native fault/compatibility lane6.3 done, full/API/remote/operator remain |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.3.2` | `pending` | Recover successful original response/VM reply integration leaf against existing response4 and serial code/native evidence before implementing or reconciling status; native serial6 complete in scope, external formatter6.5 deferred |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -34537,3 +34573,54 @@ silently promoted.
   correct current scope and stale pending clauses; MEMORY/index/frontier align.
   Derive/build book, normal hooks/commit and brief0/clean before next. No default/
   SDK/toolchain/submodule/other-repo edit or push. Cleanup due2026-10-29T16:53:22Z.
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.1
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-0988 | Recheck pinned formatter and close selected serial native qualification
+- Behavior: Re-extract exact retained parser input and remeasure pinned formatter:
+  first format0/check1, second0/0, third unchanged0/0. Project final formatting
+  check passes. Retain R0955 local mitigation and mandatory final check; close
+  scheduled recheck/native6 in selected scope. External formatter behavior stays
+  unresolved under deferred6.5 with candidate-version/update trigger.
+- Limits: Parser probe is never compiled and carries no Node/runtime authority.
+  This input/binary result is not an internal algorithm diagnosis or general
+  fixed-point claim. No upstream repair, toolchain upgrade, automatic repeat
+  loop, hook waiver, external write or new runtime qualification. Full/API/remote/
+  operator gates and other-host/central/restart/hard/tree limits remain.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — Own R0988 after clean59eab394 before changes. Read
+  full canonical retained-input card, rust-toolchain.toml pinned1.98.0 and
+  post-feature owner6.1. Extract exact single Rust block to fresh local target,
+  preserve original and each output, all actual statuses and check immutability.
+- [x] **ROOT CAUSE** — Check-1 versions confirm rustfmt1.9.0-stable and rustc1.98.0,
+  build88d9e12ae/2026-08-18. A successful edit does not imply its output passes
+  the same binary's next check. Exact source SHA256
+  dd04acac8c5097a607268a2685853141138ce2ca8364ab4c0badfd7d0b603b78
+  reproduces that non-fixed-point boundary; no upstream algorithm cause inferred.
+- [x] **FIX** — Scheduled qualification only: preserve canonical input, native
+  receipts/snapshots, local separate-binding mitigation and final check. Add
+  deferred P2 native6.5 follow-up until candidate toolchain adoption resolves
+  counterexample, triggered by proposed pin update or selected upstream fix.
+  The external finding remains owned; no claim that mitigation repairs rustfmt.
+- [x] **ADDRESSED** — Actual check-1 rustfmt --edition 2021 format/check pairs:
+  0/1,0/0,0/0; first and second output differ, second/third identical SHA256
+  ee478104dea7cd58b27d91b49e0d4d6aee780e54a1967cea8b9f900c746e83a3.
+  Every --check leaves bytes unchanged. First check1 directly falsifies format0
+  as sufficient evidence; unchanged third pass bounds this input's convergence.
+  No expected failing status is hidden by a trailing successful command.
+- [x] **NO REGRESSION** — cargo fmt --all -- --check actual0/check-1 project-check.
+  No project Rust code/input, compiler pin or hook changed in this slice. Actual
+  versions, full output, each native receipt and source/output snapshots:
+  target/pinned_rustfmt_recheck_2026-10-29/check-1/. No runtime tests re-run for
+  documentation/qualification-only work; selected native evidence remains R0987.
+- [x] **LOCKSTEP** — Close post-feature recheck6.1, selected native6, original
+  serial advance2.2 and parent notice/serial2. Deferred external6.5 remains open
+  with trigger/acceptance/limit; successful response/VM reply3.3.3.3.2 next to
+  recover against existing code/evidence, not assume missing behavior. Book/
+  canonical/LIVE_STATUS/MEMORY/index/frontier distinguish qualified native scope,
+  external counterexample and later full gates. Derive/build book, normal hooks/
+  commit, brief0/clean before next. First normal commit attempt rc1: TREE-CLOSURE
+  correctly requires every deferred leaf on qualification-review; new6.5 missing.
+  Read exact gate contract, add public trigger/limit/full owner row, derive/build
+  again and retry normal hooks. No guard/threshold waiver. No push or other-repo
+  write. Cleanup due2026-10-29T16:53:22Z.

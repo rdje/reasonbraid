@@ -7,8 +7,9 @@ answers:
 # Pinned rustfmt success still needs the final check
 
 Owner: PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.5.2.2; R0955 local mitigation.
-Follow-up: PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.1, priority P2,
-post-feature toolchain qualification and any proposed version update.
+Post-feature recheck: PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.1, R0988, completed.
+Unresolved upstream follow-up: PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.5, priority P2,
+deferred until a proposed toolchain update or candidate upstream fix evaluation.
 
 ## Observed boundary
 
@@ -92,3 +93,20 @@ The project input is mitigated, not the external formatter implementation.
 The follow-up owns rechecking this retained counterexample during the later
 qualified toolchain gate. It grants no authority to modify another repository
 or silently change the pinned toolchain, and does not interrupt feature work.
+
+## Post-feature recheck on 2026-10-29
+
+R0988 re-extracts the exact retained parser block with rustc1.98.0 and
+rustfmt1.9.0-stable, both build88d9e12ae/2026-08-18. The first format exits0 but
+its immediate check exits1. A second format/check pair exits0/0; the third exits
+0/0 without changing bytes. The final project cargo formatting check exits0.
+Original and each formatted snapshot plus native command receipts are retained
+at `target/pinned_rustfmt_recheck_2026-10-29/check-1/`; detailed evidence lives
+once in R0988's owning record.
+
+This completes the scheduled post-feature recheck, not an upstream repair.
+The mitigated project input and mandatory final check remain. Deferred6.5 above
+owns candidate-version evaluation and closure of the external counterexample;
+no automatic format-until-green loop, pin change or external write is authorized
+by this result. The parser probe is never compiled and grants no Node/child
+capability. The result applies to this input and binary, not all Rust programs.

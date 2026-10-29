@@ -5554,21 +5554,22 @@ or outer-result obligation. The table uses task suffixes under
 | Coupled active VM/source cancellation after actual POST | R0911 original held-POST cancellation; R0915 extends original pending/interrupted cleanup with the same source wait/release and unknown/full-root behavior | Focused supported-profile proof; R0916–R0924 close adjacent authority/input/cap seams, while broader gates remain |
 | Pending cleanup, interruption and group/wait uncertainty | R0912–R0914 preserve original cleanup causes; R0915 actual original QEMU/source with injected refusal/interruption, held descriptor pins and real cleanup before release | R0915 faults are injected; unsupported hostile-tree guarantees still refuse; broader qualification remains `.3.3.4` and later gates |
 | Fresh authority, protected input and configured request ceilings | R0916/R0917 fresh grants; R0918/R0919 work/preparation; R0920 queued provider input refusal; R0921 runtime-profile repair/queued guest refusal; R0922/R0923 caps/model/endpoint; R0924 actual one-call exhaustion, calibrated positives/full root | Scoped source-family native5 complete; actual central/PG and broader verification remain separate |
-| Original successful serial VM/Call/source/TLS and later tool refusal | R0964 actual capacity2/two admitted sources, known facts/consumed3/final2 and capacity4 typed-tool refusal, exact POST digests/cleanup/full outer charge | Selected local supported profile and synthetic TLS only; R0967 early final and R0968–R0987 fault/authority/input/capacity/compatibility controls pass; formatter6.1 and later gates remain |
-| Original serial early final with unused slots | R0967 actual fixed completion image, capacities2/8 with one known source/consumed3/final1, exact Node/VM/TLS cleanup and full unresolved outer charge | Maximum pool allocation with one source only; serial fault lane6.3 passes through R0987, while formatter6.1/full gates and operator enablement remain |
+| Original successful serial VM/Call/source/TLS and later tool refusal | R0964 actual capacity2/two admitted sources, known facts/consumed3/final2 and capacity4 typed-tool refusal, exact POST digests/cleanup/full outer charge | Selected local supported profile and synthetic TLS only; R0967 early final and R0968–R0987 fault/authority/input/capacity/compatibility controls pass; R0988 project formatting check passes; retained external counterexample follow-up6.5 and later gates keep their scopes |
+| Original serial early final with unused slots | R0967 actual fixed completion image, capacities2/8 with one known source/consumed3/final1, exact Node/VM/TLS cleanup and full unresolved outer charge | Maximum pool allocation with one source only; serial fault lane6.3 passes through R0987, while full/API/remote gates and operator enablement remain; R0988 completes the scheduled formatter recheck |
 | Actual central/PG, killed-process/restart, broad caps, relocation and rollback | Scoped fixture/stub and journal-reopen evidence; monitored direct-process capability/refusal contracts | Later batch `.3.3.4.6–.10`, first-failure review `.3.3.4.3`, full local/API `.3.38.3` and remote `.3.38.4`; no broad pass is implied |
 
 Serial-slot advancement, Python execution and original Node execution/event
 reception are implemented. Selected native success/early-final and fault lane6.3
 now pass through R0987, including fresh root/later-call gates, uncertain cleanup,
-protected inputs, real cuts and full-capacity denial. Formatter6.1 and full/API/
-remote/operator gates remain. A notice label alone may not advance a successful
+protected inputs, real cuts and full-capacity denial. R0988 completes the
+post-feature formatter recheck with a passing project check and explicitly
+retained external counterexample. Full/API/remote/operator gates remain. A notice label alone may not advance a successful
 slot. Native outer proof is scoped to the trusted host fixture goal; source,
 managed or raw lifecycle data does not choose an outer outcome or qualify other hosts.
 
 The legacy repair `.4.4.6` is complete within the selected supported scope;
-selected original outer fixture proof now passes too. Remaining formatter/full/
-API/remote qualification still precedes trusted adapter opt-in. The existing broad parent
+selected original outer fixture proof now passes too. Full/API/remote
+qualification still precedes trusted adapter opt-in. The existing broad parent
 `.3.3.4` now has explicit child owners for central/PG, real restart/replay,
 resource/profile refusal, relocated full writer and preserved rollback/custody.
 Those stay in the feature-complete verification batch instead of becoming a
@@ -5622,7 +5623,8 @@ Original serial execution is **implemented with focused checks and unselected
 for operators**. The component foundations, Python execution and original Node
 composition are described below. Selected actual two-call native success and
 later tool refusal, early final and fault/compatibility lane6.3 pass through
-R0987; formatter6.1 and broader gates remain. Existing protocol1/2/raw and
+R0987; R0988 completes the scheduled formatting recheck, while broader gates
+remain. Existing protocol1/2/raw and
 qualified one-call routes remain unchanged; public SDK1/node7/terminal8 data do
 not change. Original pool/slot custody, fixed bootstrap/typed owners, parent
 state, atomic integration and eventual native qualification have separate owned
@@ -6074,8 +6076,18 @@ The normal commit hook also caught a pinned formatter boundary: one successful
 rustfmt pass produced output that failed its own next check. A reduced input
 reproduces it. The local test now uses a separate cause binding and passes the
 final formatting check; the mandatory hook remains. The retained reproducer,
-limits and post-feature toolchain follow-up6.1 are in
+limits and post-feature recheck6.1 are in
 `docs/decisions/2026-10-28_pinned-rustfmt-success-needs-final-check.md`.
+
+R0988 repeats the exact retained parser input on pinned rustc1.98.0 and
+rustfmt1.9.0-stable. First format/check still exits0/1, then0/0, then an unchanged
+third0/0. The project cargo formatting check exits0. This closes the scheduled
+post-feature recheck, not the external formatter defect; local separate-binding
+mitigation and the mandatory final check remain. Deferred native6.5 owns the
+counterexample until a proposed toolchain update or candidate upstream fix is
+evaluated. No pin change, external write, automatic repeat-format loop or waiver
+follows. The probe is parser input only and is never compiled. Actual snapshots
+and receipts are linked by R0988's task record.
 
 ### Original-call opened-input publication
 
@@ -6742,8 +6754,9 @@ without request contents. This is an expected contract refusal, not an early-fin
 pass or a reason to loosen tool validation. R0965/R0966 then provide the protected
 completion fixture and R0967 qualifies actual early final, described below. Other
 serial faults/fresh-authority/cap/cut/uncertain-cleanup qualification passes in
-its recorded scopes through R0987; formatter follow-up6.1 and full/API/remote/
-operator gates remain separate.
+its recorded scopes through R0987; R0988 completes formatter recheck6.1.
+Deferred external counterexample follow-up6.5 and full/API/remote/operator gates
+remain separate.
 
 ```bash
 REASONBRAID_NATIVE_GUEST_ARTIFACTS=target/harness-gateway-probes/guest-composite/0eeedbe5c2c843dba6dc37ad4e621eae \
@@ -6828,7 +6841,8 @@ This qualifies fixed artifact production, not physical VM behavior, provider
 execution, agent outcome or launch authority. No VM/provider ran in R0966;
 primitive image/launch flags stay false. R0967 subsequently exercises actual
 original Node/VM/TLS early final below; serial fault/fresh-gate lane6.3 now
-passes through R0987. Formatter6.1 and later full/API/remote/operator gates remain. R0966's task record owns the exact commands
+passes through R0987. R0988 completes the formatter recheck; full/API/remote/
+operator gates remain. R0966's task record owns the exact commands
 and evidence; all new outputs stay on the repository volume and untracked.
 
 ### Actual original native early final with unused slots
@@ -6870,9 +6884,9 @@ own qualified artifact; the one-request image is not a replacement for the
 default image's separate two-call/negative fixture.
 
 Fixed-fixture/early-final task6.4 is complete in this supported monitored synthetic
-scope. Remaining serial native faults, fresh authority/source/caps/cuts and
-uncertain cleanup stay owned by6.3; formatter6.1 and full local/API/remote/operator
-gates remain. No real-provider, arbitrary-agent-goal or hard whole-tree guarantee
+scope. Serial native fault/fresh-authority/input/cap/cut/uncertain-cleanup lane6.3
+passes through R0987, and R0988 completes the formatter recheck. Full local/API/
+remote/operator gates remain. No real-provider, arbitrary-agent-goal or hard whole-tree guarantee
 follows from these selected native positives.
 
 ### Fresh second reservation after a known first source
@@ -7182,9 +7196,9 @@ python3 -B scripts/project_env.py cargo test -p reasonbraid-node \
 The original transport-only control passes again with its real broker wait.
 These are supported Darwin arm64 monitored/synthetic results under an explicit
 injected boundary fault. They do not qualify kernel-origin EIO/ECHILD or directly
-measure every descriptor in the opaque Rust owner. Remaining serial cap/cut/
-protected-input/old-route6.3.5, formatter6.1 and full/API/remote/operator gates
-remain separately owned.
+measure every descriptor in the opaque Rust owner. Serial cap/cut/protected-
+input/old-route lane6.3.5 passes through R0987; R0988 completes the formatter
+recheck. Full/API/remote/operator gates remain separately owned.
 
 ### Source-bound producer preparation data
 

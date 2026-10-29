@@ -21461,11 +21461,24 @@ silently promoted.
                                         then test consumed failure retains first
                                         publication/prior error and stopped owner.
                                     - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.3`
-                                      Status: `pending`
+                                      Status: `done`
                                       Goal: actual unknown/prior-I/O-error source
                                         custody/facts cannot publish consumed or
                                         start another source; preserve canonical
                                         first evidence/error and full charge.
+                                      Activation: R0970 after clean4e5eee01;
+                                        original held-POST/borrowed uncertainty/
+                                        actual source finish/Unknown fact and
+                                        serial known-proof/transfer interfaces,
+                                        fixed clock wrapper/native helper/book
+                                        read. Select original serial main in
+                                        existing actual native cancellation path,
+                                        record real Unknown after exact wait,
+                                        then reject consumed without reset or
+                                        next-source admission. Prior grant-error/
+                                        Unused branch already qualified by2;
+                                        this is canceled/Unknown, not transport
+                                        publication or lost-wait qualification.
                                     - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.4`
                                       Status: `pending`
                                       Goal: actual retained source/guest cleanup
@@ -26708,7 +26721,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.3` | `pending` | Actual unknown source/fact must refuse consumed and further work; prior grant-error/Unused eligibility now covered by2 |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.4` | `pending` | Recover/split actual serial pending cleanup, native publication failure and lost-wait custody; remaining cap/cut/input5/formatter6.1 follow |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -32929,3 +32942,60 @@ silently promoted.
   frontier align. Derive/build book, normal per-leaf commit, clear brief/clean
   before next. No default/SDK/tool/submodule/other-repo change or push. Cleanup
   due2026-10-29T16:53:22Z; formatter6.1/full gates later.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.3
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-0970 | Qualify actual canceled Unknown serial source refusal
+- Behavior: The original serial Node/VM/source chain reaches an actual held TLS
+  POST before borrowed uncertainty/cancellation. Consume the exact original
+  source child before releasing the held response, then record its real canonical
+  OutcomeUnknown. Original consumed eligibility refuses before I/O, retains the
+  exact stopped owner and first publication error on repeats, and permits no next
+  event/source/final observation. Actual original guest/VM/TLS cleanup preserves
+  first outer evidence/time, full root charge and no terminal/event.
+- Limits: Supported local monitored/synthetic scope, actual canceled/incomplete
+  source with Unknown fact. This is eligibility refusal, not isolated unknown-
+  metrics/successful-child proof or native transport/lost-wait qualification.
+  Actual prior grant-error/Unused branch is R0969. Pending cleanup/transport/lost
+  wait4, remaining cap/cut/input5, formatter6.1/full/API/remote/operator remain.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — After clean4e5eee01, own R0970; read original
+  held-POST/native cancellation, original finish/Unknown fact/borrowed uncertainty,
+  serial proof/custody and wrapper/book contracts. Existing one-call Unknown
+  evidence cannot alone qualify the new serial consumed/next-slot boundary.
+- [x] **ROOT CAUSE** — A dispatched request with missing completion and canceled
+  child supplies no successful source proof, even after actual cleanup/canonical
+  Unknown storage. Actual source/first evidence must survive, while the private
+  known-success proof refuses before any frame/advance. Repeated attempts must
+  retain the first error and perform no I/O or retry.
+- [x] **FIX** — Select the original serial fixed main in the existing actual
+  native held-POST path via one fixed test wrapper role. After real direct wait/
+  Unknown storage, assert consumed failure, same stopped owner/canonical Unknown,
+  first publication error identity on repeat, next-event refusal and proposal1/
+  no final. Preserve original coupled cancellation/source-before-response order
+  and original evidence/time assertions; no product or fake-owner changes.
+- [x] **ADDRESSED** — python3 -B scripts/project_env.py cargo test -p
+  reasonbraid-node --test worker_delivery
+  bound_native_serial_unknown_source_cannot_advance -- --ignored --nocapture
+  --test-threads=1 rc=0/check-1, one selected outer/isolated actual arm5.20s,
+  inner5.17s after34.12s compile/no warnings. Default artifact0eeedbe5c2c843dba6dc37ad4e621eae.
+  Actual original QEMU/Call/source held POST, borrowed uncertainty, exact source
+  wait before release, canonical Unknown, consumed pre-I/O refusal/same owner/
+  first error/no next event/source/final pass.
+- [x] **NO REGRESSION** — cargo test -p reasonbraid-node --test worker_delivery
+  bound_guest_native_original_post_cancel -- --ignored --nocapture
+  --test-threads=1 rc=0/check-2, selected original one-call outer7.90s/inner7.80s,
+  compile0.86s/no warnings. Original coupled cleanup/source-before-release,
+  call/outer Unknown and stable first evidence/time/history/full root remain.
+  Both actual paths consume guest/VM/TLS, retain exactly one POST and no terminal
+  or result event; original actual VM PIDs gone after direct guest wait. cargo fmt
+  --all/final --check rc=0; full receipts/output target/native_serial_unknown_2026-10-29/.
+  No transport-write/lost-wait or central issuer qualification inferred.
+- [x] **LOCKSTEP** — Close actual Unknown eligibility6.3.3, combined with R0969
+  actual prior-error/Unused evidence. Next recover/split actual pending cleanup/
+  transport publication/lost-wait4, then cap/cut/input5 and formatter6.1. Book/
+  LIVE_STATUS/canonical plan state exact canceled/Unknown scope and retained
+  limits; MEMORY/index/frontier align. Derive/build book, normal commit, clear
+  brief/clean before next. No default/SDK/tool/submodule/other-repo change or
+  push. Cleanup due2026-10-29T16:53:22Z; full/operator gates remain separate.

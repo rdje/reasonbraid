@@ -25,6 +25,8 @@ mod raw_compatibility;
 mod serial;
 #[path = "guest_native/serial_authority.rs"]
 mod serial_authority;
+#[path = "guest_native/serial_unknown.rs"]
+mod serial_unknown;
 
 fn relative(root: &Path, path: &Path) -> String {
     path.strip_prefix(root)
@@ -517,6 +519,7 @@ async fn bound_guest_native_original_guest_clock() {
 enum ClockChild {
     Source,
     Guest,
+    Serial,
     Fixture,
     Preparation,
     Broker,
@@ -561,6 +564,7 @@ fn native_clock_arm(name: &str, mode: &str, delayed: bool, child: ClockChild) {
     let script_name = match &child {
         ClockChild::Source => "harness_source_fixture_worker.py",
         ClockChild::Guest => "harness_guest_source_broker_worker.py",
+        ClockChild::Serial => "harness_serial_broker_worker.py",
         ClockChild::Fixture => "harness_managed_fixture_worker.py",
         ClockChild::Preparation => "harness_managed_guest_worker.py",
         ClockChild::Broker => "harness_managed_guest_broker_worker.py",
@@ -570,7 +574,10 @@ fn native_clock_arm(name: &str, mode: &str, delayed: bool, child: ClockChild) {
     } else if delayed {
         match child {
             ClockChild::Source | ClockChild::Fixture => "sleep 0.75\n",
-            ClockChild::Guest | ClockChild::Preparation | ClockChild::Broker => "sleep 2\n",
+            ClockChild::Guest
+            | ClockChild::Serial
+            | ClockChild::Preparation
+            | ClockChild::Broker => "sleep 2\n",
         }
     } else {
         ""
@@ -931,6 +938,7 @@ fn observe_guest_vm(parent: rustix::process::Pid, until: Instant) -> Vec<u32> {
 }
 
 async fn native_exchange(clock: Option<&str>) {
+    let serial_unknown = clock == Some("serial-unknown");
     let stub = StubControlPlane::start().await;
     // The pinned SDK omits max_output_tokens; the existing validator supplies
     // its documented 2048 default. This reservation covers that default without
@@ -965,7 +973,7 @@ async fn native_exchange(clock: Option<&str>) {
     let pending_fault = clock == Some("pending-fault");
     let post_cancel = matches!(
         clock,
-        Some("post-cancel" | "pending-fault" | "outer-unresolved")
+        Some("post-cancel" | "pending-fault" | "outer-unresolved" | "serial-unknown")
     );
     let provider_authority = matches!(
         clock,
@@ -1036,7 +1044,11 @@ async fn native_exchange(clock: Option<&str>) {
     let prepared = turn
         .prepare_guest_control()
         .unwrap()
-        .prepare_guest_worker(config.prepare_source_broker_sources().unwrap())
+        .prepare_guest_worker(if serial_unknown {
+            config.prepare_serial_broker_sources().unwrap()
+        } else {
+            config.prepare_source_broker_sources().unwrap()
+        })
         .unwrap();
     let call_limits = HostBudgetLimits::new(
         BudgetDimensions {
@@ -1077,14 +1089,24 @@ async fn native_exchange(clock: Option<&str>) {
         },
     )
     .unwrap();
-    let worker = prepared
-        .launch_source_broker(
-            policy,
-            relative(&root, &fixture.join("attempts/worker/certificate.pem")),
-            Instant::now() + Duration::from_secs(5),
-        )
-        .await
-        .unwrap();
+    let launched = if serial_unknown {
+        prepared
+            .launch_serial_broker(
+                policy,
+                relative(&root, &fixture.join("attempts/worker/certificate.pem")),
+                Instant::now() + Duration::from_secs(5),
+            )
+            .await
+    } else {
+        prepared
+            .launch_source_broker(
+                policy,
+                relative(&root, &fixture.join("attempts/worker/certificate.pem")),
+                Instant::now() + Duration::from_secs(5),
+            )
+            .await
+    };
+    let worker = launched.unwrap();
     let ready = worker.receive_ready();
     let refusal = if endpoint_denied {
         assert!(!worker.execution_grant_attempted() && !worker.execution_grant_published());
@@ -1365,6 +1387,41 @@ async fn native_exchange(clock: Option<&str>) {
             source.recorded_fact().unwrap().event,
             HostCallEvent::OutcomeUnknown { .. }
         ));
+        if serial_unknown {
+            let stopped = match source.custody() {
+                GuestSourceCallCustody::FactRecorded { owner, prior: None } => {
+                    std::ptr::from_ref(&**owner)
+                }
+                _ => panic!("actual canceled/Unknown source custody required"),
+            };
+            assert_eq!(
+                source.publish_source_consumed(),
+                GuestSourceCallPhase::SourceConsumptionFailed
+            );
+            let first_error = std::ptr::from_ref(source.source_consumption_error().unwrap());
+            assert_eq!(
+                source.publish_source_consumed(),
+                GuestSourceCallPhase::SourceConsumptionFailed
+            );
+            assert!(std::ptr::eq(
+                source.source_consumption_error().unwrap(),
+                first_error
+            ));
+            match source.custody() {
+                GuestSourceCallCustody::FactRecorded { owner, prior: None } => {
+                    assert!(std::ptr::eq(&**owner, stopped));
+                    assert!(matches!(
+                        owner.resolved_fact().unwrap().event,
+                        HostCallEvent::OutcomeUnknown { .. }
+                    ));
+                }
+                _ => panic!("Unknown consumption failure replaced original custody"),
+            }
+            assert!(worker.receive_serial_event().is_err());
+            assert_eq!(worker.received_broker_call().unwrap().sequence(), 1);
+            assert!(worker.received_execution_observation().is_none());
+            println!("actual canceled serial source/Unknown fact refuses consumed before IO, retains same original stopped owner/first publication error, no next event or source");
+        }
         let first = node.journal().attempt_summary(&attempt).await.unwrap();
         assert_eq!(first.status, "outcome_unknown");
         let evidence: Value = serde_json::from_str(first.evidence.as_ref().unwrap()).unwrap();
@@ -1378,7 +1435,7 @@ async fn native_exchange(clock: Option<&str>) {
             stopped.exit_status().is_some(),
             "exact original guest reaped"
         );
-        if pending_fault {
+        if pending_fault || serial_unknown {
             assert!(stopped.execution_observation().is_none());
         }
         let active = stopped.into_turn();

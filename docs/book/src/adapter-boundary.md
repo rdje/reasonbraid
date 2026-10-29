@@ -6641,6 +6641,42 @@ This closes fresh Dispatch6.3.2. Actual Unknown-source eligibility remains6.3.3;
 uncertain cleanup/lost-wait/native publication transport6.3.4, remaining cap/cut/
 input6.3.5 and formatter/full/API/remote/operator gates remain separately owned.
 
+### Actual canceled Unknown source cannot advance serial work
+
+R0970 runs the original serial Node/VM/source chain to an actual held TLS POST.
+Only after that independent arrival does the original borrowed uncertainty path
+cancel work. It consumes the exact original source child before releasing the
+held response, then stores the actual canonical `OutcomeUnknown` fact. Source
+completion is absent and the source was canceled; cleanup alone cannot make it a
+known successful predecessor.
+
+The actual controller's consumed step reports `SourceConsumptionFailed` before
+frame I/O. Its exact stopped owner and canonical Unknown stay held, repeated
+calls preserve the same first publication error without another attempt, and
+another serial event receive refuses. The Node retains proposal1 and receives
+no final observation; no second source can start. A copied Unknown/exit/phase
+label supplies no owner, successful proof or spending permission.
+
+The selected native control passes with original source-before-response cleanup,
+actual guest/VM/TLS consumption and the observed original VM PIDs gone after
+direct guest wait. First outer uncertainty evidence/time remain unchanged across
+later records, with one actual POST, full original root charge and no terminal
+or result event. The directly shared original one-call held-POST cancellation
+control passes again. This is supported local monitored/synthetic evidence.
+
+```bash
+REASONBRAID_NATIVE_GUEST_ARTIFACTS=target/harness-gateway-probes/guest-composite/0eeedbe5c2c843dba6dc37ad4e621eae \
+python3 -B scripts/project_env.py cargo test -p reasonbraid-node \
+  --test worker_delivery bound_native_serial_unknown_source_cannot_advance \
+  -- --ignored --nocapture --test-threads=1
+```
+
+This covers actual canceled/incomplete source custody with a canonical Unknown
+fact, alongside R0969's actual prior grant-error/Unused refusal. It does not
+isolate an unknown-metrics/successful-child case, qualify transport-write failure
+or a lost wait. Actual pending-cleanup/publication/lost-wait6.3.4, remaining cap/
+cut/input6.3.5 and formatter/full/API/remote/operator gates stay separately owned.
+
 ### Source-bound producer preparation data
 
 The fixed producer has a separate bounded `prepare_source_fixture` data

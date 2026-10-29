@@ -263,6 +263,15 @@ owner and full outer charge survive actual guest/VM/TLS cleanup. Both new arms
 and refactored reservation negatives pass. This is local freshness/pre-I/O proof;
 unknown, native transport/lost-wait/cleanup and other remaining gates stay open.
 
+R0970 qualifies the actual canceled/incomplete Unknown source route: held POST
+before borrowed uncertainty, original source wait before response release, real
+canonical Unknown storage, then consumed eligibility refusal before I/O. Same
+original stopped owner/first publication error survive repeats; no next event/
+source/final, first outer evidence/time/full charge survive actual guest/VM/TLS
+cleanup. Shared one-call cancellation still passes. This is not isolated unknown-
+metrics/successful-child or transport/lost-wait qualification; those limits and
+remaining cleanup/cap/cut/full/operator gates stay explicit.
+
 ## Constraint recovered from actual owners
 
 `GuestSourceBridge` and its reply pipe move publisher/producer ends once. The

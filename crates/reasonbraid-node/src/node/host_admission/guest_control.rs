@@ -28,6 +28,7 @@ pub(in crate::node::host_admission) use process::SerialChannels;
 pub(super) use process::SourceFixtureBinding;
 pub use process::{
     GuestProducerInput, GuestProducerInputError, GuestProducerReserveError, GuestSerialEvent,
+    GuestSerialSourceError, GuestSerialSourceParts, GuestSerialSourcePhase, GuestSerialSourceRun,
     GuestSourceCall, GuestSourceCallCustody, GuestSourceCallPhase, GuestSourceLaunchError,
     GuestTurnUncertainty, HostGuestProcessError, HostGuestWorker, PreparedGuestSourceFixture,
     StoppedHostGuest,

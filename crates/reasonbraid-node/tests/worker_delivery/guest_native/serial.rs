@@ -3,6 +3,13 @@ use super::*;
 use reasonbraid_node::GuestSerialEvent;
 
 #[tokio::test]
+#[ignore = "actual original source pump/Node/VM/TLS, explicitly qualified guest artifacts and installed public runtime"]
+async fn bound_native_serial_original_source_pump() {
+    native_serial_selected(2, 2, SerialEnd::Observation, true).await;
+    native_serial_selected(4, 2, SerialEnd::Refusal, true).await;
+}
+
+#[tokio::test]
 #[ignore = "post-feature actual original serial Node/VM/TLS, qualified protected guest artifacts and installed public runtime"]
 async fn bound_native_serial_two_calls_and_later_typed_refusal() {
     for capacity in [2, 4] {
@@ -35,6 +42,10 @@ pub(super) enum SerialEnd {
 }
 
 pub(super) async fn native_serial(capacity: u64, expected_calls: usize, end: SerialEnd) {
+    native_serial_selected(capacity, expected_calls, end, false).await;
+}
+
+async fn native_serial_selected(capacity: u64, expected_calls: usize, end: SerialEnd, pump: bool) {
     let expect_refusal = matches!(end, SerialEnd::Refusal);
     let transport_failure = matches!(end, SerialEnd::BrokenControl | SerialEnd::LostWait);
     let wait_failure = matches!(end, SerialEnd::LostWait);
@@ -113,6 +124,143 @@ pub(super) async fn native_serial(capacity: u64, expected_calls: usize, end: Ser
         .unwrap();
     assert_eq!(worker.receive_ready().unwrap().scope_id(), scope);
     worker.grant_execution().await.unwrap();
+    if pump {
+        use reasonbraid_node::{GuestSerialSourcePhase, GuestSourceCallCustody};
+        assert_eq!(expected_calls, 2);
+        assert!(matches!(end, SerialEnd::Observation | SerialEnd::Refusal));
+        let mut run = worker.prepare_serial_source_run().unwrap();
+        assert!(
+            worker.prepare_serial_source_run().is_err(),
+            "one original pump claim"
+        );
+        assert_eq!(run.known_sources(), 0);
+        let mut calls = Vec::new();
+        loop {
+            match run.step().await {
+                GuestSerialSourcePhase::SourceReady => {
+                    let source = run.sources().last().unwrap();
+                    assert_eq!(source.phase(), GuestSourceCallPhase::FactRecorded);
+                    let GuestSourceCallCustody::FactRecorded { owner, prior: None } =
+                        source.custody()
+                    else {
+                        panic!("actual known stopped source required");
+                    };
+                    let offer = worker.received_broker_call().unwrap();
+                    calls.push((
+                        owner.hold().call_id.clone(),
+                        offer.request_sha256().to_owned(),
+                    ));
+                    assert_eq!(run.known_sources(), calls.len());
+                    assert_eq!(offer.sequence() as usize, calls.len());
+                    assert!(matches!(
+                        source.recorded_fact().unwrap().event,
+                        HostCallEvent::Completed { .. }
+                    ));
+                    // Actual acknowledgement point precedes consumed publication.
+                    assert_eq!(run.phase(), GuestSerialSourcePhase::SourceReady);
+                }
+                GuestSerialSourcePhase::SourcePublished => {
+                    assert_eq!(
+                        run.sources().last().unwrap().phase(),
+                        GuestSourceCallPhase::SourceConsumed
+                    );
+                }
+                GuestSerialSourcePhase::ExecutionObserved => break,
+                GuestSerialSourcePhase::Failed if expect_refusal => break,
+                phase => panic!("original pump {phase:?}: {:?}", run.first_error()),
+            }
+        }
+        assert_eq!(calls.len(), expected_calls);
+        let first_error = if expect_refusal {
+            assert!(run.observation().is_none());
+            let Some(reasonbraid_node::GuestSerialSourceError::Receive(error)) = run.first_error()
+            else {
+                panic!("retain actual first receive error");
+            };
+            assert_eq!(error.kind(), std::io::ErrorKind::UnexpectedEof);
+            Some(error.to_string())
+        } else {
+            let observed = run.observation().unwrap();
+            assert_eq!(observed.sequence() as usize, calls.len());
+            assert_eq!(observed.child_exit(), 0);
+            assert!(observed.direct_child_reaped() && observed.group_signals_confirmed());
+            assert!(observed.output_complete() && observed.input_reverified());
+            assert!(observed.original_deadline_applied() && observed.broker_response_delivered());
+            assert!(!observed.launch_qualified());
+            assert!(run.first_error().is_none());
+            None
+        };
+        assert_eq!(run.cleanup().await, GuestSerialSourcePhase::Closed);
+        assert!(run.cleanup_ready());
+        let parts = run.into_parts();
+        if let Some(first) = &first_error {
+            let Some(reasonbraid_node::GuestSerialSourceError::Receive(error)) = parts.error()
+            else {
+                panic!("cleanup preserves original receive error");
+            };
+            assert_eq!(&error.to_string(), first);
+        } else {
+            assert!(parts.error().is_none());
+        }
+        assert_eq!(parts.sources().len(), expected_calls);
+        assert!(parts
+            .sources()
+            .iter()
+            .all(|source| source.phase() == GuestSourceCallPhase::SourceConsumed));
+        let (sources, error) = parts.into_parts();
+        assert_eq!(error.is_some(), expect_refusal);
+        drop(sources); // Actual stopped/fact/publication owners held through final reception.
+        let stopped = worker.finish().unwrap();
+        assert_eq!(
+            stopped.exit_status().unwrap().code(),
+            Some(if expect_refusal { 1 } else { 0 })
+        );
+        let active = stopped.into_turn();
+        assert_eq!(active.scope().scope_id, scope);
+        let finished = tls.finish();
+        let state = &finished["state"];
+        assert_eq!(state["threads_consumed"], true);
+        assert_eq!(state["handler_errors"], 0);
+        let requests = state["requests"].as_array().unwrap();
+        assert_eq!(requests.len(), expected_calls);
+        for (request, (id, digest)) in requests.iter().zip(&calls) {
+            assert_eq!(request["tls"], "TLSv1.3");
+            assert_eq!(request["body_sha256"], *digest);
+            assert_eq!(request["credential_in_body"], false);
+            for field in [
+                "path_matches",
+                "host_matches",
+                "content_type_matches",
+                "authorization_matches",
+            ] {
+                assert_eq!(request[field], true);
+            }
+            let facts = node.journal().host_call_facts(id).await.unwrap();
+            assert_eq!(facts.len(), 2);
+            assert!(matches!(facts[0].event, HostCallEvent::Dispatch));
+            assert!(matches!(facts[1].event, HostCallEvent::Completed { .. }));
+        }
+        assert_eq!(
+            node.journal()
+                .host_budget_held(&scope)
+                .await
+                .unwrap()
+                .dimensions()
+                .calls,
+            Some(expected_calls as u64)
+        );
+        assert_eq!(local.consumed().await, reservation);
+        assert!(node.journal().pending_events().await.unwrap().is_empty());
+        assert!(node
+            .journal()
+            .host_turn_finalization(&scope)
+            .await
+            .unwrap()
+            .is_none());
+        assert!(stub.events().is_empty());
+        println!("original source pump refusal={expect_refusal}: two actual Node/VM/source/TLS calls, exact stopped/fact SourceReady before consumed, original controllers through final or first EOF and explicit cleanup/parts/guest wait/TLS finish; first error preserved, full unresolved outer/no terminal; synthetic only");
+        return;
+    }
     let mut sources = Vec::new();
     let mut offers = Vec::new();
     let mut calls = Vec::new();

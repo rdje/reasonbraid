@@ -72,7 +72,8 @@ pub use node::{
 pub use node::{
     GuestCallNoticeKind, GuestCallOffer, GuestControlCreateError, GuestControlReady,
     GuestExecutionObservation, GuestProducerInput, GuestProducerInputError,
-    GuestProducerReserveError, GuestSerialEvent, GuestSourceCall, GuestSourceCallCustody,
+    GuestProducerReserveError, GuestSerialEvent, GuestSerialSourceError, GuestSerialSourceParts,
+    GuestSerialSourcePhase, GuestSerialSourceRun, GuestSourceCall, GuestSourceCallCustody,
     GuestSourceCallPhase, GuestSourceLaunchError, GuestTurnControl, GuestTurnUncertainty,
     GuestWorkerPrepareError, GuestWorkerSources, HostGuestCallPolicy, HostGuestConfig,
     HostGuestProcessError, HostGuestWorker, PreparedGuestSourceFixture, PreparedHostGuest,

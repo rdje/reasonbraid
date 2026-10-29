@@ -342,9 +342,53 @@ one start, fresh revocation, queued stop and result ownership after an
 interrupted observation; five affected capsule controls also pass. These prove
 no VM/provider/central behavior or actual OS spawn failure. The full SDK fixture
 driver remains planned as one owning blocking thread retaining all original
-source loans through final cleanup. Source loop, SDK bridge and selected actual
-qualification remain `PEER-COLLAB.4.3.2.2.2.5.4.3`–`.5.4.5`. SDK fixture completion
+source loans through final cleanup. A serial source pump is implemented below;
+fixed guest/thread composition, SDK bridge and selected broader native
+qualification remain `PEER-COLLAB.4.3.2.2.2.5.4.3.2`–`.5.4.5`. SDK fixture completion
 will remain separate from trusted host fixture-goal proof and root settlement.
+
+`worker.prepare_serial_source_run()` claims one inert pump from the untouched
+original serial worker. It accepts no request, maximum, scope, command or provider
+selector. The worker must still have actual Ready/execution admission before the
+pump reads events. Keep this pump on its owning blocking turn thread; each
+`step().await` borrows it while all original source controllers stay inside it.
+
+A Call step runs the existing reserve, prepare, launch, Ready, fresh grant,
+completion, direct finish and fact workflow. It returns `SourceReady` only after
+the actual stopped source passes the same private known-source validator used by
+consumed publication. This pause lets the future SDK bridge observe acceptance
+before another step publishes source-consumed. The publication rechecks the
+original source/cut and advances once; only then can another Call be received.
+
+```rust
+let mut pump = worker.prepare_serial_source_run()?;
+match pump.step().await {
+    GuestSerialSourcePhase::SourceReady => {
+        // Original known source is retained; publication has not happened.
+        // The trusted bridge can observe acceptance data here.
+    }
+    _ => {
+        // Retain pump and inspect first_error() and actual sources().
+    }
+}
+```
+
+`ExecutionObserved` retains final data and all actual controllers. It proves no
+outer goal. `cleanup().await` requests stop, finishes actual producers and records
+same-owner frozen facts where applicable. A failed metadata record or lost wait
+is retained for explicit recovery, never reset. `CleanupPending` must remain
+owned. `into_parts()` transfers actual controllers and the first error; a source
+error's index points to its original controller and cause. Drop only requests
+stop and supplies no cleanup/refund receipt. The owning guest/thread composition
+must end source loans only after safe cleanup before consuming the original guest.
+
+Two selected actual local fixture cases pass: two sources followed by natural
+final/exit0, and two sources followed by typed refusal/first EOF/exit1. Both retain
+original sources through final reception or EOF, preserve the first error through
+cleanup/parts, consume actual source/guest/TLS cleanup and keep the full outer
+hold without a terminal. The original serial route's matching controls also pass.
+These are synthetic provider fixtures; pending cleanup, metadata faults, SDK
+conformance and operator/live qualification keep their later owners.
 
 ### The one exception to *verbatim*: U+0000
 

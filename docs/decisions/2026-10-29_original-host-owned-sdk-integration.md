@@ -10,7 +10,8 @@ Owner: PEER-COLLAB.4.3.2.2.2.5.1; REASONBRAID-REPAIR-0990.
 
 Status: R0991 implements strict fixture request/capability/unknown-usage data
 under5.2. R0992 implements original supervisor attachment/retained start5.3;
-R0995 composes the normal-build fixed root-start thread under5.4.2.2. Launcher4 is implemented in its recorded selected local scope. The runnable
+R0995 composes the normal-build fixed root-start thread under5.4.2.2; R0996
+implements and qualifies the selected original serial source pump3.1. Launcher4 is implemented in its recorded selected local scope. The runnable
 compiled SDK fixture driver and focused conformance remain5.4–5.5. No operator/default route is selected by this decision.
 
 ## Actual contracts
@@ -166,3 +167,15 @@ records the confirmed in-flight observer defect and repair: std is_finished can
 be true during blocked TLS cleanup. body_finished is only a hint; joined_result
 observes an already consumed join. No automatic joining in a polling observer or
 cleanup claim from this flag. Source3/SDK4/actual native5/conformance5.5 remain.
+
+
+R0996 adds the actual original source pump under5.4.3.1. One inert claim binds
+an untouched serial worker; steps retain every original controller and use the
+existing per-call workflow. SourceReady follows private actual KnownSource
+validation and pauses before a separate consumed-publication step. Canceled
+in-progress work cannot restart. Cleanup and parts keep first errors/actual
+controllers; unresolved metadata or native waits require retained original
+execution/recovery, not a data-only return. Two selected actual fixture cases
+qualify natural final and later typed-refusal/EOF through direct waits/TLS cleanup,
+with full unresolved outer hold/no terminal. Fixed guest/thread composition3.2,
+SDK4, selected broader native5 and conformance5.5 remain; no node option is enabled.

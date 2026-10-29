@@ -39,7 +39,10 @@ mod execution;
 mod launch_tests;
 mod stream;
 mod uncertainty;
-pub use attempt::{GuestSourceCall, GuestSourceCallCustody, GuestSourceCallPhase};
+pub use attempt::{
+    GuestSerialSourceError, GuestSerialSourceParts, GuestSerialSourcePhase, GuestSerialSourceRun,
+    GuestSourceCall, GuestSourceCallCustody, GuestSourceCallPhase,
+};
 use source_bridge::GuestSourceBridge;
 use source_bridge::GuestSourceProducer;
 pub(in crate::node::host_admission) use source_bridge::SerialChannels;
@@ -111,6 +114,7 @@ pub struct HostGuestWorker {
     ready: OnceLock<GuestControlReady>,
     execution_attempted: AtomicBool,
     execution_published: AtomicBool,
+    serial_run_attempted: AtomicBool,
     observation_attempted: AtomicBool,
     observation: OnceLock<GuestExecutionObservation>,
     uncertainty: OnceLock<UncertaintyIntent>,
@@ -300,6 +304,7 @@ impl PreparedHostGuest {
             ready: OnceLock::new(),
             execution_attempted: AtomicBool::new(false),
             execution_published: AtomicBool::new(false),
+            serial_run_attempted: AtomicBool::new(false),
             observation_attempted: AtomicBool::new(false),
             observation: OnceLock::new(),
             uncertainty: OnceLock::new(),

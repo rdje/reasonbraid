@@ -26498,7 +26498,7 @@ silently promoted.
                       retaining actual join and no detached cleanup.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.5.4.3`
-                  Status: `pending`
+                  Status: `active`
                   Goal: run actual fixed serial worker and each original source
                     on the owning thread using existing admission/custody APIs.
                   Acceptance: existing protected out-of-band config only;
@@ -26510,6 +26510,67 @@ silently promoted.
                     provider work after stop is observed; original cuts remain.
                     First stopped known source receipt can publish ack data;
                     guest exit/final alone cannot do so. Focused actual controls.
+                  Activation: R0996 after cleanc931bbd2; recover actual native
+                    serial loop, protected config/source preparation and original
+                    worker/loan/first-error/fact/consumed/finish interfaces before
+                    selecting concrete loop slice. Protected out-of-band config
+                    only, never SDK selectors. Actual borrowed sources stay on
+                    owning stack through final reception/cleanup. Native body
+                    hint is not TLS cleanup/join proof. Establish exact known
+                    source proof before ack; event data cannot settle root.
+                  Children: .3.1 original serial source pump; .3.2 fixed
+                    guest/thread entry and pending-owner/error composition.
+
+                  - ID: `PEER-COLLAB.4.3.2.2.2.5.4.3.1`
+                    Status: `done`
+                    Goal: implement the original serial source pump, retaining
+                      all actual source controllers and first errors outside
+                      each awaited step, using existing per-call workflow.
+                    Acceptance: constructor from actual serial worker only;
+                      original serial event and each reserve/prepare/launch/
+                      Ready/grant/completion/finish/fact/consumed stage, no SDK
+                      maxima/commands/paths/IDs. Original known-source validator
+                      supplies ack observation before consumed publication;
+                      no phase/fact copy substitutes for that private proof.
+                      Retain actual source loans through final reception and
+                      explicit cleanup; unknown native/metadata owners remain
+                      retained, never discarded by a returned reason string.
+                      Focused actual pump positive and original route control;
+                      selected fault matrix remains5, SDK bridge4.
+                    Activation: R0996 after cleanc931bbd2; recovery reads actual
+                      serial.rs/native_config, GuestSerialEvent/receive and
+                      GuestSourceCall custody/fact/finish/consumed APIs.
+                      Concrete design: prepare inert once-only pump from actual
+                      HostGuestWorker before awaits; step(&mut self) retains Vec
+                      of original GuestSourceCall plus first actual error/index.
+                      Put implementation beside attempt/consumed so the private
+                      KnownSource validator can be reused with ancestor-scoped
+                      visibility, not a new public permit/check constructor.
+                      Expose only complete fixed pump component, no callbacks or
+                      arbitrary source selectors. Existing public source facts
+                      are observations; use actual controller's validator for
+                      ack data. Existing worker.finish consumes worker, so loans
+                      must end only after safe original source cleanup/facts;
+                      pending owners stay in owning execution scope under3.2.
+                      Metadata retry may use same stopped frozen owner only,
+                      preserves first error and permits no renewed work. Read
+                      remaining cleanup interfaces before code; do not invent
+                      Native cleanup from body_finished or copied scope data.
+
+                  - ID: `PEER-COLLAB.4.3.2.2.2.5.4.3.2`
+                    Status: `pending`
+                    Goal: compose actual fixed guest preparation/launch and
+                      source pump on the original owning execution thread.
+                    Acceptance: original attachment/first cut and protected
+                      out-of-band config only; Ready/execution gates preserved.
+                      Actual sources/pending errors/borrowed Root stay on owning
+                      stack until safe cleanup/metadata; no self-reference,
+                      detached task or lost-wait retry. First errors retained;
+                      unresolved native cleanup cannot return copied custody or
+                      claim actual join. Actual joined original turn remains
+                      separate from SDK events and trusted host goal/finisher.
+                      Focused actual fixture lifecycle, with honest pending
+                      failure/other-host/full/operator limits before SDK4.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.5.4.4`
                   Status: `pending`
@@ -27488,7 +27549,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.5.4.3` | `pending` | Implement original serial guest/source loop on owned thread; root-start/thread component2 complete. R0995 native body-finished hint is not a join receipt. SDK bridge4, selected actual native5 and focused conformance5.5 follow |
+| 1 | `PEER-COLLAB.4.3.2.2.2.5.4.3.2` | `pending` | Compose actual fixed guest/thread entry and source pump with retained pending owners; R0996 pump positive/refusal and original-route control pass. No body-hint cleanup/copied authority. SDK4/native5/conformance5.5 remain |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -35222,3 +35283,67 @@ silently promoted.
   scope. Close satisfied thread-scope parent2; MEMORY/index/frontier point3.
   Derive/build book, normal hooks/commit, brief0/clean before next. No SDK1/
   wire/default/operator/submodule/other-repository change or push. Cleanup due2026-10-29T16:53:22Z.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.5.4.3.1
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-0996 | Drive original serial sources through retained pump and known-source pause
+- Behavior: Add once-only inert GuestSerialSourceRun from an untouched actual
+  serial worker. step retains every actual source controller outside awaits and
+  drives existing reserve/prepare/launch/Ready/grant/completion/finish/fact.
+  SourceReady requires the original private KnownSource validator; publication
+  remains a separate guarded step before next event. Keep first actual receive/
+  proof error or source-stage index alongside original controller causes. Explicit
+  cleanup stops work and consumes actual native/frozen-fact transitions without
+  resetting failed metadata/lost waits; parts transfer actual controllers/error.
+- Limits: Original source pump component, not SDK Adapter or fixed guest/thread
+  composition3.2. Selected local supported-profile synthetic Node/VM/source/TLS
+  positive and later refusal only; no pending/lost-wait/metadata/cancellation
+  matrix, other-host/central/restart/live/operator or full qualification. Drop
+  requests stop and proves no cleanup; pending native/metadata originals must
+  remain in the owning execution or actual transferred parts. No outer result,
+  provider ID, SDK usage or root settlement follows from source phase/count/final.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — Own R0996 after cleanc931bbd2; recover actual native
+  serial loop/config and original source/reservation/finish/fact/consumed custody.
+  Split pump3.1 from fixed entry/pending-owner composition3.2 before code. Existing
+  adapter-side work had no source pump; a phase/fact copy cannot replace private
+  KnownSource proof and original SourceReady-before-publication pause.
+- [x] **ROOT CAUSE** — GuestSourceCall borrows actual HostGuestWorker; per-call
+  state/errors/native owners must remain outside canceled step futures. Private
+  validator requires actual stopped success/completion/Completed fact/priorNone
+  and fresh original source checks. Reuse it with ancestor-only visibility,
+  keeping caller scope/usage/maxima/FD/command selectors absent.
+- [x] **FIX** — Add attempt/serial_run.rs and typed public pump/phase/error/parts
+  through existing Node exports. One actual worker claim, no serde/Clone owner or
+  caller callback. Keep Vec of original controllers and first error; a canceled
+  RunningSource cannot restart. SourceReady validates actual receipt before
+  consumed publication, which revalidates and advances once. Cleanup/parts retain
+  native/frozen metadata errors; Source index refers to original owned controller.
+- [x] **ADDRESSED** — cargo check -p reasonbraid-node --lib rc0/check-1,46.00s.
+  cargo test -p reasonbraid-node --test worker_delivery
+  guest_native::serial::bound_native_serial_original_source_pump -- --exact
+  --ignored --nocapture rc0/native-2:1 passed/0 failed/0 ignored, compile31.97s/
+  tests10.48s, two actual cases. Explicit qualified default artifacts: two real
+  original Node/VM/source/TLS fixture calls; actual stopped/fact SourceReady
+  precedes each publication, duplicate pump claim refuses, controllers retained
+  through final or actual first UnexpectedEof. Positive final/direct exit0 and
+  later typed refusal/no final/direct exit1; first EOF survives cleanup/parts.
+  Exact TLS1.3/auth/path/host/content-type/body hashes, two Dispatch+Completed
+  call ledgers, original holds, direct waits/TLS threads consumed; full outer
+  charge/no outgoing event/terminal. No real provider or guest-goal promotion.
+- [x] **NO REGRESSION** — Original
+  guest_native::serial::bound_native_serial_two_calls_and_later_typed_refusal
+  with same cargo/flags rc0/native-1:1 passed,compile0.41s/tests9.80s, cap2
+  completion and cap4 typed-refusal controls. Its wrapper/setup/manual path and
+  production inputs stay unchanged after the final test-only pump-refusal arm;
+  no prior receipt relabeled fresh. Initial pump positive rc0/native-1,5.19s,
+  then directly affected refusal added. Final cargo fmt --all then -- --check
+  rc0/native-2; all compiler outputs warning-free. Full logs/native receipts at
+  target/guest_serial_source_pump_2026-10-29/{check-1,native-1,native-2}/.
+- [x] **LOCKSTEP** — Book documents actual pump/SourceReady/publication/cleanup/
+  parts and selected native limits; canonical integration status and LIVE_STATUS
+  current qualification row reflect this component, not a runnable SDK/default.
+  MEMORY/index/frontier point3.2. Derive/build book, normal hooks/commit, brief0/
+  clean before next. SDK1/node7/report8/defaults unchanged; no full/push/submodule/
+  other-repository writes. Cleanup due2026-10-29T16:53:22Z.

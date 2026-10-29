@@ -15,7 +15,7 @@ impl Drop for PublicationAttempt<'_> {
 }
 
 impl<'a, 'turn> KnownSource<'a, 'turn> {
-    fn from_controller(controller: &'a GuestSourceCall<'turn>) -> io::Result<Self> {
+    pub(super) fn from_controller(controller: &'a GuestSourceCall<'turn>) -> io::Result<Self> {
         let GuestSourceCallCustody::FactRecorded { owner, prior: None } = &controller.custody
         else {
             return Err(refused());

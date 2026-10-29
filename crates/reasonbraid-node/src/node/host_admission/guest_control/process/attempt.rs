@@ -8,7 +8,11 @@ mod completion;
 mod consumed;
 mod fact;
 mod grant;
+mod serial_run;
 use crate::{HostBudgetError, HostCallFact};
+pub use serial_run::{
+    GuestSerialSourceError, GuestSerialSourceParts, GuestSerialSourcePhase, GuestSerialSourceRun,
+};
 
 /// Read-only stage data, not a pending call, provider grant or cleanup proof.
 /// Reserving after an abandoned future is uncertain and cannot be retried.

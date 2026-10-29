@@ -111,6 +111,10 @@ impl<'worker> GuestSerialSourceRun<'worker> {
     pub fn sources(&self) -> &[GuestSourceCall<'worker>] {
         &self.sources
     }
+    // Original owning fixture entry only; no public state/owner replacement.
+    pub(crate) fn sources_mut(&mut self) -> &mut [GuestSourceCall<'worker>] {
+        &mut self.sources
+    }
     pub fn first_error(&self) -> Option<&GuestSerialSourceError> {
         self.first.as_ref()
     }

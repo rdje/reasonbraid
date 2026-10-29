@@ -61,6 +61,9 @@ pub use worker::{reconcile_backoff, Worker, WorkerError};
 pub use guest_adapter::{
     GuestFixturePreparationControl, GuestFixturePreparationCustody, GuestFixturePreparationError,
     GuestFixturePreparationExecution, GuestFixturePreparationReady, GuestFixturePreparationResult,
+    GuestFixtureSerialControl, GuestFixtureSerialCustody, GuestFixtureSerialError,
+    GuestFixtureSerialExecution, GuestFixtureSerialObservation, GuestFixtureSerialResult,
+    GuestFixtureSerialSpawnError,
 };
 
 #[cfg(unix)]

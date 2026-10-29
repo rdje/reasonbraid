@@ -12,8 +12,10 @@ Status: R0991 implements strict fixture request/capability/unknown-usage data
 under5.2. R0992 implements original supervisor attachment/retained start5.3;
 R0995 composes the normal-build fixed root-start thread under5.4.2.2; R0996
 implements and qualifies the selected original serial source pump3.1. R0997
-adds fixed preparation/Ready/joined stop3.2.1, without an execution grant. Launcher4 is implemented in its recorded selected local scope. The runnable
-compiled SDK fixture driver and focused conformance remain5.4–5.5. No operator/default route is selected by this decision.
+adds fixed preparation/Ready/joined stop3.2.1, without an execution grant.
+R1000 composes the full fixed owning root/guest/source execution under3.2.2.2.2.
+Launcher4 is implemented in its recorded selected local scope. The SDK bridge4,
+selected broader native5 and focused conformance5.5 remain. No operator/default route is selected by this decision.
 
 ## Actual contracts
 
@@ -213,3 +215,29 @@ time and one unknown edge, with full charge/no terminal; no-intent refusal keeps
 the same stopped owner. See `2026-10-29_original-stopped-guest-uncertainty-transfer.md`.
 This closes frozen evidence continuity for full consuming entry2, not SDK/goal
 or cleanup authority from data. Remaining SDK/native/conformance gates are unchanged.
+
+
+R1000's fixed `GuestFixtureSerialExecution` consumes the original attachment and
+out-of-band preparation configuration. A private queue of four data events
+reports Ready, actual validated SourceReady before consumed publication, final
+observation or CleanupPending. It carries no spending/cleanup/goal authority.
+One original thread/runtime retains all borrowing source controllers through
+final and safe cleanup. Stop/receiver loss/deadline end further work; actual
+native/frozen metadata pending owners remain on the stack. Explicit bounded
+metadata-retry signals transfer the first original error before awaited retry;
+no producer/reservation/grant/publication/native-lost-wait restarts. Unconfirmed
+native waits keep join/Drop pending. Actual joined result transfers original
+attachment/preparation/process/stopped/uncertain custody and original causes,
+never a copied root or SDK-selected settlement. Independent trusted host fixture
+goal proof remains required. SDK4 bridges these data events in the next leaf;
+selected fault qualification and strict conformance retain5/5.5.
+
+The first pending-recovery native run exposed a real runtime-starvation defect:
+synchronous retry receive paused the owning Tokio runtime. Project-local SQLx
+PoolConnection Drop schedules return_to_pool there, so an observer acquired no
+connection and failed PoolTimedOut. The fixed loop drives that runtime every10ms
+while awaiting explicit retry. The same actual native arm now reads the journal
+while pending, repairs metadata and consumes original join; normal and directly
+affected original-route controls also pass. The owning leaf retains the initial
+failed receipt and final passing logs. This is selected local synthetic evidence;
+queue-pressure and other driver faults keep their later qualification owner.

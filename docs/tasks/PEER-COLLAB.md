@@ -26498,7 +26498,7 @@ silently promoted.
                       retaining actual join and no detached cleanup.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.5.4.3`
-                  Status: `active`
+                  Status: `done`
                   Goal: run actual fixed serial worker and each original source
                     on the owning thread using existing admission/custody APIs.
                   Acceptance: existing protected out-of-band config only;
@@ -26558,7 +26558,7 @@ silently promoted.
                       Native cleanup from body_finished or copied scope data.
 
                   - ID: `PEER-COLLAB.4.3.2.2.2.5.4.3.2`
-                    Status: `active`
+                    Status: `done`
                     Goal: compose actual fixed guest preparation/launch and
                       source pump on the original owning execution thread.
                     Acceptance: original attachment/first cut and protected
@@ -26612,7 +26612,7 @@ silently promoted.
                         relative-path validation; no SDK config/command selector.
 
                     - ID: `PEER-COLLAB.4.3.2.2.2.5.4.3.2.2`
-                      Status: `active`
+                      Status: `done`
                       Goal: consume original prepared attachment through fixed
                         guest preparation and actual VM/source pump on one owned
                         execution stack with bounded data observations.
@@ -26653,7 +26653,7 @@ silently promoted.
                           permit; native lost-wait states remain unchanged.
 
                       - ID: `PEER-COLLAB.4.3.2.2.2.5.4.3.2.2.2`
-                        Status: `active`
+                        Status: `done`
                         Goal: compose original attachment/root/runtime/prepared
                           guest and actual VM/source pump with bounded data-only
                           observations and actual pending-owner retention.
@@ -26691,7 +26691,7 @@ silently promoted.
                             stopped transfer, not a data/snapshot constructor.
 
                         - ID: `PEER-COLLAB.4.3.2.2.2.5.4.3.2.2.2.2`
-                          Status: `pending`
+                          Status: `done`
                           Goal: implement full original consuming entry, bounded
                             source observations and pending-owner retention.
                           Acceptance: actual original root/guest/source stack,
@@ -26701,6 +26701,32 @@ silently promoted.
                             owner, detached task or lost-wait retry. Actual joined
                             return precedes trusted host-goal settlement; SDK4/
                             selected native5/strict conformance5.5 follow.
+                          Activation: R1000 after clean3d5b6f6b. One fixed entry
+                            consumes actual attachment/config on capsule thread,
+                            same absolute cut/runtime through original begin,
+                            guest Ready/execution gate and serial source pump.
+                            Bounded data observations precede consumption; actual
+                            errors and source owners remain on owning stack until
+                            safe cleanup. Explicit metadata-only retry signal;
+                            native lost waits never retry. Joined typed custody
+                            carries original root/uncertainty, no SDK settlement.
+                          In-flight defect: native-1 normal arm passed; pending
+                            recovery arm journal read failed Sql(PoolTimedOut)
+                            at serial_thread.rs119 while owning runtime stopped
+                            being polled inside synchronous retry receive. Test
+                            assertion unwind then blocked in mandatory owner join.
+                            Own repair now: drive runtime during idle recovery,
+                            signal/recover before assertions, isolate failed owned
+                            test process; retain actual receipts and verify retry.
+                            Diagnostic: project-local SQLx pool/connection.rs
+                            Drop explicitly spawns return_to_pool on current
+                            runtime. Paused owning runtime strands that task.
+                            native-1 isolated exact observed testPID9589 and its
+                            TLS child10006/defunctchild10008 ended via SIGTERM;
+                            cargo receipt101 retains actual failure, not a pass.
+                            No production PID/native-wait retry or unrelated
+                            process action. native-2 drives runtime every10ms;
+                            pending diagnostics asserted only after repair/join.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.5.4.4`
                   Status: `pending`
@@ -27679,7 +27705,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.5.4.3.2.2.2.2` | `pending` | Full consuming entry/observations with retained pending source and original uncertainty. R0999 native failed unknown write/guest cleanup/transfer/retry preserves actual first reason/time/one unknown edge. SDK4/native5/conformance5.5 follow |
+| 1 | `PEER-COLLAB.4.3.2.2.2.5.4.4` | `pending` | SDK1 data bridge/original supervisor result. R1000 full original owning root/VM/source driver and explicit metadata recovery pass selected native controls; actual source ack before consumed, original joined custody separate from host goal. SDK4/native5/conformance5.5 follow |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -35654,3 +35680,69 @@ silently promoted.
   index/frontier align, full consuming entry2 next. Derive/build book, normal
   hooks/commit, brief0/clean before next. SDK1/node7/report8/defaults unchanged;
   no full/push/submodule/other-repository writes. Cleanup due2026-10-29T16:53:22Z.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.5.4.3.2.2.2.2
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-1000 | Compose full original owning guest/source execution with retained metadata recovery
+- Behavior: GuestFixtureSerialExecution consumes actual original attachment and
+  out-of-band config on one fixed thread/runtime. Original absolute cut/start,
+  protected preparation/Ready/execution gate and serial source pump remain.
+  Queue4 data observations include validated SourceReady before consumed and
+  final data; original joined result transfers actual attachment/preparation/
+  process/stopped/uncertain custody plus original causes. Source loans end only
+  after actual native/frozen facts are safe. Explicit bounded metadata retry
+  retains first error synchronously before await and same original owner/time;
+  original uncertainty freezes while loans remain, then transfers after finish.
+  Idle recovery keeps async runtime driven so SQL pool return tasks can finish.
+- Limits: Fixture-only compiled component, not SDK Adapter/AttemptStream4 or node
+  opt-in. Original source-native lost waits remain on owning stack and cannot
+  retry; join/Drop stays pending. Body_finished is hint only. Current selected
+  local Node/VM/source/TLS positive and metadata fault/recovery pass; broader
+  stop/receiver/deadline/pressure/native fault scope remains5 and strict focused
+  conformance5.5. No real provider, kernel wait fault, full/central/restart/other
+  host qualification or SDK/guest-selected root outcome. Independent host goal
+  proof remains required; full outer charge/no terminal/event retained.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — R1000 after clean3d5b6f6b. Read original retained
+  attachment/capsule, preparation helper, serial pump/controller custody, frozen
+  metadata and uncertainty transfers. Existing components lacked full owning
+  entry. cargo check -p reasonbraid-node --lib rc0/check-1,29.21s after composition.
+  Actual native-1 normal arm passes; recovery observer fails Sql(PoolTimedOut)
+  at serial_thread.rs119. Owner join correctly remains pending on test unwind;
+  isolated observed failed fixture process/descendants ended, cargo rc101.
+- [x] **ROOT CAUSE** — Owning synchronous retry recv_timeout paused its Tokio
+  runtime. rg/sed against project-local SQLx pool/connection.rs199–208 shows
+  PoolConnection Drop explicitly calls rt::spawn(return_to_pool); paused runtime
+  strands that return and another observer's acquire. Actual native failure and
+  retained first cause logged under native-1; native-2 after drive fix rc0,
+  1 passed/0 failed,compile1m27s/tests13.11s, including journal read while pending.
+- [x] **FIX** — Fixed compiled entry, once control and bounded data queue,
+  original root/cut/runtime/helper/pump; no callback/selectable script. Retain
+  all source loans/first errors through final/cleanup; frozen recovery signal
+  only, no reservation/producer/grant/publication/lost-wait restart. Drive runtime
+  every10ms while idle, retain pending notification through queue pressure,
+  preserve actual first causes in typed returned custody. Recovery test captures
+  diagnostics then repairs/signals before asserting after actual join.
+- [x] **ADDRESSED** — cargo test -p reasonbraid-node --test worker_delivery
+  guest_native::serial_thread::bound_native_original_serial_thread_and_metadata_recovery
+  -- --exact --ignored --nocapture rc0/native-3:1 passed/0 failed/0 ignored,
+  compile1m17s/tests9.15s. Actual positive Ready→SourceReady1→final1/exit0;
+  metadata-trigger arm retains owning stack/join and full root, journal reads
+  work while pending, original unknown records once. Remove trigger/signal
+  same frozen fact retry, original storage error survives, actual join returns
+  original uncertainty. Both one original attempt/start, one source Dispatch+
+  Completed/one authenticated TLS POST, actual TLS threads consumed, no root
+  terminal/event/refund. Qualified serial-completion artifacts explicitly selected.
+- [x] **NO REGRESSION** — Original
+  guest_native::fact_retry::bound_native_original_fact_retry_keeps_frozen_source
+  with same cargo/flags rc0/native-3:1 passed/0 failed,compile0.46s/tests4.56s;
+  original helper wrapper still begins same prepared root once and original
+  storage trigger/canceled retry/first timestamp remain. Final cargo fmt --all
+  then -- --check rc0; warning-free Rust logs. Full receipts/logs under
+  target/guest_fixture_serial_execution_2026-10-29/. No broad verification run.
+- [x] **LOCKSTEP** — Book examples/ownership/metadata waits and canonical SDK
+  integration/INDEX align with actual driver; LIVE_STATUS selected evidence,
+  MEMORY/index/frontier advance SDK4. Derive/build book and normal hook commit,
+  brief0/clean before next. SDK1/node7/report8/defaults unchanged; no full/push/
+  submodule/other-repository writes. Cleanup due2026-10-29T16:53:22Z.

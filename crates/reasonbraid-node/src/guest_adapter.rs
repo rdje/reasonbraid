@@ -14,6 +14,14 @@ use serde_json::Value;
 mod execution;
 #[cfg(unix)]
 mod preparation;
+#[cfg(unix)]
+mod serial;
+#[cfg(unix)]
+pub use serial::{
+    GuestFixtureSerialControl, GuestFixtureSerialCustody, GuestFixtureSerialError,
+    GuestFixtureSerialExecution, GuestFixtureSerialObservation, GuestFixtureSerialResult,
+    GuestFixtureSerialSpawnError,
+};
 mod start;
 #[cfg(unix)]
 pub use preparation::{

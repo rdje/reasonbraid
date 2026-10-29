@@ -39,6 +39,8 @@ mod serial_frame;
 mod serial_pending;
 #[path = "guest_native/serial_policy.rs"]
 mod serial_policy;
+#[path = "guest_native/serial_thread.rs"]
+mod serial_thread;
 #[path = "guest_native/serial_transport.rs"]
 mod serial_transport;
 #[path = "guest_native/serial_unknown.rs"]

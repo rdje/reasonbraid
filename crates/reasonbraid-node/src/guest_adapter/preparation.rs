@@ -201,7 +201,7 @@ fn active_refusal(turn: ActiveHostTurn, error: io::Error) -> GuestFixturePrepara
 
 // Reuse only within the owning thread, before any source loans. A consuming
 // VM/source entry can keep the same runtime/stack and actual returned worker.
-fn prepare_guest_owned(
+pub(super) fn prepare_guest_owned(
     turn: ActiveHostTurn,
     config: HostGuestPreparationConfig,
     runtime: &tokio::runtime::Runtime,

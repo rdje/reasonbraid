@@ -253,8 +253,8 @@ The existing host-provider route has its own original reservation and turn
 owner. The ordinary SDK supervisor refuses operations with a host scope; it
 cannot be used to reserve or dispatch that root again. The compiled guest SDK
 integration has a strict request-data parser and retained original host-start
-attachment. Its actual fixture driver and conformance remain
-`PEER-COLLAB.4.3.2.2.2.5.4`–`.5.5`.
+attachment. The fixed owning root/guest/source driver is implemented; its SDK
+bridge and conformance remain `PEER-COLLAB.4.3.2.2.2.5.4.4`–`.5.5`.
 It does not yet accept ordinary goal prompts or expose a node option. The planned adapter preserves SDK1 and
 keeps original source/guest cleanup and host settlement custody outside the
 cancelable event stream. Readiness and VM exit cannot acknowledge provider
@@ -341,11 +341,72 @@ Focused actual reconciled Node/SQLite tests preserve original binding/parent,
 one start, fresh revocation, queued stop and result ownership after an
 interrupted observation; five affected capsule controls also pass. These prove
 no VM/provider/central behavior or actual OS spawn failure. The full SDK fixture
-driver remains planned as one owning blocking thread retaining all original
-source loans through final cleanup. A serial source pump is implemented below;
-fixed guest/thread composition, SDK bridge and selected broader native
-qualification remain `PEER-COLLAB.4.3.2.2.2.5.4.3.2`–`.5.4.5`. SDK fixture completion
+driver now has one owning blocking thread retaining all original source loans
+through final cleanup, described below. SDK bridge and selected broader native
+qualification remain `PEER-COLLAB.4.3.2.2.2.5.4.4`–`.5.4.5`. SDK fixture completion
 will remain separate from trusted host fixture-goal proof and root settlement.
+
+`GuestFixtureSerialExecution::spawn(attachment, config)` composes the original
+attachment, root start, protected serial preparation, Ready/execution gate and
+source pump on one owning thread/runtime. Configuration is the out-of-band
+`HostGuestPreparationConfig`; the strict SDK payload supplies no paths or
+credentials. The one start signal opens no alternative route and never reserves
+a second root. Unsupported hosts return the original attachment/config before a
+thread or child. The absolute request/root cut includes time already queued.
+
+```rust
+let mut execution = GuestFixtureSerialExecution::spawn(attachment, config)?;
+let control = execution.control().expect("original execution retained");
+let mut observations = execution.take_observations().expect("one receiver");
+control.start()?;
+while let Some(event) = observations.recv().await {
+    // Ready is preparation data. SourceReady is queued only after actual
+    // original known-source validation, before source-consumed publication.
+    // ExecutionObserved is final guest data, never trusted goal proof.
+}
+// Keep execution outside any cancelable observation wait. Actual join belongs
+// off the reactor; consume its typed original custody before host resolution.
+```
+
+The private observation queue holds at most four events. A slow receiver cannot
+renew work time: publication waits for space only until stop/original cut.
+Receiver loss requests the same conservative cleanup; it cannot detach the
+execution. `request_stop()` expresses intent, without confirmed cancellation.
+`body_finished()` remains a hint and `joined_result()` reads only a previously
+consumed native join. Drop requests stop and performs the actual blocking join.
+
+`CleanupPending` reports that actual source loans remain on the owning stack.
+After the host repairs storage, `control.retry_metadata()` can queue one explicit
+same-owner frozen fact retry. The first storage error is transferred synchronously
+before the retry await and retained through cleanup. This retries no reservation,
+producer, grant, consumed publication or lost native wait. A canceled write keeps
+its frozen owner/time available. Further failures retain the first cause; no
+unbounded retry-error history is accumulated. The owning runtime continues running while awaiting retry signals, so storage
+connection-return tasks can finish. Unconfirmed native cleanup has no retry
+transition and keeps execution/join pending, including Drop. Keep the
+execution and its control owned while recovery remains unresolved.
+
+`GuestFixtureSerialResult` returns actual attachment, preparation/process error,
+stopped guest or original uncertain turn, plus original IO/storage/source causes
+and known-source count data. Source controllers end their loans only after their
+actual cleanup/frozen facts permit it. Failure freezes and attempts the original
+guest uncertainty write while loans remain; stopped transfer preserves that same
+intent/root after direct guest cleanup. An uncertainty write failure stays
+available for original owned recovery. Early preparation/process failures return
+their actual owner instead of inferring a refund. Even clean final/exit/join and
+known source data require independent host fixture-goal proof before any original
+finisher. The SDK adapter and node operator selection are still pending.
+
+Focused actual local Node/VM/source/TLS controls pass for normal completion and
+an injected fact-write failure. While recovery is pending, journal reads remain
+available and actual stack/join custody stays held. Removing the storage trigger
+and explicitly retrying records the same frozen source fact without another
+provider request; the first error and original uncertain root survive actual
+join. Both cases retain the full outer hold and produce no terminal/event. The
+original metadata-retry route also passes. Broader driver stop/receiver/deadline/
+queue-pressure/native-fault qualification remains under
+`PEER-COLLAB.4.3.2.2.2.5.4.5`; strict conformance remains
+`PEER-COLLAB.4.3.2.2.2.5.5`.
 
 `worker.prepare_serial_source_run()` claims one inert pump from the untouched
 original serial worker. It accepts no request, maximum, scope, command or provider

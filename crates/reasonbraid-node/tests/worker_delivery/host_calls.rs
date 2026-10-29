@@ -58,6 +58,23 @@ pub(super) async fn active_with_budgets(
     reservation: BudgetDimensions,
     limits: HostBudgetLimits,
 ) -> (Fixture, Node, Arc<LocalBudget>, ActiveHostTurn) {
+    let (fixture, node, local, prepared) =
+        prepared_with_budgets(stub, tag, reservation, limits).await;
+    let active = prepared.begin().await.unwrap();
+    (fixture, node, local, active)
+}
+
+pub(super) async fn prepared_with_budgets(
+    stub: &StubControlPlane,
+    tag: &str,
+    reservation: BudgetDimensions,
+    limits: HostBudgetLimits,
+) -> (
+    Fixture,
+    Node,
+    Arc<LocalBudget>,
+    reasonbraid_node::PreparedHostTurn,
+) {
     let (fixture, node) = node_at(stub, tag).await;
     node.reconcile().await.unwrap();
     let command = seed_with_reservation(
@@ -87,8 +104,7 @@ pub(super) async fn active_with_budgets(
         )
         .await
         .unwrap();
-    let active = prepared.begin().await.unwrap();
-    (fixture, node, local, active)
+    (fixture, node, local, prepared)
 }
 
 #[tokio::test]

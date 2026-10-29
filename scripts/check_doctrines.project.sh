@@ -177,13 +177,10 @@ else
     echo "  secret-scanned. Install it (CI pins 8.30.1) or accept the CI backstop." >&2
 fi
 
-# Blocker B3's deferral trigger, made evaluable (`SIGNOFF-REPAIR.13.1.2`). §16.6's
-# prompt-injection action-boundary suite is DEFERRED on a measured ground: model
-# output cannot reach an action. ⛔ The problem was never the deferral — it was that
-# the revisit trigger was PROSE. `SIGNOFF-REPAIR.11.4.7.2` measured what that costs:
-# Phase 1 deferred a fuzz baseline until "the first untrusted parser"; that parser
-# shipped, the phase closed, and `git ls-files | grep -ic fuzz` still returns 0. The
-# trigger fired and nothing noticed, because nothing was built to notice.
+# Pin reviewed CLI/payload and fixed guest declaration/scope premises. B3 is
+# due before real-node opt-in; a green static audit is not runtime confinement.
+# PEER-COLLAB.4.3.2.3 owns actual malicious-action qualification. Its census
+# includes node-side declarations and rejects additional same-file adapters.
 if ! scripts/check_action_boundary.sh >/dev/null 2>&1; then
     scripts/check_action_boundary.sh >&2
     exit 1

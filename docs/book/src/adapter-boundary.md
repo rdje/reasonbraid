@@ -907,6 +907,36 @@ pins earlier premises and does not attest their sufficiency. Full runtime and
 prompt-injection qualification remain due before real-node execution. No host
 repository is granted by default, and no repository-write authority is added.
 
+R1004 repairs a gap in that static gate. It previously searched only the adapter
+crate and counted matching files, so it reported four implementations after the
+node-side `GuestFixtureAdapter` existed. It now checks exact declaration
+identities across project-owned tracked source, including the node implementation
+and its capability source. An additional declaration in an existing file or
+another crate triggers review. Generic, qualified and spaced trait paths have
+controls; unsupported alias/derive forms refuse for review. Test paths and
+submodule implementation are excluded; source symlinks refuse.
+
+The fixed guest request parser, capability source and invocation body are pinned
+by exact fingerprints, alongside the profile label and capability delegate.
+Changes to those reviewed premises or a guest reference reaching another
+production source trigger B3 review before opt-in. Fingerprints include source
+bytes and literal values; even a formatting change requires review, not an
+automatic claim that runtime qualification survived. These checks are textual
+and do not cover arbitrary Rust macros or prove dataflow isolation.
+
+```bash
+python3 -B scripts/project_env.py bash scripts/check_action_boundary.sh --self-test
+python3 -B scripts/project_env.py bash scripts/check_action_boundary.sh
+```
+
+A green result reports the five current source declarations and six false
+capability declarations. It explicitly says the malicious-action suite is **due**,
+with filesystem/process, network/redirect/config/MCP and runtime-premise closure
+owned by `PEER-COLLAB.4.3.2.3.2`, `PEER-COLLAB.4.3.2.3.3` and
+`PEER-COLLAB.4.3.2.3.4`. It grants no host authority and clears no runtime or
+provider qualification. The fixed profile remains absent from ordinary node
+selection; its SDK conformance is separate from this unfinished action suite.
+
 ### Actual CLI startup inside the outer boundary
 
 An offline experiment now wraps the installed Codex CLI itself with the public

@@ -1,78 +1,19 @@
 #!/usr/bin/env bash
-# scripts/check_action_boundary.sh — ACTION-BOUNDARY doctrine.
-#
-# Blocker B3 is the §16.6 prompt-injection action-boundary suite. It has been
-# DEFERRED for the life of the project on a measured, correct ground: model
-# output cannot reach an action, so there is nothing for such a suite to attach
-# to. `SIGNOFF-REPAIR.13.1` measured that rather than inheriting it.
-#
-# ⛔ THE PROBLEM THIS GATE SOLVES IS NOT THE DEFERRAL. IT IS THAT THE DEFERRAL'S
-# REVISIT TRIGGER IS PROSE.
-#
-# `SIGNOFF-REPAIR.11.4.7.2` measured what that costs. The Phase-1 gate record
-# deferred a fuzz baseline with the trigger "the first untrusted parser — Phase
-# 4's resource packs". Phase 4 shipped, its gate record closed, `fetcher.rs` and
-# `git.rs` now parse untrusted input — and `git ls-files | grep -ic fuzz`
-# returns 0. The word `fuzz` appears in exactly ONE decision record: the one
-# that deferred it. The trigger fired and nothing noticed, because nothing was
-# built to notice.
-#
-# ⭐ A deferral with a trigger nobody checks is an omission with extra steps.
-# This gate makes B3's trigger evaluable by a script, so the day the action
-# boundary moves, the commit that moves it fails and says B3 is now DUE.
-#
-# WHAT HOLDS THE BOUNDARY TODAY, measured at `SIGNOFF-REPAIR.13.1` and re-read
-# here rather than carried:
-#
-#   1. `claude.rs::EXEC_ARGS` passes `--restricted` (removes the code-running
-#      tools and WebFetch) and `--tools ''` (empties the tool set).
-#   2. `codex.rs::EXEC_ARGS` passes `--sandbox read-only`.
-#   2a. BOTH `EXEC_ARGS` arrays END with `--` (`SIGNOFF-REPAIR.10.1.1`). The
-#      prompt follows them as an argument and is untrusted participant
-#      content; without the separator, a prompt beginning with `-` is read by
-#      the CLI's option parser AFTER the flags in 1 and 2, and could
-#      countermand them. Codex lacked it until that leaf.
-#   3. `threads::work_payload` dispatches only `kind`, `agent_role`, `subject`,
-#      `objective`, `reservation`, `reservation_reason`,
-#      `allow_possible_duplicate` and an optional `target_event_id` — no
-#      acquired bytes, no evidence, no derivations. Acquisition terminates in
-#      STORED EVIDENCE rather than in a dispatched run. Since `PHASE-8.6.5.2`
-#      the function builds `reasonbraid_core::WorkItem`
-#      (`crates/reasonbraid-core/src/work.rs`), so the keys are that struct's
-#      fields, under any serde rename, read together with any key the function
-#      still writes by hand.
-#   4. Every `Adapter` implementer DECLARES `tool_support: false`. ⭐ This is the
-#      real control, and `SIGNOFF-REPAIR.13.1.1` is why it is pinned here rather
-#      than left to the admission ladder: `verify_ladder` — the five-rung
-#      fail-closed check that WOULD refuse a tool-declaring adapter — has no
-#      production caller (six of its eight call sites are in its own test
-#      module), and `AllowedCapabilities::dev()`, the crate's only ceiling,
-#      permits `tool_support: true` anyway. So nothing enforces the declaration
-#      at runtime, and this gate enforces it at commit time instead.
-#   5. Exactly four types implement `Adapter`, and only two of them are real
-#      provider CLIs. A fifth is how this gate gets bypassed, so the census is
-#      pinned too.
-#
-# Any of those four moving means model output may now reach an action, and the
-# suite B3 names stops being unattachable.
-#
-# ⚠️ HONEST LIMITS, stated rather than hidden:
-#   - This gate does NOT prove the boundary holds. It proves the four facts the
-#     boundary argument RESTS ON are unchanged. If the argument was wrong, this
-#     gate is wrong with it — which is why it names `.13.1` as its source.
-#   - It is textual. A flag passed through a variable rather than the pinned
-#     const array would not be seen. Pinning the CONST is what makes it cheap
-#     and readable; widening it to dataflow would make it a different tool.
-#   - It says nothing about the acquisition packs (`fetcher.rs`, `git.rs`,
-#     `browse.rs`, `extraction.rs`). Those are the UNTRUSTED-INPUT side, owned
-#     by `.7.2` and by the fuzz deferral, not the model-action side.
-#
+# ACTION-BOUNDARY pins reviewed source premises, not runtime confinement.
+# B3 is DUE before real-node opt-in (PEER-COLLAB.4.3.2.3). Read-only CLI
+# declarations do not disable internal commands or prevent private host reads.
+# Count declarations across project-owned tracked src, including the fixed node
+# fixture adapter. Its strict request/capability scope and absence from ordinary
+# node dispatch are pinned until actual malicious-action qualification closes.
+# No submodule implementation is read. The census is textual, not a full Rust
+# type/dataflow analysis; unsupported alias/derive forms fail for review.
+# Legacy CLI/payload premises: SIGNOFF-REPAIR.13.1 and .10.1.1.
 # Self-test: scripts/check_action_boundary.sh --self-test
 set -uo pipefail
 ROOT="$(git rev-parse --show-toplevel)"; cd "$ROOT"
 
 python3 -B - "${1:-}" <<'PY'
-import subprocess, sys, pathlib, re
+import subprocess, sys, pathlib, re, hashlib
 
 SELF_TEST = (sys.argv[1] if len(sys.argv) > 1 else "") == "--self-test"
 
@@ -80,7 +21,19 @@ CLAUDE = "crates/reasonbraid-adapter/src/claude.rs"
 CODEX = "crates/reasonbraid-adapter/src/codex.rs"
 THREADS = "crates/reasonbraid-server/src/threads.rs"
 WORK = "crates/reasonbraid-core/src/work.rs"
-ADAPTER_SRC = "crates/reasonbraid-adapter/src"
+GUEST_DATA = "crates/reasonbraid-node/src/guest_adapter.rs"
+GUEST_SDK = "crates/reasonbraid-node/src/guest_adapter/sdk.rs"
+PINNED_IMPLEMENTERS = {
+    ("crates/reasonbraid-adapter/src/claude.rs", "ClaudeCliAdapter"),
+    ("crates/reasonbraid-adapter/src/codex.rs", "CodexCliAdapter"),
+    ("crates/reasonbraid-adapter/src/fake.rs", "FakeAdapter"),
+    ("crates/reasonbraid-adapter/src/bench/scripted.rs", "ScriptedAgent"),
+    (GUEST_SDK, "GuestFixtureAdapter"),
+}
+GUEST_CALLER_FILES = {
+    GUEST_DATA, GUEST_SDK, "crates/reasonbraid-node/src/lib.rs",
+    "crates/reasonbraid-node/src/supervisor.rs",
+}
 
 # The payload keys the dispatch is allowed to carry. A NEW key is the breach:
 # it is how "acquired bytes" or "evidence" would first reach a run.
@@ -89,7 +42,7 @@ PINNED_PAYLOAD_KEYS = {
     "reservation", "reservation_reason", "allow_possible_duplicate",
     "target_event_id",
 }
-PINNED_ADAPTER_IMPLS = 4
+PINNED_ADAPTER_IMPLS = len(PINNED_IMPLEMENTERS)
 # Files that construct an AdapterCapabilities and must declare no tool support.
 TOOL_DECL_FILES = [
     "crates/reasonbraid-adapter/src/claude.rs",
@@ -97,6 +50,7 @@ TOOL_DECL_FILES = [
     "crates/reasonbraid-adapter/src/bench/scripted.rs",
     "crates/reasonbraid-adapter/src/contract.rs",
     "crates/reasonbraid-node/src/bin/rb-node.rs",
+    GUEST_DATA,
 ]
 
 
@@ -127,6 +81,77 @@ def braced(src, start):
         j += 1
     return None
 
+
+
+# Exact reviewed request-parser bytes, including literal values. Scope moves
+# require explicit review; this fingerprint is not a confinement proof.
+PINNED_GUEST_REQUEST = "44204fad4cd972831df615a482c6db98a63c9000b6fa2ac4d826ef06382a81cf"
+PINNED_GUEST_CAPABILITIES = "b6ae8140f3bfdbfa1da22feaf0239a63f103c320b44db527f399883a270a7e7d"
+PINNED_GUEST_INVOKE = "1a5d41c93dcfaf79fad17fff453f4d143b3104247a073125d4483da22a19e735"
+
+
+def production_sources():
+    paths = subprocess.run(
+        ["git", "-c", "submodule.recurse=false", "ls-files", "--", "crates/*/src/**"],
+        check=True, capture_output=True, text=True).stdout.splitlines()
+    sources = {}
+    for name in paths:
+        path = pathlib.Path(name)
+        if path.suffix != ".rs" or "tests" in path.parts or path.name == "tests.rs" or path.name.endswith("_tests.rs"):
+            continue
+        if path.is_symlink():
+            raise RuntimeError(f"production source symlink requires boundary review: {name}")
+        sources[name] = path.read_text(encoding="utf-8") if path.is_file() else ""
+    return sources
+
+
+def adapter_implementers(sources):
+    # Each match is a declaration, not a matching-file count. Current direct
+    # and qualified trait paths, multiline/generic impl headers are supported.
+    pattern = r"(?m)^\s*impl(?:\s*<[^;{}]*>)?\s+(?:[A-Za-z_]\w*\s*::\s*)*Adapter\s+for\s+([A-Za-z_]\w*)"
+    return sorted((path, match.group(1)) for path, src in sources.items()
+                  for match in re.finditer(pattern, src))
+
+
+def census_breaches(sources):
+    records = adapter_implementers(sources)
+    breaches = []
+    if records != sorted(PINNED_IMPLEMENTERS):
+        breaches.append(f"production Adapter declarations moved: observed={records}; expected={sorted(PINNED_IMPLEMENTERS)}")
+    for path, src in sources.items():
+        if re.search(r"\bAdapter\s+as\s+[A-Za-z_]", src) or re.search(r"#\[derive\([^]]*\bAdapter\b", src):
+            breaches.append(f"{path}: Adapter alias/derive is outside this textual census; review B3")
+    return breaches
+
+
+def guest_scope_breaches(sources):
+    breaches = []
+    data = sources.get(GUEST_DATA, "")
+    marker = "impl TryFrom<&RunRequest> for GuestFixtureRun"
+    start = data.find(marker)
+    request = braced(data, start) if start >= 0 else None
+    if request is None or hashlib.sha256(request.encode()).hexdigest() != PINNED_GUEST_REQUEST:
+        breaches.append(f"{GUEST_DATA}: reviewed fixed request parser changed; guest action qualification remains DUE")
+    profile = re.search(r'pub const GUEST_FIXTURE_PROFILE:\s*&str\s*=\s*"([^"]+)"', data)
+    if profile is None or profile.group(1) != "darwin_arm64_serial_fixture":
+        breaches.append(f"{GUEST_DATA}: fixed fixture profile label changed")
+    start = data.find("pub fn capabilities()")
+    capability_source = braced(data, start) if start >= 0 else None
+    if capability_source is None or hashlib.sha256(capability_source.encode()).hexdigest() != PINNED_GUEST_CAPABILITIES:
+        breaches.append(f"{GUEST_DATA}: reviewed fixture capability source changed")
+    sdk = sources.get(GUEST_SDK, "")
+    start = sdk.find("async fn invoke(&self")
+    invocation = braced(sdk, start) if start >= 0 else None
+    if invocation is None or hashlib.sha256(invocation.encode()).hexdigest() != PINNED_GUEST_INVOKE:
+        breaches.append(f"{GUEST_SDK}: reviewed fixed invocation scope changed")
+    start = sdk.find("fn capabilities(&self)")
+    capability = braced(sdk, start) if start >= 0 else None
+    if capability is None or re.sub(r"\s+", "", capability) != "{GuestFixtureRun::capabilities()}":
+        breaches.append(f"{GUEST_SDK}: reviewed capability delegate changed")
+    for path, src in sources.items():
+        if path not in GUEST_CALLER_FILES and re.search(r"\b(?:GuestFixtureAdapter|prepare_guest_fixture_sdk|GUEST_FIXTURE_PROFILE)\b", src):
+            breaches.append(f"{path}: guest fixture reached another production source; qualify B3 before node opt-in")
+    return breaches
 
 def struct_keys(src, name):
     """The wire keys of `pub struct <name>`: each `pub` field's name, or the
@@ -205,8 +230,8 @@ def audit(claude_args, codex_args, keys, impls, decls=None):
     """Pure: every input is passed in, so the self-test drives the same
     function the real run does."""
     b = []
-    DUE = ("— an action-bearing surface may have landed, so blocker B3 "
-           "(the §16.6 prompt-injection action-boundary suite) is now DUE")
+    DUE = ("— ACTION-BOUNDARY premise changed; B3 action qualification remains "
+           "DUE under PEER-COLLAB.4.3.2.3 before node opt-in")
 
     if claude_args is None:
         b.append(f"{CLAUDE}: no EXEC_ARGS const array found {DUE}")
@@ -274,7 +299,7 @@ def audit(claude_args, codex_args, keys, impls, decls=None):
                          f"caller and the dev ceiling permits it (SIGNOFF-REPAIR.13.1.1)")
 
     if impls != PINNED_ADAPTER_IMPLS:
-        b.append(f"{ADAPTER_SRC}: {impls} types implement Adapter, pinned at "
+        b.append(f"owned production src: {impls} declarations implement Adapter, pinned at "
                  f"{PINNED_ADAPTER_IMPLS}. A new adapter is how this gate is "
                  f"bypassed — confirm its sandbox/tool posture, then re-pin {DUE}")
     return b
@@ -290,44 +315,44 @@ if SELF_TEST:
     OK_DECLS = {"crates/x.rs": ["false"], "crates/y.rs": ["false", "false"]}
 
     cases = [
-        ("today's boundary", OK_CLAUDE, OK_CODEX, OK_KEYS, 4, False),
+        ("today's boundary", OK_CLAUDE, OK_CODEX, OK_KEYS, PINNED_ADAPTER_IMPLS, False),
         ("an adapter declares tool support",
-         OK_CLAUDE, OK_CODEX, OK_KEYS, 4, True,
+         OK_CLAUDE, OK_CODEX, OK_KEYS, PINNED_ADAPTER_IMPLS, True,
          {"crates/x.rs": ["false"], "crates/y.rs": ["true"]}),
         ("a file stops declaring tool_support at all",
-         OK_CLAUDE, OK_CODEX, OK_KEYS, 4, True, {"crates/x.rs": []}),
+         OK_CLAUDE, OK_CODEX, OK_KEYS, PINNED_ADAPTER_IMPLS, True, {"crates/x.rs": []}),
         ("claude drops --restricted",
-         [a for a in OK_CLAUDE if a != "--restricted"], OK_CODEX, OK_KEYS, 4, True),
+         [a for a in OK_CLAUDE if a != "--restricted"], OK_CODEX, OK_KEYS, PINNED_ADAPTER_IMPLS, True),
         ("claude's --tools gains a tool",
-         ["-p", "--restricted", "--tools", "Bash", "--"], OK_CODEX, OK_KEYS, 4, True),
+         ["-p", "--restricted", "--tools", "Bash", "--"], OK_CODEX, OK_KEYS, PINNED_ADAPTER_IMPLS, True),
         ("claude drops --tools entirely",
-         ["-p", "--restricted", "--"], OK_CODEX, OK_KEYS, 4, True),
+         ["-p", "--restricted", "--"], OK_CODEX, OK_KEYS, PINNED_ADAPTER_IMPLS, True),
         ("--tools is last, with nothing after it",
-         ["-p", "--restricted", "--tools"], OK_CODEX, OK_KEYS, 4, True),
+         ["-p", "--restricted", "--tools"], OK_CODEX, OK_KEYS, PINNED_ADAPTER_IMPLS, True),
         ("codex sandbox widened to workspace-write",
-         OK_CLAUDE, ["exec", "--sandbox", "workspace-write"], OK_KEYS, 4, True),
-        ("codex drops --sandbox", OK_CLAUDE, ["exec", "--json"], OK_KEYS, 4, True),
+         OK_CLAUDE, ["exec", "--sandbox", "workspace-write"], OK_KEYS, PINNED_ADAPTER_IMPLS, True),
+        ("codex drops --sandbox", OK_CLAUDE, ["exec", "--json"], OK_KEYS, PINNED_ADAPTER_IMPLS, True),
         ("codex drops the `--` before the prompt",
-         OK_CLAUDE, OK_CODEX[:-1], OK_KEYS, 4, True),
+         OK_CLAUDE, OK_CODEX[:-1], OK_KEYS, PINNED_ADAPTER_IMPLS, True),
         ("claude drops the `--` before the prompt",
-         OK_CLAUDE[:-1], OK_CODEX, OK_KEYS, 4, True),
+         OK_CLAUDE[:-1], OK_CODEX, OK_KEYS, PINNED_ADAPTER_IMPLS, True),
         ("codex puts a flag after `--`",
-         OK_CLAUDE, OK_CODEX + ["--json"], OK_KEYS, 4, True),
+         OK_CLAUDE, OK_CODEX + ["--json"], OK_KEYS, PINNED_ADAPTER_IMPLS, True),
         ("codex gains a second `--` before its flags",
-         OK_CLAUDE, ["exec", "--"] + OK_CODEX[1:], OK_KEYS, 4, True),
+         OK_CLAUDE, ["exec", "--"] + OK_CODEX[1:], OK_KEYS, PINNED_ADAPTER_IMPLS, True),
         ("claude gains a second `--` before its flags",
-         ["-p", "--"] + OK_CLAUDE[1:], OK_CODEX, OK_KEYS, 4, True),
-        ("EXEC_ARGS const removed", None, OK_CODEX, OK_KEYS, 4, True),
+         ["-p", "--"] + OK_CLAUDE[1:], OK_CODEX, OK_KEYS, PINNED_ADAPTER_IMPLS, True),
+        ("EXEC_ARGS const removed", None, OK_CODEX, OK_KEYS, PINNED_ADAPTER_IMPLS, True),
         ("work_payload gains an evidence field",
-         OK_CLAUDE, OK_CODEX, OK_KEYS | {"acquired_evidence"}, 4, True),
+         OK_CLAUDE, OK_CODEX, OK_KEYS | {"acquired_evidence"}, PINNED_ADAPTER_IMPLS, True),
         ("work_payload loses a pinned field",
-         OK_CLAUDE, OK_CODEX, OK_KEYS - {"reservation"}, 4, True),
+         OK_CLAUDE, OK_CODEX, OK_KEYS - {"reservation"}, PINNED_ADAPTER_IMPLS, True),
         # target_event_id is conditional, so its absence must NOT fire
         ("optional target_event_id absent",
-         OK_CLAUDE, OK_CODEX, OK_KEYS - {"target_event_id"}, 4, False),
-        ("a fifth Adapter implementer appears",
-         OK_CLAUDE, OK_CODEX, OK_KEYS, 5, True),
-        ("work_payload not found", OK_CLAUDE, OK_CODEX, None, 4, True),
+         OK_CLAUDE, OK_CODEX, OK_KEYS - {"target_event_id"}, PINNED_ADAPTER_IMPLS, False),
+        ("a new unregistered Adapter implementer appears",
+         OK_CLAUDE, OK_CODEX, OK_KEYS, PINNED_ADAPTER_IMPLS + 1, True),
+        ("work_payload not found", OK_CLAUDE, OK_CODEX, None, PINNED_ADAPTER_IMPLS, True),
     ]
     fails = 0
     for case in cases:
@@ -388,11 +413,68 @@ if SELF_TEST:
                   file=sys.stderr)
             fails += 1
 
+    # Drive the actual census and scope evaluators, including both omissions
+    # in the old git-grep matching-file count.
+    actual = production_sources()
+    if census_breaches(actual) or guest_scope_breaches(actual):
+        print("SELF-TEST: current production census/scope fails", file=sys.stderr)
+        fails += 1
+    census_cases = []
+    changed = dict(actual)
+    changed[CODEX] += "\nimpl Adapter for SameFileExtra {}\n"
+    census_cases.append(("same-file additional declaration", changed))
+    changed = dict(actual)
+    changed["crates/future/src/new.rs"] = "impl reasonbraid_adapter::Adapter for OutsideAdapter {}"
+    census_cases.append(("outside old adapter crate", changed))
+    changed = dict(actual)
+    changed.pop(GUEST_SDK)
+    census_cases.append(("node implementation disappears", changed))
+    changed = dict(actual)
+    changed[CODEX] += "\nuse reasonbraid_adapter::Adapter as Hidden;"
+    census_cases.append(("unsupported alias", changed))
+    changed = dict(actual)
+    changed[CODEX] += "\n#[derive(Adapter)] struct Hidden;"
+    census_cases.append(("unsupported derive", changed))
+    for label, changed in census_cases:
+        if not census_breaches(changed):
+            print(f"SELF-TEST: census missed {label}", file=sys.stderr); fails += 1
+    sample = {"crates/extra/src/lib.rs": "impl<T> Adapter for Generic<T> {}\nimpl reasonbraid_adapter::Adapter for Qualified {}\nimpl reasonbraid_adapter :: Adapter\n for Spaced {}"}
+    if [name for _, name in adapter_implementers(sample)] != ["Generic", "Qualified", "Spaced"]:
+        print("SELF-TEST: generic/qualified declarations missed", file=sys.stderr); fails += 1
+    scope_cases = []
+    changed = dict(actual)
+    changed[GUEST_DATA] = changed[GUEST_DATA].replace("payload.len() != 3", "payload.len() < 3", 1)
+    scope_cases.append(("request widens", changed))
+    changed = dict(actual)
+    changed[GUEST_DATA] = changed[GUEST_DATA].replace('"darwin_arm64_serial_fixture"', '"other-profile"', 1)
+    scope_cases.append(("profile changes", changed))
+    changed = dict(actual)
+    changed[GUEST_SDK] = changed[GUEST_SDK].replace("GuestFixtureRun::capabilities()", "other_capabilities()", 1)
+    scope_cases.append(("capability delegate changes", changed))
+    changed = dict(actual)
+    changed[GUEST_DATA] = changed[GUEST_DATA].replace("tool_support: false", "tool_support: true", 1)
+    scope_cases.append(("capability source changes", changed))
+    changed = dict(actual)
+    changed[GUEST_SDK] = changed[GUEST_SDK].replace("operation_id != self.operation", "false", 1)
+    scope_cases.append(("invocation binding widens", changed))
+    changed = dict(actual)
+    changed["crates/reasonbraid-node/src/worker.rs"] += "\n// prepare_guest_fixture_sdk selected here\n"
+    scope_cases.append(("ordinary node selection appears", changed))
+    for label, changed in scope_cases:
+        if not guest_scope_breaches(changed):
+            print(f"SELF-TEST: scope missed {label}", file=sys.stderr); fails += 1
+    changed = dict(actual)
+    changed[GUEST_DATA] = changed[GUEST_DATA].replace("tool_support: false", "tool_support: true", 1)
+    changed_declarations = tool_declarations({path: changed.get(path, "") for path in TOOL_DECL_FILES})
+    if not audit(OK_CLAUDE, OK_CODEX, OK_KEYS, PINNED_ADAPTER_IMPLS, changed_declarations):
+        print("SELF-TEST: actual declaration-file selection misses node capability mutation", file=sys.stderr); fails += 1
+
     if fails:
         print(f"ACTION-BOUNDARY: --self-test FAILED ({fails})", file=sys.stderr)
         sys.exit(1)
     print(f"ACTION-BOUNDARY: --self-test ok ({len(cases)} audit cases, "
-          f"3 real-file parses, 2 struct cases)")
+          f"3 real-file parses, 2 struct cases, {len(census_cases)} census negatives, "
+          f"generic/qualified count, {len(scope_cases)} scope negatives, node capability mutation)")
     sys.exit(0)
 
 # --- the real run ---
@@ -400,26 +482,26 @@ def read(path):
     p = pathlib.Path(path)
     return p.read_text(encoding="utf-8", errors="replace") if p.is_file() else ""
 
-impls = len(subprocess.run(
-    ["git", "grep", "-c", "-E", r"^impl Adapter for ", "--", ADAPTER_SRC],
-    capture_output=True, text=True).stdout.strip().splitlines())
-
+sources = production_sources()
+records = adapter_implementers(sources)
+impls = len(records)
 decls = tool_declarations({p: read(p) for p in TOOL_DECL_FILES})
 breaches = audit(exec_args(read(CLAUDE)), exec_args(read(CODEX)),
                  payload_keys(read(THREADS), read(WORK)), impls, decls)
+breaches.extend(census_breaches(sources))
+breaches.extend(guest_scope_breaches(sources))
 
 if breaches:
-    print("ACTION-BOUNDARY: the facts B3's deferral rests on have MOVED",
-          file=sys.stderr)
-    for b in breaches:
-        print(f"  - {b}", file=sys.stderr)
-    print("  Owner: SIGNOFF-REPAIR.13.1 (blocker B3). Re-read "
-          "docs/book/src/blockers.md before widening any pin here.",
-          file=sys.stderr)
+    print("ACTION-BOUNDARY: reviewed production premises moved", file=sys.stderr)
+    for breach in breaches:
+        print(f"  - {breach}", file=sys.stderr)
+    print("  B3 remains DUE: PEER-COLLAB.4.3.2.3; read docs/book/src/blockers.md. "
+          "No runtime confinement follows from this static gate.", file=sys.stderr)
     sys.exit(1)
 
-print(f"ACTION-BOUNDARY: OK — claude --restricted --tools ''; codex --sandbox "
-      f"read-only; both end their flags with --; work_payload carries no acquired bytes; "
-      f"{sum(len(v) for v in decls.values())} tool_support declarations, all "
-      f"false; {impls} Adapter implementers. B3 remains correctly deferred.")
+print(f"ACTION-BOUNDARY: OK — CLI flags/payload pins observed; "
+      f"{sum(len(v) for v in decls.values())} tool_support declarations false; "
+      f"{impls} production Adapter declarations including node fixture; "
+      "no guest reference in ordinary node dispatch. B3 action suite DUE "
+      "before node opt-in (PEER-COLLAB.4.3.2.3); static premises are not confinement proof.")
 PY

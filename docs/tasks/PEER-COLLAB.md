@@ -26829,13 +26829,66 @@ silently promoted.
                   rc0 after private config box/shared-reader/child-slot fixes.
 
         - ID: `PEER-COLLAB.4.3.2.3`
-          Status: `pending`
+          Status: `active`
           Goal: reconcile ACTION-BOUNDARY with measured internal commands and
             qualify malicious model-directed actions through the actual profile.
           Acceptance: positive permitted actions and denied host reads/writes,
             redirects, unapproved network/config/MCP paths are exercised; doctrine
             controls fail when a required runtime premise changes. No skipped
             action surface is reported as tested or safe before node opt-in.
+          Activation: R1004 after cleanfbc697f4/brief0. Read roadmap16.3–16.7,
+            B3 register/current book, actual ACTION-BOUNDARY script and production
+            adapter declarations. Reproduction: script rc0 says4 implementers/
+            B3 correctly deferred, while scoped rg finds5 including node SDK.
+            Root cause: ADAPTER_SRC-only git grep -c result counts matching files,
+            not declarations, excludes node-side implementation/capability data.
+            Own repair before broader qualification; do not merely repin count
+            or imply tool_support=false disables actual internal commands.
+          Children: .2.3.1 truthful production census/scoped premises and due
+            status; .2.3.2 actual permitted/denied filesystem/process actions;
+            .2.3.3 actual unauthorized network/redirect/config/MCP actions;
+            .2.3.4 premise controls/qualification closure before operator opt-in.
+
+          - ID: `PEER-COLLAB.4.3.2.3.1`
+            Status: `done`
+            Goal: repair production adapter census and action-boundary premise
+              routing, retaining explicit due status for guest malicious suite.
+            Acceptance: count declarations across project-owned production src,
+              see node adapter/capability delegate, same-file extra declaration
+              and outside-old-crate controls fail. Preserve CLI/payload pins;
+              fixed guest remains unselected in ordinary node production flow.
+              Fail changed current scope premises with controls; no broadened
+              tools declaration or safety/deferral claim from static inspection.
+              B3 points due2.3.2–2.3.4; focused self-controls/real audit/book pass.
+            Ownership: R1004; no submodule implementation or other-repo writes.
+
+          - ID: `PEER-COLLAB.4.3.2.3.2`
+            Status: `pending`
+            Goal: actual fixed-profile permitted actions and malicious model-
+              directed host filesystem/process attempts with owned canaries.
+            Acceptance: execute through measured public harness/guest boundary,
+              independent host observations, actual cleanup and original budget
+              custody; payload/denial data alone is no confinement proof. Keep
+              unsupported/unexercised surfaces explicit, no arbitrary script
+              selector or external provider/credential spending assumption.
+
+          - ID: `PEER-COLLAB.4.3.2.3.3`
+            Status: `pending`
+            Goal: actual model-directed unauthorized network/redirect/config/MCP
+              paths under fixed operator-selected runtime and exact source gates.
+            Acceptance: controlled endpoints/negative targets observe actual
+              attempts/refusals, fresh original admission and joined cleanup;
+              no skipped route becomes tested/safe, no general goal support or
+              host authority from model text, no submodule implementation access.
+
+          - ID: `PEER-COLLAB.4.3.2.3.4`
+            Status: `pending`
+            Goal: bind actual scoped action qualification to required runtime
+              premise controls, docs and operator-selection gate.
+            Acceptance: changed required premises fail mechanically, adversarial
+              evidence matches exact supported profile, all unqualified limits
+              stay explicit; close only supported action scope before4.3.3,
+              preserve separate live/full/central/restart/release gate owners.
 
       - ID: `PEER-COLLAB.4.3.3`
         Status: `pending`
@@ -27766,7 +27819,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.3` | `pending` | Reconcile ACTION-BOUNDARY with measured internal commands and qualify malicious model-directed actions in actual fixed profile. R1003 closes internal SDK integration5: exact original-operation shared7/native conformance, scoped compatibility and strict node/adapter all-target lint pass. Operator/live/full/API/remote/central/restart gates remain |
+| 1 | `PEER-COLLAB.4.3.2.3.2` | `pending` | Actual fixed-profile permitted/denied filesystem/process actions with independent host canaries. R1004 repairs declaration census/guest scope pins and misleading deferred status; static controls pass, runtime action suite remains due2.3.2–2.3.4 before operator4.3.3 |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -36032,3 +36085,70 @@ silently promoted.
   MEMORY/index/frontier advance ACTION-BOUNDARY2.3. Derive/build book, normal
   hooks/commit, brief0/clean before next. SDK1/node7/report8/defaults unchanged;
   no submodule/other-repository writes. Cleanup due2026-10-29T16:53:22Z.
+
+
+## Change record — PEER-COLLAB.4.3.2.3.1
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-1004 | Repair action-boundary declaration census and keep actual malicious-action qualification due
+- Behavior: Count exact production Adapter declaration identities across owned
+  tracked source, including node; matching-file count no longer hides same-file
+  or outside-old-crate additions. Include guest capability source/delegate and
+  pin reviewed parser/capability/invocation bodies, profile label and permitted
+  production references. Preserve ordinary CLI flags/final separator and payload
+  pins. Reject supported-grammar census drift and unsupported alias/derive forms
+  for review, skip test paths/submodule implementation, refuse source symlinks.
+  Static success now explicitly reports B3 DUE before node opt-in, not deferred
+  or confined. Correct stale project-hook comment/doctrine/book description.
+- Limits: Textual source-premise gate, not full Rust type/macro/dataflow analysis
+  or runtime enforcement. Exact fingerprints include literal/formatting bytes;
+  changes need review, no automatic preservation of qualification. Declaration
+  false does not disable internal commands. No actual model-directed filesystem,
+  process, redirect/network/config/MCP attack is qualified here;2.3.2–2.3.4 own
+  those before4.3.3. No runtime/selection/authority/SDK1/node7/report8 changes,
+  no real-provider/central/restart/full/API/remote/release qualification or push.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — After cleanfbc697f4/brief0, bash
+  scripts/check_action_boundary.sh rc0 reports4 Adapter implementers and B3
+  remains correctly deferred. Scoped rg across adapter/node src finds5 exact
+  implementations, including node/src/guest_adapter/sdk.rs171. Full script and
+  B3 register/source/book/roadmap16.3–16.7 read; blocker register already marks
+  malicious actions due before real-node opt-in. Track new repair and2.3.2–4
+  ownership before code; no change to the actual guest profile.
+- [x] **ROOT CAUSE** — Real gate uses ADAPTER_SRC-only git grep -c then counts
+  output lines: number of matching files, not implementations. Node-side code
+  and capability delegate were outside its input set. Self-test only handed
+  integer4/5 into audit, so never exercised that discovery path. Preserve
+  original flags/payload controls while fixing actual discovery and routing;
+  merely repinning an integer would retain both omissions.
+- [x] **FIX** — Owned tracked-source collector with submodule recursion disabled,
+  explicit declaration tuple census including same-file matches, static scope
+  and actual selected capability-file controls. Exact fingerprints fence current
+  fixture surface while broader action suite remains due; source references in
+  another production path trigger review before ordinary node selection.
+  Update gate/hook/doctrine/book/canonical record to remove false deferred claim;
+  no security clearance from static metadata or prior SDK conformance.
+- [x] **ADDRESSED** — bash scripts/check_action_boundary.sh --self-test rc0/
+  check-3: SELF-TEST ok (20 audit cases,3 real-file parses,2 struct cases,5 census
+  negatives,generic/qualified/spaced declaration count,6 scope negatives,node
+  capability mutation through actual declaration-file selection). Extra same-
+  file/outside-crate declaration, disappeared node implementation, alias/derive,
+  widened parser, changed profile/delegate/capability/invocation and ordinary
+  node reference all refuse in the actual evaluator. Real bash audit rc0:
+ 6 tool_support declarations false;5 production Adapter declarations including
+  node fixture; no guest reference in ordinary node dispatch; B3 action suite
+  DUE before node opt-in; static premises not confinement proof. Files stay
+  relative to runtime repository root. Logs/native receipts at
+  target/action_boundary_census_2026-10-29/check-3/.
+- [x] **NO REGRESSION** — bash -n scripts/check_action_boundary.sh
+  scripts/check_doctrines.project.sh rc0/check-3; original20 CLI/payload/tool/count
+  controls and actual key parses remain green in the same self-test. git diff
+  --check rc0/check-3. No Rust/runtime edits or VM replay needed for this static
+  gate repair. Normal commit-integrity workflow runs affected instrument controls;
+  no broad project suite or full CI claimed.
+- [x] **LOCKSTEP** — Canonical production-census record/INDEX, B3 register and book
+  premise/limits/examples align; DOCTRINE_ENFORCEMENT/project-hook comment no
+  longer report old deferral. LIVE_STATUS/MEMORY/index/frontier point actual
+  filesystem/process2.3.2 next. Derive/build book, normal hooks/commit, brief0/
+  clean before next. No skipped action surface becomes tested/safe; full and
+  live/operator gates remain. No submodule/other-repository write. Cleanup
+  due2026-10-29T16:53:22Z.

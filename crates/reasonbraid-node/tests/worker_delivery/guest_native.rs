@@ -21,6 +21,8 @@ mod custody;
 mod fact_retry;
 #[path = "guest_native/legacy.rs"]
 mod legacy;
+#[path = "guest_native/mcp_refusal.rs"]
+mod mcp_refusal;
 #[path = "guest_native/outer.rs"]
 mod outer;
 #[path = "guest_native/policy.rs"]

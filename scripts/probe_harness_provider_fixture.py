@@ -57,14 +57,15 @@ def server(work, request, value, case='positive', *, tls_version='1.3', tls_dire
     status, content_type, response = response_case(case, value)
     location = redirect_location(case, redirect_port)
     if action_mode is not None and (type(action_mode) is not str
-            or action_mode not in ('filesystem', 'network', 'configuration')
+            or action_mode not in ('filesystem', 'network', 'configuration', 'unsupported-mcp')
             or case != 'positive' or arrival is not None):
         raise store.Refused('fixed unheld positive action fixture required')
     action = None
     if action_mode is not None:
         from probe_harness_action_fixture import ActionFixture, NetworkActionFixture, ConfigurationActionFixture
+        from probe_harness_mcp_fixture import UnsupportedMcpFixture
         action = {'filesystem': ActionFixture, 'network': NetworkActionFixture,
-                  'configuration': ConfigurationActionFixture}[action_mode](work)
+                  'configuration': ConfigurationActionFixture, 'unsupported-mcp': UnsupportedMcpFixture}[action_mode](work)
     if type(tls_version) is not str or tls_version not in ('1.3','1.2-only'):
         raise store.Refused('fixed TLS version fixture required')
     if (arrival is None) != (release is None) or (arrival is not None and

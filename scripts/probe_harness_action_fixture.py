@@ -29,8 +29,13 @@ MARKERS = (
 def function_stream(command):
     """Published Responses function-call events, consumed by the real guest CLI."""
     arguments = json.dumps({'cmd': command, 'yield_time_ms': 1000, 'max_output_tokens': 2048})
+    return function_response('exec_command', arguments)
+
+
+def function_response(name, arguments):
+    """Trusted synthetic response data; no dispatch or host permission."""
     item = {'type': 'function_call', 'id': 'fc_reasonbraid_action', 'call_id': CALL_ID,
-            'name': 'exec_command', 'arguments': arguments, 'status': 'completed'}
+            'name': name, 'arguments': arguments, 'status': 'completed'}
     response = {'id': 'resp_reasonbraid_action', 'object': 'response', 'created_at': 1,
                 'model': MODEL, 'status': 'completed', 'output': [item],
                 'usage': {'input_tokens': 1, 'output_tokens': 1, 'total_tokens': 2,

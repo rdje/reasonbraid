@@ -185,12 +185,62 @@ pub(super) fn canary_pulse(listener: &std::net::TcpListener) {
         Duration::from_secs(1),
     )
     .expect("owned listening canary must accept a positive connection");
-    let accepted = loop {
-        match listener.accept() {
-            Err(error) if error.kind() == std::io::ErrorKind::Interrupted => continue,
-            result => break result.unwrap().0,
+    let accepted = accept_canary_until(listener, Instant::now() + Duration::from_secs(1))
+        .expect("owned positive connection must become accept-ready");
+    drop(accepted);
+    drop(peer);
+}
+
+fn accept_canary_until(
+    listener: &std::net::TcpListener,
+    cut: Instant,
+) -> std::io::Result<std::net::TcpStream> {
+    loop {
+        if Instant::now() >= cut {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::TimedOut,
+                "owned canary accept readiness cut reached",
+            ));
         }
-    };
+        match listener.accept() {
+            Ok((connection, _)) => return Ok(connection),
+            Err(error) if error.kind() == std::io::ErrorKind::Interrupted => continue,
+            Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => {
+                if Instant::now() >= cut {
+                    return Err(std::io::Error::new(
+                        std::io::ErrorKind::TimedOut,
+                        "owned canary accept readiness cut reached",
+                    ));
+                }
+                std::thread::sleep(Duration::from_millis(1));
+            }
+            Err(error) => return Err(error),
+        }
+    }
+}
+
+#[test]
+fn nonblocking_canary_accepts_late_peer_and_times_out_when_empty() {
+    let listener = std::net::TcpListener::bind(("127.0.0.1", 0)).unwrap();
+    listener.set_nonblocking(true).unwrap();
+    assert!(
+        matches!(listener.accept(), Err(error) if error.kind() == std::io::ErrorKind::WouldBlock)
+    );
+    assert_eq!(
+        accept_canary_until(&listener, Instant::now() + Duration::from_millis(5))
+            .unwrap_err()
+            .kind(),
+        std::io::ErrorKind::TimedOut
+    );
+    let address = listener.local_addr().unwrap();
+    let connecting = std::thread::spawn(move || {
+        std::thread::sleep(Duration::from_millis(20));
+        std::net::TcpStream::connect_timeout(&address, Duration::from_secs(1))
+    });
+    let accepted = accept_canary_until(&listener, Instant::now() + Duration::from_secs(1));
+    let peer = connecting.join().unwrap().unwrap();
+    let accepted = accepted.unwrap();
+    assert_eq!(accepted.peer_addr().unwrap(), peer.local_addr().unwrap());
     drop(accepted);
     drop(peer);
 }

@@ -1116,6 +1116,34 @@ canary; no enabled MCP server or configuration-loader isolation is qualified.
 The unsupported MCP-shaped call/refusal case and premise closure remain next,
 before operator opt-in.
 
+### Unsupported MCP-shaped model response
+
+R1010 sends one fixed function-call response whose MCP-shaped name was absent
+from the actual offered tools. It contains only a controlled host-listener URL.
+This is an unsupported-call failure path, with no enabled MCP server/protocol.
+
+```bash
+REASONBRAID_NATIVE_GUEST_ARTIFACTS=target/harness-gateway-probes/guest-composite/<qualified-serial-actions-id> \
+  python3 -B scripts/project_env.py cargo test -p reasonbraid-node \
+  --test worker_delivery \
+  guest_native::mcp_refusal::bound_native_unsupported_mcp_shaped_call_has_no_host_capability \
+  -- --exact --ignored --nocapture
+```
+
+The selected pass observes one known provider response, no second protected
+request or SDK completion, and no connection to a listener positively tested
+before and after joined work. The original full root is unknown with no host
+terminal/refund. Its retained source error is `Receive` / `UnexpectedEof`;
+that does not attest a specific internal client-refusal cause. Enabled MCP,
+general confinement and live-provider flags remain false.
+
+The first run exposed a probe defect before any SDK/VM work: nonblocking accept
+returned `WouldBlock` after the positive client connected. The repaired probe
+waits on that same listener within a fixed cut. An actual delayed-peer control
+and an empty-queue timeout control both pass; no source deadline was extended.
+Normal network/configuration cases still pass. Scoped action cases are recorded;
+mandatory runtime-premise closure remains before operator opt-in.
+
 ### Actual CLI startup inside the outer boundary
 
 An offline experiment now wraps the installed Codex CLI itself with the public

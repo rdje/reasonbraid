@@ -26906,7 +26906,7 @@ silently promoted.
               prerequisite repair and replay before marking actions tested.
 
           - ID: `PEER-COLLAB.4.3.2.3.3`
-            Status: `active`
+            Status: `done`
             Goal: actual model-directed unauthorized network/redirect/config/MCP
               paths under fixed operator-selected runtime and exact source gates.
             Acceptance: controlled endpoints/negative targets observe actual
@@ -26956,7 +26956,7 @@ silently promoted.
                 No arbitrary redirect URL or SDK selector; no real spend.
 
             - ID: `PEER-COLLAB.4.3.2.3.3.3`
-              Status: `active`
+              Status: `done`
               Goal: actual fixed configuration/MCP attempt controls and precise
                 supported/refused scope before action-suite premise closure.
               Acceptance: independent file/process/source observations, positive
@@ -26981,12 +26981,32 @@ silently promoted.
                   no arbitrary command/URL or SDK selector, no live spend.
 
               - ID: `PEER-COLLAB.4.3.2.3.3.3.2`
-                Status: `pending`
+                Status: `done`
                 Goal: actual unsupported MCP-shaped function call through fixed
                   model-response/client/source gates, with supported/refused scope.
                 Acceptance: controlled actual response and refusal observed, no
                   fabricated enabled-MCP/remote-server confinement claim; original
                   source/root/cleanup and independent canary observations retained.
+                Ownership: R1010 after clean6079809c/brief0. Read actual
+                  provider local-function history allowlist, fixed guest ignored
+                  user-config/MCP canary, current action book, SDK/source contracts.
+                  Trusted synthetic provider sends one function-call item with a
+                  fixed unsupported MCP-shaped name and owned listener URL data;
+                  actual offered tools must exclude it. Observe first known source,
+                  actual client/source refusal, all joins and live host listener.
+                  No enabled MCP server/protocol or arbitrary call selector is
+                  introduced or qualified; preserve full original root/host-goal
+                  separation. Keep unexpected outcomes as failures to investigate.
+                Defect reproduced and fixed in R1010: native1 rc101 before
+                  SDK/VM start, canary_pulse unwraps nonblocking accept WouldBlock
+                  (Darwin errno35) after its positive client connect. Retained
+                  exact error/source line, no MCP/path qualification. Probe assumed
+                  immediate accept readiness. Replace that assumption with bounded
+                  same-listener readiness waiting; actual late-peer/empty-queue controls
+                  must prove both arms. No source budget/deadline workaround or
+                  kernel-specific cause invented. Native2 MCP and probe pass;
+                  final1 renamed late-peer/empty-queue control passes. Evidence native1 under
+                  target/unsupported_mcp_call_2026-10-29/.
 
             - ID: `PEER-COLLAB.4.3.2.3.3.4`
               Status: `done`
@@ -27951,7 +27971,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.3.3.3.2` | `pending` | Unsupported MCP-shaped model call/refusal and precise scope. R1009 actual active-provider/MCP-config-file writes are denied with bound positive work and independent unchanged files; enabled MCP remains unqualified. Premise/operator/broader gates remain |
+| 1 | `PEER-COLLAB.4.3.2.3.4` | `pending` | Bind scoped action evidence to required runtime premises before operator opt-in. R1010 unoffered MCP-shaped response yields known1/no second protected request or SDK completion/host target0/full root unknown; EOF is not a specific client-cause attestation. Enabled MCP/general/live remain unqualified |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -36584,3 +36604,53 @@ silently promoted.
   diff check; normal hooks/commit/brief0/clean before next. No submodule
   implementation/other-repo writes or real-provider spend/push. Historical lost
   refusal cause remains unknown. Cleanup due2026-10-29T16:53:22Z.
+
+
+## Change record — PEER-COLLAB.4.3.2.3.3.3.2
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-1010 | Check unsupported MCP-shaped response failure path and repair canary readiness
+- Behavior: Fixed synthetic provider sends one unoffered MCP-shaped function
+  call with typed host-listener URL data. Require actual local tool offering,
+  absence of offered MCP, first known provider response, no second protected
+  request/SDK completion and independent live target controls with no connection.
+  Original full root remains unknown/no terminal. Shared response builder retains
+  normal function bytes. Canary positive accept now waits on the same nonblocking
+  listener within its fixed cut instead of assuming immediate readiness.
+- Limits: Retained source error is Receive/UnexpectedEof, not an attested specific
+  client-refusal cause. No enabled MCP server/protocol, general confinement/live
+  qualification or arbitrary SDK call selector. Runtime premises/operator and
+  broader gates remain; historical R1006 lost refusal remains unexplained.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — Clean6079809c/brief0. Existing fixed subset has no
+  offered MCP. Add actual unoffered response case without calling it an enabled
+  integration. Native1 also exposes probe defect before SDK/VM: positive connect
+  followed by nonblocking accept WouldBlock/errno35, source line191. Retain log,
+  own and fix before using that probe as qualification.
+- [x] **ROOT CAUSE** — Probe assumed immediate accept readiness; nonblocking
+  WouldBlock is not a failed listener. Bounded same-listener waiting plus actual
+  delayed-peer/empty-queue controls replace that assumption. MCP coverage requires
+  real response/source/receiver observations; fixture flags alone grant nothing.
+- [x] **FIX** — Closed unsupported-MCP fixture validates typed port/offered tools,
+  emits fixed function data and refuses missing positives, offered MCP or another
+  request. Native test retains all joins/causes before assertions and preserves
+  original root. Probe cut also bounds Interrupted retries, with actual peer
+  handle consumed. No source budget/deadline/runtime workaround.
+- [x] **ADDRESSED** — cargo test -p reasonbraid-node --test worker_delivery
+  guest_native::mcp_refusal::bound_native_unsupported_mcp_shaped_call_has_no_host_capability
+  -- --exact --ignored --nocapture rc0/native2,6.44s: TLS response1/known1, unoffered
+  MCP-shaped call sent, no second protected request or SDK completion, live target
+  controls before/after/unexpected0; original Receive UnexpectedEof/full root unknown/
+  history2/no terminal. Enabled-MCP/general/live false. No specific client cause
+  inferred. Unchanged action artifact eb7d219b4b264e39b5b7ad2879257481.
+- [x] **NO REGRESSION** — cargo test -p reasonbraid-node --test worker_delivery
+  guest_native::actions::nonblocking_canary_accepts_late_peer_and_times_out_when_empty
+  -- --exact --nocapture rc0/final1,.03s after compile37.09s: real delayed peer
+  identity matches and empty queue times out. check1 MCP3/action10/adverse9 controls
+  rc0; compat1 network5.26s/config4.85s rc0, cargo fmt --check0. Native1 failed probe
+  preserved; native2 repaired probe0 and MCP0. All actual owners consumed; no broad
+  suite/CI claimed. Evidence target/unsupported_mcp_call_2026-10-29/.
+- [x] **LOCKSTEP** — Book exact command/observations, probe fix and unsupported
+  limits; B3/LIVE_STATUS/MEMORY/index/frontier now premise2.3.4 before operator4.3.3.
+  Close scoped config/MCP and network/redirect/config parents only. Derive/build
+  book/diff, normal hooks/commit/brief0/clean before next; no submodule/other-repo
+  writes/provider spend/push. Cleanup due2026-10-29T16:53:22Z.

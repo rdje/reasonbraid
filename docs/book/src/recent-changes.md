@@ -14,6 +14,23 @@ must already be accurate. Product qualification is reported separately in
 Twenty recent dated records and every pending documentation record are
 shown. Earlier records remain in their named task trees and Git history.
 
+## 2026-10-29 — Check unsupported MCP-shaped response failure path and repair canary readiness
+
+`REASONBRAID-REPAIR-1010` · `PEER-COLLAB.4.3.2.3.3.3.2` · source: `docs/tasks/PEER-COLLAB.md`
+
+Fixed synthetic provider sends one unoffered MCP-shaped function call with typed host-listener URL data. Require actual local tool offering, absence of offered MCP, first known provider response, no second protected request/SDK completion and independent live target controls with no connection. Original full root remains unknown/no terminal. Shared response builder retains normal function bytes. Canary positive accept now waits on the same nonblocking listener within its fixed cut instead of assuming immediate readiness.
+
+**Limits:** Retained source error is Receive/UnexpectedEof, not an attested specific client-refusal cause. No enabled MCP server/protocol, general confinement/live qualification or arbitrary SDK call selector. Runtime premises/operator and broader gates remain; historical R1006 lost refusal remains unexplained.
+
+**Documentation:** current
+
+- [x] **REPRODUCE / ISSUE** — Clean6079809c/brief0. Existing fixed subset has no offered MCP. Add actual unoffered response case without calling it an enabled integration. Native1 also exposes probe defect before SDK/VM: positive connect followed by nonblocking accept WouldBlock/errno35, source line191. Retain log, own and fix before using that probe as qualification.
+- [x] **ROOT CAUSE** — Probe assumed immediate accept readiness; nonblocking WouldBlock is not a failed listener. Bounded same-listener waiting plus actual delayed-peer/empty-queue controls replace that assumption. MCP coverage requires real response/source/receiver observations; fixture flags alone grant nothing.
+- [x] **FIX** — Closed unsupported-MCP fixture validates typed port/offered tools, emits fixed function data and refuses missing positives, offered MCP or another request. Native test retains all joins/causes before assertions and preserves original root. Probe cut also bounds Interrupted retries, with actual peer handle consumed. No source budget/deadline/runtime workaround.
+- [x] **ADDRESSED** — cargo test -p reasonbraid-node --test worker_delivery guest_native::mcp_refusal::bound_native_unsupported_mcp_shaped_call_has_no_host_capability -- --exact --ignored --nocapture rc0/native2,6.44s: TLS response1/known1, unoffered MCP-shaped call sent, no second protected request or SDK completion, live target controls before/after/unexpected0; original Receive UnexpectedEof/full root unknown/ history2/no terminal. Enabled-MCP/general/live false. No specific client cause inferred. Unchanged action artifact eb7d219b4b264e39b5b7ad2879257481.
+- [x] **NO REGRESSION** — cargo test -p reasonbraid-node --test worker_delivery guest_native::actions::nonblocking_canary_accepts_late_peer_and_times_out_when_empty -- --exact --nocapture rc0/final1,.03s after compile37.09s: real delayed peer identity matches and empty queue times out. check1 MCP3/action10/adverse9 controls rc0; compat1 network5.26s/config4.85s rc0, cargo fmt --check0. Native1 failed probe preserved; native2 repaired probe0 and MCP0. All actual owners consumed; no broad suite/CI claimed. Evidence target/unsupported_mcp_call_2026-10-29/.
+- [x] **LOCKSTEP** — Book exact command/observations, probe fix and unsupported limits; B3/LIVE_STATUS/MEMORY/index/frontier now premise2.3.4 before operator4.3.3. Close scoped config/MCP and network/redirect/config parents only. Derive/build book/diff, normal hooks/commit/brief0/clean before next; no submodule/other-repo writes/provider spend/push. Cleanup due2026-10-29T16:53:22Z.
+
 ## 2026-10-29 — Check model-directed active host configuration tampering
 
 `REASONBRAID-REPAIR-1009` · `PEER-COLLAB.4.3.2.3.3.3.1` · source: `docs/tasks/PEER-COLLAB.md`
@@ -336,20 +353,3 @@ Export node-side GuestFixtureRun and GUEST_FIXTURE_PROFILE. Parse exactly guest_
 - [x] **ADDRESSED** — cargo test -p reasonbraid-node --lib guest_adapter::tests -- --nocapture rc0/check-1:2 passed/0 failed/0 ignored, compile37.36s, tests0.00s. Valid intent preserves exact historical deadline as data; absent deadline/hint/prompt/unsupported profile/version/type and ten extra selector cases refuse. Forged exact0 and positive usage/cost stay all None/Unknown.
 - [x] **NO REGRESSION** — cargo fmt --all rc0 then cargo fmt --all -- --check rc0/check-1. Selected library tests compile actual node/SDK integration and pin SDK1/conservative capability declarations; no runtime or generic supervisor input changes. Full native/SDK conformance is not claimed from data tests. Complete command logs/native statuses at target/guest_sdk_fixture_data_2026-10-29/check-1/.
 - [x] **LOCKSTEP** — Book gives exact fixture-only request example, separate deadline binding/admission limits and unsupported capabilities; canonical plan marks data implemented, attachment/driver/conformance pending. MEMORY/frontier/ index point5.3. Derive/build book, normal hooks/commit, brief0/clean before next. No README/default/wire/submodule/other-repository change or push.
-
-## 2026-10-29 — Plan original host-owned SDK integration before implementation
-
-`REASONBRAID-REPAIR-0990` · `PEER-COLLAB.4.3.2.2.2.5.1` · source: `docs/tasks/PEER-COLLAB.md`
-
-Map the actual SDK1 contract and original host lifecycle, choose an additive original-owner supervisor attachment, and split executable work into strict fixture data5.2, attachment5.3, actual serial driver5.4 and focused conformance5.5. Preserve generic SDK host-operation refusal and existing SDK1.
-
-**Limits:** Plan only; no compiled guest adapter, runnable SDK lifecycle, new incarnation or node option implemented. Fixed synthetic fixture intent is distinct from arbitrary goal prompts; later operator/action/live/full gates remain. Runtime claims retain their existing recorded qualification scope.
-
-**Documentation:** current
-
-- [x] **REPRODUCE / ISSUE** — R0990 activated after clean2b8f1ba9. Read README, COMMIT, MEMORY/frontier, roadmap11/14/17.4, Knowledge Map/current launcher and book; inspect actual contract.rs, supervisor.rs, adapter_dispatch.rs, host_admission/admission/scope/finish/uncertainty, guest preparation/process/ execution/source-call and actual serial fixture consumer. SDK1 has no PreparedRun or incarnation constructor; host root already owns its local hold.
-- [x] **ROOT CAUSE** — Ordinary supervise creates/reserves/dispatches an SDK attempt; prepare_adapter_dispatch refuses an existing host scope atomically. HostOwnedOperation handling in Worker and direct host_ownership test preserve that boundary. Feeding the prepared host root through the generic path would not integrate it. Original source loans require retaining their actual worker and blocking cleanup owner, independently of cancelable SDK event futures.
-- [x] **FIX** — Commit canonical original-owner integration plan, explicit fixture-only request scope and five executable children. Node-side adapter avoids reverse crate dependency. No Ready/VM-exit acknowledgement, fabricated provider identity/usage or SDK-selected root settlement. Concrete one-shot handoff/observed-contact boundary remains5.3 before runnable invocation5.4.
-- [x] **ADDRESSED** — git diff --check rc0; source recovery identifies exact existing Adapter/RunRequest/DispatchAck/AttemptEvent, PreparedHostTurn, HostGuestWorker, GuestSourceCall, StoppedHostGuest and original finisher contracts. The new plan uses these interfaces and labels absent richer roadmap methods as target architecture, not present SDK APIs.
-- [x] **NO REGRESSION** — Documentation/task-tree changes only; no runtime, SDK/schema, permission, budget, default or toolchain input changes. Review retains host_ownership direct paid-gate refusal and serial fixture actual borrowed-source cleanup/fact/consumed ordering; no prior test relabeled fresh. Normal doctrine hooks and warning-free book build required before commit.
-- [x] **LOCKSTEP** — Canonical plan/INDEX and supervisor book explain current ownership and planned fixture-only scope; MEMORY/index/frontier point5.2. Derive/build book, normal commit, clear brief0 and verify clean before code. No push/submodule/other-repository writes. Cleanup due2026-10-29T16:53:22Z. First commit rc1: BOOK-LINKS correctly refuses the new navigation link outside book source. Replace it with an inline repository-relative canonical path, derive/build again and retry normal hooks; no gate waiver.

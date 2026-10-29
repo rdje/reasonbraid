@@ -186,6 +186,15 @@ impl StoppedHostGuest {
     pub fn execution_observation(&self) -> Option<&GuestExecutionObservation> {
         self.owner.received_execution_observation()
     }
+    /// Original retained task data after direct cleanup, without a new root or
+    /// task/goal/settlement permission. Generic workers return None.
+    pub fn task_run(&self) -> Option<&crate::GuestTaskRun> {
+        self.owner.prepared().control.task_run()
+    }
+    /// Complete opaque received answer data, never semantic or host proof.
+    pub fn task_answer(&self) -> Option<&crate::GuestTaskAnswer> {
+        self.owner.received_task_answer()
+    }
     pub fn broker_call(&self) -> Option<&GuestCallOffer> {
         self.owner.received_broker_call()
     }

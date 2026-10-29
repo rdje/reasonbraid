@@ -79,6 +79,11 @@ pub use guest_adapter::{
     GuestFixtureSerialExecution, GuestFixtureSerialObservation, GuestFixtureSerialResult,
     GuestFixtureSerialSpawnError,
 };
+#[cfg(unix)]
+pub use guest_adapter::{
+    GuestTaskPreparationControl, GuestTaskPreparationCustody, GuestTaskPreparationError,
+    GuestTaskPreparationExecution, GuestTaskPreparationReady, GuestTaskPreparationResult,
+};
 
 #[cfg(unix)]
 pub use node::{

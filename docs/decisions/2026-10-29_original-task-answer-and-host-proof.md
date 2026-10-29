@@ -17,6 +17,7 @@ docs/decisions/2026-10-29_operator-tasks-must-carry-original-work.md and its own
 | Current interface | Actual behavior | Required task addition |
 | --- | --- | --- |
 | GuestTaskAttachment / GuestTaskStartExecution | Original once-only task start, actual thread/result custody | Compose full execution without another root or public callback |
+| GuestTaskPreparationExecution | Actual active task, fixed task-source preparation/Ready/stop with original joined custody | Reuse private task preparation helper on full owning execution thread |
 | GuestExecutionResult | Bounded original stdout/stderr/lifecycle and task_answer data projection; console untrusted | Owning task driver retains actual data and consumed joins |
 | GuestBrokerExecution.publish_observation | Task answer records then lifecycle3, once after original cleanup/source retirement | Original task driver consumes under retained root/cut |
 | GuestExecutionObservation / HostGuestWorker | Strict lifecycle data plus separate complete received_task_answer data on actual task worker | Owning driver/SDK and independent host proof |
@@ -154,6 +155,16 @@ retry. received_task_answer is retained data, never semantic/usage/host proof.
 The actual owning driver and all source/guest/owning-thread joins remain5.3.
 
 ## Original driver, SDK and trusted finishing
+
+R1039 / PEER-COLLAB.4.3.3.5.3.1.1 adds actual task-specific preparation on
+shared private Execution machinery. GuestTaskPreparationExecution takes the
+original ActiveGuestTask and out-of-band configuration; fixed task sources and
+actual task control retain ownership through refusal/Ready/stop/queued stop and
+consumed join. Its private prepare_task_guest_owned helper is reusable by the
+full driver5.3.1.2. Stopped task/answer views borrow data without another root or
+permit. Four selected native preparation cases retain original task/scope/cut,
+full parent/one outer boundary and no execution/source/provider grant; generic
+view preserves the task tag. This is not full execution or host completion.
 
 Use the shared private owning execution mechanics with an actual task attachment
 and trusted out-of-band configuration. Retain roots, first causes, original cuts,

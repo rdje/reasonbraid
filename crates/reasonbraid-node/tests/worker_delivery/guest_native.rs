@@ -67,6 +67,8 @@ mod task;
 mod task_image;
 #[path = "guest_native/task_input.rs"]
 mod task_input;
+#[path = "guest_native/task_prepare.rs"]
+mod task_prepare;
 #[path = "guest_native/task_refusal.rs"]
 mod task_refusal;
 #[path = "guest_native/task_source.rs"]

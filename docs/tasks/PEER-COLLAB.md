@@ -27744,7 +27744,7 @@ silently promoted.
                 no partial answer success; focused native answer path before5.3.
 
           - ID: `PEER-COLLAB.4.3.3.5.3`
-            Status: `pending`
+            Status: `active`
             Goal: compose original owning task execution/SDK data and independent
               trusted host proof, using actual retained roots/sources/joins.
             Dependency: .1/.2; shared owning lifecycle primitives, source actual
@@ -27754,13 +27754,41 @@ silently promoted.
               verified host completion and atomic terminal task association.
 
             - ID: `PEER-COLLAB.4.3.3.5.3.1`
-              Status: `pending`
+              Status: `active`
               Goal: compose actual original task/source/guest/answer on the shared
                 private owning lifecycle, keeping roots/causes/cuts/joins through
                 SDK cancellation and frozen metadata recovery, no copied callback.
               Acceptance: handle all retained task source states incl Launching/
                 Dispatching; no fixture collector unreachable, second root/start,
                 guessed native retry or body-finished-as-joined shortcut.
+              Children: .1 actual task-specific guest preparation/custody;
+                .2 full fixed owning task driver/result/source recovery.
+
+              - ID: `PEER-COLLAB.4.3.3.5.3.1.1`
+                Status: `done` — `REASONBRAID-REPAIR-1039`.
+                Ownership: R1039 after clean0f7ed0f6/brief0. Read actual task/
+                  fixture preparation/control/stopped interfaces, implement
+                  fixed task-specific guest preparation with actual task/root
+                  preserved on every refusal/stopped path. Focused original
+                  scope/goal/cut/Ready/stop/recovery controls; no SDK/host proof.
+                  Evidence target/task_owned_preparation_2026-10-29.
+                Goal: reusable private original task preparation path and exact
+                  original custody/result foundation for full owning driver;
+                  use actual Task owner and fixed task source, no generic root
+                  fallback or caller function/selector/renewed deadline.
+                Acceptance: no owner lost across source/config/control/launch/
+                  readiness refusal; actual original task data/root and cut
+                  retained after cleanup; generic fixture behavior preserved.
+
+              - ID: `PEER-COLLAB.4.3.3.5.3.1.2`
+                Status: `pending`
+                Goal: full original task attachment/root/VM/source/answer on
+                  shared private fixed owning lifecycle, with first causes/
+                  frozen metadata recovery and actual joined result custody.
+                Acceptance: task Launching/Dispatching and all original sources
+                  stay on owning stack through cleanup; original cuts/once start,
+                  exact result/answer data, native/body hint distinction, stopped/
+                  uncertain recovery; no new root or callback or SDK proof.
 
             - ID: `PEER-COLLAB.4.3.3.5.3.2`
               Status: `pending`
@@ -28755,7 +28783,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.3.5.3.1` | `pending` | Original owning task driver/result/recovery with all actual source states/cuts/joins; then exact SDK bridge and independent host proof |
+| 1 | `PEER-COLLAB.4.3.3.5.3.1.2` | `pending` | Full fixed original task driver/result/source recovery on shared owning thread; preserve all task states/cuts/causes/joins, then SDK and separate host proof |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -38968,4 +38996,53 @@ silently promoted.
   tools-first controlled reproduction required, no hidden defect waiver. Normal
   derive/book/affected script controls/hooks/commit, brief0/clean before next.
   No live spend/submodule/other-repo write/push. Cleanup next due
+  2026-10-30T16:57:46Z; full PNT continues.
+
+
+## Change record — PEER-COLLAB.4.3.3.5.3.1.1
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-1039 | Retain original task through fixed owning guest preparation and stop
+- Behavior: GuestTaskPreparationExecution accepts the actual ActiveGuestTask
+  and trusted out-of-band HostGuestPreparationConfig on the shared private
+  Execution machinery. Fixed task source/helper preserves original root/task on
+  config/source/control/launch/refusal, queues one start and returns actual
+  preparation/Ready/stop/join custody with first standalone I/O cause separate
+  from cleanup errors. StoppedHostGuest task_run/task_answer borrow original
+  retained data. Queued stop returns same active task; no VM/source grant.
+- Limits: Preparation component only. Does not start another root or connect
+  the original task attachment to full execution/source pump, SDK, semantic/
+  host proof, settlement or CLI. Ready/body-finished are data/hints, actual
+  consumed join remains required. Shared fixture preparation/execution paths
+  unchanged; full owning task driver/source recovery5.3.1.2 next.
+- Documentation: current
+- [x] **ROOT CAUSE / RECOVERY** — Read actual task attachment/control/preparation
+  and generic preparation/Execution/stopped APIs. Existing generic helper takes
+  ActiveHostTurn and fixed fixture source, so it cannot preserve an actual task
+  origin through that route. Introduce typed task counterpart using actual
+  task.prepare_guest_control and fixed prepare_task_broker_sources; no selector,
+  caller function, generic fallback or replacement deadline. Actual stopped
+  owner already retains original task origin; new views borrow it as data.
+- [x] **ADDRESSED** — Actual `cargo test -p reasonbraid-node --test worker_delivery
+  guest_native::task_prepare::bound_native_task_preparation_thread_retains_original_task_and_custody
+  -- --exact --ignored --nocapture` exit=0, test result: ok. 1 passed; 0 failed,
+  no warnings. Four actual original Node/task fixed-child cases Ready-stop,
+  dropped Ready receiver, queued stop and missing-runtime refusal pass. Actual
+  consumed owning/direct-child joins precede qualification; original task text,
+  scope/cut/binding retained, readiness error preserved after cleanup, queued
+  task untouched. Evidence target/task_owned_preparation_2026-10-29/native-1.
+- [x] **NO REGRESSION** — Same focused native controls assert missing credential,
+  provider listener0, no execution grant/Call/answer/observation/hold/terminal,
+  full parent charge and one original outer boundary for every case. Extracted
+  generic view retains task tag and ordinary prepare_guest_control refuses
+  while returning actual root; no alternate root/clock created. Existing
+  generic component not changed; no unchanged broad/native suite rerun. Source
+  guard first refuses exactly six owned inputs exit=1; explicit scoped review/
+  audit315→317 exit=0, eight qualification owners unchanged. Image/runtime pins
+  unchanged; no live provider evidence or SDK/host proof promoted.
+- [x] **LOCKSTEP** — Book actual task preparation API/example/limits and canonical
+  interfaces/decision index align. Original owning driver parent5.3.1 stays
+  active; task/MEMORY/frontier next5.3.1.2 all task source states/result/recovery.
+  Derive/build book, normal hooks/commit, brief0/clean before next activation.
+  P2 generic fixture preparation-failure cleanup remains5.4.1 before5.4.2; no
+  scope pivot. No live spend/submodule/other-repo write/push. Cleanup next due
   2026-10-30T16:57:46Z; full PNT continues.

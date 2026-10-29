@@ -28,6 +28,8 @@ pub use serial::{
 };
 mod start;
 mod start_body;
+#[cfg(unix)]
+mod task_preparation;
 mod task_start;
 #[cfg(unix)]
 pub use preparation::{
@@ -37,6 +39,11 @@ pub use preparation::{
 pub use start::{
     GuestFixtureStartControl, GuestFixtureStartError, GuestFixtureStartExecution,
     GuestFixtureStartResult,
+};
+#[cfg(unix)]
+pub use task_preparation::{
+    GuestTaskPreparationControl, GuestTaskPreparationCustody, GuestTaskPreparationError,
+    GuestTaskPreparationExecution, GuestTaskPreparationReady, GuestTaskPreparationResult,
 };
 pub use task_start::{
     GuestTaskStartControl, GuestTaskStartError, GuestTaskStartExecution, GuestTaskStartResult,

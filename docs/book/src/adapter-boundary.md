@@ -1404,8 +1404,39 @@ Selected actual Node controls cover queued stop, successful single start,
 revocation, an original cut spent while queued and canceled observation under an
 actual SQLite writer lock. The existing fixture-thread controls and shared
 native thread-local cleanup control also pass. This closes original task-start
-custody only. Task transport, guest/provider execution, task SDK/completion proof
-and operator selection remain pending.
+custody only. Task input/source/answer foundations are described below; the full
+owning task driver, SDK/completion proof and operator selection remain pending.
+
+### Owning task preparation and stopped custody
+
+`GuestTaskPreparationExecution::spawn(active_task, config)` accepts the actual
+already-active task and trusted `HostGuestPreparationConfig`. It creates one
+inert owning thread using the same private execution machinery. `control.start()`
+claims the start signal once; queued time consumes the original task deadline.
+The fixed task source is selected internally. No work/SDK text supplies a script,
+path, callback, replacement root or time limit.
+
+`take_ready()` returns a readiness observer. A stop request or dropped receiver
+ends preparation through actual child cleanup and owning-thread join. Blocking
+`join()`/`into_result()` belong off the async reactor; `body_finished()` remains
+a hint. Spawn refusal returns the actual task/config, and queued stop returns
+that same active task without opening runtime inputs. Source/control/worker/
+launch errors retain their actual custody. A readiness I/O error stays separate
+from a later cleanup failure in `GuestTaskPreparationResult`.
+
+After direct cleanup, `StoppedHostGuest::task_run()` borrows the retained
+original task data; `task_answer()` borrows any received answer data. Neither view
+creates a task, root or completion proof. For example, preparation-only stopped
+custody has original task input but no answer, Call or execution observation.
+Extracting a generic turn view keeps its task tag and still refuses ordinary
+guest preparation.
+
+Four actual Node/fixed-task preparation controls pass: Ready-stop, dropped Ready
+receiver, queued stop and missing-runtime refusal. They retain original task,
+scope/binding/time limit and actual joins, with no execution grant, source/provider
+contact, call hold or terminal report. The synthetic credential file is absent
+and the full parent charge remains. This component prepares only; the full
+owning task/source/answer driver remains PEER-COLLAB.4.3.3.5.3.1.2.
 
 ### Measured task input through firmware and stdin
 

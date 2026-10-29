@@ -7,8 +7,8 @@ answers:
 # Original task answer and host completion
 
 Owner: PEER-COLLAB.4.3.3.5.1; REASONBRAID-REPAIR-1033.
-Status: source association and answer projection implemented; answer wire,
-driver/host proof and SDK/CLI remain pending. No operator enablement.
+Status: source association, answer projection and data codec implemented; actual
+answer transport, driver/host proof and SDK/CLI pending. No operator enablement.
 Delivery evidence/limits remain in
 docs/decisions/2026-10-29_operator-tasks-must-carry-original-work.md and its owning leaves.
 
@@ -124,6 +124,16 @@ existing4096-byte frame ceiling. Nonempty answers use at most22 records; empty
 answer uses one record with total/offset0 and empty hex. Require exact consecutive
 chunks/extent, integers rather than booleans, no unknown/duplicate fields, original
 scope and actual retired source context. Validate UTF-8 only after full assembly.
+
+R1037 / PEER-COLLAB.4.3.3.5.2.2.2 implements only the pure Rust/Python answer
+codec. GuestTaskAnswer complete-data validation/frames/parse_chunk and Python
+wire helpers enforce these exact bounds and fields, including empty record and
+UTF-8 split across chunks. Four Rust controls include actual byte-identical
+Python exchange; three Python controls pass. Chunk parsing returns raw bytes and
+total, not a completed receive. Actual receiver must retain stable total and
+require full extent before exposing answer. No data constructor or matching
+scope/source label creates original ownership, once claim or execution proof.
+Actual publisher/receiver/closure integration remains5.2.3.
 
 Send once after original VM/broker/source retirement and local cleanup, before
 the existing final protocol3 lifecycle observation, under the original work cut.

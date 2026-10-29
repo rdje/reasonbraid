@@ -27681,7 +27681,7 @@ silently promoted.
                   original preparation; generic sources unchanged, no data proof.
 
             - ID: `PEER-COLLAB.4.3.3.5.2.2`
-              Status: `active`
+              Status: `done` — `REASONBRAID-REPAIR-1037`.
               Goal: bounded actual result answer projection and strict task-only
                 Rust/Python answer record data, with no runtime/settlement permit.
               Children: .1 actual pinned CLI result projection; .2 shared exact
@@ -27706,7 +27706,12 @@ silently promoted.
                   no console/model text or data projection becomes host proof.
 
               - ID: `PEER-COLLAB.4.3.3.5.2.2.2`
-                Status: `pending`
+                Status: `done` — `REASONBRAID-REPAIR-1037`.
+                Ownership: R1037 after clean4e7ec84c/brief0. Exact bounded
+                  task-only answer frame data codec in Rust/Python and focused
+                  cross-language/refusal controls; no actual send/receive, once
+                  claims, driver/SDK or execution proof in this leaf. Evidence
+                  target/task_answer_codec_2026-10-29.
                 Goal: strict bounded task-only answer codec:32768 raw UTF-8,
                   chunks1500/frames4096/at most22, one empty record for zero text,
                   original scope/source/chunk/offset/extent and lower-hex rules.
@@ -28704,7 +28709,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.3.5.2.2.2` | `pending` | Exact bounded task-only answer record codec in Rust/Python; then once transport, original driver/SDK and separate host proof |
+| 1 | `PEER-COLLAB.4.3.3.5.2.3` | `pending` | Actual task-only once answer publisher/receiver under original retired source/cut, before final lifecycle; then original driver/SDK and separate host proof |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -38811,3 +38816,53 @@ silently promoted.
   MEMORY next5.2.2.2; derive/build book, mandatory affected Python controls and
   normal hooks/commit, brief0/clean before next activation. No live spend/
   submodule/other-repo write/push. Cleanup next due2026-10-30T16:57:46Z; PNT continues.
+
+
+## Change record — PEER-COLLAB.4.3.3.5.2.2.2
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-1037 | Encode and validate exact bounded task answer records in Rust and Python
+- Behavior: Pure GuestTaskAnswer data/from_bytes/frames/parse_chunk and Python
+  answer-wire helpers implement exact protocol4 guest_task_answer fields with
+  scope/source/chunk/offset/total context. Raw32768 UTF-8, chunks1500, frames4096
+  excluding four-byte big-endian length, at most22 records; empty answer one
+  zero-total/offset/empty-hex record. Strict typed closed JSON, lower hex, exact
+  chunk extent/order/family/context and stable total; UTF-8 after full assembly.
+- Limits: Data codec only. No channel I/O, once receive/publish claim, actual
+  source retirement, task/root/cleanup/cut, SDK/host proof or settlement added.
+  parse_chunk returns raw bytes/declared total; actual receiver must retain total
+  and require full extent before exposing answer. Data construction/copies/labels
+  cannot prove source or completion. Actual transport/native delivery5.2.3 next;
+  driver/SDK/host proof/CLI and broader gates remain pending.
+- Documentation: current
+- [x] **ROOT CAUSE / RECOVERY** — Read canonical R1033/R1036 answer contract,
+  actual task input framing/Python strict chunk validation, original serial scope/
+  source identifier rules, lifecycle family and affected book. Existing task
+  result projection had no answer record codec. Keep protocol4 distinct from
+  task input4 and ordinary lifecycle3; static closed Rust wire fields reject
+  duplicate/unknown/bool data, Python uses strict JSON and exact int checks.
+  Data codec keeps fixed4096 cap independently usable without Unix control I/O;
+  current-host control constant equality is a focused test, no portability claim.
+- [x] **ADDRESSED** — Actual `cargo test -p reasonbraid-node --lib
+  guest_task::answer::tests:: -- --nocapture` exit=0, test result: ok. 4 passed;
+  0 failed, no warnings. Empty/opaque Unicode/newline/NUL and exact32768 bytes
+  roundtrip; at most22 frames within4096. UTF-8 split after1499 ASCII bytes
+  stays raw per chunk and validates only after assembly. Wrong family/scope/
+  source/order/offset/total/types/unknown/missing/duplicate fields, lower-hex/
+  extent errors, missing total context and extra empty records refuse. Actual
+  fixed Python child decodes Rust frames and produces byte-identical frames
+  for empty/split-UTF-8/maximum samples; Rust independently decodes those frames,
+  child exit=0 and consumed. Evidence target/task_answer_codec_2026-10-29/rust-1.
+- [x] **NO REGRESSION** — Actual script-controls --run
+  test_harness_guest_task_answer_wire.py exit=0, Ran 3 tests, OK. Independent
+  Python roundtrip and bool/context/shape/family/extent/hex/UTF-8 refusal controls
+  agree with Rust. No existing runtime sender/reader/serial/SDK path changes and
+  no unchanged native/broad suite rerun. Source guard first refuses four owned
+  Rust inputs exit=1; explicit review/audit310→312 exit=0, eight unchanged action
+  owners. New Python codec/tests also explicitly reviewed; helper is not yet in
+  runtime root imports, its actual integration/closure update belongs5.2.3.
+- [x] **LOCKSTEP** — Book exact empty record/API/partial-UTF-8 examples, canonical
+  implementation status/decision index and task/MEMORY/frontier align. Close
+  bounded answer data parent5.2.2 only; next actual once transport5.2.3, not SDK
+  or host proof. Derive/build book, mandatory controls/normal hooks/commit,
+  brief0/clean before activation. No live spend/submodule/other-repo write/push.
+  Cleanup next due2026-10-30T16:57:46Z; full PNT continues.

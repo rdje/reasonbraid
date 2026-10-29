@@ -115,7 +115,13 @@
       "sha256": "942c6fdc8c7c5f16bf0f33cfc32c34534e0638cff5b9050dec6d0a22b1f1badf"
     },
     "crates/reasonbraid-node/src/guest_task.rs": {
-      "sha256": "e0678ddf66c013c86e233d366552322af4e7c3b323a3a957e9c08ac1ef83f540"
+      "sha256": "28cb42fddbec737114fe5329cda313de6ff8b7a236c20a15d0c3353f8ee5ee9f"
+    },
+    "crates/reasonbraid-node/src/guest_task/answer.rs": {
+      "sha256": "cd258b99ca91d3730056f0c19c1633df15adaba0d926fcbc074992324dd7ca48"
+    },
+    "crates/reasonbraid-node/src/guest_task/answer/tests.rs": {
+      "sha256": "4f060ef4584dd4ca80ab05be75cb2b42b829278bc1ee16f61f459692a11ff765"
     },
     "crates/reasonbraid-node/src/guest_task/source.rs": {
       "sha256": "230ebb0cf017c8369c4d68cb453ba246a388678666c22154bb1a6cdd077693d4"
@@ -184,7 +190,7 @@
       "sha256": "5676fab26831ab6c20fd719485ef03f63f9534b5a95059fd67982db57fbd46a7"
     },
     "crates/reasonbraid-node/src/lib.rs": {
-      "sha256": "2c495093023b29b2a08d894265f81a1e4564d9648b5157efb0e72c15766c7d66"
+      "sha256": "c27c06535ee8515d5eb9880ae1a9767eb8884c8d5dfd74950af02661c5710eae"
     },
     "crates/reasonbraid-node/src/node.rs": {
       "sha256": "c40104418a098858e645179dc47852310b1a58dd1119c842ed908d128fe3d8c5"

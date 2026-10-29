@@ -40,8 +40,9 @@ pub use guest_adapter::{
     GuestTaskStartControl, GuestTaskStartError, GuestTaskStartExecution, GuestTaskStartResult,
 };
 pub use guest_task::{
-    GuestTaskRun, GUEST_TASK_PROFILE, MAX_TASK_COMMAND_BYTES, MAX_TASK_OBJECTIVE_BYTES,
-    MAX_TASK_PAYLOAD_BYTES, MAX_TASK_ROLE_BYTES, MAX_TASK_SUBJECT_BYTES,
+    GuestTaskAnswer, GuestTaskRun, GUEST_TASK_PROFILE, MAX_TASK_ANSWER_BYTES,
+    MAX_TASK_COMMAND_BYTES, MAX_TASK_OBJECTIVE_BYTES, MAX_TASK_PAYLOAD_BYTES, MAX_TASK_ROLE_BYTES,
+    MAX_TASK_SUBJECT_BYTES,
 };
 pub use identity::{decode_identity_hex, load_workload_identity, persist_workload_identity};
 pub use journal::{

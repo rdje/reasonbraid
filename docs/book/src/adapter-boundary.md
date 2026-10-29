@@ -1789,6 +1789,32 @@ Six focused projection and six original result controls pass. The production
 parser also projects the expected38-byte answer from retained native console;
 this is data extraction, not a new native run, original ownership or host proof.
 
+The task-only answer codec is also implemented as data helpers:
+Rust `GuestTaskAnswer::from_bytes`, `frames` and `parse_chunk`, and Python
+`harness_guest_task_answer_wire`. Each JSON payload has exactly these fields:
+
+```json
+{"protocol":4,"kind":"guest_task_answer","scope_id":"original_scope","source_sequence":7,"chunk_sequence":1,"offset":0,"total_bytes":0,"data_hex":""}
+```
+
+That is the complete empty-answer record. Nonempty records carry1500 raw bytes
+as lower hex, except the final shorter chunk. Each payload is at most4096 bytes
+and has a four-byte big-endian length prefix. At most22 records carry32768 raw
+bytes. Scope must be a1–256-character ASCII identifier; source numbers are
+1 through the signed64-bit maximum. Chunk sequence starts1, offset starts0 and
+both advance exactly; total stays fixed. Unknown/duplicate fields, booleans in
+integer fields, another family/context, wrong extent/order and non-lower hex
+refuse. These caller-supplied labels are data, never original source proof.
+
+A chunk can split a UTF-8 character:1499 ASCII bytes followed by `雪` puts only
+its first UTF-8 byte in chunk1. Decode complete assembled bytes, after checking
+the declared total, rather than each chunk separately. `parse_chunk` returns raw
+data and total; the future actual receiver must retain that total and require
+full assembly before exposing an answer. The constructors alone do not establish
+that a complete declared wire stream was received. Four Rust controls, including
+actual byte-identical Python exchange, and three Python controls pass. No channel
+read/write or once-only publication is implemented by this codec leaf.
+
 The pure data foundation now exposes
 `GuestTaskRun::matches_source_request(&request_bytes)`. It accepts at most2MiB
 of strict JSON and compares the last user message's single `input_text` string

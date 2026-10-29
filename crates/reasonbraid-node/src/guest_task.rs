@@ -7,7 +7,9 @@ use reasonbraid_core::{WorkItem, WorkKind};
 use serde::Serialize;
 use serde_json::Value;
 
+mod answer;
 mod source;
+pub use answer::{GuestTaskAnswer, MAX_TASK_ANSWER_BYTES};
 
 /// Internal task identity, not a runtime profile or qualified model lineage.
 pub const GUEST_TASK_PROFILE: &str = "darwin_arm64_serial_task";

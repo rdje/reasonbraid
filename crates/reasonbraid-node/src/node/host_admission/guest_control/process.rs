@@ -123,6 +123,7 @@ pub struct HostGuestWorker {
     serial_run_attempted: AtomicBool,
     observation_attempted: AtomicBool,
     observation: OnceLock<GuestExecutionObservation>,
+    task_answer: OnceLock<crate::GuestTaskAnswer>,
     uncertainty: OnceLock<UncertaintyIntent>,
     clock: GuestControlClock,
 }
@@ -332,6 +333,7 @@ impl PreparedHostGuest {
             serial_run_attempted: AtomicBool::new(false),
             observation_attempted: AtomicBool::new(false),
             observation: OnceLock::new(),
+            task_answer: OnceLock::new(),
             uncertainty: OnceLock::new(),
             clock: GuestControlClock::new(deadline),
         };

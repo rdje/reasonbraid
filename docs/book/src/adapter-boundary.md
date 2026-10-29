@@ -1765,9 +1765,10 @@ broader verification remain required before operator task selection.
 ### Planned task answer and trusted completion
 
 The Python result now projects bounded opaque answer bytes with
-`result.task_answer()`. Node's final serial observation still carries lifecycle
-fields only, and the fixture SDK outputs a diagnostic summary. Answer wire
-transport, the task driver/SDK and trusted completion remain pending.
+`result.task_answer()`. Task workers send bounded answer records before the
+existing final lifecycle observation. The original Node worker retains complete
+answer data with `received_task_answer()`. The fixture SDK still outputs its
+diagnostic summary; the task driver/SDK and trusted completion remain pending.
 
 Projection requires successful complete child/capture/input observations and
 one ordered fixed CLI JSON section with one thread and successful turn. It
@@ -1814,6 +1815,31 @@ full assembly before exposing an answer. The constructors alone do not establish
 that a complete declared wire stream was received. Four Rust controls, including
 actual byte-identical Python exchange, and three Python controls pass. No channel
 read/write or once-only publication is implemented by this codec leaf.
+
+Actual task transport uses the existing final publication/receive claims.
+The Python publisher first requires original broker/guest/input cleanup and every
+actual serial exchange retired against the original response owner. Only the
+actual task input selects answer publication. It encodes the projected answer
+and following protocol3 lifecycle record before writing, once, under the original
+work cut. No concurrent publisher can interleave after the broker has joined.
+
+On Node, the original serial reader lock and final-read claim cover every answer
+chunk and the following lifecycle observation. Expected scope comes from the
+actual root; expected source sequence is the guarded consumed-source count.
+Only full bounded UTF-8 assembly plus valid final lifecycle/source checks stores
+an answer. Partial/invalid/expired reads close control, keep the actual worker
+and spent claim, and cannot retry or expose partial answer data. Successful data
+remains inspectable after expiry/cleanup, without becoming host proof. Ordinary
+serial workers still send and receive lifecycle-only records.
+
+Three focused stream controls cover empty/split-UTF-8/maximum assembly,
+truncation/foreign source/changed total/wrong family/invalid UTF-8, expiry and
+shutdown. Three controlled publisher tests cover task answer ordering, empty
+text, ordinary lifecycle-only behavior and spent claims on refusal. Actual
+Node/VM/source/TLS runs for239/299/32768-byte original task inputs each retain the
+expected38-byte answer and refuse a second final receive before all original
+cleanup. The native answer size in these runs is38 bytes; maximum answer and
+fault controls are stream/data evidence, not a complete native fault matrix.
 
 The pure data foundation now exposes
 `GuestTaskRun::matches_source_request(&request_bytes)`. It accepts at most2MiB

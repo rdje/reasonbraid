@@ -8,6 +8,7 @@ import time
 from harness_guest_broker_turn import GuestBrokerTurn
 from harness_guest_input_capsule import _PrivateOwner
 from harness_guest_result import GuestExecutionResult
+from harness_guest_task_answer_wire import frames as task_answer_frames
 from harness_worker_control import MAX_FRAME_BYTES, MAX_WAIT_SECONDS, write_channel_fd
 import harness_monitored_worker as monitor
 import harness_private_store as store
@@ -157,10 +158,11 @@ class GuestBrokerExecution(_PrivateOwner):
             raise
 
     def publish_observation(self):
-        """Publish bounded lifecycle data once, after actual local cleanup.
+        """Publish task answer then lifecycle once, after actual local cleanup.
 
         The original work cut still bounds this optional diagnostic send. No
-        console bytes, usage, remote cleanup or outer outcome are inferred.
+        usage, remote cleanup or outer outcome are inferred. Task answer remains
+        opaque data under the same original retired-source binding and cut.
         Failure grants no retry; original Node/source owners remain separate.
         """
         with self._lock:
@@ -204,6 +206,12 @@ class GuestBrokerExecution(_PrivateOwner):
             if not 0 < len(payload) <= MAX_FRAME_BYTES:
                 raise store.Refused('bounded original guest observation required')
             data = len(payload).to_bytes(4, 'big')+payload
+            if self._inputs._guest._task_input is not None:
+                if not self._turn._serial or self._inputs._serial_startup is None:
+                    raise store.Refused('original serial task answer context required')
+                data = b''.join(task_answer_frames(
+                    self._inputs.offer.guest.scope_id, exchange.call._sequence,
+                    self._result.task_answer()))+data
             deadline = min(self._inputs._deadline, time.monotonic()+MAX_WAIT_SECONDS)
         # The broker has joined, so no concurrent call publisher can interleave.
         # Local close intentionally cancels the work Event; this data-only send

@@ -1,5 +1,6 @@
 //! One original serial control reader; returned views are data, never permits.
 use super::*;
+mod answer;
 
 /// Borrowed data retained by the original serial worker. Neither variant grants
 /// a source, Node admission, usage, remote cleanup or an outer result. Retain the
@@ -59,8 +60,28 @@ impl HostGuestWorker {
             if !final_only && self.observation_attempted.swap(true, Ordering::SeqCst) {
                 return Err(refused());
             }
+            let (task_answer, data) = if self.prepared().control.task_run().is_some() {
+                // The original final-read claim and reader lock above cover
+                // every answer chunk and its following lifecycle observation.
+                let answer = answer::read_answer(
+                    self.channel()?,
+                    scope,
+                    consumed,
+                    self.check_call_time()?,
+                    &data,
+                )?;
+                self.check_call_sources()?;
+                let observed =
+                    super::receive::read_frame(self.channel()?, self.check_call_time()?)?;
+                (Some(answer), observed)
+            } else {
+                (None, data)
+            };
             let observed = GuestExecutionObservation::parse_serial(scope, consumed, &data)?;
             self.check_call_sources()?;
+            if let Some(answer) = task_answer {
+                self.task_answer.set(answer).map_err(|_| refused())?;
+            }
             self.observation.set(observed).map_err(|_| refused())?;
             Ok(GuestSerialEvent::ExecutionObserved(
                 self.observation
@@ -72,5 +93,11 @@ impl HostGuestWorker {
             self.close_channel();
         }
         result
+    }
+
+    /// Complete opaque data received under this original task's final-read
+    /// claim. Retained after expiry/cleanup; never a goal or settlement proof.
+    pub fn received_task_answer(&self) -> Option<&crate::GuestTaskAnswer> {
+        self.task_answer.get()
     }
 }

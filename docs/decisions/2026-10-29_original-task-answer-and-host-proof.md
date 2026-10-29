@@ -7,8 +7,8 @@ answers:
 # Original task answer and host completion
 
 Owner: PEER-COLLAB.4.3.3.5.1; REASONBRAID-REPAIR-1033.
-Status: source association, answer projection and data codec implemented; actual
-answer transport, driver/host proof and SDK/CLI pending. No operator enablement.
+Status: source association and bounded answer data/transport implemented;
+driver/host proof and SDK/CLI pending. No operator enablement.
 Delivery evidence/limits remain in
 docs/decisions/2026-10-29_operator-tasks-must-carry-original-work.md and its owning leaves.
 
@@ -17,9 +17,9 @@ docs/decisions/2026-10-29_operator-tasks-must-carry-original-work.md and its own
 | Current interface | Actual behavior | Required task addition |
 | --- | --- | --- |
 | GuestTaskAttachment / GuestTaskStartExecution | Original once-only task start, actual thread/result custody | Compose full execution without another root or public callback |
-| GuestExecutionResult | Bounded original stdout/stderr/lifecycle and task_answer data projection; console untrusted | Publish only through original cleaned task/source context |
-| GuestBrokerExecution.publish_observation | Lifecycle-only protocol3 serial observation after local cleanup | Task-only bounded answer records before final observation |
-| GuestExecutionObservation | Strict lifecycle fields, no console/answer | Retain complete answer data on original task worker |
+| GuestExecutionResult | Bounded original stdout/stderr/lifecycle and task_answer data projection; console untrusted | Owning task driver retains actual data and consumed joins |
+| GuestBrokerExecution.publish_observation | Task answer records then lifecycle3, once after original cleanup/source retirement | Original task driver consumes under retained root/cut |
+| GuestExecutionObservation / HostGuestWorker | Strict lifecycle data plus separate complete received_task_answer data on actual task worker | Owning driver/SDK and independent host proof |
 | GuestFixtureAdapter | Fixed fixture binding; emits fixture_sources/guest_exit summary | Distinct exact task binding and actual answer chunks |
 | ActiveHostTurn.prepare_finish / FinishingHostTurn | Trusted actual root, frozen outcome/time/id and durable-before-local settlement | Verified original task execution path and atomic task association at terminal write |
 | crates/reasonbraid-node/tests/worker_delivery/guest_native/outer.rs host_goal | Independent test-owned TLS POST predicate | Not a production HostFixtureProof type or automatic task proof |
@@ -141,6 +141,17 @@ No concurrent publisher may interleave. The actual task receiver claims once
 before reading; partial/invalid/canceled receive cannot retry or expose a partial
 answer as complete. Retain data on the original worker and keep ordinary serial
 families unchanged. Record data is not an execution/goal/usage permission.
+
+R1038 / PEER-COLLAB.4.3.3.5.2.3 integrates actual task-only publication/receipt.
+The existing original cleaned publisher/retired exchange checks and once claim
+cover answer records followed by lifecycle3 under the original cut. Actual task
+input selects this path; generic serial remains lifecycle-only. Node's existing
+final-read claim/reader lock covers all chunks and lifecycle, using actual root
+scope and guarded consumed-source count. Store complete answer only after full
+extent/UTF-8, final lifecycle and original source/time checks. Invalid/partial/
+expired reads retain original worker and spent claim, cancel control and cannot
+retry. received_task_answer is retained data, never semantic/usage/host proof.
+The actual owning driver and all source/guest/owning-thread joins remain5.3.
 
 ## Original driver, SDK and trusted finishing
 

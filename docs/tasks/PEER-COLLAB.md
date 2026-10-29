@@ -27637,7 +27637,7 @@ silently promoted.
               detailed implementation/test/book slices before any code change.
 
           - ID: `PEER-COLLAB.4.3.3.5.2`
-            Status: `active`
+            Status: `done` — `REASONBRAID-REPAIR-1038`.
             Goal: implement the reviewed bounded task answer/source association
               contract while retaining original data/owner/cut and refusal gates.
             Dependency: .1 actual interface/host-proof contract, then detailed
@@ -27720,7 +27720,23 @@ silently promoted.
                   no change to ordinary serial families or SDK1.
 
             - ID: `PEER-COLLAB.4.3.3.5.2.3`
-              Status: `pending`
+              Status: `done` — `REASONBRAID-REPAIR-1038`.
+              Ownership: R1038 after clean814ee96c/brief0. Couple actual
+                task-only once answer publication after original cleaned serial
+                source retirement with original Rust final-observation receive,
+                same once claim/cut and retained worker. Focused stream/error/
+                publisher and actual task native controls; generic unchanged.
+                Finding: stream-1 uses legacy isolated raw reads under a2s
+                  fixture cut; maximum case times out, then panic waits for its
+                  scoped writer without closing read side. Exact owned test PID
+                  identity/direct children verified (none); SIGTERM retained
+                  actual exit101/signal15. Own fixture I/O alignment and cleanup
+                  before assertions; stream-2 three controls pass, no blocked writer.
+                  Production contract unchanged. Publisher-1
+                  invented pair helper import also refused; real documented local
+                  socket fixture replaces it, publisher-2 three controls pass.
+                Evidence target/task_answer_transport_2026-10-29. No task SDK/
+                automatic host proof/CLI integration in this leaf.
               Goal: actual once-only original task answer publication/receive
                 after local cleanup and before final protocol3 observation.
               Acceptance: task-only family, original source retirement/context/
@@ -27770,6 +27786,36 @@ silently promoted.
               kit and focused actual source/native/uncertain/cancel controls.
             Dependency: implemented .2/.3; no general/live/operator/settlement
               claim beyond exact original host proof and retained evidence.
+            Children: .1 repair controlled serial fixture failure cleanup;
+              .2 shared SDK/native original task qualification.
+
+            - ID: `PEER-COLLAB.4.3.3.5.4.1`
+              Status: `pending`
+              Priority: P2; owned by repo-local, scheduled before5.4.2 verification
+                after agreed task driver/SDK/proof implementation, not a feature pivot.
+              Goal: diagnose and repair controlled serial-execution fixture cleanup
+                when protected input preparation fails before readiness.
+              Reproduction: R1038 generic-1 under sandbox denies existing /dev/fd
+                open; controller also records EBADF and live-thread assertions,
+                all six cases fail. Identical elevated generic-2 passes six cases
+                in5s, so no transport regression is established. Reproduce with a
+                controlled preparation exception under native access; trace exact
+                original peer/read/close/thread edge before changing fixture.
+              Impact: secondary fixture cleanup errors obscure first preparation
+                failure and extend each failed child, reducing useful diagnostics.
+              Acceptance: original cause retained, exact fixture thread/source
+                cleanup consumed on injected input failure without FD reuse,
+                guessed kill or masking; normal six cases still pass. Evidence
+                target/task_answer_transport_2026-10-29/generic-1 and generic-2.
+
+            - ID: `PEER-COLLAB.4.3.3.5.4.2`
+              Status: `pending`
+              Goal: shared SDK conformance and selected original task native
+                success/uncertain/cancel/metadata controls after all agreed
+                implementation and repaired fixture failure path.
+              Acceptance: exact current root/source/answer/joins and truthful
+                uncertainty, separate semantic/host proof, scoped evidence/book;
+                broader full/API/remote/central/restart/release gates stay owned.
 
         - ID: `PEER-COLLAB.4.3.3.6`
           Status: `pending`
@@ -28709,7 +28755,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.3.5.2.3` | `pending` | Actual task-only once answer publisher/receiver under original retired source/cut, before final lifecycle; then original driver/SDK and separate host proof |
+| 1 | `PEER-COLLAB.4.3.3.5.3.1` | `pending` | Original owning task driver/result/recovery with all actual source states/cuts/joins; then exact SDK bridge and independent host proof |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -38866,3 +38912,60 @@ silently promoted.
   or host proof. Derive/build book, mandatory controls/normal hooks/commit,
   brief0/clean before activation. No live spend/submodule/other-repo write/push.
   Cleanup next due2026-10-30T16:57:46Z; full PNT continues.
+
+
+## Change record — PEER-COLLAB.4.3.3.5.2.3
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-1038 | Deliver task answer once through original cleaned source and final observation
+- Behavior: Actual task input selects answer projection/codec before existing
+  lifecycle3 publication. Original publisher cleanup/retired exchange/response
+  identity checks and once claim cover all records under original work cut.
+  Node's original final-reader lock/claim receives mandatory task answer under
+  actual root scope and consumed-source count, then lifecycle; only complete
+  extent/UTF-8/lifecycle/source/time checks store received_task_answer. Failures
+  cancel control with actual worker and spent claim retained; no retry/partial
+  answer. Ordinary serial remains lifecycle-only, no SDK enum/type change.
+- Limits: Bounded opaque transport data, not semantic truth, SDK completion,
+  owning-thread join, host proof or settlement. Native evidence returns38-byte
+  answer on three original input sizes; max-answer/fault evidence is primitive/
+  controlled publisher scope, not a complete native fault matrix. Driver/SDK/
+  separate host proof and CLI plus broader gates remain pending.
+- Documentation: current
+- [x] **ROOT CAUSE / RECOVERY** — Read actual cleaned GuestBrokerExecution/
+  serial main, result/task input, retired original exchanges, Node serial
+  receive claim/position/source proof/clock and R1037 codec. No second reader,
+  publisher, root or selector is introduced. stream-1 exit=101/signal15 after
+  legacy isolated raw-reader fixture exceeds2s then panic leaves scoped writer
+  blocked; exact owned test/no child census permits scoped SIGTERM. Fix test
+  stream dependency and always shutdown/join before assertions, not product
+  timeouts/raw contract. Publisher-1 missing guessed helper import fixed by
+  actual local socket fixture. These failures/repair remain owned/durable.
+- [x] **ADDRESSED** — Actual `cargo test -p reasonbraid-node --lib
+  serial_receive::answer::tests:: -- --nocapture` stream-2 exit=0, test result:
+  ok. 3 passed; 0 failed. Empty/split UTF-8/32768 assembly leaves next lifecycle
+  bytes untouched; truncated/foreign source/total/family/invalid UTF-8, original
+  cut expiry and shutdown refuse without answer; exact stream remains held.
+  Actual script-controls --run test_harness_guest_task_answer_publication.py
+  publisher-2 exit=0, Ran 3 tests, OK. Controlled empty/opaque answer precedes
+  lifecycle; ordinary serial stays lifecycle-only; unretired/unclean/invalid/
+  expired sends refuse with spent claim and no publication/retry. Evidence
+  target/task_answer_transport_2026-10-29.
+- [x] **NO REGRESSION** — Exact original task Node/native VM/source/TLS selected
+  worker_delivery test exit=0, test result: ok. 1 passed;239/299/32768 original
+  input cases each assert actual received38-byte synthetic answer, second final
+  receive refuses and stored bytes stay exact, original source/provider body
+  hashes agree, all actual cleanup consumed, full outer/no terminal retained.
+  Unchanged generic serial bank generic-2 exit=0, Ran 1 test/six cases, OK,
+  including two/one/zero/no-grant/VM-error/pending cleanup. Sandbox generic-1
+  exit=1 denies /dev/fd before behavior; native-access rerun confirms current
+  compatibility. Source guard first refuses exact seven owned inputs exit=1;
+  reviewed inventory312→315 exit=0, eight unchanged action owners, Python answer
+  codec now mandatory import closure. No broad suite or live provider run.
+- [x] **LOCKSTEP / FINDING** — Book/canonical task/answer contracts, live scope,
+  task/MEMORY/frontier align; parent5.2 closes only answer/source implementation,
+  next original owning driver5.3.1. Secondary generic fixture EBADF/thread
+  cleanup on preparation failure is owned P2/task5.4.1 before conformance5.4.2;
+  tools-first controlled reproduction required, no hidden defect waiver. Normal
+  derive/book/affected script controls/hooks/commit, brief0/clean before next.
+  No live spend/submodule/other-repo write/push. Cleanup next due
+  2026-10-30T16:57:46Z; full PNT continues.

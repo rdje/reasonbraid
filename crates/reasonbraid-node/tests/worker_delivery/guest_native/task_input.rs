@@ -210,6 +210,17 @@ async fn native_task(tag: &str, objective: String) -> String {
             value.launch_qualified(),
         )
     });
+    let answer = worker
+        .received_task_answer()
+        .map(|value| value.bytes().to_vec());
+    assert!(
+        worker.receive_serial_event().is_err(),
+        "final receive cannot retry"
+    );
+    assert_eq!(
+        worker.received_task_answer().map(|value| value.bytes()),
+        answer.as_deref()
+    );
     let cleanup = pump.cleanup().await;
     let parts = pump.into_parts();
     let sources_clean = parts
@@ -227,6 +238,10 @@ async fn native_task(tag: &str, objective: String) -> String {
     assert!(ended, "original task {tag}: {first:?}/{final_error:?}");
     assert_eq!(cleanup, GuestSerialSourcePhase::Closed);
     assert!(sources_clean && final_error.is_none());
+    assert_eq!(
+        answer.as_deref(),
+        Some(b"reasonbraid synthetic startup response".as_slice())
+    );
     assert_eq!(
         observed,
         Some((0, true, true, true, true, true, true, false))

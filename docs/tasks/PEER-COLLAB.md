@@ -27951,12 +27951,46 @@ silently promoted.
                   already-supported task success rerun only where inputs changed.
 
         - ID: `PEER-COLLAB.4.3.3.6`
-          Status: `pending`
+          Status: `active`
           Goal: explicit Worker/CLI fixed task opt-in with truthful lineage,
             preserving fake defaults, exact argument conflicts and host path.
           Acceptance: no ordinary execute_attempt fallback for host-owned work;
             both budget denials start zero children, no authority/config from
             work text, strict unsupported modes refused before execution.
+          Children:
+          - ID: `PEER-COLLAB.4.3.3.6.1`
+            Status: `done` — `REASONBRAID-REPAIR-1047`.
+            Goal: recover actual Worker/CLI/admission/source interfaces and
+              record the cancel-safe integration contract before implementation.
+            Acceptance: explicit original issuance, custody/recovery, bounded
+              operator data, fixed synthetic lineage and compatibility contract;
+              remaining implementation and qualification individually owned.
+          - ID: `PEER-COLLAB.4.3.3.6.2`
+            Status: `pending`
+            Goal: strict bounded repository-relative operator task configuration,
+              reusing fixed guest/call policy data without opening runtimes/keys.
+            Acceptance: closed schema, finite envelopes/cuts, path validation,
+              malformed/unsupported selectors refused; meaningful parser checks.
+          - ID: `PEER-COLLAB.4.3.3.6.3`
+            Status: `pending`
+            Goal: atomic original task issuance and fixed owning Worker route,
+              keeping preparation/execution/finishing outside canceled futures.
+            Acceptance: actual original root and separate task SDK execution;
+              retained first cause/joins/finisher, no ordinary fallback or rerun;
+              split coherent implementation leaves before code as needed.
+          - ID: `PEER-COLLAB.4.3.3.6.4`
+            Status: `pending`
+            Goal: explicit rb-node task configuration flag and truthful fixed
+              synthetic incarnation facts, preserving existing fake/recovery CLI.
+            Acceptance: incompatible flags and unsupported work refuse before
+              children; usage/examples and reviewed static boundary agree.
+          - ID: `PEER-COLLAB.4.3.3.6.5`
+            Status: `pending`
+            Goal: focused Worker budget/refusal/cancellation/terminal recovery
+              controls after the integration is implemented.
+            Acceptance: both budget denials create zero producer children;
+              actual custody survives canceled tick and frozen terminal retry;
+              operator end-to-end and broad verification stay separately owned.
 
         - ID: `PEER-COLLAB.4.3.3.7`
           Status: `pending`
@@ -28888,7 +28922,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.3.6` | `pending` | Explicit Worker/CLI original task opt-in with truthful lineage, strict flags and zero children on budget denial; split coherent implementation leaves before edits |
+| 1 | `PEER-COLLAB.4.3.3.6.2` | `pending` | Strict bounded operator task configuration; R1047 records original issuance and cancellation-safe Worker/CLI contract |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -39544,3 +39578,35 @@ silently promoted.
   owned full/API/remote/central/restart/release. Derive/build book, normal hooks/
   commit, brief0/clean before next activation. No live spend/submodule/other-repo
   write/push. Cleanup next due2026-10-30T16:57:46Z; full PNT continues.
+
+
+## Change record — PEER-COLLAB.4.3.3.6.1
+
+- Change record: 2026-10-30 | REASONBRAID-REPAIR-1047 | Specify original task Worker and CLI integration custody
+- Behavior: Recover actual Worker/rb-node/admission/task SDK/source contracts and
+  decompose explicit opt-in into configuration, issuance/owning route, CLI and
+  focused integration controls. Record atomic original issuance, ownership before
+  asynchronous preparation, canceled-tick survival, original joins/uncertainty/
+  frozen terminal recovery and conservative restart with no ordinary fallback.
+  Fixed synthetic source preflight already enforces synthetic-prefixed key and
+  loopback TLS; planned incarnation facts must describe that actual scope.
+- Limits: Contract and task ownership only; no runnable Worker/CLI mode or new
+  runtime/native qualification. Configuration6.2 and owning integration6.3
+  precede CLI6.4/controls6.5/operator E2E7. Full/live and other broad gates remain
+  separate, no live spend/push.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Read current worker.rs process host-scope skip/
+  ordinary execute_attempt_reporting, rb-node fake-only CLI, actual original
+  admission BEGIN IMMEDIATE and LocalBudget ownership, private Execution fixed
+  body/join, task SDK/host finish and source preflight. No production callback or
+  serialized root can substitute. Roadmap14/17 and original task contracts read;
+  existing fake/offline recovery and conservative unknown rules preserved.
+- [x] **ADDRESSED** — Canonical operator decision and book now explicitly record
+  the planned integration contract and current lack of runnable task CLI; task
+  children own all implementation/qualification before code.
+- [x] **NO REGRESSION / LOCKSTEP** — `python3 -B scripts/project_env.py
+  python3 -B scripts/build_book_pages.py` exit=0 (166 records); `make book`
+  exit=0, warning-free. Actual receipts/logs under
+  target/task_worker_contract_2026-10-30/derive-1 and book-1. No Rust/script/
+  runtime change. MEMORY/index/frontier point to configuration6.2; normal commit,
+  brief0 and clean required before activation. No live spend or push.

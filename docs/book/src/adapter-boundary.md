@@ -1263,6 +1263,29 @@ checks described below. The task SDK bridge and joined host completion are imple
 remains pending. The plan itself grants no runtime capability; live providers
 and broader gates retain separate owners.
 
+### Planned explicit Worker task mode
+
+The task SDK and host completion APIs are library paths today. The operator
+Worker still uses ordinary adapter supervision. The explicit task mode is owned
+by PEER-COLLAB.4.3.3.6; it is not yet a runnable CLI option.
+
+Its integration contract requires an owner outside cancelable worker ticks,
+starting before original asynchronous admission. That owner retains preparation,
+the separate task SDK execution, all joins, any uncertainty and the frozen host
+finisher. A later tick observes the same owner; it cannot reconstruct one from a
+scope or repeat ambiguous work. Both central and local admission precede any
+producer child. Success comes only from the actual joined task result's private
+host completion checks and original durable terminal write.
+
+Planned operator configuration uses a closed bounded schema with canonical
+repository-relative paths, finite envelopes and explicit lifetimes. The CLI
+selection must preserve fake/offline recovery behavior and register the fixed
+local synthetic transport truthfully. Runtime, key and provider preparation stay
+behind original admission. Arbitrary/live providers and revision context retain
+their separate roadmap owners. The integration contract and implementation
+order are in
+`docs/decisions/2026-10-29_operator-tasks-must-carry-original-work.md`.
+
 ### Bounded task data library
 
 R1015 implements `reasonbraid_node::GuestTaskRun` as data validation only.

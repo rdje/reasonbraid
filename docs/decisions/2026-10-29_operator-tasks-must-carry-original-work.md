@@ -334,3 +334,63 @@ full/API/remote/central/restart/release owners remain active; complete the full
 clean checkpoint before any push or qualification that requires it. This plan
 adds no operator task CLI. Private task startup additions leave SDK1 and the
 public server work schema unchanged.
+
+## Worker and CLI integration contract
+
+R1047 / PEER-COLLAB.4.3.3.6.1 recovers the current Worker, rb-node CLI,
+original admission transaction, task SDK and actual source producer before
+integration. These requirements are planned; the ordinary Worker remains the
+only runnable operator path until the implementation and focused controls close.
+
+The explicit task mode owns a fixed execution scope before asynchronous original
+preparation begins. A canceled process/tick future cannot own the only prepared
+root, source execution, joined result or frozen finisher. The Worker retains the
+actual execution under its original physical operation; a later tick observes
+that owner before the ordinary host-scope skip. No copied scope, request, phase,
+receipt or serialized status reconstructs custody. Stop is intent and actual
+joins remain necessary. Worker teardown consumes its original owners rather than
+detaching them. An unresolved native owner may keep teardown pending.
+
+Prepare the new original attempt and admitted host scope in one transaction,
+under the actual Node's schedulable guard, original command and fresh admission.
+Both the finite central parent and the exact local ledger must cover it before
+producer children, runtime qualification or credential preparation. Concurrent
+ordinary dispatch and competing host issuers cannot acquire the same physical
+operation. Keep the current prepared-attempt library interface compatible.
+The existing full-parent conservative charge and explicit commit-error behavior
+remain. The automatic route does not call ordinary execute_attempt_reporting.
+
+After original task validation/attachment, use GuestTaskAdapter with its separate
+GuestTaskSdkExecution. Drive observations while retaining the actual execution
+outside those futures. Only its consumed original result.prepare_finish chooses
+successful host content; SDK Completed is data. Keep any refused preparation,
+first execution cause, unverified result or frozen finisher under the same owner.
+Retry only the existing same-owner metadata or frozen terminal write, never
+preparation, VM execution or a provider request. Terminal delivery uses the
+already-durable original event. Restart with a durable host scope and no in-memory
+owner remains conservative journal recovery, not permission to execute again.
+
+Operator task configuration is bounded, closed-schema, trusted local data:
+repository-relative runtime profile, artifact directory, provider profile and
+certificate; fixed loopback ports; positive bounded guest/call/turn lifetimes;
+finite six-dimensional turn and per-call envelopes. Reuse the existing canonical
+path/config validators. Reject unknown/duplicate fields, nonfinite or wrong-type
+amounts and unsupported modes. Configuration grants no Node or producer permit.
+Do not open a runtime, protected provider profile or credential just to parse it.
+Work text supplies only the supported original contribute fields; revise/target
+context and arbitrary script/provider/model selectors remain unsupported.
+
+The CLI gets one explicit task-config option, exclusive with fake execution,
+offline recovery and caller-selected incarnation selectors. Preserve fake-mode
+defaults and offline recovery's lack of worker/network activity. Register fixed
+configuration facts truthfully: the task transport is a local synthetic fixture,
+not a live Codex provider or verified model identity. The existing fixed source
+preflight already requires a synthetic-prefixed credential and connects only to
+127.0.0.1 through its configured TLS port; reuse that boundary unchanged.
+Configuration/enrollment facts are not evidence that a model executed.
+
+Implementation owners are6.2 configuration,6.3 issuance/owning route (subdivide
+before edits),6.4 CLI/static-boundary review and6.5 focused integration controls.
+Operator end-to-end7 follows. Full/API/remote/central/restart/release gates and
+separately authorized live-provider4.3.4 remain distinct. New production task
+reach requires explicit ACTION-BOUNDARY review; a whitelist edit is not proof.

@@ -5036,6 +5036,29 @@ synthetic provider proof, not arbitrary endpoint support, real provider billing,
 hard/tree guarantees, actual central issuer or known outer outcome. Actual
 one-call exhaustion remains separate. Evidence: `docs/tasks/PEER-COLLAB.md`, R0923.
 
+R0976 adds a separately calibrated actual serial collection. On the fixed
+completion image, the selected-profile positive completes one original source/
+TLS call, actual source wait/canonical Completed, consumed3 and final observation.
+The source controller remains held through that observation. Alternate endpoint
+refuses before GuestSession or VM; model mismatch reaches the actual VM request
+then typed refusal before staging, Call publication, source or POST. Actual VM
+markers distinguish those boundaries. No alternate endpoint network is enabled.
+Both negatives retain full outer charge and actual cleanup without a terminal
+result. The shared original one-call positive/model/endpoint collection passes
+again on its default image, preserving the independent TLS calibration.
+
+```bash
+REASONBRAID_NATIVE_GUEST_ARTIFACTS=target/harness-gateway-probes/guest-composite/0e083a8a6b614050a2ea8905d50d68f2 \
+python3 -B scripts/project_env.py cargo test -p reasonbraid-node \
+  --test worker_delivery bound_native_serial_model_endpoint_policy \
+  -- --ignored --nocapture --test-threads=1
+```
+
+These are selected local monitored/synthetic results, not arbitrary endpoint or
+billing/hard/tree/central/outer-goal qualification. Actual serial cuts5.3,
+protected inputs/capacity/compat and formatter/full/API/remote/operator gates
+remain separate. Detailed evidence is in R0976's task record.
+
 ### One original call, then fixed refusals
 
 The selected native exhaustion control completes its first original VM/Call/

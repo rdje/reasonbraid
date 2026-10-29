@@ -21658,10 +21658,24 @@ silently promoted.
                                           negative modes, keep legacy positive
                                           and request/output controls passing.
                                       - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.2`
-                                        Status: `pending`
+                                        Status: `done`
                                         Goal: actual serial fixed endpoint and
                                           model refusal at original boundaries,
                                           no forbidden VM/source/provider work.
+                                        Activation: R0976 after cleana0c70aef;
+                                          read original native selected-profile
+                                          copy, endpoint-before-GuestSession and
+                                          model-before-staging checks, shared
+                                          observer/facts and book. Include actual
+                                          serial selected-profile positive on
+                                          fixed completion image; original known
+                                          source must publish consumed3 and stay
+                                          retained through final observation.
+                                          Share endpoint/model fact assertions,
+                                          test no alternate endpoint network or
+                                          forbidden source work. Run original
+                                          one-call selection bank with default
+                                          image after serial three-arm bank.
                                       - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.3`
                                         Status: `pending`
                                         Goal: original serial root/frame/source
@@ -26910,7 +26924,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.2` | `pending` | Actual serial fixed endpoint/model policy before forbidden work; cuts3/inputs4/capacity5/compat6 then formatter6.1 |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.3` | `pending` | Recover/split actual serial root/frame/source cuts under original owners; inputs4/capacity5/compat6 then formatter6.1 |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -33510,3 +33524,64 @@ silently promoted.
   MEMORY/index/frontier align. Derive/build book, normal commit/hooks, clear
   brief/clean before next. No SDK/default/tool/submodule/other-repo change or
   push. Cleanup due2026-10-29T16:53:22Z; broad/API/remote/operator gates remain.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.2
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-0976 | Qualify actual serial endpoint and model policy
+- Behavior: Original serial selected-profile positive completes actual VM/Call/
+  source/TLS, records known Completed after direct source wait, publishes consumed3
+  and retains actual source through final observation/guest cleanup. A distinct
+  well-formed endpoint refuses during preparation before GuestSession/VM/Call;
+  model mismatch reaches actual VM request then typed refusal before staging/
+  publication/source. No alternate endpoint network, forbidden hold/Dispatch/POST
+  or outer result; full charge and actual cleanup remain. Shared one-call three-
+  arm collection still passes through its original default image/TLS calibration.
+- Limits: Selected local macOS monitored/synthetic policy evidence; fixed fixture
+  endpoint/model only, not arbitrary endpoint access, billing, hard/tree guards,
+  central issuer or known outer outcome. Root/frame/source cuts3, inputs4,
+  capacity5/compat6/formatter6.1/full/API/remote/operator gates remain separate.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — After cleana0c70aef own R0976 before changes.
+  Read original selected-profile copy/binding, preparation endpoint and normalized
+  model checks, native policy observer/fact assertions, actual serial known-source
+  transition/final observation and book. Calibrate serial selected-profile path
+  with actual completion image positive; do not accept refusal from invalid
+  fixture material or use one-call positive as serial successful transition proof.
+- [x] **ROOT CAUSE** — Host-selected intent/profile may be structurally valid
+  while fixed synthetic endpoint is disallowed. Endpoint check must precede
+  GuestSession; a permitted endpoint still cannot substitute a different model
+  in the actual VM request. Serial startup/slot selection grants no bypass.
+  Positive must use actual known source/consumed3, not only response or labels.
+- [x] **FIX** — Add three exact serial policy modes, select original serial
+  launcher then normalize only trusted test mode labels for existing profile
+  setup. Share original endpoint/model fact assertions. For actual serial success,
+  publish consumed only after original direct source wait/canonical Completed;
+  retain source through final observation before exclusive guest finish. Original
+  one-call path also keeps source until observation. No product/API/validation/
+  endpoint relaxation or arbitrary script/role/command selector.
+- [x] **ADDRESSED** — python3 -B scripts/project_env.py cargo test -p
+  reasonbraid-node --test worker_delivery bound_native_serial_model_endpoint_policy
+  -- --ignored --nocapture --test-threads=1 rc0/check-1, selected/three isolated
+  actual arms16.58s after35.80s compile/no warnings. Completion artifact0e083a8a6b614050a2ea8905d50d68f2.
+  Positive9.10s: one stage/Call/actual source/TLS/Completed/consumed3/final/exit0.
+  Model6.35s: actual VM marker, one mismatch/typed refusal, validated/staged/
+  published0. Endpoint0.73s: exact fixed refusal, GuestSession/Call/VM marker0.
+  Both negatives no hold/source/Dispatch/POST/final, actual guest/VM/TLS cleanup
+  and full outer charge; observer0 and expected broker exit1.
+- [x] **NO REGRESSION** — cargo test -p reasonbraid-node --test worker_delivery
+  bound_guest_native_model_endpoint_policy -- --ignored --nocapture --test-threads=1
+  rc0/check-2, selected/three isolated actual arms15.63s after0.79s compile/no
+  warnings. Original default artifact0eeedbe5c2c843dba6dc37ad4e621eae; selected-profile
+  positive8.64s actual TLS/eight rights/known source/direct waits/FIFO/final and
+  later fixed denials pass while source retained through observation. Original
+  model6.04s/endpoint0.63s still refuse at exact points with no forbidden work.
+  Both collections retain one authenticated positive TLSv1.3 POST/digest/facts,
+  full original local reservation and no terminal/event. cargo fmt --all/final
+  --check rc0/check-1. Full output/native receipts target/native_serial_selection_2026-10-29/.
+- [x] **LOCKSTEP** — Close policy5.2 only; recover/split actual original cuts5.3
+  next, then protected inputs/capacity/compat/formatter and later full gates.
+  Book/canonical plan/LIVE_STATUS describe actual serial positive and refused
+  work boundaries with exact artifact scopes; MEMORY/index/frontier align.
+  Derive/build book, normal commit/hooks, clear brief/clean before next. No SDK/
+  defaults/tool/submodule/other-repo change or push. Cleanup due2026-10-29T16:53:22Z.

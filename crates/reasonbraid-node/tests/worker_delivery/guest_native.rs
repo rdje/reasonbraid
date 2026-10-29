@@ -580,6 +580,7 @@ fn native_clock_arm(name: &str, mode: &str, delayed: bool, child: ClockChild) {
     let observe_policy = mode.starts_with("cap-")
         || mode.starts_with("serial-cap-")
         || mode.starts_with("selection-")
+        || mode.starts_with("serial-selection-")
         || mode == "exhaustion";
     let delay = if mode.starts_with("legacy-inherit-") {
         "" // The fixed fault driver delays in the same original PID below.
@@ -981,14 +982,23 @@ fn observe_guest_vm(parent: rustix::process::Pid, until: Instant) -> Vec<u32> {
 }
 
 async fn native_exchange(clock: Option<&str>) {
-    let serial_caps = matches!(clock, Some("serial-cap-request" | "serial-cap-output"));
-    let clock = if serial_caps {
+    let serial_policy_mode = matches!(
+        clock,
+        Some(
+            "serial-cap-request"
+                | "serial-cap-output"
+                | "serial-selection-positive"
+                | "serial-selection-endpoint"
+                | "serial-selection-model"
+        )
+    );
+    let clock = if serial_policy_mode {
         clock.and_then(|mode| mode.strip_prefix("serial-"))
     } else {
         clock
     };
     let serial_cancel = matches!(clock, Some("serial-unknown" | "serial-pending-fault"));
-    let serial_broker = serial_cancel || serial_caps;
+    let serial_broker = serial_cancel || serial_policy_mode;
     let stub = StubControlPlane::start().await;
     // The pinned SDK omits max_output_tokens; the existing validator supplies
     // its documented 2048 default. This reservation covers that default without
@@ -1777,7 +1787,12 @@ async fn native_exchange(clock: Option<&str>) {
         source.recorded_fact().unwrap().event,
         HostCallEvent::Completed { .. }
     ));
-    drop(source); // actual provider loans end before exclusive guest finish
+    if serial_broker {
+        assert_eq!(
+            source.publish_source_consumed(),
+            GuestSourceCallPhase::SourceConsumed
+        );
+    }
     let observed = worker.receive_execution_observation().unwrap();
     assert_eq!(observed.child_outcome(), "completed");
     assert_eq!(observed.child_exit(), 0);
@@ -1788,6 +1803,7 @@ async fn native_exchange(clock: Option<&str>) {
     assert!(observed.original_deadline_applied());
     assert!(observed.broker_response_delivered());
     assert!(!observed.launch_qualified());
+    drop(source); // Retain actual known source through final data; end loan before exclusive finish.
     let stopped = worker.finish().unwrap();
     let exit = stopped.exit_status().unwrap();
     assert!(exit.success(), "original guest/source exit: {exit}");

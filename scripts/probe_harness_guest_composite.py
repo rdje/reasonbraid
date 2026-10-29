@@ -54,10 +54,10 @@ def input_locations(root, stack, arguments):
             for label, (relative, name) in definitions.items()}
 
 
-def worker(arguments, relative):
+def worker(arguments, relative, *, variant=program.DEFAULT_VARIANT):
     for path in (*arguments, relative): relative_path(path)
     layers, _ = load_layers(*arguments[:3])
-    value = program.Program(INPUT, arguments[-1], profile=program.PROFILE_ID)
+    value = program.Program(INPUT, arguments[-1], profile=program.PROFILE_ID, variant=variant)
     _, _, _, maximum = composite.geometry(layers, value)
     with store.Directory.root() as root, root.walk(relative, private=True) as work, ExitStack() as stack:
         files = PreparedFiles(work, maximum_logical_bytes=maximum, maximum_files=composite.OUTPUT_FILES)
@@ -88,7 +88,8 @@ def child_ok(row):
 
 def qualifies(result):
     try:
-        value = program.Program(INPUT, result['private_relative'], profile=program.PROFILE_ID)
+        value = program.Program(INPUT, result['private_relative'], profile=program.PROFILE_ID,
+                                variant=result.get('program_variant', program.DEFAULT_VARIANT))
         encoded = result['encoding']; gzip = encoded['gzip']; readback = result['public_readback']
         lengths = {}; generated = result['generated_readbacks']
         for label, name in composite.GENERATED_NAMES.items():
@@ -190,8 +191,8 @@ def qualifies(result):
     except (KeyError, TypeError, ValueError, IndexError, OverflowError, AttributeError): return False
 
 
-def reverify(work, encoding, private_relative):
-    value = program.Program(INPUT, private_relative, profile=program.PROFILE_ID)
+def reverify(work, encoding, private_relative, *, variant=program.DEFAULT_VARIANT):
+    value = program.Program(INPUT, private_relative, profile=program.PROFILE_ID, variant=variant)
     generated = {}
     for label, name in composite.GENERATED_NAMES.items():
         snapshot = generated_snapshot(value, label)
@@ -209,19 +210,22 @@ def reverify(work, encoding, private_relative):
                 disk_readback=disk, parent_outputs_reverified=True)
 
 
-def probe(arguments):
+def probe(arguments, *, variant=program.DEFAULT_VARIANT):
     if len(arguments) != 9 or not monitor.supported_host(): raise store.Refused('nine fixed input paths and qualified native host required')
     for relative in arguments: relative_path(relative)
     layers, retained = load_layers(*arguments[:3])
-    composite.geometry(layers, program.Program(INPUT, arguments[-1], profile=program.PROFILE_ID))
+    composite.geometry(layers, program.Program(INPUT, arguments[-1], profile=program.PROFILE_ID, variant=variant))
     relative = 'target/harness-gateway-probes/guest-composite/' + uuid.uuid4().hex
     result = {'scope': 'native-private-fixed-composite-artifacts', "host_profile": monitor.host_profile(), 'work': relative,
               'input_paths': arguments[:-1], 'private_relative': arguments[-1], 'retained_metadata': retained,
               'vm_children': 0, 'provider_calls': 0, 'parent_outputs_reverified': False,
               'image_qualified': False, 'launch_qualified': False}
+    if variant != program.DEFAULT_VARIANT:
+        result['program_variant'] = variant
+    worker_mode = '--worker' if variant == program.DEFAULT_VARIANT else '--serial-worker'
     with store.Directory.root() as root, root.walk(relative, create=True, private=True) as work:
         stdout, stderr, child = monitor.monitored_command(
-            [sys.executable, '-B', str(store.ROOT/'scripts/probe_harness_guest_composite.py'), '--worker', *arguments, relative],
+            [sys.executable, '-B', str(store.ROOT/'scripts/probe_harness_guest_composite.py'), worker_mode, *arguments, relative],
             work, monitor.Limits(30, 128*1024*1024, time.monotonic()+60),
             strength='monitored', accounting_scope='trusted-direct-process')
         work.create_file('stdout', stdout, maximum=16384); work.create_file('stderr', stderr, maximum=16384)
@@ -230,7 +234,7 @@ def probe(arguments):
         result.update(encoding=encoding, child=child, stderr_empty=not stderr)
         work.create_file('producer-receipt.json', json.dumps(result, indent=2).encode(), maximum=65536)
         if encoding is not None and encoding.get('composite_encoded') is True:
-            try: result.update(reverify(work, encoding, arguments[-1]))
+            try: result.update(reverify(work, encoding, arguments[-1], variant=variant))
             except (store.Refused, OSError, KeyError, TypeError, ValueError) as error: result['readback_refused'] = type(error).__name__
         result['artifacts_qualified'] = qualifies(result)
         work.create_file('receipt.json', json.dumps(result, indent=2).encode(), maximum=65536)
@@ -238,7 +242,14 @@ def probe(arguments):
 
 
 if __name__ == '__main__':
-    if len(sys.argv) == 12 and sys.argv[1] == '--worker': worker(sys.argv[2:-1], sys.argv[-1])
+    if len(sys.argv) == 12 and sys.argv[1] in ('--worker', '--serial-worker'):
+        variant = (program.SERIAL_COMPLETION if sys.argv[1] == '--serial-worker'
+                   else program.DEFAULT_VARIANT)
+        worker(sys.argv[2:-1], sys.argv[-1], variant=variant)
+    elif len(sys.argv) == 11 and sys.argv[1] == '--serial-completion':
+        result = probe(sys.argv[2:], variant=program.SERIAL_COMPLETION)
+        print(json.dumps(result, indent=2))
+        raise SystemExit(0 if result['artifacts_qualified'] else 1)
     elif len(sys.argv) == 10:
         result = probe(sys.argv[1:]); print(json.dumps(result, indent=2))
         raise SystemExit(0 if result['artifacts_qualified'] else 1)

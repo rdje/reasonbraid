@@ -38,6 +38,32 @@ class GuestProgramControls(unittest.TestCase):
             self.assertIs(receipt[key],False)
         self.assertEqual((receipt['output_files_created'],receipt['vm_children'],receipt['provider_calls']),(0,0,0))
 
+    def test_serial_completion_is_fixed_valid_only_and_preserves_qualified_default_bytes(self):
+        default = self.build()
+        # R0965 preserves the already-qualified default additional-controls body.
+        self.assertEqual(default.hashes['probe/additional-controls.sh'],
+                         '193dc2c547b727ca43ec3cde840051682fbbe711ded8b22364fe852c14d6ba78')
+        self.assertNotIn('program_variant', default.receipt())
+        serial = program.Program(b'permitted input', 'target/private/key',
+                                 profile=program.PROFILE_ID, variant=program.SERIAL_COMPLETION)
+        self.assertEqual(serial.receipt()['program_variant'], 'serial-completion')
+        self.assertEqual([entry.name for entry in serial.entries], [entry.name for entry in default.entries])
+        self.assertEqual(len(serial.entries), 9)
+        for name in default.bodies:
+            if name != 'probe/additional-controls.sh':
+                self.assertEqual(serial.bodies[name], default.bodies[name])
+        extra = serial.bodies['probe/additional-controls.sh']
+        self.assertEqual(extra.count(b'run_codex isolated >'), 1)
+        self.assertNotIn(b'run_codex load-config >', extra)
+        self.assertNotIn(b'/data/state/exhausted', extra)
+        self.assertIn(b'--ignore-user-config', extra)
+        self.assertIn(b'kill "$server"; wait "$server"', extra)
+        parsed = subprocess.run(['/bin/sh', '-n'], input=extra, capture_output=True, timeout=5)
+        self.assertEqual(parsed.returncode, 0, parsed.stderr)
+        for invalid in ('other', '', None, True, [], b'serial-completion'):
+            with self.subTest(invalid=invalid), self.assertRaises(Refused):
+                program.Program(b'input', 'target/private/key', profile=program.PROFILE_ID, variant=invalid)
+
     def test_prompt_is_literal_binary_body_and_never_a_shell_interpolation(self):
         payload=b'$(touch sentinel) `command` \x00\xff\n'
         result=self.build(payload)

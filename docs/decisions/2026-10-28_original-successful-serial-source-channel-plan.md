@@ -223,6 +223,14 @@ early-final positive requires a protected valid-only fixture, owned next6.4;
 remaining faults6.3/formatter6.1/full gates stay open. No operator route or real
 provider/arbitrary-agent/other-host qualification follows.
 
+R0965 adds fixed serial-completion program/artifact support for the owned early-
+final control. It ends naturally after one isolated valid Codex request instead
+of the default guest's later negative controls. Exact content/receipt binding and
+backward compatibility are defined in
+`docs/decisions/2026-10-04_generated-guest-content-includes-its-http-bridge.md`.
+Focused checks pass; actual new artifacts/readbacks6.4.2 and native early final
+6.4.3 remain pending. No default image, tool schema or operator route changes.
+
 ## Constraint recovered from actual owners
 
 `GuestSourceBridge` and its reply pipe move publisher/producer ends once. The

@@ -198,7 +198,12 @@ class GuestCompositeControls(unittest.TestCase):
         (self.path/'work/disk.raw').write_bytes(b'\0')
         with self.assertRaises(store.Refused): composite.sparse_readback(self.work, deadline=time.monotonic()+5, cancel=lambda: False)
 
-    def qualified_fixture(self):
+    def qualified_fixture(self, *, variant=program.DEFAULT_VARIANT):
+        if variant != program.DEFAULT_VARIANT:
+            self.value = program.Program(diagnostic.INPUT, 'target/private/key',
+                                         profile=program.PROFILE_ID, variant=variant)
+            _, self.plan, _, maximum = composite.geometry(self.layers, self.value)
+            self.files = PreparedFiles(self.work, maximum_logical_bytes=maximum, maximum_files=6)
         encoding = self.assemble()
         # A small synthetic source fixture exercises the judge with the known
         # fixed-profile census counters. It never qualifies these fixture bytes
@@ -214,7 +219,9 @@ class GuestCompositeControls(unittest.TestCase):
                   'private_relative': 'target/private/key', 'encoding': encoding, 'child': child,
                   'stderr_empty': True, 'vm_children': 0, 'provider_calls': 0,
                   'image_qualified': False, 'launch_qualified': False}
-        result.update(diagnostic.reverify(self.work, encoding, result['private_relative']))
+        if variant != program.DEFAULT_VARIANT:
+            result['program_variant'] = variant
+        result.update(diagnostic.reverify(self.work, encoding, result['private_relative'], variant=variant))
         self.assertTrue(diagnostic.qualifies(result))
         for label in ('darwin-27.0-arm64', 'darwin-27.0.1-arm64'):
             changed=copy.deepcopy(result);changed['host_profile']=label
@@ -223,6 +230,25 @@ class GuestCompositeControls(unittest.TestCase):
             changed=copy.deepcopy(result);changed['host_profile']=label
             self.assertFalse(diagnostic.qualifies(changed))
         return result
+
+    def test_serial_completion_reconstruction_and_complete_readback_reject_relabeling(self):
+        original = self.qualified_fixture(variant=program.SERIAL_COMPLETION)
+        self.assertEqual(original['encoding']['program']['program_variant'], program.SERIAL_COMPLETION)
+        self.assertTrue(diagnostic.qualifies(original))
+        for invalid in (program.DEFAULT_VARIANT, 'other', None, True, [], {}):
+            forged = copy.deepcopy(original)
+            forged['program_variant'] = invalid
+            with self.subTest(invalid=invalid):
+                self.assertFalse(diagnostic.qualifies(forged))
+        missing = copy.deepcopy(original)
+        del missing['program_variant']
+        self.assertFalse(diagnostic.qualifies(missing))
+        forged = copy.deepcopy(original)
+        forged['encoding']['program']['program_variant'] = program.DEFAULT_VARIANT
+        self.assertFalse(diagnostic.qualifies(forged))
+        self.value.variant = program.DEFAULT_VARIANT
+        with self.assertRaises(store.Refused):
+            composite.bound_program(self.value)
 
     def test_diagnostic_requires_complete_private_readback_and_consumed_pins(self):
         original = self.qualified_fixture()

@@ -1329,8 +1329,9 @@ contains exact pins, retained refusal evidence and resource scope. Trusted
 generated content, complete composite/disk and actual guest regression follow.
 No image, launch or provider qualification is inferred from these file passes.
 
-The fixed synthetic generated program now binds nine entries: three directories
-and six files. Dependency review found that the earlier eight-entry metadata set
+The default fixed synthetic generated program binds nine entries: three directories
+and six files. The fixed serial-completion variant described below preserves
+that same generated set. Dependency review found that the earlier eight-entry metadata set
 omitted the listener's required `probe/http-bridge.sh`; that omission is repaired
 before any composite image is built. Each body has an exact size/hash, fixed mode,
 root ownership and time zero. Input bytes and the trusted relative canary path
@@ -6439,6 +6440,49 @@ python3 -B scripts/project_env.py cargo test -p reasonbraid-node \
 The selected two-arm check passes. Original Node/VM/source/TLS ownership and
 cleanup are exercised; the separate controlled-peer/injected-VM checks above
 remain narrower evidence. The whole serial qualification task is still open.
+
+### Fixed completion fixture for early-final qualification
+
+R0965 adds an explicit fixed `serial-completion` program beside the default
+`synthetic-controls` program. It shares the protected boot/root, physical checks,
+HTTP bridge and original isolated Codex setup. After one isolated request, it
+closes and waits for its listener and lets the VM finish naturally. The default
+program's later exhaustion and MCP controls are absent. This supplies bounded
+content for the owned early-final test; it is not an arbitrary program selector.
+
+For example, the pure program constructor accepts this exact variant:
+
+```python
+from harness_guest_program import Program, PROFILE_ID, SERIAL_COMPLETION
+value = Program(b'fixed synthetic input\n', 'target/private/canary',
+                profile=PROFILE_ID, variant=SERIAL_COMPLETION)
+```
+
+Both variants use the same nine generated names, modes, UID/GID0, time0,
+input/canary literal-file treatment and entry/body bounds. Only
+`probe/additional-controls.sh` differs. There is no caller shell body, command,
+extra generated path or role map. Original composite reconstruction rebuilds the
+selected fixed program and compares exact entries, bodies and hashes before
+opening sources or creating output.
+
+The artifact diagnostic takes the same nine repository-relative input paths.
+Insert `--serial-completion` after `scripts/probe_harness_guest_composite.py` to
+select this fixed mode; its monitored encoder uses the fixed internal
+`--serial-worker` mode. In Python, use
+`probe(arguments, variant=SERIAL_COMPLETION)`. Full original source pins, bounded
+encoding, independent generated/gzip/kernel/drivers/disk readback and child
+cleanup remain required. Nondefault root and nested program receipts contain
+`program_variant: serial-completion`; the judge reconstructs that same program.
+Missing, mixed, unknown or wrongly typed variant labels refuse.
+
+Omitting the variant preserves the default script bytes and complete Program
+receipt exactly. The already-qualified default artifact still passes its judge.
+Focused controls pass shell parsing, nine-entry/fixed-prefix checks, small-fixture
+complete encoding/readback and relabel refusal. They build no actual new image
+and run no VM/provider. Actual new artifact production/readback6.4.2 and original
+native early-final6.4.3 remain; old artifacts, operator defaults and strict tool
+validation are unchanged. The fixed program contract is in
+`docs/decisions/2026-10-04_generated-guest-content-includes-its-http-bridge.md`.
 
 ### Source-bound producer preparation data
 

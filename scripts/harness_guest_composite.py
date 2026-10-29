@@ -43,7 +43,8 @@ def bound_program(value):
         raise store.Refused('fixed generated guest Program required')
     try:
         expected = program.Program(value.bodies['probe/input.txt'],
-                                   value.bodies['probe/private-relative'].decode('ascii'), profile=program.PROFILE_ID)
+                                   value.bodies['probe/private-relative'].decode('ascii'),
+                                   profile=program.PROFILE_ID, variant=value.variant)
         if (value.entries != expected.entries or dict(value.bodies) != dict(expected.bodies)
                 or dict(value.hashes) != dict(expected.hashes)):
             raise store.Refused('generated program differs from fixed trusted content')

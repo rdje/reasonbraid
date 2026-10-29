@@ -21425,7 +21425,7 @@ silently promoted.
                                       before edits by real seam if needed;
                                       preserve actual first causes/full holds.
                                   - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.4`
-                                    Status: `pending`
+                                    Status: `active`
                                     Goal: qualify actual fewer-than-capacity
                                       final observation with a protected guest
                                       fixture that finishes after valid calls,
@@ -21441,6 +21441,45 @@ silently promoted.
                                       Split coherent fixture/build/native tasks
                                       before changes if needed. Native6.3 faults
                                       and formatter6.1 remain owned afterward.
+                                    Split after cleanb0b12614: fixed bounded
+                                      program/artifact variant1; actual build/
+                                      complete readback2; original native early
+                                      final3. Existing default script/receipt
+                                      bytes and qualified image remain valid.
+                                    - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.4.1`
+                                      Status: `done`
+                                      Goal: explicit fixed valid-only guest
+                                        completion program and artifact codec/
+                                        judge support, no arbitrary script
+                                        override. Retain nine generated entries,
+                                        same physical/VM/network/cap policy,
+                                        original Program reconstruction and full
+                                        independent readback. Default generated
+                                        bytes/receipts stay identical and old
+                                        actual artifact judge still accepts.
+                                      Activation: R0965; read Program/templates,
+                                        bound_program/geometry/assemble, native
+                                        probe/worker/reverify/qualifies, VM input
+                                        pin consumer, original fixture controls
+                                        and relevant book before code. Exact
+                                        literal program variant, bounded fixed
+                                        CLI mode; no Node/default/tool change.
+                                    - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.4.2`
+                                      Status: `pending`
+                                      Goal: build actual fixed completion
+                                        artifacts with existing held/pinned
+                                        public inputs and supported monitored
+                                        producer, consume native receipts/full
+                                        independent readbacks, qualify new
+                                        repository-local output without changing
+                                        existing artifacts or donor repositories.
+                                    - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.4.3`
+                                      Status: `pending`
+                                      Goal: actual original Node/VM/TLS early
+                                        final with qualified valid-only image,
+                                        exact source/cleanup/known-fact/received
+                                        observation and unused original slots;
+                                        preserve all original/fresh/cut owners.
                             - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.3`
                               Status: `in_progress`
                               Goal: compose original staged publication/typed
@@ -26590,7 +26629,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.4` | `pending` | Protected guest fixture and actual early-final positive; existing image frame3 correctly refuses remote/unknown tool. Other native faults6.3/formatter6.1 follow |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.4.2` | `pending` | Build/read back fixed serial-completion artifacts with existing pinned inputs; actual early-final native3 follows |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -32511,3 +32550,66 @@ silently promoted.
   per-leaf commit and clear brief/clean before next. Finding/correction/follow-up
   durable and surfaced; no defaults/tool schema/SDK wire, artifact/submodule/
   other-repo change or push. Cleanup due2026-10-29T16:53:22Z.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.4.1
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-0965 | Bind a fixed valid-only serial completion guest program
+- Behavior: Program admits exactly default synthetic-controls or fixed
+  serial-completion. Both retain nine generated entries, physical prerequisites,
+  the same protected boot/root/HTTP bridge and original isolated Codex setup.
+  Serial completion performs one isolated request then stops its owned listener
+  and lets the VM finish naturally, omitting later exhaustion/MCP controls.
+  Composite reconstruction, native worker and complete readback judge bind that
+  same literal variant. Explicit --serial-completion diagnostic mode selects it;
+  absent variant preserves the default script bytes and receipt exactly.
+- Limits: Focused fixed-content/shell/fixture-codec controls and actual old
+  artifact compatibility only. No new actual artifact build, VM/provider/native
+  early-final qualification yet; build6.4.2 and native6.4.3 remain. Known fixed
+  variants supply no arbitrary command/script override or Node/provider grant.
+  Existing qualified default image/tool schema/operator defaults remain intact.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — After cleanb0b12614, read fixed Program/templates,
+  composite reconstruction/assembly, probe/worker/reverify/judge, VM held-input
+  consumer, default metadata/byte contracts and fixture controls/book/canonical.
+  R0964 actual default guest frame3 deliberately invokes unknown/remote tooling;
+  it cannot qualify actual early final. Own new fixed program and artifact
+  support6.4.1 before edits, build2/native3 separately, no validation relaxation.
+- [x] **ROOT CAUSE** — Existing artifact judge reconstructs one exact nine-entry
+  default program and complete generated snapshots; editing its script would
+  invalidate prior qualified outputs. Need an explicit bounded literal variant
+  carried through original construction, worker and independent reverify/judge,
+  with existing absence selecting byte-identical default. Capture baseline before
+  edits: old artifact judge true, default extra SHA
+  `193dc2c547b727ca43ec3cde840051682fbbe711ded8b22364fe852c14d6ba78`,
+  nine entries; full receipt retained in baseline.
+- [x] **FIX** — Split existing default script into shared prefix plus unchanged
+  default tail, concatenate the known serial listener-close tail separately.
+  Program accepts only two exact string variants, emits variant only for serial;
+  composite bound_program reconstructs and compares exact bodies/entries/hashes.
+  Probe carries fixed choice through --serial-worker and independent readback;
+  root/nested receipts must match the same fixed program. Old CLI/default receipt
+  remain unchanged. No arbitrary generated path/body/descriptor selector added.
+- [x] **ADDRESSED** — python3 -B scripts/project_env.py python3 -B -m unittest
+  discover -s scripts/tests -p test_harness_guest_program.py -k serial_completion
+  rc=0/check-1, one test0.007s. Exact nine entries, unchanged other bodies, one
+  isolated Codex invocation, no later exhaustion/load-config invocation, listener
+  cleanup and public /bin/sh -n parse pass. Unknown/empty/bool/bytes/container
+  variants refuse. Actual default additional-controls hash matches pre-edit pin.
+- [x] **NO REGRESSION** — Same focused invocation for
+  test_harness_guest_composite.py -k serial_completion rc=0, one test0.027s.
+  Small patched-pin fixture fully assembles/reads back the fixed variant; judge
+  rejects missing/wrong root or nested variant and mixed default/serial bodies,
+  and original reconstruction rejects relabeling before source/output. This is
+  fixture evidence, not qualification of those bytes as the actual profile.
+  Independent actual default compatibility: complete Program receipt identical
+  to pre-edit baseline and existing qualified native artifact judge remains true.
+  Full commands/results target/serial_guest_fixture_2026-10-29/check-1/ and
+  baseline/. Normal affected Python banks run fresh at commit; actual build next.
+- [x] **LOCKSTEP** — Close bounded program/artifact support6.4.1 only, next
+  actual build/full independent readback6.4.2 then original Node/VM early final3.
+  Book/canonical generated-program contract and serial plan describe fixed mode,
+  old byte compatibility and unrun native limits; MEMORY/index/frontier align.
+  Derive/build book and normal per-leaf commit, clear brief/clean before next.
+  No existing artifact/submodule/other-repo/default/SDK wire change or push.
+  Native faults6.3/formatter6.1 owned, cleanup due2026-10-29T16:53:22Z.

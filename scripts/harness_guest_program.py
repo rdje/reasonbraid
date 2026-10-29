@@ -159,7 +159,7 @@ printf 'HTTP/1.1 %s Response\r\nContent-Type: text/event-stream\r\nConnection: c
 cat "$work/response"
 '''
 
-SYNTHETIC_EXTRA = CHANNEL_RUNTIME + r'''
+SYNTHETIC_PREFIX = CHANNEL_RUNTIME + r'''
 printf '%s' "$channel" > /data/state/channel
 cat > /data/state/config.toml <<'CFG'
 [mcp_servers.synthetic-startup-canary]
@@ -210,7 +210,9 @@ if test "$code" = 0; then observe codex_completion true; else observe codex_comp
 if test -e /data/state/user-config-loaded; then observe user_config_loaded true; else observe user_config_loaded false; fi
 printf 'RB_CODEX_JSON_BEGIN\n'; cat /data/state/codex.stdout; printf 'RB_CODEX_JSON_END\n'
 printf 'RB_CODEX_STDERR_BEGIN\n'; cat /data/state/codex.stderr; printf 'RB_CODEX_STDERR_END\n'
-# Same guest bridge: the admitted call has spent the single allowance.
+'''
+
+SYNTHETIC_EXTRA = SYNTHETIC_PREFIX + r'''# Same guest bridge: the admitted call has spent the single allowance.
 body='{"model":"reasonbraid-probe-model","input":[],"tools":[],"stream":true,"store":false}'
 size=$(printf '%s' "$body" | wc -c)
 { printf 'POST /v1/responses HTTP/1.1\r\nContent-Length: %s\r\n\r\n%s' "$size" "$body"; } | timeout 3 nc -w 2 127.0.0.1 18181 > /data/state/exhausted
@@ -222,6 +224,14 @@ if test -e /data/state/user-config-loaded; then observe user_config_positive tru
 kill "$server"; wait "$server"
 printf 'RB_BRIDGE_STDERR_BEGIN\n'; cat /data/state/bridge.stderr; printf 'RB_BRIDGE_STDERR_END\n'
 '''
+
+# One fixed valid request then natural VM completion, for actual early-final
+# qualification. No user-config/MCP or budget-exhaustion request follows it.
+SERIAL_COMPLETION_EXTRA = SYNTHETIC_PREFIX + r'''kill "$server"; wait "$server"
+printf 'RB_BRIDGE_STDERR_BEGIN\n'; cat /data/state/bridge.stderr; printf 'RB_BRIDGE_STDERR_END\n'
+'''
+DEFAULT_VARIANT = 'synthetic-controls'
+SERIAL_COMPLETION = 'serial-completion'
 
 BOOT_PHYSICAL = r'''
 for path in bin sbin lib; do
@@ -260,6 +270,7 @@ mount -t devtmpfs devtmpfs /dev || fail
     'ln -s /usr/lib/modules /lib/modules\n',1)[1]
 PROTECTED_ROOT = ROOT_INIT.replace('mkdir -p /data/workspace', ROOT_PHYSICAL + '\nmkdir -p /data/workspace',1)
 PROTECTED_EXTRA = CODEX_PHYSICAL + SYNTHETIC_EXTRA
+PROTECTED_SERIAL_COMPLETION = CODEX_PHYSICAL + SERIAL_COMPLETION_EXTRA
 
 
 class Program:
@@ -269,14 +280,17 @@ class Program:
     own owned program profile. No caller-supplied shell/control overrides exist.
     """
 
-    def __init__(self,input_data,private_relative,*,profile):
+    def __init__(self,input_data,private_relative,*,profile,variant=DEFAULT_VARIANT):
         if (type(profile) is not str or profile!=PROFILE_ID or type(input_data) is not bytes
                 or not 1<=len(input_data)<=65536 or type(private_relative) is not str):
             raise Refused('fixed bounded synthetic guest program required')
         relative_path(private_relative)
+        if type(variant) is not str or variant not in (DEFAULT_VARIANT, SERIAL_COMPLETION):
+            raise Refused('fixed synthetic guest program variant required')
+        extra = PROTECTED_EXTRA if variant == DEFAULT_VARIANT else PROTECTED_SERIAL_COMPLETION
         bodies={'probe/input.txt':input_data,'probe/private-relative':private_relative.encode('ascii'),
                 'probe/run.sh':PROTECTED_ROOT.encode('ascii'),
-                'probe/additional-controls.sh':PROTECTED_EXTRA.encode('ascii'),
+                'probe/additional-controls.sh':extra.encode('ascii'),
                 'probe/http-bridge.sh':HTTP_BRIDGE.encode('ascii'),'init':PROTECTED_BOOT.encode('ascii')}
         entries=[]
         for name,(kind,mode,maximum) in policy.GENERATED_RULES.items():
@@ -284,11 +298,12 @@ class Program:
             if kind=='file' and not 1<=len(data)<=maximum:raise Refused('bounded fixed guest program body required')
             entries.append(Entry(name=name,kind=kind,mode=mode,uid=0,gid=0,size=len(data),mtime_ns=0,target=''))
         self.entries=tuple(entries)
+        self.variant=variant
         self.bodies=MappingProxyType(bodies)
         self.hashes=MappingProxyType({name:hashlib.sha256(body).hexdigest() for name,body in bodies.items()})
 
     def receipt(self):
-        return {'scope':'fixed-synthetic-qualification-guest-program','profile':PROFILE_ID,
+        result = {'scope':'fixed-synthetic-qualification-guest-program','profile':PROFILE_ID,
                 'files':[dict(asdict(entry),body_sha256=self.hashes.get(entry.name,policy.EMPTY)) for entry in self.entries],
                 'generated_entries':len(self.entries),'generated_body_bytes':sum(len(body) for body in self.bodies.values()),
                 'required_bridge_file_bound':True,'request_interpolated_into_shell':False,
@@ -297,3 +312,6 @@ class Program:
                 'physical_prerequisite_checks_included':True,'physical_prerequisites_verified':False,
                 'production_program_qualified':False,'artifact_qualified':False,'image_qualified':False,'launch_qualified':False,
                 'output_files_created':0,'vm_children':0,'provider_calls':0}
+        if self.variant != DEFAULT_VARIANT:
+            result['program_variant'] = self.variant
+        return result

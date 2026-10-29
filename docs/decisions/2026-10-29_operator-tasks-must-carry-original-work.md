@@ -281,7 +281,7 @@ Bounded task answer/source association, original owning execution driver, SDK
 data and independent trusted host completion proof5 remain required before
 Worker/CLI6. No console/model/SDK/hash/phase data can construct settlement or
 replace actual root/source/join ownership; task answers remain untrusted content.
-Next5.1 recovers actual interfaces and specifies those contracts before code.
+R1033 recovers actual interfaces and specifies those contracts in docs/decisions/2026-10-29_original-task-answer-and-host-proof.md before implementation5.2/5.3.
 
 ## Operator delivery order
 

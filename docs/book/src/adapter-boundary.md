@@ -1761,6 +1761,38 @@ qualification are complete in this stated scope. Original task execution driver,
 bounded answer data, trusted host completion proof, SDK/CLI integration and their
 broader verification remain required before operator task selection.
 
+### Planned task answer and trusted completion
+
+The current Python result retains bounded console bytes, but Node's final serial
+observation carries lifecycle fields only. The fixture SDK outputs a diagnostic
+summary rather than a task answer. A retained native console contains an actual
+38-byte final agent message; projecting those bytes is data extraction, not host
+completion or settlement proof.
+
+The next implementation has four separate responsibilities:
+
+| Boundary | Required behavior |
+| --- | --- |
+| Original source request | Bounded protected read tied to actual Call/held work; exact original task in final user input before source-child/key preparation |
+| Opaque answer | Strict successful-turn projection, final completed agent message, at most32768 UTF-8 bytes without trimming/truncation; existing65536-byte capture cap also applies |
+| Private answer delivery | Task-only protocol4 chunks of1500 raw bytes, each within4096-byte control frame; original scope/source sequence/cut and once-only receive retained |
+| Trusted completion | Actual original root/source associations, known results, answer, successful original lifecycle checks and all consumed joins; atomic original task association at terminal write |
+
+An actual empty final text can remain opaque content; a missing message or failed,
+incomplete or oversized capture cannot become success. Answer data will precede
+the existing protocol3 final lifecycle observation. Neither a frame/hash nor SDK
+Completed can construct a host proof. The actual trusted result must retain the
+original owners through canceled observation, metadata recovery and join.
+
+At terminal reporting, original task comparison must occur inside the actual
+transaction: a task changed during a writer-lock wait cannot receive an earlier
+task's answer. This does not gate late cleanup on fresh spending admission.
+Successful execution still does not prove the model's answer is true.
+
+These are planned contracts under PEER-COLLAB.4.3.3.5, not a runnable task SDK or
+CLI. The canonical design and exact implementation order are in
+docs/decisions/2026-10-29_original-task-answer-and-host-proof.md.
+
 ### Actual CLI startup inside the outer boundary
 
 An offline experiment now wraps the installed Codex CLI itself with the public

@@ -1,0 +1,158 @@
+---
+answers:
+  - What remains between selected task delivery and operator task execution?
+  - How does actual task answer data differ from trusted host completion?
+  - Where must original work, source requests and terminal reporting be bound?
+---
+# Original task answer and host completion
+
+Owner: PEER-COLLAB.4.3.3.5.1; REASONBRAID-REPAIR-1033.
+Status: contract and implementation order; no runtime, SDK or CLI enablement.
+Delivery evidence/limits remain in
+docs/decisions/2026-10-29_operator-tasks-must-carry-original-work.md and its owning leaves.
+
+## Recovered interfaces
+
+| Current interface | Actual behavior | Required task addition |
+| --- | --- | --- |
+| GuestTaskAttachment / GuestTaskStartExecution | Original once-only task start, actual thread/result custody | Compose full execution without another root or public callback |
+| GuestExecutionResult | Bounded original stdout/stderr and native lifecycle data; console untrusted | Project bounded answer data from that same result |
+| GuestBrokerExecution.publish_observation | Lifecycle-only protocol3 serial observation after local cleanup | Task-only bounded answer records before final observation |
+| GuestExecutionObservation | Strict lifecycle fields, no console/answer | Retain complete answer data on original task worker |
+| GuestFixtureAdapter | Fixed fixture binding; emits fixture_sources/guest_exit summary | Distinct exact task binding and actual answer chunks |
+| ActiveHostTurn.prepare_finish / FinishingHostTurn | Trusted actual root, frozen outcome/time/id and durable-before-local settlement | Verified original task execution path and atomic task association at terminal write |
+| crates/reasonbraid-node/tests/worker_delivery/guest_native/outer.rs host_goal | Independent test-owned TLS POST predicate | Not a production HostFixtureProof type or automatic task proof |
+| ACTION-BOUNDARY | Textual reviewed Adapter implementers/request/capability/invoke premises | Explicit review for the new task adapter; SDK1/shared conformance unchanged |
+
+Actual source and fixture driver code must be read before reuse. The fixture
+source-recovery collector currently handles its own states, not task Launching;
+a task driver must handle all retained task states without an unreachable path.
+Body-finished hints are not consumed thread joins.
+
+A retained native console projects five CLI events, one completed agent message,
+one completed turn and38 UTF-8 answer bytes. This is old retained fixture data,
+not current Node ownership or host proof. The diagnostic also distinguishes
+progress messages from final answer, allows an actual empty final text, and
+refuses missing/duplicate markers, missing/failed/duplicate turn completion,
+missing/non-string/surrogate or oversized answer. Evidence:
+target/task_answer_contract_2026-10-29. Production must use strict JSON and
+separate codec/ownership controls; the diagnostic is not a runtime parser.
+
+## Meaning of completion
+
+The trusted goal is successful execution of the original assigned work under its
+actual retained host boundaries, returning bounded opaque answer content. It is
+not a proof that the model's reasoning or answer is true. Domain contributions
+remain untrusted. A model/guest console line, SDK Completed, receipt, phase,
+matching scope or hash cannot create a root, source owner or settlement permit.
+
+A task result must keep the actual original task/root, source associations,
+first errors and consumed native/thread joins. A private completion path can
+use those owners after all required conditions pass; failure retains original
+uncertainty/full charge and does not silently rerun work. No caller-supplied
+boolean or serialized proof object may stand for that path.
+
+## Runtime source association before credential preparation
+
+Native input tests show actual source requests contain the original task as the
+CLI's final user text. Tests alone cannot implement this runtime condition for
+automatic host completion. Match each task source request against the actual
+worker's retained original task intent before source-child/key preparation.
+
+Use the actual held source work directory and original received Call. Add a
+bounded descriptor-relative, no-follow private request read with same-volume,
+original name/metadata/content checks. The extent must equal the original Call,
+fit its held maximum and the existing request ceiling. Independently hash those
+bytes against the original Call digest, then compare the final user input text
+exactly with the original canonical task JSON bytes. Earlier CLI environment
+messages and later non-user tool history are not replacement task input. Do not
+trim, reinterpret shell text or compare only the objective field.
+
+WorkerFiles already retains a private original work-directory descriptor but
+has no such request reader. The actual checked task source launcher retains the
+whole preparation across SQL; integrate the source association there before
+child/credential preparation. Recheck original sources/time and preserve the
+existing protected Python input-capsule comparison at actual producer use.
+Generic source behavior stays unchanged. Matching bytes/digest are data checks,
+not independent authority: only the original task/worker/call/pending/endpoint
+binding can use them. No SDK/work field can supply an expected goal or path.
+
+## Bounded answer projection and private transport
+
+Keep the existing task image and capture limit. Inspect only the original
+GuestExecutionResult after its actual VM capture/local cleanup. Require one
+ordered fixed CLI JSON section and one successful turn; refuse malformed,
+failed, incomplete or ambiguous turn data. Use strict JSON/UTF-8 validation.
+The final completed agent message supplies answer text; earlier progress text
+is not the final answer. Missing message is failure; an actual empty final text
+is allowed, consistently with opaque contribution content.
+
+Design ceiling:32768 raw UTF-8 answer bytes, without trimming or truncation.
+The existing combined65536-byte VM capture ceiling also applies; this does not
+guarantee every escape-heavy maximum answer fits capture. Oversized/incomplete
+capture or answer remains uncertain, never a shortened success. Preserve Unicode,
+newlines and NUL as data. SDK/domain output sanitization remains separate.
+
+The task-only private family uses protocol4 guest_task_answer records with exact
+fields: protocol, kind, scope_id, source_sequence, chunk_sequence, offset,
+total_bytes and data_hex. source_sequence is the actual final consumed source
+number; chunk_sequence starts1. Keep1500 raw bytes/lower hex per record and the
+existing4096-byte frame ceiling. Nonempty answers use at most22 records; empty
+answer uses one record with total/offset0 and empty hex. Require exact consecutive
+chunks/extent, integers rather than booleans, no unknown/duplicate fields, original
+scope and actual retired source context. Validate UTF-8 only after full assembly.
+
+Send once after original VM/broker/source retirement and local cleanup, before
+the existing final protocol3 lifecycle observation, under the original work cut.
+No concurrent publisher may interleave. The actual task receiver claims once
+before reading; partial/invalid/canceled receive cannot retry or expose a partial
+answer as complete. Retain data on the original worker and keep ordinary serial
+families unchanged. Record data is not an execution/goal/usage permission.
+
+## Original driver, SDK and trusted finishing
+
+Use the shared private owning execution mechanics with an actual task attachment
+and trusted out-of-band configuration. Retain roots, first causes, original cuts,
+all source loans and actual joins outside cancelable SDK futures. No caller body,
+script selector, replacement deadline, second root or ordinary execute_attempt
+fallback. Handle frozen metadata recovery and Launching/Dispatching uncertainty
+without resetting work or inferring unused state.
+
+SDK1 request/operation must exactly match the original task binding. Known-source
+acknowledgement follows actual original source acceptance, not guest Ready. Keep
+SDK1's pre-ack unknown observation pending when contact cannot be disproven;
+the separate supervisor still owns stop/join/result. SDK chunks contain only
+complete bounded answer data. Completed can follow actual consumed join, but
+remains an observation separate from host outcome/settlement. Apply the shared
+seven-invariant conformance kit and explicit static adapter-boundary review.
+
+Trusted task completion requires original task/source association, known durable
+source results, complete bounded answer, successful actual VM/capture/input
+checks, all original source/guest cleanup and consumed owning-thread join, with
+no unresolved first error or metadata/native uncertainty. Keep the actual original
+root and task origin; no proof constructor from copied result fields or receipts.
+The answer remains untrusted content even when execution completion is verified.
+
+At original terminal reporting, compare the admission-captured task command in
+the actual terminal transaction, not only before awaiting SQL. A changed task
+cannot receive an earlier task's answer/report after a writer-lock delay. This
+is original-work association, not a new spending/admission requirement for late
+cleanup. Preserve frozen outcome/event/time and durable-before-local settlement;
+any failure retains the same actual finishing owner and full unresolved charge.
+A generic trusted-root finish API is not itself an automatic task proof.
+
+## Delivery order and qualification
+
+1. Pure bounded original-task/source-request matching, then protected original
+   request read and actual checked-launch integration before key preparation.
+2. Bounded answer projection, Rust/Python private codec, original once-only
+   publisher/receiver and selected native answer delivery.
+3. Original owning task driver/result, SDK1 bridge/static boundary review and
+   independently verified host finishing with atomic terminal task association.
+4. Shared SDK conformance and focused native success/uncertain/cancel/metadata
+   controls; then Worker/CLI integration and its exact end-to-end scope.
+
+Each code slice owns its task leaf and smallest meaningful check. No full audit
+between implementation slices. Full/API/remote/central/restart/release gates stay
+separately owned and must close at their required boundaries. No live provider
+spend or operator enablement is authorized by this contract alone.

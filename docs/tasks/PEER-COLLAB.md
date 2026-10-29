@@ -27606,7 +27606,7 @@ silently promoted.
               then resume original task handoff4.2.2. No feature pivot.
 
         - ID: `PEER-COLLAB.4.3.3.5`
-          Status: `pending`
+          Status: `active`
           Goal: compose original task/source/guest execution and SDK data with
             separate trusted task-completion proof and full unknown on doubt.
           Acceptance: actual joins retained outside cancelable futures, first
@@ -27621,7 +27621,13 @@ silently promoted.
             constant answer may stand for task output.
 
           - ID: `PEER-COLLAB.4.3.3.5.1`
-            Status: `pending`
+            Status: `done` — REPAIR-1033
+            Ownership: R1033 after cleand976a59a/brief0. Own targeted actual
+              interface/canonical/book recovery, bounded retained native answer
+              projection diagnostic and original host proof/data/uncertainty
+              contract with detailed task slices before implementation. Evidence
+              target/task_answer_contract_2026-10-29. No runtime/SDK/CLI behavior
+              change, source map promotion or broad verification in this leaf.
             Goal: tools-first recover current task/source/result/driver/SDK and
               proof interfaces, specify bounded untrusted task answer delivery
               and independently trusted original host completion conditions.
@@ -27636,6 +27642,65 @@ silently promoted.
               contract while retaining original data/owner/cut and refusal gates.
             Dependency: .1 actual interface/host-proof contract, then detailed
               per-slice ownership and focused checks; no SDK/CLI opt-in yet.
+            Children: .1 original task/source request association; .2 bounded
+              answer data/projection/codec; .3 original task answer send/receive.
+
+            - ID: `PEER-COLLAB.4.3.3.5.2.1`
+              Status: `pending`
+              Goal: runtime source request belongs to the actual original task
+                before source-child/key preparation, not just native test equality.
+              Children: .1 pure bounded task/request matcher; .2 protected original
+                request reader and actual checked-launch integration/falsifiers.
+
+              - ID: `PEER-COLLAB.4.3.3.5.2.1.1`
+                Status: `pending`
+                Goal: pure bounded data comparison of a source request's final
+                  user input with exact original canonical task bytes, preserving
+                  preceding CLI environment/tool history and opaque task text.
+                Acceptance: native-shaped simple/opaque/max match; changed/missing/
+                  malformed/ambiguous input refuses; data match creates no owner,
+                  grant or proof. Existing request/call ceilings bound parsing.
+
+              - ID: `PEER-COLLAB.4.3.3.5.2.1.2`
+                Status: `pending`
+                Goal: descriptor-relative original private request read/hash/
+                  identity check tied to actual worker/Call/task, integrated in
+                  original checked source launch before child/key access.
+                Acceptance: actual request extent/hash/name/source/cut retained,
+                  mismatch/replacement refuses before child, canceled gate keeps
+                  original preparation; generic sources unchanged, no data proof.
+
+            - ID: `PEER-COLLAB.4.3.3.5.2.2`
+              Status: `pending`
+              Goal: bounded actual result answer projection and strict task-only
+                Rust/Python answer record data, with no runtime/settlement permit.
+              Children: .1 actual pinned CLI result projection; .2 shared exact
+                protocol4 answer codec and focused cross-language boundaries.
+
+              - ID: `PEER-COLLAB.4.3.3.5.2.2.1`
+                Status: `pending`
+                Goal: strict projection of final completed agent message from
+                  actual bounded original result, successful single turn only.
+                Acceptance: Unicode/newlines/NUL/empty final text preserved;
+                  missing/failed/ambiguous/oversize data refuses without truncation;
+                  no console/model text or data projection becomes host proof.
+
+              - ID: `PEER-COLLAB.4.3.3.5.2.2.2`
+                Status: `pending`
+                Goal: strict bounded task-only answer codec:32768 raw UTF-8,
+                  chunks1500/frames4096/at most22, one empty record for zero text,
+                  original scope/source/chunk/offset/extent and lower-hex rules.
+                Acceptance: exact Rust/Python agreement and refusal controls;
+                  no bool/unknown/duplicate/foreign/order/partial/UTF-8 confusion,
+                  no change to ordinary serial families or SDK1.
+
+            - ID: `PEER-COLLAB.4.3.3.5.2.3`
+              Status: `pending`
+              Goal: actual once-only original task answer publication/receive
+                after local cleanup and before final protocol3 observation.
+              Acceptance: task-only family, original source retirement/context/
+                cut, actual worker retained across partial/invalid/canceled reads,
+                no partial answer success; focused native answer path before5.3.
 
           - ID: `PEER-COLLAB.4.3.3.5.3`
             Status: `pending`
@@ -27643,6 +27708,36 @@ silently promoted.
               trusted host proof, using actual retained roots/sources/joins.
             Dependency: .1/.2; shared owning lifecycle primitives, source actual
               proof and strict request/original operation binding, no fallback.
+            Children: .1 original task owning driver/result/recovery; .2 SDK1
+              exact data bridge and static Adapter-boundary review; .3 separately
+              verified host completion and atomic terminal task association.
+
+            - ID: `PEER-COLLAB.4.3.3.5.3.1`
+              Status: `pending`
+              Goal: compose actual original task/source/guest/answer on the shared
+                private owning lifecycle, keeping roots/causes/cuts/joins through
+                SDK cancellation and frozen metadata recovery, no copied callback.
+              Acceptance: handle all retained task source states incl Launching/
+                Dispatching; no fixture collector unreachable, second root/start,
+                guessed native retry or body-finished-as-joined shortcut.
+
+            - ID: `PEER-COLLAB.4.3.3.5.3.2`
+              Status: `pending`
+              Goal: exact original task SDK1 binding, actual known-source ack,
+                complete bounded answer chunks and completion after consumed join,
+                with supervisor custody separate and pre-ack uncertainty honest.
+              Acceptance: explicit new Adapter/request/capability/invoke static
+                boundary review, no ordinary execute_attempt or selector payload,
+                shared SDK1 types unchanged; driver/host proof remain independent.
+
+            - ID: `PEER-COLLAB.4.3.3.5.3.3`
+              Status: `pending`
+              Goal: private verified original task completion path from actual
+                root/source/answer/results/joins, then trusted frozen finishing
+                with original command comparison inside terminal transaction.
+              Acceptance: edited task during SQL wait, unresolved sources/metadata/
+                native joins or data-only receipt cannot settle; retain actual
+                finisher/first cause/full charge, late cleanup not fresh spending.
 
           - ID: `PEER-COLLAB.4.3.3.5.4`
             Status: `pending`
@@ -28589,7 +28684,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.3.5.1` | `pending` | Recover/specify bounded actual task answer and independent original host completion contracts, then implement driver/SDK/proof; delivery4 complete in selected scope |
+| 1 | `PEER-COLLAB.4.3.3.5.2.1.1` | `pending` | Pure bounded original task/source-request matcher before protected reader/checked launch; then answer/driver/SDK/separate host proof from R1033 contract |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -38491,4 +38586,50 @@ silently promoted.
   Task/index/MEMORY next5.1 actual interface/contract recovery and detailed
   implementation ownership. Derive/build book, normal commit/brief0/clean before
   next. No live provider spend/submodule/other-repo write/push. Cleanup next
+  due2026-10-30T16:57:46Z; full PNT continues.
+
+## Change record — PEER-COLLAB.4.3.3.5.1
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-1033 | Define original task answer and trusted host completion contract
+- Behavior: Recover actual task/result/source/driver/SDK/finisher interfaces and
+  separate bounded opaque answer data from original source binding, owning
+  execution and independent trusted host completion. Specify raw answer32768,
+  existing capture65536, task-only chunks1500/frames4096/at most22 and original
+  once-only source/receive/cut context. Require source request association before
+  child/key prep and original command comparison in actual terminal transaction.
+  Own detailed implementation/test/book slices before code; no runtime change.
+- Limits: Contract and retained-data projection only. No production parser, task
+  answer wire/send, source matcher, driver/SDK/CLI or host settlement proof is
+  implemented by this leaf. Native data does not reconstruct current ownership.
+  Existing delivery evidence stays its selected scope; broader full/API/remote/
+  central/restart/release verification remains separately owned.
+- Documentation: current
+- [x] **ROOT CAUSE / RECOVERY** — Actual GuestExecutionResult retains stdout;
+  GuestBrokerExecution sends lifecycle-only protocol3 and Rust observation has
+  no answer field. FixtureStream outputs fixture_sources/guest_exit diagnostics,
+  not task text. ActiveHostTurn.prepare_finish is a trusted actual-root API;
+  test outer::host_goal is an independent fixture predicate, not a production
+  HostFixtureProof type. Correct stale resume/index references. WorkerFiles has
+  original work FD but no request reader; source association is not yet a runtime
+  task condition. Fixture recovery collector lacks task Launching handling and
+  must not be blindly reused by the future task driver. These are explicitly
+  owned phase5 implementation gaps, not completed runtime guarantees.
+- [x] **ADDRESSED** — Bounded projection-1 of retained R1029 native console:
+  console4186 bytes, five events, one completed agent message/turn, answer38 UTF-8
+  bytes/hash f316589664b71aa0d0ce6b6e291e4ab1f1e77a17873ef1c7bf010a8f0ca20ba6.
+  Projection-controls-2 accepts progress then final and actual empty final text;
+  eight refusals cover duplicate/missing markers, duplicate/failed terminal,
+  missing agent, oversized/non-string/surrogate text. Diagnostic assertions pass;
+  data only, production strict JSON/codec/owner controls still required. Evidence
+  target/task_answer_contract_2026-10-29, no new VM/provider execution.
+- [x] **NO REGRESSION** — No runtime/code/source-premise inputs change; do not
+  repeat unchanged native or broad suites. Canonical contract/INDEX/book and
+  task detail/frontier/MEMORY align actual interfaces and future slices. Focused
+  derive/build/diff checks run for this contract-only commit, normal hooks intact.
+- [x] **LOCKSTEP / FINDING** — Runtime original source association is necessary
+  for automatic trusted task completion; native equality tests alone do not
+  implement it. Raised to director and owned next5.2.1.1/.2 before driver/proof.
+  Plan keeps answers untrusted and actual roots/sources/joins outside SDK futures;
+  no hash/phase/console/SDK label creates settlement. Commit/brief0/clean before
+  implementation. No live spend/submodule/other-repo write/push. Cleanup next
   due2026-10-30T16:57:46Z; full PNT continues.

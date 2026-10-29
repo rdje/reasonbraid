@@ -11,7 +11,7 @@ fn parent() -> BudgetDimensions {
         wall_clock_seconds: Some(60),
     }
 }
-async fn prepared(
+pub(super) async fn prepared(
     stub: &StubControlPlane,
     tag: &str,
 ) -> (Fixture, Node, Arc<LocalBudget>, PreparedHostTurn) {

@@ -42,14 +42,15 @@ pub use journal::{
     DURABILITY_JOURNAL_MODE, DURABILITY_SYNCHRONOUS,
 };
 pub use node::{
-    ActiveHostTurn, DispatchedHostCall, EventDelivery, FinishingHostTurn, HostCallDispatchError,
-    HostTurnFinishError, HostTurnResolutionError, HostTurnStartError, HostTurnUncertaintyError,
-    Node, NodeError, NodeState, PendingHostCall, PreparedHostTurn, UncertainHostTurn,
+    ActiveHostTurn, DispatchedHostCall, EventDelivery, FinishingHostTurn, GuestFixtureAttachError,
+    GuestFixtureAttachment, GuestFixturePhase, HostCallDispatchError, HostTurnFinishError,
+    HostTurnResolutionError, HostTurnStartError, HostTurnUncertaintyError, Node, NodeError,
+    NodeState, PendingHostCall, PreparedHostTurn, UncertainHostTurn,
 };
 pub use supervisor::{
-    execute_attempt, execute_attempt_emitting, execute_attempt_reporting, ExecutionReport,
-    FailureEventBuilder, LocalBudget, ResultEventBuilder, SupervisorError, TerminalEventBuilders,
-    MAX_OUTPUT_BYTES,
+    execute_attempt, execute_attempt_emitting, execute_attempt_reporting, prepare_guest_fixture,
+    ExecutionReport, FailureEventBuilder, LocalBudget, ResultEventBuilder, SupervisorError,
+    TerminalEventBuilders, MAX_OUTPUT_BYTES,
 };
 pub use worker::{reconcile_backoff, Worker, WorkerError};
 

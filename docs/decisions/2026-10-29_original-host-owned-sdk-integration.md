@@ -9,9 +9,9 @@ answers:
 Owner: PEER-COLLAB.4.3.2.2.2.5.1; REASONBRAID-REPAIR-0990.
 
 Status: R0991 implements strict fixture request/capability/unknown-usage data
-under5.2. Launcher4 is implemented in its recorded selected local scope. The
-runnable compiled SDK adapter, supervisor attachment and focused conformance
-remain5.3–5.5. No operator/default route is selected by this decision.
+under5.2. R0992 implements original supervisor attachment/retained start5.3.
+Launcher4 is implemented in its recorded selected local scope. The runnable
+compiled SDK fixture driver and focused conformance remain5.4–5.5. No operator/default route is selected by this decision.
 
 ## Actual contracts
 
@@ -35,6 +35,15 @@ stopped guest returns the same active turn; an unconfirmed wait retains its
 actual worker. `FinishingHostTurn` persists bound closure and terminal report
 before settling the original local root once. `UncertainHostTurn` retains the
 same root and original clock; SDK or guest data cannot construct these owners.
+
+R0992's `prepare_guest_fixture` consumes the original preparation and binds the
+strict fixture request to its exact operation/deadline. The attachment retains
+that preparation and first clock outside its borrowed begin future. Start is
+claimed once; success uses the original fresh transaction and private field
+transfer into Active. Refusal retains the first error; cancellation leaves
+Starting without retry. The controlled cancellation proof holds an actual SQLite
+write lock before the transaction, not an ambiguous-commit claim. No child or SDK
+invocation starts. The generic host-owned SDK refusal remains unchanged.
 
 ## Selected integration
 
@@ -68,9 +77,12 @@ facts rather than a fabricated model identity. The fixed fixture has no general
 tool or policy-injection support to advertise.
 
 Readiness, execution-grant publication and VM exit are not provider acceptance.
-The new adapter's acknowledgement must await trusted observation of actual
-source contact;5.3 defines the exact boundary from host proof. Until then there
-is no runnable acknowledgement implementation. Missing proof after possible
+The new adapter's acknowledgement must await the first actual source's known
+completion, recorded from its original stopped producer after the real response
+and direct cleanup. Source Dispatch/grant alone is insufficient. Emit this ack
+before original consumed publication/remaining guest completion, keeping the
+fixture result separate. This is the selected5.3 boundary; runnable SDK emission
+remains5.4 and no provider ID is invented. Missing proof after possible
 contact stays unknown. Cancellation declaration must match the implemented
 request and cleanup behavior; a request alone cannot report confirmed stop.
 

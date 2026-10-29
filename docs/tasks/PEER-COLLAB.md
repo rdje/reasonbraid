@@ -26381,7 +26381,7 @@ silently promoted.
                   forgery controls and cargo fmt; strict lint/conformance5.5.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.5.3`
-                Status: `pending`
+                Status: `done`
                 Goal: add a supervisor attachment consuming the original host
                   preparation and retaining it through refusal/cancellation.
                 Acceptance: original attempt/operation/reservation/deadline only;
@@ -26390,6 +26390,18 @@ silently promoted.
                   actual owner and first error remain recoverable. Define the
                   one-shot Adapter binding and acknowledgement boundary against
                   actual host source proof before enabling invocation.
+                Activation: R0992 after clean595cd3b7; implement supervisor
+                  attachment consuming PreparedHostTurn and exact request/op/cut.
+                  New retained-start controller owns preparation outside begin's
+                  awaited future, claims start once before I/O and retains first
+                  error or canceled Starting state without retry/refund. Successful
+                  start transfers original fields/clock to ActiveHostTurn after
+                  the existing canonical fresh start transaction. No process or
+                  SDK invoke yet. Focused actual SQLite ownership/once/invalid
+                  binding/revocation/canceled-start cases plus generic SDK guard;
+                  actual one-shot driver/ack implementation belongs5.4. Ack must
+                  follow first original known source completion, never its grant
+                  or VM readiness; terminal still needs fixture goal/cleanup.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.5.4`
                 Status: `pending`
@@ -27356,7 +27368,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.5.3` | `pending` | Consume original prepared host owner into supervisor attachment with exact fixture request/deadline/operation; preserve actual custody and generic SDK guard. Data5.2 implemented; driver/conformance5.4–5.5 remain |
+| 1 | `PEER-COLLAB.4.3.2.2.2.5.4` | `pending` | Implement actual one-shot compiled SDK fixture driver on original attachment; split owning thread/source/ack/cleanup lifecycle before code. R0992 binding/retained start implemented; focused conformance5.5 and operator gates remain |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -34867,3 +34879,60 @@ silently promoted.
   marks data implemented, attachment/driver/conformance pending. MEMORY/frontier/
   index point5.3. Derive/build book, normal hooks/commit, brief0/clean before next.
   No README/default/wire/submodule/other-repository change or push.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.5.3
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-0992 | Attach fixture supervision to the retained original host start owner
+- Behavior: Add prepare_guest_fixture with strict request and exact original
+  operation/deadline binding. Attachment owns original PreparedHostTurn and a
+  once-claimed start phase outside awaited begin; retain original start clock,
+  first consumed failure or canceled Starting state. Successful shared fresh
+  start transaction transfers original fields/clock into ActiveHostTurn. No
+  second root, reservation, attempt, Dispatch or settlement; no process starts.
+- Limits: Original attachment/start only, no runnable SDK Adapter or native
+  guest driver. Cancellation control stops while an actual SQLite write lock
+  prevents the start transaction; no ambiguous-commit/power-loss qualification.
+  Canceled start cannot retry or move into Active. No root usage/refund/outcome
+  inferred. Driver5.4 must await first original known source completion for ack,
+  retain original source/worker custody and separately prove fixture goal/cleanup.
+  Strict focused conformance/lint5.5 and broader/operator gates remain.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — Own R0992 after clean595cd3b7 under5.3. Read actual
+  PreparedHostTurn::begin, canonical start transaction, original error/finisher,
+  SDK1 and host_ownership controls. Consuming begin holds preparation inside its
+  future; the new SDK attachment requires retained custody when that future is
+  interrupted, without reusing the ordinary SDK reserve/dispatch path.
+- [x] **ROOT CAUSE** — Original private host fields cannot be reconstructed from
+  snapshots. Share the existing fresh start transaction and exact private field/
+  clock transfer; retain original preparation plus once-attempt/first error in
+  the attachment before any await. No new cached permit or reset API is safe.
+- [x] **FIX** — Node host_admission/fixture_adapter owns original controller;
+  supervisor exposes preparation and crate exports typed read-only phases and
+  retained errors. Invalid request/op/cut returns original prepared owner before
+  I/O. begin returns existing phase on subsequent calls, including canceled
+  Starting and StartFailed; into_active transfers only consumed successful owner
+  or returns whole boxed attachment. Existing consuming begin reuses same two
+  private helpers; generic SDK ownership gate remains unchanged.
+- [x] **ADDRESSED** — cargo test -p reasonbraid-node --test worker_delivery
+  guest_attachment:: -- --nocapture rc0/check-1:2 passed/0 failed/0 ignored,
+  compile74s/tests0.06s. Actual invalid intent/op/1ms deadline changes preserve
+  original scope/parent/history; later input mutation cannot alter attachment.
+  Positive/repeated start creates one original Dispatch, one attempt, no call
+  holds/events/terminal or second debit. Actual revocation refuses and retains
+  first error; actual held-write-lock/20ms canceled future retains original
+  owner/clock/Starting, forbids retry/Active and keeps prepared/full root.
+- [x] **NO REGRESSION** — cargo test -p reasonbraid-node --test worker_delivery
+  host_start::bound_host_start_commits_original_marker_or_retains_refused_custody
+  -- --exact --nocapture rc0:1 passed/tests0.12s; direct/Worker SDK guard
+  host_ownership::mixed_host_sdk_ownership_keeps_prepared_host_work_out_of_adapter
+  rc0:1 passed/tests0.03s, same flags. cargo fmt --all then final -- --check rc0.
+  Native statuses/full logs at target/guest_sdk_attachment_2026-10-29/check-1/.
+  Selected shared contract checks only; no full regression/native VM claim.
+- [x] **LOCKSTEP** — Book/canonical plan explain exact attachment API, once-only
+  retained phases, original accounting and data-only provider acknowledgement
+  limits. First actual known source completion is planned ack cut; original
+  cleanup/host result remains separate, SDK driver still5.4. MEMORY/index/frontier
+  advance5.4 with split-before-code instruction. Derive/build book, normal hooks/
+  commit, brief0/clean before next. No SDK1/schema/default/operator/submodule/
+  other-repository change or push. Cleanup due2026-10-29T16:53:22Z.

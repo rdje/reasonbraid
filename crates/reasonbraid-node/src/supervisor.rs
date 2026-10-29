@@ -46,6 +46,17 @@ use tokio::sync::Mutex;
 
 use crate::journal::{Journal, JournalError, ResultEvent};
 
+/// Attach a strict fixture request to its original prepared host turn.
+/// This reserves/dispatches nothing and invokes no adapter. Unlike ordinary
+/// SDK execution, it retains the existing host root rather than creating one.
+pub fn prepare_guest_fixture(
+    prepared: crate::PreparedHostTurn,
+    request: &RunRequest,
+    operation_id: &str,
+) -> Result<crate::GuestFixtureAttachment, crate::GuestFixtureAttachError> {
+    crate::GuestFixtureAttachment::new(prepared, request, operation_id)
+}
+
 /// The most output one attempt may produce, in bytes (`SIGNOFF-REPAIR.4.4.6`).
 ///
 /// The result travels to the control plane as one JSON body, and the control

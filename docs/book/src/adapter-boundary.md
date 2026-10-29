@@ -252,8 +252,9 @@ authorized adjudication (`reconciled`).
 The existing host-provider route has its own original reservation and turn
 owner. The ordinary SDK supervisor refuses operations with a host scope; it
 cannot be used to reserve or dispatch that root again. The compiled guest SDK
-integration has a strict request-data parser; its supervisor attachment, actual
-fixture driver and conformance remain `PEER-COLLAB.4.3.2.2.2.5.3`–`.5.5`.
+integration has a strict request-data parser and retained original host-start
+attachment. Its actual fixture driver and conformance remain
+`PEER-COLLAB.4.3.2.2.2.5.4`–`.5.5`.
 It does not yet accept ordinary goal prompts or expose a node option. The planned adapter preserves SDK1 and
 keeps original source/guest cleanup and host settlement custody outside the
 cancelable event stream. Readiness and VM exit cannot acknowledge provider
@@ -288,6 +289,22 @@ status lookup, general tools or policy injection. Usage normalization returns
 unknown input/output tokens and cost even if raw data claims exact numbers.
 Original host accounting remains separate. This is a request-data boundary;
 there is no runnable fixture adapter yet.
+
+`reasonbraid_node::prepare_guest_fixture(prepared, &request, &operation_id)`
+consumes the original `PreparedHostTurn`. The operation and deadline must match
+that owner's frozen binding exactly. Refusal returns the same prepared owner;
+it starts no child and changes no reservation or journal boundary.
+
+The returned `GuestFixtureAttachment` keeps the original owner while
+`attachment.begin().await` performs the existing fresh host-start transaction.
+It claims this start once before I/O. `Active` means the original Dispatch was
+consumed successfully; it does not acknowledge provider contact. Calling begin
+again returns the current phase without another write. A canceled future leaves
+`Starting`, retaining preparation and the original elapsed clock. `StartFailed`
+retains the first consumed error. Neither state can silently retry, obtain an
+active owner or refund the hold. `into_active()` transfers the same original
+active turn only after successful start, otherwise returning the whole
+attachment. No guest/source process or SDK invocation is implemented here.
 
 ### The one exception to *verbatim*: U+0000
 

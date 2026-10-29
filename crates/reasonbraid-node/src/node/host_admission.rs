@@ -38,6 +38,8 @@ pub use guest_control::{
 
 mod calls;
 pub use calls::{DispatchedHostCall, HostCallDispatchError, PendingHostCall};
+mod fixture_adapter;
+pub use fixture_adapter::{GuestFixtureAttachError, GuestFixtureAttachment, GuestFixturePhase};
 
 /// A freshly prepared host scope with its original root held locally.
 /// No public constructor, clone or serialization can fabricate another owner.
@@ -59,6 +61,28 @@ impl std::fmt::Debug for PreparedHostTurn {
 }
 
 impl PreparedHostTurn {
+    async fn start_bound(&self) -> Result<(), HostBudgetError> {
+        let state = self.node.state.read().await;
+        if *state != NodeState::Schedulable {
+            Err(HostBudgetError::Refused("host node is not schedulable"))
+        } else {
+            self.node
+                .journal
+                .start_admitted_host_turn(&self.scope)
+                .await
+        }
+    }
+
+    fn into_active(self, started: tokio::time::Instant) -> ActiveHostTurn {
+        ActiveHostTurn {
+            node: self.node,
+            scope: self.scope,
+            parent: self.parent,
+            _local: self._local,
+            started,
+        }
+    }
+
     /// The originating node; read-only identity, not a permission selector.
     pub fn node_id(&self) -> &str {
         self.node.node_id()
@@ -172,25 +196,9 @@ impl PreparedHostTurn {
     /// On refusal or ambiguous commit, custody/local charge remain with the error.
     pub async fn begin(self) -> Result<ActiveHostTurn, HostTurnStartError> {
         let started = tokio::time::Instant::now();
-        let result = {
-            let state = self.node.state.read().await;
-            if *state != NodeState::Schedulable {
-                Err(HostBudgetError::Refused("host node is not schedulable"))
-            } else {
-                self.node
-                    .journal
-                    .start_admitted_host_turn(&self.scope)
-                    .await
-            }
-        };
+        let result = self.start_bound().await;
         match result {
-            Ok(()) => Ok(ActiveHostTurn {
-                node: self.node,
-                scope: self.scope,
-                parent: self.parent,
-                _local: self._local,
-                started,
-            }),
+            Ok(()) => Ok(self.into_active(started)),
             Err(error) => Err(HostTurnStartError {
                 error,
                 prepared: Box::new(self),

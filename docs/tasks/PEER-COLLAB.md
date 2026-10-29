@@ -21900,7 +21900,7 @@ silently promoted.
                                           affected; retain all qualification
                                           limits and later full/API ownership.
                                       - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.6.1`
-                                        Status: `active`
+                                        Status: `done`
                                         Goal: own P2 bounded native calibration
                                           timeout observability/stability before
                                           scoped compatibility/native closure.
@@ -21949,7 +21949,7 @@ silently promoted.
                                           under active parent before this safe
                                           split; existing ownership preserved.
                                       - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.6.1.2`
-                                        Status: `pending`
+                                        Status: `done`
                                         Goal: apply/test durable readiness-failure
                                           diagnostics on actual serial source-
                                           work exchange path that failed R0983;
@@ -21965,6 +21965,17 @@ silently promoted.
                                           loss and qualify actual affected path
                                           plus normal work controls before
                                           closing calibration parent6.1.
+                                        Activation: R0986 after cleane98618a2;
+                                          read actual native_exchange Ready
+                                          unwrap before grant/source creation,
+                                          borrowed uncertainty/guest finish/TLS
+                                          cleanup and new fixed preparation
+                                          observer. Add exact work-ready timeout
+                                          fault on this path; permanent bounded
+                                          preparation observations on work modes,
+                                          first error retained until cleanup and
+                                          diagnostic report. No unexpected failure
+                                          becomes pass or automatic retry.
                                       - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.6.2`
                                         Status: `pending`
                                         Goal: scoped native compatibility closure
@@ -27203,7 +27214,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.6.1.2` | `pending` | Actual failed source-work Ready diagnostics/cleanup before closing calibration parent6.1; fresh root/scoped closure6.2 then formatter/full gates |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.6.2` | `pending` | Actual serial fresh root authority and scoped compatibility closure after repaired readiness diagnostics; formatter6.1/full gates later |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -34399,3 +34410,61 @@ silently promoted.
   and labeled mechanism scope; MEMORY/index/frontier align. Derive/build book,
   normal hooks/commit, clear brief/clean before next. No product/default/SDK/tool/
   submodule/other-repo edit or push. Cleanup due2026-10-29T16:53:22Z.
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.2.6.3.5.6.1.2
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-0986 | Retain failed source-work Ready diagnostics through actual cleanup
+- Behavior: Original native source-work Ready failures now retain first Result/
+  elapsed time, record original uncertainty and consume guest/TLS cleanup before
+  reporting failure. Serial work modes retain bounded preparation observations.
+  A fixed delayed Ready case qualifies this actual path; an unexpected-delay
+  refusal control must fail101 only after actual cleanup and a bounded receipt.
+  Normal serial/original work collections still pass. No retry or cut renewal.
+- Limits: Selected local macOS/arm64 monitored/synthetic test-harness repair,
+  not a product deadline change. Historical R0983 first untraced internal timing
+  is unavailable; no claim that host load caused it or that later success repaired
+  that event. Native delayed controls start/stop TLS with no requests, not a
+  successful provider call. Full/API/remote/formatter/operator remain separate.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — Own R0986 after cleane98618a2 before changes. Read
+  native_exchange early Ready unwrap, original borrowed uncertainty/guest finish/
+  TLS cleanup, full disk verification and fixed observer. R0983 first failure
+  unwound at Ready before source work; original transcript had no internal
+  timeline. Fix future diagnostic loss on that exact path, not by retrying it.
+- [x] **ROOT CAUSE** — Immediate ready.unwrap discarded structured first-result
+  reporting before explicit guest/TLS cleanup could be consumed and correlated.
+  Temporary later trace cannot recover the original timeline. Retaining actual
+  Result through original finish plus bounded fixed preparation observations
+  supplies future provenance. Five-second readiness expiry is an original finite
+  control contract, distinct from longer guest/root work; no cut is loosened.
+- [x] **FIX** — Map actual Ready scope to owned data only, retain its original
+  error, collect uncertainty and both actual cleanup results before assertions.
+  Wire existing bounded preparation observer onto exact serial work modes; add
+  expected/unexpected fixed delay controls. Unexpected failure still asserts
+  after cleanup. Its outer test requires native exit101 and a private bounded
+  receipt emitted only after all cleanup/no-work/custody checks; a missing
+  receipt or different early failure refuses. Receipt is data, never authority.
+- [x] **ADDRESSED** — cargo test -p reasonbraid-node --test worker_delivery
+  bound_native_serial_source_readiness_failure_custody -- --ignored --nocapture
+  --test-threads=1 rc0/check-2, two isolated arms14.34s after32.02s compile/no
+  warnings on default artifact0eeedbe5c2c843dba6dc37ad4e621eae. Expected7.00s:
+  actual TimedOut5.001868833s; unexpected6.83s: actual TimedOut5.00234225s,
+  deliberate post-cleanup Rust test failure101 required by outer control. Both
+  full1GiB pin, actual exit1/reader joined/startup finished/all slots unclaimed
+  and closed, no execution/VM/Call/hold/source/POST, TLS threads consumed and
+  full parent/no terminal. The collection's rc0 is not success of that child101.
+- [x] **NO REGRESSION** — check-3 actual serial source work bank0/three arms13.87s
+  after0.64s compile on completion artifact0e083a8a6b614050a2ea8905d50d68f2;
+  known TLS/consumed/final positive and both work grant/stopped-proof refusals
+  preserve exact original causes/owners/maxima. Original work bank0/three
+  arms13.50s after0.53s compile on default image, same real TLS/custody/cleanup
+  facts. No warnings. Initial check-1 expected delay0/10.09s after42.93s compile;
+  final check-2 adds falsification of false acceptance. cargo fmt --all/final
+  --check0/check-2. Full actual logs/receipts target/native_serial_ready_failure_2026-10-29/.
+- [x] **LOCKSTEP** — Close failed-path child2 and calibration parent6.1 with
+  explicit historical reproducibility limit; fresh root/scoped compatibility6.2
+  next then formatter/full gates. Book removes stale pending diagnostic clauses,
+  explains expected child101 and no retrospective latency claim. Canonical/
+  LIVE_STATUS/MEMORY/index/frontier align; derive/build book, normal hooks/commit,
+  clear brief/clean before next. No product/default/SDK/tool/submodule/other-repo
+  edit or push. Cleanup due2026-10-29T16:53:22Z.

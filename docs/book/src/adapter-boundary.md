@@ -4860,10 +4860,11 @@ The first positive calibration timed out waiting for guest Ready before grant
 or work mutation. A bounded temporary trace subsequently observed preparation
 and Ready publication at4.29–4.63s inside the unchanged five-second readiness
 bound. That later pass does not establish the first timeout's exact internal
-cause. Compatibility lane6.3.5.6.1 owns calibration observability/stability;
-no fixed startup latency or timeout repair is claimed. The trace is absent from
-the final test wrapper. R0983's record distinguishes the failed, diagnostic and
-final native runs. All results remain selected local macOS/arm64 monitored/
+cause. R0985–R0986 qualify the original cutoff and repair future failure diagnostics;
+no fixed startup latency or retrospective cause for that first timeout is
+claimed. Its temporary call trace is absent; work controls now use the bounded
+preparation observer described below. R0983's record distinguishes the failed,
+diagnostic and final native runs. All results remain selected local macOS/arm64 monitored/
 synthetic evidence; broader verification and operator opt-in keep their owners.
 
 ### Bounded readiness calibration retains the original cause
@@ -4895,11 +4896,45 @@ python3 -B scripts/project_env.py cargo test -p reasonbraid-node \
 
 This establishes the unchanged finite readiness mechanism and actual cleanup
 under a labeled delay. R0983's first untraced timeout still has no exact internal
-timeline. Passing later runs cannot reconstruct it. Compatibility child6.1.2
-still owns durable failure diagnostics on that original source-work exchange
-path; calibration parent6.1 stays active until that repair is qualified. R0985's
-receipts belong to child6.1.1. Broader native/full/API/remote/operator gates and
+timeline. Passing later runs cannot reconstruct it. R0986 qualifies durable failure diagnostics on that
+original source-work exchange path. R0985's receipts belong to child6.1.1 and
+R0986's to child6.1.2; historical first-failure timing remains unknown. Broader native/full/API/remote/operator gates and
 all monitored/synthetic qualification limits remain.
+
+R0986 fixes the original source-work exchange's early readiness assertion. It
+retains the actual first Result and elapsed time, records original outer
+uncertainty and consumes original guest wait and TLS-server cleanup before
+reporting an unexpected failure. Serial work controls now retain bounded
+preparation/disk-pin observations from the fixed main. This supplies no retry,
+new grant or startup-time extension; an unexpected refusal still fails.
+
+Two fixed-delay controls exercise that exact exchange. Both report the original
+TimedOut at about5.002s, actual guest exit1, joined reader/finished startup,
+unclaimed closed slots, no execution or VM, zero Call/hold/source/POST and full
+unresolved parent charge. The TLS server starts and stops with no requests;
+this refusal arm is not a successful TLS exchange. Normal serial work retains
+its valid completion-image source/TLS calibration and both work refusals.
+
+The second delayed control deliberately leaves the timeout unexpected. Only
+after actual cleanup and all custody/no-work checks does it write a bounded
+local test receipt and fail with Rust test exit101. Its outer control requires
+both that status and the receipt. The overall collection passes because it
+observed this expected refusal; a different early failure or missing receipt
+fails the collection. The receipt is test data, never runtime authority.
+
+```bash
+REASONBRAID_NATIVE_GUEST_ARTIFACTS=target/harness-gateway-probes/guest-composite/0eeedbe5c2c843dba6dc37ad4e621eae \
+python3 -B scripts/project_env.py cargo test -p reasonbraid-node \
+  --test worker_delivery bound_native_serial_source_readiness_failure_custody \
+  -- --ignored --nocapture --test-threads=1
+```
+
+This closes the scoped diagnostic gap with an explicit historical limit: no
+available record can reconstruct R0983's first internal timeline. It establishes
+future failure reporting/cleanup and labeled bounded behavior; it does not
+claim that host contention caused that first failure or guarantee readiness
+under arbitrary host load. Fresh root/scoped compatibility6.2 and formatter/
+full/API/remote/operator gates remain. R0986 retains all actual receipts.
 
 ### Original Call-to-source input preparation
 

@@ -697,7 +697,10 @@ fn native_clock_arm(name: &str, mode: &str, delayed: bool, child: ClockChild) {
             quote(python.trim()),
             quote(&relative(&root, &wrapper.join("transport-facts.json"))),
         )
-    } else if mode.starts_with("serial-frame-") || mode.starts_with("serial-ready-") {
+    } else if mode.starts_with("serial-frame-")
+        || mode.starts_with("serial-ready-")
+        || mode.starts_with("serial-work-custody-")
+    {
         format!(
             r#"exec {} -I -B -S "$task_root"/scripts/tests/serial_frame_observer.py {} {} "$@"
 "#,
@@ -705,8 +708,11 @@ fn native_clock_arm(name: &str, mode: &str, delayed: bool, child: ClockChild) {
             quote(&relative(&root, &wrapper.join("frame-facts.json"))),
             quote(match mode {
                 "serial-ready-positive" => "preparation-pass",
-                "serial-ready-timeout" => "preparation-delay",
+                "serial-ready-timeout"
+                | "serial-work-custody-ready-timeout"
+                | "serial-work-custody-unexpected-ready-timeout" => "preparation-delay",
                 "serial-frame-positive" => "pass",
+                mode if mode.starts_with("serial-work-custody-") => "preparation-pass",
                 _ => "hold",
             }),
         )
@@ -766,6 +772,7 @@ fn native_clock_arm(name: &str, mode: &str, delayed: bool, child: ClockChild) {
         || observe_execution_inputs
         || mode.starts_with("serial-frame-")
         || mode.starts_with("serial-ready-")
+        || mode.starts_with("serial-work-custody-")
         || observe_policy;
     if execution_authority {
         let qemu = std::process::Command::new(python.trim())
@@ -827,7 +834,10 @@ fn native_clock_arm(name: &str, mode: &str, delayed: bool, child: ClockChild) {
             relative(&root, &wrapper.join("transport-facts.json")),
         );
     }
-    if mode.starts_with("serial-frame-") || mode.starts_with("serial-ready-") {
+    if mode.starts_with("serial-frame-")
+        || mode.starts_with("serial-ready-")
+        || mode.starts_with("serial-work-custody-")
+    {
         command.env(
             "REASONBRAID_NATIVE_FRAME_FACTS",
             relative(&root, &wrapper.join("frame-facts.json")),
@@ -883,10 +893,34 @@ fn native_clock_arm(name: &str, mode: &str, delayed: bool, child: ClockChild) {
     } else {
         None
     };
+    let refusal_receipt = wrapper.join("ready-refusal.json");
+    if mode == "serial-work-custody-unexpected-ready-timeout" {
+        command.env(
+            "REASONBRAID_NATIVE_READY_REFUSAL_RECEIPT",
+            relative(&root, &refusal_receipt),
+        );
+    }
     let mut isolated = command.spawn().unwrap();
     let isolated_pid = isolated.id();
     let status = isolated.wait().unwrap();
-    assert!(status.success(), "native source arm {mode}: {status}");
+    if mode == "serial-work-custody-unexpected-ready-timeout" {
+        assert_eq!(
+            status.code(),
+            Some(101),
+            "unexpected Ready must fail after actual cleanup"
+        );
+        let bytes = std::fs::read(refusal_receipt).unwrap();
+        assert!(bytes.len() <= 1024);
+        let receipt: Value = serde_json::from_slice(&bytes).unwrap();
+        assert_eq!(receipt["first_error"], "TimedOut");
+        assert_eq!(receipt["guest_exit"], 1);
+        assert_eq!(receipt["tls_threads_consumed"], true);
+        assert_eq!(receipt["tls_requests"], 0);
+        assert_eq!(receipt["preparation_checked"], true);
+        println!("expected calibration failure101 after actual original cleanup: {receipt}");
+    } else {
+        assert!(status.success(), "native source arm {mode}: {status}");
+    }
     if let Some(work) = wait_instrument {
         serial_wait::after_isolated_exit(&root, &pid_file, isolated_pid, &work);
     }
@@ -1081,6 +1115,8 @@ async fn native_exchange(clock: Option<&str>) {
             "serial-work-custody-positive"
                 | "serial-work-custody-replaced"
                 | "serial-work-custody-mode"
+                | "serial-work-custody-ready-timeout"
+                | "serial-work-custody-unexpected-ready-timeout"
         )
     );
     let serial_queued_custody = matches!(
@@ -1294,6 +1330,7 @@ async fn native_exchange(clock: Option<&str>) {
         },
     )
     .unwrap();
+    let readiness_requested = Instant::now();
     let launched = if serial_broker {
         prepared
             .launch_serial_broker(
@@ -1312,12 +1349,119 @@ async fn native_exchange(clock: Option<&str>) {
             .await
     };
     let worker = launched.unwrap();
-    let ready = worker.receive_ready();
+    let ready = worker
+        .receive_ready()
+        .map(|ready| ready.scope_id().to_owned());
+    let readiness_elapsed = readiness_requested.elapsed();
+    let expected_ready_timeout = clock == Some("work-custody-ready-timeout");
+    if !endpoint_denied && (ready.is_err() || expected_ready_timeout) {
+        // Retain the first actual Result until all available original cleanup
+        // and bounded observations are consumed. An unexpected refusal still
+        // fails the calibration; no retry or replacement Ready is attempted.
+        let uncertainty = match worker
+            .prepare_uncertainty("original guest readiness refused; outer work unresolved".into())
+        {
+            Ok(uncertainty) => uncertainty.record().await,
+            Err(error) => Err(error),
+        };
+        let stopped = worker.finish();
+        let finished = tls.finish();
+        let preparation = std::env::var("REASONBRAID_NATIVE_FRAME_FACTS")
+            .ok()
+            .map(|path| {
+                let bytes = std::fs::read(root.join(path))?;
+                if bytes.len() > 2048 {
+                    return Err(std::io::Error::other(
+                        "bounded preparation observations required",
+                    ));
+                }
+                serde_json::from_slice::<Value>(&bytes).map_err(std::io::Error::other)
+            });
+        println!("original Ready result={ready:?}, elapsed={readiness_elapsed:?}, guest wait confirmed={}, TLS stopped={}, preparation={preparation:?}",
+            stopped.is_ok(), finished["phase"] == "stopped");
+        let stopped = stopped.unwrap();
+        assert!(!stopped.execution_grant_published());
+        assert!(stopped.broker_call().is_none() && stopped.execution_observation().is_none());
+        let guest_exit = stopped.exit_status().expect("actual guest wait").code();
+        let active = stopped.into_turn();
+        assert_eq!(active.scope().scope_id, scope);
+        assert!(uncertainty.is_ok(), "original uncertainty: {uncertainty:?}");
+        assert_eq!(finished["state"]["threads_consumed"], true);
+        assert_eq!(finished["state"]["handler_errors"], 0);
+        assert!(finished["state"]["requests"].as_array().unwrap().is_empty());
+        assert_eq!(
+            node.journal()
+                .host_budget_held(&scope)
+                .await
+                .unwrap()
+                .dimensions()
+                .calls,
+            Some(0)
+        );
+        assert_eq!(local.consumed().await, reservation);
+        assert!(node.journal().pending_events().await.unwrap().is_empty());
+        assert!(node
+            .journal()
+            .host_turn_finalization(&scope)
+            .await
+            .unwrap()
+            .is_none());
+        assert!(stub.events().is_empty());
+        assert_eq!(
+            ready.as_ref().unwrap_err().kind(),
+            std::io::ErrorKind::TimedOut
+        );
+        assert!(readiness_elapsed >= Duration::from_secs(5));
+        let facts = preparation.expect("fixed preparation observer").unwrap();
+        for field in ["reader_joined", "startup_finished", "slots_closed"] {
+            assert_eq!(facts[field], true, "{field}: {facts}");
+        }
+        assert_eq!(facts["observer_errors"], 0);
+        assert_eq!(facts["vm_entries"], 0);
+        assert_eq!(facts["disk_verified_bytes"], 1073741824_u64);
+        assert_eq!(facts["slots_claimed"], json!([false, false]));
+        assert_eq!(facts["execution_received"], false);
+        assert_eq!(facts["execution_taken"], false);
+        assert!(
+            facts["delay_finished"].as_f64().unwrap() - facts["delay_started"].as_f64().unwrap()
+                >= 5.1
+        );
+        assert!(!root
+            .join(std::env::var("REASONBRAID_NATIVE_VM_MARKER").unwrap())
+            .try_exists()
+            .unwrap());
+        if let Ok(path) = std::env::var("REASONBRAID_NATIVE_READY_REFUSAL_RECEIPT") {
+            assert_eq!(clock, Some("work-custody-unexpected-ready-timeout"));
+            let receipt = serde_json::to_vec(&json!({
+                "first_error": format!("{:?}", ready.as_ref().unwrap_err().kind()),
+                "guest_exit": guest_exit,
+                "tls_threads_consumed": finished["state"]["threads_consumed"],
+                "tls_requests": finished["state"]["requests"].as_array().unwrap().len(),
+                "preparation_checked": true,
+            }))
+            .unwrap();
+            assert!(receipt.len() <= 1024);
+            std::fs::OpenOptions::new()
+                .write(true)
+                .create_new(true)
+                .mode(0o600)
+                .open(root.join(path))
+                .unwrap()
+                .write_all(&receipt)
+                .unwrap();
+        }
+        assert!(
+            expected_ready_timeout,
+            "unexpected original Ready refusal after actual cleanup: {ready:?}"
+        );
+        println!("actual serial source-work Ready timeout: original cause/preparation facts retained through guest/TLS cleanup, zero Call/hold/source/POST and full unresolved parent; labeled delay only");
+        return;
+    }
     let refusal = if endpoint_denied {
         assert!(!worker.execution_grant_attempted() && !worker.execution_grant_published());
         Some(ready.unwrap_err())
     } else {
-        assert_eq!(ready.unwrap().scope_id(), scope);
+        assert_eq!(ready.unwrap(), scope);
         worker.grant_execution().await.unwrap();
         if caps_denied || model_denied {
             Some(worker.receive_broker_call().unwrap_err())

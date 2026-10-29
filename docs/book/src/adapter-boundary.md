@@ -252,14 +252,42 @@ authorized adjudication (`reconciled`).
 The existing host-provider route has its own original reservation and turn
 owner. The ordinary SDK supervisor refuses operations with a host scope; it
 cannot be used to reserve or dispatch that root again. The compiled guest SDK
-integration is planned under `PEER-COLLAB.4.3.2.2.2.5.2`–`.5.5`, beginning with
-an explicit fixed synthetic fixture request. It does not yet accept ordinary
-goal prompts or expose a node option. The planned adapter preserves SDK1 and
+integration has a strict request-data parser; its supervisor attachment, actual
+fixture driver and conformance remain `PEER-COLLAB.4.3.2.2.2.5.3`–`.5.5`.
+It does not yet accept ordinary goal prompts or expose a node option. The planned adapter preserves SDK1 and
 keeps original source/guest cleanup and host settlement custody outside the
 cancelable event stream. Readiness and VM exit cannot acknowledge provider
 acceptance or prove the requested goal. See the
 canonical decision `docs/decisions/2026-10-29_original-host-owned-sdk-integration.md`
 for the implementation split and qualification limits.
+
+`reasonbraid_node::GuestFixtureRun::try_from(&request)` accepts only this
+SDK1 request shape (the date below is illustrative):
+
+```json
+{
+  "payload": {
+    "kind": "guest_fixture",
+    "profile": "darwin_arm64_serial_fixture",
+    "version": 1
+  },
+  "deadline": "2030-01-01T00:00:00Z",
+  "budget_hint": null
+}
+```
+
+Parsing starts no process and does not check the current host or time. The
+consuming supervisor must bind the deadline to the original host turn and
+recheck admission. Missing deadlines, non-null budget hints, unknown fields,
+other profiles/versions and ordinary prompt requests refuse. Paths, scripts,
+credentials, provider IDs, incarnation IDs and usage cannot be supplied in this
+payload. The profile label alone establishes no platform or model identity.
+
+The current metadata advertises no streaming, cancellation, idempotency,
+status lookup, general tools or policy injection. Usage normalization returns
+unknown input/output tokens and cost even if raw data claims exact numbers.
+Original host accounting remains separate. This is a request-data boundary;
+there is no runnable fixture adapter yet.
 
 ### The one exception to *verbatim*: U+0000
 

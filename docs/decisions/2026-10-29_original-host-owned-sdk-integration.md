@@ -8,9 +8,10 @@ answers:
 
 Owner: PEER-COLLAB.4.3.2.2.2.5.1; REASONBRAID-REPAIR-0990.
 
-Status: integration plan only. Launcher4 is implemented in its recorded selected
-local scope. The compiled SDK adapter and its supervisor attachment are pending
-under5.2–5.5. No operator/default route is selected by this decision.
+Status: R0991 implements strict fixture request/capability/unknown-usage data
+under5.2. Launcher4 is implemented in its recorded selected local scope. The
+runnable compiled SDK adapter, supervisor attachment and focused conformance
+remain5.3–5.5. No operator/default route is selected by this decision.
 
 ## Actual contracts
 

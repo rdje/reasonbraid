@@ -26364,13 +26364,21 @@ silently promoted.
                 Activation: R0990 owns recovery and plan after clean2b8f1ba9.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.5.2`
-                Status: `pending`
+                Status: `done`
                 Goal: add strict fixed fixture run-spec and truthful compiled
                   guest capability/usage metadata without starting work.
                 Acceptance: reject arbitrary prompts, unknown fields, unsupported
                   profile/version and forged provider/usage data; no credentials,
                   commands or runtime paths from RunRequest. Selected SDK1 data
                   controls pass; no runtime, identity or authority claim.
+                Activation: R0991 after cleanb90ea366; add node-side SDK data
+                  module only. Exact kind/profile/version, required deadline,
+                  no budget-hint selectors or extra payload fields. Data parsing
+                  performs no host/admission/platform check; original deadline
+                  equality and protected configuration belong5.3. Conservative
+                  capabilities advertise no cancellation/tool/policy/idempotency/
+                  lookup/streaming; raw usage normalizes unknown. Focused parser/
+                  forgery controls and cargo fmt; strict lint/conformance5.5.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.5.3`
                 Status: `pending`
@@ -27348,7 +27356,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.5.2` | `pending` | Implement strict fixture-only run-spec and truthful SDK capability/usage data under committed original-owner integration plan5.1; supervisor binding/driver/conformance follow5.3–5.5. No operator opt-in |
+| 1 | `PEER-COLLAB.4.3.2.2.2.5.3` | `pending` | Consume original prepared host owner into supervisor attachment with exact fixture request/deadline/operation; preserve actual custody and generic SDK guard. Data5.2 implemented; driver/conformance5.4–5.5 remain |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -34815,3 +34823,47 @@ silently promoted.
   First commit rc1: BOOK-LINKS correctly refuses the new navigation link outside
   book source. Replace it with an inline repository-relative canonical path,
   derive/build again and retry normal hooks; no gate waiver.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.5.2
+
+- Change record: 2026-10-29 | REASONBRAID-REPAIR-0991 | Add strict fixed guest fixture request and conservative SDK metadata
+- Behavior: Export node-side GuestFixtureRun and GUEST_FIXTURE_PROFILE. Parse
+  exactly guest_fixture/darwin_arm64_serial_fixture/version1 with an explicit
+  deadline and absent budget hint. Reject extra selectors, ordinary prompts,
+  unsupported profiles/versions and wrong JSON types. Return bounded refusal
+  without echoing input. Declare no streaming/cancellation/idempotency/status/
+  tool/policy support; raw usage always normalizes unknown, never claimed zero.
+- Limits: Data only; no runnable Adapter, platform/current-time/admission check,
+  process start, identity or settlement. Historical deadlines parse as data;
+  original owner binding/fresh admission remain5.3. No arbitrary goal execution
+  or operator option. Strict focused lint/conformance remains5.5; broad gates
+  retain their owners. SDK1 unchanged; capabilities describe conservative scope.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — Own R0991 after cleanb90ea366 under plan5.1.
+  Actual SDK RunRequest carries opaque Value/deadline/budget_hint and has no
+  trusted runtime or host owner. Existing fixed guest executes its built-in
+  synthetic program, so accepting an ordinary prompt would misrepresent intent.
+- [x] **ROOT CAUSE** — New compiled fixture boundary lacked a strict run-spec.
+  Raw provider-shaped token/cost/confidence data cannot become trusted host
+  usage. Source review of SDK contract and HostGuestConfig/CallPolicy confirms
+  runtime/provider configuration must remain separate protected host input.
+- [x] **FIX** — Add guest_adapter.rs data module and public type/constant exports.
+  Strict exact-field/type/profile/version checks, explicit cut, unsupported hint
+  refusal and unknown normalization; no authority-bearing constructor or side
+  effects. Debug/refusal emits no payload/credential selector content.
+- [x] **ADDRESSED** — cargo test -p reasonbraid-node --lib guest_adapter::tests
+  -- --nocapture rc0/check-1:2 passed/0 failed/0 ignored, compile37.36s,
+  tests0.00s. Valid intent preserves exact historical deadline as data; absent
+  deadline/hint/prompt/unsupported profile/version/type and ten extra selector
+  cases refuse. Forged exact0 and positive usage/cost stay all None/Unknown.
+- [x] **NO REGRESSION** — cargo fmt --all rc0 then cargo fmt --all -- --check
+  rc0/check-1. Selected library tests compile actual node/SDK integration and
+  pin SDK1/conservative capability declarations; no runtime or generic supervisor
+  input changes. Full native/SDK conformance is not claimed from data tests.
+  Complete command logs/native statuses at target/guest_sdk_fixture_data_2026-10-29/check-1/.
+- [x] **LOCKSTEP** — Book gives exact fixture-only request example, separate
+  deadline binding/admission limits and unsupported capabilities; canonical plan
+  marks data implemented, attachment/driver/conformance pending. MEMORY/frontier/
+  index point5.3. Derive/build book, normal hooks/commit, brief0/clean before next.
+  No README/default/wire/submodule/other-repository change or push.

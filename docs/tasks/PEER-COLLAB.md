@@ -8452,7 +8452,7 @@ silently promoted.
                       in this leaf's attached change record below.
 
                   - ID: `PEER-COLLAB.4.3.2.2.2.3.3.4.3`
-                    Status: `pending`
+                    Status: `in_progress`
                     Priority: P1 diagnostic reliability before full checkpoint,
                       or immediately on another inconsistent hook result.
                     Goal: retain first failing SCRIPT-CONTROLS output/status
@@ -8481,6 +8481,37 @@ silently promoted.
                       diagnostic retry. Remaining P1: inspect/fix any next actual
                       captured failure immediately and review before38.3. Original
                       discarded cause remains unknown, not marked resolved.
+                    - ID: `PEER-COLLAB.4.3.2.2.2.3.3.4.3.1`
+                      Status: `done` — REPAIR-1061
+                      Goal: review already-landed first-failure retention before
+                        broader38.3, audit relevant R0847/later source changes,
+                        run existing one-execution/polarity/byte-custody controls
+                        and inspect any actual retained checker failures.
+                      Acceptance: preserve the known fixed mechanism separately
+                        from historical lost attribution, no redundant repair or
+                        invented flaky module; own any actual captured failure.
+                      Owner: REASONBRAID-REPAIR-1061. Cleanbbc7ec1f/brief0
+                        before activation; parent record explicitly names landed
+                        a2f402dff/R0847, not an unimplemented capture mechanism.
+                      Result: current seven first-execution/polarity/raw-byte/
+                        timeout/storage controls pass;37 retained later failures
+                        censused and diagnostic signatures reviewed against
+                        existing repair records. No lost historical attribution
+                        recovered; conditional P1 .2 remains open. Source review
+                        needs no redundant code repair; correct stale quiet-success
+                        wording in original decision. Full verification deferred.
+                    - ID: `PEER-COLLAB.4.3.2.2.2.3.3.4.3.2`
+                      Status: `pending`
+                      Priority: P1 immediately on next captured relevant failure
+                        or a bounded reproduction exposing the discarded cause.
+                      Goal: identify/repair an actual attributed checker/control
+                        failure behind the historical unexplained exits; original
+                        discarded output cannot be recreated from a later pass.
+                      Acceptance: original attributable raw/status/source and
+                        focused reproduction before claiming root cause/fix;
+                        no particular flaky module or production defect inferred.
+                      Trigger: any concrete retained failure/reproduction found
+                        during .1 review, later38.3 or subsequent native hooks.
 
                   - ID: `PEER-COLLAB.4.3.2.2.2.3.3.4.4`
                     Status: `done`
@@ -29106,7 +29137,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.4.3` | `pending` | Existing P1 first failing SCRIPT-CONTROLS output retention before broader verification38.3; selected operator task feature4.3.3 closes, release-preservation38.5 also remains |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.38.5` | `pending` | After clean R1061, preserve release rehearsal output/worktrees before later batch; first-failure review done, lost attribution remains conditional P1 .3.3.4.3.2 |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -40519,3 +40550,50 @@ silently promoted.
   commit/brief0/clean. Then existing P1 first-checker
   failure retention3.3.4.3 before38.3; preserve release-rerun ownership38.5.
   No push/live spend; cleanup due2026-10-30T16:57:46Z.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.3.3.4.3.1
+
+- Change record: 2026-10-30 | REASONBRAID-REPAIR-1061 | Review landed first-failure capture before broader verification
+- Behavior: Close the scheduled retention review without a redundant code repair.
+  Correct the original decision's stale quiet-success wording: current gate
+  prints its captured summary. Keep lost historical attribution separately owned
+  by conditional P1 sibling .2; later retained failures cannot recover discarded
+  output. Next existing release-preservation38.5 before later verification.
+- Limits: Focused instrument/source/history and archive-diagnostic review only,
+  not full checkpoint, fresh qualification of every historical repaired control,
+  proof of an inferred flaky module or recovery of the original hidden cause.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Cleanbbc7ec1f/brief0 before activation. Full parent
+  distinguishes landed a2f402dff/R0847 capture repair from unknown lost cause.
+  Read actual outer driver/project slot/checker/control bank and relevant history:
+  25766d52 adds conservative scheduling/reviewed successful-input reuse/fresh full
+  mode;9aac55c8 adds C input selection. Current project/outer driver and checker
+  run once; failed output/status is never replaced by a diagnostic execution.
+  Source shows successful --gate now prints captured output, correcting stale
+  decision prose. No product/code/source-premise change is warranted.
+- [x] **ADDRESSED** — `python3 -B scripts/project_env.py python3 -B
+  scripts/check_script_controls.py --run test_script_controls_failure.py`
+  actual exit0/0.276s, seven tests0.061s/OK. Controls cover checker pre-discovery
+  failure/native9/one execution, success/no archive, module native7/full binary
+  bytes, module success, timeout partial bytes/null native code, storage refusal
+  retaining original cause and actual project slot first7 failure/no second run.
+  Raw receipt/output: target/checker_retention_controls_2026-10-30.
+- [x] **NO REGRESSION** — Read-only archive census at bbc7ec1f finds37 checker/
+  module records, validates regular files/same volume and hashes full log bytes;
+  report target/checker_retention_review_2026-10-30/archive-census.json. Read actual
+  failure signatures and cross-check existing repairs: exchange/reply R0888–0892,
+  lifecycle/native profile R0895, source clock R0898–0899, rights/data R0900–0902,
+  source readiness R0905, expired setup R0912, actual next-reader lock R0961,
+  answer projection/publication R1036/R1038 and migration lexer WORKFLOW.2.
+  Checker records link their original module archives, including native failures
+  and setup/test mistakes. These later attributable diagnostics establish capture
+  in use; none reconstructs the discarded R0813/R0847 diagnostic. Its P1 .2 stays
+  scheduled on concrete attribution/reproduction, with no invented cause or
+  timeout widening. Normal hooks remain active; no unrelated broad/native bank.
+- [x] **LOCKSTEP** — Task/index/MEMORY/book and original decision agree on landed
+  repair, current success output, focused review and remaining historical unknown.
+  build_book_pages.py derive-2 exit0/180 records and make book book-1 exit0,
+  warning-free; receipts/logs in the review directory. Re-derive final annotation,
+  normal commit/brief0/clean before activating38.5. No qualification promotion/
+  push/live spend; cleanup due2026-10-30T16:57:46Z.

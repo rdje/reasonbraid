@@ -32,8 +32,9 @@ time. Records are fresh private directories under repository-derived
 Same-volume/root checks prevent external capture paths. A timeout keeps partial
 bytes and timed_out=true/returncode=null when the API supplies no native code;
 no invented -9 or zero. Console links the retained first failure; stderr is
-visible without a diagnostic rerun. Success is quiet in --gate mode and creates
-no failure archive. Capture storage failure preserves the original diagnostic
+visible without a diagnostic rerun. Success creates no failure archive; after
+WORKFLOW.2 the captured scheduling summary is printed in --gate mode. Capture
+storage failure preserves the original diagnostic
 and remains failed. Tests, module selection, 600-second limit and gate strength
 are unchanged. No dependency installation/network/foreign-repository write.
 
@@ -64,3 +65,9 @@ project-slot diagnostic retry, not every other project-specific check.
 
 Final repaired pages99cd70/book153123/historical API cachedb2c65/diffedc289
 exit=0; no source changes after final staged gate, no fresh API/full CI.
+
+Pre-checkpoint review on2026-10-30 belongs to
+PEER-COLLAB.4.3.2.2.2.3.3.4.3.1 (REASONBRAID-REPAIR-1061). It reviews the landed
+repair and later changes rather than implementing capture again. The original
+lost attribution remains separately owned by sibling .2; later retained failures
+and their repairs do not recover the discarded original diagnostic.

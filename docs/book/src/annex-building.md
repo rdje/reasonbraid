@@ -456,8 +456,14 @@ first result. Timeout records keep an unavailable native code as null, and
 capture storage failure still fails the gate. Success creates no failure
 archive. Module selection, timeouts and tests remain unchanged. The October27
 repair fixes a reproduced diagnostic-loss mechanism; the discarded failure's
-underlying cause remains unknown and owned for next captured failure/pre-checkpoint
-review. Details: `docs/decisions/2026-10-27_first-script-control-failure-retention.md`.
+underlying cause remains unknown and owned for the next attributable failure.
+The October30 pre-checkpoint review confirms the current seven retention controls
+pass and the later scheduling/native-C selection changes preserve capture. It
+also reviews retained failure diagnostics against their separate repair records;
+those archives cannot identify an earlier discarded result. Successful checks
+print their captured scheduling summary without creating a failure archive.
+This focused review is not a complete checkpoint result. Details:
+`docs/decisions/2026-10-27_first-script-control-failure-retention.md`.
 
 A fast Rust syntax/format check may gate a local implementation-only feature;
 type checking and runtime qualification remain explicitly pending for the later

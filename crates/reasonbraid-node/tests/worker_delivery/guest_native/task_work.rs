@@ -6,7 +6,7 @@ use reasonbraid_node::{
 };
 use sha2::{Digest, Sha256};
 
-fn parent() -> BudgetDimensions {
+pub(super) fn parent() -> BudgetDimensions {
     BudgetDimensions {
         calls: Some(3),
         input_tokens: Some(6144),
@@ -14,7 +14,7 @@ fn parent() -> BudgetDimensions {
         wall_clock_seconds: Some(60),
     }
 }
-fn limits() -> HostBudgetLimits {
+pub(super) fn limits() -> HostBudgetLimits {
     HostBudgetLimits::new(
         BudgetDimensions {
             calls: Some(2),
@@ -27,7 +27,11 @@ fn limits() -> HostBudgetLimits {
     )
     .unwrap()
 }
-fn config(fixture: &Fixture, guest: HostGuestConfig, port: u16) -> GuestTaskWorkerConfig {
+pub(super) fn config(
+    fixture: &Fixture,
+    guest: HostGuestConfig,
+    port: u16,
+) -> GuestTaskWorkerConfig {
     let root = reasonbraid_core::repository_root().unwrap();
     GuestTaskWorkerConfig::parse(&serde_json::to_vec(&json!({
         "version":1,

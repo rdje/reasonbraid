@@ -1425,7 +1425,8 @@ once-only start, with no intervening await. A later process call checks that
 registry before the journal's friendly host-scope skip. Polls retain the original
 join handle and, after consuming it, store the actual result before awaiting
 channel delivery. Cancellation cannot remove the sole owner or turn a phase into
-an execution permit. `guest_task_phase` is scheduling data only.
+an execution permit. `guest_task_phase` and `guest_task_recovery_pending` are
+scheduling data only; absence of a retained entry does not prove unused work.
 
 Each tick progresses retained recovery before polling the channel. A pending
 original source or frozen terminal recovery can receive a same-owner signal;
@@ -1445,9 +1446,26 @@ later process cannot reconstruct a root or implicitly rerun a durable host scope
 Selected native controls pass for one original task/answer/terminal8/delivery,
 teardown during a real admission wait and local-headroom refusal with no task
 child or report; ordinary default delivery also passes. Focused Worker
-cancellation/delivery/recovery and operator end-to-end controls remain separately
-owned, along with CLI and full/API/remote/live B3 gates. These are library/native
-claims, not operator or general confinement qualification.
+cancellation/delivery/recovery also passes in the selected scope below. Operator
+end-to-end controls remain separately owned, along with CLI and full/API/remote/
+live B3 gates. These are library/native claims, not operator or general
+confinement qualification.
+
+The canceled-delivery control holds the control-plane fixture's first response
+after recording the actual event. Dropping the in-flight process/HTTP future
+keeps the original joined owner, durable pending event and local settlement.
+Retry through that same Worker makes two HTTP attempts with one original event
+ID, unchanged content/charge, one task attempt and one provider request. This is
+client/fixture replay evidence, not qualification of the real server's fold.
+
+Another control refuses the original terminal write, observes retained recovery,
+repairs only that fixture trigger and drives ordinary ticks. Those ticks signal
+the same frozen finisher and deliver its original timestamp with one request and
+event. Positive-but-insufficient central allowance, revision and target context
+each refuse before any task scope, attempt, charge, child or report. Local denial
+is separately covered. The tests also preserve immediate ordinary fixture
+delivery; neither response holds nor observation getters enter production
+authority paths. Restart and broader operator qualification remain separate.
 
 ### Bounded task data library
 

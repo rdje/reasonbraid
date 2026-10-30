@@ -27972,7 +27972,7 @@ silently promoted.
             Acceptance: closed schema, finite envelopes/cuts, path validation,
               malformed/unsupported selectors refused; meaningful parser checks.
           - ID: `PEER-COLLAB.4.3.3.6.3`
-            Status: `active`
+            Status: `done` — original issuance/owner/Worker selected scope.
             Goal: atomic original task issuance and fixed owning Worker route,
               keeping preparation/execution/finishing outside canceled futures.
             Acceptance: actual original root and separate task SDK execution;
@@ -28010,7 +28010,7 @@ silently promoted.
                   retry, no second producer/request or uncertainty downgrade;
                   broader Worker/E2E/fault verification remains separately owned.
             - ID: `PEER-COLLAB.4.3.3.6.3.3`
-              Status: `active`
+              Status: `done` — selected typed Worker implementation/controls.
               Goal: explicit Worker task selection and original operation registry,
                 observing retained custody before ordinary host-scope skip.
               Acceptance: canceled tick cannot strand the only owner, known
@@ -28028,7 +28028,7 @@ silently promoted.
                   on a current-thread runtime. No ordinary fallback or fake
                   failure from unverified custody; static reach reviewed.
               - ID: `PEER-COLLAB.4.3.3.6.3.3.2`
-                Status: `pending`
+                Status: `done` — `REASONBRAID-REPAIR-1053`.
                 Goal: focused actual Worker cancellation, delivery/recovery and
                   compatibility controls after registry/routing implementation.
                 Acceptance: original registry survives canceled calls, unknown
@@ -28978,7 +28978,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.3.6.3.3.2` | `pending` | Focused Worker cancellation/delivery/recovery/refusal controls after typed registry implementation; CLI and final E2E remain separate |
+| 1 | `PEER-COLLAB.4.3.3.6.4` | `pending` | Strict explicit rb-node task CLI/config loading/truthful incarnation facts; Worker library implementation/selected controls close, final6.5/E2E7 separate |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -39940,3 +39940,60 @@ silently promoted.
   owning change record; inline code fixes that original Markdown, derive-2/
   book-2 consumed. Normal commit/brief0/clean before6.3.3.2. No live spend/push;
   cleanup due2026-10-30T16:57:46Z.
+
+
+## Change record — PEER-COLLAB.4.3.3.6.3.3.2
+
+- Change record: 2026-10-30 | REASONBRAID-REPAIR-1053 | Verify Worker cancellation frozen recovery and original refusals
+- Behavior: Read-only Worker original recovery-wait observation supports actual
+  selected control timing, never a permit or proof. Test-only control-plane hold
+  records first actual event before delaying its response; owned handler guard
+  signals finish on release/disconnect, defaults stay immediate. Native controls
+  cancel actual process/HTTP observation after arrival then retry original event,
+  drive original frozen terminal recovery through ticks, and refuse central/
+  revision/target work before a task child. No production authority, source,
+  image, SDK, private proof, terminal or ordinary routing changes.
+- Limits: Selected supported-profile synthetic client/fixture replay and tick
+  recovery, not real server folding/restart, exhaustive cancellation/faults,
+  operator CLI/live/general confinement or billing. Source metadata/unknown
+  original custody has its prior selected owning-flow controls. Close6.3.3/6.3
+  in selected scope only; CLI6.4/final controls6.5/E2E7 and broad gates remain.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Read actual Worker registry/join/delivery, Node
+  deliver_saved/acknowledgement, fixture fencing/recording/default delivery and
+  core applicable_at before qualifying. Existing fixture had no controlled
+  response hold; add bounded signal seam to hold one actual response after
+  recording, not an owning task callback or fabricated receipt. Clean6a85664c/
+  brief0/untracked brief before R1053 activation. New getter reads only original
+  control state; existing seven action flow pins stay unchanged.
+- [x] **ADDRESSED** — `cargo test -p reasonbraid-node --test worker_delivery
+  guest_native::task_worker_lifecycle:: -- --ignored --nocapture` native-2
+  actual canceled_delivery and ticks_retry functions PASS (overall bank101 from
+  separate central input expectation). Cancellation drops real process/HTTP
+  future after peer arrival; original owner/event/charge remain, same Worker
+  retries two HTTP attempts with one original ID/content/task/provider request,
+  pending0/no second settlement. Held handler finish consumed. Ticks observe
+  original terminal failure, repair only trigger, signal same owner and deliver
+  original frozen time/one source/event/charge; all owning/source/VM/TLS joins
+  consumed. No unchanged VM control repeated after fixture-only corrections.
+- [x] **NO REGRESSION** — Exact `cargo test --test worker_delivery
+  guest_native::task_worker_lifecycle::central_and_unsupported_context_refuse_before_task_children
+  -- --exact --ignored --nocapture` refusal-3 exit=0: test result: ok.1 passed;
+  0 failed, three actual cases0.07s. Central positive1<configured2, revise and
+  target each no scope/attempt/charge/runtime work/report. Actual core contract
+  rejects zero calls earlier as no dispatch; first expectation was fixture error,
+  retained readonly DB attempts/scopes/holds0. Native-1 compile E0596/unused import
+  fixed by mutable TLS/no unused import; retained fixture binding names silence
+  final2warnings and avoid early fixture deletion before Node closes. Final
+  cargo fmt --all exit=0; exact ordinary at-once delivery ordinary-1 exit=0,
+  test result: ok.1 passed;0 failed, no warnings. Source guard first refuses
+  exact6 owned inputs; explicit read-only/test seam review332→333/eight same
+  action owners, final audit0; unchanged action body pins audit0 (six Adapter/
+  seven toolsfalse/25 scope negatives). Evidence target/task_worker_lifecycle_2026-10-30.
+- [x] **LOCKSTEP** — Book/canonical/live/task/index/MEMORY align actual selected
+  Worker scope and CLI/restart/real-server/broad limits. Close6.3 selected scope
+  only; next6.4 exact CLI recovery/decomposition before code. `python3 -B
+  scripts/project_env.py python3 -B scripts/build_book_pages.py` exit=0
+  (172 records); `make book` exit=0, warning-free, derive-1/book-1 receipts.
+  Normal commit/brief0/clean before activation. No live spend/push; cleanup
+  due2026-10-30T16:57:46Z.

@@ -119,6 +119,10 @@ impl TaskRuntime {
     pub(super) fn phase(&self, operation: &str) -> Option<crate::GuestTaskWorkPhase> {
         self.slot(operation).map(|slot| slot.control.phase())
     }
+    pub(super) fn recovery_pending(&self, operation: &str) -> Option<bool> {
+        self.slot(operation)
+            .map(|slot| slot.control.recovery_pending())
+    }
     fn slot(&self, operation: &str) -> Option<Arc<Slot>> {
         self.slots
             .lock()

@@ -83,6 +83,8 @@ mod task_sdk;
 mod task_source;
 #[path = "guest_native/task_work.rs"]
 mod task_work;
+#[path = "guest_native/task_worker_lifecycle.rs"]
+mod task_worker_lifecycle;
 
 fn relative(root: &Path, path: &Path) -> String {
     path.strip_prefix(root)

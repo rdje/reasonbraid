@@ -187,6 +187,14 @@ pub struct Worker<A: Adapter> {
 
 #[cfg(unix)]
 impl Worker<crate::GuestTaskAdapter> {
+    /// Recovery-wait scheduling data from the original owner. Neither value
+    /// establishes cleanup, unused work, a task outcome or permission to retry.
+    pub fn guest_task_recovery_pending(&self, operation: &str) -> Option<bool> {
+        match &self.mode {
+            ExecutionMode::GuestTask(task) => task.recovery_pending(operation),
+            ExecutionMode::Adapter(_) => None,
+        }
+    }
     /// Scheduling data from the retained original owner, never a permission,
     /// cleanup result or replacement for its consumed actual join.
     pub fn guest_task_phase(&self, operation: &str) -> Option<crate::GuestTaskWorkPhase> {

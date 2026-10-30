@@ -30,9 +30,10 @@ refusals/recovered-metadata completion refusal and current original launch/
 request/Dispatch cancellation controls pass. R1050–R1051 add original work
 ownership before admission and selected recovery/unknown controls. R1052 adds
 explicit typed Worker library selection with selected native success/teardown/
-local-denial and ordinary compatibility checks. Focused Worker cancellation/
-recovery and CLI/operator qualification remain pending; no runnable task CLI or
-live-provider qualification.
+local-denial and ordinary compatibility checks. R1053 selected canceled delivery,
+original tick recovery and central/revise/target refusals pass. Worker library
+implementation/selected qualification6.3 closes; CLI/operator/end-to-end and
+broader qualification remain pending, with no runnable task CLI/live profile.
 
 ## Existing contract
 
@@ -492,3 +493,16 @@ default delivery. Source/SDK/image/private proof/terminal implementations remain
 unchanged. Focused cancellation/delivery/recovery6.3.3.2, CLI6.4/final controls6.5/
 E2E7 and broad/operator/live gates remain. This is explicit library selection,
 not a runnable rb-node task option or a new model/confinement attestation.
+
+
+R1053 /6.3.3.2 adds only read-only original recovery scheduling observation to
+Worker/registry and test-fixture response control. Selected actual canceled
+process/HTTP wait after peer event arrival retains original joined owner/event/
+settlement; retry uses two HTTP attempts but one original event ID, one task/
+provider request and unchanged charge. The held handler's owned guard signals
+finish on release or disconnect. This qualifies the client/fixture path only,
+not the real server fold. Actual ticks repair original frozen terminal failure
+without another request/event or timestamp. Positive-insufficient central
+allowance, revise and target each refuse before task scope/attempt/charge/child/
+report; default delivery stays immediate. Close selected Worker implementation/
+qualification6.3 only; CLI6.4/final controls6.5/E2E7 and broad/live gates remain.

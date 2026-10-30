@@ -30,6 +30,42 @@ use reasonbraid_node::{
 };
 use serde_json::Value;
 
+/// Hold one event response after recording the actual request. The handler's
+/// owned guard signals finish even if its client disconnects during the wait.
+pub struct EventResponseHold {
+    arrived: tokio::sync::Semaphore,
+    release: tokio::sync::Semaphore,
+    finished: tokio::sync::Semaphore,
+}
+impl EventResponseHold {
+    fn new() -> Self {
+        Self {
+            arrived: tokio::sync::Semaphore::new(0),
+            release: tokio::sync::Semaphore::new(0),
+            finished: tokio::sync::Semaphore::new(0),
+        }
+    }
+    pub async fn arrived(&self) {
+        self.arrived.acquire().await.expect("hold arrival").forget();
+    }
+    pub fn release(&self) {
+        self.release.add_permits(1);
+    }
+    pub async fn finished(&self) {
+        self.finished
+            .acquire()
+            .await
+            .expect("held handler finished")
+            .forget();
+    }
+}
+struct HeldEventResponse(Arc<EventResponseHold>);
+impl Drop for HeldEventResponse {
+    fn drop(&mut self) {
+        self.0.finished.add_permits(1);
+    }
+}
+
 /// The fencing token every handshake issues.
 const STUB_TOKEN: &str = "stub-fencing-token";
 
@@ -55,6 +91,7 @@ struct Recorded {
     events: Vec<ReceivedEvent>,
     serves: Option<ChannelVersionRange>,
     known_events: Vec<KnownEvent>,
+    event_hold: Option<Arc<EventResponseHold>>,
 }
 
 impl Default for Recorded {
@@ -65,6 +102,7 @@ impl Default for Recorded {
             handshakes: 0,
             events: Vec::new(),
             known_events: Vec::new(),
+            event_hold: None,
             serves: Some(ChannelVersionRange {
                 min: CHANNEL_VERSION - 1,
                 max: CHANNEL_VERSION,
@@ -81,6 +119,20 @@ pub struct StubControlPlane {
 }
 
 impl StubControlPlane {
+    /// Hold exactly the first event response after its actual envelope is
+    /// recorded. Existing default/refusal behavior remains immediate.
+    pub async fn start_holding_event_response(
+        revocation_epochs: BTreeMap<String, i64>,
+    ) -> (Self, Arc<EventResponseHold>) {
+        let hold = Arc::new(EventResponseHold::new());
+        let server = Self::serve(Recorded {
+            revocation_epochs,
+            event_hold: Some(hold.clone()),
+            ..Recorded::default()
+        })
+        .await;
+        (server, hold)
+    }
     /// Bind a loopback port and serve until dropped, answering an EMPTY epoch map.
     pub async fn start() -> Self {
         Self::start_with_epochs(BTreeMap::new()).await
@@ -285,10 +337,23 @@ async fn events(
             .to_string(),
         payload: body["payload"].clone(),
     };
-    let mut recorded = recorded.lock().expect("not poisoned");
-    let accepted = !recorded.events.iter().any(|e| e.event_id == event.event_id);
-    let version = event.channel_version;
-    recorded.events.push(event);
+    let (accepted, version, hold) = {
+        let mut recorded = recorded.lock().expect("not poisoned");
+        let accepted = !recorded.events.iter().any(|e| e.event_id == event.event_id);
+        let version = event.channel_version;
+        recorded.events.push(event);
+        (accepted, version, recorded.event_hold.take())
+    };
+    if let Some(hold) = hold {
+        let waiting = HeldEventResponse(hold);
+        waiting.0.arrived.add_permits(1);
+        let _release = waiting
+            .0
+            .release
+            .acquire()
+            .await
+            .expect("held event release");
+    }
     Ok(Json(EventReceipt {
         channel_version: version,
         accepted,

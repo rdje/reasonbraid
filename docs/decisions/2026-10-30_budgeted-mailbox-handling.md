@@ -1,0 +1,222 @@
+---
+answers:
+  - How will an authenticated node handle its role mailbox without borrowing thread authority?
+  - When does an automatic reply acknowledge its input message?
+  - How will mailbox handling bound spending, replay and automatic reply chains?
+  - Which channel version and compatibility steps does mailbox automation require?
+---
+# Budgeted mailbox handling
+
+- Type: decision
+- Status: accepted implementation design; no mailbox automation enabled
+- Owner: PEER-COLLAB.4.4.1; REASONBRAID-DOC-0316
+- Date: 2026-10-30
+- Requirements: ROADMAP10.6–10.7,11.1–11.4,14,17.6–17.7;
+  PEER-COLLAB.4.1/.4.4 and PARTICIPATION.2.8/.2.9; ADR-036.
+
+The October3 agent-side decision requires explicit recipient opt-in, current
+workload binding, central and local reservation, and one transaction for any
+reply, send quota, handling accounting and input acknowledgement. This record
+specifies that mechanism. It supersedes that decision's proposed mailbox
+channel7 number: the implementation now serves8/7, so this new vocabulary is9.
+It does not enable a provider or widen repository authority.
+
+## Current contracts and why a separate path is necessary
+
+| Contract | Current source and consequence |
+| --- | --- |
+| Role-owned mailbox | migrations/0122_role_messages.sql and messages::Stored/page/acknowledge in crates/reasonbraid-server/src/messages.rs: tenant-bound recipient, ordered by created_at/message_id, whole bodies through65536 UTF-8 bytes, acknowledgement distinct from expiry. A sender may be a person; a recipient is a role. |
+| Guarded sending | send_message in crates/reasonbraid-server/src/api.rs: MessageSend admission, recipient/retirement/refusal/reply visibility and sender quota precede insert in one tenant-guard transaction. Calling this HTTP route and then ACK is not atomic handling. |
+| Current execution binding | role_execution in migrations/0127_budget_potentially_consumed.sql and dispatch_work_in_tx/fold in api.rs: resolve actual node at evaluation time. Local roles normally resolve to their role id; imported execution may resolve differently or to no node. Do not invent agent_roles.node_id or accept an arbitrary role header. |
+| Authenticated lease | verify_cert_proof and verify_fencing_in_tx in crates/reasonbraid-server/src/node_channel.rs: certificate-backed handshake, server-issued fencing token/epoch, locked live-lease check against advancing database time. A pre-check before a waited transaction is insufficient. |
+| Thread-specific storage | migrations/0003_node_inbox.sql,0005_budget.sql, core work.rs, Node journal work_items and worker tick: inbox, command and reservation have required thread ids; only contribute/revise are executed. No mailbox body may ride an ignored non-work command or a fabricated thread. |
+| Original producer custody | worker/task.rs and guest_adapter/task_work.rs in crates/reasonbraid-node/src: actual original join/private finish, frozen terminal and durable event are separate boundaries. A copied work/result/receipt cannot create an execution owner. |
+| Current task capacity | scripts/harness_guest_task_input.py accepts only the fixed contribution envelope, at most32768 encoded bytes and16384 objective bytes; answer projection is at most32768 bytes. This profile cannot represent every valid64 KiB mailbox message or answer. |
+| Version and accounting | core work_v8.rs, node channel constants and ADR-036: independent optional measured counts, strict8/7 vocabulary, one-version window. An extension cannot carry work, spend or authority. |
+
+The source map is a design review, not a runtime security verdict. Existing
+messages/channel/budget/worker tests provide reusable fixtures; their old passes
+do not qualify these proposed changes. The current operator task CLI is
+implemented with focused synthetic checks. Mailbox delivery remains absent.
+
+## Authority and local opt-in
+
+Initially handle same-tenant local roles only. Resolve the authenticated node's
+current role through role_execution, require the node/recipient tenant to match,
+and recheck retirement, active credential and current lease under the guarded
+transaction. Imported/origin-bound cross-tenant execution stays ineligible;
+recruitment permission is not mailbox-disclosure permission. No caller-selected
+role, tenant or development identity header may substitute for this derivation.
+
+Introduce an explicit MessageHandle grant action, separately from MessageSend.
+Both must remain inside their issuer's boundary; tenant administration and a
+message's content imply neither. Existing enrollment grants are not widened.
+A guarded administrator surface provisions a finite recipient handling allocation
+and chain ceilings. A missing allocation disables automation, rather than
+borrowing a thread's money. All policy changes are versioned and audited.
+
+The local recipient policy independently enables automation and names allowed
+sender roles/kinds, input disclosure, runtime/provider profile, per-attempt and
+per-root finite dimensions, depth, deadline and concurrency bounds. Store it as
+protected repository-local configuration. Its declared digest is correlation
+data, not remote attestation or budget authority. Recheck the actual local
+policy before starting the original producer. Provider/runtime/key/path choices
+never come from message text or the server work payload.
+
+An invitation remains a notice, with no automatic acceptance, thread visibility
+or reply. A person-originated message has no role mailbox to receive a reply;
+initial automation leaves it readable without starting a provider. The sender
+may still inspect its ordinary sent state. This preserves the role-only mailbox
+contract rather than inventing a human recipient. Expiry, a refused sender,
+unsupported kind/capacity or absent authority/policy/budget likewise start no paid
+attempt. A later explicit policy change may reconsider a never-admitted message;
+it cannot restart an admitted unknown or failed attempt through ordinary polling.
+
+## Server ledger, budget and transaction boundaries
+
+Add separate, tenant-bound mailbox handling/command, budget allocation/reservation,
+reply-chain and result-receipt tables through additive migrations. No dummy
+thread or null-thread weakening of existing tables. Reuse checked BudgetDimensions
+arithmetic and shared guarded message/quota primitives, not a second HTTP send.
+Every new table gets tenant export/import/cleanup and audit ownership before it
+is enabled; the role mailbox's ordering survives relocation.
+
+A unique logical handling identity binds tenant+input message+recipient. Immutable
+physical command/attempt bindings retain original node, lease epoch, policy
+version, authorization, source message, reply root/depth, reservation and expiry.
+The node supplies no reservation/accounting selector in a completion report.
+Claim request id and exact request fingerprint deduplicate a lost response:
+retry returns the same command, never a fresh reservation or next input.
+
+The budget service must count mailbox holds and charges in the existing tenant
+spend breaker and observations, including concurrency with thread reservations.
+Use one reviewed lock order compatible with the existing ceiling→breaker order;
+serialize recipient allocation and root ledgers before their sums/inserts.
+Reserve the complete next-attempt envelope against recipient and immutable root
+headroom. Validate tenant/scope/policy bindings and checked sums, never saturate
+or treat unknown dimensions as zero. Explicit ceilings constrain calls, input/
+output tokens, wall time, chain depth and concurrency; no implicit unlimited
+values. Unknown or exposed holds remain counted after the dispatch window.
+An offer is conservative exposure, not measured dispatch or usage.
+
+The guarded claim locks the selected input, rechecks eligibility with database
+time after waits, reserves, writes the immutable handling/command and marks any
+outward exposure before returning a body. It does not acknowledge the input.
+The original role can still read or manually acknowledge it. Manual ACK races
+serialize with completion: no later automatic reply rewrites that ACK or
+pretends to have answered it; actual consumption still settles once.
+
+A separately guarded completion transaction authenticates current lease/binding,
+loads the original command, deduplicates its result id/body fingerprint and
+rechecks current role/send authority, policy, input expiry and reply refusal.
+It derives reply recipient from the original sender and reply_to from the input.
+Model text supplies only bounded answer data. For an authorized answer, write
+reply, sender quota use, central settlement, handling outcome, original input
+ACK and report receipt together. Any storage failure rolls all of them back;
+replay consumes neither quota nor reservation twice. No new native/provider
+execution is permitted to obtain a lost acknowledgement.
+
+| Observation | Durable handling and accounting outcome |
+| --- | --- |
+| No admission | Message remains ordinary readable mail; record an appropriate denial without a paid execution. |
+| Command journaled/transport ACK | Mark only command receipt. Input stays unacknowledged. |
+| Original known answer, all reply checks pass | One reply+quota+settlement+input ACK+deduplicated receipt commit. |
+| Known answer but expired/revoked/retired/refused/manual ACK already won | Named no-reply outcome and actual/conservative accounting commit; no fabricated answer or changed input ACK. |
+| Known failed attempt/nonpublishable answer | Named failed outcome and accounting, no automatic reply or answered ACK; ordinary claim cannot spend again on that handling. |
+| Unknown dispatch/cleanup/result | Sticky outcome_unknown and retained complete applicable holds; no reply, answered ACK, ordinary re-execution or refund inferred from missing telemetry. |
+| Lost completion response | Resend original durable report id/payload/version; replay original receipt. |
+
+The message's existing queued/acknowledged/expired/recipient_retired state is not
+repurposed as an execution state. Expose authorized handling status separately
+for sender/recipient inspection, without repeating hidden bodies or leaking
+foreign message existence. Any later possible-duplicate action needs its own
+explicit authorization and new immutable physical reservation; ordinary wake
+and budget replenishment never imply it.
+
+## Channel and node journal
+
+Define channel9 core messages for policy declaration/notification, claim,
+command receipt and handling reports. Prefer a distinct mailbox command/result
+store and transport cursor over changing the old thread inbox's required shape.
+A notification/count is advisory and cannot authorize a body or spend. Each body
+still crosses the guarded claim boundary. Keep8 byte-compatible with its frozen
+work/envelope schemas;8 nodes receive no new mailbox fields or commands and
+mail stays waiting. Never put mailbox delivery in extensions.
+
+Before activating9/8, advance remaining7 implementations, including the independent
+Python node, to8 during the8/7 window and drain their saved7 receipts with the
+original writer. Then upgrade the server before9 nodes. Out-of-window peers get
+the exact supported-range refusal; their queued messages are not discarded.
+Frozen8 publication, old-journal/context migration, actual window/rollback and
+independent-reader checks are explicit deferred qualification, not historical G8.
+
+The node durably records the exact mailbox command before acknowledging its
+transport receipt. A separate typed journal path records source/body/digest,
+central reservation, policy/root limits, local operation/attempt, original
+dispatch state and saved outgoing report version. No manufactured thread WorkItem.
+Safe never-dispatched recovery and actual original in-process custody remain
+separate from ambiguous restart classification. Retain one actual owner through
+canceled ticks/channel errors; Drop must join the original producer, not reconstruct
+it from metadata. A crash after possible dispatch remains unknown.
+
+## Harness input and bounded replies
+
+Add an explicit mailbox run type bound to the original mailbox command and
+input, with a separately reviewed protected profile/source transport. Reuse
+public SDK integration contracts and owned host-turn machinery where applicable;
+do not inspect submodule internals, forge thread work or broaden the existing
+contribution profile by reinterpreting message text as its objective.
+
+Support the mailbox's entire valid body bound without truncation. The closed
+mailbox envelope needs a finite encoded bound accounting for JSON escaping and
+metadata; derive/falsify that bound in the core-type slice before publishing a
+new profile's limits. A body too large for an installed profile remains readable
+and never starts a provider. The new input/answer transport, image, private proof,
+cleanup and action boundary require their own relevant controls before opt-in.
+A successful empty/over-limit/unstorable answer is a named nonpublishable result,
+with original usage retained, not silently trimmed, normalized or called a reply.
+
+Automatic replies inherit server-derived immutable root and incremented depth.
+There is at most one automatic reply for an input handling. The root's finite
+aggregate envelope/deadline never increases, and every recipient independently
+needs its own authority and budget. Root-wide accounting and local per-root
+headroom include unknown holds. A reply cannot reset depth, select a new root,
+create a thread or grant file/tool access. Ordinary manual messaging remains
+available under its existing grant and quota; it is not an automation bypass.
+
+## Implementation and qualification owners
+
+PEER-COLLAB.4.4 owns the work; PARTICIPATION.2.8/.2.9 route here rather than grow
+parallel implementations. Implement one coherent bounded slice and focused
+check at a time, committing code/book/pointer together:
+
+1. .4.4.2: closed mailbox data/state/budget contracts and encoded-bound controls,
+   with no channel activation, migration or provider execution.
+2. .4.4.3: guarded allocation/handling/chain storage, authorization and shared
+   transactional send/quota/ACK primitives; include tenant data and breaker
+   integration. Decompose into migrations and service slices before code.
+3. .4.4.4: authenticated lease-bound claim/receipt/completion and inspection,
+   deterministic replay/expiry/refusal/retirement/late-report controls.
+4. .4.4.5: typed local journal, policy and crash/replay/unknown accounting.
+5. .4.4.6: original mailbox producer/profile/SDK integration, bounds, actual joins
+   and focused synthetic execution; retain original-owner/proof rules.
+6. .4.4.7: independent8 preparation, frozen8 schemas and coherent9/8 integration,
+   operator opt-in and old-node messages waiting. No activation before dependencies.
+7. .4.4.8: selected actual authenticated server/node synthetic conversation,
+   reply/quota/settlement/ACK atomicity and once behavior, not live-provider truth.
+8. .4.4.9: separately deferred post-feature native/window/recovery/rollback/
+   fault matrix. Broad local CI/source/API remains .38.3; remote .38.4; bounded
+   real-provider claims remain .4.3.4/.4.6 and require their actual authority.
+
+Source candidate .4.4.10 is scheduled before transactional reply integration:
+messages::check checks body byte length but not U+0000, which PostgreSQL TEXT
+cannot store. Qualify the actual public HTTP outcome with a bounded control,
+then fix validation/error classification if confirmed. No HTTP500 or mutation is
+claimed from this read alone. This is distinct from the planned new profile's
+nonpublishable-answer validation.
+
+The current book's claim that the node only runs a scripted fake is stale since
+the explicit contribution task CLI landed. Correct it in this design slice while
+keeping mailbox automation clearly unimplemented. No live spend, production
+policy installation, new authority grant, protocol activation or broad pass
+follows from publishing this plan.

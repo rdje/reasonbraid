@@ -87,6 +87,11 @@ old-journal upgrade, rollback and actual8/7 controls remain in the later native
 batch before live use. Historical G8 evidence does not qualify this change.
 See `docs/decisions/2026-10-26_server-8-window-and-publication.md`.
 
+Planned mailbox handling adds a distinct channel9 vocabulary and separate
+role-bound ledger; it is not enabled by the current8/7 implementation. The
+[mailbox design](messages.md#budgeted-node-handling-design) describes its
+receipt/answer distinction, budgets and old-node rollout prerequisites.
+
 ### Counted usage
 
 Channel8 reads `WorkReportV8` with an independent optional `usage.calls` on

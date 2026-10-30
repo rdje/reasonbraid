@@ -28223,7 +28223,7 @@ silently promoted.
           usage, permitted input disclosure and refusal controls recorded.
 
     - ID: `PEER-COLLAB.4.4`
-      Status: `pending`
+      Status: `in_progress`
       Goal: design and build budgeted mailbox work on the authenticated node
         channel, implementing the engine mechanisms proposed in
         `PARTICIPATION.2.8` and `PARTICIPATION.2.9` without duplicating their ownership.
@@ -28232,6 +28232,96 @@ silently promoted.
         settlement and acknowledgement commit together; crash/replay spends no
         second attempt; expiry, refusal, retirement and recursion bounds fail closed;
         old nodes remain compatible and messages wait for them.
+
+      - ID: `PEER-COLLAB.4.4.1`
+        Status: `done` — DOC0316; design only
+        Goal: recover mailbox/channel/admission/settlement contracts and define
+          the bounded budgeted handling design before implementation. Route
+          PARTICIPATION.2.8/.2.9 to this owner, preserve old-node compatibility,
+          untrusted content, role/lease binding and reply/settlement/ack atomicity.
+        Owner: REASONBRAID-DOC-0316 after clean4be8ea4d/hooks0/brief0/untracked.
+          Own relevant source/interface/test/book reads, one canonical design,
+          bounded implementation/deferred-verification leaves and synchronized
+          operator book/task/index/resume. No live provider or broad CI here.
+        Acceptance: requirements mapped to actual public/current code contracts;
+          no invented grant, protocol, generic task-kind or prior qualification;
+          clear failure/replay/quota/expiry/refusal/retirement/recursion outcomes,
+          implementable slices and focused book/normal-hook commit.
+
+      - ID: `PEER-COLLAB.4.4.2`
+        Status: `pending`
+        Goal: closed mailbox input/answer/report/state and finite budget/root
+          contracts with strict fields, original identifiers, encoded bound
+          derived/falsified for full valid64 KiB bodies, unknown accounting and
+          pure transition controls. No channel9 activation, migration or provider.
+        Acceptance: selected pure contract controls, exact legacy boundaries,
+          book/current limits, normal commit; design2026-10-30 owns requirements.
+      - ID: `PEER-COLLAB.4.4.3`
+        Status: `pending`
+        Goal: additive mailbox allocation/handling/chain ledger and explicit
+          grant/policy authority; shared guarded transactional send/quota/ACK
+          primitives, tenant-data carrying/cleanup, tenant breaker/observation
+          integration and immutable actual command/reservation bindings.
+        Acceptance: decompose before code; focused migration and concurrency/
+          binding/rollback/accounting controls per coherent service slice.
+      - ID: `PEER-COLLAB.4.4.4`
+        Status: `pending`
+        Goal: lease-bound server claim/receipt/complete/inspection, deriving local
+          same-tenant role via role_execution, all actual current checks after
+          waits; answer+quota+settlement+ACK+receipt atomic, replay once.
+        Acceptance: decompose before code; focused authenticated public controls
+          include replaced/fenced/expired/retired/refused/manual-ACK races, hidden
+          target equivalence and late known/unknown original reports.
+      - ID: `PEER-COLLAB.4.4.5`
+        Status: `pending`
+        Goal: typed local mailbox command/operation journal and opt-in policy;
+          original source/root/reservation/dispatch and saved event/version;
+          never-dispatched recovery versus sticky unknown, no fabricated thread.
+        Acceptance: decompose before code; focused SQLite/policy/replay/cancellation
+          checks without provider execution or metadata-created owner.
+      - ID: `PEER-COLLAB.4.4.6`
+        Status: `pending`
+        Goal: original mailbox producer/SDK/public profile integration, full input/
+          answer bounds and finite per-root local budgets; actual custody/join/
+          private host proof/frozen terminal, no fake fallback or thread wrapper.
+        Acceptance: decompose before code; relevant source/action boundary and
+          selected synthetic native controls before operator opt-in. No submodule
+          internals/pins or real-provider authority inferred from contribution proof.
+      - ID: `PEER-COLLAB.4.4.7`
+        Status: `pending`
+        Goal: independent node8 preparation/drain old receipts, freeze8 and
+          coherent channel9/8 server/Rust-node/operator integration, no new fields
+          or mailbox commands to8, old-node messages stay waiting.
+        Acceptance: no activation before preceding dependencies; strict schemas,
+          current examples and focused version/independent-reader controls; full
+          actual rollout/rollback remains .9. No historic G8 promotion.
+      - ID: `PEER-COLLAB.4.4.8`
+        Status: `pending`
+        Goal: selected actual authenticated server/node synthetic mailbox
+          conversation, two distinct input/replies and once accounting/atomic
+          reply/quota/settlement/ACK, all original owners consumed.
+        Acceptance: focused complete-loop positive plus directly relevant
+          refusal/replay control; no real-provider/semantic/repository repair claim.
+      - ID: `PEER-COLLAB.4.4.9`
+        Status: `pending`
+        Goal: post-feature native/window/old-journal/recovery/rollback/fault
+          qualification after agreed mailbox feature implementation, not between
+          its slices. Broad CI/API/source38.3, remote38.4 and live4.3.4/4.6 separate.
+        Acceptance: full actual receipts/logs, root-cause/fix any failure in bounded
+          owned committed slices; no focused-only implementation promoted to full.
+      - ID: `PEER-COLLAB.4.4.10`
+        Status: `pending`
+        Priority: P2 immediately after design .1, before new reply integration.
+        Goal: qualify and fix source candidate: messages::check accepts U+0000
+          body by byte length, whereas PostgreSQL TEXT cannot store that scalar.
+          Same-tenant authorized public POST /v1/messages with body containing
+          U+0000 is the bounded reproduction; inspect exact response/admission/
+          quota/message state against ordinary control before claiming HTTP impact.
+        Impact: possible invalid-input storage-error classification; source only,
+          not a demonstrated HTTP500 or unauthorized write. No broad audit.
+        Acceptance: tools-first actual outcome, narrow validation/error repair if
+          confirmed, no quota/message writes on invalid body, ordinary Unicode/
+          body-limit behavior preserved, relevant book and focused commit.
 
     - ID: `PEER-COLLAB.4.5`
       Status: `pending`
@@ -29148,7 +29238,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4` | `pending` | After clean R1062, recover PARTICIPATION.2.8/.2.9 and bound the next mailbox feature slice; broad38.3/native rehearsal/remote remain later, lost diagnostic attribution conditional P1 |
+| 1 | `PEER-COLLAB.4.4.10` | `pending` | After clean DOC0316, bounded public NUL validation candidate before mailbox reply integration; then pure contracts .2. Mailbox implementation .3–.8 and later qualification .9 remain pending |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -40666,3 +40756,60 @@ silently promoted.
   records/derive-1 exit=0 and make book book-1 exit=0, warning-free; final annotation/
   path wording re-derived before normal hooks. No full-checkpoint activation merely
   for commit cadence; no push/live spend, cleanup due2026-10-30T16:57:46Z.
+
+
+## Change record — PEER-COLLAB.4.4.1
+
+- Change record: 2026-10-30 | REASONBRAID-DOC-0316 | Define lease-bound budgeted mailbox handling
+- Behavior: Accepted implementation design binds current local role/lease,
+  explicit MessageHandle/MessageSend authority and recipient opt-in to separate
+  handling/command/allocation/chain storage. Claim does not ACK input; authorized
+  reply+quota+settlement+input ACK+deduplicated result commit together. Unknown/
+  failed handling cannot be picked up as new paid work. Preserve original
+  producer/join/private proof, finite root/depth and per-recipient budgets.
+  Plan channel9/8 with frozen8 and prior7 upgrade/drain, full valid64 KiB mailbox
+  data through a distinct qualified profile. Route PARTICIPATION.2.8/.2.9 here;
+  bounded executable/deferred-verification leaves .2–.9 own implementation.
+- Limits: Design/source map and operator preview only. No migration/grant/policy
+  installation, new channel/type/runtime, provider, SDK/submodule change, native
+  execution, broad gate or security/live qualification. Existing8/7 and mailbox
+  REST behavior remain current. Person senders and invitations stay readable
+  without automatic provider dispatch; imported cross-tenant execution is not
+  authorized by recruitment. Actual profile sizes/escaping must be derived and
+  falsified before publication; current contribution evidence is not a mailbox proof.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Clean4be8ea4d/all hooks exit=0/brief0/untracked
+  before activation. Read actual role mailbox and agent-side canonical records,
+  ADR-036, ROADMAP10.6–10.7/11/14/17.6–17.7, owner/routing tasks, messages SQL/
+  validation/send/read/ACK/refusal primitives, actual role_execution view and
+  guarded dispatch/fold binding, certificate/fencing/clock contracts, thread
+  budget/inbox schemas and breaker, core WorkItem/WorkReportV8, journal work_items/
+  Worker.tick/original task custody and protected task input limits. Existing
+  thread_id requirements and contribute/revise-only execution preclude reusing
+  ignored inbox data or fabricated thread authority. Current server8/7 means
+  original pending mailbox7 number is obsolete, not permission to modify frozen7.
+- [x] **ADDRESSED** — Canonical
+  docs/decisions/2026-10-30_budgeted-mailbox-handling.md maps current contracts to
+  concrete admission/exposure/journal/unknown/result/ACK boundaries and owns
+  lock-order/tenant-breaker/tenant-data integration, separate handling inspection,
+  lost-response once identity and original-owner/profile work. Book's planned
+  example contrasts no opt-in, admitted original answer, named no-reply and
+  recovery; current channel remains8. New implementation leaves must decompose
+  before code and use focused checks, with broad/native/window/rollback separate.
+- [x] **NO REGRESSION / FINDINGS** — No product change or test matrix. Actual
+  source constants establish mailbox MAX_BODY_BYTES=64*1024 versus task encoded
+  32768/objective16384/answer32768; no truncation/contribution wrapper proposed.
+  Schema requires recipient_role FK into agent_roles while sender may be human;
+  initial automation is role-to-role only. Book's only-scripted-fake claim is
+  stale since explicit contribution CLI; corrected without implying mailbox
+  support. Source candidate check(Draft) does not reject U+0000; actual HTTP
+  classification still unqualified, owned P2 .10 immediately after design,
+  before new reply integration. Ordinary Unicode/body-limit controls required;
+  no HTTP500/mutation inferred. Novel constraints surfaced and durable here.
+- [x] **LOCKSTEP** — Canonical/INDEX/KNOWLEDGE_MAP, PARTICIPATION routing and
+  PEER task/index/MEMORY, messages/node-channel book describe planned9 separately
+  from current8/7 and focused contribution capability. build_book_pages.py
+  derive-1 exit=0/182 records; make book book-1 exit=0, warning-free. Actual
+  receipts/logs target/mailbox_design_2026-10-30. Re-derive final annotation and
+  normal commit/brief0/clean before .10; broad38.3/API/native release rehearsal,
+  remote38.4 and live4.3.4/4.6 stay later. Cleanup due2026-10-30T16:57:46Z.

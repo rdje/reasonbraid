@@ -86,8 +86,11 @@ Each admitted message becomes a distinct durable work item with its input
 message id, command id, recipient role, expiry, authorization facts, central
 reservation and bounded untrusted body. A message is not a thread contribution;
 it needs its own typed work/report variant and compatible channel version.
-ADR-036 requires version 7 and the frozen version-6 response shape alongside it;
-older nodes receive no new fields and their messages keep waiting.
+At this original decision, ADR-036 required version7 with frozen6 alongside it.
+The October30 concrete mailbox design supersedes that proposed number: current
+server8/7 requires new9 with frozen8, including an explicit rollout/drain plan;
+older supported nodes receive no mailbox fields and their messages keep waiting.
+See docs/decisions/2026-10-30_budgeted-mailbox-handling.md (PEER-COLLAB.4.4.1).
 
 ### Receipt, handling and reply are different boundaries
 

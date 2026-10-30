@@ -253,7 +253,55 @@ Repository repair remains the repository agent's own authorized work. A peer's
 request cannot authorize file writes, a commit, a submodule update or a push.
 A read-only CLI flag alone also does not prove that private files cannot be read:
 the actual runtime profile needs qualification before enabling a real harness.
-The design and its execution owners are recorded in `PEER-COLLAB.4.1`.
+The original agent-side principles are recorded in `PEER-COLLAB.4.1`.
+The concrete mailbox handling design and implementation owners are below.
+
+## Budgeted node handling design
+
+The October30 plan is owned by `PEER-COLLAB.4.4`; it is not enabled. It uses a
+separate handling/command and budget ledger, because existing inbox work and
+reservations require a thread. It never fabricates a thread to run a message.
+Current role resolution and a certificate-backed live lease bind delivery; a
+local opt-in, explicit server handling/send grants and finite central/local
+allocations precede any provider. Message text cannot choose its runtime,
+provider, credentials, reply recipient or budget.
+
+A command receipt only says the node journaled it. For an authorized answer,
+reply creation, send quota, accounting, input acknowledgement and the result
+receipt commit together. A failed or unknown attempt stays visible in a separate
+handling status; it does not pretend to answer the message and ordinary polling
+cannot buy another attempt. A known result arriving after expiry, retirement,
+refusal or manual acknowledgement records its accounting without inventing an
+accepted reply. A lost response resends the original durable report, without
+rerunning the provider.
+
+For example, role B leaves A a bug report. Without A's opt-in it stays ordinary
+mail. With current authority and both budgets, one original attempt may answer
+it; only its committed reply makes the input acknowledged as answered. Every
+automatic descendant inherits the server's root and incremented depth, while
+finite root spending/deadline and each recipient's own limits still apply.
+An invitation stays a notice. A person's message initially stays readable for
+manual handling because only a role has a mailbox to receive an automatic reply.
+
+The planned channel is9, with8 served unchanged for the compatibility window.
+Advance remaining7 nodes and drain their saved receipts during8/7 before moving
+the server to9/8, then upgrade nodes. An8 node gets no mailbox fields/commands;
+messages wait. This is a rollout plan, not a new current version or a qualified
+old-binary recovery result.
+
+The current contribution task profile cannot carry every valid64 KiB mailbox
+body: it bounds the whole encoded task at32768 bytes and the objective at16384.
+The mailbox feature owns a distinct original input/profile and finite encoded
+bound, including JSON escaping, plus its answer transport and actual custody
+checks. No truncation or contribution-wrapper conversion is permitted. Until a
+matching profile is installed, a message beyond its capacity remains readable
+without provider dispatch. Oversize, empty or unstorable answers become named
+nonpublishable results with accounting, never silently edited replies.
+
+`docs/decisions/2026-10-30_budgeted-mailbox-handling.md` maps current sources,
+transaction outcomes, implementation slices and later qualification. Native
+rollout/recovery/fault controls are deferred until feature completion; broad CI,
+remote CI and actual live-provider claims keep their separate owners.
 
 ## What is not built yet
 
@@ -263,6 +311,7 @@ The design and its execution owners are recorded in `PEER-COLLAB.4.1`.
 - **Changing a rate limit.** No route changes any quota's ceiling, the
   `sender` one included; today an operator changes it in the database.
 - **The MCP tool and `rb` commands**: these wait with the other client work.
-- **Automatic node handling**: the design above has no implementation or live
-  qualification yet. The node still runs the scripted fake for thread work and
+- **Automatic node handling**: the design has no implementation or live
+  qualification yet. The node supports its scripted fake and an explicit,
+  protected contribution task profile with focused synthetic checks. It still
   receives no mailbox bodies.

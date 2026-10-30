@@ -570,9 +570,11 @@ And on 2026-09-28, after first trying the showcase (`SHOWCASE.1`):
         agreements, which changes the pinned `terms_digest` and its backfill.
 
     - ID: `PARTICIPATION.2.8`
-      Status: `proposed` — opens when a node must be told of its messages rather than ask.
+      Status: `pending` — trigger opened; executable work owned by PEER-COLLAB.4.4,
+        design .4.4.1 (DOC0316), not a second implementation.
       Goal: the handshake or poll carrying a message count or the messages:
-        node channel version 7 under ADR-036.
+        planned node channel9 under ADR-036 after current8/7; see
+        docs/decisions/2026-10-30_budgeted-mailbox-handling.md.
 
     - ID: `PARTICIPATION.2.10`
       Status: `proposed` — opens when a tenant first needs a ceiling other than the default, or with the owner-only Internet gate's first real use.
@@ -583,7 +585,8 @@ And on 2026-09-28, after first trying the showcase (`SHOWCASE.1`):
         none). Today a ceiling changes in the database.
 
     - ID: `PARTICIPATION.2.9`
-      Status: `proposed` — opens when the first autonomous agent must answer a message.
+      Status: `pending` — trigger opened; executable work owned by PEER-COLLAB.4.4,
+        design .4.4.1 (DOC0316), no automatic handling enabled.
       Goal: a node handing a message to its harness, and the harness answering
         it: how a harness replies, under what budget, needs its own design.
 

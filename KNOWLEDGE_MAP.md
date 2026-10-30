@@ -574,6 +574,7 @@
 - [`2026-10-29_original-stopped-guest-uncertainty-transfer.md`](docs/decisions/2026-10-29_original-stopped-guest-uncertainty-transfer.md) — How can guest uncertainty survive a failed write followed by actual guest cleanup?; Why is returning only the active turn insufficient for frozen guest recovery?; What proves that uncertainty transfer preserves the first reason and timestamp?
 - [`2026-10-29_original-task-answer-and-host-proof.md`](docs/decisions/2026-10-29_original-task-answer-and-host-proof.md) — What remains between selected task delivery and operator task execution?; How does actual task answer data differ from trusted host completion?; Where must original work, source requests and terminal reporting be bound?
 - [`2026-10-29_scoped-action-source-premises.md`](docs/decisions/2026-10-29_scoped-action-source-premises.md) — What causes scoped guest action qualification to require source review?; Do matching source fingerprints authorize an operator or prove confinement?; Which runtime and corpus sources does the premise check inspect?
+- [`2026-10-30_budgeted-mailbox-handling.md`](docs/decisions/2026-10-30_budgeted-mailbox-handling.md) — How will an authenticated node handle its role mailbox without borrowing thread authority?; When does an automatic reply acknowledge its input message?; How will mailbox handling bound spending, replay and automatic reply chains?; Which channel version and compatibility steps does mailbox automation require?
 
 ## Promoted lessons
 

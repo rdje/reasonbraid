@@ -46,6 +46,30 @@ fn maximum_report() -> MailboxReport {
     })).unwrap()
 }
 
+// Contract values come from the review surface itself, so a correct producer
+// witness cannot leave an independently miscopied published number unwatched.
+fn book_json_allowance(label: &str) -> usize {
+    let book = include_str!("../../../../../docs/book/src/messages.md");
+    let published: Vec<usize> = book
+        .lines()
+        .filter_map(|line| {
+            let columns: Vec<_> = line.split('|').map(str::trim).collect();
+            if columns.get(1).copied() == Some(label) {
+                assert_eq!(columns.len(), 4, "one value for {label}");
+                Some(
+                    columns[2]
+                        .parse()
+                        .expect("published byte allowance is an integer"),
+                )
+            } else {
+                None
+            }
+        })
+        .collect();
+    assert_eq!(published.len(), 1, "one published row for {label}");
+    published[0]
+}
+
 #[test]
 fn maximum_valid_command_falsifies_fixed_budget_and_exact_byte_boundary() {
     let original = maximum_command();
@@ -77,6 +101,24 @@ fn maximum_valid_command_falsifies_fixed_budget_and_exact_byte_boundary() {
 fn maximum_valid_answer_hits_report_cap_and_other_shapes_fit() {
     let original = maximum_report();
     let mut encoded = serde_json::to_vec(&original).unwrap();
+    // Measurement-only projection: an empty answer is not valid participant
+    // data, but its serialized shape independently measures fixed metadata.
+    let mut metadata = serde_json::to_value(&original).unwrap();
+    metadata["outcome"]["body"] = json!("");
+    let fixed = serde_json::to_vec(&metadata).unwrap().len();
+    let other_allowance = book_json_allowance("Conservative non-answer envelope");
+    println!(
+        "report serializer witness: total={} fixed={} other_allowance={}",
+        encoded.len(),
+        fixed,
+        REPORT_OTHER_JSON_BYTES
+    );
+    assert_eq!(
+        encoded.len(),
+        book_json_allowance("Complete report, `MAX_MAILBOX_REPORT_JSON_BYTES`")
+    );
+    assert_eq!(fixed, book_json_allowance("Fixed answer-report metadata"));
+    assert_eq!(other_allowance, REPORT_OTHER_JSON_BYTES);
     assert_eq!(encoded.len(), MAX_MAILBOX_REPORT_JSON_BYTES);
     assert_eq!(MailboxReport::from_json_slice(&encoded).unwrap(), original);
     encoded.push(0xff);
@@ -96,7 +138,7 @@ fn maximum_valid_answer_hits_report_cap_and_other_shapes_fit() {
         value["outcome"] = outcome;
         let decoded: MailboxReport = serde_json::from_value(value).unwrap();
         let encoded = serde_json::to_vec(&decoded).unwrap();
-        assert!(encoded.len() <= 442);
+        assert!(encoded.len() <= other_allowance);
         assert_eq!(MailboxReport::from_json_slice(&encoded).unwrap(), decoded);
     }
 }

@@ -28421,7 +28421,8 @@ silently promoted.
               Generic serde remains scalar/cross-part validation, not a carrier
               pre-decode cap; actual byte readers must use bounded methods or an
               equal/stricter pre-parse boundary. No full/native/provider checks.
-            Result: analytical command413049/report393624-byte allowances;
+            Result: analytical command413049/report393524-byte allowances
+              (numeric prose corrected R1080; original runtime already correct);
               selected maximum valid/exact-cap/excess/sanitization controls pass.
               Fixed crate-root report-constant export warning in this slice.
               Field budget, actual witnesses and limits are in the change record
@@ -28785,7 +28786,7 @@ silently promoted.
                     RequestId used, no current/past auth/dispatch/import proof.
                     Focused plan/fmt/migration, docs/normal commit/brief0/clean.
                 - ID: `PEER-COLLAB.4.4.3.2.2.3.3.2`
-                  Status: `pending`
+                  Status: `in_progress`
                   Goal: immutable original report/event/body fingerprint/accepted
                     outcome receipt and once-only logical answer binding. Resolve
                     verified published encoded-bound drift first, then schema.
@@ -28794,11 +28795,15 @@ silently promoted.
                     answer across physical generations and exact derived reply data;
                     acyclic carry/fixture/operator integration, focused native only.
                   - ID: `PEER-COLLAB.4.4.3.2.2.3.3.2.1`
-                    Status: `pending`
+                    Status: `done` — REPAIR-1080; corrected/gated numeric publication
                     Goal: fix published report byte allowances and calibrate existing
                       maximum serializer control before report receipt DDL.
-                    Owner: REASONBRAID-REPAIR-1080 after clean R1079; P1 contract
-                      documentation/control defect owned now, no report DDL yet.
+                    Owner: REASONBRAID-REPAIR-1080 after clean2f278c08/normal hooks
+                      exit=0/brief0/untracked; P1 contract documentation/control
+                      defect owned before code, no report DDL yet. Claim verification
+                      policy read in full; original85a9cead source and retained
+                      core-2 log/receipt inspected. Original runtime formula was
+                      already correct; original4pass relative witness stays valid.
                     Root cause verified during R1079 recovery: core codec formula
                       is6*65536+90+51+81+80+6=393524, fixed308; nonanswer conservative
                       92+51+81+80+15+23=342. Book/canonical/R1070 record published
@@ -28815,13 +28820,23 @@ silently promoted.
                     Scope/acceptance: preserve runtime constant/decoder/serializer,
                       correct book/canonical/current resume and R1070 recorded numeric
                       claims with explicit correction provenance (generated recent
-                      changes derive). Tighten existing max answer witness to the
-                      independently derived published393524 bytes and other342,
-                      one exact selected core test plus retained independent JSON
-                      derivation/falsification. No new broad instrument/audit or
-                      repeated whole codec/crate suite. Read claim verification
-                      policy before publishing numbers; docs/normal commit/brief0/
-                      clean, then concrete report storage child2 ownership.
+                      changes derive). Existing tracked maximum-report producer
+                      also reads visible book contract rows (total/fixed/other),
+                      binds them to actual serializer/metadata and source other
+                      allowance. Eliminate repeated current report totals from
+                      narrative/canonical/resume in favor of that gated table.
+                      Tighten old442 other-shape assertion to gated342. One exact
+                      selected core case, no whole codec/crate or new broad gate.
+                      Calibrate deliberately RED with old published393624 row while
+                      actual producer yields393524; consume failure/restore correct
+                      row and require fresh GREEN. Preserve runtime production
+                      codec/constant/serializer unchanged. Retain independent Python
+                      serializer/formula witness and original history review, tracked
+                      Rust producer/book bridge is durability leg. Document all
+                      legs and actual red/green native receipts; no new generic
+                      lesson, existing claim-verification policy already requires
+                      published artifact binding. Docs/normal commit/brief0/clean,
+                      then concrete report storage child2 ownership.
                   - ID: `PEER-COLLAB.4.4.3.2.2.3.3.2.2`
                     Status: `pending`
                     Goal: original report/event/body fingerprint/accepted outcome
@@ -29886,7 +29901,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.3.2.2.3.3.2.1` | `pending` | After clean R1079, fix verified published report-bound arithmetic/control drift (actual393524/fixed308/other342, prose100 high) before any report DDL. Runtime decoder already correct; report storage2 follows |
+| 1 | `PEER-COLLAB.4.4.3.2.2.3.3.2.2` | `pending` | After clean R1080, original report/event/canonical fingerprint/receipt and once logical answer schema. Published report contract now watched by red/green-calibrated tracked serializer witness; derive current bound before DDL |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -41843,7 +41858,7 @@ silently promoted.
 - Change record: 2026-10-30 | REASONBRAID-REPAIR-1070 | Bound prepared mailbox JSON before decoding
 - Behavior: MailboxCommandData::from_json_slice and MailboxReport::from_json_slice
   refuse excess encoded bytes before serde. Compact canonical producer command
-  fits413049 bytes, full answer report393624; independent fixed metadata budget
+  fits413049 bytes, full answer report393524; independent fixed metadata budget
   plus sixfold maximum body/reference escaping. Sanitized MailboxJsonError keeps
   only sizes or line/column, no participant-controlled serde value/source chain.
 - Limits: Prepared byte readers/core contracts only. Generic serde still checks
@@ -41859,14 +41874,21 @@ silently promoted.
   shapes read before derivation. Command fixed1401 = rawkeys431+punctuation206+
   canonical IDs242+six UTC timestamps198+numeric widths309+longest kind15; eight
   objects/41 fields/17 string values. Variable6*(65536+3*1024)=411648. Answer
-  fixed408 from keys90/syntax51/IDs81/four u64 counts80/status6; other named
-  outcomes<=442. These analytical sums are independent of actual serializer
+  fixed308 from keys90/syntax51/IDs81/four u64 counts80/status6; other named
+  outcomes<=342. These analytical sums are independent of actual serializer
   maximum fixtures, not an inferred limit from one typical payload.
+  Correction2026-10-30/R1080: original prose stated report393624/fixed408/
+  other442,100 high. Original85a9cead runtime formula already gave the corrected
+  values above; retained core-2/4pass witness compared encoded size to that actual
+  constant, not the erroneous book number. Original other-shape assertion was
+  loose442; R1080 tightens it to gated source342 and binds visible book values
+  to tracked producer. This corrects recorded numeric claims, not old native
+  pass/fail evidence or a claim that R1070 checked the publication itself.
 - [x] **ADDRESSED** — `python3 -B scripts/project_env.py cargo test --locked -p
   reasonbraid-core --lib mailbox::codec:: -- --nocapture` final core-2 actual
   exit=0/42.64s, compile42.52/no warnings;4 passed/0 failed/0 ignored/119 filtered/
   0.06s. Maximum inherited reply command413039B (10 below), longest-kind root
-  413040B (9 below), fully escaped maximum answer393624B exactly. Fixtures use
+  413040B (9 below), fully escaped maximum answer393524B exactly. Fixtures use
   all-max resource/version/epoch/depth/slot widths, expanded-year/nanosecond UTC
   and three max escaped references. Exact command cap padded within allowance
   accepts; each cap+1 refuses. All kinds and full ASCII/emoji/multibyte/quote/
@@ -42432,3 +42454,86 @@ silently promoted.
   warning10287350B remains .38.6. Re-derive final annotation/normal hooks.
   Full .9/38.3/remote38.4/search .38.6 remain later, no push/provider spend.
   Cleanup due16:57:46Z; full PNT continues.
+
+
+## Change record — PEER-COLLAB.4.4.3.2.2.3.3.2.1
+
+- Change record: 2026-10-30 | REASONBRAID-REPAIR-1080 | Bind published report bounds to the serializer witness
+- Behavior: Correct book report allowance/fixed metadata/non-answer values and
+  R1070 numeric prose; runtime codec/constant/serializer unchanged. Existing
+  maximum-report test reads visible book contract rows and compares actual full
+  answer/metadata and source conservative other allowance. Old loose other442
+  assertion uses gated component. Current canonical prose references that table.
+- Limits: Publication/control repair only, no decoder/body/profile/version/API
+  behavior change. Exact selected core case only, no whole codec/crate/HTTP/PG/
+  provider/import qualification. Report DDL not written; guarded runtime/full
+  verification remains separately owned.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Clean2f278c08/normal hooks exit=0/brief0/untracked
+  consumed before owner/source. Claim verification policy read full; current/
+  original85a9cead codec/fixture and retained core-2 log/receipt reviewed. Original
+  runtime formula correct; prose arithmetic added100 to fixed/total/other values.
+  Original4pass witness compared serializer to correct constant, not copied book
+  number; other literal442 was100 looser than source. R1070 numeric claims now
+  have explicit correction provenance; original pass/fail evidence preserved,
+  no historical publication check or runtime failure invented. Root-only tracked
+  Markdown exact-number census classified remaining hits as correction provenance
+  or pending generated review, not submodule/unrelated defects.
+- [x] **ADDRESSED / RE-DERIVE** — Independent Python compact serializer over same
+  full-control-byte/all-u64MAX fixture gives total393524/fixed308 and other
+  fixtures340/330/341 <= source conservative342. Tracked Rust producer prints
+  same total/fixed/source-other and reads visible publication as input. Source
+  arithmetic6*65536+90+51+81+80+6 and other92+51+81+80+15+23 independently re-derived;
+  command allowance unchanged. Empty-body projection measures fixed metadata,
+  not a valid empty participant answer. Repeatable oracle command below; primary
+  watched producer is the tracked Rust maximum test.
+- [x] **NO REGRESSION / FALSIFY** — Exact command through project_env:
+  `python3 -B scripts/project_env.py cargo test --locked -p reasonbraid-core --lib mailbox::codec::tests::maximum_valid_answer_hits_report_cap_and_other_shapes_fit -- --exact --nocapture`.
+  Deliberate bad-book red-1 actual exit=101/30.95s, compile30.86/no warnings;
+  0 passed/1 failed/0 ignored/123 filtered/0.01s, prints393524/fixed308/other342
+  then left393524/right393624. Expected calibration, not a decoder bug. Correct
+  visible total restored, fresh green-1 exit=0/37.10s, compile37.03/no warnings;
+  1 passed/0 failed/0 ignored/123 filtered/0.01s, same producer values. Full logs/
+  actual receipts target/mailbox_report_bound_correction_2026-10-30. Exact-cap
+  answer and cap+1 invalid byte still test preparse refusal, all three other
+  outcomes fit tightened component and roundtrip. Production codec diff empty;
+  parser/constant/API/profile/current8/7 unchanged. No broader bank.
+- [x] **LOCKSTEP / DURABILITY** — Tracked serializer now consumes actual visible
+  total/fixed/other rows; ambiguous/noninteger publication refuses. Correct
+  producer cannot silently coexist with another copied published total; actual
+  RED calibrates the artifact binding and GREEN follows correction. Narrative/
+  canonical use authoritative table rather than repeat current report totals;
+  historical numeric correction does not rewrite old native qualification.
+  No new generic lesson: existing claim policy already requires this bridge.
+  Single record/task/index/MEMORY selects report child2 after normal commit/
+  brief0/clean and current bound derivation before DDL. Exact tracked oracle
+  command extracted/executed exit=0/0.067s, oracle-1 actual output matches all
+  five recorded values; no reliance on an untracked primary producer. Derive-2
+  exit=0/200 records and book-2 exit=0 consumed; existing search-size warning
+  10287903B remains .38.6. Re-derive final annotation/rebuild review/normal hooks;
+  full .9/38.3/remote38.4/search .38.6 remain scheduled. No push/provider spend.
+  Record-save quoting/delimiter wrapper errors were corrected before signoff;
+  source/tests and native evidence stayed intact.
+
+Independent encoder oracle (tracked here for a fresh clone; primary tracked
+producer/publication gate is the Rust test above):
+
+```bash
+python3 -B scripts/project_env.py python3 -B - <<'PY'
+import json
+report = {
+    'command_id': 'mbc_ffffffff-ffff-7fff-8fff-ffffffffffff',
+    'attempt_id': 'patt_ffffffff-ffff-7fff-8fff-ffffffffffff',
+    'outcome': {'status': 'answer', 'body': chr(1) * 65536},
+    'usage': dict.fromkeys(['calls', 'input_tokens', 'output_tokens', 'wall_clock_seconds'], 2**64-1),
+}
+def size(value):
+    return len(json.dumps(value, ensure_ascii=False, separators=(',', ':')).encode('utf-8'))
+print('answer', size(report))
+report['outcome']['body'] = ''
+print('fixed', size(report))
+for status, reason in [('known_failure', 'local_admission_refused'), ('nonpublishable', 'invalid_utf8'), ('outcome_unknown', 'completion_unavailable')]:
+    report['outcome'] = {'status': status, 'reason': reason}
+    print(status, size(report))
+PY
+```

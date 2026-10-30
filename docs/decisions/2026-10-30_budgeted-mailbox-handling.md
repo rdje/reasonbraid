@@ -156,9 +156,13 @@ this pre-decode cap; actual carrier buffers/frames need their own earlier bound.
 The compact canonical command allowance is413049 bytes: sixfold maximum body+
 three references (411648), plus1401 fixed metadata (keys431, punctuation206,
 canonical IDs242, six UTC timestamps198, numeric widths309, longest kind15).
-The answer report allowance is393624: sixfold full body plus408 fixed metadata;
-other outcomes fit442 bytes. Maximum valid serializer witnesses and exact-cap/
-excess controls test this independently of the analytical field budget. Arbitrary
+The report allowance and fixed/non-answer components are the gated visible
+contract table in docs/book/src/messages.md (Prepared encoded JSON bounds).
+R1080 corrects the original prose arithmetic, which was100 bytes high; runtime
+source and decoder were already correct. The tracked maximum-report witness
+now consumes the published values as well as checking exact-cap/excess behavior,
+so another copied-number drift fails. Exact correction evidence/limits live in
+PEER-COLLAB.4.4.3.2.2.3.3.2.1; no report limit or runtime behavior changed. Arbitrary
 whitespace/alternate spellings consume the finite allowance; future transport
 wrappers must add/review their own overhead. No source text is truncated.
 

@@ -639,10 +639,12 @@ serde deserialization, then applies the same strict scalar and cross-part
 validation. A value above the limit refuses before parsing; nothing is trimmed
 or truncated.
 
-| Prepared JSON data | Maximum encoded bytes |
+| Prepared JSON data or component | Byte allowance |
 | --- | --- |
 | Complete command, `MAX_MAILBOX_COMMAND_JSON_BYTES` | 413049 |
-| Complete report, `MAX_MAILBOX_REPORT_JSON_BYTES` | 393624 |
+| Complete report, `MAX_MAILBOX_REPORT_JSON_BYTES` | 393524 |
+| Fixed answer-report metadata | 308 |
+| Conservative non-answer envelope | 342 |
 
 These allowances cover compact canonical producer JSON for every valid decoded
 value, including a full 65536-byte body or answer. A body/reference UTF-8 byte
@@ -661,11 +663,18 @@ The command's remaining fixed upper bound is 1401 bytes:
 | Twelve resource counts, policy version, lease epoch and three depth/slot counts | 309 |
 | Longest ordinary message kind | 15 |
 
-Thus `411648 + 1401 = 413049`. The answer report's fixed maximum is 408 bytes,
-including command/attempt identities, outcome, independent counts and all JSON
-syntax: `6 × 65536 + 408 = 393624`. Other named outcome shapes have no answer
-body and fit a conservative 442-byte allowance, so the full answer governs.
-Missing/null usage/counts cannot enlarge that maximum.
+Thus `411648 + 1401 = 413049`. The report's fixed metadata includes command/
+attempt identities, outcome, independent counts and JSON syntax; the full answer
+adds sixfold body bytes. Other named outcomes contain no answer body, and their
+conservative envelope is the component row above. The full answer governs the
+report reader. Missing/null usage/counts cannot enlarge that maximum.
+
+Only the complete command/report rows are pre-decode reader limits; the component
+rows explain their derivation. The tracked maximum-report serializer control
+reads the visible report rows and compares actual encoded answer and metadata
+lengths plus the source's non-answer allowance. A changed published value that
+disagrees with its producer fails that control. Initial report prose arithmetic
+was corrected in R1080; the runtime decoder and constants were already correct.
 
 Focused maximum-value controls construct valid command data with fully escaped
 bodies/references, expanded-year UTC timestamps and maximum count/depth/slot

@@ -3,6 +3,7 @@ import json
 import os
 from pathlib import Path
 import sys
+import threading
 import time
 import unittest
 from unittest.mock import patch
@@ -13,7 +14,9 @@ import harness_monitored_worker as monitor
 import harness_private_store as store
 from harness_provider_credentials import CredentialLease, ValidatedRequest
 from harness_provider_stdin import CredentialStdin
-from probe_harness_provider_fixture import consume_pending, missing_task_answer_response
+from probe_harness_provider_fixture import (
+    consume_pending, missing_task_answer_response, FixedTaskResponses, TASK_ANSWERS, server,
+)
 from probe_harness_startup import response_stream
 from test_harness_provider_credentials import key_fixture, frame, KEY
 from test_harness_provider_response import output, process
@@ -42,6 +45,66 @@ def inputs():
 
 
 class ProviderFixtureControls(unittest.TestCase):
+    def test_default_response_bytes_and_bounded_text_are_preserved(self):
+        import hashlib
+        self.assertEqual(hashlib.sha256(response_stream()).hexdigest(),
+                         '9db12608c44a364c1731f3bf80222f57c1938a1ca9814fbe49c8c1e2817563ed')
+        answer = 'literal quote " and newline\n雪'
+        events = [json.loads(line[6:]) for line in response_stream(answer=answer).decode().splitlines()
+                  if line.startswith('data: ')]
+        self.assertEqual(len(events), 6)
+        self.assertEqual(events[3]['delta'], answer)
+        self.assertEqual(events[4]['item']['content'][0]['text'], answer)
+        self.assertEqual(events[5]['response']['output'][0]['content'][0]['text'], answer)
+        for bad in (None, True, b'bytes', '', 'x'*1025, '雪'*342, '\ud800'):
+            with self.assertRaises(ValueError): response_stream(answer=bad)
+
+    def test_two_fixed_task_answers_are_distinct_bounded_and_exhaust(self):
+        responses = FixedTaskResponses()
+        packets = []
+        for expected, answer in enumerate(TASK_ANSWERS):
+            index, packet = responses.next_response()
+            self.assertEqual(index, expected)
+            self.assertLessEqual(len(packet), 16384)
+            events = [json.loads(line[6:]) for line in packet.decode().splitlines()
+                      if line.startswith('data: ')]
+            self.assertEqual(events[3]['delta'], answer)
+            self.assertEqual(events[-1]['response']['output'][0]['content'][0]['text'], answer)
+            packets.append(packet)
+        self.assertNotEqual(packets[0], packets[1])
+        with self.assertRaisesRegex(store.Refused, 'sequence exhausted'):
+            responses.next_response()
+
+    def test_fixed_task_answer_selection_is_unique_across_actual_threads(self):
+        responses = FixedTaskResponses()
+        start = threading.Barrier(3)
+        packets, errors = [], []
+        def take():
+            try:
+                start.wait(timeout=2)
+                packets.append(responses.next_response())
+            except Exception as error: errors.append(error)
+        threads = [threading.Thread(target=take) for _ in range(2)]
+        for thread in threads: thread.start()
+        start.wait(timeout=2)
+        for thread in threads: thread.join(timeout=2)
+        self.assertTrue(all(not thread.is_alive() for thread in threads))
+        self.assertEqual(errors, [])
+        self.assertEqual(sorted(index for index, _ in packets), [0, 1])
+        with self.assertRaises(store.Refused): responses.next_response()
+
+    def test_two_answer_fixture_incompatible_selectors_refuse_before_material(self):
+        cases = [{'distinct_task_answers': bad} for bad in (1, 'true', None)]
+        cases += [{'distinct_task_answers': True, **extra} for extra in (
+            {'case': 'status'}, {'tls_version': '1.2-only'}, {'action_mode': 'filesystem'},
+            {'arrival': threading.Event()}, {'release': threading.Event()},
+            {'missing_task_answer': True}, {'redirect_port': 12345},
+        )]
+        for options in cases:
+            with self.assertRaisesRegex(store.Refused, '^fixed unheld two-task response fixture required$'):
+                with server(None, None, 'synthetic-unused', **options):
+                    self.fail('incompatible fixture reached TLS material')
+
     def test_missing_task_answer_fixture_completes_source_without_agent_message(self):
         data = missing_task_answer_response()
         self.assertLessEqual(len(data), 2048)

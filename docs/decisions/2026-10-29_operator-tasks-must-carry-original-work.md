@@ -42,8 +42,10 @@ same owner/one unknown/full actual local charge/no terminal. Selected Worker/CLI
 integration6 closes with focused checks. R1058 actual CLI original task succeeds
 through qualified VM/source/TLS/terminal8/delivery and consumed joins; subsequent
 separate local refusal gives normal fatal return without extra work. Fixed38B
-synthetic output only; distinct answers/restart and broader qualification remain
-pending; no live profile is enabled.
+synthetic output in that control. R1059 separately qualifies two different original
+CLI tasks and distinct bounded synthetic answers with source/TLS/durable receipt/
+delivery correlation, third local refusal and preserved defaults. Selected restart
+and broader qualification remain pending; no live profile is enabled.
 
 ## Existing contract
 

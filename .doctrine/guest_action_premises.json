@@ -625,10 +625,10 @@
       "sha256": "f0c63635d0b5a5425340bf9cd749498e0d85983ad27bcf776dfa0693e914c00c"
     },
     "crates/reasonbraid-node/tests/worker_delivery/guest_native/task_cli.rs": {
-      "sha256": "674d6c560dc77b29c9ca9c53aff55f39bb8ded09721974e73d0b9bfa92d0b37e"
+      "sha256": "df5d807c3df1d0dd8b70c771a7495bda5102416784ff0dfef29560c5990fced0"
     },
     "crates/reasonbraid-node/tests/worker_delivery/guest_native/task_cli_goal.rs": {
-      "sha256": "79d968481d330e3fb93807f38248b4c364f59d157d00e18f65d7071a36b4d480"
+      "sha256": "0f214684ae7230f484d432bf459ff258f8212c11b13244efd65cd1df783edbd8"
     },
     "crates/reasonbraid-node/tests/worker_delivery/guest_native/task_completion.rs": {
       "sha256": "b5ad8694f978cf283d0b3efb894070baba46d103fbbadb7a9e07cc281fd485fb"
@@ -1012,13 +1012,13 @@
       "sha256": "c10925148fa09f947afbfd80fca5c4f8cdc2580a60cedf6e5ad3493266272c04"
     },
     "scripts/probe_harness_provider_fixture.py": {
-      "sha256": "569a8f838d469d39c355a284281dc384280dce97b9d2dac6a2be742c7d1654e9"
+      "sha256": "16272461be1f58501e543e918c03ec11f8c138a814997ab791cabd15dd8e160b"
     },
     "scripts/probe_harness_provider_tls.py": {
       "sha256": "37ca3b69194cc9bbc3768a1bfb7937800731f8c4e74570f3179bc73bb15df365"
     },
     "scripts/probe_harness_startup.py": {
-      "sha256": "faf0c41428697743bca392b2c58a22ca0ebdce965d66472e49988b7fe7194cb4"
+      "sha256": "3e2aced8eaf2679686994bc52c1eebfc9432b24eaa93affaace52c90f40d38d9"
     },
     "scripts/probe_harness_tar_contract.py": {
       "sha256": "9dc49be6fbaf248a8a1ffebe39653bebb5d0f1ffd2d5c6ef11f8d6b8b7e00192"
@@ -1033,7 +1033,7 @@
       "sha256": "996ce9df5f4352400ed80c1d5b495d36b21cf86d1310fe3481fd10945f30164e"
     },
     "scripts/tests/host_turn_tls_fixture.py": {
-      "sha256": "4d6ec7de640a1c16c82251b0160af0a6178eb0c0a8cb03a1d6ba960aa13181db"
+      "sha256": "1b50773aed6d8bb6b983bdd12ea5b6031c496d1d5fe4ca6a109f2c47c34f4225"
     }
   }
 }

@@ -25,6 +25,24 @@ from probe_harness_startup import MODEL, response_stream
 
 RESPONSE_CASES = ('positive','raw-key','escaped-value','escaped-key','status','redirect','type','duplicate','partial','oversize')
 
+TASK_ANSWERS = ('reasonbraid alpha task response', 'reasonbraid beta task response')
+
+
+class FixedTaskResponses:
+    """Two fixed fixture data responses, never a source grant or callback."""
+    def __init__(self):
+        self._packets = tuple(response_stream(answer=answer) for answer in TASK_ANSWERS)
+        self._next = 0
+        self._lock = threading.Lock()
+
+    def next_response(self):
+        with self._lock:
+            if self._next >= len(self._packets):
+                raise store.Refused('fixed task answer sequence exhausted')
+            index = self._next
+            self._next += 1
+            return index, self._packets[index]
+
 
 def response_case(case, value):
     """Trusted fixed synthetic response controls, never arbitrary provider data."""
@@ -72,7 +90,12 @@ def redirect_location(case, port):
 
 
 @contextmanager
-def server(work, request, value, case='positive', *, tls_version='1.3', tls_directory=None, arrival=None, release=None, action_mode=None, redirect_port=None, missing_task_answer=False):
+def server(work, request, value, case='positive', *, tls_version='1.3', tls_directory=None, arrival=None, release=None, action_mode=None, redirect_port=None, missing_task_answer=False, distinct_task_answers=False):
+    if (type(distinct_task_answers) is not bool or distinct_task_answers and
+            (case != 'positive' or tls_version != '1.3' or action_mode is not None
+             or arrival is not None or release is not None or missing_task_answer
+             or redirect_port is not None)):
+        raise store.Refused('fixed unheld two-task response fixture required')
     if (type(missing_task_answer) is not bool or missing_task_answer and
             (case != 'positive' or action_mode is not None or arrival is not None)):
         raise store.Refused('fixed unheld missing-task-answer fixture required')
@@ -108,6 +131,9 @@ def server(work, request, value, case='positive', *, tls_version='1.3', tls_dire
     state = {'requests':[], 'threads_consumed':False, 'handler_errors':0, 'pre_http_disconnects':0,
              'post_http_disconnects':0, 'response_hold_observed':False, 'response_hold_released':False, 'response_hold_timed_out':False,
              'response_status':status, 'responses_written':0, 'redirect_canary_selected':redirect_port is not None}
+    task_responses = FixedTaskResponses() if distinct_task_answers else None
+    if task_responses is not None:
+        state['task_answers_refused'] = 0
 
     if action is not None:
         state['actions'] = action.state
@@ -124,11 +150,12 @@ def server(work, request, value, case='positive', *, tls_version='1.3', tls_dire
             if not 0 < length <= 2*1024*1024: self.send_error(400); return
             body = self.rfile.read(length)
             auth = self.headers.get_all('Authorization', [])
-            state['requests'].append({'method':'POST', 'path_matches':self.path=='/v1/responses',
+            observed = {'method':'POST', 'path_matches':self.path=='/v1/responses',
                 'host_matches':self.headers.get('Host')==transport.HOST, 'tls':self.connection.version(),
                 'body_matches':body==request.encoded, 'content_type_matches':self.headers.get('Content-Type')=='application/json',
                 'body_sha256':hashlib.sha256(body).hexdigest(),
-                'authorization_matches':auth==['Bearer '+value], 'credential_in_body':value.encode() in body})
+                'authorization_matches':auth==['Bearer '+value], 'credential_in_body':value.encode() in body}
+            state['requests'].append(observed)
             if arrival is not None:
                 state['response_hold_observed']=True;arrival.set()
                 state['response_hold_released']=release.wait(1)
@@ -136,6 +163,15 @@ def server(work, request, value, case='positive', *, tls_version='1.3', tls_dire
                     state['response_hold_timed_out']=True;return
             try:
                 current_response = response if action is None else action.response(body)
+                if task_responses is not None:
+                    try:
+                        index, current_response = task_responses.next_response()
+                    except store.Refused:
+                        state['task_answers_refused'] += 1
+                        self.send_error(503, 'fixed task answer sequence exhausted')
+                        return
+                    observed['task_answer_index'] = index
+                    observed['response_body_sha256'] = hashlib.sha256(current_response).hexdigest()
                 self.send_response(status)
                 if location is not None: self.send_header('Location', location)
                 self.send_header('Content-Type', content_type)

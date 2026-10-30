@@ -1465,7 +1465,7 @@ local budget ledger. They use no VM success or live provider, and the peer
 validates no real token/proof/CA/incarnation contract. Default fixture delivery
 still passes its focused control.
 
-Distinct-answer/operator restart and real-server/full/live qualification remain
+Operator restart and real-server/full/live qualification remain
 separately owned. R1057's focused actual canceled-tick
 control passes: while an external SQL writer blocks the original owner's
 admission, the test polls the real tick to Pending and drops that future. After
@@ -1489,10 +1489,56 @@ The second task creates no attempt, scope, provider call or terminal. Actual
 CLI/SDK/source/VM/TLS joins are consumed before the checks.
 
 This is supported-profile synthetic client/channel evidence, with the fixed
-38-byte answer `reasonbraid synthetic startup response`. It does not qualify
-distinct answers, real enrollment/server folding, semantic correctness, an
+38-byte answer `reasonbraid synthetic startup response`. That single-task
+control does not establish distinct answers, real enrollment/server folding, semantic correctness, an
 in-memory ledger observed after process exit or live-provider billing. Those
 remaining scopes are not implied by this successful task.
+
+R1059 separately checks two different original tasks through the actual CLI and
+unchanged qualified task image. Its test-only TLS mode, `distinct-task-answers`,
+returns two fixed, bounded responses in sequence:
+
+| Original objective | Synthetic fixture answer |
+| --- | --- |
+| `First distinct original task Ω` | `reasonbraid alpha task response` |
+| `Second distinct original task 雪; literal $(not a selector)` | `reasonbraid beta task response` |
+
+Each original source request matches its own WorkItem and independently observed
+TLS request digest. The selected answer index, delivered content and original
+durable receipt agree. There are two completed attempts/scopes, two known calls
+and two distinct terminal8 event ids with no pending event. Both tasks use their
+own original reservation. A third original task cannot reserve its full parent
+and returns a real local refusal before another attempt or provider request.
+All actual CLI/SDK/source/VM/TLS joins are consumed.
+
+The control uses a finite local call ceiling4 and a full parent of3 per task.
+Each successful terminal charges one known call: the second parent still fits,
+and the third does not. Other local dimensions have separate generous finite
+ceilings. The overall test wait covers both unchanged25s task cuts; it does not
+extend a task, call or guest deadline. This checks durable results and actual
+refusal, rather than reconstructing a local ledger after process exit.
+
+The fixture mode accepts only plain positive TLS1.3 responses, with no action,
+redirect, hold or missing-answer selector. Its thread-safe sequence refuses an
+extra response. Existing modes and the original default SSE bytes stay unchanged.
+The bounded response factory accepts UTF-8 text data; it creates no source grant
+or host proof. Python controls cover the default, bounds, concurrent selection,
+exhaustion and incompatible selectors; the original one-task CLI control still
+passes. This qualifies distinct synthetic answers through the pipeline, not
+semantic correctness, a live model, real enrollment/server behavior or billing.
+Selected same-journal restart remains the next operator check.
+
+To reproduce after preparing the matching qualified local task image:
+
+```bash
+REASONBRAID_NATIVE_GUEST_ARTIFACTS=target/harness-gateway-probes/guest-composite/5aff2e1dd7604c499dded9e7a0894a53 \
+python3 -B scripts/project_env.py cargo test -p reasonbraid-node --test worker_delivery \
+  guest_native::task_cli_goal::task_cli_two_original_tasks_have_distinct_correlated_answers \
+  -- --exact --ignored --nocapture
+```
+
+This is the supported Darwin arm64 local fixture, with synthetic credentials and
+loopback TLS. The command does not authorize a live-provider run.
 
 ### Original task issuance and ownership
 

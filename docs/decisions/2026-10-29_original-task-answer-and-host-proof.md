@@ -20,8 +20,10 @@ settlement. R1057 actual tick cancellation retains the original pending admissio
 and one unknown/full actual local charge after resume. Selected Worker/CLI6
 closes with focused checks. R1058 actual CLI task/VM/source/TLS/terminal8/delivery
 and owning joins pass, followed by real local refusal of separate work. Fixed38B
-synthetic output only; distinct-answer/end-to-end/restart and broader verification
-remain pending; no live-provider enablement.
+synthetic output in that control. R1059 separately qualifies two original CLI
+tasks/distinct bounded answers and source/TLS/terminal/receipt/delivery correlation,
+with a third local refusal and unchanged defaults. Selected restart/end-to-end and
+broader verification remain pending; no live-provider enablement.
 Delivery evidence/limits remain in
 docs/decisions/2026-10-29_operator-tasks-must-carry-original-work.md and its owning leaves.
 

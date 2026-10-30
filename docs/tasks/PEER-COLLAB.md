@@ -28149,12 +28149,20 @@ silently promoted.
               no post-exit in-memory ledger or real-server/live claim.
             Owner: REASONBRAID-REPAIR-1058.
           - ID: `PEER-COLLAB.4.3.3.7.2`
-            Status: `pending`
+            Status: `done` — `REASONBRAID-REPAIR-1059`.
             Goal: two distinct original CLI tasks and distinct bounded synthetic
               answers through the same fixed path, extending only the test
               provider response fixture where needed and preserving defaults.
             Acceptance: correlate each original request/answer/terminal/delivery
               and once charge; no constant-output or fake/console-only promotion.
+            Owner: REASONBRAID-REPAIR-1059. Clean3844f8d6/brief0 before
+              activation. Scope fixed bounded two-answer test-provider mode,
+              preserving default SSE bytes and old modes; validate incompatible
+              fixture selectors/types and refuse extra answer selection. Actual
+              CLI uses two separately recorded original reservations and generous
+              other local dimensions/calls4, then third parent3 locally refuses.
+              Correlate each wire request/selected answer/original task/durable
+              event; no production/image/runtime authority change or live claim.
           - ID: `PEER-COLLAB.4.3.3.7.3`
             Status: `pending`
             Goal: selected same-journal CLI known/unknown restart and delivery
@@ -29086,7 +29094,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.3.7.2` | `pending` | Two distinct original CLI tasks/answers through fixed runtime; one successful actual CLI goal1058 passes, restart/broad/live separate |
+| 1 | `PEER-COLLAB.4.3.3.7.3` | `pending` | Selected actual CLI known/unknown same-journal restart and original delivery/no repeat after1059 distinct answers; broad/live separate |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -40376,3 +40384,62 @@ silently promoted.
   Re-derive final annotation before normal commit/brief0/clean, then recover
   bounded distinct-answer fixture scope7.2. No live spend/push; cleanup due
   2026-10-30T16:57:46Z.
+
+
+## Change record — PEER-COLLAB.4.3.3.7.2
+
+- Change record: 2026-10-30 | REASONBRAID-REPAIR-1059 | Correlate two original CLI tasks and distinct synthetic answers
+- Behavior: Fixed test-provider mode emits two bounded different SSE answers,
+  with thread-safe unique selection, exhaustion refusal and closed plain positive
+  TLS1.3-only selectors. Response text is bounded UTF8 data, no callback/grant.
+  Existing default2024B SSE and old modes preserved. Actual CLI two separately
+  recorded tasks/reservations match their source bodies, observed TLS digests,
+  answer indices and different delivered answers/durable terminal8 receipts.
+  Two original completed attempts/scopes/known calls/events; third full parent
+  locally refuses before another candidate/provider/terminal. CLI/native/SDK/
+  source/VM/TLS joins consumed. Test-only packet/mode/helper/control changes;
+  no production/native image/runtime authority/SDK/proof/terminal change.
+- Limits: Selected Darwin arm64 sequential synthetic tasks/answers, not semantic
+  correctness, a live model/provider/billing, real token/proof/CA/incarnation/server
+  folding, restart, exhaustive faults/full qualification or parallel VM/model
+  swarm. No post-exit in-memory ledger measurement. Same-journal restart7.3 and
+  existing broad/live owners remain. Whole test timeout70s covers two unchanged
+  25s turns plus cleanup; no task/guest/call deadline or budget is extended.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Clean3844f8d6/brief0/untracked brief before
+  activation. Read actual SSE generator, provider handler/cleanup, TLS fixture,
+  original CLI task helper and directly mapped controls. Fixed38B response alone
+  cannot qualify distinct answers. Capture baseline2024B/SHA before edits; use
+  only two fixed bounded packets, no untrusted input as configuration/authority.
+- [x] **ADDRESSED** — Exact `cargo test -p reasonbraid-node --test worker_delivery
+  guest_native::task_cli_goal::task_cli_two_original_tasks_have_distinct_correlated_answers
+  -- --exact --ignored --nocapture` final native-3 exit=0: test result: ok.1 passed;
+  0 failed,0 ignored,8.70s after30.10s compile/no warnings. Actual two original
+  source bodies differ and each matches its own WorkItem/TLS digest/selected
+  answer; alpha/beta content and unique deliveredV8 ids match each actual frozen
+  receipt/known call1. Two completed attempts/scopes, pending0; third has0
+  attempts, no extra provider/terminal and real headroom fatal return. All original
+  CLI/SDK/source/VM/TLS joins consumed before assertions. First native-1 passed
+  8.87s; native-2 passed8.71s after explicit command cursors2/3; final native-3
+  widens only whole two-turn test wait70s (old wrappers40s). No failed native bank.
+- [x] **NO REGRESSION** — Directly affected original one-task/default mode exact
+  control native-2/2 exit=0: test result: ok.1 passed;0 failed,4.35s. Final old
+  missing-config budget wrapper native-3/2 exit=0: test result: ok.1 passed;
+  0 failed,two noVM cases0.24s; all final compiler outputs no warnings/fmt0.
+  Seven mapped Python modules60 tests all pass: fixture16/broker8/adverse9/
+  lifecycle7/receipt8/response9/startup3. Four added controls cover frozen default
+  SHA9db12608c44a364c1731f3bf80222f57c1938a1ca9814fbe49c8c1e2817563ed,
+  UTF8 bounds/quoting, exact two packets/exhaustion, actual threads and incompatible
+  selectors before material. Baseline packet retained. Source guard first refuses4
+  inputs, final5 includes test runner timeout; explicit review338 inputs/eight
+  unchanged qualification owners, final audit0. Unchanged ACTION-BOUNDARY audit0,
+  seven toolsfalse/six Adapter declarations/same private/Worker/CLI flow pins.
+  No unchanged native matrix or submodule inspection/change. Evidence
+  target/task_cli_distinct_2026-10-30.
+- [x] **LOCKSTEP** — Book response example/reproduction/limits and canonical/live/
+  task/index/MEMORY qualify distinct synthetic answers separately from remaining
+  restart/real-server/full/live. `python3 -B scripts/project_env.py python3 -B
+  scripts/build_book_pages.py` exit=0,178 records; `make book` exit=0,warning-free,
+  derive-1/book-1 consumed. Re-derive final annotation before normal commit/
+  brief0/clean, then recover/decompose7.3. No live spend/push;
+  cleanup due2026-10-30T16:57:46Z.

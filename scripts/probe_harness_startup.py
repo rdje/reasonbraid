@@ -24,9 +24,11 @@ ANSWER = "reasonbraid synthetic startup response"
 MODEL = "reasonbraid-probe-model"
 
 
-def response_stream():
+def response_stream(*, answer=ANSWER):
     """Minimal synthetic Responses SSE, following the published event interface."""
-    part = {"type": "output_text", "text": ANSWER, "annotations": [], "logprobs": []}
+    if type(answer) is not str or not 1 <= len(answer.encode('utf-8')) <= 1024:
+        raise ValueError('bounded synthetic response text required')
+    part = {"type": "output_text", "text": answer, "annotations": [], "logprobs": []}
     item = {"id": "msg_probe", "type": "message", "role": "assistant",
             "status": "completed", "content": [part]}
     response = {"id": "resp_probe", "object": "response", "created_at": 1,
@@ -41,7 +43,7 @@ def response_stream():
         {"type": "response.content_part.added", "item_id": item["id"],
          "output_index": 0, "content_index": 0, "part": {**part, "text": ""}},
         {"type": "response.output_text.delta", "item_id": item["id"],
-         "output_index": 0, "content_index": 0, "delta": ANSWER},
+         "output_index": 0, "content_index": 0, "delta": answer},
         {"type": "response.output_item.done", "output_index": 0, "item": item},
         {"type": "response.completed", "response": response},
     ]

@@ -48,7 +48,15 @@ async fn run_cli(
     ceiling: BudgetDimensions,
 ) -> String {
     let config = configuration(fixture);
-    run_configured_cli(fixture, node, stub, ceiling, &config).await
+    run_configured_cli(
+        fixture,
+        node,
+        stub,
+        ceiling,
+        &config,
+        Duration::from_secs(40),
+    )
+    .await
 }
 
 pub(super) async fn run_configured_cli(
@@ -57,6 +65,7 @@ pub(super) async fn run_configured_cli(
     stub: &StubControlPlane,
     ceiling: BudgetDimensions,
     config: &str,
+    timeout: Duration,
 ) -> String {
     let output = std::fs::OpenOptions::new()
         .create_new(true)
@@ -90,7 +99,7 @@ pub(super) async fn run_configured_cli(
         .stderr(output)
         .spawn()
         .unwrap();
-    let result = tokio::time::timeout(Duration::from_secs(40), child.wait()).await;
+    let result = tokio::time::timeout(timeout, child.wait()).await;
     let status = match result {
         Ok(result) => result.unwrap(),
         Err(_) => {

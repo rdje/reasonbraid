@@ -58,7 +58,7 @@ limit. JSON Schema character bounds do not replace runtime UTF-8 byte validation
 
 Structural validity is not source authentication, current eligibility, budget,
 execution or completion proof. Report and finite-limit primitives are added below; handling primitives follow below;
-command data follows below; the pre-decode encoded bound remains .2.4.2; the present 8/7 channel, profile,
+command and encoded-bound data follow below; the present 8/7 channel, profile,
 server grant/actions and schema files are unchanged. Focused evidence and limits
 are recorded once in the owning leaf; public example is in the messages book.
 
@@ -78,7 +78,7 @@ fields refuse. Projected counts are not authenticated measurement or a charge;
 an unknown outcome retains complete applicable holds even with reported zeros.
 
 Finite limit and handling primitives are added below. The
-command data follows below; the complete encoded bound remains .2.4.2; ledger and actual custody integration remain .3–.9. Current 8/7
+command data and encoded bounds follow below; ledger and actual custody integration remain .3–.9. Current 8/7
 schemas and decoders are unchanged. Focused evidence/limits live in the owning
 leaf, with the prepared report example and reason vocabulary in the messages book.
 
@@ -96,7 +96,7 @@ checked next reply depth cannot wrap/reset, and a slot check uses an active coun
 that the caller must lock/update atomically. Zero maximum reply depth permits
 no automatic reply. No helper authenticates a clock/count/root, installs policy,
 reserves headroom or releases an unknown hold at expiry. Handling/accounting
-primitives/command data follow below; encoded bounds .2.4.2 and actual service/
+primitives/command data/encoded bounds follow below; actual service/
 runtime enforcement .3–.9. Current 8/7 is unchanged. Focused evidence/limits are
 recorded once in the owning leaf; examples are in the messages book.
 
@@ -121,7 +121,7 @@ caught tagged unit variants accepting extra fields despite enum strictness;
 changing their representation preserved JSON and passed the same control.
 Reusable parser lesson is in docs/knowledge/a-tagged-unit-variant-needs-a-closed-field-control.md.
 Actual checks/limits live once in the owning leaf; the book explains state,
-no-reply and charge examples. Command data follows below; encoded bounds .2.4.2 and actual
+no-reply and charge examples. Command data/encoded bounds follow below; actual
 ledger/authority/producer .3–.9 remain pending; current 8/7 is unchanged.
 
 ## Prepared command follow-through — R1069
@@ -141,9 +141,33 @@ are not cross-part-validated until converted. Structural checks do not establish
 source/root existence/inheritance, current authority/policy/lease or actual
 central/local held headroom. Those require original guarded ledger/custody.
 
-Complete encoded bounds/readers remain .2.4.2, actual transport/profile/service
+Encoded bounds/readers follow below; actual transport/profile/service remains
 .3–.9. Current 8/7 schemas and decoders are unchanged. Focused evidence/limits
 live once in the owning leaf; the messages book gives the full prepared JSON.
+
+## Prepared encoded-bound follow-through — R1070
+
+PEER-COLLAB.4.4.2.4.2 adds bounded command/report from_json_slice readers. They
+reject byte excess before serde and return sanitized size/position errors without
+participant values or an underlying error chain. Scalar/cross-part validity and
+all authority/custody boundaries remain separate. Generic serde does not provide
+this pre-decode cap; actual carrier buffers/frames need their own earlier bound.
+
+The compact canonical command allowance is413049 bytes: sixfold maximum body+
+three references (411648), plus1401 fixed metadata (keys431, punctuation206,
+canonical IDs242, six UTC timestamps198, numeric widths309, longest kind15).
+The answer report allowance is393624: sixfold full body plus408 fixed metadata;
+other outcomes fit442 bytes. Maximum valid serializer witnesses and exact-cap/
+excess controls test this independently of the analytical field budget. Arbitrary
+whitespace/alternate spellings consume the finite allowance; future transport
+wrappers must add/review their own overhead. No source text is truncated.
+
+This closes the selected pure core contracts only. Actual storage/guarded
+accounting/endpoints/policy/journal/producer/profile/9 integration remain .3–.9;
+full native/broad/remote/live claims remain separately owned. Current 8/7 schema
+publication/decoder and the smaller contribution profile are unchanged. Exact
+focused evidence/limits live once in the leaf; the messages book gives the
+analytical table, fixtures' scope and reader contract.
 
 ## Authority and local opt-in
 

@@ -109,11 +109,12 @@ pub use id::{
 pub use mailbox::{
     MailboxAccountingDecision, MailboxBody, MailboxCommandData, MailboxCommandError,
     MailboxCommandParts, MailboxDataError, MailboxFailureReason, MailboxHandlingState,
-    MailboxHandlingTransition, MailboxInputMessage, MailboxLimitError, MailboxLimits,
-    MailboxLimitsParts, MailboxMessageKind, MailboxMessageParts, MailboxMessageRef,
+    MailboxHandlingTransition, MailboxInputMessage, MailboxJsonError, MailboxLimitError,
+    MailboxLimits, MailboxLimitsParts, MailboxMessageKind, MailboxMessageParts, MailboxMessageRef,
     MailboxNoReplyReason, MailboxNonpublishableReason, MailboxOutcome, MailboxReport,
     MailboxReservationParts, MailboxResources, MailboxRootParts, MailboxUnknownReason,
-    MailboxUsage, MAX_MAILBOX_BODY_BYTES, MAX_MAILBOX_REFERENCE_BYTES,
+    MailboxUsage, MAX_MAILBOX_BODY_BYTES, MAX_MAILBOX_COMMAND_JSON_BYTES,
+    MAX_MAILBOX_REFERENCE_BYTES, MAX_MAILBOX_REPORT_JSON_BYTES,
 };
 pub use paths::repository_root;
 pub use retry::{

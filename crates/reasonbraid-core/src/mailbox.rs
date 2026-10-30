@@ -17,6 +17,9 @@ use serde::{Deserialize, Deserializer, Serialize};
 
 use crate::{AgentRoleId, TenantId};
 
+mod codec;
+pub use codec::{MailboxJsonError, MAX_MAILBOX_COMMAND_JSON_BYTES, MAX_MAILBOX_REPORT_JSON_BYTES};
+
 mod command;
 pub use command::{
     MailboxCommandData, MailboxCommandError, MailboxCommandParts, MailboxReservationParts,

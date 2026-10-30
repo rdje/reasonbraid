@@ -28272,7 +28272,7 @@ silently promoted.
           implementable slices and focused book/normal-hook commit.
 
       - ID: `PEER-COLLAB.4.4.2`
-        Status: `in_progress`
+        Status: `done` — prepared core contracts/focused controls only
         Goal: closed mailbox input/answer/report/state and finite budget/root
           contracts with strict fields, original identifiers, encoded bound
           derived/falsified for full valid64 KiB bodies, unknown accounting and
@@ -28378,7 +28378,7 @@ silently promoted.
               transition/count cannot prove actual original custody, authority or
               atomic effects. Actual guarded service enforcement remains .3–.4.
         - ID: `PEER-COLLAB.4.4.2.4`
-          Status: `in_progress`
+          Status: `done` — composed data/encoded bounds only
           Goal: compose prepared command/data pieces and derive/falsify complete
             encoded envelope bounds (JSON escaping/maximum metadata/body/time),
             document schemas/contracts without activating9 or changing frozen8.
@@ -28409,21 +28409,23 @@ silently promoted.
               book/normal commit/brief0/clean. Encoded pre-decode bound remains4.2,
               not claimed by finite semantic data. Current8/7/runtime unchanged.
           - ID: `PEER-COLLAB.4.4.2.4.2`
-            Status: `pending`
+            Status: `done` — REPAIR-1070; prepared bounded readers only
             Goal: derive/falsify complete prepared command/report JSON bounds from
               full body/reference JSON escaping and all fixed metadata/count/time
               fields; bounded pre-decode readers reject excess before serde.
-            Derivation candidate to verify: compact canonical producer command
-              has41 field keys/8 objects/17 string values,431 raw key bytes,
-              punctuation206 bytes,6 canonical IDs242 bytes,6 UTC timestamps at
-              most33 bytes each, integer widths309 bytes and longest kind15.
-              Fixed upper bound1401 plus6*(65536 body+3*1024 refs)=413049 bytes.
-              Report answer candidate6*65536+408=393624 bytes; non-answer fixed
-              form is smaller. These are review candidates, NOT passed bounds.
-              Arbitrary whitespace/alternative escaped metadata has no unlimited
-              allowance; finite carrier cap guarantees canonical full-valid data,
-              not every semantically equivalent JSON spelling. Recompute against
-              final actual shapes, maximum valid values and sanitization controls.
+            Owner: REASONBRAID-REPAIR-1070 after clean63e345c8/hooks exit=0/
+              brief0/untracked. Read final actual command/report/input/limits/ID
+              shape, datetime serialization and current book/canonical before code.
+              Own analytical constants, selected maximum valid and exact-cap/
+              excess/malformed/strict serde controls and sanitized parse errors.
+              Generic serde remains scalar/cross-part validation, not a carrier
+              pre-decode cap; actual byte readers must use bounded methods or an
+              equal/stricter pre-parse boundary. No full/native/provider checks.
+            Result: analytical command413049/report393624-byte allowances;
+              selected maximum valid/exact-cap/excess/sanitization controls pass.
+              Fixed crate-root report-constant export warning in this slice.
+              Field budget, actual witnesses and limits are in the change record
+              and book, not an active profile or whole transport guarantee.
             Acceptance: independent analytical budget and maximum valid fixtures,
               exact-cap/over-cap/invalid-data controls with sanitized errors;
               source values never truncated. Actual transport wrapper/profile/
@@ -29451,7 +29453,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.2.4.2` | `pending` | After clean R1069, derive/falsify full prepared command/report JSON caps and bounded readers, including escape/metadata/time maxima. Actual .3–.9 and search containment .38.6 before full38.3 remain owned |
+| 1 | `PEER-COLLAB.4.4.3` | `pending` | After clean R1070, recover/decompose additive mailbox ledger/authority/shared send-quota-ACK/breaker/tenant-data/adjudication integration. Pure core2 implemented/focused checks only; actual .3–.9 and search containment .38.6 before full38.3 remain owned |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -41401,3 +41403,56 @@ silently promoted.
   and keep normal hooks. Existing search pressure .38.6 after
   feature/before full38.3; native .9/full38.3/remote38.4 remain deferred. Full PNT/
   no push/live spend; cleanup due2026-10-30T16:57:46Z.
+
+
+## Change record — PEER-COLLAB.4.4.2.4.2
+
+- Change record: 2026-10-30 | REASONBRAID-REPAIR-1070 | Bound prepared mailbox JSON before decoding
+- Behavior: MailboxCommandData::from_json_slice and MailboxReport::from_json_slice
+  refuse excess encoded bytes before serde. Compact canonical producer command
+  fits413049 bytes, full answer report393624; independent fixed metadata budget
+  plus sixfold maximum body/reference escaping. Sanitized MailboxJsonError keeps
+  only sizes or line/column, no participant-controlled serde value/source chain.
+- Limits: Prepared byte readers/core contracts only. Generic serde still checks
+  decoded shape but supplies no carrier cap; real buffers/frames need an earlier
+  bound and any transport wrapper needs its own reviewed overhead. Whitespace/
+  alternate escaped spellings consume the finite allowance, no unlimited encoding
+  promise. Parsing grants no original custody, measurement/ledger authority,
+  reply/ACK or dispatch. Current8/7 schema/decoder/profile/SDK/dependencies remain
+  unchanged; actual .3–.9 and full/native/remote/live qualification stay pending.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Clean63e345c8/normal hooks exit=0/brief0/untracked
+  consumed before activation. Final actual input/command/report/limits/ID/time
+  shapes read before derivation. Command fixed1401 = rawkeys431+punctuation206+
+  canonical IDs242+six UTC timestamps198+numeric widths309+longest kind15; eight
+  objects/41 fields/17 string values. Variable6*(65536+3*1024)=411648. Answer
+  fixed408 from keys90/syntax51/IDs81/four u64 counts80/status6; other named
+  outcomes<=442. These analytical sums are independent of actual serializer
+  maximum fixtures, not an inferred limit from one typical payload.
+- [x] **ADDRESSED** — `python3 -B scripts/project_env.py cargo test --locked -p
+  reasonbraid-core --lib mailbox::codec:: -- --nocapture` final core-2 actual
+  exit=0/42.64s, compile42.52/no warnings;4 passed/0 failed/0 ignored/119 filtered/
+  0.06s. Maximum inherited reply command413039B (10 below), longest-kind root
+  413040B (9 below), fully escaped maximum answer393624B exactly. Fixtures use
+  all-max resource/version/epoch/depth/slot widths, expanded-year/nanosecond UTC
+  and three max escaped references. Exact command cap padded within allowance
+  accepts; each cap+1 refuses. All kinds and full ASCII/emoji/multibyte/quote/
+  backslash/control text fit and remain exact. Full raw/actual receipts
+  target/mailbox_json_bounds_2026-10-30; source unchanged after final pass.
+- [x] **NO REGRESSION** — Same bank confirms oversized invalid UTF-8 gets size
+  refusal before parse; under-cap empty/malformed/invalid UTF-8/forged private
+  field gets sanitized InvalidData, no marker in Debug/Display or source chain.
+  Empty/NUL/over-body data still refuses. Unknown report with zero calls remains
+  unknown with independent zero, no inferred refund. Original core-1 also4pass,
+  but warned report-limit reexport absent at crate root; fixed actual root export
+  and reran unchanged selected controls for final warning-free source. fmt
+  exit=0 before final pass; no ignored writer, broad bank/native/SDK/server run.
+- [x] **LOCKSTEP** — Messages book gives analytical table/limits/maximum witness
+  scope/readers/sanitized errors; canonical record closes pure follow-through,
+  no active channel/schema/profile claim. Parent2 and4 close only for implemented
+  pure contracts with focused controls; task/index/MEMORY select storage3 after
+  normal commit/brief0/clean and require decomposition before code. Derive-1
+  exit=0/190 records and book-1 exit=0 consumed; existing search-size warning
+  10087844B remains .38.6. Re-derive final annotation and keep normal hooks. Existing search pressure .38.6 after mailbox
+  implementation/before full38.3; native .9/full38.3/remote38.4 stay separately
+  owned. Full PNT/no push/live spend; cleanup due2026-10-30T16:57:46Z.

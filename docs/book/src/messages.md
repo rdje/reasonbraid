@@ -427,8 +427,8 @@ conservative handling of missing counts against the original reservation.
 
 These examples are prepared core data, not requests accepted by the current
 channel. Channel 8 thread reports remain unchanged and cannot parse as mailbox
-reports, or the reverse. Prepared finite limits and handling decisions are described below. The prepared complete command is described below. Encoded envelope bounds
-and authenticated runtime integration remain separate implementation work. Parsing a report neither starts a provider nor
+reports, or the reverse. Prepared finite limits and handling decisions are described below. The prepared complete command is described below. Encoded bounds are described below; authenticated runtime integration remains
+separate implementation work. Parsing a report neither starts a provider nor
 acknowledges an input or commits a reply.
 
 ## Prepared finite mailbox limits
@@ -626,9 +626,70 @@ still chooses runtime/profile and authorizes input disclosure independently.
 Full ASCII, Unicode and JSON-escaped control-character bodies through 65536
 UTF-8 bytes remain exact. The validated command exposes no mutable parts, and
 body debug output stays redacted. A thread work item and this command cannot
-parse as each other. Finite decoded fields do not yet establish the complete
-encoded pre-decode bound; that is the next contract slice. Current channel 8/7,
+parse as each other. Finite decoded fields alone do not establish a pre-decode byte bound; use the
+bounded readers described below. Current channel 8/7,
 contribution profile, actual SDK, ledger and mailbox runtime remain unchanged.
+
+## Prepared encoded JSON bounds
+
+The complete prepared command and report now have finite byte readers:
+`MailboxCommandData::from_json_slice(bytes)` and
+`MailboxReport::from_json_slice(bytes)`. Each checks the encoded length before
+serde deserialization, then applies the same strict scalar and cross-part
+validation. A value above the limit refuses before parsing; nothing is trimmed
+or truncated.
+
+| Prepared JSON data | Maximum encoded bytes |
+| --- | --- |
+| Complete command, `MAX_MAILBOX_COMMAND_JSON_BYTES` | 413049 |
+| Complete report, `MAX_MAILBOX_REPORT_JSON_BYTES` | 393624 |
+
+These allowances cover compact canonical producer JSON for every valid decoded
+value, including a full 65536-byte body or answer. A body/reference UTF-8 byte
+needs at most six encoded JSON bytes. The command has one body and at most three
+1024-byte references: input message, reply target and root message. Its variable
+text allowance is therefore `6 × (65536 + 3 × 1024) = 411648` bytes.
+
+The command's remaining fixed upper bound is 1401 bytes:
+
+| Fixed component | Byte allowance |
+| --- | --- |
+| Raw ASCII names of 41 fields | 431 |
+| Quotes, colons, commas and braces in eight objects, including 17 string values | 206 |
+| Six canonical branded UUID identifiers | 242 |
+| Six UTC timestamps, at most 33 bytes each | 198 |
+| Twelve resource counts, policy version, lease epoch and three depth/slot counts | 309 |
+| Longest ordinary message kind | 15 |
+
+Thus `411648 + 1401 = 413049`. The answer report's fixed maximum is 408 bytes,
+including command/attempt identities, outcome, independent counts and all JSON
+syntax: `6 × 65536 + 408 = 393624`. Other named outcome shapes have no answer
+body and fit a conservative 442-byte allowance, so the full answer governs.
+Missing/null usage/counts cannot enlarge that maximum.
+
+Focused maximum-value controls construct valid command data with fully escaped
+bodies/references, expanded-year UTC timestamps and maximum count/depth/slot
+widths. The inherited-reply fixture is ten bytes below the command allowance;
+the longest-kind root fixture is nine below. A full escaped answer hits its
+report allowance exactly. Exact-cap reads accept, while an extra byte refuses.
+ASCII, quotes, backslashes, control characters and multibyte Unicode retain
+exact decoded content through the full body bound.
+
+Whitespace and alternative escaped spellings consume the same finite allowance;
+there is no promise to accept every arbitrarily padded representation of the
+same value. Generic serde entrypoints validate decoded data but do not supply
+this pre-decode byte cap. A real transport must also bound incoming buffers and
+frames before allocating them, and account for any additional outer wrapper.
+These helpers check bytes already supplied to them; they do not qualify a future
+carrier's buffering, the SDK/profile framing or native large-input execution.
+
+`MailboxJsonError` reports excess byte counts or invalid-data line/column
+positions. It omits serde's participant-controlled field/value text and underlying
+error chain. Parsing remains data validation: it creates no execution owner,
+reply, acknowledgement, authenticated measurement or accounting authority.
+Current channel 8/7 schemas, contribution profile and actual mailbox runtime are
+unchanged. Storage and authenticated integration follow these prepared core
+contracts; native transport/profile qualification remains separately owned.
 
 ## What is not built yet
 

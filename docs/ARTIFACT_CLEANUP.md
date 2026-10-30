@@ -9,4 +9,7 @@ How a cleanup runs, and what it must never touch: `SIGNOFF-REPAIR.11.4.3.1.10`. 
 clusters are retired only through `scripts/census_pg_test_clusters.py --retire --confirm`, never
 by hand, and `cargo clean` is prohibited because it would take cited evidence under `target/`.
 
-Last cleanup: 2026-10-29T16:57:46.035920+00:00 — guarded sweep removed 0 clusters/bytes; independently verified all 304 retained directory identities. Kept 10,228 incremental compiler-cache bins and 2,610 top-level log/bin candidates without qualified individual deletion; release/deps had no bin/log matches. No evidence/cache/source-file/other-repository deletion. Evidence: `target/cleanup_2026-10-29/`.
+Qualified compiler-output retirement additionally follows the current owned
+procedure at `docs/tasks/artifacts/peer-collab/cleanup_2026_10_30/README.md`.
+
+Last cleanup: 2026-10-30T16:37:24.344417+00:00 — guarded deps-only retirement removed 33,508 single-link compiler files / 15,331,338,996 logical bytes; exact residue retained 3,048,717 entries, with 141,385 protected identities / 132,196 hashes unchanged. Native target allocation observed 216.3→202.1 GiB; exclusive physical recovery is not claimed. Kept all hardlinks, incremental data (10,313 bins), pinned artifacts, logs, 310 PG fixtures and registered worktree; no blanket Cargo clean or other-repository write. Evidence: `target/cleanup_2026-10-30/`.

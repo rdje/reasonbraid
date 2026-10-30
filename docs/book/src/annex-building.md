@@ -1204,12 +1204,24 @@ Commands, exact custody and limits are in
 Review generated artifacts about once per day. The latest sweep and its retained
 evidence are recorded in `docs/ARTIFACT_CLEANUP.md`.
 
-Latest daily check (2026-10-29): the guarded sweep removed no artifacts and
-independently preserved all 304 retained cluster identities. Required Rust
-artifact roots were inspected:10228 incremental compiler `.bin` files remain;
-release/deps have no `.bin`/`.log` matches. All2610 top-level target candidates
-remain because no individual deletion was qualified. The owning record is
-`PEER-COLLAB.4.3.3.4.5`.
+Latest cleanup (2026-10-30), requested by the director: a fresh guarded deps-only
+retirement removed 33,508 single-link compiler files, totaling 15,331,338,996
+logical bytes (14.3 GiB). Native allocated-size scans observed target fall from
+216.3 to 202.1 GiB. These figures describe different quantities; neither claims
+exclusive physical recovery on APFS. The operation preserved all 3,048,717
+retained manifest entries and matched 141,385 protected identities / 132,196
+regular-file hashes before and after. Seven measured retained roots have unchanged
+allocated totals, including incremental, release and the registered worktree.
+
+The PostgreSQL guard found no eligible retirement and kept all310 fixtures.
+Required Rust roots were checked:10313 incremental `.bin` files remain, while
+release/deps have no `.bin`/`.log` matches. Logs and retained failure evidence
+were kept. A Cargo process in another repository caused two preflight refusals;
+the fresh actual retirement check passed without interrupting any process.
+Nineteen focused controls include a real capture/report filename-collision
+regression. No blanket Cargo clean or other-repository write occurred.
+The owning record is `PEER-COLLAB.4.3.3.4.5.1`; the qualified procedure and limits
+are in `docs/tasks/artifacts/peer-collab/cleanup_2026_10_30/README.md`.
 
  The earlier October 25, 2026 sweep
 found no eligible PostgreSQL retirement: all 303 retained clusters were cited

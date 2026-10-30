@@ -28739,12 +28739,100 @@ silently promoted.
                       plan/fmt/migration, docs/normal commit/brief0/clean. Actual
                       guarded sums/settlement/atomic reply/replay remain3.3–.9.
               - ID: `PEER-COLLAB.4.4.3.2.2.3.3`
-                Status: `pending`
+                Status: `in_progress`
                 Goal: exact claim/report request fingerprints and durable original
                   receipts, unique logical answer binding and replay without new
-                  execution/quota/reservation. Decompose after command schema.
+                  execution/quota/reservation. Decomposed after command schema.
+                Boundary: tenant claim-to-original-command/report outcome history is
+                  carried (unlike generic site idempotency keys); it never creates
+                  excluded local binding or permits dispatch. Future command BODY
+                  replay needs current authenticated proof in original issuing epoch
+                  plus actual original local binding and all other admission gates.
+                  A new current lease may transmit a late original report separately;
+                  that is not permission to redispatch old body. Actual endpoint4
+                  owns exact replay/fingerprint-before-effects and hidden-scope rules.
                 Acceptance: immutable exact dedupe/conflict and carried/site
                   boundary, no receipt as original host proof; native schema only.
+                - ID: `PEER-COLLAB.4.4.3.2.2.3.3.1`
+                  Status: `done` — REPAIR-1079; claim receipt storage/focused native only
+                  Goal: immutable tenant claim request/original-command correlation,
+                    stable empty result and fingerprint storage, no replay authority.
+                  Owner: REASONBRAID-REPAIR-1079 after clean177f57c9/normal hooks
+                    exit=0/brief0/untracked; concrete scope before source. Canonical
+                    mailbox, current source/root/policy/commands/accounting/carry/
+                    cleanup and actual request_hash/node lease proof reviewed.
+                    Existing RequestId is explicitly generic client request identity;
+                    reuse it, no new ID family or thread-envelope borrowing.
+                  Scope: additive0136 mailbox_claim_receipts, global request key
+                    (typed req in writers/fixture), tenant/derived recipient FK and
+                    initial same-tenant audit, original node/positive issuing epoch,
+                    positive saved channel version, exact32-byte server-computed
+                    request fingerprint, finite decision time, offered/empty result.
+                    Offered binds unique original command/scoped tenant with matching
+                    recipient/node/epoch and decision inside original command window;
+                    empty has no command. All UPDATE refuses; no default rows/grants.
+                    Stored version/fingerprint/result is DATA; actual closed request
+                    hash contract/client journal/server comparison defined in4/7.
+                    No encoded response blob/bound invented before carrier type.
+                  Integration: carry/verdict/operator SELECT+INSERT/every repo-wide
+                    command/role/audit-parent cleanup plan. No FK into excluded site
+                    state or source of a new command/hold/local binding/accounting.
+                  Acceptance: one selected owned native structural case for original
+                    scope/time/node/epoch/version/fingerprint/key/empty-vs-offer,
+                    unique request+command and immutable update, exact stored hash/
+                    original command readback, stable empty, no fabricated other
+                    records, actual carried order/selection/scoped cleanup. Typed
+                    RequestId used, no current/past auth/dispatch/import proof.
+                    Focused plan/fmt/migration, docs/normal commit/brief0/clean.
+                - ID: `PEER-COLLAB.4.4.3.2.2.3.3.2`
+                  Status: `pending`
+                  Goal: immutable original report/event/body fingerprint/accepted
+                    outcome receipt and once-only logical answer binding. Resolve
+                    verified published encoded-bound drift first, then schema.
+                  Acceptance: full exact report fingerprint and immutable original
+                    receipt/conflict, original terminal accounting/scope, one logical
+                    answer across physical generations and exact derived reply data;
+                    acyclic carry/fixture/operator integration, focused native only.
+                  - ID: `PEER-COLLAB.4.4.3.2.2.3.3.2.1`
+                    Status: `pending`
+                    Goal: fix published report byte allowances and calibrate existing
+                      maximum serializer control before report receipt DDL.
+                    Owner: REASONBRAID-REPAIR-1080 after clean R1079; P1 contract
+                      documentation/control defect owned now, no report DDL yet.
+                    Root cause verified during R1079 recovery: core codec formula
+                      is6*65536+90+51+81+80+6=393524, fixed308; nonanswer conservative
+                      92+51+81+80+15+23=342. Book/canonical/R1070 record published
+                      393624/fixed408/other442 (arithmetic100 high), copied into
+                      MEMORY. Runtime constant/decoder already correct; selected
+                      original Rust maximum witness asserts relative constant and
+                      passes, but prose was not tied to its numeric result. Other-
+                      shape test literal442 is100 looser than source342 and needs
+                      calibration. Independent Python compact serializer exact same
+                      all-u64MAX/full escaped answer gives393524/fixed308; other
+                      fixtures340/330/341 <=342. This is documentation/control drift,
+                      no observed runtime parser bug; prevent copying bad limit into
+                      forthcoming SQL schema. Surface raised to director.
+                    Scope/acceptance: preserve runtime constant/decoder/serializer,
+                      correct book/canonical/current resume and R1070 recorded numeric
+                      claims with explicit correction provenance (generated recent
+                      changes derive). Tighten existing max answer witness to the
+                      independently derived published393524 bytes and other342,
+                      one exact selected core test plus retained independent JSON
+                      derivation/falsification. No new broad instrument/audit or
+                      repeated whole codec/crate suite. Read claim verification
+                      policy before publishing numbers; docs/normal commit/brief0/
+                      clean, then concrete report storage child2 ownership.
+                  - ID: `PEER-COLLAB.4.4.3.2.2.3.3.2.2`
+                    Status: `pending`
+                    Goal: original report/event/body fingerprint/accepted outcome
+                      receipt and once logical answer binding, after corrected
+                      report allowance393524. Decompose before source. Existing
+                      EventId/command/attempt/prepared MailboxReport only, no body
+                      as original completion proof or report-selected accounting.
+                    Acceptance: immutable full typed-report canonical fingerprint/
+                      receipt, scoped terminal accounting, one logical answer across
+                      physical generations/exact server-derived reply, acyclic carry/
+                      operator/all fixture integration; focused native schema only.
         - ID: `PEER-COLLAB.4.4.3.3`
           Status: `pending`
           Goal: shared in-transaction send/quota/reply-visibility/ACK primitives
@@ -29798,7 +29886,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.3.2.2.3.3` | `pending` | After clean R1078, exact claim/report request fingerprints/receipt replay and unique logical answer schema; decompose before source. Immutable/accounting storage focused only, guarded runtime/full carry still pending |
+| 1 | `PEER-COLLAB.4.4.3.2.2.3.3.2.1` | `pending` | After clean R1079, fix verified published report-bound arithmetic/control drift (actual393524/fixed308/other342, prose100 high) before any report DDL. Runtime decoder already correct; report storage2 follows |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -42278,3 +42366,69 @@ silently promoted.
   warning10273779B remains .38.6, no new book failure. Re-derive final annotation
   and keep normal hooks. Full .9/38.3/remote38.4/search .38.6 separately owned;
   no push/provider spend, cleanup due16:57:46Z. Full PNT.
+
+
+## Change record — PEER-COLLAB.4.4.3.2.2.3.3.1
+
+- Change record: 2026-10-30 | REASONBRAID-REPAIR-1079 | Store immutable original mailbox claim receipts
+- Behavior: Additive0136 mailbox_claim_receipts retains existing typed client
+  RequestId, tenant/derived recipient/audit, original node/issuing epoch, saved
+  version, exact32-byte fingerprint, finite decision time and offered original
+  command or stable empty. Offered scope/node/epoch/window match command; request
+  and non-null command each unique. All UPDATE refuses, no rows/grants/activation.
+- Limits: Correlation storage DATA only, no actual closed request/hash contract,
+  supported9 carrier, HTTP replay/conflict handler or dispatch permission. Receipt
+  creates no command/hold/accounting/local binding/owner. Guarded body replay
+  needs current proof in original issuing epoch plus actual site binding/live
+  gates; late report under newer current lease is separate. Actual endpoints/
+  journal/producer/full carry remain3.3–.9/full38.3, current8/7/profile unchanged.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Clean177f57c9/normal hooks exit=0/brief0/untracked
+  consumed before concrete owner/source. Canonical mailbox, immutable commands/
+  accounting/carry/cleanup, existing canonical request_hash scope and node fencing
+  reviewed. RequestId explicitly generic client request identity, reused rather
+  than inventing family or thread wrapper. Parent decomposes claim vs report/
+  once-answer. Tenant original correlation history carries; existing generic
+  control idempotency remains site-excluded. Body replay/original issuing epoch
+  and current-proof late report distinction recorded before DDL. Fingerprint/
+  carrier public contract remains4/7, no response-blob limit invented now.
+- [x] **ADDRESSED** — Original run_pg_tests ownership/admission/group/shutdown main
+  and original cargo_command plus --exact selects one actual native case:
+  `python3 -B scripts/project_env.py python3 -B target/mailbox_claim_storage_2026-10-30/run_selected.py mailbox_policy_storage::claim_receipts_keep_original_request_command_and_empty_result`.
+  Native-1 actual exit=0/128.07s, compile1m21s/no warnings;1 passed/0 failed/
+  0 ignored/27 filtered/45.27s. Owned run-mzt6fiug stopped/removed. Full log/native
+  receipt retained target/mailbox_claim_storage_2026-10-30.
+  Typed RequestId constructor/parse roundtrip, exact fingerprint/original command/
+  node/epoch/saved-version readback, unique original request/command and two
+  distinct empty records succeed. Fingerprint fixture hashes request id only;
+  explicitly not a qualified authenticated request-body/context hash contract.
+- [x] **NO REGRESSION** — Width31/33 fingerprint, empty request, nonpositive epoch/
+  version, wrong original node/epoch/own-tenant recipient, before-start/at-expiry/
+  infinite offered decision, offered-without-command/empty-with-command/unknown
+  result refuse23514. Missing command/foreign audit/foreign tenant refuse23503.
+  Duplicate request, conflicting stored fingerprint under same request or second
+  request for same original command refuse23505. UPDATE of fingerprint or empty
+  to offer refuses23514; empty record remains unchanged. These SQL constraints
+  are not a named HTTP409/receipt replay qualification. Decision at included
+  command start succeeds; empty infinity refuses despite absent command.
+  No additional command/hold/reservation/accounting/local binding is fabricated;
+  original command count1/local0 and effective missing accounting stays full-held/
+  invalid. Historical SQL/audit fixtures prove no past/current admission or actual
+  saved body delivery. Actual carried DAG puts role/audit/command before receipt;
+  export retains three offered/empty records. Scoped cleanup deletes receipts
+  and preserves original command. Complete import/relocation NOT run.
+  Immediate verdict/own-tenant CARRIED/operator SELECT+INSERT and38 affected
+  literal plans across34 server/CLI/MCP files; old order/strict helper retained,
+  no CASCADE or unrelated RLS edits. Public repo-wide plan audit explicitly adds
+  untracked0136: exit=0/41 plans/no unreadable/refused. fmt/migration-expand/diff
+  exit=0 (20 post-baseline additive migrations). Final schema/Rust unchanged
+  since native pass; no broader suites between implementation slices.
+- [x] **LOCKSTEP** — Book request/empty/offered/read SQL/carry and body-vs-report
+  replay limits, canonical follow-through and operator grants. Single record/task/
+  index/MEMORY schedules verified encoded-bound correction R1080 before report
+  schema after normal commit/brief0/clean. No report DDL written; exact pending
+  P1 root cause/independent lengths are owned in .3.3.2.1, not silently reused.
+  Derive-1 exit=0/199 records and book-1 exit=0 consumed; existing search-size
+  warning10287350B remains .38.6. Re-derive final annotation/normal hooks.
+  Full .9/38.3/remote38.4/search .38.6 remain later, no push/provider spend.
+  Cleanup due16:57:46Z; full PNT continues.

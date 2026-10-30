@@ -322,6 +322,29 @@ observations, effective dimensions and live admission. Actual guarded allocation
 root/tenant breaker sums and once settlement/reply/replay remain3.3–.9, and current
 thread engine/channel8/7/profile/SDK remain unchanged.
 
+## Claim-storage follow-through — R1079
+
+PEER-COLLAB.4.4.3.2.2.3.3.1 adds0136 immutable claim correlation: existing
+generic client RequestId, exact32-byte fingerprint, derived tenant/recipient,
+original node/issuing epoch, saved version/audit/time and original offered command
+or stable empty result. Offered records match original command scope/window;
+request and non-null command are each unique. No rows/grants/endpoint activation.
+The actual closed request/hash/context contract and guarded replay remain4/7;
+SQL fingerprint/version data is no authority or current carrier activation.
+
+Tenant original-claim history is carried, unlike generic control API site
+idempotency. It never creates local binding/accounting/hold/producer. Body replay
+must separately prove original issuing epoch, current authenticated proof, actual
+site-local binding and all live admission gates. A newer current lease may send
+a late original report separately, without receiving permission to redispatch
+an old command body. No copied receipt creates original host custody/proof.
+
+Immediate carry/verdict/operator/all affected cleanup integration accompanies
+schema. Exact structural native evidence/limits belong to the leaf, not an HTTP
+replay/conflict or full import qualification. Book examples show original empty
+and offered correlations; report receipts/once logical answer are next3.3.2,
+with actual guarded services/runtime later3.3–.9/current8/7 unchanged.
+
 ## Authority and local opt-in
 
 Initially handle same-tenant local roles only. Resolve the authenticated node's

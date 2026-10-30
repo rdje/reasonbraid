@@ -53,6 +53,7 @@ async fn pool() -> Option<PgPool> {
             "mailbox_allocations",
             "mailbox_local_bindings",
             "mailbox_command_accounting",
+            "mailbox_claim_receipts",
             "mailbox_commands",
             "mailbox_handlings",
             "mailbox_message_lineage",
@@ -1927,6 +1928,7 @@ mod mailbox_policy_storage {
                 "mailbox_allocations",
                 "mailbox_local_bindings",
                 "mailbox_command_accounting",
+                "mailbox_claim_receipts",
                 "mailbox_commands",
                 "mailbox_handlings",
                 "mailbox_message_lineage",
@@ -2175,6 +2177,7 @@ mod mailbox_policy_storage {
             &[
                 "mailbox_local_bindings",
                 "mailbox_command_accounting",
+                "mailbox_claim_receipts",
                 "mailbox_commands",
                 "mailbox_handlings",
                 "mailbox_message_lineage",
@@ -2449,6 +2452,7 @@ mod mailbox_policy_storage {
             &[
                 "mailbox_local_bindings",
                 "mailbox_command_accounting",
+                "mailbox_claim_receipts",
                 "mailbox_commands",
                 "mailbox_handlings",
                 "mailbox_message_lineage",
@@ -2845,6 +2849,7 @@ mod mailbox_policy_storage {
             &[
                 "mailbox_local_bindings",
                 "mailbox_command_accounting",
+                "mailbox_claim_receipts",
                 "mailbox_commands",
             ],
         )
@@ -3299,6 +3304,269 @@ mod mailbox_policy_storage {
         assert_eq!(
             effective_accounting(&pool, &known_command).await,
             (false, false, None, base.held)
+        );
+    }
+
+    #[derive(Clone)]
+    struct ClaimRow {
+        request: String,
+        tenant: String,
+        recipient: String,
+        node: String,
+        epoch: i64,
+        version: i64,
+        fingerprint: Vec<u8>,
+        authz: String,
+        result: String,
+        command: Option<String>,
+        decided: String,
+    }
+
+    impl ClaimRow {
+        fn offered(command: &CommandRow) -> Self {
+            let row = Self {
+                request: String::new(),
+                tenant: command.tenant.clone(),
+                recipient: command.recipient.clone(),
+                node: command.node.clone(),
+                epoch: command.epoch,
+                version: 9,
+                fingerprint: Vec::new(),
+                authz: command.authz.clone(),
+                result: "offered".into(),
+                command: Some(command.id.clone()),
+                decided: command.issued.clone(),
+            };
+            row.fresh()
+        }
+
+        fn fresh(&self) -> Self {
+            use sha2::{Digest, Sha256};
+            let mut row = self.clone();
+            row.request = reasonbraid_core::RequestId::new().to_string();
+            // Opaque SQL fingerprint fixture, not the future authenticated
+            // request hash contract. The schema establishes storage, not origin.
+            row.fingerprint = Sha256::digest(row.request.as_bytes()).to_vec();
+            row
+        }
+
+        async fn insert(&self, pool: &PgPool) -> Result<PgQueryResult, sqlx::Error> {
+            sqlx::query("INSERT INTO mailbox_claim_receipts
+                         (request_id,tenant_id,recipient_role,node_id,issuing_lease_epoch,
+                          channel_version,request_fingerprint,authz_ref,result,command_id,decided_at)
+                         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,($11::TEXT)::TIMESTAMPTZ)")
+                .bind(&self.request).bind(&self.tenant).bind(&self.recipient).bind(&self.node)
+                .bind(self.epoch).bind(self.version).bind(&self.fingerprint).bind(&self.authz)
+                .bind(&self.result).bind(&self.command).bind(&self.decided).execute(pool).await
+        }
+    }
+
+    #[tokio::test]
+    async fn claim_receipts_keep_original_request_command_and_empty_result() {
+        let _guard = guard().await;
+        let Some(pool) = pool().await else { return };
+        let server = TestServer::start(&pool).await;
+        let command = expired_accounting_command(&pool, &server).await;
+        command.insert(&pool).await.unwrap();
+        let base = ClaimRow::offered(&command);
+        assert_eq!(
+            base.request
+                .parse::<reasonbraid_core::RequestId>()
+                .unwrap()
+                .to_string(),
+            base.request
+        );
+        assert_eq!(
+            count(
+                &pool,
+                "SELECT count(*) FROM mailbox_claim_receipts WHERE tenant_id=$1",
+                &command.tenant
+            )
+            .await,
+            0
+        );
+        let foreign = enroll(
+            &reqwest::Client::new(),
+            &server.base(),
+            json!({"kind":"human","name":"claim-foreign"}),
+        )
+        .await;
+        let foreign_tenant = foreign["tenant_id"].as_str().unwrap();
+        let foreign_authz = audit_fixture(
+            &pool,
+            foreign_tenant,
+            foreign["principal_id"].as_str().unwrap(),
+        )
+        .await;
+        for width in [31, 33] {
+            let mut bad = base.fresh();
+            bad.fingerprint = vec![0; width];
+            refused(bad.insert(&pool).await, "23514");
+        }
+        let mut bad = base.fresh();
+        bad.epoch = 0;
+        refused(bad.insert(&pool).await, "23514");
+        let mut bad = base.fresh();
+        bad.version = 0;
+        refused(bad.insert(&pool).await, "23514");
+        let mut bad = base.fresh();
+        bad.request.clear();
+        refused(bad.insert(&pool).await, "23514");
+        let mut bad = base.fresh();
+        bad.node = "different_node".into();
+        refused(bad.insert(&pool).await, "23514");
+        let mut bad = base.fresh();
+        bad.epoch = 2;
+        refused(bad.insert(&pool).await, "23514");
+        let sender: String =
+            sqlx::query_scalar("SELECT sender_id FROM role_messages WHERE message_id=$1")
+                .bind(&command.input)
+                .fetch_one(&pool)
+                .await
+                .unwrap();
+        let mut bad = base.fresh();
+        bad.recipient = sender;
+        refused(bad.insert(&pool).await, "23514");
+        for decided in ["1999-12-31T23:59:59Z", "2000-01-01T00:01:00Z", "infinity"] {
+            let mut bad = base.fresh();
+            bad.decided = decided.into();
+            refused(bad.insert(&pool).await, "23514");
+        }
+        let mut bad = base.fresh();
+        bad.command = Some("mbc_missing".into());
+        refused(bad.insert(&pool).await, "23503");
+        let mut bad = base.fresh();
+        bad.authz = foreign_authz;
+        refused(bad.insert(&pool).await, "23503");
+        let mut bad = base.fresh();
+        bad.tenant = foreign_tenant.into();
+        refused(bad.insert(&pool).await, "23503");
+        let mut bad = base.fresh();
+        bad.command = None;
+        refused(bad.insert(&pool).await, "23514");
+        let mut bad = base.fresh();
+        bad.result = "empty".into();
+        refused(bad.insert(&pool).await, "23514");
+        let mut bad = base.fresh();
+        bad.result = "other".into();
+        refused(bad.insert(&pool).await, "23514");
+        let mut empty = base.fresh();
+        empty.result = "empty".into();
+        empty.command = None;
+        let mut bad = empty.fresh();
+        bad.decided = "infinity".into();
+        refused(bad.insert(&pool).await, "23514");
+        empty.insert(&pool).await.unwrap();
+        let another_empty = empty.fresh();
+        another_empty.insert(&pool).await.unwrap();
+        base.insert(&pool).await.unwrap();
+        refused(base.insert(&pool).await, "23505");
+        let mut conflicting = base.clone();
+        conflicting.fingerprint = vec![0; 32];
+        refused(conflicting.insert(&pool).await, "23505");
+        refused(base.fresh().insert(&pool).await, "23505");
+        let stored: (Vec<u8>, String, String, i64, i64) = sqlx::query_as(
+            "SELECT request_fingerprint,command_id,node_id,issuing_lease_epoch,channel_version
+               FROM mailbox_claim_receipts WHERE request_id=$1",
+        )
+        .bind(&base.request)
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+        assert_eq!(
+            stored,
+            (
+                base.fingerprint.clone(),
+                command.id.clone(),
+                command.node.clone(),
+                1,
+                9
+            )
+        );
+        refused(
+            sqlx::query(
+                "UPDATE mailbox_claim_receipts SET request_fingerprint=$2 WHERE request_id=$1",
+            )
+            .bind(&base.request)
+            .bind(vec![0u8; 32])
+            .execute(&pool)
+            .await,
+            "23514",
+        );
+        refused(sqlx::query("UPDATE mailbox_claim_receipts SET result='offered',command_id=$2 WHERE request_id=$1")
+            .bind(&empty.request).bind(&command.id).execute(&pool).await,"23514");
+        let stored_empty: (String, Option<String>) = sqlx::query_as(
+            "SELECT result,command_id FROM mailbox_claim_receipts WHERE request_id=$1",
+        )
+        .bind(&empty.request)
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+        assert_eq!(stored_empty, ("empty".into(), None));
+        assert_eq!(
+            count(
+                &pool,
+                "SELECT count(*) FROM mailbox_commands WHERE tenant_id=$1",
+                &command.tenant
+            )
+            .await,
+            1
+        );
+        assert_eq!(
+            count(
+                &pool,
+                "SELECT count(*) FROM mailbox_local_bindings WHERE tenant_id=$1",
+                &command.tenant
+            )
+            .await,
+            0
+        );
+        assert_eq!(
+            effective_accounting(&pool, &command).await,
+            (false, false, None, command.held.clone())
+        );
+        let mut connection = pool.acquire().await.unwrap();
+        let order = reasonbraid_server::tenant_import::order(&mut connection)
+            .await
+            .unwrap();
+        let at = |name| order.iter().position(|v| v == name).unwrap();
+        for parent in ["agent_roles", "authorization_records", "mailbox_commands"] {
+            assert!(at(parent) < at("mailbox_claim_receipts"));
+        }
+        let carried =
+            reasonbraid_server::tenant_export::read_carried(&mut connection, &command.tenant)
+                .await
+                .unwrap();
+        assert_eq!(carried["mailbox_claim_receipts"].len(), 3);
+        assert!(carried["mailbox_claim_receipts"]
+            .iter()
+            .any(|r| r["request_id"] == base.request && r["command_id"] == command.id));
+        assert!(carried["mailbox_claim_receipts"]
+            .iter()
+            .any(|r| r["request_id"] == empty.request
+                && r["result"] == "empty"
+                && r["command_id"].is_null()));
+        drop(connection);
+        pg_cleanup::delete_tables(&pool, &["mailbox_claim_receipts"])
+            .await
+            .unwrap();
+        assert_eq!(
+            count(
+                &pool,
+                "SELECT count(*) FROM mailbox_claim_receipts WHERE tenant_id=$1",
+                &command.tenant
+            )
+            .await,
+            0
+        );
+        assert_eq!(
+            count(
+                &pool,
+                "SELECT count(*) FROM mailbox_commands WHERE tenant_id=$1",
+                &command.tenant
+            )
+            .await,
+            1
         );
     }
 }

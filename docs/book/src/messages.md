@@ -1098,6 +1098,72 @@ host custody. Complete tenant import, protected local policy, actual provider
 execution, authenticated result replay and guarded tenant-wide accounting remain
 later work. Current thread accounting and channel 8/7 behavior are unchanged.
 
+## Claim receipt storage
+
+Migration `0136_mailbox_claim_receipts.sql` adds immutable tenant-owned claim
+correlation records. It creates no rows, grants or claim endpoint. The client
+request key uses the existing `RequestId` family (`req_…`); there is no fabricated
+thread request or new identifier family.
+
+A row records the server-derived tenant/recipient, original node and issuing
+lease epoch, saved channel version, a 32-byte request fingerprint, same-tenant
+audit reference and finite decision time. The fingerprint and saved version are
+stored data: the guarded endpoint and closed request type still need to define
+and enforce the actual hash/context comparison and supported carrier version.
+Storing a positive version does not activate channel9 or make a receipt valid
+under the current server's channel8/7 API.
+
+| Stored result | Binding |
+| --- | --- |
+| `offered` | One exact original command of that tenant, recipient, node and issuing epoch; decision time inside its original command window |
+| `empty` | No command; the recorded empty result cannot later become an offer |
+
+The request key is unique, and a physical command can belong to only one original
+claim receipt. Multiple distinct empty claims can be recorded. Every update
+refuses, including a fingerprint change or replacing an empty result with a
+command. A future retry with the same request identity must compare the original
+stored fingerprint before effects and return its original result; it must not
+create another reservation or choose another input. The database uniqueness
+checks store this history; they are not an implemented HTTP conflict/replay
+handler.
+
+For example, if a request recorded `empty`, later mail requires a new request
+identity. Replaying that old key must keep the original empty result. If an
+`offered` response is lost, the retry names the same request and original
+command, rather than creating a new physical attempt.
+
+An authorized reader can inspect the original correlation:
+
+```sql
+SELECT result, command_id, node_id, issuing_lease_epoch,
+       channel_version, decided_at
+FROM mailbox_claim_receipts
+WHERE tenant_id = $1 AND request_id = $2;
+```
+
+These records carry tenant claim-to-original-command history. The existing
+generic control API's site idempotency keys remain excluded; their purpose is
+different. A carried mailbox receipt creates no excluded local binding,
+accounting child, original producer or host custody. Future **command-body**
+replay needs current authenticated proof in the original issuing epoch, the
+actual original site-local binding and all admission gates. A later current
+lease may separately transmit a saved original report; that is no permission to
+redispatch the old command body. Receipt metadata alone authorizes neither.
+
+The table is selected by its own tenant filter and included in operator
+SELECT/INSERT instructions. Its source command, recipient and audit precede it
+in the carried dependency order; no key points into excluded site state. Checked
+cleanup plans name the child before those parents.
+
+One selected native structural control checks exact stored fingerprint/original
+command readback, scope/time/version/epoch/shape refusals, unique request and
+command, immutable updates and stable empty data, carried selection/order and
+scoped cleanup. Its opaque fingerprint is a fixture, not a qualified request
+hash contract. Historical SQL data proves no past/current admission, actual
+body replay or import custody. Authenticated claim/replay, report receipts and
+the once-only answer binding remain separately owned; current8/7 behavior is
+unchanged.
+
 ## What is not built yet
 
 - **Across organisations.** Messages stay inside one tenant. Sending to another

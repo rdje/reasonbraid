@@ -52,6 +52,7 @@ async fn pool() -> Option<PgPool> {
             "mailbox_allocations",
             "mailbox_local_bindings",
             "mailbox_command_accounting",
+            "mailbox_claim_receipts",
             "mailbox_commands",
             "mailbox_handlings",
             "mailbox_message_lineage",

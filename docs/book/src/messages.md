@@ -115,9 +115,12 @@ a message is read, so nothing has to sweep old messages away.
    `503 quota_unconfigured`, because a send without a bound is never allowed.
 
 For a successful send, the authorization record, quota use and message commit
-together under the tenant's shared authority guard. A storage failure rolls
-back provisional writes. A logical refusal retains the authorization decision
-and any quota denial described above; it does not create a message.
+together under the tenant's shared authority guard. A write or commit rejected
+by the database rolls back provisional writes. If the commit acknowledgement
+is lost, the outcome is **unconfirmed**: an error alone proves neither commit
+nor rollback. Keep the original idempotency key and exact payload for
+reconciliation. A logical refusal retains the authorization decision and any
+quota denial described above; it does not create a message.
 
 Before evaluating new send authority, the route locks the sender's existing
 quota row and then reads advancing database time. If a request waits for that
@@ -204,8 +207,15 @@ Expiry is checked after locking the original input. If an ACK request arrives
 before expiry but waits until after expiry for that lock, it returns
 `409 invalid_transition` and leaves the message unacknowledged. The request's
 arrival time does not backdate an ACK. An existing acknowledgement still keeps
-its original timestamp when replayed. A failed commit saves no provisional ACK
-and is not returned as a successful acknowledgement.
+its original timestamp when replayed. A commit rejected by the database saves
+no provisional ACK and is not returned as a successful acknowledgement.
+
+If the commit acknowledgement is lost, the outcome is **unconfirmed**. Reconcile
+using the original message ID; any authorized replay keeps that ID and preserves
+the first ACK if it committed. A storage or connection error alone does not
+establish that the input is still unacknowledged. The native deferred-constraint
+control exercises definite commit rejection; it does not qualify loss of a
+commit acknowledgement on this route.
 
 The ordinary route owns a transaction under the tenant's shared authority
 guard, rechecks the role's retirement, and calls the shared ACK primitive on

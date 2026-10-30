@@ -29014,9 +29014,9 @@ silently promoted.
                 SQL or metadata proof. Fmt/docs/book/normal commit/brief0/clean,
                 no broad suite; shared send extraction follows child3.
             - ID: `PEER-COLLAB.4.4.3.3.2.2`
-              Status: `pending`
-              Goal: resolve quota-unconfigured recording/documentation mismatch
-                found in the actual shared quota contract before extraction.
+              Status: `in_progress`
+              Goal: resolve quota-unconfigured recording and commit-outcome
+                documentation contracts before shared send extraction.
               Candidate: QuotaError docs claim both Exceeded/Unconfigured already
                 wrote quota_events, but missing quota returns before INSERT and
                 quota_events requires existing quota_id. Read ADR-034/canonical
@@ -29025,6 +29025,42 @@ silently promoted.
                 required missing audit as documentation-only.
               Acceptance: resolve root contract with exact bounded evidence,
                 focused implementation or prose repair and normal commit.
+              - ID: `PEER-COLLAB.4.4.3.3.2.2.1`
+                Status: `done` — REPAIR-1084; commit-evidence prose correction
+                Goal: correct recent book overclaim that every failed storage/
+                  commit outcome proves rollback, before quota prose closure.
+                Owner: REASONBRAID-REPAIR-1084 after cleanec70d9a5/normal hooks0/
+                  brief0/untracked; ownership before edits. P1 documentation
+                  defect surfaced, actual current handlers/error conversion,
+                  authority transaction unconfirmed Commit/CommitDeadline contract,
+                  original5058c7ca/ec70d9a5 book diffs and R1082 deferred constraint
+                  fault read. This is prose overreach, not a new runtime failure.
+                Reproduction/root cause: R1082 book says failed commit saves no
+                  ACK, R1083 says storage failure rolls back provisional writes.
+                  The native trigger proves definite database rejection only;
+                  network/commit acknowledgement loss can leave committed state.
+                  Generic HTTP500 from either direct commit cannot prove rollback.
+                Scope: distinguish rejected write/commit from unconfirmed commit;
+                  original send key/payload and original ACK message ID preserve
+                  correlation/replay, no automatic new identity/new execution.
+                  Correct book/canonical scope, preserve original native evidence
+                  and explicit lost-ACK qualification deferral .9/38.3. No API/
+                  error-code/transaction change, no network fault or provider run.
+                Acceptance: bounded source/history/prose check and book build,
+                  record actual results/limits, normal commit/brief0/clean, then
+                  missing-quota contract child2. Source grant/quota/ACK unchanged.
+              - ID: `PEER-COLLAB.4.4.3.3.2.2.2`
+                Status: `pending`
+                Goal: correct quota-unconfigured event recording claim after
+                  original canonical/native/FK review. PHASE7.1.3.2 explicitly
+                  says missing configuration records nothing; existing original
+                  quota test/ADR034 and latest R1083 actual native503/no new event
+                  evidence agree. Configured ceiling denial remains recorded.
+                Acceptance: own concrete repair before source/prose; distinguish
+                  absent-row refusal from event-backed ceiling denial, preserve
+                  caller-specific audit/MCP call-vs-effect semantics. Focused
+                  source/prose check using retained actual native evidence if
+                  implementation unchanged; no unnecessary broad rerun.
             - ID: `PEER-COLLAB.4.4.3.3.2.3`
               Status: `pending`
               Goal: extract shared retained-transaction send primitive after
@@ -30094,7 +30130,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.3.3.2.2` | `pending` | Resolve quota-unconfigured recording/documentation contract after R1083 normal commit/brief0/clean, then shared send extraction2.3 |
+| 1 | `PEER-COLLAB.4.4.3.3.2.2.2` | `pending` | Quota-unconfigured event recording prose after R1084 rejected-vs-unconfirmed commit correction/normal commit/brief0/clean |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -42945,3 +42981,54 @@ PY
   search-size warning stays .38.6, no new book failure. Re-derive this final
   annotation and consume normal hook receipt before closure. Cleanup not due
   until16:57:46Z; full PNT continues, no push/provider spend.
+
+## Change record — PEER-COLLAB.4.4.3.3.2.2.1
+
+- Change record: 2026-10-30 | REASONBRAID-REPAIR-1084 | Distinguish rejected commits from unconfirmed acknowledgements
+- Behavior: Book send/ACK contracts now separate definite database rejection
+  from lost COMMIT acknowledgement. Original send key/payload or ACK message ID
+  remains the reconciliation identity; an error alone proves neither outcome.
+- Limits: Documentation only. API/SQL/error mapping and original native results
+  unchanged. No lost-commit-acknowledgement fault run or new runtime qualification;
+  R1082 deferred constraint proves definite rejection only. Deferred .9/38.3
+  owns the actual fault matrix; no provider/network execution or protocol change.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Cleanec70d9a5/normal hooks0/brief0/untracked
+  consumed before ownership/edits. During original quota contract recovery,
+  noticed recent book statements overreach: R1082 says every failed commit saves
+  no ACK and R1083 says storage failure rolls back. Relevant
+  `git show 5058c7ca -- docs/book/src/messages.md` and
+  `git show ec70d9a5 -- docs/book/src/messages.md` reviewed; actual send/ACK direct tx.commit/error converter
+  and authority transaction Commit/CommitDeadline unconfirmed contract read.
+  Native R1082 fault is a deferred database constraint rejection; it cannot
+  classify communication loss at COMMIT. P1 documentation defect logged,
+  surfaced/owned here before further quota prose. Original code/evidence intact.
+- [x] **ADDRESSED** — Both book locations qualify rollback by database-rejected
+  write/commit. Lost acknowledgement is unconfirmed; storage/connection error
+  alone cannot say an input is still unacknowledged or a send did not commit.
+  Keep original send idempotency key/exact payload or original ACK message ID
+  for reconciliation, preserving original first ACK if it landed. No inferred
+  new execution identity or permission. Canonical follow-through explains the
+  correction provenance and explicit deferred qualification, not a new outcome
+  classifier or automatic retry policy.
+- [x] **NO REGRESSION / FOCUSED CHECK** — Bounded current source/history/prose
+  review and inline Python check exit0, source-prose-2 receipt in
+  target/mailbox_commit_docs_2026-10-30. Actual direct routes await COMMIT before
+  successful response; existing guard explicitly forbids inferred rollback for
+  commit error/deadline; native source fault is DEFERRABLE INITIALLY DEFERRED
+  with named database exception. Both old blanket sentences absent, both current
+  book sections name unconfirmed outcome and original correlation. First static
+  read assertion failed because whitespace normalization retained Rust /// doc
+  markers between words; corrected reader strips markers, no source-contract
+  failure or runtime change. A wrapper parse failure before tool execution was
+  corrected; no partial edit/check success inferred. No new tests or broad suite
+  for this prose repair; original native passes stay within their actual scope.
+- [x] **LOCKSTEP** — Single record/book/canonical/task/index/MEMORY select
+  missing-quota child2 after normal commit/brief0/clean, then shared send
+  extraction2.3/refusal3.3.3. Original PHASE7 canonical quota contract and latest
+  R1083 native missing-config evidence recovered for that next bounded repair.
+  No rewritten native history or new generic lesson: existing transaction
+  contract already states uncertainty. Derive-1/book-1 exit0 consumed,204 derived
+  records; existing search-size warning remains .38.6. Re-derive final annotation
+  and consume normal hook receipt before closure. Cleanup due16:57:46Z, full PNT
+  continues.

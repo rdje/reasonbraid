@@ -412,6 +412,22 @@ Quota recording-contract clarification/shared send extraction remain3.3.2.2–.3
 refusal coordination3.3.3 and actual automatic completion3.4/4. Current8/7/SDK
 and actual provider behavior stay unchanged.
 
+## Commit evidence boundary — R1084
+
+PEER-COLLAB.4.4.3.3.2.2.1 corrects overly broad book wording introduced by
+R1082/R1083. The ACK native deferred-constraint fault proves a database-rejected
+commit leaves no ACK. It does not establish rollback for a lost COMMIT
+acknowledgement. The existing authority transaction contract explicitly treats
+commit errors/deadlines as unconfirmed, and the ordinary send/ACK direct commit
+paths likewise cannot infer rollback from a generic storage error.
+
+The book now distinguishes definite database rejection from an unconfirmed
+outcome. Reconciliation retains the original send key/exact payload or original
+ACK message ID; an error supplies no new execution identity or permission.
+This is documentation correction only. Original native evidence is preserved,
+with no network-fault or lost-acknowledgement qualification added; that work
+remains separately owned .9/38.3. No API, error mapping or transaction changes.
+
 ## Authority and local opt-in
 
 Initially handle same-tenant local roles only. Resolve the authenticated node's

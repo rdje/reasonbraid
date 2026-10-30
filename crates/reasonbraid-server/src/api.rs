@@ -7362,6 +7362,12 @@ async fn send_message(
         return redelivery(&stored, &draft, ttl, now);
     }
 
+    // Retain the sender's quota row before sampling admission time: a quota
+    // wait must not outlive the authority used for a newly created message.
+    // Row presence is configuration data, never admission; all checks below
+    // still run, and captured absence stays a fail-closed quota refusal.
+    let quota_configured = crate::quota::lock_sender_in_tx(&mut tx, &tenant, &sender).await?;
+    let now = authority::transaction::database_now_in_tx(&mut tx).await?;
     let authz = CommandAuthz {
         actor: actor_handle_for_subject(&principal),
         principal: principal.clone(),
@@ -7412,9 +7418,15 @@ async fn send_message(
             req.recipient_role
         )));
     }
-    if let Err(refusal) =
+    let quota_result = if quota_configured {
         crate::quota::check_in_tx(&mut *tx, &tenant, crate::quota::SCOPE_SENDER, &sender, now).await
-    {
+    } else {
+        Err(crate::quota::QuotaError::Unconfigured {
+            scope_kind: crate::quota::SCOPE_SENDER.to_owned(),
+            scope_id: sender.clone(),
+        })
+    };
+    if let Err(refusal) = quota_result {
         tx.commit().await?;
         return Err(match refusal {
             crate::quota::QuotaError::Exceeded { .. } => {

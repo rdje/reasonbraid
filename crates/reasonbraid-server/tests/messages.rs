@@ -443,6 +443,230 @@ async fn a_sender_over_its_bound_is_refused_and_the_denial_recorded() {
     );
 }
 
+/// A real send waits for its exact sender-quota row while the original grant
+/// expires. Authorization must use the advancing database clock after that wait.
+#[tokio::test]
+async fn a_send_waiting_on_sender_quota_rechecks_grant_expiry() {
+    use chrono::{DateTime, Utc};
+    use std::time::{Duration, Instant};
+
+    let _guard = guard().await;
+    let Some(pool) = pool().await else { return };
+    let server = TestServer::start(&pool).await;
+    let client = reqwest::Client::new();
+    let (tenant, _, sender, recipient) =
+        tenant_with_two_roles(&client, &server.base(), "send-wait").await;
+    let sender_actor = reasonbraid_core::actor_handle_for_subject(
+        &reasonbraid_core::GrantSubject::Role(sender.parse().unwrap()),
+    )
+    .to_string();
+    let recipient_actor = reasonbraid_core::actor_handle_for_subject(
+        &reasonbraid_core::GrantSubject::Role(recipient.parse().unwrap()),
+    )
+    .to_string();
+    let mut blocker = reasonbraid_server::db::begin(&pool).await.unwrap();
+    let blocker_pid: i32 = sqlx::query_scalar("SELECT pg_backend_pid()")
+        .fetch_one(&mut *blocker)
+        .await
+        .unwrap();
+    sqlx::query("SELECT quota_id FROM usage_quotas WHERE tenant_id=$1 AND scope_kind='sender' AND scope_id=$2 FOR UPDATE")
+        .bind(&tenant).bind(&sender).fetch_one(&mut *blocker).await.unwrap();
+    // Fixture attenuation of the existing enrolled role's grants, not a new
+    // authority/provisioning API or a claim of legitimate administrative issuance.
+    let expiries: Vec<DateTime<Utc>> = sqlx::query_scalar(
+        "WITH at AS MATERIALIZED (SELECT clock_timestamp()+interval '3 seconds' AS expires)
+         UPDATE authority_grants g SET expires_at=at.expires FROM at
+         WHERE g.tenant_id=$1 AND g.subject_kind='role' AND g.subject_id=$2
+         RETURNING g.expires_at",
+    )
+    .bind(&tenant)
+    .bind(&sender)
+    .fetch_all(&pool)
+    .await
+    .unwrap();
+    let expires = *expiries
+        .first()
+        .expect("enrolled sender has original grants");
+    assert!(expiries.iter().all(|at| *at == expires));
+    let waiting_client = client.clone();
+    let base = server.base();
+    let waiting_sender = sender.clone();
+    let waiting_recipient = recipient.clone();
+    let request = tokio::spawn(async move {
+        send(
+            &waiting_client,
+            &base,
+            &waiting_sender,
+            question(&waiting_recipient, "send-after-wait"),
+        )
+        .await
+    });
+    let deadline = Instant::now() + Duration::from_secs(5);
+    let started: DateTime<Utc> = loop {
+        let started: Option<DateTime<Utc>> = sqlx::query_scalar(
+            "SELECT query_start FROM pg_stat_activity
+             WHERE datname=current_database() AND wait_event_type='Lock'
+               AND $1=ANY(pg_blocking_pids(pid)) AND query LIKE '%usage_quotas%' LIMIT 1",
+        )
+        .bind(blocker_pid)
+        .fetch_optional(&pool)
+        .await
+        .unwrap();
+        if let Some(started) = started {
+            break started;
+        }
+        assert!(
+            Instant::now() < deadline,
+            "send never waited on the actual sender quota"
+        );
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    };
+    assert!(
+        started < expires,
+        "probe must enter quota wait before grant expiry"
+    );
+    sqlx::query(
+        "SELECT pg_sleep(GREATEST(0,EXTRACT(EPOCH FROM($1::TIMESTAMPTZ-clock_timestamp())))+0.02)",
+    )
+    .bind(expires)
+    .execute(&pool)
+    .await
+    .unwrap();
+    let released: DateTime<Utc> = sqlx::query_scalar("SELECT clock_timestamp()")
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    assert!(released >= expires);
+    blocker.commit().await.unwrap();
+    let (status, answer) = tokio::time::timeout(Duration::from_secs(5), request)
+        .await
+        .expect("send must finish after quota release")
+        .unwrap();
+    let allowed = count(&pool,
+        "SELECT count(*) FROM authorization_records WHERE action='message_send' AND actor=$1 AND decision='allowed'", &sender_actor).await;
+    let denied = count(&pool,
+        "SELECT count(*) FROM authorization_records WHERE action='message_send' AND actor=$1 AND decision='denied'", &sender_actor).await;
+    let quota = quota_events_of(&pool, &sender).await;
+    let messages = count(
+        &pool,
+        "SELECT count(*) FROM role_messages WHERE sender_id=$1",
+        &sender,
+    )
+    .await;
+    println!("send wait witness: started={started} expires={expires} released={released} status={status} allowed={allowed} denied={denied} quota={quota} messages={messages} answer={answer}");
+    assert_eq!(status, 403, "grant expired during the quota wait: {answer}");
+    assert_eq!(answer["code"], "unauthorized");
+    assert_eq!((allowed, denied, quota, messages), (0, 1, 0, 0));
+    let decided: DateTime<Utc> = sqlx::query_scalar(
+        "SELECT decided_at FROM authorization_records WHERE action='message_send' AND actor=$1",
+    )
+    .bind(&sender_actor)
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    assert!(
+        decided >= released,
+        "authorization must use post-wait database time"
+    );
+
+    // A different, still-authorized sender keeps ordinary send/replay and quota
+    // denial semantics. Replaying consumes no extra authorization or quota event.
+    let draft = question(&sender, "live-send");
+    let (status, first) = send(&client, &server.base(), &recipient, draft.clone()).await;
+    assert_eq!(status, 201, "{first}");
+    let (status, replay) = send(&client, &server.base(), &recipient, draft).await;
+    assert_eq!(status, 200, "{replay}");
+    assert_eq!(replay["replayed"], true);
+    assert_eq!(replay["message_id"], first["message_id"]);
+    assert_eq!(quota_events_of(&pool, &recipient).await, 1);
+    assert_eq!(
+        count(
+            &pool,
+            "SELECT count(*) FROM authorization_records WHERE action='message_send' AND actor=$1",
+            &recipient_actor
+        )
+        .await,
+        1
+    );
+    sqlx::query("UPDATE usage_quotas SET ceiling=1 WHERE tenant_id=$1 AND scope_kind='sender' AND scope_id=$2")
+        .bind(&tenant).bind(&recipient).execute(&pool).await.unwrap();
+    let (status, answer) = send(
+        &client,
+        &server.base(),
+        &recipient,
+        question(&sender, "quota-exhausted"),
+    )
+    .await;
+    assert_eq!(status, 429, "{answer}");
+    assert_eq!(answer["code"], "quota_exceeded");
+    assert_eq!(quota_events_of(&pool, &recipient).await, 2);
+    assert_eq!(count(&pool,
+        "SELECT count(*) FROM quota_events e JOIN usage_quotas q ON q.quota_id=e.quota_id WHERE q.scope_kind='sender' AND q.scope_id=$1 AND e.kind='denial'", &recipient).await, 1);
+    assert_eq!(
+        count(
+            &pool,
+            "SELECT count(*) FROM role_messages WHERE sender_id=$1",
+            &recipient
+        )
+        .await,
+        1
+    );
+
+    // Captured missing configuration remains fail-closed after authorization;
+    // it cannot record an event referencing a nonexistent quota row.
+    let unconfigured = enroll(
+        &client,
+        &server.base(),
+        json!({
+            "kind":"role","name":"send-no-quota","tenant_id":tenant
+        }),
+    )
+    .await;
+    let unconfigured = unconfigured["principal_id"].as_str().unwrap();
+    let removed = sqlx::query(
+        "DELETE FROM usage_quotas WHERE tenant_id=$1 AND scope_kind='sender' AND scope_id=$2",
+    )
+    .bind(&tenant)
+    .bind(unconfigured)
+    .execute(&pool)
+    .await
+    .unwrap();
+    assert_eq!(removed.rows_affected(), 1);
+    let events_before: i64 = sqlx::query_scalar("SELECT count(*) FROM quota_events")
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    let (status, answer) = send(
+        &client,
+        &server.base(),
+        unconfigured,
+        question(&recipient, "no-quota"),
+    )
+    .await;
+    assert_eq!(status, 503, "{answer}");
+    assert_eq!(answer["code"], "quota_unconfigured");
+    let events_after: i64 = sqlx::query_scalar("SELECT count(*) FROM quota_events")
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    assert_eq!(events_after, events_before);
+    assert_eq!(
+        count(
+            &pool,
+            "SELECT count(*) FROM role_messages WHERE sender_id=$1",
+            unconfigured
+        )
+        .await,
+        0
+    );
+    let unconfigured_actor = reasonbraid_core::actor_handle_for_subject(
+        &reasonbraid_core::GrantSubject::Role(unconfigured.parse().unwrap()),
+    )
+    .to_string();
+    assert_eq!(count(&pool,
+        "SELECT count(*) FROM authorization_records WHERE action='message_send' AND actor=$1 AND decision='allowed'", &unconfigured_actor).await, 1);
+}
+
 /// A body is one byte to 64 KiB, in bytes; the table holds the same bound.
 #[tokio::test]
 async fn a_body_is_at_most_sixty_four_kibibytes() {

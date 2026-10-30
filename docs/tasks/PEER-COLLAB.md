@@ -28954,7 +28954,7 @@ silently promoted.
               Preserve RED/GREEN evidence, fmt/book/normal commit/brief0/clean;
               actual automatic completion/adjudication remains3.4/4.
           - ID: `PEER-COLLAB.4.4.3.3.2`
-            Status: `pending`
+            Status: `in_progress`
             Goal: shared in-transaction send admission/quota/visibility/refusal
               primitive with existing manual response/replay/audit semantics.
             Acceptance: recover all blocking points and clock after waits before
@@ -28962,6 +28962,76 @@ silently promoted.
               before quota-row wait needs focused public reproduction/ownership,
               never copy stale-time behavior into automatic completion. Retain
               caller-controlled commit/refusal/rollback and collision semantics.
+            - ID: `PEER-COLLAB.4.4.3.3.2.1`
+              Status: `done` — REPAIR-1083; post-quota-wait admission/focused native
+              Goal: sample send admission time after the retained sender-quota
+                lock, before any new authorization/quota/message effects.
+              Owner: REASONBRAID-REPAIR-1083 after clean5058c7ca/normal hooks0/
+                brief0/untracked; exact source/caller/selection/grant expiry/
+                quota row/FK/shared guard and book contracts reviewed. Own before
+                test/production edits; P1 candidate actual send passes pre-quota
+                clock to authorize/check/insert after a quota-row wait.
+              Plan: one actual public native RED with observed exact quota-row
+                blocker/request start before stored grant expiry and release after
+                advancing DB expiry. Read actual audit/quota/message effects before
+                asserting failure. Fix only confirmed root cause: side-effect-free
+                sender quota prelock on retained transaction after replay, reuse
+                existing lock query and sample DB clock afterward; subsequent
+                grant/validation/quota-event/message order stays unchanged.
+                Missing quota is not admission, later check still fail-closed.
+              Initial red-1 confirms P1: exit101/64.40s, compile30.09/no warnings,
+                0 pass/1 fail/30 filtered/33.25s. Actual quota wait starts
+                13:40:29.835648Z, grant expires13:40:32.828232Z, release
+                13:40:32.850608Z; response201, one quota event and one message
+                created with pre-wait13:40:29.832493Z. run-m81wvnws stopped/
+                retained. Unexpected audit0/0 investigated before classification:
+                actual record writer keeps subject_id NULL without delegation;
+                actor_handle_for_subject is the principal correlation. My probe
+                used delegated-subject column, not missing runtime audit. Fix
+                oracle to actor and repeat exact RED before production edit;
+                retain first failure, no audit-gap allegation or guard weakening.
+              Corrected red-2 consumed before production edit: exit101/75.36s,
+                compile41.14/no warnings,0 pass/1 fail/30 filtered/33.24s.
+                Start13:43:03.597416Z, expiry13:43:06.591399Z, release
+                13:43:06.613542Z, response201; actual actor audit allowed1/denied0,
+                quota1/message1, created_at13:43:03.595084Z. run-wt2mbyk0 stopped/
+                retained. Exact root cause established, fix now in same leaf.
+              Missing-row refinement: prelock records absence too; do not attempt
+                a later new row lock if configuration appears meanwhile. Preserve
+                normal authorization/refusal precedence, then fail-closed503 for
+                the captured absence; no event can reference a missing quota row.
+                Add one ordinary missing-config branch to the same focused case.
+              Documentation scope: explain waited grant expiry403 with zero
+                quota/message effects, replay before quota, captured missing
+                configuration503 and fresh request after provisioning. Clarify
+                the existing book's all-or-none sentence applies to successful
+                send writes/storage rollback; logical refusals retain their
+                documented authorization/available quota denial records. No
+                implication that a refusal always erases its audit.
+              Acceptance: same focused GREEN expired grant403/denial audit and
+                zero message/quota effects; live send/replay/quota ceiling denial
+                preserved. Existing quota check users unchanged, no copied lock
+                SQL or metadata proof. Fmt/docs/book/normal commit/brief0/clean,
+                no broad suite; shared send extraction follows child3.
+            - ID: `PEER-COLLAB.4.4.3.3.2.2`
+              Status: `pending`
+              Goal: resolve quota-unconfigured recording/documentation mismatch
+                found in the actual shared quota contract before extraction.
+              Candidate: QuotaError docs claim both Exceeded/Unconfigured already
+                wrote quota_events, but missing quota returns before INSERT and
+                quota_events requires existing quota_id. Read ADR-034/canonical
+                requirement and run focused actual behavior control before fixing
+                code or prose. Own/schedule here, never silently misclassify a
+                required missing audit as documentation-only.
+              Acceptance: resolve root contract with exact bounded evidence,
+                focused implementation or prose repair and normal commit.
+            - ID: `PEER-COLLAB.4.4.3.3.2.3`
+              Status: `pending`
+              Goal: extract shared retained-transaction send primitive after
+                corrected post-wait admission and quota recording contracts.
+              Acceptance: same manual replay/refusal/audit/quota/rollback behavior,
+                caller controls commit and conflict rollback, future completion
+                can compose without second HTTP send; focused native control.
           - ID: `PEER-COLLAB.4.4.3.3.3`
             Status: `pending`
             Goal: coordinate refusal changes with guarded sends/completion.
@@ -30024,7 +30094,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.3.3.2` | `pending` | Shared send/quota primitive and actual quota-wait/time investigation after R1082 normal commit/brief0/clean |
+| 1 | `PEER-COLLAB.4.4.3.3.2.2` | `pending` | Resolve quota-unconfigured recording/documentation contract after R1083 normal commit/brief0/clean, then shared send extraction2.3 |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -42804,3 +42874,74 @@ PY
   search-size warning remains separately owned .38.6, no new book failure.
   Re-derive this final annotation and consume normal hooks before closure.
   Cleanup not due until16:57:46Z; full PNT continues, no push/provider spend.
+
+## Change record — PEER-COLLAB.4.4.3.3.2.1
+
+- Change record: 2026-10-30 | REASONBRAID-REPAIR-1083 | Sample send admission after the sender quota lock
+- Behavior: Sender quota prelock on the retained transaction follows replay and
+  precedes new admission time. Expired authority after that wait refuses with
+  its denial audit and no quota/message effects. Captured missing configuration
+  stays fail-closed without a later new lock. Shared quota lock SQL has one owner.
+- Limits: Focused existing development-principal HTTP surface; grant attenuation
+  is SQL fixture data, not legitimate administrative provisioning qualification.
+  No mailbox completion/atomic reply/9 activation, schema/SDK/profile change,
+  provider spend or broader quota/authorization/window/rollback verdict.
+  Deferred feature/native/full/remote verification stays .9/38.3/38.4.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Clean5058c7ca/normal hooks0/brief0/untracked
+  consumed before ownership/source. Actual send/replay/guard/authorizer selection,
+  grant expiry and audit writer, shared quota locking/count/event/FK contracts,
+  roadmap/canonical/book and existing native controls reviewed. Existing route
+  sampled time before quota-row wait then used it for authorization/quota/insert.
+  Native public request starts before grant expiry, waits on exact quota row until
+  DB time passes expiry, yet commits a message and quota use with earlier time.
+  P1 logged/surfaced and fixed here. Source comments' missing-quota recording
+  mismatch logged/surfaced and scheduled next2.2; ADR034 read, original canonical
+  contract still to recover before choosing its repair. No silent scope pivot.
+- [x] **ADDRESSED** — One private locked_quota query reused by original checks
+  and new transaction-required sender prelock. Row lock is retained before fresh
+  database admission time, then same actual grant/recipient/reply/refusal/quota/
+  insert order. Prelock writes no quota event and confers no authority. Missing
+  row is retained as later503 after normal earlier refusals, avoiding a newly
+  created configuration row introducing a wait after sampled admission. Replay
+  stays before quota locking/effects; original collision rollback path unchanged.
+  Other quota callers retain their check contract and identical lock SQL; no
+  broad runtime qualification claimed. Existing tuple data grants no permission.
+- [x] **NO REGRESSION / FOCUSED CHECK** — Exact native case through unchanged
+  run_pg_tests runner with selection-only driver:
+  `python3 -B scripts/project_env.py python3 -B target/mailbox_send_clock_2026-10-30/run_selected.py a_send_waiting_on_sender_quota_rechecks_grant_expiry`.
+  Initial RED1 exit101/64.40s, compile30.09/no warnings,0 passed/1 failed/
+  30 filtered/33.25s: actual201/quota1/message1. Audit0/0 was my wrong oracle
+  on optional delegated subject_id. Investigated actual record writer and core
+  actor_handle_for_subject before classification: nondelegated subject is NULL,
+  actor is principal correlation. Fix fixture, retain first receipt; no missing
+  runtime audit allegation. Correct RED2 before production edit exit101/75.36s,
+  compile41.14/no warnings,0 passed/1 failed/30 filtered/33.24s. Actual wait start
+  13:43:03.597416Z, expiry13:43:06.591399Z, release13:43:06.613542Z, response201/
+  allowed1/denied0/quota1/message1, created13:43:03.595084Z. Both failed clusters
+  run-m81wvnws/run-wt2mbyk0 stopped with evidence retained.
+  GREEN1 same actor-correct witness plus missing-config branch: exit0/131.51s,
+  compile1m36/no warnings,1 passed/0 failed/0 ignored/30 filtered/33.45s. Start
+  13:48:04.371077Z, expiry13:48:07.363385Z, release13:48:07.385339Z, response403/
+  unauthorized, allowed0/denied1/quota0/message0. Actual decided_at follows
+  release. Still-live role201, exact replay200/same message/no extra audit or
+  quota; ceiling then429 with one recorded denial and no second message. Fresh
+  enrolled sender with removed unused quota503/no message/no new global quota
+  event, allowed authorization audit retained. This informs next contract2.2,
+  not a claim that unconfigured wrote a quota event. Passing run-g7zu2ekz stopped/
+  removed. All request work joined; observed pg_blocking_pids exact row/query and
+  advancing DB expiry, bounded safety deadlines, no sleep-assumed readiness.
+  Format0, no source/test edit after GREEN; no broader product suite. Evidence:
+  target/mailbox_send_clock_2026-10-30 with full logs/native receipts.
+- [x] **LOCKSTEP** — Book explains grant expiry during quota wait, replay before
+  lock and captured missing configuration/fresh request; clarifies successful
+  atomic writes versus documented retained logical-refusal audits. Canonical
+  follow-through/task/index/MEMORY select contract2.2 after normal commit/
+  brief0/clean, then shared send extraction2.3/refusal3.3.3. Actual guarded
+  handling/completion3.4/4 and deferred broad verification remain owned. No new
+  generic lesson: existing authority transaction already documents post-wait DB
+  clock; audit-field oracle corrected using its existing writer contract.
+  Format-check-1/derive-1/book-1 exit0 consumed,203 derived records. Existing
+  search-size warning stays .38.6, no new book failure. Re-derive this final
+  annotation and consume normal hook receipt before closure. Cleanup not due
+  until16:57:46Z; full PNT continues, no push/provider spend.

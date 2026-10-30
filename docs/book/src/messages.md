@@ -114,9 +114,23 @@ a message is read, so nothing has to sweep old messages away.
    refusal is recorded. A sender with no limit configured is refused
    `503 quota_unconfigured`, because a send without a bound is never allowed.
 
-The authorization record, the quota use and the message are written in one
-transaction, under the tenant's shared authority guard: either all of them land
-or none does.
+For a successful send, the authorization record, quota use and message commit
+together under the tenant's shared authority guard. A storage failure rolls
+back provisional writes. A logical refusal retains the authorization decision
+and any quota denial described above; it does not create a message.
+
+Before evaluating new send authority, the route locks the sender's existing
+quota row and then reads advancing database time. If a request waits for that
+lock until after its grant expires, the answer is `403 unauthorized`, with a
+denial record and no quota use or message. Arriving before grant expiry does not
+backdate a new send. Taking the lock alone grants no authority and consumes no
+quota; the checks above still run in their stated refusal order. Replay of an
+existing send remains ahead of this lock and consumes nothing.
+
+Missing sender-quota configuration remains `503 quota_unconfigured` after the
+earlier checks. If configuration is added while such a request is in progress,
+use a fresh request: the pending one keeps its missing-configuration refusal
+rather than acquiring a new quota lock after its admission clock was sampled.
 
 ## Who may send
 

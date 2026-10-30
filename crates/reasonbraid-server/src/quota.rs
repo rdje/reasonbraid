@@ -297,6 +297,44 @@ where
     check_in_tx(&mut *tx, tenant_id, scope_kind, effective, at).await
 }
 
+/// Read the original configured row while retaining its serialization lock.
+/// Both ordinary checks and sender prelocking use this one SQL definition.
+async fn locked_quota<E>(
+    mut tx: E,
+    tenant_id: &str,
+    scope_kind: &str,
+    scope_id: &str,
+) -> Result<Option<(String, i64, i64)>, sqlx::Error>
+where
+    E: std::ops::DerefMut,
+    for<'c> &'c mut <E as std::ops::Deref>::Target: sqlx::Executor<'c, Database = sqlx::Postgres>,
+{
+    sqlx::query_as(
+        "SELECT quota_id, ceiling, window_seconds FROM usage_quotas \
+         WHERE tenant_id = $1 AND scope_kind = $2 AND scope_id = $3 FOR UPDATE",
+    )
+    .bind(tenant_id)
+    .bind(scope_kind)
+    .bind(scope_id)
+    .fetch_optional(&mut *tx)
+    .await
+}
+
+/// Retain the sender's quota lock BEFORE sampling admission time. This writes
+/// no quota event and grants no permission: the caller must still authorize,
+/// validate the send and run check_in_tx on the same transaction. False records
+/// missing configuration; keep that refusal rather than take a new, possibly
+/// waited lock after admission if a row appears later.
+pub(crate) async fn lock_sender_in_tx(
+    tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
+    tenant_id: &str,
+    sender: &str,
+) -> Result<bool, sqlx::Error> {
+    Ok(locked_quota(&mut **tx, tenant_id, SCOPE_SENDER, sender)
+        .await?
+        .is_some())
+}
+
 /// The in-transaction check (the budget-machinery pattern): count the
 /// window's recorded USES; under the ceiling, record a `use` and pass; at
 /// the ceiling, record a `denial` and refuse. Both rows commit with the
@@ -323,16 +361,9 @@ where
     // check waits here and then counts the use this one records. Unlocked, two
     // checks each counted the uses committed so far and both passed a quota
     // with room for one.
-    let row: Option<(String, i64, i64)> = sqlx::query_as(
-        "SELECT quota_id, ceiling, window_seconds FROM usage_quotas \
-         WHERE tenant_id = $1 AND scope_kind = $2 AND scope_id = $3 FOR UPDATE",
-    )
-    .bind(tenant_id)
-    .bind(scope_kind)
-    .bind(scope_id)
-    .fetch_optional(&mut *tx)
-    .await
-    .map_err(QuotaError::Storage)?;
+    let row = locked_quota(&mut *tx, tenant_id, scope_kind, scope_id)
+        .await
+        .map_err(QuotaError::Storage)?;
     let Some((quota_id, ceiling, window_seconds)) = row else {
         return Err(QuotaError::Unconfigured {
             scope_kind: scope_kind.to_string(),

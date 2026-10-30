@@ -393,6 +393,25 @@ expired and original replay contracts remain. Shared send/quota/refusal and
 actual multi-effect automatic completion remain3.3.2–.3/3.4/4; current8/7 stays
 unchanged. Book describes the waited-expiry refusal and commit-failure behavior.
 
+## Sender quota lock before admission time — R1083
+
+PEER-COLLAB.4.4.3.3.2.1 fixes the ordinary send's confirmed pre-quota clock
+boundary. Actual public RED reproduces a message/quota use and allowed audit
+after the sender grant expires during its quota-row wait. The route now retains
+that row lock after replay lookup and before sampling new admission time.
+Authorization, message validation/refusal, quota accounting and insert retain
+their ordinary order. One private lock query serves both prelock and existing
+quota checks; other callers' check behavior is unchanged.
+
+Prelock records row presence only, never permission or a quota use. Captured
+absence stays a later fail-closed quota refusal even if a configuration row
+appears meanwhile, avoiding a new wait after the admission clock. Replay remains
+before quota locking. Exact focused evidence/limits belong to the leaf; book
+explains waited grant expiry, retained refusal audits and missing configuration.
+Quota recording-contract clarification/shared send extraction remain3.3.2.2–.3,
+refusal coordination3.3.3 and actual automatic completion3.4/4. Current8/7/SDK
+and actual provider behavior stay unchanged.
+
 ## Authority and local opt-in
 
 Initially handle same-tenant local roles only. Resolve the authenticated node's

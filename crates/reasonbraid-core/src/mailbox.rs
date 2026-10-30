@@ -17,6 +17,12 @@ use serde::{Deserialize, Deserializer, Serialize};
 
 use crate::{AgentRoleId, TenantId};
 
+mod command;
+pub use command::{
+    MailboxCommandData, MailboxCommandError, MailboxCommandParts, MailboxReservationParts,
+    MailboxRootParts,
+};
+
 mod handling;
 pub use handling::{
     MailboxAccountingDecision, MailboxHandlingState, MailboxHandlingTransition,

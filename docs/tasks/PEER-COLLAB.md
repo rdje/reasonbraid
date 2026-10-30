@@ -28378,13 +28378,56 @@ silently promoted.
               transition/count cannot prove actual original custody, authority or
               atomic effects. Actual guarded service enforcement remains .3–.4.
         - ID: `PEER-COLLAB.4.4.2.4`
-          Status: `pending`
+          Status: `in_progress`
           Goal: compose prepared command/data pieces and derive/falsify complete
             encoded envelope bounds (JSON escaping/maximum metadata/body/time),
             document schemas/contracts without activating9 or changing frozen8.
           Acceptance: independent bound calculation/maximal and over-bound controls,
             reproducible original identity/bytes and current-limit book; later
             transport/profile and actual large native qualification remain .6/.9.
+          - ID: `PEER-COLLAB.4.4.2.4.1`
+            Status: `done` — REPAIR-1069; composed DATA only
+            Goal: immutable prepared full command DATA combining typed physical
+              command/source, exact immutable root/depth/finite limits, central
+              reservation reference, policy version/claim authorization record
+              and positive original lease epoch. Validate cross-part bounds.
+            Owner: REASONBRAID-REPAIR-1069 after cleanc14d7fa9/hooks exit=0/
+              brief0/untracked. Recovered canonical/core input/report/limits/
+              handling/ID and actual tenant enrollment, public channel request/
+              receipt/context contracts before source changes.
+            Scope: new id_family! MailboxReservationId (distinct mrv); named
+              MailboxCommandParts/RootParts/ReservationParts and immutable command.
+              Root0 references source itself; inherited positive depth requires
+              role reply/different root and a permitted next reply. Held finite
+              resources cover a call/positive time and fit attempt cap; reservation
+              window fits both original source and immutable root limits. Claim
+              audit reference/policy version/epoch are DATA, never grant/token.
+              Actual node binding stays authenticated channel/server context;
+              local policy/profile/provider choices never come from payload.
+            Acceptance: selected strict serde/cross-part/window/depth/resource/
+              strong identity/full64KiB data controls plus affected ID inventory;
+              book/normal commit/brief0/clean. Encoded pre-decode bound remains4.2,
+              not claimed by finite semantic data. Current8/7/runtime unchanged.
+          - ID: `PEER-COLLAB.4.4.2.4.2`
+            Status: `pending`
+            Goal: derive/falsify complete prepared command/report JSON bounds from
+              full body/reference JSON escaping and all fixed metadata/count/time
+              fields; bounded pre-decode readers reject excess before serde.
+            Derivation candidate to verify: compact canonical producer command
+              has41 field keys/8 objects/17 string values,431 raw key bytes,
+              punctuation206 bytes,6 canonical IDs242 bytes,6 UTC timestamps at
+              most33 bytes each, integer widths309 bytes and longest kind15.
+              Fixed upper bound1401 plus6*(65536 body+3*1024 refs)=413049 bytes.
+              Report answer candidate6*65536+408=393624 bytes; non-answer fixed
+              form is smaller. These are review candidates, NOT passed bounds.
+              Arbitrary whitespace/alternative escaped metadata has no unlimited
+              allowance; finite carrier cap guarantees canonical full-valid data,
+              not every semantically equivalent JSON spelling. Recompute against
+              final actual shapes, maximum valid values and sanitization controls.
+            Acceptance: independent analytical budget and maximum valid fixtures,
+              exact-cap/over-cap/invalid-data controls with sanitized errors;
+              source values never truncated. Actual transport wrapper/profile/
+              SDK/native capacity still .6/.7/.9 before activation.
       - ID: `PEER-COLLAB.4.4.3`
         Status: `pending`
         Goal: additive mailbox allocation/handling/chain ledger and explicit
@@ -29408,7 +29451,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.2.4` | `pending` | After clean R1068, compose prepared original command/source/finite root-reservation data and derive/falsify full encoded bounds; no channel activation. Actual .3–.9 and search containment .38.6 before full38.3 remain owned |
+| 1 | `PEER-COLLAB.4.4.2.4.2` | `pending` | After clean R1069, derive/falsify full prepared command/report JSON caps and bounded readers, including escape/metadata/time maxima. Actual .3–.9 and search containment .38.6 before full38.3 remain owned |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -41305,3 +41348,56 @@ silently promoted.
   final annotation and keep normal hooks. Search warning already
   owned .38.6 after feature/before full38.3; native .9/full38.3/remote38.4 separate.
   Full PNT/no push/live spend; cleanup due2026-10-30T16:57:46Z.
+
+
+## Change record — PEER-COLLAB.4.4.2.4.1
+
+- Change record: 2026-10-30 | REASONBRAID-REPAIR-1069 | Compose original mailbox command data
+- Behavior: MailboxCommandData immutably combines original typed command/source,
+  exact root/depth/finite limits, central reservation, positive server policy
+  version/claim audit/original lease epoch. Named parts convert/deserialize with
+  checked root0=self or inherited reply/different root/permitted next depth;
+  positive call/time held resources fit attempt cap, and reservation window fits
+  both original source and root. New mrv reservation ID family stays distinct.
+- Limits: Composed DATA only, not authenticated delivery/grant, actual root
+  inheritance/existence, current policy/lease/clock, held central/local headroom
+  or original producer custody. Actual node/fencing stays channel/server context;
+  no payload runtime/profile/provider/path/credential/thread selectors. No
+  current8/7 schema/decoder/SDK/profile/dependency or ledger/provider/native change.
+  Finite decoded values do NOT prove a pre-decode encoded bound;4.2 owns it.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Cleanc14d7fa9/normal hooks exit=0/brief0/untracked
+  consumed before parent decomposition/child ownership. Recovered canonical/ID/
+  core input/report/limits/handling and actual tenant enrollment, authenticated
+  channel request/receipt/context. Reused existing strong command/claim audit,
+  new id_family! MailboxReservationId mrv plus typed inventory. Raw named parts
+  deliberately require conversion for cross-part validity; immutable output
+  prevents mutation bypass. No invented node ID from local role ID spelling.
+- [x] **ADDRESSED** — `python3 -B scripts/project_env.py cargo test --locked -p
+  reasonbraid-core --lib mailbox::command:: -- --nocapture` final core-2
+  exit=0/41.58s, compile41.52/no warnings;5 passed/0 failed/0 ignored/114 filtered/
+  0.00s. Final pass follows error-formatter clarity refinement, no panic branch.
+  Tests full named/immutable consuming roundtrip, valid inherited reply and old
+  metadata without live-clock inference; root reset/self-cycle/unsupported kind/
+  exact max/zero depth/u32MAX refuse via constructor+serde. Full raw/actual
+  receipts target/mailbox_command_data_2026-10-30, source final after pass.
+- [x] **NO REGRESSION** — Same bank: all-four hold over-cap and zero call/wall
+  refuse; zero/reversed window, before source/root issuance and after source/root
+  expiry refuse, exact outer window fits. Wrong command/reservation/authz ID
+  families, nonpositive lease epoch, invalid policy/scalars and unknown selectors
+  or nested authority fields refuse. Full64KiB ASCII/emoji/control U+0001 body
+  remains exact, Debug redacts body; mutual thread shape refusal plus unchanged
+  positive thread control. Affected id::tests:: ids-1 exit=0/0.21s,6 passed/
+  0 failed/0 ignored/113 filtered/0.00s; new family included in distinct-type and
+  prefix inventories. ID source unchanged after this pass. fmt exit=0 before
+  final core check, no adjacent broad suite or ignored writer invoked.
+- [x] **LOCKSTEP** — Messages book gives complete prepared command JSON, root/
+  held/window/identity meanings and authority/encoded limits; canonical plan
+  records prepared follow-through. Single record/task/index/MEMORY advance to
+  encoded cap/readers4.2 after normal commit/brief0/clean. Prospective analytical
+  bound in next leaf explicitly unverified until fixtures/controls, not a pass.
+  Derive-1 exit=0/189 records and book-1 exit=0 consumed; existing search-size
+  warning10060906B remains .38.6, no new book failure. Re-derive final annotation
+  and keep normal hooks. Existing search pressure .38.6 after
+  feature/before full38.3; native .9/full38.3/remote38.4 remain deferred. Full PNT/
+  no push/live spend; cleanup due2026-10-30T16:57:46Z.

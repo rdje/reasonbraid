@@ -102,16 +102,18 @@ pub use id::{
     ActorPrincipal, ActorPrincipalId, AgentIncarnation, AgentIncarnationId, AgentRole, AgentRoleId,
     AuthorizationRecord, AuthorizationRecordId, Correlation, CorrelationId, Event, EventId, Host,
     HostId, HumanPrincipal, HumanPrincipalId, Id, IdKind, IdParseError, MailboxCommand,
-    MailboxCommandId, NodeId, NodeInstance, ProviderAttempt, ProviderAttemptId, Request, RequestId,
-    Run, RunId, Tenant, TenantId, Thread, ThreadId,
+    MailboxCommandId, MailboxReservation, MailboxReservationId, NodeId, NodeInstance,
+    ProviderAttempt, ProviderAttemptId, Request, RequestId, Run, RunId, Tenant, TenantId, Thread,
+    ThreadId,
 };
 pub use mailbox::{
-    MailboxAccountingDecision, MailboxBody, MailboxDataError, MailboxFailureReason,
-    MailboxHandlingState, MailboxHandlingTransition, MailboxInputMessage, MailboxLimitError,
-    MailboxLimits, MailboxLimitsParts, MailboxMessageKind, MailboxMessageParts, MailboxMessageRef,
+    MailboxAccountingDecision, MailboxBody, MailboxCommandData, MailboxCommandError,
+    MailboxCommandParts, MailboxDataError, MailboxFailureReason, MailboxHandlingState,
+    MailboxHandlingTransition, MailboxInputMessage, MailboxLimitError, MailboxLimits,
+    MailboxLimitsParts, MailboxMessageKind, MailboxMessageParts, MailboxMessageRef,
     MailboxNoReplyReason, MailboxNonpublishableReason, MailboxOutcome, MailboxReport,
-    MailboxResources, MailboxUnknownReason, MailboxUsage, MAX_MAILBOX_BODY_BYTES,
-    MAX_MAILBOX_REFERENCE_BYTES,
+    MailboxReservationParts, MailboxResources, MailboxRootParts, MailboxUnknownReason,
+    MailboxUsage, MAX_MAILBOX_BODY_BYTES, MAX_MAILBOX_REFERENCE_BYTES,
 };
 pub use paths::repository_root;
 pub use retry::{

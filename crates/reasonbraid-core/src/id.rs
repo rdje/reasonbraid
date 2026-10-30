@@ -268,6 +268,11 @@ id_family! {
     marker MailboxCommand, alias MailboxCommandId, prefix "mbc", label "MailboxCommand"
 }
 
+id_family! {
+    /// One immutable central mailbox resource reservation, separate from a command.
+    marker MailboxReservation, alias MailboxReservationId, prefix "mrv", label "MailboxReservation"
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -294,6 +299,7 @@ mod tests {
             std::any::TypeId::of::<AuthorizationRecordId>(),
             std::any::TypeId::of::<ProviderAttemptId>(),
             std::any::TypeId::of::<MailboxCommandId>(),
+            std::any::TypeId::of::<MailboxReservationId>(),
         ];
         for i in 0..kinds.len() {
             for j in (i + 1)..kinds.len() {
@@ -335,6 +341,7 @@ mod tests {
             (AuthorizationRecordId::new().to_string(), "authz"),
             (ProviderAttemptId::new().to_string(), "patt"),
             (MailboxCommandId::new().to_string(), "mbc"),
+            (MailboxReservationId::new().to_string(), "mrv"),
         ];
         let mut seen = std::collections::HashSet::new();
         for (value, prefix) in cases {

@@ -427,9 +427,8 @@ conservative handling of missing counts against the original reservation.
 
 These examples are prepared core data, not requests accepted by the current
 channel. Channel 8 thread reports remain unchanged and cannot parse as mailbox
-reports, or the reverse. Prepared finite limits and handling decisions are described below. The full
-mailbox command, encoded envelope bounds and authenticated runtime integration
-remain separate implementation work. Parsing a report neither starts a provider nor
+reports, or the reverse. Prepared finite limits and handling decisions are described below. The prepared complete command is described below. Encoded envelope bounds
+and authenticated runtime integration remain separate implementation work. Parsing a report neither starts a provider nor
 acknowledges an input or commits a reply.
 
 ## Prepared finite mailbox limits
@@ -544,6 +543,92 @@ reservation, genuine usage, current authority or atomic effect. The actual
 server/local ledgers must load the original binding under their locks, verify
 those facts and commit side effects exactly once. No live handling endpoint,
 policy or provider execution is enabled by this slice.
+
+## Prepared complete command data
+
+`MailboxCommandData` combines the original source, immutable root limits,
+central reservation and claim metadata. `MailboxCommandParts`,
+`MailboxRootParts` and `MailboxReservationParts` are named construction data;
+conversion to the immutable command checks their relationships. Deserialization
+performs those same checks. This example is prepared core data, not a request
+accepted by the current channel:
+
+```json
+{
+  "command_id": "mbc_00000000-0000-7000-8000-000000000001",
+  "input": {
+    "tenant_id": "ten_00000000-0000-7000-8000-000000000002",
+    "message_id": "msg_original_exact_key",
+    "sender_role": "rol_00000000-0000-7000-8000-000000000003",
+    "recipient_role": "rol_00000000-0000-7000-8000-000000000004",
+    "kind": "question",
+    "body": "Which build broke the parser?",
+    "reply_to": null,
+    "created_at": "2026-10-30T08:00:00Z",
+    "expires_at": "2026-10-30T08:02:00Z"
+  },
+  "root": {
+    "root_message_id": "msg_original_exact_key",
+    "input_depth": 0,
+    "limits": {
+      "per_attempt": {
+        "calls": 1, "input_tokens": 100,
+        "output_tokens": 200, "wall_clock_seconds": 10
+      },
+      "per_root": {
+        "calls": 3, "input_tokens": 300,
+        "output_tokens": 600, "wall_clock_seconds": 30
+      },
+      "max_reply_depth": 2,
+      "max_concurrent": 2,
+      "issued_at": "2026-10-30T08:00:10Z",
+      "expires_at": "2026-10-30T08:01:40Z"
+    }
+  },
+  "reservation": {
+    "reservation_id": "mrv_00000000-0000-7000-8000-000000000005",
+    "held": {
+      "calls": 1, "input_tokens": 80,
+      "output_tokens": 200, "wall_clock_seconds": 10
+    },
+    "issued_at": "2026-10-30T08:00:20Z",
+    "expires_at": "2026-10-30T08:01:20Z"
+  },
+  "policy_version": 1,
+  "authorization_id": "authz_00000000-0000-7000-8000-000000000006",
+  "lease_epoch": 1
+}
+```
+
+The new `MailboxReservationId` uses the distinct `mrv_` UUID family, separate
+from the physical `mbc_` command. Existing source/root references preserve exact
+message keys. At input depth zero, the root must be the input itself. Positive
+inherited depth requires a reply with a different root, and the next reply must
+fit the root's depth bound. The server must still derive actual root inheritance
+from its original records; plausible data cannot reset an existing chain.
+
+The held resources must cover a call and positive wall time, and every dimension
+must fit the attempt ceiling. The original reservation window must fit both the
+source message window and the root limits window. Equal inner/outer bounds are
+allowed; a zero-length reservation window is not. Parsing does not compare the
+window to a live clock or establish that the actual central ledger holds the
+claimed resources. The local node must independently reserve its complete
+applicable envelope.
+
+`policy_version` is a positive server handling-policy version. The original
+claim's `authorization_id` names an audit record; it does not grant a future
+send. `lease_epoch` is a positive signed 64-bit original epoch. The authenticated
+channel/server context owns node identity and current fencing proof. A `node_id`
+or `fencing_token` field in this prepared command is rejected, as are runtime,
+provider, profile, path, credential and thread selectors. Protected local policy
+still chooses runtime/profile and authorizes input disclosure independently.
+
+Full ASCII, Unicode and JSON-escaped control-character bodies through 65536
+UTF-8 bytes remain exact. The validated command exposes no mutable parts, and
+body debug output stays redacted. A thread work item and this command cannot
+parse as each other. Finite decoded fields do not yet establish the complete
+encoded pre-decode bound; that is the next contract slice. Current channel 8/7,
+contribution profile, actual SDK, ledger and mailbox runtime remain unchanged.
 
 ## What is not built yet
 

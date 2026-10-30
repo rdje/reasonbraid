@@ -58,7 +58,7 @@ limit. JSON Schema character bounds do not replace runtime UTF-8 byte validation
 
 Structural validity is not source authentication, current eligibility, budget,
 execution or completion proof. Report and finite-limit primitives are added below; handling primitives follow below;
-the complete command/pre-decode encoded bound remains .2.4; the present 8/7 channel, profile,
+command data follows below; the pre-decode encoded bound remains .2.4.2; the present 8/7 channel, profile,
 server grant/actions and schema files are unchanged. Focused evidence and limits
 are recorded once in the owning leaf; public example is in the messages book.
 
@@ -78,7 +78,7 @@ fields refuse. Projected counts are not authenticated measurement or a charge;
 an unknown outcome retains complete applicable holds even with reported zeros.
 
 Finite limit and handling primitives are added below. The
-command body/complete encoded bound remains .2.4; ledger and actual custody integration remain .3–.9. Current 8/7
+command data follows below; the complete encoded bound remains .2.4.2; ledger and actual custody integration remain .3–.9. Current 8/7
 schemas and decoders are unchanged. Focused evidence/limits live in the owning
 leaf, with the prepared report example and reason vocabulary in the messages book.
 
@@ -96,7 +96,7 @@ checked next reply depth cannot wrap/reset, and a slot check uses an active coun
 that the caller must lock/update atomically. Zero maximum reply depth permits
 no automatic reply. No helper authenticates a clock/count/root, installs policy,
 reserves headroom or releases an unknown hold at expiry. Handling/accounting
-primitives follow below; command composition/encoded bounds .2.4 and actual service/
+primitives/command data follow below; encoded bounds .2.4.2 and actual service/
 runtime enforcement .3–.9. Current 8/7 is unchanged. Focused evidence/limits are
 recorded once in the owning leaf; examples are in the messages book.
 
@@ -121,8 +121,29 @@ caught tagged unit variants accepting extra fields despite enum strictness;
 changing their representation preserved JSON and passed the same control.
 Reusable parser lesson is in docs/knowledge/a-tagged-unit-variant-needs-a-closed-field-control.md.
 Actual checks/limits live once in the owning leaf; the book explains state,
-no-reply and charge examples. Command/encoded composition .2.4 and actual
+no-reply and charge examples. Command data follows below; encoded bounds .2.4.2 and actual
 ledger/authority/producer .3–.9 remain pending; current 8/7 is unchanged.
+
+## Prepared command follow-through — R1069
+
+PEER-COLLAB.4.4.2.4.1 composes immutable MailboxCommandData from named parts:
+physical command/input, exact root message/depth/finite limits, central hold/
+window, positive server policy version, original claim audit and lease epoch.
+New MailboxReservationId follows id_family! with distinct mrv prefix. Actual
+node identity/fencing remain authenticated server/channel context, avoiding a
+fabricated node identifier or credential in work data. Local profile/provider/
+path selection remains protected local policy, never payload configuration.
+
+Validation enforces root0=self, inherited reply/different root/permitted next
+depth, positive held call/time, attempt coverage and reservation window inside
+both source and root windows. Full valid body data remains exact; raw parts
+are not cross-part-validated until converted. Structural checks do not establish
+source/root existence/inheritance, current authority/policy/lease or actual
+central/local held headroom. Those require original guarded ledger/custody.
+
+Complete encoded bounds/readers remain .2.4.2, actual transport/profile/service
+.3–.9. Current 8/7 schemas and decoders are unchanged. Focused evidence/limits
+live once in the owning leaf; the messages book gives the full prepared JSON.
 
 ## Authority and local opt-in
 

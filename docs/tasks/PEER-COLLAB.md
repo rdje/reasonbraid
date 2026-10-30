@@ -28326,7 +28326,7 @@ silently promoted.
             state/ledger rules remain .2.3/.3. No channel9/schema/profile/provider
             activation. Book/normal commit/brief0/clean before next .2.3.
         - ID: `PEER-COLLAB.4.4.2.3`
-          Status: `in_progress`
+          Status: `done` — finite limits and pure handling/accounting only
           Goal: finite per-attempt/root resource/depth/concurrency/window data
             and checked handling transition/accounting rules; explicit unknown
             retained hold, no ordinary duplicate retry or implicit unlimited bound.
@@ -28353,13 +28353,30 @@ silently promoted.
               book examples/limits, normal commit/brief0/clean. No current8/7/
               channel/profile/ledger/provider changes. Parent remains open.
           - ID: `PEER-COLLAB.4.4.2.3.2`
-            Status: `pending`
+            Status: `done` — REPAIR-1068; pure decisions only
             Goal: checked prepared handling lifecycle and accounting decisions;
               separate receipt/exposure/completion/answered ACK, sticky unknown
               full holds even with zero counts, known conservative settlement,
               named no-reply outcomes and no ordinary unknown retry/refund.
-            Acceptance: focused pure transition/accounting and checked sums;
-              actual authority/atomic service enforcement remains .3–.4.
+            Owner: REASONBRAID-REPAIR-1068 after clean1d1bf129/normal hooks
+              exit=0/brief0/untracked. Read ROADMAP14/current state and budget,
+              actual server unknown-hold/adjudication/settle_reported contract,
+              current report decoder/mailbox ACK plus canonical/book first.
+            Scope: pure reserved/unexposed→offered→receipt/known outcome/unknown
+              transitions; private unexposed-only release, closed known no-reply
+              reasons and ordinary-terminal unknown. Pure accounting decision
+              retains original full hold for every open/unknown state, settles
+              known outcomes through shared unknown_charged_at (no clamp), and
+              releases only certified original never-exposed command. No replay
+              bypass from a state flag; exact receipt dedupe remains .4.
+            Defect fixed here: tagged unit state ignored unknown fields despite
+              enum strictness. Closed empty struct variants preserve wire JSON;
+              original/final selected results and scope are in the change record.
+            Acceptance: focused positive/rejected transition, strict state serde,
+              unknown-zero/partial retention, known missing/zero/overrun and
+              checked-sum controls; book/normal commit/brief0/clean. Parsed state/
+              transition/count cannot prove actual original custody, authority or
+              atomic effects. Actual guarded service enforcement remains .3–.4.
         - ID: `PEER-COLLAB.4.4.2.4`
           Status: `pending`
           Goal: compose prepared command/data pieces and derive/falsify complete
@@ -28373,7 +28390,8 @@ silently promoted.
         Goal: additive mailbox allocation/handling/chain ledger and explicit
           grant/policy authority; shared guarded transactional send/quota/ACK
           primitives, tenant-data carrying/cleanup, tenant breaker/observation
-          integration and immutable actual command/reservation bindings. Reuse
+          integration, explicit authorized unknown-hold adjudication and immutable
+          actual command/reservation bindings. Reuse
           prepared core body bounds in service integration before activation.
         Acceptance: decompose before code; focused migration and concurrency/
           binding/rollback/accounting controls per coherent service slice.
@@ -29390,7 +29408,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.2.3.2` | `pending` | After clean R1067, prepared handling lifecycle/conservative accounting/unknown full holds and no ordinary retry. Finite limits have focused5 checks; full command2.4 and actual .3–.9 remain owned |
+| 1 | `PEER-COLLAB.4.4.2.4` | `pending` | After clean R1068, compose prepared original command/source/finite root-reservation data and derive/falsify full encoded bounds; no channel activation. Actual .3–.9 and search containment .38.6 before full38.3 remain owned |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -41230,3 +41248,60 @@ silently promoted.
   P2 .38.6 after implementation/before full38.3, no content/search suppression
   or deletion. Re-derive final record; keep normal hooks. Full PNT/no push/live spend, native .9/
   full38.3/remote38.4 remain separately owned. Cleanup due2026-10-30T16:57:46Z.
+
+
+## Change record — PEER-COLLAB.4.4.2.3.2
+
+- Change record: 2026-10-30 | REASONBRAID-REPAIR-1068 | Add checked mailbox handling and accounting decisions
+- Behavior: Prepared private reserved→offered→received/known/unknown lifecycle
+  separates exposure/journal receipt from dispatch/input ACK. Only private never-
+  exposed cancellation releases directly. Answered/named closed-no-reply and
+  unknown states have no ordinary outgoing transition/retry; exact replay belongs
+  to saved fingerprint-matched receipt. Open/unknown retains full original hold
+  even with zero/partial counts. Known outcomes reuse unknown_charged_at, keeping
+  explicit zero/above-hold counts and charging missing dimensions at held amount.
+- Limits: Pure DATA/transitions/decisions only; no ledger mutation, original
+  custody/authenticated usage/guard proof, actual clock/expiry release or atomic
+  reply/ACK. Caller must load original bindings under locks and commit effects
+  once; transient transition/accounting enums are not wire permits. Actual .3–.4
+  must integrate explicit authorized unknown-hold adjudication with immutable
+  history; ordinary state has no shortcut. No current8/7 schema/decoder/profile/
+  SDK/dependency or server/provider/native/broad qualification. Command2.4 open.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Clean1d1bf129/normal hooks exit=0/brief0/untracked
+  consumed before activation. Read ROADMAP14/core state/budget/report and actual
+  server unknown hold/adjudication/settle_reported, original report decoder and
+  mailbox ACK contracts, canonical/book. First selected core-1 exit=101/29.57s,
+  compile29.51/no warnings:4 pass/1 strict-state parser failure. Exact unpublished
+  {"state":"reserved","reservation_id":"caller chosen"} accepted because the
+  tagged unit variant ignores remaining fields despite enum deny_unknown_fields.
+  Defect owned/fixed within this leaf; no live channel accepted this shape.
+- [x] **ADDRESSED** — Changed zero-field states to closed struct variants without
+  changing JSON. Same original control rejects extra fields in every zero-field
+  and populated state; no weakened oracle. `python3 -B scripts/project_env.py
+  cargo test --locked -p reasonbraid-core --lib mailbox::handling:: -- --nocapture`
+  core-2 actual exit=0/39.22s, compile39.16/no warnings;5 passed/0 failed/0 ignored/
+  109 filtered/0.00s. All states/reasons roundtrip, wrong/missing reason/unknown
+  state/forged field refuse. Full raw/actual receipts including original failure
+  retained target/mailbox_handling_data_2026-10-30; source final after this pass.
+- [x] **NO REGRESSION** — Same selected bank covers positive exposure/receipt/
+  known answer (also report-before-receipt), every named no-reply, forbidden
+  reserved completion, repeated receipt, exposed release and every outgoing
+  event from closed/unknown states. Open/unknown with absent/partial/all-zero/
+  u64MAX observations always retains full hold; only original unexposed release
+  differs. Known answer/all no-reply reasons conservatively charge missing/zero/
+  overrun independently; shared aggregate addition refuses u64 overflow. No
+  retry/expiry-release event or deserializable transition/accounting selector.
+  fmt exit=0 before each focused pass. Prior independent input/report/limit/ID
+  behavior unchanged, no broad collection or ignored writer invoked.
+- [x] **LOCKSTEP** — Messages book explains state/charge/reason table and exact
+  example, canonical record describes pure follow-through and actual later
+  adjudication integration. Reusable serde lesson promoted to docs/knowledge/
+  a-tagged-unit-variant-needs-a-closed-field-control.md, short DEV_NOTES pointer
+  and derived Knowledge Map; no duplicated change diary. Parent2.3/children
+  close only for pure contracts; task/index/MEMORY select2.4 after normal commit/
+  brief0/clean. Derive-1 exit=0/188 records and book-1 exit=0 consumed;
+  existing owned search-size warning10034635B, no new book failure. Re-derive
+  final annotation and keep normal hooks. Search warning already
+  owned .38.6 after feature/before full38.3; native .9/full38.3/remote38.4 separate.
+  Full PNT/no push/live spend; cleanup due2026-10-30T16:57:46Z.

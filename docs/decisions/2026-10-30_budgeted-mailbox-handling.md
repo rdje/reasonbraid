@@ -57,8 +57,8 @@ does not change legacy REST storage. Body data inherits the existing 65536-byte
 limit. JSON Schema character bounds do not replace runtime UTF-8 byte validation.
 
 Structural validity is not source authentication, current eligibility, budget,
-execution or completion proof. Report and finite-limit primitives are added below; handling/state accounting
-and the complete pre-decode encoded bound remain .2.3.2–.2.4; the present 8/7 channel, profile,
+execution or completion proof. Report and finite-limit primitives are added below; handling primitives follow below;
+the complete command/pre-decode encoded bound remains .2.4; the present 8/7 channel, profile,
 server grant/actions and schema files are unchanged. Focused evidence and limits
 are recorded once in the owning leaf; public example is in the messages book.
 
@@ -77,8 +77,8 @@ above-hold values without clamping or default calls. Invalid scalars and unknown
 fields refuse. Projected counts are not authenticated measurement or a charge;
 an unknown outcome retains complete applicable holds even with reported zeros.
 
-Finite limit primitives are added below. Handling state/accounting and the
-command body/complete encoded bound remain .2.3.2–.2.4; ledger and actual custody integration remain .3–.9. Current 8/7
+Finite limit and handling primitives are added below. The
+command body/complete encoded bound remains .2.4; ledger and actual custody integration remain .3–.9. Current 8/7
 schemas and decoders are unchanged. Focused evidence/limits live in the owning
 leaf, with the prepared report example and reason vocabulary in the messages book.
 
@@ -96,9 +96,33 @@ checked next reply depth cannot wrap/reset, and a slot check uses an active coun
 that the caller must lock/update atomically. Zero maximum reply depth permits
 no automatic reply. No helper authenticates a clock/count/root, installs policy,
 reserves headroom or releases an unknown hold at expiry. Handling/accounting
-state remains .2.3.2, command composition/encoded bounds .2.4 and actual service/
+primitives follow below; command composition/encoded bounds .2.4 and actual service/
 runtime enforcement .3–.9. Current 8/7 is unchanged. Focused evidence/limits are
 recorded once in the owning leaf; examples are in the messages book.
+
+## Prepared handling follow-through — R1068
+
+PEER-COLLAB.4.4.2.3.2 implements pure handling transitions and accounting decisions,
+not an authenticated ledger. Original private reservation may be exposed or
+released; exposure/receipt remains distinct from dispatch and input ACK. Offered
+or received commands may close with an answer, named known no-reply or sticky
+unknown outcome. Unknown/closed states have no ordinary outgoing transition or
+retry. Exact replay is an original fingerprint-matched receipt, not a state flag.
+
+Open/unknown states retain full original holds even with reported zeros. Known
+outcomes use shared unknown_charged_at: missing dimensions cost the original
+held amount, zero and over-hold observations are preserved. Only certified
+private never-exposed cancellation uses direct release. Explicit authorized
+adjudication remains separate and must include the new mailbox ledger in .3–.4,
+without restarting the original physical command or overwriting its history.
+
+States use closed struct variants, including empty ones. The selected control
+caught tagged unit variants accepting extra fields despite enum strictness;
+changing their representation preserved JSON and passed the same control.
+Reusable parser lesson is in docs/knowledge/a-tagged-unit-variant-needs-a-closed-field-control.md.
+Actual checks/limits live once in the owning leaf; the book explains state,
+no-reply and charge examples. Command/encoded composition .2.4 and actual
+ledger/authority/producer .3–.9 remain pending; current 8/7 is unchanged.
 
 ## Authority and local opt-in
 

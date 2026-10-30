@@ -106,10 +106,12 @@ pub use id::{
     Run, RunId, Tenant, TenantId, Thread, ThreadId,
 };
 pub use mailbox::{
-    MailboxBody, MailboxDataError, MailboxFailureReason, MailboxInputMessage, MailboxLimitError,
+    MailboxAccountingDecision, MailboxBody, MailboxDataError, MailboxFailureReason,
+    MailboxHandlingState, MailboxHandlingTransition, MailboxInputMessage, MailboxLimitError,
     MailboxLimits, MailboxLimitsParts, MailboxMessageKind, MailboxMessageParts, MailboxMessageRef,
-    MailboxNonpublishableReason, MailboxOutcome, MailboxReport, MailboxResources,
-    MailboxUnknownReason, MailboxUsage, MAX_MAILBOX_BODY_BYTES, MAX_MAILBOX_REFERENCE_BYTES,
+    MailboxNoReplyReason, MailboxNonpublishableReason, MailboxOutcome, MailboxReport,
+    MailboxResources, MailboxUnknownReason, MailboxUsage, MAX_MAILBOX_BODY_BYTES,
+    MAX_MAILBOX_REFERENCE_BYTES,
 };
 pub use paths::repository_root;
 pub use retry::{

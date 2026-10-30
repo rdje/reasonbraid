@@ -427,8 +427,8 @@ conservative handling of missing counts against the original reservation.
 
 These examples are prepared core data, not requests accepted by the current
 channel. Channel 8 thread reports remain unchanged and cannot parse as mailbox
-reports, or the reverse. Finite limit data is described below. The full mailbox command, handling
-state/accounting, encoded envelope bounds and authenticated runtime integration
+reports, or the reverse. Prepared finite limits and handling decisions are described below. The full
+mailbox command, encoded envelope bounds and authenticated runtime integration
 remain separate implementation work. Parsing a report neither starts a provider nor
 acknowledges an input or commits a reply.
 
@@ -488,12 +488,62 @@ is outside the window. These checks do not reserve resources or prove that the
 supplied clock, depth or count is authentic. A message cannot select a fresh root
 to reset its ceiling or depth.
 
-These are prepared data and pure boundary helpers. Handling transitions,
-conservative settlement and sticky unknown accounting are the next contract
-slice; actual central/local ledgers, policy installation and runtime integration
-remain pending. Valid limits do not authorize a provider or establish remaining
+These are prepared data and pure boundary helpers. Prepared handling transitions and accounting decisions are described below;
+actual central/local ledgers, policy installation and runtime integration remain
+pending. Valid limits do not authorize a provider or establish remaining
 headroom. Expiry alone cannot refund exposure or an unknown attempt. The current
 channel and contribution task profile remain unchanged.
+
+## Prepared handling states and accounting decisions
+
+The core handling state machine is implemented as prepared data and pure
+transitions. It is separate from a message's queued, acknowledged or expired
+delivery state. The guarded server ledger and authenticated endpoints that will
+use it are still pending.
+
+| State | Meaning | Pure accounting decision |
+| --- | --- | --- |
+| `reserved` | Original private reservation, certified never exposed. | Keep the full hold. Only this state can release as `released_unexposed`. |
+| `offered` | Original command/body exposed. This does not establish provider dispatch. | Keep the full hold. |
+| `received` | Node journal receipt recorded. Input remains unacknowledged. | Keep the full hold. |
+| `outcome_unknown` | Original dispatch/completion cannot be established. Closed to ordinary execution and retry. | Keep the full original hold regardless of partial or zero reported counts. |
+| `answered` | Guarded reply, quota, accounting, input ACK and receipt committed together. | Settle known usage conservatively. |
+| `closed_no_reply` | Known result closed accounting without an automatic reply or answered ACK. | Settle known usage conservatively. |
+| `released_unexposed` | Original private command canceled before any exposure. | Release its reservation; this is not an expiry or unknown-result shortcut. |
+
+`reserved` can become `offered` or `released_unexposed`. From `offered`, a journal
+receipt can produce `received`. Either `offered` or `received` can close as an
+answer, a named no-reply outcome or an unknown outcome. A report may arrive
+before its transport receipt; known completion does not need a fictional
+server-side provider-start flag. It still needs actual original completion and
+all guarded premises.
+
+Closed outcomes have no ordinary outgoing transition. In particular, unknown
+cannot become another paid attempt, a refund or a guessed success. A separate
+authorized adjudication must preserve its history. Exact event replay must
+return its stored fingerprint-matched receipt before applying a transition;
+a repeated flag does not make a different report idempotent.
+
+For `closed_no_reply`, the named reasons are `known_failure`, `nonpublishable`,
+`input_expired`, `authority_revoked`, `policy_changed`, `role_retired`,
+`reply_refused` and `input_acknowledged`. A manual ACK that already won stays
+unchanged. Expiry or a refusal may prevent a reply while actual consumption
+still needs accounting.
+
+For example, with an original hold of 3 calls, 100 input tokens, 200 output tokens
+and 10 seconds, a known outcome reporting 0 calls, unknown input tokens, 250
+output tokens and 2 seconds settles as 0, 100, 250 and 2. Missing counts use the
+held amount; zero and above-hold counts remain exact. Shared checked arithmetic
+must refuse an aggregate overflow. An unknown outcome with those same counts
+instead keeps the full original hold. Preserve reported observations separately;
+they do not release it.
+
+`MailboxHandlingTransition` and `MailboxAccountingDecision` are transient Rust
+data, not deserializable wire permits. A parsed stored state proves no original
+reservation, genuine usage, current authority or atomic effect. The actual
+server/local ledgers must load the original binding under their locks, verify
+those facts and commit side effects exactly once. No live handling endpoint,
+policy or provider execution is enabled by this slice.
 
 ## What is not built yet
 

@@ -1,5 +1,13 @@
 # DEV_NOTES.md
 
+## 2026-10-30 — Test every tagged state representation (`PEER-COLLAB.4.4.2.3.2`)
+
+A strictness attribute did not close a tagged unit variant: the selected parser
+control accepted an extra field. Closed zero-field struct variants preserve the
+JSON while making the control pass. Test actual deserialization for every shape,
+including variants with no payload. Reusable lesson:
+docs/knowledge/a-tagged-unit-variant-needs-a-closed-field-control.md.
+
 
 ## 2026-10-27 — Original fixed reply-pipe roles connected (`PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3.2.2.2`)
 

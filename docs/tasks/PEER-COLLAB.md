@@ -28463,15 +28463,54 @@ silently promoted.
             handle. Focused selected core and server pure controls only; book/
             normal commit/brief0/clean before schema .2.
         - ID: `PEER-COLLAB.4.4.3.2`
-          Status: `pending`
+          Status: `in_progress`
           Goal: additive finite recipient allocation/version, root budget and
             original logical handling/physical command/reservation/receipt storage.
             Tenant/role/source constraints, immutable exposure/bindings, exact
             claim/report fingerprints and independent delivery vs handling state.
+          Recovery owner: REASONBRAID-REPAIR-1072 reserved after clean2a55e8b2/
+            normal hooks exit=0/brief0/untracked. Read all relevant current storage/
+            carry/import/cleanup/schema/finite-budget contracts, then decompose
+            before source. No migration/source edit until concrete child owns it.
+          Integration finding: tenant_export::CARRIED and doctrine verdicts are
+            explicit per table. tests/support/cleanup::delete_tables validates all
+            incoming FKs before any DELETE, even empty children. Each new table
+            slice MUST include classification/carried selection and every affected
+            declared fixture plan in the same commit; deferring those registrations
+            to3.6 would break current contracts. Actual full relocation/custody
+            qualification remains3.6 before activation. Shared source contracts
+            read and finding raised to director; no new DDL written yet.
           Acceptance: decompose migration/service schema before code; focused
-            actual migration/constraint controls, no self-referential import DAG,
-            sequence/order loss, fake thread or default policy. Carry/import and
-            guarded services remain required before runtime activation.
+            actual migration/constraint and directly affected cleanup controls,
+            no self-referential/cyclic import DAG, sequence/order loss, fake
+            thread or default policy. Carry/import and guarded services remain
+            required before runtime activation. Preserve earlier snapshots and
+            original hold/custody after relocation; no silent unknown release.
+          - ID: `PEER-COLLAB.4.4.3.2.1`
+            Status: `done` — REPAIR-1072; documentation correction only
+            Goal: correct the stale tenant-import limitation found while recovering
+              storage/carry contracts, before introducing ledger schema.
+            Owner: REASONBRAID-REPAIR-1072; recovery began after clean2a55e8b2/
+              normal hooks exit=0/brief0/untracked, no DDL/source edited.
+            Reproduction: site-authority export prose says importing a bundle is
+              not built, immediately before its built Import a tenant section.
+              Actual rb-site TenantCommand::Import dispatches to operator::
+              import_tenant, which verifies exporter/ladder and audits the write.
+            Impact: director's only review surface incorrectly reports an existing
+              operator feature absent. Remove obsolete sentence, retain genuine
+              trust/format/schema/refusal limits; no new runtime/import verdict.
+            Acceptance: source branch/operator/canonical compared, focused prose
+              check and book build, normal commit/brief0/clean. Then3.2.2 schema
+              recovery/decomposition, mandatory registration/fixture integration.
+          - ID: `PEER-COLLAB.4.4.3.2.2`
+            Status: `pending`
+            Goal: choose/decompose first bounded finite policy/allocation storage
+              migration after actual carry/import/cleanup/schema contract recovery.
+              Each new table includes classification/carried predicate and affected
+              explicit fixture plans in same slice; native constraint control.
+            Acceptance: concrete schema child owns source before DDL; acyclic
+              carry graph/no sequences/foreign tenant references, immutable version/
+              original bindings, no default policy/provider or runtime activation.
         - ID: `PEER-COLLAB.4.4.3.3`
           Status: `pending`
           Goal: shared in-transaction send/quota/reply-visibility/ACK primitives
@@ -29525,7 +29564,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.3.2` | `pending` | After clean R1071, recover/decompose additive allocation/root/handling/command/reservation/receipt schema and exact tenant/source/role/binding constraints. Services3.3–.7/runtime .4–.9 and search .38.6 before full38.3 remain owned |
+| 1 | `PEER-COLLAB.4.4.3.2.2` | `pending` | After clean R1072, choose/decompose first additive policy/allocation schema with immediate registry/carried predicate/affected fixture-plan integration. No DDL yet; services/runtime/search .38.6 remain owned |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -41586,3 +41625,44 @@ silently promoted.
   final annotation and keep normal hooks. Existing search pressure .38.6
   after mailbox implementation/before full38.3; native .9/full38.3/remote38.4
   remain deferred. Full PNT/no push/live spend; cleanup due2026-10-30T16:57:46Z.
+
+
+## Change record — PEER-COLLAB.4.4.3.2.1
+
+- Change record: 2026-10-30 | REASONBRAID-REPAIR-1072 | Remove stale tenant-import absence claim
+- Behavior: The site-authority export section no longer says tenant import is
+  unbuilt. It retains the verify/trust distinction and leads into the existing
+  trusted-exporter and implemented Import a tenant instructions/refusal ladder.
+- Limits: Documentation only. No runtime, schema, authorization or import behavior
+  changed; no fresh native import/relocation/full qualification. Mailbox ledger
+  schema remains unimplemented and must include basic registry/fixture integration
+  per .3.2 finding, with actual custody/relocation .3.6 before activation.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — During schema recovery after clean2a55e8b2/hooks
+  exit=0/brief0/untracked, actual tenant_export::CARRIED/assigned, tenant_import
+  DAG/write/readback and checked fixture cleanup were read. The operator book's
+  export paragraph still said import was not built despite its adjacent Import
+  a tenant section. Compared actual rb-site TenantCommand::Import branch,
+  site_authority/operator::import_tenant and complete canonical2026-09-29 transfer
+  record/refinements. Actual dispatch verifies trusted exporter then invokes the
+  implemented import ladder and audits the transaction. Stale prose, not a missing
+  operator path; defect owned here before touching the book.
+- [x] **ADDRESSED** — Removed only the obsolete sentence. Focused read-only Python
+  prose/source check exit=0/PASS confirms absence sentence gone, Import a tenant
+  heading/CLI instruction remain, actual import branch dispatches to the operator
+  and operator invokes tenant_import::import. Existing trust/schema/refusal ladder
+  descriptions retain their meaning. No test duplicating a low-impact text edit
+  or native workflow run was added.
+- [x] **NO REGRESSION** — git diff --check exit=0; ordinary export/verify/trust/
+  import source and code unchanged. No table, migration, dependency, grant or
+  fixture mutation; only owning task/index/MEMORY and generated review surface
+  accompany the one prose correction. Broader native/full carry verification
+  remains separately owned; source correspondence is not a live execution proof.
+- [x] **LOCKSTEP** — Single change record derives book review; task/index/MEMORY
+  return to schema recovery3.2.2 after normal commit/brief0/clean, still requiring
+  concrete child ownership before DDL. Integration finding is durable in parent:
+  new table verdict/CARRIED predicate/affected explicit fixture plans accompany
+  migration, full relocation/custody later3.6. Derive-1 exit=0/192 records
+  and book-1 exit=0 consumed; existing search-size warning10090317B remains
+  .38.6. Re-derive final annotation and keep normal hooks. Existing search pressure .38.6 after feature/before full38.3; no push/
+  provider spend/full gate. Cleanup due2026-10-30T16:57:46Z; full PNT continues.

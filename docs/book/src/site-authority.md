@@ -502,8 +502,7 @@ itself was changed) and checks the signature
 under the key the manifest names (`bundle_signature`). A validly signed bundle whose
 manifest disagrees with its own rows is refused as `bundle_manifest`, naming the tables:
 that is the exporting site's defect, not a forgery. Whether the key is one to trust is
-the importing site's decision, not this command's. Importing a bundle is
-not built yet.
+the importing site's decision, not this command's.
 
 ### Trust an exporter
 

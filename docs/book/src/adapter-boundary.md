@@ -1351,6 +1351,35 @@ Parsing and cloning this configuration open no path or credential and create no
 worker or permission. Protected input/source qualification, current central/local
 admission and the original owning execution remain independently necessary.
 
+For configuration stored in this repository, `GuestTaskWorkerConfig::load_file`
+reads the JSON and applies that same parser:
+
+```rust,ignore
+let config = reasonbraid_node::GuestTaskWorkerConfig::load_file(
+    "target/task-operator/worker.json",
+)?;
+// Pass this data to the explicit task Worker constructor after opening the Node.
+```
+
+The path is relative to the repository discovered at runtime, including when
+called from a directory beneath its root. Its canonical component rules are the
+same as the preparation paths above. On macOS/Linux, the reader opens each
+component without following symlinks, checks ownership, root-volume placement,
+permissions and ACLs, and refuses a nested repository marker. The final input
+must be a regular file with one hard link and 1..8192 bytes; a FIFO or directory
+cannot supply configuration. Neither the file nor its parent directories may
+be writable by group or other users. An owned0644 file is permitted; macOS
+extended ACLs are refused. Other Unix hosts refuse this file-loading API.
+
+The read is bounded by the checked extent. Descriptor metadata and a fresh open
+of the name must agree after reading. The returned configuration is data from
+that read, not a continuing claim about the file or permission to run anything.
+Only the JSON file is read: its runtime profile, artifact, provider profile and
+certificate names are validated as data without opening them. Focused macOS
+controls cover these input refusals and parser compatibility; Linux execution,
+adversarial mutation races and operator CLI end-to-end qualification remain
+separate. The task CLI is still pending.
+
 `Node::prepare_host_work` is the library issuer for a physical operation that
 already exists in the journal. Under the actual Node's schedulable guard it
 creates the new prepared attempt, captures the original command and admits its

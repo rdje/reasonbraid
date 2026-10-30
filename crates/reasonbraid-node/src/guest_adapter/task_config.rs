@@ -7,6 +7,8 @@ use serde::Deserialize;
 
 use crate::{HostBudgetLimits, HostGuestCallPolicy, HostGuestConfig, HostGuestPreparationConfig};
 
+mod file;
+
 /// Design ceiling for the complete operator JSON, before deserialization.
 pub const MAX_TASK_WORKER_CONFIG_BYTES: usize = 8192;
 // Operator ceiling matching the existing bounded serial startup contract.
@@ -109,6 +111,16 @@ impl Limits {
 }
 
 impl GuestTaskWorkerConfig {
+    /// Read at most8192 bytes from an owned, protected regular file below the
+    /// current repository root, then apply the same closed data-only parser.
+    /// Every path component is canonical, on the root volume and opened without
+    /// following links. Nested repositories, extra hard links, writable group/
+    /// other permissions and extended ACLs refuse. Only macOS/Linux are supported
+    /// for these descriptor checks. Opens no referenced runtime/profile/key.
+    pub fn load_file(relative: &str) -> io::Result<Self> {
+        Self::parse(&file::read(relative)?)
+    }
+
     /// Parse closed version1 JSON with exact unsigned integers and canonical
     /// repository-relative paths. Unknown/duplicate fields refuse at every level.
     /// Turn lifetime is 1..=30000ms, greater than the guest lifetime and within

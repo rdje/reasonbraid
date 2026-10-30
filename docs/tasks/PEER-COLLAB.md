@@ -28035,11 +28035,35 @@ silently promoted.
                   and budget refusal start no second work, original durable
                   reporting remains once; broader6.5/E2E7 stay separate.
           - ID: `PEER-COLLAB.4.3.3.6.4`
-            Status: `pending`
+            Status: `in_progress`
             Goal: explicit rb-node task configuration flag and truthful fixed
               synthetic incarnation facts, preserving existing fake/recovery CLI.
             Acceptance: incompatible flags and unsupported work refuse before
               children; usage/examples and reviewed static boundary agree.
+            Scoped recovery: clean9573269d/brief0; CLI, CLI tests, config parser,
+              protected descriptor readers, identity ACL checks and public
+              enrollment/handshake contracts read. Enrollment alone writes
+              incarnation facts; task startup will require enrollment rather
+              than silently retain a fake-mode declaration. Restart with a
+              fresh authorized token still uses the original journal recovery;
+              automatic lineage refresh is not an existing channel capability.
+            - ID: `PEER-COLLAB.4.3.3.6.4.1`
+              Status: `done` — `REASONBRAID-REPAIR-1054`.
+              Goal: bounded repository-relative task configuration file API,
+                sharing the existing canonical path validator and descriptor/
+                owner/volume/ACL policy; document meaningful library usage.
+              Acceptance: valid protected data parses without opening runtime/
+                provider/key/journal; symlink, nested repository, writable or
+                unbounded/special inputs refuse; existing parser stays compatible.
+              Owner: REASONBRAID-REPAIR-1054.
+            - ID: `PEER-COLLAB.4.3.3.6.4.2`
+              Status: `pending`
+              Goal: explicit CLI selection, fixed synthetic enrollment facts,
+                typed Worker routing and owning fatal-error teardown.
+              Acceptance: focused CLI conflicts/data/refusal/enrollment controls
+                pass, fake defaults and offline recovery remain compatible;
+                no process exit bypasses an owning task join. Each task startup
+                requires enrollment; no automatic lineage attestation is claimed.
           - ID: `PEER-COLLAB.4.3.3.6.5`
             Status: `pending`
             Goal: focused Worker budget/refusal/cancellation/terminal recovery
@@ -28978,7 +29002,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.3.6.4` | `pending` | Strict explicit rb-node task CLI/config loading/truthful incarnation facts; Worker library implementation/selected controls close, final6.5/E2E7 separate |
+| 1 | `PEER-COLLAB.4.3.3.6.4.2` | `pending` | Explicit task CLI/fixed enrollment/owning teardown after protected config-file API1054; final6.5/E2E7 separate |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -39997,3 +40021,56 @@ silently promoted.
   (172 records); `make book` exit=0, warning-free, derive-1/book-1 receipts.
   Normal commit/brief0/clean before activation. No live spend/push; cleanup
   due2026-10-30T16:57:46Z.
+
+
+## Change record — PEER-COLLAB.4.3.3.6.4.1
+
+- Change record: 2026-10-30 | REASONBRAID-REPAIR-1054 | Load protected bounded task configuration data
+- Behavior: Public GuestTaskWorkerConfig::load_file reads one repository-relative
+  JSON snapshot and applies the existing closed parser. Runtime root discovery,
+  no-follow descriptor walk, same-volume/owner/mode/ACL checks, nested-repository
+  marker refusal, regular single-link file and1..8192 extent precede bounded I/O.
+  Held and newly named metadata must still match after reading. Existing
+  preparation path rules move unchanged into a shared private validator with
+  the old offer alias preserved. No referenced runtime/profile/key/journal opens,
+  original owner, provider child, execution permission or qualification added.
+- Limits: Selected macOS file/parser controls; Linux/other-host execution and
+  adversarial mutation races are not qualified. Other Unix file loaders refuse.
+  Data returned is a snapshot, not continuing file custody. CLI6.4.2/final6.5/
+  operator7 and full/restart/live qualification remain pending. Public system
+  mkfifo/native Darwin chmod are read-only executable dependencies; all test
+  inputs and permission changes stay under repository-derived fixtures.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Clean9573269d/brief0 and no pending commit before
+  activation. Read full CLI/tests/config parser, actual protected descriptor
+  readers/ACL contract, public enrollment/handshake/incarnation and affected
+  book/roadmap contract; decompose6.4 before code. JSON parser alone had no
+  bounded protected file entrypoint. Existing path validator semantics retained.
+- [x] **ADDRESSED** — `cargo test -p reasonbraid-node --lib
+  guest_adapter::task_config::tests:: -- --nocapture` focused-1 compiles and
+  actual six functions PASS: three original parser controls plus data-only read,
+  canonical/link/nested-repository refusal and extent/special/writable-storage
+  refusal. Overall101 from separate ACL test setup: PATH selects GNU chmod,
+  which lacks Darwin +a, before the loader is called. Diagnose with type -a,
+  uname and existing identity tests; reuse native OS executable convention.
+  Exact `cargo test -p reasonbraid-node --lib
+  guest_adapter::task_config::tests::files::protected_config_file_refuses_extended_acl
+  -- --exact --nocapture` acl-2 exit=0: test result: ok.1 passed;0 failed,
+  native ACL installed, loader refused and ACL removed. No unchanged bank
+  repeated after this test-only correction and comment wording. Final compiler
+  output has no warnings; initial format cfg delimiter typo corrected first.
+- [x] **NO REGRESSION** — Original parser cases above remain passing through
+  the shared canonical validator. Final cargo fmt --all exit=0. Source premise
+  guard first refuses exact6 owned inputs; explicit review333→335/eight unchanged
+  qualification owners, final audit0. ACTION-BOUNDARY audit0, seven toolsfalse/
+  six Adapter declarations and existing flow pins unchanged. No script/SDK/
+  runtime/image/source-action implementation or submodule change. Actual logs,
+  receipts and review: target/task_config_file_2026-10-30.
+- [x] **LOCKSTEP** — Book API example/limits and task/index/MEMORY reflect file
+  data support with CLI pending. `python3 -B scripts/project_env.py python3 -B
+  scripts/build_book_pages.py` exit=0,173 records; `make book` exit=0 with no
+  warning, derive-1/book-1 consumed. Re-derive this final receipt annotation before
+  normal commit/brief0/clean, then activate6.4.2. Each task CLI startup will
+  require enrollment because existing handshake cannot refresh incarnation facts;
+  new authorized token does not authorize replay of uncertain original work.
+  No live spend/push; cleanup due2026-10-30T16:57:46Z.

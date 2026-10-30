@@ -84,6 +84,9 @@
     "crates/reasonbraid-node/src/channel.rs": {
       "sha256": "b660b5a3548c9787a6811c6273afd79500a590389b4f82ca3cb9f05dbf8041c8"
     },
+    "crates/reasonbraid-node/src/configuration_path.rs": {
+      "sha256": "0576f8c46484097e4b0bc26493cf4fe3b0912924c0b9e84e4aa992ead7d3ad29"
+    },
     "crates/reasonbraid-node/src/guest_adapter.rs": {
       "sha256": "596e866bf8694b23b8eccf0fc753418ce5c5275ea0e72593b8d2091b9123ae66"
     },
@@ -112,10 +115,13 @@
       "sha256": "8209c2765678fc5f4d6d9994f41e4566873092b30c234cdd967295742703d3cf"
     },
     "crates/reasonbraid-node/src/guest_adapter/task_config.rs": {
-      "sha256": "c4813c0443afb08fd664bdc1a6307fc8583a966a8ca68ba9ec61a975a9d9ff6d"
+      "sha256": "4a5e769ceafb3b2b8249d4e1c39d06d7f775cb82535adf491f0dcfa68d207459"
+    },
+    "crates/reasonbraid-node/src/guest_adapter/task_config/file.rs": {
+      "sha256": "7c6a7686304979d531e567c5255e8885feea841559ae51480746bd1e59f45c98"
     },
     "crates/reasonbraid-node/src/guest_adapter/task_config/tests.rs": {
-      "sha256": "d9c3c5515f33f310c1a5cecc079073facf16ce5935b11734a2d8e8da7c33ac62"
+      "sha256": "4fbbea085684b85e7eeb6db1657b8fd47b61d65f5d164058794f69b79958160f"
     },
     "crates/reasonbraid-node/src/guest_adapter/task_preparation.rs": {
       "sha256": "3c2b35bb7daf89889ed9e13b1160018652824c9d51acc903e07e5cf3d9040b02"
@@ -217,7 +223,7 @@
       "sha256": "5676fab26831ab6c20fd719485ef03f63f9534b5a95059fd67982db57fbd46a7"
     },
     "crates/reasonbraid-node/src/lib.rs": {
-      "sha256": "2a0a2768632a10ed3a957f57631f5d8e6926e6481a45f57fd3c4c3c757a5ed8a"
+      "sha256": "64f2bed40c8e3321afd71f79dcc276b5cd6d392f69347770c6b7ce5ae6d836a6"
     },
     "crates/reasonbraid-node/src/node.rs": {
       "sha256": "c40104418a098858e645179dc47852310b1a58dd1119c842ed908d128fe3d8c5"
@@ -241,7 +247,7 @@
       "sha256": "f5f5346462ff24d8a375b5c6a13952c5c06195f8e4e74c74fd4eab282e20589c"
     },
     "crates/reasonbraid-node/src/node/host_admission/control/offer.rs": {
-      "sha256": "ea56c262056dc24294830a4331dbdb4859179348f83a2fce96ab097babf7d511"
+      "sha256": "4162e80f45008b0fbbdde128aa8736acc3087af5f91e575d13eb598b04f30b2a"
     },
     "crates/reasonbraid-node/src/node/host_admission/control/prepared.rs": {
       "sha256": "99e5186fc1ccb08607b83367f50ebd572e28a48bb7558b400c8c68e402b0083f"

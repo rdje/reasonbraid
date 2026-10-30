@@ -125,3 +125,137 @@ fn config_refuses_incompatible_envelopes_lifetimes_and_paths() {
         );
     }
 }
+
+#[cfg(any(target_os = "macos", target_os = "linux"))]
+mod files {
+    use super::*;
+    use reasonbraid_core::fixture::Fixture;
+    use std::fs;
+    use std::os::unix::fs::{symlink, PermissionsExt};
+    use std::path::Path;
+
+    fn relative(path: &Path) -> String {
+        path.strip_prefix(reasonbraid_core::repository_root().unwrap())
+            .unwrap()
+            .to_str()
+            .unwrap()
+            .into()
+    }
+
+    fn write(path: &Path) {
+        fs::write(path, serde_json::to_vec(&configuration()).unwrap()).unwrap();
+        fs::set_permissions(path, fs::Permissions::from_mode(0o644)).unwrap();
+    }
+
+    #[test]
+    fn protected_config_file_loads_only_data_and_reuses_closed_parser() {
+        let fixture = Fixture::create("task-config-tests", "data-only").unwrap();
+        let path = fixture.join("config.json");
+        let absent = relative(&fixture.join("unopened"));
+        let mut value = configuration();
+        value["guest"]["runtime_profile"] = json!(format!("{absent}/runtime.json"));
+        value["guest"]["artifacts"] = json!(format!("{absent}/artifacts"));
+        value["call"]["provider_profile"] = json!(format!("{absent}/provider.json"));
+        value["certificate"] = json!(format!("{absent}/certificate.pem"));
+        fs::write(&path, serde_json::to_vec(&value).unwrap()).unwrap();
+        fs::set_permissions(&path, fs::Permissions::from_mode(0o644)).unwrap();
+        let config = GuestTaskWorkerConfig::load_file(&relative(&path)).unwrap();
+        assert_eq!(config.limits().dimensions().calls, Some(2));
+        assert_eq!(config.lifetime(), Duration::from_secs(25));
+        assert_eq!(fs::read_dir(path.parent().unwrap()).unwrap().count(), 1);
+
+        value["call"]["unexpected"] = json!(true);
+        fs::write(&path, serde_json::to_vec(&value).unwrap()).unwrap();
+        assert!(GuestTaskWorkerConfig::load_file(&relative(&path)).is_err());
+    }
+
+    #[test]
+    fn protected_config_file_refuses_noncanonical_links_and_nested_repositories() {
+        let fixture = Fixture::create("task-config-tests", "names").unwrap();
+        let file = fixture.join("config.json");
+        write(&file);
+        for path in [
+            "",
+            "/config.json",
+            "../config.json",
+            "target//config.json",
+            "target/./config.json",
+            "target/.git/config.json",
+            "target/config name.json",
+        ] {
+            assert!(GuestTaskWorkerConfig::load_file(path).is_err(), "{path}");
+        }
+        symlink(&file, fixture.join("alias.json")).unwrap();
+        assert!(GuestTaskWorkerConfig::load_file(&relative(&fixture.join("alias.json"))).is_err());
+        let child = fixture.join("child");
+        fs::create_dir(&child).unwrap();
+        write(&child.join("config.json"));
+        symlink(&child, fixture.join("alias")).unwrap();
+        assert!(
+            GuestTaskWorkerConfig::load_file(&relative(&fixture.join("alias/config.json")))
+                .is_err()
+        );
+        // A marker is enough: never inspect or enter a nested Git repository.
+        fs::write(child.join(".git"), b"test boundary marker").unwrap();
+        assert!(GuestTaskWorkerConfig::load_file(&relative(&child.join("config.json"))).is_err());
+        fs::hard_link(&file, fixture.join("hardlink.json")).unwrap();
+        assert!(GuestTaskWorkerConfig::load_file(&relative(&file)).is_err());
+    }
+
+    #[test]
+    fn protected_config_file_refuses_extent_special_files_and_writable_storage() {
+        let fixture = Fixture::create("task-config-tests", "storage").unwrap();
+        let path = fixture.join("config.json");
+        for bytes in [
+            vec![],
+            vec![b' '; MAX_TASK_WORKER_CONFIG_BYTES + 1],
+            b"{}".to_vec(),
+        ] {
+            fs::write(&path, bytes).unwrap();
+            assert!(GuestTaskWorkerConfig::load_file(&relative(&path)).is_err());
+        }
+        let child = fixture.join("child");
+        fs::create_dir(&child).unwrap();
+        assert!(GuestTaskWorkerConfig::load_file(&relative(&child)).is_err());
+        let fifo = fixture.join("fifo");
+        assert!(std::process::Command::new("mkfifo")
+            .arg(&fifo)
+            .status()
+            .unwrap()
+            .success());
+        assert!(GuestTaskWorkerConfig::load_file(&relative(&fifo)).is_err());
+        write(&path);
+        fs::set_permissions(&path, fs::Permissions::from_mode(0o666)).unwrap();
+        assert!(GuestTaskWorkerConfig::load_file(&relative(&path)).is_err());
+        fs::set_permissions(&path, fs::Permissions::from_mode(0o644)).unwrap();
+        write(&child.join("config.json"));
+        fs::set_permissions(&child, fs::Permissions::from_mode(0o777)).unwrap();
+        assert!(GuestTaskWorkerConfig::load_file(&relative(&child.join("config.json"))).is_err());
+        fs::set_permissions(&child, fs::Permissions::from_mode(0o700)).unwrap();
+        assert!(GuestTaskWorkerConfig::load_file(&relative(&child.join("config.json"))).is_ok());
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn protected_config_file_refuses_extended_acl() {
+        let fixture = Fixture::create("task-config-tests", "acl").unwrap();
+        let path = fixture.join("config.json");
+        write(&path);
+        // Native macOS chmod is the same read-only OS executable dependency as
+        // the identity controls; GNU chmod on PATH has no Darwin ACL interface.
+        assert!(std::process::Command::new("/bin/chmod")
+            .args(["+a", "everyone allow read"])
+            .arg(&path)
+            .status()
+            .unwrap()
+            .success());
+        let result = GuestTaskWorkerConfig::load_file(&relative(&path));
+        assert!(std::process::Command::new("/bin/chmod")
+            .arg("-N")
+            .arg(&path)
+            .status()
+            .unwrap()
+            .success());
+        assert!(result.is_err());
+    }
+}

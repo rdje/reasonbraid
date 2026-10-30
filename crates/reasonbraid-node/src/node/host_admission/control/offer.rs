@@ -117,23 +117,7 @@ impl HostCallControl<'_> {
     }
 }
 
-pub(in crate::node::host_admission) fn relative(value: &str) -> io::Result<()> {
-    if value.is_empty() || value.len() > 1024 || value.split('/').count() > 16 {
-        return Err(refused("bounded relative preparation path required"));
-    }
-    for part in value.split('/') {
-        if part.is_empty()
-            || part.len() > 255
-            || matches!(part, "." | ".." | ".git")
-            || !part
-                .bytes()
-                .all(|byte| byte.is_ascii_alphanumeric() || b"_.-".contains(&byte))
-        {
-            return Err(refused("canonical relative preparation path required"));
-        }
-    }
-    Ok(())
-}
+pub(in crate::node::host_admission) use crate::configuration_path::relative;
 
 pub(in crate::node::host_admission) fn write_until(
     stream: &impl ControlIo,

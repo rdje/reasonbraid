@@ -29317,7 +29317,7 @@ silently promoted.
               checked transaction/lock order and original manual outcomes. No
               guard copied from metadata and no unsupported qualification.
         - ID: `PEER-COLLAB.4.4.3.4`
-          Status: `pending`
+          Status: `in_progress` — reservation child1 done; root admission next
           Goal: guarded central allocation/root reservation/exposure/known/unknown
             settlement and explicit authorized adjudication services. Original
             immutable physical bindings, checked sums/hold retention/one result.
@@ -29328,6 +29328,119 @@ silently promoted.
             commit it with reply/quota/ACK and settlement/correction. Preserve
             immutable unknown receipt/accounting history and separately authorized
             correction, never reinterpret missing answer child as new permission.
+          Recovery: REASONBRAID-REPAIR-1088 after clean1174eeed/normal hooks0/
+            74.65s/brief0/untracked; cleanup proof/size/book receipts consumed,
+            no required background job. Relevant Knowledge Map/canonical budgeted
+            mailbox/book/storage, actual budget ceiling→breaker and safe guard/
+            clock interfaces read. Split internal services before implementation;
+            no activated node route/policy/default grant/provider during this work.
+          - ID: `PEER-COLLAB.4.4.3.4.1`
+            Status: `done` — REPAIR-1088; implemented with focused checks
+            Goal: private retained-transaction recipient/root finite reservation
+              for an existing scoped logical handling. Read actual locked rows,
+              current allocation and immutable original root/policy, conservative
+              command accounting, fresh actual authorization and source state;
+              reserve original command/full hold/accounting atomically. Caller
+              owns transaction and actual identity/guard/proof premises; returned
+              provisional data is no host/dispatch/body-exposure permission.
+            Scope before source: derive/revalidate tenant/input/recipient/root
+              from actual rows, never caller-selected accounting/reservation data.
+              Review one lock order before code: actual tenant guard precedes
+              allocation/root/input/logical/command/accounting waits; sample DB
+              time after waits before admission. Coordinate missing/new root and
+              existing handling cases with child2 and future claim, not a reversed
+              input-first path. No ordinary new physical attempt for already
+              admitted unknown/failed input; exact original identity replay data
+              requires original binding comparison, no reconstructed owner.
+              Recipient totals span every policy version/root; root caps resolve
+              original founding policy. Sum actual immutable commands with LEFT
+              JOIN accounting, missing/invalid/open/unknown full-held past expiry,
+              checked four-dimensional sums/slot counts, no None/unlimited/zero
+              substitution. Review required terminal-child completeness before
+              trusting known charge; child6/import3.6 own full closure too.
+              Missing/disabled/expired policy, absent authority, closed source/root,
+              exhausted dimensions/concurrency refuse without a new hold. Do not
+              borrow a thread ceiling or imply shared-breaker completion before3.5.
+            Acceptance: focused actual owned PG allocation/root contention,
+              commit/rollback visibility, version-spanning and missing/unknown
+              accounting/overflow refusal with exact native outcomes. Keep service
+              private; register any private libtest in owned PG bank so CI cannot
+              silently skip it, no public Rust fixture seam. Broader matrices stay
+              .9. Coherent service/book/normal commit/brief0/clean before child2.
+            Reviewed implementation contract before code: private borrower takes
+              actual Shared tenant guard itself before allocation/root/source/
+              logical-row locks; outer composition must not prelock lower rows.
+              Fresh DB time/MessageHandle evaluation after waits; no stored audit,
+              caller flag or row existence grants authority. Already-existing
+              command data is only a lookup, never matched request/BODY/host proof.
+              New hold is complete current recipient per_attempt, not a report-
+              selected amount. Expiry is clipped to actual source/root/current
+              policy and selected grant/boundary plus caller's restrictive cap;
+              that cap/original node+epoch data is not current lease proof.
+              Original root aggregate/depth/concurrency/window remain immutable;
+              prepared command per-attempt may come from captured recipient
+              version (0132 intentionally names aggregate/depth/concurrency,
+              0134/book example allow newer recipient attempt under original root).
+              Accounting view is structural data: credit known terminal charge
+              only with matching actual receipt and answered child binding.
+              Incomplete valid known history retains componentwise max(held,
+              charged) plus slot; zero never refunds and overrun never disappears.
+              Valid never-exposed release remains zero; unknown
+              full-held even with later answer until authorized correction child5.
+              Stream actual command union for recipient/root, no version filter,
+              fail closed on missing parent/invalid finite data/checked overflow.
+              Same logical row mutex prevents ordinary second physical command;
+              insert conflict returns provisional collision requiring caller
+              rollback, no independent commit/pool/HTTP/provider. Dormant private
+              module gets narrow non-test expected-dead-code reason until endpoint
+              wiring4, rather than exporting a fixture-only public Rust surface.
+              Private PG case goes in fixed tracked library-control catalog;
+              existing send control/default command remains compatible, terminal
+              separator normalization must handle the new selector too.
+            Verification: completed with focused owned PostgreSQL and Python
+              controls; exact results/initial fixture correction/overrun RED→GREEN
+              live once in the attached change record below.
+            Commit: REASONBRAID-REPAIR-1088; exact revision via Git.
+          - ID: `PEER-COLLAB.4.4.3.4.2`
+            Status: `pending`
+            Goal: guarded original root/lineage/logical admission derivation from
+              actual source, inherited reply ancestry/depth and immutable founding
+              policy/window; integrate reservation without new-root reset or
+              person/invitation/provider fallback. Revalidate source after waits.
+            Acceptance: scoped first admission/inheritance/stop/once/window controls,
+              same reviewed lock order; no eligibility from carried metadata.
+          - ID: `PEER-COLLAB.4.4.3.4.3`
+            Status: `pending`
+            Goal: retained original reservation exposure/transport receipt/private
+              never-exposed release transitions, first instants fixed and once.
+              Outward body requires conservative exposure committed with claim,
+              not a journal/transport acknowledgement masquerading as execution.
+            Acceptance: focused actual state/time/replay/rollback controls; missing
+              or exposed/unknown history never turns into ordinary safe retry.
+          - ID: `PEER-COLLAB.4.4.3.4.4`
+            Status: `pending`
+            Goal: original known/unknown/no-reply settlement once, conservative
+              optional measured dimensions/zero/overrun and immutable terminal
+              history. Actual original host proof remains a caller premise,
+              never recreated from parsed report/correlation metadata.
+            Acceptance: focused real accounting transitions/duplicates/conflicts,
+              no unknown refund/expiry shortcut; shared breaker integration3.5.
+          - ID: `PEER-COLLAB.4.4.3.4.5`
+            Status: `pending`
+            Goal: explicitly authorized adjudication and separate correction
+              history preserving original unknown receipt/accounting/full hold.
+              Shared mailbox_answers key with ordinary completion; no new native
+              attempt to obtain a lost outcome or overwrite immutable history.
+            Acceptance: decompose correction storage/carry before code if needed,
+              actual authority/binding/once/correction controls, no bare admin flag.
+          - ID: `PEER-COLLAB.4.4.3.4.6`
+            Status: `pending`
+            Goal: compose these services with fresh authority/source/retirement/
+              refusal/once-answer/required-child gates on actual caller transaction,
+              preserving internal reservations versus authenticated BODY exposure.
+            Acceptance: focused atomic composition before endpoints4; no activation
+              until shared spend3.5/transfer3.6/legitimate provisioning3.7 and
+              authenticated current-node/lease/local-opt-in dependencies hold.
         - ID: `PEER-COLLAB.4.4.3.5`
           Status: `pending`
           Goal: count mailbox holds/charges/observations in tenant spend breaker
@@ -30422,7 +30535,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.3.4` | `pending` | Decompose guarded allocation/root reservation/exposure/settlement/adjudication services after CLEANUP-0004 normal commit/brief0/clean |
+| 1 | `PEER-COLLAB.4.4.3.4.2` | `pending` | Guarded original root/lineage/logical admission, composing the private finite reservation under the same lock order; activate after R1088 normal commit/brief0/clean |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -30875,6 +30988,7 @@ silently promoted.
 
 ## Commit Log
 
+- `REASONBRAID-REPAIR-1088` (`PEER-COLLAB.4.4.3.4.1`): private finite recipient/root reservation; exact revision via Git, focused evidence in its attached change record.
 - `REASONBRAID-REPAIR-0866` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.4.2`): fixed source producer/shared protected lifecycle; startup refusal issues reproduced/fixed, seven source plus selected legacy/bridge controls pass, Rust preparation next; exact commit via Git.
 - `REASONBRAID-REPAIR-0865` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.4.1`): strict bounded source fixture preparation data; two focused schema/family controls pass, fixed receiver next; exact commit via Git.
 - `REASONBRAID-REPAIR-0864` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.3`): no-argument original fresh Node reserve/input factory; borrowed error-source lifetime corrected, same selected two controls pass; fixed producer next, exact commit via Git.
@@ -43668,3 +43782,150 @@ PY
   checkpoint, no generator change or dirty pivot here. Re-derive final annotation.
   No new product qualification, README landing-page
   change, full product CI/push/provider spend; full PNT resumes3.4.
+
+## Change record — PEER-COLLAB.4.4.3.4.1
+
+- Change record: 2026-10-30 | REASONBRAID-REPAIR-1088 | Reserve finite mailbox recipient and root headroom
+- Behavior: Private caller-owned transaction service reserves one complete
+  current-policy attempt for an existing scoped logical handling. Actual shared
+  tenant guard and allocation→original root→input→logical locks protect streamed
+  cross-version recipient/root totals. Fresh MessageHandle admission and source
+  checks precede provisional original command/accounting insert. Unknown/missing
+  history retains full holds past expiry; incomplete valid known history keeps
+  a per-dimension hold floor, larger charge and active slot. No saturation,
+  ordinary second command, independent commit or dispatch permission.
+- Limits: Implemented with one focused native control and affected Python
+  controls, not full feature verification. No default grant, public Rust fixture
+  seam, policy provisioning, local binding, current credential/lease, host proof,
+  BODY exposure, shared tenant breaker, settlement/adjudication or automatic
+  endpoint. Root/logical derivation is child2; remaining service/composition,
+  transfer/provisioning and authenticated node work remain3.4–4. Full feature
+  matrix .9, source/API/native checkpoint38.3 and remote38.4 are deferred. Current
+  channel8/7/profile/SDK/provider execution are unchanged.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Clean1174eeed/normal hooks0/brief0/untracked
+  consumed before task ownership/source. Read Knowledge Map, accepted budgeted
+  mailbox design, original0131–0137 contracts, shared guard/clock/budget/send/ACK,
+  affected tests and book. Storage alone supplies no live admission or finite
+  aggregate mutex. Decompose parent3.4 before code, retain ceiling→breaker
+  compatibility for future3.5, actual allocation/root mutexes before sums.
+  No submodule implementation/pin, other-repository write or provider spend.
+  New immutable command sums use shared checked BudgetDimensions, explicit
+  finite zeros (never unmetered defaults), all recipient versions/root recipients.
+  Actual selected `cargo test --locked -p reasonbraid-server --lib` RED2 reports
+  assertion `left == right` failed: input1 instead of11, locating the incomplete
+  known fallback in mailbox/ledger.rs; full command/results below.
+- [x] **ADDRESSED** — Service derives source/root/current allocation from actual
+  scoped rows, revalidates direct ancestry/next depth, live source/root/policy
+  windows, ACK, retirement and sender refusal. Actual shared tenant guard comes
+  before allocation/root/input/logical waits; fresh advancing DB clock and actual
+  MessageHandle evaluation follow them. Selected fresh grant/boundary windows
+  only restrict expiry. Original node/epoch and caller time cap remain data.
+  Full current per_attempt fits both recipient and original founding root caps
+  and slot limits. Borrowed transaction inserts command plus reserved accounting;
+  caller owns commit/rollback, including rollback before collision readback.
+  Existing is scoped metadata, not fingerprint-matched replay/permission.
+  Canonical SQL readback preserves actual microsecond timestamps; exact Existing
+  equality passes. Dormant private module has narrow non-test expected-dead-code
+  reason until endpoint wiring4. No public fixture-only Rust exposure.
+  Final selected native GREEN5: `test result: ok. 1 passed; 0 failed; 0 ignored`;
+  exact metadata equality, retained holds and overrun assertions complete.
+- [x] **REPRODUCED / OWNED P1** — New private draft dropped a known overrun when
+  its terminal receipt was missing: held(1,1,1,1), valid known charged(0,11,0,0)
+  became(1,1,1,1). 0135 view already preserves the charge; missing child must not
+  erase it. Scheduled/fixed here before commit, not an existing live defect.
+  Actual public selector command:
+  `python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py mailbox_reservations`.
+  Native2 RED parent101/84.14s, compile46.78s/no warnings, exact library case
+  mailbox::reservation::tests::finite_reservation_counts_holds_and_serializes_contenders
+  0passed/1failed/0ignored/305filtered/36.26s. Actual view accounting_valid=true;
+  intended assertion gets input1 instead of11. Wrapper run-1j6f0o5h retains
+  native101/qualifiedfalse/result101; PG run-cxifpd_6 stopped/failure retained.
+- [x] **FIX / VERIFIED** — Incomplete valid known history now counts
+  componentwise max(original held, validated charge), retaining its slot.
+  Complete known charge needs matching original receipt and answered child;
+  valid private release is zero, unknown remains original full held. Missing
+  parents/malformed finite values fail closed; sums/slots overflow refuse.
+  Same tracked native case GREEN3 parent0/69.58s, compile31.91s/no warnings,
+  1passed/0failed/0ignored/305filtered/36.27s. Exact completion witness observes
+  allocation wait72535→72617. Wrapper run-yfinveiz native0/qualifiedtrue/result0;
+  owned PG run-qctuowdr stopped/removed, server/task joins consumed. Full logs
+  and native receipts under target/mailbox_reservation_2026-10-30 and
+  target/mailbox-transaction-controls. Service restored exactly after the later
+  intentional precision falsification below; final forced-nanos GREEN5 passes.
+- [x] **NO REGRESSION / FOCUSED NATIVE** — Actual
+  `python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py mailbox_reservations`
+  GREEN5 exit=0; `test result: ok. 1 passed; 0 failed; 0 ignored; 305 filtered out`.
+  Same case verifies forced123ns deadline/stored microseconds and denial
+  without MessageHandle despite policy/root/handling rows, actual explicit
+  fixture grant admission, provisional invisibility/rollback and caller commit,
+  observed allocation contention/original root headroom, exact lookup/no second
+  command, expired unknown with zero observations/full hold+slot, missing child
+  and known-zero floor, mixed known overrun, original unknown restored after
+  rolled-back fixture snapshots, policy-spanning recipient refusal and checked
+  finite maximum overflow without a new hold. Fixture boundary/policy SQL is
+  data, not legitimate issuer or host-proof qualification. Wrapper Python9
+  controls0; PG runner39 controls0/11.561s with native loopback (mock suite
+  listings are not product runs). Fixed catalog has distinct case/witness,
+  rejects zero/ignored/skipped/wrong control, preserves old send/default command
+  and terminal separator, keeps native/qualification exits separate. Register
+  mailbox_reservations in default owned PG bank, no preparation exemption;
+  existing always-upload artifact path covers it, remote still unqualified.
+- [x] **INITIAL ATTEMPTS ACCOUNTED** — Initial standalone cargo check superseded
+  during cold dependencies once exact fixture ready. Verify own Cargo93579/
+  capture93578 identity, stop only its12 descendants and Cargo, retain capture;
+  actual child-15/outer241/1590.52s consumed, running residue0, no pass inferred.
+  Native1 parent101/6259.60s, compile103m42/no warnings,0passed/1failed/305filtered/
+  36.31s: prior assertions pass, then manually inserted MAX fixture exceeds its
+  earlier root deadline (now+10min), actual23514 original-window trigger. Fixed
+  fixture reads actual root deadline. Its initial SQL snapshots reconstructed
+  only disposable data; final probes instead roll back all history mutation and
+  verify committed unknown survives before version advance. Wrapper x98ykyrr
+  native101/qualifiedfalse/result101, PG7lk3jacj stopped/retained. Raw initial
+  source/baseline and every failed capture preserved; no overall pass inferred.
+- [x] **COMMIT-INTEGRITY REPAIR** — Normal commit1 exits1/179.65s, solely
+  BOUND-INSTANTS five unadjudicated new writes; mandatory instrument bank passes
+  in108s, ownership/acceptance/frontier/format checks pass. Read the instrument's
+  provenance/escape and hand-judgment contract; actual scoped census gives
+  issued_at database_clock/reaches_return, expires_at other/contained,
+  recorded_at database_clock/contained, plus two terminal_snapshot fixture
+  fields caller_supplied/contained. Register only these exact five keys and
+  observed origin/escape pairs: issuance uses post-lock DB clock; deadline Rust
+  copy stays contained while Reserved/Existing return separate stored SQL
+  readback; accounting time stays stored; fixture times come from original SQL
+  issuance and all snapshots roll back. No coverage exclusion or rule change.
+  `python3 -B scripts/project_env.py python3 -B scripts/census_bound_instants.py --self-test`
+  exits0/27 controls; same script --check exits0,65 sites over63 keys every one
+  adjudicated. New data judgments only, no Rust change or native rerun after
+  GREEN3. Commit1 full log/receipt retained; normal commit2 still required.
+  The same policy records this host's naturally microsecond clock. Before
+  commit2, strengthen the owned case with an explicitly constructed123ns
+  deadline remainder, verify stored microsecond metadata and exact Existing
+  equality. Falsify that control with a temporary bad Rust deadline echo, then
+  restore the byte-identical service and run final GREEN. This is an intentional
+  fixture-only experiment in the private unenabled service, not a new live
+  defect or source of execution permission. Keep every native result and
+  restore before staging; no new product suite or verification matrix.
+  Native4 deliberate precision RED consumed: parent101/75.71s,
+  compile43.98/no warnings,0passed/1failed/305filtered/30.24s; actual returned
+  remainder123 versus required0. Wrapper y5xndfg8 native101/qualifiedfalse,
+  PG on_d7omt stopped/retained. Restore exact saved service before fmt and verify
+  SHA f8377d4274f49f93200d7b58d05c7b94d9c15bf4ecbacd0048e9bdcd0ef9b913
+  both before/after formatting. Temporary mutant bytes retained only as raw
+  experiment evidence; no mutant remains in final service. New precision test
+  stays installed. Final native5 GREEN parent0/71.94s, compile34.48/no warnings,
+  exact case1passed/0failed/0ignored/305filtered/36.29s. Witness records allocation
+  wait64130→64449 and forced-nanos SQL readback. Wrapper7qqjib7f native0/
+  qualifiedtrue/result0; PG5urgypg4 stopped/removed, server/task joins consumed.
+  Original request has123ns remainder; returned expiry is canonical stored
+  microseconds and exact Existing equality passes. All actual logs/receipts
+  consumed; no Rust changes after final GREEN5.
+- [x] **LOCKSTEP** — Messages book adds transaction boundary, cap/unknown and
+  mixed-zero/overrun examples plus exact owned invocation. Canonical design,
+  building annex and CI instructions distinguish focused native verification
+  from later integration/full/remote work. Task/index/bounded MEMORY choose
+  guarded root/logical admission child2 after normal commit/brief0/clean. Rust
+  fmt0; derive1 exit=0/209 records and book1 exit=0 consumed. Existing search
+  warning10493518B remains P2 .38.6; no book failure or suppression. Re-derive
+  final annotation and consume mandatory normal hooks before moving on. No
+  broad product suite/full CI/push during this implementation leaf.

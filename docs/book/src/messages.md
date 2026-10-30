@@ -842,8 +842,9 @@ policy is started by this change.
 
 Migration `0131_mailbox_policy_allocations.sql` adds two tenant-owned tables.
 The migration creates no policy, allocation or grant rows. The configuration
-schema is implemented; administrative provisioning, reservation/accounting and
-handling endpoints remain pending.
+schema and private finite reservation service are implemented; administrative
+provisioning, exposure/settlement and handling endpoints remain pending. The
+private service has focused native verification, as described below.
 
 | Table | Record and constraints |
 | --- | --- |
@@ -879,10 +880,10 @@ For example, a disabled version can declare:
 ```
 
 This shows the limit fields, not a new HTTP request. Zero total is a hard finite
-ceiling, never free or unlimited spending. The future guarded ledger must count
+ceiling, never free or unlimited spending. The private guarded ledger counts
 recipient spend and applicable unknown holds across **all** versions; advancing
-the pointer does not reset them. This storage slice does not implement that
-ledger or reserve resources.
+the pointer does not reset them. The migration itself creates no reservation;
+the internal transaction service described below owns that operation.
 
 Each resource object requires exactly `calls`, `input_tokens`, `output_tokens`
 and `wall_clock_seconds`, with whole nonnegative values through
@@ -939,9 +940,9 @@ later policy update could enlarge. For example:
 | Recipient later selects version 2: nine calls, depth nine, three concurrent attempts | Still three calls, depth two, one concurrent attempt |
 | Another recipient handles an inherited reply | The same root limits still apply; that recipient also needs its own authority, current policy and headroom |
 
-This is how the stored cap provenance is represented. Actual reservation,
-aggregate usage, active-count enforcement and unknown holds still require the
-guarded ledger. A stored row itself authorizes no execution. A disabled policy
+This is how the stored cap provenance is represented. The private reservation
+service checks aggregate usage, active counts and unknown holds against these
+original limits. A stored row itself authorizes no execution. A disabled policy
 can be referenced as data; successful live admission requires separate checks.
 
 For an authorized reader with the existing tenant filter, the fixed limits are
@@ -1128,9 +1129,9 @@ this is not a native import or runtime qualification.
 Migration `0135_mailbox_command_accounting.sql` adds the carried
 `mailbox_command_accounting` child and read-only `mailbox_accounting_effective`
 view. It creates no rows or grants and invents no historical reserved or offered
-state. This is structural accounting storage; guarded claim, settlement,
-recipient/root sums, shared tenant breaker and authenticated replay remain
-pending.
+state. This is structural accounting storage. Private recipient/root reservation
+sums are implemented; guarded claim, settlement, the shared tenant breaker and
+authenticated replay remain pending.
 
 Each child references its exact original command and tenant. Its identity and
 recorded time are fixed. Exposure, receipt and closure timestamps must be finite
@@ -1365,6 +1366,78 @@ Historical SQL fixtures qualify only structural storage. Actual guarded atomic
 completion/adjudication, authenticated replay, full tenant relocation and host
 custody remain later work; current channel8/7, SDK and profile are unchanged.
 
+## Private finite reservation service
+
+The internal server service can reserve one complete current-policy attempt for
+an existing tenant/input/recipient logical handling. It borrows its caller's
+PostgreSQL transaction and takes the actual shared tenant authority guard, then
+locks the recipient allocation, original root, source message and logical
+handling in that order. It checks source ancestry, acknowledgement, refusal,
+retirement, policy/root windows and fresh explicit `message_handle` authority
+after the reservation waits. It creates the immutable original command and its
+reserved accounting together; only the caller can commit them.
+
+Recipient totals include commands from every root and policy version. Root
+totals include all recipients belonging to the same original root. The service
+uses checked sums in all four resource dimensions and checks both concurrency
+ceilings. Missing/invalid accounting, open work and unknown outcomes retain the
+full original hold and active slot after command expiry. Valid never-exposed
+release contributes four zeros. Known charge receives credit only with its
+matching terminal receipt and, for an answer, the shared logical answer binding;
+incomplete valid known history counts at least the original hold in every
+dimension, preserves any larger known charge, and retains the slot.
+
+For example, when each original held dimension is one and the terminal receipt
+is missing:
+
+| Dimension | Original hold | Validated known charge | Counted while incomplete |
+| --- | --- | --- | --- |
+| Calls | 1 | 0 | 1 |
+| Input tokens | 1 | 11 | 11 |
+| Output tokens | 1 | 0 | 1 |
+| Wall-clock seconds | 1 | 0 | 1 |
+
+The active slot also remains occupied. Missing terminal children cannot refund
+the zero dimensions or erase the input overrun. Unknown outcomes continue to
+retain their original full hold; their separately recorded observations do not
+turn them into known settlement.
+
+For example, suppose version 1 permits one call per attempt and a root permits
+one call total. Reserving one input consumes that root's entire call headroom.
+A concurrent inherited reply waits on the retained locks, then refuses after
+the first transaction commits. A later policy version cannot enlarge that
+original root or erase the recipient's first hold. An unknown outcome reporting
+zero calls still holds the full call; its expiry does not restore headroom.
+
+All results remain provisional. An existing command result is scoped historical
+data; authenticated replay must independently match the original binding and
+live gates. A different command for the same handling refuses. A collision
+requires caller rollback before readback; storage failure aborts the composition.
+Reservation returns no body, execution owner, current node/lease proof or
+provider permission. Caller-supplied original node/epoch are binding data, and
+the supplied deadline can only shorten the actual source/root/policy/selected
+authority windows. No public route or default grant enables this service.
+
+The exact private native control is registered in the owned PostgreSQL bank as
+`mailbox_reservations`; its wrapper requires the selected case, completion
+witness and one-passed summary, and retains Cargo's native status separately.
+Run that selected control through its disposable-cluster owner:
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py mailbox_reservations
+```
+
+One selected native PostgreSQL control passes, including real lock contention,
+caller rollback/commit, conservative history, cross-version totals and overflow.
+The incomplete-known overrun regression was observed red before its correction
+and green afterward. The same case forces a fractional-microsecond caller
+deadline and checks canonical stored metadata, independent of the host clock;
+that control fails a deliberate Rust deadline echo and passes SQL readback.
+Full feature verification, root/logical admission,
+exposure/settlement, shared tenant
+spend, legitimate provisioning and authenticated node composition remain owned
+by the subsequent mailbox tasks.
+
 ## What is not built yet
 
 - **Across organisations.** Messages stay inside one tenant. Sending to another
@@ -1373,7 +1446,8 @@ custody remain later work; current channel8/7, SDK and profile are unchanged.
 - **Changing a rate limit.** No route changes any quota's ceiling, the
   `sender` one included; today an operator changes it in the database.
 - **The MCP tool and `rb` commands**: these wait with the other client work.
-- **Automatic node handling**: the design has no implementation or live
-  qualification yet. The node supports its scripted fake and an explicit,
+- **Automatic node handling**: prepared types/storage and private reservation
+  work exist, but automatic node handling has no live qualification or enabled
+  endpoint. The node supports its scripted fake and an explicit,
   protected contribution task profile with focused synthetic checks. It still
   receives no mailbox bodies.

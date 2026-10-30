@@ -1,0 +1,579 @@
+//! Owned native control. SQL provisioning below is fixture configuration only;
+//! it does not qualify an administrative issuer, node, lease or original host.
+use super::*;
+use reasonbraid_core::{AuthorityGrant, GrantStatus, HumanPrincipalId, RiskClass, TargetSelector};
+use serde_json::json;
+use sqlx::{Executor, PgPool};
+use std::time::{Duration, Instant};
+
+fn amount(calls: u64) -> Value {
+    json!({"calls":calls,"input_tokens":calls,"output_tokens":calls,"wall_clock_seconds":calls})
+}
+
+async fn enroll(client: &reqwest::Client, base: &str, body: Value) -> Value {
+    let response = client
+        .post(format!("{base}/v1/enrollments"))
+        .json(&body)
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(response.status(), 200);
+    response.json().await.unwrap()
+}
+
+async fn source(
+    client: &reqwest::Client,
+    base: &str,
+    sender: &str,
+    recipient: &str,
+    key: &str,
+    parent: Option<&str>,
+) -> String {
+    let response = client
+        .post(format!("{base}/v1/messages"))
+        .header(crate::PRINCIPAL_HEADER, sender)
+        .json(
+            &json!({"recipient_role":recipient,"kind":if parent.is_some(){"reply"}else{"question"},
+            "body":"reservation input é🦀","idempotency_key":key,"reply_to":parent}),
+        )
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(response.status(), 201);
+    let message: Value = response.json().await.unwrap();
+    message["message_id"].as_str().unwrap().to_owned()
+}
+
+#[derive(Clone, Copy)]
+struct Fixture<'a> {
+    pool: &'a PgPool,
+    tenant: &'a str,
+    recipient: &'a str,
+    audit: &'a str,
+}
+
+async fn policy(fixture: &Fixture<'_>, version: i64, total: Value, attempt: Value, root: Value) {
+    let Fixture {
+        pool,
+        tenant,
+        recipient,
+        audit,
+    } = *fixture;
+    sqlx::query(
+        "INSERT INTO mailbox_policy_versions
+        (tenant_id,recipient_role,policy_version,enabled,total_dimensions,per_attempt,per_root,
+         max_reply_depth,max_concurrent,issued_at,expires_at,authz_ref,created_at)
+        VALUES($1,$2,$3,TRUE,$4,$5,$6,4,4,clock_timestamp()-interval '1 hour',
+          clock_timestamp()+interval '1 hour',$7,clock_timestamp())",
+    )
+    .bind(tenant)
+    .bind(recipient)
+    .bind(version)
+    .bind(total)
+    .bind(attempt)
+    .bind(root)
+    .bind(audit)
+    .execute(pool)
+    .await
+    .unwrap();
+}
+
+async fn logical(fixture: &Fixture<'_>, input: &str, root: &str, depth: i64, version: i64) {
+    let Fixture {
+        pool,
+        tenant,
+        recipient,
+        audit,
+    } = *fixture;
+    if input == root {
+        sqlx::query("INSERT INTO mailbox_roots
+          (tenant_id,root_message_id,founder_role,policy_version,issued_at,expires_at,authz_ref,created_at)
+          SELECT tenant_id,message_id,recipient_role,$4,created_at,
+            LEAST(expires_at,created_at+interval '10 minutes'),$5,clock_timestamp()
+          FROM role_messages WHERE tenant_id=$1 AND message_id=$2 AND recipient_role=$3")
+            .bind(tenant).bind(input).bind(recipient).bind(version).bind(audit).execute(pool).await.unwrap();
+    }
+    sqlx::query(
+        "INSERT INTO mailbox_message_lineage
+        (tenant_id,message_id,recipient_role,root_message_id,input_depth,created_at)
+        VALUES($1,$2,$3,$4,$5,clock_timestamp())",
+    )
+    .bind(tenant)
+    .bind(input)
+    .bind(recipient)
+    .bind(root)
+    .bind(depth)
+    .execute(pool)
+    .await
+    .unwrap();
+    sqlx::query(
+        "INSERT INTO mailbox_handlings
+        (tenant_id,input_message_id,recipient_role,initial_authz_ref,admitted_at)
+        VALUES($1,$2,$3,$4,clock_timestamp())",
+    )
+    .bind(tenant)
+    .bind(input)
+    .bind(recipient)
+    .bind(audit)
+    .execute(pool)
+    .await
+    .unwrap();
+}
+
+async fn effects<'e, E>(executor: E, tenant: &str) -> (i64, i64)
+where
+    E: Executor<'e, Database = Postgres>,
+{
+    sqlx::query_as(
+        "SELECT (SELECT count(*) FROM mailbox_commands WHERE tenant_id=$1),
+        (SELECT count(*) FROM mailbox_command_accounting WHERE tenant_id=$1)",
+    )
+    .bind(tenant)
+    .fetch_one(executor)
+    .await
+    .unwrap()
+}
+
+async fn outcome(pool: &PgPool, request: &Request<'_>) -> Outcome {
+    let mut tx = crate::db::begin(pool).await.unwrap();
+    let result = reserve_in_tx(&mut tx, request).await.unwrap();
+    tx.commit().await.unwrap();
+    result
+}
+
+async fn full_hold_in(
+    tx: &mut Transaction<'_, Postgres>,
+    tenant: &str,
+    recipient: &str,
+    root: &str,
+) {
+    let totals = ledger::totals(tx, tenant, recipient, root).await.unwrap();
+    assert_eq!(totals.recipient, serde_json::from_value(amount(1)).unwrap());
+    assert_eq!(totals.root, totals.recipient);
+    assert_eq!((totals.recipient_open, totals.root_open), (1, 1));
+}
+
+async fn full_hold(pool: &PgPool, tenant: &str, recipient: &str, root: &str) {
+    let mut tx = crate::db::begin(pool).await.unwrap();
+    full_hold_in(&mut tx, tenant, recipient, root).await;
+    tx.rollback().await.unwrap();
+}
+
+async fn terminal_snapshot(tx: &mut Transaction<'_, Postgres>, original: &Stored, usage: Value) {
+    sqlx::query(
+        "INSERT INTO mailbox_command_accounting
+        (command_id,tenant_id,recorded_at,state,exposed_at,closed_at,attempt_id,
+         no_reply_reason,observed_usage,charged_dimensions)
+        VALUES($1,$2,$3,'closed_no_reply',$3,clock_timestamp(),'fixture-known',
+          'known_failure',$4,$4)",
+    )
+    .bind(&original.command_id)
+    .bind(&original.tenant_id)
+    .bind(original.issued_at)
+    .bind(usage)
+    .execute(&mut **tx)
+    .await
+    .unwrap();
+}
+
+#[tokio::test]
+async fn finite_reservation_counts_holds_and_serializes_contenders() {
+    let Some(pool) = super::pg_test_support::pool().await else {
+        return;
+    };
+    println!("mailbox reservation control: owned PostgreSQL connected");
+    sqlx::migrate!("../../migrations").run(&pool).await.unwrap();
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let base = format!("http://{}", listener.local_addr().unwrap());
+    let router = crate::api_router(pool.clone());
+    let server = tokio::spawn(async move { axum::serve(listener, router).await.unwrap() });
+    let client = reqwest::Client::new();
+    let admin = enroll(
+        &client,
+        &base,
+        json!({"kind":"human","name":"reservation-control"}),
+    )
+    .await;
+    let tenant = admin["tenant_id"].as_str().unwrap();
+    let a = enroll(
+        &client,
+        &base,
+        json!({"kind":"role","name":"reservation-sender","tenant_id":tenant}),
+    )
+    .await;
+    let b = enroll(
+        &client,
+        &base,
+        json!({"kind":"role","name":"reservation-recipient","tenant_id":tenant}),
+    )
+    .await;
+    let sender = a["principal_id"].as_str().unwrap();
+    let recipient = b["principal_id"].as_str().unwrap();
+    let first = source(&client, &base, sender, recipient, "reservation-first", None).await;
+    let second = source(
+        &client,
+        &base,
+        sender,
+        recipient,
+        "reservation-second",
+        Some(&first),
+    )
+    .await;
+    let third = source(&client, &base, sender, recipient, "reservation-third", None).await;
+    let fourth = source(
+        &client,
+        &base,
+        sender,
+        recipient,
+        "reservation-fourth",
+        None,
+    )
+    .await;
+    let actor = actor_handle_for_subject(&GrantSubject::Role(sender.parse().unwrap())).to_string();
+    let audit: String = sqlx::query_scalar(
+        "SELECT record_id FROM authorization_records
+        WHERE tenant_id=$1 AND actor=$2 AND action='message_send' AND decision='allowed'
+        ORDER BY decided_at LIMIT 1",
+    )
+    .bind(tenant)
+    .bind(actor)
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    let fixture = Fixture {
+        pool: &pool,
+        tenant,
+        recipient,
+        audit: &audit,
+    };
+    // Data-only setup; no MessageHandle grant exists yet, despite live rows.
+    policy(&fixture, 1, amount(10), amount(1), amount(1)).await;
+    sqlx::query(
+        "INSERT INTO mailbox_allocations VALUES($1,$2,1,clock_timestamp(),clock_timestamp())",
+    )
+    .bind(tenant)
+    .bind(recipient)
+    .execute(&pool)
+    .await
+    .unwrap();
+    logical(&fixture, &first, &first, 0, 1).await;
+    logical(&fixture, &second, &first, 1, 1).await;
+    let input = MailboxMessageRef::new(first.clone()).unwrap();
+    let second_input = MailboxMessageRef::new(second.clone()).unwrap();
+    let mut request = Request {
+        tenant: tenant.parse().unwrap(),
+        recipient: recipient.parse().unwrap(),
+        input: &input,
+        command: MailboxCommandId::new(),
+        node: NodeId::new(),
+        lease_epoch: 1,
+        not_after: Utc::now() + chrono::Duration::minutes(10),
+    };
+    assert!(matches!(
+        outcome(&pool, &request).await,
+        Outcome::Refused(Refusal::Authorization { .. })
+    ));
+    assert_eq!(effects(&pool, tenant).await, (0, 0));
+    // Explicit owned fixture widening, NOT legitimate provisioning qualification.
+    let boundary: String = sqlx::query_scalar(
+        "UPDATE enrollment_boundaries
+        SET permitted_actions=permitted_actions || '[\"message_handle\"]'::jsonb
+        WHERE tenant_id=$1 AND status='active' RETURNING boundary_id",
+    )
+    .bind(tenant)
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    let grant = AuthorityGrant {
+        grant_id: format!("reservation-{recipient}"),
+        boundary_id: boundary,
+        tenant_id: request.tenant,
+        issuer: admin["principal_id"]
+            .as_str()
+            .unwrap()
+            .parse::<HumanPrincipalId>()
+            .unwrap(),
+        subject: GrantSubject::Role(request.recipient),
+        actions: vec![GrantAction::MessageHandle],
+        selector: TargetSelector::TenantWide,
+        risk_ceiling: RiskClass::Low,
+        spend_limits: None,
+        auto_bounds: None,
+        decision_rule_constraints: None,
+        conditions: None,
+        delegable: false,
+        valid_from: Utc::now(),
+        expires_at: Utc::now() + chrono::Duration::minutes(30),
+        status: GrantStatus::Active,
+    };
+    authority::create_grant(&pool, &grant).await.unwrap();
+    let mut tx = crate::db::begin(&pool).await.unwrap();
+    assert!(matches!(
+        reserve_in_tx(&mut tx, &request).await.unwrap(),
+        Outcome::Reserved(_)
+    ));
+    assert_eq!(effects(&mut *tx, tenant).await, (1, 1));
+    assert_eq!(effects(&pool, tenant).await, (0, 0));
+    tx.rollback().await.unwrap();
+    assert_eq!(effects(&pool, tenant).await, (0, 0));
+
+    // Force a fractional microsecond even on hosts whose natural clock has
+    // only microsecond precision. The returned metadata must be SQL readback.
+    request.not_after = DateTime::from_timestamp_micros(
+        (Utc::now() + chrono::Duration::seconds(6)).timestamp_micros(),
+    )
+    .unwrap()
+        + chrono::Duration::nanoseconds(123);
+    let mut winner = crate::db::begin(&pool).await.unwrap();
+    let winner_pid: i32 = sqlx::query_scalar("SELECT pg_backend_pid()")
+        .fetch_one(&mut *winner)
+        .await
+        .unwrap();
+    let Outcome::Reserved(stored) = reserve_in_tx(&mut winner, &request).await.unwrap() else {
+        panic!("first hold")
+    };
+    assert_eq!(stored.held.0, serde_json::from_value(amount(1)).unwrap());
+    assert_eq!(
+        stored.expires_at.timestamp_subsec_nanos() % 1000,
+        0,
+        "reservation metadata must use stored microsecond precision"
+    );
+    assert_eq!(
+        stored.expires_at.timestamp_micros(),
+        request.not_after.timestamp_micros()
+    );
+    assert!(
+        stored.expires_at < request.not_after,
+        "the original fractional Rust deadline must not escape as stored metadata"
+    );
+    let contender = Request {
+        input: &second_input,
+        command: MailboxCommandId::new(),
+        not_after: Utc::now() + chrono::Duration::minutes(10),
+        ..request.clone()
+    };
+    let contender_pool = pool.clone();
+    let contender_input = second_input.clone();
+    let tenant_id = contender.tenant;
+    let role_id = contender.recipient;
+    let command_id = contender.command;
+    let node_id = contender.node;
+    let not_after = contender.not_after;
+    let (pid_tx, pid_rx) = tokio::sync::oneshot::channel();
+    let waiting = tokio::spawn(async move {
+        let mut tx = crate::db::begin(&contender_pool).await.unwrap();
+        let pid: i32 = sqlx::query_scalar("SELECT pg_backend_pid()")
+            .fetch_one(&mut *tx)
+            .await
+            .unwrap();
+        pid_tx.send(pid).unwrap();
+        let request = Request {
+            tenant: tenant_id,
+            recipient: role_id,
+            input: &contender_input,
+            command: command_id,
+            node: node_id,
+            lease_epoch: 1,
+            not_after,
+        };
+        let result = reserve_in_tx(&mut tx, &request).await.unwrap();
+        tx.commit().await.unwrap();
+        result
+    });
+    let contender_pid = pid_rx.await.unwrap();
+    let deadline = Instant::now() + Duration::from_secs(5);
+    loop {
+        let blocked:bool=sqlx::query_scalar("SELECT $1=ANY(pg_blocking_pids($2))
+            AND EXISTS(SELECT 1 FROM pg_stat_activity WHERE pid=$2 AND query LIKE '%mailbox_allocations%')")
+            .bind(winner_pid).bind(contender_pid).fetch_one(&pool).await.unwrap();
+        if blocked {
+            break;
+        }
+        assert!(
+            Instant::now() < deadline,
+            "contender must actually wait on allocation"
+        );
+        tokio::time::sleep(Duration::from_millis(10)).await;
+    }
+    assert_eq!(effects(&pool, tenant).await, (0, 0));
+    winner.commit().await.unwrap();
+    assert_eq!(
+        waiting.await.unwrap(),
+        Outcome::Refused(Refusal::NoHeadroom(Scope::Root))
+    );
+    assert_eq!(effects(&pool, tenant).await, (1, 1));
+    assert_eq!(
+        outcome(&pool, &request).await,
+        Outcome::Existing(stored.clone())
+    );
+    let different = Request {
+        command: MailboxCommandId::new(),
+        ..request.clone()
+    };
+    assert_eq!(
+        outcome(&pool, &different).await,
+        Outcome::Refused(Refusal::AlreadyAdmitted)
+    );
+
+    // Structural historical transitions, not a service exposure or host proof.
+    sqlx::query("UPDATE mailbox_command_accounting SET state='offered',exposed_at=recorded_at WHERE command_id=$1")
+        .bind(&stored.command_id).execute(&pool).await.unwrap();
+    sqlx::query(
+        "UPDATE mailbox_command_accounting SET state='outcome_unknown',
+        closed_at=clock_timestamp(),observed_usage=$2 WHERE command_id=$1",
+    )
+    .bind(&stored.command_id)
+    .bind(amount(0))
+    .execute(&pool)
+    .await
+    .unwrap();
+    let deadline = Instant::now() + Duration::from_secs(10);
+    while !sqlx::query_scalar::<_, bool>("SELECT clock_timestamp()>$1")
+        .bind(stored.expires_at)
+        .fetch_one(&pool)
+        .await
+        .unwrap()
+    {
+        assert!(Instant::now() < deadline, "original command must expire");
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    full_hold(&pool, tenant, recipient, &first).await;
+    assert_eq!(
+        outcome(&pool, &contender).await,
+        Outcome::Refused(Refusal::NoHeadroom(Scope::Root))
+    );
+    // Probe incomplete fixture snapshots under the same retained reservation
+    // prefix, then roll back every fixture mutation. Committed unknown history
+    // survives unchanged for the subsequent cross-version control.
+    let mut history = crate::db::begin(&pool).await.unwrap();
+    assert_eq!(
+        reserve_in_tx(&mut history, &contender).await.unwrap(),
+        Outcome::Refused(Refusal::NoHeadroom(Scope::Root))
+    );
+    sqlx::query("DELETE FROM mailbox_command_accounting WHERE command_id=$1")
+        .bind(&stored.command_id)
+        .execute(&mut *history)
+        .await
+        .unwrap();
+    full_hold_in(&mut history, tenant, recipient, &first).await;
+    assert_eq!(
+        reserve_in_tx(&mut history, &contender).await.unwrap(),
+        Outcome::Refused(Refusal::NoHeadroom(Scope::Root))
+    );
+    assert_eq!(effects(&mut *history, tenant).await, (1, 0));
+    assert_eq!(effects(&pool, tenant).await, (1, 1));
+    // Both temporary known snapshots are rolled back, never adjudicated.
+    sqlx::query("SAVEPOINT known_snapshot")
+        .execute(&mut *history)
+        .await
+        .unwrap();
+    terminal_snapshot(&mut history, &stored, amount(0)).await;
+    full_hold_in(&mut history, tenant, recipient, &first).await;
+    assert_eq!(
+        reserve_in_tx(&mut history, &contender).await.unwrap(),
+        Outcome::Refused(Refusal::NoHeadroom(Scope::Root))
+    );
+    sqlx::query("ROLLBACK TO SAVEPOINT known_snapshot")
+        .execute(&mut *history)
+        .await
+        .unwrap();
+    terminal_snapshot(
+        &mut history,
+        &stored,
+        json!({"calls":0,"input_tokens":11,"output_tokens":0,"wall_clock_seconds":0}),
+    )
+    .await;
+    let valid: bool = sqlx::query_scalar(
+        "SELECT accounting_valid FROM mailbox_accounting_effective WHERE command_id=$1",
+    )
+    .bind(&stored.command_id)
+    .fetch_one(&mut *history)
+    .await
+    .unwrap();
+    assert!(
+        valid,
+        "overrun fixture must be structurally valid known accounting"
+    );
+    let overrun = ledger::totals(&mut history, tenant, recipient, &first)
+        .await
+        .unwrap();
+    assert_eq!(
+        overrun.recipient,
+        MailboxResources {
+            calls: 1,
+            input_tokens: 11,
+            output_tokens: 1,
+            wall_clock_seconds: 1
+        },
+        "incomplete known history cannot refund held dimensions or erase an overrun"
+    );
+    assert_eq!(overrun.root, overrun.recipient);
+    assert_eq!((overrun.recipient_open, overrun.root_open), (1, 1));
+    history.rollback().await.unwrap();
+    let restored: String =
+        sqlx::query_scalar("SELECT state FROM mailbox_command_accounting WHERE command_id=$1")
+            .bind(&stored.command_id)
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    assert_eq!(restored, "outcome_unknown");
+    full_hold(&pool, tenant, recipient, &first).await;
+
+    policy(&fixture, 2, amount(1), amount(1), amount(1)).await;
+    sqlx::query("UPDATE mailbox_allocations SET policy_version=2,updated_at=clock_timestamp() WHERE tenant_id=$1 AND recipient_role=$2")
+        .bind(tenant).bind(recipient).execute(&pool).await.unwrap();
+    logical(&fixture, &third, &third, 0, 2).await;
+    let third_input = MailboxMessageRef::new(third.clone()).unwrap();
+    let next = Request {
+        input: &third_input,
+        command: MailboxCommandId::new(),
+        not_after: Utc::now() + chrono::Duration::minutes(10),
+        ..request.clone()
+    };
+    assert_eq!(
+        outcome(&pool, &next).await,
+        Outcome::Refused(Refusal::NoHeadroom(Scope::Recipient))
+    );
+    assert_eq!(effects(&pool, tenant).await, (1, 1));
+    // A stored maximum finite command plus the old hold must overflow rather
+    // than saturate, disappear under a new version, or create new headroom.
+    policy(
+        &fixture,
+        3,
+        amount(u64::MAX),
+        amount(u64::MAX),
+        amount(u64::MAX),
+    )
+    .await;
+    logical(&fixture, &fourth, &fourth, 0, 3).await;
+    sqlx::query("UPDATE mailbox_allocations SET policy_version=3,updated_at=clock_timestamp() WHERE tenant_id=$1 AND recipient_role=$2")
+        .bind(tenant).bind(recipient).execute(&pool).await.unwrap();
+    sqlx::query(
+        "INSERT INTO mailbox_commands
+        (command_id,tenant_id,input_message_id,recipient_role,policy_version,authz_ref,
+         node_id,lease_epoch,reservation_id,held,input_body_sha256,issued_at,expires_at)
+        SELECT $1,$2,m.message_id,m.recipient_role,3,$4,$5,1,$6,$7,sha256(convert_to(m.body,'UTF8')),
+          clock_timestamp(),LEAST(m.expires_at,r.expires_at,clock_timestamp()+interval '10 minutes')
+        FROM role_messages m JOIN mailbox_roots r
+          ON r.tenant_id=m.tenant_id AND r.root_message_id=m.message_id
+        WHERE m.tenant_id=$2 AND m.message_id=$3",
+    )
+    .bind(MailboxCommandId::new().to_string())
+    .bind(tenant)
+    .bind(&fourth)
+    .bind(&stored.authz_ref)
+    .bind(request.node.to_string())
+    .bind(MailboxReservationId::new().to_string())
+    .bind(amount(u64::MAX))
+    .execute(&pool)
+    .await
+    .unwrap();
+    assert_eq!(
+        outcome(&pool, &next).await,
+        Outcome::Refused(Refusal::ArithmeticOverflow)
+    );
+    assert_eq!(effects(&pool, tenant).await, (2, 1));
+    server.abort();
+    assert!(server.await.unwrap_err().is_cancelled());
+    println!("mailbox reservation witness: allocation wait {winner_pid}->{contender_pid}; explicit authority; forced-nanos SQL readback; provisional rollback/commit; original root cap; version-spanning expired unknown/missing/incomplete-terminal hold floor and overrun; checked overflow; no second command");
+}

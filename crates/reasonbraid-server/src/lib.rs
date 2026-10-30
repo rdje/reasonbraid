@@ -80,6 +80,14 @@ pub mod tenant_import;
 pub mod regions_internal {
     pub use crate::regions::{route, RegionRefusal, RouteError};
 }
+#[cfg_attr(
+    not(test),
+    expect(
+        dead_code,
+        reason = "Private mailbox services are wired by PEER-COLLAB.4.4.4"
+    )
+)]
+mod mailbox;
 pub mod mediated;
 mod messages;
 pub mod mtls;

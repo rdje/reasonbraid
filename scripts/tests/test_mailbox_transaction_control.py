@@ -40,6 +40,30 @@ class MailboxTransactionControlTests(unittest.TestCase):
             "--nocapture", "--test-threads=1", "--exact", control.CASE, "--color", "never",
         ])
 
+    def test_reservation_control_has_its_own_exact_case_and_witness(self):
+        case, witness = control.CONTROLS["reservation"]
+        output = [f"test {case} ... fixture output\n", witness + " finished\n",
+                  "ok\n", "test result: ok. 1 passed; 0 failed; 0 ignored;\n"]
+        self.assertTrue(control.qualified(0, output, "reservation"))
+        self.assertFalse(control.qualified(0, self.valid_output(), "reservation"))
+        self.assertFalse(control.qualified(0, output, "send"))
+        self.assertFalse(control.qualified(0, output[:1] + output[2:], "reservation"))
+        command = control.cargo_command("reservation")
+        self.assertIn("--lib", command)
+        self.assertIn("--test-threads=1", command)
+        self.assertEqual(command[command.index("--exact") + 1], case)
+
+    def test_selected_control_accepts_the_parent_terminal_separator(self):
+        with patch.dict(os.environ, {}, clear=True), patch.object(control.subprocess, "run") as run:
+            self.assertEqual(control.main(["--control", "reservation", "--"]), 2)
+        run.assert_not_called()
+
+    def test_unknown_controls_refuse_before_any_child(self):
+        with patch.object(control.subprocess, "run") as run, self.assertRaises(SystemExit) as refused:
+            control.main(["--control", "unregistered"])
+        self.assertEqual(refused.exception.code, 2)
+        run.assert_not_called()
+
     def test_qualification_exit_preserves_native_failures_and_signals(self):
         self.assertEqual(control.qualification_exit(0, True), 0)
         self.assertEqual(control.qualification_exit(0, False), 1)

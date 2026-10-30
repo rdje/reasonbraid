@@ -505,6 +505,52 @@ cancelled overlapping sends. Named/wildcard/replay/clear and unknown DELETE
 outcomes remain; guarded automatic completion/root/accounting services are next.
 Exact concurrent native evidence and its qualification limits belong to the leaf.
 
+## Private finite reservation follow-through — R1088
+
+PEER-COLLAB.4.4.3.4.1 implements a private server reservation service for an
+existing scoped logical handling. It takes the actual shared tenant guard on
+the caller's retained transaction, then allocation→original root→source input→
+logical handling locks. It revalidates actual source ancestry, windows, current
+policy, retirement, acknowledgement and sender refusal, with fresh database
+time and actual MessageHandle evaluation after the reservation waits. The full
+current-policy attempt is reserved against recipient and original-root resources
+and concurrency; the original founding version retains root cap provenance.
+
+The streamed ledger sums every applicable immutable command across recipient
+policy versions and root recipients. Missing parents fail closed. Missing,
+invalid, open or unknown accounting keeps the full original hold and slot even
+after expiry. Known charge needs its matching terminal receipt and required
+answer child; incomplete valid known history counts the componentwise maximum
+of original held and validated charge, retaining its slot. Missing children
+supply no credit and cannot erase a recorded known overrun. Unknown retains its
+original full hold; observations remain separately owned shared-breaker work.
+Valid historical never-exposed release is zero. Checked arithmetic refuses
+overflow. New command
+and reserved accounting are provisional together, with canonical SQL metadata
+readback including stored timestamp precision. Existing lookup is data, not
+matched claim replay; a different command for an admitted handling refuses.
+
+The service neither commits nor exposes a body, creates a local binding or
+establishes current node/lease/original host proof. Original node/epoch are data;
+the caller deadline only restricts actual source/root/current-policy/selected
+authority windows. No stored audit supplies current permission, default grant
+is widened or public fixture-only Rust interface is exported. Actual root/logical
+derivation, exposure/settlement/adjudication, shared spend, custody, legitimate
+provisioning and authenticated composition remain separately owned.
+
+The exact private library case is registered as mailbox_reservations in the
+owned PG bank, using the fixed case/witness/one-passed qualification wrapper.
+Python registration/qualification controls and the selected native case pass;
+the incomplete-known overrun regression was observed red and then green.
+The same case forces fractional-microsecond deadline data; a deliberate Rust
+deadline echo fails, and canonical SQL readback passes, independent of natural
+host clock precision. The original service is restored before final validation.
+Fixture policy/boundary configuration does not qualify an
+administrative issuer or host custody. Exact results, superseded standalone
+check and any fixture corrections belong once in the owning leaf; broader
+feature/native/full/remote verification remains .9/38.3/38.4. Current8/7,
+profile, SDK and provider execution are unchanged.
+
 ## Authority and local opt-in
 
 Initially handle same-tenant local roles only. Resolve the authenticated node's

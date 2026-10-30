@@ -76,6 +76,12 @@ full-project build are separate evidence.
   workspace-preparation exemption or public Rust test seam is introduced. The PG
   job's always-upload `mailbox-transaction-control` artifact retains this wrapper's
   logs/receipts; remote execution/upload remains subject to post-push monitoring.
+  The same owned path registers `mailbox_reservations` for the private finite
+  recipient/root service, with a separate fixed exact case and completion witness.
+  Select it by replacing `message_transactions` in the command above. Its
+  selected native PostgreSQL control passes; broader feature verification is
+  deferred to the mailbox feature-completion task. Python registry/wrapper
+  controls qualify selection, while the native case checks reservation behavior.
 - The WP3 node journal tests and the WP4 adapter suites need no service at all:
   SQLite is a file and the fake/stub adapters are in-process, so the journal
   kill-point sweep, the `rb-journal` CLI tests, and the adapter/ supervisor tests run

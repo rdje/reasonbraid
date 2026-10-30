@@ -205,6 +205,10 @@ class PgRunnerTests(unittest.TestCase):
                          ["python3", "-B", "scripts/run_mailbox_transaction_control.py", "--"])
         self.assertTrue(runner.requires_workspace_build(["message_transactions"], False),
                         "no new unreviewed workspace-preparation exemption")
+        self.assertEqual(runner.SUITES["mailbox_reservations"], ("reasonbraid-server", None))
+        self.assertEqual(runner.cargo_command("mailbox_reservations"),
+                         ["python3", "-B", "scripts/run_mailbox_transaction_control.py", "--control", "reservation", "--"])
+        self.assertTrue(runner.requires_workspace_build(["mailbox_reservations"], False))
 
     def test_startup_rejects_foreign_server_before_createdb(self):
         cluster = self.cluster()

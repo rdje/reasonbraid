@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Require the private send/ACK library control to execute in the owned PG bank.
+"""Require exact private mailbox library controls in the owned PG bank.
 
 The parent run_pg_tests runner owns PostgreSQL and this entire child process
 group. This wrapper retains Cargo's native status separately from qualification:
@@ -22,18 +22,27 @@ from project_env import ROOT, local_directory, project_environment, toolchain_di
 
 CASE = "messages::send::tests::caller_composes_reply_quota_and_ack_before_commit"
 WITNESS = "send composition witness:"
+CONTROLS = {
+    "send": (CASE, WITNESS),
+    "reservation": (
+        "mailbox::reservation::tests::finite_reservation_counts_holds_and_serializes_contenders",
+        "mailbox reservation witness:",
+    ),
+}
 
 
-def cargo_command() -> list[str]:
+def cargo_command(control: str = "send") -> list[str]:
+    case, _ = CONTROLS[control]
     return ["cargo", "test", "--locked", "-p", "reasonbraid-server", "--lib", "--",
-            "--nocapture", "--test-threads=1", "--exact", CASE, "--color", "never"]
+            "--nocapture", "--test-threads=1", "--exact", case, "--color", "never"]
 
 
-def qualified(native_exit: int, lines: Iterable[str]) -> bool:
+def qualified(native_exit: int, lines: Iterable[str], control: str = "send") -> bool:
+    case, witness = CONTROLS[control]
     case_seen = witness_seen = summary_seen = False
     for line in lines:
-        case_seen |= line.startswith(f"test {CASE} ...")
-        witness_seen |= line.startswith(WITNESS)
+        case_seen |= line.startswith(f"test {case} ...")
+        witness_seen |= line.startswith(witness)
         summary_seen |= line.startswith("test result: ok. 1 passed; 0 failed; 0 ignored;")
     return native_exit == 0 and case_seen and witness_seen and summary_seen
 
@@ -50,25 +59,28 @@ def main(argv: list[str] | None = None) -> int:
     arguments = list(sys.argv[1:] if argv is None else argv)
     # The parent runner uses this terminal separator for its command label.
     # argparse with no positional arguments otherwise rejects even a sole --.
-    argparse.ArgumentParser(description=__doc__).parse_args([] if arguments == ["--"] else arguments)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--control", choices=CONTROLS, default="send")
+    args = parser.parse_args(arguments[:-1] if arguments[-1:] == ["--"] else arguments)
     ambient = dict(os.environ)
     required = ("DATABASE_URL", "RB_TEST_CLUSTER", "RB_TEST_OWNER", "RB_TEST_DATABASE")
     if not all(ambient.get(name) for name in required):
-        print("mailbox transaction control: use scripts/run_pg_tests.py message_transactions for owned PostgreSQL", file=sys.stderr)
+        suite = "message_transactions" if args.control == "send" else "mailbox_reservations"
+        print(f"mailbox transaction control: use scripts/run_pg_tests.py {suite} for owned PostgreSQL", file=sys.stderr)
         return 2
     # These fields are routing hints, not ownership proof. The exact Rust case
     # validates the shared disposable-cluster receipt before any database write.
     env = project_environment(ROOT, ambient, toolchain_directory(ROOT, ambient))
     directory = Path(tempfile.mkdtemp(prefix="run-", dir=local_directory(ROOT, "target/mailbox-transaction-controls")))
     log = directory / "cargo.log"
-    command = cargo_command()
+    command = cargo_command(args.control)
     with log.open("w") as output:
         result = subprocess.run(command, cwd=ROOT, env=env, stdout=output, stderr=subprocess.STDOUT)
     with log.open(errors="replace") as output:
-        passed = qualified(result.returncode, output)
+        passed = qualified(result.returncode, output, args.control)
     code = qualification_exit(result.returncode, passed)
     (directory / "result.json").write_text(json.dumps({
-        "command": command, "native_exit": result.returncode,
+        "command": command, "control": args.control, "native_exit": result.returncode,
         "qualified": passed, "result_exit": code,
     }, indent=2) + "\n")
     with log.open(errors="replace") as output:

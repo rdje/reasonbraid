@@ -1,0 +1,446 @@
+//! Internal reservation on an existing logical handling, with no BODY exposure.
+
+use chrono::{DateTime, Utc};
+use reasonbraid_core::{
+    actor_handle_for_subject, AgentRoleId, GrantAction, GrantSubject, MailboxCommandId,
+    MailboxMessageKind, MailboxMessageRef, MailboxReservationId, MailboxResources, NodeId,
+    ResourceTarget, TenantId,
+};
+use serde_json::Value;
+use sqlx::{Postgres, Transaction};
+
+use super::ledger;
+use crate::authority::{self, AuthorizationOutcome, CommandAuthz, GuardMode};
+
+/// Derived by the trusted caller. Node/epoch and the restrictive time cap are
+/// original binding DATA, never a credential, current lease or dispatch permit.
+#[derive(Debug, Clone)]
+pub(crate) struct Request<'a> {
+    pub tenant: TenantId,
+    pub recipient: AgentRoleId,
+    pub input: &'a MailboxMessageRef,
+    pub command: MailboxCommandId,
+    pub node: NodeId,
+    pub lease_epoch: i64,
+    pub not_after: DateTime<Utc>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, sqlx::FromRow)]
+pub(crate) struct Stored {
+    pub command_id: String,
+    pub reservation_id: String,
+    pub tenant_id: String,
+    pub input_message_id: String,
+    pub recipient_role: String,
+    pub root_message_id: String,
+    pub policy_version: i64,
+    pub node_id: String,
+    pub lease_epoch: i64,
+    pub held: sqlx::types::Json<MailboxResources>,
+    pub authz_ref: String,
+    pub issued_at: DateTime<Utc>,
+    pub expires_at: DateTime<Utc>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Scope {
+    Recipient,
+    Root,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) enum Refusal {
+    Ineligible,
+    Retired,
+    Disabled,
+    WindowClosed,
+    InputAcknowledged,
+    DepthStopped,
+    SenderRefused,
+    AlreadyAdmitted,
+    NoHeadroom(Scope),
+    NoSlot(Scope),
+    ArithmeticOverflow,
+    Authorization { reason: String, record_id: String },
+}
+
+/// Provisional results only. Existing is a scoped lookup, not a matched claim
+/// replay or current permission to expose its body. Collision requires caller
+/// rollback before readback. Storage errors abort the entire composition.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) enum Outcome {
+    Reserved(Stored),
+    Existing(Stored),
+    Refused(Refusal),
+    Collision,
+}
+
+#[derive(sqlx::FromRow)]
+struct Policy {
+    policy_version: i64,
+    enabled: bool,
+    total_dimensions: Value,
+    per_attempt: Value,
+    max_concurrent: i64,
+    issued_at: DateTime<Utc>,
+    expires_at: DateTime<Utc>,
+}
+
+#[derive(sqlx::FromRow)]
+struct Root {
+    founder_role: String,
+    per_root: Value,
+    max_reply_depth: i64,
+    max_concurrent: i64,
+    issued_at: DateTime<Utc>,
+    expires_at: DateTime<Utc>,
+}
+
+#[derive(sqlx::FromRow)]
+struct Input {
+    sender_id: String,
+    kind: String,
+    reply_to: Option<String>,
+    created_at: DateTime<Utc>,
+    expires_at: DateTime<Utc>,
+    acknowledged_at: Option<DateTime<Utc>>,
+    body_hash: Vec<u8>,
+    root_message_id: String,
+    input_depth: Option<i64>,
+    parent_root: Option<String>,
+    parent_depth: Option<i64>,
+}
+
+fn invalid_storage() -> sqlx::Error {
+    sqlx::Error::Protocol("stored mailbox reservation inputs are malformed".into())
+}
+
+fn resources(value: Value) -> Result<MailboxResources, sqlx::Error> {
+    serde_json::from_value(value).map_err(|_| invalid_storage())
+}
+
+fn slot_limit(value: i64) -> Result<u64, sqlx::Error> {
+    u32::try_from(value)
+        .ok()
+        .filter(|value| *value > 0)
+        .map(u64::from)
+        .ok_or_else(invalid_storage)
+}
+
+async fn existing(
+    tx: &mut Transaction<'_, Postgres>,
+    request: &Request<'_>,
+) -> Result<Option<Stored>, sqlx::Error> {
+    sqlx::query_as(
+        "SELECT c.command_id,c.reservation_id,c.tenant_id,c.input_message_id,
+                c.recipient_role,l.root_message_id,c.policy_version,c.node_id,
+                c.lease_epoch,c.held,c.authz_ref,c.issued_at,c.expires_at
+         FROM mailbox_commands c
+         JOIN mailbox_message_lineage l ON (l.tenant_id,l.message_id,l.recipient_role)=
+              (c.tenant_id,c.input_message_id,c.recipient_role)
+         WHERE c.tenant_id=$1 AND c.input_message_id=$2 AND c.recipient_role=$3
+           AND c.command_id=$4",
+    )
+    .bind(request.tenant.to_string())
+    .bind(request.input.as_str())
+    .bind(request.recipient.to_string())
+    .bind(request.command.to_string())
+    .fetch_optional(&mut **tx)
+    .await
+}
+
+fn lineage_matches(input: &Input, root_id: &str, message_id: &str) -> bool {
+    match input.input_depth {
+        Some(0) => root_id == message_id && input.reply_to.is_none() && input.kind != "reply",
+        Some(depth) if depth > 0 => {
+            input.kind == "reply"
+                && input.reply_to.is_some()
+                && input.parent_root.as_deref() == Some(root_id)
+                && input.parent_depth.and_then(|parent| parent.checked_add(1)) == Some(depth)
+        }
+        _ => false,
+    }
+}
+
+/// Caller authenticates/derives this same-tenant role; this service acquires the
+/// actual Shared tenant guard and retains all locks on the borrowed transaction.
+/// Call it before lower row locks. It neither commits nor exposes a command body,
+/// binds an original host, reserves thread money or completes the shared breaker
+/// integration. Authenticated claim must compose those independent gates later.
+pub(crate) async fn reserve_in_tx(
+    tx: &mut Transaction<'_, Postgres>,
+    request: &Request<'_>,
+) -> Result<Outcome, sqlx::Error> {
+    let tenant = request.tenant.to_string();
+    let recipient = request.recipient.to_string();
+    let refused = |reason| Ok(Outcome::Refused(reason));
+    authority::transaction::acquire_in_tx(&mut **tx, request.tenant, GuardMode::Shared).await?;
+    if request.lease_epoch <= 0
+        || !crate::messages::recipient_in_tenant(&mut **tx, &tenant, &recipient).await?
+    {
+        return refused(Refusal::Ineligible);
+    }
+    if authority::role_retired(&mut **tx, &recipient).await? {
+        return refused(Refusal::Retired);
+    }
+    // A routing hint only. Revalidate against the locked input/logical rows.
+    let root_id: Option<String> = sqlx::query_scalar(
+        "SELECT l.root_message_id FROM mailbox_handlings h
+         JOIN mailbox_message_lineage l ON (l.tenant_id,l.message_id,l.recipient_role)=
+              (h.tenant_id,h.input_message_id,h.recipient_role)
+         WHERE h.tenant_id=$1 AND h.input_message_id=$2 AND h.recipient_role=$3",
+    )
+    .bind(&tenant)
+    .bind(request.input.as_str())
+    .bind(&recipient)
+    .fetch_optional(&mut **tx)
+    .await?;
+    let Some(root_id) = root_id else {
+        return refused(Refusal::Ineligible);
+    };
+    let policy: Option<Policy> = sqlx::query_as(
+        "SELECT a.policy_version,p.enabled,p.total_dimensions,p.per_attempt,
+                p.max_concurrent,p.issued_at,p.expires_at
+         FROM mailbox_allocations a JOIN mailbox_policy_versions p
+           ON (p.tenant_id,p.recipient_role,p.policy_version)=
+              (a.tenant_id,a.recipient_role,a.policy_version)
+         WHERE a.tenant_id=$1 AND a.recipient_role=$2 FOR UPDATE OF a",
+    )
+    .bind(&tenant)
+    .bind(&recipient)
+    .fetch_optional(&mut **tx)
+    .await?;
+    let Some(policy) = policy else {
+        return refused(Refusal::Disabled);
+    };
+    let root: Option<Root> = sqlx::query_as(
+        "SELECT r.founder_role,p.per_root,p.max_reply_depth,p.max_concurrent,
+                r.issued_at,r.expires_at
+         FROM mailbox_roots r JOIN mailbox_policy_versions p
+           ON (p.tenant_id,p.recipient_role,p.policy_version)=
+              (r.tenant_id,r.founder_role,r.policy_version)
+         WHERE r.tenant_id=$1 AND r.root_message_id=$2 FOR UPDATE OF r",
+    )
+    .bind(&tenant)
+    .bind(&root_id)
+    .fetch_optional(&mut **tx)
+    .await?;
+    let Some(root) = root else {
+        return refused(Refusal::Ineligible);
+    };
+    // Explicit input-before-logical order, shared by later completion paths.
+    let input: Option<Input> = sqlx::query_as(
+        "SELECT m.sender_id,m.kind,m.reply_to,m.created_at,m.expires_at,m.acknowledged_at,
+                sha256(convert_to(m.body,'UTF8')) AS body_hash,l.root_message_id,l.input_depth,
+                parent.root_message_id AS parent_root,parent.input_depth AS parent_depth
+         FROM role_messages m JOIN mailbox_message_lineage l
+           ON (l.tenant_id,l.message_id,l.recipient_role)=(m.tenant_id,m.message_id,m.recipient_role)
+         LEFT JOIN mailbox_message_lineage parent
+           ON parent.tenant_id=m.tenant_id AND parent.message_id=m.reply_to
+         WHERE m.tenant_id=$1 AND m.message_id=$2 AND m.recipient_role=$3 FOR UPDATE OF m",
+    )
+    .bind(&tenant)
+    .bind(request.input.as_str())
+    .bind(&recipient)
+    .fetch_optional(&mut **tx)
+    .await?;
+    let Some(input) = input else {
+        return refused(Refusal::Ineligible);
+    };
+    let admitted: Option<DateTime<Utc>> = sqlx::query_scalar(
+        "SELECT admitted_at FROM mailbox_handlings
+         WHERE tenant_id=$1 AND input_message_id=$2 AND recipient_role=$3 FOR UPDATE",
+    )
+    .bind(&tenant)
+    .bind(request.input.as_str())
+    .bind(&recipient)
+    .fetch_optional(&mut **tx)
+    .await?;
+    let Some(admitted) = admitted else {
+        return refused(Refusal::Ineligible);
+    };
+    if input.root_message_id != root_id {
+        return refused(Refusal::Ineligible);
+    }
+    if let Some(stored) = existing(tx, request).await? {
+        return Ok(Outcome::Existing(stored));
+    }
+    let already: bool = sqlx::query_scalar(
+        "SELECT EXISTS(SELECT 1 FROM mailbox_commands
+         WHERE tenant_id=$1 AND input_message_id=$2 AND recipient_role=$3)",
+    )
+    .bind(&tenant)
+    .bind(request.input.as_str())
+    .bind(&recipient)
+    .fetch_one(&mut **tx)
+    .await?;
+    if already {
+        return refused(Refusal::AlreadyAdmitted);
+    }
+    let total = resources(policy.total_dimensions)?;
+    let held = resources(policy.per_attempt)?;
+    let root_cap = resources(root.per_root)?;
+    if policy.policy_version <= 0 || held.calls == 0 || held.wall_clock_seconds == 0 {
+        return Err(invalid_storage());
+    }
+    let depth_limit = u32::try_from(root.max_reply_depth).map_err(|_| invalid_storage())?;
+    let recipient_slots = slot_limit(policy.max_concurrent)?;
+    let root_slots = slot_limit(root.max_concurrent)?;
+    let totals = match ledger::totals(tx, &tenant, &recipient, &root_id).await {
+        Ok(totals) => Some(totals),
+        Err(ledger::Failure::Overflow) => None,
+        Err(ledger::Failure::Storage(error)) => return Err(error),
+    };
+    let at = authority::transaction::database_now_in_tx(tx).await?;
+    let principal = GrantSubject::Role(request.recipient);
+    let authz = CommandAuthz {
+        actor: actor_handle_for_subject(&principal),
+        principal,
+        delegation: None,
+        action: GrantAction::MessageHandle,
+        target: ResourceTarget::Tenant {
+            tenant_id: request.tenant,
+        },
+    };
+    let record_id = match authority::authorize_in_tx(&mut **tx, &authz, at).await? {
+        AuthorizationOutcome::Allowed { record_id, .. } => record_id,
+        AuthorizationOutcome::Denied { reason, record_id } => {
+            crate::telemetry::metrics().incr("authorization_denials");
+            return refused(Refusal::Authorization { reason, record_id });
+        }
+    };
+    let Some(totals) = totals else {
+        return refused(Refusal::ArithmeticOverflow);
+    };
+    if !policy.enabled {
+        return refused(Refusal::Disabled);
+    }
+    if at < policy.issued_at
+        || at >= policy.expires_at
+        || at < root.issued_at
+        || at >= root.expires_at
+        || at < input.created_at
+        || at >= input.expires_at
+        || at < admitted
+        || request.not_after <= at
+    {
+        return refused(Refusal::WindowClosed);
+    }
+    if input.acknowledged_at.is_some() {
+        return refused(Refusal::InputAcknowledged);
+    }
+    let depth = input
+        .input_depth
+        .and_then(|depth| u32::try_from(depth).ok());
+    if !lineage_matches(&input, &root_id, request.input.as_str())
+        || depth
+            .and_then(|depth| depth.checked_add(1))
+            .is_none_or(|next| next > depth_limit)
+        || (depth == Some(0) && root.founder_role != recipient)
+    {
+        return refused(Refusal::DepthStopped);
+    }
+    if serde_json::from_value::<MailboxMessageKind>(Value::String(input.kind)).is_err()
+        || input.sender_id.parse::<AgentRoleId>().is_err()
+        || !crate::messages::recipient_in_tenant(&mut **tx, &tenant, &input.sender_id).await?
+    {
+        return refused(Refusal::Ineligible);
+    }
+    if authority::role_retired(&mut **tx, &input.sender_id).await? {
+        return refused(Refusal::Retired);
+    }
+    if crate::messages::refuses(&mut **tx, &tenant, &recipient, &input.sender_id).await? {
+        return refused(Refusal::SenderRefused);
+    }
+    if totals.recipient_open >= recipient_slots {
+        return refused(Refusal::NoSlot(Scope::Recipient));
+    }
+    if totals.root_open >= root_slots {
+        return refused(Refusal::NoSlot(Scope::Root));
+    }
+    for (used, ceiling, scope) in [
+        (totals.recipient, total, Scope::Recipient),
+        (totals.root, root_cap, Scope::Root),
+    ] {
+        let Ok(projected) = used.dimensions().add(&held.dimensions()) else {
+            return refused(Refusal::ArithmeticOverflow);
+        };
+        if !ceiling.dimensions().covers(&projected) {
+            return refused(Refusal::NoHeadroom(scope));
+        }
+    }
+    // This fresh selection already authorized above. Read its actual parent
+    // windows only to RESTRICT expiry; an old/copied audit is never authorization.
+    let authority_expires: Option<DateTime<Utc>> = sqlx::query_scalar(
+        "SELECT LEAST(g.expires_at,b.expires_at) FROM authorization_records r
+         JOIN authority_grants g ON g.grant_id=r.grant_id AND g.tenant_id=r.tenant_id
+         JOIN enrollment_boundaries b ON b.boundary_id=g.boundary_id AND b.tenant_id=g.tenant_id
+         WHERE r.record_id=$1 AND r.tenant_id=$2 AND r.boundary_id=b.boundary_id
+           AND r.action=$3 AND r.decision='allowed'",
+    )
+    .bind(&record_id)
+    .bind(&tenant)
+    .bind(GrantAction::MessageHandle.as_str())
+    .fetch_optional(&mut **tx)
+    .await?;
+    let expires = [
+        request.not_after,
+        input.expires_at,
+        root.expires_at,
+        policy.expires_at,
+        authority_expires.ok_or_else(invalid_storage)?,
+    ]
+    .into_iter()
+    .min()
+    .ok_or_else(invalid_storage)?;
+    if expires <= at {
+        return refused(Refusal::WindowClosed);
+    }
+    let reservation = MailboxReservationId::new().to_string();
+    let command = request.command.to_string();
+    let inserted: Option<String> = sqlx::query_scalar(
+        "INSERT INTO mailbox_commands
+         (command_id,tenant_id,input_message_id,recipient_role,policy_version,authz_ref,
+          node_id,lease_epoch,reservation_id,held,input_body_sha256,issued_at,expires_at)
+         VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)
+         ON CONFLICT DO NOTHING RETURNING command_id",
+    )
+    .bind(&command)
+    .bind(&tenant)
+    .bind(request.input.as_str())
+    .bind(&recipient)
+    .bind(policy.policy_version)
+    .bind(&record_id)
+    .bind(request.node.to_string())
+    .bind(request.lease_epoch)
+    .bind(&reservation)
+    .bind(sqlx::types::Json(held))
+    .bind(input.body_hash)
+    .bind(at)
+    .bind(expires)
+    .fetch_optional(&mut **tx)
+    .await?;
+    if inserted.is_none() {
+        return Ok(Outcome::Collision);
+    }
+    sqlx::query(
+        "INSERT INTO mailbox_command_accounting(command_id,tenant_id,recorded_at,state)
+         VALUES($1,$2,$3,'reserved')",
+    )
+    .bind(&command)
+    .bind(&tenant)
+    .bind(at)
+    .execute(&mut **tx)
+    .await?;
+    // Return the database representation, including its timestamp precision,
+    // so the provisional result equals subsequent original-command readback.
+    let stored = existing(tx, request).await?.ok_or_else(invalid_storage)?;
+    Ok(Outcome::Reserved(stored))
+}
+
+#[cfg(test)]
+#[path = "../../tests/support/mod.rs"]
+mod pg_test_support;
+
+#[cfg(test)]
+mod tests;

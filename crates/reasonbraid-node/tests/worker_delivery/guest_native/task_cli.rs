@@ -2,7 +2,7 @@
 use super::task_work::{limits, parent};
 use super::*;
 
-fn identity() -> Value {
+pub(super) fn identity() -> Value {
     let key = rcgen::KeyPair::generate_for(&rcgen::PKCS_ECDSA_P256_SHA256).unwrap();
     let cert = rcgen::CertificateParams::new(vec!["synthetic-node.invalid".into()])
         .unwrap()
@@ -48,6 +48,16 @@ async fn run_cli(
     ceiling: BudgetDimensions,
 ) -> String {
     let config = configuration(fixture);
+    run_configured_cli(fixture, node, stub, ceiling, &config).await
+}
+
+pub(super) async fn run_configured_cli(
+    fixture: &Fixture,
+    node: &Node,
+    stub: &StubControlPlane,
+    ceiling: BudgetDimensions,
+    config: &str,
+) -> String {
     let output = std::fs::OpenOptions::new()
         .create_new(true)
         .write(true)
@@ -64,7 +74,7 @@ async fn run_cli(
             "--node-id",
             node.node_id(),
             "--guest-task-config",
-            &config,
+            config,
             "--enroll-token",
             "synthetic-cli-token",
             "--enroll-nonce",

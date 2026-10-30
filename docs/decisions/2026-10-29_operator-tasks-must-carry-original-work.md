@@ -39,8 +39,11 @@ focused startup checks. R1056 actual CLI central/local denial and missing-runtim
 pre-ack unknown/fatal return controls pass without a fabricated terminal.
 R1057 actual pending tick cancellation during original SQL admission preserves
 same owner/one unknown/full actual local charge/no terminal. Selected Worker/CLI
-integration6 closes with focused checks; operator successful task/restart and
-broader qualification remain pending; no live profile is enabled.
+integration6 closes with focused checks. R1058 actual CLI original task succeeds
+through qualified VM/source/TLS/terminal8/delivery and consumed joins; subsequent
+separate local refusal gives normal fatal return without extra work. Fixed38B
+synthetic output only; distinct answers/restart and broader qualification remain
+pending; no live profile is enabled.
 
 ## Existing contract
 

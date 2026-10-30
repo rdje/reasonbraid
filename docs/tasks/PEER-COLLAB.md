@@ -28123,12 +28123,46 @@ silently promoted.
                 retained registry, R1052 writer/Drop setup and book reviewed.
 
         - ID: `PEER-COLLAB.4.3.3.7`
-          Status: `pending`
+          Status: `in_progress`
           Goal: consume focused operator task end-to-end controls and update
             current qualification before activating separately owned broad gates.
           Acceptance: actual distinct work/output, both budget denials, original
             uncertain/retry/restart semantics and current book examples pass;
             live/full/API/remote/central/release claims remain separately owned.
+          Scoped recovery: clean0dac92cc/brief0 before activation. Read actual
+            CLI process helper, optional synthetic enrollment, original task seed,
+            qualified native runtime setup, owning TLS fixture's complete public
+            interface and provider request predicates. Existing response is fixed;
+            repeated constant output does not qualify distinct answers. Fresh
+            subsequent commands need their own original reservation recorded
+            before admission, not mutation of an admitted budget reference.
+          - ID: `PEER-COLLAB.4.3.3.7.1`
+            Status: `done` — `REASONBRAID-REPAIR-1058`.
+            Goal: actual successful rb-node CLI task through original firmware/
+              stdin/SDK/source/VM/host proof/terminal8 and durable delivery, using
+              independently observed synthetic TLS request/answer and all joins.
+            Acceptance: one original task/attempt/scope/known call/event, original
+              bytes/source digest agree; subsequent distinct original work
+              cannot reserve its full local parent after actual first charge,
+              causing real fatal return with no second candidate/provider/terminal.
+              Consume CLI/TLS joins, no external copied receipt as authority;
+              no post-exit in-memory ledger or real-server/live claim.
+            Owner: REASONBRAID-REPAIR-1058.
+          - ID: `PEER-COLLAB.4.3.3.7.2`
+            Status: `pending`
+            Goal: two distinct original CLI tasks and distinct bounded synthetic
+              answers through the same fixed path, extending only the test
+              provider response fixture where needed and preserving defaults.
+            Acceptance: correlate each original request/answer/terminal/delivery
+              and once charge; no constant-output or fake/console-only promotion.
+          - ID: `PEER-COLLAB.4.3.3.7.3`
+            Status: `pending`
+            Goal: selected same-journal CLI known/unknown restart and delivery
+              recovery with fresh enrollment, preserving original history/time/
+              event identity and refusing repeat execution.
+            Acceptance: actual process boundaries and original durable state,
+              no reconstructed root/native retry or repeated provider spend;
+              real-server/full/API/remote/central/release remain separate.
 
       - ID: `PEER-COLLAB.4.3.4`
         Status: `pending`
@@ -29052,7 +29086,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.3.7` | `pending` | Operator successful CLI/distinct work/output and selected recovery/restart end-to-end after focused Worker/CLI integration6; broad/live separate |
+| 1 | `PEER-COLLAB.4.3.3.7.2` | `pending` | Two distinct original CLI tasks/answers through fixed runtime; one successful actual CLI goal1058 passes, restart/broad/live separate |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -40287,3 +40321,58 @@ silently promoted.
   Re-derive final annotation before normal commit/brief0/clean, then recover/
   decompose operator7 before code. No live spend/push;
   cleanup due2026-10-30T16:57:46Z.
+
+
+## Change record — PEER-COLLAB.4.3.3.7.1
+
+- Change record: 2026-10-30 | REASONBRAID-REPAIR-1058 | Complete one original task through actual CLI and durable delivery
+- Behavior: Actual rb-node CLI loads protected config/enrolls, runs one original
+  task through the fixed qualified guest, source/SDK/private host proof and
+  terminal8/delivery. Independent TLS request predicate and original work/request
+  binding agree. A separately recorded original command/reservation cannot hold
+  its full local parent after first nonzero charge; typed headroom refusal gives
+  real fatal return with no second candidate/work/event. One completed attempt/
+  scope/known call and matching durable receipt/event, original bytes/no pending.
+  CLI/native/source/SDK/VM/TLS joins consumed. Only test helper extraction/new
+  control; production and fixed task image unchanged.
+- Limits: Selected Darwin arm64 synthetic client/channel/VM task, fixed38B answer,
+  not distinct answers, real enrollment/proof/CA/incarnation/server folding,
+  restart, exhaustive faults/full/live/model semantics or billing. Process exit1
+  is deliberately the subsequent task refusal, not first-task failure. No
+  in-memory ledger is observed/recreated after exit. Distinct7.2/restart7.3 and
+  existing broad owners remain; no new arbitrary source/provider/work selector.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Clean0dac92cc/brief0/untracked brief before
+  activation. Read original CLI/seed/one-owner Worker, complete public TLS fixture
+  interface, independent request predicate and native config; decompose7 first.
+  Original tests used library Worker or CLI refusal only. Separate subsequent
+  reservation is recorded before its own admission, never edits an admitted ref.
+- [x] **ADDRESSED** — Exact `cargo test -p reasonbraid-node --test worker_delivery
+  guest_native::task_cli_goal::task_cli_original_goal_is_durable_before_subsequent_local_refusal
+  -- --exact --ignored --nocapture` native-1 exit=0: test result: ok.1 passed;
+  0 failed,0 ignored,5.01s after45.29s compile/no warnings. Qualified5aff task
+  image reused through protected runtime, no artifact change. Actual CLI/TLS
+  owning joins consumed before success assertions; original Source request
+  matches WorkItem, actual TLS1.3 POST digest/auth/no-credential-body predicate
+  passes,1 request. First operation has1 completed attempt/linked scope/known
+  call, receipt/event id+payload match delivered terminal8, saved bytes unchanged
+  and pending0. Next original task has0 attempts; headroom cause/no unverified
+  first task. Actual process exit1 through fatal return is expected.
+- [x] **NO REGRESSION** — Shared test CLI runner extracted to accept protected
+  config; old missing-config wrapper preserved and identity helper visibility
+  only. Exact prior budget function `cargo test -p reasonbraid-node --test
+  worker_delivery guest_native::task_cli::task_cli_budget_denials_return_without_original_candidate_or_report
+  -- --exact --ignored --nocapture` compat-1 exit=0: test result: ok.1 passed;
+  0 failed,two actual noVM cases0.27s/no warnings. Final cargo fmt --all exit=0.
+  Source guard first refuses exact3 test inputs; explicit review337→338/eight
+  same qualification owners, final audit0. Unchanged ACTION-BOUNDARY audit0,
+  seven toolsfalse/six Adapter declarations/same original flow pins. No source/
+  runtime/image/SDK/proof/terminal/production/shared stub change. No unchanged
+  native matrix repeated. Evidence target/task_cli_goal_2026-10-30.
+- [x] **LOCKSTEP** — Book/canonical/live/task/index/MEMORY qualify one actual CLI
+  goal with fixed output, not distinct answers/restart/full/live. Derive/book
+  `python3 -B scripts/project_env.py python3 -B scripts/build_book_pages.py`
+  exit=0,177 records; `make book` exit=0,warning-free (derive-1/book-1 consumed).
+  Re-derive final annotation before normal commit/brief0/clean, then recover
+  bounded distinct-answer fixture scope7.2. No live spend/push; cleanup due
+  2026-10-30T16:57:46Z.

@@ -18,8 +18,10 @@ with focused startup checks. R1056 actual CLI budget denials and pre-ack unknown
 return pass selected controls; admission closes before unknown, without terminal
 settlement. R1057 actual tick cancellation retains the original pending admission
 and one unknown/full actual local charge after resume. Selected Worker/CLI6
-closes with focused checks; CLI successful task/end-to-end/restart and broader
-verification remain pending; no live-provider enablement.
+closes with focused checks. R1058 actual CLI task/VM/source/TLS/terminal8/delivery
+and owning joins pass, followed by real local refusal of separate work. Fixed38B
+synthetic output only; distinct-answer/end-to-end/restart and broader verification
+remain pending; no live-provider enablement.
 Delivery evidence/limits remain in
 docs/decisions/2026-10-29_operator-tasks-must-carry-original-work.md and its owning leaves.
 

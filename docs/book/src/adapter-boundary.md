@@ -1465,8 +1465,8 @@ local budget ledger. They use no VM success or live provider, and the peer
 validates no real token/proof/CA/incarnation contract. Default fixture delivery
 still passes its focused control.
 
-Actual CLI successful-task/operator end-to-end and real-server/restart/full/live
-qualification remain separately owned. R1057's focused actual canceled-tick
+Distinct-answer/operator restart and real-server/full/live qualification remain
+separately owned. R1057's focused actual canceled-tick
 control passes: while an external SQL writer blocks the original owner's
 admission, the test polls the real tick to Pending and drops that future. After
 the writer rolls back, the same Worker retains one original unknown attempt and
@@ -1476,6 +1476,23 @@ read before channel polling, so this control cancels the actual wait rather than
 requiring an unreachable peer hold. It uses no VM/provider. Selected Worker/CLI
 integration is implemented with focused checks; these checks create no new
 runtime permit or broad qualification.
+
+R1058 runs one successful original task through the actual `rb-node` CLI and
+the existing qualified task VM. An independent synthetic TLS observer checks the
+actual request digest, while the retained source request must match the original
+WorkItem. One original attempt/scope completes, one known source call is counted,
+and its terminal8 receipt matches the one delivered event and original command.
+The CLI then refuses a separately recorded task because its full local parent
+cannot fit after the first nonzero charge. This deliberately produces process
+exit1 through normal fatal teardown; it does not mean the first task failed.
+The second task creates no attempt, scope, provider call or terminal. Actual
+CLI/SDK/source/VM/TLS joins are consumed before the checks.
+
+This is supported-profile synthetic client/channel evidence, with the fixed
+38-byte answer `reasonbraid synthetic startup response`. It does not qualify
+distinct answers, real enrollment/server folding, semantic correctness, an
+in-memory ledger observed after process exit or live-provider billing. Those
+remaining scopes are not implied by this successful task.
 
 ### Original task issuance and ownership
 

@@ -29,6 +29,7 @@ SERVER_SUITES = (
 SUITES = {name: ("reasonbraid-server", name) for name in SERVER_SUITES}
 SUITES["message_transactions"] = ("reasonbraid-server", None)
 SUITES["mailbox_reservations"] = ("reasonbraid-server", None)
+SUITES["mailbox_admissions"] = ("reasonbraid-server", None)
 SUITES.update({"mcp": ("reasonbraid-mcp", None), "cli_end_to_end": ("reasonbraid-cli", "cli_end_to_end")})
 # DOC-0286 records the fixture/library contracts for this bounded group. Cargo
 # prepares the server package's binaries when building these integration tests.
@@ -363,6 +364,8 @@ def cargo_command(suite: str) -> list[str]:
         return ["python3", "-B", "scripts/run_mailbox_transaction_control.py", "--"]
     if suite == "mailbox_reservations":
         return ["python3", "-B", "scripts/run_mailbox_transaction_control.py", "--control", "reservation", "--"]
+    if suite == "mailbox_admissions":
+        return ["python3", "-B", "scripts/run_mailbox_transaction_control.py", "--control", "admission", "--"]
     package, test = SUITES[suite]
     command = ["cargo", "test", "--locked", "-p", package]
     if test:

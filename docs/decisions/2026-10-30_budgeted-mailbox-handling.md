@@ -534,9 +534,9 @@ The service neither commits nor exposes a body, creates a local binding or
 establishes current node/lease/original host proof. Original node/epoch are data;
 the caller deadline only restricts actual source/root/current-policy/selected
 authority windows. No stored audit supplies current permission, default grant
-is widened or public fixture-only Rust interface is exported. Actual root/logical
-derivation, exposure/settlement/adjudication, shared spend, custody, legitimate
-provisioning and authenticated composition remain separately owned.
+is widened or public fixture-only Rust interface is exported. R1089 below owns
+root/logical derivation; exposure/settlement/adjudication, shared spend, custody,
+legitimate provisioning and authenticated composition remain separately owned.
 
 The exact private library case is registered as mailbox_reservations in the
 owned PG bank, using the fixed case/witness/one-passed qualification wrapper.
@@ -550,6 +550,30 @@ administrative issuer or host custody. Exact results, superseded standalone
 check and any fixture corrections belong once in the owning leaf; broader
 feature/native/full/remote verification remains .9/38.3/38.4. Current8/7,
 profile, SDK and provider execution are unchanged.
+
+## Atomic admission follow-through — R1089
+
+PEER-COLLAB.4.4.3.4.2.1 adds a private admit-and-reserve entry sharing R1088's
+actual transaction, guards, post-wait MessageHandle evaluation and finite ledger.
+It derives missing lineage only from an actual unlinked non-reply source or its
+direct parent's scoped lineage. Unknown linked ancestry never founds a budget.
+Every live admission gate precedes root/lineage/handling insertion; the first
+original command and accounting are in that same caller transaction. Refusal
+leaves no admission metadata, while collision/storage requires full rollback.
+The one fresh allowed decision binds new root, handling and original command.
+
+New roots capture actual founding policy and min(source, policy) lifetime,
+independent of one physical command's restrictive caller deadline. Direct
+inherited inputs retain original root caps/depth/window even when a newer
+recipient policy supplies their per-attempt hold. Existing command lookup is
+historical data; an old handling without its original command cannot recreate
+an attempt or original host. No new route, default grant, lease/current-node
+proof, local binding, shared breaker or provider permission is introduced.
+
+The exact owned-PG selector mailbox_admissions requires its separate fixed
+case/witness/one-passed summary. The selected native admission and reservation controls pass.
+Manual send propagation and missed pre-root catch-up remain child2.2; full
+feature and remote qualification remain deferred under their existing owners.
 
 ## Authority and local opt-in
 

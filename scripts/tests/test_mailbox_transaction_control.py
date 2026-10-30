@@ -53,6 +53,23 @@ class MailboxTransactionControlTests(unittest.TestCase):
         self.assertIn("--test-threads=1", command)
         self.assertEqual(command[command.index("--exact") + 1], case)
 
+    def test_admission_requires_its_exact_case_witness_and_one_pass(self):
+        case, witness = control.CONTROLS["admission"]
+        output = [f"test {case} ... fixture output\n", witness + " finished\n",
+                  "test result: ok. 1 passed; 0 failed; 0 ignored;\n"]
+        self.assertTrue(control.qualified(0, output, "admission"))
+        for missing in range(3):
+            self.assertFalse(control.qualified(0, [line for i, line in enumerate(output) if i != missing], "admission"))
+        self.assertFalse(control.qualified(101, output, "admission"))
+        for other in ("send", "reservation"):
+            self.assertFalse(control.qualified(0, output, other))
+        command = control.cargo_command("admission")
+        self.assertEqual(command[command.index("--exact") + 1], case)
+        self.assertIn("--test-threads=1", command)
+        with patch.dict(os.environ, {}, clear=True), patch.object(control.subprocess, "run") as run:
+            self.assertEqual(control.main(["--control", "admission", "--"]), 2)
+        run.assert_not_called()
+
     def test_selected_control_accepts_the_parent_terminal_separator(self):
         with patch.dict(os.environ, {}, clear=True), patch.object(control.subprocess, "run") as run:
             self.assertEqual(control.main(["--control", "reservation", "--"]), 2)

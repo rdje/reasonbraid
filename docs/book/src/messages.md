@@ -985,9 +985,9 @@ schema slice alone does not enforce that behavior.
 
 Migration `0133_mailbox_lineage_admission.sql` adds two immutable tenant-owned
 records. It creates no rows, grants or handling endpoints. Ordinary send and
-manual acknowledgement keep their existing behavior; the future guarded
-services will create these records together with actual admission or inherited
-reply publication.
+manual acknowledgement keep their existing behavior. The private atomic
+admission service below can create these records with the first command;
+ordinary inherited reply publication remains the next integration.
 
 | Table | Meaning |
 | --- | --- |
@@ -1011,8 +1011,9 @@ For example, with a root maximum reply depth of two:
 `null` is an explicit automation stop, used when further manual descent cannot
 be represented in the supported depth range. It is never interpreted as zero,
 a new root, unmetered work or a fresh budget. Subsequent manual descendants must
-retain that root and stop. The shared send/claim services still need to derive
-and validate actual ancestry and checked depth; these table constraints alone
+retain that root and stop. Private admission validates direct actual ancestry
+and checked depth; manual propagation and more distant catch-up remain pending.
+These table constraints alone
 do not authenticate caller-supplied lineage or prove a real conversation path.
 There is no self-referencing foreign key that would make tenant import cyclic.
 
@@ -1024,7 +1025,7 @@ updated to change its root, depth, recipient or initial admission. Legitimate
 tenant and owned-fixture cleanup can still delete them.
 
 The logical record is an immutable admission identity, not the execution state
-machine. Physical commands will retain their own original policy, reservation,
+machine. Physical commands retain their own original policy, reservation,
 issuing lease, exposure, outcome and settlement. The initial audit reference and
 stored time remain data; live authority, recipient opt-in, current lease,
 headroom and atomic effects still require guarded services.
@@ -1433,10 +1434,56 @@ The incomplete-known overrun regression was observed red before its correction
 and green afterward. The same case forces a fractional-microsecond caller
 deadline and checks canonical stored metadata, independent of the host clock;
 that control fails a deliberate Rust deadline echo and passes SQL readback.
-Full feature verification, root/logical admission,
-exposure/settlement, shared tenant
-spend, legitimate provisioning and authenticated node composition remain owned
-by the subsequent mailbox tasks.
+Full feature verification, exposure/settlement, shared tenant spend, legitimate
+provisioning and authenticated node composition remain owned by the subsequent
+mailbox tasks.
+
+### Atomic root and logical admission
+
+A second private entry shares the reservation service's actual transaction,
+locks and live checks. It can derive an original root from a real, unlinked
+non-reply input, or derive a direct reply's root and checked depth from its
+actual parent's lineage. Only after fresh authority, source/window/depth,
+resource and slot checks succeed does it insert root (if new), lineage (if
+missing), logical handling, original command and reserved accounting. All five
+families commit or roll back together under the caller. A logical refusal
+creates none of those records; its authorization audit can still be retained.
+A collision or storage error requires rollback of the entire composition.
+
+The original root captures the recipient's founding policy and lives no longer
+than the source and founding-policy windows. A caller's shorter physical
+command deadline cannot shorten that root. An inherited attempt uses the
+recipient's current policy for its hold, while the original root keeps its
+founding cap, depth, concurrency and expiry.
+
+For example, a root founded under version 2 permits three of each resource and
+a maximum reply depth of two. Its first command holds one of each. Version 3
+then permits two per attempt, a root cap of 99 and depth four:
+
+| Input | Result |
+| --- | --- |
+| Direct reply at depth 1 | Holds two under version 3, bringing the original root's total to three. |
+| Another depth-1 reply | Refuses: the founding root has no remaining resource headroom. |
+| Reply to the depth-1 input | Refuses: answering its depth-2 input would exceed the original depth limit. |
+| Reply whose parent has no proved lineage | Remains ordinary mail; it cannot create a fresh root or budget. |
+
+Simultaneous first admissions serialize on the real recipient allocation.
+After the winner commits, a different command for the same input refuses;
+exact original-command lookup returns metadata only. An existing logical
+handling missing its original command is incomplete history and cannot be used
+to manufacture a replacement attempt.
+
+Run the exact owned PostgreSQL admission control with:
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py mailbox_admissions
+```
+
+The selected native admission control and directly affected reservation control
+pass. Ordinary manual reply
+lineage propagation and missed pre-root ancestry catch-up remain the next
+slice. There is no claim endpoint, BODY exposure, default grant, original host
+proof or provider activation from this private entry.
 
 ## What is not built yet
 

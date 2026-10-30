@@ -387,6 +387,7 @@ The exact private server-library controls are registered owned-PG suites:
 ```bash
 python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py message_transactions
 python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py mailbox_reservations
+python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py mailbox_admissions
 ```
 
 They are included in the normal full PG collection. The tracked wrapper selects
@@ -407,7 +408,9 @@ package preparation.
 reservation implementation has a passing selected native PostgreSQL control,
 including an overrun regression observed red before its correction and green
 afterward. Python catalog controls establish selection/refusal behavior.
-Broader feature verification remains pending. See [Messages between roles](messages.md#private-finite-reservation-service)
+`mailbox_admissions` checks atomic source-derived root/lineage/logical admission
+and inheritance, with a passing selected native admission control. Broader feature
+verification remains pending. See [Messages between roles](messages.md#private-finite-reservation-service)
 for the service boundary and outstanding integration.
 
 Help and listing request no workspace build or PostgreSQL cluster. Listing also

@@ -82,6 +82,9 @@ full-project build are separate evidence.
   selected native PostgreSQL control passes; broader feature verification is
   deferred to the mailbox feature-completion task. Python registry/wrapper
   controls qualify selection, while the native case checks reservation behavior.
+  `mailbox_admissions` selects the separate private atomic root/lineage/logical
+  admission case and its own completion witness. It shares the same qualification
+  and retained-evidence rules; its selected native admission control passes.
 - The WP3 node journal tests and the WP4 adapter suites need no service at all:
   SQLite is a file and the fake/stub adapters are in-process, so the journal
   kill-point sweep, the `rb-journal` CLI tests, and the adapter/ supervisor tests run

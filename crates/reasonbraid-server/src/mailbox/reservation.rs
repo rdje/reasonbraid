@@ -1,4 +1,4 @@
-//! Internal reservation on an existing logical handling, with no BODY exposure.
+//! Private finite reservation and atomic logical admission, with no BODY exposure.
 
 use chrono::{DateTime, Utc};
 use reasonbraid_core::{
@@ -81,6 +81,8 @@ struct Policy {
     enabled: bool,
     total_dimensions: Value,
     per_attempt: Value,
+    per_root: Value,
+    max_reply_depth: i64,
     max_concurrent: i64,
     issued_at: DateTime<Utc>,
     expires_at: DateTime<Utc>,
@@ -105,10 +107,26 @@ struct Input {
     expires_at: DateTime<Utc>,
     acknowledged_at: Option<DateTime<Utc>>,
     body_hash: Vec<u8>,
-    root_message_id: String,
+    root_message_id: Option<String>,
     input_depth: Option<i64>,
     parent_root: Option<String>,
     parent_depth: Option<i64>,
+}
+
+#[derive(sqlx::FromRow)]
+struct Hint {
+    kind: String,
+    reply_to: Option<String>,
+    root_message_id: Option<String>,
+    parent_root: Option<String>,
+    handling_present: bool,
+}
+
+/// Selects an internal algorithm, never authority or original-owner proof.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Admission {
+    Existing,
+    Derive,
 }
 
 fn invalid_storage() -> sqlx::Error {
@@ -171,6 +189,26 @@ pub(crate) async fn reserve_in_tx(
     tx: &mut Transaction<'_, Postgres>,
     request: &Request<'_>,
 ) -> Result<Outcome, sqlx::Error> {
+    reserve_with_admission_in_tx(tx, request, Admission::Existing).await
+}
+
+/// Derive and insert missing original root/lineage/logical identity only after
+/// the same live gates and finite headroom checks used by existing reservation.
+/// All five record families remain on the caller's transaction. A logical
+/// refusal writes no admission metadata; collision/storage requires rollback.
+/// This establishes no current node/lease, local binding or BODY permission.
+pub(crate) async fn admit_and_reserve_in_tx(
+    tx: &mut Transaction<'_, Postgres>,
+    request: &Request<'_>,
+) -> Result<Outcome, sqlx::Error> {
+    reserve_with_admission_in_tx(tx, request, Admission::Derive).await
+}
+
+async fn reserve_with_admission_in_tx(
+    tx: &mut Transaction<'_, Postgres>,
+    request: &Request<'_>,
+    admission: Admission,
+) -> Result<Outcome, sqlx::Error> {
     let tenant = request.tenant.to_string();
     let recipient = request.recipient.to_string();
     let refused = |reason| Ok(Outcome::Refused(reason));
@@ -184,23 +222,46 @@ pub(crate) async fn reserve_in_tx(
         return refused(Refusal::Retired);
     }
     // A routing hint only. Revalidate against the locked input/logical rows.
-    let root_id: Option<String> = sqlx::query_scalar(
-        "SELECT l.root_message_id FROM mailbox_handlings h
-         JOIN mailbox_message_lineage l ON (l.tenant_id,l.message_id,l.recipient_role)=
-              (h.tenant_id,h.input_message_id,h.recipient_role)
-         WHERE h.tenant_id=$1 AND h.input_message_id=$2 AND h.recipient_role=$3",
+    let hint: Option<Hint> = sqlx::query_as(
+        "SELECT m.kind,m.reply_to,l.root_message_id,parent.root_message_id AS parent_root,
+                h.input_message_id IS NOT NULL AS handling_present
+         FROM role_messages m LEFT JOIN mailbox_message_lineage l
+           ON (l.tenant_id,l.message_id,l.recipient_role)=(m.tenant_id,m.message_id,m.recipient_role)
+         LEFT JOIN mailbox_message_lineage parent
+           ON parent.tenant_id=m.tenant_id AND parent.message_id=m.reply_to
+         LEFT JOIN mailbox_handlings h
+           ON (h.tenant_id,h.input_message_id,h.recipient_role)=(m.tenant_id,m.message_id,m.recipient_role)
+         WHERE m.tenant_id=$1 AND m.message_id=$2 AND m.recipient_role=$3",
     )
     .bind(&tenant)
     .bind(request.input.as_str())
     .bind(&recipient)
     .fetch_optional(&mut **tx)
     .await?;
-    let Some(root_id) = root_id else {
+    let Some(hint) = hint else {
         return refused(Refusal::Ineligible);
+    };
+    if admission == Admission::Existing && !hint.handling_present {
+        return refused(Refusal::Ineligible);
+    }
+    let may_found_root = admission == Admission::Derive
+        && hint.root_message_id.is_none()
+        && hint.kind != "reply"
+        && hint.reply_to.is_none();
+    let root_id = match hint.root_message_id {
+        Some(root) => root,
+        None if admission == Admission::Derive && hint.kind == "reply" => {
+            let Some(root) = hint.parent_root else {
+                return refused(Refusal::Ineligible);
+            };
+            root
+        }
+        None if may_found_root => request.input.as_str().to_owned(),
+        None => return refused(Refusal::Ineligible),
     };
     let policy: Option<Policy> = sqlx::query_as(
         "SELECT a.policy_version,p.enabled,p.total_dimensions,p.per_attempt,
-                p.max_concurrent,p.issued_at,p.expires_at
+                p.per_root,p.max_reply_depth,p.max_concurrent,p.issued_at,p.expires_at
          FROM mailbox_allocations a JOIN mailbox_policy_versions p
            ON (p.tenant_id,p.recipient_role,p.policy_version)=
               (a.tenant_id,a.recipient_role,a.policy_version)
@@ -219,21 +280,37 @@ pub(crate) async fn reserve_in_tx(
          FROM mailbox_roots r JOIN mailbox_policy_versions p
            ON (p.tenant_id,p.recipient_role,p.policy_version)=
               (r.tenant_id,r.founder_role,r.policy_version)
-         WHERE r.tenant_id=$1 AND r.root_message_id=$2 FOR UPDATE OF r",
+         JOIN role_messages origin
+           ON (origin.tenant_id,origin.message_id,origin.recipient_role)=
+              (r.tenant_id,r.root_message_id,r.founder_role)
+         JOIN agent_roles origin_sender
+           ON (origin_sender.tenant_id,origin_sender.role_id)=(origin.tenant_id,origin.sender_id)
+         WHERE r.tenant_id=$1 AND r.root_message_id=$2 AND p.enabled
+           AND origin.kind<>'reply' AND origin.reply_to IS NULL FOR UPDATE OF r",
     )
     .bind(&tenant)
     .bind(&root_id)
     .fetch_optional(&mut **tx)
     .await?;
-    let Some(root) = root else {
-        return refused(Refusal::Ineligible);
+    let new_root = root.is_none();
+    let mut root = match root {
+        Some(root) => root,
+        None if may_found_root => Root {
+            founder_role: recipient.clone(),
+            per_root: policy.per_root.clone(),
+            max_reply_depth: policy.max_reply_depth,
+            max_concurrent: policy.max_concurrent,
+            issued_at: policy.issued_at,
+            expires_at: policy.expires_at,
+        },
+        None => return refused(Refusal::Ineligible),
     };
     // Explicit input-before-logical order, shared by later completion paths.
     let input: Option<Input> = sqlx::query_as(
         "SELECT m.sender_id,m.kind,m.reply_to,m.created_at,m.expires_at,m.acknowledged_at,
                 sha256(convert_to(m.body,'UTF8')) AS body_hash,l.root_message_id,l.input_depth,
                 parent.root_message_id AS parent_root,parent.input_depth AS parent_depth
-         FROM role_messages m JOIN mailbox_message_lineage l
+         FROM role_messages m LEFT JOIN mailbox_message_lineage l
            ON (l.tenant_id,l.message_id,l.recipient_role)=(m.tenant_id,m.message_id,m.recipient_role)
          LEFT JOIN mailbox_message_lineage parent
            ON parent.tenant_id=m.tenant_id AND parent.message_id=m.reply_to
@@ -244,7 +321,7 @@ pub(crate) async fn reserve_in_tx(
     .bind(&recipient)
     .fetch_optional(&mut **tx)
     .await?;
-    let Some(input) = input else {
+    let Some(mut input) = input else {
         return refused(Refusal::Ineligible);
     };
     let admitted: Option<DateTime<Utc>> = sqlx::query_scalar(
@@ -256,10 +333,28 @@ pub(crate) async fn reserve_in_tx(
     .bind(&recipient)
     .fetch_optional(&mut **tx)
     .await?;
-    let Some(admitted) = admitted else {
+    if admitted.is_none() && admission == Admission::Existing {
         return refused(Refusal::Ineligible);
-    };
-    if input.root_message_id != root_id {
+    }
+    let new_lineage = input.root_message_id.is_none();
+    if new_lineage {
+        if admission != Admission::Derive {
+            return refused(Refusal::Ineligible);
+        }
+        input.input_depth = if new_root {
+            Some(0)
+        } else if input.kind == "reply" && input.parent_root.as_deref() == Some(root_id.as_str()) {
+            input
+                .parent_depth
+                .and_then(|depth| u32::try_from(depth).ok())
+                .and_then(|depth| depth.checked_add(1))
+                .map(i64::from)
+        } else {
+            return refused(Refusal::Ineligible);
+        };
+        input.root_message_id = Some(root_id.clone());
+    }
+    if input.root_message_id.as_deref() != Some(root_id.as_str()) {
         return refused(Refusal::Ineligible);
     }
     if let Some(stored) = existing(tx, request).await? {
@@ -276,6 +371,17 @@ pub(crate) async fn reserve_in_tx(
     .await?;
     if already {
         return refused(Refusal::AlreadyAdmitted);
+    }
+    // An old admission missing its physical command is incomplete history,
+    // never a reason for the deriving entry to reconstruct a fresh attempt.
+    if admission == Admission::Derive
+        && (admitted.is_some() || (!new_root && input.input_depth == Some(0)))
+    {
+        return refused(Refusal::Ineligible);
+    }
+    if new_root {
+        root.issued_at = root.issued_at.max(input.created_at);
+        root.expires_at = root.expires_at.min(input.expires_at);
     }
     let total = resources(policy.total_dimensions)?;
     let held = resources(policy.per_attempt)?;
@@ -321,7 +427,7 @@ pub(crate) async fn reserve_in_tx(
         || at >= root.expires_at
         || at < input.created_at
         || at >= input.expires_at
-        || at < admitted
+        || admitted.is_some_and(|admitted| at < admitted)
         || request.not_after <= at
     {
         return refused(Refusal::WindowClosed);
@@ -395,6 +501,59 @@ pub(crate) async fn reserve_in_tx(
     .ok_or_else(invalid_storage)?;
     if expires <= at {
         return refused(Refusal::WindowClosed);
+    }
+    // No admission row is written until every live gate/headroom check passes.
+    // A collision after this point makes the entire composition roll back.
+    if new_root {
+        let inserted: Option<String> = sqlx::query_scalar(
+            "INSERT INTO mailbox_roots
+             (tenant_id,root_message_id,founder_role,policy_version,issued_at,expires_at,authz_ref,created_at)
+             VALUES($1,$2,$3,$4,$5,$6,$7,$5)
+             ON CONFLICT DO NOTHING RETURNING root_message_id",
+        )
+        .bind(&tenant).bind(&root_id).bind(&recipient).bind(policy.policy_version)
+        .bind(at).bind(root.expires_at).bind(&record_id)
+        .fetch_optional(&mut **tx).await?;
+        if inserted.is_none() {
+            return Ok(Outcome::Collision);
+        }
+    }
+    if new_lineage {
+        let inserted: Option<String> = sqlx::query_scalar(
+            "INSERT INTO mailbox_message_lineage
+             (tenant_id,message_id,recipient_role,root_message_id,input_depth,created_at)
+             VALUES($1,$2,$3,$4,$5,$6)
+             ON CONFLICT DO NOTHING RETURNING message_id",
+        )
+        .bind(&tenant)
+        .bind(request.input.as_str())
+        .bind(&recipient)
+        .bind(&root_id)
+        .bind(input.input_depth.ok_or_else(invalid_storage)?)
+        .bind(at)
+        .fetch_optional(&mut **tx)
+        .await?;
+        if inserted.is_none() {
+            return Ok(Outcome::Collision);
+        }
+    }
+    if admitted.is_none() {
+        let inserted: Option<String> = sqlx::query_scalar(
+            "INSERT INTO mailbox_handlings
+             (tenant_id,input_message_id,recipient_role,initial_authz_ref,admitted_at)
+             VALUES($1,$2,$3,$4,$5)
+             ON CONFLICT DO NOTHING RETURNING input_message_id",
+        )
+        .bind(&tenant)
+        .bind(request.input.as_str())
+        .bind(&recipient)
+        .bind(&record_id)
+        .bind(at)
+        .fetch_optional(&mut **tx)
+        .await?;
+        if inserted.is_none() {
+            return Ok(Outcome::Collision);
+        }
     }
     let reservation = MailboxReservationId::new().to_string();
     let command = request.command.to_string();

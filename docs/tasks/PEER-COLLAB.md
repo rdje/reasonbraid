@@ -29402,13 +29402,65 @@ silently promoted.
               live once in the attached change record below.
             Commit: REASONBRAID-REPAIR-1088; exact revision via Git.
           - ID: `PEER-COLLAB.4.4.3.4.2`
-            Status: `pending`
+            Status: `in_progress` — atomic admission child1 owned; manual inheritance child2
             Goal: guarded original root/lineage/logical admission derivation from
               actual source, inherited reply ancestry/depth and immutable founding
               policy/window; integrate reservation without new-root reset or
               person/invitation/provider fallback. Revalidate source after waits.
             Acceptance: scoped first admission/inheritance/stop/once/window controls,
               same reviewed lock order; no eligibility from carried metadata.
+            Recovery: clean580099c1/normal commit2 exit0/204.47s, all26
+              doctrines and6 selected script-control modules pass; brief0/
+              untracked and empty porcelain consumed before this ownership.
+              R1088 exact native5/precision and overrun falsifications committed;
+              no remaining verification job, no full feature/remote qualification.
+              Read original root/lineage SQL, core structural command rules,
+              messages book/canonical plan and actual shared send/quota paths.
+              Decompose before code so root preparation cannot accidentally commit
+              a logical admission without its first command or invert send locks.
+            - ID: `PEER-COLLAB.4.4.3.4.2.1`
+              Status: `done` — REPAIR-1089; atomic source-derived admission
+              Goal: private guarded entry derives original root/direct inherited
+                lineage and logical admission from actual source, then reserves
+                with the existing finite ledger in the same caller transaction.
+                Missing authority/policy/headroom/window/valid source leaves no
+                new root/lineage/handling/command. No independent commit or BODY.
+              Scope before code: actual Shared tenant guard, allocation→root→
+                input→logical order, fresh DB clock/MessageHandle after waits.
+                Share actual gates with R1088 rather than copy authorization or
+                accept an authority/owner flag. New unlinked non-reply roots use
+                current founding policy, source/policy window and one fresh
+                admission audit; inherited direct replies retain actual parent
+                root/depth, original cap/window and checked next depth. A linked
+                reply with unproved ancestry remains ordinary mail, never a new
+                root/budget. Prepared core shape/storage is not founding proof.
+                Defer metadata INSERTs until every gate/headroom succeeds, then
+                write root/lineage/handling/command/accounting together. Original
+                root lifetime must not be shortened to one node's physical lease
+                cap; that cap restricts only its command. Collision/storage needs
+                caller rollback, no reconstruction of incomplete old admission
+                or original host owner. Current node/lease/breaker/import/local
+                opt-in proof still later dependencies, no public activation.
+              Acceptance: exact owned PG first admission/rollback/commit/no-row
+                refusal, direct inheritance/original caps after version change,
+                depth/once/scoped controls. Re-run existing reservation control
+                only as directly affected functionality. Register private case
+                durably in fixed owned bank, no public fixture API. Review any
+                moved/new timestamp adjudications before normal commit; book
+                and one record together, brief0/clean before child2.
+            - ID: `PEER-COLLAB.4.4.3.4.2.2`
+              Status: `pending`
+              Goal: preserve actual root and checked/stopped depth through ordinary
+                manual reply publication and missed pre-root lineage catch-up,
+                without changing send quota/authority/replay semantics or creating
+                fresh budgets for linked descendants. Decompose further before
+                source if actual lock/catch-up closure needs separate slices.
+              Acceptance: root-before-quota compatibility with completion;
+                captured absent parent lineage must not cause a late reversed
+                root wait. Scoped real ancestry, stopped manual descendants,
+                replay/no reset and actual send/admission race controls; ordinary
+                mail remains available. No activation before complete parent2
+                and remaining3.4–4 dependencies; wider matrix stays .9.
           - ID: `PEER-COLLAB.4.4.3.4.3`
             Status: `pending`
             Goal: retained original reservation exposure/transport receipt/private
@@ -30535,7 +30587,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.3.4.2` | `pending` | Guarded original root/lineage/logical admission, composing the private finite reservation under the same lock order; activate after R1088 normal commit/brief0/clean |
+| 1 | `PEER-COLLAB.4.4.3.4.2.2` | `pending` | Atomic admission complete with focused checks; next preserve manual reply lineage and missed pre-root ancestry without lock inversion |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -30987,6 +31039,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-1089` (`PEER-COLLAB.4.4.3.4.2.1`): atomic source-derived admission plus finite reservation; exact revision via Git, focused evidence in attached change record.
 
 - `REASONBRAID-REPAIR-1088` (`PEER-COLLAB.4.4.3.4.1`): private finite recipient/root reservation; exact revision via Git, focused evidence in its attached change record.
 - `REASONBRAID-REPAIR-0866` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.4.2`): fixed source producer/shared protected lifecycle; startup refusal issues reproduced/fixed, seven source plus selected legacy/bridge controls pass, Rust preparation next; exact commit via Git.
@@ -43929,3 +43983,93 @@ PY
   warning10493518B remains P2 .38.6; no book failure or suppression. Re-derive
   final annotation and consume mandatory normal hooks before moving on. No
   broad product suite/full CI/push during this implementation leaf.
+
+## Change record — PEER-COLLAB.4.4.3.4.2.1
+
+- Change record: 2026-10-30 | REASONBRAID-REPAIR-1089 | Admit original mailbox roots and logical handling atomically
+- Behavior: Private admit-and-reserve entry shares actual R1088 guards, lock
+  order, fresh authority and finite ledger. Derive only an unlinked non-reply
+  root or direct actual parent lineage. All live gates precede metadata writes;
+  root/lineage/handling/command/accounting commit or roll back together. Founding
+  root caps/window survive newer attempt policy and shorter physical deadlines.
+- Limits: Implemented with focused native admission and reservation checks,
+  not full feature verification. Ordinary manual reply propagation and missed
+  pre-root catch-up remain child2.2. No current node/lease/host proof, local
+  binding, BODY, public route, default grant, shared spend, legitimate issuer or
+  provider activation. Remaining dependencies and deferred matrix .9/checkpoint
+  38.3/remote38.4 retain ownership. Fixture configuration is data only.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — `git status --short` at recovery identifies only
+  owned R1089 task/MEMORY/reservation changes above clean580099c1. Actual
+  `rg -n 'reserve_in_tx|mailbox_handlings' crates/reasonbraid-server/src/mailbox/reservation.rs`
+  exit=0 finds the borrowed entry and its handling SELECT/INSERT; source
+  review shows R1088 expects pre-existing lineage/handling. Read
+  original root/lineage constraints, shared send/quota paths and accepted book/
+  canonical plan. Pre-inserting a handling before a refusal could commit a
+  logical admission without its first command; share actual algorithm and defer
+  all five record families until every gate succeeds. Internal Admission enum
+  selects an algorithm, never authority or owner proof. Parent2 decomposed
+  before source; no unrelated pivot or foreign-repository write.
+- [x] **FIX / ADDRESSED** — New borrowed-transaction entry derives scoped
+  source/parent/root under allocation→root→input→logical locks. Fresh actual
+  MessageHandle decision binds new root/handling/command; root lifetime is
+  min(actual source, founding policy), while command expiry stays restrictive.
+  Unknown linked ancestry and old logical handling missing original command
+  refuse without new attempts. Exact owned native command
+  `python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py mailbox_admissions mailbox_reservations`
+  exit=0/133.40s; admission output: `test result: ok. 1 passed; 0 failed;
+  0 ignored; 0 measured; 306 filtered out; finished in 30.38s`,
+  compile1m05/no warnings. Observe actual allocation wait30466→30777; denial
+  without grant and finite recipient exhaustion leave all five families zero,
+  explicit policy reconsideration permits first admission, provisional records
+  invisible outside caller and rollback removes all. Winner commit leaves one
+  command; concurrent different command refuses AlreadyAdmitted. Same original
+  lookup equals stored metadata. Actual fresh action/actor/audit references
+  agree across root/handling/command; root outlives60s physical cap. New version3
+  hold2 inherits version2 root cap3/depth2; sibling headroom/deeper next reply
+  refuse without partial metadata. Unknown ancestry cannot reset a root, and
+  fixture incomplete handling cannot reconstruct an attempt.
+- [x] **NO REGRESSION / FOCUSED CHECKS** — Same actual `run_pg_tests.py`
+  command exit=0; directly affected reservation output: `test result: ok.
+  1 passed; 0 failed; 0 ignored; 0 measured; 306 filtered out; finished in
+  36.10s`, no rebuild beyond0.56s. Witness allocation30786→30838,
+  forced-nanos SQL readback, cross-version expired unknown/incomplete known
+  hold floor and overrun, rollback/commit/once/overflow assertions all complete.
+  Both wrappers retain native0/qualifiedtrue/result0 (run-p_k7km44 admission,
+  run-wgxk1etj reservation). Owned PG run-zpd9xzx3 stopped/removed; all test
+  server/task joins consumed. Raw native1 receipt/log under
+  target/mailbox_admission_2026-10-30. No Rust changes after this final run.
+  Python wrapper10 controls0/0.017s; PG runner39 controls0/10.945s, including
+  loopback fixtures. Runner listings in mocked controls are not product runs.
+  New fixed catalog case/witness rejects absent/wrong/zero execution and uses
+  distinct one-pass qualification; existing send/reservation selection remains.
+  New suite joins default owned bank without workspace-preparation exemption;
+  existing CI artifact path covers it, remote upload not yet qualified.
+- [x] **TIMESTAMP INTEGRITY** — Scoped `census_bound_instants.collect` identifies
+  three moved production keys and five new root/lineage/handling timestamp
+  sites. Preserve actual observed origin/escape pairs, hand-judge fresh DB at
+  versus contained stored source/policy expiry. No exclusions or census rule
+  changes. `python3 -B scripts/project_env.py python3 -B scripts/census_bound_instants.py --self-test`
+  exits0/27 controls; --check exits0/70 sites over68 keys all adjudicated.
+- [x] **LOCKSTEP** — Book/canonical contract and owned-PG commands updated in
+  this leaf. MEMORY and task index select manual inheritance child2.2 after
+  normal commit. Derive/build book before commit; full verification deferred,
+  not represented as passed. Initial fmt --check only reports unapplied draft
+  formatting; cargo fmt --all applies it before native run. Initial script
+  control call supplied two positional modules and refused usage2; repeated
+  --run selects the last (PG runner), so wrapper was separately run to obtain
+  its actual10-test pass. No test pass inferred from either invocation mistake.
+
+  Final review surface: build_book_pages.py exits0/210 records written;
+  `python3 -B scripts/project_env.py make book` exits0/0.54s. Existing large
+  search index warning10540675bytes stays owned by P2 .38.6, no measured
+  latency/failure or new scope inferred. Closing annotation repair initially
+  stopped on an exact index-row assertion after saving the leaf; inspect the
+  actual four-column row, finish index/MEMORY/prose, then derive successfully.
+  No source change or lost native status from that doc-only repair.
+  Normal commit1 exit=1/195.59s solely TASK-ACCEPTANCE: summarized outcomes
+  omitted a recognized literal output signature. All other25 doctrines,
+  instrument bank83s and six selected Python modules pass. Correct this record
+  to include actual native result lines/exit=0 in its own cause/fix/regression
+  bullets; no evidence seam, policy, source or test weakened. Re-derive the
+  review surface and retry normal hooks; complete log/receipt retained.

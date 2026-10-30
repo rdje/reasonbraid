@@ -24,6 +24,10 @@ CASE = "messages::send::tests::caller_composes_reply_quota_and_ack_before_commit
 WITNESS = "send composition witness:"
 CONTROLS = {
     "send": (CASE, WITNESS),
+    "admission": (
+        "mailbox::reservation::tests::admission_creates_root_and_logical_identity_atomically",
+        "mailbox admission witness:",
+    ),
     "reservation": (
         "mailbox::reservation::tests::finite_reservation_counts_holds_and_serializes_contenders",
         "mailbox reservation witness:",
@@ -65,7 +69,8 @@ def main(argv: list[str] | None = None) -> int:
     ambient = dict(os.environ)
     required = ("DATABASE_URL", "RB_TEST_CLUSTER", "RB_TEST_OWNER", "RB_TEST_DATABASE")
     if not all(ambient.get(name) for name in required):
-        suite = "message_transactions" if args.control == "send" else "mailbox_reservations"
+        suite = {"send": "message_transactions", "reservation": "mailbox_reservations",
+                 "admission": "mailbox_admissions"}[args.control]
         print(f"mailbox transaction control: use scripts/run_pg_tests.py {suite} for owned PostgreSQL", file=sys.stderr)
         return 2
     # These fields are routing hints, not ownership proof. The exact Rust case

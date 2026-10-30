@@ -526,15 +526,15 @@ ADJUDICATION: dict[tuple[str, str, str], tuple[str, str, str, str]] = {
     # timestamps and owned, rolled-back terminal snapshots. The service returns
     # canonical SQL readback, never the original Rust deadline copy.
     ("reasonbraid-server/src/mailbox/reservation.rs",
-     "reserve_in_tx", "mailbox_commands.issued_at"):
+     "reserve_with_admission_in_tx", "mailbox_commands.issued_at"):
         ("database_clock", "reaches_return", "database_clock",
          "at is database_now_in_tx after reservation locks/ledger reads; existing() returns the inserted SQL row, including its stored issued_at"),
     ("reasonbraid-server/src/mailbox/reservation.rs",
-     "reserve_in_tx", "mailbox_commands.expires_at"):
+     "reserve_with_admission_in_tx", "mailbox_commands.expires_at"):
         ("other", "contained", "contained",
          "the minimum source/root/policy/selected-authority/caller cap is bound only; existing() separately SELECTs the stored expiry for Reserved/Existing, so the original Rust deadline neither escapes nor compares with its truncated copy"),
     ("reasonbraid-server/src/mailbox/reservation.rs",
-     "reserve_in_tx", "mailbox_command_accounting.recorded_at"):
+     "reserve_with_admission_in_tx", "mailbox_command_accounting.recorded_at"):
         ("database_clock", "contained", "contained",
          "at is the same post-lock database_now_in_tx sample as command issuance; recorded_at stays in storage and is not returned or compared with a retained Rust copy"),
     ("reasonbraid-server/src/mailbox/reservation/tests.rs",
@@ -545,6 +545,28 @@ ADJUDICATION: dict[tuple[str, str, str], tuple[str, str, str, str]] = {
      "terminal_snapshot", "mailbox_command_accounting.exposed_at"):
         ("caller_supplied", "contained", "contained",
          "owned structural fixture uses that same stored original issuance; no timestamp escapes or establishes exposure/host permission, and the snapshot transaction rolls back"),
+    # R1089 / PEER-COLLAB.4.4.3.4.2.1: actual post-lock database sample
+    # admits root/lineage/logical records only with the first complete hold.
+    ("reasonbraid-server/src/mailbox/reservation.rs",
+     "reserve_with_admission_in_tx", "mailbox_roots.issued_at"):
+        ("database_clock", "reaches_return", "database_clock",
+         "at is the fresh database_now_in_tx after allocation/root/input/logical waits and ledger reads; no Rust wall clock is retained"),
+    ("reasonbraid-server/src/mailbox/reservation.rs",
+     "reserve_with_admission_in_tx", "mailbox_roots.expires_at"):
+        ("other", "contained", "contained",
+         "minimum of stored founding policy and source expiry is bound only; command expiry is separately read back through existing(), and one physical caller cap cannot shorten the root"),
+    ("reasonbraid-server/src/mailbox/reservation.rs",
+     "reserve_with_admission_in_tx", "mailbox_roots.created_at"):
+        ("database_clock", "reaches_return", "database_clock",
+         "same post-lock database at bound as root issued_at; no timestamp reconstruction or Rust request echo"),
+    ("reasonbraid-server/src/mailbox/reservation.rs",
+     "reserve_with_admission_in_tx", "mailbox_message_lineage.created_at"):
+        ("database_clock", "reaches_return", "database_clock",
+         "actual fresh database at shared with admission and original command; lineage timestamp grants no owner or exposure permission"),
+    ("reasonbraid-server/src/mailbox/reservation.rs",
+     "reserve_with_admission_in_tx", "mailbox_handlings.admitted_at"):
+        ("database_clock", "reaches_return", "database_clock",
+         "fresh database at stored only after all live gates, with the original command in the caller transaction; later comparisons use SQL readback"),
     # ── six sites added after `.11.31.1` and judged at `SIGNOFF-REPAIR.11.31.2`
     #    (2026-09-25): this census's `--check` ran in no gate, so they arrived
     #    unjudged, two of them in the budget ledger. None escapes.

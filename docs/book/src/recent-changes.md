@@ -14,6 +14,21 @@ must already be accurate. Product qualification is reported separately in
 Twenty recent dated records and every pending documentation record are
 shown. Earlier records remain in their named task trees and Git history.
 
+## 2026-10-30 — Add finite mailbox limit data and boundary checks
+
+`REASONBRAID-REPAIR-1067` · `PEER-COLLAB.4.4.2.3.1` · source: `docs/tasks/PEER-COLLAB.md`
+
+Strict MailboxResources requires all four finite whole ceilings, explicit zero never unmetered/unlimited. Lossless BudgetDimensions projection reuses existing checked arithmetic/coverage; conversion back refuses missing dimensions. Named MailboxLimitsParts converts to immutable MailboxLimits with positive attempt call/wall/concurrency, root covering attempt and valid window. Injected-clock applicability, checked reply increment and slot checks make exact pure boundaries available without owning a reservation or execution.
+
+**Limits:** Prepared data only; no installed policy, ledger, remaining-headroom claim, genuine clock/count/root observation or atomic slot reservation. Zero max reply depth permits no automatic reply. Expiry releases no exposure or unknown hold. Handling/accounting3.2 and composed command/encoded bound2.4 remain open, actual authority/runtime .3–.9. No current8/7 decoder/schema, profile/SDK/dependency change, server/provider/native execution or broad pass.
+
+**Documentation:** current
+
+- [x] **ROOT CAUSE / SCOPE** — Cleandcd69188/normal hooks exit=0/brief0/untracked consumed before parent decomposition/child ownership. Read ROADMAP14 and actual core budget/state/serde/schema contracts, canonical mailbox/ID and messages book. Separate finite caps from optional measured usage; enforce every root dimension through shared fail-closed coverage. Parts deliberately raw until converted; immutable wrapper/deserialization validate identical relationships. Bindings, authenticated live observations and atomic ledgers remain later owners.
+- [x] **ADDRESSED** — `python3 -B scripts/project_env.py cargo test --locked -p reasonbraid-core --lib mailbox::limits:: -- --nocapture` core-1 actual exit=0/34.12s, compile34.06/no warnings;5 passed/0 failed/0 ignored/104 filtered/ 0.00s. Each required dimension: missing/null/negative/fraction/string/bool refuse, zero/u64MAX preserve exactly; generic unmetered conversion fails explicitly. Root undercoverage in each dimension and zero attempt call/wall, nonpositive concurrency, negative depth, malformed window and extra fields refuse via constructor/serde. Exact named-parts roundtrip and consuming access preserve valid data. Full raw/actual receipt target/mailbox_limits_data_2026-10-30.
+- [x] **NO REGRESSION** — Same selected bank proves issuance exact success/one-ns before refusal, one-ns before expiry success/equality+after refusal with no live clock sampling; depth0 increments, exact maximum stops, u32MAX cannot wrap and zero max depth stops. Concurrency exact boundary and u32MAX refuse while one below remains finite. Shared add/sub positive control and overflow/underflow refuse; schema requires four nonnegative integer fields/no extras. No new arithmetic, clock source, implicit unlimited/default count or old wire change. fmt exit=0 before pass; source unchanged after it. Prior mailbox/id banks not rerun because their behavior/source did not change; no adjacent broad suite.
+- [x] **LOCKSTEP** — Messages book gives complete finite JSON, meanings and exact helper examples/limits; canonical record describes current prepared follow-through. Single record/task/index/MEMORY advance to3.2 after normal commit/brief0/clean. Derive-1 exit=0/187 records and book-1 exit=0 consumed. Book reports a new search-index size warning10004901 bytes; root contribution census finds maintained multi-page corpus pressure, largest adapter-boundary group640936B/ 205sections. Actual search performance unmeasured. Raised to director and owned P2 .38.6 after implementation/before full38.3, no content/search suppression or deletion. Re-derive final record; keep normal hooks. Full PNT/no push/live spend, native .9/ full38.3/remote38.4 remain separately owned. Cleanup due2026-10-30T16:57:46Z.
+
 ## 2026-10-30 — Add prepared mailbox report and measured-count data
 
 `REASONBRAID-REPAIR-1066` · `PEER-COLLAB.4.4.2.2` · source: `docs/tasks/PEER-COLLAB.md`
@@ -298,17 +313,3 @@ Add data-only GuestTaskWorkerConfig::parse and cloneable nested HostGuestPrepara
 - [x] **ADDRESSED** — `cargo test -p reasonbraid-node --lib guest_adapter::task_config::tests:: -- --nocapture`: test result: ok.3 passed; 0 failed; exit=0, parser-1. Valid data/cloning retains exact values; unknown/ nested duplicate fields, malformed/trailing/oversized JSON, float/string/bool/ null/negative/overflow amounts refuse. Incompatible finite/byte envelopes, lifetime layout, zero/equal/overflow ports and absolute/parent/Git paths refuse. `cargo fmt --all` exit=0; no warnings. No broader/runtime bank.
 - [x] **NO REGRESSION** — Existing canonical constructors and all producer/root/ SDK paths unchanged. Source-premise check first exit=1 names exactly five owned source inputs; explicit data/parser/export/Clone/test review records 327→329 inputs/eight unchanged qualification owners. Final check_guest_action_premises.py exit=0: GUEST-ACTION-PREMISES: OK. Actual commands/logs/receipts and review in target/task_worker_config_2026-10-30.
 - [x] **LOCKSTEP** — Book includes exact JSON example/design ceilings/remaining authority limits; canonical decision and task/index/MEMORY next6.3 align. `python3 -B scripts/project_env.py python3 -B scripts/build_book_pages.py` exit=0 (167 records); `make book` exit=0, warning-free, derive-1/book-1 receipts. Normal commit/brief0/clean before next activation. No live spend/push; cleanup due2026-10-30T16:57:46Z.
-
-## 2026-10-30 — Specify original task Worker and CLI integration custody
-
-`REASONBRAID-REPAIR-1047` · `PEER-COLLAB.4.3.3.6.1` · source: `docs/tasks/PEER-COLLAB.md`
-
-Recover actual Worker/rb-node/admission/task SDK/source contracts and decompose explicit opt-in into configuration, issuance/owning route, CLI and focused integration controls. Record atomic original issuance, ownership before asynchronous preparation, canceled-tick survival, original joins/uncertainty/ frozen terminal recovery and conservative restart with no ordinary fallback. Fixed synthetic source preflight already enforces synthetic-prefixed key and loopback TLS; planned incarnation facts must describe that actual scope.
-
-**Limits:** Contract and task ownership only; no runnable Worker/CLI mode or new runtime/native qualification. Configuration6.2 and owning integration6.3 precede CLI6.4/controls6.5/operator E2E7. Full/live and other broad gates remain separate, no live spend/push.
-
-**Documentation:** current
-
-- [x] **ROOT CAUSE / SCOPE** — Read current worker.rs process host-scope skip/ ordinary execute_attempt_reporting, rb-node fake-only CLI, actual original admission BEGIN IMMEDIATE and LocalBudget ownership, private Execution fixed body/join, task SDK/host finish and source preflight. No production callback or serialized root can substitute. Roadmap14/17 and original task contracts read; existing fake/offline recovery and conservative unknown rules preserved.
-- [x] **ADDRESSED** — Canonical operator decision and book now explicitly record the planned integration contract and current lack of runnable task CLI; task children own all implementation/qualification before code.
-- [x] **NO REGRESSION / LOCKSTEP** — `python3 -B scripts/project_env.py python3 -B scripts/build_book_pages.py` exit=0 (166 records); `make book` exit=0, warning-free. Actual receipts/logs under target/task_worker_contract_2026-10-30/derive-1 and book-1. No Rust/script/ runtime change. MEMORY/index/frontier point to configuration6.2; normal commit, brief0 and clean required before activation. No live spend or push.

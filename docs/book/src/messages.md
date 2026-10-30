@@ -427,10 +427,73 @@ conservative handling of missing counts against the original reservation.
 
 These examples are prepared core data, not requests accepted by the current
 channel. Channel 8 thread reports remain unchanged and cannot parse as mailbox
-reports, or the reverse. The full mailbox command, finite budget/root/state
-contracts, encoded envelope bounds and authenticated runtime integration remain
-separate implementation work. Parsing a report neither starts a provider nor
+reports, or the reverse. Finite limit data is described below. The full mailbox command, handling
+state/accounting, encoded envelope bounds and authenticated runtime integration
+remain separate implementation work. Parsing a report neither starts a provider nor
 acknowledges an input or commits a reply.
+
+## Prepared finite mailbox limits
+
+`MailboxResources` names four explicit finite ceilings: `calls`, `input_tokens`,
+`output_tokens` and `wall_clock_seconds`. Every field is required and is a whole
+nonnegative `u64`; null and missing fields are rejected. Zero is a hard ceiling,
+not unknown or unlimited. Reported usage keeps its separate optional-count type.
+Conversion to the shared `BudgetDimensions` preserves all four counts for its
+checked addition, subtraction and fail-closed coverage; converting back rejects
+any unmetered dimension.
+
+`MailboxLimitsParts` supplies named fields for the immutable validated
+`MailboxLimits`. For example:
+
+```json
+{
+  "per_attempt": {
+    "calls": 1,
+    "input_tokens": 4000,
+    "output_tokens": 1000,
+    "wall_clock_seconds": 30
+  },
+  "per_root": {
+    "calls": 4,
+    "input_tokens": 16000,
+    "output_tokens": 4000,
+    "wall_clock_seconds": 120
+  },
+  "max_reply_depth": 3,
+  "max_concurrent": 2,
+  "issued_at": "2026-10-30T08:00:00Z",
+  "expires_at": "2026-10-30T09:00:00Z"
+}
+```
+
+Conversion and deserialization enforce the same relationships: the attempt
+covers at least one call and positive wall time, the root covers every attempt
+dimension, concurrency is positive, and expiry follows issuance. Input/output
+token ceilings may be zero; that constrains execution rather than supplying free
+headroom. The aggregate root ceiling includes applicable unknown holds. Unknown
+fields refuse, and the validated wrapper exposes only immutable borrowed parts
+or consumes itself to return the construction fields.
+
+The prepared boundary helpers have narrow meanings:
+
+| Helper | Boundary |
+| --- | --- |
+| `applicable_at(now)` | Uses a caller-supplied instant in the issuer's clock domain; issuance is inclusive and expiry is exclusive. It neither samples a clock nor releases a hold. |
+| `next_reply_depth(current_depth)` | Adds one without overflow and checks the maximum. Root input starts at depth zero; `max_reply_depth: 0` permits no automatic reply. The caller must derive current depth from the original root/input. |
+| `check_slot(active)` | Accepts only when the active count is below `max_concurrent`. The caller must obtain and update the actual count atomically under its ledger lock. |
+
+For the example, depth 2 may produce depth 3, while depth 3 cannot produce another
+reply. One active attempt leaves a slot; two do not. A time exactly at 09:00:00Z
+is outside the window. These checks do not reserve resources or prove that the
+supplied clock, depth or count is authentic. A message cannot select a fresh root
+to reset its ceiling or depth.
+
+These are prepared data and pure boundary helpers. Handling transitions,
+conservative settlement and sticky unknown accounting are the next contract
+slice; actual central/local ledgers, policy installation and runtime integration
+remain pending. Valid limits do not authorize a provider or establish remaining
+headroom. Expiry alone cannot refund exposure or an unknown attempt. The current
+channel and contribution task profile remain unchanged.
 
 ## What is not built yet
 

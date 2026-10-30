@@ -57,8 +57,8 @@ does not change legacy REST storage. Body data inherits the existing 65536-byte
 limit. JSON Schema character bounds do not replace runtime UTF-8 byte validation.
 
 Structural validity is not source authentication, current eligibility, budget,
-execution or completion proof. Report primitives are added below; finite root/state accounting and the
-complete pre-decode encoded bound remain 2.3–2.4; the present 8/7 channel, profile,
+execution or completion proof. Report and finite-limit primitives are added below; handling/state accounting
+and the complete pre-decode encoded bound remain .2.3.2–.2.4; the present 8/7 channel, profile,
 server grant/actions and schema files are unchanged. Focused evidence and limits
 are recorded once in the owning leaf; public example is in the messages book.
 
@@ -77,10 +77,28 @@ above-hold values without clamping or default calls. Invalid scalars and unknown
 fields refuse. Projected counts are not authenticated measurement or a charge;
 an unknown outcome retains complete applicable holds even with reported zeros.
 
-The command body, finite root/state/transition rules and complete encoded bound
-remain .2.3–.2.4; ledger and actual custody integration remain .3–.9. Current 8/7
+Finite limit primitives are added below. Handling state/accounting and the
+command body/complete encoded bound remain .2.3.2–.2.4; ledger and actual custody integration remain .3–.9. Current 8/7
 schemas and decoders are unchanged. Focused evidence/limits live in the owning
 leaf, with the prepared report example and reason vocabulary in the messages book.
+
+## Prepared finite-limit follow-through — R1067
+
+PEER-COLLAB.4.4.2.3.1 implements finite DATA and pure boundary checks. Required
+four-dimension MailboxResources distinguishes a hard zero ceiling from unknown
+usage, with lossless shared BudgetDimensions projection and rejection of any
+unmetered dimension on conversion back. Immutable MailboxLimits checks that
+root covers attempt, call/wall and concurrency are positive, and expiry follows
+issuance. Named parts remain raw construction data until validated.
+
+Caller-supplied issuer-clock applicability is start-inclusive/end-exclusive;
+checked next reply depth cannot wrap/reset, and a slot check uses an active count
+that the caller must lock/update atomically. Zero maximum reply depth permits
+no automatic reply. No helper authenticates a clock/count/root, installs policy,
+reserves headroom or releases an unknown hold at expiry. Handling/accounting
+state remains .2.3.2, command composition/encoded bounds .2.4 and actual service/
+runtime enforcement .3–.9. Current 8/7 is unchanged. Focused evidence/limits are
+recorded once in the owning leaf; examples are in the messages book.
 
 ## Authority and local opt-in
 

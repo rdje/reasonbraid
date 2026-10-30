@@ -17,6 +17,9 @@ use serde::{Deserialize, Deserializer, Serialize};
 
 use crate::{AgentRoleId, TenantId};
 
+mod limits;
+pub use limits::{MailboxLimitError, MailboxLimits, MailboxLimitsParts, MailboxResources};
+
 mod report;
 pub use report::{
     MailboxFailureReason, MailboxNonpublishableReason, MailboxOutcome, MailboxReport,

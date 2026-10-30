@@ -28326,12 +28326,40 @@ silently promoted.
             state/ledger rules remain .2.3/.3. No channel9/schema/profile/provider
             activation. Book/normal commit/brief0/clean before next .2.3.
         - ID: `PEER-COLLAB.4.4.2.3`
-          Status: `pending`
+          Status: `in_progress`
           Goal: finite per-attempt/root resource/depth/concurrency/window data
             and checked handling transition/accounting rules; explicit unknown
             retained hold, no ordinary duplicate retry or implicit unlimited bound.
           Acceptance: focused pure boundary/overflow/state controls, no ledger/
             policy installation or provider permission from validated values.
+          - ID: `PEER-COLLAB.4.4.2.3.1`
+            Status: `done` — REPAIR-1067; finite DATA only
+            Goal: prepared explicit finite four-dimension resource ceilings and
+              immutable validated per-attempt/root/depth/concurrency/time limits.
+              Reuse shared BudgetDimensions coverage/arithmetic, never unmetered
+              null/missing fields or saturating/root-expanding bounds.
+            Owner: REASONBRAID-REPAIR-1067 after cleandcd69188/normal hooks
+              exit=0/brief0/untracked. Read ROADMAP14, current core budget/state/
+              serde/schema contracts and canonical mailbox/book before changes.
+            Scope: strict finite resource data (zero is a hard finite ceiling,
+              not unlimited); named limits parts/validated immutable wrapper.
+              Positive attempt call/wall and concurrency, root covers attempt,
+              creation<expiry; injected-clock start-inclusive/end-exclusive
+              applicability, checked next reply depth and current-slot control.
+              Zero max reply depth stops automatic replies. Count/clock/binding
+              authenticity and atomic reservation remain server/local owners.
+            Acceptance: selected pure required/non-null/whole-count, coverage,
+              exact window/depth/overflow/concurrency and serde-bypass controls;
+              book examples/limits, normal commit/brief0/clean. No current8/7/
+              channel/profile/ledger/provider changes. Parent remains open.
+          - ID: `PEER-COLLAB.4.4.2.3.2`
+            Status: `pending`
+            Goal: checked prepared handling lifecycle and accounting decisions;
+              separate receipt/exposure/completion/answered ACK, sticky unknown
+              full holds even with zero counts, known conservative settlement,
+              named no-reply outcomes and no ordinary unknown retry/refund.
+            Acceptance: focused pure transition/accounting and checked sums;
+              actual authority/atomic service enforcement remains .3–.4.
         - ID: `PEER-COLLAB.4.4.2.4`
           Status: `pending`
           Goal: compose prepared command/data pieces and derive/falsify complete
@@ -29199,6 +29227,34 @@ silently promoted.
                     Twelve focused controls pass plus four unchanged policy cases;
                     no native build/rollback or remote qualification claimed.
 
+                - ID: `PEER-COLLAB.4.3.2.2.2.3.38.6`
+                  Status: `pending`
+                  Priority: P2 after agreed mailbox implementation, before full
+                    checkpoint38.3; not a reason to interrupt feature slices.
+                  Goal: diagnose and contain generated mdBook search-index growth
+                    while preserving maintained content, exact history retrieval
+                    and useful search coverage. No warning suppression/deletion
+                    or arbitrary cap increase without a reviewed contract.
+                  Owner: engineering; discovered/registered by REPAIR-1067.
+                  Reproduction: make book in target/mailbox_limits_data_2026-10-30/
+                    book-1.log exits0 but warns search index10004901 bytes. Current
+                    JS artifact10027091 bytes; executed own generated JSON wrapper
+                    in an isolated Node context and measured909 indexed sections,
+                    document payload2062796 bytes (JSON compact index9682239).
+                    Largest document-payload group adapter-boundary.html640936B/
+                    205 sections, then authority153734B/32; recent-changes80548B/22.
+                    Ordinary maintained corpus growth crossed the renderer size
+                    warning, not a malformed mailbox schema or failed book build.
+                  Impact: newly visible search download/parse-size pressure;
+                    actual browser/search latency and functional failure unmeasured.
+                  Acceptance: recover local containment policy/canonical adoption
+                    and current published mdBook search configuration. Measure
+                    actual search use/size contribution, select a safe bounded
+                    projection or semantic partition if warranted, preserve links/
+                    visibility/retrieval, meaningful focused search controls, book/
+                    normal commit. No global documentation migration during a
+                    feature leaf; further task decomposition before code.
+
               - ID: `PEER-COLLAB.4.3.2.2.2.3.39`
                 Status: `pending`
                 Priority: P2 after the due checkpoint activity, or before an actual
@@ -29334,7 +29390,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.2.3` | `pending` | After clean R1066, recover/decompose finite attempt/root/depth/concurrency/windows and sticky unknown accounting/state. Report/input DATA has focused checks, complete command2.4 and later .3–.9 remain owned |
+| 1 | `PEER-COLLAB.4.4.2.3.2` | `pending` | After clean R1067, prepared handling lifecycle/conservative accounting/unknown full holds and no ordinary retry. Finite limits have focused5 checks; full command2.4 and actual .3–.9 remain owned |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -41120,3 +41176,57 @@ silently promoted.
   Re-derive final annotation and keep normal hooks. Full PNT continues, full38.3/remote38.4
   and native .9 remain deferred; no push/live spend. Cleanup due
   2026-10-30T16:57:46Z.
+
+
+## Change record — PEER-COLLAB.4.4.2.3.1
+
+- Change record: 2026-10-30 | REASONBRAID-REPAIR-1067 | Add finite mailbox limit data and boundary checks
+- Behavior: Strict MailboxResources requires all four finite whole ceilings,
+  explicit zero never unmetered/unlimited. Lossless BudgetDimensions projection
+  reuses existing checked arithmetic/coverage; conversion back refuses missing
+  dimensions. Named MailboxLimitsParts converts to immutable MailboxLimits with
+  positive attempt call/wall/concurrency, root covering attempt and valid window.
+  Injected-clock applicability, checked reply increment and slot checks make exact
+  pure boundaries available without owning a reservation or execution.
+- Limits: Prepared data only; no installed policy, ledger, remaining-headroom
+  claim, genuine clock/count/root observation or atomic slot reservation. Zero
+  max reply depth permits no automatic reply. Expiry releases no exposure or
+  unknown hold. Handling/accounting3.2 and composed command/encoded bound2.4
+  remain open, actual authority/runtime .3–.9. No current8/7 decoder/schema,
+  profile/SDK/dependency change, server/provider/native execution or broad pass.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Cleandcd69188/normal hooks exit=0/brief0/untracked
+  consumed before parent decomposition/child ownership. Read ROADMAP14 and actual
+  core budget/state/serde/schema contracts, canonical mailbox/ID and messages book.
+  Separate finite caps from optional measured usage; enforce every root dimension
+  through shared fail-closed coverage. Parts deliberately raw until converted;
+  immutable wrapper/deserialization validate identical relationships. Bindings,
+  authenticated live observations and atomic ledgers remain later owners.
+- [x] **ADDRESSED** — `python3 -B scripts/project_env.py cargo test --locked -p
+  reasonbraid-core --lib mailbox::limits:: -- --nocapture` core-1 actual
+  exit=0/34.12s, compile34.06/no warnings;5 passed/0 failed/0 ignored/104 filtered/
+  0.00s. Each required dimension: missing/null/negative/fraction/string/bool refuse,
+  zero/u64MAX preserve exactly; generic unmetered conversion fails explicitly.
+  Root undercoverage in each dimension and zero attempt call/wall, nonpositive
+  concurrency, negative depth, malformed window and extra fields refuse via
+  constructor/serde. Exact named-parts roundtrip and consuming access preserve
+  valid data. Full raw/actual receipt target/mailbox_limits_data_2026-10-30.
+- [x] **NO REGRESSION** — Same selected bank proves issuance exact success/one-ns
+  before refusal, one-ns before expiry success/equality+after refusal with no live
+  clock sampling; depth0 increments, exact maximum stops, u32MAX cannot wrap and
+  zero max depth stops. Concurrency exact boundary and u32MAX refuse while one
+  below remains finite. Shared add/sub positive control and overflow/underflow
+  refuse; schema requires four nonnegative integer fields/no extras. No new
+  arithmetic, clock source, implicit unlimited/default count or old wire change.
+  fmt exit=0 before pass; source unchanged after it. Prior mailbox/id banks not
+  rerun because their behavior/source did not change; no adjacent broad suite.
+- [x] **LOCKSTEP** — Messages book gives complete finite JSON, meanings and exact
+  helper examples/limits; canonical record describes current prepared follow-through.
+  Single record/task/index/MEMORY advance to3.2 after normal commit/brief0/clean.
+  Derive-1 exit=0/187 records and book-1 exit=0 consumed. Book reports a
+  new search-index size warning10004901 bytes; root contribution census finds
+  maintained multi-page corpus pressure, largest adapter-boundary group640936B/
+  205sections. Actual search performance unmeasured. Raised to director and owned
+  P2 .38.6 after implementation/before full38.3, no content/search suppression
+  or deletion. Re-derive final record; keep normal hooks. Full PNT/no push/live spend, native .9/
+  full38.3/remote38.4 remain separately owned. Cleanup due2026-10-30T16:57:46Z.

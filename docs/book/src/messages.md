@@ -307,11 +307,28 @@ it already stood. `DELETE` on the same path clears it, and says in `cleared`
 whether there was one to clear. `GET /v1/messages/refusals` lists the role's
 refusals, each with the sender and since when.
 
+Changing a refusal is ordered with guarded sends. If a send already holds the
+tenant's shared guard, a concurrent `PUT` waits for that transaction to finish
+before committing the refusal. Once `PUT` succeeds, a new send from that sender
+gets `403 recipient_refuses` without a new message or quota use. Previously
+committed messages remain in the mailbox. Replaying the original send key and
+exact payload still returns its existing receipt and consumes nothing again.
+`DELETE` follows the same transaction order; clearing a refusal leaves the
+ordinary send authorization, expiry and quota checks in force.
+
+The calling live role manages its own list without a `message_send` or
+`message_handle` grant. Both writers retain the tenant's exclusive guard through
+commit and recheck retirement after waiting for it. These transactions prepare
+coordination with future atomic completion; automatic mailbox execution remains
+unimplemented.
+
 The list is the role's own: no other role reads or changes it, and a person,
-who has no mailbox, has no list. A sender that is not a role or person of the
-tenant is refused `400 invalid_command`, the same answer whether it belongs to
-another tenant or does not exist. Refusing reveals nothing the sender did not
-already know: it learns of a refusal only by addressing that role.
+who has no mailbox, has no list. A `PUT` naming a sender that is not a role or
+person of the tenant is refused `400 invalid_command`, the same answer whether
+it belongs to another tenant or does not exist. `DELETE` of an absent entry
+returns `200` with `"cleared": false`, including an unknown sender ID. Refusing
+reveals nothing the sender did not already know: it learns of a refusal only by
+addressing that role.
 
 ## Invitations in the mailbox
 

@@ -574,9 +574,10 @@ pub async fn refusals(
 }
 
 /// Refuse `sender` (or [`EVERY_SENDER`]). `true` when this call wrote the
-/// refusal, `false` when it already stood.
+/// refusal, `false` when it already stood. The caller retains the exclusive
+/// tenant guard and owns commit; this provisional result grants no authority.
 pub async fn refuse(
-    connection: &mut PgConnection,
+    tx: &mut Transaction<'_, Postgres>,
     tenant_id: &str,
     recipient: &str,
     sender: &str,
@@ -588,14 +589,15 @@ pub async fn refuse(
     .bind(tenant_id)
     .bind(recipient)
     .bind(sender)
-    .fetch_optional(connection)
+    .fetch_optional(&mut **tx)
     .await?;
     Ok(written.is_some())
 }
 
-/// Clear a refusal. `true` when one stood and is gone.
+/// Clear a refusal provisionally. `true` when one stood. The caller retains
+/// the exclusive tenant guard and owns commit, as for [`refuse`].
 pub async fn clear_refusal(
-    connection: &mut PgConnection,
+    tx: &mut Transaction<'_, Postgres>,
     tenant_id: &str,
     recipient: &str,
     sender: &str,
@@ -607,7 +609,7 @@ pub async fn clear_refusal(
     .bind(tenant_id)
     .bind(recipient)
     .bind(sender)
-    .execute(connection)
+    .execute(&mut **tx)
     .await?;
     Ok(done.rows_affected() > 0)
 }

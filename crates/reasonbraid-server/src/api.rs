@@ -7653,21 +7653,41 @@ async fn list_refusals(
 /// The sender a refusal names: `*`, or a role or person of the caller's tenant.
 /// ⛔ One answer for a principal of another tenant and one that does not exist.
 async fn refusable_sender(
-    pool: &PgPool,
+    connection: &mut sqlx::PgConnection,
     tenant: &str,
     sender_id: &str,
 ) -> Result<(), ControlApiError> {
     if sender_id == crate::messages::EVERY_SENDER {
         return Ok(());
     }
-    let mut connection = pool.acquire().await?;
-    if crate::messages::principal_in_tenant(&mut connection, tenant, sender_id).await? {
+    if crate::messages::principal_in_tenant(connection, tenant, sender_id).await? {
         Ok(())
     } else {
         Err(ControlApiError::invalid_command(format!(
             "sender `{sender_id}` is not a role or person enrolled in this tenant"
         )))
     }
+}
+
+/// Retain the exclusive tenant guard through a role-owned refusal mutation.
+/// Identity/enrollment selects the tenant; refusal management requires no send
+/// or handle grant. The middleware retirement check precedes waits, so repeat
+/// it while retirement and send admission are excluded by the actual guard.
+async fn refusal_transaction(
+    pool: &PgPool,
+    principal: &GrantSubject,
+) -> Result<(String, sqlx::Transaction<'static, sqlx::Postgres>), ControlApiError> {
+    let tenant = mailbox_owner(pool, principal).await?;
+    let tenant_id: TenantId = tenant.parse().map_err(|_| {
+        ControlApiError::internal_with_log(format!("stored tenant id `{tenant}` is malformed"))
+    })?;
+    let mut tx = crate::db::begin(pool).await?;
+    authority::transaction::acquire_in_tx(&mut tx, tenant_id, GuardMode::Exclusive).await?;
+    let recipient = principal.id_string();
+    if authority::role_retired(&mut tx, &recipient).await? {
+        return Err(retired_principal_error(&recipient));
+    }
+    Ok((tenant, tx))
 }
 
 /// `PUT /v1/messages/refusals/{sender_id}` — the calling role refuses a
@@ -7680,12 +7700,11 @@ async fn set_refusal(
     Path(sender_id): Path<String>,
 ) -> Result<Response, ControlApiError> {
     let principal = resolve_principal(&headers)?;
-    let tenant = mailbox_owner(&state.pool, &principal).await?;
-    refusable_sender(&state.pool, &tenant, &sender_id).await?;
-    let mut connection = state.pool.acquire().await?;
+    let (tenant, mut tx) = refusal_transaction(&state.pool, &principal).await?;
+    refusable_sender(&mut tx, &tenant, &sender_id).await?;
     let written =
-        crate::messages::refuse(&mut connection, &tenant, &principal.id_string(), &sender_id)
-            .await?;
+        crate::messages::refuse(&mut tx, &tenant, &principal.id_string(), &sender_id).await?;
+    tx.commit().await?;
     let status = if written {
         StatusCode::CREATED
     } else {
@@ -7706,15 +7725,11 @@ async fn clear_refusal(
     Path(sender_id): Path<String>,
 ) -> Result<Json<Value>, ControlApiError> {
     let principal = resolve_principal(&headers)?;
-    let tenant = mailbox_owner(&state.pool, &principal).await?;
-    let mut connection = state.pool.acquire().await?;
-    let cleared = crate::messages::clear_refusal(
-        &mut connection,
-        &tenant,
-        &principal.id_string(),
-        &sender_id,
-    )
-    .await?;
+    let (tenant, mut tx) = refusal_transaction(&state.pool, &principal).await?;
+    let cleared =
+        crate::messages::clear_refusal(&mut tx, &tenant, &principal.id_string(), &sender_id)
+            .await?;
+    tx.commit().await?;
     Ok(Json(
         json!({ "sender_id": sender_id, "refused": false, "cleared": cleared }),
     ))

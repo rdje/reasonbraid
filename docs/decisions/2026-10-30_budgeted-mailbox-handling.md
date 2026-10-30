@@ -488,6 +488,23 @@ acquisition or a copied label as authorization. Broader child re-export coverage
 needs independent scope calibration under .38.7 before the full checkpoint;
 the existing shared-registry baseline is preserved.
 
+## Refusal writer coordination — R1087
+
+PEER-COLLAB.4.4.3.3.3 coordinates the ordinary PUT/DELETE refusal writers with
+retained shared-guard sends. A common safe transaction takes the actual exclusive
+tenant guard and rechecks role retirement after that wait; PUT validates the
+named sender inside it, and both mutations commit before success. Store helpers
+borrow the caller's transaction and produce provisional data, never guard proof.
+Management stays role-owned and identity-only, with no new send/handle grant.
+
+An already admitted send can commit before the waiting writer. After a refusal
+commits, a fresh send checks it before quota use/message insert; an original-key
+exact replay still returns existing data. This supplies commit-order coordination
+needed by future completion, without claiming the previous manual contract
+cancelled overlapping sends. Named/wildcard/replay/clear and unknown DELETE
+outcomes remain; guarded automatic completion/root/accounting services are next.
+Exact concurrent native evidence and its qualification limits belong to the leaf.
+
 ## Authority and local opt-in
 
 Initially handle same-tenant local roles only. Resolve the authenticated node's

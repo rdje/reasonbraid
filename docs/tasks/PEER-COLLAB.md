@@ -28906,7 +28906,7 @@ silently promoted.
                       atomic completion or import proof. Focused fmt/plan/migration,
                       docs/normal commit/brief0/clean; service/endpoints still later.
         - ID: `PEER-COLLAB.4.4.3.3`
-          Status: `in_progress`
+          Status: `done` — shared ACK/send/refusal coordination; focused checks only
           Goal: shared in-transaction send/quota/reply-visibility/ACK primitives
             used by ordinary API and future mailbox completion. Core body bound
             reused, existing manual send/ACK response/rollback semantics retained.
@@ -29183,8 +29183,50 @@ silently promoted.
                 workflow currently uploads only console browser failure evidence,
                 so add exact wrapper-owned artifact path before closure.
           - ID: `PEER-COLLAB.4.4.3.3.3`
-            Status: `pending`
+            Status: `done` — REPAIR-1087; actual public PUT/DELETE ordering control
             Goal: coordinate refusal changes with guarded sends/completion.
+            Owner: REASONBRAID-REPAIR-1087 after clean996f84c1/hooks0/brief0/
+              untracked confirmed; no background native results outstanding.
+              Relevant Knowledge Map, ordinary API/store/guard/safe BEGIN,
+              original PARTICIPATION.2.4 and mailbox decision/book, planned
+              guarded-completion contract read. Existing manual contract does
+              not promise cancellation of an overlapping admitted send; describe
+              new commit-order coordination precisely, not a historical lost-send
+              claim. Exact PUT/DELETE still mutate through bare pooled connections.
+            Scope before edits: focused public HTTP control pauses actual send at
+              owned quota-event trigger, observes exact DB blocker and subsequent
+              refusal writer completion/wait. Both PUT and DELETE must serialize
+              with retained shared tenant guard; record RED before repair, then
+              GREEN. Keep identity-only role-owned refusal management, no new
+              MessageSend/MessageHandle grant, original named/wildcard/replay/
+              clear/no-op statuses. If confirmed, common safe caller transaction
+              with actual exclusive tenant guard and fresh role-retirement fence;
+              PUT sender validation stays own-tenant inside transaction, DELETE
+              arbitrary missing sender remains cleared:false. Commit before reply.
+              No schema/channel/SDK/provider or full verification expansion.
+            Actual RED1 before production edits: exact public integration case
+              refusal_coordination::refusal_writers_wait_for_admitted_send_transactions
+              exits101/120.14s, compile1m28/no warnings,0pass/1fail/31filtered/
+              30.35s. Both sends observed blocked on owned quota trigger; PUT
+              writer_pidNone/refusal visible true before release, DELETE
+              writer_pidNone/refusal already false. Both send201, PUT201,
+              DELETE200/clearedtrue, final quota2/message2. Other named/wildcard/
+              replay/no-op/person/attenuated-grant checks pass before intended
+              ordering assertion. Native/server jobs consumed, trigger/function
+              dropped; run-lpbh936r stopped/retained. Exact coordination gap
+              confirmed; original overlapping-send cancellation not promised.
+              Implement helper/actual guard now, require borrowed SQLx transaction
+              in both store mutators (only two callers in own-crate enumeration),
+              not a metadata guard flag. Same test GREEN next.
+            GREEN1 same exact native case exits0/119.88s, compile1m28/no warnings,
+              1pass/0fail/0ignored/31filtered/30.30s. Actual paused send33940 blocks
+              PUT33848 with prior refusalfalse; send33942 blocks DELETE33848 with
+              prior refusaltrue. Provisional quota invisible until release;
+              sends201, PUT201, DELETE200/clearedtrue, final quota2/messages2.
+              Named/wildcard/replay/no-op/person and recipient revoked-grant
+              management pass. Trigger/function removed, HTTP/server jobs consumed,
+              run-bey6eazw stopped/removed. Broader retirement/window/fault matrix
+              remains .9/38.3, actual automation/service3.4 onward still pending.
             Candidate: actual PUT/DELETE refusal route mutates on pooled bare
               connection while send holds only shared tenant guard; investigate
               exact concurrent admission semantics before declaring/fixing race.
@@ -30271,7 +30313,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.3.3.3` | `pending` | Investigate and coordinate refusal writers with guarded send/completion after R1086 normal commit/brief0/clean |
+| 1 | `PEER-COLLAB.4.4.3.4` | `pending` | Decompose guarded allocation/root reservation/exposure/settlement/adjudication services after R1087 normal commit/brief0/clean |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -43351,3 +43393,76 @@ PY
   and consume normal hooks. Changed scripts require fresh controls and mandatory
   instrument bank, not full product CI. Cleanup due16:57:46Z, no push/provider
   spend; full PNT continues.
+
+## Change record — PEER-COLLAB.4.4.3.3.3
+
+- Change record: 2026-10-30 | REASONBRAID-REPAIR-1087 | Coordinate refusal writers with admitted sends
+- Behavior: PUT/DELETE refusal mutations retain the actual exclusive tenant
+  guard on a safe caller transaction, recheck role retirement after waiting,
+  and commit before success. PUT sender validation shares that transaction;
+  store mutators borrow it. Named/wildcard/replay/clear/no-op outcomes and
+  identity-only role-owned management are preserved.
+- Limits: Ordinary development-principal messaging coordination, implemented
+  with focused checks. Original manual contract did not promise cancellation
+  of overlapping admitted sends; already committed messages remain. No new
+  MessageSend/MessageHandle grant, automatic completion/root/accounting service,
+  protocol/profile/SDK/provider execution or full CI qualification. Wider
+  retirement/commit-loss/window/fault controls remain .9/38.3.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Clean996f84c1/normal hooks0/brief0/untracked
+  consumed before ownership/source. Read original PARTICIPATION.2.4/decision,
+  canonical guarded completion, relevant book/Knowledge Map, safe BEGIN/actual
+  tenant guard, ordinary send/ACK/refusal/retirement routes and store interfaces.
+  Existing PUT/DELETE used bare pooled writes, so their changes could commit
+  during a retained-guard send. Tool-backed own-crate caller enumeration finds
+  the two mutator callers in API only; invitation producer only reads refuses.
+  This is missing coordination for the new shared transaction contract, without
+  inventing a historical overlapping-send cancellation guarantee.
+- [x] **REPRODUCED** — Tracked integration child uses shared owned PG fixture,
+  real HTTP enrollment/send/PUT/DELETE, owned quota-event advisory trigger and
+  observed pg_blocking_pids chain. Test attenuates recipient's existing grants;
+  no new authority/issuer permission. Exact command selected through unchanged
+  public PG lifecycle: cargo test --locked -p reasonbraid-server --test messages
+  -- --nocapture --test-threads=1 --exact
+  refusal_coordination::refusal_writers_wait_for_admitted_send_transactions.
+  RED1 on unchanged production writers exits101/120.14s, compile1m28/no warnings,
+  0 passed/1 failed/0 ignored/31 filtered/30.35s. Paused sends32724/32725 both
+  hold provisional quota invisible; PUT and DELETE writer_pidNone, prior refusal
+  true/false respectively. Both writes already committed before send release.
+  Send201/PUT201/DELETE200/clearedtrue/final quota2/message2. Other manual cases
+  pass before intended ordering assertion fails. All HTTP/server jobs consumed,
+  trigger/function removed; run-lpbh936r stopped/retained with actual log/receipt.
+- [x] **ADDRESSED** — Common refusal_transaction derives role-owned tenant,
+  uses cancellation-safe db::begin, actual exclusive tenant guard and fresh
+  retirement fence, returning the retained transaction rather than guard flags.
+  PUT named-sender validation and both store mutations run there; explicit
+  commit precedes response. Store functions now require borrowed Transaction,
+  still cannot establish guard/identity or commit. DELETE retains arbitrary
+  missing-sender no-op without PUT's validation. Tenant guard is taken before
+  sender validation/refusal row writes; no lower lock before tenant acquisition.
+- [x] **NO REGRESSION / FOCUSED GREEN** — Same exact tracked native case GREEN1
+  exits0/119.88s, compile1m28/no warnings;1 passed/0 failed/0 ignored/31 filtered/
+  30.30s. Actual send33940 blocks PUT33848 with refusal still false; send33942
+  blocks DELETE33848 with refusal still true. Provisional quota stays invisible
+  until release. Both sends201, PUT201, DELETE200/clearedtrue, final quota2/
+  messages2. New sends after PUT403/recipient_refuses without extra quota/message;
+  exact original-key replay200/same receipt, repeated PUT200/replayedtrue,
+  clear200/true, unknown PUT400/DELETE200/false, person403 and wildcard role/person
+  refusals all pass. Recipient's grants revoked before these operations verifies
+  no send/handle grant requirement. Trigger/function removed, actual HTTP/server
+  jobs consumed; run-bey6eazw stopped/removed. No Rust/test changes after GREEN.
+  Native receipts/full output under target/mailbox_refusal_coordination_2026-10-30.
+  Fresh retirement predicate/source contract implemented; concurrent retirement
+  matrix deferred, not inferred from this focused send/writer control.
+- [x] **LOCKSTEP** — Book describes commit ordering, original replay and no
+  message recall, identity-only role management, fresh retirement, PUT sender
+  scope versus DELETE no-op. Canonical follow-through and this single owning
+  record stay aligned; generated recent changes derive here. Parent shared
+  primitives complete with focused checks only; task/index/bounded MEMORY choose
+  guarded services3.4 pending after normal commit/brief0/clean. Fmt1/derive1/book1
+  exit0 consumed;207 derived records, existing search-size warning stays .38.6.
+  Re-derive final annotation and consume normal hook receipt before closure.
+  No full product CI/push/provider spend; cleanup due16:57:46Z, PNT continues.
+  Normal commit1 exits1/84.93s solely because checklist label placed NO REGRESSION
+  after FOCUSED GREEN; gate requires the canonical prefix. Correct label only,
+  preserve native results/source unchanged, re-derive and retry normal hooks.

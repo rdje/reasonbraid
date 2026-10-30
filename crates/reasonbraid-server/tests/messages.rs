@@ -11,6 +11,9 @@ mod pg_test_support;
 #[path = "support/cleanup.rs"]
 mod pg_cleanup;
 
+#[path = "support/message_refusal_coordination.rs"]
+mod refusal_coordination;
+
 use std::net::SocketAddr;
 use std::sync::{Arc, OnceLock};
 

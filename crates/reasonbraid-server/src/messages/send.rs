@@ -57,6 +57,13 @@ impl From<sqlx::Error> for SendError {
     }
 }
 
+/// Captured conversation data, never an admission or execution permit.
+#[derive(sqlx::FromRow)]
+struct ParentLineage {
+    root_message_id: String,
+    input_depth: Option<i64>,
+}
+
 /// The caller retains the actual tenant authority guard and authenticates the
 /// derived principal; these parameters are not identity or guard proof. This
 /// helper evaluates MessageSend but does not grant MessageHandle or establish
@@ -79,6 +86,29 @@ pub(crate) async fn send_in_tx(
     if let Some(message) = super::by_key(tx, &tenant, &sender, draft.idempotency_key).await? {
         return Ok(SendOutcome::Existing { message, at });
     }
+    // Completion takes root before quota. Capture a visible parent's immutable
+    // lineage and retain that actual root lock in the same order. If absent,
+    // keep the absence: discovering a new root after the quota wait would invert
+    // the order. A later admission can separately catch up real ancestry.
+    let parent_lineage = if draft.kind == "reply" {
+        sqlx::query_as::<_, ParentLineage>(
+            "SELECT l.root_message_id,l.input_depth
+             FROM role_messages m JOIN mailbox_message_lineage l
+               ON (l.tenant_id,l.message_id,l.recipient_role)=
+                  (m.tenant_id,m.message_id,m.recipient_role)
+             JOIN mailbox_roots r
+               ON (r.tenant_id,r.root_message_id)=(l.tenant_id,l.root_message_id)
+             WHERE m.tenant_id=$1 AND m.message_id=$2
+               AND (m.sender_id=$3 OR m.recipient_role=$3) FOR UPDATE OF r",
+        )
+        .bind(&tenant)
+        .bind(draft.reply_to)
+        .bind(&sender)
+        .fetch_optional(&mut **tx)
+        .await?
+    } else {
+        None
+    };
     let configured = crate::quota::lock_sender_in_tx(tx, &tenant, &sender).await?;
     let at = authority::transaction::database_now_in_tx(tx).await?;
     let authz = CommandAuthz {
@@ -142,7 +172,32 @@ pub(crate) async fn send_in_tx(
         return Ok(SendOutcome::Refused(refusal));
     }
     match super::insert(tx, &tenant, &sender, draft, ttl, at).await? {
-        Some(message) => Ok(SendOutcome::Inserted { message, at }),
+        Some(message) => {
+            if let Some(parent) = parent_lineage {
+                let depth = parent
+                    .input_depth
+                    .and_then(|depth| u32::try_from(depth).ok())
+                    .and_then(|depth| depth.checked_add(1))
+                    .map(i64::from);
+                // Source identity/time are read from our actual inserted row.
+                // Manual mail remains available past automatic root limits;
+                // overflow or an inherited stop stays NULL, never a fresh root.
+                sqlx::query(
+                    "INSERT INTO mailbox_message_lineage
+                     (tenant_id,message_id,recipient_role,root_message_id,input_depth,created_at)
+                     SELECT tenant_id,message_id,recipient_role,$4,$5,created_at
+                     FROM role_messages WHERE tenant_id=$1 AND message_id=$2 AND recipient_role=$3",
+                )
+                .bind(&tenant)
+                .bind(&message.message_id)
+                .bind(&message.recipient_role)
+                .bind(parent.root_message_id)
+                .bind(depth)
+                .execute(&mut **tx)
+                .await?;
+            }
+            Ok(SendOutcome::Inserted { message, at })
+        }
         None => Ok(SendOutcome::KeyConflict { at }),
     }
 }

@@ -409,7 +409,8 @@ reservation implementation has a passing selected native PostgreSQL control,
 including an overrun regression observed red before its correction and green
 afterward. Python catalog controls establish selection/refusal behavior.
 `mailbox_admissions` checks atomic source-derived root/lineage/logical admission
-and inheritance, with a passing selected native admission control. Broader feature
+and inheritance, including ordinary manual replies and actual root/quota lock
+races, with a passing selected native admission control. Broader feature
 verification remains pending. See [Messages between roles](messages.md#private-finite-reservation-service)
 for the service boundary and outstanding integration.
 

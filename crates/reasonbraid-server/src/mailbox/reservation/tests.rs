@@ -182,21 +182,85 @@ where
 }
 
 async fn wait_on_allocation(pool: &PgPool, winner: i32, contender: i32) {
+    wait_on_query(pool, winner, contender, "mailbox_allocations").await;
+}
+
+async fn wait_on_query(pool: &PgPool, winner: i32, contender: i32, relation: &str) {
     let deadline = Instant::now() + Duration::from_secs(5);
     loop {
         let blocked: bool = sqlx::query_scalar(
             "SELECT $1=ANY(pg_blocking_pids($2)) AND EXISTS(
-                SELECT 1 FROM pg_stat_activity WHERE pid=$2 AND query LIKE '%mailbox_allocations%')",
-        ).bind(winner).bind(contender).fetch_one(pool).await.unwrap();
+                SELECT 1 FROM pg_stat_activity WHERE pid=$2 AND query LIKE '%' || $3 || '%')",
+        )
+        .bind(winner)
+        .bind(contender)
+        .bind(relation)
+        .fetch_one(pool)
+        .await
+        .unwrap();
         if blocked {
             return;
         }
         assert!(
             Instant::now() < deadline,
-            "admission contender must wait on actual allocation"
+            "contender must actually wait on {relation}"
         );
         tokio::time::sleep(Duration::from_millis(10)).await;
     }
+}
+
+async fn stored_lineage(
+    pool: &PgPool,
+    tenant: &str,
+    message: &str,
+) -> Option<(String, Option<i64>)> {
+    sqlx::query_as("SELECT root_message_id,input_depth FROM mailbox_message_lineage WHERE tenant_id=$1 AND message_id=$2")
+        .bind(tenant).bind(message).fetch_optional(pool).await.unwrap()
+}
+
+struct ManualReply {
+    tenant: TenantId,
+    sender: AgentRoleId,
+    recipient: String,
+    parent: String,
+    key: &'static str,
+}
+
+async fn manual_reply(
+    pool: PgPool,
+    request: ManualReply,
+    pid_tx: tokio::sync::oneshot::Sender<i32>,
+) -> String {
+    let mut tx = crate::db::begin(&pool).await.unwrap();
+    authority::transaction::acquire_in_tx(&mut *tx, request.tenant, GuardMode::Shared)
+        .await
+        .unwrap();
+    let pid: i32 = sqlx::query_scalar("SELECT pg_backend_pid()")
+        .fetch_one(&mut *tx)
+        .await
+        .unwrap();
+    pid_tx.send(pid).unwrap();
+    let draft = crate::messages::Draft {
+        recipient_role: &request.recipient,
+        kind: "reply",
+        body: "reservation input é🦀",
+        reply_to: Some(&request.parent),
+        idempotency_key: request.key,
+        expires_in_seconds: None,
+    };
+    let result = crate::messages::send::send_in_tx(
+        &mut tx,
+        request.tenant,
+        &GrantSubject::Role(request.sender),
+        &draft,
+    )
+    .await
+    .unwrap();
+    let crate::messages::SendOutcome::Inserted { message, .. } = result else {
+        panic!("manual reply: {result:?}")
+    };
+    tx.commit().await.unwrap();
+    message.message_id
 }
 
 async fn full_hold_in(
@@ -854,6 +918,11 @@ async fn admission_creates_root_and_logical_identity_atomically() {
     )
     .await;
     let second_input = MailboxMessageRef::new(second.clone()).unwrap();
+    assert_eq!(
+        stored_lineage(&pool, tenant, &second).await,
+        Some((first.clone(), Some(1)))
+    );
+    assert_eq!(admission_effects(&pool, tenant).await, (1, 2, 1, 1, 1));
     let inherited = Request {
         input: &second_input,
         command: MailboxCommandId::new(),
@@ -885,6 +954,7 @@ async fn admission_creates_root_and_logical_identity_atomically() {
     ] {
         let message = source(&client, &base, sender, recipient, key, Some(parent)).await;
         let message = MailboxMessageRef::new(message).unwrap();
+        let before = admission_effects(&pool, tenant).await;
         let refused = Request {
             input: &message,
             command: MailboxCommandId::new(),
@@ -894,7 +964,7 @@ async fn admission_creates_root_and_logical_identity_atomically() {
             admitted_outcome(&pool, &refused).await,
             Outcome::Refused(reason)
         );
-        assert_eq!(admission_effects(&pool, tenant).await, (1, 2, 2, 2, 2));
+        assert_eq!(admission_effects(&pool, tenant).await, before);
     }
     // A linked message with no proved parent lineage cannot found a new budget.
     let unrelated = source(
@@ -925,7 +995,7 @@ async fn admission_creates_root_and_logical_identity_atomically() {
         admitted_outcome(&pool, &refused).await,
         Outcome::Refused(Refusal::Ineligible)
     );
-    assert_eq!(admission_effects(&pool, tenant).await, (1, 2, 2, 2, 2));
+    assert_eq!(admission_effects(&pool, tenant).await, (1, 4, 2, 2, 2));
     // Structural history cannot recreate a lost original physical command.
     let incomplete = source(
         &client,
@@ -936,7 +1006,8 @@ async fn admission_creates_root_and_logical_identity_atomically() {
         Some(&first),
     )
     .await;
-    logical(&fixture, &incomplete, &first, 1, 2).await;
+    sqlx::query("INSERT INTO mailbox_handlings (tenant_id,input_message_id,recipient_role,initial_authz_ref,admitted_at) VALUES($1,$2,$3,$4,clock_timestamp())")
+        .bind(tenant).bind(&incomplete).bind(recipient).bind(&audit).execute(&pool).await.unwrap();
     let incomplete = MailboxMessageRef::new(incomplete).unwrap();
     let refused = Request {
         input: &incomplete,
@@ -947,8 +1018,149 @@ async fn admission_creates_root_and_logical_identity_atomically() {
         admitted_outcome(&pool, &refused).await,
         Outcome::Refused(Refusal::Ineligible)
     );
-    assert_eq!(admission_effects(&pool, tenant).await, (1, 3, 3, 2, 2));
+    assert_eq!(admission_effects(&pool, tenant).await, (1, 5, 3, 2, 2));
+
+    // Known lineage must wait on root BEFORE taking sender quota.
+    let mut root_owner = crate::db::begin(&pool).await.unwrap();
+    let root_owner_pid: i32 = sqlx::query_scalar("SELECT pg_backend_pid()")
+        .fetch_one(&mut *root_owner)
+        .await
+        .unwrap();
+    sqlx::query("SELECT root_message_id FROM mailbox_roots WHERE tenant_id=$1 AND root_message_id=$2 FOR UPDATE")
+        .bind(tenant).bind(&first).execute(&mut *root_owner).await.unwrap();
+    let (pid_tx, pid_rx) = tokio::sync::oneshot::channel();
+    let known = ManualReply {
+        tenant: request.tenant,
+        sender: sender.parse().unwrap(),
+        recipient: recipient.to_owned(),
+        parent: first.clone(),
+        key: "manual-known-root",
+    };
+    let waiting = tokio::spawn(manual_reply(pool.clone(), known, pid_tx));
+    let known_pid = pid_rx.await.unwrap();
+    wait_on_query(&pool, root_owner_pid, known_pid, "mailbox_roots").await;
+    sqlx::query("SELECT quota_id FROM usage_quotas WHERE tenant_id=$1 AND scope_kind='sender' AND scope_id=$2 FOR UPDATE NOWAIT")
+        .bind(tenant).bind(sender).execute(&mut *root_owner).await.unwrap();
+    root_owner.commit().await.unwrap();
+    let known = tokio::time::timeout(Duration::from_secs(5), waiting)
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(
+        stored_lineage(&pool, tenant, &known).await,
+        Some((first.clone(), Some(1)))
+    );
+    let before_replay = admission_effects(&pool, tenant).await;
+    let replay = client
+        .post(format!("{base}/v1/messages"))
+        .header(crate::PRINCIPAL_HEADER, sender)
+        .json(
+            &json!({"recipient_role":recipient,"kind":"reply","body":"reservation input é🦀",
+            "reply_to":first,"idempotency_key":"manual-known-root"}),
+        )
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(replay.status(), 200);
+    let replay: Value = replay.json().await.unwrap();
+    assert_eq!(replay["message_id"].as_str().unwrap(), known);
+    assert_eq!(admission_effects(&pool, tenant).await, before_replay);
+
+    // Absence was captured before quota. Another transaction may found this
+    // root during the wait, but this send must not acquire it in reverse order.
+    let mut quota_owner = crate::db::begin(&pool).await.unwrap();
+    let quota_owner_pid: i32 = sqlx::query_scalar("SELECT pg_backend_pid()")
+        .fetch_one(&mut *quota_owner)
+        .await
+        .unwrap();
+    sqlx::query("SELECT quota_id FROM usage_quotas WHERE tenant_id=$1 AND scope_kind='sender' AND scope_id=$2 FOR UPDATE")
+        .bind(tenant).bind(sender).execute(&mut *quota_owner).await.unwrap();
+    let (pid_tx, pid_rx) = tokio::sync::oneshot::channel();
+    let late = ManualReply {
+        tenant: request.tenant,
+        sender: sender.parse().unwrap(),
+        recipient: recipient.to_owned(),
+        parent: unrelated.clone(),
+        key: "manual-parent-founded-during-wait",
+    };
+    let waiting = tokio::spawn(manual_reply(pool.clone(), late, pid_tx));
+    let late_pid = pid_rx.await.unwrap();
+    wait_on_query(&pool, quota_owner_pid, late_pid, "usage_quotas").await;
+    let unrelated_input = MailboxMessageRef::new(unrelated.clone()).unwrap();
+    let founding = Request {
+        input: &unrelated_input,
+        command: MailboxCommandId::new(),
+        ..request.clone()
+    };
+    assert!(matches!(
+        admitted_outcome(&pool, &founding).await,
+        Outcome::Reserved(_)
+    ));
+    let mut new_root_owner = crate::db::begin(&pool).await.unwrap();
+    sqlx::query("SELECT root_message_id FROM mailbox_roots WHERE tenant_id=$1 AND root_message_id=$2 FOR UPDATE")
+        .bind(tenant).bind(&unrelated).execute(&mut *new_root_owner).await.unwrap();
+    quota_owner.commit().await.unwrap();
+    let late = tokio::time::timeout(Duration::from_secs(5), waiting)
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(stored_lineage(&pool, tenant, &late).await, None);
+    new_root_owner.commit().await.unwrap();
+
+    // Owned arithmetic-boundary snapshot, not proof of 2^32 real ancestors.
+    // The actual parent/source/root keys remain scoped; no handling is seeded.
+    sqlx::query("INSERT INTO mailbox_message_lineage (tenant_id,message_id,recipient_role,root_message_id,input_depth,created_at) VALUES($1,$2,$3,$4,4294967295,clock_timestamp())")
+        .bind(tenant).bind(unknown.as_str()).bind(recipient).bind(&unrelated).execute(&pool).await.unwrap();
+    let before_manual = admission_effects(&pool, tenant).await;
+    let stopped = source(
+        &client,
+        &base,
+        sender,
+        recipient,
+        "manual-depth-overflow",
+        Some(unknown.as_str()),
+    )
+    .await;
+    assert_eq!(
+        stored_lineage(&pool, tenant, &stopped).await,
+        Some((unrelated.clone(), None))
+    );
+    let descendant = source(
+        &client,
+        &base,
+        sender,
+        recipient,
+        "manual-stop-descendant",
+        Some(&stopped),
+    )
+    .await;
+    assert_eq!(
+        stored_lineage(&pool, tenant, &descendant).await,
+        Some((unrelated.clone(), None))
+    );
+    let after_manual = admission_effects(&pool, tenant).await;
+    assert_eq!(
+        after_manual,
+        (
+            before_manual.0,
+            before_manual.1 + 2,
+            before_manual.2,
+            before_manual.3,
+            before_manual.4
+        )
+    );
+    let descendant = MailboxMessageRef::new(descendant).unwrap();
+    let refused = Request {
+        input: &descendant,
+        command: MailboxCommandId::new(),
+        ..request.clone()
+    };
+    assert_eq!(
+        admitted_outcome(&pool, &refused).await,
+        Outcome::Refused(Refusal::DepthStopped)
+    );
+    assert_eq!(admission_effects(&pool, tenant).await, after_manual);
     server.abort();
     assert!(server.await.unwrap_err().is_cancelled());
-    println!("mailbox admission witness: observed allocation wait {winner_pid}->{contender_pid}; atomic rollback/commit/once, fresh authority, inherited original caps/depth, unknown ancestry and incomplete history checked");
+    println!("mailbox admission witness: observed allocation wait {winner_pid}->{contender_pid}; atomic rollback/commit/once, fresh authority, inherited original caps/depth, unknown ancestry and incomplete history; manual root-before-quota {root_owner_pid}->{known_pid}, captured absence quota {quota_owner_pid}->{late_pid}, replay and stopped descendants checked");
 }

@@ -29449,7 +29449,7 @@ silently promoted.
                 moved/new timestamp adjudications before normal commit; book
                 and one record together, brief0/clean before child2.
             - ID: `PEER-COLLAB.4.4.3.4.2.2`
-              Status: `pending`
+              Status: `in_progress` — manual inheritance child1; catch-up child2
               Goal: preserve actual root and checked/stopped depth through ordinary
                 manual reply publication and missed pre-root lineage catch-up,
                 without changing send quota/authority/replay semantics or creating
@@ -29461,6 +29461,37 @@ silently promoted.
                 replay/no reset and actual send/admission race controls; ordinary
                 mail remains available. No activation before complete parent2
                 and remaining3.4–4 dependencies; wider matrix stays .9.
+              Recovery: clean41ac7819/normal commit2 exit0/188.85s, all26
+                doctrines/six selected Python modules0; brief0/untracked/empty
+                porcelain verified before ownership. R1089 native admissions
+                and reservation0, all jobs consumed. Split ordinary send
+                inheritance from missed pre-root catch-up before code.
+              - ID: `PEER-COLLAB.4.4.3.4.2.2.1`
+                Status: `done` — REPAIR-1090; manual reply inheritance
+                Goal: shared send captures actual scoped parent lineage and
+                  locks its root BEFORE sender quota. Preserve captured absence
+                  without a later reversed root wait. Successful new replies
+                  store actual same-root checked u32 depth, or retained null
+                  stop, on the caller transaction with source/quota; no handling,
+                  command, provider or authority grant. Key replay remains data
+                  and never retroactively propagates a missed lineage.
+                Acceptance: extend exact owned admission control for ordinary
+                  HTTP replies and real caller-owned lock contention, including
+                  quota-wait absence/root-creation race and known root-before-
+                  quota. Manual mail beyond automatic depth/caps remains usable;
+                  stopped/overflow descendants retain root, no fresh budget.
+                  Re-run directly affected shared send composition control only.
+                  Source/book/one record/normal commit, brief0/clean before child2.
+              - ID: `PEER-COLLAB.4.4.3.4.2.2.2`
+                Status: `pending`
+                Goal: derive missed pre-root ancestry from actual scoped source
+                  chain without root reset, caller lineage or owner reconstruction.
+                  Preserve allocation/root-before-input/quota order and bounded
+                  checked/stopped traversal; known direct path stays unchanged.
+                Acceptance: real pre-root manual chain and stopped/cyclic/missing
+                  ancestry refuse or catch up conservatively; no fresh budget,
+                  no partial logical admission and no public activation. Split
+                  further before code if traversal closure exceeds safe scope.
           - ID: `PEER-COLLAB.4.4.3.4.3`
             Status: `pending`
             Goal: retained original reservation exposure/transport receipt/private
@@ -30587,7 +30618,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.3.4.2.2` | `pending` | Atomic admission complete with focused checks; next preserve manual reply lineage and missed pre-root ancestry without lock inversion |
+| 1 | `PEER-COLLAB.4.4.3.4.2.2.2` | `pending` | Manual inheritance complete with focused checks; next derive missed pre-root ancestry conservatively without root reset |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -31039,6 +31070,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-1090` (`PEER-COLLAB.4.4.3.4.2.2.1`): ordinary manual replies retain original root and checked/stopped depth, no reversed late wait; exact revision via Git, focused evidence in attached record.
 
 - `REASONBRAID-REPAIR-1089` (`PEER-COLLAB.4.4.3.4.2.1`): atomic source-derived admission plus finite reservation; exact revision via Git, focused evidence in attached change record.
 
@@ -44073,3 +44106,80 @@ PY
   to include actual native result lines/exit=0 in its own cause/fix/regression
   bullets; no evidence seam, policy, source or test weakened. Re-derive the
   review surface and retry normal hooks; complete log/receipt retained.
+
+## Change record — PEER-COLLAB.4.4.3.4.2.2.1
+
+- Change record: 2026-10-30 | REASONBRAID-REPAIR-1090 | Preserve known original mailbox lineage through ordinary replies
+- Behavior: Shared send captures actual visible same-tenant parent lineage and
+  locks the original root before sender quota. Successful replies inherit root
+  and checked u32 depth, or null stop, in the caller transaction. Captured absent
+  lineage stays absent through quota waits. Manual replies remain available past
+  automatic root limits; key replay never retroactively rewrites lineage. No
+  handling, command, grant, BODY or automatic provider permission is created.
+- Limits: Implemented with focused admission/send native checks, not full
+  feature verification. Missed pre-root ancestry catch-up is next child2.2.2;
+  remaining services/composition/custody/provisioning/endpoints and deferred
+  feature .9/checkpoint38.3/remote38.4 retain ownership. Arithmetic MAX snapshot
+  is owned structural data, not proof of 2^32 actual ancestors or host custody.
+- Documentation: current
+- [x] **ROOT CAUSE / REPRODUCED** — Start from clean41ac7819/normal hooks0,
+  brief0/untracked/empty porcelain before new ownership. Read actual shared
+  send/quota, immutable lineage/root constraints and book/canonical contract.
+  R1089 can derive direct admission, but ordinary send still inserts only a
+  source. New assertion run against exact HEAD send baseline using
+  `python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py mailbox_admissions`
+  exits101/62.09s, compile30.76/no warnings. Actual output: `assertion
+  left == right failed`, None versus Some(actual root,depth1), followed by
+  `test result: FAILED. 0 passed; 1 failed; 0 ignored; 306 filtered out` in
+  30.26s. This is the planned feature gap, not a historical public-send promise
+  or new provider permission. Wrapper5mhpx25w native101/qualifiedfalse/result101;
+  owned PG8vqek4bg stopped/failure retained. Parent decomposed before code.
+- [x] **FIX / ADDRESSED** — Capture actual parent source/lineage/root with
+  tenant and sender visibility predicates before quota; no late lookup for
+  captured absence. Root lock follows actual shared tenant guard and precedes
+  quota, fresh advancing DB time and MessageSend evaluation. After successful
+  source insert, scoped INSERT SELECT copies its actual identity/time with
+  inherited root and checked/stopped depth. No independent commit, pool, HTTP
+  call, handling or command. Exact candidate restored before final check,
+  SHA d6ddc4af5e37f6a2d035e6bca54505e57d4c601a8283bd12039a9e328a22982f;
+  baseline SHA69b8bf1200f706047858779a02c1b1f4437e9b0c0840ac590746a39ada85829d
+  remains raw experiment data only. `cargo fmt --all -- --check` exit=0.
+  Actual final `run_pg_tests.py mailbox_admissions message_transactions`
+  exit=0/102.36s, compile40.06/no warnings; admission output `test result: ok.
+  1 passed; 0 failed; 0 ignored; 306 filtered out` in30.34s. Real HTTP second
+  reply stores root/depth1 without handling/command, subsequent admission keeps
+  current attempt/founding caps. Refusals compare unchanged post-send metadata,
+  since manual lineage now exists independently of logical admission.
+- [x] **NO REGRESSION / FOCUSED CHECKS** — Same actual
+  `python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py mailbox_admissions message_transactions`
+  exit=0. Admission witness observes allocation19672→20063 and manual root wait
+  20064→20065. While manual sender waits on root, owning transaction takes its
+  quota NOWAIT successfully: no reverse quota-before-root lock. Second actual
+  quota wait20064→20065 starts with no parent lineage; another admission commits
+  that root, a third transaction retains its lock, yet the released sender
+  finishes without waiting on that new root and stores no lineage. Original key
+  replay200 leaves metadata counts unchanged. Owned MAX fixture produces null
+  depth and later null descendants with same root, without handling/command;
+  automated admission stops. Original root caps/once/unknown ancestry and
+  incomplete-history assertions still pass. Directly affected send composition
+  output `test result: ok. 1 passed; 0 failed; 0 ignored; 306 filtered out` in
+  30.07s/compile0.55s; provisional reply/quota/ACK rollback/commit, replay200,
+  mismatch409, injected quota-storage500 and NUL400 assertions pass. The emitted
+  owned quota storage fault is intentional control output, not an unresolved
+  defect. Wrappers zmu23wbg/gk3we_di each native0/qualifiedtrue/result0; PG
+  t_65tzp_ stopped/removed, all server/task joins consumed. Full raw native-red/
+  native-green receipts/logs under target/mailbox_manual_lineage_2026-10-30.
+  No Rust changes after final GREEN. `census_bound_instants.py --check` exit=0,
+  70sites/68keys unchanged; new metadata time comes from actual stored source,
+  no Rust timestamp echo or new judgment/exclusion. Scripts/catalog unchanged,
+  no unnecessary Python/full-library/feature matrix run.
+- [x] **LOCKSTEP** — Book/canonical contract describe known manual propagation,
+  root-before-quota, captured absence, replay and checked/stopped examples. Task
+  index/MEMORY select catch-up child2 only after normal commit/brief0/clean.
+  Derive/build book and normal hooks before commit; full feature/native/remote
+  matrix remains deferred, not implied by focused success. No other repository
+  or submodule implementation/pin write, no provider spend or public activation.
+  Review surface: `build_book_pages.py` exit=0/211 records written;
+  `python3 -B scripts/project_env.py make book` exit=0/0.56s. Existing
+  search-size warning10550195bytes remains P2 .38.6, no new failure/latency
+  classification or feature pivot. Normal commit and postconditions next.

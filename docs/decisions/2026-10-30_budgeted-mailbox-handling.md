@@ -229,9 +229,10 @@ policy and audit precede root in the acyclic carried graph, with no assigned key
 The focused policy-storage cleanup also names its new child; the helper is not
 weakened. Exact selected native evidence and limits belong to the task record.
 
-This is root data storage, not guarded lineage/accounting. The future shared send
-and claim services must preserve known roots/depth even for manual replies into
-an existing chain, so ordinary messaging cannot reset automation limits. Missing
+This storage slice supplies root data. The R1089/R1090 guarded services below
+derive direct admission and preserve known roots/depth for manual replies into
+an existing chain, so ordinary messaging cannot reset automation limits.
+Missed pre-root catch-up remains child2.2.2. Missing
 or copied metadata cannot create an original owner or permit. Reservation,
 unknown holds, tenant-wide sums and actual relocation/custody remain3.4–.6 before
 activation; current8/7/profile/SDK stays unchanged. Book examples show original
@@ -245,9 +246,9 @@ message/tenant/recipient and original-root keys hold data scope. Root depth is
 zero; inherited data requires a reply and positive representable depth, or an
 explicit null-depth automation stop for manual descendants beyond the supported
 range. A stopped descendant retains its root and cannot admit paid handling.
-The future shared send/claim services own real ancestry/depth derivation and
-propagation; the schema alone cannot prove those premises or prevent a caller
-from fabricating untrusted history.
+The guarded services below own real direct ancestry/depth derivation and manual
+propagation; missed pre-root catch-up remains pending. The schema alone cannot
+prove those premises or prevent a caller from fabricating untrusted history.
 
 Logical handling is unique per tenant/input/recipient, references original
 lineage and an initial same-tenant audit, and records a finite time inside source
@@ -572,8 +573,27 @@ proof, local binding, shared breaker or provider permission is introduced.
 
 The exact owned-PG selector mailbox_admissions requires its separate fixed
 case/witness/one-passed summary. The selected native admission and reservation controls pass.
-Manual send propagation and missed pre-root catch-up remain child2.2; full
+R1090 below owns manual send propagation; missed pre-root catch-up remains
+child2.2.2; full
 feature and remote qualification remain deferred under their existing owners.
+
+## Manual reply inheritance follow-through — R1090
+
+PEER-COLLAB.4.4.3.4.2.2.1 integrates known lineage into shared send. Before
+sender quota, capture actual same-tenant visible parent lineage and retain its
+original root lock. No root found at that point means captured absence; never
+perform a later reversed root wait after quota. Fresh send authority/time still
+follow all waits. Only a successful new reply inserts inherited lineage with
+actual source identity/time, on the same caller transaction. Key replay and
+collision semantics remain unchanged; no logical handling/command is created.
+
+Manual conversation remains available beyond automatic caps/windows. Checked
+u32 increment becomes null on overflow; null descendants retain root and stop.
+This is conversation metadata, not live handling, current lease, original host,
+provider or grant permission. No root is founded by manual send. Missed pre-root
+ancestry catch-up remains child2.2.2. Focused native admission/send controls pass after the prior implementation
+fails the new lineage assertion;
+full feature/remote qualification remains under its existing owners.
 
 ## Authority and local opt-in
 

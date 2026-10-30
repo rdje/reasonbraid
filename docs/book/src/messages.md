@@ -987,7 +987,8 @@ Migration `0133_mailbox_lineage_admission.sql` adds two immutable tenant-owned
 records. It creates no rows, grants or handling endpoints. Ordinary send and
 manual acknowledgement keep their existing behavior. The private atomic
 admission service below can create these records with the first command;
-ordinary inherited reply publication remains the next integration.
+ordinary replies now retain known lineage as described below. Missed pre-root
+ancestry catch-up remains pending.
 
 | Table | Meaning |
 | --- | --- |
@@ -1012,7 +1013,8 @@ For example, with a root maximum reply depth of two:
 be represented in the supported depth range. It is never interpreted as zero,
 a new root, unmetered work or a fresh budget. Subsequent manual descendants must
 retain that root and stop. Private admission validates direct actual ancestry
-and checked depth; manual propagation and more distant catch-up remain pending.
+and checked depth; shared send preserves known manual lineage. More distant
+missed pre-root catch-up remains pending.
 These table constraints alone
 do not authenticate caller-supplied lineage or prove a real conversation path.
 There is no self-referencing foreign key that would make tenant import cyclic.
@@ -1480,10 +1482,45 @@ python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py mailbox_adm
 ```
 
 The selected native admission control and directly affected reservation control
-pass. Ordinary manual reply
-lineage propagation and missed pre-root ancestry catch-up remain the next
-slice. There is no claim endpoint, BODY exposure, default grant, original host
+pass. Shared manual reply inheritance is described below; missed pre-root
+ancestry catch-up remains the next slice. There is no claim endpoint, BODY exposure, default grant, original host
 proof or provider activation from this private entry.
+
+### Manual replies retain known lineage
+
+Ordinary `POST /v1/messages` replies now preserve a visible parent's known root
+and depth in the same caller transaction as the new source and sender quota.
+They use the existing send grant. They do not create a mailbox handling,
+physical command, reservation or automatic permission. Non-reply sends and
+existing-key replay keep their existing behavior.
+
+Shared send locks a known original root **before** sender quota, matching the
+order required by automatic completion. It samples fresh database time and
+evaluates send authority after those waits. If the parent has no lineage when
+captured before quota, this send keeps that absence, even if another admission
+founds the parent while it waits. Looking up and locking that new root after
+quota would reverse the order. A later admission must derive missed ancestry;
+replaying the original send key does not mutate its lineage retroactively.
+
+Manual replies remain available beyond automatic resource, depth and expiry
+limits. A representable parent depth increments with checked unsigned 32-bit
+arithmetic; overflow stores the explicit `null` automation stop. A stopped
+parent's descendants keep the original root and `null`, so manual conversation
+cannot restart a paid automation budget.
+
+| Parent state | New ordinary reply |
+| --- | --- |
+| Known root, depth 1, automatic depth cap 2 | Same root, depth 2; manual send succeeds, further automatic answering refuses. |
+| Known root, depth 4294967295 | Same root, stopped depth `null`; no wrap to zero. |
+| Known root, stopped depth `null` | Same root and stop, including later manual descendants. |
+| No lineage at the pre-quota capture | Ordinary reply with no lineage; no fresh root, handling or budget. |
+| Original send key replay | Original message metadata; no new lineage or command. |
+
+Focused native admission and send composition checks pass; the lineage
+assertion was observed failing against the prior send implementation. The owned admission
+control covers this path; the shared send composition control remains its
+focused regression check. Current node/lease/host proof, automatic dispatch and
+missed pre-root catch-up remain separately owned.
 
 ## What is not built yet
 

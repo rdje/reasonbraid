@@ -52,6 +52,7 @@ async fn pool() -> Option<PgPool> {
             "role_retirements",
             "mailbox_allocations",
             "mailbox_local_bindings",
+            "mailbox_command_accounting",
             "mailbox_commands",
             "mailbox_handlings",
             "mailbox_message_lineage",
@@ -1925,6 +1926,7 @@ mod mailbox_policy_storage {
             &[
                 "mailbox_allocations",
                 "mailbox_local_bindings",
+                "mailbox_command_accounting",
                 "mailbox_commands",
                 "mailbox_handlings",
                 "mailbox_message_lineage",
@@ -2172,6 +2174,7 @@ mod mailbox_policy_storage {
             &pool,
             &[
                 "mailbox_local_bindings",
+                "mailbox_command_accounting",
                 "mailbox_commands",
                 "mailbox_handlings",
                 "mailbox_message_lineage",
@@ -2445,6 +2448,7 @@ mod mailbox_policy_storage {
             &pool,
             &[
                 "mailbox_local_bindings",
+                "mailbox_command_accounting",
                 "mailbox_commands",
                 "mailbox_handlings",
                 "mailbox_message_lineage",
@@ -2836,9 +2840,16 @@ mod mailbox_policy_storage {
                 && r["reservation_id"] == base.reservation
                 && r["lease_epoch"] == 1));
         drop(connection);
-        pg_cleanup::delete_tables(&pool, &["mailbox_local_bindings", "mailbox_commands"])
-            .await
-            .unwrap();
+        pg_cleanup::delete_tables(
+            &pool,
+            &[
+                "mailbox_local_bindings",
+                "mailbox_command_accounting",
+                "mailbox_commands",
+            ],
+        )
+        .await
+        .unwrap();
         for (table, expected) in [
             ("mailbox_commands", 0),
             ("mailbox_local_bindings", 0),
@@ -2855,5 +2866,439 @@ mod mailbox_policy_storage {
                 expected
             );
         }
+    }
+
+    #[derive(Clone)]
+    struct AccountingRow {
+        command: String,
+        tenant: String,
+        recorded: String,
+        state: String,
+        exposed: Option<String>,
+        received: Option<String>,
+        closed: Option<String>,
+        attempt: Option<String>,
+        reason: Option<String>,
+        observed: Option<Value>,
+        charged: Option<Value>,
+    }
+
+    impl AccountingRow {
+        fn reserved(command: &CommandRow) -> Self {
+            Self {
+                command: command.id.clone(),
+                tenant: command.tenant.clone(),
+                recorded: command.issued.clone(),
+                state: "reserved".into(),
+                exposed: None,
+                received: None,
+                closed: None,
+                attempt: None,
+                reason: None,
+                observed: None,
+                charged: None,
+            }
+        }
+
+        async fn insert(&self, pool: &PgPool) -> Result<PgQueryResult, sqlx::Error> {
+            sqlx::query(
+                "INSERT INTO mailbox_command_accounting
+                 (command_id,tenant_id,recorded_at,state,exposed_at,received_at,
+                  closed_at,attempt_id,no_reply_reason,observed_usage,charged_dimensions)
+                 VALUES ($1,$2,($3::TEXT)::TIMESTAMPTZ,$4,($5::TEXT)::TIMESTAMPTZ,
+                         ($6::TEXT)::TIMESTAMPTZ,($7::TEXT)::TIMESTAMPTZ,$8,$9,$10,$11)",
+            )
+            .bind(&self.command)
+            .bind(&self.tenant)
+            .bind(&self.recorded)
+            .bind(&self.state)
+            .bind(&self.exposed)
+            .bind(&self.received)
+            .bind(&self.closed)
+            .bind(&self.attempt)
+            .bind(&self.reason)
+            .bind(&self.observed)
+            .bind(&self.charged)
+            .execute(pool)
+            .await
+        }
+
+        async fn update(&self, pool: &PgPool) -> Result<PgQueryResult, sqlx::Error> {
+            sqlx::query(
+                "UPDATE mailbox_command_accounting SET state=$3,
+                     exposed_at=($4::TEXT)::TIMESTAMPTZ,received_at=($5::TEXT)::TIMESTAMPTZ,
+                     closed_at=($6::TEXT)::TIMESTAMPTZ,attempt_id=$7,no_reply_reason=$8,
+                     observed_usage=$9,charged_dimensions=$10
+                 WHERE command_id=$1 AND tenant_id=$2",
+            )
+            .bind(&self.command)
+            .bind(&self.tenant)
+            .bind(&self.state)
+            .bind(&self.exposed)
+            .bind(&self.received)
+            .bind(&self.closed)
+            .bind(&self.attempt)
+            .bind(&self.reason)
+            .bind(&self.observed)
+            .bind(&self.charged)
+            .execute(pool)
+            .await
+        }
+    }
+
+    async fn expired_accounting_command(pool: &PgPool, server: &TestServer) -> CommandRow {
+        use sha2::{Digest, Sha256};
+        let client = reqwest::Client::new();
+        let (tenant, admin, sender, recipient) =
+            tenant_with_two_roles(&client, &server.base(), "accounting-storage").await;
+        let authz = audit_fixture(pool, &tenant, &admin).await;
+        let message = format!("msg_{}", uuid::Uuid::now_v7().simple());
+        let body = "accounting é";
+        // Historical SQL DATA only. The fixture audit is not an assertion of
+        // authorization in 2000; no current issuer/lease/producer is exercised.
+        sqlx::query(
+            "INSERT INTO role_messages
+                     (message_id,tenant_id,sender_id,recipient_role,kind,body,
+                      idempotency_key,created_at,expires_at)
+                     VALUES ($1,$2,$3,$4,'question',$5,'accounting-history',
+                             '2000-01-01T00:00:00Z','2000-01-01T00:01:00Z')",
+        )
+        .bind(&message)
+        .bind(&tenant)
+        .bind(&sender)
+        .bind(&recipient)
+        .bind(body)
+        .execute(pool)
+        .await
+        .unwrap();
+        let held =
+            json!({"calls":3,"input_tokens":100,"output_tokens":200,"wall_clock_seconds":10});
+        let policy = PolicyRow {
+            tenant: tenant.clone(),
+            role: recipient.clone(),
+            version: 1,
+            enabled: false,
+            total: json!({"calls":0,"input_tokens":0,"output_tokens":0,"wall_clock_seconds":0}),
+            attempt: held.clone(),
+            root: json!({"calls":9,"input_tokens":300,"output_tokens":600,"wall_clock_seconds":30}),
+            depth: 2,
+            concurrent: 1,
+            issued: "2000-01-01T00:00:00Z".into(),
+            expires: "2000-01-01T00:01:00Z".into(),
+            authz: authz.clone(),
+        };
+        policy.insert(pool).await.unwrap();
+        RootRow {
+            tenant: tenant.clone(),
+            message: message.clone(),
+            founder: recipient.clone(),
+            version: 1,
+            issued: policy.issued.clone(),
+            expires: policy.expires.clone(),
+            authz: authz.clone(),
+            created: policy.issued.clone(),
+        }
+        .insert(pool)
+        .await
+        .unwrap();
+        let lineage = LineageRow {
+            tenant: tenant.clone(),
+            message: message.clone(),
+            recipient: recipient.clone(),
+            root: message.clone(),
+            depth: Some(0),
+            created: policy.issued.clone(),
+        };
+        lineage.insert(pool).await.unwrap();
+        lineage.admit(pool, &authz, &policy.issued).await.unwrap();
+        CommandRow {
+            id: reasonbraid_core::MailboxCommandId::new().to_string(),
+            tenant,
+            input: message,
+            recipient: recipient.clone(),
+            version: 1,
+            authz,
+            node: recipient,
+            epoch: 1,
+            reservation: reasonbraid_core::MailboxReservationId::new().to_string(),
+            held,
+            digest: Sha256::digest(body.as_bytes()).to_vec(),
+            issued: policy.issued,
+            expires: policy.expires,
+        }
+    }
+
+    async fn effective_accounting(
+        pool: &PgPool,
+        command: &CommandRow,
+    ) -> (bool, bool, Option<String>, Value) {
+        use sqlx::types::Json;
+        let (present, valid, state, Json(amount)): (
+            bool,
+            bool,
+            Option<String>,
+            Json<MailboxResources>,
+        ) = sqlx::query_as(
+            "SELECT accounting_present,accounting_valid,state,effective_dimensions
+                            FROM mailbox_accounting_effective WHERE tenant_id=$1 AND command_id=$2",
+        )
+        .bind(&command.tenant)
+        .bind(&command.id)
+        .fetch_one(pool)
+        .await
+        .unwrap();
+        (present, valid, state, serde_json::to_value(amount).unwrap())
+    }
+
+    #[tokio::test]
+    async fn accounting_retains_unknown_and_missing_holds_beyond_expiry() {
+        let _guard = guard().await;
+        let Some(pool) = pool().await else { return };
+        let server = TestServer::start(&pool).await;
+        let base = expired_accounting_command(&pool, &server).await;
+        base.insert(&pool).await.unwrap();
+        assert!(
+            sqlx::query_scalar::<_, bool>(
+                "SELECT clock_timestamp()>expires_at FROM mailbox_commands WHERE command_id=$1"
+            )
+            .bind(&base.id)
+            .fetch_one(&pool)
+            .await
+            .unwrap(),
+            "actual database clock is after the historical window"
+        );
+        assert_eq!(
+            effective_accounting(&pool, &base).await,
+            (false, false, None, base.held.clone())
+        );
+        assert_eq!(
+            count(
+                &pool,
+                "SELECT count(*) FROM mailbox_command_accounting WHERE tenant_id=$1",
+                &base.tenant
+            )
+            .await,
+            0
+        );
+        let foreign = enroll(
+            &reqwest::Client::new(),
+            &server.base(),
+            json!({"kind":"human","name":"accounting-foreign"}),
+        )
+        .await;
+        let mut bad = AccountingRow::reserved(&base);
+        bad.tenant = foreign["tenant_id"].as_str().unwrap().into();
+        refused(bad.insert(&pool).await, "23503");
+        let mut bad = AccountingRow::reserved(&base);
+        bad.command = "mbc_missing".into();
+        refused(bad.insert(&pool).await, "23503");
+        let mut bad = AccountingRow::reserved(&base);
+        bad.recorded = "infinity".into();
+        refused(bad.insert(&pool).await, "23514");
+        let mut bad = AccountingRow::reserved(&base);
+        bad.recorded = base.expires.clone();
+        refused(bad.insert(&pool).await, "23514");
+        let second = "2000-01-01T00:00:01Z";
+        let third = "2000-01-01T00:00:02Z";
+        let late = "2000-01-01T00:01:01Z";
+        let zero = json!({"calls":0,"input_tokens":0,"output_tokens":0,"wall_clock_seconds":0});
+        let unknown_command = base.fresh();
+        unknown_command.insert(&pool).await.unwrap();
+        let mut unknown = AccountingRow::reserved(&unknown_command);
+        unknown.insert(&pool).await.unwrap();
+        assert_eq!(
+            effective_accounting(&pool, &unknown_command).await.3,
+            base.held
+        );
+        refused(unknown.update(&pool).await, "23514");
+        refused(sqlx::query("UPDATE mailbox_command_accounting SET state='offered',exposed_at=$2::TEXT::TIMESTAMPTZ,recorded_at=$2::TEXT::TIMESTAMPTZ WHERE command_id=$1")
+            .bind(&unknown.command).bind(second).execute(&pool).await,"23514");
+        unknown.state = "offered".into();
+        unknown.exposed = Some(second.into());
+        unknown.update(&pool).await.unwrap();
+        assert_eq!(
+            effective_accounting(&pool, &unknown_command).await.3,
+            base.held
+        );
+        let mut invalid_release = unknown.clone();
+        invalid_release.state = "released_unexposed".into();
+        invalid_release.closed = Some(late.into());
+        refused(invalid_release.update(&pool).await, "23514");
+        unknown.state = "received".into();
+        unknown.received = Some(third.into());
+        let mut changed_exposure = unknown.clone();
+        changed_exposure.exposed = Some(third.into());
+        refused(changed_exposure.update(&pool).await, "23514");
+        unknown.update(&pool).await.unwrap();
+        assert_eq!(
+            effective_accounting(&pool, &unknown_command).await.3,
+            base.held
+        );
+        unknown.state = "outcome_unknown".into();
+        unknown.closed = Some(late.into());
+        unknown.observed = Some(zero.clone());
+        unknown.attempt = Some(reasonbraid_core::ProviderAttemptId::new().to_string());
+        unknown.update(&pool).await.unwrap();
+        assert_eq!(
+            effective_accounting(&pool, &unknown_command).await,
+            (
+                true,
+                true,
+                Some("outcome_unknown".into()),
+                base.held.clone()
+            )
+        );
+        let mut reopen = unknown.clone();
+        reopen.state = "answered".into();
+        reopen.charged = Some(zero.clone());
+        refused(reopen.update(&pool).await, "23514");
+        let mut reopen = unknown.clone();
+        reopen.state = "released_unexposed".into();
+        refused(reopen.update(&pool).await, "23514");
+
+        let private_command = base.fresh();
+        private_command.insert(&pool).await.unwrap();
+        let mut private = AccountingRow::reserved(&private_command);
+        private.insert(&pool).await.unwrap();
+        private.state = "released_unexposed".into();
+        private.closed = Some(late.into());
+        private.update(&pool).await.unwrap();
+        assert_eq!(effective_accounting(&pool, &private_command).await.3, zero);
+        let mut reopened = private.clone();
+        reopened.state = "offered".into();
+        reopened.exposed = Some(second.into());
+        refused(reopened.update(&pool).await, "23514");
+
+        let known_command = base.fresh();
+        known_command.insert(&pool).await.unwrap();
+        let mut known = AccountingRow::reserved(&known_command);
+        known.insert(&pool).await.unwrap();
+        known.state = "offered".into();
+        known.exposed = Some(second.into());
+        known.update(&pool).await.unwrap();
+        known.state = "answered".into();
+        known.closed = Some(late.into());
+        known.attempt = Some(reasonbraid_core::ProviderAttemptId::new().to_string());
+        known.observed = Some(json!({"calls":0,"input_tokens":150,"output_tokens":null}));
+        known.charged =
+            Some(json!({"calls":0,"input_tokens":150,"output_tokens":0,"wall_clock_seconds":10}));
+        refused(known.update(&pool).await, "23514");
+        assert_eq!(
+            effective_accounting(&pool, &known_command)
+                .await
+                .2
+                .as_deref(),
+            Some("offered")
+        );
+        known.charged =
+            Some(json!({"calls":0,"input_tokens":150,"output_tokens":200,"wall_clock_seconds":10}));
+        known.update(&pool).await.unwrap();
+        assert_eq!(
+            effective_accounting(&pool, &known_command).await.3,
+            known.charged.clone().unwrap()
+        );
+        refused(known.update(&pool).await, "23514");
+
+        // Valid carried terminal INSERT is permitted as history, not a new
+        // transition/issuer claim. No invented reserved-state import backfill.
+        let failure_command = base.fresh();
+        failure_command.insert(&pool).await.unwrap();
+        let mut failure = AccountingRow::reserved(&failure_command);
+        failure.state = "closed_no_reply".into();
+        failure.exposed = Some(second.into());
+        failure.received = Some(third.into());
+        failure.closed = Some(late.into());
+        failure.attempt = Some(reasonbraid_core::ProviderAttemptId::new().to_string());
+        failure.charged = Some(base.held.clone());
+        refused(failure.insert(&pool).await, "23514");
+        failure.reason = Some("unrecognized_reason".into());
+        refused(failure.insert(&pool).await, "23514");
+        failure.reason = Some("known_failure".into());
+        failure.insert(&pool).await.unwrap();
+        assert_eq!(
+            effective_accounting(&pool, &failure_command).await.3,
+            base.held
+        );
+        refused(failure.insert(&pool).await, "23505");
+        let malformed_command = base.fresh();
+        malformed_command.insert(&pool).await.unwrap();
+        let mut malformed = AccountingRow::reserved(&malformed_command);
+        malformed.state = "outcome_unknown".into();
+        malformed.exposed = Some(second.into());
+        malformed.closed = Some(late.into());
+        for usage in [
+            Value::Null,
+            json!([]),
+            json!({"extra":null}),
+            json!({"calls":-1}),
+            json!({"input_tokens":0.5}),
+            json!({"output_tokens":"1"}),
+            json!({"wall_clock_seconds":true}),
+            json!({"calls":{}}),
+        ] {
+            malformed.observed = Some(usage);
+            refused(malformed.insert(&pool).await, "23514");
+        }
+        // Construct invalid typed DATA without bypassing any table trigger.
+        let raw: Value = sqlx::query_scalar(
+            "SELECT to_jsonb(a) FROM mailbox_command_accounting a WHERE command_id=$1",
+        )
+        .bind(&unknown.command)
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+        for field in ["state", "observed_usage"] {
+            let mut invalid = raw.clone();
+            invalid[field] = if field == "state" {
+                json!("unrecognized_state")
+            } else {
+                json!({"extra":null})
+            };
+            assert!(!sqlx::query_scalar::<_,bool>("SELECT mailbox_accounting_row_valid(jsonb_populate_record(NULL::mailbox_command_accounting,$1),c) FROM mailbox_commands c WHERE command_id=$2")
+                .bind(invalid).bind(&unknown.command).fetch_one(&pool).await.unwrap());
+        }
+        let mut connection = pool.acquire().await.unwrap();
+        let order = reasonbraid_server::tenant_import::order(&mut connection)
+            .await
+            .unwrap();
+        let at = |name| order.iter().position(|v| v == name).unwrap();
+        assert!(at("mailbox_commands") < at("mailbox_command_accounting"));
+        let carried =
+            reasonbraid_server::tenant_export::read_carried(&mut connection, &base.tenant)
+                .await
+                .unwrap();
+        assert_eq!(carried["mailbox_command_accounting"].len(), 4);
+        assert!(carried["mailbox_command_accounting"]
+            .iter()
+            .any(|r| r["command_id"] == unknown.command
+                && r["state"] == "outcome_unknown"
+                && r["observed_usage"] == zero
+                && r["charged_dimensions"].is_null()));
+        drop(connection);
+        pg_cleanup::delete_tables(&pool, &["mailbox_command_accounting"])
+            .await
+            .unwrap();
+        assert_eq!(
+            count(
+                &pool,
+                "SELECT count(*) FROM mailbox_command_accounting WHERE tenant_id=$1",
+                &base.tenant
+            )
+            .await,
+            0
+        );
+        assert_eq!(
+            count(
+                &pool,
+                "SELECT count(*) FROM mailbox_commands WHERE tenant_id=$1",
+                &base.tenant
+            )
+            .await,
+            6
+        );
+        assert_eq!(
+            effective_accounting(&pool, &known_command).await,
+            (false, false, None, base.held)
+        );
     }
 }

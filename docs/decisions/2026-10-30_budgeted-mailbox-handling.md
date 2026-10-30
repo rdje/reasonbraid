@@ -297,6 +297,31 @@ source/authority/custody/dispatch remain later3.3–.9. Current8/7/profile/SDK s
 unchanged. Book examples explain history versus local binding and missing-state
 accounting without claiming live admission.
 
+## Accounting-storage follow-through — R1078
+
+PEER-COLLAB.4.4.3.2.2.3.2.2.2 adds0135 carried command accounting and the
+read-only effective-hold view. Strict raw optional usage preserves missing/null
+as unknown, explicit zero and overrun, and rejects unknown keys even null.
+Known charge overlays measured dimensions onto the immutable original full hold;
+unknown keeps its full hold regardless of observations. Missing/invalid child
+also counts full held, independent of expiry. No historical rows are guessed.
+
+A pure typed composite-row validator is reused by write guard and effective
+view. It checks original command scope, finite/order/window metadata, closed
+state shapes, original attempt/reason and exact conservative charge. Ordinary
+UPDATE edges match prepared core, original identity/recorded time and first
+exposure/receipt are fixed, terminal states closed. Valid historical terminal
+INSERT is allowed as carried data, never as a new issuer or dispatch permission.
+Explicit adjudication remains a separate authorized history-preserving service.
+
+Immediate carry/verdict/operator table SELECT+INSERT/view SELECT and all affected
+repo-wide cleanup plans accompany the migration. Native structural historical
+fixtures prove no past/current authority, actual execution or import custody;
+exact focused results/limits live in the leaf. Book examples distinguish raw
+observations, effective dimensions and live admission. Actual guarded allocation/
+root/tenant breaker sums and once settlement/reply/replay remain3.3–.9, and current
+thread engine/channel8/7/profile/SDK remain unchanged.
+
 ## Authority and local opt-in
 
 Initially handle same-tenant local roles only. Resolve the authenticated node's

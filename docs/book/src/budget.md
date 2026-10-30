@@ -567,3 +567,20 @@ caps; they do not debit the original local parent a second time. Marker refusal,
 custody drop and raw data proof give no automatic root refund. Late known facts
 remain recordable after closure/revocation. The [bound call contract](node-journal.md#fresh-bound-inner-calls)
 separates this accounting boundary from exact producer origin and actual I/O.
+
+
+## Prepared mailbox command accounting
+
+Mailbox automation now has separate immutable command/hold storage and a carried
+accounting child. Its effective view counts every original command: missing,
+invalid, open or unknown accounting retains the complete original hold even
+after expiry; a known terminal uses measured dimensions with missing counts
+charged at their own holds. Explicit zero and overrun remain exact. Only a valid
+never-exposed release returns all four dimensions to zero.
+
+This is prepared accounting data, not integration into the live recipient/root
+admission, shared tenant breaker or usage endpoints. Those guarded services
+remain required before mailbox dispatch is enabled. The current thread rules
+above stay in place. The [mailbox accounting section](messages.md#command-accounting-and-effective-holds)
+shows states, observation/charge examples, missing-state behavior and the selected
+native structural control's limits.

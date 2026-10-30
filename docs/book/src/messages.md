@@ -980,8 +980,8 @@ node; no carried dependency points the other way. Operator SELECT/INSERT lists
 include the carried command table. Checked cleanup explicitly removes local
 bindings before commands or local nodes, including all prior schema controls.
 
-Mutable exposure/outcome/usage accounting is a separately owned next slice. The
-immutable command already retains its complete original hold. A missing or
+Mutable exposure/outcome/usage accounting is stored separately, as described
+below. The immutable command retains its complete original hold. A missing or
 invalid accounting child must be treated as unknown/ineligible and retain that
 hold; it must never disappear from a sum or be inferred free at expiry. The
 future guarded claim will create command, accounting and local binding atomically,
@@ -995,6 +995,108 @@ selection/order and scoped cleanup. It uses node rows only as structural FK
 fixtures. Complete relocation/custody, authenticated admission/current lease,
 mutable accounting, request/report replay and execution remain separately owned;
 this is not a native import or runtime qualification.
+
+## Command accounting and effective holds
+
+Migration `0135_mailbox_command_accounting.sql` adds the carried
+`mailbox_command_accounting` child and read-only `mailbox_accounting_effective`
+view. It creates no rows or grants and invents no historical reserved or offered
+state. This is structural accounting storage; guarded claim, settlement,
+recipient/root sums, shared tenant breaker and authenticated replay remain
+pending.
+
+Each child references its exact original command and tenant. Its identity and
+recorded time are fixed. Exposure, receipt and closure timestamps must be finite
+and ordered: exposure is inside the original dispatch window, while receipt or
+closure can arrive after expiry. The first exposure and receipt cannot be
+replaced. Receipt means the node journaled the command; it is not an input
+acknowledgement or proof of provider dispatch.
+
+Ordinary updates follow the prepared lifecycle:
+
+| Current state | Permitted next state |
+| --- | --- |
+| `reserved` | `offered` or `released_unexposed` |
+| `offered` | `received`, `outcome_unknown`, `answered` or `closed_no_reply` |
+| `received` | `outcome_unknown`, `answered` or `closed_no_reply` |
+| Any terminal state, including `outcome_unknown` | No ordinary update or retry |
+
+An exact replay will need its stored original receipt before any state update;
+a repeated state itself does not deduplicate a result. Explicit adjudication
+must preserve original history through its separately authorized path. A valid
+historical terminal row can be inserted during a future import; importing it is
+not a new admission or an ordinary lifecycle transition.
+
+Raw observations are separate from conservative charge. `observed_usage` may be
+absent, or a closed object containing any of `calls`, `input_tokens`,
+`output_tokens` and `wall_clock_seconds`. Missing/null dimensions remain unknown.
+Whole nonnegative counts through the unsigned 64-bit maximum are accepted;
+fractions, negative counts, strings, containers, booleans and unknown keys
+**even with null values** refuse. Measured zero and over-hold observations remain
+exact.
+
+For example, with original held dimensions:
+
+```json
+{"calls":3,"input_tokens":100,"output_tokens":200,"wall_clock_seconds":10}
+```
+
+and raw observations:
+
+```json
+{"calls":0,"input_tokens":150,"output_tokens":null}
+```
+
+| Outcome | Effective dimensions |
+| --- | --- |
+| Known answer/no-reply | Calls 0, input 150, output 200, wall time 10 |
+| Unknown outcome | Original calls 3, input 100, output 200, wall time 10 |
+
+Known accounting replaces only measured dimensions; missing/null counts keep
+their own held amount. The input overrun remains 150. Known terminal states
+require the original attempt reference and exact conservative charge; a no-reply
+outcome also requires a recognized reason. Unknown can retain observations but
+has no settled charge and releases none of its applicable full hold.
+
+The effective view starts from **all original commands**, left-joining child
+accounting. The same pure typed-row validator guards writes and view evaluation:
+
+| Accounting data | Effective dimensions, including after expiry |
+| --- | --- |
+| Missing or structurally invalid child | Original full hold |
+| Reserved, offered, received or unknown | Original full hold |
+| Valid known answer/no-reply | Stored, validated conservative charge |
+| Valid release while never exposed | Four explicit zero dimensions |
+
+`accounting_present` and `accounting_valid` diagnose stored data; neither is an
+execution permit or original completion proof. A missing child must remain
+ineligible, and delivery must not repair it by fabricating a reserved record.
+The future guarded claim creates command, child accounting and local binding
+atomically. Actual private release must establish never-exposed premises; a
+parsed state or missing telemetry cannot establish them.
+
+An authorized reader can inspect one original command:
+
+```sql
+SELECT state, accounting_present, accounting_valid,
+       held_dimensions, observed_usage, effective_dimensions
+FROM mailbox_accounting_effective
+WHERE tenant_id = $1 AND command_id = $2;
+```
+
+The table is carried by its own tenant filter, after its command parent, and
+included in operator SELECT/INSERT instructions. The view has its own SELECT
+instruction; it is not an import table. Checked cleanup declares the new child
+before commands. One selected native control uses already expired historical
+command data to check holds, ordinary transitions, unknown zero observations,
+known partial/zero/overrun charge, private release, structural refusals, carried
+selection/order and scoped cleanup. It also checks invalid typed data through
+the shared validator without disabling database guards.
+
+Historical SQL fixtures establish no past/current issuer, lease, dispatch or
+host custody. Complete tenant import, protected local policy, actual provider
+execution, authenticated result replay and guarded tenant-wide accounting remain
+later work. Current thread accounting and channel 8/7 behavior are unchanged.
 
 ## What is not built yet
 

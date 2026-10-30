@@ -28618,7 +28618,7 @@ silently promoted.
                   carried order/selection and scoped cleanup preserving parents.
                   Focused plan/fmt/migration checks, docs/normal commit/brief0/clean.
               - ID: `PEER-COLLAB.4.4.3.2.2.3.2`
-                Status: `in_progress`
+                Status: `done` — original bindings/accounting schema, not guarded runtime
                 Goal: immutable physical command/reservation bindings and guarded
                   lifecycle/accounting storage, with excluded original site delivery
                   binding. Decomposed before DDL after clean R1075.
@@ -28666,7 +28666,7 @@ silently promoted.
                     Focused guard/fmt/migration, docs/normal commit/brief0/clean.
                     Complete relocation/custody3.6 and actual gates remain later.
                 - ID: `PEER-COLLAB.4.4.3.2.2.3.2.2`
-                  Status: `in_progress`
+                  Status: `done` — accounting structural schema/focused controls only
                   Goal: command-child exposure/receipt/lifecycle/observations/known
                     charge/unknown hold accounting with immutable original bindings,
                     no ordinary terminal reopening or expiry-only refund. No invented
@@ -28701,14 +28701,43 @@ silently promoted.
                       actual server qualification limits. Source/prose correspondence
                       check, derive/book, normal commit/brief0/clean. No runtime tests.
                   - ID: `PEER-COLLAB.4.4.3.2.2.3.2.2.2`
-                    Status: `pending`
+                    Status: `done` — REPAIR-1078; accounting storage/focused native only
                     Goal: mutable accounting child schema/effective full-hold view
                       with strict usage/known conservative charge and ordinary
-                      closed-state transition guards. Decompose before source.
-                    Acceptance: one focused owned native case; missing/open/unknown
-                      stays full-held beyond expiry, private release only unexposed,
-                      known missing/zero/overrun counts exact. Actual guarded issuer/
-                      sums/settlement/atomic reply/replay remain later3.3–.9.
+                      closed-state transition guards.
+                    Owner: REASONBRAID-REPAIR-1078 after cleanc203099f/normal hooks
+                      exit=0/brief0/untracked; scope before source. Pure handling/
+                      report/limits, actual budget holding/known/unknown/breaker,
+                      budget book in full and mailbox/carry/import contracts read.
+                    Scope: additive0135 command accounting child keyed original
+                      command/tenant, fixed recorded_at and prepared seven-state
+                      lifecycle, exposure/receipt/closure timestamps, optional raw
+                      finite usage/attempt/reason and known conservative charge.
+                      Strict optional usage closes unknown keys even null, preserves
+                      missing/null per dimension as unknown and zero/overrun exact.
+                      Known charge merges measured dimensions onto original full
+                      hold; unknown never charges zero or releases. Pure typed-row
+                      validator against immutable command is reused by insert/update
+                      trigger and effective view, so missing/invalid/unknown/open
+                      rows count original held without an expiry shortcut. Ordinary
+                      UPDATE edges exactly prepared core; original identity/time and
+                      first exposure/receipt fixed; terminal ordinary states closed.
+                      INSERT accepts valid carried historical states, not just new
+                      reserved; guarded service must never heal missing child by
+                      fabricating reserved history. Explicit adjudication separate.
+                    Integration: carry/verdict/operator table SELECT+INSERT/view
+                      SELECT and every repo-wide command-parent cleanup plan; no
+                      cycles, grants/default rows/backfill/dispatch activation.
+                    Acceptance: one focused owned native case on expired historical
+                      command fixtures. Missing/reserved/offered/received/unknown
+                      full hold; unknown observed zero never refund; unexposed-only
+                      release; known partial/null/zero/overrun charge; shape/key/type/
+                      timestamp/identity/transition refusal, actual carried ordering/
+                      selection/scoped cleanup preserving commands. Pure validity
+                      helper/view invalid/missing child fails closed. Historical SQL
+                      fixtures are not past/current issuer or host proof. Focused
+                      plan/fmt/migration, docs/normal commit/brief0/clean. Actual
+                      guarded sums/settlement/atomic reply/replay remain3.3–.9.
               - ID: `PEER-COLLAB.4.4.3.2.2.3.3`
                 Status: `pending`
                 Goal: exact claim/report request fingerprints and durable original
@@ -29769,7 +29798,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.3.2.2.3.2.2.2` | `pending` | After clean R1077, mutable accounting/effective full-hold view; two stale budget-book clauses fixed against actual source, no runtime change. Decompose schema before code |
+| 1 | `PEER-COLLAB.4.4.3.2.2.3.3` | `pending` | After clean R1078, exact claim/report request fingerprints/receipt replay and unique logical answer schema; decompose before source. Immutable/accounting storage focused only, guarded runtime/full carry still pending |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -42180,3 +42209,72 @@ silently promoted.
   remains .38.6, no new book failure. Re-derive final annotation/normal hooks;
   full .9/38.3/remote38.4/search .38.6 remain
   separately scheduled. No push/provider spend; full PNT continues.
+
+
+## Change record — PEER-COLLAB.4.4.3.2.2.3.2.2.2
+
+- Change record: 2026-10-30 | REASONBRAID-REPAIR-1078 | Store conservative mailbox command accounting
+- Behavior: Additive0135 carried mailbox_command_accounting stores exact original
+  command/tenant, fixed recorded time, prepared lifecycle/exposure/receipt/closure,
+  raw optional usage/attempt/reason and known conservative charge. Strict usage
+  helper preserves unknown/zero/overrun; known charge merges measured dimensions
+  onto original held. Pure typed-row validator reused by writes/effective view;
+  missing/invalid/open/unknown child counts original full hold independent expiry.
+  Ordinary UPDATE preserves first facts and closes terminal states. No rows/backfill.
+- Limits: Structural accounting DATA only, no current/past issuer, authenticated
+  claim, original dispatch/host proof, guarded aggregate reservation or atomic
+  reply/replay. Node-local protected policy/runtime, recipient/root/tenant breaker
+  sums, adjudication and complete relocation remain3.3–.9/full38.3. Valid historical
+  terminal INSERT is data, not permission. No other suites/import/runtime/provider
+  run; current thread accounting/channel8/7/SDK/profile unchanged.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Cleanc203099f/normal hooks exit=0/brief0/untracked
+  consumed before owner/source. Pure core state/usage/finite resource rules,
+  immutable physical command and actual thread holding/settlement/breaker reviewed;
+  relevant budget book read fully and its encountered defects closed separately
+  R1077. One typed composite validator avoids independent write/read rules and
+  accepts stored historical states while ordinary UPDATE edges remain closed.
+  Missing child never becomes a guessed reserved/backfilled execution history.
+- [x] **ADDRESSED** — Original run_pg_tests ownership/admission/group/shutdown main
+  and original cargo_command plus --exact selects one actual case:
+  `python3 -B scripts/project_env.py python3 -B target/mailbox_accounting_storage_2026-10-30/run_selected.py mailbox_policy_storage::accounting_retains_unknown_and_missing_holds_beyond_expiry`.
+  Native-1 actual exit=0/132.89s, compile1m26s/no warnings;1 passed/0 failed/
+  0 ignored/26 filtered/45.40s. Owned run-w6_omzyw stopped/removed. Full log/native
+  receipt retained target/mailbox_accounting_storage_2026-10-30.
+  Historical2000 SQL message/policy/root/lineage/admission/command fixtures are
+  structural data, not a claim audit authorizes2000. Actual DB clock is after
+  command expiry. Missing, reserved, offered, received and unknown all retain
+  full3/100/200/10; unknown observed all-zero still retains full hold. Private
+  reserved release after expiry gives four zeros; exposed release refuses.
+- [x] **NO REGRESSION** — Known partial usage calls0/input150/output-null keeps
+  charge0/150/200/10: actual zero and overrun preserved, absent/null retains own
+  hold. Incorrect output0 charge refuses and leaves offered state intact before
+  correct charge commits. Valid late historical closed_no_reply INSERT works
+  with original attempt/recognized reason/full unknown charge; absent/bogus reason
+  refuses, duplicate23505. Same-state updates, recorded-time changes through
+  the identity guard,
+  first exposure mutation, unknown→answer/release or private terminal reopening
+  refuse23514. Missing/foreign command23503, infinite/end-of-window record time,
+  top-level null/array, extra:null/negative/fraction/string/bool/container usage
+  refuse23514. Typed invalid state/extra-null observation is rejected by the same
+  pure validator used in the view, without disabling a table guard. No receipt
+  flag is completion proof or grants replay; exact dedupe remains next schema3.
+  Actual carried DAG puts commands before accounting; four children retain raw
+  unknown-zero observation/no charge. Scoped cleanup removes children, retains
+  six original commands, and effective lookup of a previously known command now
+  missing its child again counts full hold/ineligible. Parent binding untouched.
+  Immediate verdict/CARRIED own-tenant/operator table SELECT+INSERT/view SELECT
+  and38 affected literal plans across34 server/CLI/MCP files, old order/strict
+  helper retained; no CASCADE/unrelated RLS change. Public repo-wide plan audit
+  explicitly includes new untracked0135: exit=0/40 plans/no unreadable/refused.
+  fmt exit=0, migration-expand exit=0/19 post-baseline additive migrations,
+  diff-check exit=0; schema/Rust unchanged after native pass. No broad suites.
+- [x] **LOCKSTEP** — Messages book state/usage/charge/missing-child/inspection SQL
+  examples and limits, budget prepared-data section (actual shared engine pending),
+  operator table/view rights, canonical follow-through. Single record/task/index/
+  MEMORY closes structural physical/accounting parent and selects claim/report/
+  unique-answer schema3 after normal commit/brief0/clean; decompose before code.
+  Derive-1 exit=0/198 records and book-1 exit=0 consumed; existing search-size
+  warning10273779B remains .38.6, no new book failure. Re-derive final annotation
+  and keep normal hooks. Full .9/38.3/remote38.4/search .38.6 separately owned;
+  no push/provider spend, cleanup due16:57:46Z. Full PNT.

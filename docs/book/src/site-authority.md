@@ -319,7 +319,8 @@ GRANT SELECT ON
     public.evidence_citations, public.evidence_snapshots,
     public.federation_agreements, public.governance_charters,
     public.human_principals, public.incarnations,
-    public.mailbox_allocations, public.mailbox_commands, public.mailbox_handlings,
+    public.mailbox_allocations, public.mailbox_command_accounting,
+    public.mailbox_commands, public.mailbox_handlings,
     public.mailbox_message_lineage,
     public.mailbox_policy_versions, public.mailbox_roots,
     public.message_refusals,
@@ -354,7 +355,8 @@ GRANT INSERT ON
     public.evidence_citations, public.evidence_snapshots,
     public.federation_agreements, public.governance_charters,
     public.human_principals, public.incarnations,
-    public.mailbox_allocations, public.mailbox_commands, public.mailbox_handlings,
+    public.mailbox_allocations, public.mailbox_command_accounting,
+    public.mailbox_commands, public.mailbox_handlings,
     public.mailbox_message_lineage,
     public.mailbox_policy_versions, public.mailbox_roots,
     public.message_refusals,
@@ -372,6 +374,8 @@ GRANT INSERT ON
     public.usage_quotas
     TO reasonbraid_site_operator;
 GRANT USAGE ON SEQUENCE public.quota_events_event_id_seq TO reasonbraid_site_operator;
+-- prepared mailbox accounting inspection (a read-only view, not an import table)
+GRANT SELECT ON public.mailbox_accounting_effective TO reasonbraid_site_operator;
 ```
 
 Use the actual login identifier in place of `operator`. The export SELECT list

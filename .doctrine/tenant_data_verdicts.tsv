@@ -112,6 +112,7 @@ tenant_exporters	exclude	which exporters THIS site trusts to import tenants from
 workflow_profiles	name	carried thread states record the workflow profile id and version they resolved; the importer must hold the same version
 role_messages	carry	a tenant's correspondence between its roles is its record; ordered by (created_at, message_id), both carried, never by a site sequence
 mailbox_allocations	carry	the tenant recipient's policy-version selection; portable configuration data, never local execution permission
+mailbox_command_accounting	carry	the tenant original command exposure, outcome, raw observations and conservative charge; unknown or missing state retains the full hold
 mailbox_commands	carry	the tenant's immutable original command/reservation/hold and source-policy-node-epoch history; never local dispatch authority
 mailbox_handlings	carry	the tenant's immutable logical mailbox admission identity and initial audit, not local dispatch authority
 mailbox_local_bindings	exclude	the original claim's binding to THIS site's enrolled node and issuing lease; tenant import must not recreate delivery authority

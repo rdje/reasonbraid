@@ -51,6 +51,7 @@ async fn pool() -> Option<PgPool> {
             "role_retirements",
             "mailbox_allocations",
             "mailbox_local_bindings",
+            "mailbox_command_accounting",
             "mailbox_commands",
             "mailbox_handlings",
             "mailbox_message_lineage",

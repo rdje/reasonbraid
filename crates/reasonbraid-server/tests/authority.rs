@@ -68,6 +68,8 @@ async fn pool() -> Option<PgPool> {
             "node_enrollment_tokens",
             "role_retirements",
             "mailbox_allocations",
+            "mailbox_local_bindings",
+            "mailbox_commands",
             "mailbox_handlings",
             "mailbox_message_lineage",
             "mailbox_roots",

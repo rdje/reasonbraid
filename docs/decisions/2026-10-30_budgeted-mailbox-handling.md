@@ -265,6 +265,38 @@ Exact focused evidence and limits live in the owning leaf. Book examples show
 depth stops and lineage versus admission; guarded inheritance/accounting/full
 relocation remain3.3–.6 and current8/7/profile/SDK is unchanged.
 
+## Original physical binding follow-through — R1076
+
+PEER-COLLAB.4.4.3.2.2.3.2.1 adds0134 immutable mailbox_commands with one unique
+original reservation, exact logical/recipient-policy/audit tenant-scoped keys,
+original node/positive issuing epoch as portable history, full finite held
+resources/window and exact source-body SHA-256. Structural checks bind source,
+root, recipient policy, admission order, depth and complete UTF-8 body. No rows,
+grants, aggregate reservation, mutable execution state or runtime activation.
+
+mailbox_local_bindings is excluded site state, a child of carried command and
+same-tenant local node. Its original node/epoch and finite binding time must match
+command history; all UPDATE refuses. The node/tenant pair index is expand-safe
+because node_id was globally primary. No carried FK points into site state and
+export does not carry the binding. The future guarded original claim alone
+creates it; import/delivery must not reconstruct it from metadata. Current live
+lease proof remains separate from the original issuing epoch. No row is actual
+host custody or completion proof, and no endpoint uses this schema yet.
+
+Mutable command accounting follows in .3.2.2.2, with no invented historical
+backfill. Its absence/invalidity means unknown/ineligible and full original hold
+retained. Future3.4/3.5 must sum from all immutable commands with fail-closed
+left-joined accounting, never silently omit a missing child or release at expiry.
+Actual guarded claim writes command/accounting/local binding atomically. Exact
+claim/report fingerprints/receipts and unique logical answer remain .3.3.
+
+Immediate table verdicts, carried-command selector/operator instructions and
+repo-wide explicit cleanup accompany the migration. Exact focused native evidence
+and limits live in the task record; complete relocation and actual guarded
+source/authority/custody/dispatch remain later3.3–.9. Current8/7/profile/SDK stays
+unchanged. Book examples explain history versus local binding and missing-state
+accounting without claiming live admission.
+
 ## Authority and local opt-in
 
 Initially handle same-tenant local roles only. Resolve the authenticated node's

@@ -28618,14 +28618,63 @@ silently promoted.
                   carried order/selection and scoped cleanup preserving parents.
                   Focused plan/fmt/migration checks, docs/normal commit/brief0/clean.
               - ID: `PEER-COLLAB.4.4.3.2.2.3.2`
-                Status: `pending`
+                Status: `in_progress`
                 Goal: immutable physical command/reservation bindings and guarded
                   lifecycle/accounting storage, with excluded original site delivery
-                  binding. Decompose after lineage, no copied-history dispatch.
+                  binding. Decomposed before DDL after clean R1075.
+                Data model decision: immutable command row owns original reservation
+                  id/full finite hold and joins immutable logical lineage/source/root/
+                  policy. Mutable accounting is a separate command child, never a
+                  replacement binding. Missing child state is unknown/ineligible and
+                  retains full hold; no backfill invents reserved/dispatch history.
+                  Future3.4/3.5 sums MUST start from commands with a left join and
+                  fail closed/count original full hold for absent/invalid accounting.
+                  Command+accounting+site binding are atomic at actual guarded claim.
                 Acceptance: exact original command/reservation/source/policy/audit/
                   node/issuing epoch and finite envelope/window; retained exposure/
                   unknown, no ordinary retry/release. Native structural controls;
                   actual guarded transitions/sums remain3.4–.5/4.
+                - ID: `PEER-COLLAB.4.4.3.2.2.3.2.1`
+                  Status: `done` — REPAIR-1076; immutable storage/focused native only
+                  Goal: immutable original command/reservation and excluded local
+                    delivery binding; no mutable lifecycle or dispatch activation.
+                  Owner: REASONBRAID-REPAIR-1076 after cleanc580b75f/normal hooks
+                    exit=0/brief0/untracked; scope before source. Actual budget
+                    holding/exposure/known/unknown/adjudication, prepared command/
+                    report and source/root/policy/lineage/lease/carry contracts read.
+                  Scope: additive0134 mailbox_commands, global command PK/reservation
+                    unique, scoped logical+recipient-policy+audit FKs, original node/
+                    positive issuing epoch as carried history (no FK to site state),
+                    immutable full four-u64 positive-call/time hold/finite window,
+                    exact32-byte source-body SHA256. Insert structurally checks original
+                    source/root/recipient-policy windows and held caps, logical
+                    admission order, depth/stop and body digest. No new rows/grants.
+                    mailbox_local_bindings excluded: command PK, scoped command FK,
+                    same-tenant local node FK (expand-safe node/tenant pair index),
+                    exact original node/epoch, finite original binding time in command
+                    window. All UPDATE refuses. No import or default recreates local
+                    binding, and no row is actual host custody/current lease proof.
+                  Integration: command carry/verdict/operator SELECT+INSERT; local
+                    binding excluded/verdict only, explicit cleanup before command/
+                    nodes and all ancestors across entire repo. No carried FK into
+                    excluded state/cycle/assigned sequence/helper weakening.
+                  Acceptance: one selected owned native case for exact immutable
+                    bindings, duplicate command/reservation, full maximum/zero/missing/
+                    malformed/coverage/window/digest/tenant-audit-policy-logical FK,
+                    wrong-node/epoch/tenant local binding; carry includes command and
+                    excludes local row, actual DAG and scoped cleanup retain parents.
+                    Focused guard/fmt/migration, docs/normal commit/brief0/clean.
+                    Complete relocation/custody3.6 and actual gates remain later.
+                - ID: `PEER-COLLAB.4.4.3.2.2.3.2.2`
+                  Status: `pending`
+                  Goal: command-child exposure/receipt/lifecycle/observations/known
+                    charge/unknown hold accounting with immutable original bindings,
+                    no ordinary terminal reopening or expiry-only refund. No invented
+                    child backfill. Decompose before code after immutable command.
+                  Acceptance: finite strict raw optional usage/known effective charge,
+                    zero/overrun preserved, unknown/missing child retains full held
+                    dimensions; same-command ordinary transitions match prepared
+                    state machine, explicit adjudication separate original history.
               - ID: `PEER-COLLAB.4.4.3.2.2.3.3`
                 Status: `pending`
                 Goal: exact claim/report request fingerprints and durable original
@@ -29686,7 +29735,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.3.2.2.3.2` | `pending` | After clean R1075, decompose physical command/reservation/lifecycle plus excluded site-local original binding. Lineage native1 passes; no guarded inheritance/accounting/runtime qualification |
+| 1 | `PEER-COLLAB.4.4.3.2.2.3.2.2` | `pending` | After clean R1076, command-child lifecycle/exposure/observations/known charge/unknown holds; decompose before source, missing child stays full-held/ineligible. Original-binding native1 passes, no runtime qualification |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -41983,3 +42032,76 @@ silently promoted.
   hooks. Full .9/38.3/remote38.4 and existing search .38.6 remain
   separately owned after feature/before checkpoint. No push/provider spend;
   cleanup due2026-10-30T16:57:46Z. Full PNT continues.
+
+
+## Change record — PEER-COLLAB.4.4.3.2.2.3.2.1
+
+- Change record: 2026-10-30 | REASONBRAID-REPAIR-1076 | Preserve original mailbox command and site bindings
+- Behavior: Additive0134 immutable mailbox_commands retains unique original
+  command/reservation, scoped logical/recipient-policy/audit keys, original node/
+  positive issuing epoch as history, complete finite hold/window and source-body
+  SHA256. Excluded mailbox_local_bindings references carried command and own-tenant
+  local node, requires original node/epoch and binding time in command window.
+  All UPDATE refuses; no default rows/grants/dispatch activation.
+- Limits: Immutable structural data only, no current issuer/lease/role/opt-in/
+  headroom/custody proof. Mutable accounting next3.2.2; missing/invalid child must
+  retain full original hold and deny execution, never vanish from future sums.
+  Guarded claim/settlement/replay/accounting/custody/complete relocation remain
+  later3.3–.9/full38.3. Local node fixture rows are not enrolled runtime authority.
+  Other suites/import/profile/runtime NOT run; current8/7/SDK/profile unchanged.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Cleanc580b75f/normal hooks exit=0/brief0/untracked
+  consumed before concrete child ownership/source. Recovered actual budget
+  holding/exposure/settlement/unknown/adjudication, prepared command/report and
+  source/root/policy/lineage/lease/transfer contracts. Decomposed immutable bindings
+  from mutable child accounting; absence never invents reserved/measured history.
+  Node global PK implies added scoped pair uniqueness, expand-safe for old writers.
+  Public existing0096 SHA256/convert_to precedent and existing server sha2 dependency
+  establish source-body hash implementation without new dependency. Carried graph
+  has no FK into excluded nodes/leases; local excluded child points to both.
+- [x] **ADDRESSED** — Original run_pg_tests main/ownership/admission/group/shutdown
+  and original cargo_command plus --exact selected only this actual native case:
+  `python3 -B scripts/project_env.py python3 -B target/mailbox_command_storage_2026-10-30/run_selected.py mailbox_policy_storage::original_commands_and_site_bindings_preserve_scoped_history`.
+  Native-1 actual exit=0/120.92s, compile1m29s/no warnings;1 passed/0 failed/
+  0 ignored/25 filtered/30.29s. Owned run-cq2j1m4n stopped/removed. Full log/
+  native receipt retained target/mailbox_command_storage_2026-10-30.
+  Actual enrollment/send creates no command/local binding; source body preserves
+  spaces, newline and multibyte text. Independent Rust SHA256 matches SQL over
+  full UTF8 bytes; exact32-byte hash and u64MAX input/output token holds read back.
+  Zero-token command succeeds. Null/missing/extra/fraction/negative/string resource
+  data, zero calls/time, wrong digest/width, empty node/nonpositive epoch refuse.
+- [x] **NO REGRESSION** — Original root calls/time3 refuse held4 even under larger
+  captured recipient-policy2; narrower per-attempt policy3 and shorter policy4
+  independently refuse. Source/root/recipient-policy/admission order, finite/equal
+  window, missing logical/policy/wrong recipient/foreign audit checks refuse.
+  Fresh command/reservation ids for negative inserts avoid duplicate masking;
+  duplicate original command or reused reservation refuses23505. Command held
+  UPDATE refuses23514. Current policy/root provenance remains original immutable.
+  History without any local node/binding stores successfully (data, not permitted
+  execution); actual own/foreign node rows only seed FK fixtures. Wrong node,
+  original epoch or before/at-expiry/infinite binding time refuses23514; foreign
+  tenant/missing actual node refuses23503. Exact original binding succeeds,
+  duplicate refuses23505 and UPDATE refuses23514. Explicit-time authorize fixture
+  audit and disabled policy establish no live admission. Actual carried graph
+  orders logical/policy before commands; export carries both command records and
+  excludes a nonempty local binding table. Scoped checked cleanup deletes both
+  new tables, retaining logical parent/own local node fixtures. This is NOT a
+  native import/relocation or current-lease/host custody qualification.
+  Immediate carry/exclude verdicts, own-tenant command CARRIED predicate, carried-
+  only operator SELECT/INSERT and37 affected literal plans across34 server/CLI/MCP
+  files include every child; old order/strict helper retained, no CASCADE or
+  unrelated RLS edits. Focused public repo-wide plan audit explicitly adds new
+  untracked0134 to git-ls-files corpus: exit=0/39 plans/no unreadable/refused.
+  Format check exit=0, migration-expand accepts scoped node index/18 post-baseline
+  additive migrations, diff-check exit=0. Final schema/Rust unchanged after native
+  pass; no broader suites between feature slices.
+- [x] **LOCKSTEP** — Book table/cap/window/digest/original-vs-current-epoch/local
+  transfer boundary and absent-child full-hold rule; canonical follow-through
+  records same data model without duplicate evidence. Single record/task/index/
+  MEMORY advance to mutable accounting3.2.2 after normal commit/brief0/clean,
+  decomposition before source. Derive-1 exit=0/196 records and book-1 exit=0
+  consumed; existing search-size warning10226370B remains .38.6, no new book
+  failure. Re-derive final annotation and keep normal hooks.
+  Full .9/38.3/remote38.4 and existing search .38.6 separately owned; no push/
+  provider spend, cleanup due2026-10-30T16:57:46Z (not due at10:57Z clock).
+  Full PNT continues.

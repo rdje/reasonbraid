@@ -925,7 +925,76 @@ inheritance, actual dispatch, accounting or complete relocation. Portable
 lineage/admission/accounting history will remain separate from site-local
 original dispatch bindings: importing history must not create a delivery permit,
 even if the destination has the same node identifier and lease epoch. That local
-binding and its authenticated gates remain future work.
+binding storage is described below; its authenticated gates remain future work.
+
+## Original physical command and local binding storage
+
+Migration `0134_mailbox_original_commands.sql` adds immutable physical command
+and original reservation records. It creates no commands, bindings or grants.
+There is still no authenticated mailbox claim/dispatch endpoint.
+
+| Table | Scope and record |
+| --- | --- |
+| `mailbox_commands` | Carried tenant history: globally unique command and reservation identifiers, exact logical input/recipient, original recipient-policy version and audit, original node/issuing epoch, full finite hold, source-body SHA-256 and issuance/expiry. |
+| `mailbox_local_bindings` | Excluded site state: one original command bound to this site's same-tenant enrolled node and original issuing epoch, with a finite binding time. Tenant export does not carry it. |
+
+The command's logical, policy and audit foreign keys include tenant and recipient
+scope. Its original node and epoch are correlation history, with no foreign key
+from carried records into this site's nodes, leases or credentials. A positive
+issuing epoch alone cannot authenticate a current lease.
+
+Before insertion, the command's window must fit the original source, root and
+recipient policy windows, and start no earlier than logical admission. Its
+finite four-dimensional hold must cover a call and positive wall time, fit the
+original root aggregate cap and fit the captured recipient policy's per-attempt
+cap. Null, missing, malformed or over-limit resource dimensions refuse; zero
+token amounts remain finite zero. Source-body SHA-256 must have exactly 32 bytes
+and match the original full UTF-8 body, including whitespace and non-ASCII text.
+Expiry follows issuance. These structural checks neither reserve aggregate
+headroom nor establish current permission, opt-in or dispatch.
+
+For example, an original root can cap calls at three while a newer recipient
+policy allows a larger attempt. A command holding four calls still refuses
+against the original root. The current policy cannot replace that root ceiling.
+Every command and local-binding update refuses; a command cannot replace its
+reservation, source digest, original epoch or held amount after creation.
+
+A site-local binding must match the original command's node and issuing epoch,
+reference an actual same-tenant local node, and have a finite binding time in
+`[issued_at, expires_at)`. The future guarded **original** claim must create it;
+a missing binding must never be repaired from imported command metadata during
+delivery. Its presence is still data, requiring current authenticated node,
+credential, fencing token/lease, role, policy and budget checks. It supplies no
+original producer, host custody or completion proof.
+
+| Situation | Boundary |
+| --- | --- |
+| A command is exported with its original node and issuing epoch | Portable accounting/provenance history only |
+| The destination happens to use the same node id and epoch | No local binding is created, and that coincidence is no delivery authorization |
+| A later current lease authenticates an original saved report | Current proof and original issuing epoch must be checked separately by the future guarded endpoint |
+
+The actual export selector carries commands and excludes local bindings even
+when local rows exist. Import ordering places logical admission, policy and
+audit before command. The excluded local child references command and local
+node; no carried dependency points the other way. Operator SELECT/INSERT lists
+include the carried command table. Checked cleanup explicitly removes local
+bindings before commands or local nodes, including all prior schema controls.
+
+Mutable exposure/outcome/usage accounting is a separately owned next slice. The
+immutable command already retains its complete original hold. A missing or
+invalid accounting child must be treated as unknown/ineligible and retain that
+hold; it must never disappear from a sum or be inferred free at expiry. The
+future guarded claim will create command, accounting and local binding atomically,
+and aggregate services must start from all commands with a fail-closed lookup.
+No backfill invents a reserved, offered or measured history.
+
+One selected native control checks original bindings, exact maximum token/zero
+resource storage, source hash, cap/window refusals, command/reservation uniqueness,
+immutable updates, same-tenant local node/original-epoch checks, actual carried
+selection/order and scoped cleanup. It uses node rows only as structural FK
+fixtures. Complete relocation/custody, authenticated admission/current lease,
+mutable accounting, request/report replay and execution remain separately owned;
+this is not a native import or runtime qualification.
 
 ## What is not built yet
 

@@ -51,6 +51,8 @@ async fn pool() -> Option<PgPool> {
             "node_enrollment_tokens",
             "role_retirements",
             "mailbox_allocations",
+            "mailbox_local_bindings",
+            "mailbox_commands",
             "mailbox_handlings",
             "mailbox_message_lineage",
             "mailbox_roots",
@@ -1922,6 +1924,8 @@ mod mailbox_policy_storage {
             &pool,
             &[
                 "mailbox_allocations",
+                "mailbox_local_bindings",
+                "mailbox_commands",
                 "mailbox_handlings",
                 "mailbox_message_lineage",
                 "mailbox_roots",
@@ -2167,6 +2171,8 @@ mod mailbox_policy_storage {
         pg_cleanup::delete_tables(
             &pool,
             &[
+                "mailbox_local_bindings",
+                "mailbox_commands",
                 "mailbox_handlings",
                 "mailbox_message_lineage",
                 "mailbox_roots",
@@ -2435,14 +2441,409 @@ mod mailbox_policy_storage {
             .all(|r| r["root_message_id"] == message));
         assert_eq!(carried["mailbox_handlings"].len(), 2);
         drop(connection);
-        pg_cleanup::delete_tables(&pool, &["mailbox_handlings", "mailbox_message_lineage"])
-            .await
-            .unwrap();
+        pg_cleanup::delete_tables(
+            &pool,
+            &[
+                "mailbox_local_bindings",
+                "mailbox_commands",
+                "mailbox_handlings",
+                "mailbox_message_lineage",
+            ],
+        )
+        .await
+        .unwrap();
         for (table, expected) in [
             ("mailbox_handlings", 0),
             ("mailbox_message_lineage", 0),
             ("mailbox_roots", 1),
             ("role_messages", 5),
+        ] {
+            assert_eq!(
+                count(
+                    &pool,
+                    &format!("SELECT count(*) FROM {table} WHERE tenant_id=$1"),
+                    &tenant
+                )
+                .await,
+                expected
+            );
+        }
+    }
+
+    #[derive(Clone)]
+    struct CommandRow {
+        id: String,
+        tenant: String,
+        input: String,
+        recipient: String,
+        version: i64,
+        authz: String,
+        node: String,
+        epoch: i64,
+        reservation: String,
+        held: Value,
+        digest: Vec<u8>,
+        issued: String,
+        expires: String,
+    }
+
+    impl CommandRow {
+        fn fresh(&self) -> Self {
+            let mut row = self.clone();
+            row.id = reasonbraid_core::MailboxCommandId::new().to_string();
+            row.reservation = reasonbraid_core::MailboxReservationId::new().to_string();
+            row
+        }
+
+        async fn insert(&self, pool: &PgPool) -> Result<PgQueryResult, sqlx::Error> {
+            sqlx::query(
+                "INSERT INTO mailbox_commands
+                 (command_id,tenant_id,input_message_id,recipient_role,policy_version,
+                  authz_ref,node_id,lease_epoch,reservation_id,held,input_body_sha256,
+                  issued_at,expires_at)
+                 VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,
+                         ($12::TEXT)::TIMESTAMPTZ,($13::TEXT)::TIMESTAMPTZ)",
+            )
+            .bind(&self.id)
+            .bind(&self.tenant)
+            .bind(&self.input)
+            .bind(&self.recipient)
+            .bind(self.version)
+            .bind(&self.authz)
+            .bind(&self.node)
+            .bind(self.epoch)
+            .bind(&self.reservation)
+            .bind(&self.held)
+            .bind(&self.digest)
+            .bind(&self.issued)
+            .bind(&self.expires)
+            .execute(pool)
+            .await
+        }
+
+        async fn bind_local(
+            &self,
+            pool: &PgPool,
+            node: &str,
+            epoch: i64,
+            at: &str,
+        ) -> Result<PgQueryResult, sqlx::Error> {
+            sqlx::query(
+                "INSERT INTO mailbox_local_bindings
+                 (command_id,tenant_id,node_id,lease_epoch,bound_at)
+                 VALUES ($1,$2,$3,$4,($5::TEXT)::TIMESTAMPTZ)",
+            )
+            .bind(&self.id)
+            .bind(&self.tenant)
+            .bind(node)
+            .bind(epoch)
+            .bind(at)
+            .execute(pool)
+            .await
+        }
+    }
+
+    #[tokio::test]
+    async fn original_commands_and_site_bindings_preserve_scoped_history() {
+        use chrono::{DateTime, Duration, Utc};
+        use sha2::{Digest, Sha256};
+        use sqlx::types::Json;
+
+        let _guard = guard().await;
+        let Some(pool) = pool().await else { return };
+        let server = TestServer::start(&pool).await;
+        let client = reqwest::Client::new();
+        let (tenant, admin, sender, recipient) =
+            tenant_with_two_roles(&client, &server.base(), "command-storage").await;
+        let (foreign_tenant, foreign_admin, foreign_node, _) =
+            tenant_with_two_roles(&client, &server.base(), "command-foreign").await;
+        let authz = audit_fixture(&pool, &tenant, &admin).await;
+        let foreign_authz = audit_fixture(&pool, &foreign_tenant, &foreign_admin).await;
+        let mut draft = question(&recipient, "command-source");
+        draft["body"] = json!("  source é🦀\nbody  ");
+        let (status, receipt) = send(&client, &server.base(), &sender, draft).await;
+        assert_eq!(status, 201, "{receipt}");
+        let message = receipt["message_id"].as_str().unwrap().to_owned();
+        let (created, expires, body): (DateTime<Utc>, DateTime<Utc>, String) = sqlx::query_as(
+            "SELECT created_at,expires_at,body FROM role_messages WHERE message_id=$1",
+        )
+        .bind(&message)
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+        for table in ["mailbox_commands", "mailbox_local_bindings"] {
+            assert_eq!(
+                count(
+                    &pool,
+                    &format!("SELECT count(*) FROM {table} WHERE tenant_id=$1"),
+                    &tenant
+                )
+                .await,
+                0
+            );
+        }
+        let founding = PolicyRow {
+            tenant: tenant.clone(),
+            role: recipient.clone(),
+            version: 1,
+            enabled: false,
+            total: json!({"calls":0,"input_tokens":0,"output_tokens":0,"wall_clock_seconds":0}),
+            attempt: json!({"calls":1,"input_tokens":u64::MAX,"output_tokens":u64::MAX,"wall_clock_seconds":1}),
+            root: json!({"calls":3,"input_tokens":u64::MAX,"output_tokens":u64::MAX,"wall_clock_seconds":3}),
+            depth: 2,
+            concurrent: 1,
+            issued: created.to_rfc3339(),
+            expires: (expires - Duration::seconds(1)).to_rfc3339(),
+            authz: authz.clone(),
+        };
+        founding.insert(&pool).await.unwrap();
+        let root = RootRow {
+            tenant: tenant.clone(),
+            message: message.clone(),
+            founder: recipient.clone(),
+            version: 1,
+            issued: founding.issued.clone(),
+            expires: founding.expires.clone(),
+            authz: authz.clone(),
+            created: created.to_rfc3339(),
+        };
+        root.insert(&pool).await.unwrap();
+        let lineage = LineageRow {
+            tenant: tenant.clone(),
+            message: message.clone(),
+            recipient: recipient.clone(),
+            root: message.clone(),
+            depth: Some(0),
+            created: created.to_rfc3339(),
+        };
+        lineage.insert(&pool).await.unwrap();
+        lineage
+            .admit(&pool, &authz, &lineage.created)
+            .await
+            .unwrap();
+        let mut current = founding.clone();
+        current.version = 2;
+        current.attempt = json!({"calls":u64::MAX,"input_tokens":u64::MAX,"output_tokens":u64::MAX,"wall_clock_seconds":u64::MAX});
+        current.root = current.attempt.clone();
+        current.insert(&pool).await.unwrap();
+        let mut narrow = current.clone();
+        narrow.version = 3;
+        narrow.attempt =
+            json!({"calls":1,"input_tokens":0,"output_tokens":0,"wall_clock_seconds":1});
+        narrow.insert(&pool).await.unwrap();
+        let mut short = current.clone();
+        short.version = 4;
+        short.issued = (created + Duration::seconds(1)).to_rfc3339();
+        short.expires = (expires - Duration::seconds(2)).to_rfc3339();
+        short.insert(&pool).await.unwrap();
+        let base = CommandRow {
+            id: reasonbraid_core::MailboxCommandId::new().to_string(),
+            tenant: tenant.clone(),
+            input: message.clone(),
+            recipient: recipient.clone(),
+            version: 2,
+            authz: authz.clone(),
+            node: recipient.clone(),
+            epoch: 1,
+            reservation: reasonbraid_core::MailboxReservationId::new().to_string(),
+            held: founding.attempt.clone(),
+            digest: Sha256::digest(body.as_bytes()).to_vec(),
+            issued: founding.issued.clone(),
+            expires: founding.expires.clone(),
+        };
+        // Fresh IDs ensure data/FK refusals cannot be masked by duplicates.
+        for invalid in [
+            Value::Null,
+            json!({"calls":1}),
+            json!({"calls":0,"input_tokens":0,"output_tokens":0,"wall_clock_seconds":1}),
+            json!({"calls":1,"input_tokens":0,"output_tokens":0,"wall_clock_seconds":0}),
+            json!({"calls":1,"input_tokens":-1,"output_tokens":0,"wall_clock_seconds":1}),
+            json!({"calls":1,"input_tokens":0.5,"output_tokens":0,"wall_clock_seconds":1}),
+            json!({"calls":1,"input_tokens":"0","output_tokens":0,"wall_clock_seconds":1}),
+            json!({"calls":1,"input_tokens":0,"output_tokens":0,"wall_clock_seconds":1,"extra":0}),
+        ] {
+            let mut bad = base.fresh();
+            bad.held = invalid;
+            refused(bad.insert(&pool).await, "23514");
+        }
+        for dimension in ["calls", "wall_clock_seconds"] {
+            let mut bad = base.fresh();
+            bad.held[dimension] = json!(4);
+            refused(bad.insert(&pool).await, "23514");
+        }
+        for digest in [vec![0; 31], vec![0; 32]] {
+            let mut bad = base.fresh();
+            bad.digest = digest;
+            refused(bad.insert(&pool).await, "23514");
+        }
+        for (issued, until) in [
+            (
+                (created - Duration::seconds(1)).to_rfc3339(),
+                base.expires.clone(),
+            ),
+            (base.issued.clone(), expires.to_rfc3339()),
+            (base.issued.clone(), base.issued.clone()),
+            (base.issued.clone(), "infinity".into()),
+        ] {
+            let mut bad = base.fresh();
+            bad.issued = issued;
+            bad.expires = until;
+            refused(bad.insert(&pool).await, "23514");
+        }
+        let mut bad = base.fresh();
+        bad.epoch = 0;
+        refused(bad.insert(&pool).await, "23514");
+        let mut bad = base.fresh();
+        bad.node.clear();
+        refused(bad.insert(&pool).await, "23514");
+        for policy in [3, 4] {
+            let mut bad = base.fresh();
+            bad.version = policy;
+            refused(bad.insert(&pool).await, "23514");
+        }
+        let mut bad = base.fresh();
+        bad.version = 4;
+        bad.issued = (created + Duration::seconds(2)).to_rfc3339();
+        refused(bad.insert(&pool).await, "23514");
+        let mut bad = base.fresh();
+        bad.version = 99;
+        refused(bad.insert(&pool).await, "23503");
+        let mut bad = base.fresh();
+        bad.authz = foreign_authz;
+        refused(bad.insert(&pool).await, "23503");
+        let mut bad = base.fresh();
+        bad.recipient = sender.clone();
+        refused(bad.insert(&pool).await, "23503");
+        let mut bad = base.fresh();
+        bad.input = "msg_missing".into();
+        refused(bad.insert(&pool).await, "23503");
+        base.insert(&pool).await.unwrap();
+        let (Json(held), digest): (Json<MailboxResources>, Vec<u8>) = sqlx::query_as(
+            "SELECT held,input_body_sha256 FROM mailbox_commands WHERE command_id=$1",
+        )
+        .bind(&base.id)
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+        assert_eq!(serde_json::to_value(held).unwrap(), base.held);
+        assert_eq!(digest, base.digest);
+        refused(base.insert(&pool).await, "23505");
+        let mut duplicate = base.fresh();
+        duplicate.reservation = base.reservation.clone();
+        refused(duplicate.insert(&pool).await, "23505");
+        refused(
+            sqlx::query("UPDATE mailbox_commands SET held=$2 WHERE command_id=$1")
+                .bind(&base.id)
+                .bind(json!({"calls":1,"input_tokens":0,"output_tokens":0,"wall_clock_seconds":1}))
+                .execute(&pool)
+                .await,
+            "23514",
+        );
+        // Carried history exists before any site-local node/binding. These SQL
+        // node fixtures establish only FK data, not enrollment/lease authority.
+        assert_eq!(
+            count(
+                &pool,
+                "SELECT count(*) FROM mailbox_local_bindings WHERE tenant_id=$1",
+                &tenant
+            )
+            .await,
+            0
+        );
+        for (owner, node) in [
+            (&tenant, &recipient),
+            (&tenant, &sender),
+            (&foreign_tenant, &foreign_node),
+        ] {
+            let host = format!("host_{}", uuid::Uuid::now_v7().simple());
+            sqlx::query("INSERT INTO hosts (host_id,tenant_id) VALUES ($1,$2)")
+                .bind(&host)
+                .bind(owner)
+                .execute(&pool)
+                .await
+                .unwrap();
+            sqlx::query("INSERT INTO nodes (node_id,host_id,tenant_id) VALUES ($1,$2,$3)")
+                .bind(node)
+                .bind(&host)
+                .bind(owner)
+                .execute(&pool)
+                .await
+                .unwrap();
+        }
+        refused(
+            base.bind_local(&pool, &sender, 1, &base.issued).await,
+            "23514",
+        );
+        refused(
+            base.bind_local(&pool, &recipient, 2, &base.issued).await,
+            "23514",
+        );
+        for at in [
+            (created - Duration::seconds(1)).to_rfc3339(),
+            base.expires.clone(),
+            "infinity".into(),
+        ] {
+            refused(base.bind_local(&pool, &recipient, 1, &at).await, "23514");
+        }
+        let mut foreign = base.clone();
+        foreign.tenant = foreign_tenant;
+        refused(
+            foreign
+                .bind_local(&pool, &foreign_node, 1, &base.issued)
+                .await,
+            "23503",
+        );
+        let mut no_node = base.fresh();
+        no_node.node = "node_history_only".into();
+        no_node.held = json!({"calls":1,"input_tokens":0,"output_tokens":0,"wall_clock_seconds":1});
+        no_node.insert(&pool).await.unwrap();
+        refused(
+            no_node
+                .bind_local(&pool, &no_node.node, 1, &base.issued)
+                .await,
+            "23503",
+        );
+        base.bind_local(&pool, &recipient, 1, &base.issued)
+            .await
+            .unwrap();
+        refused(
+            base.bind_local(&pool, &recipient, 1, &base.issued).await,
+            "23505",
+        );
+        refused(
+            sqlx::query("UPDATE mailbox_local_bindings SET lease_epoch=2 WHERE command_id=$1")
+                .bind(&base.id)
+                .execute(&pool)
+                .await,
+            "23514",
+        );
+        let mut connection = pool.acquire().await.unwrap();
+        let order = reasonbraid_server::tenant_import::order(&mut connection)
+            .await
+            .unwrap();
+        let at = |name| order.iter().position(|v| v == name).unwrap();
+        assert!(at("mailbox_handlings") < at("mailbox_commands"));
+        assert!(at("mailbox_policy_versions") < at("mailbox_commands"));
+        assert!(!order.iter().any(|v| v == "mailbox_local_bindings"));
+        let carried = reasonbraid_server::tenant_export::read_carried(&mut connection, &tenant)
+            .await
+            .unwrap();
+        assert_eq!(carried["mailbox_commands"].len(), 2);
+        assert!(!carried.contains_key("mailbox_local_bindings"));
+        assert!(carried["mailbox_commands"]
+            .iter()
+            .any(|r| r["command_id"] == base.id
+                && r["reservation_id"] == base.reservation
+                && r["lease_epoch"] == 1));
+        drop(connection);
+        pg_cleanup::delete_tables(&pool, &["mailbox_local_bindings", "mailbox_commands"])
+            .await
+            .unwrap();
+        for (table, expected) in [
+            ("mailbox_commands", 0),
+            ("mailbox_local_bindings", 0),
+            ("mailbox_handlings", 1),
+            ("nodes", 2),
         ] {
             assert_eq!(
                 count(

@@ -1522,6 +1522,46 @@ control covers this path; the shared send composition control remains its
 focused regression check. Current node/lease/host proof, automatic dispatch and
 missed pre-root catch-up remain separately owned.
 
+### Private ancestry resolution data
+
+A separate private resolver prepares data for missed pre-root ancestry catch-up.
+It is not yet wired into admission. It follows actual same-tenant reply sources
+to an existing lineage anchor, visiting at most **1,024 sources**, including the
+requested input and anchor. It never founds a root for an unrequested ancestor.
+Missing parents, cycles, wrong tenant/recipient scope and exhaustion of that
+bound produce no path. Ordinary messaging remains available.
+
+A captured path is a routing hint. The retained transaction takes the actual
+shared tenant guard, locks its original root, then locks all captured source
+rows in message-key order. After all source waits finish, a separate SELECT
+reads the current source and lineage rows. A locking JOIN can retain a lineage
+snapshot taken before its source wait; the owned regression control observed
+that failure and now passes this separate-read correction. It re-derives only
+from the retained rows. If intermediate lineage appeared during the root wait, the missing-row list uses
+that newer stored anchor. It cannot switch roots or expand to a new source key
+set after taking lower locks. Source locks remain held until caller rollback or
+commit; the resolver writes nothing and owns neither action.
+
+For example, two manual replies were sent before their original question was
+admitted. Once that question has an existing root at depth zero, resolution can
+produce this data:
+
+| Source | Derived depth | Missing lineage data |
+| --- | --- | --- |
+| Original question | 0 | Existing anchor; no new row proposed. |
+| First manual reply | 1 | One ancestor row proposed. |
+| Second manual reply, the requested input | 2 | One requested-input row proposed, last in ancestor-first order. |
+
+A stopped anchor or unsigned-depth overflow remains stopped. These are data
+proposals, with no logical handling, reservation, current authority, node lease,
+original host owner or BODY permission. Integration must still run every live
+admission and finite resource gate before writing missing lineage together with
+the requested handling/command. That atomic integration is the next slice.
+The selected native control passes, including both actual root/source waits,
+changed-root refusal after a source wait, retained source locks and exact
+traversal boundaries. The source-wait regression was observed red before its
+correction and green afterward.
+
 ## What is not built yet
 
 - **Across organisations.** Messages stay inside one tenant. Sending to another

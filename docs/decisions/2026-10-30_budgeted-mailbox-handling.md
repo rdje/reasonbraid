@@ -595,6 +595,27 @@ ancestry catch-up remains child2.2.2. Focused native admission/send controls pas
 fails the new lineage assertion;
 full feature/remote qualification remains under its existing owners.
 
+## Bounded ancestry data follow-through — R1091
+
+PEER-COLLAB.4.4.3.4.2.2.2.1 prepares private resolver data before atomic catch-up
+integration. Walk actual tenant-scoped source parents to an existing lineage,
+at most1024 sources including requested input and anchor. Cycles, missing
+parents, wrong input scope, unrooted originals and exhausted bounds provide no
+path and cannot found a budget. Capture is routing data, not authority.
+
+On the retained transaction acquire actual Shared tenant guard/root lock, then
+all captured actual source locks in sorted key order. Then use a separate
+statement to read current source/lineage: the locking JOIN snapshot can predate
+a source wait. The owned source-wait P1 control observed that stale proposal
+and passes the separate-read correction. Re-derive from fresh rows;
+new intermediate lineage can shorten the missing list, while a changed root or
+new out-of-set parent refuses without a late lock expansion. Normal source APIs
+change only ACK; the helper does not rely on SQL-level source immutability.
+Return checked/stopped input/parent depth and ancestor-first missing lineage
+only, with no writes, authorization or commit. Actual original host ownership
+cannot be reconstructed from this data. Focused root/source-wait, retained-lock and exact-bound controls pass;
+atomic lineage/handling/command integration remains child2.2.2.2.
+
 ## Authority and local opt-in
 
 Initially handle same-tenant local roles only. Resolve the authenticated node's

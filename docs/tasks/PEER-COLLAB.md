@@ -29483,7 +29483,7 @@ silently promoted.
                   Re-run directly affected shared send composition control only.
                   Source/book/one record/normal commit, brief0/clean before child2.
               - ID: `PEER-COLLAB.4.4.3.4.2.2.2`
-                Status: `pending`
+                Status: `in_progress` — resolution child1; atomic catch-up child2
                 Goal: derive missed pre-root ancestry from actual scoped source
                   chain without root reset, caller lineage or owner reconstruction.
                   Preserve allocation/root-before-input/quota order and bounded
@@ -29492,6 +29492,54 @@ silently promoted.
                   ancestry refuse or catch up conservatively; no fresh budget,
                   no partial logical admission and no public activation. Split
                   further before code if traversal closure exceeds safe scope.
+                Recovery: cleanb30ea636/normal commit exit0/84.73s, all26
+                  doctrines pass, brief0/untracked/empty porcelain verified.
+                  R1090 native RED→GREEN and shared send control consumed,
+                  no needed job. Own this coherent private source-chain catch-up
+                  before source; no new policy, default grant or endpoint.
+                Scope before code: derive routing path from actual tenant-
+                  scoped immutable source parents to an existing root; no
+                  founding an unrequested ancestor or caller-supplied lineage.
+                  Finite hop bound/cycle/missing-parent stop never resets budget.
+                  Revalidate source/lineage after allocation→root wait, derive
+                  checked/stopped depth and perform all live admission/finite
+                  gates before missing intermediate/current lineage writes.
+                  Only requested input gets handling/command/accounting, all
+                  caller-owned and collision/storage rollback. No owner rebuilt.
+                Verification: exact owned admission case with real pre-root
+                  multi-hop manual history and no intermediate paid admission;
+                  missing/cyclic/stopped/bounded ancestry refuses conservatively.
+                  Same existing direct/root/lock/once controls remain. Broader
+                  matrix9 stays deferred; normal commit/book/brief0/clean before
+                  next service child3.4.3. Split further if required.
+                Decomposition before source: actual ancestor row locking and
+                  post-wait lineage changes need a separate bounded resolver
+                  before wiring metadata writes. Normal source APIs change only
+                  ACK, but derive from locked rows rather than assume SQL-level
+                  immutability or trust an earlier hint. No source change yet.
+                - ID: `PEER-COLLAB.4.4.3.4.2.2.2.1`
+                  Status: `done` — REPAIR-1091; bounded resolver and source-wait readback fixed
+                  Goal: private tenant-scoped source walk to an existing lineage
+                    root; finite hop/cycle/missing-parent stops, no new root.
+                    Capture only routing data, then root-before-source ordered
+                    actual row locks and re-derive after waits. Checked/stopped
+                    depth and missing-parent lineage data grant no authority,
+                    handling, owner or commit. No admission wiring in this child.
+                  Acceptance: owned exact admission control directly exercises
+                    real pre-root chain resolution, source-lock contention,
+                    current row readback and missing/cyclic/stopped/hop-bound
+                    refusal. Keep original guards/behavior unchanged. Book/
+                    record/normal commit/brief0/clean before child2 integration.
+                - ID: `PEER-COLLAB.4.4.3.4.2.2.2.2`
+                  Status: `pending`
+                  Goal: compose resolved real missing-parent lineage with
+                    requested atomic admission only after all live finite gates.
+                    One original root and no intermediate paid handling/command;
+                    collision/storage rolls back entire caller transaction.
+                  Acceptance: native pre-root multi-hop admission/no reset,
+                    ancestor metadata rollback/refusal, after-wait changes,
+                    original direct/root/once controls. Full matrix9 deferred;
+                    close parent2 after focused integration and normal commit.
           - ID: `PEER-COLLAB.4.4.3.4.3`
             Status: `pending`
             Goal: retained original reservation exposure/transport receipt/private
@@ -30618,7 +30666,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.3.4.2.2.2` | `pending` | Manual inheritance complete with focused checks; next derive missed pre-root ancestry conservatively without root reset |
+| 1 | `PEER-COLLAB.4.4.3.4.2.2.2.2` | `pending` | Resolver and source-wait P1 fixed with focused checks; next atomic missing-lineage admission integration |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -31070,6 +31118,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-1091` (`PEER-COLLAB.4.4.3.4.2.2.2.1`): bounded locked source ancestry data; exact revision via Git, focused evidence in attached record.
 
 - `REASONBRAID-REPAIR-1090` (`PEER-COLLAB.4.4.3.4.2.2.1`): ordinary manual replies retain original root and checked/stopped depth, no reversed late wait; exact revision via Git, focused evidence in attached record.
 
@@ -44183,3 +44233,87 @@ PY
   `python3 -B scripts/project_env.py make book` exit=0/0.56s. Existing
   search-size warning10550195bytes remains P2 .38.6, no new failure/latency
   classification or feature pivot. Normal commit and postconditions next.
+
+## Change record — PEER-COLLAB.4.4.3.4.2.2.2.1
+
+- Change record: 2026-10-30 | REASONBRAID-REPAIR-1091 | Resolve bounded original mailbox ancestry after every retained lock wait
+- Behavior: Private resolver visits at most1024 actual same-tenant sources,
+  including input and existing lineage anchor. Capture is routing data. Actual
+  Shared tenant/root locks precede ordered captured source locks; a separate
+  fresh SELECT re-derives lineage after all waits. Missing/cyclic/unrooted/
+  exhausted/wrong-scope paths never found a budget; changed roots or out-of-set
+  parents refuse. Return checked/stopped depths and ancestor-first missing
+  lineage data, with no writes, handling, command, authorization or commit.
+- Limits: Implemented with focused native data/lock checks, not integrated
+  catch-up or full feature verification. Atomic metadata/admission integration
+  is child2.2.2.2. No current lease, original host proof, BODY or provider. Later
+  services/composition/custody/provisioning/endpoints and feature9/checkpoint
+  38.3/remote38.4 retain ownership. Malformed/counter fixtures qualify defensive
+  data refusal, not legitimate send/issuer/import or real 2^32 ancestors.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNED P1 REPRODUCED** — Start cleanb30ea636/normal
+  hooks0/brief0/untracked/empty porcelain. Read actual source/lineage SQL and
+  interfaces; normal APIs change only ACK, but do not assume SQL-level source
+  immutability. Split resolver from writes before source. Initial root-wait
+  GREEN cannot qualify a different SOURCE wait. Before commit, reopen same
+  leaf and reproduce joined lineage stale across source lock wait with actual
+  `python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py mailbox_admissions`.
+  source-wait-red exit=101/61.98s, compile30.53/no warnings, `test result:
+  FAILED. 0 passed; 1 failed; 0 ignored; 306 filtered out` in30.33s. Owner
+  holds actual input row; helper holds hinted root and demonstrably waits on
+  source. Owner commits different-root lineage. Locking JOIN still returns old
+  missing-input/depth2 proposal, where root-switch refusal requires None.
+  Wrapper u3u28f70 native101/qualifiedfalse/result101; failed PGg5hkub4y stopped/
+  retained. This defect is in the new uncommitted data helper, never public
+  dispatch. Own/fix it here before integration, not a historical live defect.
+- [x] **FIX / ADDRESSED** — Separate sorted source-lock acquisition from
+  source/lineage SELECT. Only after every source wait finishes does a new
+  statement read lineage and derive the current path under retained locks.
+  Recheck original root and bounded captured key set; no late root switch or
+  lock expansion, no cached permission or original owner. Stored conflicting
+  root is independently asserted before requiring None. Same exact command
+  source-wait-green exit=0/60.23s, compile28.56/no warnings; `test result: ok.
+  1 passed; 0 failed; 0 ignored; 306 filtered out` in30.52s. Actual source
+  wait73838→73837; committed different root is now rejected. Current service
+  SHA1431527e25fe32c2ccb355c42e8bda56f1a23f29ce7a127407b4032bb822c5e7,
+  saved before/after sources and fix hash retained. No Rust changes after this
+  final GREEN. No instrument rule or coverage exclusion changed.
+- [x] **NO REGRESSION / FOCUSED CHECKS** — Same owned native command exit=0;
+  `test result: ok. 1 passed; 0 failed; 0 ignored`. Root wait73839→73789 sees
+  valid intermediate lineage committed during root wait, shortens missing list
+  to requested input at depth2/parent1. All three captured sources reject
+  independent FOR UPDATE NOWAIT with actual55P03 until caller rollback, then
+  source becomes lockable. Resolver creates no proposed lineage/handling/
+  command; metadata differences are explicit owner fixtures only. Exact bound
+  accepts1024 sources including known anchor and refuses1025. Cycle, missing
+  target, wrong tenant/recipient refuse; stopped lineage retains null/no missing
+  rows. Original atomic/direct admission, once/headroom/incomplete history and
+  manual root-before-quota/captured absence/replay/overflow assertions remain
+  green (allocation73789→73837, manual root/quota73837→73838). Wrapper6p8fd4jn
+  native0/qualifiedtrue/result0; owned PGjg_997f3 stopped/removed, all worker/
+  server joins consumed. No scripts changed, one exact case is the smallest
+  affected check for this unwired data helper. Timestamp check70sites/68keys
+  stays unchanged; helper reads/locks only and binds no Rust timestamp.
+- [x] **FALSIFICATION / INITIAL CHECKS ACCOUNTED** — Initial intentional
+  MAX_SOURCES=1 mutation refuses a valid three-source path: native-red exit=101/
+  70.47s, compile38.87/no warnings,0passed/1failed/306filtered/30.40s, wrapper
+  lur4v6we native101/qualifiedfalse, PG u1w4f5zr stopped/retained. Restore exact
+  intended1024 candidate SHA7650355a491a409179f984fe96f29054aee2cb663370461b3e6b6d2204fe6411,
+  add accepting1024/rejecting1025 assertions. Initial native-green exit=0/60.61s,
+  compile28.61/no warnings,1passed/306filtered/30.76s; root wait61840→59984,
+  wrapper t3xg1_4o native0/qualifiedtrue, PG3n6c2cga removed/all joins consumed.
+  Newly identified source-wait concern then reopened same leaf before commit;
+  actual P1 RED→GREEN above supersedes that narrower initial qualification.
+  Old candidate hash is historical pre-fix evidence, not a restoration target.
+  All four logs/receipts and old/fixed sources remain under
+  target/mailbox_ancestry_2026-10-30. No temporary bound mutant remains.
+- [x] **LOCKSTEP** — Book/canonical contract describe exact visit bound, checked/
+  stopped data and fresh lineage read after BOTH root and source waits. No
+  authority or metadata-write claim. Index/MEMORY select atomic child2 only
+  after normal commit/brief0/clean. Derive/build book and normal hooks before
+  commit; wider feature/remote matrix remains deferred. No default grant,
+  public route, SDK/profile/protocol change, other-repo write or provider spend.
+  Final review surface: build_book_pages.py exit=0/212 records written;
+  `python3 -B scripts/project_env.py make book` exit=0/0.53s. Existing
+  search-size warning10577049bytes remains owned P2 .38.6; no measured failure,
+  latency or new feature scope inferred. Normal commit/postconditions next.

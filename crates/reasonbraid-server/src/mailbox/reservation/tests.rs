@@ -996,6 +996,32 @@ async fn admission_creates_root_and_logical_identity_atomically() {
         Outcome::Refused(Refusal::Ineligible)
     );
     assert_eq!(admission_effects(&pool, tenant).await, (1, 4, 2, 2, 2));
+    let gap1 = source(
+        &client,
+        &base,
+        sender,
+        recipient,
+        "ancestry-gap-one",
+        Some(&unrelated),
+    )
+    .await;
+    let gap2 = source(
+        &client,
+        &base,
+        sender,
+        recipient,
+        "ancestry-gap-two",
+        Some(&gap1),
+    )
+    .await;
+    let mut hint_tx = crate::db::begin(&pool).await.unwrap();
+    assert!(
+        super::super::ancestry::capture_in_tx(&mut hint_tx, request.tenant, &gap2, recipient)
+            .await
+            .unwrap()
+            .is_none()
+    );
+    hint_tx.rollback().await.unwrap();
     // Structural history cannot recreate a lost original physical command.
     let incomplete = source(
         &client,
@@ -1107,6 +1133,197 @@ async fn admission_creates_root_and_logical_identity_atomically() {
     assert_eq!(stored_lineage(&pool, tenant, &late).await, None);
     new_root_owner.commit().await.unwrap();
 
+    // Resolver data alone: a real pre-root chain reaches the newly founded U.
+    let before_resolver = admission_effects(&pool, tenant).await;
+    let mut hint_tx = crate::db::begin(&pool).await.unwrap();
+    let path =
+        super::super::ancestry::capture_in_tx(&mut hint_tx, request.tenant, &gap2, recipient)
+            .await
+            .unwrap()
+            .unwrap();
+    assert_eq!(path.root(), unrelated);
+    hint_tx.rollback().await.unwrap();
+    let mut resolver_owner = crate::db::begin(&pool).await.unwrap();
+    let resolver_owner_pid: i32 = sqlx::query_scalar("SELECT pg_backend_pid()")
+        .fetch_one(&mut *resolver_owner)
+        .await
+        .unwrap();
+    sqlx::query("SELECT root_message_id FROM mailbox_roots WHERE tenant_id=$1 AND root_message_id=$2 FOR UPDATE")
+        .bind(tenant).bind(&unrelated).execute(&mut *resolver_owner).await.unwrap();
+    let resolver_pool = pool.clone();
+    let tenant_id = request.tenant;
+    let (pid_tx, pid_rx) = tokio::sync::oneshot::channel();
+    let (data_tx, data_rx) = tokio::sync::oneshot::channel();
+    let (finish_tx, finish_rx) = tokio::sync::oneshot::channel();
+    let resolving = tokio::spawn(async move {
+        let mut tx = crate::db::begin(&resolver_pool).await.unwrap();
+        let pid: i32 = sqlx::query_scalar("SELECT pg_backend_pid()")
+            .fetch_one(&mut *tx)
+            .await
+            .unwrap();
+        pid_tx.send(pid).unwrap();
+        let data = path
+            .lock_and_derive_in_tx(&mut tx, tenant_id)
+            .await
+            .unwrap()
+            .unwrap();
+        data_tx.send(data).unwrap();
+        finish_rx.await.unwrap();
+        tx.rollback().await.unwrap();
+    });
+    let resolver_pid = pid_rx.await.unwrap();
+    wait_on_query(&pool, resolver_owner_pid, resolver_pid, "mailbox_roots").await;
+    // A valid intermediate lineage appears during the actual root wait. The
+    // resolver must use it, not return the earlier two-missing-row snapshot.
+    sqlx::query("INSERT INTO mailbox_message_lineage (tenant_id,message_id,recipient_role,root_message_id,input_depth,created_at) SELECT tenant_id,message_id,recipient_role,$3,1,created_at FROM role_messages WHERE tenant_id=$1 AND message_id=$2")
+        .bind(tenant).bind(&gap1).bind(&unrelated).execute(&mut *resolver_owner).await.unwrap();
+    resolver_owner.commit().await.unwrap();
+    let data = data_rx.await.unwrap();
+    assert_eq!(data.input_depth, Some(2));
+    assert_eq!(data.parent_depth, Some(1));
+    assert_eq!(
+        data.missing,
+        vec![super::super::ancestry::Missing {
+            message_id: gap2.clone(),
+            recipient_role: recipient.to_owned(),
+            input_depth: Some(2)
+        }]
+    );
+    // Check every captured actual source is still locked, not only its root.
+    for message in [&unrelated, &gap1, &gap2] {
+        let mut probe = crate::db::begin(&pool).await.unwrap();
+        let error=sqlx::query("SELECT message_id FROM role_messages WHERE tenant_id=$1 AND message_id=$2 FOR UPDATE NOWAIT")
+            .bind(tenant).bind(message).execute(&mut *probe).await.unwrap_err();
+        assert_eq!(
+            error
+                .as_database_error()
+                .and_then(|error| error.code())
+                .as_deref(),
+            Some("55P03")
+        );
+        probe.rollback().await.unwrap();
+    }
+    finish_tx.send(()).unwrap();
+    resolving.await.unwrap();
+    let mut released = crate::db::begin(&pool).await.unwrap();
+    sqlx::query("SELECT message_id FROM role_messages WHERE tenant_id=$1 AND message_id=$2 FOR UPDATE NOWAIT")
+        .bind(tenant).bind(&gap2).execute(&mut *released).await.unwrap();
+    released.rollback().await.unwrap();
+    assert_eq!(stored_lineage(&pool, tenant, &gap2).await, None);
+    assert_eq!(
+        admission_effects(&pool, tenant).await,
+        (
+            before_resolver.0,
+            before_resolver.1 + 1,
+            before_resolver.2,
+            before_resolver.3,
+            before_resolver.4
+        )
+    );
+
+    // A joined lineage snapshot must also be fresh after SOURCE waits. This
+    // conflicting-root insert is owned malformed-history data, never authority.
+    let mut hint_tx = crate::db::begin(&pool).await.unwrap();
+    let source_path =
+        super::super::ancestry::capture_in_tx(&mut hint_tx, request.tenant, &gap2, recipient)
+            .await
+            .unwrap()
+            .unwrap();
+    hint_tx.rollback().await.unwrap();
+    let mut source_owner = crate::db::begin(&pool).await.unwrap();
+    let source_owner_pid: i32 = sqlx::query_scalar("SELECT pg_backend_pid()")
+        .fetch_one(&mut *source_owner)
+        .await
+        .unwrap();
+    sqlx::query(
+        "SELECT message_id FROM role_messages WHERE tenant_id=$1 AND message_id=$2 FOR UPDATE",
+    )
+    .bind(tenant)
+    .bind(&gap2)
+    .execute(&mut *source_owner)
+    .await
+    .unwrap();
+    let source_pool = pool.clone();
+    let tenant_id = request.tenant;
+    let (pid_tx, pid_rx) = tokio::sync::oneshot::channel();
+    let source_waiting = tokio::spawn(async move {
+        let mut tx = crate::db::begin(&source_pool).await.unwrap();
+        let pid: i32 = sqlx::query_scalar("SELECT pg_backend_pid()")
+            .fetch_one(&mut *tx)
+            .await
+            .unwrap();
+        pid_tx.send(pid).unwrap();
+        let data = source_path
+            .lock_and_derive_in_tx(&mut tx, tenant_id)
+            .await
+            .unwrap();
+        tx.rollback().await.unwrap();
+        data
+    });
+    let source_pid = pid_rx.await.unwrap();
+    wait_on_query(&pool, source_owner_pid, source_pid, "role_messages").await;
+    sqlx::query("INSERT INTO mailbox_message_lineage (tenant_id,message_id,recipient_role,root_message_id,input_depth,created_at) SELECT tenant_id,message_id,recipient_role,$3,1,created_at FROM role_messages WHERE tenant_id=$1 AND message_id=$2")
+        .bind(tenant).bind(&gap2).bind(&first).execute(&mut *source_owner).await.unwrap();
+    source_owner.commit().await.unwrap();
+    assert_eq!(
+        stored_lineage(&pool, tenant, &gap2).await,
+        Some((first.clone(), Some(1)))
+    );
+    let changed = source_waiting.await.unwrap();
+    assert!(
+        changed.is_none(),
+        "lineage committed during source wait must reject a switched root: {changed:?}"
+    );
+    println!("ancestry source-wait witness: actual source wait {source_owner_pid}->{source_pid}; conflicting root committed during wait rejected");
+
+    // Owned malformed-history/boundary fixtures, not actual send permissions.
+    let prefix = format!("ancestry_{}", uuid::Uuid::now_v7().simple());
+    let cycle_a = format!("{prefix}_a");
+    let cycle_b = format!("{prefix}_b");
+    let dangling = format!("{prefix}_dangling");
+    for (message, parent) in [
+        (&cycle_a, &cycle_b),
+        (&cycle_b, &cycle_a),
+        (&dangling, &format!("{prefix}_absent")),
+    ] {
+        sqlx::query("INSERT INTO role_messages (message_id,tenant_id,sender_id,recipient_role,kind,body,reply_to,idempotency_key,created_at,expires_at) SELECT $3,tenant_id,sender_id,recipient_role,'reply','owned ancestry fixture',$4,$3,created_at,expires_at FROM role_messages WHERE tenant_id=$1 AND message_id=$2")
+            .bind(tenant).bind(&unrelated).bind(message).bind(parent).execute(&pool).await.unwrap();
+    }
+    // 1,024 missing replies plus the existing anchor exceeds the source bound.
+    sqlx::query("INSERT INTO role_messages (message_id,tenant_id,sender_id,recipient_role,kind,body,reply_to,idempotency_key,created_at,expires_at) SELECT $3 || i::text,m.tenant_id,m.sender_id,m.recipient_role,'reply','owned hop fixture',CASE WHEN i=1023 THEN m.message_id ELSE $3 || (i+1)::text END,$3 || i::text,m.created_at,m.expires_at FROM role_messages m CROSS JOIN generate_series(0,1023) i WHERE m.tenant_id=$1 AND m.message_id=$2")
+        .bind(tenant).bind(&unrelated).bind(format!("{prefix}_hop_")).execute(&pool).await.unwrap();
+    let too_far = format!("{prefix}_hop_0");
+    let mut tx = crate::db::begin(&pool).await.unwrap();
+    let at_bound = format!("{prefix}_hop_1");
+    let bound_path =
+        super::super::ancestry::capture_in_tx(&mut tx, request.tenant, &at_bound, recipient)
+            .await
+            .unwrap()
+            .expect("exactly 1024 sources includes a valid existing anchor");
+    assert_eq!(bound_path.root(), unrelated);
+    for input in [&cycle_a, &dangling, &too_far] {
+        assert!(
+            super::super::ancestry::capture_in_tx(&mut tx, request.tenant, input, recipient)
+                .await
+                .unwrap()
+                .is_none()
+        );
+    }
+    assert!(
+        super::super::ancestry::capture_in_tx(&mut tx, TenantId::new(), &gap2, recipient)
+            .await
+            .unwrap()
+            .is_none()
+    );
+    assert!(
+        super::super::ancestry::capture_in_tx(&mut tx, request.tenant, &gap2, sender)
+            .await
+            .unwrap()
+            .is_none()
+    );
+    tx.rollback().await.unwrap();
+    println!("ancestry data witness: root wait {resolver_owner_pid}->{resolver_pid}; fresh intermediate lineage, all source locks retained/released, no data writes, scoped cycle/missing/hop refusal");
+
     // Owned arithmetic-boundary snapshot, not proof of 2^32 real ancestors.
     // The actual parent/source/root keys remain scoped; no handling is seeded.
     sqlx::query("INSERT INTO mailbox_message_lineage (tenant_id,message_id,recipient_role,root_message_id,input_depth,created_at) VALUES($1,$2,$3,$4,4294967295,clock_timestamp())")
@@ -1138,6 +1355,24 @@ async fn admission_creates_root_and_logical_identity_atomically() {
         stored_lineage(&pool, tenant, &descendant).await,
         Some((unrelated.clone(), None))
     );
+    let mut stopped_tx = crate::db::begin(&pool).await.unwrap();
+    let stopped_path = super::super::ancestry::capture_in_tx(
+        &mut stopped_tx,
+        request.tenant,
+        &descendant,
+        recipient,
+    )
+    .await
+    .unwrap()
+    .unwrap();
+    let stopped_data = stopped_path
+        .lock_and_derive_in_tx(&mut stopped_tx, request.tenant)
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(stopped_data.input_depth, None);
+    assert!(stopped_data.missing.is_empty());
+    stopped_tx.rollback().await.unwrap();
     let after_manual = admission_effects(&pool, tenant).await;
     assert_eq!(
         after_manual,

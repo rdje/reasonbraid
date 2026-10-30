@@ -318,7 +318,8 @@ GRANT SELECT ON
     public.enrollment_boundaries, public.enrollments, public.event_log,
     public.evidence_citations, public.evidence_snapshots,
     public.federation_agreements, public.governance_charters,
-    public.human_principals, public.incarnations, public.message_refusals,
+    public.human_principals, public.incarnations,
+    public.mailbox_allocations, public.mailbox_policy_versions, public.message_refusals,
     public.policy_approvals, public.policy_corrections, public.policy_decisions,
     public.policy_drift, public.policy_outcomes, public.policy_projections,
     public.policy_proposals,
@@ -349,7 +350,8 @@ GRANT INSERT ON
     public.enrollment_boundaries, public.enrollments, public.event_log,
     public.evidence_citations, public.evidence_snapshots,
     public.federation_agreements, public.governance_charters,
-    public.human_principals, public.incarnations, public.message_refusals,
+    public.human_principals, public.incarnations,
+    public.mailbox_allocations, public.mailbox_policy_versions, public.message_refusals,
     public.policy_approvals, public.policy_corrections, public.policy_decisions,
     public.policy_drift, public.policy_outcomes, public.policy_projections,
     public.policy_proposals, public.policy_publications,
@@ -366,8 +368,8 @@ GRANT INSERT ON
 GRANT USAGE ON SEQUENCE public.quota_events_event_id_seq TO reasonbraid_site_operator;
 ```
 
-Use the actual login identifier in place of `operator`. The last grant is what
-`tenant export` reads: the migration history, for the schema version, and every
+Use the actual login identifier in place of `operator`. The export SELECT list
+covers the migration history, for the schema version, and every
 table the tenant-data ledger carries (`.doctrine/tenant_data_verdicts.tsv`); a unit
 test holds this list equal to the export's own. The export reads those tables under
 the exported tenant's row-level-security claim, as the product does, so the group

@@ -28503,14 +28503,59 @@ silently promoted.
               check and book build, normal commit/brief0/clean. Then3.2.2 schema
               recovery/decomposition, mandatory registration/fixture integration.
           - ID: `PEER-COLLAB.4.4.3.2.2`
-            Status: `pending`
-            Goal: choose/decompose first bounded finite policy/allocation storage
-              migration after actual carry/import/cleanup/schema contract recovery.
-              Each new table includes classification/carried predicate and affected
-              explicit fixture plans in same slice; native constraint control.
-            Acceptance: concrete schema child owns source before DDL; acyclic
-              carry graph/no sequences/foreign tenant references, immutable version/
-              original bindings, no default policy/provider or runtime activation.
+            Status: `in_progress`
+            Goal: bounded additive schema families with immediate tenant-data/
+              fixture/operator integration; no activation from stored metadata.
+            Acceptance: acyclic carried dependencies/no sequences, exact tenant/
+              role/audit bindings and focused native constraints per child.
+            - ID: `PEER-COLLAB.4.4.3.2.2.1`
+              Status: `done` — REPAIR-1073; configuration schema/focused native only
+              Goal: immutable finite mailbox recipient policy versions and current
+                allocation pointer. No default rows, grant or execution activation.
+              Owner: REASONBRAID-REPAIR-1073 after cleandb56c464/hooks exit=0/
+                brief0/untracked; canonical/current identity/authority/message/
+                budget migrations, carry/import/cleanup/operator contracts read.
+              Scope: additive0131 migration, strict four-dimension finite u64
+                JSONB validator/coverage, positive signed policy version counter,
+                enabled flag inside immutable version, total/attempt/root ceilings,
+                depth/concurrency/finite window; composite tenant-role and tenant-
+                audit FKs. Allocation pointer advances version without changing
+                identity; all policy changes create immutable new versions.
+                Register both tables as carried, select own tenant, update actual
+                operator SELECT/INSERT example and every affected checked fixture
+                plan. Preserve helper's explicit-scope validation, no auto-expansion
+                or CASCADE. Existing authorizations PK makes added tenant pair index
+                expand-safe. No node/host FK into excluded portable state.
+              Integration defect fixed here: normal plan gate caught two omitted
+                CLI/MCP plans outside initial server-only census. Both gained
+                explicit children; repository-wide focused guard passes. Actual
+                failed/repair evidence is in the single change record below.
+              Acceptance: one selected owned native messages-table control with
+                full migration/cleanup, valid0/u64MAX resource roundtrip and malformed/
+                missing/nonwhole/over-limit/under-root/window/depth/concurrency/
+                cross-tenant-audit-role/immutable-version/backwards-pointer refusal.
+                Confirm carried FK order and registry/selection match through focused
+                controls; no full import/runtime claim. Small formatting/static
+                migration checks as needed, book/normal commit/brief0/clean.
+              Owned related prose: site-authority explanation calls the last grant
+                the export read list though it is now import sequence usage. Correct
+                its referent while updating that actual permission example.
+            - ID: `PEER-COLLAB.4.4.3.2.2.2`
+              Status: `pending`
+              Goal: immutable tenant-bound root lineage/finite aggregate budget,
+                original source/policy provenance, depth/window/concurrency metadata.
+              Acceptance: decompose after policy schema; native constraints and basic
+                registry/fixture/operator integration, no self/cyclic carried FK.
+            - ID: `PEER-COLLAB.4.4.3.2.2.3`
+              Status: `pending`
+              Goal: logical handling/physical command/reservation/exposure/claim/
+                result-receipt schema with exact original bindings and fingerprints.
+                Resolve portable history vs site-bound execution provenance before
+                DDL: copied/imported records and coincident lease epochs must never
+                reconstruct a new permit/owner or reset unknown/accounting history.
+              Acceptance: decompose before code; acyclic carried graph, immutable
+                original ids/amounts/authority/policy/source, exact receipt dedupe,
+                no foreign key from carried history into excluded site state.
         - ID: `PEER-COLLAB.4.4.3.3`
           Status: `pending`
           Goal: shared in-transaction send/quota/reply-visibility/ACK primitives
@@ -29564,7 +29609,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.3.2.2` | `pending` | After clean R1072, choose/decompose first additive policy/allocation schema with immediate registry/carried predicate/affected fixture-plan integration. No DDL yet; services/runtime/search .38.6 remain owned |
+| 1 | `PEER-COLLAB.4.4.3.2.2.2` | `pending` | After clean R1073, immutable root/source-policy/finite aggregate schema. Policy native1 and repaired repository-wide fixture-plan guard pass;34 plans integrated, no broad suite. Physical/services/runtime/search .38.6 remain owned |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -41666,3 +41711,71 @@ silently promoted.
   and book-1 exit=0 consumed; existing search-size warning10090317B remains
   .38.6. Re-derive final annotation and keep normal hooks. Existing search pressure .38.6 after feature/before full38.3; no push/
   provider spend/full gate. Cleanup due2026-10-30T16:57:46Z; full PNT continues.
+
+
+## Change record — PEER-COLLAB.4.4.3.2.2.1
+
+- Change record: 2026-10-30 | REASONBRAID-REPAIR-1073 | Add finite immutable mailbox policy storage
+- Behavior: Additive0131 introduces mailbox_policy_versions and mailbox_allocations,
+  no default rows/grants. Exact four-dimension finite u64 JSONB/coverage helpers;
+  immutable enabled/total/attempt/root/depth/concurrency/window/audit versions,
+  scoped recipient/audit FKs and current exact-version pointer. Pointer identity
+  cannot change or version move backward. No assigned sequences/import cycles.
+- Limits: Configuration schema only, no administrative provisioning/issuer admission,
+  reservation/charge/reset enforcement, root/physical ledger or handling runtime.
+  Total ceiling is across versions by contract; actual sums/unknown holds remain
+  service3.4–.5. Audit reference is data, not authorization. Current8/7/profile/SDK/
+  provider unchanged. Native one selected case only; other suites/complete tenant
+  transfer/broad/native profile/rollback qualification deferred3.6/.9/38.3.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Cleandb56c464/normal hooks exit=0/brief0/untracked
+  consumed before child ownership/source. Recovered canonical mailbox/complete
+  transfer record, actual identity/authority/message/budget/schema-window/carry/
+  import/cleanup and operator contracts. New table must immediately gain verdict/
+  CARRIED predicate/operator grants and explicit fixture plans, not wait for3.6.
+  Initial server-only census discovered33 checked plans,32 touch new parents;
+  its RLS-only plan is unrelated. Repo-wide gate later caught two omitted plans
+  outside that census, corrected below. Initial edit assertion expected33 affected and stopped before DDL;
+  inspected actual predicates, corrected scope without touching unrelated plan.
+- [x] **ADDRESSED** — Original run_pg_tests main/ownership/admission/group/shutdown
+  runner selected only messages::mailbox_policy_storage::policy_versions_are_finite_
+  tenant_bound_and_immutable via original cargo_command+--exact. `python3 -B
+  scripts/project_env.py python3 -B target/mailbox_policy_storage_2026-10-30/
+  run_selected.py mailbox_policy_storage::policy_versions_are_finite_tenant_bound_and_immutable`
+  native-1 actual exit=0/136.76s, compile1m45s/no warnings;1 passed/0 failed/
+  0 ignored/22 filtered/30.26s. Actual cluster run-ochyu8ry stopped/removed.
+  Full raw/native receipt retained target/mailbox_policy_storage_2026-10-30.
+  Applied all migrations, new tables still empty after ordinary enrollment;
+  zero total and exact full-u64 resource readback work, raw SQL u64MAX+1 refuses
+  without client-float rounding. All-four missing/null/negative/fraction/string/
+  bool/container/extra dimensions, under-root and zero-call/time, depth/concurrency
+  range/window/equality/infinity/bad version refuse through actual SQL constraints.
+- [x] **NO REGRESSION** — Same actual control refuses foreign recipient tenant/
+  audit references, policy UPDATE, pointer identity/backward/missing-version;
+  forward version and exact two-row history succeed. Public authorize explicit-
+  time evaluation is used ONLY for stable fixture audit data, not live policy
+  admission. Actual carried catalog order puts policy before allocation, no cycle;
+  checked two-table cleanup removes their rows while preserving recipient roles.
+  Thirty-four literal fixture plans across server/CLI/MCP add allocation→version
+  before the first new parent (tenant/role/audit); edit-time comparison proves
+  prior lines/order unchanged, fixture-plan-edits.json. First normal commit-1
+  exit=1/131.98s: full instrument bank94s passed, but FIXTURE-PLAN-CHILDREN found
+  CLI/MCP omitted by the server-only census. Fixed both explicit pairs, no guard
+  weakening; focused check_fixture_plan_children.py exit=0 across the repository.
+  Only these two test declarations changed after native pass, whose actual
+  schema/server/messages case inputs remain unchanged; no native rerun or broad
+  CLI/MCP suite. Other suites NOT executed.
+  Both verdicts/own-tenant CARRIED predicates and operator SELECT/INSERT example
+  updated in same slice; no weakening cleanup helper/auto-expansion/CASCADE.
+  Migration-expand exit=0 accepts new pair index because existing record_id PK
+  implies pair uniqueness, all other DDL additive. fmt/diff-check exit=0; final
+  schema/native-case source unchanged since native pass. No broad collection or ignored writer.
+- [x] **LOCKSTEP** — Messages book explains table/example/finite/range/scope/version
+  rules and pending ledger/runtime; canonical record documents follow-through.
+  Site-operator permission example includes both tables and fixes its obsolete
+  last-grant referent. Single record/task/index/MEMORY advances to root schema2
+  after normal commit/brief0/clean, with decomposition before source. Derive-1
+  exit=0/193 records and book-1 exit=0 consumed; existing search-size warning
+  10128484B remains .38.6. Re-derive final annotation and keep normal hooks; all basic new-table integration is immediate,
+  complete carry/custody3.6 and native .9/full38.3/remote38.4 stay separate.
+  Full PNT/no push/live spend, cleanup due2026-10-30T16:57:46Z.

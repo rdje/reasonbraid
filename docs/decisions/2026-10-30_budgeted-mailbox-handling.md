@@ -184,6 +184,30 @@ services. Explicit provisioning must respect real root/boundary/grant authority;
 public standalone issuance locks alone do not authenticate an issuer. Exact
 focused checks/limits live in the owning leaf, with current book action examples.
 
+## Policy-storage follow-through — R1073
+
+PEER-COLLAB.4.4.3.2.2.1 adds0131 policy versions and current recipient allocation
+selection, with no default rows or grants. SQL finite-resource/coverage checks
+mirror the prepared four-dimension contract; versions include enabled, total/
+attempt/root caps, depth/concurrency and finite window/audit metadata. The storage
+counter is positive signed bigint. Versions cannot be updated; allocation identity
+is fixed and its version cannot move backwards. New versions never imply a reset
+of cross-version charges/unknown holds; actual ledger enforcement remains3.4–3.5.
+
+Composite tenant-role/audit references and exact allocation version reference
+hold data scope. The new authorization-record pair index is expand-safe because
+record_id was already globally primary. An audit reference is not live issuer
+admission or an execution permit. Actual policy provisioning still needs3.7.
+
+Both tables are immediately classified/carried with own-tenant predicates, operator
+SELECT/INSERT instructions and34 affected explicit fixture plans across server,
+CLI and MCP (one unrelated RLS-only plan unchanged). The existing cleanup helper remains strict. Carried DAG
+is identities/audit→versions→allocation, no sequences/self-reference. One selected
+owned native control exercises the actual migration/constraints/order/cleanup;
+exact evidence/limits live in the leaf, not a full relocation/runtime claim.
+Root/physical schema, services and authenticated execution remain pending .3–.9;
+current8/7/SDK/profile is unchanged. Public contract/examples are in the book.
+
 ## Authority and local opt-in
 
 Initially handle same-tenant local roles only. Resolve the authenticated node's

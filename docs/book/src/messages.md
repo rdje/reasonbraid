@@ -711,6 +711,83 @@ boundary or its grants. Explicit legitimate provisioning and the guarded mailbox
 allocation/claim/completion services remain separate work; no provider or live
 policy is started by this change.
 
+## Recipient policy and allocation storage
+
+Migration `0131_mailbox_policy_allocations.sql` adds two tenant-owned tables.
+The migration creates no policy, allocation or grant rows. The configuration
+schema is implemented; administrative provisioning, reservation/accounting and
+handling endpoints remain pending.
+
+| Table | Record and constraints |
+| --- | --- |
+| `mailbox_policy_versions` | An immutable version keyed by tenant, recipient role and positive signed 64-bit version. It holds an `enabled` flag, finite recipient total/attempt/root ceilings, reply depth/concurrency, issuance/expiry, admission-audit reference and creation time. |
+| `mailbox_allocations` | The recipient's current policy-version selection, keyed by tenant and role. Its foreign key names that exact tenant/role/version. Identity and creation time cannot change, and its version cannot move backwards. |
+
+`enabled` belongs to the immutable version and defaults to false. Enabling,
+disabling or changing limits therefore needs a new version, followed by an
+explicit pointer update; an old version cannot be overwritten. New configuration
+is data: it supplies neither a `message_handle` grant, protected local opt-in,
+authenticated node/lease nor an execution owner.
+
+For example, a disabled version can declare:
+
+```json
+{
+  "enabled": false,
+  "total_dimensions": {
+    "calls": 0, "input_tokens": 0,
+    "output_tokens": 0, "wall_clock_seconds": 0
+  },
+  "per_attempt": {
+    "calls": 1, "input_tokens": 100,
+    "output_tokens": 200, "wall_clock_seconds": 10
+  },
+  "per_root": {
+    "calls": 3, "input_tokens": 300,
+    "output_tokens": 600, "wall_clock_seconds": 30
+  },
+  "max_reply_depth": 2,
+  "max_concurrent": 1
+}
+```
+
+This shows the limit fields, not a new HTTP request. Zero total is a hard finite
+ceiling, never free or unlimited spending. The future guarded ledger must count
+recipient spend and applicable unknown holds across **all** versions; advancing
+the pointer does not reset them. This storage slice does not implement that
+ledger or reserve resources.
+
+Each resource object requires exactly `calls`, `input_tokens`, `output_tokens`
+and `wall_clock_seconds`, with whole nonnegative values through
+18446744073709551615. Null, missing or extra fields, strings, fractions, negative
+and over-limit values refuse. The root covers the attempt in every dimension;
+the attempt covers a call and positive wall time. Depth fits unsigned 32-bit,
+concurrency is positive and fits that range. Issuance/expiry/creation times are
+finite, expiry follows issuance, and allocation update time is finite and no
+earlier than creation. These are stored-data checks, not a sample of the live
+admission clock.
+
+The recipient foreign key includes its tenant, and the audit reference also
+includes its tenant. A role or audit record belonging to another tenant cannot
+satisfy those keys. The audit reference remains correlation data; future policy
+writes must independently authenticate and admit the issuer under the actual
+guarded authority contract.
+
+Both tables enter the tenant-data ledger and own-tenant export selection in the
+same migration slice. Their dependency order is identities/audit, then policy
+versions, then allocation; there is no self-reference, cycle or assigned sequence
+key. The documented site-operator SELECT/INSERT grants include them. Existing
+checked fixture plans declare the new children before their parents; the cleanup
+helper's explicit scope checks remain intact.
+
+One selected native PostgreSQL control applied the migration and exercised these
+constraints, exact zero/maximum resource readback, immutable versions,
+forward/backward allocation selection, actual carried dependency order and owned
+cleanup. Other suites and complete export/import relocation were not run in this
+slice. Full relocation/custody qualification and the remaining root/physical
+ledger/services stay separately owned before automation is enabled. Current
+channel 8/7, profile and provider execution remain unchanged.
+
 ## What is not built yet
 
 - **Across organisations.** Messages stay inside one tenant. Sending to another

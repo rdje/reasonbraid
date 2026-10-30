@@ -50,6 +50,8 @@ async fn pool() -> Option<PgPool> {
             "administrative_effects",
             "node_enrollment_tokens",
             "role_retirements",
+            "mailbox_allocations",
+            "mailbox_policy_versions",
             "authorization_records",
             "authority_grants",
             "enrollments",
@@ -1615,5 +1617,324 @@ async fn a_bug_report_runs_as_a_chain_of_replies_between_two_roles() {
             .unwrap()
             .iter()
             .all(|m| m.get("body").is_none()));
+    }
+}
+
+mod mailbox_policy_storage {
+    use super::*;
+    use reasonbraid_core::{
+        actor_handle_for_subject, GrantAction, GrantSubject, MailboxResources, ResourceTarget,
+    };
+    use reasonbraid_server::{authorize, AuthorizationOutcome, CommandAuthz};
+    use sqlx::postgres::PgQueryResult;
+
+    #[derive(Clone)]
+    struct PolicyRow {
+        tenant: String,
+        role: String,
+        version: i64,
+        enabled: bool,
+        total: Value,
+        attempt: Value,
+        root: Value,
+        depth: i64,
+        concurrent: i64,
+        issued: String,
+        expires: String,
+        authz: String,
+    }
+
+    impl PolicyRow {
+        async fn insert(&self, pool: &PgPool) -> Result<PgQueryResult, sqlx::Error> {
+            sqlx::query(
+                "INSERT INTO mailbox_policy_versions
+                 (tenant_id,recipient_role,policy_version,enabled,total_dimensions,
+                  per_attempt,per_root,max_reply_depth,max_concurrent,issued_at,
+                  expires_at,authz_ref,created_at)
+                 VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,
+                         ($10::TEXT)::TIMESTAMPTZ,($11::TEXT)::TIMESTAMPTZ,$12,
+                         '2000-01-01T00:00:00Z'::TIMESTAMPTZ)",
+            )
+            .bind(&self.tenant)
+            .bind(&self.role)
+            .bind(self.version)
+            .bind(self.enabled)
+            .bind(&self.total)
+            .bind(&self.attempt)
+            .bind(&self.root)
+            .bind(self.depth)
+            .bind(self.concurrent)
+            .bind(&self.issued)
+            .bind(&self.expires)
+            .bind(&self.authz)
+            .execute(pool)
+            .await
+        }
+    }
+
+    fn refused(result: Result<PgQueryResult, sqlx::Error>, code: &str) {
+        let error = result.expect_err("invalid mailbox policy must refuse");
+        let db = error
+            .as_database_error()
+            .expect("database constraint error");
+        assert_eq!(db.code().as_deref(), Some(code), "{error}");
+    }
+
+    async fn audit_fixture(pool: &PgPool, tenant: &str, admin: &str) -> String {
+        let principal = GrantSubject::Human(admin.parse().unwrap());
+        let context = CommandAuthz {
+            actor: actor_handle_for_subject(&principal),
+            principal,
+            delegation: None,
+            action: GrantAction::TenantAdmin,
+            target: ResourceTarget::Tenant {
+                tenant_id: tenant.parse().unwrap(),
+            },
+        };
+        // Evaluation-time API for a stable, exclusive fixture, not a live
+        // policy-admission/issuer/handling qualification.
+        let at = sqlx::query_scalar("SELECT clock_timestamp()")
+            .fetch_one(pool)
+            .await
+            .unwrap();
+        match authorize(pool, &context, at).await.unwrap() {
+            AuthorizationOutcome::Allowed { record_id, .. } => record_id,
+            denied => panic!("fixture administrator must be allowed: {denied:?}"),
+        }
+    }
+
+    #[tokio::test]
+    async fn policy_versions_are_finite_tenant_bound_and_immutable() {
+        let _guard = guard().await;
+        let Some(pool) = pool().await else { return };
+        let server = TestServer::start(&pool).await;
+        let client = reqwest::Client::new();
+        let (tenant, admin, role, other_role) =
+            tenant_with_two_roles(&client, &server.base(), "policy-storage").await;
+        let (foreign_tenant, foreign_admin, foreign_role, _) =
+            tenant_with_two_roles(&client, &server.base(), "policy-foreign").await;
+        let authz = audit_fixture(&pool, &tenant, &admin).await;
+        let foreign_authz = audit_fixture(&pool, &foreign_tenant, &foreign_admin).await;
+        assert_eq!(
+            sqlx::query_scalar::<_, i64>("SELECT count(*) FROM mailbox_policy_versions")
+                .fetch_one(&pool)
+                .await
+                .unwrap(),
+            0
+        );
+        assert_eq!(
+            sqlx::query_scalar::<_, i64>("SELECT count(*) FROM mailbox_allocations")
+                .fetch_one(&pool)
+                .await
+                .unwrap(),
+            0
+        );
+        let base = PolicyRow {
+            tenant: tenant.clone(),
+            role: role.clone(),
+            version: 1,
+            enabled: false,
+            total: json!({"calls":0,"input_tokens":0,"output_tokens":0,"wall_clock_seconds":0}),
+            attempt: json!({"calls":1,"input_tokens":5,"output_tokens":7,"wall_clock_seconds":1}),
+            root: json!({"calls":4,"input_tokens":20,"output_tokens":28,"wall_clock_seconds":4}),
+            depth: 0,
+            concurrent: 1,
+            issued: "2000-01-01T00:00:00Z".into(),
+            expires: "2000-01-01T00:01:00Z".into(),
+            authz,
+        };
+        base.insert(&pool).await.unwrap();
+        let zero:sqlx::types::Json<MailboxResources>=sqlx::query_scalar(
+            "SELECT total_dimensions FROM mailbox_policy_versions WHERE tenant_id=$1 AND policy_version=1",
+        ).bind(&tenant).fetch_one(&pool).await.unwrap();
+        assert_eq!(zero.0.calls, 0);
+        assert_eq!(zero.0.wall_clock_seconds, 0);
+        let mut next = base.clone();
+        next.version = 2;
+        next.enabled = true;
+        let maximum = json!({"calls":u64::MAX,"input_tokens":u64::MAX,"output_tokens":u64::MAX,"wall_clock_seconds":u64::MAX});
+        next.total = maximum.clone();
+        next.attempt = maximum.clone();
+        next.root = maximum;
+        next.depth = u32::MAX.into();
+        next.concurrent = u32::MAX.into();
+        next.insert(&pool).await.unwrap();
+        let exact:sqlx::types::Json<MailboxResources>=sqlx::query_scalar(
+            "SELECT per_attempt FROM mailbox_policy_versions WHERE tenant_id=$1 AND policy_version=2",
+        ).bind(&tenant).fetch_one(&pool).await.unwrap();
+        assert_eq!(
+            exact.0,
+            MailboxResources {
+                calls: u64::MAX,
+                input_tokens: u64::MAX,
+                output_tokens: u64::MAX,
+                wall_clock_seconds: u64::MAX
+            }
+        );
+        let too_large=String::from("{\"calls\":18446744073709551616,\"input_tokens\":0,\"output_tokens\":0,\"wall_clock_seconds\":0}");
+        let allowed: bool =
+            sqlx::query_scalar("SELECT mailbox_resources_finite(($1::TEXT)::JSONB)")
+                .bind(too_large)
+                .fetch_one(&pool)
+                .await
+                .unwrap();
+        assert!(
+            !allowed,
+            "u64MAX+1 must refuse exactly, without client float rounding"
+        );
+
+        let mut version = 100;
+        for dimension in [
+            "calls",
+            "input_tokens",
+            "output_tokens",
+            "wall_clock_seconds",
+        ] {
+            for invalid in [
+                Value::Null,
+                json!(-1),
+                json!(1.0),
+                json!(1.5),
+                json!("1"),
+                json!(true),
+                json!([]),
+                json!({}),
+            ] {
+                let mut bad = base.clone();
+                bad.version = version;
+                version += 1;
+                bad.total[dimension] = invalid;
+                refused(bad.insert(&pool).await, "23514");
+            }
+            let mut bad = base.clone();
+            bad.version = version;
+            version += 1;
+            bad.total.as_object_mut().unwrap().remove(dimension);
+            refused(bad.insert(&pool).await, "23514");
+            let mut bad = base.clone();
+            bad.version = version;
+            version += 1;
+            bad.root[dimension] = json!(bad.attempt[dimension].as_u64().unwrap() - 1);
+            refused(bad.insert(&pool).await, "23514");
+        }
+        for column in ["total", "attempt", "root"] {
+            let mut bad = base.clone();
+            bad.version = version;
+            version += 1;
+            match column {
+                "total" => bad.total = Value::Null,
+                "attempt" => bad.attempt = Value::Null,
+                _ => bad.root = Value::Null,
+            }
+            refused(bad.insert(&pool).await, "23514");
+        }
+        let mut bad = base.clone();
+        bad.version = version;
+        version += 1;
+        bad.total["unlimited"] = json!(true);
+        refused(bad.insert(&pool).await, "23514");
+        for dimension in ["calls", "wall_clock_seconds"] {
+            let mut bad = base.clone();
+            bad.version = version;
+            version += 1;
+            bad.attempt[dimension] = json!(0);
+            refused(bad.insert(&pool).await, "23514");
+        }
+        for (depth, concurrent) in [
+            (-1, 1),
+            (u32::MAX as i64 + 1, 1),
+            (0, 0),
+            (0, -1),
+            (0, u32::MAX as i64 + 1),
+        ] {
+            let mut bad = base.clone();
+            bad.version = version;
+            version += 1;
+            bad.depth = depth;
+            bad.concurrent = concurrent;
+            refused(bad.insert(&pool).await, "23514");
+        }
+        for expires in ["2000-01-01T00:00:00Z", "1999-12-31T23:59:59Z", "infinity"] {
+            let mut bad = base.clone();
+            bad.version = version;
+            version += 1;
+            bad.expires = expires.into();
+            refused(bad.insert(&pool).await, "23514");
+        }
+        for counter in [0, -1] {
+            let mut bad = base.clone();
+            bad.version = counter;
+            refused(bad.insert(&pool).await, "23514");
+        }
+        let mut bad = base.clone();
+        bad.version = version;
+        version += 1;
+        bad.role = foreign_role;
+        refused(bad.insert(&pool).await, "23503");
+        let mut bad = base.clone();
+        bad.version = version;
+        bad.authz = foreign_authz;
+        refused(bad.insert(&pool).await, "23503");
+        refused(sqlx::query("UPDATE mailbox_policy_versions SET enabled=TRUE WHERE tenant_id=$1 AND recipient_role=$2 AND policy_version=1")
+            .bind(&tenant).bind(&role).execute(&pool).await,"23514");
+
+        sqlx::query("INSERT INTO mailbox_allocations (tenant_id,recipient_role,policy_version,created_at,updated_at)
+                      VALUES ($1,$2,1,'2000-01-01T00:00:00Z','2000-01-01T00:00:00Z')")
+            .bind(&tenant).bind(&role).execute(&pool).await.unwrap();
+        sqlx::query("UPDATE mailbox_allocations SET policy_version=2 WHERE tenant_id=$1 AND recipient_role=$2")
+            .bind(&tenant).bind(&role).execute(&pool).await.unwrap();
+        refused(sqlx::query("UPDATE mailbox_allocations SET policy_version=1 WHERE tenant_id=$1 AND recipient_role=$2")
+            .bind(&tenant).bind(&role).execute(&pool).await,"23514");
+        refused(sqlx::query("UPDATE mailbox_allocations SET recipient_role=$3 WHERE tenant_id=$1 AND recipient_role=$2")
+            .bind(&tenant).bind(&role).bind(&other_role).execute(&pool).await,"23514");
+        refused(sqlx::query("UPDATE mailbox_allocations SET policy_version=3 WHERE tenant_id=$1 AND recipient_role=$2")
+            .bind(&tenant).bind(&role).execute(&pool).await,"23503");
+        assert_eq!(
+            count(
+                &pool,
+                "SELECT count(*) FROM mailbox_policy_versions WHERE tenant_id=$1",
+                &tenant
+            )
+            .await,
+            2
+        );
+        let mut connection = pool.acquire().await.unwrap();
+        let order = reasonbraid_server::tenant_import::order(&mut connection)
+            .await
+            .unwrap();
+        let versions = order
+            .iter()
+            .position(|name| name == "mailbox_policy_versions")
+            .unwrap();
+        let allocation = order
+            .iter()
+            .position(|name| name == "mailbox_allocations")
+            .unwrap();
+        assert!(
+            versions < allocation,
+            "actual carried FK graph stays acyclic"
+        );
+        drop(connection);
+        pg_cleanup::delete_tables(&pool, &["mailbox_allocations", "mailbox_policy_versions"])
+            .await
+            .unwrap();
+        assert_eq!(
+            count(
+                &pool,
+                "SELECT count(*) FROM mailbox_policy_versions WHERE tenant_id=$1",
+                &tenant
+            )
+            .await,
+            0
+        );
+        assert_eq!(
+            count(
+                &pool,
+                "SELECT count(*) FROM agent_roles WHERE tenant_id=$1",
+                &tenant
+            )
+            .await,
+            2
+        );
     }
 }

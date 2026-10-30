@@ -413,7 +413,8 @@ afterward. Python catalog controls establish selection/refusal behavior.
 and inheritance, including ordinary manual replies, missed pre-root ancestry
 catch-up and actual root/quota lock races, with a passing selected native
 admission control. `mailbox_private_release` checks the original creating transaction and private
-never-exposed release and conservative exposure; its selected native
+never-exposed release, conservative exposure and fixed transport receipt;
+its selected native
 original-operation control passes. Broader feature
 verification remains pending. See [Messages between roles](messages.md#private-finite-reservation-service)
 for the service boundary and outstanding integration.

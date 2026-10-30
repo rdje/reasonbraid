@@ -677,6 +677,24 @@ with post-expiry hold/no ACK/data-only lookup. Explicit fixture policy version2
 adds headroom without resetting previous roots. The selected native original-operation control passes;
 receipt3, settlement/shared spend/custody/provisioning/endpoints remain later.
 
+## Fixed original transport receipt follow-through — R1095
+
+PEER-COLLAB.4.4.3.4.3.3 records the first scoped original tenant/node/command
+transport receipt under actual Shared tenant/accounting locks. IDs are caller-
+derived scope data; actual current node credential/lease/original site binding
+is the later endpoint's post-wait pre-commit premise, never inferred here.
+Read accounting in a separate statement after the lock. First receipt SQL clock
+must be at/after exposure, with no original-expiry upper bound. Return canonical
+recorded metadata; existing received_at returns unchanged even in terminal
+history. Terminal-without-receipt, reserved, missing/invalid and foreign scope
+refuse, no guessed accounting or reopened state.
+
+No input ACK, observation/charge/hold/slot change, BODY, execution/cleanup/usage
+or host proof. Caller owns commit/rollback. Extend the exact original-private
+control for post-expiry receipt, scope/refusal/rollback, actual contender wait
+and fixed winner replay. The selected native original-operation control passes; no endpoint,
+node authentication, profile/provider or full feature activation is claimed.
+
 ## Authority and local opt-in
 
 Initially handle same-tenant local roles only. Resolve the authenticated node's

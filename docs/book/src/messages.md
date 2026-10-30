@@ -1613,8 +1613,7 @@ retained. A stored expired `reserved` marker alone cannot obtain that release.
 
 This object owns a server reservation operation. Current node credentials,
 lease, local binding, host execution ownership and BODY authority still require
-their later gates. Conservative exposure is described below; transport receipt remains the next
-private slice. There is no new handling endpoint or default grant.
+their later gates. Conservative exposure and fixed transport receipt are described below. There is no new handling endpoint or default grant.
 
 The separate exact owned PostgreSQL control is:
 
@@ -1658,7 +1657,7 @@ input ACK or proves that a node or provider began execution.
 `offered` is conservative accounting. The eventual delivery caller must still
 establish all current identity, node lease, local binding, live authority,
 shared spend, protected local opt-in and source/body gates. This private method
-supplies none of those permissions. Receipt, original host custody and actual
+supplies none of those permissions. Fixed transport receipt is described below; original host custody and actual
 execution remain later steps.
 
 The existing `mailbox_private_release` owned PostgreSQL control includes this
@@ -1666,6 +1665,47 @@ exposure path. The selected native original-operation control passes, including 
 and existing private-release guards. The deliberately missing upper-window
 predicate failed before restoration; full feature
 verification and authenticated BODY delivery remain deferred.
+
+### Fixed original transport receipt
+
+The private transport-receipt service scopes the stored original command to its
+tenant and original node. Those identifiers are data supplied by a trusted
+caller. The eventual endpoint must authenticate the node and validate current
+lease and original site binding after its waits and before commit; this helper
+does not establish those premises or return BODY permission.
+
+It acquires the actual shared tenant guard and original accounting lock, then
+reads current accounting in a separate post-wait statement. The first receipt
+uses a database clock at or after exposure. It can arrive after the original
+command expires. It records `received` and returns canonical SQL metadata,
+leaving input ACK, observations, charged dimensions and all holds/slots unchanged.
+
+A repeated valid first receipt returns that exact stored instant without
+updating it. This includes terminal history that already has a receipt; it does
+not reopen the command. Terminal history without a receipt refuses. Reserved,
+missing or invalid accounting cannot be repaired or promoted by an ACK.
+Wrong tenant/node/command scope returns no original receipt.
+
+| Original history | Transport-receipt result |
+| --- | --- |
+| Offered, no receipt, command now expired | Record first receipt; retain full hold and input remains unacknowledged. |
+| Valid first receipt already present | Return original receipt metadata and time. |
+| Terminal with an existing first receipt | Return that existing receipt; no ordinary transition. |
+| Terminal without first receipt | Refuse; do not reopen or infer a journal event. |
+| Reserved or missing/invalid accounting | Refuse; no fabricated exposure, state or ownership. |
+
+The caller commits or rolls back. Two first-receipt contenders serialize on
+actual accounting; the waiter must read the winner's committed instant after
+its wait. Receipt means transport bookkeeping, with no proof of provider start,
+execution, cleanup, measured usage or original host custody. It releases no
+budget and authorizes no retry or new attempt.
+
+The existing `mailbox_private_release` native control includes receipt scope,
+late timing, rollback/commit, fixed replay and an actual accounting wait.
+The selected native original-operation control passes, including receipt
+and actual contender wait. The deliberately restrictive expiry predicate failed
+before restoration; authenticated endpoint and
+host/journal integration remain later work.
 
 ## What is not built yet
 

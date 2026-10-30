@@ -7,4 +7,5 @@
 pub(crate) mod ancestry;
 mod ledger;
 pub(crate) mod pending;
+pub(crate) mod receipt;
 pub(crate) mod reservation;

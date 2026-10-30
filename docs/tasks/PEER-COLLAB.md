@@ -29563,7 +29563,7 @@ silently promoted.
                     integrated paid input. Exact admission and directly affected
                     reservation selectors only; no verification campaign.
           - ID: `PEER-COLLAB.4.4.3.4.3`
-            Status: `in_progress` — original private reservation child1 before exposure/receipt
+            Status: `done` — original private release/exposure/receipt focused checks complete
             Goal: retained original reservation exposure/transport receipt/private
               never-exposed release transitions, first instants fixed and once.
               Outward body requires conservative exposure committed with claim,
@@ -29631,13 +29631,37 @@ silently promoted.
                 Deliberate missing upper-window SQL predicate must fail before
                 exact restoration/GREEN. No broad matrix/full CI/provider.
             - ID: `PEER-COLLAB.4.4.3.4.3.3`
-              Status: `pending`
+              Status: `done` — REPAIR-1095; fixed original transport receipt
               Goal: retained original command transport receipt once, fixed first
                 receipt and canonical SQL metadata; late receipt allowed without
                 input ACK, execution/cleanup proof, settlement or new dispatch.
                 Actual authenticated current node/lease/binding endpoint later4.
               Acceptance: original scope/state/time/missing history/rollback/replay
                 controls, no receipt-as-actual-execution or unknown refund.
+              Recovery: cleanb1c89f8a/normal commit0/86.00s/all26,
+                brief0/untracked/empty porcelain consumed before ownership.
+                Original exposure upper-bound RED→GREEN and retained private
+                object/window/full-hold checks committed; no jobs remain. Read
+                0135 original transition/validity/first-receipt rules and current
+                private operation/accounting contract. No receipt is host proof.
+              Scope before code: caller derives authenticated tenant/node context
+                and validates current lease/original site binding in later4;
+                scalar IDs here are scope data, no credential/owner flag. Actual
+                Shared tenant guard, scoped original command/accounting lock,
+                separate post-wait current accounting SELECT, then first SQL
+                receipt clock >=exposure. Original expiry does not block late
+                receipt. Repeated valid received_at returns original metadata
+                without update, including terminal history if already received;
+                missing/invalid/reserved/terminal-without-receipt refuse, no
+                fabricated accounting or reopening. Input ACK/usage/charge/slots
+                unchanged; no pool/commit/HTTP/BODY in primitive.
+              Focused plan: extend exact original-private control for actual
+                post-expiry receipt rollback/commit/fixed first instant, node/
+                tenant scope, missing/unexposed/terminal refusal and real
+                concurrent receipt waiter returning winner's stamp. Guard before
+                timestamp; no state-as-execution or refund. One selected native
+                case and normal book/commit workflow; close parent3 after child3,
+                full feature matrix remains9. No public fixture-only Rust seam.
           - ID: `PEER-COLLAB.4.4.3.4.4`
             Status: `pending`
             Goal: original known/unknown/no-reply settlement once, conservative
@@ -30756,7 +30780,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.3.4.3.3` | `pending` | Original release/exposure focused checks complete; next fixed original transport receipt without ACK/execution proof |
+| 1 | `PEER-COLLAB.4.4.3.4.4` | `pending` | Original private release/exposure/receipt focused checks complete; next original known/unknown/no-reply settlement |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -31208,6 +31232,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-1095` (`PEER-COLLAB.4.4.3.4.3.3`): fixed original scoped transport receipt after lock waits, no ACK/credit/execution proof; closes parent3 focused scope, exact revision via Git.
 
 - `REASONBRAID-REPAIR-1094` (`PEER-COLLAB.4.4.3.4.3.2`): original conservative exposure with post-lock clock/fixed instant and retained actual object on closed window; exact revision via Git and focused record.
 
@@ -44641,3 +44667,74 @@ PY
   `python3 -B scripts/project_env.py make book` exit=0/0.58s. Existing large
   search warning10627284bytes remains P2 .38.6, no measured failure/latency or
   new scope inferred. Normal commit and brief0/untracked/clean next.
+
+## Change record — PEER-COLLAB.4.4.3.4.3.3
+
+- Change record: 2026-10-31 | REASONBRAID-REPAIR-1095 | Record fixed original transport receipts after actual accounting waits
+- Behavior: Original tenant/node/command scope, actual Shared tenant/accounting
+  locks and separate post-wait accounting readback. First SQL receipt clock
+  >=exposure; late after command expiry allowed. Return canonical recorded
+  metadata; existing first receipt unchanged even in terminal history. Reserved,
+  missing/invalid, terminal-without-receipt and foreign scope refuse, no repaired
+  accounting, reopening, input ACK, usage/charge/hold/slot change or new attempt.
+- Limits: Implemented with focused owned original-operation native control,
+  not full feature verification. IDs are trusted-caller-derived scope DATA;
+  actual current node credential/lease/original site binding after waits and
+  before commit remain endpoint4 premises. No BODY, execution/cleanup/usage/
+  host proof or financial credit from receipt. Parent3 release/exposure/receipt
+  implementation complete focused only; settlement/completion/shared spend/
+  custody/provisioning, journal/profile/endpoint and feature9/checkpoint38.3/
+  remote38.4 remain. Scope fixtures do not qualify node authentication or issuer.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Cleanb1c89f8a/normal hooks0/86.00s/all26,
+  brief0/untracked/empty porcelain consumed before ownership. Read0135 valid
+  receipt/terminal/first-time constraints, actual Shared guard and pending
+  exposure/book/canonical proof boundaries. No actual receipt mutation existed;
+  a transport marker cannot certify dispatch or recover original host ownership.
+  Deliberately add an original-expiry upper bound and run
+  `python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py mailbox_private_release`.
+  Native-red exit=101/77.83s, compile38.34/no warnings, `test result: FAILED.
+  0 passed; 1 failed; 0 ignored; 307 filtered out` in38.31s at required late
+  original receipt assertion. Wrapperxc8gyejq native101/qualifiedfalse/result101;
+  PGiaskzy2u stopped/retained. Intentional owned counterexample, no mutant staged.
+  Record date is director-local2026-10-31; raw dated capture root uses UTC Oct30.
+- [x] **FIX / ADDRESSED** — Scoped command route and actual accounting lock;
+  fresh separate SELECT AFTER any accounting wait, validate actual original row.
+  Missing/invalid/reserved/closed-without-first refuses. Valid existing first
+  returns original stamp before any update, including terminal history. New
+  first receipt uses one materialized post-lock SQL clock >=exposed_at, no
+  original expiry upper bound. Canonical RETURNING, no caller/Rust time echo,
+  pool/commit/HTTP, guessed reserved state or payload ledger selector. Restore
+  exact candidate068f8fb15d266a30bdf719ca2ef8a18cc0dcb8c64d2a97d6fc69009c745b6259;
+  `cargo fmt --all -- --check` exit=0 before final native. Same actual command
+  native-green exit=0/71.23s, compile31.75/no warnings; `test result: ok.
+  1 passed; 0 failed; 0 ignored; 307 filtered out` in38.34s. Post-expiry first
+  receipt provisional/unseen outside, caller rollback restores offered/no receipt.
+  Winner actual accounting wait93210→92231 observed; commit then contender
+  returns Existing with exact winner exposure/receipt stamps, no second update.
+- [x] **NO REGRESSION / FOCUSED CHECKS** — Same owned native command exit=0,
+  `test result: ok. 1 passed; 0 failed; 0 ignored`. Wrong original node and
+  actual other enrolled tenant return NotFound without receipt. Released closed,
+  orphan reserved, missing accounting and terminal without receipt refuse.
+  Owned missing/unknown fixture snapshots roll back. Existing first receipt
+  remains exact on repeated and already-terminal lookup, no reopen. Current
+  accounting/four dimensions/active slots remain full2 recipient/full1 root,
+  slots2/1, input ACK null. Prior real original-private release/late cancellation/
+  missing-exposed refusal/lost-owner holds and closed-window/valid exposure/
+  rollback/commit/fixed stamp assertions still pass. Wrappermn9p6ox8 native0/
+  qualifiedtrue/result0; PGse5armcc stopped/removed, all waiter/server joins
+  consumed. No Rust changes after final GREEN. Exact sources/candidate and
+  native-red/native-green receipts/logs under target/mailbox_receipt_2026-10-30.
+  Timestamp --check exit=0/70sites68keys; SQL clocks after actual locks, no new
+  bound Rust time judgment/exclusion. Scripts unchanged, one selected lifecycle
+  case is the smallest affected native check; broader matrix stays9.
+- [x] **LOCKSTEP** — Book/canonical table explains original scope, late first,
+  repeat/terminal behavior, no ACK/credit and caller's actual current credential/
+  lease/site/host proof limits. Existing private_release control documents
+  receipt scope; no new catalog, endpoint/default grant or version/profile.
+  Index/MEMORY select settlement4 after normal commit/brief0/clean. Derive/
+  build book and normal integrity checks; no full feature/remote/provider claim.
+  Review surface: build_book_pages.py exit=0/216 records written;
+  `python3 -B scripts/project_env.py make book` exit=0/0.58s. Existing large
+  search warning10639799bytes remains P2 .38.6; no measured failure/latency.
+  Normal commit and brief0/untracked/clean next.

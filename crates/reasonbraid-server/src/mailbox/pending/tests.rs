@@ -390,6 +390,202 @@ async fn only_original_private_operation_can_release() {
     .unwrap();
     assert!(ack);
     tx.commit().await.unwrap();
+    // Transport bookkeeping only. Scope IDs are fixture data; authenticated
+    // current node/lease/original-site proof remains the endpoint's later gate.
+    use super::super::receipt as transport;
+    let receipt_scope = transport::Scope {
+        tenant: request.tenant,
+        node: offered.original.node_id.parse().unwrap(),
+        command: offered.original.command_id.parse().unwrap(),
+    };
+    let other = enroll(
+        &client,
+        &base,
+        json!({"kind":"human","name":"receipt-foreign-scope"}),
+    )
+    .await;
+    for wrong in [
+        transport::Scope {
+            tenant: receipt_scope.tenant,
+            node: NodeId::new(),
+            command: receipt_scope.command,
+        },
+        transport::Scope {
+            tenant: other["tenant_id"].as_str().unwrap().parse().unwrap(),
+            node: receipt_scope.node,
+            command: receipt_scope.command,
+        },
+    ] {
+        let mut tx = crate::db::begin(&pool).await.unwrap();
+        assert_eq!(
+            transport::record_in_tx(&mut tx, &wrong).await.unwrap(),
+            transport::Outcome::Refused(transport::Refusal::NotFound)
+        );
+        tx.commit().await.unwrap();
+    }
+    for (command, reason) in [
+        (&data.command_id, transport::Refusal::Closed),
+        (&orphan.command_id, transport::Refusal::NotExposed),
+    ] {
+        let scope = transport::Scope {
+            tenant: receipt_scope.tenant,
+            node: receipt_scope.node,
+            command: command.parse().unwrap(),
+        };
+        let mut tx = crate::db::begin(&pool).await.unwrap();
+        assert_eq!(
+            transport::record_in_tx(&mut tx, &scope).await.unwrap(),
+            transport::Outcome::Refused(reason)
+        );
+        tx.commit().await.unwrap();
+    }
+    // Explicit defensive fixture snapshots roll back, preserving real offered history.
+    for missing in [true, false] {
+        let mut tx = crate::db::begin(&pool).await.unwrap();
+        if missing {
+            sqlx::query(
+                "DELETE FROM mailbox_command_accounting WHERE tenant_id=$1 AND command_id=$2",
+            )
+            .bind(tenant)
+            .bind(&offered.original.command_id)
+            .execute(&mut *tx)
+            .await
+            .unwrap();
+        } else {
+            sqlx::query("UPDATE mailbox_command_accounting SET state='outcome_unknown',closed_at=clock_timestamp() WHERE tenant_id=$1 AND command_id=$2")
+                .bind(tenant).bind(&offered.original.command_id).execute(&mut *tx).await.unwrap();
+        }
+        assert_eq!(
+            transport::record_in_tx(&mut tx, &receipt_scope)
+                .await
+                .unwrap(),
+            transport::Outcome::Refused(if missing {
+                transport::Refusal::Incomplete
+            } else {
+                transport::Refusal::Closed
+            })
+        );
+        tx.rollback().await.unwrap();
+    }
+    let mut tx = crate::db::begin(&pool).await.unwrap();
+    let transport::Outcome::Recorded(provisional) =
+        transport::record_in_tx(&mut tx, &receipt_scope)
+            .await
+            .unwrap()
+    else {
+        panic!("late original transport receipt")
+    };
+    assert!(provisional.received_at >= offered.original.expires_at);
+    assert_eq!(provisional.exposed_at, offered.exposed_at);
+    assert_eq!(provisional.received_at.timestamp_subsec_nanos() % 1000, 0);
+    let outside: Option<DateTime<Utc>> = sqlx::query_scalar(
+        "SELECT received_at FROM mailbox_command_accounting WHERE tenant_id=$1 AND command_id=$2",
+    )
+    .bind(tenant)
+    .bind(&offered.original.command_id)
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    assert_eq!(outside, None);
+    tx.rollback().await.unwrap();
+
+    let mut winner = crate::db::begin(&pool).await.unwrap();
+    let winner_pid: i32 = sqlx::query_scalar("SELECT pg_backend_pid()")
+        .fetch_one(&mut *winner)
+        .await
+        .unwrap();
+    let transport::Outcome::Recorded(first_receipt) =
+        transport::record_in_tx(&mut winner, &receipt_scope)
+            .await
+            .unwrap()
+    else {
+        panic!("first transport receipt")
+    };
+    let receipt_pool = pool.clone();
+    let waiting_scope = transport::Scope {
+        tenant: receipt_scope.tenant,
+        node: receipt_scope.node,
+        command: receipt_scope.command,
+    };
+    let (pid_tx, pid_rx) = tokio::sync::oneshot::channel();
+    let waiting = tokio::spawn(async move {
+        let mut tx = crate::db::begin(&receipt_pool).await.unwrap();
+        let pid: i32 = sqlx::query_scalar("SELECT pg_backend_pid()")
+            .fetch_one(&mut *tx)
+            .await
+            .unwrap();
+        pid_tx.send(pid).unwrap();
+        let result = transport::record_in_tx(&mut tx, &waiting_scope)
+            .await
+            .unwrap();
+        tx.commit().await.unwrap();
+        result
+    });
+    let contender_pid = pid_rx.await.unwrap();
+    let limit = Instant::now() + Duration::from_secs(5);
+    loop {
+        let blocked:bool=sqlx::query_scalar("SELECT $1=ANY(pg_blocking_pids($2)) AND EXISTS(SELECT 1 FROM pg_stat_activity WHERE pid=$2 AND query LIKE '%mailbox_command_accounting%')")
+            .bind(winner_pid).bind(contender_pid).fetch_one(&pool).await.unwrap();
+        if blocked {
+            break;
+        }
+        assert!(
+            Instant::now() < limit,
+            "receipt contender must wait on actual accounting row"
+        );
+        tokio::time::sleep(Duration::from_millis(10)).await;
+    }
+    winner.commit().await.unwrap();
+    assert_eq!(
+        waiting.await.unwrap(),
+        transport::Outcome::Existing(transport::Receipt {
+            command_id: first_receipt.command_id.clone(),
+            exposed_at: first_receipt.exposed_at,
+            received_at: first_receipt.received_at
+        })
+    );
+    let mut tx = crate::db::begin(&pool).await.unwrap();
+    assert_eq!(
+        transport::record_in_tx(&mut tx, &receipt_scope)
+            .await
+            .unwrap(),
+        transport::Outcome::Existing(transport::Receipt {
+            command_id: first_receipt.command_id.clone(),
+            exposed_at: first_receipt.exposed_at,
+            received_at: first_receipt.received_at
+        })
+    );
+    // Even already-terminal history may return an EXISTING first receipt, never reopen it.
+    sqlx::query("UPDATE mailbox_command_accounting SET state='outcome_unknown',closed_at=clock_timestamp() WHERE tenant_id=$1 AND command_id=$2")
+        .bind(tenant).bind(&offered.original.command_id).execute(&mut *tx).await.unwrap();
+    assert_eq!(
+        transport::record_in_tx(&mut tx, &receipt_scope)
+            .await
+            .unwrap(),
+        transport::Outcome::Existing(first_receipt)
+    );
+    let totals = super::super::ledger::totals(
+        &mut tx,
+        tenant,
+        recipient,
+        &offered.original.root_message_id,
+    )
+    .await
+    .unwrap();
+    assert_eq!(totals.recipient, serde_json::from_value(amount(2)).unwrap());
+    assert_eq!(totals.root, serde_json::from_value(amount(1)).unwrap());
+    assert_eq!((totals.recipient_open, totals.root_open), (2, 1));
+    let ack: bool = sqlx::query_scalar(
+        "SELECT acknowledged_at IS NULL FROM role_messages WHERE tenant_id=$1 AND message_id=$2",
+    )
+    .bind(tenant)
+    .bind(third.as_str())
+    .fetch_one(&mut *tx)
+    .await
+    .unwrap();
+    assert!(ack);
+    tx.rollback().await.unwrap();
+    println!("mailbox receipt witness: post-expiry original receipt rollback/commit; actual accounting wait {winner_pid}->{contender_pid}; fixed winner stamp on repeats/terminal lookup; node/tenant/reserved/missing/closed scope refusals; full hold/slot and input ACK unchanged");
     println!("mailbox exposure witness: one post-lock SQL clock; original closed-window object retained for release; actual provisional rollback and committed fixed exposure; no ACK/owner from metadata; full hold and slot after expiry");
     server.abort();
     assert!(server.await.unwrap_err().is_cancelled());

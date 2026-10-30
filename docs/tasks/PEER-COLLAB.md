@@ -17495,6 +17495,25 @@ silently promoted.
                     is next; inspection lifetime20.9.1 remains native qualification.
                   Completion: REASONBRAID-REPAIR-0767, implementation-only.
 
+                - ID: `PEER-COLLAB.4.3.2.2.2.3.10.5`
+                  Status: `pending`
+                  Priority: P2 immediately after current4.4.10, before mailbox
+                    type implementation and strict later38.3.
+                  Goal: resolve actual dead-code warnings for recruitment::call
+                    (recruitment.rs457) and its fetch_call helper493, without
+                    weakening warnings or reintroducing unguarded call reads.
+                  Reproduction: R1063 selected messages native before-1 compile
+                    emits both warnings, library generated2 warnings. Full raw
+                    target/message_nul_2026-10-30/before-1.log, actual exit101 is
+                    only new control's wrong expected code; product compiled.
+                  Impact: strict -D warnings later rejects this code. This is
+                    an actual compiler finding, not a new runtime disclosure.
+                  Acceptance: inspect actual callers/cfg/module visibility and
+                    relevant response-order change history first; remove obsolete
+                    helpers or correct their intended ownership, no allow attribute
+                    or suppression. Focused meaningful compile/control, current
+                    book/task/pointer and normal clean commit before next feature.
+
               - ID: `PEER-COLLAB.4.3.2.2.2.3.11`
                 Status: `active`
                 Priority: P1, after .3.10 and before late-receipt .6.2.3.1.
@@ -28310,13 +28329,24 @@ silently promoted.
         Acceptance: full actual receipts/logs, root-cause/fix any failure in bounded
           owned committed slices; no focused-only implementation promoted to full.
       - ID: `PEER-COLLAB.4.4.10`
-        Status: `pending`
+        Status: `done` — REPAIR-1063; source candidate falsified, existing
+          permanent response/rollback qualified, no production repair
         Priority: P2 immediately after design .1, before new reply integration.
+        Owner: REASONBRAID-REPAIR-1063 after cleanb6ebfea7/hooks0/brief0/untracked.
+          Own bounded original public reproduction, exact state readbacks, narrow
+          validator/error repair if confirmed, focused checks and book/commit.
         Goal: qualify and fix source candidate: messages::check accepts U+0000
           body by byte length, whereas PostgreSQL TEXT cannot store that scalar.
           Same-tenant authorized public POST /v1/messages with body containing
           U+0000 is the bounded reproduction; inspect exact response/admission/
           quota/message state against ordinary control before claiming HTTP impact.
+        Investigation: existing api.rs unrepresentable_input and SQLx conversion
+          already map22021/22P05 to published permanent400/unrepresentable_input.
+          Original selected HTTP control consumed before-1 exit101/2099.18s:
+          actual3 HTTP400/unrepresentable_input with durable effects0/0/0. Failure
+          is only the new test expecting invalid_command; correct its oracle to
+          published contract, not product behavior. Both owned groups stopped,
+          first PG evidence retained. Two actual recruitment warnings owned10.5.
         Impact: possible invalid-input storage-error classification; source only,
           not a demonstrated HTTP500 or unauthorized write. No broad audit.
         Acceptance: tools-first actual outcome, narrow validation/error repair if
@@ -29238,7 +29268,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.10` | `pending` | After clean DOC0316, bounded public NUL validation candidate before mailbox reply integration; then pure contracts .2. Mailbox implementation .3–.8 and later qualification .9 remain pending |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.10.5` | `pending` | After clean R1063, resolve two actual recruitment dead-code warnings; then mailbox pure contracts4.4.2. Native NUL response already correct, selected HTTP qualification passes |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -40813,3 +40843,58 @@ silently promoted.
   receipts/logs target/mailbox_design_2026-10-30. Re-derive final annotation and
   normal commit/brief0/clean before .10; broad38.3/API/native release rehearsal,
   remote38.4 and live4.3.4/4.6 stay later. Cleanup due2026-10-30T16:57:46Z.
+
+
+## Change record — PEER-COLLAB.4.4.10
+
+- Change record: 2026-10-30 | REASONBRAID-REPAIR-1063 | Qualify permanent NUL refusal through the message HTTP route
+- Behavior: Add an actual public HTTP regression and document the existing
+  permanent400/unrepresentable_input contract. Three NUL bodies produce no
+  committed message, authorization or sender-quota events. Valid Unicode,
+  newline/tab/emoji bytes persist exactly and one successful send commits each
+  effect once. Source candidate is already handled by the shared API classifier;
+  no production validator, error-code or transaction change is warranted.
+- Limits: One selected loopback development-principal HTTP control with actual
+  owned PostgreSQL, not the whole messages collection, workload-certificate
+  authentication, provider, mailbox automation, broad CI or live qualification.
+  Two actual pre-existing recruitment warnings remain owned10.5 immediately
+  after this unit; no warning-free library or strict-lint pass claimed.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Cleanb6ebfea7/allhooks exit=0/brief0/untracked
+  before activation. Read actual Draft/check, public send route and PostgreSQL
+  text contract, shared unrepresentable_input/SQLx error conversion and published
+  annex-channel error. Missing early NUL validation alone does not imply500:
+  existing classifier reads SQLSTATE22021/22P05 as permanent400. The initial new
+  control incorrectly expected invalid_command/body-specific text; correct that
+  oracle to the published response, not production code. No silent normalization.
+- [x] **ADDRESSED** — Original owned run_pg_tests.main/Cluster with messages argv
+  and only cargo_command exact-test filter executes `cargo test --locked -p
+  reasonbraid-server --test messages -- --nocapture --test-threads=1 --exact
+  a_message_body_with_nul_is_refused_before_any_send_effect`. After-1 actual
+  exit=0/58.73s,27.31s compile, `test result: ok. 1 passed; 0 failed; 0 ignored;`
+  21 filtered,30.21s. Real NUL at start/interior and65536-byte boundary all return
+  exact400/unrepresentable_input/static permanent message. Each has actual
+  before/after(authz,quota,message)=(0,0,0). Ordinary Unicode/newline/tab/emoji
+  stored body exact and counts increment(1,1,1), proving the test did not skip.
+  Original runner identity/admission/signal/group/reaping paths remain unchanged;
+  no workspace binary preparation or broad collection requested. Success owned
+  cluster run-x30tp1j0 stopped/removed; full raw and actual receipt retained at
+  target/message_nul_2026-10-30/after-1.log and after-1.json.
+- [x] **NO REGRESSION** — Before-1 actual exit=101/2099.18s,34m27s cold compile,
+  selected test30.23s. All three original HTTP results already400/unrepresentable
+  with durable deltas0; only assertion leftunrepresentable/rightinvalid_command
+  fails. No production defect or repair inferred from that test-oracle failure.
+  Original Cargo/PG cleanup consumed, runner receipt state stopped and first
+  cluster run-vnlm310n evidence retained. Both runs expose compiler dead_code for
+  recruitment::call457/fetch_call493; scheduled under existing response-order
+  owner10.5, priority immediately after this clean commit/before next feature.
+  No allow attribute, gate suppression, widened deadline or unchanged broad suite.
+  cargo fmt --all exit=0; source changes only the public regression control.
+- [x] **LOCKSTEP** — Messages book gives JSON NUL example, permanent response,
+  retry guidance and exact rollback/Unicode contract. Canonical mailbox plan
+  closes source candidate without enabling automation; task/index/MEMORY point
+  to10.5, then4.4.2. build_book_pages.py derive-1 exit=0/183 records and make
+  book book-1 exit=0, warning-free; JSON example readback decodes exactly one
+  U+0000. Re-derive final annotation, normal commit/brief0/clean before switching.
+  Broad38.3/native release rehearsal/API, remote38.4 and live remain
+  separate. Cleanup due2026-10-30T16:57:46Z.

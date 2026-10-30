@@ -494,6 +494,84 @@ async fn a_body_is_at_most_sixty_four_kibibytes() {
     assert_eq!(code.as_deref(), Some("23514"), "{refused}");
 }
 
+/// U+0000 is valid JSON but is not storable PostgreSQL text. Invalid message
+/// content must be refused as input, without authorization/quota/message effects.
+#[tokio::test]
+async fn a_message_body_with_nul_is_refused_before_any_send_effect() {
+    let _guard = guard().await;
+    let Some(pool) = pool().await else { return };
+    let server = TestServer::start(&pool).await;
+    let client = reqwest::Client::new();
+    let (tenant, _, a, b) = tenant_with_two_roles(&client, &server.base(), "nul-body").await;
+
+    async fn effects(pool: &PgPool, tenant: &str, sender: &str) -> (i64, i64, i64) {
+        (
+            count(pool, "SELECT count(*) FROM authorization_records WHERE tenant_id = $1 AND action = 'message_send'", tenant).await,
+            count(pool, "SELECT count(*) FROM quota_events e JOIN usage_quotas q ON q.quota_id = e.quota_id WHERE q.scope_kind = 'sender' AND q.scope_id = $1", sender).await,
+            count(pool, "SELECT count(*) FROM role_messages WHERE sender_id = $1", sender).await,
+        )
+    }
+    let before = effects(&pool, &tenant, &a).await;
+    let mut responses = Vec::new();
+    for (index, body) in [
+        "\0".to_owned(),
+        "before\0after".to_owned(),
+        "x".repeat(65535) + "\0",
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let response = send(
+            &client,
+            &server.base(),
+            &a,
+            json!({
+                "recipient_role": b, "kind": "other", "body": body,
+                "idempotency_key": format!("nul-{index}")
+            }),
+        )
+        .await;
+        let after = effects(&pool, &tenant, &a).await;
+        eprintln!("nul-body case={index}: response={response:?}, effects_before={before:?}, effects_after={after:?}");
+        assert_eq!(
+            after, before,
+            "invalid content must not create send effects"
+        );
+        responses.push(response);
+    }
+    for (status, answer) in responses {
+        assert_eq!(status, 400, "{answer}");
+        assert_eq!(answer["code"], "unrepresentable_input");
+        assert_eq!(
+            answer["message"],
+            "the input holds a character the store cannot represent (U+0000); the same input will be refused again"
+        );
+    }
+
+    let body = "é\n中\t🙂";
+    let (status, receipt) = send(
+        &client,
+        &server.base(),
+        &a,
+        json!({
+            "recipient_role": b, "kind": "other", "body": body, "idempotency_key": "unicode"
+        }),
+    )
+    .await;
+    assert_eq!(status, 201, "{receipt}");
+    let stored: String = sqlx::query_scalar("SELECT body FROM role_messages WHERE message_id = $1")
+        .bind(receipt["message_id"].as_str().unwrap())
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    assert_eq!(
+        stored, body,
+        "valid Unicode and whitespace are not normalized"
+    );
+    let after = effects(&pool, &tenant, &a).await;
+    assert_eq!(after, (before.0 + 1, before.1 + 1, before.2 + 1));
+}
+
 /// A redelivery with the same key and message is answered with the stored one
 /// and consumes nothing; the same key on a different message is a conflict.
 #[tokio::test]

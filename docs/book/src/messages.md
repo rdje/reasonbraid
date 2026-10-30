@@ -44,6 +44,19 @@ DELETE /v1/messages/refusals/{sender_id}  stop refusing it
 | `expires_in_seconds` | no | how long it waits unread: 1 second to 365 days, 30 days if absent |
 | `idempotency_key` | yes | the sender's name for this send, 1 to 255 bytes |
 
+U+0000 (NUL) cannot be stored. In an otherwise valid, authorized send using
+a new idempotency key, a body such as the JSON string
+`"before\u0000after"` is permanently refused with `400 unrepresentable_input`:
+
+```json
+{"code":"unrepresentable_input","message":"the input holds a character the store cannot represent (U+0000); the same input will be refused again"}
+```
+
+Change that input before sending again. This unrepresentable-input refusal
+rolls back the send, including its message, authorization record and sender-quota
+event; ordinary Unicode, newlines and tabs remain unchanged. This is the
+existing shared unrepresentable-input contract.
+
 A sender may be a role or a person; a recipient is always a role. The answer is
 `201` with a receipt. The receipt carries everything but the body, which the
 sender already has:

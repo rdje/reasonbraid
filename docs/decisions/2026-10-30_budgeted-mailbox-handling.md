@@ -208,12 +208,14 @@ check at a time, committing code/book/pointer together:
    fault matrix. Broad local CI/source/API remains .38.3; remote .38.4; bounded
    real-provider claims remain .4.3.4/.4.6 and require their actual authority.
 
-Source candidate .4.4.10 is scheduled before transactional reply integration:
-messages::check checks body byte length but not U+0000, which PostgreSQL TEXT
-cannot store. Qualify the actual public HTTP outcome with a bounded control,
-then fix validation/error classification if confirmed. No HTTP500 or mutation is
-claimed from this read alone. This is distinct from the planned new profile's
-nonpublishable-answer validation.
+Source candidate .4.4.10 was qualified by REASONBRAID-REPAIR-1063 on2026-10-30.
+Although messages::check does not reject U+0000 early, the existing shared API
+classifier maps PostgreSQL22021/22P05 to permanent400/unrepresentable_input.
+Actual HTTP probes at three body positions/bounds commit no authorization,
+quota or message rows; ordinary Unicode is stored unchanged. No production
+repair or wire-code change is needed. The retained public regression and exact
+scope live in that task record. The new profile's nonpublishable-answer handling
+remains an independent implementation requirement.
 
 The current book's claim that the node only runs a scripted fake is stale since
 the explicit contribution task CLI landed. Correct it in this design slice while

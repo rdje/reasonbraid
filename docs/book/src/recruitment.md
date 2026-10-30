@@ -375,9 +375,11 @@ waits, the fresh check refuses before the body reads. If inspection holds the
 role's Shared scope first, retirement waits for that transaction. Hidden callers'
 fresh identity refusals are concealed; real storage errors keep their server code.
 
-This implementation has a fast syntax/format check only. Public hidden/absent
-open/closed assertions are authored but unexecuted; actual HTTP, caller-lifetime,
-audit and store-fault controls remain in the later batch under10.2/20.9.1/38.3.
+The default-feature server/messages test target now compiles without warnings
+after removal of obsolete lookup helpers. This is a compile-only check: public
+hidden/absent open/closed assertions are authored but unexecuted; actual inspection
+HTTP, caller-lifetime, audit and store-fault controls remain in the later batch
+under10.2/20.9.1/38.3.
 No timing-based nondisclosure or live retirement qualification is promoted.
 
 ## Closing a call and the panel snapshot

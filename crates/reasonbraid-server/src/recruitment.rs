@@ -453,19 +453,6 @@ pub enum CallLock {
     Exclusive,
 }
 
-/// The call row, for a READ (the inspection): any executor, no lock.
-pub async fn call<'e>(
-    executor: impl sqlx::PgExecutor<'e>,
-    call_id: &str,
-) -> Result<Option<CallRow>, sqlx::Error> {
-    fetch_call(
-        executor,
-        &format!("SELECT {CALL_COLUMNS} FROM recruitment_calls WHERE call_id = $1"),
-        call_id,
-    )
-    .await
-}
-
 /// Lock only the call in the predeclared tenant. A changed route must not let a
 /// guarded transition lock or decode another tenant's expression before its
 /// binding has been checked.
@@ -487,18 +474,6 @@ pub(crate) async fn call_locked_in_tenant(
     .bind(tenant)
     .fetch_optional(conn)
     .await?;
-    Ok(row.map(call_from_tuple))
-}
-
-async fn fetch_call<'e>(
-    executor: impl sqlx::PgExecutor<'e>,
-    sql: &str,
-    call_id: &str,
-) -> Result<Option<CallRow>, sqlx::Error> {
-    let row: Option<CallTuple> = sqlx::query_as(sql)
-        .bind(call_id)
-        .fetch_optional(executor)
-        .await?;
     Ok(row.map(call_from_tuple))
 }
 

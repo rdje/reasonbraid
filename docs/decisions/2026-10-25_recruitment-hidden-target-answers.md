@@ -12,6 +12,13 @@ answers:
 Implementation owners: PEER-COLLAB.4.3.2.2.2.3.10.1/R0765,10.3/R0766,
 10.4/R0767. Native qualification10.2/20.9.1/38.3 remains pending.
 
+Qualification follow-through2026-10-30: R1064/.10.5 removes the obsolete
+unscoped call/fetch helpers left after guarded inspection replaced their last
+caller. The default-feature server/messages target now compiles without warnings,
+a compile-only check. Actual hidden-target/permission/lifetime/fault scenarios
+remain pending under the original native owners. Command, evidence and scope
+are recorded once in .10.5; the dated sections below retain their earlier stage.
+
 The response core previously returned absent404 before role enrollment/liveness,
 but known unoffered foreign calls reached unauthorized403 after candidate and
 response-kind checks. This was a source-level response contrast; no native

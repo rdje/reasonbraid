@@ -17496,9 +17496,13 @@ silently promoted.
                   Completion: REASONBRAID-REPAIR-0767, implementation-only.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.10.5`
-                  Status: `pending`
+                  Status: `done` — REPAIR-1064; default compile-only,
+                    native inspection10.2 remains pending
                   Priority: P2 immediately after current4.4.10, before mailbox
                     type implementation and strict later38.3.
+                  Owner: REASONBRAID-REPAIR-1064 after cleanc316b535/hooks0/
+                    brief0/untracked. Own actual callers/cfg/history/read contracts,
+                    obsolete helper repair, focused check and book/normal commit.
                   Goal: resolve actual dead-code warnings for recruitment::call
                     (recruitment.rs457) and its fetch_call helper493, without
                     weakening warnings or reintroducing unguarded call reads.
@@ -29268,7 +29272,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.10.5` | `pending` | After clean R1063, resolve two actual recruitment dead-code warnings; then mailbox pure contracts4.4.2. Native NUL response already correct, selected HTTP qualification passes |
+| 1 | `PEER-COLLAB.4.4.2` | `pending` | After clean R1064, recover/decompose strict mailbox data/state/budget/encoded-bound implementation; no channel/provider activation. Later .3–.8 and post-feature .9 remain owned |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -40898,3 +40902,49 @@ silently promoted.
   U+0000. Re-derive final annotation, normal commit/brief0/clean before switching.
   Broad38.3/native release rehearsal/API, remote38.4 and live remain
   separate. Cleanup due2026-10-30T16:57:46Z.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.3.10.5
+
+- Change record: 2026-10-30 | REASONBRAID-REPAIR-1064 | Remove obsolete unscoped recruitment lookup helpers
+- Behavior: Delete unused recruitment::call and its private fetch_call adapter.
+  The private module exports no such public crate API; guarded tenant-bound
+  inspection and CallLock/converter/column contracts remain. Resolve both actual
+  compiler warnings without suppression. No active handler, wire/schema, grant,
+  budget, transaction or stored-data behavior changes.
+- Limits: Focused default-feature existing messages test target compile-only,
+  not an executed inspection scenario, all-feature strict lint or full native/
+  HTTP visibility/lifetime/fault qualification. Original10.2/20.9.1/38.3 retain
+  those obligations; no nondisclosure/security/live promotion follows cleanup.
+- Documentation: current
+- [x] **ROOT CAUSE** — Cleanc316b535/hooks exit=0/brief0/untracked before
+  activation. R1063 actual native logs emit warning:function call never used
+  at recruitment.rs457 and fetch_call493, library generated2 warnings. Source
+  lib.rs keeps recruitment private with only constant reexports; all-crate
+  reference search finds fetch_call only inside obsolete call. `git show
+  c69361d9` proves R0767 removed inspection's last recruitment::call call site,
+  replacing it with retained guarded call_locked_in_tenant; obsolete definitions
+  remained. Read current handler, helper/converter/lock, full owning/canonical
+  record and recruitment book; no alternate cfg/public caller found.
+- [x] **ADDRESSED** — `python3 -B scripts/project_env.py cargo test --locked -p
+  reasonbraid-server --test messages --no-run` compile-1 actual exit=0/73.77s,
+  output `Finished test profile` and `Executable tests/messages.rs`; full output
+  contains no warning. Only the two obsolete function definitions are removed.
+  Existing guarded reader, original call-row locks, tenant binding, tuple
+  conversion, permission and transactional body-read logic are unchanged.
+  Actual command/log/receipt target/recruitment_dead_code_2026-10-30/compile-1.
+- [x] **NO REGRESSION** — `cargo fmt --all -- --check` through project_env exit=0.
+  Focused existing test-target compilation succeeds with current library/bin/test
+  dependencies. No new tests for unreachable wrapper deletion and no rerun of
+  unchanged runtime collections. Compile-only means zero test cases executed;
+  R1063's separate message HTTP proof is not an inspection behavior verdict.
+  No allow(dead_code), warning suppression, schema/SDK/submodule/pin change or
+  reader/authority bypass. Strict all-target/all-feature lint remains later38.3.
+- [x] **LOCKSTEP** — Recruitment book and existing canonical record distinguish
+  current warning-free default compile from unexecuted native scenarios. This
+  single record derives the review surface; tree/index/MEMORY select mailbox
+  pure-contract4.4.2 only after normal commit/brief0/clean. Derived184 records
+  (derive-1 exit=0) and make book book-1 exit=0, warning-free; receipts in the
+  owning evidence directory. Re-derive final annotation, keep normal hooks.
+  Full PNT continues; no push/live spend, cleanup due
+  2026-10-30T16:57:46Z.

@@ -1,8 +1,8 @@
 //! Original owning flow begins before SQL admission, fixed synthetic task only.
 use super::*;
 use reasonbraid_node::{
-    GuestTaskRun, GuestTaskWorkCustody, GuestTaskWorkExecution, GuestTaskWorkPhase,
-    GuestTaskWorkerConfig,
+    GuestTaskFinishError, GuestTaskRun, GuestTaskWorkControl, GuestTaskWorkCustody,
+    GuestTaskWorkError, GuestTaskWorkExecution, GuestTaskWorkPhase, GuestTaskWorkerConfig,
 };
 use sha2::{Digest, Sha256};
 
@@ -227,4 +227,275 @@ async fn bound_native_task_work_stop_during_admission_retains_original_prepared_
     assert!(node.journal().pending_events().await.unwrap().is_empty());
     assert!(stub.events().is_empty());
     pool.close().await;
+}
+
+async fn await_recovery(control: &GuestTaskWorkControl) {
+    tokio::time::timeout(Duration::from_secs(25), async {
+        while !control.recovery_pending() {
+            assert_ne!(
+                control.phase(),
+                GuestTaskWorkPhase::Returned,
+                "original recovery owner returned early"
+            );
+            tokio::time::sleep(Duration::from_millis(10)).await;
+        }
+    })
+    .await
+    .unwrap();
+}
+
+#[tokio::test]
+#[ignore = "actual original owning task/source metadata fault and same-owner recovery; qualified task artifacts required"]
+async fn work_owner_source_metadata_recovery_preserves_first_errors() {
+    recovery_case(false).await;
+}
+
+#[tokio::test]
+#[ignore = "actual original owning task frozen terminal retry after source joins; qualified task artifacts required"]
+async fn work_owner_terminal_retry_keeps_original_frozen_finisher() {
+    recovery_case(true).await;
+}
+
+async fn recovery_case(terminal: bool) {
+    let stub = StubControlPlane::start().await;
+    let tag = if terminal {
+        "owner-terminal-recovery"
+    } else {
+        "owner-source-recovery"
+    };
+    let (fixture, node, local, operation, work, _) = task_binding::seeded_with_spec(
+        &stub,
+        tag,
+        None,
+        task_binding::TaskSpec {
+            parent: parent(),
+            limits: limits(),
+            objective: "Original recoverable task Ω".into(),
+        },
+    )
+    .await;
+    let root = reasonbraid_core::repository_root().unwrap();
+    host_process::native_inputs(&fixture, None);
+    for path in [
+        fixture.join("provider.json"),
+        fixture.join("attempts/worker/request.json"),
+    ] {
+        let mut value: Value = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+        value["model"] = json!("reasonbraid-probe-model");
+        std::fs::write(path, serde_json::to_vec(&value).unwrap()).unwrap();
+    }
+    let mut tls = host_complete::TlsFixture::start(&relative(&root, fixture.path()), "positive");
+    let ready = tls.read();
+    assert_eq!(ready["phase"], "ready");
+    let listener = std::net::TcpListener::bind(("127.0.0.1", 0)).unwrap();
+    let config = config(
+        &fixture,
+        native_config(&fixture, listener.local_addr().unwrap().port(), 18000),
+        u16::try_from(ready["port"].as_u64().unwrap()).unwrap(),
+    );
+    let pool = sqlx::SqlitePool::connect_with(
+        sqlx::sqlite::SqliteConnectOptions::new().filename(node.journal().path()),
+    )
+    .await
+    .unwrap();
+    let trigger = if terminal {
+        "CREATE TRIGGER refuse_owner_recovery BEFORE INSERT ON host_turn_finalizations BEGIN SELECT RAISE(FAIL,'original owner terminal storage failure'); END"
+    } else {
+        "CREATE TRIGGER refuse_owner_recovery BEFORE INSERT ON host_call_facts WHEN NEW.kind='completed' BEGIN SELECT RAISE(FAIL,'original owner source storage failure'); END"
+    };
+    sqlx::query(trigger).execute(&pool).await.unwrap();
+    let run = GuestTaskRun::from_work(&work, Utc::now() + chrono::Duration::seconds(25)).unwrap();
+    let execution =
+        GuestTaskWorkExecution::spawn(node.clone(), &operation, run.clone(), config, local.clone())
+            .unwrap();
+    let control = execution.control().unwrap();
+    control.start().unwrap();
+    await_recovery(&control).await;
+    assert_eq!(local.consumed().await, parent());
+    assert!(node.journal().pending_events().await.unwrap().is_empty());
+    let frozen: Option<(String, String)> = if terminal {
+        Some(
+            sqlx::query_as("SELECT scope_id,closed_at FROM host_budget_closures")
+                .fetch_one(&pool)
+                .await
+                .unwrap(),
+        )
+    } else {
+        None
+    };
+    sqlx::query("DROP TRIGGER refuse_owner_recovery")
+        .execute(&pool)
+        .await
+        .unwrap();
+    if terminal {
+        node.journal()
+            .set_revocation_epoch_for(TENANT, 8)
+            .await
+            .unwrap();
+    }
+    control.retry_recovery().unwrap();
+    let result = tokio::task::spawn_blocking(move || execution.into_result())
+        .await
+        .unwrap()
+        .unwrap();
+    let finished = tls.finish();
+    assert_eq!(finished["state"]["threads_consumed"], true);
+    assert_eq!(finished["state"]["requests"].as_array().unwrap().len(), 1);
+    assert_eq!(result.operation_id(), operation);
+    assert_eq!(result.run(), &run);
+    assert!(!control.recovery_pending());
+    let (custody, errors) = result.into_parts();
+    if terminal {
+        assert_eq!(errors.len(), 1);
+        let GuestTaskWorkError::Terminal(first) = &errors[0] else {
+            panic!("first original terminal cause retained: {errors:?}")
+        };
+        assert!(first
+            .to_string()
+            .contains("original owner terminal storage failure"));
+        let GuestTaskWorkCustody::Finished(mut finisher) = custody else {
+            panic!("same original frozen finisher completed: {custody:?}")
+        };
+        let receipt = finisher.receipt().unwrap().clone();
+        let (scope, at) = frozen.unwrap();
+        assert_eq!(receipt.scope_id(), scope);
+        assert_eq!(receipt.recorded_at().to_rfc3339(), at);
+        assert_eq!(
+            receipt.event().payload["content"],
+            "reasonbraid synthetic startup response"
+        );
+        assert_eq!(receipt.measured().calls, Some(1));
+        assert_eq!(local.consumed().await, receipt.charge());
+        assert_eq!(
+            finisher.finish().await.unwrap().event().event_id,
+            receipt.event().event_id
+        );
+        assert_eq!(node.journal().pending_events().await.unwrap().len(), 1);
+    } else {
+        assert!(errors.is_empty());
+        let GuestTaskWorkCustody::Completion(error) = custody else {
+            panic!("original driver errors refuse host proof: {custody:?}")
+        };
+        let GuestTaskFinishError::Unverified(retained) = *error else {
+            panic!("actual original unverified result required")
+        };
+        assert_eq!(retained.run(), &run);
+        assert_eq!(retained.errors().len(), 2);
+        assert!(
+            format!("{:?}", retained.errors()).contains("original owner source storage failure")
+        );
+        assert_eq!(local.consumed().await, parent());
+        let terminals: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM host_turn_finalizations")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+        assert_eq!(terminals, 0);
+        assert!(node.journal().pending_events().await.unwrap().is_empty());
+    }
+    assert_eq!(
+        node.journal()
+            .attempts_for_operation(&operation)
+            .await
+            .unwrap()
+            .len(),
+        1
+    );
+    assert!(stub.events().is_empty());
+    pool.close().await;
+    drop(listener);
+}
+
+#[tokio::test]
+#[ignore = "actual queued original scope and fixed pre-ack preparation refusal on supported Darwin arm64; no VM/provider"]
+async fn work_owner_queued_stop_and_preack_unknown_retain_custody() {
+    for queued in [true, false] {
+        let stub = StubControlPlane::start().await;
+        let tag = if queued {
+            "owner-queued-stop"
+        } else {
+            "owner-preack-unknown"
+        };
+        let (fixture, node, local, operation, work, _) = task_binding::seeded_with_spec(
+            &stub,
+            tag,
+            None,
+            task_binding::TaskSpec {
+                parent: parent(),
+                limits: limits(),
+                objective: "Original refused preparation".into(),
+            },
+        )
+        .await;
+        let config = config(
+            &fixture,
+            HostGuestConfig::new(
+                &relative(
+                    &reasonbraid_core::repository_root().unwrap(),
+                    &fixture.join("missing-runtime.json"),
+                ),
+                &relative(
+                    &reasonbraid_core::repository_root().unwrap(),
+                    &fixture.join("missing-artifacts"),
+                ),
+                4312,
+                18000,
+            )
+            .unwrap(),
+            4313,
+        );
+        let run =
+            GuestTaskRun::from_work(&work, Utc::now() + chrono::Duration::seconds(25)).unwrap();
+        let execution = GuestTaskWorkExecution::spawn(
+            node.clone(),
+            &operation,
+            run.clone(),
+            config,
+            local.clone(),
+        )
+        .unwrap();
+        let control = execution.control().unwrap();
+        if queued {
+            control.request_stop();
+            assert_eq!(
+                control.start().unwrap_err().kind(),
+                std::io::ErrorKind::Interrupted
+            );
+        } else {
+            control.start().unwrap();
+        }
+        let result = tokio::task::spawn_blocking(move || execution.into_result())
+            .await
+            .unwrap()
+            .unwrap();
+        assert_eq!(result.run(), &run);
+        assert!(result.errors().is_empty(), "{result:?}");
+        let (custody, _) = result.into_parts();
+        if queued {
+            assert!(matches!(custody, GuestTaskWorkCustody::Unprepared));
+            assert_eq!(local.consumed().await, BudgetDimensions::default());
+        } else {
+            let GuestTaskWorkCustody::Completion(error) = custody else {
+                panic!("pre-ack unknown retains actual original result: {custody:?}")
+            };
+            let GuestTaskFinishError::Unverified(retained) = *error else {
+                panic!("original unverified task required")
+            };
+            assert_eq!(retained.run(), &run);
+            assert!(!retained.errors().is_empty());
+            assert_eq!(retained.known_sources(), 0);
+            assert!(retained.answer().is_none());
+            assert_eq!(local.consumed().await, parent());
+        }
+        assert_eq!(
+            node.journal()
+                .attempts_for_operation(&operation)
+                .await
+                .unwrap()
+                .len(),
+            usize::from(!queued)
+        );
+        assert!(!fixture.join("runtime-attempts").exists());
+        assert!(node.journal().pending_events().await.unwrap().is_empty());
+        assert!(stub.events().is_empty());
+    }
 }

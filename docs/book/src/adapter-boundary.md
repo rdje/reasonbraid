@@ -1394,6 +1394,16 @@ joins; unresolved cleanup can keep it pending. The automatic Worker still needs
 its separate per-operation registry outside cancelable process futures; that
 integration and CLI selection remain pending.
 
+`GuestTaskWorkControl::recovery_pending` observes when that original running
+owner is waiting for source metadata or frozen terminal recovery. The source
+control borrows its existing original pending observation; the outer body also
+sets its own observation after retaining a terminal write error. This lets a
+supervisor observe the wait, repair a dependency and signal that same owner.
+False can mean queued, executing or already returned uncertainty. Neither value
+proves cleanup, goal completion, unused work or permission to repeat a producer.
+Only actual joined custody and the original durable receipt establish their
+respective outcomes.
+
 ### Bounded task data library
 
 R1015 implements `reasonbraid_node::GuestTaskRun` as data validation only.

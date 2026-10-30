@@ -98,8 +98,14 @@ impl std::error::Error for GuestTaskSerialSpawnError {
 pub struct GuestTaskSerialControl {
     control: Control,
     retry: mpsc::SyncSender<()>,
+    pending: Arc<AtomicBool>,
 }
 impl GuestTaskSerialControl {
+    /// Original recovery observation only; neither value is cleanup proof or
+    /// permission to repeat a producer/native wait.
+    pub fn cleanup_pending(&self) -> bool {
+        self.pending.load(Ordering::SeqCst)
+    }
     pub fn start(&self) -> io::Result<()> {
         self.control.start()
     }
@@ -193,6 +199,7 @@ impl GuestTaskSerialExecution {
             .map(|execution| GuestTaskSerialControl {
                 control: execution.control(),
                 retry: self.retry.clone(),
+                pending: self.pending.clone(),
             })
     }
     pub fn take_observations(

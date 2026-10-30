@@ -27986,7 +27986,7 @@ silently promoted.
                 issuer or budget refusal leaves no candidate attempt/scope/charge;
                 existing prepared-attempt admission remains compatible.
             - ID: `PEER-COLLAB.4.3.3.6.3.2`
-              Status: `active`
+              Status: `done` — selected owning-flow implementation and controls.
               Goal: fixed owning task flow before asynchronous preparation,
                 retaining actual SDK execution/results and frozen host finishing
                 outside canceled observation/process futures.
@@ -28003,7 +28003,7 @@ silently promoted.
                   explicit new production reach review, no ordinary dispatch or
                   caller-supplied outcome/proof. Worker integration stays next.
               - ID: `PEER-COLLAB.4.3.3.6.3.2.2`
-                Status: `pending`
+                Status: `done` — `REASONBRAID-REPAIR-1051`.
                 Goal: focused original owning-flow metadata/terminal recovery
                   and pre-start/unknown controls after implementation.
                 Acceptance: same original roots/first causes/frozen terminal
@@ -28960,7 +28960,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.3.6.3.2.2` | `pending` | Focused original owning-flow metadata/terminal/unknown controls; R1050 selected success and stopped SQL admission retain original proof/custody |
+| 1 | `PEER-COLLAB.4.3.3.6.3.3` | `pending` | Original per-operation Worker registry and explicit task route; owning-flow recovery/unknown controls pass, no ordinary fallback |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -39801,3 +39801,60 @@ silently promoted.
   scripts/build_book_pages.py` exit=0 (169 records); `make book` exit=0,
   warning-free, derive-1/book-1 receipts. Normal commit/brief0/clean before2.2.
   No live spend/push; cleanup due2026-10-30T16:57:46Z.
+
+
+## Change record — PEER-COLLAB.4.3.3.6.3.2.2
+
+- Change record: 2026-10-30 | REASONBRAID-REPAIR-1051 | Verify original owning task metadata terminal and unknown recovery
+- Behavior: Read-only existing source recovery observation on original
+  GuestTaskSerialControl and data-only GuestTaskWorkControl.recovery_pending let
+  the host observe actual retained source/frozen terminal waits before signaling
+  the same owner. False does not prove unused work or cleanup; flags create no
+  root, source, goal or settlement permission. Original producer/private proof/
+  frozen terminal implementations remain unchanged. Three focused native tests
+  cover four actual original cases: source metadata, terminal retry, queued stop
+  and pre-ack preparation uncertainty.
+- Limits: Selected supported-profile synthetic owning-library controls, not
+  automatic Worker/CLI/operator/full B3, exhaustive faults/native wait, real
+  providers, semantic proof or billing. Original root/first causes/actual joins
+  and conservative charge remain; no producer/request/native wait repetition.
+  Worker registry6.3.3, CLI6.4/focused6.5/E2E7 and broad gates remain separate.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Read actual source collector pending/retry loop,
+  original task/SDK controls, fixed owner/private finish and terminal writer.
+  Observing actual pending state avoids timing guesses about whether the first
+  write failed. Serial control exposes the existing private pending Arc only
+  through a bool getter; fixed outer owner mirrors source state and signals
+  retained terminal error. No caller supplies a first cause, outcome or proof.
+  Cleand34dacc7/brief0/untracked brief verified before R1051 activation.
+- [x] **ADDRESSED** — `cargo test -p reasonbraid-node --test worker_delivery
+  guest_native::task_work::work_owner_ -- --ignored --nocapture` native-1 exit=0:
+  test result: ok.3 passed;0 failed, four controlled cases in6.14s native body.
+  Actual source completed-fact refusal→pending→trigger-only repair/signal keeps
+  first2 original errors and actual unverified result/full parent/no terminal.
+  Actual terminal refusal→pending→repair/epoch8/signal keeps first Terminal error,
+  original closure/terminal timestamp, same finisher/exact replay/one event/one
+  request/once local settlement. All original owning/SDK/source/guest/VM/TLS joins
+  consumed. No source work rerun or recovered metadata reclassified as success.
+- [x] **NO REGRESSION** — Same native check's queued stop returns no original
+  turn/attempt/charge; original start refuses Interrupted. Missing runtime
+  pre-ack route consumes actual join and retains original unverified result/
+  known0/answerNone/full parent/one physical attempt/no report or runtime work,
+  with no pending SDK observation stranding the root. cargo fmt --all exit=0,
+  no warnings. Unchanged R1050 normal success is not repeated: new frozen retry
+  is itself the positive terminal path. Both guards first refuse expected
+  fixed-body/three source drifts. Explicit observation-only review331→331/eight
+  unchanged action owners and fixed-flow pin959688dddc0397977245613171f6b04561f4c69a7cc323a49d6a2c0f14f2a44d
+  then audit/self-test exit=0 (six Adapter declarations/seven toolsfalse/19
+  scope negatives). Final deliberately missing runtime/artifact paths derive
+  from each fresh private fixture; exact queued/preack unknown-2 test result: ok.
+  1 passed;0 failed, exit=0,0.27s body after test-only tightening. Guard then
+  refuses only that test input; explicit fixture review/final audit exit=0,
+  source331/eight same owners. No unchanged recovery rerun. Evidence
+  target/task_work_recovery_2026-10-30.
+- [x] **LOCKSTEP** — Book/canonical/live qualification/task/MEMORY/index align
+  with selected controls and unresolved operator/broad scope. Close6.3.2 only;
+  next original Worker registry6.3.3 before CLI. `python3 -B scripts/project_env.py
+  python3 -B scripts/build_book_pages.py` exit=0 (170 records); `make book`
+  exit=0, warning-free, derive-1/book-1 receipts. Normal commit/brief0/clean
+  before activation. No live spend/push; cleanup due2026-10-30T16:57:46Z.

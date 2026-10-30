@@ -1,7 +1,7 @@
 //! Fixed original admission/task/join/finishing scope, never an SDK future owner.
 use std::any::Any;
 use std::io;
-use std::sync::atomic::{AtomicU8, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
 use std::sync::{mpsc, Arc};
 use std::thread;
 use std::time::Duration;
@@ -83,6 +83,7 @@ struct Input {
     local: Arc<LocalBudget>,
     retry: mpsc::Receiver<()>,
     phase: Arc<AtomicU8>,
+    recovery: Arc<AtomicBool>,
 }
 impl Input {
     fn result(
@@ -107,8 +108,15 @@ pub struct GuestTaskWorkControl {
     control: Control,
     retry: mpsc::SyncSender<()>,
     phase: Arc<AtomicU8>,
+    recovery: Arc<AtomicBool>,
 }
 impl GuestTaskWorkControl {
+    /// Scheduling data from the original running owner while source metadata
+    /// or frozen terminal recovery is waiting. False can mean queued, running
+    /// or returned uncertainty; it establishes no cleanup or completion proof.
+    pub fn recovery_pending(&self) -> bool {
+        self.recovery.load(Ordering::SeqCst)
+    }
     pub fn start(&self) -> io::Result<()> {
         self.control.start()
     }
@@ -150,6 +158,7 @@ pub struct GuestTaskWorkExecution {
     joined: Option<thread::Result<GuestTaskWorkResult>>,
     retry: mpsc::SyncSender<()>,
     phase: Arc<AtomicU8>,
+    recovery: Arc<AtomicBool>,
 }
 impl std::fmt::Debug for GuestTaskWorkExecution {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -183,6 +192,7 @@ impl GuestTaskWorkExecution {
         }
         let (retry, commands) = mpsc::sync_channel(1);
         let phase = Arc::new(AtomicU8::new(GuestTaskWorkPhase::Queued as u8));
+        let recovery = Arc::new(AtomicBool::new(false));
         let input = Input {
             node,
             operation: operation.into(),
@@ -191,6 +201,7 @@ impl GuestTaskWorkExecution {
             local,
             retry: commands,
             phase: phase.clone(),
+            recovery: recovery.clone(),
         };
         // Failed thread creation returns an unstarted data input: no original
         // admission or local hold can have begun on that path.
@@ -200,6 +211,7 @@ impl GuestTaskWorkExecution {
             joined: None,
             retry,
             phase,
+            recovery,
         })
     }
     pub fn control(&self) -> Option<GuestTaskWorkControl> {
@@ -209,6 +221,7 @@ impl GuestTaskWorkExecution {
                 control: execution.control(),
                 retry: self.retry.clone(),
                 phase: self.phase.clone(),
+                recovery: self.recovery.clone(),
             })
     }
     /// Hint only; native TLS destruction and the actual join remain separate.
@@ -238,6 +251,7 @@ impl GuestTaskWorkExecution {
             }));
             self.phase
                 .store(GuestTaskWorkPhase::Returned as u8, Ordering::SeqCst);
+            self.recovery.store(false, Ordering::SeqCst);
         }
         self.joined
             .as_ref()
@@ -261,6 +275,7 @@ fn run_original(input: Input, stop: Stop) -> GuestTaskWorkResult {
         ),
     };
     input.phase(GuestTaskWorkPhase::Returned);
+    input.recovery.store(false, Ordering::SeqCst);
     result
 }
 
@@ -324,6 +339,7 @@ async fn run_admitted(input: &Input, stop: &Stop) -> GuestTaskWorkResult {
             result = &mut joined => break result,
             () = &mut observation, if !observed => observed = true,
             () = tokio::time::sleep(Duration::from_millis(10)) => {
+                input.recovery.store(control.cleanup_pending(), Ordering::SeqCst);
                 if stop.requested() { control.request_stop(); }
                 if input.retry.try_recv().is_ok() { let _ = control.retry_metadata(); }
             }
@@ -358,6 +374,7 @@ async fn run_admitted(input: &Input, stop: &Stop) -> GuestTaskWorkResult {
     input.phase(GuestTaskWorkPhase::Finishing);
     let mut errors = Vec::new();
     loop {
+        input.recovery.store(false, Ordering::SeqCst);
         match finisher.finish().await {
             Ok(_) => {
                 return input.result(GuestTaskWorkCustody::Finished(Box::new(finisher)), errors)
@@ -365,6 +382,7 @@ async fn run_admitted(input: &Input, stop: &Stop) -> GuestTaskWorkResult {
             Err(error) if errors.is_empty() => errors.push(GuestTaskWorkError::Terminal(error)),
             Err(_) => (),
         }
+        input.recovery.store(true, Ordering::SeqCst);
         loop {
             if stop.requested() {
                 return input.result(GuestTaskWorkCustody::Finishing(Box::new(finisher)), errors);

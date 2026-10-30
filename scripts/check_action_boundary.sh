@@ -101,7 +101,7 @@ PINNED_TASK_REQUEST = "0590f321927d2abc7c3bff55258292193deeef42baf72b0cf7f9e5d5e
 PINNED_TASK_CAPABILITIES = "b6ae8140f3bfdbfa1da22feaf0239a63f103c320b44db527f399883a270a7e7d"
 PINNED_TASK_INVOKE = "aa58be21bb8f990668e79fc91b19e27a560f0ebb9d5bbec26e7aeb81b93cd3ae"
 # Reviewed original issuer→separate actual join→private proof→frozen finishing.
-PINNED_TASK_WORK_FLOW = "e692bbb4527578f535f08aeec145f5ee17973d475b3c9f550ae369c418d0e017"
+PINNED_TASK_WORK_FLOW = "959688dddc0397977245613171f6b04561f4c69a7cc323a49d6a2c0f14f2a44d"
 
 def production_sources():
     paths = subprocess.run(

@@ -444,3 +444,16 @@ Selected native scope and exact checks are owned by6.3.2.1; remaining focused
 metadata/terminal/unknown controls are6.3.2.2. The automatic per-operation Worker
 registry6.3.3, CLI6.4 and operator E2E7 remain pending. No operator/live B3,
 general confinement, enabled MCP, semantic truth or billing qualification follows.
+
+
+R1051 /6.3.2.2 adds read-only original source pending observation on serial
+control and a data-only outer recovery-wait observation. The actual source owner
+sets its existing flag; the outer owner mirrors it and also marks a retained
+terminal failure. Neither true nor false proves cleanup, unused work or a goal.
+Selected three native functions/four cases pass: source metadata recovery keeps
+first2 driver errors/unverified full root/no terminal; frozen terminal retry after
+epoch change keeps first Terminal cause/original timestamp/one request/once
+settlement; queued stop creates no scope/charge; pre-ack preparation uncertainty
+retains actual joined unverified custody. These close selected owning-flow6.3.2.
+Worker registry6.3.3/CLI/operator and broad gates remain. Exact evidence and
+limits: owning leaf and target/task_work_recovery_2026-10-30.

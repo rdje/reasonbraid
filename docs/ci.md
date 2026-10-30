@@ -68,6 +68,14 @@ full-project build are separate evidence.
   only the stopped owned workspace; failure preserves diagnostic data under
   `target/pg-tests/run-*`. See `docs/book/src/deployment.md` for recovery and
   `--port`/`--demo` examples. Requires PostgreSQL 16; the demo also needs `jq`.
+- `python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py message_transactions`
+  — exact private server-library send/quota/ACK composition control in an owned
+  cluster, also registered in the default full PG bank. Its tracked wrapper
+  rejects zero/ignored/skipped/wrong-case or absent completion-witness success;
+  native Cargo exit and qualification are distinct retained fields. No new
+  workspace-preparation exemption or public Rust test seam is introduced. The PG
+  job's always-upload `mailbox-transaction-control` artifact retains this wrapper's
+  logs/receipts; remote execution/upload remains subject to post-push monitoring.
 - The WP3 node journal tests and the WP4 adapter suites need no service at all:
   SQLite is a file and the fake/stub adapters are in-process, so the journal
   kill-point sweep, the `rb-journal` CLI tests, and the adapter/ supervisor tests run

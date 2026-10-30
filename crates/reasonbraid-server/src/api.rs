@@ -7331,6 +7331,8 @@ async fn send_message(
     headers: HeaderMap,
     ApiJson(req): ApiJson<SendMessageRequest>,
 ) -> Result<Response, ControlApiError> {
+    use crate::messages::{SendError, SendOutcome};
+
     let principal = resolve_principal(&headers)?;
     let draft = crate::messages::Draft {
         recipient_role: &req.recipient_role,
@@ -7354,112 +7356,90 @@ async fn send_message(
 
     let mut tx = crate::db::begin(&state.pool).await?;
     authority::transaction::acquire_in_tx(&mut tx, tenant_id, GuardMode::Shared).await?;
-    let now = authority::transaction::database_now_in_tx(&mut tx).await?;
-    if let Some(stored) =
-        crate::messages::by_key(&mut tx, &tenant, &sender, &req.idempotency_key).await?
-    {
-        tx.commit().await?;
-        return redelivery(&stored, &draft, ttl, now);
-    }
-
-    // Retain the sender's quota row before sampling admission time: a quota
-    // wait must not outlive the authority used for a newly created message.
-    // Row presence is configuration data, never admission; all checks below
-    // still run, and captured absence stays a fail-closed quota refusal.
-    let quota_configured = crate::quota::lock_sender_in_tx(&mut tx, &tenant, &sender).await?;
-    let now = authority::transaction::database_now_in_tx(&mut tx).await?;
-    let authz = CommandAuthz {
-        actor: actor_handle_for_subject(&principal),
-        principal: principal.clone(),
-        delegation: None,
-        action: GrantAction::MessageSend,
-        target: ResourceTarget::Tenant { tenant_id },
-    };
-    if let AuthorizationOutcome::Denied { reason, record_id } =
-        authorize_in_tx(&mut *tx, &authz, now).await?
-    {
-        crate::telemetry::metrics().incr("authorization_denials");
-        tx.commit().await?;
-        return Err(ControlApiError::unauthorized(format!(
-            "authorization denied ({record_id}): {reason}"
-        )));
-    }
-    // The checks that read rows, each a refusal the caller's input earns; the
-    // allowed authorization record still commits, as a thread command's does.
-    if !crate::messages::recipient_in_tenant(&mut tx, &tenant, &req.recipient_role).await? {
-        tx.commit().await?;
-        return Err(ControlApiError::invalid_command(format!(
-            "recipient_role `{}` is not a role enrolled in this tenant",
-            req.recipient_role
-        )));
-    }
-    // `PARTICIPATION.3.2.3`: a retired recipient is gone, and says so.
-    if crate::authority::role_retired(&mut tx, &req.recipient_role).await? {
-        tx.commit().await?;
-        return Err(ControlApiError::recipient_retired(format!(
-            "recipient_role `{}` is retired; the message is not kept",
-            req.recipient_role
-        )));
-    }
-    if let Some(reply_to) = &req.reply_to {
-        if !crate::messages::visible_to(&mut tx, &tenant, &sender, reply_to).await? {
+    let outcome = crate::messages::send::send_in_tx(&mut tx, tenant_id, &principal, &draft)
+        .await
+        .map_err(|error| match error {
+            SendError::Storage(error) => ControlApiError::from(error),
+            SendError::QuotaStorage(error) => storage_failure(error, "the send quota check failed"),
+        })?;
+    match outcome {
+        SendOutcome::Inserted { message, at } => {
             tx.commit().await?;
-            return Err(ControlApiError::invalid_command(format!(
-                "reply_to `{reply_to}` is not a message this principal sent or received"
-            )));
+            Ok((StatusCode::CREATED, Json(message.receipt(at))).into_response())
+        }
+        SendOutcome::Existing { message, at } => {
+            tx.commit().await?;
+            redelivery(&message, &draft, ttl, at)
+        }
+        SendOutcome::Refused(refusal) => {
+            tx.commit().await?;
+            Err(message_send_refusal(refusal, &draft))
+        }
+        SendOutcome::KeyConflict { at } => {
+            // Discard provisional authorization/quota use before reading the
+            // winner. Existing key data still requires exact payload comparison.
+            tx.rollback().await?;
+            let mut connection = state.pool.acquire().await?;
+            let Some(stored) =
+                crate::messages::by_key(&mut connection, &tenant, &sender, &req.idempotency_key)
+                    .await?
+            else {
+                return Err(ControlApiError::internal_with_log(format!(
+                    "message key `{}` conflicted and holds no message",
+                    req.idempotency_key
+                )));
+            };
+            redelivery(&stored, &draft, ttl, at)
         }
     }
-    // The recipient's refusal (`PARTICIPATION.2.4`), before the quota: a
-    // refused send consumes none of the sender's bound and writes no message.
-    if crate::messages::refuses(&mut tx, &tenant, &req.recipient_role, &sender).await? {
-        tx.commit().await?;
-        return Err(ControlApiError::recipient_refuses(format!(
+}
+
+fn message_send_refusal(
+    refusal: crate::messages::SendRefusal,
+    draft: &crate::messages::Draft<'_>,
+) -> ControlApiError {
+    use crate::messages::SendRefusal;
+    match refusal {
+        SendRefusal::InvalidDraft(refusal) => ControlApiError::invalid_command(refusal.to_string()),
+        SendRefusal::Authorization { reason, record_id } => {
+            ControlApiError::unauthorized(format!("authorization denied ({record_id}): {reason}"))
+        }
+        SendRefusal::RecipientMissing => ControlApiError::invalid_command(format!(
+            "recipient_role `{}` is not a role enrolled in this tenant",
+            draft.recipient_role
+        )),
+        SendRefusal::RecipientRetired => ControlApiError::recipient_retired(format!(
+            "recipient_role `{}` is retired; the message is not kept",
+            draft.recipient_role
+        )),
+        SendRefusal::ReplyInvisible { message_id } => ControlApiError::invalid_command(format!(
+            "reply_to `{message_id}` is not a message this principal sent or received"
+        )),
+        SendRefusal::RecipientRefuses => ControlApiError::recipient_refuses(format!(
             "recipient_role `{}` refuses messages from this sender",
-            req.recipient_role
-        )));
+            draft.recipient_role
+        )),
+        SendRefusal::QuotaExceeded {
+            ceiling,
+            window_seconds,
+        } => ControlApiError::quota_exceeded(
+            crate::quota::QuotaError::Exceeded {
+                ceiling,
+                window_seconds,
+            }
+            .to_string(),
+        ),
+        SendRefusal::QuotaUnconfigured {
+            scope_kind,
+            scope_id,
+        } => ControlApiError::quota_unconfigured(
+            crate::quota::QuotaError::Unconfigured {
+                scope_kind,
+                scope_id,
+            }
+            .to_string(),
+        ),
     }
-    let quota_result = if quota_configured {
-        crate::quota::check_in_tx(&mut *tx, &tenant, crate::quota::SCOPE_SENDER, &sender, now).await
-    } else {
-        Err(crate::quota::QuotaError::Unconfigured {
-            scope_kind: crate::quota::SCOPE_SENDER.to_owned(),
-            scope_id: sender.clone(),
-        })
-    };
-    if let Err(refusal) = quota_result {
-        tx.commit().await?;
-        return Err(match refusal {
-            crate::quota::QuotaError::Exceeded { .. } => {
-                ControlApiError::quota_exceeded(refusal.to_string())
-            }
-            crate::quota::QuotaError::Unconfigured { .. } => {
-                ControlApiError::quota_unconfigured(refusal.to_string())
-            }
-            crate::quota::QuotaError::Storage(cause) => {
-                storage_failure(cause, "the send quota could not be read")
-            }
-        });
-    }
-    let Some(stored) = crate::messages::insert(&mut tx, &tenant, &sender, &draft, ttl, now).await?
-    else {
-        // A concurrent send with the same key committed first. This one's
-        // authorization record and quota use go with it: a redelivery
-        // consumes nothing, and the one that landed carries its own.
-        tx.rollback().await?;
-        let mut connection = state.pool.acquire().await?;
-        let Some(stored) =
-            crate::messages::by_key(&mut connection, &tenant, &sender, &req.idempotency_key)
-                .await?
-        else {
-            return Err(ControlApiError::internal_with_log(format!(
-                "message key `{}` conflicted and holds no message",
-                req.idempotency_key
-            )));
-        };
-        return redelivery(&stored, &draft, ttl, now);
-    };
-    tx.commit().await?;
-    Ok((StatusCode::CREATED, Json(stored.receipt(now))).into_response())
 }
 
 /// The answer to a send whose key already holds a message: that message when

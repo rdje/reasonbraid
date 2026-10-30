@@ -199,6 +199,13 @@ class PgRunnerTests(unittest.TestCase):
         self.assertEqual(runner.cargo_command("authority"), ["cargo", "test", "--locked", "-p", "reasonbraid-server", "--test", "authority", "--", "--nocapture", "--test-threads=1"])
         self.assertNotIn("--test", runner.cargo_command("mcp"))
 
+    def test_private_message_transaction_control_is_in_the_default_owned_bank(self):
+        self.assertEqual(runner.SUITES["message_transactions"], ("reasonbraid-server", None))
+        self.assertEqual(runner.cargo_command("message_transactions"),
+                         ["python3", "-B", "scripts/run_mailbox_transaction_control.py", "--"])
+        self.assertTrue(runner.requires_workspace_build(["message_transactions"], False),
+                        "no new unreviewed workspace-preparation exemption")
+
     def test_startup_rejects_foreign_server_before_createdb(self):
         cluster = self.cluster()
         process = unittest.mock.Mock()

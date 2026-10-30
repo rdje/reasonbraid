@@ -451,6 +451,43 @@ inspection. Non-document Rust lines and runtime behavior remain unchanged;
 exact focused source/prose/format evidence and retained native limits belong to
 the leaf. Shared send extraction2.3/refusal3.3.3 and actual automation remain next.
 
+## Shared caller-owned send primitive — R1086
+
+PEER-COLLAB.4.4.3.3.2.3 moves ordinary send admission into a private messages
+module, taking the caller's retained transaction and actual guard/derived
+principal contract. Input check/key lookup, replay before quota, retained quota
+prelock/post-wait DB authorization, recipient/retirement/reply visibility/refusal,
+quota and insert are reused. Provisional Inserted/Existing/KeyConflict/logical
+Refused data is separate from storage failures. Existing is not fingerprint-
+matched replay or original completion proof. The helper never commits, rolls
+back, acquires a pool connection or calls HTTP.
+
+The ordinary API keeps preflight/enrollment/guard and response mapping, commits
+logical outcomes, and rolls back collision work before scoped winner lookup and
+exact comparison. Storage errors abort provisional composition with existing
+permanent-input/generic storage classification. Caller-owned send/quota/ACK can
+therefore compose on one transaction; actual automatic fields/authority/root/
+accounting/once-key/receipt completion still require3.4/4, with no new permission.
+
+The focused private native control verifies ordinary reply/quota/ACK invisibility,
+rollback and caller commit plus replay/mismatch/storage faults; the existing
+quota-wait/grant-expiry integration control passes the moved path. Register the
+private library case as message_transactions in the public owned PG runner so
+routine CI does not skip it. A tracked wrapper separately records native exit
+and requires the exact case/completion witness/one-passed result; zero/ignored/
+skipped/wrong case refuses qualification. Original runner lifecycle and build
+preparation policy remain unchanged. Exact results, initial wrapper-separator
+repair, Python controls and public native qualification belong to the leaf.
+No automatic mailbox execution, broad/full CI or lost-commit fault qualification
+follows; current8/7/profile/SDK remain unchanged. Refusal coordination3.3.3 next.
+
+The API calls the explicit crate-private messages::send::send_in_tx path so
+the bounded write census retains ordinary send reach. Its API-bounded admission
+census recognizes that exact evaluator convention, without treating a guard
+acquisition or a copied label as authorization. Broader child re-export coverage
+needs independent scope calibration under .38.7 before the full checkpoint;
+the existing shared-registry baseline is preserved.
+
 ## Authority and local opt-in
 
 Initially handle same-tenant local roles only. Resolve the authenticated node's
@@ -527,9 +564,10 @@ Model text supplies only bounded answer data. For an authorized answer, write
 reply, sender quota use, central settlement, handling outcome, original input
 ACK, report receipt and shared logical answer binding together. Authorized
 adjudication uses the same answer key while preserving original receipt/history.
-Any storage failure rolls all of them back;
-replay consumes neither quota nor reservation twice. No new native/provider
-execution is permitted to obtain a lost acknowledgement.
+A rejected write or database-rejected commit rolls all of them back. Loss of
+the commit acknowledgement leaves the outcome unconfirmed; reconcile using the
+original report/command identity. Replay consumes neither quota nor reservation
+twice. No new native/provider execution is permitted to obtain a lost acknowledgement.
 
 | Observation | Durable handling and accounting outcome |
 | --- | --- |

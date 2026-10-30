@@ -1,0 +1,400 @@
+//! Shared send admission on a caller-owned, guarded transaction.
+
+use chrono::{DateTime, Utc};
+use reasonbraid_core::{
+    actor_handle_for_subject, GrantAction, GrantSubject, ResourceTarget, TenantId,
+};
+use sqlx::{Postgres, Transaction};
+
+use super::{Draft, Stored};
+use crate::authority::{self, AuthorizationOutcome, CommandAuthz};
+use crate::quota::QuotaError;
+
+/// Provisional data only. The caller owns commit or collision rollback.
+/// Existing is a key lookup, not a fingerprint-matched replay or host proof.
+#[derive(Debug)]
+pub(crate) enum SendOutcome {
+    Inserted { message: Stored, at: DateTime<Utc> },
+    Existing { message: Stored, at: DateTime<Utc> },
+    KeyConflict { at: DateTime<Utc> },
+    Refused(SendRefusal),
+}
+
+/// Logical refusals whose existing audit/denial effects may commit with the
+/// caller's chosen outcome. Storage failures are deliberately separate.
+#[derive(Debug)]
+pub(crate) enum SendRefusal {
+    InvalidDraft(super::Refusal),
+    Authorization {
+        reason: String,
+        record_id: String,
+    },
+    RecipientMissing,
+    RecipientRetired,
+    ReplyInvisible {
+        message_id: String,
+    },
+    RecipientRefuses,
+    QuotaExceeded {
+        ceiling: i64,
+        window_seconds: i64,
+    },
+    QuotaUnconfigured {
+        scope_kind: String,
+        scope_id: String,
+    },
+}
+
+#[derive(Debug)]
+pub(crate) enum SendError {
+    Storage(sqlx::Error),
+    QuotaStorage(sqlx::Error),
+}
+
+impl From<sqlx::Error> for SendError {
+    fn from(error: sqlx::Error) -> Self {
+        Self::Storage(error)
+    }
+}
+
+/// The caller retains the actual tenant authority guard and authenticates the
+/// derived principal; these parameters are not identity or guard proof. This
+/// helper evaluates MessageSend but does not grant MessageHandle or establish
+/// original producer/completion custody. It never commits, rolls back, acquires
+/// a pool connection or calls HTTP. Error aborts the composition; KeyConflict
+/// requires caller rollback before a scoped key readback/payload comparison.
+pub(crate) async fn send_in_tx(
+    tx: &mut Transaction<'_, Postgres>,
+    tenant_id: TenantId,
+    principal: &GrantSubject,
+    draft: &Draft<'_>,
+) -> Result<SendOutcome, SendError> {
+    let ttl = match super::check(draft) {
+        Ok(ttl) => ttl,
+        Err(refusal) => return Ok(SendOutcome::Refused(SendRefusal::InvalidDraft(refusal))),
+    };
+    let tenant = tenant_id.to_string();
+    let sender = principal.id_string();
+    let at = authority::transaction::database_now_in_tx(tx).await?;
+    if let Some(message) = super::by_key(tx, &tenant, &sender, draft.idempotency_key).await? {
+        return Ok(SendOutcome::Existing { message, at });
+    }
+    let configured = crate::quota::lock_sender_in_tx(tx, &tenant, &sender).await?;
+    let at = authority::transaction::database_now_in_tx(tx).await?;
+    let authz = CommandAuthz {
+        actor: actor_handle_for_subject(principal),
+        principal: principal.clone(),
+        delegation: None,
+        action: GrantAction::MessageSend,
+        target: ResourceTarget::Tenant { tenant_id },
+    };
+    if let AuthorizationOutcome::Denied { reason, record_id } =
+        authority::authorize_in_tx(&mut **tx, &authz, at).await?
+    {
+        crate::telemetry::metrics().incr("authorization_denials");
+        return Ok(SendOutcome::Refused(SendRefusal::Authorization {
+            reason,
+            record_id,
+        }));
+    }
+    if !super::recipient_in_tenant(tx, &tenant, draft.recipient_role).await? {
+        return Ok(SendOutcome::Refused(SendRefusal::RecipientMissing));
+    }
+    if authority::role_retired(tx, draft.recipient_role).await? {
+        return Ok(SendOutcome::Refused(SendRefusal::RecipientRetired));
+    }
+    if let Some(reply_to) = draft.reply_to {
+        if !super::visible_to(tx, &tenant, &sender, reply_to).await? {
+            return Ok(SendOutcome::Refused(SendRefusal::ReplyInvisible {
+                message_id: reply_to.to_owned(),
+            }));
+        }
+    }
+    if super::refuses(tx, &tenant, draft.recipient_role, &sender).await? {
+        return Ok(SendOutcome::Refused(SendRefusal::RecipientRefuses));
+    }
+    let quota = if configured {
+        crate::quota::check_in_tx(&mut **tx, &tenant, crate::quota::SCOPE_SENDER, &sender, at).await
+    } else {
+        Err(QuotaError::Unconfigured {
+            scope_kind: crate::quota::SCOPE_SENDER.to_owned(),
+            scope_id: sender.clone(),
+        })
+    };
+    if let Err(refusal) = quota {
+        let refusal = match refusal {
+            QuotaError::Exceeded {
+                ceiling,
+                window_seconds,
+            } => SendRefusal::QuotaExceeded {
+                ceiling,
+                window_seconds,
+            },
+            QuotaError::Unconfigured {
+                scope_kind,
+                scope_id,
+            } => SendRefusal::QuotaUnconfigured {
+                scope_kind,
+                scope_id,
+            },
+            QuotaError::Storage(error) => return Err(SendError::QuotaStorage(error)),
+        };
+        return Ok(SendOutcome::Refused(refusal));
+    }
+    match super::insert(tx, &tenant, &sender, draft, ttl, at).await? {
+        Some(message) => Ok(SendOutcome::Inserted { message, at }),
+        None => Ok(SendOutcome::KeyConflict { at }),
+    }
+}
+
+#[cfg(test)]
+#[path = "../../tests/support/mod.rs"]
+mod pg_test_support;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::{json, Value};
+    use sqlx::{Executor, PgPool};
+    use std::sync::Arc;
+
+    async fn enroll(client: &reqwest::Client, base: &str, body: Value) -> Value {
+        let response = client
+            .post(format!("{base}/v1/enrollments"))
+            .json(&body)
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(response.status(), 200);
+        response.json().await.unwrap()
+    }
+
+    async fn send_http(
+        client: &reqwest::Client,
+        base: &str,
+        sender: &str,
+        body: Value,
+    ) -> (u16, Value) {
+        let response = client
+            .post(format!("{base}/v1/messages"))
+            .header(crate::PRINCIPAL_HEADER, sender)
+            .json(&body)
+            .send()
+            .await
+            .unwrap();
+        (response.status().as_u16(), response.json().await.unwrap())
+    }
+
+    async fn effects<'e, E>(
+        executor: E,
+        tenant: &str,
+        sender: &str,
+        actor: &str,
+        input: &str,
+    ) -> (i64, i64, i64, bool)
+    where
+        E: Executor<'e, Database = Postgres>,
+    {
+        sqlx::query_as(
+            "SELECT
+             (SELECT count(*) FROM authorization_records
+               WHERE tenant_id=$1 AND actor=$3 AND action='message_send'),
+             (SELECT count(*) FROM quota_events e JOIN usage_quotas q ON q.quota_id=e.quota_id
+               WHERE q.tenant_id=$1 AND q.scope_kind='sender' AND q.scope_id=$2),
+             (SELECT count(*) FROM role_messages WHERE tenant_id=$1 AND sender_id=$2),
+             (SELECT acknowledged_at IS NOT NULL FROM role_messages WHERE tenant_id=$1 AND message_id=$4)",
+        ).bind(tenant).bind(sender).bind(actor).bind(input).fetch_one(executor).await.unwrap()
+    }
+
+    #[tokio::test]
+    async fn caller_composes_reply_quota_and_ack_before_commit() {
+        let Some(pool): Option<PgPool> = pg_test_support::pool().await else {
+            return;
+        };
+        sqlx::migrate!("../../migrations").run(&pool).await.unwrap();
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let base = format!("http://{}", listener.local_addr().unwrap());
+        let ca = Arc::new(crate::ca::ensure_server_ca(&pool).await.unwrap());
+        let router = crate::api_router(pool.clone()).merge(crate::node_router(pool.clone(), ca));
+        let server = tokio::spawn(async move { axum::serve(listener, router).await.unwrap() });
+        let client = reqwest::Client::new();
+        let admin = enroll(
+            &client,
+            &base,
+            json!({"kind":"human","name":"send-composition"}),
+        )
+        .await;
+        let tenant = admin["tenant_id"].as_str().unwrap();
+        let tenant_id: TenantId = tenant.parse().unwrap();
+        let a = enroll(
+            &client,
+            &base,
+            json!({"kind":"role","name":"compose-a","tenant_id":tenant}),
+        )
+        .await;
+        let b = enroll(
+            &client,
+            &base,
+            json!({"kind":"role","name":"compose-b","tenant_id":tenant}),
+        )
+        .await;
+        let sender = a["principal_id"].as_str().unwrap();
+        let recipient = b["principal_id"].as_str().unwrap();
+        let principal = GrantSubject::Role(sender.parse().unwrap());
+        let actor = actor_handle_for_subject(&principal).to_string();
+        let (status, source) = send_http(
+            &client,
+            &base,
+            recipient,
+            json!({
+                "recipient_role":sender,"kind":"question","body":"which build?",
+                "idempotency_key":"compose-input"
+            }),
+        )
+        .await;
+        assert_eq!(status, 201, "{source}");
+        let input = source["message_id"].as_str().unwrap();
+        let body = "  exact é🦀\nanswer  ";
+        let draft = Draft {
+            recipient_role: recipient,
+            kind: "reply",
+            body,
+            reply_to: Some(input),
+            idempotency_key: "compose-answer",
+            expires_in_seconds: None,
+        };
+        let mut tx = crate::db::begin(&pool).await.unwrap();
+        authority::transaction::acquire_in_tx(
+            &mut tx,
+            tenant_id,
+            authority::transaction::GuardMode::Shared,
+        )
+        .await
+        .unwrap();
+        let SendOutcome::Inserted {
+            message: discarded, ..
+        } = send_in_tx(&mut tx, tenant_id, &principal, &draft)
+            .await
+            .unwrap()
+        else {
+            panic!("original composed send must insert provisionally")
+        };
+        assert_eq!(discarded.body, body);
+        assert!(matches!(
+            super::super::acknowledge(&mut tx, tenant, sender, input)
+                .await
+                .unwrap(),
+            super::super::Acknowledged::Now(_)
+        ));
+        assert_eq!(
+            effects(&mut *tx, tenant, sender, &actor, input).await,
+            (1, 1, 1, true)
+        );
+        assert_eq!(
+            effects(&pool, tenant, sender, &actor, input).await,
+            (0, 0, 0, false),
+            "borrowed primitives must not commit any of their provisional effects"
+        );
+        tx.rollback().await.unwrap();
+        assert_eq!(
+            effects(&pool, tenant, sender, &actor, input).await,
+            (0, 0, 0, false)
+        );
+
+        let mut tx = crate::db::begin(&pool).await.unwrap();
+        authority::transaction::acquire_in_tx(
+            &mut tx,
+            tenant_id,
+            authority::transaction::GuardMode::Shared,
+        )
+        .await
+        .unwrap();
+        let SendOutcome::Inserted { message, .. } =
+            send_in_tx(&mut tx, tenant_id, &principal, &draft)
+                .await
+                .unwrap()
+        else {
+            panic!("rolled-back metadata must not become an existing committed send")
+        };
+        assert_ne!(message.message_id, discarded.message_id);
+        assert_eq!(message.body, body);
+        assert_eq!(message.reply_to.as_deref(), Some(input));
+        assert!(matches!(
+            super::super::acknowledge(&mut tx, tenant, sender, input)
+                .await
+                .unwrap(),
+            super::super::Acknowledged::Now(_)
+        ));
+        assert_eq!(
+            effects(&pool, tenant, sender, &actor, input).await,
+            (0, 0, 0, false)
+        );
+        tx.commit().await.unwrap();
+        let committed = (1, 1, 1, true);
+        assert_eq!(
+            effects(&pool, tenant, sender, &actor, input).await,
+            committed
+        );
+
+        let public_draft = json!({
+            "recipient_role":recipient,"kind":"reply","body":body,"reply_to":input,
+            "idempotency_key":"compose-answer"
+        });
+        let (status, replay) = send_http(&client, &base, sender, public_draft.clone()).await;
+        assert_eq!(status, 200, "{replay}");
+        assert_eq!(replay["replayed"], true);
+        assert_eq!(replay["message_id"], message.message_id);
+        let mut different = public_draft.clone();
+        different["body"] = json!("different answer");
+        let (status, mismatch) = send_http(&client, &base, sender, different).await;
+        assert_eq!(status, 409, "{mismatch}");
+        assert_eq!(mismatch["code"], "idempotency_mismatch");
+        assert_eq!(
+            effects(&pool, tenant, sender, &actor, input).await,
+            committed
+        );
+
+        // A quota event-storage failure is an error, never a logical quota
+        // denial whose partial authorization could be committed by the caller.
+        sqlx::query(
+            "CREATE FUNCTION test_send_quota_storage_failure() RETURNS trigger LANGUAGE plpgsql AS $$
+             BEGIN RAISE EXCEPTION 'owned quota storage fault'; RETURN NULL; END; $$",
+        ).execute(&pool).await.unwrap();
+        sqlx::query(
+            "CREATE TRIGGER test_send_quota_storage_failure AFTER INSERT ON quota_events
+             FOR EACH ROW EXECUTE FUNCTION test_send_quota_storage_failure()",
+        )
+        .execute(&pool)
+        .await
+        .unwrap();
+        let mut storage_fault = public_draft.clone();
+        storage_fault["idempotency_key"] = json!("compose-quota-fault");
+        let (status, error) = send_http(&client, &base, sender, storage_fault).await;
+        assert_eq!(status, 500, "{error}");
+        assert_eq!(
+            effects(&pool, tenant, sender, &actor, input).await,
+            committed
+        );
+        sqlx::query("DROP TRIGGER test_send_quota_storage_failure ON quota_events")
+            .execute(&pool)
+            .await
+            .unwrap();
+        sqlx::query("DROP FUNCTION test_send_quota_storage_failure()")
+            .execute(&pool)
+            .await
+            .unwrap();
+        let mut unrepresentable = public_draft;
+        unrepresentable["idempotency_key"] = json!("compose-nul-fault");
+        unrepresentable["body"] = json!("answer\0cannot-store");
+        let (status, error) = send_http(&client, &base, sender, unrepresentable).await;
+        assert_eq!(status, 400, "{error}");
+        assert_eq!(error["code"], "unrepresentable_input");
+        assert_eq!(
+            effects(&pool, tenant, sender, &actor, input).await,
+            committed
+        );
+        server.abort();
+        assert!(server.await.unwrap_err().is_cancelled());
+        println!("send composition witness: provisional reply/quota/ACK invisible; caller rollback empty; caller commit visible; replay200/mismatch409/quota-storage500/NUL400 preserve committed counts");
+    }
+}

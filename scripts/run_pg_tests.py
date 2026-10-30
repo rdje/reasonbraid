@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run selected integration suites in a supervised, disposable PostgreSQL cluster."""
+"""Run selected native suites in a supervised, disposable PostgreSQL cluster."""
 
 from __future__ import annotations
 
@@ -27,6 +27,7 @@ SERVER_SUITES = (
     "quota quarantine classification federation cards mcp_listen mcp_write allowlist regions site_authority site_operator_cli site_registry_http evidence_git_snapshot charters health operator_surfaces console_browser tenant_export tenant_import independent_node"
 ).split()
 SUITES = {name: ("reasonbraid-server", name) for name in SERVER_SUITES}
+SUITES["message_transactions"] = ("reasonbraid-server", None)
 SUITES.update({"mcp": ("reasonbraid-mcp", None), "cli_end_to_end": ("reasonbraid-cli", "cli_end_to_end")})
 # DOC-0286 records the fixture/library contracts for this bounded group. Cargo
 # prepares the server package's binaries when building these integration tests.
@@ -357,6 +358,8 @@ END
 
 
 def cargo_command(suite: str) -> list[str]:
+    if suite == "message_transactions":
+        return ["python3", "-B", "scripts/run_mailbox_transaction_control.py", "--"]
     package, test = SUITES[suite]
     command = ["cargo", "test", "--locked", "-p", package]
     if test:

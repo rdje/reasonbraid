@@ -84,7 +84,11 @@ GATES = [
     # output, and that figure is restated in five live documents.
     # `SIGNOFF-REPAIR.7.1.2.1.1` owns re-deriving and correcting them.
     ("site authority", ("site_receipt_response", "site_registry_response")),
-    ("guarded transaction", ("authorize_in_tx", "_in_one_transaction", "enroll_in_guard")),
+    # This exact service evaluates MessageSend on the caller-retained guarded
+    # transaction. Keep the graph API-bounded; the convention is a label, not
+    # proof of a caller's guard retention or of execution on every branch.
+    ("guarded transaction", ("authorize_in_tx", "_in_one_transaction", "enroll_in_guard",
+                             "crate::messages::send::send_in_tx")),
     ("command path", ("apply_authorized_command", "run_thread_command")),
     ("pool tenant-admin inspection", ("authorize_tenant_admin_inspection",)),
     ("pool tenant-admin", ("authorize_tenant_admin",)),
@@ -305,11 +309,12 @@ def classify(text, sources=None):
         path, spec = registration.groups()
         for verb, handler in VERB.findall(spec):
             closure, bodies = api_reachable(handler, sources, graph)
-            calls = {call.split("::")[-1] for name in closure
+            calls = {call for name in closure
                      for call in function_calls(bodies[name])}
             gate = "none"
             for label, needles in GATES:
-                if any(call == needle or (needle.startswith("_") and call.endswith(needle))
+                if any((call if "::" in needle else call.split("::")[-1]) == needle
+                       or (needle.startswith("_") and call.split("::")[-1].endswith(needle))
                        for call in calls for needle in needles):
                     gate = label
                     break
@@ -376,6 +381,12 @@ async fn handler_open() { resolve_principal(); }
         ('authority :: authorize_tenant_admin_inspection :: <Vec<u8>>();', "pool tenant-admin inspection"),
         ('authority::retire_role_in_one_transaction();', "guarded transaction"),
         ('let request = Request { value: authority::authorize_in_tx() };', "guarded transaction"),
+        ('crate::messages::send::send_in_tx();', "guarded transaction"),
+        ('// crate::messages::send::send_in_tx();', "pool authorize"),
+        ('let quoted = "crate::messages::send::send_in_tx()";', "pool authorize"),
+        ('other::messages::send::send_in_tx();', "pool authorize"),
+        ('send_in_tx();', "pool authorize"),
+        ('unrelated.send_in_tx();', "pool authorize"),
     ]
     for statement, expected in mention_cases:
         root = ('.route("/probe", get(handler))\nfn handler() {\n' + statement

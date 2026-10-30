@@ -253,6 +253,40 @@ Future automatic completion can therefore include its ACK in the same
 transaction as reply, quota and accounting; that completion service remains
 unimplemented.
 
+## Shared send and ACK transactions
+
+The ordinary send route now uses a shared server primitive on its caller's
+retained transaction. The primitive checks the draft, existing sender key,
+post-quota-lock authority, recipient, reply visibility, refusal and quota, then
+inserts a provisional message. It does not commit, roll back, acquire another
+pool connection or make an HTTP request. The ordinary route owns those final
+transaction decisions.
+
+| Provisional result | What the caller must do |
+| --- | --- |
+| `Inserted` | Finish the required effects and commit them together; the returned message is not yet published. |
+| `Existing` | Compare the exact recipient, kind, body, reply target and TTL before returning the original receipt or `409 idempotency_mismatch`. A key lookup alone is not a matched replay. |
+| `KeyConflict` | Roll back this caller's provisional authorization/quota work, then read the same tenant/sender key and compare the winning message. |
+| `Refused` | Finish the documented logical refusal, retaining its applicable audit/denial records. No new message was inserted. |
+| Storage error | Abort the provisional composition. Storage failure is not a logical quota denial; commit uncertainty remains as described above. |
+
+For example, a guarded caller can insert an ordinary reply, record its sender
+quota use and acknowledge the original input on this same transaction. Other
+connections see none of those provisional effects. Caller rollback removes all
+of them; caller commit makes them visible together. The focused native control
+checks that visibility boundary, exact Unicode body, rollback, caller commit,
+public replay/mismatch and quota-storage/NUL failures against a real owned
+database. Its fixture uses ordinary role messaging and the actual tenant guard.
+
+This reusable transaction boundary does not authenticate a caller from its
+parameters, grant `message_handle`, derive automatic reply ancestry or prove
+original provider completion. Actual automatic handling still needs its
+authenticated current node/role, original command/custody, root/headroom,
+server-derived reply fields, once-only answer key, settlement and receipt in the
+same guarded completion transaction. Those services remain pending. The existing
+quota-wait/grant-expiry control also passes through the shared send path; full
+concurrent-collision and automatic-completion qualification remains deferred.
+
 ## What the sender sees
 
 `GET /v1/messages/sent` lists what the caller sent, a role or a person, oldest

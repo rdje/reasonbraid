@@ -28954,7 +28954,7 @@ silently promoted.
               Preserve RED/GREEN evidence, fmt/book/normal commit/brief0/clean;
               actual automatic completion/adjudication remains3.4/4.
           - ID: `PEER-COLLAB.4.4.3.3.2`
-            Status: `in_progress`
+            Status: `done` — shared send/post-wait admission/recording contracts, focused only
             Goal: shared in-transaction send admission/quota/visibility/refusal
               primitive with existing manual response/replay/audit semantics.
             Acceptance: recover all blocking points and clock after waits before
@@ -29080,12 +29080,108 @@ silently promoted.
                   Exact non-doc Rust source unchanged, focused diff/source/prose/
                   fmt/book + retained R1083 native evidence, no new runtime suite.
             - ID: `PEER-COLLAB.4.4.3.3.2.3`
-              Status: `pending`
+              Status: `done` — REPAIR-1086; shared transactions/native control/census compatibility
               Goal: extract shared retained-transaction send primitive after
                 corrected post-wait admission and quota recording contracts.
+              Commit blocker owned before instrument edits: normal commit1 exits1/
+                145.63s; shared-registry census self-test43/45 and actual baseline
+                gate lose POST /v1/messages quota_events reach. Product still
+                writes it (native evidence); bounded walker cannot resolve the
+                qualified messages::send_in_tx function through its braced child
+                re-export. Repair actual resolver and focused synthetic/live
+                controls, never delete the baseline row or change published22/9
+                to hide lost reach. Preserve original failed receipt/log. Same
+                owning slice, no dirty pivot. No Rust changes needed for this.
+                Resolver synthetic3 controls observed RED then GREEN; live retry1
+                still43/45. Actual diagnostic now sees quota_events but admission
+                join labels route identity-only: separate API-bounded admission
+                census intentionally does not enter service modules, so extracted
+                MessageSend evaluator convention is invisible. Own exact fully
+                qualified shared-send call convention there, with positive and
+                comment/literal/method/sibling negatives; no crate-wide graph or
+                bare guard acquisition credited as authorization. Preserve22/9
+                baseline and actual transaction contract, no permission from label.
+                Diagnostic draft broadened multiple unrelated live rows: resolving
+                existing child re-exports changes partial-walk versus module-reach
+                classification, requiring separate scope calibration. Do not ship
+                that broad draft or refresh the baseline here. Restore census
+                source exactly HEAD and remove only our new draft controls; use
+                explicit crate-private messages::send::send_in_tx call path with
+                unchanged helper body and exact admission convention. Re-run
+                focused native public control after path/visibility adjustment.
+                Own/schedule broader re-export coverage calibration as P1 under
+                .38.7 before full clean38.3, no product authorization defect inferred.
               Acceptance: same manual replay/refusal/audit/quota/rollback behavior,
                 caller controls commit and conflict rollback, future completion
                 can compose without second HTTP send; focused native control.
+              Owner: REASONBRAID-REPAIR-1086 after clean3bc6f26c/normal hooks0/
+                brief0/untracked; recover current handler/refusal/replay/storage/
+                safe transaction/tenant guard/ACK/quota and book/canonical before
+                source. No new provider/authority/protocol/schema permission.
+              Concrete scope before edits: private messages::send module, shared
+                send_in_tx requires caller-retained SQLx transaction and actual
+                tenant guard/authenticated derived principal contract. Reuse pure
+                draft check, original own-tenant/sender key lookup before quota,
+                retained sender prelock/post-wait DB clock, MessageSend evaluator,
+                recipient/retirement/reply visibility/refusal and quota/insert.
+                Return provisional Inserted, Existing (not fingerprint-matched
+                replay/proof), KeyConflict or named logical Refused data; errors
+                separate storage/quota-storage causes. Helper never commits,
+                rolls back, reacquires pool or sends HTTP. Metadata cannot supply
+                original owner, actual identity or automatic completion proof.
+                API keeps early input validation/enrollment/guard, exact logical
+                status/error text/audit commit and caller collision rollback then
+                scoped lookup/fingerprint comparison. Storage errors abort the
+                composition rather than become logical quota denials; preserve
+                existing permanent NUL400/generic quota-storage500 mapping.
+              Native scope: one exact private library control using shared owned
+                PG support and actual server enrollment/source send, no new public
+                test seam. Retain real tenant guard; provisional reply/quota/input
+                ACK invisible outside; caller rollback removes all, new caller
+                commit publishes all. Ordinary public replay200/mismatch409 and
+                quota-storage/NUL faults verify rollback and mapping. Existing
+                exact sender-quota wait/grant-expiry integration case rerun because
+                that admission path moves; no other native collection/full gate.
+                Existing public runner lifecycle/process-group ownership unchanged,
+                selection-only driver may run those two cases under one cluster.
+              Acceptance: source guard/transaction contract explicit, smallest
+                two native controls/fmt, docs/canonical/record/normal commit/
+                brief0/clean. Actual automatic reply/root/accounting/receipt and
+                authenticated completion remain3.4/4; deferred full matrix .9.
+              Verification finding before closure/script edits: native1 both cases
+                passed and owned cluster removed, but normal offline library run
+                unsets DATABASE_URL and native PG bank selects only server
+                integration targets. New private PG library case would therefore
+                be skipped by routine CI despite its ad-hoc pass. Own fix here,
+                surfaced: register exact message_transactions library control in
+                public PG runner/full-bank list without lifecycle/ownership
+                changes or public Rust test seam. A small tracked command wrapper
+                retains actual Cargo exit/log and separately refuses zero tests,
+                ignored/SKIP/absent exact case or absent completion witness.
+                Runner command remains supervised child group; wrapper owns no
+                PG lifecycle and never recasts Cargo0 as native failure. Require
+                Python selection/output controls and actual public selected native
+                invocation; rerun only that case for changed registration, retain
+                existing quota-wait native1 pass without unrelated repetitions.
+                This extends durable verification integration inside same slice,
+                not full CI or new qualification beyond ordinary composition.
+              Registration controls: PG selection39 + qualification4 pass after
+                occupied-port Python control needed authorized loopback outside
+                sandbox; first permissions failure retained, no product failure.
+                Public native-public1 exit2 before Cargo: runner's terminal --
+                label separator rejected by argparse with no positionals.
+                run-6rbgp5wf stopped/retained. Fix wrapper CLI normalization and
+                add exact separator control, then actual public retry. Original
+                Rust native1 cases remain0; no zero-case success accepted.
+              Public native-public2 now0/32.19s, actual library1pass/304filtered/
+                30.26s/no warnings, Cargo0/qualifiedTrue/result0 separately
+                retained; run-sq7lm9tx removed. Exit mapping readability helper
+                adds explicit nonzero/signal preservation control; wrapper6 pass,
+                no Rust/test change after native. Complete CI integration by
+                retaining wrapper cargo.log/result.json in existing PG job's
+                always-upload step; no new job/execution or remote claim. Source
+                workflow currently uploads only console browser failure evidence,
+                so add exact wrapper-owned artifact path before closure.
           - ID: `PEER-COLLAB.4.4.3.3.3`
             Status: `pending`
             Goal: coordinate refusal changes with guarded sends/completion.
@@ -30013,6 +30109,33 @@ silently promoted.
                     normal commit. No global documentation migration during a
                     feature leaf; further task decomposition before code.
 
+                - ID: `PEER-COLLAB.4.3.2.2.2.3.38.7`
+                  Status: `pending`
+                  Priority: P1 after mailbox implementation, before full clean
+                    checkpoint38.3; own instrument coverage calibration.
+                  Owner: engineering; discovered and scheduled by REPAIR-1086.
+                  Goal: qualify registry write census coverage of qualified child
+                    function re-exports and partial-walk/module-reach interaction.
+                  Reproduction: explicit braced child re-export named by a
+                    qualified call is not followed by tables_written, even though
+                    Rust reaches that child's actual writes. A diagnostic draft
+                    resolving these paths changes unrelated site-registry rows
+                    from module-reach to partial walk, so updating baseline counts
+                    without statement-level calibration would lose its meaning.
+                    Retained R1086 commit1/census-self1/2 and diagnose_census.py
+                    show the limitation and breadth, not new authorization leaks.
+                  Impact: source refactoring can hide write reach or change which
+                    census arm is reported; normal baseline gate caught the new
+                    messaging movement. R1086 explicit private call restores the
+                    original messaging row without changing the baseline.
+                  Acceptance: decompose before edits, preserve API admission graph
+                    scope, derive exact lexical child paths and missing/ambiguous
+                    refusal controls, calibrate affected route statements against
+                    actual producers. Distinguish partial reach from complete
+                    statement coverage/module over-approximation; revise baseline
+                    and restatements only for adjudicated changes. Focused RED/
+                    GREEN and normal hooks, no count-only or route whitelist fix.
+
               - ID: `PEER-COLLAB.4.3.2.2.2.3.39`
                 Status: `pending`
                 Priority: P2 after the due checkpoint activity, or before an actual
@@ -30148,7 +30271,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.3.3.2.3` | `pending` | Extract shared retained-transaction send after R1085 recording-contract prose/normal commit/brief0/clean |
+| 1 | `PEER-COLLAB.4.4.3.3.3` | `pending` | Investigate and coordinate refusal writers with guarded send/completion after R1086 normal commit/brief0/clean |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -43109,3 +43232,122 @@ PY
   warning remains .38.6. Re-derive final annotation and consume normal hook
   receipt before closure. Cleanup due16:57:46Z; full PNT continues, no push/
   provider spend.
+
+## Change record — PEER-COLLAB.4.4.3.3.2.3
+
+- Change record: 2026-10-30 | REASONBRAID-REPAIR-1086 | Share caller-owned send and ACK transaction composition
+- Behavior: Private send_in_tx reuses draft/key/guarded admission/quota/message
+  logic on the caller's retained transaction, returning provisional outcomes
+  with separate storage errors. Ordinary API keeps final commit/refusal/collision
+  rollback and exact replay comparison. Register its private native composition
+  case in the public owned PG bank with zero-test/skip-resistant qualification.
+- Limits: Ordinary development-principal messaging and caller-controlled
+  transaction composition only. No MessageHandle grant, source-derived automatic
+  fields, node lease/original host proof, root/accounting/once-key/receipt service,
+  channel/SDK/profile/provider execution or full CI/remote qualification.
+  Actual collision race, automation, lost-COMMIT and wider fault/window matrices
+  remain .9/38.3; remote execution/artifact consumption remains38.4.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Clean3bc6f26c/normal hooks0/brief0/untracked
+  consumed before ownership/source. Existing API, source store/ACK, quota/audit/
+  error/refusal/replay/collision, actual shared guard/safe BEGIN and canonical/
+  book contracts reviewed. Ordinary admission lived inside HTTP handler, so
+  automatic completion could not reuse it on its own atomic transaction. New
+  private module borrows actual caller transaction; identity/guard parameters
+  remain caller premises, never metadata permits. During verification, found
+  private PG library case would skip routine CI: offline Rust step unsets DB,
+  native PG bank selected integration targets. Surfaced/owned exact registration
+  before closure; no new public Rust test seam or PG lifecycle rewrite.
+- [x] **ADDRESSED** — Reuse pure draft validation and scoped sender key before
+  quota; retained prelock/fresh DB admission, actual MessageSend decision,
+  recipient/retirement/reply visibility/refusal/quota/insert. Named provisional
+  Inserted/Existing/KeyConflict/logical Refused data; Existing is not matched
+  replay or completion proof. Separate storage/quota-storage errors abort
+  composition instead of becoming committable logical quota denials. Helper
+  contains no commit/rollback/pool/HTTP; API retains early validation/enrollment/
+  guard, existing logical response text/status/audit commit, collision rollback
+  then exact scoped lookup/comparison, permanent NUL400/generic storage500.
+  Real guard/native fixtures use ordinary role source and explicit caller
+  principal, not original producer/custody or automatic reply derivation.
+- [x] **NO REGRESSION / FOCUSED NATIVE** — Actual native1 selection-only driver
+  on unchanged public PG runner lifecycle/process-group ownership runs two exact
+  cases under one owned cluster; parent exit0/208.04s. Private library command:
+  `cargo test --locked -p reasonbraid-server --lib -- --nocapture --test-threads=1 --exact messages::send::tests::caller_composes_reply_quota_and_ack_before_commit`.
+  Exit0/88.52s, compile58.24/no warnings,1 passed/0 failed/0 ignored/304 filtered/
+  30.23s. Actual HTTP enrollment/input + real shared guard; provisional exact
+  Unicode reply/auth/quota/input-ACK visible in caller, invisible outside; caller
+  rollback removes all, new caller commit exposes all and discards rolled-back
+  message identity. Public replay200/same receipt/no extra use, mismatch409,
+  quota-event trigger fault500 and NUL400 leave committed counts unchanged.
+  Trigger/function dropped, server task explicitly aborted/joined. Expected
+  quota storage fault log is controlled injection, not an unowned defect.
+  Existing exact `a_send_waiting_on_sender_quota_rechecks_grant_expiry` rerun
+  because path moved: exit0/118.28s, compile1m25/no warnings,1 passed/0 failed/
+  0 ignored/30 filtered/33.11s. Observed wait starts14:38:53.312684Z, expiry
+  14:38:56.308190Z, release14:38:56.330085Z,403/allowed0/denied1/quota0/message0;
+  live send/replay/ceiling denial/missing-config branches pass. Owned run-vk4xvyej
+  stopped/removed. No test-body change after these passes; later private path
+  adjustment and its fresh native qualification are recorded below.
+- [x] **DURABLE PG REGISTRATION / CONTROLS** — message_transactions is in default
+  SUITES and public selection; tracked wrapper runs exact private library case
+  and requires native0/case-start/completion witness/one-passed summary. Native
+  exit and qualification/result exit retained separately, streaming full log to
+  parent; unknown/ignored/SKIP/zero/wrong/missing witness refuses qualification.
+  Nonzero/signal status preserved. Existing runner ownership/preparation policy
+  unchanged; no new fast preparation exemption. PG Python module39 pass; first
+  attempt had one sandbox loopback bind error, retained at
+  target/script-controls-failures/failure-km5cn10d; authorized retry0/11.61s.
+  Printed full-bank list was mocked selection output, not product suite execution.
+  Wrapper initially4 controls0, public-native1 exit2/1.02s before Cargo exposed
+  argparse rejecting sole -- from runner label. run-6rbgp5wf stopped/retained;
+  normalize separator, add exact control, then public-native2 actual command
+  `python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py message_transactions`
+  exit0/32.19s, cached test build0.76/no warnings, library1 passed/0 failed/
+  0 ignored/304 filtered/30.26s. Native0/qualifiedTrue/result0 in actual retained
+  wrapper run-k957htem; run-sq7lm9tx removed. Final wrapper6 controls pass, with
+  explicit failure/signal exit mapping; current verifier also rereads that actual
+  retained public output successfully, labelled reread rather than fresh native.
+  Source-contract check0/fmt-check0; evidence target/mailbox_send_composition_2026-10-30
+  and target/mailbox-transaction-controls/run-k957htem. No broad product gate.
+- [x] **COMMIT CENSUS REPAIR** — Normal commit1 exits1/145.63s: mandatory
+  self-test43/45 and project baseline lose the send row after helper extraction.
+  Actual native effects already prove quota_events is still written. Diagnostic
+  tools pinpoint qualified braced child re-export not traversed by write census,
+  plus API-bounded admission census losing the extracted evaluator convention.
+  Synthetic draft controls observed0/3 RED then3/3 GREEN; broader live attempt1/2
+  still fail43/45 because unrelated existing re-exports/partial walks move too.
+  Do not ship broad uncalibrated instrumentation or refresh away lost rows:
+  restore shared-registry census exactly HEAD and remove only our draft controls.
+  Broader limitation now owned/scheduled P1 .38.7 after feature/before checkpoint.
+  Use explicit crate-private messages::send::send_in_tx entry, unchanged helper
+  body; module exposure remains inside server crate, no external Rust/API seam.
+  Admission recognizes this exact qualified evaluator call convention while
+  preserving API-bounded graph and existing priority. Bare guard acquisition,
+  sibling/bare/method calls and comment/literal mentions confer no new label;
+  labels still establish no permission or branch/retention proof. Admission24/24
+  focused controls pass; census-self3 exit0/45 controls and census-live3 exit0/
+  80 mutating routes/22 precise site-global writers/9 identity-only/10 tables/
+  residue0, exact existing baseline unchanged. Final native-public3 actual same
+  public message_transactions command exits0/69.89s, compile38.43/no warnings,
+  library1 passed/0 failed/0 ignored/304 filtered/30.25s. Native0/qualifiedTrue/
+  result0 retained in wrapper run-kdt4kuuj; owned run-_8r2ilzs stopped/removed.
+  Same witness/fault/replay/Unicode composition assertions pass on final private
+  path. No Rust/test changes after public3, no broad product suite or provider.
+  Final canonical dependency read found the future-completion paragraph still
+  said any storage failure proves rollback, the same commit-acknowledgement
+  overclaim already repaired for ordinary send/ACK by R1084. Own the one-line
+  follow-through here before editing this affected decision: definite rejection
+  rolls back; lost commit acknowledgement remains unconfirmed and reconciles
+  the original report/command identity, without new native/provider execution.
+- [x] **LOCKSTEP** — Book provisional outcome table/ordinary composition example/
+  actual-automation limits; canonical follow-through, building annex and CI public
+  invocation. Existing PG job always-upload is configured for exact wrapper
+  logs/receipts; actual remote upload remains38.4. Source bounded check confirms
+  helper no transaction control, key/quota/clock ordering, caller collision
+  rollback/readback, default PG registration/current verifier/CI artifact path.
+  Single record/task/index/MEMORY chooses refusal coordination3.3.3 after normal
+  commit/brief0/clean. Format-check/derive-1/book-1 exit0 consumed,206 derived
+  records; existing search-size warning stays .38.6. Re-derive final annotation
+  and consume normal hooks. Changed scripts require fresh controls and mandatory
+  instrument bank, not full product CI. Cleanup due16:57:46Z, no push/provider
+  spend; full PNT continues.

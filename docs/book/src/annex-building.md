@@ -382,6 +382,24 @@ RB_DEMO=0 bash scripts/run_pg_tests.sh
 bash scripts/run_pg_tests.sh authority --demo
 ```
 
+The exact private send/quota/ACK library control is a registered owned-PG suite:
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py message_transactions
+```
+
+It is included in the normal full PG collection. Its tracked wrapper requires
+the exact library case, completion witness and one-passed summary, so a missing,
+ignored or skipped case cannot pass as Cargo's zero-test success. Cargo's native
+exit is recorded separately from that qualification result under
+`target/mailbox-transaction-controls/run-*`. The outer runner retains its
+existing cluster/process-group ownership. The PG CI job is configured to upload
+these logs/receipts as `mailbox-transaction-control`; actual remote upload and
+consumption still require the next qualified push. The preparation exemptions below are
+unchanged; the shell wrapper conservatively prepares workspace binaries for
+this new suite, while the direct selected Python command above uses Cargo's
+package preparation.
+
 Help and listing request no workspace build or PostgreSQL cluster. Listing also
 works after a suite name, for example `bash scripts/run_pg_tests.sh authority --list`.
 For an execution request, unknown suites/options and malformed ports return an argument diagnostic with

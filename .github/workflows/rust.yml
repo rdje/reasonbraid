@@ -77,6 +77,13 @@ jobs:
           # database: without the browser they would skip in both jobs.
           python3 -B scripts/ci_browser.py --timeout 5400 -- bash scripts/run_pg_tests.sh --demo
           CHECKS
+      - name: Retain mailbox transaction control evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mailbox-transaction-control
+          path: target/mailbox-transaction-controls/**
+          if-no-files-found: ignore
       - name: Retain console browser evidence on failure
         if: failure()
         uses: actions/upload-artifact@v4

@@ -4,10 +4,11 @@
 //! its own tenant, written whether or not that role is online, kept until the
 //! role acknowledges it or it expires.
 //!
-//! This module holds the rules a message is checked against and the store's
-//! reads and writes; `POST /v1/messages` (`api.rs`) admits the send — the
-//! tenant guard, the `message_send` authorization, the per-sender quota — and
-//! calls them on its one transaction.
+//! This module holds validation, storage and shared in-transaction send/ACK
+//! primitives. `POST /v1/messages` (`api.rs`) authenticates the presented caller,
+//! retains its tenant guard and owns commit, refusal and conflict rollback.
+//! A future completion caller can compose the same primitives on its retained
+//! transaction; their provisional results supply no original completion proof.
 //!
 //! ⛔ Security class 1 (REASONBRAID-DOC-0162): a send writes into another
 //! principal's pending items. A recipient is a role of the SENDER's tenant,
@@ -18,6 +19,9 @@
 use chrono::{DateTime, Utc};
 use serde::Serialize;
 use sqlx::{PgConnection, Postgres, Transaction};
+
+pub(crate) mod send;
+pub(crate) use send::{SendError, SendOutcome, SendRefusal};
 
 /// Every kind a message can carry (`migrations/0122`'s CHECK).
 pub const KINDS: [&str; 6] = [

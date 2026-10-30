@@ -63,6 +63,8 @@ mod serial_unknown;
 mod serial_wait;
 #[path = "guest_native/task.rs"]
 mod task;
+#[path = "guest_native/task_cli.rs"]
+mod task_cli;
 #[path = "guest_native/task_completion.rs"]
 mod task_completion;
 #[path = "guest_native/task_conformance.rs"]

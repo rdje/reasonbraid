@@ -35,7 +35,9 @@ original tick recovery and central/revise/target refusals pass. Worker library
 implementation/selected qualification6.3 closes. R1054 adds protected bounded
 configuration-file loading; R1055 adds explicit synthetic task CLI selection,
 fixed configured-only enrollment declarations and owning fatal teardown with
-focused startup checks. Operator end-to-end/restart and broader qualification
+focused startup checks. R1056 actual CLI central/local denial and missing-runtime
+pre-ack unknown/fatal return controls pass without a fabricated terminal.
+Final tick cancellation/operator successful task/restart and broader qualification
 remain pending; no live profile is enabled.
 
 ## Existing contract

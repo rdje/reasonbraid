@@ -1451,9 +1451,23 @@ separate journal-recovery limits.
 Focused startup controls pass for flag conflicts, required enrollment, invalid
 config/finite-ceiling refusal and the actual synthetic enrollment request, plus
 fake default/help/offline compatibility. Static scope controls pin the explicit
-selection, declarations, original Worker route and teardown. Actual CLI task
-execution/teardown end-to-end and real-server/restart/full/live qualification
-remain separately owned; these startup checks create no new runtime permit.
+selection, declarations, original Worker route and teardown.
+
+R1056 also runs the actual CLI against a synthetic enrollment/channel peer and
+consumes its process exit. Central and local budget refusals leave no attempt,
+scope, call hold, closure, terminal or event. A missing runtime during preparation
+returns fatal unverified custody with one original `outcome_unknown` attempt,
+one original scope, its closed admission and no call hold or terminal event. The
+original command and parent reservation remain unchanged. That admission
+closure prevents further calls; it is not settlement or a refund. These controls
+inspect durable state after exit and do not observe or recreate an in-memory
+local budget ledger. They use no VM success or live provider, and the peer
+validates no real token/proof/CA/incarnation contract. Default fixture delivery
+still passes its focused control.
+
+Actual CLI successful-task/operator end-to-end and real-server/restart/full/live
+qualification remain separately owned. The final focused canceled-tick control
+also remains pending. These checks create no new runtime permit.
 
 ### Original task issuance and ownership
 

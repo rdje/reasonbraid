@@ -28069,12 +28069,54 @@ silently promoted.
                 writes incarnation facts during enrollment. Return through actual
                 Worker Drop on fatal errors; abort and await owned heartbeat.
           - ID: `PEER-COLLAB.4.3.3.6.5`
-            Status: `pending`
+            Status: `in_progress`
             Goal: focused Worker budget/refusal/cancellation/terminal recovery
               controls after the integration is implemented.
             Acceptance: both budget denials create zero producer children;
               actual custody survives canceled tick and frozen terminal retry;
               operator end-to-end and broad verification stay separately owned.
+            Scoped recovery: R1052/1053 already qualify selected Worker budget,
+              context, cancellation and frozen recovery behaviors. R1055 startup
+              controls do not execute the CLI Worker. Clean5b446fe9/brief0 before
+              activation; read actual CLI, registry, seed, native config helpers
+              and shared stub public response contracts before this decomposition.
+            - ID: `PEER-COLLAB.4.3.3.6.5.1`
+              Status: `done` — `REASONBRAID-REPAIR-1056`.
+              Goal: actual rb-node CLI central/local refusal and pre-ack unknown
+                fatal return using the original seeded journal and typed Worker;
+                consume process exit and inspect retained original state.
+              Acceptance: fresh synthetic enrollment/real CLI, budget denials have
+                zero candidate/scope/producer/event; joined pre-ack failure keeps
+                original unknown attempt/unsettled scope/parent reservation and
+                no fabricated terminal; no post-exit in-memory ledger claim.
+                Same fixture's enrollment/heartbeat addition preserves defaults;
+                no live server/VM success/restart claim. Owning native Worker
+                cancellation/frozen controls remain prior evidence, not repeated.
+              Owner: REASONBRAID-REPAIR-1056.
+              Test defect owned/fixed in this leaf: initial native-1 budget
+                function passes both cases, unknown function expected zero scope
+                closures and fails (one actual closure). Read-only retained DB
+                shows attempt outcome_unknown, one original closure, zero call
+                holds/finalizations; actual CLI returns fatal unverified. Read
+                UncertaintyIntent::record and record_bound_host_uncertainty:
+                closing admission is required before recording unknown, releases
+                no local charge and is distinct from terminal settlement. Correct
+                only the test to require that original closure/unknown state;
+                exact unknown-2 passes. No production defect or scope expansion.
+            - ID: `PEER-COLLAB.4.3.3.6.5.2`
+              Status: `pending`
+              Goal: actual Worker.tick cancellation while its original owner
+                waits for SQL admission; resume the
+                same original owner without a repeated candidate or lost join.
+              Acceptance: poll an actual tick to Pending and cancel it, retain
+                original registry during real SQL wait, release and consume same
+                owner/one attempt/scope/full local charge with missing-runtime
+                uncertainty/no invented terminal. Journal pool has one connection
+                and tick reads its cursor before polling; do not build an
+                unreachable held-peer control while that connection is occupied.
+                No VM needed. Prior process/delivery cancellation and frozen
+                recovery controls remain evidence; then close selected6.5 and
+                move to operator7, with broad/restart/live separate.
 
         - ID: `PEER-COLLAB.4.3.3.7`
           Status: `pending`
@@ -29006,7 +29048,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.3.6.5` | `pending` | Final focused integration controls including actual CLI task/teardown; then operator E2E7, broad/restart/live separate |
+| 1 | `PEER-COLLAB.4.3.3.6.5.2` | `pending` | Actual tick cancellation during owned SQL admission before selected integration closure/operator7; broad/restart/live separate |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -40137,3 +40179,58 @@ silently promoted.
   174 records; `make book` exit=0,warning-free (derive-1/book-1 consumed).
   Re-derive this final receipt annotation before normal commit/brief0/clean; do not pivot
   dirty. No live spend/push; cleanup due2026-10-30T16:57:46Z.
+
+
+## Change record — PEER-COLLAB.4.3.3.6.5.1
+
+- Change record: 2026-10-30 | REASONBRAID-REPAIR-1056 | Verify actual task CLI refusal and retained unknown return
+- Behavior: Test-only control-plane fixture optionally issues synthetic identity
+  and answers heartbeat with counters; defaults issue no enrollment identity and
+  original channel/event paths stay unchanged. New controls launch actual rb-node
+  with fresh enrollment and the original seeded journal, consume bounded process
+  wait/fatal status and inspect durable state. Both budget denials produce no
+  candidate/scope/call hold/closure/terminal/event. Missing runtime gives one
+  original outcome_unknown attempt/scope and closed admission, unchanged original
+  command/parent, no call hold/finalization/event. No production code change.
+- Limits: Selected Darwin arm64 CLI/fixture refusal and pre-ack uncertainty, not
+  successful CLI VM/provider work, real token/proof/CA/incarnation or server fold,
+  restart, exhaustive cancellation/full/live qualification. Read-only state after
+  process exit does not observe/reconstruct its in-memory local ledger. Closing
+  admission is not terminal settlement/refund. Actual tick cancellation6.5.2 then
+  operator7 remain; prior Worker native/frozen controls are not repeated.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Clean5b446fe9/brief0/untracked brief before
+  activation. Read actual CLI/Worker registry/seed/native config, original
+  uncertainty and public heartbeat/channel contracts; owned task before edits.
+  Startup-only controls did not execute the actual CLI Worker. Scope fixture
+  seams only, with no production authority or arbitrary task factory/body.
+- [x] **ADDRESSED** — `cargo test -p reasonbraid-node --test worker_delivery
+  guest_native::task_cli:: -- --ignored --nocapture` native-1 actual budget
+  function PASS/two cases; bank101 from separate closure expectation. Actual CLI
+  enrolls/reconciles, fatal exits1 with original central/headroom cause, no panic,
+  zero attempts/scopes/call holds/closures/finalizations/reports, unchanged bytes.
+  Exact `cargo test -p reasonbraid-node --test worker_delivery
+  guest_native::task_cli::task_cli_preack_unknown_returns_with_original_unfinalized_scope
+  -- --exact --ignored --nocapture` unknown-2 exit=0: test result: ok.1 passed;
+  0 failed,0.30s after22.60s compile/no warnings. Actual CLI owning return preserves
+  one outcome_unknown and its original once-closed admission, no call/final/event;
+  original reservation bytes unchanged. Actual child waits consumed before state
+  inspection; logs kept under each failed fixture, ordinary passes cleaned by
+  fixture lifecycle. No unchanged budget cases rerun after unknown-only test fix.
+- [x] **NO REGRESSION** — Initial unknown assertion expected closure0. Read-only
+  retained node.db/cli.log shows exactly1 closure/unknown/zero finalization;
+  UncertaintyIntent::record closes before record_bound_host_uncertainty, which
+  explicitly requires that closure and releases no local charge. Correct test
+  only to require actual original closure/unknown; no product repair warranted.
+  Final cargo fmt --all exit=0. Exact ordinary at-once delivery ordinary-1
+  exit=0: test result: ok.1 passed;0 failed,0.02s/no warnings. Source guard first
+  refuses exact3 test inputs; explicit review336→337/eight same action owners,
+  final audit0. Unchanged ACTION-BOUNDARY audit0/seven toolsfalse/six Adapter
+  declarations and same original Worker/CLI/private-flow pins. No script, image,
+  SDK, native driver/terminal or submodule change. Evidence target/task_cli_runtime_2026-10-30.
+- [x] **LOCKSTEP** — Book/canonical/live/task/index/MEMORY distinguish actual CLI
+  refusals/unknown return from pending successful task and broader qualification.
+  `python3 -B scripts/project_env.py python3 -B scripts/build_book_pages.py`
+  exit=0,175 records; `make book` exit=0,warning-free, derive-1/book-1 consumed.
+  Re-derive final annotation before normal commit/brief0/clean,
+  then actual canceled-tick6.5.2. No live spend/push; cleanup due2026-10-30T16:57:46Z.

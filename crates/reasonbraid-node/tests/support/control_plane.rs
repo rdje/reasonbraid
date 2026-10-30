@@ -25,8 +25,8 @@ use axum::http::StatusCode;
 use axum::routing::post;
 use axum::{Json, Router};
 use reasonbraid_node::{
-    AckResponse, ChannelVersionRange, EventReceipt, HandshakeResponse, KnownEvent, Node,
-    PollResponse, CHANNEL_VERSION,
+    AckResponse, ChannelVersionRange, EventReceipt, HandshakeResponse, HeartbeatResponse,
+    KnownEvent, Node, PollResponse, CHANNEL_VERSION,
 };
 use serde_json::Value;
 
@@ -92,6 +92,9 @@ struct Recorded {
     serves: Option<ChannelVersionRange>,
     known_events: Vec<KnownEvent>,
     event_hold: Option<Arc<EventResponseHold>>,
+    cli_identity: Option<Value>,
+    enrollments: u32,
+    heartbeats: u32,
 }
 
 impl Default for Recorded {
@@ -103,6 +106,9 @@ impl Default for Recorded {
             events: Vec::new(),
             known_events: Vec::new(),
             event_hold: None,
+            cli_identity: None,
+            enrollments: 0,
+            heartbeats: 0,
             serves: Some(ChannelVersionRange {
                 min: CHANNEL_VERSION - 1,
                 max: CHANNEL_VERSION,
@@ -119,6 +125,22 @@ pub struct StubControlPlane {
 }
 
 impl StubControlPlane {
+    /// Synthetic CLI enrollment only: no token/proof/CA validation or real
+    /// incarnation writer. Default fixtures issue no enrollment identity.
+    pub async fn start_for_cli(revocation_epochs: BTreeMap<String, i64>, identity: Value) -> Self {
+        Self::serve(Recorded {
+            revocation_epochs,
+            cli_identity: Some(identity),
+            ..Recorded::default()
+        })
+        .await
+    }
+
+    pub fn cli_activity(&self) -> (u32, u32) {
+        let recorded = self.recorded.lock().expect("not poisoned");
+        (recorded.enrollments, recorded.heartbeats)
+    }
+
     /// Hold exactly the first event response after its actual envelope is
     /// recorded. Existing default/refusal behavior remains immediate.
     pub async fn start_holding_event_response(
@@ -162,6 +184,8 @@ impl StubControlPlane {
     async fn serve(recorded: Recorded) -> Self {
         let recorded = Arc::new(Mutex::new(recorded));
         let app = Router::new()
+            .route("/v1/nodes/enroll", post(enroll))
+            .route("/v1/nodes/heartbeat", post(heartbeat))
             .route("/v1/nodes/handshake", post(handshake))
             .route("/v1/nodes/events", post(events))
             .route("/v1/nodes/ack", post(ack))
@@ -270,6 +294,32 @@ async fn handshake(State(recorded): State<Arc<Mutex<Recorded>>>) -> Json<Handsha
         serves,
         extensions: None,
     })
+}
+
+async fn enroll(
+    State(recorded): State<Arc<Mutex<Recorded>>>,
+    Json(_body): Json<Value>,
+) -> Result<Json<Value>, StatusCode> {
+    let mut recorded = recorded.lock().expect("not poisoned");
+    let identity = recorded.cli_identity.clone().ok_or(StatusCode::FORBIDDEN)?;
+    recorded.enrollments += 1;
+    Ok(Json(identity))
+}
+
+async fn heartbeat(
+    State(recorded): State<Arc<Mutex<Recorded>>>,
+    Json(body): Json<Value>,
+) -> Result<Json<HeartbeatResponse>, StatusCode> {
+    if !issued(&body) {
+        return Err(StatusCode::UNAUTHORIZED);
+    }
+    recorded.lock().expect("not poisoned").heartbeats += 1;
+    Ok(Json(HeartbeatResponse {
+        channel_version: CHANNEL_VERSION,
+        fencing_token: STUB_TOKEN.into(),
+        lease_expires_at: chrono::Utc::now() + chrono::Duration::hours(1),
+        extensions: None,
+    }))
 }
 
 /// An empty delivery tail under the configured epoch map.

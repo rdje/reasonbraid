@@ -14,8 +14,10 @@ pre-admission work owner and explicit Worker library mode are implemented with
 selected native checks through R1052. R1053 selected Worker cancellation/tick
 recovery/refusal checks pass. R1054 protected configuration-file loading and
 R1055 explicit synthetic CLI/configured enrollment/owning teardown are implemented
-with focused startup checks. Actual CLI task end-to-end/restart and broader
-verification remain pending; no live-provider enablement.
+with focused startup checks. R1056 actual CLI budget denials and pre-ack unknown
+return pass selected controls; admission closes before unknown, without terminal
+settlement. Actual tick cancellation/CLI successful task/end-to-end/restart and
+broader verification remain pending; no live-provider enablement.
 Delivery evidence/limits remain in
 docs/decisions/2026-10-29_operator-tasks-must-carry-original-work.md and its owning leaves.
 

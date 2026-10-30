@@ -28431,15 +28431,87 @@ silently promoted.
               source values never truncated. Actual transport wrapper/profile/
               SDK/native capacity still .6/.7/.9 before activation.
       - ID: `PEER-COLLAB.4.4.3`
-        Status: `pending`
+        Status: `in_progress`
         Goal: additive mailbox allocation/handling/chain ledger and explicit
           grant/policy authority; shared guarded transactional send/quota/ACK
           primitives, tenant-data carrying/cleanup, tenant breaker/observation
           integration, explicit authorized unknown-hold adjudication and immutable
-          actual command/reservation bindings. Reuse
-          prepared core body bounds in service integration before activation.
-        Acceptance: decompose before code; focused migration and concurrency/
-          binding/rollback/accounting controls per coherent service slice.
+          actual command/reservation bindings. Reuse prepared core body bounds.
+        Acceptance: coherent service slices with focused controls; no activation
+          before all storage/authority/accounting/tenant-data dependencies agree.
+        - ID: `PEER-COLLAB.4.4.3.1`
+          Status: `done` — REPAIR-1071; explicit vocabulary/evaluator only
+          Goal: explicit message_handle grant vocabulary and actual evaluator's
+            tenant-only target/selector rule, separate from sending/admin/thread
+            authority. No default enrollment boundary/grant widening.
+          Owner: REASONBRAID-REPAIR-1071 after clean85a9cead/hooks exit=0/
+            brief0/untracked. Read core action/coverage/issuance and server actual
+            target evaluator/enrollment defaults/tests plus authority/messages book;
+            storage action arrays JSON, no migration needed for vocabulary.
+          Scope: GrantAction serde/as_str/from_wire_name, actual tenant target arm,
+            focused boundary/evaluator/default-boundary controls and book. Existing
+            action list inventory gains new action and missing thread_create_auto
+            positive control while directly touching that inventory. Update stale
+            default-action count prose, retain actual arrays unchanged. No endpoint,
+            allocation/provider/policy activation or inferred send permission.
+          Fixture repaired within this slice: new control assumed Clone for
+            CommandAuthz; it now mutates/restores its original context, preserving
+            authority interfaces. Actual original/final results in change record.
+          Acceptance: explicit matching live grant/boundary allowed on tenant;
+            admin/send/thread cannot imply handling, handling cannot imply send;
+            wrong tenant/thread/selectors refuse, default boundary still excludes
+            handle. Focused selected core and server pure controls only; book/
+            normal commit/brief0/clean before schema .2.
+        - ID: `PEER-COLLAB.4.4.3.2`
+          Status: `pending`
+          Goal: additive finite recipient allocation/version, root budget and
+            original logical handling/physical command/reservation/receipt storage.
+            Tenant/role/source constraints, immutable exposure/bindings, exact
+            claim/report fingerprints and independent delivery vs handling state.
+          Acceptance: decompose migration/service schema before code; focused
+            actual migration/constraint controls, no self-referential import DAG,
+            sequence/order loss, fake thread or default policy. Carry/import and
+            guarded services remain required before runtime activation.
+        - ID: `PEER-COLLAB.4.4.3.3`
+          Status: `pending`
+          Goal: shared in-transaction send/quota/reply-visibility/ACK primitives
+            used by ordinary API and future mailbox completion. Core body bound
+            reused, existing manual send/ACK response/rollback semantics retained.
+          Acceptance: focused ordinary/atomicity controls, no second HTTP send or
+            separate completion ACK; guard actual current recipient/sender/refusal.
+        - ID: `PEER-COLLAB.4.4.3.4`
+          Status: `pending`
+          Goal: guarded central allocation/root reservation/exposure/known/unknown
+            settlement and explicit authorized adjudication services. Original
+            immutable physical bindings, checked sums/hold retention/one result.
+          Acceptance: decompose before code, compatible reviewed lock order;
+            focused race/boundary/once controls per slice, no ordinary unknown
+            release/retry or fabricated historical dispatch proof.
+        - ID: `PEER-COLLAB.4.4.3.5`
+          Status: `pending`
+          Goal: count mailbox holds/charges/observations in tenant spend breaker
+            and concurrent thread+mailbox budgeting under shared lock order.
+          Acceptance: focused actual shared-ceiling/overflow/unknown controls;
+            report observations retained, no silently omitted overrun or refunds.
+        - ID: `PEER-COLLAB.4.4.3.6`
+          Status: `pending`
+          Goal: register all new tables in tenant export/import/cleanup with
+            exact identifiers/order/accounting/history and safe original custody
+            after relocation; no import-induced execution or unknown-hold release.
+          Acceptance: focused carried roundtrip/refusal/cleanup controls and
+            dependency order; preserve original immutable binding/provenance.
+        - ID: `PEER-COLLAB.4.4.3.7`
+          Status: `pending`
+          Goal: explicit guarded administrative finite recipient-policy/allocation
+            provisioning/versioning under actual root/boundary/grant contracts.
+            Protected recipient opt-in remains independent; no default MessageHandle
+            grants or self-delegation beyond enrollment boundary.
+          Acceptance: recover existing public root/issuance authority before code;
+            standalone create_boundary/create_grant coordinate tenant locks but
+            do not authenticate issuer, so actual admission is a separate premise.
+            Design explicit legitimate opt-in provisioning and audit; focused
+            authorized/refused/version/ceiling controls. No automatic widening of
+            old/new enrollment, no live policy installation or provider spend.
       - ID: `PEER-COLLAB.4.4.4`
         Status: `pending`
         Goal: lease-bound server claim/receipt/complete/inspection, deriving local
@@ -29453,7 +29525,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.3` | `pending` | After clean R1070, recover/decompose additive mailbox ledger/authority/shared send-quota-ACK/breaker/tenant-data/adjudication integration. Pure core2 implemented/focused checks only; actual .3–.9 and search containment .38.6 before full38.3 remain owned |
+| 1 | `PEER-COLLAB.4.4.3.2` | `pending` | After clean R1071, recover/decompose additive allocation/root/handling/command/reservation/receipt schema and exact tenant/source/role/binding constraints. Services3.3–.7/runtime .4–.9 and search .38.6 before full38.3 remain owned |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -41456,3 +41528,61 @@ silently promoted.
   10087844B remains .38.6. Re-derive final annotation and keep normal hooks. Existing search pressure .38.6 after mailbox
   implementation/before full38.3; native .9/full38.3/remote38.4 stay separately
   owned. Full PNT/no push/live spend; cleanup due2026-10-30T16:57:46Z.
+
+
+## Change record — PEER-COLLAB.4.4.3.1
+
+- Change record: 2026-10-30 | REASONBRAID-REPAIR-1071 | Add explicit mailbox handling authority
+- Behavior: GrantAction MessageHandle/message_handle is recognized by serde/wire
+  registry and actual production evaluator's tenant-only target arm. Shared
+  action coverage and boundary subset rules require an explicit matching grant
+  under its live boundary/tenant/subject; administration/send/thread actions do
+  not imply handling, handling implies no sending. Default action arrays remain
+  unchanged, actual dev boundary constructor excludes handling/auto initiation
+  while retaining ordinary sending and administration.
+- Limits: Permission vocabulary/evaluation only; no claim/completion endpoint,
+  finite allocation/policy/ledger/provider activation, live issuer authorization,
+  own-node/role eligibility or actual transactional handling proof. Those are
+  .3.2–.7/.4–.9. Existing public standalone issuance takes tenant locks but does
+  not authenticate an issuer; explicit provisioning must satisfy that separate
+  premise. Current8/7 channel/schema/profile/SDK/dependencies unchanged. No PG,
+  native node/provider/full CI or enrollment-runtime qualification claimed.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Clean85a9cead/normal hooks exit=0/brief0/untracked
+  consumed before parent .3 decomposition/child ownership. Read core actions/
+  coverage/boundary/issuance and actual server evaluator/default enrollment,
+  JSON action-array migration0004, relevant pure fixtures/book/canonical. No
+  migration required for added wire vocabulary. Default ADMIN_ACTIONS literal
+  and all role enrollment action arrays unchanged; obsolete15-of16 prose now
+  states both excluded actions without a duplicate count. Existing wire-name
+  inventory gained new handle and its missing thread_create_auto positive case.
+- [x] **ADDRESSED** — Focused `python3 -B scripts/project_env.py cargo test
+  --locked -p reasonbraid-core --lib authority::tests::mailbox_handle --
+  --nocapture` core-1 exit=0/38.59s, compile38.53/no warnings;1 passed/0 failed/
+  0 ignored/123 filtered/0.00s. Wire exact control wire-1 exit=0/0.20s,1 passed/
+  123 filtered; serde/as_str/from_wire_name plus old/new registry roundtrip.
+  Boundary lacking handle refuses explicit child; explicit parent+child permits;
+  admin/send/thread/auto and handle never subsume each other. Full raw/actual
+  receipts target/mailbox_handle_authority_2026-10-30.
+- [x] **NO REGRESSION** — Selected `cargo test --locked -p reasonbraid-server
+  --lib mailbox_handle -- --nocapture` through project_env final server-2
+  exit=0/53.15s, compile53.08/no warnings;2 passed/0 failed/0 ignored/302 filtered/
+  0.00s. Production evaluator permits explicit live own-tenant role grant, refuses
+  thread/foreign target, thread selector, implicit grants and out-of-boundary
+  child, sending under handle-only, revoked/expired grant or boundary. Actual
+  default-boundary function excludes handle/auto and preserves send/admin.
+  First server-1 compile exit=101/165.58s, zero cases ran: new fixture incorrectly
+  used CommandAuthz.clone. Fixed fixture to mutate/restore original context,
+  preserving production interface, then fresh selected server check passed.
+  Core source unchanged after its passes; all final Rust source unchanged after
+  server pass, fmt exit=0 before it. No unrelated broad bank or ignored writer.
+- [x] **LOCKSTEP** — Authority book action table/examples/selector/default rules,
+  messages book and canonical follow-through distinguish recognized permission
+  from unimplemented handling and provisioning. Parent3 owns seven bounded
+  implementation lanes before endpoints/runtime; single record/task/index/MEMORY
+  select schema3.2 only after normal commit/brief0/clean and decomposition before
+  code. Derive-1 exit=0/191 records and book-1 exit=0 consumed; existing
+  search-size warning10099272B remains .38.6, no new book failure. Re-derive
+  final annotation and keep normal hooks. Existing search pressure .38.6
+  after mailbox implementation/before full38.3; native .9/full38.3/remote38.4
+  remain deferred. Full PNT/no push/live spend; cleanup due2026-10-30T16:57:46Z.

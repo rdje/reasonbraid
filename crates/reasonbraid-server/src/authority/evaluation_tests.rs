@@ -470,3 +470,60 @@ fn frozen_inspection_refuses_other_actions_targets_and_delegation() {
         );
     }
 }
+
+/// Prepared handling action uses the production evaluator, without an endpoint
+/// or ledger. Actual own-mailbox/node eligibility remains a later guarded check.
+#[test]
+fn mailbox_handle_needs_explicit_live_authority_and_tenant_wide_own_tenant_target() {
+    let (b, mut g, mut a) = fixture(GrantAction::MessageHandle);
+    let role = GrantSubject::Role("rol_00000000-0000-7000-8000-000000000001".parse().unwrap());
+    g.subject = role.clone();
+    a.principal = role;
+    a.actor = actor_handle_for_subject(&a.principal);
+    assert_eq!(evaluate(Some(&b), Some(&g), &a, at()), Decision::Allowed);
+    a.target = ResourceTarget::Thread {
+        tenant_id: g.tenant_id,
+        thread_id: ThreadId::new(),
+    };
+    denied(&b, &g, &a);
+    a.target = ResourceTarget::Tenant {
+        tenant_id: TenantId::new(),
+    };
+    denied(&b, &g, &a);
+    a.target = ResourceTarget::Tenant {
+        tenant_id: g.tenant_id,
+    };
+    let mut narrow = g.clone();
+    narrow.selector = TargetSelector::Threads {
+        threads: vec![ThreadId::new()],
+    };
+    denied(&b, &narrow, &a);
+    for held in [
+        GrantAction::TenantAdmin,
+        GrantAction::MessageSend,
+        GrantAction::ThreadContribute,
+    ] {
+        let mut implicit = g.clone();
+        implicit.actions = vec![held];
+        let mut parent = b.clone();
+        parent.permitted_actions = vec![held];
+        denied(&parent, &implicit, &a);
+        // Explicit child permission outside an older parent is still refused.
+        denied(&parent, &g, &a);
+    }
+    a.action = GrantAction::MessageSend;
+    denied(&b, &g, &a);
+    a.action = GrantAction::MessageHandle;
+    let mut inactive = b.clone();
+    inactive.status = BoundaryStatus::Revoked;
+    denied(&inactive, &g, &a);
+    inactive = b.clone();
+    inactive.expires_at = at();
+    denied(&inactive, &g, &a);
+    let mut inactive = g.clone();
+    inactive.status = GrantStatus::Revoked;
+    denied(&b, &inactive, &a);
+    inactive = g.clone();
+    inactive.expires_at = at();
+    denied(&b, &inactive, &a);
+}

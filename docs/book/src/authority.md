@@ -71,11 +71,40 @@ authority at 12:00:00. An active status alone cannot extend that window.
 
 | Action | Supported target | Required selector coverage |
 | --- | --- | --- |
-| `thread_create`, `thread_create_auto`, `tenant_admin`, `message_send` | Tenant | `tenant_wide` |
+| `thread_create`, `thread_create_auto`, `tenant_admin`, `message_send`, `message_handle` | Tenant | `tenant_wide` |
 | `policy_version_register`, `policy_proposal_approve`, `policy_publication_write`, `policy_correction_record`, `deployment_target_register` | Tenant | `tenant_wide` |
 | `thread_inspect` for listing all tenant threads | Tenant | `tenant_wide` |
 | `thread_inspect` for one thread | Thread | `tenant_wide` or a set containing that thread |
 | Invite, contribute, close, cancel, respond to an invitation, advance a round | Thread | `tenant_wide` or a set containing that thread |
+
+### Explicit mailbox handling authority
+
+`message_handle` is a recognized grant action with a tenant-only target and a
+`tenant_wide` selector. It prepares the authority check for handling the
+authenticated role's own mailbox. An explicit matching grant must fit its actual
+live enrollment boundary, subject, tenant, validity window and conditions.
+A thread target, a thread-set selector on a tenant target, or another tenant
+does not supply that authority.
+
+Handling and sending are separate actions:
+
+- `["message_send"]` permits no mailbox handling.
+- `["message_handle"]` grants no sending authority.
+- `["message_handle", "message_send"]` supplies only the action part of future
+  admission. Source/binding, live lease, protected recipient policy, finite
+  central/local allocations and original execution custody still need checks.
+
+Neither `tenant_admin`, thread authority nor tenant membership implies handling.
+Default enrollment boundaries and grants remain unchanged: roles retain
+ordinary sending where their boundary permits it, while handling requires
+explicit legitimate provisioning under
+a boundary that already permits it. No stored or new default boundary is widened
+by recognizing this action. The separate provisioning workflow remains pending.
+
+Focused pure controls cover the shared boundary rule, production evaluator and
+actual default boundary constructor. They do not establish a live handling
+endpoint or runtime policy. Authenticated claims, allocation/ledger storage and
+automatic execution remain the [mailbox implementation work](messages.md).
 
 ### The administrative verbs
 

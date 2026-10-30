@@ -114,6 +114,11 @@ pub enum GrantAction {
     /// sends nothing until its administrator widens the boundary: fail-closed,
     /// by design.
     MessageSend,
+    /// Handle the authenticated role's own mailbox through explicit finite
+    /// policy/allocation admission. This tenant-scoped action is independent
+    /// of MessageSend, TenantAdmin and thread work, and is never enrolled by
+    /// default. Recognition does not enable a mailbox execution endpoint.
+    MessageHandle,
 }
 
 /// The administrative verbs `TenantAdmin` subsumes, as one list so the
@@ -145,6 +150,7 @@ impl GrantAction {
             GrantAction::PolicyCorrectionRecord => "policy_correction_record",
             GrantAction::DeploymentTargetRegister => "deployment_target_register",
             GrantAction::MessageSend => "message_send",
+            GrantAction::MessageHandle => "message_handle",
         }
     }
 
@@ -189,6 +195,7 @@ impl GrantAction {
             "policy_correction_record" => Some(GrantAction::PolicyCorrectionRecord),
             "deployment_target_register" => Some(GrantAction::DeploymentTargetRegister),
             "message_send" => Some(GrantAction::MessageSend),
+            "message_handle" => Some(GrantAction::MessageHandle),
             _ => None,
         }
     }
@@ -1086,6 +1093,42 @@ mod tests {
         );
     }
 
+    /// New handling authority is explicit at both boundary and grant ladders.
+    #[test]
+    fn mailbox_handle_requires_its_own_action_and_does_not_grant_sending() {
+        let handle = "message_handle".parse::<GrantAction>().unwrap();
+        assert_eq!(handle, GrantAction::MessageHandle);
+        assert_eq!(handle.as_str(), "message_handle");
+        assert_eq!(serde_json::to_value(handle).unwrap(), "message_handle");
+        assert_eq!(
+            serde_json::from_str::<GrantAction>("\"message_handle\"").unwrap(),
+            handle
+        );
+        for other in [
+            GrantAction::TenantAdmin,
+            GrantAction::MessageSend,
+            GrantAction::ThreadContribute,
+            GrantAction::ThreadCreateAuto,
+        ] {
+            assert!(!action_covered(&[other], handle));
+            assert!(!action_covered(&[handle], other));
+        }
+        let mut b = boundary(
+            vec![GrantAction::TenantAdmin, GrantAction::MessageSend],
+            RiskClass::Low,
+            false,
+            None,
+        );
+        let g = grant(vec![handle], RiskClass::Low, false);
+        assert!(grant_exceeds_boundary(&b, &g)
+            .iter()
+            .any(|v| v.field == "grant.actions"));
+        b.permitted_actions.push(handle);
+        assert!(grant_exceeds_boundary(&b, &g).is_empty());
+        assert!(action_covered(&g.actions, handle));
+        assert!(!action_covered(&g.actions, GrantAction::MessageSend));
+    }
+
     /// A valid grant produces no violations.
     #[test]
     fn a_grant_inside_its_boundary_has_no_violations() {
@@ -1324,6 +1367,7 @@ mod tests {
     fn wire_names_parse_back() {
         for (s, expected) in [
             ("thread_create", GrantAction::ThreadCreate),
+            ("thread_create_auto", GrantAction::ThreadCreateAuto),
             ("thread_invite", GrantAction::ThreadInvite),
             ("thread_contribute", GrantAction::ThreadContribute),
             ("thread_inspect", GrantAction::ThreadInspect),
@@ -1358,6 +1402,7 @@ mod tests {
             ),
             // `PARTICIPATION.2.2` — addressed delivery.
             ("message_send", GrantAction::MessageSend),
+            ("message_handle", GrantAction::MessageHandle),
         ] {
             assert_eq!(s.parse::<GrantAction>(), Ok(expected));
             assert_eq!(s.parse::<GrantAction>().unwrap().as_str(), s);

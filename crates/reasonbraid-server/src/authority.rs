@@ -863,7 +863,8 @@ fn evaluate(
         | GrantAction::DeploymentTargetRegister
         // `PARTICIPATION.2.2`: a message is a tenant-level record, addressed to
         // a role of that tenant; it reaches no thread.
-        | GrantAction::MessageSend => {
+        | GrantAction::MessageSend
+        | GrantAction::MessageHandle => {
             matches!(authz.target, ResourceTarget::Tenant { .. })
         }
         GrantAction::ThreadInspect => true,

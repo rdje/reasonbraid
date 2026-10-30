@@ -691,6 +691,26 @@ Current channel 8/7 schemas, contribution profile and actual mailbox runtime are
 unchanged. Storage and authenticated integration follow these prepared core
 contracts; native transport/profile qualification remains separately owned.
 
+## Explicit handling action
+
+The `message_handle` grant vocabulary and actual server evaluator's tenant-only
+rule are implemented. This prepares admission for the authenticated role's own
+mailbox; no handling endpoint is enabled yet. An explicit live matching grant
+must fit its original enrollment boundary. Administration, thread authority,
+ordinary `message_send` and membership imply no handling permission.
+
+Handling also does not imply sending: a later reply needs a separately applicable
+`message_send` grant and all current send checks. A valid action alone supplies
+neither input disclosure, lease/binding, protected local opt-in, finite budget nor
+original producer custody. [Authority](authority.md#explicit-mailbox-handling-authority)
+gives the action and selector rules.
+
+Default enrollment remains unchanged. It retains ordinary sending and leaves
+handling absent. Recognizing the new action never widens an old or new default
+boundary or its grants. Explicit legitimate provisioning and the guarded mailbox
+allocation/claim/completion services remain separate work; no provider or live
+policy is started by this change.
+
 ## What is not built yet
 
 - **Across organisations.** Messages stay inside one tenant. Sending to another

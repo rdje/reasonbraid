@@ -169,6 +169,21 @@ publication/decoder and the smaller contribution profile are unchanged. Exact
 focused evidence/limits live once in the leaf; the messages book gives the
 analytical table, fixtures' scope and reader contract.
 
+## Explicit authority follow-through — R1071
+
+PEER-COLLAB.4.4.3.1 adds MessageHandle/message_handle to the core wire/action
+registry and the actual evaluator's tenant-only arm. The shared action coverage
+and grant/boundary subset rules keep it independent of TenantAdmin, MessageSend
+and thread authority. Handling never implies a send grant. Default enrollment
+action arrays remain unchanged; no old/new default boundary or grant is widened.
+
+This is recognized permission vocabulary/evaluation, not a handling endpoint,
+policy/allocation install or dispatch. Actual same-tenant role/lease eligibility,
+finite central/local headroom and protected recipient opt-in remain later guarded
+services. Explicit provisioning must respect real root/boundary/grant authority;
+public standalone issuance locks alone do not authenticate an issuer. Exact
+focused checks/limits live in the owning leaf, with current book action examples.
+
 ## Authority and local opt-in
 
 Initially handle same-tenant local roles only. Resolve the authenticated node's
@@ -178,7 +193,8 @@ transaction. Imported/origin-bound cross-tenant execution stays ineligible;
 recruitment permission is not mailbox-disclosure permission. No caller-selected
 role, tenant or development identity header may substitute for this derivation.
 
-Introduce an explicit MessageHandle grant action, separately from MessageSend.
+The explicit MessageHandle action is recognized, separately from MessageSend;
+actual handling endpoint admission remains pending.
 Both must remain inside their issuer's boundary; tenant administration and a
 message's content imply neither. Existing enrollment grants are not widened.
 A guarded administrator surface provisions a finite recipient handling allocation

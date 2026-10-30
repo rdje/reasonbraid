@@ -1299,9 +1299,9 @@ pub struct EnrollResponse {
 /// exactly one job — the rows written before these names existed — which is
 /// what it is for.
 ///
-/// ⛔ `ThreadCreateAuto` is still excluded, and its absence is the reason this
-/// is a DECISION and not a default: node-initiated thread creation is never
-/// implied (§11.5), so the set is 15 of the 16 registered actions.
+/// `ThreadCreateAuto` and `MessageHandle` are excluded: autonomous initiation
+/// and mailbox handling need explicit authority and opt-in. Adding a vocabulary
+/// name must never widen this default enrollment boundary or its grants.
 ///
 /// `MessageSend` joins in `PARTICIPATION.2.2`: a bootstrap human may write to a
 /// role's mailbox, and because this list is also the development boundary, a
@@ -12903,5 +12903,32 @@ mod replayed_rejections {
             ControlApiError::status_for_code("not_a_code"),
             StatusCode::INTERNAL_SERVER_ERROR
         );
+    }
+}
+
+#[cfg(test)]
+mod mailbox_authority_defaults {
+    use super::*;
+
+    #[test]
+    fn mailbox_handle_is_absent_from_actual_default_boundary_without_losing_sending() {
+        let at = "2000-01-01T00:00:00Z".parse::<DateTime<Utc>>().unwrap();
+        let boundary = dev_boundary(&TenantId::new(), at);
+        assert!(!boundary
+            .permitted_actions
+            .contains(&GrantAction::MessageHandle));
+        assert!(!reasonbraid_core::action_covered(
+            &boundary.permitted_actions,
+            GrantAction::MessageHandle
+        ));
+        assert!(boundary
+            .permitted_actions
+            .contains(&GrantAction::MessageSend));
+        assert!(boundary
+            .permitted_actions
+            .contains(&GrantAction::TenantAdmin));
+        assert!(!boundary
+            .permitted_actions
+            .contains(&GrantAction::ThreadCreateAuto));
     }
 }

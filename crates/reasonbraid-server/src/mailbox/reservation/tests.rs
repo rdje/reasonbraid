@@ -1014,6 +1014,42 @@ async fn admission_creates_root_and_logical_identity_atomically() {
         Some(&gap1),
     )
     .await;
+    let paid_parent = source(
+        &client,
+        &base,
+        sender,
+        recipient,
+        "catchup-paid-parent",
+        Some(&unrelated),
+    )
+    .await;
+    let paid_input = source(
+        &client,
+        &base,
+        sender,
+        recipient,
+        "catchup-paid-input",
+        Some(&paid_parent),
+    )
+    .await;
+    let refused_parent = source(
+        &client,
+        &base,
+        sender,
+        recipient,
+        "catchup-refused-parent",
+        Some(&unrelated),
+    )
+    .await;
+    let refused_input = source(
+        &client,
+        &base,
+        sender,
+        recipient,
+        "catchup-refused-input",
+        Some(&refused_parent),
+    )
+    .await;
     let mut hint_tx = crate::db::begin(&pool).await.unwrap();
     assert!(
         super::super::ancestry::capture_in_tx(&mut hint_tx, request.tenant, &gap2, recipient)
@@ -1132,6 +1168,85 @@ async fn admission_creates_root_and_logical_identity_atomically() {
         .unwrap();
     assert_eq!(stored_lineage(&pool, tenant, &late).await, None);
     new_root_owner.commit().await.unwrap();
+
+    // Actual atomic catch-up, using a separate real pre-root source chain.
+    let before_catchup = admission_effects(&pool, tenant).await;
+    let paid_ref = MailboxMessageRef::new(paid_input.clone()).unwrap();
+    let paid_request = Request {
+        input: &paid_ref,
+        command: MailboxCommandId::new(),
+        ..request.clone()
+    };
+    let mut provisional = crate::db::begin(&pool).await.unwrap();
+    let Outcome::Reserved(provisional_command) =
+        admit_and_reserve_in_tx(&mut provisional, &paid_request)
+            .await
+            .unwrap()
+    else {
+        panic!("pre-root multi-hop admission must reserve")
+    };
+    assert_eq!(provisional_command.root_message_id, unrelated);
+    assert_eq!(
+        admission_effects(&mut *provisional, tenant).await,
+        (
+            before_catchup.0,
+            before_catchup.1 + 2,
+            before_catchup.2 + 1,
+            before_catchup.3 + 1,
+            before_catchup.4 + 1
+        )
+    );
+    assert_eq!(admission_effects(&pool, tenant).await, before_catchup);
+    provisional.rollback().await.unwrap();
+    assert_eq!(admission_effects(&pool, tenant).await, before_catchup);
+    assert_eq!(stored_lineage(&pool, tenant, &paid_parent).await, None);
+    assert_eq!(stored_lineage(&pool, tenant, &paid_input).await, None);
+    let Outcome::Reserved(caught_up) = admitted_outcome(&pool, &paid_request).await else {
+        panic!("committed pre-root catch-up")
+    };
+    assert_eq!(caught_up.root_message_id, unrelated);
+    assert_eq!(caught_up.policy_version, 3);
+    assert_eq!(caught_up.held.0, serde_json::from_value(amount(2)).unwrap());
+    assert_eq!(
+        stored_lineage(&pool, tenant, &paid_parent).await,
+        Some((unrelated.clone(), Some(1)))
+    );
+    assert_eq!(
+        stored_lineage(&pool, tenant, &paid_input).await,
+        Some((unrelated.clone(), Some(2)))
+    );
+    let parent_paid:bool=sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM mailbox_handlings WHERE tenant_id=$1 AND input_message_id=$2) OR EXISTS(SELECT 1 FROM mailbox_commands WHERE tenant_id=$1 AND input_message_id=$2)")
+        .bind(tenant).bind(&paid_parent).fetch_one(&pool).await.unwrap();
+    assert!(!parent_paid, "ancestor metadata is not a paid handling");
+    let committed_catchup = admission_effects(&pool, tenant).await;
+    assert_eq!(
+        committed_catchup,
+        (
+            before_catchup.0,
+            before_catchup.1 + 2,
+            before_catchup.2 + 1,
+            before_catchup.3 + 1,
+            before_catchup.4 + 1
+        )
+    );
+    assert_eq!(
+        admitted_outcome(&pool, &paid_request).await,
+        Outcome::Existing(caught_up)
+    );
+    let refused_ref = MailboxMessageRef::new(refused_input.clone()).unwrap();
+    let refused_request = Request {
+        input: &refused_ref,
+        command: MailboxCommandId::new(),
+        ..request.clone()
+    };
+    assert_eq!(
+        admitted_outcome(&pool, &refused_request).await,
+        Outcome::Refused(Refusal::NoSlot(Scope::Recipient))
+    );
+    assert_eq!(stored_lineage(&pool, tenant, &refused_parent).await, None);
+    assert_eq!(stored_lineage(&pool, tenant, &refused_input).await, None);
+    assert_eq!(admission_effects(&pool, tenant).await, committed_catchup);
+    println!("atomic ancestry witness: real missing parent/input lineage rolls back or commits together; one requested handling, original root retained; slot refusal leaves both ancestors absent");
 
     // Resolver data alone: a real pre-root chain reaches the newly founded U.
     let before_resolver = admission_effects(&pool, tenant).await;

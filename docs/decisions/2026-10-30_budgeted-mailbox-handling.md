@@ -232,7 +232,7 @@ weakened. Exact selected native evidence and limits belong to the task record.
 This storage slice supplies root data. The R1089/R1090 guarded services below
 derive direct admission and preserve known roots/depth for manual replies into
 an existing chain, so ordinary messaging cannot reset automation limits.
-Missed pre-root catch-up remains child2.2.2. Missing
+R1092 below owns atomic missed pre-root catch-up. Missing
 or copied metadata cannot create an original owner or permit. Reservation,
 unknown holds, tenant-wide sums and actual relocation/custody remain3.4–.6 before
 activation; current8/7/profile/SDK stays unchanged. Book examples show original
@@ -247,7 +247,7 @@ zero; inherited data requires a reply and positive representable depth, or an
 explicit null-depth automation stop for manual descendants beyond the supported
 range. A stopped descendant retains its root and cannot admit paid handling.
 The guarded services below own real direct ancestry/depth derivation and manual
-propagation; missed pre-root catch-up remains pending. The schema alone cannot
+propagation; R1092 below owns missed pre-root catch-up. The schema alone cannot
 prove those premises or prevent a caller from fabricating untrusted history.
 
 Logical handling is unique per tenant/input/recipient, references original
@@ -573,9 +573,8 @@ proof, local binding, shared breaker or provider permission is introduced.
 
 The exact owned-PG selector mailbox_admissions requires its separate fixed
 case/witness/one-passed summary. The selected native admission and reservation controls pass.
-R1090 below owns manual send propagation; missed pre-root catch-up remains
-child2.2.2; full
-feature and remote qualification remain deferred under their existing owners.
+R1090 below owns manual send propagation and R1092 atomic pre-root catch-up.
+Full feature and remote qualification remain deferred under their owners.
 
 ## Manual reply inheritance follow-through — R1090
 
@@ -590,8 +589,8 @@ collision semantics remain unchanged; no logical handling/command is created.
 Manual conversation remains available beyond automatic caps/windows. Checked
 u32 increment becomes null on overflow; null descendants retain root and stop.
 This is conversation metadata, not live handling, current lease, original host,
-provider or grant permission. No root is founded by manual send. Missed pre-root
-ancestry catch-up remains child2.2.2. Focused native admission/send controls pass after the prior implementation
+provider or grant permission. No root is founded by manual send. R1092 below
+owns missed pre-root ancestry catch-up. Focused native admission/send controls pass after the prior implementation
 fails the new lineage assertion;
 full feature/remote qualification remains under its existing owners.
 
@@ -614,7 +613,24 @@ change only ACK; the helper does not rely on SQL-level source immutability.
 Return checked/stopped input/parent depth and ancestor-first missing lineage
 only, with no writes, authorization or commit. Actual original host ownership
 cannot be reconstructed from this data. Focused root/source-wait, retained-lock and exact-bound controls pass;
-atomic lineage/handling/command integration remains child2.2.2.2.
+R1092 below composes atomic lineage/handling/command integration.
+
+## Atomic ancestry catch-up follow-through — R1092
+
+PEER-COLLAB.4.4.3.4.2.2.2.2 composes the actual resolver with missing reply
+lineage admission, including direct parents. Capture only routing before
+allocation/root. Validate actual founding policy/source, retain/re-read real
+source ancestry with separate post-wait SELECT, then lock current logical
+identity and evaluate fresh authority/window/depth/finite headroom/slots. Virtual
+current depth comes from that retained actual path, never caller ancestry.
+
+Only after every live gate succeeds insert missing ancestor lineage from actual
+source identity/time, then requested lineage/handling/command/accounting in the
+same caller transaction. Intermediate messages gain no paid handling/command.
+Logical refusal inserts no missing metadata; collision/storage rolls back all.
+No new root for an unrooted linked chain, no reset of founding root limits or
+reconstruction of original host. Focused native atomic admission/reservation controls pass; no
+new default grant, BODY/endpoint/provider or full-feature qualification.
 
 ## Authority and local opt-in
 

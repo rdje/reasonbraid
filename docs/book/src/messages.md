@@ -984,11 +984,12 @@ schema slice alone does not enforce that behavior.
 ## Message lineage and logical admission storage
 
 Migration `0133_mailbox_lineage_admission.sql` adds two immutable tenant-owned
-records. It creates no rows, grants or handling endpoints. Ordinary send and
-manual acknowledgement keep their existing behavior. The private atomic
+records. It creates no rows, grants or handling endpoints. Public send and
+manual acknowledgement retain their authority, quota and response contracts.
+The private atomic
 admission service below can create these records with the first command;
-ordinary replies now retain known lineage as described below. Missed pre-root
-ancestry catch-up remains pending.
+ordinary replies retain known lineage, and missing pre-root ancestry can be
+caught up atomically as described below.
 
 | Table | Meaning |
 | --- | --- |
@@ -1013,8 +1014,8 @@ For example, with a root maximum reply depth of two:
 be represented in the supported depth range. It is never interpreted as zero,
 a new root, unmetered work or a fresh budget. Subsequent manual descendants must
 retain that root and stop. Private admission validates direct actual ancestry
-and checked depth; shared send preserves known manual lineage. More distant
-missed pre-root catch-up remains pending.
+and checked depth; shared send preserves known manual lineage. Missing pre-root
+ancestry can be caught up atomically as described below.
 These table constraints alone
 do not authenticate caller-supplied lineage or prove a real conversation path.
 There is no self-referencing foreign key that would make tenant import cyclic.
@@ -1482,8 +1483,8 @@ python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py mailbox_adm
 ```
 
 The selected native admission control and directly affected reservation control
-pass. Shared manual reply inheritance is described below; missed pre-root
-ancestry catch-up remains the next slice. There is no claim endpoint, BODY exposure, default grant, original host
+pass. Shared manual reply inheritance and atomic missed-ancestry catch-up are
+described below. There is no claim endpoint, BODY exposure, default grant, original host
 proof or provider activation from this private entry.
 
 ### Manual replies retain known lineage
@@ -1499,7 +1500,7 @@ order required by automatic completion. It samples fresh database time and
 evaluates send authority after those waits. If the parent has no lineage when
 captured before quota, this send keeps that absence, even if another admission
 founds the parent while it waits. Looking up and locking that new root after
-quota would reverse the order. A later admission must derive missed ancestry;
+quota would reverse the order. A later admission can derive missed ancestry;
 replaying the original send key does not mutate its lineage retroactively.
 
 Manual replies remain available beyond automatic resource, depth and expiry
@@ -1519,13 +1520,13 @@ cannot restart a paid automation budget.
 Focused native admission and send composition checks pass; the lineage
 assertion was observed failing against the prior send implementation. The owned admission
 control covers this path; the shared send composition control remains its
-focused regression check. Current node/lease/host proof, automatic dispatch and
-missed pre-root catch-up remain separately owned.
+focused regression check. Current node/lease/host proof and automatic dispatch remain separately owned.
 
 ### Private ancestry resolution data
 
 A separate private resolver prepares data for missed pre-root ancestry catch-up.
-It is not yet wired into admission. It follows actual same-tenant reply sources
+The private admission entry uses it when reply lineage is missing. It follows
+actual same-tenant reply sources
 to an existing lineage anchor, visiting at most **1,024 sources**, including the
 requested input and anchor. It never founds a root for an unrequested ancestor.
 Missing parents, cycles, wrong tenant/recipient scope and exhaustion of that
@@ -1554,13 +1555,32 @@ produce this data:
 
 A stopped anchor or unsigned-depth overflow remains stopped. These are data
 proposals, with no logical handling, reservation, current authority, node lease,
-original host owner or BODY permission. Integration must still run every live
-admission and finite resource gate before writing missing lineage together with
-the requested handling/command. That atomic integration is the next slice.
+original host owner or BODY permission. The admission entry runs every live
+authority, source/window/depth, resource
+and concurrency gate before writing any proposed lineage. It inserts missing
+ancestor lineage first, then current lineage/handling/command/accounting on the
+same caller transaction. Only the requested input gets a handling or command;
+its intermediate ancestors gain conversation metadata. Refusal inserts none of
+that missing metadata, and collision/storage requires full caller rollback.
 The selected native control passes, including both actual root/source waits,
 changed-root refusal after a source wait, retained source locks and exact
 traversal boundaries. The source-wait regression was observed red before its
 correction and green afterward.
+
+For example, replies B and C were sent before original question A gained its
+root. Once A is admitted, C can inherit that existing root through actual B:
+
+| Operation on C | Result |
+| --- | --- |
+| Caller provisionally admits, then rolls back | B/C lineage and C's handling/command/accounting disappear together. |
+| Caller commits a valid admission | B gains depth-1 lineage; C gains depth-2 lineage and the one paid handling. A's root and founding limits remain. |
+| Recipient has no free slot | Neither missing B nor C lineage is inserted; ordinary mail remains available. |
+| A has no established root | C remains ordinary mail; admission cannot found a fresh root on behalf of A. |
+
+The selected native atomic catch-up and directly affected reservation controls
+pass. The new multi-hop assertion was observed failing against the previous
+admission implementation. Current node proof, host
+custody, shared spend and automatic dispatch still require their later gates.
 
 ## What is not built yet
 

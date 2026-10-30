@@ -29402,7 +29402,7 @@ silently promoted.
               live once in the attached change record below.
             Commit: REASONBRAID-REPAIR-1088; exact revision via Git.
           - ID: `PEER-COLLAB.4.4.3.4.2`
-            Status: `in_progress` — atomic admission child1 owned; manual inheritance child2
+            Status: `done` — guarded atomic admission and inherited lineage complete
             Goal: guarded original root/lineage/logical admission derivation from
               actual source, inherited reply ancestry/depth and immutable founding
               policy/window; integrate reservation without new-root reset or
@@ -29449,7 +29449,7 @@ silently promoted.
                 moved/new timestamp adjudications before normal commit; book
                 and one record together, brief0/clean before child2.
             - ID: `PEER-COLLAB.4.4.3.4.2.2`
-              Status: `in_progress` — manual inheritance child1; catch-up child2
+              Status: `done` — manual inheritance and missed ancestry catch-up complete
               Goal: preserve actual root and checked/stopped depth through ordinary
                 manual reply publication and missed pre-root lineage catch-up,
                 without changing send quota/authority/replay semantics or creating
@@ -29483,7 +29483,7 @@ silently promoted.
                   Re-run directly affected shared send composition control only.
                   Source/book/one record/normal commit, brief0/clean before child2.
               - ID: `PEER-COLLAB.4.4.3.4.2.2.2`
-                Status: `in_progress` — resolution child1; atomic catch-up child2
+                Status: `done` — resolver and atomic catch-up focused checks complete
                 Goal: derive missed pre-root ancestry from actual scoped source
                   chain without root reset, caller lineage or owner reconstruction.
                   Preserve allocation/root-before-input/quota order and bounded
@@ -29531,7 +29531,7 @@ silently promoted.
                     refusal. Keep original guards/behavior unchanged. Book/
                     record/normal commit/brief0/clean before child2 integration.
                 - ID: `PEER-COLLAB.4.4.3.4.2.2.2.2`
-                  Status: `pending`
+                  Status: `done` — REPAIR-1092; atomic missed-lineage admission
                   Goal: compose resolved real missing-parent lineage with
                     requested atomic admission only after all live finite gates.
                     One original root and no intermediate paid handling/command;
@@ -29540,6 +29540,28 @@ silently promoted.
                     ancestor metadata rollback/refusal, after-wait changes,
                     original direct/root/once controls. Full matrix9 deferred;
                     close parent2 after focused integration and normal commit.
+                  Recovery: cleanb59d967d/normal hooks0/84.95s/all26,
+                    brief0/untracked/empty porcelain verified before ownership.
+                    Resolver source-wait P1 RED→GREEN consumed and committed;
+                    all jobs complete. Current fixed ancestry SHA1431527e25fe32c2ccb355c42e8bda56f1a23f29ce7a127407b4032bb822c5e7.
+                  Scope before code: use actual resolver for any missing reply
+                    lineage (including direct parent), capture only routing
+                    before allocation/root, then lock/re-read actual ancestry
+                    before current input/logical/ledger/fresh MessageHandle.
+                    Root query still validates founding policy/source; no new
+                    root from an unrooted linked chain. Only virtual current
+                    parent depth from retained real path; never caller fields
+                    or host proof. Insert missing parents after ALL admission
+                    gates, source identity/time from locked rows, then current
+                    lineage/handling/command/accounting in same caller tx.
+                    Existing/collision/refusal semantics and rollback retained.
+                  Focused plan: real two-missing-row pre-root manual chains;
+                    provisional invisibility/rollback, one requested commit,
+                    no intermediate handling/command and once. Additional
+                    fully occupied recipient refuses without partial ancestors.
+                    Keep resolver source-wait conflict fixture separate from
+                    integrated paid input. Exact admission and directly affected
+                    reservation selectors only; no verification campaign.
           - ID: `PEER-COLLAB.4.4.3.4.3`
             Status: `pending`
             Goal: retained original reservation exposure/transport receipt/private
@@ -30666,7 +30688,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.3.4.2.2.2.2` | `pending` | Resolver and source-wait P1 fixed with focused checks; next atomic missing-lineage admission integration |
+| 1 | `PEER-COLLAB.4.4.3.4.3` | `pending` | Atomic admission/inheritance complete with focused checks; next original exposure, receipt and never-exposed release transitions |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -31118,6 +31140,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-1092` (`PEER-COLLAB.4.4.3.4.2.2.2.2`): atomic actual missing-ancestor lineage and requested handling/reservation; closes admission/inheritance parent2 with focused checks, exact revision via Git.
 
 - `REASONBRAID-REPAIR-1091` (`PEER-COLLAB.4.4.3.4.2.2.2.1`): bounded locked source ancestry data; exact revision via Git, focused evidence in attached record.
 
@@ -44317,3 +44341,77 @@ PY
   `python3 -B scripts/project_env.py make book` exit=0/0.53s. Existing
   search-size warning10577049bytes remains owned P2 .38.6; no measured failure,
   latency or new feature scope inferred. Normal commit/postconditions next.
+
+## Change record — PEER-COLLAB.4.4.3.4.2.2.2.2
+
+- Change record: 2026-10-30 | REASONBRAID-REPAIR-1092 | Admit missing mailbox ancestry with one requested handling atomically
+- Behavior: Missing reply lineage uses actual bounded resolver, including direct
+  parents. Capture routing before allocation/root, validate actual founding
+  source/policy, retain/re-read sources after every lock wait, then current
+  logical identity/ledger/fresh authority. Missing ancestors insert only after
+  all source/window/depth/resource/slot gates; source identity/time from retained
+  rows, followed by requested lineage/handling/command/accounting in caller tx.
+  Intermediate messages gain no paid work. Refusal leaves missing metadata
+  absent; collision/storage requires full rollback. No linked fresh-root reset.
+- Limits: Implemented with focused native admission and reservation checks,
+  not full feature verification. Closes parent2's admission/inheritance scope;
+  exposure/receipt/release3, settlement4, correction5 and atomic completion6,
+  shared spend3.5, custody/transfer3.6, legitimate administration3.7 and current
+  node/lease endpoints remain. Feature9/checkpoint38.3/remote38.4 still deferred.
+  No BODY/default grant/provider, original host reconstruction or new SDK/profile/
+  protocol. Fixture configuration is not legitimate issuer qualification.
+- Documentation: current
+- [x] **ROOT CAUSE / REPRODUCED** — Cleanb59d967d/normal hooks0/84.95s,
+  brief0/untracked/empty porcelain consumed before ownership. Read actual fixed
+  resolver/common admission/ledger/source SQL/book contracts. R1091 returns
+  ancestry data but admission still requires direct parent lineage. New real
+  pre-root multi-hop assertion with exact HEAD reservation baseline using
+  `python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py mailbox_admissions`
+  exit=101/60.18s, compile28.78/no warnings. Actual `pre-root multi-hop admission
+  must reserve` fails, `test result: FAILED. 0 passed; 1 failed; 0 ignored;
+  306 filtered out` in30.31s. Wrapper8lkm8y4x native101/qualifiedfalse/result101;
+  owned PGt40fzysw stopped/retained. Planned feature gap, not a historical public
+  automatic-handling promise. Source/test changes already owned before code.
+- [x] **FIX / ADDRESSED** — Common missing-reply admission derives locked actual
+  path, never caller ancestry/permission. Allocation→original root→ordered
+  source locks precede input/logical and fresh DB time/MessageHandle. Original
+  founding caps/window remain; current attempt policy supplies hold. Virtual
+  input/parent depths come from actual retained path. Parent lineage INSERT
+  SELECT happens after every live finite gate, then original atomic five-family
+  handling. Restore exact candidate c9a112e71ca5eaea658ad0c327923ac124a143ae4fd71803dde7174113f3f5fb
+  before final validation, no HEAD baseline left. Actual
+  `python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py mailbox_admissions mailbox_reservations`
+  exit=0/97.21s, compile29.05/no warnings; admission `test result: ok. 1 passed;
+  0 failed; 0 ignored; 306 filtered out` in30.55s. Two actual pre-root missing
+  sources resolve original rootU to depth1/depth2. Provisional two lineage rows
+  plus one requested handling/command/accounting invisible outside caller,
+  rollback removes all. Commit creates only requested paid identity, ancestor
+  has no handling/command. Exact original metadata lookup once; separate fully
+  occupied recipient refuses NoSlot and commits neither missing ancestor nor
+  current lineage. No Rust changes after final GREEN.
+- [x] **NO REGRESSION / FOCUSED CHECKS** — Same exact owned command exit=0;
+  reservation `test result: ok. 1 passed; 0 failed; 0 ignored; 306 filtered out`
+  in36.11s/compile0.30s. Actual wait21524→24162, forced-nanos SQL metadata,
+  conservative expired unknown/missing/incomplete known floor+overrun, all
+  policy versions/root caps, checked overflow/rollback/once assertions pass.
+  Admission retains source-wait P1 control21516→21512 (committed conflicting
+  root refused), root wait21515→14739/current intermediate readback, retained/
+  released all-source locks, exact1024accept/1025refuse/cycle/missing/scope/stops.
+  Existing allocation14739→21512 and manual root/quota21512→21515 still pass.
+  Wrappers marm98wq/754ejzup each native0/qualifiedtrue/result0. PGdw8id_rt
+  stopped/removed, all worker/server joins consumed. Saved baseline/candidate
+  and native-red/native-green receipts/logs under
+  target/mailbox_atomic_ancestry_2026-10-30. `cargo fmt --all -- --check` exit=0
+  before native; timestamp --check exit=0/70sites68keys unchanged. New ancestor
+  time comes from actual stored source, no new bound Rust timestamp judgment.
+  No scripts changed, no extra full library/CI/verification matrix between slices.
+- [x] **LOCKSTEP** — Book/canonical examples cover pre-root rollback/commit/
+  refusal and no intermediate paid work, with all remaining activation limits.
+  Index/MEMORY next exposure child3 only after normal commit/brief0/clean.
+  Derive/build book, normal integrity checks; parent2 closes implementation with
+  focused checks, never full feature verification. No other-repository/submodule
+  implementation or pin write, no provider spend/public activation.
+  Review surface: build_book_pages.py exit=0/213 records written;
+  `python3 -B scripts/project_env.py make book` exit=0/0.53s. Existing large
+  search warning10605324bytes stays P2 .38.6, no measured failure/latency or
+  new scope inferred. Normal commit and brief0/clean postconditions next.

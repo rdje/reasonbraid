@@ -118,7 +118,6 @@ struct Hint {
     kind: String,
     reply_to: Option<String>,
     root_message_id: Option<String>,
-    parent_root: Option<String>,
     handling_present: bool,
 }
 
@@ -223,12 +222,10 @@ async fn reserve_with_admission_in_tx(
     }
     // A routing hint only. Revalidate against the locked input/logical rows.
     let hint: Option<Hint> = sqlx::query_as(
-        "SELECT m.kind,m.reply_to,l.root_message_id,parent.root_message_id AS parent_root,
+        "SELECT m.kind,m.reply_to,l.root_message_id,
                 h.input_message_id IS NOT NULL AS handling_present
          FROM role_messages m LEFT JOIN mailbox_message_lineage l
            ON (l.tenant_id,l.message_id,l.recipient_role)=(m.tenant_id,m.message_id,m.recipient_role)
-         LEFT JOIN mailbox_message_lineage parent
-           ON parent.tenant_id=m.tenant_id AND parent.message_id=m.reply_to
          LEFT JOIN mailbox_handlings h
            ON (h.tenant_id,h.input_message_id,h.recipient_role)=(m.tenant_id,m.message_id,m.recipient_role)
          WHERE m.tenant_id=$1 AND m.message_id=$2 AND m.recipient_role=$3",
@@ -244,6 +241,20 @@ async fn reserve_with_admission_in_tx(
     if admission == Admission::Existing && !hint.handling_present {
         return refused(Refusal::Ineligible);
     }
+    let path = if admission == Admission::Derive
+        && hint.root_message_id.is_none()
+        && hint.kind == "reply"
+    {
+        let Some(path) =
+            super::ancestry::capture_in_tx(tx, request.tenant, request.input.as_str(), &recipient)
+                .await?
+        else {
+            return refused(Refusal::Ineligible);
+        };
+        Some(path)
+    } else {
+        None
+    };
     let may_found_root = admission == Admission::Derive
         && hint.root_message_id.is_none()
         && hint.kind != "reply"
@@ -251,10 +262,7 @@ async fn reserve_with_admission_in_tx(
     let root_id = match hint.root_message_id {
         Some(root) => root,
         None if admission == Admission::Derive && hint.kind == "reply" => {
-            let Some(root) = hint.parent_root else {
-                return refused(Refusal::Ineligible);
-            };
-            root
+            path.as_ref().ok_or_else(invalid_storage)?.root().to_owned()
         }
         None if may_found_root => request.input.as_str().to_owned(),
         None => return refused(Refusal::Ineligible),
@@ -305,6 +313,17 @@ async fn reserve_with_admission_in_tx(
         },
         None => return refused(Refusal::Ineligible),
     };
+    // Root-before-all-sources; actual lineage is read in a separate statement
+    // AFTER every source wait. The result is data, not a replacement for any
+    // live authority/source/window/headroom gate below.
+    let derived = if let Some(path) = path {
+        let Some(derived) = path.lock_and_derive_in_tx(tx, request.tenant).await? else {
+            return refused(Refusal::Ineligible);
+        };
+        Some(derived)
+    } else {
+        None
+    };
     // Explicit input-before-logical order, shared by later completion paths.
     let input: Option<Input> = sqlx::query_as(
         "SELECT m.sender_id,m.kind,m.reply_to,m.created_at,m.expires_at,m.acknowledged_at,
@@ -343,12 +362,16 @@ async fn reserve_with_admission_in_tx(
         }
         input.input_depth = if new_root {
             Some(0)
-        } else if input.kind == "reply" && input.parent_root.as_deref() == Some(root_id.as_str()) {
-            input
-                .parent_depth
-                .and_then(|depth| u32::try_from(depth).ok())
-                .and_then(|depth| depth.checked_add(1))
-                .map(i64::from)
+        } else if input.kind == "reply" {
+            let Some(derived) = &derived else {
+                return refused(Refusal::Ineligible);
+            };
+            // These virtual parent fields were derived from retained actual
+            // source rows. Their missing lineage will be written only if ALL
+            // gates succeed, never from a caller's ancestry assertion.
+            input.parent_root = Some(root_id.clone());
+            input.parent_depth = derived.parent_depth;
+            derived.input_depth
         } else {
             return refused(Refusal::Ineligible);
         };
@@ -516,6 +539,31 @@ async fn reserve_with_admission_in_tx(
         .fetch_optional(&mut **tx).await?;
         if inserted.is_none() {
             return Ok(Outcome::Collision);
+        }
+    }
+    if let Some(derived) = &derived {
+        for parent in derived
+            .missing
+            .iter()
+            .filter(|parent| parent.message_id != request.input.as_str())
+        {
+            let inserted: Option<String> = sqlx::query_scalar(
+                "INSERT INTO mailbox_message_lineage
+                 (tenant_id,message_id,recipient_role,root_message_id,input_depth,created_at)
+                 SELECT tenant_id,message_id,recipient_role,$4,$5,created_at
+                 FROM role_messages WHERE tenant_id=$1 AND message_id=$2 AND recipient_role=$3
+                 ON CONFLICT DO NOTHING RETURNING message_id",
+            )
+            .bind(&tenant)
+            .bind(&parent.message_id)
+            .bind(&parent.recipient_role)
+            .bind(&root_id)
+            .bind(parent.input_depth)
+            .fetch_optional(&mut **tx)
+            .await?;
+            if inserted.is_none() {
+                return Ok(Outcome::Collision);
+            }
         }
     }
     if new_lineage {

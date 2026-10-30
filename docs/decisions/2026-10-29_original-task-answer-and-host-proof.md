@@ -22,8 +22,10 @@ closes with focused checks. R1058 actual CLI task/VM/source/TLS/terminal8/delive
 and owning joins pass, followed by real local refusal of separate work. Fixed38B
 synthetic output in that control. R1059 separately qualifies two original CLI
 tasks/distinct bounded answers and source/TLS/terminal/receipt/delivery correlation,
-with a third local refusal and unchanged defaults. Selected restart/end-to-end and
-broader verification remain pending; no live-provider enablement.
+with a third local refusal and unchanged defaults. R1060 actual same-journal
+unknown/known CLI restart preserves first evidence/history/closed admission and
+original pending terminal8 delivery without new work. Operator4.3.3 closes with
+focused synthetic checks; full/API/remote/native/live verification remains pending.
 Delivery evidence/limits remain in
 docs/decisions/2026-10-29_operator-tasks-must-carry-original-work.md and its owning leaves.
 

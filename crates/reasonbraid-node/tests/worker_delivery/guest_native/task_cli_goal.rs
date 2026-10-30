@@ -4,7 +4,7 @@ use super::*;
 use reasonbraid_node::GuestTaskRun;
 use sha2::{Digest, Sha256};
 
-fn configuration(fixture: &Fixture, guest: HostGuestConfig, port: u16) -> String {
+pub(super) fn configuration(fixture: &Fixture, guest: HostGuestConfig, port: u16) -> String {
     let root = reasonbraid_core::repository_root().unwrap();
     let value = json!({
         "version":1,
@@ -34,7 +34,7 @@ async fn subsequent_work(node: &Node, original: &str) -> String {
     .0
 }
 
-async fn record_work(
+pub(super) async fn record_work(
     node: &Node,
     original: &str,
     command: &str,
@@ -124,6 +124,7 @@ async fn task_cli_original_goal_is_durable_before_subsequent_local_refusal() {
         parent(),
         &config,
         Duration::from_secs(40),
+        "cli.log",
     )
     .await;
     let finished = tls.finish();
@@ -265,6 +266,7 @@ async fn task_cli_two_original_tasks_have_distinct_correlated_answers() {
         ceiling,
         &config,
         Duration::from_secs(70),
+        "cli.log",
     )
     .await;
     let finished = tls.finish();

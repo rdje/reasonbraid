@@ -27088,7 +27088,8 @@ silently promoted.
                 keeping enabled MCP/general/live/full gates separate. No broad CI.
 
       - ID: `PEER-COLLAB.4.3.3`
-        Status: `active`
+        Status: `done` — implementation/focused synthetic checks through1060;
+          full/API/remote/native/live gates remain separately owned.
         Goal: expose operator opt-in in rb-node through the existing supervisor,
           preserving central/local budget gating and truthful incarnation facts.
         Acceptance: exact CLI conflicts/defaults, both budget denials with zero
@@ -28123,7 +28124,7 @@ silently promoted.
                 retained registry, R1052 writer/Drop setup and book reviewed.
 
         - ID: `PEER-COLLAB.4.3.3.7`
-          Status: `in_progress`
+          Status: `done` — selected operator controls1058–1060.
           Goal: consume focused operator task end-to-end controls and update
             current qualification before activating separately owned broad gates.
           Acceptance: actual distinct work/output, both budget denials, original
@@ -28164,13 +28165,24 @@ silently promoted.
               Correlate each wire request/selected answer/original task/durable
               event; no production/image/runtime authority change or live claim.
           - ID: `PEER-COLLAB.4.3.3.7.3`
-            Status: `pending`
+            Status: `done` — `REASONBRAID-REPAIR-1060`.
             Goal: selected same-journal CLI known/unknown restart and delivery
               recovery with fresh enrollment, preserving original history/time/
               event identity and refusing repeat execution.
             Acceptance: actual process boundaries and original durable state,
               no reconstructed root/native retry or repeated provider spend;
               real-server/full/API/remote/central/release remain separate.
+            Owner: REASONBRAID-REPAIR-1060. Cleanfcbb8b43/brief0 before
+              activation; actual WorkerError classifies Journal failure fatal,
+              Node delivery records peer receipt before acknowledge_event updates
+              outgoing_events.acked_at. Test trigger fails that actual ACK only,
+              preserving a genuine pending known event across natural CLI exit.
+              Repair trigger and restart/fresh synthetic enrollment; same event
+              must replay without new work. Separate unknown case retains actual
+              first history/evidence/closure and skips host-owned work after
+              restart. Fresh central-parent refusal bounds each second process.
+              Explicit per-run logs/fresh synthetic credentials avoid overwriting
+              evidence or claiming real one-time authorization/server fencing.
 
       - ID: `PEER-COLLAB.4.3.4`
         Status: `pending`
@@ -29094,7 +29106,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.3.7.3` | `pending` | Selected actual CLI known/unknown same-journal restart and original delivery/no repeat after1059 distinct answers; broad/live separate |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.4.3` | `pending` | Existing P1 first failing SCRIPT-CONTROLS output retention before broader verification38.3; selected operator task feature4.3.3 closes, release-preservation38.5 also remains |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -40426,7 +40438,7 @@ silently promoted.
   control native-2/2 exit=0: test result: ok.1 passed;0 failed,4.35s. Final old
   missing-config budget wrapper native-3/2 exit=0: test result: ok.1 passed;
   0 failed,two noVM cases0.24s; all final compiler outputs no warnings/fmt0.
-  Seven mapped Python modules60 tests all pass: fixture16/broker8/adverse9/
+  Seven direct-runtime mapped Python modules60 tests all pass: fixture16/broker8/adverse9/
   lifecycle7/receipt8/response9/startup3. Four added controls cover frozen default
   SHA9db12608c44a364c1731f3bf80222f57c1938a1ca9814fbe49c8c1e2817563ed,
   UTF8 bounds/quoting, exact two packets/exhaustion, actual threads and incompatible
@@ -40443,3 +40455,67 @@ silently promoted.
   derive-1/book-1 consumed. Re-derive final annotation before normal commit/
   brief0/clean, then recover/decompose7.3. No live spend/push;
   cleanup due2026-10-30T16:57:46Z.
+
+
+## Change record — PEER-COLLAB.4.3.3.7.3
+
+- Change record: 2026-10-30 | REASONBRAID-REPAIR-1060 | Preserve original unknown and pending known result across CLI restart
+- Behavior: Actual CLI processes reuse the original journal with new supplied
+  synthetic token/nonce/certificate and separate logs. Unknown first evidence/
+  status/provider id/timestamps/history/closed scope/payload survive unchanged,
+  no execution/terminal. Known actual VM/source/TLS goal reaches peer then real
+  local outgoing-event ACK trigger fails, causing natural fatal exit with durable
+  pending event. Repair only trigger, stop TLS and restart: original event id/
+  payload/V8 resends, pending0 with same original attempt/history/closure/frozen
+  terminal time/charge/runtime directory set, no extra work/terminal. A fresh
+  central-parent refusal bounds second-process exit. Helpers/fixture observation
+  only, no production authority/SDK/image/proof/terminal change. Close selected
+  operator7/4.3.3, not broad qualification.
+- Limits: Supported Darwin arm64 synthetic client/channel/VM recovery, not real
+  one-time token/CA/incarnation/fencing/server folding, abrupt-kill/exhaustive
+  recovery, full/API/remote/remaining native/live qualification or billing. Hashes
+  observe supplied fixture strings, not authorization. Durable state after process
+  exit does not recreate/observe LocalBudget or original native owner. Existing
+  full checkpoint38.3 and its P1 first-failure retention3.3.4.3/release preservation
+  38.5 remain owned separately; no duplicate broad task or broad pass claimed.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Cleanfcbb8b43/brief0/untracked brief before
+  activation. Read actual WorkerError.calls_for_reconcile, Node delivery and
+  reconciliation, Journal ACK SQL/schema, attempt/history/receipt interfaces and
+  original owner rules. Journal error is fatal and ACK follows actual peer
+  receipt; fail real outgoing_events.acked_at UPDATE to retain a genuine pending
+  event, rather than editing status. Same-journal restart must never reconstruct
+  an owner or repeat work from copied result/metadata.
+- [x] **ADDRESSED** — `cargo test -p reasonbraid-node --test worker_delivery
+  guest_native::task_cli_restart:: -- --ignored --nocapture` native-2 exit=0:
+  test result: ok.2 passed;0 failed,0 ignored,4.87s after42.58s compile/no warnings.
+  Unknown first actual CLI returns unverified/outcome_unknown; after fresh cert/
+  credentials and new central denial, original SQL attempt evidence/timestamps,
+  public transition history, scope/closure and payload exact; no new attempt/
+  runtime/terminal/event. Known first actual CLI/VM/source/TLS/SDK joins consumed,
+  original Work/request digest and TLS predicate pass1 request; real ACK failure
+  leaves actual pending event. Restart after repair resends two HTTP envelopes
+  SAME original event/op/payload/V8, pending0; original history/frozen receipt/
+  charge/runtime directories unchanged, denial0candidate. Both supplied token/
+  nonce hashes and stored certificate differ, exactly one enrollment per process.
+- [x] **NO REGRESSION** — Initial native-1 compile101 only: test used nonexistent
+  receipt.at(); read actual HostTurnFinalization API/R1053 and use recorded_at().
+  No native test ran in that failed compile. Final cargo fmt --all exit=0.
+  Exact old CLI budget wrapper compat-1 exit=0: test result: ok.1 passed;0 failed,
+  two noVM cases0.25s. Exact ordinary at-once delivery compat-2 exit=0: test result:
+  ok.1 passed;0 failed,0.02s. Final no compiler warnings. Shared synthetic fixture
+  defaults/channel paths unchanged; per-run logs/fresh credential generation and
+  test-data helper visibility only. Source guard first refuses exact5 test inputs;
+  explicit review338→339/eight same action owners, final audit0. Unchanged
+  ACTION-BOUNDARY audit0/seven toolsfalse/six Adapter declarations/same flow pins.
+  R1059 normal hooks additionally ran all12 staged-input Python modules successfully;
+  its manual direct-runtime map was7/60, other5 imported the changed helper.
+  No unchanged native matrix/Python bank or submodule inspection/change. Evidence
+  target/task_cli_restart_2026-10-30.
+- [x] **LOCKSTEP** — Book/canonical/live/task/index/MEMORY close selected operator
+  feature with explicit broad/native/live limits. `python3 -B scripts/project_env.py
+  python3 -B scripts/build_book_pages.py` exit=0,179 records; `make book` exit=0,
+  warning-free, derive-1/book-1 consumed. Re-derive final annotation before normal
+  commit/brief0/clean. Then existing P1 first-checker
+  failure retention3.3.4.3 before38.3; preserve release-rerun ownership38.5.
+  No push/live spend; cleanup due2026-10-30T16:57:46Z.

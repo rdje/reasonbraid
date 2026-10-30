@@ -44,8 +44,11 @@ through qualified VM/source/TLS/terminal8/delivery and consumed joins; subsequen
 separate local refusal gives normal fatal return without extra work. Fixed38B
 synthetic output in that control. R1059 separately qualifies two different original
 CLI tasks and distinct bounded synthetic answers with source/TLS/durable receipt/
-delivery correlation, third local refusal and preserved defaults. Selected restart
-and broader qualification remain pending; no live profile is enabled.
+delivery correlation, third local refusal and preserved defaults. R1060 actual
+same-journal CLI unknown/known restart preserves original history/evidence/closure
+and replays a genuinely pending original event after local ACK failure without
+another execution/terminal. Operator4.3.3 closes with focused synthetic checks;
+full/API/remote/native/live qualification remains pending, no live profile enabled.
 
 ## Existing contract
 

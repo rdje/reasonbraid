@@ -18,7 +18,7 @@ pub(super) fn identity() -> Value {
         "cert_fingerprint":"synthetic-cli-control"})
 }
 
-fn configuration(fixture: &Fixture) -> String {
+pub(super) fn configuration(fixture: &Fixture) -> String {
     let root = reasonbraid_core::repository_root().unwrap();
     let base = relative(&root, fixture.path());
     let value = json!({
@@ -55,6 +55,7 @@ async fn run_cli(
         ceiling,
         &config,
         Duration::from_secs(40),
+        "cli.log",
     )
     .await
 }
@@ -66,12 +67,17 @@ pub(super) async fn run_configured_cli(
     ceiling: BudgetDimensions,
     config: &str,
     timeout: Duration,
+    log_name: &str,
 ) -> String {
+    let enrollments = stub.cli_activity().0;
+    let generation = uuid::Uuid::now_v7();
+    let token = format!("synthetic-cli-token-{generation}");
+    let nonce = format!("synthetic-cli-nonce-{generation}");
     let output = std::fs::OpenOptions::new()
         .create_new(true)
         .write(true)
         .mode(0o600)
-        .open(fixture.join("cli.log"))
+        .open(fixture.join(log_name))
         .unwrap();
     let mut child = tokio::process::Command::new(env!("CARGO_BIN_EXE_rb-node"))
         .kill_on_drop(true)
@@ -85,9 +91,9 @@ pub(super) async fn run_configured_cli(
             "--guest-task-config",
             config,
             "--enroll-token",
-            "synthetic-cli-token",
+            &token,
             "--enroll-nonce",
-            "synthetic-cli-nonce",
+            &nonce,
             "--poll-ms",
             "5",
             "--heartbeat-ms",
@@ -108,11 +114,11 @@ pub(super) async fn run_configured_cli(
             panic!("CLI did not return through its owning teardown; reaped {status}");
         }
     };
-    let output = std::fs::read_to_string(fixture.join("cli.log")).unwrap();
+    let output = std::fs::read_to_string(fixture.join(log_name)).unwrap();
     assert_eq!(status.code(), Some(1), "{output}");
     assert!(output.contains("fatal worker error"), "{output}");
     assert!(!output.contains("panicked at"), "{output}");
-    assert_eq!(stub.cli_activity().0, 1);
+    assert_eq!(stub.cli_activity().0, enrollments + 1);
     output
 }
 

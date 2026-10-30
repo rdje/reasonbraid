@@ -29,6 +29,7 @@ use reasonbraid_node::{
     KnownEvent, Node, PollResponse, CHANNEL_VERSION,
 };
 use serde_json::Value;
+use sha2::{Digest, Sha256};
 
 /// Hold one event response after recording the actual request. The handler's
 /// owned guard signals finish even if its client disconnects during the wait.
@@ -95,6 +96,7 @@ struct Recorded {
     cli_identity: Option<Value>,
     enrollments: u32,
     heartbeats: u32,
+    enrollment_fingerprints: Vec<(String, String)>,
 }
 
 impl Default for Recorded {
@@ -109,6 +111,7 @@ impl Default for Recorded {
             cli_identity: None,
             enrollments: 0,
             heartbeats: 0,
+            enrollment_fingerprints: Vec::new(),
             serves: Some(ChannelVersionRange {
                 min: CHANNEL_VERSION - 1,
                 max: CHANNEL_VERSION,
@@ -139,6 +142,20 @@ impl StubControlPlane {
     pub fn cli_activity(&self) -> (u32, u32) {
         let recorded = self.recorded.lock().expect("not poisoned");
         (recorded.enrollments, recorded.heartbeats)
+    }
+
+    /// Replace only the synthetic response; this creates no real identity/lease.
+    pub fn replace_cli_identity(&self, identity: Value) {
+        self.recorded.lock().expect("not poisoned").cli_identity = Some(identity);
+    }
+
+    /// Hashes of supplied fixture strings, never one-time authorization proof.
+    pub fn cli_enrollment_fingerprints(&self) -> Vec<(String, String)> {
+        self.recorded
+            .lock()
+            .expect("not poisoned")
+            .enrollment_fingerprints
+            .clone()
     }
 
     /// Hold exactly the first event response after its actual envelope is
@@ -298,11 +315,25 @@ async fn handshake(State(recorded): State<Arc<Mutex<Recorded>>>) -> Json<Handsha
 
 async fn enroll(
     State(recorded): State<Arc<Mutex<Recorded>>>,
-    Json(_body): Json<Value>,
+    Json(body): Json<Value>,
 ) -> Result<Json<Value>, StatusCode> {
     let mut recorded = recorded.lock().expect("not poisoned");
     let identity = recorded.cli_identity.clone().ok_or(StatusCode::FORBIDDEN)?;
     recorded.enrollments += 1;
+    let fingerprint = |field: &str| {
+        format!(
+            "{:x}",
+            Sha256::digest(
+                body.get(field)
+                    .and_then(Value::as_str)
+                    .unwrap_or("")
+                    .as_bytes(),
+            )
+        )
+    };
+    recorded
+        .enrollment_fingerprints
+        .push((fingerprint("token_id"), fingerprint("nonce")));
     Ok(Json(identity))
 }
 

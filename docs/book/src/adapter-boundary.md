@@ -1465,7 +1465,7 @@ local budget ledger. They use no VM success or live provider, and the peer
 validates no real token/proof/CA/incarnation contract. Default fixture delivery
 still passes its focused control.
 
-Operator restart and real-server/full/live qualification remain
+Real-server/full/live qualification remains
 separately owned. R1057's focused actual canceled-tick
 control passes: while an external SQL writer blocks the original owner's
 admission, the test polls the real tick to Pending and drops that future. After
@@ -1526,7 +1526,7 @@ or host proof. Python controls cover the default, bounds, concurrent selection,
 exhaustion and incompatible selectors; the original one-task CLI control still
 passes. This qualifies distinct synthetic answers through the pipeline, not
 semantic correctness, a live model, real enrollment/server behavior or billing.
-Selected same-journal restart remains the next operator check.
+R1060 adds the selected same-journal process-restart checks described below.
 
 To reproduce after preparing the matching qualified local task image:
 
@@ -1539,6 +1539,38 @@ python3 -B scripts/project_env.py cargo test -p reasonbraid-node --test worker_d
 
 This is the supported Darwin arm64 local fixture, with synthetic credentials and
 loopback TLS. The command does not authorize a live-provider run.
+
+R1060 starts a new actual CLI process on the same journal for each recovery case:
+
+| State before restart | Actual restart result |
+| --- | --- |
+| Missing-runtime work returned `outcome_unknown` | The same attempt, first evidence, history, timestamps and closed admission remain; no new execution or terminal |
+| Known task reached the peer, but a test trigger refused its local acknowledgement write | Reconciliation sends the original terminal8 event id and payload again; the pending event clears without another task or terminal |
+
+The known case first completes the actual VM/source/TLS work and consumes all
+owning joins. The fault targets `outgoing_events.acked_at` after the peer has
+received the event, leaving a genuine durable pending event. The test removes
+only that trigger, stops the original TLS provider and restarts. It observes two
+HTTP deliveries of the same event, unchanged original attempt/history/scope,
+frozen terminal time and charge, and unchanged runtime-attempt directories. It
+does not manufacture a pending row or reconstruct an owner from a receipt.
+
+Each process supplies different synthetic enrollment token/nonce strings and
+receives a different synthetic certificate; separate logs preserve both runs.
+The fixture observes hashes of those supplied strings. It verifies no real
+one-time authorization, CA chain, incarnation or server fencing contract. A new
+central-budget refusal bounds each restarted process's exit without creating
+more provider work. The unknown case retains no terminal; a closed admission
+remains distinct from settlement or refund.
+
+These checks cover selected client/fixture restart behavior, including a real
+acknowledgement persistence failure. They do not qualify abrupt-kill timing,
+exhaustive recovery, real server folding, a local ledger observed after process
+exit or live billing. Operator opt-in is implemented with the focused checks
+above; the separately scheduled full/API/remote and remaining native gates are
+still pending. The full local checkpoint is owned by
+`PEER-COLLAB.4.3.2.2.2.3.38.3`; its existing repair prerequisites retain their
+separate ownership.
 
 ### Original task issuance and ownership
 

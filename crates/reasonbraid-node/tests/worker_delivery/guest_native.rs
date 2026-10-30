@@ -67,6 +67,8 @@ mod task;
 mod task_cli;
 #[path = "guest_native/task_cli_goal.rs"]
 mod task_cli_goal;
+#[path = "guest_native/task_cli_restart.rs"]
+mod task_cli_restart;
 #[path = "guest_native/task_completion.rs"]
 mod task_completion;
 #[path = "guest_native/task_conformance.rs"]

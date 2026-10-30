@@ -32,8 +32,11 @@ ownership before admission and selected recovery/unknown controls. R1052 adds
 explicit typed Worker library selection with selected native success/teardown/
 local-denial and ordinary compatibility checks. R1053 selected canceled delivery,
 original tick recovery and central/revise/target refusals pass. Worker library
-implementation/selected qualification6.3 closes; CLI/operator/end-to-end and
-broader qualification remain pending, with no runnable task CLI/live profile.
+implementation/selected qualification6.3 closes. R1054 adds protected bounded
+configuration-file loading; R1055 adds explicit synthetic task CLI selection,
+fixed configured-only enrollment declarations and owning fatal teardown with
+focused startup checks. Operator end-to-end/restart and broader qualification
+remain pending; no live profile is enabled.
 
 ## Existing contract
 
@@ -506,3 +509,17 @@ without another request/event or timestamp. Positive-insufficient central
 allowance, revise and target each refuse before task scope/attempt/charge/child/
 report; default delivery stays immediate. Close selected Worker implementation/
 qualification6.3 only; CLI6.4/final controls6.5/E2E7 and broad/live gates remain.
+
+
+R1055 /6.4.2 implements `rb-node --guest-task-config` with closed flag conflicts,
+protected loading, supported-host/finite-local checks before enrollment, and the
+existing explicit typed task Worker. Every task startup requires a fresh token
+and nonce: public handshake has no incarnation refresh, so enrollment records
+the fixed synthetic-loopback/probe-model/pinned-task-harness configured facts.
+Paths/credentials are omitted from declarations; no executed-model/live/billing
+attestation follows. Same-journal recovery remains conservative, including after
+replacement enrollment. Fake defaults/offline recovery remain compatible.
+Fatal errors return through actual Worker Drop; the owned heartbeat is aborted
+and awaited. Static CLI mode/facts/routing/teardown pins and selected startup
+controls pass; actual CLI task/teardown end-to-end6.5/7 and broad/restart/live gates
+remain separate. See the owning leaf and current book for checks/examples/limits.

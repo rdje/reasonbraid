@@ -6,8 +6,9 @@
 # Count declarations across project-owned tracked src, including the fixed node
 # fixture and task adapters. Its strict request/capability scope and absence from ordinary
 # node dispatch remain pinned. The fixed owning task library flow is reviewed
-# separately, including explicit typed Worker mode; selected library/native
-# evidence grants no operator CLI/live/full qualification.
+# separately, including explicit typed Worker and configured CLI selection;
+# selected startup/native evidence grants no operator end-to-end/live/full
+# qualification.
 # No submodule implementation is read. The census is textual, not a full Rust
 # type/dataflow analysis; unsupported alias/derive forms fail for review.
 # Legacy CLI/payload premises: SIGNOFF-REPAIR.13.1 and .10.1.1.
@@ -31,6 +32,7 @@ TASK_SDK = "crates/reasonbraid-node/src/guest_adapter/task_sdk.rs"
 TASK_WORK = "crates/reasonbraid-node/src/guest_adapter/task_work.rs"
 TASK_WORKER = "crates/reasonbraid-node/src/worker.rs"
 TASK_REGISTRY = "crates/reasonbraid-node/src/worker/task.rs"
+TASK_CLI = "crates/reasonbraid-node/src/bin/rb-node.rs"
 PINNED_IMPLEMENTERS = {
     ("crates/reasonbraid-adapter/src/claude.rs", "ClaudeCliAdapter"),
     ("crates/reasonbraid-adapter/src/codex.rs", "CodexCliAdapter"),
@@ -44,7 +46,7 @@ GUEST_CALLER_FILES = {
     "crates/reasonbraid-node/src/supervisor.rs",
 }
 
-TASK_CALLER_FILES = GUEST_CALLER_FILES | {TASK_DATA, TASK_SDK, TASK_WORK, TASK_WORKER, TASK_REGISTRY}
+TASK_CALLER_FILES = GUEST_CALLER_FILES | {TASK_DATA, TASK_SDK, TASK_WORK, TASK_WORKER, TASK_REGISTRY, TASK_CLI}
 
 # The payload keys the dispatch is allowed to carry. A NEW key is the breach:
 # it is how "acquired bytes" or "evidence" would first reach a run.
@@ -113,6 +115,12 @@ PINNED_TASK_REGISTRY_START = "9eddff228f43ab7900118a1108c234de7385f44d66e1399542
 PINNED_TASK_REGISTRY_POLL = "08ad02d25a0908ee7ad7db830fab9842a703f1f74354b8b7bdc1e037ccc6a8e1"
 PINNED_TASK_REGISTRY_DROP = "cd3ae4f0a4064cd048c87aff7efa084100f5db443c1c918e18e3214424f29dda"
 PINNED_TASK_REGISTRY_JOIN = "75627aa2ba7fd572d59ba9652162f3e205a0d0b9113a5773a3e3e4efc5774768"
+PINNED_TASK_CLI_ARGS = "7fe3e8b58446c478c448348aec7428f1c196d31c79002eec087e1b5745e47292"
+PINNED_TASK_CLI_SELECT = "3b49a7f240c2a24762a74286b487917261405ad8542914005334709df7986647"
+PINNED_TASK_CLI_FACTS = "8c72025399bad1f28b92d75e4d790c1cca679b33124363f51a8800ef2947f633"
+PINNED_TASK_CLI_MAIN = "6c16c15ab11d6112259504b7b992c589b2fb8a53cefbe3ef8d89ddc995b42e41"
+PINNED_TASK_CLI_OWNER = "d4c689ba030306ef1c8781135df5b6541abe3372664dc49ff56a356a0070e2d2"
+PINNED_TASK_CLI_LOOP = "112c24f393b07f82a5ae7eb55bb7b7dfd640f6e7e002816dd52128f691c64c5a"
 
 def production_sources():
     paths = subprocess.run(
@@ -186,6 +194,12 @@ def guest_scope_breaches(sources):
         (TASK_REGISTRY, sources.get(TASK_REGISTRY, ""), "pub(super) async fn process_existing(", PINNED_TASK_REGISTRY_POLL, "pinned_task_registry_poll"),
         (TASK_REGISTRY, sources.get(TASK_REGISTRY, ""), "impl Drop for Slot", PINNED_TASK_REGISTRY_DROP, "pinned_task_registry_drop"),
         (TASK_REGISTRY, sources.get(TASK_REGISTRY, ""), "fn consume_join(", PINNED_TASK_REGISTRY_JOIN, "pinned_task_registry_join"),
+        (TASK_CLI, sources.get(TASK_CLI, ""), "struct Args", PINNED_TASK_CLI_ARGS, "CLI mode arguments"),
+        (TASK_CLI, sources.get(TASK_CLI, ""), "fn from_args(", PINNED_TASK_CLI_SELECT, "CLI bounded mode selection"),
+        (TASK_CLI, sources.get(TASK_CLI, ""), "fn enrollment_facts(", PINNED_TASK_CLI_FACTS, "CLI configured synthetic facts"),
+        (TASK_CLI, sources.get(TASK_CLI, ""), "async fn main(", PINNED_TASK_CLI_MAIN, "CLI original Worker routing"),
+        (TASK_CLI, sources.get(TASK_CLI, ""), "async fn run_worker", PINNED_TASK_CLI_OWNER, "CLI owning teardown"),
+        (TASK_CLI, sources.get(TASK_CLI, ""), "async fn work_loop", PINNED_TASK_CLI_LOOP, "CLI fatal return"),
     ):
         start = source.find(marker)
         body = braced(source, start) if start >= 0 else None
@@ -201,12 +215,17 @@ def guest_scope_breaches(sources):
     for path, src in sources.items():
         if path not in GUEST_CALLER_FILES and re.search(r"\b(?:GuestFixtureAdapter|prepare_guest_fixture_sdk|prepare_guest_actions_fixture_sdk|GUEST_FIXTURE_PROFILE)\b", src):
             breaches.append(f"{path}: guest fixture reached another production source; qualify B3 before node opt-in")
-        if path not in TASK_CALLER_FILES and re.search(r"\b(?:GuestTaskAdapter|prepare_guest_task_sdk|GUEST_TASK_PROFILE|GuestTaskWorkExecution)\b", src):
+        if path not in TASK_CALLER_FILES and re.search(r"\b(?:GuestTaskAdapter|prepare_guest_task_sdk|GUEST_TASK_PROFILE|GuestTaskWorkExecution|new_guest_task)\b", src):
             breaches.append(f"{path}: task adapter reached another production source; qualify before node opt-in")
     # Worker enters the reviewed original registry only; direct SDK/work-scope
     # construction elsewhere in this source would bypass its retained owner.
     if re.search(r"\b(?:prepare_guest_task_sdk|GuestTaskWorkExecution|GUEST_TASK_PROFILE)\b", sources.get(TASK_WORKER, "")):
         breaches.append(f"{TASK_WORKER}: direct task construction bypasses reviewed registry")
+    cli = sources.get(TASK_CLI, "")
+    if re.search(r"\b(?:prepare_guest_task_sdk|GuestTaskWorkExecution)\b", cli):
+        breaches.append(f"{TASK_CLI}: direct task construction bypasses reviewed Worker")
+    if re.search(r"\bprocess\s*::\s*exit\s*\(", cli):
+        breaches.append(f"{TASK_CLI}: process exit bypasses owning teardown")
     return breaches
 
 def struct_keys(src, name):
@@ -537,6 +556,12 @@ if SELF_TEST:
         ("task registry ignores local settlement", TASK_REGISTRY, "finisher.locally_settled()", "true"),
         ("task registry Drop skips join", TASK_REGISTRY, "let result = consume_join(handle);", "return;"),
         ("task registry pending join panics", TASK_REGISTRY, "thread::park()", "panic!(\"join skipped\")"),
+        ("task CLI loses enrollment requirement", TASK_CLI, 'requires_all = ["enroll_token", "enroll_nonce"]', 'requires_all = []'),
+        ("task CLI permits unbounded local", TASK_CLI, '.any(Option::is_none)', '.any(|_| false)'),
+        ("task CLI claims live provider", TASK_CLI, 'Some("synthetic-loopback".into())', 'Some("openai".into())'),
+        ("task CLI changes Worker route", TASK_CLI, 'Worker::<GuestTaskAdapter>::new_guest_task(', 'Worker::new('),
+        ("task CLI skips owning Drop", TASK_CLI, 'drop(worker);', 'std::mem::forget(worker);'),
+        ("task CLI fatal exit", TASK_CLI, 'return Err(format!("rb-node: fatal worker error: {e}").into());', 'std::process::exit(1);'),
     ):
         changed = dict(actual)
         changed[path] = changed[path].replace(old, new, 1)
@@ -546,6 +571,12 @@ if SELF_TEST:
     changed = dict(actual)
     changed["crates/reasonbraid-node/src/worker.rs"] += "\n// prepare_guest_task_sdk selected here\n"
     scope_cases.append(("ordinary task selection appears", changed))
+    changed = dict(actual)
+    changed[TASK_CLI] += "\n// prepare_guest_task_sdk selected here\n"
+    scope_cases.append(("CLI direct task factory appears", changed))
+    changed = dict(actual)
+    changed["crates/future/src/lib.rs"] = "// Worker::new_guest_task selected here"
+    scope_cases.append(("task constructor reaches unreviewed source", changed))
     for label, changed in scope_cases:
         if not guest_scope_breaches(changed):
             print(f"SELF-TEST: scope missed {label}", file=sys.stderr); fails += 1

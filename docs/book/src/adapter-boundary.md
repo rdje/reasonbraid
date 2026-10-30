@@ -1259,8 +1259,9 @@ The implementation plan is
 work binding, original custody, task delivery, driver/host proof, then Worker/CLI
 selection and focused end-to-end checks. Original journal/task binding, input/
 source/answer transport and the owning driver are implemented with the focused
-checks described below. The task SDK bridge and joined host completion are implemented; CLI selection
-remains pending. The plan itself grants no runtime capability; live providers
+checks described below. The task SDK bridge, joined host completion and explicit
+CLI selection are implemented with focused checks. Operator end-to-end
+qualification remains pending. The plan itself grants no runtime capability; live providers
 and broader gates retain separate owners.
 
 ### Explicit Worker task mode in the library
@@ -1269,8 +1270,9 @@ and broader gates retain separate owners.
 `Worker<GuestTaskAdapter>::new_guest_task` library constructor selects the fixed
 synthetic task route. It needs a reconciled Node, validated worker configuration,
 the exact finite local budget ledger in an `Arc`, and a poll interval. Supported
-host selection is Darwin arm64. `rb-node` still exposes only its existing fake
-execution CLI; explicit task CLI selection remains pending.
+host selection is Darwin arm64. `rb-node` exposes this route only through the
+explicit task configuration option described below; ordinary fake mode remains
+available.
 
 ```rust,ignore
 let worker = Worker::<GuestTaskAdapter>::new_guest_task(
@@ -1378,7 +1380,82 @@ Only the JSON file is read: its runtime profile, artifact, provider profile and
 certificate names are validated as data without opening them. Focused macOS
 controls cover these input refusals and parser compatibility; Linux execution,
 adversarial mutation races and operator CLI end-to-end qualification remain
-separate. The task CLI is still pending.
+separate.
+
+### Explicit synthetic task CLI
+
+`rb-node --guest-task-config REPO_PATH` selects the fixed task Worker instead of
+ordinary fake execution. It loads the protected JSON above, requires Darwin
+arm64 and a finite local ceiling, and checks those inputs before enrollment or
+identity writes. It creates no dummy fake adapter and accepts no work-supplied
+runtime, provider, model or script selection. The existing task Worker still
+refuses revision/target context and admits both budgets before task children.
+
+Each task-mode startup requires both `--enroll-token` and `--enroll-nonce`.
+Enrollment is currently the only channel operation that writes incarnation
+facts; a handshake cannot update a previous fake-mode declaration. Obtain a
+fresh authorized token for the startup, using the existing replacement procedure
+when the node is already enrolled, and stop the previous node process first.
+See [node enrollment](node-channel.md). Keep the same journal when recovering:
+fresh enrollment does not authorize another execution of uncertain work.
+
+After preparing the protected configuration and its matching fixed task runtime,
+artifacts and synthetic TLS fixture, run from the repository root:
+
+```bash
+mkdir -p target/task-operator/identity
+chmod 700 target/task-operator/identity
+python3 -B scripts/project_env.py cargo run -p reasonbraid-node --bin rb-node -- \
+  --journal target/task-operator/identity/node.db \
+  --server http://127.0.0.1:4310 \
+  --node-id "$ROLE_ID" \
+  --enroll-token "$TOKEN" --enroll-nonce "$NONCE" \
+  --guest-task-config target/task-operator/worker.json \
+  --local-ceiling '{"calls":3,"input_tokens":8192,"output_tokens":8192,"wall_clock_seconds":60}'
+```
+
+The variables represent a role served by this development node and its fresh
+token/nonce. The configuration example is data, not an artifact builder or a
+running TLS provider. Its profiles and image must satisfy the independent fixed
+runtime checks; a nonexistent or unqualified input still refuses at use.
+
+| Task-mode argument | Contract |
+| --- | --- |
+| `--guest-task-config` | Canonical protected repository-relative JSON file, bounded8192 bytes |
+| `--enroll-token`, `--enroll-nonce` | Required on every task startup; server authorization and replacement rules still apply |
+| `--local-ceiling` | All four dimensions must be finite; actual root admission separately checks headroom |
+| `--fake-script`, `--status-lookup` | Conflict with task mode |
+| `--provider`, `--model`, `--harness`, `--config` | Conflict with task mode; configuration declarations are derived by the binary |
+| `--recover-identity` | Separate offline operation; conflicts with task mode |
+
+Enrollment declares provider `synthetic-loopback`, configured model
+`reasonbraid-probe-model` and harness `codex-0.160.0-serial-task`. Its config marks
+`lineage` as `configured-only`, identifies the fixed task profile/version and
+synthetic loopback TLS transport, and records the configured turn/call envelopes
+and lifetimes. It includes no local profile/artifact/certificate paths or
+credentials. A plain node id records no role incarnation under the existing
+server contract. These declarations do not prove a model executed, a live
+provider was used, an answer is correct or any billable amount was measured.
+
+Without task mode, fake script/status defaults and caller-supplied enrollment
+facts keep their existing behavior. Offline identity recovery still validates
+only local identity and starts no worker or network, even when unused server or
+status-lookup arguments contain invalid data.
+
+Fatal worker errors now return through owning Worker teardown. The process owns,
+aborts and awaits its heartbeat job before dropping the Worker; the task
+registry's existing Drop consumes actual owning joins. Unresolved native cleanup
+can therefore delay exit. Abrupt process termination and restart retain their
+separate journal-recovery limits.
+
+Focused startup controls pass for flag conflicts, required enrollment, invalid
+config/finite-ceiling refusal and the actual synthetic enrollment request, plus
+fake default/help/offline compatibility. Static scope controls pin the explicit
+selection, declarations, original Worker route and teardown. Actual CLI task
+execution/teardown end-to-end and real-server/restart/full/live qualification
+remain separately owned; these startup checks create no new runtime permit.
+
+### Original task issuance and ownership
 
 `Node::prepare_host_work` is the library issuer for a physical operation that
 already exists in the journal. Under the actual Node's schedulable guard it

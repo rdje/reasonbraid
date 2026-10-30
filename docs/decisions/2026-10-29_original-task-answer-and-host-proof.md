@@ -12,8 +12,10 @@ focused checks; task SDK bridge and joined host completion implemented. Task
 shared conformance and selected native fault qualification pass. The original
 pre-admission work owner and explicit Worker library mode are implemented with
 selected native checks through R1052. R1053 selected Worker cancellation/tick
-recovery/refusal checks pass; CLI, operator end-to-end/restart and broader
-verification remain pending. No operator CLI enablement.
+recovery/refusal checks pass. R1054 protected configuration-file loading and
+R1055 explicit synthetic CLI/configured enrollment/owning teardown are implemented
+with focused startup checks. Actual CLI task end-to-end/restart and broader
+verification remain pending; no live-provider enablement.
 Delivery evidence/limits remain in
 docs/decisions/2026-10-29_operator-tasks-must-carry-original-work.md and its owning leaves.
 

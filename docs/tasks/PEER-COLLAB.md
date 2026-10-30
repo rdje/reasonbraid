@@ -28035,7 +28035,7 @@ silently promoted.
                   and budget refusal start no second work, original durable
                   reporting remains once; broader6.5/E2E7 stay separate.
           - ID: `PEER-COLLAB.4.3.3.6.4`
-            Status: `in_progress`
+            Status: `done` — children1054–1055; focused startup scope only.
             Goal: explicit rb-node task configuration flag and truthful fixed
               synthetic incarnation facts, preserving existing fake/recovery CLI.
             Acceptance: incompatible flags and unsupported work refuse before
@@ -28057,13 +28057,17 @@ silently promoted.
                 unbounded/special inputs refuse; existing parser stays compatible.
               Owner: REASONBRAID-REPAIR-1054.
             - ID: `PEER-COLLAB.4.3.3.6.4.2`
-              Status: `pending`
+              Status: `done` — `REASONBRAID-REPAIR-1055`.
               Goal: explicit CLI selection, fixed synthetic enrollment facts,
                 typed Worker routing and owning fatal-error teardown.
               Acceptance: focused CLI conflicts/data/refusal/enrollment controls
                 pass, fake defaults and offline recovery remain compatible;
                 no process exit bypasses an owning task join. Each task startup
                 requires enrollment; no automatic lineage attestation is claimed.
+              Owner: REASONBRAID-REPAIR-1055. Clean6cef67be/brief0 before
+                activation. Full CLI/tests read, existing public channel only
+                writes incarnation facts during enrollment. Return through actual
+                Worker Drop on fatal errors; abort and await owned heartbeat.
           - ID: `PEER-COLLAB.4.3.3.6.5`
             Status: `pending`
             Goal: focused Worker budget/refusal/cancellation/terminal recovery
@@ -29002,7 +29006,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.3.6.4.2` | `pending` | Explicit task CLI/fixed enrollment/owning teardown after protected config-file API1054; final6.5/E2E7 separate |
+| 1 | `PEER-COLLAB.4.3.3.6.5` | `pending` | Final focused integration controls including actual CLI task/teardown; then operator E2E7, broad/restart/live separate |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -40074,3 +40078,62 @@ silently promoted.
   require enrollment because existing handshake cannot refresh incarnation facts;
   new authorized token does not authorize replay of uncertain original work.
   No live spend/push; cleanup due2026-10-30T16:57:46Z.
+
+
+## Change record — PEER-COLLAB.4.3.3.6.4.2
+
+- Change record: 2026-10-30 | REASONBRAID-REPAIR-1055 | Select explicit synthetic task CLI and owning teardown
+- Behavior: rb-node --guest-task-config selects the actual typed task Worker
+  without constructing a fake adapter. Closed conflicts exclude fake/status/
+  offline/free provider/model/harness/config selection; every task startup
+  requires enrollment token/nonce. Protected file, supported host and finite
+  local checks precede enrollment/network/identity writes. Enrollment derives
+  fixed synthetic-loopback/probe-model/pinned-task-harness configured-only facts
+  and envelopes/lifetimes, without local paths/credentials. Existing fake lookup
+  fallback and offline unused-argument compatibility remain. Fatal Worker errors
+  return through actual owning Drop; heartbeat job is owned, aborted and awaited.
+- Limits: Selected startup/argument/enrollment-recorder evidence on Darwin arm64,
+  not actual CLI task execution/teardown, real-server folding, restart, Linux,
+  exhaustive faults/full/live qualification or billing. Fresh authorized enrollment
+  is required on every task startup because existing handshake cannot refresh
+  incarnation facts; same-journal recovery never authorizes ambiguous replay.
+  Existing original registry/driver/proof/terminal and protected inputs stay
+  unchanged. Unresolved actual cleanup can block exit. Final6.5/operator7 own
+  actual task/teardown integration; broader gates remain separately owned.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Clean6cef67be/brief0/untracked brief before
+  activation. Read full CLI/tests, actual finite-local/typed Worker interfaces,
+  public enrollment-only incarnation contract, fixed guest program model/profile
+  and affected book/canonical records. Original fake-only main had fatal
+  process::exit and unowned heartbeat; explicit task selection must preserve
+  original joins rather than bypass them. Task owns before any code change.
+- [x] **ADDRESSED** — `cargo test -p reasonbraid-node --test rb_node_cli
+  task_mode:: -- --nocapture` startup-2 exit=0: test result: ok.5 passed;0 failed,
+  0 ignored,0.04s after22.71s compile/no warnings. Seven conflicting selectors
+  refuse before config load; missing enrollment args refuse; invalid JSON and
+  nonfinite local refuse before network/identity/journal/referenced input opens.
+  Actual loopback enrollment recorder sees exactly one derived synthetic request,
+  correct configured-only profile/envelopes/lifetimes and no local paths/token in
+  config, then refuses before identity issuance. Initial startup-1 overall101,
+  two actual flag controls PASS/three fixture failures: shared helper supplied
+  --server twice; retained log identifies clap duplicate error. Correct shared
+  helper, rerun all five directly affected controls; no production fix needed.
+- [x] **NO REGRESSION** — Exact `cargo test --test rb_node_cli
+  without_the_flag_nothing_is_said_about_it -- --exact --nocapture`, offline
+  recovery and help exact controls compat1/2/3 each exit=0/test result: ok.1 passed;
+  no failures/warnings. Offline invalid --server/--status-lookup stays ignored
+  with no worker/network/journal. Final cargo fmt --all exit=0. Source guard first
+  refuses exact3 inputs; explicit review335→336/eight unchanged action owners,
+  final audit0. ACTION-BOUNDARY first refuses new production CLI reach; review
+  six argument/select/facts/main/owner/loop pins and forbid direct SDK/work factory
+  or process exit, plus outside-caller constructor reach. Audit0 and --self-test
+  exit=0:20 audit/3 real-file/2 struct/5 census/33 scope negatives, eight new
+  scope faults. No new Adapter/tool/runtime capability; existing native task
+  authority remains unchanged. Evidence target/task_node_cli_2026-10-30.
+- [x] **LOCKSTEP** — Book full config/startup/token/recovery/lineage/teardown
+  examples and limitations, canonical decision heads, live/task/index/MEMORY align
+  implemented startup versus pending actual task6.5/E2E7. `python3 -B
+  scripts/project_env.py python3 -B scripts/build_book_pages.py` exit=0,
+  174 records; `make book` exit=0,warning-free (derive-1/book-1 consumed).
+  Re-derive this final receipt annotation before normal commit/brief0/clean; do not pivot
+  dirty. No live spend/push; cleanup due2026-10-30T16:57:46Z.

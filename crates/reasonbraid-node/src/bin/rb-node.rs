@@ -1,8 +1,9 @@
 //! `rb-node` — the ReasonBraid node worker (`PHASE-0.6.2`).
 //!
 //! The demo/development worker: reconcile against the control plane, poll the
-//! inbox tail, execute thread work items behind the configured fake adapter, and
-//! emit `work_result` events. The journal is the durable half (WAL +
+//! inbox tail, execute thread work items behind the configured fake adapter or
+//! explicit fixed synthetic task mode, and emit `work_result` events.
+//! The journal is the durable half (WAL +
 //! `synchronous=FULL`); killing this process and restarting it on the same journal
 //! recovers dispatched-but-unresolved attempts as `outcome_unknown` — bounded,
 //! visible, never silently retried.
@@ -12,14 +13,18 @@ use std::time::Duration;
 
 use clap::Parser;
 use reasonbraid_adapter::{
-    AdapterCapabilities, CancellationStrength, FakeAdapter, PolicyInjectionMode, ScriptStep,
-    StatusLookupSpec,
+    Adapter, AdapterCapabilities, CancellationStrength, FakeAdapter, PolicyInjectionMode,
+    ScriptStep, StatusLookupSpec,
 };
 use reasonbraid_core::BudgetDimensions;
 use reasonbraid_node::{
     decode_identity_hex, load_workload_identity, persist_workload_identity, reconcile_backoff,
     LocalBudget, Node, NodeChannel, Worker,
 };
+#[cfg(unix)]
+use reasonbraid_node::{GuestTaskAdapter, GuestTaskWorkerConfig, GUEST_TASK_PROFILE};
+
+type Error = Box<dyn std::error::Error>;
 
 #[derive(Debug, Parser)]
 #[command(name = "rb-node", version, about = "ReasonBraid node worker (Phase 0)")]
@@ -30,7 +35,7 @@ struct Args {
 
     /// Recover and validate the local identity offline; stop all node processes
     /// using this directory before preparing a previous-binary rollback.
-    #[arg(long, conflicts_with_all = ["enroll_token", "node_id", "fake_script"])]
+    #[arg(long, conflicts_with_all = ["enroll_token", "node_id", "fake_script", "guest_task_config"])]
     recover_identity: bool,
 
     /// Control-plane base URL.
@@ -46,13 +51,21 @@ struct Args {
     #[arg(
         long,
         value_name = "JSON",
-        required_unless_present = "recover_identity"
+        required_unless_present_any = ["recover_identity", "guest_task_config"]
     )]
     fake_script: Option<String>,
 
     /// The fake adapter's status lookup spec (JSON; default: unsupported).
-    #[arg(long, default_value = r#"{"kind":"unsupported"}"#, value_name = "JSON")]
-    status_lookup: String,
+    #[arg(long, value_name = "JSON")]
+    status_lookup: Option<String>,
+
+    /// Fixed synthetic task mode: protected repository-relative version1 JSON.
+    /// Each startup requires enrollment to record its configuration declaration.
+    #[arg(long, value_name = "REPO_PATH",
+        conflicts_with_all = ["fake_script", "status_lookup", "recover_identity",
+            "provider", "model", "harness", "config"],
+        requires_all = ["enroll_token", "enroll_nonce"])]
+    guest_task_config: Option<String>,
 
     /// The node's LOCAL budget ceiling (JSON BudgetDimensions). The server-side
     /// ceiling and reservation are the durable counterpart; this bounds the
@@ -105,8 +118,110 @@ struct Args {
     config: Option<String>,
 }
 
+enum SelectedMode {
+    Fake(FakeAdapter),
+    #[cfg(unix)]
+    Task(GuestTaskWorkerConfig),
+}
+
+struct EnrollmentFacts {
+    provider: Option<String>,
+    model: Option<String>,
+    harness: Option<String>,
+    config: Option<serde_json::Value>,
+}
+
+impl SelectedMode {
+    fn from_args(args: &Args, ceiling: &BudgetDimensions) -> Result<Self, Error> {
+        if let Some(path) = args.guest_task_config.as_deref() {
+            #[cfg(unix)]
+            {
+                let config = GuestTaskWorkerConfig::load_file(path)
+                    .map_err(|e| format!("--guest-task-config refused: {e}"))?;
+                if !cfg!(all(target_os = "macos", target_arch = "aarch64")) {
+                    return Err("rb-node: guest task requires Darwin arm64".into());
+                }
+                if [
+                    ceiling.calls,
+                    ceiling.input_tokens,
+                    ceiling.output_tokens,
+                    ceiling.wall_clock_seconds,
+                ]
+                .iter()
+                .any(Option::is_none)
+                {
+                    return Err("rb-node: guest task local ceiling must be finite".into());
+                }
+                return Ok(Self::Task(config));
+            }
+            #[cfg(not(unix))]
+            {
+                let _ = (path, ceiling);
+                return Err("rb-node: guest task requires Darwin arm64".into());
+            }
+        }
+        let script: Vec<ScriptStep> = serde_json::from_str(
+            args.fake_script
+                .as_deref()
+                .expect("clap requires fake or task mode"),
+        )
+        .map_err(|e| format!("--fake-script is not a ScriptStep array: {e}"))?;
+        let lookup: StatusLookupSpec = serde_json::from_str(
+            args.status_lookup
+                .as_deref()
+                .unwrap_or(r#"{"kind":"unsupported"}"#),
+        )
+        .map_err(|e| format!("--status-lookup is not a StatusLookupSpec: {e}"))?;
+        let capabilities = AdapterCapabilities {
+            streaming: true,
+            cancellation: CancellationStrength::BestEffort,
+            provider_idempotency: false,
+            status_lookup: !matches!(lookup, StatusLookupSpec::Unsupported),
+            tool_support: false,
+            policy_injection: PolicyInjectionMode::None,
+        };
+        Ok(Self::Fake(FakeAdapter::new(script, lookup, capabilities)))
+    }
+
+    fn enrollment_facts(&self, args: &Args) -> Result<EnrollmentFacts, Error> {
+        match self {
+            Self::Fake(_) => Ok(EnrollmentFacts {
+                provider: args.provider.clone(),
+                model: args.model.clone(),
+                harness: args.harness.clone(),
+                config: args
+                    .config
+                    .as_deref()
+                    .map(serde_json::from_str)
+                    .transpose()
+                    .map_err(|e| format!("--config is not JSON: {e}"))?,
+            }),
+            #[cfg(unix)]
+            Self::Task(config) => Ok(EnrollmentFacts {
+                provider: Some("synthetic-loopback".into()),
+                model: Some("reasonbraid-probe-model".into()),
+                harness: Some("codex-0.160.0-serial-task".into()),
+                config: Some(serde_json::json!({
+                    "mode": "guest_task", "profile": GUEST_TASK_PROFILE, "version": 1,
+                    "transport": "synthetic-loopback-tls",
+                    "lineage": "configured-only",
+                    "turn": {"lifetime_ms": config.lifetime().as_millis(),
+                        "limits": config.limits().dimensions(),
+                        "request_bytes": config.limits().request_bytes(),
+                        "response_bytes": config.limits().response_bytes()},
+                    "guest_lifetime_ms": config.preparation().guest().lifetime_ms(),
+                    "call_lifetime_ms": config.preparation().policy().lifetime_ms(),
+                    "call_limits": config.preparation().policy().maximum().dimensions(),
+                    "call_request_bytes": config.preparation().policy().maximum().request_bytes(),
+                    "call_response_bytes": config.preparation().policy().maximum().response_bytes(),
+                })),
+            }),
+        }
+    }
+}
+
 #[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
+async fn main() -> Result<(), Error> {
     let args = Args::parse();
     if args.recover_identity {
         load_workload_identity(&args.journal)
@@ -118,55 +233,34 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     let node_id = args
         .node_id
+        .as_ref()
         .expect("clap requires a node id outside recovery mode");
-    let fake_script = args
-        .fake_script
-        .expect("clap requires a script outside recovery mode");
-    let script: Vec<ScriptStep> = serde_json::from_str(&fake_script)
-        .map_err(|e| format!("--fake-script is not a ScriptStep array: {e}"))?;
-    let lookup: StatusLookupSpec = serde_json::from_str(&args.status_lookup)
-        .map_err(|e| format!("--status-lookup is not a StatusLookupSpec: {e}"))?;
     let ceiling: BudgetDimensions = serde_json::from_str(&args.local_ceiling)
         .map_err(|e| format!("--local-ceiling is not BudgetDimensions JSON: {e}"))?;
-
-    // Capabilities follow the declared lookup: a provider that can prove results
-    // exposes a request id (the fake does exactly this).
-    let capabilities = AdapterCapabilities {
-        streaming: true,
-        cancellation: CancellationStrength::BestEffort,
-        provider_idempotency: false,
-        status_lookup: !matches!(lookup, StatusLookupSpec::Unsupported),
-        tool_support: false,
-        policy_injection: PolicyInjectionMode::None,
-    };
-    let adapter = FakeAdapter::new(script, lookup, capabilities);
+    // Data/platform/headroom checks precede enrollment and any identity write.
+    let mode = SelectedMode::from_args(&args, &ceiling)?;
 
     // Enrollment (`.1.2.1`): when a token is provided, consume it BEFORE any
     // channel traffic. The token is the credential, and the CHANNEL identity is
     // the workload certificate issued by the response (`.1.2.2`); a version-6
     // enrolment carries no secret (`PHASE-8.6.4.5.2`).
     if let Some(token) = &args.enroll_token {
-        let nonce = args.enroll_nonce.as_deref().unwrap_or_else(|| {
-            eprintln!("rb-node: --enroll-token requires --enroll-nonce");
-            std::process::exit(1);
-        });
-        let channel = NodeChannel::for_enrollment(&args.server, node_id.clone());
-        let config: Option<serde_json::Value> = args
-            .config
+        let nonce = args
+            .enroll_nonce
             .as_deref()
-            .map(serde_json::from_str)
-            .transpose()
-            .map_err(|e| format!("--config is not JSON: {e}"))?;
+            .ok_or("rb-node: --enroll-token requires --enroll-nonce")?;
+        let channel = NodeChannel::for_enrollment(&args.server, node_id.clone());
+        let facts = mode.enrollment_facts(&args)?;
         let enroll_resp = channel
             .enroll_with_facts(
                 token,
-                &node_id,
+                node_id,
                 &args.host_claim,
                 nonce,
-                args.provider.as_deref(),
-                args.model.as_deref(),
-                args.harness.as_deref(),
-                config.as_ref(),
+                facts.provider.as_deref(),
+                facts.model.as_deref(),
+                facts.harness.as_deref(),
+                facts.config.as_ref(),
             )
             .await
             .map_err(|e| format!("rb-node: enrollment failed: {e}"))?;
@@ -195,28 +289,56 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     node.reconcile().await?;
     eprintln!("rb-node: {node_id} reconciled with {}", args.server);
 
+    let local = LocalBudget::new(ceiling);
+    let poll = Duration::from_millis(args.poll_ms);
+    let heartbeat = Duration::from_millis(args.heartbeat_ms);
+    match mode {
+        SelectedMode::Fake(adapter) => {
+            let worker = Worker::new(node.clone(), adapter, local, poll);
+            run_worker(node, worker, heartbeat).await
+        }
+        #[cfg(unix)]
+        SelectedMode::Task(config) => {
+            let worker = Worker::<GuestTaskAdapter>::new_guest_task(
+                node.clone(),
+                config,
+                std::sync::Arc::new(local),
+                poll,
+            )?;
+            run_worker(node, worker, heartbeat).await
+        }
+    }
+}
+
+async fn run_worker<A: Adapter>(
+    node: Node,
+    worker: Worker<A>,
+    heartbeat: Duration,
+) -> Result<(), Error> {
     // The lease heartbeat (`.1.2.2`): keep the server-side lease alive while the
     // process runs. A refused heartbeat (fenced by a newer handshake, or expired)
     // only logs: the worker's poll fails on the same condition and the main loop's
     // reconcile re-handshakes — the shared channel picks the fresh token up.
     let heartbeat_channel = node.channel().clone();
-    let heartbeat_ms = args.heartbeat_ms;
-    tokio::spawn(async move {
+    let heartbeat_job = tokio::spawn(async move {
         loop {
             if let Err(e) = heartbeat_channel.heartbeat().await {
                 eprintln!("rb-node: heartbeat refused ({e}) — awaiting re-handshake");
             }
-            tokio::time::sleep(Duration::from_millis(heartbeat_ms)).await;
+            tokio::time::sleep(heartbeat).await;
         }
     });
 
-    let worker = Worker::new(
-        node.clone(),
-        adapter,
-        LocalBudget::new(ceiling),
-        Duration::from_millis(args.poll_ms),
-    );
+    let result = work_loop(&node, &worker).await;
+    heartbeat_job.abort();
+    let _ = heartbeat_job.await;
+    // Returning a fatal error must pass through the actual registry's owning
+    // Drop joins. process::exit would bypass those joins and strand children.
+    drop(worker);
+    result
+}
 
+async fn work_loop<A: Adapter>(node: &Node, worker: &Worker<A>) -> Result<(), Error> {
     loop {
         let reason = match worker.run().await {
             Ok(()) => unreachable!("the work loop runs until an error"),
@@ -227,8 +349,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             // worker declined to start is not abandoned.
             Err(e) if e.calls_for_reconcile() => e.to_string(),
             Err(e) => {
-                eprintln!("rb-node: fatal worker error: {e}");
-                std::process::exit(1);
+                return Err(format!("rb-node: fatal worker error: {e}").into());
             }
         };
         eprintln!("rb-node: {reason} — reconciling");

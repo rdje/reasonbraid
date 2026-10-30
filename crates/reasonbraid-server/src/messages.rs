@@ -17,7 +17,7 @@
 
 use chrono::{DateTime, Utc};
 use serde::Serialize;
-use sqlx::PgConnection;
+use sqlx::{PgConnection, Postgres, Transaction};
 
 /// Every kind a message can carry (`migrations/0122`'s CHECK).
 pub const KINDS: [&str; 6] = [
@@ -410,45 +410,53 @@ pub enum Acknowledged {
     Missing,
 }
 
-/// Acknowledge `message_id` for its recipient, at the database's clock.
+/// Acknowledge `message_id` on the caller's retained transaction. The caller
+/// holds the tenant authority guard and rechecks the role's current liveness.
+/// Lock the exact input BEFORE sampling advancing database time, so neither
+/// a row wait nor an earlier BEGIN can backdate an ACK beyond input expiry.
+/// This helper never commits: a completion caller can include other effects.
 /// ⛔ Another role's message, or another tenant's, is `Missing`, the answer a
 /// message that does not exist gets.
 pub async fn acknowledge(
-    connection: &mut PgConnection,
+    transaction: &mut Transaction<'_, Postgres>,
     tenant_id: &str,
     recipient: &str,
     message_id: &str,
 ) -> Result<Acknowledged, sqlx::Error> {
-    let now: Option<Stored> = sqlx::query_as(
-        "UPDATE role_messages SET acknowledged_at = now() \
+    let stored: Option<Stored> = sqlx::query_as(
+        "SELECT message_id, sender_id, recipient_role, kind, body, reply_to, \
+         created_at, expires_at, acknowledged_at, thread_id FROM role_messages \
+         WHERE tenant_id = $1 AND recipient_role = $2 AND message_id = $3 FOR UPDATE",
+    )
+    .bind(tenant_id)
+    .bind(recipient)
+    .bind(message_id)
+    .fetch_optional(&mut **transaction)
+    .await?;
+    let Some(stored) = stored else {
+        return Ok(Acknowledged::Missing);
+    };
+    if stored.acknowledged_at.is_some() {
+        return Ok(Acknowledged::Already(stored));
+    }
+    let now = crate::authority::transaction::database_now_in_tx(&mut **transaction).await?;
+    if stored.expires_at <= now {
+        return Ok(Acknowledged::Expired(stored));
+    }
+    let updated = sqlx::query_as(
+        "UPDATE role_messages SET acknowledged_at = $4 \
          WHERE tenant_id = $1 AND recipient_role = $2 AND message_id = $3 \
-         AND acknowledged_at IS NULL AND expires_at > now() \
+         AND acknowledged_at IS NULL AND expires_at > $4 \
          RETURNING message_id, sender_id, recipient_role, kind, body, reply_to, \
          created_at, expires_at, acknowledged_at, thread_id",
     )
     .bind(tenant_id)
     .bind(recipient)
     .bind(message_id)
-    .fetch_optional(&mut *connection)
+    .bind(now)
+    .fetch_one(&mut **transaction)
     .await?;
-    if let Some(stored) = now {
-        return Ok(Acknowledged::Now(stored));
-    }
-    let stored: Option<Stored> = sqlx::query_as(
-        "SELECT message_id, sender_id, recipient_role, kind, body, reply_to, \
-         created_at, expires_at, acknowledged_at, thread_id FROM role_messages \
-         WHERE tenant_id = $1 AND recipient_role = $2 AND message_id = $3",
-    )
-    .bind(tenant_id)
-    .bind(recipient)
-    .bind(message_id)
-    .fetch_optional(&mut *connection)
-    .await?;
-    Ok(match stored {
-        None => Acknowledged::Missing,
-        Some(stored) if stored.acknowledged_at.is_some() => Acknowledged::Already(stored),
-        Some(stored) => Acknowledged::Expired(stored),
-    })
+    Ok(Acknowledged::Now(updated))
 }
 
 /// An invitation's notice (`PARTICIPATION.2.5`): what the invite's transaction

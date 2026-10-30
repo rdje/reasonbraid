@@ -28906,12 +28906,71 @@ silently promoted.
                       atomic completion or import proof. Focused fmt/plan/migration,
                       docs/normal commit/brief0/clean; service/endpoints still later.
         - ID: `PEER-COLLAB.4.4.3.3`
-          Status: `pending`
+          Status: `in_progress`
           Goal: shared in-transaction send/quota/reply-visibility/ACK primitives
             used by ordinary API and future mailbox completion. Core body bound
             reused, existing manual send/ACK response/rollback semantics retained.
           Acceptance: focused ordinary/atomicity controls, no second HTTP send or
             separate completion ACK; guard actual current recipient/sender/refusal.
+          Recovery: R1082 after clean4506ef9b/normal hooks0/brief0/untracked.
+            Read actual send/ACK/refusal/quota, authority transaction/database
+            clock/cancellation-safe begin, existing message controls and book,
+            canonical mailbox/Knowledge Map/ROADMAP10.6–.7/17.6–.7. No schema
+            activation; explicit decomposition before source below.
+          - ID: `PEER-COLLAB.4.4.3.3.1`
+            Status: `done` — REPAIR-1082; shared ACK and focused public regression
+            Goal: lock original input before sampling advancing database ACK time;
+              reuse on caller-owned transaction, preserving ordinary API results.
+            Owner: REASONBRAID-REPAIR-1082 after clean4506ef9b; owned before test
+              or production source. P1 candidate: public ACK UPDATE uses now()
+              sampled before row-lock waits; a request starting while unexpired
+              may acknowledge after expiry. Actual caller is pooled autocommit,
+              so reproduce via public HTTP plus observed DB blocking/expiry,
+              not merely an old explicit-transaction timestamp assumption.
+            Confirmed P1 before production edit: red-1 actual exit101/62.61s,
+              compilation28.30/no warnings,0 pass/1 fail/29 filtered/33.26s.
+              Actual blocked public request started13:27:18.998325Z, expiry
+              13:27:21.993673Z, release13:27:22.016885Z, returned200 with ACK
+              13:27:18.998148Z. PostgreSQL blocking pids prove original input
+              lock, no sleep-based readiness assumption. now() retained statement
+              start across wait, violating expired-unread contract. Producer and
+              full failure receipt retained target/mailbox_ack_clock_2026-10-30;
+              run-dwws6shi stopped with failure data retained. Finding surfaced,
+              same owned leaf repairs it now; no gate/test weakening.
+            Plan: selected native test first RED with actual wait on locked input
+              and advancing DB expiry, consume actual status/effects, then fix
+              only confirmed root cause. Caller-owned safe transaction, shared
+              tenant guard before input lock, scoped FOR UPDATE, fresh database
+              clock after lock, fixed bound ACK instant and immutable first ACK.
+              Explicit transaction argument prevents accidental autocommit lock
+              release between SELECT and UPDATE. Missing/foreign remains404,
+              expired unread409, first/replayed success unchanged. No new grant
+              or standalone completion transaction.
+            Acceptance: one focused native case for observed row-lock wait and
+              expiry refusal, no ACK committed, foreign/missing equivalence,
+              deferred COMMIT failure leaves no ACK, first/replay retains same
+              instant. Ordinary HTTP caller owns transaction, borrowed primitive
+              cannot commit; actual multi-effect automatic completion remains4.
+              Preserve RED/GREEN evidence, fmt/book/normal commit/brief0/clean;
+              actual automatic completion/adjudication remains3.4/4.
+          - ID: `PEER-COLLAB.4.4.3.3.2`
+            Status: `pending`
+            Goal: shared in-transaction send admission/quota/visibility/refusal
+              primitive with existing manual response/replay/audit semantics.
+            Acceptance: recover all blocking points and clock after waits before
+              extraction; candidate existing send evaluates authorization/time
+              before quota-row wait needs focused public reproduction/ownership,
+              never copy stale-time behavior into automatic completion. Retain
+              caller-controlled commit/refusal/rollback and collision semantics.
+          - ID: `PEER-COLLAB.4.4.3.3.3`
+            Status: `pending`
+            Goal: coordinate refusal changes with guarded sends/completion.
+            Candidate: actual PUT/DELETE refusal route mutates on pooled bare
+              connection while send holds only shared tenant guard; investigate
+              exact concurrent admission semantics before declaring/fixing race.
+            Acceptance: focused actual public concurrent refused-send boundary,
+              checked transaction/lock order and original manual outcomes. No
+              guard copied from metadata and no unsupported qualification.
         - ID: `PEER-COLLAB.4.4.3.4`
           Status: `pending`
           Goal: guarded central allocation/root reservation/exposure/known/unknown
@@ -29965,7 +30024,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.3.3` | `pending` | Recover shared guarded send/quota/reply visibility/ACK after R1081 normal commit/brief0/clean; decompose before source |
+| 1 | `PEER-COLLAB.4.4.3.3.2` | `pending` | Shared send/quota primitive and actual quota-wait/time investigation after R1082 normal commit/brief0/clean |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -42683,3 +42742,65 @@ PY
   returns empty, the bounded changed-file census supporting that statement.
   Retain both failed receipts and retry unchanged normal hooks after recording
   evidence. Product/native evidence unchanged. Cleanup due16:57:46Z.
+
+## Change record — PEER-COLLAB.4.4.3.3.1
+
+- Change record: 2026-10-30 | REASONBRAID-REPAIR-1082 | Check ACK expiry after locking its original input
+- Behavior: Ordinary ACK owns a safe guarded transaction and consumes commit
+  before success. Shared ACK requires that retained transaction, locks the exact
+  input, preserves first ACK and samples advancing database time after the lock.
+  A request blocked until after expiry refuses instead of backdating its ACK.
+- Limits: Focused ordinary HTTP/storage control, no automatic reply/quota/
+  accounting/completion transaction or endpoint. Existing identity-only ACK
+  requires no new grant. Specific retirement race, broader native/rollback/window
+  matrix, full .9/38.3 and remote38.4 remain pending; current8/7/SDK unchanged.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Clean4506ef9b/normal hooks0/brief0/untracked
+  consumed before task/production edits. Knowledge Map/canonical mailbox,
+  roadmap10.6–.7/17.6–.7, actual send/ACK/refusal/quota/authority transaction/
+  database clock/safe BEGIN and existing message controls/book recovered.
+  Original API calls ACK on pooled autocommit; UPDATE evaluates now() before
+  acquiring the message row. Actual HTTP native RED confirms request starting
+  unexpired resumes after expiry but returns200 with a backdated acknowledgement.
+  PostgreSQL blocking pids identify the exact retained input lock; query_start
+  precedes expiry and advancing DB release follows expiry. This is not an
+  assertion based only on a long explicit BEGIN. P1 logged, surfaced and fixed
+  within this leaf; independent send/quota/refusal candidates owned3.3.2–.3.
+- [x] **ADDRESSED** — ACK helper accepts Transaction, scoped FOR UPDATE before
+  clock_timestamp through existing database_now_in_tx, one bound ACK instant
+  with guarded expiry/NULL predicate. Missing returns Missing; existing ACK
+  returns Already before expiry comparison; expired unread remains unchanged.
+  The helper cannot commit, allowing future caller-owned multi-effect handling.
+  Ordinary route uses cancellation-safe db::begin, shared tenant guard, fresh
+  role-retirement recheck, helper and awaited COMMIT before response. Middleware
+  alone precedes waits. Role/tenant hiding and original status/first-ACK contract
+  retained; no fake permission/owner or metadata-created transaction authority.
+- [x] **NO REGRESSION / FOCUSED CHECK** — One exact native case through existing
+  run_pg_tests runner, driver only adds exact selection:
+  `python3 -B scripts/project_env.py python3 -B target/mailbox_ack_clock_2026-10-30/run_selected.py an_ack_waiting_on_its_input_rechecks_expiry_before_committing`.
+  RED against unchanged production: exit101/62.61s, compile28.30/no warnings,
+  0 passed/1 failed/29 filtered/33.26s. Start13:27:18.998325Z, expiry
+  13:27:21.993673Z, release13:27:22.016885Z, response200 with
+  ACK13:27:18.998148Z. Expected regression failure; run-dwws6shi stopped and
+  retained. GREEN same tracked case: exit0/138.77s, compile1m44/no warnings,
+  1 passed/0 failed/0 ignored/29 filtered/33.29s. Start13:31:59.436337Z,
+  expiry13:32:02.430109Z, release13:32:02.452283Z, response409
+  invalid_transition and actual stored ACK NULL. Same-tenant foreign recipient
+  and missing ID404/not_found. Deferred constraint trigger raises at COMMIT after
+  provisional ACK statement, actual HTTP500 and stored ACK NULL; trigger/function
+  removed, fresh ACK200/nonreplayed and repeat200/replayed preserve exact first
+  instant. Intentional storage-failure log is the test fault, not a new defect.
+  Passing run-130cb3y9 stopped/removed. All spawned request work joined before
+  assertions; PostgreSQL-observed wait, bounded safety timeout, DB expiry clock,
+  not an assumed scheduling sleep. Format0; no source/test edit after GREEN.
+  Full receipts/logs target/mailbox_ack_clock_2026-10-30. No broader suites.
+- [x] **LOCKSTEP** — Book explains before-deadline arrival can wait past expiry,
+  unchanged first/replay, failed commit and shared caller-owned ACK primitive.
+  Canonical follow-through/task/index/MEMORY select shared send/quota3.3.2 after
+  normal commit/brief0/clean; remaining refusal3.3.3/guarded handling3.4/endpoint4
+  remain owned. No schema/SDK/profile/provider/runtime activation or new generic
+  lesson: existing authority transaction documents advancing time after waits.
+  Format-check-1/derive-1/book-1 exit0 consumed,202 derived records. Existing
+  search-size warning remains separately owned .38.6, no new book failure.
+  Re-derive this final annotation and consume normal hooks before closure.
+  Cleanup not due until16:57:46Z; full PNT continues, no push/provider spend.

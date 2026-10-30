@@ -377,6 +377,22 @@ Exact focused evidence/limits belong to the leaf; book examples distinguish
 acceptance and later publication. Guarded services/endpoints/adjudication/full
 relocation remain3.3–.9 and current8/7/profile/SDK remains unchanged.
 
+## Shared transactional input ACK — R1082
+
+PEER-COLLAB.4.4.3.3.1 fixes the ordinary ACK's confirmed stale-clock boundary.
+The original statement used now() before a possible input-row wait, allowing
+a request to commit an acknowledgement after expiry with an earlier timestamp.
+The actual public native RED and repaired control belong to the owning leaf.
+
+The primitive now requires the caller's retained transaction, locks the exact
+tenant/input/recipient, preserves an existing first ACK, then samples advancing
+database time and binds that single instant to a new ACK. It cannot commit.
+The ordinary HTTP route owns the cancellation-safe transaction/shared tenant
+guard and fresh retirement recheck, and consumes COMMIT before success. Missing,
+expired and original replay contracts remain. Shared send/quota/refusal and
+actual multi-effect automatic completion remain3.3.2–.3/3.4/4; current8/7 stays
+unchanged. Book describes the waited-expiry refusal and commit-failure behavior.
+
 ## Authority and local opt-in
 
 Initially handle same-tenant local roles only. Resolve the authenticated node's

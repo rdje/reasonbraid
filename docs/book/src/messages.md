@@ -186,6 +186,21 @@ have seen it that way. A message that is not in the caller's mailbox is
 `404 not_found`, the same answer whether it belongs to another role or does
 not exist.
 
+Expiry is checked after locking the original input. If an ACK request arrives
+before expiry but waits until after expiry for that lock, it returns
+`409 invalid_transition` and leaves the message unacknowledged. The request's
+arrival time does not backdate an ACK. An existing acknowledgement still keeps
+its original timestamp when replayed. A failed commit saves no provisional ACK
+and is not returned as a successful acknowledgement.
+
+The ordinary route owns a transaction under the tenant's shared authority
+guard, rechecks the role's retirement, and calls the shared ACK primitive on
+that retained transaction. The primitive locks only the tenant/recipient's
+exact message before reading advancing database time, and does not commit.
+Future automatic completion can therefore include its ACK in the same
+transaction as reply, quota and accounting; that completion service remains
+unimplemented.
+
 ## What the sender sees
 
 `GET /v1/messages/sent` lists what the caller sent, a role or a person, oldest

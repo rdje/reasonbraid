@@ -1042,6 +1042,167 @@ async fn a_message_that_expires_unread_stays_expired() {
     );
 }
 
+/// The actual HTTP ACK starts while unexpired, waits on its original row, and
+/// resumes only after advancing database time passes expiry. Starting a request
+/// before the deadline must not backdate an acknowledgement after that wait.
+#[tokio::test]
+async fn an_ack_waiting_on_its_input_rechecks_expiry_before_committing() {
+    use chrono::{DateTime, Utc};
+    use std::time::{Duration, Instant};
+
+    let _guard = guard().await;
+    let Some(pool) = pool().await else { return };
+    let server = TestServer::start(&pool).await;
+    let client = reqwest::Client::new();
+    let (_, _, sender, recipient) =
+        tenant_with_two_roles(&client, &server.base(), "ack-wait").await;
+    let (status, receipt) = send(
+        &client,
+        &server.base(),
+        &sender,
+        question(&recipient, "ack-expiring"),
+    )
+    .await;
+    assert_eq!(status, 201, "{receipt}");
+    let id = receipt["message_id"].as_str().unwrap().to_owned();
+    let expires: DateTime<Utc> = sqlx::query_scalar(
+        "UPDATE role_messages SET expires_at=clock_timestamp()+interval '3 seconds'
+         WHERE message_id=$1 RETURNING expires_at",
+    )
+    .bind(&id)
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    let mut blocker = reasonbraid_server::db::begin(&pool).await.unwrap();
+    let blocker_pid: i32 = sqlx::query_scalar("SELECT pg_backend_pid()")
+        .fetch_one(&mut *blocker)
+        .await
+        .unwrap();
+    sqlx::query("SELECT message_id FROM role_messages WHERE message_id=$1 FOR UPDATE")
+        .bind(&id)
+        .fetch_one(&mut *blocker)
+        .await
+        .unwrap();
+    let waiting_client = client.clone();
+    let base = server.base();
+    let waiting_recipient = recipient.clone();
+    let waiting_id = id.clone();
+    let request =
+        tokio::spawn(
+            async move { ack(&waiting_client, &base, &waiting_recipient, &waiting_id).await },
+        );
+    let deadline = Instant::now() + Duration::from_secs(5);
+    let started: DateTime<Utc> = loop {
+        let started: Option<DateTime<Utc>> = sqlx::query_scalar(
+            "SELECT query_start FROM pg_stat_activity
+             WHERE datname=current_database() AND wait_event_type='Lock'
+               AND $1=ANY(pg_blocking_pids(pid)) LIMIT 1",
+        )
+        .bind(blocker_pid)
+        .fetch_optional(&pool)
+        .await
+        .unwrap();
+        if let Some(started) = started {
+            break started;
+        }
+        assert!(
+            Instant::now() < deadline,
+            "ACK never blocked on the actual input lock"
+        );
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    };
+    assert!(started < expires, "probe must start ACK before expiry");
+    sqlx::query(
+        "SELECT pg_sleep(GREATEST(0,EXTRACT(EPOCH FROM($1::TIMESTAMPTZ-clock_timestamp())))+0.02)",
+    )
+    .bind(expires)
+    .execute(&pool)
+    .await
+    .unwrap();
+    let released: DateTime<Utc> = sqlx::query_scalar("SELECT clock_timestamp()")
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    assert!(released >= expires);
+    blocker.commit().await.unwrap();
+    let (status, answer) = tokio::time::timeout(Duration::from_secs(5), request)
+        .await
+        .expect("ACK must finish after lock release")
+        .unwrap();
+    println!("ACK wait witness: started={started} expires={expires} released={released} status={status} answer={answer}");
+    assert_eq!(
+        status, 409,
+        "an expired unread input must remain expired: {answer}"
+    );
+    assert_eq!(answer["code"], "invalid_transition");
+    let acknowledged: Option<DateTime<Utc>> =
+        sqlx::query_scalar("SELECT acknowledged_at FROM role_messages WHERE message_id=$1")
+            .bind(&id)
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    assert!(acknowledged.is_none());
+    for target in [id.as_str(), "msg_missing"] {
+        let (status, answer) = ack(&client, &server.base(), &sender, target).await;
+        assert_eq!(status, 404, "{answer}");
+        assert_eq!(answer["code"], "not_found");
+    }
+
+    let (status, receipt) = send(
+        &client,
+        &server.base(),
+        &sender,
+        question(&recipient, "ack-rollback"),
+    )
+    .await;
+    assert_eq!(status, 201, "{receipt}");
+    let fresh = receipt["message_id"].as_str().unwrap();
+    // Reject COMMIT after the ACK statement returned: the API must consume the
+    // transaction outcome and report no successful acknowledgement or saved ACK.
+    sqlx::query(
+        "CREATE FUNCTION test_ack_commit_refused() RETURNS trigger LANGUAGE plpgsql AS $$
+         BEGIN IF NEW.idempotency_key='ack-rollback' AND NEW.acknowledged_at IS NOT NULL THEN
+           RAISE EXCEPTION 'test deferred ACK failure'; END IF; RETURN NULL; END; $$",
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
+    sqlx::query(
+        "CREATE CONSTRAINT TRIGGER test_ack_commit_refused AFTER UPDATE ON role_messages
+         DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION test_ack_commit_refused()",
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
+    let (status, answer) = ack(&client, &server.base(), &recipient, fresh).await;
+    assert_eq!(status, 500, "{answer}");
+    let acknowledged: Option<DateTime<Utc>> =
+        sqlx::query_scalar("SELECT acknowledged_at FROM role_messages WHERE message_id=$1")
+            .bind(fresh)
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    assert!(
+        acknowledged.is_none(),
+        "failed commit must roll the provisional ACK back"
+    );
+    sqlx::query("DROP TRIGGER test_ack_commit_refused ON role_messages")
+        .execute(&pool)
+        .await
+        .unwrap();
+    sqlx::query("DROP FUNCTION test_ack_commit_refused()")
+        .execute(&pool)
+        .await
+        .unwrap();
+    let (status, first) = ack(&client, &server.base(), &recipient, fresh).await;
+    assert_eq!(status, 200, "{first}");
+    assert_eq!(first["replayed"], false);
+    let (status, replay) = ack(&client, &server.base(), &recipient, fresh).await;
+    assert_eq!(status, 200, "{replay}");
+    assert_eq!(replay["replayed"], true);
+    assert_eq!(replay["acknowledged_at"], first["acknowledged_at"]);
+}
+
 // The node helpers, as `node_inbox` builds them: a node seeded under the dev
 // rule that a node's id is the role it serves (`NODE-BINDING-001`), and the
 // authenticated handshake that brings it online.

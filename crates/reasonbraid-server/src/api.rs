@@ -7604,14 +7604,19 @@ async fn acknowledge_message(
 ) -> Result<Json<Value>, ControlApiError> {
     let principal = resolve_principal(&headers)?;
     let tenant = mailbox_owner(&state.pool, &principal).await?;
-    let mut connection = state.pool.acquire().await?;
-    let outcome = crate::messages::acknowledge(
-        &mut connection,
-        &tenant,
-        &principal.id_string(),
-        &message_id,
-    )
-    .await?;
+    let tenant_id: TenantId = tenant.parse().map_err(|_| {
+        ControlApiError::internal_with_log(format!("stored tenant id `{tenant}` is malformed"))
+    })?;
+    let recipient = principal.id_string();
+    let mut tx = crate::db::begin(&state.pool).await?;
+    authority::transaction::acquire_in_tx(&mut tx, tenant_id, GuardMode::Shared).await?;
+    // The middleware fence precedes waits; retirement cannot race this fresh
+    // check while the shared guard is retained through input locking and commit.
+    if authority::role_retired(&mut tx, &recipient).await? {
+        return Err(retired_principal_error(&recipient));
+    }
+    let outcome = crate::messages::acknowledge(&mut tx, &tenant, &recipient, &message_id).await?;
+    tx.commit().await?;
     let (stored, replayed) = match outcome {
         crate::messages::Acknowledged::Now(stored) => (stored, false),
         crate::messages::Acknowledged::Already(stored) => (stored, true),

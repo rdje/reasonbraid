@@ -29663,7 +29663,7 @@ silently promoted.
                 case and normal book/commit workflow; close parent3 after child3,
                 full feature matrix remains9. No public fixture-only Rust seam.
           - ID: `PEER-COLLAB.4.4.3.4.4`
-            Status: `active`
+            Status: `done` — REPAIR-1096/1097; known-no-reply/unknown focused scope
             Goal: original known/unknown/no-reply settlement once, conservative
               optional measured dimensions/zero/overrun and immutable terminal
               history. Actual original host proof remains a caller premise,
@@ -29711,7 +29711,7 @@ silently promoted.
                 after GREEN. Timestamp check exit=0/70sites68keys unchanged.
                 Exact receipts/logs target/mailbox_settlement_2026-10-31.
             - ID: `PEER-COLLAB.4.4.3.4.4.2`
-              Status: `pending`
+              Status: `done` — REPAIR-1097; atomic original report receipt/replay
               Goal: atomic original terminal report receipt/fingerprint matched
                 replay and conflicts on retained original accounting, complete
                 known-no-reply child, sticky unknown receipt and full hold.
@@ -29719,6 +29719,60 @@ silently promoted.
                 canonical bounded bytes, actual contender, rollback/replay/
                 changed-payload refusal. No state-as-replay or copied host proof;
                 answer publication/ACK/quota remains composition6.
+              Owner: REASONBRAID-REPAIR-1097 before source. Cleanb6209e79,
+                normal commit exit=0/85.55s/all26, brief0/untracked/empty
+                porcelain consumed. Read0137 canonical bounded report/hash and
+                original scope, receipt immutability and ledger completeness;
+                current node lease public contract, typed codec and prior tests.
+              Scope before code: retain an actual locked original transaction
+                object (not a reconstructed proof) shared with accounting;
+                bounded canonical typed report bytes/SHA-256 and immutable event/
+                command once identity. First known-no-reply or unknown accounting
+                and its receipt on same caller tx. After locks, compare original
+                receipt before mutation; exact event/content/version returns
+                fixed snapshot even from a newer current positive lease epoch.
+                Same event changed body/attempt/command or different event for
+                command conflicts, no second mutation. Missing receipt on closed
+                state stays incomplete/refused. Unique insert collision requires
+                whole caller rollback, never commit a partial closure. Actual
+                node/current lease/site binding/host completion remain caller
+                premises; all input IDs, version, audit and report are DATA.
+                No answered publication/ACK/quota/BODY/default permissions.
+                Preserve existing0137/.5 contract: a server CompletionUncertain
+                disposition may retain a bounded saved answer in an unknown
+                receipt for separate authorized adjudication. This weakens the
+                result to full-held unknown only; it cannot certify completion,
+                publish, release or reconstruct an owner. Exercise provisional
+                answer-as-unknown receipt and rollback before ordinary cases.
+              Focused plan: separated report test helper in existing exact owned
+                original-private lifecycle case, no new script/catalog. Actual
+                atomic rollback/readback, known credit only with required child,
+                exact replay/newer transport epoch/fixed accepted time, changed
+                event/payload conflicts, unknown sticky full hold and actual
+                contender. Deliberately omit fingerprint/content comparison so
+                altered same-event usage must fail; restore source then GREEN.
+                Feature matrix9/full checkpoint38.3/remote38.4 stay deferred.
+              Owned implementation defect: first native-red exit=101/34.81s
+                stopped at compiler E0603, nested test module visible only to
+                settlement, not sibling pending lifecycle case. No behavior
+                qualified. Fix cfg(test)-only visibility to crate::mailbox (no
+                public API export); preserve initial capture/source, rerun
+                intended omitted-content comparison mutant as native-red-2.
+                Wrapper9kb5dicp native101/qualifiedfalse; PG12a4mcj1 stopped/
+                retained. Exact captures target/mailbox_report_receipt_2026-10-31.
+              Verification: intended native-red-2 exit=101/89.44s, compile47.89/
+                no warnings; 0pass1fail307filtered40.45s, same-event changed usage
+                wrongly returned Existing instead of Conflict with comparisons
+                deliberately removed. Wrapperry5wp8lx native101/qualifiedfalse;
+                PG_wopr_ts stopped/retained. Restored corrected report candidate
+                b206b711a47d6b70b6d2c493edce1cea195756f96a1678f53a444b5c8688737d
+                byte-exact; fmt --check exit=0; timestamps exit=0/70sites68keys.
+                Final native-green exit=0/69.74s, compile28.24/no warnings;
+                1pass307filtered40.37s. Actual report allocation wait62252→62172
+                returns winner receipt; prior accounting wait61869→62172.
+                Wrapper2n2302xa native0/qualifiedtrue, PGlucqihso stopped/removed,
+                all waiters/server joined. No Rust edits after GREEN. Normal
+                book/commit/brief0/clean before authorized correction5.
           - ID: `PEER-COLLAB.4.4.3.4.5`
             Status: `pending`
             Goal: explicitly authorized adjudication and separate correction
@@ -30829,7 +30883,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.3.4.4.2` | `pending` | Original terminal accounting focused checks pass; next immutable report receipt/replay after normal commit |
+| 1 | `PEER-COLLAB.4.4.3.4.5` | `pending` | Original accounting/report receipt focused scope complete; decompose authorized separate correction before source |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -31284,6 +31338,7 @@ silently promoted.
 
 - `REASONBRAID-REPAIR-1095` (`PEER-COLLAB.4.4.3.4.3.3`): fixed original scoped transport receipt after lock waits, no ACK/credit/execution proof; closes parent3 focused scope, exact revision via Git.
 - `REASONBRAID-REPAIR-1096` (`PEER-COLLAB.4.4.3.4.4.1`): original terminal accounting/known no-reply and sticky unknown, literal zero/overrun plus actual contender focused checks; report receipts child2, exact revision via Git.
+- `REASONBRAID-REPAIR-1097` (`PEER-COLLAB.4.4.3.4.4.2`): atomic original no-reply/unknown report receipt, exact replay/conflict and collision rollback, saved unknown answer/full hold; closes parent4 focused scope, exact revision via Git.
 
 - `REASONBRAID-REPAIR-1094` (`PEER-COLLAB.4.4.3.4.3.2`): original conservative exposure with post-lock clock/fixed instant and retained actual object on closed window; exact revision via Git and focused record.
 
@@ -44858,4 +44913,88 @@ PY
   Review surface: build_book_pages.py exit=0/217 records written;
   `python3 -B scripts/project_env.py make book` exit=0/0.64s. Existing large
   search warning10647426bytes stays P2 .38.6; no measured failure/latency.
+  Normal commit and brief0/untracked/clean next.
+
+## Change record — PEER-COLLAB.4.4.3.4.4.2
+
+- Change record: 2026-10-31 | REASONBRAID-REPAIR-1097 | Accept original mailbox report receipts atomically with exact replay
+- Behavior: Retain actual original transaction/row locks through no-reply or
+  unknown accounting and immutable report receipt. Store bounded canonical typed
+  report JSON/SHA-256, original event/command/attempt/scope and accepted snapshot.
+  Read previous receipt after waits and before mutation; exact event/content/
+  saved version returns fixed first snapshot under newer current transport epoch.
+  Changed event/usage/attempt/version conflicts. Unique collision requires whole
+  caller rollback; closed accounting missing receipt refuses incomplete. Saved
+  bounded answer can remain full-held unknown for later authorized adjudication.
+- Limits: Focused original-private owned native case passes, full feature
+  verification remains deferred. Actual retained server locks are not original
+  host/custody proof. IDs/report/epoch/version/audit are DATA, not authenticated
+  current node/lease/original site binding/completion proof; actual caller must
+  establish those premises after waits and before commit. No BODY, reply, input
+  ACK, quota, answer binding, default grant, endpoint/version/profile activation
+  or provider authority. Answer publication remains composition6; correction5,
+  shared breaker3.5/custody3.6/legitimate issuer3.7/journal/profile/producer and
+  feature9/checkpoint38.3/remote38.4 remain. Imported/inconsistent/noncanonical
+  receipt history supplies no repair permission or recreated owner.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Cleanb6209e79, normal hooks exit=0/85.55s/all26,
+  brief0/untracked/empty porcelain consumed before ownership. Read0137 original
+  report/terminal/hash/answer history, actual ledger completeness and node lease
+  public contract, bounded core codec/book/canonical requirements. No atomic
+  original report acceptance existed; state is insufficient for exact replay.
+  First native-red exit=101/34.81s failed compiler E0603 test-only nested module
+  visibility (wrapper9kb5dicp, PG12a4mcj1 stopped/retained); owned defect corrected
+  to crate::mailbox cfg(test) visibility, no behavior qualified then.
+  Deliberately remove both new-report content/fingerprint replay comparisons;
+  `python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py mailbox_private_release`
+  native-red-2 exit=101/89.44s, compile47.89/no warnings; `test result: FAILED.
+  0 passed; 1 failed; 0 ignored; 307 filtered out` in40.45s. Same-event changed
+  calls usage wrongly returned Existing rather than Conflict. Wrapperry5wp8lx
+  native101/qualifiedfalse/result101; PG_wopr_ts stopped/retained. Intentional
+  counterexample; no mutant remains. Initial and corrected candidates retained.
+- [x] **FIX / ADDRESSED** — Actual non-clonable locked transaction object owns
+  original rows, separate fresh readback after waits; scoped receipt lookup
+  validates canonical stored bytes/hash/current terminal identity. Compare exact
+  original event/new report bytes/fingerprint/saved version before any update.
+  First closure and immutable receipt same caller tx, canonical SQL acceptance
+  clock/readback. Never repair missing terminal child from state. Preserve
+  known zero/unknown/overrun; conservative server CompletionUncertain can retain
+  saved answer as unknown without known credit/publication. Restore exact report
+  b206b711a47d6b70b6d2c493edce1cea195756f96a1678f53a444b5c8688737d,
+  settlement290ec0c7ab2c2ecde0b222990e55730499870c74bbf0d9d6a430f3a0541cb764;
+  fmt --check exit=0. Same native command exit=0/69.74s, compile28.24/no warnings;
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 307 filtered out` in40.37s.
+  Same-event changed usage/attempt now conflicts; exact replay under current
+  epoch2 returns original epoch1/time/version9 unchanged. Changed event/version
+  conflicts; canonical stored JSON/hash exact and accepted_at>=closed_at.
+- [x] **NO REGRESSION / FOCUSED CHECKS** — Same owned command exit=0,
+  `test result: ok. 1 passed; 0 failed; 0 ignored`. Actual fresh fourth command
+  under explicit fixture policy3 headroom (not issuer qualification): provisional
+  known no-reply earns exact root0/1/11/2/slot0 only with required receipt; outside
+  sees offered/no child and rollback restores both. Saved bounded answer remains
+  unknown/full1/slot1 then rolls back. Already-terminal old unknown without child
+  refuses incomplete. Explicit rollback-only historical collision fixture causes
+  real unique-event collision; whole caller rollback restores provisional offered
+  state. Winner commits ordinary unknown receipt/observed zeros; actual allocation
+  wait62252→62172 observed, newer-epoch contender returns exact fixed winner.
+  Recipient/root full3/1 and active slots3/1, input ACK null; exactly one committed
+  receipt proves provisional/collision fixtures rolled back. Prior private release/
+  exposure/transport/terminal accounting and actual wait61869→62172 assertions
+  pass. All workers/server joined before final witness; wrapper2n2302xa native0/
+  qualifiedtrue/result0, PGlucqihso stopped/removed. Exact sources and actual
+  native-red/native-red-2/native-green receipts/logs under
+  target/mailbox_report_receipt_2026-10-31. No Rust changes after final GREEN.
+  Bound-instant --check exit=0/70sites68keys unchanged, SQL clocks/RETURNING no
+  new Rust clock adjudication/exclusion. Scripts/catalog unchanged, one exact
+  lifecycle control is directly affected set; broader matrix stays9.
+- [x] **LOCKSTEP** — Book/canonical explain atomic known child credit, original
+  canonical replay/conflicts/newer transport epoch, collision rollback and saved
+  unknown answer/history/hold, with explicit actual proof and later publication
+  limits. Existing private_release control covers separate report phase. Parent4
+  known-no-reply/unknown base implementation complete focused only. Index/MEMORY
+  select correction5 after normal book/commit/brief0/untracked/clean; split new
+  correction storage/authority before code. No full feature/remote/provider claim.
+  Review surface: build_book_pages.py exit=0/218 records written;
+  `python3 -B scripts/project_env.py make book` exit=0/0.57s. Existing large
+  search warning10691645bytes stays P2 .38.6, no measured failure/latency.
   Normal commit and brief0/untracked/clean next.

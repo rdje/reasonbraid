@@ -1746,13 +1746,59 @@ readback. Input ACK, reply publication and transport receipt remain unchanged.
 The caller owns commit or rollback. A known accounting row missing its required
 terminal report receipt still occupies its slot and counts the componentwise
 maximum of held and charged dimensions; this intermediate primitive cannot earn
-credit by itself. Original immutable report receipt and replay composition is
-the next slice; shared tenant spend and authenticated completion remain later.
+credit by itself. Atomic original report acceptance is described below; shared
+tenant spend and authenticated completion remain later.
 
 The exact `mailbox_private_release` control now includes terminal accounting
 checks; its terminal-accounting extension passes the selected native case,
 including the actual contender wait. Deliberately omitting explicit zero failed
 before restoration. Full feature verification remains deferred.
+
+### Atomic original report receipt and replay
+
+The private acceptance service retains the actual original transaction and row
+locks through accounting and immutable report-receipt insertion. It serializes
+the typed report to bounded canonical JSON and stores its SHA-256 with the
+original event, command, attempt, node, accepted transport epoch, saved channel
+version and tenant audit reference. Parsing or copying those fields creates no
+credential, original host owner, current lease or completion proof. The eventual
+authenticated caller must establish those premises after waits and before commit.
+
+A first known failure or nonpublishable result closes no-reply accounting and
+records its matching receipt in the same transaction. A known answer can use a
+named server refusal to publish. With the required child present, known charge
+becomes complete in the ledger; rollback restores both original open accounting
+and the absence of a receipt. Input ACK and reply publication remain unchanged.
+
+A server `CompletionUncertain` decision can instead preserve a saved bounded
+answer as `outcome_unknown`. It provides no known credit or publication: the
+original full hold and slot remain. This retains the existing history needed
+for later explicitly authorized adjudication; it does not perform adjudication.
+An ordinary unknown report also retains its full hold, including reported zeroes.
+
+| Receipt observation after original-row waits | Result |
+| --- | --- |
+| Same original event, canonical report and saved version | Return the exact first receipt, without applying another transition. |
+| Exact replay transported under a newer current positive lease epoch | Return the first accepted epoch and timestamp unchanged; caller must still authenticate the current lease. |
+| Same event with changed usage, attempt or report content | Conflict; no second accounting or receipt mutation. |
+| Different event for a command already accepted | Conflict; reconcile the original event. |
+| Same event collides with another original command | Unique collision: roll back the entire caller transaction, including provisional closure, before reconciliation. |
+| Closed accounting missing its receipt, or inconsistent stored history | Refuse as incomplete; do not reconstruct or repair acceptance from state alone. |
+
+Existing receipt validation happens after the retained locks, before any ordinary
+mutation. Its stored canonical report/hash, original scope and terminal accounting
+must agree. A receipt is historical acceptance, never BODY or retry permission.
+A lost commit acknowledgement remains unconfirmed: reconcile the original event
+and exact report instead of starting a new attempt.
+
+The existing exact `mailbox_private_release` control includes a separate fresh
+owned command for atomic known credit/rollback, preserved unknown answers,
+canonical hash, exact replay and changed-content/event/version refusal, a real
+unique collision with whole-transaction rollback, and concurrent acceptance.
+Its report-acceptance extension passes the selected native case; deliberately
+omitting content comparison failed before restoration. Authenticated
+endpoints, original host/journal integration, atomic reply/quota/ACK/answer binding,
+shared spend and full feature verification remain later work.
 
 ## What is not built yet
 

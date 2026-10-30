@@ -587,6 +587,40 @@ async fn only_original_private_operation_can_release() {
     assert!(ack);
     tx.rollback().await.unwrap();
     super::super::settlement::tests::received_and_unknown(&pool, &offered.original, &orphan).await;
+    let fourth = source(&client, &base, sender, recipient, "private-report-fourth").await;
+    // Explicit owned fixture headroom, not legitimate administrative issuance.
+    sqlx::query("INSERT INTO mailbox_policy_versions (tenant_id,recipient_role,policy_version,enabled,total_dimensions,per_attempt,per_root,max_reply_depth,max_concurrent,issued_at,expires_at,authz_ref,created_at) VALUES($1,$2,3,TRUE,$3,$4,$4,1,3,clock_timestamp()-interval '1 hour',clock_timestamp()+interval '1 hour',$5,clock_timestamp())")
+        .bind(tenant).bind(recipient).bind(amount(3)).bind(amount(1)).bind(&audit).execute(&pool).await.unwrap();
+    sqlx::query(
+        "UPDATE mailbox_allocations SET policy_version=3 WHERE tenant_id=$1 AND recipient_role=$2",
+    )
+    .bind(tenant)
+    .bind(recipient)
+    .execute(&pool)
+    .await
+    .unwrap();
+    let report_request = Request {
+        input: &fourth,
+        command: MailboxCommandId::new(),
+        not_after: Utc::now() + chrono::Duration::seconds(2),
+        ..offered_request
+    };
+    let mut tx = crate::db::begin(&pool).await.unwrap();
+    let PendingOutcome::New(private) = reserve_in_tx(&mut tx, &report_request).await.unwrap()
+    else {
+        panic!("fresh original report command")
+    };
+    let ExposureOutcome::Exposed(report_original) = private.expose().await.unwrap() else {
+        panic!("original report command exposure")
+    };
+    tx.commit().await.unwrap();
+    after_expiry(&pool, report_original.original.expires_at).await;
+    super::super::settlement::report::tests::atomic_original_receipts(
+        &pool,
+        &report_original.original,
+        &offered.original,
+    )
+    .await;
     println!("mailbox receipt witness: post-expiry original receipt rollback/commit; actual accounting wait {winner_pid}->{contender_pid}; fixed winner stamp on repeats/terminal lookup; node/tenant/reserved/missing/closed scope refusals; full hold/slot and input ACK unchanged");
     println!("mailbox exposure witness: one post-lock SQL clock; original closed-window object retained for release; actual provisional rollback and committed fixed exposure; no ACK/owner from metadata; full hold and slot after expiry");
     server.abort();

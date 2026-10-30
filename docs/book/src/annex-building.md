@@ -412,7 +412,9 @@ afterward. Python catalog controls establish selection/refusal behavior.
 `mailbox_private_release` also selects original terminal-accounting checks: known
 zero/unknown/overrun charges, sticky unknown full holds, rollback and actual
 contender locks. These are accounting primitives, with authenticated completion
-and atomic report receipts still separately owned.
+still separately owned. Its report-acceptance phase also checks atomic known
+credit/rollback, saved-answer unknown holds, canonical fingerprint replay,
+changed-content refusal, unique collision rollback and a real contender.
 
 `mailbox_admissions` checks atomic source-derived root/lineage/logical admission
 and inheritance, including ordinary manual replies, missed pre-root ancestry

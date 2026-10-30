@@ -1,7 +1,9 @@
 //! Original terminal accounting, not authenticated completion or publication.
 
 use chrono::{DateTime, Utc};
-use reasonbraid_core::{MailboxNoReplyReason, MailboxOutcome, MailboxReport, NodeId, TenantId};
+use reasonbraid_core::{
+    MailboxCommandId, MailboxNoReplyReason, MailboxOutcome, MailboxReport, NodeId, TenantId,
+};
 use serde_json::Value;
 use sqlx::{Postgres, Transaction};
 
@@ -19,6 +21,9 @@ pub(crate) struct Scope {
 pub(crate) enum Disposition {
     ReportOnly,
     CannotPublish(MailboxNoReplyReason),
+    /// Preserve a saved original result as full-held unknown. This supplies no
+    /// completion proof, credit or publication authority for the saved answer.
+    CompletionUncertain,
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -61,6 +66,8 @@ struct Route {
 #[derive(sqlx::FromRow)]
 struct Current {
     state: String,
+    attempt_id: Option<String>,
+    closed_at: Option<DateTime<Utc>>,
     valid: bool,
     parents_present: bool,
     root_message_id: Option<String>,
@@ -72,6 +79,7 @@ fn decision(
 ) -> Result<(&'static str, Option<&'static str>), Refusal> {
     use MailboxNoReplyReason::*;
     match (&report.outcome, disposition) {
+        (_, Disposition::CompletionUncertain) => Ok(("outcome_unknown", None)),
         (MailboxOutcome::OutcomeUnknown { .. }, Disposition::ReportOnly) => {
             Ok(("outcome_unknown", None))
         }
@@ -114,14 +122,34 @@ pub(crate) async fn close_in_tx(
     report: &MailboxReport,
     disposition: Disposition,
 ) -> Result<Outcome, sqlx::Error> {
-    let refused = |reason| Ok(Outcome::Refused(reason));
-    let (state, reason) = match decision(report, disposition) {
-        Ok(value) => value,
-        Err(reason) => return refused(reason),
-    };
+    if let Err(reason) = decision(report, disposition) {
+        return Ok(Outcome::Refused(reason));
+    }
+    match lock_original_in_tx(tx, scope, report.command_id).await? {
+        Ok(locked) => locked.close(report, disposition).await,
+        Err(reason) => Ok(Outcome::Refused(reason)),
+    }
+}
+
+/// The actual retained transaction/locks, not a DTO, credential or host proof.
+struct Locked<'scope, 'connection> {
+    tx: &'scope mut Transaction<'connection, Postgres>,
+    tenant: String,
+    node: String,
+    command: String,
+    route: Route,
+    current: Current,
+}
+
+async fn lock_original_in_tx<'scope, 'connection>(
+    tx: &'scope mut Transaction<'connection, Postgres>,
+    scope: &Scope,
+    command: MailboxCommandId,
+) -> Result<Result<Locked<'scope, 'connection>, Refusal>, sqlx::Error> {
+    let refused = |reason| Ok(Err(reason));
     let tenant = scope.tenant.to_string();
     let node = scope.node.to_string();
-    let command = report.command_id.to_string();
+    let command = command.to_string();
     authority::transaction::acquire_in_tx(&mut **tx, scope.tenant, GuardMode::Shared).await?;
     let route: Option<Route> = sqlx::query_as(
         "SELECT c.input_message_id,c.recipient_role,l.root_message_id
@@ -177,7 +205,7 @@ pub(crate) async fn close_in_tx(
         return refused(Refusal::Incomplete);
     }
     let current: Option<Current> = sqlx::query_as(
-        "SELECT a.state,mailbox_accounting_row_valid(a,c) AS valid,l.root_message_id,
+        "SELECT a.state,a.attempt_id,a.closed_at,mailbox_accounting_row_valid(a,c) AS valid,l.root_message_id,
                 (m.message_id IS NOT NULL AND h.input_message_id IS NOT NULL
                  AND p.policy_version IS NOT NULL) AS parents_present
          FROM mailbox_commands c JOIN mailbox_command_accounting a
@@ -199,20 +227,51 @@ pub(crate) async fn close_in_tx(
     {
         return refused(Refusal::Incomplete);
     }
-    if current.state == "reserved" {
-        return refused(Refusal::NotExposed);
-    }
-    if !matches!(current.state.as_str(), "offered" | "received") {
-        return refused(Refusal::Closed);
-    }
-    let usage = report
-        .usage
-        .as_ref()
-        .map(serde_json::to_value)
-        .transpose()
-        .map_err(|error| sqlx::Error::Protocol(error.to_string()))?;
-    let closed: Option<Closed> = sqlx::query_as(
-        "WITH closure_clock AS MATERIALIZED (SELECT clock_timestamp() AS at)
+    Ok(Ok(Locked {
+        tx,
+        tenant,
+        node,
+        command,
+        route,
+        current,
+    }))
+}
+
+impl Locked<'_, '_> {
+    async fn close(
+        self,
+        report: &MailboxReport,
+        disposition: Disposition,
+    ) -> Result<Outcome, sqlx::Error> {
+        let refused = |reason| Ok(Outcome::Refused(reason));
+        let (state, reason) = match decision(report, disposition) {
+            Ok(value) => value,
+            Err(reason) => return refused(reason),
+        };
+        let Self {
+            tx,
+            tenant,
+            command,
+            current,
+            ..
+        } = self;
+        if report.command_id.to_string() != command {
+            return refused(Refusal::NotFound);
+        }
+        if current.state == "reserved" {
+            return refused(Refusal::NotExposed);
+        }
+        if !matches!(current.state.as_str(), "offered" | "received") {
+            return refused(Refusal::Closed);
+        }
+        let usage = report
+            .usage
+            .as_ref()
+            .map(serde_json::to_value)
+            .transpose()
+            .map_err(|error| sqlx::Error::Protocol(error.to_string()))?;
+        let closed: Option<Closed> = sqlx::query_as(
+            "WITH closure_clock AS MATERIALIZED (SELECT clock_timestamp() AS at)
          UPDATE mailbox_command_accounting a
          SET state=$3,closed_at=closure_clock.at,attempt_id=$4,no_reply_reason=$5,
              observed_usage=$6,charged_dimensions=CASE WHEN $3='outcome_unknown'
@@ -224,20 +283,23 @@ pub(crate) async fn close_in_tx(
            AND (a.received_at IS NULL OR closure_clock.at>=a.received_at)
          RETURNING a.command_id,a.state,a.closed_at,a.attempt_id,a.no_reply_reason,
                    a.observed_usage,a.charged_dimensions",
-    )
-    .bind(&tenant)
-    .bind(&command)
-    .bind(state)
-    .bind(report.attempt_id.to_string())
-    .bind(reason)
-    .bind(usage)
-    .fetch_optional(&mut **tx)
-    .await?;
-    match closed {
-        Some(closed) => Ok(Outcome::Applied(closed)),
-        None => refused(Refusal::ClockBeforeHistory),
+        )
+        .bind(&tenant)
+        .bind(&command)
+        .bind(state)
+        .bind(report.attempt_id.to_string())
+        .bind(reason)
+        .bind(usage)
+        .fetch_optional(&mut **tx)
+        .await?;
+        match closed {
+            Some(closed) => Ok(Outcome::Applied(closed)),
+            None => refused(Refusal::ClockBeforeHistory),
+        }
     }
 }
+
+pub(crate) mod report;
 
 #[cfg(test)]
 pub(super) mod tests;

@@ -714,6 +714,32 @@ matched replay follow child2, with incomplete known accounting still counted at
 max(held,charge) plus its slot. The selected native original-operation control
 passes; the omitted-zero mutant failed before restoration. Shared breaker3.5 and authenticated atomic publication6/endpoint4 remain later.
 
+## Atomic original report receipt follow-through — R1097
+
+PEER-COLLAB.4.4.3.4.4.2 retains actual original caller transaction/locks through
+bounded canonical typed report JSON/SHA-256 and immutable receipt insertion.
+No copied lock state, scalar IDs, epoch, report or audit reference supplies an
+authenticated current node/lease, original site binding or host completion proof.
+The actual endpoint/producer caller owns those independent premises after waits
+and before commit. No BODY/ACK/publication permission is created here.
+
+Read any original receipt after locks and before mutation. Exact event/content/
+saved-version replay returns the first accepted snapshot, even transported with
+a newer current positive epoch. Changed content/attempt/event/version conflicts;
+closed accounting without receipt remains incomplete, no state-as-replay. First
+known no-reply accounting and its required receipt commit/rollback together;
+unique insert collision requires whole caller rollback before reconciliation.
+Unknown remains full held/active even with receipt/observed zeroes. Preserve the
+existing0137/.5 contract with a conservative CompletionUncertain disposition
+for a saved bounded answer: store unknown history, never publish or settle it
+as known. Explicitly authorized later adjudication remains .5.
+
+The selected original-private control uses a fresh fourth owned source/command
+and explicit fixture policy3 headroom; this is not legitimate issuer/current-node
+qualification. The selected native original-operation control passes; omitted
+content comparison failed before restoration. Composition6, shared spend3.5,
+actual endpoint4/journal/profile/producer and full feature9 remain later.
+
 ## Authority and local opt-in
 
 Initially handle same-tenant local roles only. Resolve the authenticated node's

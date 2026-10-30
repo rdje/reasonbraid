@@ -1263,11 +1263,27 @@ checks described below. The task SDK bridge and joined host completion are imple
 remains pending. The plan itself grants no runtime capability; live providers
 and broader gates retain separate owners.
 
-### Planned explicit Worker task mode
+### Explicit Worker task mode in the library
 
-The task SDK and host completion APIs are library paths today. The operator
-Worker still uses ordinary adapter supervision. The explicit task mode is owned
-by PEER-COLLAB.4.3.3.6; it is not yet a runnable CLI option.
+`Worker::new` preserves ordinary adapter supervision. The explicit
+`Worker<GuestTaskAdapter>::new_guest_task` library constructor selects the fixed
+synthetic task route. It needs a reconciled Node, validated worker configuration,
+the exact finite local budget ledger in an `Arc`, and a poll interval. Supported
+host selection is Darwin arm64. `rb-node` still exposes only its existing fake
+execution CLI; explicit task CLI selection remains pending.
+
+```rust,ignore
+let worker = Worker::<GuestTaskAdapter>::new_guest_task(
+    node, task_config, local_budget, std::time::Duration::from_millis(500),
+)?;
+worker.run().await?;
+```
+
+The typed task mode creates no dummy fake adapter. It shares ordinary retry,
+cached-decision and schedulability prechecks, then binds original contribute work
+through the task owner. Revision/target context remains unsupported. The task
+route returns before ordinary `execute_attempt_reporting`; a host-owned operation
+never falls back to that supervisor.
 
 Its integration contract requires an owner outside cancelable worker ticks,
 starting before original asynchronous admission. That owner retains preparation,
@@ -1353,8 +1369,8 @@ These are preparation outcomes. This issuer starts no producer, records no
 Dispatch or outgoing event, and does not settle the parent. Dropping the returned
 owner retains its conservative charge. Cancellation after local reservation and
 storage uncertainty retain the existing conservative recovery contract; an
-automatic Worker must own the whole preparation outside cancelable ticks. The
-fixed owning Worker integration is still pending.
+automatic Worker owns the whole preparation outside cancelable ticks through its
+original registry, as described below.
 
 `GuestTaskWorkExecution` adds the fixed owning library scope before asynchronous
 admission. Its constructor takes the actual Node/local ledger, operation, bounded
@@ -1390,9 +1406,8 @@ publication or lost native wait is restarted.
 
 Phase and body-finished observations are scheduling data. Callers must consume
 the actual owning join, including thread-local cleanup. Drop requests stop and
-joins; unresolved cleanup can keep it pending. The automatic Worker still needs
-its separate per-operation registry outside cancelable process futures; that
-integration and CLI selection remain pending.
+joins; unresolved cleanup can keep it pending. The Worker retains this owner in
+its per-operation registry. CLI selection remains pending.
 
 `GuestTaskWorkControl::recovery_pending` observes when that original running
 owner is waiting for source metadata or frozen terminal recovery. The source
@@ -1403,6 +1418,36 @@ False can mean queued, executing or already returned uncertainty. Neither value
 proves cleanup, goal completion, unused work or permission to repeat a producer.
 Only actual joined custody and the original durable receipt establish their
 respective outcomes.
+
+The registry holds one outstanding original task per Worker. Other operations
+wait without starting another root. It registers the actual owning job before
+once-only start, with no intervening await. A later process call checks that
+registry before the journal's friendly host-scope skip. Polls retain the original
+join handle and, after consuming it, store the actual result before awaiting
+channel delivery. Cancellation cannot remove the sole owner or turn a phase into
+an execution permit. `guest_task_phase` is scheduling data only.
+
+Each tick progresses retained recovery before polling the channel. A pending
+original source or frozen terminal recovery can receive a same-owner signal;
+ordinary work, a provider request and a lost native wait cannot restart. Only an
+actual Finished finisher with durable receipt and local settlement is delivered.
+After that existing journal/reconcile rules own acknowledged, deferred or
+permanently refused delivery under the original event ID.
+
+An unverified or admission-refused result returns `WorkerError::GuestTask` with a
+bounded diagnostic from its retained original cause. The actual result and
+recovery custody remain in that Worker; no `work_failed` is invented. The caller
+decides how to handle the error. Destroying the Worker requests stop and consumes
+its actual owning join, including on a current-thread runtime. This can wait for
+unresolved cleanup. Unresolved journal/local charge remains conservative, and a
+later process cannot reconstruct a root or implicitly rerun a durable host scope.
+
+Selected native controls pass for one original task/answer/terminal8/delivery,
+teardown during a real admission wait and local-headroom refusal with no task
+child or report; ordinary default delivery also passes. Focused Worker
+cancellation/delivery/recovery and operator end-to-end controls remain separately
+owned, along with CLI and full/API/remote/live B3 gates. These are library/native
+claims, not operator or general confinement qualification.
 
 ### Bounded task data library
 

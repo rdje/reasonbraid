@@ -28010,12 +28010,30 @@ silently promoted.
                   retry, no second producer/request or uncertainty downgrade;
                   broader Worker/E2E/fault verification remains separately owned.
             - ID: `PEER-COLLAB.4.3.3.6.3.3`
-              Status: `pending`
+              Status: `active`
               Goal: explicit Worker task selection and original operation registry,
                 observing retained custody before ordinary host-scope skip.
               Acceptance: canceled tick cannot strand the only owner, known
                 durable reporting is delivered once, unknown work never reruns;
                 default ordinary Worker compatibility remains.
+              Children:
+              - ID: `PEER-COLLAB.4.3.3.6.3.3.1`
+                Status: `done` — `REASONBRAID-REPAIR-1052`.
+                Goal: explicit typed Worker mode and original per-operation
+                  registry with retained owning join/results, bounded serialized
+                  execution, same-owner recovery and durable event delivery.
+                Acceptance: actual task success uses one original owner/attempt/
+                  event; ordinary default stays compatible; canceled observation
+                  holds no sole root, Drop stops and consumes actual joins even
+                  on a current-thread runtime. No ordinary fallback or fake
+                  failure from unverified custody; static reach reviewed.
+              - ID: `PEER-COLLAB.4.3.3.6.3.3.2`
+                Status: `pending`
+                Goal: focused actual Worker cancellation, delivery/recovery and
+                  compatibility controls after registry/routing implementation.
+                Acceptance: original registry survives canceled calls, unknown
+                  and budget refusal start no second work, original durable
+                  reporting remains once; broader6.5/E2E7 stay separate.
           - ID: `PEER-COLLAB.4.3.3.6.4`
             Status: `pending`
             Goal: explicit rb-node task configuration flag and truthful fixed
@@ -28960,7 +28978,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.3.6.3.3` | `pending` | Original per-operation Worker registry and explicit task route; owning-flow recovery/unknown controls pass, no ordinary fallback |
+| 1 | `PEER-COLLAB.4.3.3.6.3.3.2` | `pending` | Focused Worker cancellation/delivery/recovery/refusal controls after typed registry implementation; CLI and final E2E remain separate |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -39858,3 +39876,67 @@ silently promoted.
   python3 -B scripts/build_book_pages.py` exit=0 (170 records); `make book`
   exit=0, warning-free, derive-1/book-1 receipts. Normal commit/brief0/clean
   before activation. No live spend/push; cleanup due2026-10-30T16:57:46Z.
+
+
+## Change record — PEER-COLLAB.4.3.3.6.3.3.1
+
+- Change record: 2026-10-30 | REASONBRAID-REPAIR-1052 | Integrate explicit typed Worker task mode and original owning registry
+- Behavior: Add `Worker<GuestTaskAdapter>::new_guest_task` and private typed modes
+  while preserving ordinary Worker::new. Share exact finite ArcLocal across
+  original tasks; supported-host constructor starts no child. One outstanding
+  original operation is registered before once start without an await. Poll
+  actual retained owner before host-scope skip, retain common core gates and
+  bounded original contribute data, return task branch before ordinary SDK
+  supervision. Tick progresses original recovery before channel poll. Actual
+  join/results stay in Slot state outside cancelable polls; actual Finished
+  finisher receipt+local settlement alone enables original durable delivery.
+  Unverified/admission-refused custody stays held with bounded original-cause
+  typed error, no invented work_failed/dead letter or ordinary fallback. Private
+  safe poll/waker Drop stops and consumes owning join on current-thread runtimes,
+  without nested runtime or detach. Phase getter is scheduling data only.
+- Limits: Explicit library mode, not runnable task rb-node CLI. Single original
+  outstanding task; other operations wait, retained error returns to caller with
+  its custody still held. Destroying owner preserves conservative unresolved
+  journal/local charge after actual joins. Selected native success/teardown/local
+  denial and ordinary delivery only; cancellation/delivery/recovery6.3.3.2, CLI
+  6.4/final controls6.5/E2E7 and operator/full/API/remote/live B3 remain separate.
+  Source/SDK/image/private host proof/terminal implementations unchanged.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Existing Worker owned only adapter A/plain local
+  ledger and skipped host scopes before any owning task observation. Read actual
+  common retry/admission/clock/report/refusal paths, original fixed work owner
+  and Node delivery semantics before edits. Clean8a60b2c4/brief0/untracked brief
+  verified before6.3.3.1 activation. Private state retains actual blocking join
+  or original returned result, not copied scope/status authority.
+- [x] **ADDRESSED** — `cargo test -p reasonbraid-node --test worker_delivery
+  guest_native::task_work::task_worker_ -- --ignored --nocapture` native-1 exit=0:
+  test result: ok.2 passed;0 failed;4.75s body. Actual task Worker emits one
+  terminal8 with exact38-byte answer/one original attempt/one known call/once
+  local settlement and one delivery; same stale item cannot rerun. Original
+  actual source request matches task and independent TLS digest; all owning/SDK/
+  source/VM/guest/TLS joins consumed. Current-thread Drop real SQL-wait control
+  registers before admission, owned release thread rolls back writer, Drop must
+  consume actual owning join before return, retains full-parent/one prepared
+  attempt/no history/task child/report; release thread joined before assertions.
+- [x] **NO REGRESSION** — Exact existing `cargo test -p reasonbraid-node --test
+  worker_delivery a_schedulable_nodes_result_is_delivered_at_once -- --exact
+  --nocapture` ordinary-1 exit=0: test result: ok.1 passed;0 failed. Subsequent
+  diagnostic-only helper and actual local-denial check add bounded original
+  cause without changing success/Drop paths. Exact `cargo test --test
+  worker_delivery guest_native::task_work::task_worker_local_denial_surfaces_original_cause_without_report
+  -- --exact --ignored --nocapture` denial-1 exit=0: test result: ok.1 passed;
+  0 failed, original local-headroom cause printed/returned, zero candidate/
+  charge/runtime work/event. Final cargo fmt --all exit=0; no warnings. Guards
+  first refuse new Worker reach and exact3 source changes. Explicit typed mode/
+  registry/start/poll/Drop/join review331→332/eight same action owners and seven
+  action body pins; audits/self controls exit=0, six declarations/seven tools
+  false/25 scope negatives. Worker direct SDK/work construction stays forbidden
+  outside registry; old negative still passes. Evidence target/task_worker_registry_2026-10-30.
+- [x] **LOCKSTEP** — Book/canonical/live/task/index/MEMORY describe actual library
+  API, single-task policy, retained typed errors/recovery, delivery and current
+  CLI/qualification limits. `python3 -B scripts/project_env.py python3 -B
+  scripts/build_book_pages.py` exit=0 (171 records); final `make book` book-2
+  exit=0, warning-free. First book-1 warned about plain Rust generic type in the
+  owning change record; inline code fixes that original Markdown, derive-2/
+  book-2 consumed. Normal commit/brief0/clean before6.3.3.2. No live spend/push;
+  cleanup due2026-10-30T16:57:46Z.

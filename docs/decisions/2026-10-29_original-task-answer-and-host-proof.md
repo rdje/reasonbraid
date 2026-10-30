@@ -9,8 +9,10 @@ answers:
 Owner: PEER-COLLAB.4.3.3.5.1; REASONBRAID-REPAIR-1033.
 Status: original source/answer transport and owning task driver implemented with
 focused checks; task SDK bridge and joined host completion implemented. Task
-shared conformance and selected native fault qualification pass. Worker/CLI and
-broader verification remain pending. No operator enablement.
+shared conformance and selected native fault qualification pass. The original
+pre-admission work owner and explicit Worker library mode are implemented with
+selected native checks through R1052. Focused Worker cancellation/recovery, CLI
+and broader verification remain pending. No operator CLI enablement.
 Delivery evidence/limits remain in
 docs/decisions/2026-10-29_operator-tasks-must-carry-original-work.md and its owning leaves.
 

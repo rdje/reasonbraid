@@ -466,7 +466,10 @@
       "sha256": "3cce04583ca46347a03af6ca5e5449d6295e6da62f0383338b3ff0b64e005658"
     },
     "crates/reasonbraid-node/src/worker.rs": {
-      "sha256": "bd686315b1ddad807491a7beded82b52b4e859256380dd255612ebf2a61ead28"
+      "sha256": "3484680b69cd4f0d9415463e6e9cd57f62556303a534587cd58fd677907661d1"
+    },
+    "crates/reasonbraid-node/src/worker/task.rs": {
+      "sha256": "9154aa9ce62be2aef9130c27fd6ff726cf29e39ce44543d328b0e293711ce551"
     },
     "crates/reasonbraid-node/tests/channel_timeouts.rs": {
       "sha256": "8a0260bffe0bc9b40bcb6cdcaa3a6534e9f1c3d0003d9af1e1e7bc635da7ef49"
@@ -640,7 +643,7 @@
       "sha256": "b7c711439a0a7e579638a85678b93d3b3957bb4e76fe053bb52b9bf53d848ca3"
     },
     "crates/reasonbraid-node/tests/worker_delivery/guest_native/task_work.rs": {
-      "sha256": "9f3fb572664cfdd7e9644eb8dcca771c8799735fcfc363cd8ea800eb31c06241"
+      "sha256": "86f3fa2361bdda76d95f641c117178ff5e2e21c9ea22421b0338c64efa5ca755"
     },
     "crates/reasonbraid-node/tests/worker_delivery/host_admission.rs": {
       "sha256": "b8e9a5bd78cc9fb2b884a298693bad74c09c8fc2c4b1563b24e82fa31174497f"

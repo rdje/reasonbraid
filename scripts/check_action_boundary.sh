@@ -6,7 +6,8 @@
 # Count declarations across project-owned tracked src, including the fixed node
 # fixture and task adapters. Its strict request/capability scope and absence from ordinary
 # node dispatch remain pinned. The fixed owning task library flow is reviewed
-# separately; selected synthetic evidence grants no automatic Worker/CLI opt-in.
+# separately, including explicit typed Worker mode; selected library/native
+# evidence grants no operator CLI/live/full qualification.
 # No submodule implementation is read. The census is textual, not a full Rust
 # type/dataflow analysis; unsupported alias/derive forms fail for review.
 # Legacy CLI/payload premises: SIGNOFF-REPAIR.13.1 and .10.1.1.
@@ -28,6 +29,8 @@ GUEST_SDK = "crates/reasonbraid-node/src/guest_adapter/sdk.rs"
 TASK_DATA = "crates/reasonbraid-node/src/guest_task.rs"
 TASK_SDK = "crates/reasonbraid-node/src/guest_adapter/task_sdk.rs"
 TASK_WORK = "crates/reasonbraid-node/src/guest_adapter/task_work.rs"
+TASK_WORKER = "crates/reasonbraid-node/src/worker.rs"
+TASK_REGISTRY = "crates/reasonbraid-node/src/worker/task.rs"
 PINNED_IMPLEMENTERS = {
     ("crates/reasonbraid-adapter/src/claude.rs", "ClaudeCliAdapter"),
     ("crates/reasonbraid-adapter/src/codex.rs", "CodexCliAdapter"),
@@ -41,7 +44,7 @@ GUEST_CALLER_FILES = {
     "crates/reasonbraid-node/src/supervisor.rs",
 }
 
-TASK_CALLER_FILES = GUEST_CALLER_FILES | {TASK_DATA, TASK_SDK, TASK_WORK}
+TASK_CALLER_FILES = GUEST_CALLER_FILES | {TASK_DATA, TASK_SDK, TASK_WORK, TASK_WORKER, TASK_REGISTRY}
 
 # The payload keys the dispatch is allowed to carry. A NEW key is the breach:
 # it is how "acquired bytes" or "evidence" would first reach a run.
@@ -102,6 +105,14 @@ PINNED_TASK_CAPABILITIES = "b6ae8140f3bfdbfa1da22feaf0239a63f103c320b44db527f399
 PINNED_TASK_INVOKE = "aa58be21bb8f990668e79fc91b19e27a560f0ebb9d5bbec26e7aeb81b93cd3ae"
 # Reviewed original issuer→separate actual join→private proof→frozen finishing.
 PINNED_TASK_WORK_FLOW = "959688dddc0397977245613171f6b04561f4c69a7cc323a49d6a2c0f14f2a44d"
+# Explicit typed Worker/registry scope; actual native success and Drop controls.
+PINNED_TASK_WORKER_CTOR = "0b9f64351a6b049886f91991e458c8addb97b0fd0f402a93138637da4197234d"
+PINNED_TASK_WORKER_PROCESS = "82b75a2edacdc1854ddab34928ad43dc79bf387838b9e8ad24e3eb6c3a018d49"
+PINNED_TASK_WORKER_TICK = "d6a73c6036a8e4ef1006ed77143c18dad21b2a52731e37a83732eddbb6ee0333"
+PINNED_TASK_REGISTRY_START = "9eddff228f43ab7900118a1108c234de7385f44d66e13995422d49e486e2880f"
+PINNED_TASK_REGISTRY_POLL = "08ad02d25a0908ee7ad7db830fab9842a703f1f74354b8b7bdc1e037ccc6a8e1"
+PINNED_TASK_REGISTRY_DROP = "cd3ae4f0a4064cd048c87aff7efa084100f5db443c1c918e18e3214424f29dda"
+PINNED_TASK_REGISTRY_JOIN = "75627aa2ba7fd572d59ba9652162f3e205a0d0b9113a5773a3e3e4efc5774768"
 
 def production_sources():
     paths = subprocess.run(
@@ -168,6 +179,13 @@ def guest_scope_breaches(sources):
         (TASK_DATA, task, "pub fn capabilities()", PINNED_TASK_CAPABILITIES, "capability source"),
         (TASK_SDK, task_sdk, "async fn invoke(&self", PINNED_TASK_INVOKE, "invocation binding"),
         (TASK_WORK, sources.get(TASK_WORK, ""), "async fn run_admitted(", PINNED_TASK_WORK_FLOW, "original owning work flow"),
+        (TASK_WORKER, sources.get(TASK_WORKER, ""), "pub fn new_guest_task(", PINNED_TASK_WORKER_CTOR, "pinned_task_worker_ctor"),
+        (TASK_WORKER, sources.get(TASK_WORKER, ""), "pub async fn process(&self", PINNED_TASK_WORKER_PROCESS, "pinned_task_worker_process"),
+        (TASK_WORKER, sources.get(TASK_WORKER, ""), "pub async fn tick(&self", PINNED_TASK_WORKER_TICK, "pinned_task_worker_tick"),
+        (TASK_REGISTRY, sources.get(TASK_REGISTRY, ""), "pub(super) fn start(", PINNED_TASK_REGISTRY_START, "pinned_task_registry_start"),
+        (TASK_REGISTRY, sources.get(TASK_REGISTRY, ""), "pub(super) async fn process_existing(", PINNED_TASK_REGISTRY_POLL, "pinned_task_registry_poll"),
+        (TASK_REGISTRY, sources.get(TASK_REGISTRY, ""), "impl Drop for Slot", PINNED_TASK_REGISTRY_DROP, "pinned_task_registry_drop"),
+        (TASK_REGISTRY, sources.get(TASK_REGISTRY, ""), "fn consume_join(", PINNED_TASK_REGISTRY_JOIN, "pinned_task_registry_join"),
     ):
         start = source.find(marker)
         body = braced(source, start) if start >= 0 else None
@@ -183,8 +201,12 @@ def guest_scope_breaches(sources):
     for path, src in sources.items():
         if path not in GUEST_CALLER_FILES and re.search(r"\b(?:GuestFixtureAdapter|prepare_guest_fixture_sdk|prepare_guest_actions_fixture_sdk|GUEST_FIXTURE_PROFILE)\b", src):
             breaches.append(f"{path}: guest fixture reached another production source; qualify B3 before node opt-in")
-        if path not in TASK_CALLER_FILES and re.search(r"\b(?:GuestTaskAdapter|prepare_guest_task_sdk|GUEST_TASK_PROFILE)\b", src):
+        if path not in TASK_CALLER_FILES and re.search(r"\b(?:GuestTaskAdapter|prepare_guest_task_sdk|GUEST_TASK_PROFILE|GuestTaskWorkExecution)\b", src):
             breaches.append(f"{path}: task adapter reached another production source; qualify before node opt-in")
+    # Worker enters the reviewed original registry only; direct SDK/work-scope
+    # construction elsewhere in this source would bypass its retained owner.
+    if re.search(r"\b(?:prepare_guest_task_sdk|GuestTaskWorkExecution|GUEST_TASK_PROFILE)\b", sources.get(TASK_WORKER, "")):
+        breaches.append(f"{TASK_WORKER}: direct task construction bypasses reviewed registry")
     return breaches
 
 def struct_keys(src, name):
@@ -509,6 +531,12 @@ if SELF_TEST:
         ("owning work replaces original cut", TASK_WORK, "input.run.deadline()", "chrono::Utc::now()"),
         ("owning work loses actual join", TASK_WORK, "spawn_blocking(move || execution.into_result())", "spawn_blocking(move || execution.joined_result())"),
         ("owning work bypasses private host proof", TASK_WORK, "result.prepare_finish()", "result.into_parts()"),
+        ("task Worker admits unbounded local", TASK_WORKER, "!local.has_finite_ceiling()", "false"),
+        ("task Worker replaces original cut", TASK_WORKER, "ChronoDuration::from_std(task.config().lifetime())", "ChronoDuration::seconds(3600)"),
+        ("task registry loses registration", TASK_REGISTRY, "slots.insert(operation.into(), slot.clone());", "slots.clear();"),
+        ("task registry ignores local settlement", TASK_REGISTRY, "finisher.locally_settled()", "true"),
+        ("task registry Drop skips join", TASK_REGISTRY, "let result = consume_join(handle);", "return;"),
+        ("task registry pending join panics", TASK_REGISTRY, "thread::park()", "panic!(\"join skipped\")"),
     ):
         changed = dict(actual)
         changed[path] = changed[path].replace(old, new, 1)
@@ -560,7 +588,7 @@ if breaches:
 print(f"ACTION-BOUNDARY: OK — CLI flags/payload pins observed; "
       f"{sum(len(v) for v in decls.values())} tool_support declarations false; "
       f"{impls} production Adapter declarations including fixed node fixture/task; "
-      "no guest reference in ordinary node dispatch. Selected synthetic action evidence "
+      "ordinary adapter dispatch is separate from the reviewed explicit task mode. Selected synthetic action evidence "
       "is recorded in PEER-COLLAB.4.3.2.3; operator/live/full B3 gates remain. "
       "This static check does not replay or qualify runtime confinement.")
 PY

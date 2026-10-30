@@ -27,7 +27,12 @@ verification; focused actual success/unknown/prepared refusal checks pass.
 R1045 shared task SDK1 conformance passes seven invariants/four actual original
 operations with all joins/full roots retained. R1046 selected full-driver source
 refusals/recovered-metadata completion refusal and current original launch/
-request/Dispatch cancellation controls pass. Worker/CLI opt-in stays pending; no runnable operator task profile or live-provider qualification.
+request/Dispatch cancellation controls pass. R1050–R1051 add original work
+ownership before admission and selected recovery/unknown controls. R1052 adds
+explicit typed Worker library selection with selected native success/teardown/
+local-denial and ordinary compatibility checks. Focused Worker cancellation/
+recovery and CLI/operator qualification remain pending; no runnable task CLI or
+live-provider qualification.
 
 ## Existing contract
 
@@ -457,3 +462,33 @@ settlement; queued stop creates no scope/charge; pre-ack preparation uncertainty
 retains actual joined unverified custody. These close selected owning-flow6.3.2.
 Worker registry6.3.3/CLI/operator and broad gates remain. Exact evidence and
 limits: owning leaf and target/task_work_recovery_2026-10-30.
+
+
+## Explicit typed Worker library integration
+
+R1052 /6.3.3.1 adds explicit `Worker<GuestTaskAdapter>::new_guest_task` while
+Worker::new keeps its ordinary adapter behavior. Private typed modes prevent
+dummy Fake instances or an ordinary task fallback. The original local ledger
+is shared by Arc; task construction requires finite headroom shape and the
+supported host. Existing original owners are polled before host-scope skip,
+while new tasks retain common retry/cached admission/schedulability prechecks
+and bounded original contribute intent. Revise/target context stays unsupported.
+
+The private registry retains one outstanding original task. Register actual
+owning execution/job before once-only start without an await; poll actual join
+by mutable borrow and store the returned owner before the next await. Phase/
+finished observations are scheduling data only. Tick progresses original
+metadata/frozen terminal recovery before channel polling. Only an actual settled
+Finished finisher's durable event is delivered through the existing Node API;
+journal/reconcile owns deferred/refused outcomes. Unverified/admission-refused
+custody returns typed Worker error with bounded original-cause diagnostic and
+remains held, without fabricated work_failed or implicit repeat.
+
+Worker teardown requests stop and consumes the actual owning job via a private
+safe poll/waker, independent of a nested runtime. The selected native real SQL
+wait/current-thread Drop control passes, as do actual original task success/
+oneattempt/terminal8/once delivery, local denial/no child/report and ordinary
+default delivery. Source/SDK/image/private proof/terminal implementations remain
+unchanged. Focused cancellation/delivery/recovery6.3.3.2, CLI6.4/final controls6.5/
+E2E7 and broad/operator/live gates remain. This is explicit library selection,
+not a runnable rb-node task option or a new model/confinement attestation.

@@ -28,6 +28,7 @@
 //! untrusted content — never parsed here, never interpreted as domain meaning).
 
 use std::fmt;
+use std::sync::Arc;
 use std::time::Duration;
 
 use chrono::{Duration as ChronoDuration, Utc};
@@ -44,6 +45,15 @@ use crate::report_text::{storable_content, storable_failure_reason};
 use crate::supervisor::{
     execute_attempt_reporting, ExecutionReport, LocalBudget, SupervisorError, TerminalEventBuilders,
 };
+
+#[cfg(unix)]
+mod task;
+
+enum ExecutionMode<A> {
+    Adapter(A),
+    #[cfg(unix)]
+    GuestTask(task::TaskRuntime),
+}
 
 fn measured_usage(report: &ExecutionReport) -> Option<reasonbraid_core::WorkUsageV8> {
     let measured = &report.measured_usage;
@@ -68,6 +78,9 @@ pub enum WorkerError {
     Channel(ChannelError),
     Node(NodeError),
     Supervision(SupervisorError),
+    /// Original guest task custody remains with this Worker. No successful or
+    /// failed work report is inferred from an unverified execution result.
+    GuestTask(std::io::Error),
     /// A stored payload that does not parse (should be unreachable — the journal
     /// only stores values it serialized itself).
     MalformedPayload(String),
@@ -80,6 +93,7 @@ impl fmt::Display for WorkerError {
             WorkerError::Channel(e) => write!(f, "worker channel error: {e}"),
             WorkerError::Node(e) => write!(f, "worker node error: {e}"),
             WorkerError::Supervision(e) => write!(f, "worker supervision error: {e}"),
+            WorkerError::GuestTask(e) => write!(f, "worker guest task error: {e}"),
             WorkerError::MalformedPayload(detail) => {
                 write!(f, "worker read a malformed inbox payload: {detail}")
             }
@@ -132,6 +146,7 @@ impl std::error::Error for WorkerError {
             WorkerError::Channel(e) => Some(e),
             WorkerError::Node(e) => Some(e),
             WorkerError::Supervision(e) => Some(e),
+            WorkerError::GuestTask(e) => Some(e),
             _ => None,
         }
     }
@@ -165,17 +180,59 @@ impl From<SupervisorError> for WorkerError {
 /// the node's local budget ledger, and the poll interval between channel tails.
 pub struct Worker<A: Adapter> {
     node: Node,
-    adapter: A,
-    local: LocalBudget,
+    mode: ExecutionMode<A>,
+    local: Arc<LocalBudget>,
     poll_interval: Duration,
+}
+
+#[cfg(unix)]
+impl Worker<crate::GuestTaskAdapter> {
+    /// Scheduling data from the retained original owner, never a permission,
+    /// cleanup result or replacement for its consumed actual join.
+    pub fn guest_task_phase(&self, operation: &str) -> Option<crate::GuestTaskWorkPhase> {
+        match &self.mode {
+            ExecutionMode::GuestTask(task) => task.phase(operation),
+            ExecutionMode::Adapter(_) => None,
+        }
+    }
+    /// Explicit fixed synthetic task mode, independent of ordinary adapter
+    /// supervision. Shares the exact finite local ledger with original roots.
+    /// One outstanding original task is retained at a time; an unverified
+    /// result returns an error with custody still held, never a fabricated
+    /// failure or an ordinary adapter fallback.
+    pub fn new_guest_task(
+        node: Node,
+        config: crate::GuestTaskWorkerConfig,
+        local: Arc<LocalBudget>,
+        poll_interval: Duration,
+    ) -> std::io::Result<Self> {
+        if !cfg!(all(target_os = "macos", target_arch = "aarch64")) {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::Unsupported,
+                "guest task requires Darwin arm64",
+            ));
+        }
+        if !local.has_finite_ceiling() {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidInput,
+                "guest task local ceiling must be finite",
+            ));
+        }
+        Ok(Self {
+            node,
+            mode: ExecutionMode::GuestTask(task::TaskRuntime::new(config)),
+            local,
+            poll_interval,
+        })
+    }
 }
 
 impl<A: Adapter> Worker<A> {
     pub fn new(node: Node, adapter: A, local: LocalBudget, poll_interval: Duration) -> Self {
         Self {
             node,
-            adapter,
-            local,
+            mode: ExecutionMode::Adapter(adapter),
+            local: Arc::new(local),
             poll_interval,
         }
     }
@@ -192,6 +249,12 @@ impl<A: Adapter> Worker<A> {
 
     /// One poll-then-process pass.
     pub async fn tick(&self) -> Result<(), WorkerError> {
+        #[cfg(unix)]
+        if let ExecutionMode::GuestTask(task) = &self.mode {
+            // Cleanup/frozen recovery belongs to the original owner even when
+            // its command is absent from this poll or the channel then fails.
+            task.progress(&self.node).await?;
+        }
         let now = Utc::now();
         let cursor = self.node.journal().last_acked_cursor().await?;
 
@@ -271,6 +334,12 @@ impl<A: Adapter> Worker<A> {
     /// The execution/retry decision and one item's attempt→event pipeline.
     pub async fn process(&self, item: &WorkItem) -> Result<(), WorkerError> {
         if let Some(operation_id) = &item.operation_id {
+            #[cfg(unix)]
+            if let ExecutionMode::GuestTask(task) = &self.mode {
+                if task.process_existing(&self.node, operation_id).await? {
+                    return Ok(());
+                }
+            }
             if self
                 .node
                 .journal()
@@ -485,6 +554,33 @@ impl<A: Adapter> Worker<A> {
             }
         };
 
+        #[cfg(unix)]
+        if let ExecutionMode::GuestTask(task) = &self.mode {
+            let work: reasonbraid_core::WorkItem = serde_json::from_value(payload.clone())
+                .map_err(|_| {
+                    WorkerError::MalformedPayload("unsupported original guest task work".into())
+                })?;
+            let deadline = Utc::now()
+                + ChronoDuration::from_std(task.config().lifetime())
+                    .expect("bounded configured task duration");
+            let run = crate::GuestTaskRun::from_work(&work, deadline).map_err(|_| {
+                WorkerError::MalformedPayload("unsupported original guest task intent".into())
+            })?;
+            task.start(&self.node, &operation_id, run, self.local.clone())?;
+            task.process_existing(&self.node, &operation_id).await?;
+            return Ok(());
+        }
+
+        let adapter = match &self.mode {
+            ExecutionMode::Adapter(adapter) => adapter,
+            #[cfg(unix)]
+            ExecutionMode::GuestTask(_) => {
+                return Err(WorkerError::GuestTask(std::io::Error::other(
+                    "original task route unavailable",
+                )));
+            }
+        };
+
         // The reservation from the inbox payload. An absent reservation (the server
         // refused to reserve — ceiling exhausted) is an EMPTY reference: the
         // supervisor's applicability check refuses the dispatch BEFORE any adapter
@@ -568,7 +664,7 @@ impl<A: Adapter> Worker<A> {
         };
         let report = match execute_attempt_reporting(
             self.node.journal(),
-            &self.adapter,
+            adapter,
             &operation_id,
             &request,
             &reservation,

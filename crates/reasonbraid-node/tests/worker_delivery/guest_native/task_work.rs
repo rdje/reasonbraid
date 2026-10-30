@@ -499,3 +499,271 @@ async fn work_owner_queued_stop_and_preack_unknown_retain_custody() {
         assert!(stub.events().is_empty());
     }
 }
+
+#[tokio::test]
+#[ignore = "actual explicit Worker task mode with retained original task/SDK/VM/source joins and terminal delivery; qualified task image required"]
+async fn task_worker_original_goal_has_one_attempt_terminal_and_delivery() {
+    let stub = StubControlPlane::start().await;
+    let (fixture, node, local, operation, work, _) = task_binding::seeded_with_spec(
+        &stub,
+        "explicit-task-worker",
+        None,
+        task_binding::TaskSpec {
+            parent: parent(),
+            limits: limits(),
+            objective: "Original explicit Worker task Ω".into(),
+        },
+    )
+    .await;
+    let root = reasonbraid_core::repository_root().unwrap();
+    host_process::native_inputs(&fixture, None);
+    for path in [
+        fixture.join("provider.json"),
+        fixture.join("attempts/worker/request.json"),
+    ] {
+        let mut value: Value = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+        value["model"] = json!("reasonbraid-probe-model");
+        std::fs::write(path, serde_json::to_vec(&value).unwrap()).unwrap();
+    }
+    let mut tls = host_complete::TlsFixture::start(&relative(&root, fixture.path()), "positive");
+    let ready = tls.read();
+    assert_eq!(ready["phase"], "ready");
+    let listener = std::net::TcpListener::bind(("127.0.0.1", 0)).unwrap();
+    let config = config(
+        &fixture,
+        native_config(&fixture, listener.local_addr().unwrap().port(), 18000),
+        u16::try_from(ready["port"].as_u64().unwrap()).unwrap(),
+    );
+    let worker = Worker::<reasonbraid_node::GuestTaskAdapter>::new_guest_task(
+        node.clone(),
+        config,
+        local.clone(),
+        Duration::from_millis(10),
+    )
+    .unwrap();
+    let item = node.journal().work_items().await.unwrap().remove(0);
+    worker.process(&item).await.unwrap();
+    tokio::time::timeout(Duration::from_secs(25), async {
+        loop {
+            worker.process(&item).await.unwrap();
+            if !stub.events().is_empty() {
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(10)).await;
+        }
+    })
+    .await
+    .unwrap();
+    // Even this original stale item cannot repeat the host-owned operation.
+    worker.process(&item).await.unwrap();
+    drop(worker);
+    let finished = tls.finish();
+    assert_eq!(finished["state"]["threads_consumed"], true);
+    let requests: Vec<_> = std::fs::read_dir(fixture.join("attempts"))
+        .unwrap()
+        .map(Result::unwrap)
+        .filter(|entry| entry.file_name().to_string_lossy().starts_with("call-"))
+        .collect();
+    assert_eq!(requests.len(), 1);
+    let request = std::fs::read(requests[0].path().join("request.json")).unwrap();
+    let expected =
+        GuestTaskRun::from_work(&work, Utc::now() + chrono::Duration::seconds(25)).unwrap();
+    assert!(expected.matches_source_request(&request));
+    assert!(outer::host_goal(
+        &finished["state"],
+        &format!("{:x}", Sha256::digest(&request))
+    ));
+    let attempts = node
+        .journal()
+        .attempts_for_operation(&operation)
+        .await
+        .unwrap();
+    assert_eq!(attempts.len(), 1);
+    assert_eq!(attempts[0].status, "completed");
+    assert_eq!(stub.events().len(), 1);
+    assert_eq!(stub.events()[0].channel_version, 8);
+    assert_eq!(
+        stub.events()[0].payload["content"],
+        "reasonbraid synthetic startup response"
+    );
+    let pool = sqlx::SqlitePool::connect_with(
+        sqlx::sqlite::SqliteConnectOptions::new().filename(node.journal().path()),
+    )
+    .await
+    .unwrap();
+    let scope: String = sqlx::query_scalar("SELECT scope_id FROM host_budget_scopes")
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    let receipt = node
+        .journal()
+        .host_turn_finalization(&scope)
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(receipt.attempt_id(), attempts[0].attempt_id);
+    assert_eq!(receipt.measured().calls, Some(1));
+    assert_eq!(local.consumed().await, receipt.charge());
+    assert!(node.journal().pending_events().await.unwrap().is_empty());
+    pool.close().await;
+    drop(listener);
+}
+
+#[tokio::test]
+#[ignore = "actual Worker Drop on current-thread runtime consumes original admission/owning join; no task VM/provider starts"]
+async fn task_worker_drop_consumes_original_join_on_current_thread_runtime() {
+    let stub = StubControlPlane::start().await;
+    let (fixture, node, local, operation, _, _) = task_binding::seeded_with_spec(
+        &stub,
+        "task-worker-drop",
+        None,
+        task_binding::TaskSpec {
+            parent: parent(),
+            limits: limits(),
+            objective: "Original Worker teardown".into(),
+        },
+    )
+    .await;
+    let root = reasonbraid_core::repository_root().unwrap();
+    let config = config(
+        &fixture,
+        HostGuestConfig::new(
+            &relative(&root, &fixture.join("missing-runtime.json")),
+            &relative(&root, &fixture.join("missing-artifacts")),
+            4312,
+            18000,
+        )
+        .unwrap(),
+        4313,
+    );
+    let pool = sqlx::SqlitePool::connect_with(
+        sqlx::sqlite::SqliteConnectOptions::new().filename(node.journal().path()),
+    )
+    .await
+    .unwrap();
+    let writer = pool.begin_with("BEGIN IMMEDIATE").await.unwrap();
+    let worker = Worker::<reasonbraid_node::GuestTaskAdapter>::new_guest_task(
+        node.clone(),
+        config,
+        local.clone(),
+        Duration::from_millis(10),
+    )
+    .unwrap();
+    let item = node.journal().work_items().await.unwrap().remove(0);
+    worker.process(&item).await.unwrap();
+    tokio::time::timeout(Duration::from_secs(2), async {
+        while worker.guest_task_phase(&operation) != Some(GuestTaskWorkPhase::Preparing) {
+            tokio::time::sleep(Duration::from_millis(10)).await;
+        }
+    })
+    .await
+    .unwrap();
+    tokio::time::sleep(Duration::from_millis(50)).await;
+    let before: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM attempts")
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    assert_eq!(before, 0);
+    let released = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+    let signal = released.clone();
+    let release = std::thread::spawn(move || {
+        std::thread::sleep(Duration::from_millis(50));
+        tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .unwrap()
+            .block_on(writer.rollback())
+            .unwrap();
+        signal.store(true, std::sync::atomic::Ordering::SeqCst);
+    });
+    drop(worker);
+    let release_seen = released.load(std::sync::atomic::Ordering::SeqCst);
+    release.join().unwrap();
+    // The release thread and actual original owning join are consumed before
+    // assertions. Merely dropping/detaching the blocking job would return early.
+    assert!(release_seen);
+    assert_eq!(local.consumed().await, parent());
+    let attempts = node
+        .journal()
+        .attempts_for_operation(&operation)
+        .await
+        .unwrap();
+    assert_eq!(attempts.len(), 1);
+    assert_eq!(attempts[0].status, "prepared");
+    assert!(node
+        .journal()
+        .attempt_history(&attempts[0].attempt_id)
+        .await
+        .unwrap()
+        .is_empty());
+    assert!(node.journal().pending_events().await.unwrap().is_empty());
+    assert!(stub.events().is_empty());
+    assert!(!fixture.join("runtime-attempts").exists());
+    pool.close().await;
+}
+
+#[tokio::test]
+#[ignore = "actual Worker local admission refusal and retained original diagnostic on supported Darwin arm64; no VM/provider"]
+async fn task_worker_local_denial_surfaces_original_cause_without_report() {
+    let stub = StubControlPlane::start().await;
+    let (fixture, node, _, operation, _, _) = task_binding::seeded_with_spec(
+        &stub,
+        "task-worker-local-denial",
+        None,
+        task_binding::TaskSpec {
+            parent: parent(),
+            limits: limits(),
+            objective: "Original denied task".into(),
+        },
+    )
+    .await;
+    let root = reasonbraid_core::repository_root().unwrap();
+    let config = config(
+        &fixture,
+        HostGuestConfig::new(
+            &relative(&root, &fixture.join("missing-runtime.json")),
+            &relative(&root, &fixture.join("missing-artifacts")),
+            4312,
+            18000,
+        )
+        .unwrap(),
+        4313,
+    );
+    let local = std::sync::Arc::new(LocalBudget::new(BudgetDimensions {
+        calls: Some(0),
+        ..parent()
+    }));
+    let worker = Worker::<reasonbraid_node::GuestTaskAdapter>::new_guest_task(
+        node.clone(),
+        config,
+        local.clone(),
+        Duration::from_millis(10),
+    )
+    .unwrap();
+    let item = node.journal().work_items().await.unwrap().remove(0);
+    let error = tokio::time::timeout(Duration::from_secs(5), async {
+        loop {
+            match worker.process(&item).await {
+                Err(error) => break error,
+                Ok(()) => tokio::time::sleep(Duration::from_millis(10)).await,
+            }
+        }
+    })
+    .await
+    .unwrap();
+    assert!(matches!(error, WorkerError::GuestTask(_)));
+    assert!(error
+        .to_string()
+        .contains("local headroom does not cover original host parent"));
+    drop(worker);
+    assert_eq!(local.consumed().await, BudgetDimensions::default());
+    assert!(node
+        .journal()
+        .attempts_for_operation(&operation)
+        .await
+        .unwrap()
+        .is_empty());
+    assert!(node.journal().pending_events().await.unwrap().is_empty());
+    assert!(stub.events().is_empty());
+    assert!(!fixture.join("runtime-attempts").exists());
+}

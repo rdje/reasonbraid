@@ -1466,8 +1466,16 @@ validates no real token/proof/CA/incarnation contract. Default fixture delivery
 still passes its focused control.
 
 Actual CLI successful-task/operator end-to-end and real-server/restart/full/live
-qualification remain separately owned. The final focused canceled-tick control
-also remains pending. These checks create no new runtime permit.
+qualification remain separately owned. R1057's focused actual canceled-tick
+control passes: while an external SQL writer blocks the original owner's
+admission, the test polls the real tick to Pending and drops that future. After
+the writer rolls back, the same Worker retains one original unknown attempt and
+scope, the same repeated error and the full actual local parent charge before
+and after owning Drop, with no terminal/event. The journal's one connection is
+read before channel polling, so this control cancels the actual wait rather than
+requiring an unreachable peer hold. It uses no VM/provider. Selected Worker/CLI
+integration is implemented with focused checks; these checks create no new
+runtime permit or broad qualification.
 
 ### Original task issuance and ownership
 

@@ -27951,7 +27951,8 @@ silently promoted.
                   already-supported task success rerun only where inputs changed.
 
         - ID: `PEER-COLLAB.4.3.3.6`
-          Status: `active`
+          Status: `done` — selected implementation/focused checks1047–1057;
+            operator7 and broader gates remain separately owned.
           Goal: explicit Worker/CLI fixed task opt-in with truthful lineage,
             preserving fake defaults, exact argument conflicts and host path.
           Acceptance: no ordinary execute_attempt fallback for host-owned work;
@@ -28069,7 +28070,7 @@ silently promoted.
                 writes incarnation facts during enrollment. Return through actual
                 Worker Drop on fatal errors; abort and await owned heartbeat.
           - ID: `PEER-COLLAB.4.3.3.6.5`
-            Status: `in_progress`
+            Status: `done` — selected focused integration1056–1057.
             Goal: focused Worker budget/refusal/cancellation/terminal recovery
               controls after the integration is implemented.
             Acceptance: both budget denials create zero producer children;
@@ -28104,7 +28105,7 @@ silently promoted.
                 only the test to require that original closure/unknown state;
                 exact unknown-2 passes. No production defect or scope expansion.
             - ID: `PEER-COLLAB.4.3.3.6.5.2`
-              Status: `pending`
+              Status: `done` — `REASONBRAID-REPAIR-1057`.
               Goal: actual Worker.tick cancellation while its original owner
                 waits for SQL admission; resume the
                 same original owner without a repeated candidate or lost join.
@@ -28117,6 +28118,9 @@ silently promoted.
                 No VM needed. Prior process/delivery cancellation and frozen
                 recovery controls remain evidence; then close selected6.5 and
                 move to operator7, with broad/restart/live separate.
+              Owner: REASONBRAID-REPAIR-1057. Clean1e03dc43/brief0 before
+                activation; actual one-connection journal, tick cursor order,
+                retained registry, R1052 writer/Drop setup and book reviewed.
 
         - ID: `PEER-COLLAB.4.3.3.7`
           Status: `pending`
@@ -29048,7 +29052,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.3.6.5.2` | `pending` | Actual tick cancellation during owned SQL admission before selected integration closure/operator7; broad/restart/live separate |
+| 1 | `PEER-COLLAB.4.3.3.7` | `pending` | Operator successful CLI/distinct work/output and selected recovery/restart end-to-end after focused Worker/CLI integration6; broad/live separate |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -40234,3 +40238,52 @@ silently promoted.
   exit=0,175 records; `make book` exit=0,warning-free, derive-1/book-1 consumed.
   Re-derive final annotation before normal commit/brief0/clean,
   then actual canceled-tick6.5.2. No live spend/push; cleanup due2026-10-30T16:57:46Z.
+
+
+## Change record — PEER-COLLAB.4.3.3.6.5.2
+
+- Change record: 2026-10-30 | REASONBRAID-REPAIR-1057 | Retain original admission across actual tick cancellation
+- Behavior: One focused control polls a real Worker.tick to Pending and drops
+  it while the original retained owner waits behind an external SQL writer.
+  Actual rollback permits the same owner to continue; missing-runtime refusal
+  retains one original outcome_unknown attempt/scope, same repeated error and
+  full actual local parent before/after owning Drop, no finalization/event.
+  Existing original owning/SDK/source joins are consumed before assertions.
+  No production/shared fixture change. Close selected integration6.5/6 only.
+- Limits: Selected Darwin arm64 canceled-tick/owned SQL admission/unknown path,
+  no VM/provider, operator successful task/distinct-output/restart, exhaustive
+  cancellation, real-server/full/live qualification or billing. Prior native
+  success/teardown/denial/canceled HTTP/frozen retry evidence remains unchanged;
+  operator7 is next. A phase hint is not admission authority or a consumed join.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Clean1e03dc43/brief0/untracked brief before
+  activation. Read actual registry ownership, one-connection Journal::open,
+  Worker.tick cursor-before-HTTP order and R1052 SQL-wait Drop setup. Existing
+  R1053 cancels process/HTTP observation, not an actual tick during admission.
+  An owned external BEGIN IMMEDIATE prevents admission from committing; use
+  actual Pending poll/drop rather than an unreachable held-channel fixture.
+- [x] **ADDRESSED** — Exact `cargo test -p reasonbraid-node --test worker_delivery
+  guest_native::task_work::task_worker_canceled_tick_keeps_original_admission_and_unknown_custody
+  -- --exact --ignored --nocapture` native-1 exit=0: test result: ok.1 passed;
+  0 failed,0 ignored,0.35s after43.41s compile/no warnings. Original process
+  registers/starts once; real tick is Pending then lexically canceled while
+  external pool confirms attempts0 and original phasePreparing. After actual
+  rollback, same Worker tick returns original unverified error; repeat keeps
+  same cause, one unknown/linked scope/full actual LocalBudget parent before and
+  after actual owning Drop. No terminal/event/runtime attempt. All original
+  owning/SDK/source joins precede assertions; external pool closed.
+- [x] **NO REGRESSION** — Only new test in existing native module, no shared
+  fixture or production change. Final cargo fmt --all exit=0. Source guard
+  first refuses sole task_work.rs input; explicit review337 inputs/eight same
+  action owners, final audit0. Unchanged ACTION-BOUNDARY audit0/seven toolsfalse/
+  six Adapter declarations and original private/Worker/CLI flow pins unchanged.
+  No unchanged native bank/ordinary test repeated. R1052/R1053/R1056 retain
+  selected success/Drop/budget/context/canceled delivery/frozen retry/actual CLI
+  refusal coverage. Evidence target/task_tick_cancel_2026-10-30.
+- [x] **LOCKSTEP** — Book/canonical/live/task/index/MEMORY align selected6.5/6
+  implementation/focused closure with successful operator7 and broad gates still
+  pending. `python3 -B scripts/project_env.py python3 -B scripts/build_book_pages.py`
+  exit=0,176 records; `make book` exit=0,warning-free (derive-1/book-1 consumed).
+  Re-derive final annotation before normal commit/brief0/clean, then recover/
+  decompose operator7 before code. No live spend/push;
+  cleanup due2026-10-30T16:57:46Z.

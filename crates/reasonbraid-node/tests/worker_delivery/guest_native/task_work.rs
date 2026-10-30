@@ -771,3 +771,124 @@ async fn task_worker_local_denial_surfaces_original_cause_without_report() {
     assert!(stub.events().is_empty());
     assert!(!fixture.join("runtime-attempts").exists());
 }
+
+#[tokio::test]
+#[ignore = "actual canceled Worker tick retains original pending SQL admission and owning joins; no VM/provider"]
+async fn task_worker_canceled_tick_keeps_original_admission_and_unknown_custody() {
+    use std::future::{poll_fn, Future};
+    use std::task::Poll;
+
+    let stub =
+        StubControlPlane::start_with_epochs(std::collections::BTreeMap::from([(TENANT.into(), 7)]))
+            .await;
+    let (fixture, node, local, operation, _, _) = task_binding::seeded_with_spec(
+        &stub,
+        "task-canceled-tick",
+        None,
+        task_binding::TaskSpec {
+            parent: parent(),
+            limits: limits(),
+            objective: "Original canceled tick Ω".into(),
+        },
+    )
+    .await;
+    let root = reasonbraid_core::repository_root().unwrap();
+    let config = config(
+        &fixture,
+        HostGuestConfig::new(
+            &relative(&root, &fixture.join("missing-runtime.json")),
+            &relative(&root, &fixture.join("missing-artifacts")),
+            4312,
+            18000,
+        )
+        .unwrap(),
+        4313,
+    );
+    let pool = sqlx::SqlitePool::connect_with(
+        sqlx::sqlite::SqliteConnectOptions::new().filename(node.journal().path()),
+    )
+    .await
+    .unwrap();
+    let writer = pool.begin_with("BEGIN IMMEDIATE").await.unwrap();
+    let worker = Worker::<reasonbraid_node::GuestTaskAdapter>::new_guest_task(
+        node.clone(),
+        config,
+        local.clone(),
+        Duration::from_millis(10),
+    )
+    .unwrap();
+    let item = node.journal().work_items().await.unwrap().remove(0);
+    worker.process(&item).await.unwrap();
+    tokio::time::timeout(Duration::from_secs(2), async {
+        while worker.guest_task_phase(&operation) != Some(GuestTaskWorkPhase::Preparing) {
+            tokio::time::sleep(Duration::from_millis(10)).await;
+        }
+    })
+    .await
+    .unwrap();
+    tokio::time::sleep(Duration::from_millis(50)).await;
+    let before: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM attempts")
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    let pending = {
+        let tick = worker.tick();
+        tokio::pin!(tick);
+        // Poll the real future, then drop it lexically while admission cannot
+        // commit. The journal has one connection; tick reads before channel I/O.
+        poll_fn(|cx| Poll::Ready(tick.as_mut().poll(cx).is_pending())).await
+    };
+    let retained_phase = worker.guest_task_phase(&operation);
+    writer.rollback().await.unwrap();
+    let error = tokio::time::timeout(Duration::from_secs(10), async {
+        loop {
+            match worker.tick().await {
+                Err(error) => break error,
+                Ok(()) => tokio::time::sleep(Duration::from_millis(10)).await,
+            }
+        }
+    })
+    .await
+    .unwrap();
+    let repeated = worker.tick().await.unwrap_err();
+    let charge = local.consumed().await;
+    drop(worker);
+    // All original owning/SDK/source joins precede the observations below.
+    assert!(pending, "an actual pending tick was canceled");
+    assert_eq!(before, 0);
+    assert_eq!(retained_phase, Some(GuestTaskWorkPhase::Preparing));
+    assert!(matches!(error, WorkerError::GuestTask(_)), "{error}");
+    assert!(
+        error
+            .to_string()
+            .contains("original task completion unverified"),
+        "{error}"
+    );
+    assert_eq!(repeated.to_string(), error.to_string());
+    assert_eq!(charge, parent());
+    assert_eq!(local.consumed().await, parent());
+    let attempts = node
+        .journal()
+        .attempts_for_operation(&operation)
+        .await
+        .unwrap();
+    assert_eq!(attempts.len(), 1);
+    assert_eq!(attempts[0].status, "outcome_unknown");
+    let scopes: Vec<(String, String)> =
+        sqlx::query_as("SELECT scope_id,attempt_id FROM host_budget_scopes")
+            .fetch_all(&pool)
+            .await
+            .unwrap();
+    assert_eq!(scopes.len(), 1);
+    assert_eq!(scopes[0].1, attempts[0].attempt_id);
+    assert!(node
+        .journal()
+        .host_turn_finalization(&scopes[0].0)
+        .await
+        .unwrap()
+        .is_none());
+    assert!(node.journal().pending_events().await.unwrap().is_empty());
+    assert!(stub.events().is_empty());
+    assert!(!fixture.join("runtime-attempts").exists());
+    pool.close().await;
+}

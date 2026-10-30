@@ -16,8 +16,10 @@ recovery/refusal checks pass. R1054 protected configuration-file loading and
 R1055 explicit synthetic CLI/configured enrollment/owning teardown are implemented
 with focused startup checks. R1056 actual CLI budget denials and pre-ack unknown
 return pass selected controls; admission closes before unknown, without terminal
-settlement. Actual tick cancellation/CLI successful task/end-to-end/restart and
-broader verification remain pending; no live-provider enablement.
+settlement. R1057 actual tick cancellation retains the original pending admission
+and one unknown/full actual local charge after resume. Selected Worker/CLI6
+closes with focused checks; CLI successful task/end-to-end/restart and broader
+verification remain pending; no live-provider enablement.
 Delivery evidence/limits remain in
 docs/decisions/2026-10-29_operator-tasks-must-carry-original-work.md and its owning leaves.
 

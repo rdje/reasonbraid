@@ -28541,11 +28541,34 @@ silently promoted.
                 the export read list though it is now import sequence usage. Correct
                 its referent while updating that actual permission example.
             - ID: `PEER-COLLAB.4.4.3.2.2.2`
-              Status: `pending`
+              Status: `done` — REPAIR-1074; root schema/one focused native control
               Goal: immutable tenant-bound root lineage/finite aggregate budget,
                 original source/policy provenance, depth/window/concurrency metadata.
-              Acceptance: decompose after policy schema; native constraints and basic
-                registry/fixture/operator integration, no self/cyclic carried FK.
+              Owner: REASONBRAID-REPAIR-1074 after cleanc6cb3f9d/normal hooks
+                exit=0/brief0/untracked; canonical mailbox, roadmap14/17, current
+                source/policy/carry/import/cleanup/operator and book contracts read.
+              Scope before source: additive0132 mailbox_roots keyed tenant and
+                exact original message (1..1024 UTF-8 bytes). Composite source FK
+                binds tenant/original recipient, composite policy FK binds that
+                founding recipient and immutable version, tenant-bound audit FK.
+                Derive fixed aggregate/depth/concurrency caps from original policy,
+                never current allocation or duplicated mutable cap fields. Finite
+                immutable root window must fit source and original policy window;
+                no default rows, authorization, spending or runtime activation.
+                A unique source triple index is expand-safe because message_id is
+                already the global PK. Root UPDATE refuses; DELETE remains for
+                legitimate tenant/owned-fixture cleanup. DAG has no self-reference.
+              Integration: verdict/CARRIED own-tenant/operator SELECT+INSERT and
+                every repo-wide declared plan reaching source/policy/audit (including
+                R1073's focused two-table plan). Preserve old plan order and strict
+                cleanup scope; run the repo-wide plan guard before native checks.
+              Acceptance: one selected owned native root case, exact original FK/
+                tenant/role/audit/window/finite/immutable refusal, original caps
+                unchanged after pointer advance, actual carried order and scoped
+                cleanup retaining parents. Basic storage only; source/root inheritance
+                and prevention of a new root for known replies require guarded3.4,
+                accounting3.4–.5/custody3.6; no claim of enforcement by DDL alone.
+                Focused formatting/migration checks, book and normal commit before3.
             - ID: `PEER-COLLAB.4.4.3.2.2.3`
               Status: `pending`
               Goal: logical handling/physical command/reservation/exposure/claim/
@@ -29609,7 +29632,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.3.2.2.2` | `pending` | After clean R1073, immutable root/source-policy/finite aggregate schema. Policy native1 and repaired repository-wide fixture-plan guard pass;34 plans integrated, no broad suite. Physical/services/runtime/search .38.6 remain owned |
+| 1 | `PEER-COLLAB.4.4.3.2.2.3` | `pending` | After clean R1074, resolve portable history vs site-bound execution provenance and decompose physical/handling/receipt schema before source. Root native1 passes; no runtime/full carry qualification |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -41779,3 +41802,65 @@ silently promoted.
   10128484B remains .38.6. Re-derive final annotation and keep normal hooks; all basic new-table integration is immediate,
   complete carry/custody3.6 and native .9/full38.3/remote38.4 stay separate.
   Full PNT/no push/live spend, cleanup due2026-10-30T16:57:46Z.
+
+
+## Change record — PEER-COLLAB.4.4.3.2.2.2
+
+- Change record: 2026-10-30 | REASONBRAID-REPAIR-1074 | Store immutable original mailbox roots
+- Behavior: Additive0132 mailbox_roots binds exact original message/tenant/founding
+  recipient, immutable founding policy version and same-tenant audit. Finite root
+  window fits source and policy, expiry follows issuance; all UPDATE refuses.
+  Aggregate/depth/concurrency caps resolve from that original immutable policy,
+  so current allocation changes cannot enlarge existing root data. No rows/grants.
+- Limits: Storage/focused native only. Root lineage/depth derivation, preventing a
+  known reply from founding a new budget, actual aggregate/slot enforcement,
+  reservations/unknown holds/issuer admission and execution require later guarded
+  services3.3–.7. Audit/copied history is not permission or an original owner.
+  Native complete tenant relocation/custody3.6, runtime/profile/version/recovery
+  .4–.9/full38.3 remain pending; current8/7/profile/SDK/provider unchanged.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Cleanc6cb3f9d/normal hooks exit=0/brief0/untracked
+  consumed before concrete root ownership/source. Recovered canonical mailbox,
+  roadmap14/17, current source insertion/ACK-only update, policy immutability,
+  carried dependency/selection, cleanup and operator/book contracts. Root must
+  retain original source/policy provenance without mutable cap duplication or a
+  self/cyclic carried FK. Existing global message PK implies new triple uniqueness,
+  so source tenant/recipient index is expand-safe for old rows/writers.
+- [x] **ADDRESSED** — One selected actual native case through original run_pg_tests
+  ownership/admission/group/shutdown main, original cargo_command plus --exact:
+  `python3 -B scripts/project_env.py python3 -B target/mailbox_root_storage_2026-10-30/run_selected.py mailbox_policy_storage::roots_keep_original_source_policy_caps_and_window`.
+  Native-1 actual exit=0/118.90s, compile1m27s/no warnings;1 passed/0 failed/
+  0 ignored/23 filtered/30.26s. Owned run-ckv35wk_ stopped/removed. Full native
+  receipt/log retained in target/mailbox_root_storage_2026-10-30.
+  Ordinary actual HTTP enrollment/send creates no root; valid root exactly at
+  narrower policy bounds succeeds. Outside-source and inside-source/outside-policy
+  times, zero/reversed/infinite root window or creation, missing source/version,
+  wrong founder/tenant/audit and empty/over-byte reference refuse with expected
+  SQL constraint codes. Negative inserts precede valid PK, avoiding duplicate
+  conflicts masking refusal. Exact1024-byte non-UUID multibyte reference succeeds.
+- [x] **NO REGRESSION** — Advancing current allocation to larger version2 leaves
+  root cap3/depth2/concurrency1 via original version1; attempted root policy/deadline
+  UPDATE refuses. This is stored provenance proof, not a live reservation or cap
+  enforcement claim. Explicit-time unguarded authorize API supplies fixture audit
+  data only; disabled policy/root rows do not establish successful admission.
+  Actual carried graph puts message/policy/audit before root, selected root records
+  retain original version/recipient/reference; root-only checked cleanup removes
+  them and retains source/policy parents. All35 affected plans across34 server/
+  CLI/MCP files include the new child, including prior policy-only cleanup; original
+  declaration order preserved. Focused repository-wide public plan audit includes
+  new untracked0132 explicitly (read_tree uses git ls-files): exit=0/37 plans,
+  no unreadable/refused plan. Normal staged hook remains mandatory. No helper
+  weakening, auto-expansion, CASCADE or unrelated RLS plan edits. fmt and
+  migration-expand exit=0 (16 post-baseline additive migrations), diff-check exit=0.
+  Schema/Rust inputs unchanged after native pass. Other suites NOT executed.
+- [x] **LOCKSTEP** — Immediate carry verdict/own-tenant CARRIED predicate and site
+  operator SELECT/INSERT instructions. Book table/example/original-version SQL/
+  finite-window/immutability and current limitations; canonical follow-through
+  explicitly owns manual/automatic reply inheritance in later guarded services.
+  Single record/task/index/MEMORY advance to physical schema3 after normal commit/
+  brief0/clean and provenance recovery/decomposition before source. Derive-1
+  exit=0/194 records and book-1 exit=0 consumed; existing search-size warning
+  10167592B remains .38.6, no new book failure. Re-derive final annotation and
+  keep normal hooks. Full .9/38.3/remote38.4 deferred;
+  existing search pressure .38.6 after feature/before full38.3. No push/provider
+  spend, cleanup due2026-10-30T16:57:46Z; full PNT continues.

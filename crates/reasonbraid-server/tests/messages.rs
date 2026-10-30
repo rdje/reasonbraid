@@ -51,6 +51,7 @@ async fn pool() -> Option<PgPool> {
             "node_enrollment_tokens",
             "role_retirements",
             "mailbox_allocations",
+            "mailbox_roots",
             "mailbox_policy_versions",
             "authorization_records",
             "authority_grants",
@@ -1915,9 +1916,16 @@ mod mailbox_policy_storage {
             "actual carried FK graph stays acyclic"
         );
         drop(connection);
-        pg_cleanup::delete_tables(&pool, &["mailbox_allocations", "mailbox_policy_versions"])
-            .await
-            .unwrap();
+        pg_cleanup::delete_tables(
+            &pool,
+            &[
+                "mailbox_allocations",
+                "mailbox_roots",
+                "mailbox_policy_versions",
+            ],
+        )
+        .await
+        .unwrap();
         assert_eq!(
             count(
                 &pool,
@@ -1936,5 +1944,232 @@ mod mailbox_policy_storage {
             .await,
             2
         );
+    }
+
+    #[derive(Clone)]
+    struct RootRow {
+        tenant: String,
+        message: String,
+        founder: String,
+        version: i64,
+        issued: String,
+        expires: String,
+        authz: String,
+        created: String,
+    }
+
+    impl RootRow {
+        async fn insert(&self, pool: &PgPool) -> Result<PgQueryResult, sqlx::Error> {
+            sqlx::query(
+                "INSERT INTO mailbox_roots
+                 (tenant_id,root_message_id,founder_role,policy_version,
+                  issued_at,expires_at,authz_ref,created_at)
+                 VALUES ($1,$2,$3,$4,($5::TEXT)::TIMESTAMPTZ,
+                         ($6::TEXT)::TIMESTAMPTZ,$7,($8::TEXT)::TIMESTAMPTZ)",
+            )
+            .bind(&self.tenant)
+            .bind(&self.message)
+            .bind(&self.founder)
+            .bind(self.version)
+            .bind(&self.issued)
+            .bind(&self.expires)
+            .bind(&self.authz)
+            .bind(&self.created)
+            .execute(pool)
+            .await
+        }
+    }
+
+    #[tokio::test]
+    async fn roots_keep_original_source_policy_caps_and_window() {
+        use chrono::{DateTime, Duration, Utc};
+        use sqlx::types::Json;
+
+        let _guard = guard().await;
+        let Some(pool) = pool().await else { return };
+        let server = TestServer::start(&pool).await;
+        let client = reqwest::Client::new();
+        let (tenant, admin, sender, recipient) =
+            tenant_with_two_roles(&client, &server.base(), "root-storage").await;
+        let (foreign_tenant, foreign_admin, _, _) =
+            tenant_with_two_roles(&client, &server.base(), "root-foreign").await;
+        let authz = audit_fixture(&pool, &tenant, &admin).await;
+        let foreign_authz = audit_fixture(&pool, &foreign_tenant, &foreign_admin).await;
+        let (status, receipt) = send(
+            &client,
+            &server.base(),
+            &sender,
+            question(&recipient, "root-source"),
+        )
+        .await;
+        assert_eq!(status, 201, "{receipt}");
+        let message = receipt["message_id"].as_str().unwrap().to_owned();
+        assert_eq!(
+            sqlx::query_scalar::<_, i64>("SELECT count(*) FROM mailbox_roots")
+                .fetch_one(&pool)
+                .await
+                .unwrap(),
+            0,
+            "ordinary enrollment/send creates no root or permission"
+        );
+        let (source_created, source_expires): (DateTime<Utc>, DateTime<Utc>) =
+            sqlx::query_as("SELECT created_at, expires_at FROM role_messages WHERE message_id=$1")
+                .bind(&message)
+                .fetch_one(&pool)
+                .await
+                .unwrap();
+        let policy = PolicyRow {
+            tenant: tenant.clone(),
+            role: recipient.clone(),
+            version: 1,
+            enabled: false, // A stored root is data, not successful admission.
+            total: json!({"calls":0,"input_tokens":0,"output_tokens":0,"wall_clock_seconds":0}),
+            attempt: json!({"calls":1,"input_tokens":10,"output_tokens":20,"wall_clock_seconds":1}),
+            root: json!({"calls":3,"input_tokens":30,"output_tokens":60,"wall_clock_seconds":3}),
+            depth: 2,
+            concurrent: 1,
+            issued: (source_created + Duration::seconds(1)).to_rfc3339(),
+            expires: (source_expires - Duration::seconds(1)).to_rfc3339(),
+            authz: authz.clone(),
+        };
+        policy.insert(&pool).await.unwrap();
+        let base = RootRow {
+            tenant: tenant.clone(),
+            message: message.clone(),
+            founder: recipient.clone(),
+            version: 1,
+            issued: policy.issued.clone(),
+            expires: policy.expires.clone(),
+            authz: authz.clone(),
+            created: source_created.to_rfc3339(),
+        };
+        // All negative inserts precede the valid root: no duplicate PK can
+        // accidentally satisfy a foreign-binding/window refusal assertion.
+        for (issued, expires) in [
+            (
+                (source_created - Duration::seconds(1)).to_rfc3339(),
+                base.expires.clone(),
+            ),
+            (
+                base.issued.clone(),
+                (source_expires + Duration::seconds(1)).to_rfc3339(),
+            ),
+            (source_created.to_rfc3339(), base.expires.clone()),
+            (base.issued.clone(), source_expires.to_rfc3339()),
+            (base.expires.clone(), base.expires.clone()),
+            (base.expires.clone(), base.issued.clone()),
+            ("-infinity".into(), base.expires.clone()),
+            (base.issued.clone(), "infinity".into()),
+        ] {
+            let mut bad = base.clone();
+            bad.issued = issued;
+            bad.expires = expires;
+            refused(bad.insert(&pool).await, "23514");
+        }
+        let mut bad = base.clone();
+        bad.created = "infinity".into();
+        refused(bad.insert(&pool).await, "23514");
+        for key in [String::new(), "é".repeat(513)] {
+            let mut bad = base.clone();
+            bad.message = key;
+            refused(bad.insert(&pool).await, "23514");
+        }
+        for field in ["message", "founder", "tenant", "audit", "version"] {
+            let mut bad = base.clone();
+            match field {
+                "message" => bad.message = "msg_missing".into(),
+                "founder" => bad.founder = sender.clone(),
+                "tenant" => bad.tenant = foreign_tenant.clone(),
+                "audit" => bad.authz = foreign_authz.clone(),
+                "version" => bad.version = 2,
+                _ => unreachable!(),
+            }
+            refused(bad.insert(&pool).await, "23503");
+        }
+        base.insert(&pool).await.unwrap();
+        let mut next_policy = policy.clone();
+        next_policy.version = 2;
+        next_policy.root =
+            json!({"calls":9,"input_tokens":90,"output_tokens":180,"wall_clock_seconds":9});
+        next_policy.depth = 9;
+        next_policy.concurrent = 3;
+        next_policy.insert(&pool).await.unwrap();
+        sqlx::query("INSERT INTO mailbox_allocations (tenant_id,recipient_role,policy_version,created_at,updated_at)
+                     VALUES ($1,$2,1,clock_timestamp(),clock_timestamp())")
+            .bind(&tenant).bind(&recipient).execute(&pool).await.unwrap();
+        sqlx::query("UPDATE mailbox_allocations SET policy_version=2 WHERE tenant_id=$1 AND recipient_role=$2")
+            .bind(&tenant).bind(&recipient).execute(&pool).await.unwrap();
+        let (Json(caps), depth, concurrent): (Json<MailboxResources>, i64, i64) = sqlx::query_as(
+            "SELECT p.per_root,p.max_reply_depth,p.max_concurrent
+               FROM mailbox_roots r JOIN mailbox_policy_versions p
+                 ON (p.tenant_id,p.recipient_role,p.policy_version)=
+                    (r.tenant_id,r.founder_role,r.policy_version)
+              WHERE r.tenant_id=$1 AND r.root_message_id=$2",
+        )
+        .bind(&tenant)
+        .bind(&message)
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+        assert_eq!(serde_json::to_value(caps).unwrap(), policy.root);
+        assert_eq!((depth, concurrent), (2, 1));
+        refused(sqlx::query("UPDATE mailbox_roots SET policy_version=2 WHERE tenant_id=$1 AND root_message_id=$2")
+            .bind(&tenant).bind(&message).execute(&pool).await, "23514");
+        refused(sqlx::query("UPDATE mailbox_roots SET expires_at=expires_at + interval '1 second' WHERE tenant_id=$1 AND root_message_id=$2")
+            .bind(&tenant).bind(&message).execute(&pool).await, "23514");
+        // The legacy message reference is opaque and byte bounded, not a UUID.
+        let full_reference = "é".repeat(512);
+        sqlx::query(
+            "INSERT INTO role_messages
+                     (message_id,tenant_id,sender_id,recipient_role,kind,body,
+                      reply_to,idempotency_key,created_at,expires_at)
+                     SELECT $2,tenant_id,sender_id,recipient_role,kind,body,
+                            reply_to,'root-reference-limit',created_at,expires_at
+                       FROM role_messages WHERE message_id=$1",
+        )
+        .bind(&message)
+        .bind(&full_reference)
+        .execute(&pool)
+        .await
+        .unwrap();
+        let mut second = base.clone();
+        second.message = full_reference.clone();
+        second.insert(&pool).await.unwrap();
+        let mut connection = pool.acquire().await.unwrap();
+        let order = reasonbraid_server::tenant_import::order(&mut connection)
+            .await
+            .unwrap();
+        let root = order
+            .iter()
+            .position(|name| name == "mailbox_roots")
+            .unwrap();
+        for parent in [
+            "role_messages",
+            "mailbox_policy_versions",
+            "authorization_records",
+        ] {
+            assert!(order.iter().position(|name| name == parent).unwrap() < root);
+        }
+        let carried = reasonbraid_server::tenant_export::read_carried(&mut connection, &tenant)
+            .await
+            .unwrap();
+        let rows = &carried["mailbox_roots"];
+        assert_eq!(rows.len(), 2);
+        assert!(rows
+            .iter()
+            .all(|r| r["policy_version"] == 1 && r["founder_role"] == recipient));
+        assert!(rows.iter().any(|r| r["root_message_id"] == full_reference));
+        drop(connection);
+        pg_cleanup::delete_tables(&pool, &["mailbox_roots"])
+            .await
+            .unwrap();
+        for (table, expected) in [
+            ("mailbox_roots", 0),
+            ("mailbox_policy_versions", 2),
+            ("role_messages", 2),
+        ] {
+            let sql = format!("SELECT count(*) FROM {table} WHERE tenant_id=$1");
+            assert_eq!(count(&pool, &sql, &tenant).await, expected);
+        }
     }
 }

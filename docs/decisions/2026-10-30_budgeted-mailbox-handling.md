@@ -205,8 +205,33 @@ CLI and MCP (one unrelated RLS-only plan unchanged). The existing cleanup helper
 is identities/audit→versions→allocation, no sequences/self-reference. One selected
 owned native control exercises the actual migration/constraints/order/cleanup;
 exact evidence/limits live in the leaf, not a full relocation/runtime claim.
-Root/physical schema, services and authenticated execution remain pending .3–.9;
+Root storage follows below; physical schema, services and authenticated execution remain pending .3–.9;
 current8/7/SDK/profile is unchanged. Public contract/examples are in the book.
+
+## Root-storage follow-through — R1074
+
+PEER-COLLAB.4.4.3.2.2.2 adds0132 immutable mailbox_roots. Composite original
+message/tenant/founding-recipient, original policy-version and audit keys bind
+portable data provenance. Aggregate resources, maximum depth and concurrency
+resolve through the immutable founding version; a current allocation advance
+cannot enlarge old root limits. No duplicate mutable cap fields are stored.
+Finite root issuance/deadline must fit both original source and policy windows;
+all UPDATE refuses. No new rows, default policy, permission or runtime activation.
+
+The original message triple index is expand-safe because message_id is already
+globally primary. Carry classification/own-tenant selection/operator instructions
+and all affected repo-wide checked cleanup plans accompany the migration. Source,
+policy and audit precede root in the acyclic carried graph, with no assigned key.
+The focused policy-storage cleanup also names its new child; the helper is not
+weakened. Exact selected native evidence and limits belong to the task record.
+
+This is root data storage, not guarded lineage/accounting. The future shared send
+and claim services must preserve known roots/depth even for manual replies into
+an existing chain, so ordinary messaging cannot reset automation limits. Missing
+or copied metadata cannot create an original owner or permit. Reservation,
+unknown holds, tenant-wide sums and actual relocation/custody remain3.4–.6 before
+activation; current8/7/profile/SDK stays unchanged. Book examples show original
+version lookup and the distinction from live admission.
 
 ## Authority and local opt-in
 

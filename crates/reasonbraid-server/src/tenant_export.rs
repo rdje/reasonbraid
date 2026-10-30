@@ -54,6 +54,7 @@ pub const CARRIED: &[(&str, &str)] = &[
     ("incarnations", "tenant_id = $1"),
     ("mailbox_allocations", "tenant_id = $1"),
     ("mailbox_policy_versions", "tenant_id = $1"),
+    ("mailbox_roots", "tenant_id = $1"),
     ("message_refusals", "tenant_id = $1"),
     ("policy_approvals", "tenant_id = $1"),
     ("policy_corrections", "tenant_id = $1"),

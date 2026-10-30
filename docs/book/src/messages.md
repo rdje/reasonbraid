@@ -784,9 +784,74 @@ One selected native PostgreSQL control applied the migration and exercised these
 constraints, exact zero/maximum resource readback, immutable versions,
 forward/backward allocation selection, actual carried dependency order and owned
 cleanup. Other suites and complete export/import relocation were not run in this
-slice. Full relocation/custody qualification and the remaining root/physical
-ledger/services stay separately owned before automation is enabled. Current
+slice. Root storage is described below; full relocation/custody qualification and
+physical ledger/services stay separately owned before automation is enabled. Current
 channel 8/7, profile and provider execution remain unchanged.
+
+## Immutable conversation roots
+
+Migration `0132_mailbox_roots.sql` adds `mailbox_roots`, keyed by tenant and the
+exact original message reference. It creates no rows or grants. Ordinary sending
+and enrollment do not create a root; guarded admission and reply inheritance
+remain pending.
+
+A root records the founding recipient and immutable policy version, its finite
+issuance/deadline, audit reference and creation time. Its composite foreign keys
+require the original message to belong to that tenant and recipient, the policy
+to belong to that same founding recipient, and the audit record to belong to the
+tenant. Message references remain opaque text of 1–1024 UTF-8 bytes; they are
+not parsed or normalized as UUIDs.
+
+The root's aggregate resource ceiling, maximum reply depth and concurrency come
+from its **original policy version**. They are not duplicated into fields that a
+later policy update could enlarge. For example:
+
+| Event | Existing root's limits |
+| --- | --- |
+| Recipient starts a root under policy version 1: three calls, depth two, one concurrent attempt | Three calls, depth two, one concurrent attempt |
+| Recipient later selects version 2: nine calls, depth nine, three concurrent attempts | Still three calls, depth two, one concurrent attempt |
+| Another recipient handles an inherited reply | The same root limits still apply; that recipient also needs its own authority, current policy and headroom |
+
+This is how the stored cap provenance is represented. Actual reservation,
+aggregate usage, active-count enforcement and unknown holds still require the
+guarded ledger. A stored row itself authorizes no execution. A disabled policy
+can be referenced as data; successful live admission requires separate checks.
+
+For an authorized reader with the existing tenant filter, the fixed limits are
+resolved through the original version:
+
+```sql
+SELECT r.root_message_id, p.per_root, p.max_reply_depth,
+       p.max_concurrent, r.issued_at, r.expires_at
+FROM mailbox_roots r
+JOIN mailbox_policy_versions p
+  ON p.tenant_id = r.tenant_id
+ AND p.recipient_role = r.founder_role
+ AND p.policy_version = r.policy_version
+WHERE r.tenant_id = $1 AND r.root_message_id = $2;
+```
+
+Issuance, expiry and creation must be finite; expiry follows issuance. At insert,
+the root window must fit inside **both** the original message window and the
+founding policy window, with equality allowed. Its deadline therefore cannot
+outlive either original. Every root update is refused, including a change of
+policy version or deadline; legitimate tenant and owned-fixture cleanup can
+still delete rows. These stored-time checks do not establish a current lease,
+authenticated issuer or live admission clock.
+
+The table is classified as carried tenant data, selected by its own tenant, and
+included in the operator SELECT/INSERT instructions. Import ordering puts the
+original message, policy and audit before its root, with no self-reference or
+assigned sequence. Checked cleanup plans declare it before any parent they
+remove, including the focused policy-storage plan.
+
+The selected native control covers source/tenant/recipient/audit/version and
+window refusals, immutable updates, exact full-byte opaque references, original
+caps after pointer advancement, carried selection/order and scoped cleanup.
+Complete relocation/custody and the later runtime remain separately owned. In
+particular, the guarded service must derive inherited roots and depth from
+stored lineage and prevent a known reply from founding a fresh budget; this
+schema slice alone does not enforce that behavior.
 
 ## What is not built yet
 

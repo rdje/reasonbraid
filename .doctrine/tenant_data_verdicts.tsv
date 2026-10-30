@@ -113,5 +113,6 @@ workflow_profiles	name	carried thread states record the workflow profile id and 
 role_messages	carry	a tenant's correspondence between its roles is its record; ordered by (created_at, message_id), both carried, never by a site sequence
 mailbox_allocations	carry	the tenant recipient's policy-version selection; portable configuration data, never local execution permission
 mailbox_policy_versions	carry	the tenant's immutable finite mailbox policy/allocation history and admission audit binding; no default activation
+mailbox_roots	carry	the tenant original mailbox lineage, immutable finite cap provenance and deadline; portable history, never execution permission
 message_refusals	carry	a recipient's refusals are its own standing choice about its correspondence, and travel with it
 role_retirements	carry	which of the tenant's roles are gone for good, when and why; permanent, and the next site must keep it

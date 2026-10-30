@@ -28464,7 +28464,7 @@ silently promoted.
             handle. Focused selected core and server pure controls only; book/
             normal commit/brief0/clean before schema .2.
         - ID: `PEER-COLLAB.4.4.3.2`
-          Status: `in_progress`
+          Status: `done` — additive schema complete with focused native checks; guarded runtime pending
           Goal: additive finite recipient allocation/version, root budget and
             original logical handling/physical command/reservation/receipt storage.
             Tenant/role/source constraints, immutable exposure/bindings, exact
@@ -28504,7 +28504,7 @@ silently promoted.
               check and book build, normal commit/brief0/clean. Then3.2.2 schema
               recovery/decomposition, mandatory registration/fixture integration.
           - ID: `PEER-COLLAB.4.4.3.2.2`
-            Status: `in_progress`
+            Status: `done` — schema families complete with immediate table integration
             Goal: bounded additive schema families with immediate tenant-data/
               fixture/operator integration; no activation from stored metadata.
             Acceptance: acyclic carried dependencies/no sequences, exact tenant/
@@ -28571,7 +28571,7 @@ silently promoted.
                 accounting3.4–.5/custody3.6; no claim of enforcement by DDL alone.
                 Focused formatting/migration checks, book and normal commit before3.
             - ID: `PEER-COLLAB.4.4.3.2.2.3`
-              Status: `in_progress`
+              Status: `done` — original logical/physical/receipt storage complete; runtime pending
               Goal: logical handling/physical command/reservation/exposure/claim/
                 result-receipt schema with exact original bindings and fingerprints.
               Provenance decision before DDL: portable lineage/admission/physical
@@ -28740,7 +28740,7 @@ silently promoted.
                       plan/fmt/migration, docs/normal commit/brief0/clean. Actual
                       guarded sums/settlement/atomic reply/replay remain3.3–.9.
               - ID: `PEER-COLLAB.4.4.3.2.2.3.3`
-                Status: `in_progress`
+                Status: `done` — claim/report/shared logical answer schema complete; replay service pending
                 Goal: exact claim/report request fingerprints and durable original
                   receipts, unique logical answer binding and replay without new
                   execution/quota/reservation. Decomposed after command schema.
@@ -28786,7 +28786,7 @@ silently promoted.
                     RequestId used, no current/past auth/dispatch/import proof.
                     Focused plan/fmt/migration, docs/normal commit/brief0/clean.
                 - ID: `PEER-COLLAB.4.4.3.2.2.3.3.2`
-                  Status: `in_progress`
+                  Status: `done` — published bound and report/answer storage complete
                   Goal: immutable original report/event/body fingerprint/accepted
                     outcome receipt and once-only logical answer binding. Resolve
                     verified published encoded-bound drift first, then schema.
@@ -28838,16 +28838,73 @@ silently promoted.
                       published artifact binding. Docs/normal commit/brief0/clean,
                       then concrete report storage child2 ownership.
                   - ID: `PEER-COLLAB.4.4.3.2.2.3.3.2.2`
-                    Status: `pending`
+                    Status: `done` — REPAIR-1081; storage/one focused native control only
                     Goal: original report/event/body fingerprint/accepted outcome
                       receipt and once logical answer binding, after corrected
                       report allowance393524. Decompose before source. Existing
                       EventId/command/attempt/prepared MailboxReport only, no body
                       as original completion proof or report-selected accounting.
-                    Acceptance: immutable full typed-report canonical fingerprint/
-                      receipt, scoped terminal accounting, one logical answer across
-                      physical generations/exact server-derived reply, acyclic carry/
-                      operator/all fixture integration; focused native schema only.
+                    Owner: REASONBRAID-REPAIR-1081 after cleana4850698/normal hooks
+                      exit=0/brief0/untracked; concrete scope before source. Current
+                      report/codec/usage/handling and source-message/command/accounting/
+                      carry/cleanup/operator contracts reviewed; report allowance
+                      re-derived from gated book/source, not old prose.
+                    Scope: additive0137 mailbox_report_receipts, immutable generic
+                      EventId and unique physical command, scoped terminal accounting
+                      FK (expand-safe tenant/command pair index from global PK),
+                      logical input/recipient, original node/attempt, positive saved
+                      version/current accepted epoch, same-tenant audit/finite accept
+                      time. Canonical typed report JSON TEXT bounded before SQL JSON
+                      parse at prepared core allowance, exact UTF8 SHA256, closed
+                      report data shape/usage; command/attempt ids match original.
+                      Current accepted epoch may differ from original issuing epoch
+                      for late reports; neither field is current proof/dispatch permit.
+                      Accepted terminal state matches original accounting; known
+                      usage matches recorded observations (null/missing unknown),
+                      unknown receipt may retain late observations without release.
+                      Answer requires actual same-tenant reply to original input,
+                      sender=original recipient/target=original sender/full exact
+                      report body, existing finite input ACK and ordered reply/accept
+                      times. Other results have no reply. Partial unique answered
+                      logical tenant/input/recipient across physical generations;
+                      every UPDATE refuses, no rows/grants or mutation side effects.
+                    Model refinement/defect owned before further code: a receipt's
+                      accepted unknown snapshot must remain immutable after any
+                      later authorized resolution. A partial index on answered
+                      receipts alone cannot own publication across those paths.
+                      Add separate immutable mailbox_answers child of original
+                      report/role-message/logical input/audit, PK tenant/input/
+                      recipient and unique reply. It binds exact original answer
+                      body/derived sender/recipient/target plus finite publication
+                      time/current audit, without a permission-selecting flag.
+                      Keep ordinary answered-receipt partial index as defense, and
+                      require completion/adjudication services to commit the shared
+                      answer binding with reply/quota/ACK/correction. Missing
+                      binding under answered history is incomplete/ineligible,
+                      never permission to publish again or rebuild an owner.
+                      Receipt has no FK back to answer (acyclic import); actual
+                      transaction and complete-transfer validators own required
+                      child presence. Source unknown receipt/hold is not rewritten
+                      or released by inserting answer history. No new publication
+                      permission/adjudication operation implemented here. Design
+                      finding surfaced; canonical refinement follows in this leaf.
+                    Integration: carry/verdict/operator SELECT+INSERT/all repo-wide
+                      accounting/logical/message/audit-parent cleanup plans. No
+                      self/cyclic carried FK or excluded-state reference.
+                    Acceptance: one selected owned native structural case with full
+                      escaped max typed answer/all-u64MAX observations (overrun),
+                      exact core cap storage/+1 rejection before parse, checksum/
+                      closed-shape/scope/attempt/state/usage/reply/ACK/time refusals,
+                      immutable and unique event/physical command, independently
+                      distinct second physical/event/reply hitting named logical
+                      answer unique index; unknown-receipt publication history
+                      uses same answer PK without changing receipt/held state,
+                      and a distinct cross-path duplicate hits named answer PK.
+                      Known-no-reply/unknown data remains
+                      accounting-conservative, export/order/cleanup retains parents.
+                      Historical SQL fixtures are not actual issuer/host/dispatch/
+                      atomic completion or import proof. Focused fmt/plan/migration,
+                      docs/normal commit/brief0/clean; service/endpoints still later.
         - ID: `PEER-COLLAB.4.4.3.3`
           Status: `pending`
           Goal: shared in-transaction send/quota/reply-visibility/ACK primitives
@@ -28863,6 +28920,10 @@ silently promoted.
           Acceptance: decompose before code, compatible reviewed lock order;
             focused race/boundary/once controls per slice, no ordinary unknown
             release/retry or fabricated historical dispatch proof.
+            Completion/adjudication share mailbox_answers logical primary key;
+            commit it with reply/quota/ACK and settlement/correction. Preserve
+            immutable unknown receipt/accounting history and separately authorized
+            correction, never reinterpret missing answer child as new permission.
         - ID: `PEER-COLLAB.4.4.3.5`
           Status: `pending`
           Goal: count mailbox holds/charges/observations in tenant spend breaker
@@ -28876,6 +28937,9 @@ silently promoted.
             after relocation; no import-induced execution or unknown-hold release.
           Acceptance: focused carried roundtrip/refusal/cleanup controls and
             dependency order; preserve original immutable binding/provenance.
+            Validate required receipt/answer children, including answered receipt
+            with missing mailbox_answers binding as incomplete/ineligible. Keep
+            import DAG acyclic; no metadata-driven owner or repair publication.
         - ID: `PEER-COLLAB.4.4.3.7`
           Status: `pending`
           Goal: explicit guarded administrative finite recipient-policy/allocation
@@ -29901,7 +29965,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.3.2.2.3.3.2.2` | `pending` | After clean R1080, original report/event/canonical fingerprint/receipt and once logical answer schema. Published report contract now watched by red/green-calibrated tracked serializer witness; derive current bound before DDL |
+| 1 | `PEER-COLLAB.4.4.3.3` | `pending` | Recover shared guarded send/quota/reply visibility/ACK after R1081 normal commit/brief0/clean; decompose before source |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -42537,3 +42601,85 @@ for status, reason in [('known_failure', 'local_admission_refused'), ('nonpublis
     print(status, size(report))
 PY
 ```
+
+## Change record — PEER-COLLAB.4.4.3.2.2.3.3.2.2
+
+- Change record: 2026-10-30 | REASONBRAID-REPAIR-1081 | Store original report receipts and a shared logical answer key
+- Behavior: Add0137 immutable full canonical typed report/fingerprint/terminal
+  acceptance and separate immutable once logical answer binding. Scoped original
+  accounting/logical/audit and exact source-derived reply/ACK/time correlation;
+  carry/operator/checked cleanup integration accompanies both tables.
+- Limits: Structural storage only, no rows/grants/endpoint/permission/dispatch.
+  Historical SQL fixtures prove no past/current authority, original host custody,
+  actual atomic completion/adjudication/replay or complete import. Current8/7,
+  SDK, profile and thread runtime unchanged; broad verification remains .9/38.3.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Clean a4850698/normal hooks0/brief0/untracked
+  consumed before ownership/source. Prepared core report/usage/handling/encoded
+  bounds and source/root/command/accounting/carry/operator/cleanup contracts read.
+  R1080 gated report allowance re-derived before DDL, no old prose number reused.
+  Found ordinary answered-receipt partial index alone cannot preserve immutable
+  unknown receipt while owning later adjudicated publication. Logged/refined and
+  surfaced before answer code: separate shared mailbox_answers logical key, no
+  permission-selecting flag. This closes the schema defect; actual guarded
+  adjudication/required-child validation explicitly scheduled3.4/3.6.
+- [x] **ADDRESSED** — Receipt existing EventId/unique physical command, original
+  attempt/node and positive accepted epoch/version, finite audit/acceptance.
+  Full report TEXT cap393524 checked before JSON parse, exact UTF8 SHA256,
+  closed shape/reasons/finite optional usage. Valid scoped terminal accounting
+  and original logical/node/known-attempt/status correlation. Known optional
+  observations agree; unknown can retain late reports without changing full hold.
+  Answered receipt requires exact actual reply sender/recipient/target/body,
+  finite existing input ACK and ordered source/reply/closure/acceptance. Ordinary
+  logical answered partial index remains. Separate answer PKtenant/input/recipient
+  and unique reply bind exact original report/source/body/audit/time, permit
+  unknown publication history without rewriting original receipt/accounting, and
+  enforce root/source windows/ACK. Ordinary reply may precede receipt acceptance;
+  later unknown-based reply follows acceptance. All UPDATE refuses; DELETE only
+  legitimate cleanup. No reverse FK/cycle/excluded state, rows/backfill or grants.
+- [x] **NO REGRESSION / FOCUSED CHECK** — Actual selected native command:
+  `python3 -B scripts/project_env.py python3 -B target/mailbox_report_storage_2026-10-30/run_selected.py mailbox_policy_storage::report_receipts_and_logical_answers_preserve_original_terminal_history`.
+  Driver only selects the exact case on the existing run_pg_tests runner; native-1
+  exit=0/138.87s, compilation1m32/no warnings,1 passed/0 failed/0 ignored/
+  28 filtered/45.55s. Owned run-ipu8d5zq stopped/removed. Full escaped65536-byte
+  typed answer/all-four-u64MAX observations roundtrips at exact core cap, no
+  clamping. Cap+1 valid-whitespace and invalid-JSON arms both23514 before parse.
+  Fingerprint/width, payload/header/original attempt, original node/logical/status/
+  usage, epoch/version/time/ACK/scope/audit/missing parent/reply and actual reply
+  body/sender/recipient/target/time refusals; closed-shape invalids use otherwise
+  eligible small unknown reports below cap. Unique event/command and immutable
+  receipt/answer updates checked. Distinct event/command/attempt/reply hits named
+  mailbox_one_answer_per_input; distinct unknown-based publication hits named
+  mailbox_answers_pkey. Known-no-reply history accepts after expiry without reply.
+  Separate logical input unknown receipt plus later answer binding succeeds while
+  original accounting remains unknown/full-held. Actual own-tenant export selects
+  four receipts/two answers; catalog order acyclic, parents→reports→answers.
+  Scoped answer/receipt cleanup retains five commands/five accounting rows;
+  complete import not run. Immediate carry/verdict/operator SELECT+INSERT and
+  all39 affected parent plans across34 server/CLI/MCP files, old order/strict
+  helper retained. Plan audit explicitly includes untracked0137:0/42 plans/no
+  unreadable/refused; migration-expand0/21 post-baseline additive migrations,
+  format0. No schema/Rust change after native pass, no broader suites.
+- [x] **LOCKSTEP** — Book storage/SQL/examples distinguish acceptance/publication,
+  immutable unknown/full hold, source-derived answer and future required atomic
+  key/child completeness; canonical follow-through/operator instructions updated.
+  Task/index/MEMORY choose3.3 recovery/decomposition only after normal commit/
+  brief0/clean. Full runtime .3.3–.9, full .9/38.3/remote38.4/search .38.6 remain
+  scheduled. No push/provider spend. Evidence:
+  target/mailbox_report_storage_2026-10-30. Format-check-1 exit=0, derive-1
+  exit=0/201 records and book-1 exit=0 consumed. Existing search-size warning
+  remains .38.6; no new build failure. Re-derive final annotation and consume
+  normal hook receipts before commit closure. First normal commit exit=1/163.69s:
+  pointer self-test refused my unparseable active-work prose and plan gate refused
+  duplicate registry. Root causes verified in actual parsers/diff: pointer needs
+  backticked tree/frontier/leaf, and my broad row selector also replaced WORKFLOW
+  because its description mentioned PEER-COLLAB. Restore exact original WORKFLOW
+  row and canonical pending-frontier syntax; no instrument/guard change. Retain
+  failed receipt, run exposed checks after staging corrected inputs and normal
+  commit retry. Corrected pointer self-test17 controls/plan-target check each0;
+  derive-retry201/book-retry0. Second normal commit exit=1/185.96s: instrument
+  bank and project checks pass; GAP-CLAIM-CENSUS asks evidence for the unchanged
+  guard statement above. Actual `git diff --cached --name-only -- scripts .githooks`
+  returns empty, the bounded changed-file census supporting that statement.
+  Retain both failed receipts and retry unchanged normal hooks after recording
+  evidence. Product/native evidence unchanged. Cleanup due16:57:46Z.

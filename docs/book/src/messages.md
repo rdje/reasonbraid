@@ -1169,9 +1169,83 @@ command readback, scope/time/version/epoch/shape refusals, unique request and
 command, immutable updates and stable empty data, carried selection/order and
 scoped cleanup. Its opaque fingerprint is a fixture, not a qualified request
 hash contract. Historical SQL data proves no past/current admission, actual
-body replay or import custody. Authenticated claim/replay, report receipts and
-the once-only answer binding remain separately owned; current8/7 behavior is
-unchanged.
+body replay or import custody. Authenticated claim/replay remains separately
+owned. Report and answer storage follows below; current8/7 behavior is unchanged.
+
+## Report receipts and logical answer storage
+
+Migration `0137_mailbox_report_receipts.sql` adds immutable report receipts and
+logical answer bindings. It creates no rows, grants or completion endpoint.
+
+| Table | Stored history |
+| --- | --- |
+| `mailbox_report_receipts` | Original event, unique physical command, original attempt/node, accepted lease epoch/version, complete canonical typed report, SHA-256, terminal acceptance snapshot and any original reply identity. |
+| `mailbox_answers` | One automatic answer per tenant/input/recipient, bound to its original report, unique actual reply and publication audit/time. |
+
+The report uses the existing `EventId`, `MailboxCommandId` and
+`ProviderAttemptId` families. Its tenant-scoped accounting, logical handling and
+audit keys must exist. The saved terminal outcome, original input/recipient,
+node and known attempt must agree with valid original accounting. Known results
+retain the same optional observations as accounting; missing/null dimensions
+remain unknown. An unknown acceptance can retain later observations without
+changing its original accounting or releasing its full hold. A newer accepted
+lease epoch can record late original history; this positive metadata does not
+authenticate a current lease or activate a carrier version.
+
+`report_json` stores the complete typed report serialized as JSON, with no
+truncation or body projection. Its UTF-8 SHA-256 must match the full stored text.
+The standalone byte allowance is the gated **Prepared encoded JSON bounds**
+table above. SQL checks the byte cap before JSON parsing, then closed report
+shape, outcome reasons and finite optional usage. The future endpoint must
+bound its own transport input, decode with the core reader and serialize the
+typed value for storage. SQL shape checks do not substitute for that typed
+boundary or original completion proof. Transport whitespace and alternative
+escape spellings are not the canonical stored identity.
+
+An `answered` receipt requires its actual same-tenant reply and a finite existing
+input ACK. The reply's sender is the original recipient, its recipient the
+original sender, its target the input, and its complete body the reported answer.
+Its creation is inside the source window and no later than terminal closure;
+acceptance follows closure and the ACK. Other acceptance states have no reply
+fields. A partial unique index refuses a second ordinary answered receipt for
+the same logical input even when event, command, attempt and reply IDs differ.
+
+The separate answer key also covers later explicitly authorized resolution.
+For example, an original `outcome_unknown` receipt stays immutable. If a later
+authorized service may publish its saved answer, the answer binding references
+that receipt and an exact source-derived reply. Publication must follow the
+receipt, stay inside the original root window, and include an existing input ACK;
+the later reply is created after acceptance and inside the source window.
+The same logical primary key refuses another answer through either path.
+Inserting answer history alone changes neither the original unknown receipt nor
+its effective full hold, and supplies no adjudication authority or correction.
+
+Both tables refuse every update. Future completion and adjudication services
+must commit reply, quota, input ACK, the shared answer key and applicable
+settlement/correction together. An answered receipt missing its answer binding
+is incomplete and ineligible; it is never permission to publish again or rebuild
+an execution owner. The receipt has no reverse foreign key to the answer, keeping
+the import graph acyclic. Complete-transfer validation still needs to enforce
+required child presence before activation.
+
+An authorized reader can inspect acceptance and publication separately:
+
+```sql
+SELECT r.event_id, r.command_id, r.completion_status,
+       a.reply_message_id, a.published_at
+FROM mailbox_report_receipts r
+LEFT JOIN mailbox_answers a
+  ON (a.tenant_id, a.report_event_id) = (r.tenant_id, r.event_id)
+WHERE r.tenant_id = $1 AND r.input_message_id = $2;
+```
+
+Both tables carry through their own tenant filters and appear in operator
+SELECT/INSERT instructions. Original accounting, logical handling, messages and
+audit precede receipts; receipts precede answers. Neither points into excluded
+site state. Checked cleanup plans name answers before receipts and their parents.
+Historical SQL fixtures qualify only structural storage. Actual guarded atomic
+completion/adjudication, authenticated replay, full tenant relocation and host
+custody remain later work; current channel8/7, SDK and profile are unchanged.
 
 ## What is not built yet
 

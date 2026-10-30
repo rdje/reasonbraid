@@ -349,6 +349,34 @@ replay/conflict or full import qualification. Book examples show original empty
 and offered correlations; report receipts/once logical answer are next3.3.2,
 with actual guarded services/runtime later3.3–.9/current8/7 unchanged.
 
+## Report and shared answer-key storage — R1081
+
+PEER-COLLAB.4.4.3.2.2.3.3.2.2 adds0137 immutable original report receipts and
+mailbox_answers. Receipts retain the existing event/command/attempt identities,
+complete bounded canonical typed JSON and its UTF-8 SHA-256, scoped valid terminal
+accounting, accepted node/epoch/version/audit/time and original reply if answered.
+Known observations agree with accounting; late unknown observations never
+release the original hold. Actual source-derived reply/body and existing finite
+input ACK are structural requirements for an answered receipt. A partial unique
+index refuses another ordinary answered receipt for the logical input.
+
+The once-only publication identity is a separate immutable logical answer key.
+It is shared by future completion and explicitly authorized adjudication, so
+an unknown receipt remains immutable if its saved answer is later published.
+The binding preserves exact original report/source/reply and finite root/source
+window/publication/ACK correlation. No permission-selecting flag or answer row
+grants authority or changes unknown accounting. Services must atomically commit
+the shared key with reply/quota/ACK and applicable settlement/correction; missing
+binding under answered history means incomplete/ineligible, never permission
+for another answer. Complete-transfer validation owns required-child presence.
+
+The carried graph is accounting/logical/messages/audit→receipt→answer, with no
+reverse receipt FK, cycles or excluded-site key. Carry/verdict/operator and
+affected fixture plans accompany schema. No rows/grants/runtime activation.
+Exact focused evidence/limits belong to the leaf; book examples distinguish
+acceptance and later publication. Guarded services/endpoints/adjudication/full
+relocation remain3.3–.9 and current8/7/profile/SDK remains unchanged.
+
 ## Authority and local opt-in
 
 Initially handle same-tenant local roles only. Resolve the authenticated node's
@@ -423,7 +451,9 @@ rechecks current role/send authority, policy, input expiry and reply refusal.
 It derives reply recipient from the original sender and reply_to from the input.
 Model text supplies only bounded answer data. For an authorized answer, write
 reply, sender quota use, central settlement, handling outcome, original input
-ACK and report receipt together. Any storage failure rolls all of them back;
+ACK, report receipt and shared logical answer binding together. Authorized
+adjudication uses the same answer key while preserving original receipt/history.
+Any storage failure rolls all of them back;
 replay consumes neither quota nor reservation twice. No new native/provider
 execution is permitted to obtain a lost acknowledgement.
 

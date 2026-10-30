@@ -599,6 +599,8 @@ mod tests {
                 "role_retirements",
                 "mailbox_allocations",
                 "mailbox_local_bindings",
+                "mailbox_answers",
+                "mailbox_report_receipts",
                 "mailbox_command_accounting",
                 "mailbox_claim_receipts",
                 "mailbox_commands",

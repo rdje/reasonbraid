@@ -112,6 +112,7 @@ tenant_exporters	exclude	which exporters THIS site trusts to import tenants from
 workflow_profiles	name	carried thread states record the workflow profile id and version they resolved; the importer must hold the same version
 role_messages	carry	a tenant's correspondence between its roles is its record; ordered by (created_at, message_id), both carried, never by a site sequence
 mailbox_allocations	carry	the tenant recipient's policy-version selection; portable configuration data, never local execution permission
+mailbox_answers	carry	the tenant immutable once-only logical answer and original report/reply/publication audit; no metadata-created publication or dispatch permission
 mailbox_claim_receipts	carry	the tenant original claim-to-command or empty result and request fingerprint history; never a local replay/dispatch permit
 mailbox_command_accounting	carry	the tenant original command exposure, outcome, raw observations and conservative charge; unknown or missing state retains the full hold
 mailbox_commands	carry	the tenant's immutable original command/reservation/hold and source-policy-node-epoch history; never local dispatch authority
@@ -119,6 +120,7 @@ mailbox_handlings	carry	the tenant's immutable logical mailbox admission identit
 mailbox_local_bindings	exclude	the original claim's binding to THIS site's enrolled node and issuing lease; tenant import must not recreate delivery authority
 mailbox_message_lineage	carry	the tenant's immutable message-root provenance and depth, including explicit automation stop; not permission
 mailbox_policy_versions	carry	the tenant's immutable finite mailbox policy/allocation history and admission audit binding; no default activation
+mailbox_report_receipts	carry	the tenant original canonical report, fingerprint, accepted terminal receipt and once logical answer; history, not original completion proof
 mailbox_roots	carry	the tenant original mailbox lineage, immutable finite cap provenance and deadline; portable history, never execution permission
 message_refusals	carry	a recipient's refusals are its own standing choice about its correspondence, and travel with it
 role_retirements	carry	which of the tenant's roles are gone for good, when and why; permanent, and the next site must keep it

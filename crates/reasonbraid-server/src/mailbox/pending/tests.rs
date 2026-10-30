@@ -390,6 +390,7 @@ async fn only_original_private_operation_can_release() {
     .unwrap();
     assert!(ack);
     tx.commit().await.unwrap();
+    super::super::settlement::tests::offered_rollback(&pool, &offered.original).await;
     // Transport bookkeeping only. Scope IDs are fixture data; authenticated
     // current node/lease/original-site proof remains the endpoint's later gate.
     use super::super::receipt as transport;
@@ -585,6 +586,7 @@ async fn only_original_private_operation_can_release() {
     .unwrap();
     assert!(ack);
     tx.rollback().await.unwrap();
+    super::super::settlement::tests::received_and_unknown(&pool, &offered.original, &orphan).await;
     println!("mailbox receipt witness: post-expiry original receipt rollback/commit; actual accounting wait {winner_pid}->{contender_pid}; fixed winner stamp on repeats/terminal lookup; node/tenant/reserved/missing/closed scope refusals; full hold/slot and input ACK unchanged");
     println!("mailbox exposure witness: one post-lock SQL clock; original closed-window object retained for release; actual provisional rollback and committed fixed exposure; no ACK/owner from metadata; full hold and slot after expiry");
     server.abort();

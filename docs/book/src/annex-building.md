@@ -409,6 +409,11 @@ package preparation.
 reservation implementation has a passing selected native PostgreSQL control,
 including an overrun regression observed red before its correction and green
 afterward. Python catalog controls establish selection/refusal behavior.
+`mailbox_private_release` also selects original terminal-accounting checks: known
+zero/unknown/overrun charges, sticky unknown full holds, rollback and actual
+contender locks. These are accounting primitives, with authenticated completion
+and atomic report receipts still separately owned.
+
 `mailbox_admissions` checks atomic source-derived root/lineage/logical admission
 and inheritance, including ordinary manual replies, missed pre-root ancestry
 catch-up and actual root/quota lock races, with a passing selected native

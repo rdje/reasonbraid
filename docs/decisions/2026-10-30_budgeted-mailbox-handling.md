@@ -695,6 +695,25 @@ control for post-expiry receipt, scope/refusal/rollback, actual contender wait
 and fixed winner replay. The selected native original-operation control passes; no endpoint,
 node authentication, profile/provider or full feature activation is claimed.
 
+## Original terminal accounting follow-through — R1096
+
+PEER-COLLAB.4.4.3.4.4.1 owns the private original accounting mutation. Actual
+Shared tenant→recipient allocation→original root→source→logical→accounting locks,
+then a separate fresh joined readback, precede one SQL closure clock. Scope IDs,
+parsed report and named publication refusal are caller data, never current node/
+lease/site binding or original host completion proof. Those remain the actual
+caller's independent premises; no copied proof flag is introduced.
+
+Known failure/nonpublishable derive exact no-reply reasons. An answer can close
+without publication only with a named server refusal decision; no reply or ACK
+is created here. Unknown preserves observations/full hold with no charge. Known
+charge preserves independent zero/unknown/overrun values against original held
+amounts. Missing/invalid/reserved/closed history refuses; no expiry shortcut or
+state-as-replay. Caller commit/rollback; required immutable report receipt and
+matched replay follow child2, with incomplete known accounting still counted at
+max(held,charge) plus its slot. The selected native original-operation control
+passes; the omitted-zero mutant failed before restoration. Shared breaker3.5 and authenticated atomic publication6/endpoint4 remain later.
+
 ## Authority and local opt-in
 
 Initially handle same-tenant local roles only. Resolve the authenticated node's

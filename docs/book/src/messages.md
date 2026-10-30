@@ -1707,6 +1707,53 @@ and actual contender wait. The deliberately restrictive expiry predicate failed
 before restoration; authenticated endpoint and
 host/journal integration remain later work.
 
+### Original terminal accounting in a caller transaction
+
+The private terminal-accounting primitive takes original report data and trusted
+caller tenant/node scope. It does not authenticate those identifiers or establish
+original host completion. The eventual completion caller must separately verify
+current credentials, lease, original site binding and original custody, then
+compose the required report receipt and any publication effects atomically.
+
+It locks the actual shared tenant guard, recipient allocation, original root,
+source input, logical handling and accounting, in that order. It re-reads joined
+history after every wait. Only valid original `offered` or `received` accounting
+can close. A report may arrive after command expiry or before transport receipt;
+neither case permits a new execution or a guessed refund.
+
+| Original report and server decision | Accounting written |
+| --- | --- |
+| Known failure | `closed_no_reply`, reason `known_failure`. |
+| Known nonpublishable output | `closed_no_reply`, reason `nonpublishable`. |
+| Known answer with a named server refusal to publish | `closed_no_reply`, reason `input_expired`, `authority_revoked`, `policy_changed`, `role_retired`, `reply_refused` or `input_acknowledged`. |
+| Unknown original outcome | Sticky `outcome_unknown`; retain observations and the full hold. |
+| Answer awaiting publication | Refuse here; guarded atomic reply composition is a later step. |
+
+A named refusal is decision data, not proof that its live gate ran. Unknown
+reports cannot become known merely by supplying a refusal reason. Closed,
+unexposed, missing or invalid history refuses ordinary mutation. Repeating the
+same terminal state is not an exact replay; replay must compare the original
+stored event and report fingerprint before mutation.
+
+Known accounting overlays each reported dimension on its own original hold:
+zero remains zero, missing counts retain the held amount, and overruns remain
+exact. For a hold of one in every dimension, a report of zero calls, unknown input
+tokens, eleven output tokens and two seconds records charges `0, 1, 11, 2`.
+An unknown outcome with four reported zeroes still retains all four holds.
+
+The closure instant comes from a post-lock database clock and canonical SQL
+readback. Input ACK, reply publication and transport receipt remain unchanged.
+The caller owns commit or rollback. A known accounting row missing its required
+terminal report receipt still occupies its slot and counts the componentwise
+maximum of held and charged dimensions; this intermediate primitive cannot earn
+credit by itself. Original immutable report receipt and replay composition is
+the next slice; shared tenant spend and authenticated completion remain later.
+
+The exact `mailbox_private_release` control now includes terminal accounting
+checks; its terminal-accounting extension passes the selected native case,
+including the actual contender wait. Deliberately omitting explicit zero failed
+before restoration. Full feature verification remains deferred.
+
 ## What is not built yet
 
 - **Across organisations.** Messages stay inside one tenant. Sending to another

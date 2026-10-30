@@ -29663,13 +29663,62 @@ silently promoted.
                 case and normal book/commit workflow; close parent3 after child3,
                 full feature matrix remains9. No public fixture-only Rust seam.
           - ID: `PEER-COLLAB.4.4.3.4.4`
-            Status: `pending`
+            Status: `active`
             Goal: original known/unknown/no-reply settlement once, conservative
               optional measured dimensions/zero/overrun and immutable terminal
               history. Actual original host proof remains a caller premise,
               never recreated from parsed report/correlation metadata.
             Acceptance: focused real accounting transitions/duplicates/conflicts,
               no unknown refund/expiry shortcut; shared breaker integration3.5.
+            Recovery: clean58a7c791 R1095 normal commit exit=0/94.29s/all26;
+              brief0/untracked/empty porcelain consumed before ownership. Read
+              original0135/0137, report/core lifecycle, actual reservation lock
+              order/ledger completeness and book/canonical completion contract.
+            - ID: `PEER-COLLAB.4.4.3.4.4.1`
+              Status: `done` — REPAIR-1096; terminal accounting focused checks
+              Owner: REASONBRAID-REPAIR-1096 before source changes.
+              Goal: original terminal accounting mutation in caller transaction;
+                derive unknown/known no-reply from actual typed original report,
+                retain observations/zero/overrun and once-only closed state.
+              Scope: actual Shared tenant, original recipient allocation/root/
+                source/logical/accounting order, routing data rechecked after
+                waits. Caller scope IDs/report/disposition are DATA, never node/
+                lease/site/original host proof. No guessed owner/proof flag.
+                Known failure/nonpublishable map exact reasons; an answer needs
+                named server reply-gate refusal, never publication here. Unknown
+                retains full hold and no charge. Fresh post-lock SQL closure
+                clock/RETURNING; no expiry refund, input ACK, pool or commit.
+                Missing/invalid/reserved/terminal refuse; repeated state alone
+                is not matched replay. Receipt child/replay follows child2;
+                ledger retains full componentwise max/slot until complete.
+              Focused plan: extend exact original-private lifecycle control via
+                separated settlement test helper, same owned runner/witness.
+                Post-expiry offered/received closure, rollback, actual waiter,
+                sticky terminal, wrong scope/missing/reserved refusals; compare
+                literal SQL charges for mixed zero/unknown/overrun and unknown
+                full holds/no ACK. Deliberately erase explicit-zero charge to
+                prove selected control RED, restore exact source then GREEN.
+                No broad matrix, script/catalog change or full qualification.
+              Verification: intentional omitted-calls observation mutant actual
+                native-red exit=101/98.98s, compile59.56/no warnings; 0pass1fail
+                307filtered38.31s at literal charge expected calls0 versus1.
+                Wrappersa1dihco native101/qualifiedfalse; PG3nx42fe1 stopped/
+                retained. Restore candidate37b4ae194ca669814d12b844c4e9d07c7a759d5aad45a556a81c03c911b75854
+                byte-exact; fmt --check exit=0. Final native-green exit=0/83.81s,
+                compile44.15/no warnings; 1pass307filtered38.36s. Actual allocation
+                wait29870→29525; wrapper4p9lf3a7 native0/qualifiedtrue. PGhdujavb6
+                stopped/removed, all worker/server joins consumed. No Rust change
+                after GREEN. Timestamp check exit=0/70sites68keys unchanged.
+                Exact receipts/logs target/mailbox_settlement_2026-10-31.
+            - ID: `PEER-COLLAB.4.4.3.4.4.2`
+              Status: `pending`
+              Goal: atomic original terminal report receipt/fingerprint matched
+                replay and conflicts on retained original accounting, complete
+                known-no-reply child, sticky unknown receipt and full hold.
+              Acceptance: original event/command/attempt/content scope and
+                canonical bounded bytes, actual contender, rollback/replay/
+                changed-payload refusal. No state-as-replay or copied host proof;
+                answer publication/ACK/quota remains composition6.
           - ID: `PEER-COLLAB.4.4.3.4.5`
             Status: `pending`
             Goal: explicitly authorized adjudication and separate correction
@@ -30780,7 +30829,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.3.4.4` | `pending` | Original private release/exposure/receipt focused checks complete; next original known/unknown/no-reply settlement |
+| 1 | `PEER-COLLAB.4.4.3.4.4.2` | `pending` | Original terminal accounting focused checks pass; next immutable report receipt/replay after normal commit |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -31234,6 +31283,7 @@ silently promoted.
 ## Commit Log
 
 - `REASONBRAID-REPAIR-1095` (`PEER-COLLAB.4.4.3.4.3.3`): fixed original scoped transport receipt after lock waits, no ACK/credit/execution proof; closes parent3 focused scope, exact revision via Git.
+- `REASONBRAID-REPAIR-1096` (`PEER-COLLAB.4.4.3.4.4.1`): original terminal accounting/known no-reply and sticky unknown, literal zero/overrun plus actual contender focused checks; report receipts child2, exact revision via Git.
 
 - `REASONBRAID-REPAIR-1094` (`PEER-COLLAB.4.4.3.4.3.2`): original conservative exposure with post-lock clock/fixed instant and retained actual object on closed window; exact revision via Git and focused record.
 
@@ -44737,4 +44787,75 @@ PY
   Review surface: build_book_pages.py exit=0/216 records written;
   `python3 -B scripts/project_env.py make book` exit=0/0.58s. Existing large
   search warning10639799bytes remains P2 .38.6; no measured failure/latency.
+  Normal commit and brief0/untracked/clean next.
+
+## Change record — PEER-COLLAB.4.4.3.4.4.1
+
+- Change record: 2026-10-31 | REASONBRAID-REPAIR-1096 | Close original mailbox accounting conservatively under retained locks
+- Behavior: Private caller-transaction terminal mutation derives unknown or
+  known no-reply from typed original report. Retain actual Shared tenant,
+  allocation/root/source/logical/accounting locks, then fresh joined readback.
+  Known failure/nonpublishable map exact reasons; known answer needs named
+  server publication refusal, never publication here. SQL closure clock and
+  canonical RETURNING; optional unknown/zero/overrun kept independently.
+  Unknown preserves observations/full hold without charge; terminal state sticky.
+- Limits: Implemented with one focused owned native lifecycle case, not fully
+  verified feature. Scope/report/refusal data are not authenticated node/lease/
+  original site binding or host completion proof. Actual caller premises remain
+  endpoint4/producer6. No reply, input ACK, report receipt, shared breaker,
+  custody, default grant, public endpoint or version/profile activation. Known
+  accounting without required matching receipt still counts max(held,charge)
+  and its slot. Child2 owns immutable report receipt/fingerprint replay/conflict;
+  composition6 owns reply/quota/ACK/receipt/answer binding. Feature9/checkpoint
+  38.3/remote38.4 and any real provider authority remain separate.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Clean58a7c791, R1095 normal hooks exit=0/94.29s/
+  all26, brief0/untracked/empty porcelain consumed before ownership. Read0135/
+  0137, actual core report/lifecycle, reservation lock order and ledger child
+  completeness, book/canonical completion premises. No terminal mutation
+  existed. Omit explicit calls observation deliberately before SQL binding;
+  run `python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py mailbox_private_release`.
+  Native-red exit=101/98.98s, compile59.56/no warnings; `test result: FAILED.
+  0 passed; 1 failed; 0 ignored; 307 filtered out` in38.31s. Literal expected
+  charges calls0/input1/output11/wall2 instead showed calls1; unknown is not zero.
+  Wrappersa1dihco native101/qualifiedfalse/result101, PG3nx42fe1 stopped/retained.
+  Intentional owned falsification; no mutant remains.
+- [x] **FIX / ADDRESSED** — Retain original scope/rows under actual ordered
+  locks, separate fresh readback after all waits, reject missing/invalid/
+  unexposed/closed history. Derive reason from original outcome and constrained
+  server disposition, never accept state-as-replay. Preserve complete typed
+  observations; SQL mailbox_known_charge overlays each dimension on actual
+  original held amounts, no defaults/clamping. Unknown writes no charge.
+  One materialized post-lock closure clock >=stored history; no expiry upper
+  bound or Rust timestamp echo. Restore source37b4ae194ca669814d12b844c4e9d07c7a759d5aad45a556a81c03c911b75854
+  byte-exact, fmt --check exit=0. Same native command exit=0/83.81s,
+  compile44.15/no warnings; `test result: ok. 1 passed; 0 failed; 0 ignored;
+  307 filtered out` in38.36s. Literal charges0/1/11/2 now exact, absent usage
+  keeps original1/1/1/1; known no-reply and all six answer-refusal reasons pass.
+- [x] **NO REGRESSION / FOCUSED CHECKS** — Same command exit=0, `test result: ok.
+  1 passed; 0 failed; 0 ignored`. Actual post-expiry offered/received known
+  closures roll back; outside reader sees original offered state. Incomplete
+  known root counts1/1/11/2 plus its slot, never earns premature credit. Wrong
+  node, reserved and missing accounting refuse; answer requiring publication
+  and incompatible report/refusal choices refuse. Winner commits unknown with
+  observed four zeros, charged null; actual allocation wait29870→29525 observed,
+  contender/repeat refuse Closed and full original terminal readback stays exact.
+  Recipient/root full2/1 and active slots2/1 retained; input ACK null. Prior
+  original-private release/exposure/receipt assertions pass; all actual waiters
+  and server joined before final required witness. Wrapper4p9lf3a7 native0/
+  qualifiedtrue/result0, PGhdujavb6 stopped/removed. Exact sources and actual
+  native-red/native-green logs/receipts target/mailbox_settlement_2026-10-31.
+  No Rust changes after final GREEN. Bound-instant --check exit=0/70sites68keys;
+  new clocks are SQL literal/RETURNING, no new Rust adjudication/exclusion.
+  Scripts unchanged, no catalog/API fixture export; one exact lifecycle check
+  is the directly affected set, no broad implementation-slice verification.
+- [x] **LOCKSTEP** — Book/canonical describe original caller proof boundary,
+  exact reasons, dimension example, unknown full hold, conservative missing
+  receipt/active slot and later atomic publication. Existing private_release
+  control documents added accounting phase. Index/MEMORY select child2 after
+  normal commit/brief0/clean. Derive/build book and normal integrity workflow;
+  no full feature/provider or remote qualification inferred.
+  Review surface: build_book_pages.py exit=0/217 records written;
+  `python3 -B scripts/project_env.py make book` exit=0/0.64s. Existing large
+  search warning10647426bytes stays P2 .38.6; no measured failure/latency.
   Normal commit and brief0/untracked/clean next.

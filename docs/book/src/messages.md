@@ -1370,6 +1370,70 @@ Historical SQL fixtures qualify only structural storage. Actual guarded atomic
 completion/adjudication, authenticated replay, full tenant relocation and host
 custody remain later work; current channel8/7, SDK and profile are unchanged.
 
+## Immutable saved-answer correction storage
+
+Migration `0138_mailbox_corrections.sql` adds tenant-owned correction history
+for publication of a saved original answer whose acceptance remains unknown.
+It is additive data storage: no backfill, default grants, adjudication endpoint
+or live policy installation. Actual guarded administrative admission and atomic
+publication remain later implementation slices.
+
+Each row names its correction identity, tenant, original report event, logical
+input/recipient, admission audit reference, submitted reason and recording time.
+The reason has the same 1,024-byte SQL bound as administrative effect storage;
+the later service must also use the strict `AdministrativeReason` codec.
+
+The scoped original report must be an unknown acceptance containing its bounded
+saved answer, with valid original accounting still `outcome_unknown`. The shared
+`mailbox_answers` key must already bind that same report and logical input. The
+audit row must be an allowed tenant-admin decision for that tenant. Recording
+time is finite and follows acceptance, publication and the audit decision.
+A matching audit row is historical data; it does not prove the caller currently
+holds administrative authority, establish original custody or authorize a send.
+
+| Existing history | Correction storage result |
+| --- | --- |
+| Original unknown saved answer, same shared answer and matching admin audit | Record one immutable correction row. |
+| Another original report event attached to this answer | Refuse, even within the same tenant. |
+| Missing/foreign original report, answer or audit | Refuse through the tenant-scoped parent keys. |
+| Allowed message-handling audit instead of tenant administration | Refuse; handling is not administrative admission. |
+| Time before acceptance/publication/admission or an infinite time | Refuse. |
+| Second correction for the same original report, or any update | Refuse; preserve the first history. |
+
+The original receipt, report bytes/hash, accounting row and full unknown hold
+remain unchanged. A correction is separate publication history, not an ordinary
+transition from unknown to known and not a refund. Publication must independently
+pass current administrative admission and the original role's send authority,
+source/root/depth/window/refusal/manual-ACK/quota and once-answer checks. A carried
+row cannot recreate those permissions or an original execution owner.
+
+For example, an operator can inspect the relationship without decoding bodies:
+
+```sql
+SELECT c.correction_id, c.report_event_id, r.completion_status,
+       a.state AS accounting_state, c.recorded_at
+FROM mailbox_corrections c
+JOIN mailbox_report_receipts r
+  ON (r.tenant_id, r.event_id) = (c.tenant_id, c.report_event_id)
+JOIN mailbox_command_accounting a
+  ON (a.tenant_id, a.command_id) = (r.tenant_id, r.command_id)
+WHERE c.tenant_id = $1;
+```
+
+Tenant export carries corrections under `tenant_id = $1`. Import order places
+report, shared answer and audit parents first; cleanup deletes corrections before
+those parents. No reverse foreign key or cascade reconstructs missing history.
+An unknown published answer missing its correction/admission effect is incomplete
+for later guarded use, never a reason to repair authority during import.
+
+The existing exact `mailbox_private_release` control includes a rollback-only
+structural fixture for correction binding, uniqueness, immutability, timestamps,
+tenant export, dependency order and preservation of unknown holds. Its extension
+passes the selected native case; deliberately removing original binding failed
+before restoration. The fixture does not qualify actual administrative
+admission, send/quota or publication services; full relocation and feature
+verification remain deferred.
+
 ## Private finite reservation service
 
 The internal server service can reserve one complete current-policy attempt for

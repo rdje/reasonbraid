@@ -415,6 +415,9 @@ contender locks. These are accounting primitives, with authenticated completion
 still separately owned. Its report-acceptance phase also checks atomic known
 credit/rollback, saved-answer unknown holds, canonical fingerprint replay,
 changed-content refusal, unique collision rollback and a real contender.
+Its correction-storage phase uses rollback-only historical answer/audit data to
+check original binding, immutability, retained unknown holds, tenant export,
+acyclic import order and child-first cleanup; it does not qualify admission.
 
 `mailbox_admissions` checks atomic source-derived root/lineage/logical admission
 and inheritance, including ordinary manual replies, missed pre-root ancestry

@@ -98,6 +98,8 @@ pub(in crate::mailbox) async fn atomic_original_receipts(
         .unwrap()
     );
     assert_eq!(totals.root_open, 1);
+    super::correction_tests::original_history(&mut tx, original, &first_context, &saved_answer)
+        .await;
     tx.rollback().await.unwrap();
     let mut tx = crate::db::begin(pool).await.unwrap();
     let accepted = recorded(accept(&mut tx, &first_context, &known).await);

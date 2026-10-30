@@ -57,6 +57,7 @@ pub const CARRIED: &[(&str, &str)] = &[
     ("mailbox_claim_receipts", "tenant_id = $1"),
     ("mailbox_command_accounting", "tenant_id = $1"),
     ("mailbox_commands", "tenant_id = $1"),
+    ("mailbox_corrections", "tenant_id = $1"),
     ("mailbox_handlings", "tenant_id = $1"),
     ("mailbox_message_lineage", "tenant_id = $1"),
     ("mailbox_policy_versions", "tenant_id = $1"),

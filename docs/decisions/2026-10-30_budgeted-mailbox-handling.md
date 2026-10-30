@@ -740,6 +740,27 @@ qualification. The selected native original-operation control passes; omitted
 content comparison failed before restoration. Composition6, shared spend3.5,
 actual endpoint4/journal/profile/producer and full feature9 remain later.
 
+## Immutable original saved-answer correction data — R1098
+
+PEER-COLLAB.4.4.3.4.5.1 owns additive0138 mailbox_corrections. Original unknown
+saved-answer report and valid unknown accounting, matching shared mailbox_answers
+logical key, and allowed tenant-admin audit DATA precede a unique immutable
+correction with finite ordered time and SQL-byte-bounded reason. Same original
+report/input/recipient binding is mandatory. No row updates original receipt/
+report hash/accounting/full hold or creates actual principal admission, original
+custody, current send permission or a new native attempt. Strict core reason
+validation and actual guarded administrative admission/effect follow5.2; atomic
+publication5.3 composes with6, so parent5 remains open through that integration.
+
+Carry corrections with exact tenant predicate; import after original report/
+shared answer/audit parents and delete child first, no reverse FK/cascade/backfill
+or import repair. Published unknown saved answers missing required correction/
+admission-effect history stay incomplete for later guarded use. Rollback-only
+fixture history qualifies storage constraints/retained holds, never legitimate
+issuer/current-node/admin/send/quota/publication. The selected native control
+passes; original binding-group falsification failed before restoration.
+Full relocation/window/feature matrix remains9 before checkpoint38.3/remote38.4.
+
 ## Authority and local opt-in
 
 Initially handle same-tenant local roles only. Resolve the authenticated node's

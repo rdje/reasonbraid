@@ -55,6 +55,7 @@ async fn pool() -> Option<PgPool> {
             "role_retirements",
             "mailbox_allocations",
             "mailbox_local_bindings",
+            "mailbox_corrections",
             "mailbox_answers",
             "mailbox_report_receipts",
             "mailbox_command_accounting",
@@ -2317,6 +2318,7 @@ mod mailbox_policy_storage {
             &[
                 "mailbox_allocations",
                 "mailbox_local_bindings",
+                "mailbox_corrections",
                 "mailbox_answers",
                 "mailbox_report_receipts",
                 "mailbox_command_accounting",
@@ -2568,6 +2570,7 @@ mod mailbox_policy_storage {
             &pool,
             &[
                 "mailbox_local_bindings",
+                "mailbox_corrections",
                 "mailbox_answers",
                 "mailbox_report_receipts",
                 "mailbox_command_accounting",
@@ -2845,6 +2848,7 @@ mod mailbox_policy_storage {
             &pool,
             &[
                 "mailbox_local_bindings",
+                "mailbox_corrections",
                 "mailbox_answers",
                 "mailbox_report_receipts",
                 "mailbox_command_accounting",
@@ -3244,6 +3248,7 @@ mod mailbox_policy_storage {
             &pool,
             &[
                 "mailbox_local_bindings",
+                "mailbox_corrections",
                 "mailbox_answers",
                 "mailbox_report_receipts",
                 "mailbox_command_accounting",
@@ -3681,6 +3686,7 @@ mod mailbox_policy_storage {
         pg_cleanup::delete_tables(
             &pool,
             &[
+                "mailbox_corrections",
                 "mailbox_answers",
                 "mailbox_report_receipts",
                 "mailbox_command_accounting",
@@ -4518,9 +4524,16 @@ mod mailbox_policy_storage {
             .any(|r| r["report_event_id"] == separate_receipt.event
                 && r["reply_message_id"] == separate_reply.id));
         drop(connection);
-        pg_cleanup::delete_tables(&pool, &["mailbox_answers", "mailbox_report_receipts"])
-            .await
-            .unwrap();
+        pg_cleanup::delete_tables(
+            &pool,
+            &[
+                "mailbox_corrections",
+                "mailbox_answers",
+                "mailbox_report_receipts",
+            ],
+        )
+        .await
+        .unwrap();
         assert_eq!(
             count(
                 &pool,

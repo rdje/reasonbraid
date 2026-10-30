@@ -116,6 +116,7 @@ mailbox_answers	carry	the tenant immutable once-only logical answer and original
 mailbox_claim_receipts	carry	the tenant original claim-to-command or empty result and request fingerprint history; never a local replay/dispatch permit
 mailbox_command_accounting	carry	the tenant original command exposure, outcome, raw observations and conservative charge; unknown or missing state retains the full hold
 mailbox_commands	carry	the tenant's immutable original command/reservation/hold and source-policy-node-epoch history; never local dispatch authority
+mailbox_corrections	carry	the tenant immutable original unknown saved-answer correction, shared answer and admission audit history; no imported authority, owner reconstruction or unknown-hold release
 mailbox_handlings	carry	the tenant's immutable logical mailbox admission identity and initial audit, not local dispatch authority
 mailbox_local_bindings	exclude	the original claim's binding to THIS site's enrolled node and issuing lease; tenant import must not recreate delivery authority
 mailbox_message_lineage	carry	the tenant's immutable message-root provenance and depth, including explicit automation stop; not permission

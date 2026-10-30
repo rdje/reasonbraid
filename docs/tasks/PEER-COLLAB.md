@@ -29774,13 +29774,85 @@ silently promoted.
                 all waiters/server joined. No Rust edits after GREEN. Normal
                 book/commit/brief0/clean before authorized correction5.
           - ID: `PEER-COLLAB.4.4.3.4.5`
-            Status: `pending`
+            Status: `active`
             Goal: explicitly authorized adjudication and separate correction
               history preserving original unknown receipt/accounting/full hold.
               Shared mailbox_answers key with ordinary completion; no new native
               attempt to obtain a lost outcome or overwrite immutable history.
             Acceptance: decompose correction storage/carry before code if needed,
               actual authority/binding/once/correction controls, no bare admin flag.
+            Recovery: clean9f56ccae R1097 normal commit exit=0/91.81s/all26,
+              brief0/untracked/empty porcelain consumed. Original base receipt/
+              accounting focused scope complete, no runtime activation. Read
+              0137 shared answer/original unknown history, actual administrative
+              admission/effect split, CARRIED/import DAG/fixture cleanup and book.
+            - ID: `PEER-COLLAB.4.4.3.4.5.1`
+              Status: `done` — REPAIR-1098; immutable correction data focused checks
+              Owner: REASONBRAID-REPAIR-1098 before source.
+              Goal: additive immutable tenant-owned saved-answer correction DATA
+                tied to original unknown report and existing shared answer key;
+                no ordinary unknown receipt/accounting/hold mutation or authority.
+              Scope before code: new0138 table with bounded correction identity,
+                original report/tenant/input/recipient, admission audit reference,
+                finite ordered correction time and byte-bounded submitted reason.
+                Publication correction references actual mailbox_answers logical
+                key, validates same saved original answer/unknown accounting and
+                allowed TenantAdmin audit DATA. No record/flag proves actual
+                principal admission/current authority or execution custody; actual
+                guarded service follows child2 and atomic publication6.
+                Immutable rows/no backfill/grants. Register CARRIED tenant scope,
+                acyclic parent-before-child import order, operator SELECT/INSERT
+                docs and child-first owned fixture cleanup; no reverse FK from
+                answers to correction, no CASCADE/SET NULL/import repair.
+              Focused plan: extend separated existing exact original-private
+                native control with rollback-only saved-answer/answer/ACK/admin-
+                audit DATA fixture, valid correction, wrong original/scope/audit/
+                time/duplicate/update refusal; original unknown receipt/accounting
+                and full hold remain exact. Carry-plan/tenant readback/cleanup
+                controls directly affected. No new script/catalog/public fixture
+                API; deliberate correction original-report comparison mutant
+                RED then restore/GREEN. No broad CI/roundtrip matrix before9.
+              Verification: drop original saved-answer/report/input/recipient
+                binding group deliberately; native-red exit=101/78.29s,
+                compile36.74/no warnings; 0pass1fail307filtered40.44s at invalid
+                correction accepted/rows1 instead of refusal. Wrapperxiryniax
+                native101/qualifiedfalse; PG5r2vxgn3 stopped/retained. Restore
+                0138 candidate48d7427cd90fc41a425faeea49e9ca7fc68e90bc177b15edecdfeb031a7bee4e
+                byte-exact; fmt --check exit=0. Bound timestamps exit=0/70sites
+                68keys unchanged. Final native-green exit=0/84.78s, compile43.15/
+                no warnings, 1pass307filtered40.46s. Wrapperenumwxxq native0/
+                qualifiedtrue; PGgptzhja7 stopped/removed, all waiter/server joins
+                consumed. Correction original binding/once/time/audit/immutability,
+                full unknown snapshot/hold, tenant carry/foreign empty/import DAG
+                and child cleanup pass. Actual report wait1086→851 and prior
+                accounting wait98040→851 pass. No source edit after GREEN;
+                exact captures target/mailbox_correction_storage_2026-10-31.
+                Normal book/commit/brief0/clean before actual admission5.2.
+              Commit integrity repair: normal commit1 exit=1/75.62s, actual
+                TENANT-DATA no verdict for mailbox_corrections; other25 top-level
+                checks green, PROJECT-SPECIFIC stopped at this requirement.
+                Add explicit carry/reason row to tenant_data_verdicts.tsv, no
+                changed runtime source; census_tenant_data.py --check exit=0.
+                Same leaf owns this missed new-table integration; retain failed
+                commit receipt/log and rerun normal commit, no bypass/native redo.
+            - ID: `PEER-COLLAB.4.4.3.4.5.2`
+              Status: `pending`
+              Goal: actual guarded administrative principal admission, explicit
+                saved-report adjudication operation/effect and retained caller
+                transaction disposition, not a parsed admin/owner flag. Current
+                binding/retirement/authority after waits and exact replay/refusal.
+              Acceptance: actual allowed/denied/stale principal and audit/effect
+                controls, no grant or impersonated send implied by TenantAdmin.
+                Atomic publication must independently enforce original role send,
+                source/root/depth/window/refusal/ACK/quota/shared once-answer gates.
+            - ID: `PEER-COLLAB.4.4.3.4.5.3`
+              Status: `pending` — depends on shared atomic publication6
+              Goal: compose authorized correction and shared answer publication
+                once, preserve original unknown receipt/accounting/full hold.
+              Acceptance: actual replay/conflict/manual ACK/refusal/window races;
+                explicit authority cannot recreate original native attempt/owner.
+                Implement with composition6 before activation; parent5 stays open
+                until this required integration is verified.
           - ID: `PEER-COLLAB.4.4.3.4.6`
             Status: `pending`
             Goal: compose these services with fresh authority/source/retirement/
@@ -29803,7 +29875,9 @@ silently promoted.
           Acceptance: focused carried roundtrip/refusal/cleanup controls and
             dependency order; preserve original immutable binding/provenance.
             Validate required receipt/answer children, including answered receipt
-            with missing mailbox_answers binding as incomplete/ineligible. Keep
+            with missing mailbox_answers binding as incomplete/ineligible. Published unknown saved answers also require
+            their separate correction/admission-effect history; absence never
+            reconstructs permission or repairs an imported owner. Keep
             import DAG acyclic; no metadata-driven owner or repair publication.
         - ID: `PEER-COLLAB.4.4.3.7`
           Status: `pending`
@@ -30883,7 +30957,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.3.4.5` | `pending` | Original accounting/report receipt focused scope complete; decompose authorized separate correction before source |
+| 1 | `PEER-COLLAB.4.4.3.4.5.2` | `pending` | Correction data focused checks pass; next actual guarded administrative admission/effect |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -31339,6 +31413,7 @@ silently promoted.
 - `REASONBRAID-REPAIR-1095` (`PEER-COLLAB.4.4.3.4.3.3`): fixed original scoped transport receipt after lock waits, no ACK/credit/execution proof; closes parent3 focused scope, exact revision via Git.
 - `REASONBRAID-REPAIR-1096` (`PEER-COLLAB.4.4.3.4.4.1`): original terminal accounting/known no-reply and sticky unknown, literal zero/overrun plus actual contender focused checks; report receipts child2, exact revision via Git.
 - `REASONBRAID-REPAIR-1097` (`PEER-COLLAB.4.4.3.4.4.2`): atomic original no-reply/unknown report receipt, exact replay/conflict and collision rollback, saved unknown answer/full hold; closes parent4 focused scope, exact revision via Git.
+- `REASONBRAID-REPAIR-1098` (`PEER-COLLAB.4.4.3.4.5.1`): immutable saved-answer correction data preserving unknown receipt/accounting/full hold, scoped carry/import/cleanup; actual admission/publication remains5.2/5.3, exact revision via Git.
 
 - `REASONBRAID-REPAIR-1094` (`PEER-COLLAB.4.4.3.4.3.2`): original conservative exposure with post-lock clock/fixed instant and retained actual object on closed window; exact revision via Git and focused record.
 
@@ -44998,3 +45073,85 @@ PY
   `python3 -B scripts/project_env.py make book` exit=0/0.57s. Existing large
   search warning10691645bytes stays P2 .38.6, no measured failure/latency.
   Normal commit and brief0/untracked/clean next.
+
+## Change record — PEER-COLLAB.4.4.3.4.5.1
+
+- Change record: 2026-10-31 | REASONBRAID-REPAIR-1098 | Preserve original unknown answer history in immutable correction data
+- Behavior: Add0138 tenant-owned mailbox_corrections: one immutable correction
+  for original unknown saved-answer report and its existing shared answer key,
+  same original input/recipient, allowed tenant-admin audit data and finite time
+  following acceptance/publication/admission. Byte-bounded reason, no backfill,
+  grants or changes to old receipt/accounting/holds. Register exact tenant CARRIED
+  predicate, acyclic parent-before-child import and child-first fixture cleanup;
+  operator SELECT/INSERT examples include the new table.
+- Limits: Focused storage/carry-plan/cleanup selected native checks pass, not
+  full relocation or feature verification. Rollback-only historical reply/ACK/
+  allowed-admin audit fixtures supply DATA, not actual authenticated issuer,
+  principal authority, send/quota or original host/custody proof. Strict core
+  AdministrativeReason codec and actual guarded administrative admission/effect
+  follow5.2. Atomic authorized correction/publication5.3 depends6; parent5 stays
+  open. No endpoint/profile/version activation, default grant, import repair,
+  ordinary unknown transition/refund or new native attempt. Shared breaker3.5/
+  custody3.6/legitimate issuer3.7 and feature9/checkpoint38.3/remote38.4 remain.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Clean9f56ccae/normal hooks exit=0/91.81s/all26,
+  brief0/untracked/empty porcelain consumed before ownership. Read0137 original
+  unknown saved-answer/shared key, administrative admission/effect distinction,
+  CARRIED/import DAG, operator/owned fixture contracts/book. No correction data
+  existed; original unknown history must not be rewritten to publish a saved
+  answer. Deliberately remove saved-answer/report/input/recipient binding group
+  from0138 trigger; run `python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py mailbox_private_release`.
+  Native-red exit=101/78.29s, compile36.74/no warnings; `test result: FAILED.
+  0 passed; 1 failed; 0 ignored; 307 filtered out` in40.44s. Invalid correction
+  attached to another existing receipt returned rows1 instead of refusal.
+  Wrapperxiryniax native101/qualifiedfalse/result101; PG5r2vxgn3 stopped/retained.
+  Intentional owned falsification, no mutant remains. Initial fixture-list edit
+  completed before operator-doc exact-text assertion refused; inspected actual
+  Git/context and finished the remaining docs/explicit cleanup edit, no blind
+  replay or outside-repository write.
+- [x] **FIX / ADDRESSED** — Scoped original report/shared answer/audit FKs and
+  pure structural INSERT trigger bind valid original unknown saved answer,
+  same logical identity/report and allowed tenant-admin tenant-target audit.
+  SQL time finite and ordered; unique original report/correction identity,
+  updates refused. No ordinary state mutation or current authority from data.
+  Exact CARRIED tenant filter, no reverse FK/cascade, parent-first import and
+  child-first owned cleanup. Restore0138 candidate48d7427cd90fc41a425faeea49e9ca7fc68e90bc177b15edecdfeb031a7bee4e
+  byte-exact; fmt --check exit=0. Same native command exit=0/84.78s,
+  compile43.15/no warnings; `test result: ok. 1 passed; 0 failed; 0 ignored;
+  307 filtered out` in40.46s. Wrong existing report now refuses23514; valid
+  same-original correction inserts once, duplicate23505 and update23514.
+- [x] **NO REGRESSION / FOCUSED CHECKS** — Same command exit=0, `test result: ok.
+  1 passed; 0 failed; 0 ignored`. Wrong allowed handling audit and early/infinite
+  time refuse23514, foreign tenant/missing report refuse23503. Complete original
+  accounting JSON plus original report bytes/hash identical before/after
+  correction; full root1/1/1/1 and slot1 retained. Exact own-tenant correction
+  exported, other enrolled tenant exports no correction. Actual import order
+  places answer/report/audit parents first. Delete exact correction child;
+  report/shared answer parents remain. Entire historical fixture rolls back
+  before later report replay/conflict/collision checks; exactly one final
+  committed receipt still holds full recipient3/root1 slots3/1 with ACK null.
+  Prior private release/exposure/transport/terminal/report checks all pass;
+  actual report allocation wait1086→851 and prior98040→851 observed. All actual
+  waiters and server joined before final witness. Wrapperenumwxxq native0/
+  qualifiedtrue/result0, PGgptzhja7 stopped/removed. Exact candidate and actual
+  native-red/native-green logs/receipts target/mailbox_correction_storage_2026-10-31.
+  No Rust/SQL change after final GREEN. Bound-instant --check exit=0/70sites68keys
+  unchanged; SQL clocks/time DATA only, no new adjudication/exclusion. Scripts/
+  catalog unchanged, one exact native lifecycle plus directly affected carry/
+  cleanup checks, no broad feature/relocation matrix between slices.
+- [x] **LOCKSTEP** — Book/canonical distinguish immutable correction storage,
+  explicit example/history constraints, retained unknown/full hold and actual
+  later admission/publication premises. Operator examples and fixture plans
+  include new child. Index/MEMORY select5.2 after normal book/commit/brief0/
+  untracked/clean. Parent5 stays open through5.3/composition6; full feature/
+  remote/provider qualification not inferred.
+  Review surface: build_book_pages.py exit=0/219 records written;
+  `python3 -B scripts/project_env.py make book` exit=0/0.56s. Existing large
+  search warning10712331bytes stays P2 .38.6, no measured failure/latency.
+  First normal commit exit=1/75.62s, blocked by TENANT-DATA missing new-table
+  verdict (all other25 top-level checks green; project group stopped there).
+  Own and fix omitted integration: explicit mailbox_corrections carry/reason
+  row in .doctrine/tenant_data_verdicts.tsv; `python3 -B scripts/project_env.py
+  python3 -B scripts/census_tenant_data.py --check` exit=0. No runtime/Rust/SQL
+  change, so focused native result retained. Rederive/build review and rerun
+  normal commit; no bypass. Brief0/untracked/clean after actual commit success.

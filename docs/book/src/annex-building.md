@@ -342,6 +342,33 @@ deleting rows.
 `scripts/rehearse_rollback.py --new <next rb-server> --old <current rb-server>`
 shows whether a release rolls back.
 
+To build both releases and apply the restore/server/node requirements together:
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/rehearse_release.py --previous origin/main
+```
+
+Each invocation reserves a private, exclusive directory such as
+`target/rehearse-release/<previous-prefix>-<current-prefix>-<unique>/` for its
+previous-release worktree and held binaries. Its sibling receipt uses the full
+directory name followed by `.json` and records the repository-relative
+`run_directory`; the existing CI
+`target/rehearse-release/*.json` upload remains compatible. Repeating the same
+revision or running twice in one second preserves earlier binaries and receipts.
+The old fixed `target/rehearse-release-wt` is never removed or reused.
+
+The shared storage guard refuses symlinked ancestors and other volumes before
+creating a worktree or building. Git must support `worktree add --relative-paths`
+so its worktree links survive moving the repository. Incomplete setup/builds
+retain their run and worktree for diagnosis. After all three rehearsals return,
+only that invocation's worktree is removed; held binaries and receipts remain.
+Cleanup refusal is recorded as `worktree_cleanup_exit`, leaves `held: false` and
+returns2. Required rehearsal failure returns1; success returns0. Native command
+failures print their original diagnostic and return2 rather than claim success.
+The October30 preservation repair passes focused local spies and an actual
+invalid-revision CLI check. Native builds/rollback and remote CI are separately
+pending; these controls do not qualify a release.
+
 ## Focused PostgreSQL verification
 
 ```bash

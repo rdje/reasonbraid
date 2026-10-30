@@ -355,6 +355,11 @@ nothing was contracted since. Run against the last push before the window, it
 reported the server's binary rollback as not promised (the old binary predates
 the window), and the restore path held.
 
+Repeated release rehearsals now keep their previous binaries and receipts in
+exclusive run storage. Failed preparation retains its worktree for inspection;
+no earlier worktree is removed. See [Annex A](annex-building.md#writing-a-migration)
+for the command, output paths, cleanup status and focused qualification limits.
+
 A node's local journal is under the same rule (`PHASE-8.6.6.4`). The previous
 `rb-node` refused a journal a newer one had migrated
 (`Error: Journal(Migration(VersionMissing(5)))`). Now it opens one a newer node

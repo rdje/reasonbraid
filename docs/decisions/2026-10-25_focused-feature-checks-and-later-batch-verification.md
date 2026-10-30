@@ -47,6 +47,14 @@ records remain in the current evidence directory; they are not production
 qualification. The book's stale live inventory constants are replaced with
 public discovery commands, avoiding another maintained numeric copy.
 
+Follow-through2026-10-30: REASONBRAID-REPAIR-1062 under .38.5 implements that
+preservation repair with exclusive local run namespaces and compatible sibling
+receipts. Original six spies reproduce five failures; final twelve focused
+controls pass. Failed setup retains only its own new worktree, completed runs
+remove only theirs, and cleanup refusal remains nonzero. Native rehearsal is
+still deferred to .38.3 and remote qualification to .38.4. This repair does not
+activate a broad checkpoint between feature slices.
+
 Direction remains durable, agent-agnostic collaboration. Existing local node
 and caller-coordination proofs keep their limits; the product-level standard
 is repeatable real-agent cooperation on a concrete task. Feature delivery now

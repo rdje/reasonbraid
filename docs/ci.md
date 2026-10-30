@@ -19,6 +19,14 @@ Three GitHub Actions workflows fire on every push and pull request:
 
 The first two are the discipline spine; `supply-chain` is what `.0.7` added.
 
+Release rehearsal reruns reserve exclusive output/worktree namespaces and write
+unique sibling receipts matching the existing `target/rehearse-release/*.json`
+artifact glob. Prior output and the legacy fixed worktree are untouched; failed
+setup retains the new worktree. Git must support `worktree add --relative-paths`.
+Cleanup failure records its native status and returns2 with `held: false`.
+The preservation repair has focused local controls, with native rehearsal and
+remote runner qualification still pending. See the book's migration section.
+
 The `book` job enters `scripts/ci_env.py --rust` before Cargo, installs the
 pinned renderer under `.project-data/cargo`, then runs `cargo xtask docs`.
 After a successful build it uploads only `docs/book/book/` as

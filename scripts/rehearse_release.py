@@ -23,7 +23,11 @@ Usage (through the project's environment):
     python3 -B scripts/rehearse_release.py --self-test
 
 Exit status: 0 when every required rehearsal held; 1 when one did not; 2 on a
-harness error. A receipt is written under `target/rehearse-release/`.
+harness error. Each run reserves a private directory under
+`target/rehearse-release/`; its uniquely named sibling JSON receipt remains
+compatible with the CI artifact glob. Earlier outputs/worktrees are untouched.
+Git must support `worktree add --relative-paths`. Failed setup/builds retain the
+new worktree for diagnosis; completed rehearsals remove only their own worktree.
 """
 
 from __future__ import annotations
@@ -31,13 +35,14 @@ from __future__ import annotations
 import argparse
 import json
 import shutil
+import tempfile
 import subprocess
 import sys
-import time
 from pathlib import Path
 
+from project_env import local_directory
+
 ROOT = Path(__file__).resolve().parents[1]
-WORKTREE = ROOT / "target" / "rehearse-release-wt"
 WINDOW = "crates/reasonbraid-core/src/schema_window.rs"
 MIGRATIONS = {"server": "migrations", "node": "crates/reasonbraid-node/migrations"}
 
@@ -60,7 +65,7 @@ def requirements(has_window: bool, contracted: dict[str, list[str]]) -> dict[str
     return required
 
 
-def build(cwd: Path, packages: list[str]) -> None:
+def build(cwd: Path, packages: list[tuple[str, str]]) -> None:
     command = ["python3", "-B", "scripts/project_env.py", "cargo", "build", "--locked"]
     for package, binary in packages:
         command += ["-p", package, "--bin", binary]
@@ -118,24 +123,27 @@ def main(argv: list[str]) -> int:
     contracted = {half: [Path(f).name for f in git("diff", "--name-only", previous, "HEAD", "--", path).split()
                          if "_contract_" in Path(f).name]
                   for half, path in MIGRATIONS.items()}
-    if WORKTREE.exists():
-        subprocess.run(["git", "worktree", "remove", "--force", str(WORKTREE)], cwd=ROOT, capture_output=True)
-        shutil.rmtree(WORKTREE, ignore_errors=True)
-    git("worktree", "add", "--detach", str(WORKTREE), previous)
+    home = local_directory(ROOT, "target/rehearse-release")
+    # Reserve one namespace for this run before creating any worktree or output.
+    # Repeating a previous revision must not replace its earlier evidence.
+    run_dir = Path(tempfile.mkdtemp(prefix=f"{previous[:8]}-{current[:8]}-", dir=home))
+    worktree = run_dir / "previous-release"
+    print(f"rehearse-release: run {run_dir.relative_to(ROOT)}", flush=True)
     try:
-        has_window = (WORKTREE / WINDOW).exists()
+        git("worktree", "add", "--relative-paths", "--detach", str(worktree), previous)
+        has_window = (worktree / WINDOW).exists()
         need = requirements(has_window, contracted)
         cache = ROOT / ".project-data" / "cargo"
-        if cache.exists() and not (WORKTREE / ".project-data" / "cargo").exists():
+        if cache.exists() and not (worktree / ".project-data" / "cargo").exists():
             subprocess.run(["python3", "-B", "scripts/project_env.py", "--seed-cargo-cache", str(cache)],
-                           cwd=WORKTREE, check=True, capture_output=True)
+                           cwd=worktree, check=True, capture_output=True)
         packages = [("reasonbraid-server", "rb-server"), ("reasonbraid-node", "rb-node")]
         build(ROOT, packages)
-        build(WORKTREE, packages)
-        holding = ROOT / "target" / "rehearse-release" / f"{previous[:8]}-binaries"
-        holding.mkdir(parents=True, exist_ok=True)
+        build(worktree, packages)
+        holding = run_dir / "binaries"
+        holding.mkdir()
         for name in ("rb-server", "rb-node"):
-            shutil.copy2(WORKTREE / "target" / "debug" / name, holding / f"{name}-previous")
+            shutil.copy2(worktree / "target" / "debug" / name, holding / f"{name}-previous")
         new_server, new_node = ROOT / "target/debug/rb-server", ROOT / "target/debug/rb-node"
         old_server, old_node = holding / "rb-server-previous", holding / "rb-node-previous"
         results = {
@@ -143,8 +151,13 @@ def main(argv: list[str]) -> int:
             "server": rehearse([], new_server, old_server),
             "node": rehearse(["--node"], new_node, old_node),
         }
-    finally:
-        subprocess.run(["git", "worktree", "remove", "--force", str(WORKTREE)], cwd=ROOT, capture_output=True)
+    except BaseException:
+        # No cleanup of incomplete work: retain the exact inputs and diagnostics.
+        print(f"rehearse-release: incomplete run retained at {run_dir.relative_to(ROOT)}",
+              file=sys.stderr)
+        raise
+    cleanup = subprocess.run(["git", "worktree", "remove", "--force", str(worktree)],
+                             cwd=ROOT, capture_output=True, text=True)
     failures = [half for half, why in need.items()
                 if not why.startswith("informational") and results[half]["exit"] != 0]
     receipt = {
@@ -152,12 +165,20 @@ def main(argv: list[str]) -> int:
         "contractions_since": contracted,
         "rehearsals": {half: {"required": need[half], "exit": r["exit"], "verdict": r["verdict"]}
                        for half, r in results.items()},
-        "held": not failures,
+        "held": not failures and cleanup.returncode == 0,
+        "worktree_cleanup_exit": cleanup.returncode,
     }
-    out = ROOT / "target" / "rehearse-release" / f"{previous[:8]}-{time.strftime('%Y%m%dT%H%M%S')}.json"
-    out.write_text(json.dumps({**receipt, "reports": {h: r["report"] for h, r in results.items()}}, indent=1))
+    out = home / f"{run_dir.name}.json"
+    with out.open("x") as stream:
+        stream.write(json.dumps({**receipt, "run_directory": str(run_dir.relative_to(ROOT)),
+                                 "reports": {h: r["report"] for h, r in results.items()}}, indent=1))
     print(json.dumps(receipt, indent=1))
     print(f"rehearse-release: receipt {out.relative_to(ROOT)}")
+    if cleanup.returncode != 0:
+        print(f"rehearse-release: owned worktree cleanup failed ({cleanup.returncode}); "
+              f"retained at {worktree.relative_to(ROOT)}\n{cleanup.stdout}{cleanup.stderr}",
+              file=sys.stderr)
+        return 2
     if failures:
         print(f"rehearse-release: a required rehearsal did not hold: {', '.join(failures)}", file=sys.stderr)
         return 1
@@ -165,4 +186,14 @@ def main(argv: list[str]) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    try:
+        status = main(sys.argv[1:])
+    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+        if isinstance(error, subprocess.CalledProcessError):
+            for output in (error.stdout, error.stderr):
+                if output:
+                    print(output.decode(errors="replace") if isinstance(output, bytes) else output,
+                          file=sys.stderr)
+        print(f"rehearse-release: harness error: {error}", file=sys.stderr)
+        status = 2
+    sys.exit(status)

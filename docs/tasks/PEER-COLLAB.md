@@ -28987,7 +28987,8 @@ silently promoted.
                     then resume profile20.7.1. No public/release/G6/G7 promotion.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.38.5`
-                  Status: `pending`
+                  Status: `done` — REPAIR-1062; preservation/focused controls,
+                    native verification remains38.3
                   Priority: before the later batch's release rehearsal; does not
                     block profile feature delivery.
                   Goal: preserve earlier output/worktree custody in release reruns.
@@ -28998,9 +28999,19 @@ silently promoted.
                     removal and same-second collisions; native rehearsal not run.
                     Exploratory controls and isolated namespace/storage-guard proposal
                     remain target/full_checkpoint_2026-10-25; production unchanged.
+                  Owner: REASONBRAID-REPAIR-1062 after cleana37c3ccb/brief0.
+                    Own exclusive run storage, existing data/worktree preservation,
+                    same-volume guards and focused actual configured-command spies;
+                    no native rehearsal/full checkpoint in this repair.
                   Acceptance: exclusive per-run namespace, preserve existing data,
                     focused control of those cases, then native rehearsal at batch
-                    verification. Do not delete the retained historical evidence.
+                    verification under38.3. Do not delete retained historical evidence.
+                  Result: per-run exclusive namespace and sibling receipt, shared
+                    symlink/same-volume guard, relative Git worktree links; original
+                    fixed worktree/previous binaries remain untouched. Failed setup
+                    preserves own worktree, cleanup error stays nonzero with receipt.
+                    Twelve focused controls pass plus four unchanged policy cases;
+                    no native build/rollback or remote qualification claimed.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.3.39`
                 Status: `pending`
@@ -29137,7 +29148,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.38.5` | `pending` | After clean R1061, preserve release rehearsal output/worktrees before later batch; first-failure review done, lost attribution remains conditional P1 .3.3.4.3.2 |
+| 1 | `PEER-COLLAB.4.4` | `pending` | After clean R1062, recover PARTICIPATION.2.8/.2.9 and bound the next mailbox feature slice; broad38.3/native rehearsal/remote remain later, lost diagnostic attribution conditional P1 |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -40597,3 +40608,61 @@ silently promoted.
   warning-free; receipts/logs in the review directory. Re-derive final annotation,
   normal commit/brief0/clean before activating38.5. No qualification promotion/
   push/live spend; cleanup due2026-10-30T16:57:46Z.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.3.38.5
+
+- Change record: 2026-10-30 | REASONBRAID-REPAIR-1062 | Preserve release rehearsal evidence across repeated runs
+- Behavior: Public release entrypoint reserves a private unique run directory
+  under guarded target/rehearse-release before creating its own previous-release
+  Git worktree. Relative worktree links, held previous binaries and exclusive
+  sibling JSON receipts replace fixed worktree/prefix/time-only names. Same
+  revision/second reruns never replace prior evidence or remove the old fixed
+  worktree. Existing CI receipt glob and restore/server/node dispatch stay
+  compatible. Incomplete setup/build retains original new worktree; completed
+  runs remove only their own. Cleanup refusal records native exit, heldfalse and
+  returns2. CLI native harness errors retain actual diagnostics/return2.
+- Limits: Focused configured-entrypoint spies and one actual readonly invalid-
+  revision CLI check, not native Cargo/PG/rollback or remote CI qualification.
+  Requires Git supporting --relative-paths (installed public help confirms it);
+  no old-Git absolute-link fallback. Native rehearsal remains deferred under38.3,
+  remote under38.4. Existing historical evidence and other repositories untouched.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Cleana37c3ccb/hooks0/brief0/untracked before
+  activation. Read ROADMAP17.6/17.7, existing owner/exploratory controls/retained
+  custody, actual release/build/rollback entrypoints, shared local_directory
+  contract and CI receipt glob, relevant book. Original fixed WORKTREE deletion,
+  existing prefix mkdir/copy2 and second-only receipt writes destroy prior state;
+  no local storage guard. Re-run original six prepared controls: before-1 actual
+  exit=1, five intended failures/one dispatch positive0.035s. Real historical
+  binaries/worktree never used by controls. Original raw first failure retained
+  at target/script-controls-failures/failure-tga42mzi.
+- [x] **ADDRESSED** — `python3 -B scripts/project_env.py python3 -B
+  scripts/check_script_controls.py --run test_rehearse_release.py` after-2 exit=0,
+  actual output `Ran 12 tests in 0.088s` and `OK`. Actual main/local directories/file bytes with only
+  Git/build/PG boundaries spied: earlier binaries/legacy worktree exact, same-
+  second repeats preserve first receipt and binaries, unique sibling receipts,
+  unchanged three required delegates and revision fields. Shared storage helper
+  refuses symlinked home/ancestor and controlled different st_dev before build/
+  worktree; no native mount created. Real CLI invalid revision returns2 with Git
+  diagnostic, no build. First after-1 eleven controls also pass before CLI case.
+- [x] **NO REGRESSION** — Same final bank observes original build exception/status
+  retained with new worktree and no green receipt; actual configured cleanup
+  exit=13 leaves worktree/heldfalse/receipt and returns2; required restore exit37
+  still returns1 with its exact report. Rehearsal policy self-test requirements-1
+  exit=0/four cases preserves before-window, expansions and contraction rules.
+  Reports/receipts remain flat-glob compatible and run_directory relative. No
+  compiler, database, real Git worktree mutation, native rehearsal or broad
+  campaign. First normal hook commit-1 exit=1: record shorthand exit0 lacked
+  tool-verdict punctuation and completed-wording active_work_unit did not parse
+  the real frontier. Correct exact verdict citations and restore canonical
+  frontier .4.4/pending syntax; no gate/instrument/product weakening. Its affected
+  twelve-control bank passed. Full raw/actual receipts
+  target/release_preservation_2026-10-30.
+- [x] **LOCKSTEP** — Book migration command/paths/failure examples, deployment,
+  CI and original workflow decision reflect implemented preservation versus
+  deferred native/remote qualification. Task/index/MEMORY close focused repair;
+  recover next mailbox feature4.4 after normal commit/brief0/clean. Derived181
+  records/derive-1 exit=0 and make book book-1 exit=0, warning-free; final annotation/
+  path wording re-derived before normal hooks. No full-checkpoint activation merely
+  for commit cadence; no push/live spend, cleanup due2026-10-30T16:57:46Z.

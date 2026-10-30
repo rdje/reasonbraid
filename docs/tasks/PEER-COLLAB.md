@@ -28570,15 +28570,69 @@ silently promoted.
                 accounting3.4–.5/custody3.6; no claim of enforcement by DDL alone.
                 Focused formatting/migration checks, book and normal commit before3.
             - ID: `PEER-COLLAB.4.4.3.2.2.3`
-              Status: `pending`
+              Status: `in_progress`
               Goal: logical handling/physical command/reservation/exposure/claim/
                 result-receipt schema with exact original bindings and fingerprints.
-                Resolve portable history vs site-bound execution provenance before
-                DDL: copied/imported records and coincident lease epochs must never
-                reconstruct a new permit/owner or reset unknown/accounting history.
-              Acceptance: decompose before code; acyclic carried graph, immutable
-                original ids/amounts/authority/policy/source, exact receipt dedupe,
-                no foreign key from carried history into excluded site state.
+              Provenance decision before DDL: portable lineage/admission/physical
+                accounting/receipts remain history, never local dispatch authority.
+                A separate excluded site-local binding must be created by the actual
+                guarded original claim, reference its carried command and local node,
+                and retain original issuing epoch. Carried rows have no FK into
+                excluded nodes/leases; excluded child -> carried parent is permitted.
+                Import does not populate that binding; coincident node/epoch cannot
+                make an imported command eligible. Current authenticated lease proof
+                remains separate from original issuing epoch, allowing guarded late
+                original reports without asserting old epoch is current. No row can
+                recreate node host custody/proof. Actual gates are services4/6.
+              Recovery: actual node lease0/15, certificate11, verify_fencing_in_tx
+                and role_execution127, tenant-data verdict/carry/import contracts
+                read after R1074 clean; source/policy/root already recovered. Lease
+                proof checks token+epoch/live DB clock after waits under row lock;
+                portable export explicitly excludes node/lease/credential state.
+              Acceptance: acyclic carried graph, immutable original ids/amounts/
+                authority/policy/source, exact receipt dedupe, no foreign key from
+                carried history into excluded site state; focused native per child.
+              - ID: `PEER-COLLAB.4.4.3.2.2.3.1`
+                Status: `done` — REPAIR-1075; storage/one focused native control
+                Goal: immutable message-root lineage and unique logical admission.
+                Owner: REASONBRAID-REPAIR-1075 after cleanccd39df0/normal hooks
+                  exit=0/brief0/untracked; concrete scope before source.
+                Scope: additive0133 lineage keyed tenant/message, exact source
+                  tenant/recipient FK and same-tenant root FK, input depth0 only
+                  original root, positive depth only reply. Nullable depth explicitly
+                  closes automation after representable u32 depth is exhausted;
+                  manual descendants retain root instead of wrapping/clamping or
+                  creating fresh budget. Actual server derivation belongs3.3–.4.
+                  Logical handling keyed tenant/input/recipient references exact
+                  lineage and same-tenant initial audit, finite admitted_at. Insert
+                  requires non-null depth with next reply within original max and
+                  admission within source/root windows. It is a unique immutable
+                  admission marker, no mutable execution state or physical permit;
+                  policy/lease/reservation/state belong physical commands later.
+                Integration: classify/carry both, operator SELECT+INSERT, every
+                  affected repo-wide checked cleanup plan; no self/cyclic FK or
+                  helper weakening. No new rows/defaults/grants/activation.
+                Acceptance: one selected owned native control for source/root/
+                  recipient/tenant/audit/depth/kind/window bindings, unique logical
+                  input and immutable updates, terminal null-depth lineage, actual
+                  carried order/selection and scoped cleanup preserving parents.
+                  Focused plan/fmt/migration checks, docs/normal commit/brief0/clean.
+              - ID: `PEER-COLLAB.4.4.3.2.2.3.2`
+                Status: `pending`
+                Goal: immutable physical command/reservation bindings and guarded
+                  lifecycle/accounting storage, with excluded original site delivery
+                  binding. Decompose after lineage, no copied-history dispatch.
+                Acceptance: exact original command/reservation/source/policy/audit/
+                  node/issuing epoch and finite envelope/window; retained exposure/
+                  unknown, no ordinary retry/release. Native structural controls;
+                  actual guarded transitions/sums remain3.4–.5/4.
+              - ID: `PEER-COLLAB.4.4.3.2.2.3.3`
+                Status: `pending`
+                Goal: exact claim/report request fingerprints and durable original
+                  receipts, unique logical answer binding and replay without new
+                  execution/quota/reservation. Decompose after command schema.
+                Acceptance: immutable exact dedupe/conflict and carried/site
+                  boundary, no receipt as original host proof; native schema only.
         - ID: `PEER-COLLAB.4.4.3.3`
           Status: `pending`
           Goal: shared in-transaction send/quota/reply-visibility/ACK primitives
@@ -29632,7 +29686,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.3.2.2.3` | `pending` | After clean R1074, resolve portable history vs site-bound execution provenance and decompose physical/handling/receipt schema before source. Root native1 passes; no runtime/full carry qualification |
+| 1 | `PEER-COLLAB.4.4.3.2.2.3.2` | `pending` | After clean R1075, decompose physical command/reservation/lifecycle plus excluded site-local original binding. Lineage native1 passes; no guarded inheritance/accounting/runtime qualification |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -41864,3 +41918,68 @@ silently promoted.
   keep normal hooks. Full .9/38.3/remote38.4 deferred;
   existing search pressure .38.6 after feature/before full38.3. No push/provider
   spend, cleanup due2026-10-30T16:57:46Z; full PNT continues.
+
+
+## Change record — PEER-COLLAB.4.4.3.2.2.3.1
+
+- Change record: 2026-10-30 | REASONBRAID-REPAIR-1075 | Store immutable mailbox lineage and logical admission
+- Behavior: Additive0133 mailbox_message_lineage binds exact tenant/message/
+  recipient to one original root, depth0 only original root, inherited reply
+  positive u32 or explicit null-depth automation stop. mailbox_handlings has one
+  immutable tenant/input/recipient logical admission, exact lineage and same-tenant
+  audit, finite time inside source/root windows and next reply within original cap.
+  Both refuse UPDATE; no default rows, grants, mutable execution state or activation.
+- Limits: Stored structural data only. Actual ancestry/depth/stop propagation,
+  prevention of fresh roots for known replies and atomic admission require3.3–.4.
+  Root/lineage/admission/audit are not live authority, local dispatch permission or
+  original host proof. Physical state/policy/hold/lease and site-local binding are
+  later3.2, dedupe/answer3.3, runtime/accounting/custody3.3–.9/full38.3. Complete
+  tenant relocation and other suites NOT run; current8/7/profile/SDK unchanged.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Cleanccd39df0/normal hooks exit=0/brief0/untracked
+  consumed before owner/source. Canonical mailbox and prepared depth/state/command,
+  actual source/root/policy/carry/import/cleanup/operator contracts recovered.
+  Actual node lease0/15/cert11/role_execution127 and transactional token+epoch/
+  live DB clock-after-wait guard confirm original issuing history differs from
+  current lease proof. Before DDL, parent decomposed and portable/site boundary
+  recorded: future excluded local binding -> carried command/local node, never a
+  carried FK into excluded site state or automatic import-created binding. Current
+  slice is lineage/unique admission only, no node-identity permission shortcut.
+- [x] **ADDRESSED** — Original run_pg_tests ownership/admission/group/shutdown main
+  and cargo_command with --exact selects one actual case:
+  `python3 -B scripts/project_env.py python3 -B target/mailbox_lineage_storage_2026-10-30/run_selected.py mailbox_policy_storage::lineage_and_logical_admission_keep_one_original_identity`.
+  Native-1 actual exit=0/110.07s, compile1m18s/no warnings;1 passed/0 failed/
+  0 ignored/24 filtered/30.28s. Owned run-_diy8uou stopped/removed. Full log/
+  native receipt retained target/mailbox_lineage_storage_2026-10-30.
+  Actual ordinary HTTP enrollment/send creates no lineage/handling. Native SQL
+  rejects root null/nonzero/out-of-range depth, nonreply inherited data, zero
+  inherited depth, missing source/root, wrong recipient/tenant, infinite creation;
+  accepts original0, reply1, explicit stopped reply and reply at original max2.
+- [x] **NO REGRESSION** — Logical marker accepts root/reply at included source/root
+  start, refuses times before source/start, at root/source expiry, infinity,
+  missing lineage/wrong recipient/foreign audit, stopped/null or at-cap input.
+  Duplicate lineage/logical key refuses23505; UPDATE of lineage depth or admission
+  time refuses23514. Structural stopped/at-cap fixtures are not proof of actual
+  derived ancestry or a live paid admission. Public unguarded explicit-time
+  authorize API supplies fixture audit data only; disabled policy is data.
+  Actual carried DAG orders source/root→lineage→handling and audit→handling;
+  four lineages preserve root, two handling markers export. Checked scoped
+  handling/lineage cleanup removes them, retaining one root/five source messages.
+  Both verdicts/own-tenant CARRIED predicates/operator SELECT+INSERT and36 affected
+  literal plans across34 server/CLI/MCP files integrated immediately, including
+  prior root-only and policy controls. Old plan order/helper scope retained; no
+  auto-expansion/CASCADE/unrelated RLS change. Focused public repo-wide plan audit
+  explicitly includes new untracked0133 because read_tree uses git ls-files:
+  exit=0/38 plans/no unreadable/refused. fmt/migration-expand/diff-check exit=0
+  (17 post-baseline additive migrations); final schema/Rust unchanged after native
+  pass. No whole suites or broad verification added between feature slices.
+- [x] **LOCKSTEP** — Book table/depth example/null stop/unique admission/reader SQL/
+  carry order and limitations; canonical follow-through distinguishes implemented
+  structural storage from planned excluded local binding/current authentication/
+  original custody. Single record/task/index/MEMORY advances to physical3.2 after
+  normal commit/brief0/clean, decomposition before source. Derive-1 exit=0/195
+  records and book-1 exit=0 consumed; existing search-size warning10192737B
+  remains .38.6, no new book failure. Re-derive final annotation, keep normal
+  hooks. Full .9/38.3/remote38.4 and existing search .38.6 remain
+  separately owned after feature/before checkpoint. No push/provider spend;
+  cleanup due2026-10-30T16:57:46Z. Full PNT continues.

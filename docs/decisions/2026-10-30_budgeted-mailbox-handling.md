@@ -233,6 +233,38 @@ unknown holds, tenant-wide sums and actual relocation/custody remain3.4–.6 bef
 activation; current8/7/profile/SDK stays unchanged. Book examples show original
 version lookup and the distinction from live admission.
 
+## Lineage/admission and site provenance follow-through — R1075
+
+PEER-COLLAB.4.4.3.2.2.3.1 adds0133 immutable message-root lineage and logical
+admission identity, with immediate carry/operator/fixture integration. Exact
+message/tenant/recipient and original-root keys hold data scope. Root depth is
+zero; inherited data requires a reply and positive representable depth, or an
+explicit null-depth automation stop for manual descendants beyond the supported
+range. A stopped descendant retains its root and cannot admit paid handling.
+The future shared send/claim services own real ancestry/depth derivation and
+propagation; the schema alone cannot prove those premises or prevent a caller
+from fabricating untrusted history.
+
+Logical handling is unique per tenant/input/recipient, references original
+lineage and an initial same-tenant audit, and records a finite time inside source
+and root windows with next reply inside the original depth cap. Both record
+families refuse UPDATE. Physical policy/reservation/issuing-lease/lifecycle and
+once receipts remain later schema; no new rows/grants/runtime activation.
+
+Before DDL, the physical provenance decision is explicit: carried history is not
+site dispatch authority. An excluded site-local original binding will reference
+its carried command and local node, created only by the guarded original claim,
+never import. No carried FK points into excluded node/lease state. Coincident
+node ids/epochs after import cannot recreate that binding. Original issuing epoch
+is correlation/history; current authenticated lease/token/credential proof is a
+separate live gate, including for late original reports. No database row can
+reconstruct original host custody or completion proof. This local binding is a
+planned requirement in .3.2/4/6, not an implemented guard or qualified transfer.
+
+Exact focused evidence and limits live in the owning leaf. Book examples show
+depth stops and lineage versus admission; guarded inheritance/accounting/full
+relocation remain3.3–.6 and current8/7/profile/SDK is unchanged.
+
 ## Authority and local opt-in
 
 Initially handle same-tenant local roles only. Resolve the authenticated node's

@@ -853,6 +853,80 @@ particular, the guarded service must derive inherited roots and depth from
 stored lineage and prevent a known reply from founding a fresh budget; this
 schema slice alone does not enforce that behavior.
 
+## Message lineage and logical admission storage
+
+Migration `0133_mailbox_lineage_admission.sql` adds two immutable tenant-owned
+records. It creates no rows, grants or handling endpoints. Ordinary send and
+manual acknowledgement keep their existing behavior; the future guarded
+services will create these records together with actual admission or inherited
+reply publication.
+
+| Table | Meaning |
+| --- | --- |
+| `mailbox_message_lineage` | One exact message/tenant/recipient belongs to one original root, with its input depth and creation time. Source and root foreign keys hold tenant scope. |
+| `mailbox_handlings` | One logical admission per tenant/input/recipient, referencing that exact lineage, an initial same-tenant audit record and finite admission time. |
+
+The original root message has depth zero. A different message with inherited
+lineage must be a reply and have a positive depth, or the explicit stopped value
+`null`. Numeric depth fits unsigned 32-bit. A root cannot have null depth, and a
+reply cannot reset its inherited depth to zero.
+
+For example, with a root maximum reply depth of two:
+
+| Stored input | Depth | Structural admission result |
+| --- | --- | --- |
+| Original question | 0 | May admit a handling that could produce reply 1 |
+| Inherited reply | 1 | May admit a handling that could produce reply 2 |
+| Inherited reply | 2 | No further automatic reply; ordinary mail remains available |
+| Stopped manual descendant | `null` | No automated admission; retain the original root |
+
+`null` is an explicit automation stop, used when further manual descent cannot
+be represented in the supported depth range. It is never interpreted as zero,
+a new root, unmetered work or a fresh budget. Subsequent manual descendants must
+retain that root and stop. The shared send/claim services still need to derive
+and validate actual ancestry and checked depth; these table constraints alone
+do not authenticate caller-supplied lineage or prove a real conversation path.
+There is no self-referencing foreign key that would make tenant import cyclic.
+
+A logical handling insert requires a representable input depth whose **next**
+reply fits the original root's maximum. Admission time must be finite and inside
+both source and root windows: their start is included and their expiry excluded.
+A duplicate logical key refuses, and neither lineage nor admission can be
+updated to change its root, depth, recipient or initial admission. Legitimate
+tenant and owned-fixture cleanup can still delete them.
+
+The logical record is an immutable admission identity, not the execution state
+machine. Physical commands will retain their own original policy, reservation,
+issuing lease, exposure, outcome and settlement. The initial audit reference and
+stored time remain data; live authority, recipient opt-in, current lease,
+headroom and atomic effects still require guarded services.
+
+An authorized reader can distinguish known lineage from a logical admission:
+
+```sql
+SELECT l.root_message_id, l.input_depth, h.admitted_at
+FROM mailbox_message_lineage l
+LEFT JOIN mailbox_handlings h
+  ON (h.tenant_id, h.input_message_id, h.recipient_role)
+   = (l.tenant_id, l.message_id, l.recipient_role)
+WHERE l.tenant_id = $1 AND l.message_id = $2;
+```
+
+Both tables are carried by their own tenant filter and included in the operator
+SELECT/INSERT instructions. Import orders source/root before lineage, then
+lineage/audit before handling. Checked cleanup plans include the new children,
+including the earlier policy/root controls; scoped lineage/handling cleanup
+preserves original messages and roots.
+
+The selected native control checks structural bindings, finite windows, depth
+and kind refusals, stopped descendants, unique logical admission, immutable
+updates, carried selection/order and cleanup. It does not qualify guarded
+inheritance, actual dispatch, accounting or complete relocation. Portable
+lineage/admission/accounting history will remain separate from site-local
+original dispatch bindings: importing history must not create a delivery permit,
+even if the destination has the same node identifier and lease epoch. That local
+binding and its authenticated gates remain future work.
+
 ## What is not built yet
 
 - **Across organisations.** Messages stay inside one tenant. Sending to another

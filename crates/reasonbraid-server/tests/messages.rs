@@ -51,6 +51,8 @@ async fn pool() -> Option<PgPool> {
             "node_enrollment_tokens",
             "role_retirements",
             "mailbox_allocations",
+            "mailbox_handlings",
+            "mailbox_message_lineage",
             "mailbox_roots",
             "mailbox_policy_versions",
             "authorization_records",
@@ -1920,6 +1922,8 @@ mod mailbox_policy_storage {
             &pool,
             &[
                 "mailbox_allocations",
+                "mailbox_handlings",
+                "mailbox_message_lineage",
                 "mailbox_roots",
                 "mailbox_policy_versions",
             ],
@@ -2160,9 +2164,16 @@ mod mailbox_policy_storage {
             .all(|r| r["policy_version"] == 1 && r["founder_role"] == recipient));
         assert!(rows.iter().any(|r| r["root_message_id"] == full_reference));
         drop(connection);
-        pg_cleanup::delete_tables(&pool, &["mailbox_roots"])
-            .await
-            .unwrap();
+        pg_cleanup::delete_tables(
+            &pool,
+            &[
+                "mailbox_handlings",
+                "mailbox_message_lineage",
+                "mailbox_roots",
+            ],
+        )
+        .await
+        .unwrap();
         for (table, expected) in [
             ("mailbox_roots", 0),
             ("mailbox_policy_versions", 2),
@@ -2170,6 +2181,278 @@ mod mailbox_policy_storage {
         ] {
             let sql = format!("SELECT count(*) FROM {table} WHERE tenant_id=$1");
             assert_eq!(count(&pool, &sql, &tenant).await, expected);
+        }
+    }
+
+    #[derive(Clone)]
+    struct LineageRow {
+        tenant: String,
+        message: String,
+        recipient: String,
+        root: String,
+        depth: Option<i64>,
+        created: String,
+    }
+
+    impl LineageRow {
+        async fn insert(&self, pool: &PgPool) -> Result<PgQueryResult, sqlx::Error> {
+            sqlx::query(
+                "INSERT INTO mailbox_message_lineage
+                 (tenant_id,message_id,recipient_role,root_message_id,input_depth,created_at)
+                 VALUES ($1,$2,$3,$4,$5,($6::TEXT)::TIMESTAMPTZ)",
+            )
+            .bind(&self.tenant)
+            .bind(&self.message)
+            .bind(&self.recipient)
+            .bind(&self.root)
+            .bind(self.depth)
+            .bind(&self.created)
+            .execute(pool)
+            .await
+        }
+
+        async fn admit(
+            &self,
+            pool: &PgPool,
+            authz: &str,
+            at: &str,
+        ) -> Result<PgQueryResult, sqlx::Error> {
+            sqlx::query(
+                "INSERT INTO mailbox_handlings
+                 (tenant_id,input_message_id,recipient_role,initial_authz_ref,admitted_at)
+                 VALUES ($1,$2,$3,$4,($5::TEXT)::TIMESTAMPTZ)",
+            )
+            .bind(&self.tenant)
+            .bind(&self.message)
+            .bind(&self.recipient)
+            .bind(authz)
+            .bind(at)
+            .execute(pool)
+            .await
+        }
+    }
+
+    #[tokio::test]
+    async fn lineage_and_logical_admission_keep_one_original_identity() {
+        use chrono::{DateTime, Duration, Utc};
+
+        let _guard = guard().await;
+        let Some(pool) = pool().await else { return };
+        let server = TestServer::start(&pool).await;
+        let client = reqwest::Client::new();
+        let (tenant, admin, sender, recipient) =
+            tenant_with_two_roles(&client, &server.base(), "lineage-storage").await;
+        let (foreign_tenant, foreign_admin, _, _) =
+            tenant_with_two_roles(&client, &server.base(), "lineage-foreign").await;
+        let authz = audit_fixture(&pool, &tenant, &admin).await;
+        let foreign_authz = audit_fixture(&pool, &foreign_tenant, &foreign_admin).await;
+        let (status, receipt) = send(
+            &client,
+            &server.base(),
+            &sender,
+            question(&recipient, "lineage-source"),
+        )
+        .await;
+        assert_eq!(status, 201, "{receipt}");
+        let message = receipt["message_id"].as_str().unwrap().to_owned();
+        let (source_created, source_expires): (DateTime<Utc>, DateTime<Utc>) =
+            sqlx::query_as("SELECT created_at, expires_at FROM role_messages WHERE message_id=$1")
+                .bind(&message)
+                .fetch_one(&pool)
+                .await
+                .unwrap();
+        for table in ["mailbox_message_lineage", "mailbox_handlings"] {
+            assert_eq!(
+                count(
+                    &pool,
+                    &format!("SELECT count(*) FROM {table} WHERE tenant_id=$1"),
+                    &tenant
+                )
+                .await,
+                0
+            );
+        }
+        let policy = PolicyRow {
+            tenant: tenant.clone(),
+            role: recipient.clone(),
+            version: 1,
+            enabled: false,
+            total: json!({"calls":0,"input_tokens":0,"output_tokens":0,"wall_clock_seconds":0}),
+            attempt: json!({"calls":1,"input_tokens":10,"output_tokens":20,"wall_clock_seconds":1}),
+            root: json!({"calls":3,"input_tokens":30,"output_tokens":60,"wall_clock_seconds":3}),
+            depth: 2,
+            concurrent: 1,
+            issued: source_created.to_rfc3339(),
+            expires: (source_expires - Duration::seconds(1)).to_rfc3339(),
+            authz: authz.clone(),
+        };
+        policy.insert(&pool).await.unwrap();
+        let root = RootRow {
+            tenant: tenant.clone(),
+            message: message.clone(),
+            founder: recipient.clone(),
+            version: 1,
+            issued: policy.issued.clone(),
+            expires: policy.expires.clone(),
+            authz: authz.clone(),
+            created: source_created.to_rfc3339(),
+        };
+        root.insert(&pool).await.unwrap();
+        let base = LineageRow {
+            tenant: tenant.clone(),
+            message: message.clone(),
+            recipient: recipient.clone(),
+            root: message.clone(),
+            depth: Some(0),
+            created: source_created.to_rfc3339(),
+        };
+        for depth in [None, Some(-1), Some(1), Some(u32::MAX as i64 + 1)] {
+            let mut bad = base.clone();
+            bad.depth = depth;
+            refused(bad.insert(&pool).await, "23514");
+        }
+        let mut bad = base.clone();
+        bad.created = "infinity".into();
+        refused(bad.insert(&pool).await, "23514");
+        let mut bad = base.clone();
+        bad.recipient = sender.clone();
+        refused(bad.insert(&pool).await, "23503");
+        let mut bad = base.clone();
+        bad.tenant = foreign_tenant.clone();
+        refused(bad.insert(&pool).await, "23503");
+        let mut bad = base.clone();
+        bad.message = "msg_missing".into();
+        bad.depth = Some(1);
+        refused(bad.insert(&pool).await, "23503");
+        base.insert(&pool).await.unwrap();
+        refused(base.insert(&pool).await, "23505");
+        for at in [
+            (source_created - Duration::seconds(1)).to_rfc3339(),
+            policy.expires.clone(),
+            source_expires.to_rfc3339(),
+            "infinity".into(),
+        ] {
+            refused(base.admit(&pool, &authz, &at).await, "23514");
+        }
+        refused(
+            base.admit(&pool, &foreign_authz, &base.created).await,
+            "23503",
+        );
+        let mut bad = base.clone();
+        bad.recipient = sender.clone();
+        refused(bad.admit(&pool, &authz, &base.created).await, "23503");
+        let mut bad = base.clone();
+        bad.message = "msg_missing".into();
+        refused(bad.admit(&pool, &authz, &base.created).await, "23503");
+        base.admit(&pool, &authz, &base.created).await.unwrap();
+        refused(base.admit(&pool, &authz, &base.created).await, "23505");
+        refused(sqlx::query("UPDATE mailbox_message_lineage SET input_depth=1 WHERE tenant_id=$1 AND message_id=$2")
+            .bind(&tenant).bind(&message).execute(&pool).await, "23514");
+        refused(sqlx::query("UPDATE mailbox_handlings SET admitted_at=admitted_at + interval '1 second' WHERE tenant_id=$1 AND input_message_id=$2")
+            .bind(&tenant).bind(&message).execute(&pool).await, "23514");
+
+        let (_, ordinary) = send(
+            &client,
+            &server.base(),
+            &sender,
+            question(&recipient, "lineage-not-reply"),
+        )
+        .await;
+        let mut nonreply = base.clone();
+        nonreply.message = ordinary["message_id"].as_str().unwrap().into();
+        nonreply.depth = Some(1);
+        refused(nonreply.insert(&pool).await, "23514");
+        // Only guarded services can derive actual ancestry/depth. These are
+        // structural fixtures, including a conservative stopped descendant.
+        for (key, depth, can_admit) in [
+            ("lineage-reply", Some(1), true),
+            ("lineage-stopped", None, false),
+            ("lineage-at-cap", Some(2), false),
+        ] {
+            let (status, reply) = send(
+                &client,
+                &server.base(),
+                &recipient,
+                json!({
+                    "recipient_role":sender,"kind":"reply","body":"manual reply",
+                    "reply_to":message,"idempotency_key":key,
+                }),
+            )
+            .await;
+            assert_eq!(status, 201, "{reply}");
+            let reply_id = reply["message_id"].as_str().unwrap().to_owned();
+            let created: DateTime<Utc> =
+                sqlx::query_scalar("SELECT created_at FROM role_messages WHERE message_id=$1")
+                    .bind(&reply_id)
+                    .fetch_one(&pool)
+                    .await
+                    .unwrap();
+            let lineage = LineageRow {
+                tenant: tenant.clone(),
+                message: reply_id,
+                recipient: sender.clone(),
+                root: message.clone(),
+                depth,
+                created: created.to_rfc3339(),
+            };
+            if can_admit {
+                let mut bad = lineage.clone();
+                bad.root = "msg_missing_root".into();
+                refused(bad.insert(&pool).await, "23503");
+                let mut bad = lineage.clone();
+                bad.depth = Some(0);
+                refused(bad.insert(&pool).await, "23514");
+            }
+            lineage.insert(&pool).await.unwrap();
+            if can_admit {
+                refused(lineage.admit(&pool, &authz, &base.created).await, "23514");
+                lineage
+                    .admit(&pool, &authz, &lineage.created)
+                    .await
+                    .unwrap();
+            } else {
+                refused(
+                    lineage.admit(&pool, &authz, &lineage.created).await,
+                    "23514",
+                );
+            }
+        }
+        let mut connection = pool.acquire().await.unwrap();
+        let order = reasonbraid_server::tenant_import::order(&mut connection)
+            .await
+            .unwrap();
+        let at = |name| order.iter().position(|v| v == name).unwrap();
+        assert!(at("role_messages") < at("mailbox_message_lineage"));
+        assert!(at("mailbox_roots") < at("mailbox_message_lineage"));
+        assert!(at("mailbox_message_lineage") < at("mailbox_handlings"));
+        assert!(at("authorization_records") < at("mailbox_handlings"));
+        let carried = reasonbraid_server::tenant_export::read_carried(&mut connection, &tenant)
+            .await
+            .unwrap();
+        assert_eq!(carried["mailbox_message_lineage"].len(), 4);
+        assert!(carried["mailbox_message_lineage"]
+            .iter()
+            .all(|r| r["root_message_id"] == message));
+        assert_eq!(carried["mailbox_handlings"].len(), 2);
+        drop(connection);
+        pg_cleanup::delete_tables(&pool, &["mailbox_handlings", "mailbox_message_lineage"])
+            .await
+            .unwrap();
+        for (table, expected) in [
+            ("mailbox_handlings", 0),
+            ("mailbox_message_lineage", 0),
+            ("mailbox_roots", 1),
+            ("role_messages", 5),
+        ] {
+            assert_eq!(
+                count(
+                    &pool,
+                    &format!("SELECT count(*) FROM {table} WHERE tenant_id=$1"),
+                    &tenant
+                )
+                .await,
+                expected
+            );
         }
     }
 }

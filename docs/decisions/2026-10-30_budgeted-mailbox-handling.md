@@ -57,10 +57,30 @@ does not change legacy REST storage. Body data inherits the existing 65536-byte
 limit. JSON Schema character bounds do not replace runtime UTF-8 byte validation.
 
 Structural validity is not source authentication, current eligibility, budget,
-execution or completion proof. Reports, finite root/state accounting and the
-complete pre-decode encoded bound remain 2.2–2.4; the present 8/7 channel, profile,
+execution or completion proof. Report primitives are added below; finite root/state accounting and the
+complete pre-decode encoded bound remain 2.3–2.4; the present 8/7 channel, profile,
 server grant/actions and schema files are unchanged. Focused evidence and limits
 are recorded once in the owning leaf; public example is in the messages book.
+
+## Prepared report follow-through — R1066
+
+PEER-COLLAB.4.4.2.2 adds original-attempt report DATA, not a channel endpoint.
+The new MailboxCommandId family follows id_family! with the distinct mbc prefix;
+existing ProviderAttemptId correlates the original local attempt. Reports name
+no tenant, input, root or reservation selector: those bindings come from the
+stored original command. The surrounding durable event owns replay identity.
+
+Closed answer, known_failure, nonpublishable and outcome_unknown shapes carry
+bounded exact answer data or named reasons, never arbitrary invalid output.
+Independent optional whole nonnegative counts preserve zero, unknown and
+above-hold values without clamping or default calls. Invalid scalars and unknown
+fields refuse. Projected counts are not authenticated measurement or a charge;
+an unknown outcome retains complete applicable holds even with reported zeros.
+
+The command body, finite root/state/transition rules and complete encoded bound
+remain .2.3–.2.4; ledger and actual custody integration remain .3–.9. Current 8/7
+schemas and decoders are unchanged. Focused evidence/limits live in the owning
+leaf, with the prepared report example and reason vocabulary in the messages book.
 
 ## Authority and local opt-in
 

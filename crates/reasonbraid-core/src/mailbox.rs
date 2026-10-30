@@ -17,6 +17,12 @@ use serde::{Deserialize, Deserializer, Serialize};
 
 use crate::{AgentRoleId, TenantId};
 
+mod report;
+pub use report::{
+    MailboxFailureReason, MailboxNonpublishableReason, MailboxOutcome, MailboxReport,
+    MailboxUnknownReason, MailboxUsage,
+};
+
 mod text;
 pub use text::{
     MailboxBody, MailboxMessageRef, MAX_MAILBOX_BODY_BYTES, MAX_MAILBOX_REFERENCE_BYTES,

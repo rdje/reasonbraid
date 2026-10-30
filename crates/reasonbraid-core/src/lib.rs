@@ -101,13 +101,15 @@ pub use extensions::{
 pub use id::{
     ActorPrincipal, ActorPrincipalId, AgentIncarnation, AgentIncarnationId, AgentRole, AgentRoleId,
     AuthorizationRecord, AuthorizationRecordId, Correlation, CorrelationId, Event, EventId, Host,
-    HostId, HumanPrincipal, HumanPrincipalId, Id, IdKind, IdParseError, NodeId, NodeInstance,
-    ProviderAttempt, ProviderAttemptId, Request, RequestId, Run, RunId, Tenant, TenantId, Thread,
-    ThreadId,
+    HostId, HumanPrincipal, HumanPrincipalId, Id, IdKind, IdParseError, MailboxCommand,
+    MailboxCommandId, NodeId, NodeInstance, ProviderAttempt, ProviderAttemptId, Request, RequestId,
+    Run, RunId, Tenant, TenantId, Thread, ThreadId,
 };
 pub use mailbox::{
-    MailboxBody, MailboxDataError, MailboxInputMessage, MailboxMessageKind, MailboxMessageParts,
-    MailboxMessageRef, MAX_MAILBOX_BODY_BYTES, MAX_MAILBOX_REFERENCE_BYTES,
+    MailboxBody, MailboxDataError, MailboxFailureReason, MailboxInputMessage, MailboxMessageKind,
+    MailboxMessageParts, MailboxMessageRef, MailboxNonpublishableReason, MailboxOutcome,
+    MailboxReport, MailboxUnknownReason, MailboxUsage, MAX_MAILBOX_BODY_BYTES,
+    MAX_MAILBOX_REFERENCE_BYTES,
 };
 pub use paths::repository_root;
 pub use retry::{

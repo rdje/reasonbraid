@@ -261,6 +261,13 @@ id_family! {
     marker ProviderAttempt, alias ProviderAttemptId, prefix "patt", label "ProviderAttempt"
 }
 
+// Prepared mailbox physical commands are distinct from thread work and message
+// storage-key references. This family does not activate the mailbox channel.
+id_family! {
+    /// One immutable server-issued physical mailbox handling command.
+    marker MailboxCommand, alias MailboxCommandId, prefix "mbc", label "MailboxCommand"
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -286,6 +293,7 @@ mod tests {
             std::any::TypeId::of::<ActorPrincipalId>(),
             std::any::TypeId::of::<AuthorizationRecordId>(),
             std::any::TypeId::of::<ProviderAttemptId>(),
+            std::any::TypeId::of::<MailboxCommandId>(),
         ];
         for i in 0..kinds.len() {
             for j in (i + 1)..kinds.len() {
@@ -326,6 +334,7 @@ mod tests {
             (ActorPrincipalId::new().to_string(), "agt"),
             (AuthorizationRecordId::new().to_string(), "authz"),
             (ProviderAttemptId::new().to_string(), "patt"),
+            (MailboxCommandId::new().to_string(), "mbc"),
         ];
         let mut seen = std::collections::HashSet::new();
         for (value, prefix) in cases {

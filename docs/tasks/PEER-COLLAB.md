@@ -28305,12 +28305,26 @@ silently promoted.
             One selected core bank, book/normal commit/brief0/clean; source bodies
             too large for installed runtime stay pending, no paid execution.
         - ID: `PEER-COLLAB.4.4.2.2`
-          Status: `pending`
-          Goal: closed mailbox command/result/report/accounting data and named
-            nonpublishable/known/unknown outcomes, original identity binding and
-            independent measured counts; no accepted reply fabricated from data.
-          Acceptance: decompose if needed; focused strict wire/roundtrip/refusal
-            controls and legacy8 separation, no current version activation.
+          Status: `done` — REPAIR-1066; report DATA only
+          Goal: prepared closed original-attempt report data: physical command
+            identity, typed attempt, answer/known failure/nonpublishable/unknown
+            outcomes and independent optional whole measured counts. Complete
+            command body composes with root/budget data in .2.4, not this slice.
+          Owner: REASONBRAID-REPAIR-1066 after cleanc873ca79/hooks exit=0/
+            brief0/untracked. Read canonical mailbox/ID records, actual core
+            id/work_v8/budget, server api/work_report decoder and messages book.
+          Scope: new id_family! MailboxCommandId with distinct three-letter mbc
+            prefix; prepared mailbox report/outcome/reason/usage types and pure
+            controls. A report names command/attempt only, never a caller-chosen
+            tenant/source/root/reservation/accounting selector. Reuse bounded
+            exact MailboxBody for publishable answer; static named reasons carry
+            no invalid body. Strict unknown fields and invalid counts refuse.
+          Acceptance: focused strict serde/roundtrip/byte/refusal and unchanged
+            channel8 controls; zero, absent and over-hold counts stay independent.
+            Data proves neither original execution nor authenticated measurement.
+            Unknown is not settled/refunded even with partial or zero counts;
+            state/ledger rules remain .2.3/.3. No channel9/schema/profile/provider
+            activation. Book/normal commit/brief0/clean before next .2.3.
         - ID: `PEER-COLLAB.4.4.2.3`
           Status: `pending`
           Goal: finite per-attempt/root resource/depth/concurrency/window data
@@ -29320,7 +29334,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.2.2` | `pending` | After clean R1065, scope original command/report/accounting DATA; core source input .1 has focused6 checks, no channel/provider activation. Budget/state2.3/encoded bound2.4 and later .3–.9 remain owned |
+| 1 | `PEER-COLLAB.4.4.2.3` | `pending` | After clean R1066, recover/decompose finite attempt/root/depth/concurrency/windows and sticky unknown accounting/state. Report/input DATA has focused checks, complete command2.4 and later .3–.9 remain owned |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -41054,3 +41068,55 @@ silently promoted.
   derive/build; derive-2 exit=0/185 records and book-2 exit=0, warning-free.
   Re-derive this final annotation before the normal commit. Normal hooks remain active; current source-boundary drift, if any, requires explicit scoped review.
   Full PNT/no push/live spend; cleanup due2026-10-30T16:57:46Z.
+
+
+## Change record — PEER-COLLAB.4.4.2.2
+
+- Change record: 2026-10-30 | REASONBRAID-REPAIR-1066 | Add prepared mailbox report and measured-count data
+- Behavior: MailboxReport names strong physical MailboxCommandId and existing
+  ProviderAttemptId; closed answer/known_failure/nonpublishable/outcome_unknown
+  data carry bounded exact body or static reasons. Optional independent whole
+  counts preserve zero/unknown/above-hold values without clamping/default calls.
+  Invalid scalars and extra fields refuse. Data projection decides no charge.
+- Limits: Prepared DATA only; command body/root budgets/state/encoded bounds
+  remain2.3–2.4, ledger/runtime/receipt integration .3–.9. No server/channel8/7
+  schema or decoder/profile/SDK/dependency change or provider invocation. A parsed
+  report cannot establish source binding, original completion, authenticated
+  measurement, refund, input ACK or reply commit. Unknown retains complete holds
+  even with partial/zero counts; this record does not claim a ledger implements
+  that rule yet. Durable event/receipt protocol owns replay identity.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Cleanc873ca79/normal hooks exit=0/brief0/untracked
+  consumed before activation. Read full canonical mailbox/ID policy and actual
+  core id/work_v8/budget, api/work_report decoder and messages book. Composed
+  command depends on2.3 and stays2.4; this coherent slice owns physical command
+  identity plus original-attempt report/outcomes/counts. New family follows
+  id_family! with distinct mbc prefix, not existing opaque message-key wrapper.
+  Server must resolve source/tenant/root/reservation from original command.
+- [x] **ADDRESSED** — `python3 -B scripts/project_env.py cargo test --locked -p
+  reasonbraid-core --lib mailbox:: -- --nocapture` core-1 exit=0/28.85s, compile
+  28.78s/no warnings,11 passed/0 failed/0 ignored/93 filtered/0.00s. Five new
+  controls cover all four shapes, exact command/attempt/text/count roundtrip,
+  wrong prefixes/invalid UUID/missing identity, all-four independent unknown/
+  null/zero/u64MAX values, negative/fractional/string/bool/container refusal,
+  over-hold counts preserved and zeros cannot change unknown status. All layers
+  reject authority/configuration/inconsistent fields; raw duplicate command keys
+  refuse before Value conversion. Evidence target/mailbox_report_data_2026-10-30.
+- [x] **NO REGRESSION** — Same focused bank includes prior six source controls,
+  full ASCII/emoji answer64KiB boundary and over/empty/NUL refusal, body-redacted
+  Debug, named nonpublishable reasons without invalid output, unchanged channel8
+  positive control and mutual mailbox/thread report refusal. Extended existing
+  ID type/prefix inventories for new family; only these test-list entries changed
+  after mailbox pass. Focused id::tests:: ids-1 exit=0/43.93s, compile43.85/no
+  warnings,6 passed/0 failed/0 ignored/98 filtered/0.00s. No production Rust
+  changed after focused mailbox pass; fmt exit=0 before it. No broad collection,
+  native/server fixture, current schema writer, automatic usage authentication or
+  implicit conversion to old reports.
+- [x] **LOCKSTEP** — Messages book gives prepared report JSON/outcome/reason table,
+  strict count behavior and current unknown-hold/runtime limits; canonical plan
+  describes follow-through without version activation. Single record/task/index/
+  MEMORY advance to finite contracts2.3 only after normal commit/brief0/clean.
+  Derive-1 exit=0/186 records and book-1 exit=0, warning-free, consumed.
+  Re-derive final annotation and keep normal hooks. Full PNT continues, full38.3/remote38.4
+  and native .9 remain deferred; no push/live spend. Cleanup due
+  2026-10-30T16:57:46Z.

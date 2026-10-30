@@ -372,6 +372,66 @@ those boundaries. The contribution task profile's smaller input/answer limits
 remain unchanged; accepting 64 KiB in a core value does not enable that profile
 to execute it.
 
+## Prepared mailbox report data
+
+`MailboxReport` is implemented as prepared original-attempt data. It names a
+strong `MailboxCommandId` (`mbc_` plus a UUID) and the existing strong
+`ProviderAttemptId`. The server must load the original command to resolve its
+input, recipient, tenant, root and reservation. A report cannot supply replacement
+accounting bindings. Its attempt identity is correlation data, not proof that a
+provider started or completed. The surrounding durable event protocol will own
+replay identity; that protocol and its receipt store are still pending.
+
+For example, the prepared answer report is:
+
+```json
+{
+  "command_id": "mbc_00000000-0000-7000-8000-000000000001",
+  "attempt_id": "patt_00000000-0000-7000-8000-000000000002",
+  "outcome": {
+    "status": "answer",
+    "body": "The parser first failed in build 42."
+  },
+  "usage": {
+    "calls": 3,
+    "input_tokens": 700,
+    "output_tokens": 0,
+    "wall_clock_seconds": 2
+  }
+}
+```
+
+The four closed outcome shapes are:
+
+| `outcome.status` | Additional data | Meaning of the prepared report |
+| --- | --- | --- |
+| `answer` | `body` | Exact nonempty, NUL-free text through 65536 UTF-8 bytes. A reply still needs original completion and current guarded authorization. |
+| `known_failure` | `reason` | `local_admission_refused`, `input_unsupported`, `runtime_unavailable` or `execution_failed`; no answer body. A driver/transport error without known original completion belongs to an unknown outcome. |
+| `nonpublishable` | `reason` | `empty`, `too_large`, `contains_nul` or `invalid_utf8`; known completed output cannot be an ordinary message. Preserve usage without including invalid output, trimming it or replacing characters. |
+| `outcome_unknown` | `reason` | `dispatch_uncertain`, `producer_unjoined`, `completion_unavailable` or `recovery_ambiguous`; no automatic reply, answered acknowledgement, refund or ordinary second paid attempt. |
+
+An absent or null `usage`, or an absent or null individual count, remains
+unknown. Counts are independent whole nonnegative `u64` values. Zero stays zero;
+there is no default one-call estimate. Counts above a reservation remain visible
+without clamping. Negative, fractional, string, boolean, array or object counts
+are rejected. Unknown fields are rejected in the report, outcome and usage;
+for example, neither a `reservation_id` nor a `cost` field can create authority.
+An answer cannot also carry a failure reason, and other outcomes cannot carry a
+reply body. Body debug output remains redacted.
+
+`reported_usage()` only projects the reported dimensions. It does not decide a
+charge or authenticate a measurement. In particular, an unknown outcome remains
+unknown even if all four reported counts are zero: the later state machine and
+ledger must retain its complete applicable hold. Known outcomes still require
+conservative handling of missing counts against the original reservation.
+
+These examples are prepared core data, not requests accepted by the current
+channel. Channel 8 thread reports remain unchanged and cannot parse as mailbox
+reports, or the reverse. The full mailbox command, finite budget/root/state
+contracts, encoded envelope bounds and authenticated runtime integration remain
+separate implementation work. Parsing a report neither starts a provider nor
+acknowledges an input or commits a reply.
+
 ## What is not built yet
 
 - **Across organisations.** Messages stay inside one tenant. Sending to another

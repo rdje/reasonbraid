@@ -1613,8 +1613,8 @@ retained. A stored expired `reserved` marker alone cannot obtain that release.
 
 This object owns a server reservation operation. Current node credentials,
 lease, local binding, host execution ownership and BODY authority still require
-their later gates. Exposure and transport receipt are the next private service
-slices; there is no new handling endpoint or default grant.
+their later gates. Conservative exposure is described below; transport receipt remains the next
+private slice. There is no new handling endpoint or default grant.
 
 The separate exact owned PostgreSQL control is:
 
@@ -1628,6 +1628,44 @@ creation passes. The fixed wrapper requires
 this case, its own completion witness and one-passed summary; native Cargo
 status is retained independently. Policy/grant setup in that control is owned
 fixture data, not administrative issuer qualification.
+
+### Conservative original exposure
+
+The actual creating private reservation object can now be consumed to record
+`offered`. The service reuses its retained transaction and actual accounting
+lock/validity check. One materialized SQL clock is sampled after that lock and
+used both to set exposure and to check the original command window: the start
+is included, expiry excluded. It returns the stored first instant and immutable
+original metadata, with no body.
+
+If that confirmed update cannot run because the window is closed, the method
+returns the **same** private object for original never-exposed cancellation.
+It does not create an object from a state flag or copied row. A storage failure
+requires caller rollback. Successful exposure consumes private cancellation;
+existing command lookup returns data and cannot create a new private object.
+The first exposure is fixed and the accounting remains full-held with an active
+slot, including after expiry. Neither exposure nor its later lookup sets the
+input ACK or proves that a node or provider began execution.
+
+| Original operation | Provisional result |
+| --- | --- |
+| Still inside its window | Record one `offered` instant; caller must commit before outward body. |
+| Window closed before exposure | Retain the same private object, permitting private cancellation. |
+| Caller rolls back after recording exposure | Admission/command/exposure disappear together. |
+| Caller commits exposure, command later expires | Full original hold/slot remain and first exposure is unchanged. |
+| Caller looks up the committed command again | Original metadata only; no private cancellation or new ordinary attempt. |
+
+`offered` is conservative accounting. The eventual delivery caller must still
+establish all current identity, node lease, local binding, live authority,
+shared spend, protected local opt-in and source/body gates. This private method
+supplies none of those permissions. Receipt, original host custody and actual
+execution remain later steps.
+
+The existing `mailbox_private_release` owned PostgreSQL control includes this
+exposure path. The selected native original-operation control passes, including exposure
+and existing private-release guards. The deliberately missing upper-window
+predicate failed before restoration; full feature
+verification and authenticated BODY delivery remain deferred.
 
 ## What is not built yet
 

@@ -651,10 +651,31 @@ and committing only reserved data keeps the conservative full hold.
 
 Caller owns commit/rollback; no pool/HTTP/commit or BODY in this primitive.
 It supplies server reservation ownership only, not current node/lease/local
-binding or original host execution proof. Exposure/receipt children2/3 and
+binding or original host execution proof. R1094 below owns conservative exposure; receipt3 and
 shared spend/custody/provisioning/endpoints remain. Fixed owned PG selector
 mailbox_private_release uses its own exact case/witness/one-pass qualification;
 the selected native release control passes. No default grant or provider activation.
+
+## Conservative original exposure follow-through — R1094
+
+PEER-COLLAB.4.4.3.4.3.2 consumes the actual retained Pending creator operation
+for conservative offered accounting. Shared actual accounting lock/validity
+check precedes one materialized SQL clock used for both exposure and original
+window bounds. RETURNING gives stored first exposure; immutable original
+metadata remains data. No body, node/lease, local binding or host permission.
+
+A confirmed closed-window no-update returns the same actual Pending for private
+cancellation, never a reconstructed object from fields. Success consumes it;
+existing lookup provides no private owner. Storage error requires caller full
+rollback. Exposure remains full held/active past expiry and does not ACK the
+input or prove provider dispatch. Actual body caller still composes all live
+identity/lease/authority/shared spend/source/local-opt-in gates before delivery.
+
+Extend the existing exact private_release owned case for expired original
+cancellation, provisional exposure rollback and committed fixed first instant
+with post-expiry hold/no ACK/data-only lookup. Explicit fixture policy version2
+adds headroom without resetting previous roots. The selected native original-operation control passes;
+receipt3, settlement/shared spend/custody/provisioning/endpoints remain later.
 
 ## Authority and local opt-in
 

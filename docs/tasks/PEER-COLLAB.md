@@ -29598,7 +29598,7 @@ silently promoted.
                 directly affected admission control only. Book/one record/normal
                 commit/brief0/clean before exposure child2; full matrix9 deferred.
             - ID: `PEER-COLLAB.4.4.3.4.3.2`
-              Status: `pending`
+              Status: `done` — REPAIR-1094; conservative original exposure
               Goal: consume actual retained new private reservation for once
                 conservative exposure before any outward body; first instant fixed.
                 Complete fresh live/body gates and actual current lease/local
@@ -29606,6 +29606,30 @@ silently promoted.
                 never permission from an offered marker. No release after exposure.
               Acceptance: actual state/time/expiry/rollback/commit/once controls,
                 metadata only (no BODY), no owner reconstruction or grant widening.
+              Recovery: clean53552a15/normal commit0/222.19s/all26,
+                full instrument bank112s and six selected Python modules0;
+                brief0/untracked/empty porcelain verified before ownership.
+                Private release/metadata-owner falsification and native GREEN
+                consumed, all jobs done. Read original0135/state/claim contract
+                and actual pending API before source. No copied state proves owner.
+              Scope before code: consume actual Pending only. Factor its existing
+                actual accounting lock/validity check for release/exposure.
+                Post-lock one materialized SQL clock sets exposure and bounds it
+                to original recorded/dispatch window in the same statement.
+                SQL RETURNING stamp plus immutable original SQL-read metadata;
+                no Rust clock echo. Successful exposed outcome is data (no BODY,
+                node/lease/local binding/host permission). Confirmed no-update
+                closed window returns the SAME live Pending, never reconstructed
+                from flags, for original private cancellation. Storage failure
+                requires caller rollback; first exposure once, full hold retained.
+              Focused plan: extend existing exact original-private native case,
+                no new case/catalog needed. Closed-window same-owner release;
+                valid provisional exposure/full hold/no ACK/rollback; committed
+                exposure via explicit fixture version2 headroom, fixed instant,
+                post-expiry full hold and existing-data/no-owner. Preserve actual
+                release/missing/exposed/abandoned tests in same selected case.
+                Deliberate missing upper-window SQL predicate must fail before
+                exact restoration/GREEN. No broad matrix/full CI/provider.
             - ID: `PEER-COLLAB.4.4.3.4.3.3`
               Status: `pending`
               Goal: retained original command transport receipt once, fixed first
@@ -30732,7 +30756,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.3.4.3.2` | `pending` | Actual private reservation/release focused checks complete; next consume original for conservative exposure |
+| 1 | `PEER-COLLAB.4.4.3.4.3.3` | `pending` | Original release/exposure focused checks complete; next fixed original transport receipt without ACK/execution proof |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -31184,6 +31208,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-1094` (`PEER-COLLAB.4.4.3.4.3.2`): original conservative exposure with post-lock clock/fixed instant and retained actual object on closed window; exact revision via Git and focused record.
 
 - `REASONBRAID-REPAIR-1093` (`PEER-COLLAB.4.4.3.4.3.1`): retain actual fresh creating transaction for private never-exposed release, no owner from metadata; exact revision via Git and focused record.
 
@@ -44544,3 +44570,74 @@ PY
   search warning10619321bytes stays P2 .38.6, no new measured failure/latency or
   scope inferred. Final record-path correction and normal commit/postconditions
   follow; current source identity remains the restored fresh-only candidate.
+
+## Change record — PEER-COLLAB.4.4.3.4.3.2
+
+- Change record: 2026-10-30 | REASONBRAID-REPAIR-1094 | Consume the original private reservation for conservative exposure
+- Behavior: Shared actual accounting lock/validity guard precedes one materialized
+  SQL clock used for offered exposure and original window bounds. Consume only
+  the actual creating Pending object; RETURNING first stamp plus immutable
+  original SQL metadata. Confirmed no-update closed window returns SAME live
+  Pending for private cancellation. Success consumes it; caller commits/rolls
+  back, first instant fixed, full hold/slot remain after expiry and no input ACK.
+- Limits: Implemented with one focused owned original-operation native control,
+  not full feature verification. No BODY/current identity/lease/local binding/
+  host execution permission from offered metadata. Caller/composition must
+  establish complete live delivery gates4/3.5–.6, protected local opt-in and
+  SDK/profile/actual producer before activation. Receipt3, settlement/completion/
+  legitimate provisioning and feature9/checkpoint38.3/remote38.4 remain. Fixture
+  policy advance supplies data headroom, not legitimate issuer qualification.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Clean53552a15/normal hooks0/222.19s/all26,
+  brief0/untracked/empty porcelain consumed before ownership. Read0135 lifecycle,
+  actual pending API, pure DATA/claim/body prerequisites and book/canonical
+  contract. There was no actual consuming original exposure method. A stale
+  recorded time or repeated clock samples cannot determine this first instant.
+  Extend existing private control rather than add an unrelated test bank.
+  Deliberately remove SQL upper bound and run
+  `python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py mailbox_private_release`.
+  Native-red exit=101/83.72s, compile48.32/no warnings, `test result: FAILED.
+  0 passed; 1 failed; 0 ignored; 307 filtered out` in34.28s. Actual23514 on
+  exposed_at outside original window where closed-window original should return.
+  Wrapper3qoarb7k native101/qualifiedfalse/result101; PGzkwz8_ie stopped/retained.
+  Intentional owned private counterexample, no live defect or mutant staged.
+- [x] **FIX / ADDRESSED** — Factor actual unexposed-accounting guard for release/
+  exposure on retained same creating transaction. One post-lock MATERIALIZED SQL
+  clock bounds >=recorded_at and <original expires_at, sets offered/exposed_at
+  and returns canonical stored stamp. Original metadata is immutable prior SQL
+  readback, never a body/node proof. No-update returns actual self, not a newly
+  decoded/flag-certified object. Storage error aborts caller composition. Restore
+  exact candidate272b9d5b0875aa0695eb99eb5cba434bde47f4252b2f4afb7cd75cf73c29f798,
+  `cargo fmt --all -- --check` exit=0 before final native. Same actual command
+  native-green exit=0/76.10s, compile36.53/no warnings, `test result: ok.
+  1 passed; 0 failed; 0 ignored; 307 filtered out` in38.32s. Expired fresh
+  original returns WindowClosed with same metadata/actual borrow; its private
+  release succeeds without exposure. Live original records valid canonical
+  first exposure; provisional state is invisible outside and rollback removes
+  admission/command/accounting. Explicit fixture policy2 allows a separate
+  committed exposure without enlarging old root caps or erasing prior holds.
+- [x] **NO REGRESSION / FOCUSED CHECKS** — Same exact owned private control
+  exit=0, `test result: ok. 1 passed; 0 failed; 0 ignored`. Original release
+  rollback/commit/late expiry/four-zero ledger/no ACK and actual offered/missing
+  defensive refusal still pass after shared guard factoring. Lost original
+  private operation stays data-only/full-held after expiry; no reconstructed
+  owner. Committed new exposure keeps same first stamp through lookup and
+  expiry; recipient counts original orphan1+offered1 across versions, root1,
+  active slots2/1, ACK still null. Existing command lookup cannot become Pending,
+  and exposure provides no input consumption or measured execution. Wrapper
+  hlyixdfh native0/qualifiedtrue/result0; PGkqg3ffal stopped/removed, server join
+  consumed. Source/candidate and all native-red/native-green logs/receipts under
+  target/mailbox_exposure_2026-10-30. No Rust changes after final GREEN. Timestamp
+  --check exit=0/70sites68keys; clocks stay in post-lock SQL, no bound Rust time
+  judgment/exclusion or scripts changed. One original-operation case covers
+  changed exposure and directly affected release; broad matrix remains9.
+- [x] **LOCKSTEP** — Book/canonical table explains window closure/actual object,
+  conservative offered metadata, caller commit and all outstanding BODY gates.
+  Existing private_release selector documents exposure scope; no new catalog,
+  route/default grant or profile/version change. Index/MEMORY next receipt3
+  only after normal commit/brief0/clean; derive/build book and normal integrity
+  checks, no full feature/remote qualification or provider spend inferred.
+  Review surface: build_book_pages.py exit=0/215 records written;
+  `python3 -B scripts/project_env.py make book` exit=0/0.58s. Existing large
+  search warning10627284bytes remains P2 .38.6, no measured failure/latency or
+  new scope inferred. Normal commit and brief0/untracked/clean next.

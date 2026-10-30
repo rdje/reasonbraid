@@ -254,6 +254,50 @@ async fn only_original_private_operation_can_release() {
         assert_eq!(count(&pool, tenant).await, 1);
     }
 
+    // A confirmed closed window returns the SAME original private operation.
+    let closed_request = Request {
+        not_after: Utc::now() + chrono::Duration::seconds(2),
+        ..second_request.clone()
+    };
+    let mut tx = crate::db::begin(&pool).await.unwrap();
+    let PendingOutcome::New(private) = reserve_in_tx(&mut tx, &closed_request).await.unwrap()
+    else {
+        panic!("private closed-window exposure")
+    };
+    let original = private.stored().clone();
+    after_expiry(&pool, original.expires_at).await;
+    let ExposureOutcome::WindowClosed(private) = private.expose().await.unwrap() else {
+        panic!("expired command must retain original private cancellation")
+    };
+    assert_eq!(private.stored(), &original);
+    private.release_unexposed().await.unwrap();
+    counted(&mut tx, &original, 0).await;
+    tx.rollback().await.unwrap();
+    assert_eq!(count(&pool, tenant).await, 1);
+
+    let mut tx = crate::db::begin(&pool).await.unwrap();
+    let PendingOutcome::New(private) = reserve_in_tx(&mut tx, &second_request).await.unwrap()
+    else {
+        panic!("private provisional exposure")
+    };
+    let original = private.stored().clone();
+    let ExposureOutcome::Exposed(offered) = private.expose().await.unwrap() else {
+        panic!("live original exposure")
+    };
+    assert_eq!(offered.original, original);
+    assert!(offered.exposed_at >= original.issued_at && offered.exposed_at < original.expires_at);
+    assert_eq!(offered.exposed_at.timestamp_subsec_nanos() % 1000, 0);
+    counted(&mut tx, &original, 1).await;
+    let actual:(String,DateTime<Utc>,bool)=sqlx::query_as("SELECT state,exposed_at,received_at IS NULL AND closed_at IS NULL FROM mailbox_command_accounting WHERE tenant_id=$1 AND command_id=$2")
+        .bind(tenant).bind(&original.command_id).fetch_one(&mut *tx).await.unwrap();
+    assert_eq!(actual, ("offered".to_owned(), offered.exposed_at, true));
+    assert_eq!(count(&pool, tenant).await, 1);
+    assert!(
+        matches!(reserve_in_tx(&mut tx,&second_request).await.unwrap(),PendingOutcome::Other(Outcome::Existing(existing)) if existing==original)
+    );
+    tx.rollback().await.unwrap();
+    assert_eq!(count(&pool, tenant).await, 1);
+
     // Deliberately discard the original operation and persist only its data.
     // Neither a parsed reserved marker nor a copied Stored value rebuilds it.
     let orphan_request = Request {
@@ -292,6 +336,61 @@ async fn only_original_private_operation_can_release() {
     ));
     tx.commit().await.unwrap();
     assert_eq!(count(&pool, tenant).await, 2);
+    // Explicit fixture headroom advance; no reset of prior roots or holds.
+    sqlx::query("INSERT INTO mailbox_policy_versions (tenant_id,recipient_role,policy_version,enabled,total_dimensions,per_attempt,per_root,max_reply_depth,max_concurrent,issued_at,expires_at,authz_ref,created_at) VALUES($1,$2,2,TRUE,$3,$4,$4,1,2,clock_timestamp()-interval '1 hour',clock_timestamp()+interval '1 hour',$5,clock_timestamp())")
+        .bind(tenant).bind(recipient).bind(amount(2)).bind(amount(1)).bind(&audit).execute(&pool).await.unwrap();
+    sqlx::query(
+        "UPDATE mailbox_allocations SET policy_version=2 WHERE tenant_id=$1 AND recipient_role=$2",
+    )
+    .bind(tenant)
+    .bind(recipient)
+    .execute(&pool)
+    .await
+    .unwrap();
+    let offered_request = Request {
+        not_after: Utc::now() + chrono::Duration::seconds(2),
+        ..next
+    };
+    let mut tx = crate::db::begin(&pool).await.unwrap();
+    let PendingOutcome::New(private) = reserve_in_tx(&mut tx, &offered_request).await.unwrap()
+    else {
+        panic!("fresh committed exposure")
+    };
+    let ExposureOutcome::Exposed(offered) = private.expose().await.unwrap() else {
+        panic!("committed live exposure")
+    };
+    assert_eq!(offered.original.policy_version, 2);
+    tx.commit().await.unwrap();
+    after_expiry(&pool, offered.original.expires_at).await;
+    let mut tx = crate::db::begin(&pool).await.unwrap();
+    assert!(
+        matches!(reserve_in_tx(&mut tx,&offered_request).await.unwrap(),PendingOutcome::Other(Outcome::Existing(existing)) if existing==offered.original)
+    );
+    let totals = super::super::ledger::totals(
+        &mut tx,
+        tenant,
+        recipient,
+        &offered.original.root_message_id,
+    )
+    .await
+    .unwrap();
+    assert_eq!(totals.recipient, serde_json::from_value(amount(2)).unwrap());
+    assert_eq!(totals.root, serde_json::from_value(amount(1)).unwrap());
+    assert_eq!((totals.recipient_open, totals.root_open), (2, 1));
+    let stamp:DateTime<Utc>=sqlx::query_scalar("SELECT exposed_at FROM mailbox_command_accounting WHERE tenant_id=$1 AND command_id=$2 AND state='offered'")
+        .bind(tenant).bind(&offered.original.command_id).fetch_one(&mut *tx).await.unwrap();
+    assert_eq!(stamp, offered.exposed_at);
+    let ack: bool = sqlx::query_scalar(
+        "SELECT acknowledged_at IS NULL FROM role_messages WHERE tenant_id=$1 AND message_id=$2",
+    )
+    .bind(tenant)
+    .bind(third.as_str())
+    .fetch_one(&mut *tx)
+    .await
+    .unwrap();
+    assert!(ack);
+    tx.commit().await.unwrap();
+    println!("mailbox exposure witness: one post-lock SQL clock; original closed-window object retained for release; actual provisional rollback and committed fixed exposure; no ACK/owner from metadata; full hold and slot after expiry");
     server.abort();
     assert!(server.await.unwrap_err().is_cancelled());
     println!("mailbox private release witness: original creating transaction rollback/commit; late private cancellation gives four zeros; no source ACK; existing metadata never becomes owner; actual exposed/missing accounting refuses; abandoned expired reserved history remains fully held");

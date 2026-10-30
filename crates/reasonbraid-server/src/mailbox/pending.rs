@@ -30,6 +30,26 @@ pub(crate) struct Released {
     pub closed_at: DateTime<Utc>,
 }
 
+/// Conservative exposure metadata. This grants no BODY, current node/lease,
+/// local binding or host execution permission; the caller still owns commit.
+#[derive(Debug, PartialEq, Eq)]
+pub(crate) struct Offered {
+    pub original: Stored,
+    pub exposed_at: DateTime<Utc>,
+}
+
+#[derive(sqlx::FromRow)]
+struct ExposureStamp {
+    exposed_at: DateTime<Utc>,
+}
+
+#[must_use = "commit the exposure data or dispose of the retained original private operation"]
+pub(crate) enum ExposureOutcome<'scope, 'connection> {
+    Exposed(Offered),
+    /// Confirmed no exposure write; this is the SAME actual creating object.
+    WindowClosed(Pending<'scope, 'connection>),
+}
+
 /// Caller derives the same-tenant role; all ordinary reservation guards remain
 /// actual operations. Node/epoch/cap remain data, not credentials or host proof.
 /// Only Reserved from this new mutation becomes Pending; never Existing lookup.
@@ -43,17 +63,13 @@ pub(crate) async fn reserve_in_tx<'scope, 'connection>(
     }
 }
 
-impl Pending<'_, '_> {
+impl<'scope, 'connection> Pending<'scope, 'connection> {
     /// Original metadata only; copying it cannot copy this live transaction.
     pub(crate) fn stored(&self) -> &Stored {
         &self.original
     }
 
-    /// Consume the actual fresh private operation on its creating transaction.
-    /// No constructor accepts parsed state, telemetry absence or a boolean proof.
-    /// Expiry does not invalidate this retained never-exposed cancellation, but
-    /// any missing/invalid/exposed accounting aborts the caller composition.
-    pub(crate) async fn release_unexposed(self) -> Result<Released, sqlx::Error> {
+    async fn lock_unexposed(&mut self) -> Result<(), sqlx::Error> {
         let original = &self.original;
         let valid: Option<String> = sqlx::query_scalar(
             "SELECT a.command_id FROM mailbox_command_accounting a
@@ -72,6 +88,16 @@ impl Pending<'_, '_> {
                 "original private mailbox reservation is incomplete or no longer unexposed".into(),
             ));
         }
+        Ok(())
+    }
+
+    /// Consume the actual fresh private operation on its creating transaction.
+    /// No constructor accepts parsed state, telemetry absence or a boolean proof.
+    /// Expiry does not invalidate this retained never-exposed cancellation, but
+    /// any missing/invalid/exposed accounting aborts the caller composition.
+    pub(crate) async fn release_unexposed(mut self) -> Result<Released, sqlx::Error> {
+        self.lock_unexposed().await?;
+        let original = &self.original;
         // The actual accounting lock is retained before sampling this SQL clock.
         // RETURNING provides canonical stored precision, never a Rust time echo.
         sqlx::query_as(
@@ -88,6 +114,39 @@ impl Pending<'_, '_> {
         .bind(&original.reservation_id)
         .fetch_one(&mut **self.tx)
         .await
+    }
+
+    /// Consume only the actual new private operation. Its exposure clock is
+    /// sampled once after all actual locks, bounded to the immutable original
+    /// dispatch window. Metadata is provisional; this method returns no body.
+    /// A closed window keeps the original object available for private release.
+    pub(crate) async fn expose(
+        mut self,
+    ) -> Result<ExposureOutcome<'scope, 'connection>, sqlx::Error> {
+        self.lock_unexposed().await?;
+        let stamp: Option<ExposureStamp> = sqlx::query_as(
+            "WITH exposure_clock AS MATERIALIZED (SELECT clock_timestamp() AS at)
+             UPDATE mailbox_command_accounting a
+             SET state='offered',exposed_at=exposure_clock.at
+             FROM mailbox_commands c CROSS JOIN exposure_clock
+             WHERE (c.tenant_id,c.command_id)=(a.tenant_id,a.command_id)
+               AND a.tenant_id=$1 AND a.command_id=$2 AND c.reservation_id=$3
+               AND a.state='reserved' AND a.exposed_at IS NULL AND a.received_at IS NULL
+               AND exposure_clock.at>=a.recorded_at AND exposure_clock.at<c.expires_at
+             RETURNING a.exposed_at",
+        )
+        .bind(&self.original.tenant_id)
+        .bind(&self.original.command_id)
+        .bind(&self.original.reservation_id)
+        .fetch_optional(&mut **self.tx)
+        .await?;
+        match stamp {
+            Some(stamp) => Ok(ExposureOutcome::Exposed(Offered {
+                original: self.original,
+                exposed_at: stamp.exposed_at,
+            })),
+            None => Ok(ExposureOutcome::WindowClosed(self)),
+        }
     }
 }
 

@@ -265,16 +265,19 @@ offer evidence is preserved: a pre-`0078` NULL is not proof of never having been
 offered. Backfill may reveal allowance already lent before upgrade;
 it retains the possible consumption rather than erasing it.
 
-The server now implements channel7 known-failure receipts: each uses its own
-server-issued physical command/reservation, settles unknown dimensions at the
-held amount and emits no thread answer. Channel6's older Rust worker still
-retains its central hold without a failure receipt; atomic failure journaling
-and delivery are next under `.6.2.4`. Missing receipts keep the full allowance
-until authoritative settlement or explicit adjudication. The
-[node-channel chapter](node-channel.md#channel-7-known-failure-receipts) shows the
-shape and server-first upgrade. SDK1 and the operator's explicit zero-charge
-adjudication remain distinct. Native failure-settlement/version/worker controls
-remain in the later verification batch; no billing qualification is promoted.
+Channel7 introduced known-failure receipts bound to their own server-issued
+physical command/reservation, settling unknown dimensions at the held amount
+and emitting no thread answer. The current Rust worker emits channel8 receipts
+and journals each known terminal failure with its outgoing event atomically.
+Recovered historical failures omit unmeasured usage rather than inventing it.
+Missing receipts keep the full allowance until authoritative settlement or
+explicit adjudication. The
+[node-channel chapter](node-channel.md#rust-worker8-and-saved-receipts) explains
+current8, saved7 replay and upgrade limits; its
+[known-failure section](node-channel.md#channel-7-known-failure-receipts) shows the
+compatible7 shape. SDK1 and explicit zero-charge adjudication remain distinct.
+Selected worker/HTTP-stub controls do not qualify the actual server/PG/accounting
+fold, rollout or billing; that broader verification remains in the later batch.
 
 ## Admission is serialized
 
@@ -318,8 +321,9 @@ difference; higher is an **overrun reported in full**, never clamped. §14.3
 asks that estimate errors feed routing; nothing reads an overrun into routing
 or capacity planning yet (*corrected 2026-09-30, `SIGNOFF-REPAIR.11.74.4`: this
 sentence said they did*; the gap is listed in
-`docs/decisions/2026-09-30_the-roadmap-promise-census.md`). Release returns the unused hold. Expired
-reservations stop holding. An **indeterminate** attempt keeps its hold
+`docs/decisions/2026-09-30_the-roadmap-promise-census.md`). Release returns the
+unused hold. A never-offered reservation without an unknown-outcome stamp stops
+holding at expiry. Offered or **indeterminate** work keeps its hold beyond expiry
 (§14.6: release only amounts not potentially consumed).
 
 **A count nobody measured is charged at the hold.** A completed attempt whose

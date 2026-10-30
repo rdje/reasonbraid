@@ -28666,15 +28666,49 @@ silently promoted.
                     Focused guard/fmt/migration, docs/normal commit/brief0/clean.
                     Complete relocation/custody3.6 and actual gates remain later.
                 - ID: `PEER-COLLAB.4.4.3.2.2.3.2.2`
-                  Status: `pending`
+                  Status: `in_progress`
                   Goal: command-child exposure/receipt/lifecycle/observations/known
                     charge/unknown hold accounting with immutable original bindings,
                     no ordinary terminal reopening or expiry-only refund. No invented
-                    child backfill. Decompose before code after immutable command.
+                    child backfill. Decomposed after clean immutable command.
                   Acceptance: finite strict raw optional usage/known effective charge,
                     zero/overrun preserved, unknown/missing child retains full held
                     dimensions; same-command ordinary transitions match prepared
                     state machine, explicit adjudication separate original history.
+                  - ID: `PEER-COLLAB.4.4.3.2.2.3.2.2.1`
+                    Status: `done` — REPAIR-1077; current budget prose corrected
+                    Goal: repair two stale current-budget book claims found during
+                      relevant accounting recovery, before mutable schema work.
+                    Owner: REASONBRAID-REPAIR-1077 after clean3a331c79/normal hooks
+                      exit=0/brief0/untracked; no prose edit before ownership.
+                    Defects (P2, fix now): budget.md still calls Rust failure receipt
+                      journaling/delivery future work under .6.2.4 and describes
+                      channel6 as the current worker; current worker emits typed8
+                      failure via TerminalEventBuilders and atomic journal event.
+                      Later chapter/node-channel/canonical R0795 already describe
+                      implemented worker8. Unqualified expired reservations stop
+                      holding clause omits offered-work exception, contradicting
+                      actual budget::holding! and earlier paragraph of same chapter.
+                    Impact/reproduction: read Offered work/Settle release sections;
+                      director's only review surface misstates implementation and
+                      could imply unsafe expiry refund. Actual code is not changed.
+                    Evidence read: worker build_failure/recover_failure_receipt,
+                      journal::record_failed_known_with_event/apply_transition_emitting,
+                      complete canonical rust-worker-8-counted-reports, node-channel
+                      current8/7 and failure sections; budget::holding! exact predicate.
+                    Scope/acceptance: correct only obsolete current/future worker
+                      paragraph and qualify expiry sentence; preserve native/billing/
+                      actual server qualification limits. Source/prose correspondence
+                      check, derive/book, normal commit/brief0/clean. No runtime tests.
+                  - ID: `PEER-COLLAB.4.4.3.2.2.3.2.2.2`
+                    Status: `pending`
+                    Goal: mutable accounting child schema/effective full-hold view
+                      with strict usage/known conservative charge and ordinary
+                      closed-state transition guards. Decompose before source.
+                    Acceptance: one focused owned native case; missing/open/unknown
+                      stays full-held beyond expiry, private release only unexposed,
+                      known missing/zero/overrun counts exact. Actual guarded issuer/
+                      sums/settlement/atomic reply/replay remain later3.3–.9.
               - ID: `PEER-COLLAB.4.4.3.2.2.3.3`
                 Status: `pending`
                 Goal: exact claim/report request fingerprints and durable original
@@ -29735,7 +29769,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.3.2.2.3.2.2` | `pending` | After clean R1076, command-child lifecycle/exposure/observations/known charge/unknown holds; decompose before source, missing child stays full-held/ineligible. Original-binding native1 passes, no runtime qualification |
+| 1 | `PEER-COLLAB.4.4.3.2.2.3.2.2.2` | `pending` | After clean R1077, mutable accounting/effective full-hold view; two stale budget-book clauses fixed against actual source, no runtime change. Decompose schema before code |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -42105,3 +42139,44 @@ silently promoted.
   Full .9/38.3/remote38.4 and existing search .38.6 separately owned; no push/
   provider spend, cleanup due2026-10-30T16:57:46Z (not due at10:57Z clock).
   Full PNT continues.
+
+
+## Change record — PEER-COLLAB.4.4.3.2.2.3.2.2.1
+
+- Change record: 2026-10-30 | REASONBRAID-REPAIR-1077 | Align budget prose with worker receipts and protected expiry
+- Behavior: Budget chapter reports the current Rust8 known-failure/atomic event
+  implementation, historical usage omission and saved7/upgrade links. Expiry
+  clause now distinguishes never-offered/nonunknown holds from offered or
+  indeterminate work, which remains held beyond its window.
+- Limits: Documentation only, no runtime/accounting/version behavior or new
+  native/billing/server/rollout qualification. Mutable mailbox accounting and
+  all later guarded/native gates remain pending under their existing owners.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — During relevant accounting-book recovery while
+  R1076 normal hooks ran, budget.md contradicted current worker/node-channel/
+  canonical R0795: current Rust worker was still described as channel6 with
+  atomic failure delivery next. Separate unqualified expiry clause contradicted
+  budget::holding! and the earlier offered-work section. Verified source first,
+  surfaced both P2 findings to director, finished current R1076/3a331c79 normal
+  commit/brief0/untracked/clean, then owned both defects here before prose edits.
+  Read actual worker build_failure/recover_failure_receipt, journal failed-known
+  emitting transition, full R0795 canonical, current8/7/worker/failure book and
+  exact active/unexpired-or-unknown-or-offered holding predicate. No broad audit.
+- [x] **ADDRESSED** — Corrected only obsolete current/future paragraph and expiry
+  clause, retaining source/qualification distinctions. Focused read-only Python
+  source/prose correspondence check exit=0/PASS: old channel6/future/blanket-expiry
+  clauses absent; current8/conditional expiry present; actual WorkReportV8::
+  WorkFailed/failed builder/atomic journal FailKnown, both holding exceptions
+  and R0795 advancement present. No persistent test for a low-impact prose edit.
+- [x] **NO REGRESSION** — Runtime/source/schema/profile/version unchanged. Missing
+  telemetry remains unknown; SDK1/operator zero-charge adjudication remain
+  distinct. Selected worker/HTTP-stub proof is explicitly not actual server/PG/
+  accounting/rollout/billing qualification. Existing shape and saved-version links
+  point into reviewed node-channel headings. No runtime test or full suite run.
+- [x] **LOCKSTEP** — Single owning record closes both current-book defects and
+  derives review surface; task/index/MEMORY select accounting schema2 only after
+  normal commit/brief0/clean, scope/decomposition before code. Derive-1 exit=0/197
+  records and book-1 exit=0 consumed; existing search-size warning10226513B
+  remains .38.6, no new book failure. Re-derive final annotation/normal hooks;
+  full .9/38.3/remote38.4/search .38.6 remain
+  separately scheduled. No push/provider spend; full PNT continues.

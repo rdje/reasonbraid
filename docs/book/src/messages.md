@@ -1582,6 +1582,53 @@ pass. The new multi-hop assertion was observed failing against the previous
 admission implementation. Current node proof, host
 custody, shared spend and automatic dispatch still require their later gates.
 
+### Original private reservation and release
+
+A private server object now retains the actual creating PostgreSQL transaction
+for a fresh successful admission/reservation. It cannot be cloned or decoded.
+Existing command lookup, refusal and collision remain data outcomes and cannot
+create that object. Its metadata accessor returns stored data; copying those
+fields does not copy the live reservation operation.
+
+The original object can be consumed for a never-exposed cancellation. The
+service checks its actual tenant/command/reservation accounting under lock,
+requires valid `reserved` accounting with no exposure or receipt, then records
+closure with a database clock sampled after the lock. It returns canonical SQL
+metadata. Missing, invalid or offered accounting requires caller rollback and
+never becomes a reconstructed private reservation.
+
+The caller commits or rolls back the whole operation. Release keeps its
+original logical/command history, contributes four explicit zero resource
+dimensions, frees its active slot and leaves the input ACK unchanged. Its
+closure can follow command expiry while the actual private operation is still
+retained. A stored expired `reserved` marker alone cannot obtain that release.
+
+| Situation | Result |
+| --- | --- |
+| Original private operation releases, caller rolls back | The provisional admission, command and release disappear together. |
+| Original private operation releases, caller commits | One closed never-exposed history record; four-zero effective charge and no input ACK. |
+| Existing command is looked up again | Original metadata only; no new private object or ordinary attempt. |
+| Accounting is missing or already offered | Release refuses; no guessed state, refund or repaired reserved row. |
+| Private object is discarded and only reserved data is committed | Full original hold/slot remain, including after expiry; lookup cannot recreate the lost operation. |
+
+This object owns a server reservation operation. Current node credentials,
+lease, local binding, host execution ownership and BODY authority still require
+their later gates. Exposure and transport receipt are the next private service
+slices; there is no new handling endpoint or default grant.
+
+The separate exact owned PostgreSQL control is:
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py mailbox_private_release
+```
+
+The selected native release and directly affected admission controls pass.
+The owner-from-existing-data mutation fails the release control; fresh-only
+creation passes. The fixed wrapper requires
+this case, its own completion witness and one-passed summary; native Cargo
+status is retained independently. Policy/grant setup in that control is owned
+fixture data, not administrative issuer qualification.
+
 ## What is not built yet
 
 - **Across organisations.** Messages stay inside one tenant. Sending to another

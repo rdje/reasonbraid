@@ -632,6 +632,30 @@ No new root for an unrooted linked chain, no reset of founding root limits or
 reconstruction of original host. Focused native atomic admission/reservation controls pass; no
 new default grant, BODY/endpoint/provider or full-feature qualification.
 
+## Actual private operation follow-through — R1093
+
+PEER-COLLAB.4.4.3.4.3.1 creates a private non-Clone/non-decoded pending object
+only from this call's actual successful new admit/reserve mutation, retaining
+the actual mutable creating transaction. Existing/refused/collision outcomes
+remain data. No constructor accepts Stored, parsed reserved state, telemetry
+absence or a boolean ownership assertion. Copying metadata cannot create it.
+
+Consume the original object for never-exposed cancellation. Check actual
+scoped original accounting validity/state under lock, then SQL closure clock
+and canonical stored RETURNING metadata. Missing/offered accounting refuses
+and requires caller rollback. Valid release contributes four zero dimensions
+and no active slot, with original history retained and no input ACK. The still-
+owned private operation may cancel after its command expires; expired stored
+history without that object supplies no owner or refund. Dropping the object
+and committing only reserved data keeps the conservative full hold.
+
+Caller owns commit/rollback; no pool/HTTP/commit or BODY in this primitive.
+It supplies server reservation ownership only, not current node/lease/local
+binding or original host execution proof. Exposure/receipt children2/3 and
+shared spend/custody/provisioning/endpoints remain. Fixed owned PG selector
+mailbox_private_release uses its own exact case/witness/one-pass qualification;
+the selected native release control passes. No default grant or provider activation.
+
 ## Authority and local opt-in
 
 Initially handle same-tenant local roles only. Resolve the authenticated node's

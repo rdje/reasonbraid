@@ -85,6 +85,11 @@ full-project build are separate evidence.
   `mailbox_admissions` selects the separate private atomic root/lineage/logical
   admission case and its own completion witness. It shares the same qualification
   and retained-evidence rules; its selected native admission control passes.
+  `mailbox_private_release` adds a fixed exact original private-operation
+  release case and witness, with the same zero/skip refusal and separate native
+  status. It joins the default bank without a workspace-preparation exemption.
+  The selected native release control passes; remote execution/upload still needs
+  post-push monitoring.
 - The WP3 node journal tests and the WP4 adapter suites need no service at all:
   SQLite is a file and the fake/stub adapters are in-process, so the journal
   kill-point sweep, the `rb-journal` CLI tests, and the adapter/ supervisor tests run

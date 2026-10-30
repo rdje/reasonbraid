@@ -29563,13 +29563,57 @@ silently promoted.
                     integrated paid input. Exact admission and directly affected
                     reservation selectors only; no verification campaign.
           - ID: `PEER-COLLAB.4.4.3.4.3`
-            Status: `pending`
+            Status: `in_progress` — original private reservation child1 before exposure/receipt
             Goal: retained original reservation exposure/transport receipt/private
               never-exposed release transitions, first instants fixed and once.
               Outward body requires conservative exposure committed with claim,
               not a journal/transport acknowledgement masquerading as execution.
             Acceptance: focused actual state/time/replay/rollback controls; missing
               or exposed/unknown history never turns into ordinary safe retry.
+            Recovery: clean9f3c85fa/normal commit0/81.53s/all26 doctrines,
+              brief0/untracked/empty porcelain consumed before ownership. Parent2
+              admission/inheritance complete with focused native checks only;
+              all jobs consumed. Read0135 full accounting validator/transition
+              trigger/effective ledger, core pure handling states/data (not proof),
+              common reservation and book/canonical claim/receipt/release contract.
+              No existing core state/Stored copy is original private ownership.
+            - ID: `PEER-COLLAB.4.4.3.4.3.1`
+              Status: `done` — REPAIR-1093; actual new reservation/private release
+              Goal: private non-Clone/non-serialized pending server reservation
+                created ONLY by fresh successful admit/reserve event, retaining
+                actual mutable borrow of that same creating SQL transaction.
+                Existing/refused/collision are metadata outcomes, never handles.
+                No constructor from Stored, parsed reserved state or owner flag.
+                Consume this original live object for never-exposed release;
+                lock/check actual original accounting, then fresh database closure
+                time and canonical SQL readback. Caller owns commit/rollback.
+                No BODY, authorization grant or original host/execution proof.
+              Acceptance: owned PG release rollback/commit/four-zero accounting,
+                source ACK untouched, closure may follow original expiry while
+                actual private event remains owned. Existing/copy/abandoned
+                persisted reserved history cannot regain a handle/refund and
+                remains held. Actual offered/missing accounting refuses rather
+                than trust retained state. No public fixture-only Rust API.
+                Fixed exact native owner control and selection registration;
+                directly affected admission control only. Book/one record/normal
+                commit/brief0/clean before exposure child2; full matrix9 deferred.
+            - ID: `PEER-COLLAB.4.4.3.4.3.2`
+              Status: `pending`
+              Goal: consume actual retained new private reservation for once
+                conservative exposure before any outward body; first instant fixed.
+                Complete fresh live/body gates and actual current lease/local
+                binding/shared spend remain caller/composition premises4/3.5–.6,
+                never permission from an offered marker. No release after exposure.
+              Acceptance: actual state/time/expiry/rollback/commit/once controls,
+                metadata only (no BODY), no owner reconstruction or grant widening.
+            - ID: `PEER-COLLAB.4.4.3.4.3.3`
+              Status: `pending`
+              Goal: retained original command transport receipt once, fixed first
+                receipt and canonical SQL metadata; late receipt allowed without
+                input ACK, execution/cleanup proof, settlement or new dispatch.
+                Actual authenticated current node/lease/binding endpoint later4.
+              Acceptance: original scope/state/time/missing history/rollback/replay
+                controls, no receipt-as-actual-execution or unknown refund.
           - ID: `PEER-COLLAB.4.4.3.4.4`
             Status: `pending`
             Goal: original known/unknown/no-reply settlement once, conservative
@@ -30688,7 +30732,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.3.4.3` | `pending` | Atomic admission/inheritance complete with focused checks; next original exposure, receipt and never-exposed release transitions |
+| 1 | `PEER-COLLAB.4.4.3.4.3.2` | `pending` | Actual private reservation/release focused checks complete; next consume original for conservative exposure |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -31140,6 +31184,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-1093` (`PEER-COLLAB.4.4.3.4.3.1`): retain actual fresh creating transaction for private never-exposed release, no owner from metadata; exact revision via Git and focused record.
 
 - `REASONBRAID-REPAIR-1092` (`PEER-COLLAB.4.4.3.4.2.2.2.2`): atomic actual missing-ancestor lineage and requested handling/reservation; closes admission/inheritance parent2 with focused checks, exact revision via Git.
 
@@ -44415,3 +44461,86 @@ PY
   `python3 -B scripts/project_env.py make book` exit=0/0.53s. Existing large
   search warning10605324bytes stays P2 .38.6, no measured failure/latency or
   new scope inferred. Normal commit and brief0/clean postconditions next.
+
+## Change record — PEER-COLLAB.4.4.3.4.3.1
+
+- Change record: 2026-10-30 | REASONBRAID-REPAIR-1093 | Retain the actual original private reservation for never-exposed release
+- Behavior: Private pending object only from this call's fresh new admission/
+  reservation, retaining actual mutable creating transaction. No Clone/decode/
+  constructor from Stored/state/flags. Existing/refusal/collision remain data.
+  Consume actual private operation for release: lock/check scoped valid reserved
+  accounting, SQL clock after lock, canonical stored closure metadata. Caller
+  commits/rolls back; release four-zero charge/slot, original history and no ACK.
+- Limits: Implemented with focused native private-release/admission and Python
+  checks, not full feature verification. No BODY/current credential/lease/local
+  binding or host execution proof. Exposure2, receipt3, settlement/completion,
+  shared spend/custody/legitimate provisioning/endpoints remain. Original lost
+  private ownership is not recreated from committed reserved history; its full
+  hold survives expiry. Feature9/checkpoint38.3/remote38.4 remain deferred.
+  Fixture policy/grant configuration is not legitimate issuer qualification.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Clean9f3c85fa/normal hooks0/81.53s/all26,
+  brief0/untracked/empty porcelain consumed before ownership. Read0135 whole
+  validator/transition trigger/effective view, core handling (explicit DATA,
+  not original private proof), common reservation and book/canonical lifecycle.
+  Stored metadata is cloneable; a reserved state alone cannot prove original
+  never-exposed operation. Split parent3 before code, retain actual creator
+  transaction in a private must-use object, no public fixture-only Rust seam.
+  `run_pg_tests.py mailbox_private_release` deliberately treating Existing as
+  New exit=101/85.65s, compile52.30/no warnings. Expected Other Existing check
+  fails, `test result: FAILED. 0 passed; 1 failed; 0 ignored; 307 filtered out`
+  in32.24s. Wrapperhvlceiac native101/qualifiedfalse/result101; failed PGnurhnn8u
+  stopped/retained. Intentional private constructor falsification, not a live
+  defect or actual owner/permission source; no mutant staged.
+- [x] **FIX / ADDRESSED** — Fresh-only factory actual admit/reserve mutation
+  wraps only Reserved with actual mutable transaction reference and SQL-read
+  original metadata. Existing outcomes cannot become private objects. Release
+  consumes it, validates actual tenant/command/reservation accounting under lock,
+  requires reserved/unexposed/unreceived/unclosed and pure stored validity.
+  Missing/offered fails with protocol error, requires caller rollback and never
+  fabricates accounting. SQL closure clock follows retained lock; RETURNING is
+  canonical stored precision, no Rust/caller time echo. Original private event
+  may cancel after physical deadline while retained; no expiry-only refund.
+  Restore exact fresh-only candidate04e1d4dfc39de3f21db6123e744dabf29cc268ed8ea23d4fbfef73b68bc57992,
+  formatting check0 before final actual
+  `python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py mailbox_private_release mailbox_admissions`
+  exit=0/98.45s, compile32.18/no warnings; private control `test result: ok.
+  1 passed; 0 failed; 0 ignored; 307 filtered out` in34.27s. Actual creating
+  transaction provisional invisibility/rollback and committed late release,
+  four-zero effective dimensions/zero active slots, unchanged input ACK and
+  stored microsecond closure all pass. Different command cannot readmit same
+  logical input even after release; a new ordinary input may use freed headroom.
+- [x] **NO REGRESSION / FOCUSED CHECKS** — Same actual owned PG command
+  exit=0 and admission `test result: ok. 1 passed; 0 failed; 0 ignored;
+  307 filtered out` in30.40s/compile0.31s. Existing unrooted/direct/multi-hop/
+  rollback/once/NoSlot-no-partial ancestry, actual source-wait changed-root
+  refusal4638→4636, root readback4637→4569, allocation4569→4636, manual root/
+  quota4636→4637 and bounded/missing/cyclic/stopped history assertions complete.
+  Private defensive actual offered or deleted accounting retains full holds
+  after release refusal and rolls back; no repaired reserved row. Deliberately
+  discard original operation, commit only data, wait beyond original expiry:
+  lookup remains Other Existing, ledger still full1/active1 and next input
+  refuses NoSlot. Marker/data cannot reconstruct private ownership or release.
+  Wrappers nr0w3xov/to_i081t each native0/qualifiedtrue/result0; PG8opwvj5v
+  stopped/removed, all server joins consumed. No Rust changes after final GREEN.
+  Raw native-red/native-green, exact saved candidate and wrappers retained under
+  target/mailbox_private_release_2026-10-30 and target/mailbox-transaction-controls.
+  `check_script_controls.py --run test_mailbox_transaction_control.py` exit=0,
+  11 controls/0.004s; PG runner39 controls0/10.392s with owned loopback fixtures
+  (mock full-bank listings are not product runs). Fixed private_release case/
+  witness/one-pass rejects cross-control/missing/zero qualification; old defaults
+  retained. New mailbox_private_release joins default owned PG bank with no
+  preparation exemption; existing CI artifact path covers it, remote still
+  unqualified. Timestamp --check exit=0/70sites68keys; no bound Rust timestamp
+  added (closure clock runs in SQL after lock), no judgment/exclusion changes.
+- [x] **LOCKSTEP** — Book/canonical examples cover original operation/metadata,
+  late release, four-zero ledger, rollback/commit, no ACK and abandoned history.
+  CI/building docs expose exact private selector and qualification limits.
+  Index/MEMORY next exposure2 after normal commit/brief0/clean. Derive/build
+  book/normal integrity checks; full feature verification not implied. No
+  default grant, public route, provider spend, other-repo/submodule write/pin.
+  Review surface: build_book_pages.py exit=0/214 records written;
+  `python3 -B scripts/project_env.py make book` exit=0/0.56s. Existing large
+  search warning10619321bytes stays P2 .38.6, no new measured failure/latency or
+  scope inferred. Final record-path correction and normal commit/postconditions
+  follow; current source identity remains the restored fresh-only candidate.

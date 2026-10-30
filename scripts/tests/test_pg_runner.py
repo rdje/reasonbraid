@@ -213,6 +213,10 @@ class PgRunnerTests(unittest.TestCase):
         self.assertEqual(runner.cargo_command("mailbox_admissions"),
                          ["python3", "-B", "scripts/run_mailbox_transaction_control.py", "--control", "admission", "--"])
         self.assertTrue(runner.requires_workspace_build(["mailbox_admissions"], False))
+        self.assertEqual(runner.SUITES["mailbox_private_release"], ("reasonbraid-server", None))
+        self.assertEqual(runner.cargo_command("mailbox_private_release"),
+                         ["python3", "-B", "scripts/run_mailbox_transaction_control.py", "--control", "private_release", "--"])
+        self.assertTrue(runner.requires_workspace_build(["mailbox_private_release"], False))
 
     def test_startup_rejects_foreign_server_before_createdb(self):
         cluster = self.cluster()

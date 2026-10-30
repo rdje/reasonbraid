@@ -1,0 +1,298 @@
+//! Owned PG controls; policy/grant SQL below is fixture configuration, not a
+//! legitimate administrative issuer, node, lease or execution-host qualification.
+use super::*;
+use crate::authority;
+use reasonbraid_core::{
+    actor_handle_for_subject, AuthorityGrant, GrantAction, GrantStatus, GrantSubject,
+    MailboxCommandId, MailboxMessageRef, MailboxResources, NodeId, RiskClass, TargetSelector,
+};
+use serde_json::{json, Value};
+use sqlx::PgPool;
+use std::time::{Duration, Instant};
+
+fn amount(n: u64) -> Value {
+    json!({"calls":n,"input_tokens":n,"output_tokens":n,"wall_clock_seconds":n})
+}
+
+async fn enroll(client: &reqwest::Client, base: &str, body: Value) -> Value {
+    let response = client
+        .post(format!("{base}/v1/enrollments"))
+        .json(&body)
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(response.status(), 200);
+    response.json().await.unwrap()
+}
+
+async fn source(
+    client: &reqwest::Client,
+    base: &str,
+    sender: &str,
+    recipient: &str,
+    key: &str,
+) -> MailboxMessageRef {
+    let response=client.post(format!("{base}/v1/messages")).header(crate::PRINCIPAL_HEADER,sender)
+        .json(&json!({"recipient_role":recipient,"kind":"question","body":"private original é🦀","idempotency_key":key}))
+        .send().await.unwrap();
+    assert_eq!(response.status(), 201);
+    let body: Value = response.json().await.unwrap();
+    MailboxMessageRef::new(body["message_id"].as_str().unwrap()).unwrap()
+}
+
+async fn count(pool: &PgPool, tenant: &str) -> i64 {
+    sqlx::query_scalar("SELECT count(*) FROM mailbox_commands WHERE tenant_id=$1")
+        .bind(tenant)
+        .fetch_one(pool)
+        .await
+        .unwrap()
+}
+
+async fn counted(tx: &mut Transaction<'_, Postgres>, original: &Stored, n: u64) {
+    let totals = super::super::ledger::totals(
+        tx,
+        &original.tenant_id,
+        &original.recipient_role,
+        &original.root_message_id,
+    )
+    .await
+    .unwrap();
+    let expected: MailboxResources = serde_json::from_value(amount(n)).unwrap();
+    assert_eq!(totals.recipient, expected);
+    assert_eq!(totals.root, expected);
+    assert_eq!((totals.recipient_open, totals.root_open), (n, n));
+}
+
+async fn after_expiry(pool: &PgPool, expires: DateTime<Utc>) {
+    let limit = Instant::now() + Duration::from_secs(5);
+    loop {
+        let at: DateTime<Utc> = sqlx::query_scalar("SELECT clock_timestamp()")
+            .fetch_one(pool)
+            .await
+            .unwrap();
+        if at >= expires {
+            return;
+        }
+        assert!(Instant::now() < limit, "owned short command must expire");
+        tokio::time::sleep(Duration::from_millis(10)).await;
+    }
+}
+
+#[tokio::test]
+async fn only_original_private_operation_can_release() {
+    let Some(pool) = super::pg_test_support::pool().await else {
+        return;
+    };
+    println!("mailbox private release control: owned PostgreSQL connected");
+    sqlx::migrate!("../../migrations").run(&pool).await.unwrap();
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let base = format!("http://{}", listener.local_addr().unwrap());
+    let router = crate::api_router(pool.clone());
+    let server = tokio::spawn(async move { axum::serve(listener, router).await.unwrap() });
+    let client = reqwest::Client::new();
+    let admin = enroll(
+        &client,
+        &base,
+        json!({"kind":"human","name":"private-owner-control"}),
+    )
+    .await;
+    let tenant = admin["tenant_id"].as_str().unwrap();
+    let sender = enroll(
+        &client,
+        &base,
+        json!({"kind":"role","name":"private-sender","tenant_id":tenant}),
+    )
+    .await;
+    let recipient = enroll(
+        &client,
+        &base,
+        json!({"kind":"role","name":"private-recipient","tenant_id":tenant}),
+    )
+    .await;
+    let sender = sender["principal_id"].as_str().unwrap();
+    let recipient = recipient["principal_id"].as_str().unwrap();
+    let first = source(&client, &base, sender, recipient, "private-first").await;
+    let actor = actor_handle_for_subject(&GrantSubject::Role(sender.parse().unwrap())).to_string();
+    let audit:String=sqlx::query_scalar("SELECT record_id FROM authorization_records WHERE tenant_id=$1 AND actor=$2 AND action='message_send' AND decision='allowed' ORDER BY decided_at LIMIT 1")
+        .bind(tenant).bind(actor).fetch_one(&pool).await.unwrap();
+    sqlx::query("INSERT INTO mailbox_policy_versions (tenant_id,recipient_role,policy_version,enabled,total_dimensions,per_attempt,per_root,max_reply_depth,max_concurrent,issued_at,expires_at,authz_ref,created_at) VALUES($1,$2,1,TRUE,$3,$3,$3,1,1,clock_timestamp()-interval '1 hour',clock_timestamp()+interval '1 hour',$4,clock_timestamp())")
+        .bind(tenant).bind(recipient).bind(amount(1)).bind(&audit).execute(&pool).await.unwrap();
+    sqlx::query(
+        "INSERT INTO mailbox_allocations VALUES($1,$2,1,clock_timestamp(),clock_timestamp())",
+    )
+    .bind(tenant)
+    .bind(recipient)
+    .execute(&pool)
+    .await
+    .unwrap();
+    let mut request = Request {
+        tenant: tenant.parse().unwrap(),
+        recipient: recipient.parse().unwrap(),
+        input: &first,
+        command: MailboxCommandId::new(),
+        node: NodeId::new(),
+        lease_epoch: 1,
+        not_after: Utc::now() + chrono::Duration::minutes(1),
+    };
+    let mut denied = crate::db::begin(&pool).await.unwrap();
+    assert!(matches!(
+        reserve_in_tx(&mut denied, &request).await.unwrap(),
+        PendingOutcome::Other(Outcome::Refused(reservation::Refusal::Authorization { .. }))
+    ));
+    denied.commit().await.unwrap();
+    assert_eq!(count(&pool, tenant).await, 0);
+    let boundary:String=sqlx::query_scalar("UPDATE enrollment_boundaries SET permitted_actions=permitted_actions || '[\"message_handle\"]'::jsonb WHERE tenant_id=$1 AND status='active' RETURNING boundary_id")
+        .bind(tenant).fetch_one(&pool).await.unwrap();
+    let grant = AuthorityGrant {
+        grant_id: format!("private-owner-{recipient}"),
+        boundary_id: boundary,
+        tenant_id: request.tenant,
+        issuer: admin["principal_id"].as_str().unwrap().parse().unwrap(),
+        subject: GrantSubject::Role(request.recipient),
+        actions: vec![GrantAction::MessageHandle],
+        selector: TargetSelector::TenantWide,
+        risk_ceiling: RiskClass::Low,
+        spend_limits: None,
+        auto_bounds: None,
+        decision_rule_constraints: None,
+        conditions: None,
+        delegable: false,
+        valid_from: Utc::now(),
+        expires_at: Utc::now() + chrono::Duration::minutes(30),
+        status: GrantStatus::Active,
+    };
+    authority::create_grant(&pool, &grant).await.unwrap();
+
+    let mut tx = crate::db::begin(&pool).await.unwrap();
+    let PendingOutcome::New(private) = reserve_in_tx(&mut tx, &request).await.unwrap() else {
+        panic!("fresh private reservation")
+    };
+    let data = private.stored().clone();
+    assert_eq!(count(&pool, tenant).await, 0);
+    let released = private.release_unexposed().await.unwrap();
+    assert_eq!(released.command_id, data.command_id);
+    assert_eq!(released.reservation_id, data.reservation_id);
+    assert_eq!(released.closed_at.timestamp_subsec_nanos() % 1000, 0);
+    counted(&mut tx, &data, 0).await;
+    assert_eq!(count(&pool, tenant).await, 0);
+    tx.rollback().await.unwrap();
+    assert_eq!(count(&pool, tenant).await, 0);
+
+    // Ownership is the actual still-private operation, not a clock shortcut.
+    request.not_after = Utc::now() + chrono::Duration::seconds(2);
+    let mut tx = crate::db::begin(&pool).await.unwrap();
+    let PendingOutcome::New(private) = reserve_in_tx(&mut tx, &request).await.unwrap() else {
+        panic!("fresh expiring private reservation")
+    };
+    let data = private.stored().clone();
+    after_expiry(&pool, data.expires_at).await;
+    let released = private.release_unexposed().await.unwrap();
+    assert!(released.closed_at >= data.expires_at);
+    counted(&mut tx, &data, 0).await;
+    let valid:bool=sqlx::query_scalar("SELECT accounting_valid AND state='released_unexposed' AND exposed_at IS NULL AND received_at IS NULL AND effective_dimensions=$3 FROM mailbox_accounting_effective WHERE tenant_id=$1 AND command_id=$2")
+        .bind(tenant).bind(&data.command_id).bind(amount(0)).fetch_one(&mut *tx).await.unwrap();
+    assert!(valid);
+    tx.commit().await.unwrap();
+    let ack: bool = sqlx::query_scalar(
+        "SELECT acknowledged_at IS NULL FROM role_messages WHERE tenant_id=$1 AND message_id=$2",
+    )
+    .bind(tenant)
+    .bind(first.as_str())
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    assert!(ack);
+    let mut tx = crate::db::begin(&pool).await.unwrap();
+    assert!(
+        matches!(reserve_in_tx(&mut tx,&request).await.unwrap(),PendingOutcome::Other(Outcome::Existing(existing)) if existing==data)
+    );
+    let different = Request {
+        command: MailboxCommandId::new(),
+        ..request.clone()
+    };
+    assert!(matches!(
+        reserve_in_tx(&mut tx, &different).await.unwrap(),
+        PendingOutcome::Other(Outcome::Refused(reservation::Refusal::AlreadyAdmitted))
+    ));
+    tx.commit().await.unwrap();
+    assert_eq!(count(&pool, tenant).await, 1);
+
+    let second = source(&client, &base, sender, recipient, "private-second").await;
+    let second_request = Request {
+        input: &second,
+        command: MailboxCommandId::new(),
+        not_after: Utc::now() + chrono::Duration::minutes(1),
+        ..request.clone()
+    };
+    // Owned defensive-state fixtures inside this module, no public test seam.
+    for exposed in [true, false] {
+        let mut tx = crate::db::begin(&pool).await.unwrap();
+        let PendingOutcome::New(private) = reserve_in_tx(&mut tx, &second_request).await.unwrap()
+        else {
+            panic!("fresh defensive private reservation")
+        };
+        let original = private.stored().clone();
+        if exposed {
+            sqlx::query("UPDATE mailbox_command_accounting SET state='offered',exposed_at=clock_timestamp() WHERE tenant_id=$1 AND command_id=$2")
+                .bind(tenant).bind(&original.command_id).execute(&mut **private.tx).await.unwrap();
+        } else {
+            sqlx::query(
+                "DELETE FROM mailbox_command_accounting WHERE tenant_id=$1 AND command_id=$2",
+            )
+            .bind(tenant)
+            .bind(&original.command_id)
+            .execute(&mut **private.tx)
+            .await
+            .unwrap();
+        }
+        assert!(matches!(
+            private.release_unexposed().await.unwrap_err(),
+            sqlx::Error::Protocol(_)
+        ));
+        counted(&mut tx, &original, 1).await;
+        tx.rollback().await.unwrap();
+        assert_eq!(count(&pool, tenant).await, 1);
+    }
+
+    // Deliberately discard the original operation and persist only its data.
+    // Neither a parsed reserved marker nor a copied Stored value rebuilds it.
+    let orphan_request = Request {
+        not_after: Utc::now() + chrono::Duration::seconds(2),
+        ..second_request
+    };
+    let mut tx = crate::db::begin(&pool).await.unwrap();
+    let orphan = {
+        let PendingOutcome::New(private) = reserve_in_tx(&mut tx, &orphan_request).await.unwrap()
+        else {
+            panic!("fresh abandoned private reservation")
+        };
+        private.stored().clone()
+    }; // deliberately lose the private operation, retaining metadata only
+    tx.commit().await.unwrap();
+    after_expiry(&pool, orphan.expires_at).await;
+    let mut tx = crate::db::begin(&pool).await.unwrap();
+    assert!(
+        matches!(reserve_in_tx(&mut tx,&orphan_request).await.unwrap(),PendingOutcome::Other(Outcome::Existing(existing)) if existing==orphan)
+    );
+    counted(&mut tx, &orphan, 1).await;
+    tx.commit().await.unwrap();
+    let third = source(&client, &base, sender, recipient, "private-third").await;
+    let next = Request {
+        input: &third,
+        command: MailboxCommandId::new(),
+        not_after: Utc::now() + chrono::Duration::minutes(1),
+        ..orphan_request
+    };
+    let mut tx = crate::db::begin(&pool).await.unwrap();
+    assert!(matches!(
+        reserve_in_tx(&mut tx, &next).await.unwrap(),
+        PendingOutcome::Other(Outcome::Refused(reservation::Refusal::NoSlot(
+            reservation::Scope::Recipient
+        )))
+    ));
+    tx.commit().await.unwrap();
+    assert_eq!(count(&pool, tenant).await, 2);
+    server.abort();
+    assert!(server.await.unwrap_err().is_cancelled());
+    println!("mailbox private release witness: original creating transaction rollback/commit; late private cancellation gives four zeros; no source ACK; existing metadata never becomes owner; actual exposed/missing accounting refuses; abandoned expired reserved history remains fully held");
+}

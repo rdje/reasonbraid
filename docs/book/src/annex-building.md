@@ -388,6 +388,7 @@ The exact private server-library controls are registered owned-PG suites:
 python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py message_transactions
 python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py mailbox_reservations
 python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py mailbox_admissions
+python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py mailbox_private_release
 ```
 
 They are included in the normal full PG collection. The tracked wrapper selects
@@ -411,7 +412,8 @@ afterward. Python catalog controls establish selection/refusal behavior.
 `mailbox_admissions` checks atomic source-derived root/lineage/logical admission
 and inheritance, including ordinary manual replies, missed pre-root ancestry
 catch-up and actual root/quota lock races, with a passing selected native
-admission control. Broader feature
+admission control. `mailbox_private_release` checks the original creating transaction and private
+never-exposed release; its selected native release control passes. Broader feature
 verification remains pending. See [Messages between roles](messages.md#private-finite-reservation-service)
 for the service boundary and outstanding integration.
 

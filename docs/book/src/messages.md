@@ -135,6 +135,34 @@ earlier checks. If configuration is added while such a request is in progress,
 use a fresh request: the pending one keeps its missing-configuration refusal
 rather than acquiring a new quota lock after its admission clock was sampled.
 
+### Records for a refused send
+
+For an ordinary new send, authorization and quota records describe different
+checks:
+
+| Response | Sender quota event | Authorization record |
+| --- | --- | --- |
+| `403 unauthorized` from the `message_send` grant check | None; the send does not reach quota accounting | Denied |
+| `429 quota_exceeded` | `denial` for the configured sender quota | Allowed; the quota then refused |
+| `503 quota_unconfigured` | None; a missing quota row cannot be referenced by an event | Allowed, if the earlier checks passed |
+
+For example, removing an unused sender-quota configuration makes its next
+otherwise authorized send return `503`. It creates no message and no quota
+event, while retaining the send's authorization decision. Exhausting an existing
+configuration instead returns `429` and records its quota denial. The absence
+of a quota denial row alone does not describe every refused send.
+
+An authorized operator can inspect the configured sender's events with an
+explicit tenant filter:
+
+```sql
+SELECT e.kind, e.at
+FROM quota_events e
+JOIN usage_quotas q ON q.quota_id = e.quota_id
+WHERE q.tenant_id = $1 AND q.scope_kind = 'sender' AND q.scope_id = $2
+ORDER BY e.at, e.event_id;
+```
+
 ## Who may send
 
 Enrollment gives every new role `message_send` by default, which is the

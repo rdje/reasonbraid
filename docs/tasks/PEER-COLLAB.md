@@ -29014,7 +29014,7 @@ silently promoted.
                 SQL or metadata proof. Fmt/docs/book/normal commit/brief0/clean,
                 no broad suite; shared send extraction follows child3.
             - ID: `PEER-COLLAB.4.4.3.3.2.2`
-              Status: `in_progress`
+              Status: `done` — commit-evidence and quota-recording prose aligned
               Goal: resolve quota-unconfigured recording and commit-outcome
                 documentation contracts before shared send extraction.
               Candidate: QuotaError docs claim both Exceeded/Unconfigured already
@@ -29050,7 +29050,7 @@ silently promoted.
                   record actual results/limits, normal commit/brief0/clean, then
                   missing-quota contract child2. Source grant/quota/ACK unchanged.
               - ID: `PEER-COLLAB.4.4.3.3.2.2.2`
-                Status: `pending`
+                Status: `done` — REPAIR-1085; source comments/book, runtime unchanged
                 Goal: correct quota-unconfigured event recording claim after
                   original canonical/native/FK review. PHASE7.1.3.2 explicitly
                   says missing configuration records nothing; existing original
@@ -29061,6 +29061,24 @@ silently promoted.
                   caller-specific audit/MCP call-vs-effect semantics. Focused
                   source/prose check using retained actual native evidence if
                   implementation unchanged; no unnecessary broad rerun.
+                Owner: REASONBRAID-REPAIR-1085 after clean9c165997/normal hooks0/
+                  brief0/untracked, before source-comment/book edits. Original
+                  PHASE7.1.3.2 entire leaf/ADR034/0047 FK/initial e7531b5f quota
+                  function/current branch/original invite control/R1083 exact
+                  native evidence and MCP admitted-call decision read. Canonical
+                  explicitly says unconfigured records nothing in quota events;
+                  ceiling denial records an event, caller outcome audit differs.
+                  P2 source-prose defect, no missing required event discovered.
+                Concrete scope: module/QuotaError/check docs qualify configured
+                  event-backed decisions versus absent-row typed refusal/storage
+                  error; remove stale wired/unwired member counts in same module,
+                  current callsites enumerated in own server sources. Event unit
+                  belongs to caller (MCP admitted calls distinct from send effects).
+                  Book ordinary-send examples/own-tenant quota-event query,
+                  canonical follow-through and original PHASE7 clarification link
+                  preserve historical evidence without inventing stronger passes.
+                  Exact non-doc Rust source unchanged, focused diff/source/prose/
+                  fmt/book + retained R1083 native evidence, no new runtime suite.
             - ID: `PEER-COLLAB.4.4.3.3.2.3`
               Status: `pending`
               Goal: extract shared retained-transaction send primitive after
@@ -30130,7 +30148,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.3.3.2.2.2` | `pending` | Quota-unconfigured event recording prose after R1084 rejected-vs-unconfirmed commit correction/normal commit/brief0/clean |
+| 1 | `PEER-COLLAB.4.4.3.3.2.3` | `pending` | Extract shared retained-transaction send after R1085 recording-contract prose/normal commit/brief0/clean |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -43032,3 +43050,62 @@ PY
   records; existing search-size warning remains .38.6. Re-derive final annotation
   and consume normal hook receipt before closure. Cleanup due16:57:46Z, full PNT
   continues.
+
+## Change record — PEER-COLLAB.4.4.3.3.2.2.2
+
+- Change record: 2026-10-30 | REASONBRAID-REPAIR-1085 | Clarify configured quota events and missing-row refusal
+- Behavior: Quota source comments and book now distinguish event-backed
+  configured use/ceiling denial from missing-configuration refusal and separate
+  caller audit. Remove stale wired/unwired binding counts and preserve each
+  caller's counted unit, including MCP admitted calls versus message effects.
+- Limits: Source comments/prose only; exact non-document Rust lines unchanged.
+  No new event policy, API/storage/runtime change or fresh native qualification.
+  Retained R1083 actual native evidence is explicitly prior evidence; broad
+  feature/native/full/remote .9/38.3/38.4 remain pending.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Clean9c165997/normal hooks0/brief0/untracked
+  consumed before ownership/edits. Current module incorrectly promised both
+  Exceeded/Unconfigured already wrote quota_events, while missing row returns
+  before INSERT and event requires quota_id. Original PHASE7.1.3.2 entire leaf
+  explicitly says unconfigured records nothing; ADR034, initial function via
+  `git show e7531b5f:crates/reasonbraid-server/src/quota.rs`,0047 FK and original
+  invite test agree. Current R1083 actor-correct native independently observes
+  missing sender503/no new global quota event/allowed audit. This is P2 prose
+  drift, not an omitted required event or new recording-policy decision.
+  Own-server caller census with `rg -n 'quota::(SCOPE_|check_open_scope)' crates/reasonbraid-server/src -g '*.rs'`
+  and current acquisition call confirm stale wired/unwired descriptions. Read
+  existing 2026-09-19 MCP call-versus-effect decision before wording units.
+- [x] **ADDRESSED** — Module/error/check comments qualify provisional configured
+  use/ceiling-denial events and caller-owned commit/rollback. Missing row returns
+  typed refusal without event; storage error supplies no quota verdict. Current
+  binding examples replace old exclusive shipped/wired counts. Open-scope
+  specific/default lookup is distinct from exact-row check; absence/default data
+  never supplies permission. Book ordinary-send examples distinguish grant-check
+  403 with authorization denial, configured429 with quota denial, missing503
+  with no quota event and existing allowed authorization. Qualify grant-check
+  row, not all early unenrolled/retired403s. Own-tenant event SQL is scoped.
+  Canonical follow-through/original PHASE7 clarification link preserve original
+  pass scope and caller-specific control rejection/audit, not a second record.
+- [x] **NO REGRESSION / FOCUSED CHECK** —
+  `python3 -B target/mailbox_quota_docs_2026-10-30/source_prose_check.py` exit0.
+  Every non-doc Rust line exactly HEAD; each changed Rust diff line is /// or
+  //! documentation. Actual missing branch precedes event INSERT; original
+  canonical missing-refusal text/book table/tenant query match. Retained R1083
+  green receipt/log is0/1pass and its tracked test asserts global quota events
+  unchanged for503, one configured denial for429 and allowed audit retained.
+  This checks prior evidence, not a new native run. `cargo fmt --all -- --check`
+  through project_env exit0; diff-check0. Evidence under
+  target/mailbox_quota_docs_2026-10-30. A wrapper quoting failure prevented
+  execution; replaced raw wrapper with a repository-local check file, then
+  consumed its actual success. No product source changed by the failed attempt.
+  No new tests/runtime suite for comments; relevant caller-specific policy and
+  original evidence remain unchanged.
+- [x] **LOCKSTEP** — Book examples/SQL, canonical quota clarification and
+  PHASE7 semantic annotation point to this single owning record. Task/index/
+  bounded overwrite-only MEMORY choose shared send2.3 after normal commit/
+  brief0/clean, then refusal3.3.3 and actual handling/completion3.4/4. Existing
+  commit-uncertainty boundary remains explicit, no new generic lesson or runtime
+  claim. Derive-1/book-1 exit0 consumed,205 derived records; existing search-size
+  warning remains .38.6. Re-derive final annotation and consume normal hook
+  receipt before closure. Cleanup due16:57:46Z; full PNT continues, no push/
+  provider spend.

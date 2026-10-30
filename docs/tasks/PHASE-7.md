@@ -324,6 +324,11 @@ reopens the applicable portions of G4–G7.
       legs (uses == the accepted invites; denials == 1;
       the slide releases; the unconfigured refusal
       records nothing) — `target/pg_quota_guard8.log`.
+      Recording clarification (REPAIR-1085, owned by
+      `PEER-COLLAB.4.4.3.3.2.2.2`): the quota denial event is the configured
+      ceiling path; missing configuration has no quota event. A caller's stored
+      control rejection or authorization record is separate. Original evidence
+      above is unchanged; current contract/evidence live in that owning leaf.
     - [x] **NO REGRESSION** — `bash scripts/run_pg_tests.sh`
       → rc=0, 23 suites + the demo `ALL acceptance checks
       passed` (`target/pg_quota_guard8.log`); the

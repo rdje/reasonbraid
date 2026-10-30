@@ -428,6 +428,29 @@ This is documentation correction only. Original native evidence is preserved,
 with no network-fault or lost-acknowledgement qualification added; that work
 remains separately owned .9/38.3. No API, error mapping or transaction changes.
 
+## Quota recording contract clarification — R1085
+
+PEER-COLLAB.4.4.3.3.2.2.2 corrects source documentation that claimed both
+Exceeded and Unconfigured had already written a quota event. Original
+PHASE7.1.3.2 explicitly records that missing configuration writes nothing in
+quota_events. The initial e7531b5f function, existing invite control, quota-id
+foreign key and R1083 actual missing-sender native branch agree. This is a
+source-prose defect, not an omitted required event or a new recording policy.
+
+Configured quota use/ceiling-denial events belong to the caller's transaction;
+missing configuration is a typed refusal with no quota row/event. Other outcome
+and authorization records belong to each caller: ordinary new send retains its
+authorization decision, while the existing MCP write gate counts admitted calls
+in its prior transaction (the 2026-09-19 call-versus-effect decision). Preserve
+those different units rather than promise that every refusal writes a quota
+denial or every quota counts committed domain effects.
+
+Comments now describe actual bindings/default lookup without stale wired/unwired
+member counts. Book examples distinguish sender403/429/503 and own-tenant event
+inspection. Non-document Rust lines and runtime behavior remain unchanged;
+exact focused source/prose/format evidence and retained native limits belong to
+the leaf. Shared send extraction2.3/refusal3.3.3 and actual automation remain next.
+
 ## Authority and local opt-in
 
 Initially handle same-tenant local roles only. Resolve the authenticated node's

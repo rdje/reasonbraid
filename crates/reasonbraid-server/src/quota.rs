@@ -1,14 +1,18 @@
 //! The quota/abuse machinery (`PHASE-7.1.3.2`, ADR-034, §16.11): the per-key
 //! WINDOWED ceilings — the tenant, the principal, the resolver, the
-//! destination, the initiator — riding the Phase-2 budget pattern: the check
-//! runs in the caller's transaction (the use/denial events commit WITH the
-//! guarded action), and a refusal is a RECORDED event, never silent.
+//! destination, the initiator — riding the Phase-2 budget pattern. Configured
+//! quota uses and ceiling denials are events in the caller's transaction;
+//! the caller owns their commit/rollback and the unit being counted. Missing
+//! configuration is a typed refusal without a quota event, since no quota row
+//! exists to reference. Other caller-owned outcome/audit records are separate.
 //!
-//! The shipped binding: the per-tenant INVITE bound (the invitation-storm
-//! surface). The check is FAIL-CLOSED — a scope with no configured quota is
-//! the typed `quota_unconfigured` refusal (the bound must exist before the
-//! surface is usable). The migration 0047 backfill gives every existing
-//! tenant the dev default; new tenants get it from the enroll path.
+//! Callers include tenant invites, principal MCP admitted calls, resolver and
+//! destination acquisition, role initiation and sender messages. Their counted
+//! units differ: an MCP handler refusal does not refund its prior admitted-call
+//! use, while message replay consumes no new sender use. Missing configuration
+//! is FAIL-CLOSED (`quota_unconfigured`); it never supplies an unlimited bound.
+//! Migration 0047 backfilled the original tenant-invite default; enrollment
+//! creates the applicable defaults for new tenants and principals.
 
 use chrono::{DateTime, Utc};
 
@@ -74,20 +78,21 @@ pub const DEV_DEFAULT_SEND_CEILING: i64 = 1000;
 /// The wildcard scope id: a tenant's DEFAULT bound for a scope whose member
 /// space the server does not control (`SIGNOFF-REPAIR.11.14.3.14`).
 ///
-/// ⭐ The two WIRED scopes are seeded per member because their members are
-/// created by a path the server controls — a tenant by the enroll transaction, a
-/// principal by enrolment and card import. The two unwired ones are not: the
-/// resolver space grows at runtime through `POST /v1/resolvers`, and the
-/// destination space is the open internet. A fail-closed bound over a space you
-/// cannot enumerate in advance is not a bound, it is an outage.
+/// Acquisition resolver/destination member spaces are not enumerated when a
+/// tenant is created: resolvers grow at runtime and destinations span the open
+/// internet. Their open-scope check uses a tenant default unless a specific row
+/// exists. Other callers use their explicit per-tenant or per-principal rows.
 ///
-/// ⛔ The fail-closed CONTRACT is unchanged: a scope with neither a specific row
-/// nor this default row is still the typed `quota_unconfigured` refusal. What
-/// changes is that the default is a ROW rather than an absence.
+/// [`check_open_scope_in_tx`] refuses when neither specific nor default row
+/// exists. [`check_in_tx`] requires the exact row it is given; it does not
+/// implicitly fall back to this id. A default is configuration, not an absent
+/// row reinterpreted as permission.
 pub const SCOPE_DEFAULT_ID: &str = "*";
 
-/// A quota refusal — always a recorded fact in `quota_events` before the
-/// `Exceeded`/`Unconfigured` error is returned.
+/// A configured ceiling refusal leaves a provisional `quota_events` denial;
+/// missing configuration has no quota row/event. The caller owns event commit
+/// or rollback and its other outcome/audit records. Storage failure is not a
+/// quota verdict.
 #[derive(Debug)]
 pub enum QuotaError {
     /// The scope has NO configured quota — the typed fail-closed refusal.
@@ -338,8 +343,9 @@ pub(crate) async fn lock_sender_in_tx(
 /// The in-transaction check (the budget-machinery pattern): count the
 /// window's recorded USES; under the ceiling, record a `use` and pass; at
 /// the ceiling, record a `denial` and refuse. Both rows commit with the
-/// caller's transaction — a refusal is never silent, and a rolled-back
-/// guarded action rolls its use back too (the count = committed actions).
+/// caller's transaction. Missing configuration returns `Unconfigured` without
+/// a quota event. A caller rollback removes provisional uses/denials; the unit
+/// counted by committed uses belongs to that caller's contract.
 pub(crate) async fn check_in_tx<'e, E>(
     mut tx: E,
     tenant_id: &str,

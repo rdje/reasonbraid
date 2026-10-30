@@ -67,6 +67,7 @@ mod extensions;
 #[cfg(any(test, feature = "test-support"))]
 pub mod fixture;
 mod id;
+mod mailbox;
 mod paths;
 mod retry;
 pub mod schema_window;
@@ -103,6 +104,10 @@ pub use id::{
     HostId, HumanPrincipal, HumanPrincipalId, Id, IdKind, IdParseError, NodeId, NodeInstance,
     ProviderAttempt, ProviderAttemptId, Request, RequestId, Run, RunId, Tenant, TenantId, Thread,
     ThreadId,
+};
+pub use mailbox::{
+    MailboxBody, MailboxDataError, MailboxInputMessage, MailboxMessageKind, MailboxMessageParts,
+    MailboxMessageRef, MAX_MAILBOX_BODY_BYTES, MAX_MAILBOX_REFERENCE_BYTES,
 };
 pub use paths::repository_root;
 pub use retry::{

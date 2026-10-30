@@ -39,6 +39,29 @@ messages/channel/budget/worker tests provide reusable fixtures; their old passes
 do not qualify these proposed changes. The current operator task CLI is
 implemented with focused synthetic checks. Mailbox delivery remains absent.
 
+## Prepared input follow-through — R1065
+
+PEER-COLLAB.4.4.2.1 implements core input DATA, not mailbox automation:
+MailboxBody and MailboxMessageRef enforce finite exact UTF-8 text/reference
+bounds, and MailboxInputMessage validates the closed role-to-role source shape,
+expiry ordering and reply target through named parts and serde. Existing tenant
+and role identifiers keep their strong types. Invitations/person senders and
+unknown configuration/authority fields do not fit the input vocabulary.
+
+The reference wraps an existing opaque role_messages key, not a newly minted ID
+family. The current producer writes msg_ plus Uuid.simple(); normalizing that
+text through the generic UUID display would change the SQL key. Preserve its
+exact spelling. New identifier families still follow the existing id_family
+policy. The 1024-byte reference limit bounds this prepared automation shape and
+does not change legacy REST storage. Body data inherits the existing 65536-byte
+limit. JSON Schema character bounds do not replace runtime UTF-8 byte validation.
+
+Structural validity is not source authentication, current eligibility, budget,
+execution or completion proof. Reports, finite root/state accounting and the
+complete pre-decode encoded bound remain 2.2–2.4; the present 8/7 channel, profile,
+server grant/actions and schema files are unchanged. Focused evidence and limits
+are recorded once in the owning leaf; public example is in the messages book.
+
 ## Authority and local opt-in
 
 Initially handle same-tenant local roles only. Resolve the authenticated node's
@@ -217,8 +240,8 @@ repair or wire-code change is needed. The retained public regression and exact
 scope live in that task record. The new profile's nonpublishable-answer handling
 remains an independent implementation requirement.
 
-The current book's claim that the node only runs a scripted fake is stale since
-the explicit contribution task CLI landed. Correct it in this design slice while
-keeping mailbox automation clearly unimplemented. No live spend, production
-policy installation, new authority grant, protocol activation or broad pass
-follows from publishing this plan.
+DOC0316 corrected the earlier fake-only book claim after the explicit
+contribution task CLI landed. The book now distinguishes that selected profile
+and prepared mailbox data from unimplemented mailbox automation. No live spend,
+production policy installation, new authority grant, protocol activation or broad
+pass follows from this design or its prepared data types.

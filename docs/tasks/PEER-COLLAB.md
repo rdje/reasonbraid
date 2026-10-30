@@ -28272,19 +28272,67 @@ silently promoted.
           implementable slices and focused book/normal-hook commit.
 
       - ID: `PEER-COLLAB.4.4.2`
-        Status: `pending`
+        Status: `in_progress`
         Goal: closed mailbox input/answer/report/state and finite budget/root
           contracts with strict fields, original identifiers, encoded bound
           derived/falsified for full valid64 KiB bodies, unknown accounting and
           pure transition controls. No channel9 activation, migration or provider.
+        Recovery owner: REASONBRAID-REPAIR-1065 reserved after cleanf8baf04b/
+          hooks0/brief0/untracked; read canonical/current core contracts before
+          choosing and owning bounded implementation children; input .1 is now complete.
         Acceptance: selected pure contract controls, exact legacy boundaries,
           book/current limits, normal commit; design2026-10-30 owns requirements.
+        - ID: `PEER-COLLAB.4.4.2.1`
+          Status: `done` — REPAIR-1065; core input DATA only
+          Goal: implement prepared core mailbox input DATA only: bounded exact
+            text and existing message-key reference, eligible kind, strong tenant/
+            role IDs, closed source metadata and checked expiry/reply structure.
+            Immutable validated message with named construction fields; validity
+            never proves binding, authority, live clock, reservation or execution.
+          Owner: REASONBRAID-REPAIR-1065 after cleanf8baf04b/hooks0/brief0;
+            canonical design/identifier policy/current id/serde/schema patterns,
+            actual role_messages producer/check/SQL and relevant book read first.
+          Scope: core module/exports, focused pure JSON/type controls, current
+            book/canonical/task/pointer. Body1..65536 UTF-8 bytes/no NUL/no trim;
+            legacy message reference preserves exact opaque key (new reference
+            wrapper is not a minted ID family), finite1024-byte metadata bound.
+            Existing tenant/role IDs stay their branded UUID families. No service,
+            schema publication, current channel8/7 change or runtime/profile work.
+          Acceptance: strict serde cannot bypass byte/window/reply checks; reject
+            invitations/person sender/unknown authority fields and thread work;
+            preserve Unicode/data and simple UUID key spelling. Schema describes
+            byte limits honestly (JSON maxLength is not a UTF-8 byte check).
+            One selected core bank, book/normal commit/brief0/clean; source bodies
+            too large for installed runtime stay pending, no paid execution.
+        - ID: `PEER-COLLAB.4.4.2.2`
+          Status: `pending`
+          Goal: closed mailbox command/result/report/accounting data and named
+            nonpublishable/known/unknown outcomes, original identity binding and
+            independent measured counts; no accepted reply fabricated from data.
+          Acceptance: decompose if needed; focused strict wire/roundtrip/refusal
+            controls and legacy8 separation, no current version activation.
+        - ID: `PEER-COLLAB.4.4.2.3`
+          Status: `pending`
+          Goal: finite per-attempt/root resource/depth/concurrency/window data
+            and checked handling transition/accounting rules; explicit unknown
+            retained hold, no ordinary duplicate retry or implicit unlimited bound.
+          Acceptance: focused pure boundary/overflow/state controls, no ledger/
+            policy installation or provider permission from validated values.
+        - ID: `PEER-COLLAB.4.4.2.4`
+          Status: `pending`
+          Goal: compose prepared command/data pieces and derive/falsify complete
+            encoded envelope bounds (JSON escaping/maximum metadata/body/time),
+            document schemas/contracts without activating9 or changing frozen8.
+          Acceptance: independent bound calculation/maximal and over-bound controls,
+            reproducible original identity/bytes and current-limit book; later
+            transport/profile and actual large native qualification remain .6/.9.
       - ID: `PEER-COLLAB.4.4.3`
         Status: `pending`
         Goal: additive mailbox allocation/handling/chain ledger and explicit
           grant/policy authority; shared guarded transactional send/quota/ACK
           primitives, tenant-data carrying/cleanup, tenant breaker/observation
-          integration and immutable actual command/reservation bindings.
+          integration and immutable actual command/reservation bindings. Reuse
+          prepared core body bounds in service integration before activation.
         Acceptance: decompose before code; focused migration and concurrency/
           binding/rollback/accounting controls per coherent service slice.
       - ID: `PEER-COLLAB.4.4.4`
@@ -29272,7 +29320,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.2` | `pending` | After clean R1064, recover/decompose strict mailbox data/state/budget/encoded-bound implementation; no channel/provider activation. Later .3–.8 and post-feature .9 remain owned |
+| 1 | `PEER-COLLAB.4.4.2.2` | `pending` | After clean R1065, scope original command/report/accounting DATA; core source input .1 has focused6 checks, no channel/provider activation. Budget/state2.3/encoded bound2.4 and later .3–.9 remain owned |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -40948,3 +40996,61 @@ silently promoted.
   owning evidence directory. Re-derive final annotation, keep normal hooks.
   Full PNT continues; no push/live spend, cleanup due
   2026-10-30T16:57:46Z.
+
+
+## Change record — PEER-COLLAB.4.4.2.1
+
+- Change record: 2026-10-30 | REASONBRAID-REPAIR-1065 | Add bounded core mailbox input data
+- Behavior: Prepared core MailboxBody preserves1..65536 UTF-8 bytes/NUL-free
+  text, redacts body Debug; MailboxMessageRef preserves exact bounded existing
+  storage-key text through1024 bytes without UUID normalization or minting.
+  Closed MailboxMessageParts names strong tenant/role ids, eligible ordinary
+  kind/source/body/reply/times; immutable MailboxInputMessage validates expiry
+  ordering and reply target through construction and serde. Expired metadata
+  stays representable, no clock renewal. New types are DATA, not thread work,
+  delivery, binding, grant, budget, original owner or execution permission.
+- Limits: First input primitive only. No server/ledger/journal/policy/SDK/profile,
+  current8/7 publication or version9 activation. Person senders/invitations remain
+  manual/readable. Existing REST storage unchanged; prepared metadata bound is
+  not a REST key migration. JSON maxLength counts characters, runtime checks
+  UTF-8 bytes; accepted-value bounds are not a pre-decode allocation guarantee.
+  Complete encoded work bound, reports/root/state and actual delivery remain
+  separate2.2–2.4/.3–.9. No native/provider/billing/full qualification.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Cleanf8baf04b/hooks exit=0/brief0/untracked before
+  parent recovery/decomposition, child ownership before source edits. Read full
+  mailbox and ID canonical records, actual coreid/lib/extensions/budget/work_v8
+  patterns, role_messages SQL/producer/check and current task/profile/book bounds.
+  Existing producer uses msg_+Uuid.simple while generic Id display hyphenates;
+  a typed reference must preserve the existing SQL key, not mint/canonicalize a
+  new family. Tenant/role IDs retain existing branded UUID types. Named parts
+  avoid a positional constructor; immutable wrapper holds relational validation.
+- [x] **ADDRESSED** — `python3 -B scripts/project_env.py cargo test --locked -p
+  reasonbraid-core --lib mailbox:: -- --nocapture` core-1 actual exit=0/37.91s,
+  compile37.85s/no warnings, `test result: ok. 6 passed; 0 failed; 0 ignored;`
+  93 filtered/0.00s. Exact ASCII/4-byte-emoji64KiB body accepts and byte excess
+  refuses; Unicode/whitespace/model-like JSON text remains exact. Empty/NUL/
+  multibyte-over body/reference refuse directly and through serde. Simple UUID
+  and opaque key spelling survives roundtrip; normalized spelling stays a
+  different key. Past source data roundtrips without live clock inference;
+  equal/reversed expiry and reply-without-target refuse through constructor and
+  serde. Unknown provider/profile/authority/thread fields, person sender and
+  invitation refuse. Full raw/actual receipt target/mailbox_input_data_2026-10-30.
+- [x] **NO REGRESSION** — Same selected bank proves legacy thread WorkItem
+  still reads/serializes its unchanged control and cannot parse mailbox input;
+  mailbox input cannot parse thread work. Schema denies unknown fields and
+  describes runtime byte checks honestly, body Debug omits the sentinel while
+  actual content remains exact. No current schema writer invoked or publication
+  bytes changed. cargo fmt --all exit=0. No new dependency, service/old enum
+  changes, live invocation, ignored-test shortcut or broad collection. Structural
+  validation deliberately does not check actual row existence/tenant/lease or
+  reserve permission. All core source at the focused pass is final.
+- [x] **LOCKSTEP** — Messages book documents prepared types/example/bounds and
+  present runtime limits. Canonical plan records exact references as legacy
+  lookup data (new minted ID families still use `Id<K>`), not authority, and fixes
+  its old fake-only closing wording. Single record/task/index/MEMORY advance to
+  reports2.2 only after normal commit/brief0/clean. Derive-1 exit=0/185 records and book-1 exit=0 consumed. Book warned
+  about this record's unquoted generic type; fenced it as code before final
+  derive/build; derive-2 exit=0/185 records and book-2 exit=0, warning-free.
+  Re-derive this final annotation before the normal commit. Normal hooks remain active; current source-boundary drift, if any, requires explicit scoped review.
+  Full PNT/no push/live spend; cleanup due2026-10-30T16:57:46Z.

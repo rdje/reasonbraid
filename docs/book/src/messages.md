@@ -316,6 +316,62 @@ transaction outcomes, implementation slices and later qualification. Native
 rollout/recovery/fault controls are deferred until feature completion; broad CI,
 remote CI and actual live-provider claims keep their separate owners.
 
+## Prepared mailbox input data
+
+The core input data types are implemented; automatic delivery and execution are
+still pending. `MailboxInputMessage` holds one structurally valid source message.
+`MailboxMessageParts` supplies its named construction fields; conversion checks
+that expiry follows creation and that a `reply` names `reply_to`. Deserialization
+performs the same checks and rejects unknown fields. A past message remains
+representable for inspection and recovery: parsing does not make it live again.
+
+For example, the prepared data shape is:
+
+```json
+{
+  "tenant_id": "ten_00000000-0000-7000-8000-000000000001",
+  "message_id": "msg_00000000000070008000000000000001",
+  "sender_role": "rol_00000000-0000-7000-8000-000000000002",
+  "recipient_role": "rol_00000000-0000-7000-8000-000000000003",
+  "kind": "question",
+  "body": "Which build broke the parser?",
+  "reply_to": null,
+  "created_at": "2026-10-30T08:00:00Z",
+  "expires_at": "2026-10-31T08:00:00Z"
+}
+```
+
+This is a prepared core data example, not a new request accepted by the current
+node channel. Tenant and role fields use the existing strong identifier types.
+The initial input kinds are `question`, `bug_report`, `feature_request`, `reply`
+and `other`. An invitation or a person sender does not fit this automation
+input. A `provider`, `profile`, `reservation`, `command_id` or `thread_id` field
+is rejected; those words inside the body remain ordinary participant content.
+A thread work item and a mailbox input cannot deserialize as each other.
+
+`MailboxBody` preserves exact text from 1 through 65536 UTF-8 bytes, with no NUL,
+trimming, normalization or truncation. For example, 16384 four-byte emoji fit;
+adding another byte does not. Its debug output reports the size rather than the
+participant's words. `MailboxMessageRef` preserves an existing opaque storage key
+exactly, including the current simple UUID spelling, with a 1024-byte limit in
+this prepared input. It mints no identifiers and does not normalize an existing
+key to a different UUID spelling. Empty, over-limit and NUL references refuse.
+The existing REST mailbox and its keys are unchanged.
+
+Schema annotations describe these limits, including the distinction between
+Unicode character counts in JSON Schema `maxLength` and the UTF-8 byte checks
+performed at runtime. The complete encoded work envelope, including escaping,
+command identity and budgets, is still separate work. No current channel schemas
+are republished by this slice.
+
+A structurally valid value proves neither message existence nor tenant membership,
+visibility, consent, a live lease, budget or original producer custody. It cannot
+start a provider or acknowledge a message. The server/ledger, local policy,
+original driver and separately qualified mailbox transport still have to enforce
+those boundaries. The contribution task profile's smaller input/answer limits
+remain unchanged; accepting 64 KiB in a core value does not enable that profile
+to execute it.
+
 ## What is not built yet
 
 - **Across organisations.** Messages stay inside one tenant. Sending to another

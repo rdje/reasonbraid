@@ -10,6 +10,6 @@ clusters are retired only through `scripts/census_pg_test_clusters.py --retire -
 by hand, and `cargo clean` is prohibited because it would take cited evidence under `target/`.
 
 Qualified compiler-output retirement additionally follows the current owned
-procedure at `docs/tasks/artifacts/peer-collab/cleanup_2026_10_30/README.md`.
+procedure at `docs/tasks/artifacts/peer-collab/cleanup_2026_10_31/README.md`.
 
-Last cleanup: 2026-10-30T16:37:24.344417+00:00 — guarded deps-only retirement removed 33,508 single-link compiler files / 15,331,338,996 logical bytes; exact residue retained 3,048,717 entries, with 141,385 protected identities / 132,196 hashes unchanged. Native target allocation observed 216.3→202.1 GiB; exclusive physical recovery is not claimed. Kept all hardlinks, incremental data (10,313 bins), pinned artifacts, logs, 310 PG fixtures and registered worktree; no blanket Cargo clean or other-repository write. Evidence: `target/cleanup_2026-10-30/`.
+Last cleanup: 2026-10-31T16:03:54.713306+00:00 — guarded deps-only retirement removed 10,830 single-link compiler files / 14,224,731,881 logical bytes; exact residue retained 3,078,983 entries, with 238,833 protected identities / 228,056 hashes unchanged. Native target allocation observed 223.5→210.4 GiB (13.16 GiB decrease), without exclusive physical-recovery attribution. Kept hardlinks, incremental data (10,334 bins), pinned outputs, logs, all365 PG fixtures and registered worktree. Evidence: `target/cleanup_2026-10-31/`; owner `PEER-COLLAB.4.4.11.1`.

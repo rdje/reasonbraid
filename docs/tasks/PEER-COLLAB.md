@@ -31526,6 +31526,51 @@ silently promoted.
           confirmed, no quota/message writes on invalid body, ordinary Unicode/
           body-limit behavior preserved, relevant book and focused commit.
 
+      - ID: `PEER-COLLAB.4.4.11`
+        Status: `done` — CLEANUP-0005 guarded retirement/residue/protection qualified
+        Goal: director-requested safe generated-artifact maintenance at clean
+          feature boundaries, preserving current mailbox evidence and resuming
+          original admission4.4.4.2.2.2.2 after the maintenance commit.
+        Acceptance: every cleanup has fresh custody, current safety premises,
+          actual outcomes, exact residue/protection and its own normal commit.
+        - ID: `PEER-COLLAB.4.4.11.1`
+          Status: `done` — CLEANUP-0005 exact native cleanup qualified
+          Owner: REASONBRAID-CLEANUP-0005, after clean42d74847/all26 normal
+            hooks0/brief0/untracked; native source-selection jobs consumed.
+          Trigger: director repeats safe target216GB/mixed/5105logs request.
+            Last cleanup2026-10-30T16:37:24Z; proactive near-daily maintenance
+            before a long factory slice, not a claim it is already overdue.
+          Goal: fresh deps-only guarded retirement under accepted cold-cache
+            disposition. Own target/cleanup_2026-10-31 and dated wrapper/review/
+            allocation readers before creating them. Read full prior operation,
+            imported cache/controls/protection/read-only allocation code and
+            SIGNOFF-REPAIR.11.4.3.1.10/.11 plus book before action.
+          Plan: preserve all hardlinks and ancestors, incremental, top-level
+            debug outputs, pinned inputs, current and prior mailbox evidence,
+            logs, failed fixtures, registered worktree and other repositories.
+            Freeze actual HEAD/source/current exact citations and full candidate
+            metadata; refuse any existing exact cited deps path. Qualify wrapper
+            with original real filesystem/binding controls. Independently review
+            complete selection, snapshot named protected identities/hashes, then
+            validate whole manifest and native compiler/handle inactivity before
+            unlink with no-follow per-entry identity checks. Launch no build.
+            Exact residue and before/after protection must agree; reconcile an
+            interrupted intent before any retry. OS process/handle reads are the
+            necessary read-only cross-volume exception; no foreign writes.
+          Additional scope: inspect required Rust .bin/.log roots and public PG
+            dry census; any eligible PG retirement uses only its published guard
+            with separately frozen/proven premises. Do not delete logs by count,
+            extension or age. Correct book/about's unconditional cache-retention
+            sentence to match the separately authorized guarded compiler case.
+          Acceptance: actual native exits/full logs, controls0, frozen selection/
+            exact residue/protection match, logical lengths and single-pass
+            allocated/volume observations reported distinctly. Latest-only
+            ARTIFACT_CLEANUP record/book/task/MEMORY sync, normal commit/brief0/
+            clean, then actual admission4.4.4.2.2.2.2. No full product CI/push.
+          Verification: actual native controls/freeze/review/protection/retirement/
+            serialized residue/qualification and single-pass allocation all0;
+            exact details in the attached change record. Book/normal commit next.
+
     - ID: `PEER-COLLAB.4.5`
       Status: `pending`
       Goal: authorized context for a thread's next contribution or revision,
@@ -32522,7 +32567,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.4.2.2.2.2` | `pending` | Actual original source/ancestry/finite admission callback and once correlation |
+| 1 | `PEER-COLLAB.4.4.4.2.2.2.2` | `pending` | Actual original admission after qualified CLEANUP-0005 normal commit/brief0/clean |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -49395,3 +49440,71 @@ measured property: bound census
 check0/76sites74keys; detector/corpus source unchanged. No instrument rule or
 native source changes; other doctrines and full instrument bank109s pass.
 Regenerate review and retry normal hooks. Runtime candidate remains exact.
+
+## Change record — PEER-COLLAB.4.4.11.1
+
+- Change record: 2026-10-31 | REASONBRAID-CLEANUP-0005 | Safe deps retirement preserves current evidence and shared caches
+- Behavior: Director-requested proactive near-daily cleanup after clean42d74847.
+  Fresh dated wrapper/custody binds current HEAD, source and tracked exact
+  citations, retains hardlinks/ancestors/incremental/topdebug/pins/evidence and
+  removes only the fully validated single-link deps selection. Current Oct30/31
+  mailbox evidence and the dated wrapper directory are explicitly protected.
+  Book/about now distinguishes guarded compiler retirement from retained caches.
+- Limits: Bounded cleanup, not product/feature/CI qualification or exclusive
+  physical recovery. All365 PG fixtures/logs kept, including44 guard-eligible
+  failed fixtures outside this deps-only act. Current8/7/no9wire unchanged.
+  Original admission4.4.4.2.2.2.2 resumes after normal clean commit.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** — ordinary generated compiler outputs and shared
+  hardlinks; no new leak diagnosis. Actual single-pass `du -xk -d 3 .` native0,
+  before_confirm child15:40:03→15:46:47Z:target234373188KiB/223.5157GiB.
+  Previous cleanup2026-10-30T16:37:24Z; this requested sweep is proactive before
+  a long slice, not already overdue. Full prior operation/imported readers/
+  controls/protection/allocation/protocol/book read before changes. Candidate
+  scope stays this Git root/device16777244; all four actual roots real/same
+  volume. Native OS visibility is the necessary read-only external exception.
+- [x] **FIX / FOCUSED CONTROLS** — new dated operation/review/allocation readers
+  use fresh target/cleanup_2026-10-31, no prior checkpoint main or overwritten
+  receipt. `python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/cleanup_2026_10_31/operation.py controls --attempt 1`
+  native0: `Ran 19 tests in 0.030s`, `OK`; fourteen real filesystem controls and
+  five source/citation/report binding cases. Shared guard producer unchanged
+  SHA12fa94f4f6dba9bd24e4a7e54f0f0f689329bc88a45d9180cdf73d8e91c3ce3d.
+  Current exact citation bindings all absent; any existing one refuses the act.
+  Freeze native0 records3089812 regular files/484038173636 logical bytes,
+  including shared aliases, not recoverable space. Manifest SHA
+  dc457175c093d0caaed9b22577ca34ac3773349481334c2d06c4102203b7f731.
+  Independent selection review0:10830 files/0 directories/14224731881 logical
+  bytes, .d/.dylib/.o/.rlib/.rmeta and10 completely listed hashed executables.
+- [x] **ADDRESSED / ACTUAL RETIREMENT** — protect-before0 snapshots238833
+  identities/228056 hashes. Actual retirement0 validates all3089813 manifest
+  entries before native positive visibility/compilers0/debughandles0, then
+  synchronized intent15:55:55Z and per-entry no-follow checks; completed15:56:06Z,
+  removed10830 files/0 directories/14224731881 logical bytes. No project build
+  ran during the act. Protect-after0 exactly matches named snapshots. A first
+  concurrent read-only residue action exit1 correctly refused the shared lock
+  before creating residue.json; preserve raw refusal. Consumed protection0,
+  serialized residue-2 native0 proves3078983 exact retained entries and selected
+  absence. Retirement is not repeated. Qualifier0 joins frozen selection,
+  actual absence/residue/protection at2026-10-31T16:03:54.713306Z.
+- [x] **NO REGRESSION / FOCUSED CHECK** —
+  `python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/cleanup_2026_10_31/operation.py controls --attempt 1`
+  actual native0, `Ran 19 tests in 0.030s`, `OK`; and
+  `python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/cleanup_2026_10_31/operation.py qualify --attempt 1`
+  native0,238833 protected identities/228056 hashes unchanged,3078983 retained
+  entries exact. Final independent `du -xk -d 3 .` native0 child15:56:49→16:02:50Z
+  ran after retirement alongside read-only checks, target220576128KiB/210.3578GiB;
+  observed decrease13797060KiB/13.1579GiB. Seven measured retained roots match:
+  incremental/release/worktree/gateway/PG/.project-data/API-reference. Available
+  volume2380000000→2392000000KiB is not attributed exclusively to this cleanup.
+  Public PG dry0 reports44 eligible/321kept/no strays within documented depth2
+  main/worktree scan; this scope deliberately keeps all365 failed/evidence
+  fixtures. Rust rg0:10334 incremental bins/60328335758 logical bytes retained,
+  release/deps0bin/0log; all2610 top-level log/bin entries retained. Source,
+  pinned artifacts, logs, registered worktree and other repositories unchanged.
+- [x] **LOCKSTEP** — latest-only ARTIFACT_CLEANUP uses actual qualification time;
+  annex-building current exact cleanup, about retention wording corrected,
+  dated procedure actual order/lock refusal preserved. Owning leaf/index/bounded
+  MEMORY choose original admission2.2.2.2 after normal commit/brief0/clean.
+  Derive/book/normal hook results must be consumed before moving on. No full
+  product CI/push/provider action or new feature qualification.

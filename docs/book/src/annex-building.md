@@ -1233,26 +1233,35 @@ Commands, exact custody and limits are in
 Review generated artifacts about once per day. The latest sweep and its retained
 evidence are recorded in `docs/ARTIFACT_CLEANUP.md`.
 
-Latest cleanup (2026-10-30), requested by the director: a fresh guarded deps-only
-retirement removed 33,508 single-link compiler files, totaling 15,331,338,996
-logical bytes (14.3 GiB). Native allocated-size scans observed target fall from
-216.3 to 202.1 GiB. These figures describe different quantities; neither claims
-exclusive physical recovery on APFS. The operation preserved all 3,048,717
-retained manifest entries and matched 141,385 protected identities / 132,196
-regular-file hashes before and after. Seven measured retained roots have unchanged
-allocated totals, including incremental, release and the registered worktree.
+Latest cleanup (2026-10-31), requested by the director: guarded deps-only
+retirement removed 10,830 single-link compiler files, totaling 14,224,731,881
+logical bytes. Native single-pass allocated-size scans observed target fall from
+223.5 to 210.4 GiB, a 13.16 GiB decrease. Logical lengths and allocated blocks
+are different quantities; exclusive physical recovery on APFS is not claimed.
 
-The PostgreSQL guard found no eligible retirement and kept all310 fixtures.
-Required Rust roots were checked:10313 incremental `.bin` files remain, while
-release/deps have no `.bin`/`.log` matches. Logs and retained failure evidence
-were kept. A Cargo process in another repository caused two preflight refusals;
-the fresh actual retirement check passed without interrupting any process.
-Nineteen focused controls include a real capture/report filename-collision
-regression. No blanket Cargo clean or other-repository write occurred.
-The owning record is `PEER-COLLAB.4.3.3.4.5.1`; the qualified procedure and limits
-are in `docs/tasks/artifacts/peer-collab/cleanup_2026_10_30/README.md`.
+Exact residue preserved 3,078,983 entries. Before/after named protection matched
+238,833 identities and 228,056 regular-file hashes, including both October30/31
+mailbox evidence families and the pinned worker. Seven measured retained roots
+have unchanged allocated totals: incremental, release, the registered worktree,
+gateway probes, PostgreSQL evidence, dependency stores and the API-reference cache.
 
- The earlier October 25, 2026 sweep
+The public PostgreSQL dry census reports44 eligible clusters and321 protected
+clusters. This compiler-only operation retained all365 fixtures, including the
+eligible failed-run evidence. It found no strays within its documented depth2
+main/worktree scan. Required Rust roots contain10334 incremental `.bin` files,
+all retained; release/deps contain no `.bin` or `.log` matches. All2610 top-level
+log/bin entries were retained as well.
+
+Nineteen focused filesystem/binding controls passed. The fresh native guard
+observed zero compilers and debug handles before unlinking. An overlapping
+read-only residue check correctly refused the shared operation lock; its later
+serialized retry passed, with the refusal preserved. Size and residue scans ran
+independently after deletion; no second retirement occurred. No blanket Cargo
+clean or other-repository write occurred. The owning record is
+`PEER-COLLAB.4.4.11.1`; commands, custody and limits are in
+`docs/tasks/artifacts/peer-collab/cleanup_2026_10_31/README.md`.
+
+The earlier October 25, 2026 sweep
 found no eligible PostgreSQL retirement: all 303 retained clusters were cited
 evidence or already reduced to receipts. Independent before/after inventories
 and preserved input hashes agreed, so zero paths and zero bytes were removed.

@@ -32,15 +32,17 @@ Build locally with `make book` (requires `mdbook`).
 
 ## Keeping verification evidence
 
-Generated files stay on the repository's volume. Daily cleanup retires only
-project-owned test clusters whose current guard proves stopped, uncited and safe;
-cited diagnostic evidence and build caches stay. The cleanup record (`docs/ARTIFACT_CLEANUP.md`)
-contains only the latest date, disposition and retained evidence pointer.
+Generated files stay on the repository's volume. Daily cleanup uses published
+guards to qualify project-owned disposable outputs. Cited diagnostics, pinned
+workers and active inputs stay protected. Separately authorized compiler-output
+retirement can remove a frozen, validated set of single-link files from debug/deps;
+shared hardlinks and the incremental cache remain. The cleanup record
+(`docs/ARTIFACT_CLEANUP.md`) holds the latest date, disposition and evidence pointer.
+
 A guarded sweep can remove nothing when every candidate is protected. Recording
-that inspected outcome still advances the daily record; a `.bin` or `.log`
+that inspected outcome still advances the daily record. A `.bin` or `.log`
 extension alone does not justify deleting a cache or retained diagnostic.
-The 2026-10-04 sweep verified its removed set and residue, then reverified the
-publisher inputs and strict APK evidence used by the ongoing adapter qualification.
+The build annex explains the current compiler-retirement procedure and results.
 
 ## Reading historical changes
 

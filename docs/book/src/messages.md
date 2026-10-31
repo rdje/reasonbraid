@@ -2017,6 +2017,43 @@ omitting content comparison failed before restoration. Authenticated
 endpoints, original host/journal integration, atomic reply/quota/ACK/answer binding,
 shared spend and full feature verification remain later work.
 
+### Answered accounting, receipt and answer key
+
+A private storage entry now completes answered history from the caller's actual
+transaction. The caller has already composed a reply and the input ACK. The
+entry retains the original lock order, locks the actual scoped reply, and reads
+the joined rows again after waits. It verifies the original sender/recipient,
+exact answer body, reply target, ACK and source/root time bounds. Supplied IDs,
+report and audit references are data; they authenticate neither the caller nor
+original host completion.
+
+One advancing SQL clock sampled after those waits fixes accounting closure.
+The immutable receipt and shared answer key derive their acceptance/publication
+instant from that same stored value. Known zero, missing and above-hold counts
+keep their conservative meaning. The entry creates no reply, sender quota use
+or input ACK, and never commits on the caller's behalf.
+
+| Stored condition | Result |
+| --- | --- |
+| Reply/ACK matches the original bounded answer | Provisional answered accounting, receipt and required answer child on the same transaction. |
+| ACK missing or reply body differs | Refused first acceptance; roll back the caller's provisional publication. |
+| Exact complete original receipt, carried by a newer current lease | The first immutable acceptance snapshot; no new answer or changed epoch. |
+| Answered receipt lacks its matching answer/reply/ACK child | Incomplete history; no replay by metadata alone or ordinary repair. |
+| Event/answer-key collision after provisional closure | Roll back the whole caller transaction before reconciliation. |
+
+Both ordinary report lookup and answered lookup validate the required answered
+children under actual row locks before exact replay. Current expiry does not
+invalidate complete historical acceptance. Conversely, an `Existing` receipt is
+no permission to retain an unrelated new reply proposal: the caller must discard
+that provisional work. Failures require whole-caller rollback, including any
+reply/quota/ACK already composed, then reconciliation of the same original event.
+
+The focused controls use rollback-only reply/ACK data fixtures to qualify storage,
+known charge, visibility, replay, required-child refusal and collision rollback.
+They do not qualify actual send quota, current authority, node/lease/host custody
+or a live completion route. The controller still has to combine fresh source,
+policy, depth, manual-ACK and once-only gates with those effects before activation.
+
 ## What is not built yet
 
 - **Across organisations.** Messages stay inside one tenant. Sending to another

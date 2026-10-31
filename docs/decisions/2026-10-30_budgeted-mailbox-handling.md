@@ -798,6 +798,26 @@ shares caller rollback with accounting. Quota storage failure still aborts the
 whole composition, never a manufactured logical terminal result. Focused core/
 native evidence lives once in6.2; no route/channel/default grant or activation.
 
+## Answered storage and required-child replay — R1104
+
+PEER-COLLAB.4.4.3.4.6.3.2.1 extends private storage with answered accounting,
+immutable original receipt and required shared answer key on the same actual
+caller transaction. It locks actual original/source/reply/child rows and uses
+separate fresh joined reads after waits; exact role/source/body/reply/ACK/time
+bindings come from those rows, never supplied permission flags. One fresh SQL
+closure clock after locks supplies receipt acceptance and answer publication
+ordering. Historical reply metadata is no current authority or host permit.
+
+Shared previous-receipt lookup now includes answered history only when actual
+answer/reply/input ACK children agree. Exact event/canonical bytes/fingerprint/
+attempt/version preserves the first acceptance under newer transport epoch;
+missing children remain incomplete, never ordinary repair. Whole caller rollback
+is required on first refusal/collision/storage failure, including earlier reply/
+quota/ACK proposals. The helper creates none of those proposals and never commits.
+Focused rollback-only DATA fixtures qualify storage; live controller gates/
+authenticated role/host/node/lease and actual atomic publication remain child2/
+endpoint4/producer6. No route, default grant, channel or execution is enabled.
+
 ## Immutable original saved-answer correction data — R1098
 
 PEER-COLLAB.4.4.3.4.5.1 owns additive0138 mailbox_corrections. Original unknown

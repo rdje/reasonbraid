@@ -34,6 +34,7 @@ pub(crate) struct Receipt {
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) enum Refusal {
     InvalidContext,
+    InvalidPublication,
     Conflict,
     Incomplete,
     Accounting(super::Refusal),
@@ -81,6 +82,64 @@ impl Stored {
     }
 }
 
+async fn previous_in_tx(
+    locked: &mut super::Locked<'_, '_>,
+    context: &Context,
+    canonical: &str,
+    fingerprint: &[u8],
+) -> Result<Option<Outcome>, sqlx::Error> {
+    let refused = |reason| Ok(Some(Outcome::Refused(reason)));
+    // Fresh after every original-row wait, never a snapshot captured before one.
+    let previous: Option<Stored> = sqlx::query_as(
+        "SELECT event_id,command_id,input_message_id,recipient_role,node_id,
+                accepted_lease_epoch,channel_version,attempt_id,report_json,
+                report_fingerprint,completion_status,reply_message_id,reply_recipient_role,accepted_at
+         FROM mailbox_report_receipts WHERE tenant_id=$1 AND command_id=$2 FOR SHARE",
+    ).bind(&locked.tenant).bind(&locked.command).fetch_optional(&mut **locked.tx).await?;
+    if let Some(previous) = previous {
+        let decoded = MailboxReport::from_json_slice(previous.report_json.as_bytes()).ok();
+        let stored_canonical = decoded
+            .as_ref()
+            .and_then(|value| serde_json::to_string(value).ok());
+        if stored_canonical.as_deref() != Some(previous.report_json.as_str())
+            || Sha256::digest(previous.report_json.as_bytes()).to_vec()
+                != previous.report_fingerprint
+            || previous.command_id != locked.command
+            || previous.input_message_id != locked.route.input_message_id
+            || previous.recipient_role != locked.route.recipient_role
+            || previous.node_id != locked.node
+            || previous.completion_status != locked.current.state
+            || !matches!(
+                previous.completion_status.as_str(),
+                "answered" | "closed_no_reply" | "outcome_unknown"
+            )
+            || locked.current.attempt_id.as_deref() != Some(previous.attempt_id.as_str())
+            || !locked
+                .current
+                .closed_at
+                .is_some_and(|at| previous.accepted_at >= at)
+            || (previous.completion_status != "answered"
+                && (previous.reply_message_id.is_some() || previous.reply_recipient_role.is_some()))
+        {
+            return refused(Refusal::Incomplete);
+        }
+        if previous.completion_status == "answered"
+            && !answered::history_complete(locked, &previous).await?
+        {
+            return refused(Refusal::Incomplete);
+        }
+        if previous.event_id != context.event.to_string()
+            || previous.channel_version != context.channel_version
+            || previous.report_json != canonical
+            || previous.report_fingerprint.as_slice() != fingerprint
+        {
+            return refused(Refusal::Conflict);
+        }
+        return Ok(Some(Outcome::Existing(previous.metadata())));
+    }
+    Ok(None)
+}
+
 /// Call before lower locks, using the same order as original accounting.
 /// Canonical bounded typed JSON and SHA-256 identify original content. Exact
 /// replay precedes any mutation and preserves its first acceptance, including
@@ -105,50 +164,12 @@ pub(crate) async fn accept_in_tx(
         ));
     }
     let fingerprint = Sha256::digest(canonical.as_bytes()).to_vec();
-    let locked = match lock_original_in_tx(tx, &context.scope, report.command_id).await? {
+    let mut locked = match lock_original_in_tx(tx, &context.scope, report.command_id).await? {
         Ok(locked) => locked,
         Err(reason) => return refused(Refusal::Accounting(reason)),
     };
-    // Fresh after every original-row wait, never a snapshot captured before one.
-    let previous: Option<Stored> = sqlx::query_as(
-        "SELECT event_id,command_id,input_message_id,recipient_role,node_id,
-                accepted_lease_epoch,channel_version,attempt_id,report_json,
-                report_fingerprint,completion_status,reply_message_id,reply_recipient_role,accepted_at
-         FROM mailbox_report_receipts WHERE tenant_id=$1 AND command_id=$2",
-    ).bind(&locked.tenant).bind(&locked.command).fetch_optional(&mut **locked.tx).await?;
-    if let Some(previous) = previous {
-        let decoded = MailboxReport::from_json_slice(previous.report_json.as_bytes()).ok();
-        let stored_canonical = decoded
-            .as_ref()
-            .and_then(|value| serde_json::to_string(value).ok());
-        let closed_at = locked.current.closed_at;
-        if stored_canonical.as_deref() != Some(previous.report_json.as_str())
-            || Sha256::digest(previous.report_json.as_bytes()).to_vec()
-                != previous.report_fingerprint
-            || previous.command_id != locked.command
-            || previous.input_message_id != locked.route.input_message_id
-            || previous.recipient_role != locked.route.recipient_role
-            || previous.node_id != locked.node
-            || previous.completion_status != locked.current.state
-            || !matches!(
-                previous.completion_status.as_str(),
-                "closed_no_reply" | "outcome_unknown"
-            )
-            || locked.current.attempt_id.as_deref() != Some(previous.attempt_id.as_str())
-            || !closed_at.is_some_and(|at| previous.accepted_at >= at)
-            || previous.reply_message_id.is_some()
-            || previous.reply_recipient_role.is_some()
-        {
-            return refused(Refusal::Incomplete);
-        }
-        if previous.event_id != context.event.to_string()
-            || previous.channel_version != context.channel_version
-            || previous.report_json != canonical
-            || previous.report_fingerprint != fingerprint
-        {
-            return refused(Refusal::Conflict);
-        }
-        return Ok(Outcome::Existing(previous.metadata()));
+    if let Some(previous) = previous_in_tx(&mut locked, context, &canonical, &fingerprint).await? {
+        return Ok(previous);
     }
     if !matches!(
         locked.current.state.as_str(),
@@ -191,3 +212,5 @@ pub(in crate::mailbox) mod tests;
 mod correction_tests;
 
 pub(crate) mod adjudication;
+
+pub(crate) mod answered;

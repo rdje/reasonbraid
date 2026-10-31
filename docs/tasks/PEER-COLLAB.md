@@ -30098,7 +30098,7 @@ silently promoted.
                   although Send remains live. Deliberate BEGIN-time Handle check
                   RED, restore→GREEN. No broad matrix/full gate/provider.
               - ID: `PEER-COLLAB.4.4.3.4.6.3.2`
-                Status: `pending`
+                Status: `active`
                 Goal: compose actual original ordinary completion and atomic
                   answered/no-reply effects/replay on caller-owned guarded tx.
                 Scope: root/source/handling/accounting before quota, fresh original
@@ -30113,6 +30113,63 @@ silently promoted.
                   limitations before code; split this child safely if needed.
                   Required correction6.4/5.3 remains separate; full matrix9 after
                   feature implementation, no interim broad verification campaign.
+                Recovery: clean82330b90 R1103 normal hooks0/all26/80s,
+                  brief0/untracked/empty porcelain consumed before split.
+                Mechanism coverage: answered accounting/receipt/required answer
+                  child and strict replay in child1; actual source/role/policy/
+                  depth/window/refusal/manual ACK/once gates, derived send fields,
+                  quota/known no-reply/controller orchestration in child2. Node/
+                  lease/site/host premises remain4/producer6, broad matrix9.
+                - ID: `PEER-COLLAB.4.4.3.4.6.3.2.1`
+                  Status: `done` — focused storage/rollback/replay only; live controller child2 pending
+                  Owner: REASONBRAID-REPAIR-1104 before source.
+                  Goal: caller-transaction answered storage derives real reply/
+                    source/ACK bindings, closes known accounting and writes
+                    immutable original receipt plus required shared answer child
+                    together; exact replay validates required children.
+                  Scope: reuse actual original lock order, lock actual scoped
+                    reply then fresh readback after waits, never supplied bool/
+                    cached source proof. Supplied IDs/report/audit refs are DATA,
+                    not actual current caller/node/lease/host or publication
+                    permission. No GrantSubject reconstructed from stored role.
+                    Validate exact original source/role/recipient/body/reply_to,
+                    ACK/time/root bounds from actual rows; one fresh SQL clock
+                    after locks fixes closure/acceptance/publication ordering.
+                    No pool/commit, reply insert, quota or input ACK here; caller
+                    composes those separately in child2. Refusal/collision/storage
+                    requires whole caller rollback of any provisional publication;
+                    never partially commit before reconciliation. Original known
+                    zero/missing/overrun charges preserved, unknown sticky.
+                  Replay: retain exact first event/canonical bytes/fingerprint/
+                    attempt/version/epoch; answered metadata needs actual matching
+                    answer/reply/input ACK, no incomplete-history repair. Existing
+                    no-reply/unknown replay behavior preserved; no current expiry
+                    invalidates a complete historical receipt. Newer current
+                    transport epoch changes no first accepted snapshot.
+                  Focused plan: extend exact private_release control on fresh
+                    fourth original command using actual caller-tx reply/ACK DATA
+                    fixture (not host/authn qualification), atomic visibility/
+                    rollback, known charge/replay/conflict, required child missing
+                    refusal and collision rollback. Remove child requirement for
+                    deliberate RED, restore→GREEN. No full matrix/provider.
+                - ID: `PEER-COLLAB.4.4.3.4.6.3.2.2`
+                  Status: `pending`
+                  Goal: actual ordinary completion controller composes final
+                    live source/policy/root/depth/authority/refusal/manual-ACK/
+                    once gates, exact derived reply/quota/ACK and child1 storage,
+                    or truthful named known no-reply preserving consumption.
+                  Acceptance: share final current source/permission instant after
+                    every wait; no historical reply timestamp as current permit.
+                    Actual current send audit remains linked as required without
+                    treating metadata as credentials. Original host/custody/node/
+                    lease remain independently established in4/6. Handle occupied
+                    manual sender keys as refusal, not ordinary receipt/attempt
+                    proof or guessed repair; real original receipt replay first.
+                    Partial publication/data failure rolls whole caller tx back;
+                    reconcile SAME durable report/event, never new execution.
+                    Read callback transaction-control restriction before any
+                    savepoint design. Split coherent implementation if needed;
+                    broader deferred verification remains9 after feature complete.
             - ID: `PEER-COLLAB.4.4.3.4.6.4`
               Status: `pending`
               Goal: authorized correction publication integrates required5.3
@@ -31223,7 +31280,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.3.4.6.3.2` | `pending` | Original ordinary atomic completion; read source/policy/time/receipt/answer contracts and safely split before source |
+| 1 | `PEER-COLLAB.4.4.3.4.6.3.2.2` | `pending` | Live original publication gates and atomic ordinary completion; safely split before source, correction6.4/5.3 later |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -31681,6 +31738,7 @@ silently promoted.
 - `REASONBRAID-REPAIR-1097` (`PEER-COLLAB.4.4.3.4.4.2`): atomic original no-reply/unknown report receipt, exact replay/conflict and collision rollback, saved unknown answer/full hold; closes parent4 focused scope, exact revision via Git.
 - `REASONBRAID-REPAIR-1098` (`PEER-COLLAB.4.4.3.4.5.1`): immutable saved-answer correction data preserving unknown receipt/accounting/full hold, scoped carry/import/cleanup; actual admission/publication remains5.2/5.3, exact revision via Git.
 - `REASONBRAID-REPAIR-1099` (`PEER-COLLAB.4.4.3.4.5.2.1`): strict original-event saved-answer adjudication effect/0139 kind allowance, core/native focused controls; actual admission5.2.2 remains, exact revision via Git.
+- `REASONBRAID-REPAIR-1104` (`PEER-COLLAB.4.4.3.4.6.3.2.1`): actual answered accounting/receipt/answer storage and strict required-child replay, rollback-only row controls and missing-child RED→GREEN; live controller child2 next, exact revision via Git.
 - `REASONBRAID-REPAIR-1103` (`PEER-COLLAB.4.4.3.4.6.3.1`): actual guarded role Handle/Send conjunction at one post-wait instant with current cached-key gates, split-clock RED→restored GREEN; controller child2 next, exact revision via Git.
 - `REASONBRAID-REPAIR-1102` (`PEER-COLLAB.4.4.3.4.6.2`): explicit quota known no-reply core/forward0140/settlement/receipt contract, actual SQL omission RED→GREEN and focused core controls; next ordinary completion6.3, exact revision via Git.
 - `REASONBRAID-REPAIR-1101` (`PEER-COLLAB.4.4.3.4.6.1`): actual guarded delegated role send preserves caller/source permissions and actor, corrected owned-fixture RED→GREEN; next6.2 quota no-reply contract, exact revision via Git.
@@ -45816,3 +45874,74 @@ PY
   `python3 -B scripts/project_env.py make book` exit=0. Existing search-size
   warning remains owned P2 .38.6, no measured failure/latency claim. Final
   derive/book, normal commit and brief0/untracked/clean next.
+
+
+## Change record — PEER-COLLAB.4.4.3.4.6.3.2.1
+
+- Change record: 2026-10-31 | REASONBRAID-REPAIR-1104 | Store answered history atomically and require its real children for replay
+- Behavior: Private caller-tx helper retains original/source locks, locks scoped
+  actual reply and fresh-reads exact source/role/body/reply/ACK/time bindings after
+  waits. One advancing SQL closure clock feeds known accounting, immutable
+  receipt and shared answer child on same transaction. Common receipt lookup
+  accepts answered history only with locked matching answer/reply/input ACK;
+  missing children remain incomplete. Exact canonical event/content/attempt/
+  version returns fixed first snapshot under newer transport epoch. Caller owns
+  entire rollback for first refusal/collision/storage failure and any provisional
+  publication; Existing is no permission to retain an unrelated new proposal.
+- Limits: Storage-only, rollback-only DATA fixtures, not actual authenticated
+  caller, current send/handle/policy/source eligibility, node/lease/host custody,
+  legitimate issuer or live atomic publication qualification. No reply/quota/
+  ACK/commit is created by this helper, no GrantSubject from stored role IDs.
+  Context/report/audit refs/IDs are data, never execution or authority permits.
+  Live controller child6.3.2.2, endpoint4/producer6, required correction6.4/5.3,
+  shared spend/custody/issuer, feature9/checkpoint38.3/remote38.4 remain.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Clean82330b90 R1103 normal hooks exit=0/all26/80s,
+  brief0/untracked/empty porcelain consumed before child ownership. Read current
+  original lock/report/settlement,0137 complete receipt/answer/ACK/time triggers,
+  pending fourth policy1h/command2s fixture, canonical/book. No answered storage
+  entry existed; previous receipt lookup refused answered history altogether.
+  Bypass new required-child checker only, then run
+  `python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py mailbox_private_release`.
+  Native-red exit=101, compile33.48s/no warnings; exact named original-private
+  case fails at answered/tests/mod.rs158 after required answer deletion: Existing
+  instead of Incomplete. `test result: FAILED. 0 passed; 1 failed; 0 ignored;
+  0 measured; 307 filtered out` in40.40s. Wrapperzpt3y4ag native101/qualifiedfalse/
+  result101; PG7nnhk1qn stopped/retained. No applied migration/default changed.
+- [x] **FIX / ADDRESSED** — Restore answered helper exact
+  4ea2a9533b43f719ad4869f8b9ce12a339c48aceb0f94b199fae81250c719d52;
+  fmt --check exit=0. Actual required receipt/answer/reply locks plus separate
+  fresh joined validation, exact canonical fingerprint/first snapshot, no
+  incomplete-history repair or historical metadata as current permission.
+  Same exact native command exit=0, compile39.89s/no warnings;
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 307 filtered out`
+  in42.53s. No source changes after final GREEN.
+- [x] **NO REGRESSION / FOCUSED CHECKS** —
+  `python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py mailbox_private_release`
+  exit=0, `test result: ok. 1 passed; 0 failed; 0 ignored`. Actual missing ACK/
+  wrong body refuse before central writes. Provisional answered closure/receipt/
+  answer are invisible to pool, use same SQL instant and literal known charge
+  zero/missing/overrun0/1/11/2. Exact replay preserves original first epoch under
+  newer transport, changed usage conflicts; missing answer child refuses replay
+  and restores conservative active hold, no repair. Caller rollback removes all
+  reply/ACK/closure/receipt/answer data; actual unique-event collision likewise
+  rolls whole proposal back. Prior quota no-reply, known/unknown receipt, original
+  private/exposure/late receipt, correction storage and actual admin expiry
+  controls pass. Admin wait12720→11672 still crosses actual grant expiry; report
+  wait6705→4801 returns fixed winner. All joins consumed before final witness;
+  wrapperfloyuueq native0/qualifiedtrue/result0, PGvybnibfc stopped/removed.
+  Exact red/green/candidate under target/mailbox_answered_storage_2026-10-31.
+  Bound-instant --check exit=0/71sites69keys with staged new files; no instrument
+  change/new judgment/exclusion. Only exact native case, no broad feature matrix,
+  full CI/provider or live caller-commit/publication claim from these fixtures.
+- [x] **LOCKSTEP** — Current book/canonical give actual-row storage contract,
+  examples/outcomes, required-child replay, whole-caller rollback, same clock,
+  and pending live gates/caller/host/lease limits. Parent6.3/6.3.2 remain active;
+  child2/frontier/index/MEMORY pending live ordinary completion, safely split
+  before source. Derive/build book, normal commit/brief0/untracked/clean before
+  next leaf; required correction6.4/5.3 and full feature verification stay open.
+
+  Review surface: build_book_pages.py exit=0/225 records written;
+  `python3 -B scripts/project_env.py make book` exit=0. Existing search-size
+  warning stays owned P2 .38.6, no measured failure/latency claim. Final derive/
+  book, normal commit and brief0/untracked/clean next.

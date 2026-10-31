@@ -72,6 +72,7 @@ pub(in crate::mailbox) async fn atomic_original_receipts(
         ..known.clone()
     };
     quota_no_reply(pool, original, &first_context, &saved_answer).await;
+    super::answered::tests::atomic_history(pool, original, &first_context, &saved_answer).await;
     let mut tx = crate::db::begin(pool).await.unwrap();
     let saved = recorded(
         accept_in_tx(
@@ -211,6 +212,15 @@ pub(in crate::mailbox) async fn atomic_original_receipts(
         }),
     };
     let old_context = context(old_unknown);
+    super::answered::tests::collision(
+        pool,
+        original,
+        &first_context,
+        &saved_answer,
+        old_unknown,
+        &old_report,
+    )
+    .await;
     let mut tx = crate::db::begin(pool).await.unwrap();
     assert_eq!(
         accept(&mut tx, &old_context, &old_report).await,

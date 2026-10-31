@@ -1109,3 +1109,19 @@ contribution task CLI landed. The book now distinguishes that selected profile
 and prepared mailbox data from unimplemented mailbox automation. No live spend,
 production policy installation, new authority grant, protocol activation or broad
 pass follows from this design or its prepared data types.
+
+## Administrative/send conjunction — R1107
+
+PEER-COLLAB.4.4.3.4.6.4.1 adds a private actual-context adjudicated sender.
+Actual caller owns TenantAdmin, without delegation of that action. Direct Role
+requires own Send; explicit delegation additionally requires actual caller own
+Send and independent represented local Role Send/boundary/selector, using the
+existing kernel. Actual retained caller/source routing and retirement scopes
+are revalidated. Administrative and Send decisions share SAME advancing final
+post-root/quota DB instant, including current checks before cached-key content.
+Return distinct actual final administrative/Send audit metadata; actual caller
+stays actor and represented role stays sender/quota. Metadata authenticates no
+caller or host. Handle is not added to explicit correction's no-new-attempt send.
+Original saved report/body/source/ACK/shared answer/correction/effect/replay
+composition remains required child6.4.2/5.3; no route/default grant/activation.
+Focused controlled grant fixtures do not qualify legitimate issuer or host.

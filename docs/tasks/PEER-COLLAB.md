@@ -30221,7 +30221,7 @@ silently promoted.
                       new native execution or lost-consumption shortcut. Required
                       correction6.4/5.3 and broader feature9 remain later.
             - ID: `PEER-COLLAB.4.4.3.4.6.4`
-              Status: `pending`
+              Status: `active`
               Goal: authorized correction publication integrates required5.3
                 with same shared answer key, caller/represented-source authority,
                 exact original archived answer and immutable unknown history/hold.
@@ -30234,6 +30234,42 @@ silently promoted.
                 it. Final reply/quota/ACK/correction/answer/admin effect same tx,
                 replay/refusal/current permissions, no new native attempt. Close
                 5.3/parent5/6 only after their required integration actually passes.
+              Mechanism coverage: actual caller/represented source routing and
+                final same-instant TenantAdmin/MessageSend in child1; saved
+                original source/body, shared answer/correction/effect/replay
+                atomic integration in child2. Neither activates endpoints; full9
+                remains after feature. Required5.3 and parent5/6 stay open.
+              - ID: `PEER-COLLAB.4.4.3.4.6.4.1`
+                Status: `done` — focused actual authority component; required integration child2 remains
+                Owner: REASONBRAID-REPAIR-1107 before source; clean35c4b6fa
+                  normal hooks0/all26/83s, brief0/untracked/porcelain consumed.
+                Goal: private guarded adjudicated-role send with actual Role OR
+                  supplied explicit delegation, preserving actual caller actor,
+                  independently evaluating actual TenantAdmin and actual caller/
+                  represented-source MessageSend at SAME final post-quota clock.
+                Scope: share routing checks and existing send/quota/lineage,
+                  no copied stored role as principal, no default grant or route.
+                  Carry actual final administrative audit ID separately from
+                  Send audit for later atomic effect/correction. This component
+                  does not validate original saved report/source, ACK, correction
+                  or host and must not claim complete correction publication.
+                Focused plan: exact message_transactions extension; actual role
+                  without admin denies; supplied enrolled human with explicit
+                  delegated source sends with actual actor and both audit times
+                  equal reply.created_at, caller rollback; owned grant fixtures
+                  keep Send live while admin expires across observed quota wait.
+                  Deliberately use BEGIN admin clock RED, restore→GREEN. Child2
+                  supplies saved original/body/current-source/atomic effects.
+              - ID: `PEER-COLLAB.4.4.3.4.6.4.2`
+                Status: `pending`
+                Goal: compose child1 with immutable unknown saved report, current
+                  original source gates and same shared answer key, whole reply/
+                  quota/input ACK/answer/correction/admin effect, exact replay
+                  with current authority and no unknown history/hold mutation.
+                Acceptance: final TenantAdmin/Send at same post-wait instant,
+                  exact archived body only, replay/conflict/manual ACK/refusal/
+                  window focused controls; no original host or attempt recreated.
+                  Required5.3/parent5/6 close only after actual integration passes.
         - ID: `PEER-COLLAB.4.4.3.5`
           Status: `pending`
           Goal: count mailbox holds/charges/observations in tenant spend breaker
@@ -31330,7 +31366,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.3.4.6.4` | `pending` | Required correction integrates5.3; ordinary controller focused done, no endpoint activation |
+| 1 | `PEER-COLLAB.4.4.3.4.6.4.2` | `pending` | Required saved-answer publication/correction/effect/replay integrates5.3 after focused authority component |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -31788,6 +31824,7 @@ silently promoted.
 - `REASONBRAID-REPAIR-1097` (`PEER-COLLAB.4.4.3.4.4.2`): atomic original no-reply/unknown report receipt, exact replay/conflict and collision rollback, saved unknown answer/full hold; closes parent4 focused scope, exact revision via Git.
 - `REASONBRAID-REPAIR-1098` (`PEER-COLLAB.4.4.3.4.5.1`): immutable saved-answer correction data preserving unknown receipt/accounting/full hold, scoped carry/import/cleanup; actual admission/publication remains5.2/5.3, exact revision via Git.
 - `REASONBRAID-REPAIR-1099` (`PEER-COLLAB.4.4.3.4.5.2.1`): strict original-event saved-answer adjudication effect/0139 kind allowance, core/native focused controls; actual admission5.2.2 remains, exact revision via Git.
+- `REASONBRAID-REPAIR-1107` (`PEER-COLLAB.4.4.3.4.6.4.1`): actual direct/delegated caller administrative/Send conjunction with same final clock and actual audit metadata, quota-expiry RED→GREEN; original correction integration child2 next, exact revision via Git.
 - `REASONBRAID-REPAIR-1106` (`PEER-COLLAB.4.4.3.4.6.3.2.2.2`): ordinary whole-transaction terminal controller and first receipt replay, actual rollback/commit/unknown controls and replay-bypass RED→GREEN; required correction6.4/5.3 next, exact revision via Git.
 - `REASONBRAID-REPAIR-1105` (`PEER-COLLAB.4.4.3.4.6.3.2.2.1`): actual original gated reply/quota/ACK and selected send audit, policy/root wait clock RED→GREEN, ACK provenance judgment; terminal child2 next, exact revision via Git.
 - `REASONBRAID-REPAIR-1104` (`PEER-COLLAB.4.4.3.4.6.3.2.1`): actual answered accounting/receipt/answer storage and strict required-child replay, rollback-only row controls and missing-child RED→GREEN; live controller child2 next, exact revision via Git.
@@ -46142,3 +46179,77 @@ PY
   Review surface: build_book_pages.py exit=0/227 records written;
   `python3 -B scripts/project_env.py make book` exit=0. Existing search-size
   warning remains owned P2 .38.6. Normal commit and brief0/untracked/clean next.
+
+
+## Change record — PEER-COLLAB.4.4.3.4.6.4.1
+
+- Change record: 2026-10-31 | REASONBRAID-REPAIR-1107 | Require actual administrative and role-send authority at one post-quota instant
+- Behavior: Private guarded adjudicated sender accepts actual Role or actual
+  caller plus explicit delegation to a local Role. Shared unchanged routing
+  constructor retains complete caller/source enrollment/retirement scopes and
+  revalidates them. Actual caller independently owns TenantAdmin; actual direct
+  Role owns Send, or delegated caller owns Send plus independent source Role
+  grant/boundary/selector. Final admin and Send use SAME advancing DB instant
+  after root/quota waits, as do pre-key checks. Actual caller remains actor,
+  represented Role sender/quota. Return distinct actual final admin/Send audit
+  references, including fresh admin metadata for existing-key lookup. Direct
+  API output unchanged; no Handle or new attempt added to explicit correction.
+- Limits: Authority/send component only; saved original report/body/source/ACK/
+  answer/correction/final effect/replay integration remains required6.4.2/5.3.
+  Caller owns whole transaction/final effect, no pool/commit/route/default grant
+  or automatic activation. Supplied principal/delegation/audit IDs are DATA,
+  independently authenticated by eventual caller; fixtures do not qualify
+  legitimate issuer or original node/lease/site/host. Broader feature9 remains.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Ownership after clean35c4b6fa normal hooks0/all26/
+  83s, brief0/untracked/porcelain consumed. Read actual send/delegation/handling/
+  principal guard and saved-answer0138/0137, administrative effects and book.
+  Existing delegated Send omitted independent final TenantAdmin conjunction.
+  Deliberately substitute transaction_timestamp only for admin while Send stays
+  fresh; `python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py message_transactions`
+  native-red exit=101. Compile37.89s/one unused cached admin metadata warning;
+  intended expiry assertion adjudication/tests/mod.rs228 returns Inserted after
+  observed quota wait despite expired admin/live Send. `test result: FAILED.
+  0 passed; 1 failed; 0 ignored; 0 measured; 307 filtered out` in38.58s. Wrapper
+  ji0w_xw6 native101/qualifiedfalse; PG6nd9ujnu stopped/retained. This is actual
+  authorization-time failure, not a setup or compile failure.
+- [x] **FIX / ADDRESSED** — Restore exact shared-send candidate
+  c89083747bc3ceb846fe1b9c1b3a1fe2901cc83814576f4a55c231c9820db4cd;
+  final admin and Send use same supplied actual post-wait DB instant. Add cached
+  metadata use/control to resolve warning, direct-role explicit fixture positive
+  rollback and no-own-Send cached denial. fmt exit=0; exact native command
+  exit=0, compile46.22s/no warnings; `test result: ok. 1 passed; 0 failed;
+  0 ignored; 0 measured; 307 filtered out` in38.56s. Final fixture-only target
+  tuple groups recipient/input; final exact native command exit=0, compile40.85s/
+  no warnings, `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured;
+  307 filtered out` in38.57s. No Rust change after this final GREEN. Wrapper
+  tvdglhbn native0/qualifiedtrue/result0; PG4vg1h_xe stopped/removed/all joins.
+  Final current admin quota wait37455→37454; caller own-Send37446→37445,
+  original policy37455→37454 and Handle37456→37455 also pass.
+- [x] **NO REGRESSION / FOCUSED CHECKS** —
+  `python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py message_transactions`
+  exit=0, `test result: ok. 1 passed; 0 failed; 0 ignored`. Actual Role Send/Handle
+  lacks admin even on existing key; human's expired own Send cannot substitute
+  admin/source Send on cached lookup. Controlled restoration permits delegated
+  actor/source and direct-role explicit-admin positive provisional sends.
+  Final admin has actual caller actor/no delegated subject, Send same caller/
+  represented Role; both decided_at equal actual reply.created_at. Whole caller
+  rollback preserves reply/quota counts. Fresh cached admin metadata validated;
+  old key is lookup DATA, not fingerprint-matched correction replay. Actual
+  quota holder23895→waiter23896 crosses admin expiry with caller/source Send live,
+  final denied audit at/after expiry and no reply/quota. Prior direct rollback/
+  commit/replay/mismatch/quota-storage/NUL, delegated routing/source/retirement/
+  own-grant wait23887→23886, Handle wait23897→23895, original policy wait23895→23894
+  and ordinary terminal controls pass. All joins consumed; wrapperugrhk5tp
+  native0/qualifiedtrue/result0, PG0mg0vswv stopped/removed. Evidence/candidate
+  target/mailbox_adjudicated_send_2026-10-31. Tracked bound census exit=0/72sites
+  70keys unchanged, no new judgment/instrument change. No broad CI/provider.
+- [x] **LOCKSTEP** — Book/canonical describe independent actual caller/source
+  permissions, same post-wait clock/metadata, direct/delegated examples and
+  component-only no-original-proof limits. Frontier/index/MEMORY pending child2,
+  parent6.4/6/5 and required5.3 open. Derive/build book; normal per-leaf commit,
+  brief0/untracked/clean before integration. Expanded prose current.
+
+  Review surface: build_book_pages.py exit=0/228 records written;
+  `python3 -B scripts/project_env.py make book` exit=0. Existing search-size
+  warning remains P2 .38.6. Final derive/book, normal commit/brief0/clean next.

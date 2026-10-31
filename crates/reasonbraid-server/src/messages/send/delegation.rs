@@ -109,6 +109,20 @@ pub(crate) async fn send_in_tx(
     constraints: &DelegationConstraints,
     draft: &Draft<'_>,
 ) -> Result<SendOutcome, SendError> {
+    let checked = check_caller(context, tenant, principal, constraints).await?;
+    let tx = context
+        .transaction(tenant, GuardMode::Shared)
+        .map_err(Error::from)?;
+    super::send_with_identity_in_tx(tx, tenant, Identity::Delegated(&checked), draft).await
+}
+
+/// Routing validation shared with actual administrative/send conjunction.
+pub(super) async fn check_caller<'a>(
+    context: &mut TenantTransaction<'_>,
+    tenant: TenantId,
+    principal: &'a GrantSubject,
+    constraints: &'a DelegationConstraints,
+) -> Result<Checked<'a>, SendError> {
     let GrantSubject::Role(role) = constraints.on_behalf_of else {
         return Err(Error::SourceNotLocalRole.into());
     };
@@ -132,17 +146,13 @@ pub(crate) async fn send_in_tx(
     if source_route.enrollment != Some(tenant) {
         return Err(Error::SourceNotLocalRole.into());
     }
-    let checked = Checked {
+    Ok(Checked {
         principal,
         constraints,
         role,
         caller_route,
         source_route,
-    };
-    let tx = context
-        .transaction(tenant, GuardMode::Shared)
-        .map_err(Error::from)?;
-    super::send_with_identity_in_tx(tx, tenant, Identity::Delegated(&checked), draft).await
+    })
 }
 
 #[cfg(test)]

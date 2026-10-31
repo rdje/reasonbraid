@@ -210,6 +210,7 @@ pub(crate) async fn publish_in_tx(
             message,
             at,
             authz_ref,
+            ..
         } => (message, at, authz_ref),
         SendOutcome::Existing { .. } => {
             return Ok(Outcome::Refused(MailboxNoReplyReason::ReplyRefused))

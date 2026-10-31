@@ -11,6 +11,7 @@ use super::{Draft, Stored};
 use crate::authority::{self, AuthorizationOutcome, CommandAuthz};
 use crate::quota::QuotaError;
 
+pub(crate) mod adjudication;
 pub(crate) mod delegation;
 pub(crate) mod handling;
 
@@ -22,10 +23,12 @@ pub(crate) enum SendOutcome {
         message: Stored,
         at: DateTime<Utc>,
         authz_ref: String,
+        administrative_ref: Option<String>,
     },
     Existing {
         message: Stored,
         at: DateTime<Utc>,
+        administrative_ref: Option<String>,
     },
     KeyConflict {
         at: DateTime<Utc>,
@@ -89,6 +92,7 @@ enum Identity<'a> {
     Direct(&'a GrantSubject),
     Delegated(&'a delegation::Checked<'a>),
     Handling(&'a handling::Checked<'a>),
+    Adjudicated(&'a adjudication::Checked<'a>),
     Original {
         caller: &'a handling::Checked<'a>,
         source: &'a crate::mailbox::settlement::report::publication::Original,
@@ -96,7 +100,10 @@ enum Identity<'a> {
 }
 
 enum Admission {
-    Allowed(String),
+    Allowed {
+        record_id: String,
+        administrative_ref: Option<String>,
+    },
     Refused(SendRefusal),
 }
 
@@ -106,6 +113,7 @@ impl Identity<'_> {
             Self::Direct(principal) => principal.id_string(),
             Self::Delegated(checked) => checked.sender(),
             Self::Handling(checked) => checked.sender(),
+            Self::Adjudicated(checked) => checked.sender(),
             Self::Original { caller, .. } => caller.sender(),
         }
     }
@@ -121,12 +129,16 @@ impl Identity<'_> {
             },
             Self::Delegated(checked) => checked.command(tenant),
             Self::Handling(checked) => checked.command(tenant),
+            Self::Adjudicated(checked) => checked.command(tenant),
             Self::Original { caller, .. } => caller.command(tenant),
         }
     }
 
     async fn validate(&self, tx: &mut Transaction<'_, Postgres>) -> Result<(), SendError> {
         if let Self::Delegated(checked) = self {
+            checked.validate(tx).await?;
+        }
+        if let Self::Adjudicated(checked) = self {
             checked.validate(tx).await?;
         }
         if let Self::Handling(checked) = self {
@@ -163,7 +175,22 @@ impl Identity<'_> {
                 return Ok(Admission::Refused(refusal));
             }
         }
-        authorize(tx, command, at).await
+        let administrative_ref = if let Self::Adjudicated(checked) = self {
+            let administrative = checked.administrative(*command.target.tenant_id());
+            match authorize(tx, &administrative, at).await? {
+                Admission::Allowed { record_id, .. } => Some(record_id),
+                refused => return Ok(refused),
+            }
+        } else {
+            None
+        };
+        match authorize(tx, command, at).await? {
+            Admission::Allowed { record_id, .. } => Ok(Admission::Allowed {
+                record_id,
+                administrative_ref,
+            }),
+            refused => Ok(refused),
+        }
     }
 }
 
@@ -180,7 +207,10 @@ async fn authorize(
                 record_id,
             }))
         }
-        AuthorizationOutcome::Allowed { record_id, .. } => Ok(Admission::Allowed(record_id)),
+        AuthorizationOutcome::Allowed { record_id, .. } => Ok(Admission::Allowed {
+            record_id,
+            administrative_ref: None,
+        }),
     }
 }
 
@@ -230,13 +260,22 @@ async fn send_with_identity_in_tx(
     // Stored messages have no original-delegate caller or handling admission
     // binding. These lookups pass their current conjunction before cached content.
     // Direct authenticated-principal replay keeps its historical behavior.
-    if !matches!(identity, Identity::Direct(_)) {
-        if let Admission::Refused(refusal) = identity.admit(tx, &command, at).await? {
-            return Ok(SendOutcome::Refused(refusal));
+    let initial_administrative_ref = if !matches!(identity, Identity::Direct(_)) {
+        match identity.admit(tx, &command, at).await? {
+            Admission::Allowed {
+                administrative_ref, ..
+            } => administrative_ref,
+            Admission::Refused(refusal) => return Ok(SendOutcome::Refused(refusal)),
         }
-    }
+    } else {
+        None
+    };
     if let Some(message) = super::by_key(tx, &tenant, &sender, draft.idempotency_key).await? {
-        return Ok(SendOutcome::Existing { message, at });
+        return Ok(SendOutcome::Existing {
+            message,
+            at,
+            administrative_ref: initial_administrative_ref,
+        });
     }
     // Completion takes root before quota. Capture a visible parent's immutable
     // lineage and retain that actual root lock in the same order. If absent,
@@ -264,8 +303,11 @@ async fn send_with_identity_in_tx(
     let configured = crate::quota::lock_sender_in_tx(tx, &tenant, &sender).await?;
     identity.validate(tx).await?;
     let at = authority::transaction::database_now_in_tx(tx).await?;
-    let authz_ref = match identity.admit(tx, &command, at).await? {
-        Admission::Allowed(record_id) => record_id,
+    let (authz_ref, administrative_ref) = match identity.admit(tx, &command, at).await? {
+        Admission::Allowed {
+            record_id,
+            administrative_ref,
+        } => (record_id, administrative_ref),
         Admission::Refused(refusal) => return Ok(SendOutcome::Refused(refusal)),
     };
     if !super::recipient_in_tenant(tx, &tenant, draft.recipient_role).await? {
@@ -341,6 +383,7 @@ async fn send_with_identity_in_tx(
                 message,
                 at,
                 authz_ref,
+                administrative_ref,
             })
         }
         None => Ok(SendOutcome::KeyConflict { at }),
@@ -611,6 +654,10 @@ mod tests {
             input,
             admin["principal_id"].as_str().unwrap(),
             (&client, &base),
+        )
+        .await;
+        adjudication::tests::administrative_conjunction(
+            &pool, tenant_id, &admin, &principal, recipient, input,
         )
         .await;
         server.abort();

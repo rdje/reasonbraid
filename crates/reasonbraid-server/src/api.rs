@@ -7373,7 +7373,7 @@ async fn send_message(
             tx.commit().await?;
             Ok((StatusCode::CREATED, Json(message.receipt(at))).into_response())
         }
-        SendOutcome::Existing { message, at } => {
+        SendOutcome::Existing { message, at, .. } => {
             tx.commit().await?;
             redelivery(&message, &draft, ttl, at)
         }

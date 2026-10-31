@@ -2131,6 +2131,39 @@ legitimate provisioning. Explicit unknown-answer correction, shared spend,
 custody, the node journal/profile/producer and full feature verification remain
 separately owned.
 
+### Current administrative and send conjunction
+
+A private correction-send component accepts the actual authenticated role, or an
+actual authenticated caller with explicit delegation to the original recipient
+role. Its permission rules are independent:
+
+| Caller | Required current authority |
+| --- | --- |
+| Recipient role acting directly | Its own `tenant_admin` and `message_send` |
+| Person or role explicitly acting for the recipient role | Caller owns `tenant_admin` and `message_send`; represented role independently permits `message_send` within the supplied delegation scope |
+
+For example, an administrator cannot publish as a recipient merely by naming its
+stored role ID. A person with administrative permission but no own send grant
+cannot use the recipient's send grant as a substitute. This correction operation
+does not start a new handling attempt, so this component does not add an ordinary
+`message_handle` requirement.
+
+Current caller/source routing and retirement scopes must be retained on the real
+caller transaction. The shared sender pipeline checks administrative and send
+permission before cached-key content, and again at one advancing database instant
+after root and sender-quota waits. Both final audit times equal the new reply's
+creation time. An administrative grant that expires during the quota wait denies
+the send even while caller and source send grants remain live. Actual caller
+remains the administrative actor and delegated send actor; represented role owns
+sender identity and quota.
+
+The component returns the actual final administrative and send audit references
+for later atomic correction/effect recording. These references are metadata,
+never current permission or original host ownership. Saved original report/body,
+source gates, input ACK, shared answer, correction, final effect and replay
+integration remain required work in `PEER-COLLAB.4.4.3.4.6.4.2`; no new correction
+route or automatic handling is enabled by this component.
+
 ## What is not built yet
 
 - **Across organisations.** Messages stay inside one tenant. Sending to another

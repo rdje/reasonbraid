@@ -1,6 +1,11 @@
 //! Real binary / owned HTTP-origin controls, not server authority qualification.
 
-use axum::{extract::State, http::HeaderMap, http::StatusCode, routing::post, Json, Router};
+use axum::{
+    extract::{OriginalUri, State},
+    http::{HeaderMap, StatusCode},
+    routing::{get, post},
+    Json, Router,
+};
 use reasonbraid_cli::{StateFile, StoredPrincipal};
 use reasonbraid_core::{AgentRoleId, EventId, HumanPrincipalId, TenantId};
 use serde_json::{json, Value};
@@ -223,6 +228,307 @@ async fn explicit_handle_request_preserves_wire_identity_and_never_retries() {
         requests.lock().await.len(),
         5,
         "invalid local requests never dispatch"
+    );
+    assert_eq!(
+        std::fs::read(fixture.0.join("state/state.json")).unwrap(),
+        before
+    );
+    server.abort();
+    assert!(server.await.unwrap_err().is_cancelled());
+}
+
+#[derive(Default)]
+struct PolicyProbe {
+    requests: Vec<(String, String, String, Value)>,
+    selected: Value,
+    posts: usize,
+}
+type PolicyOrigin = Arc<Mutex<PolicyProbe>>;
+
+fn record_policy(
+    probe: &mut PolicyProbe,
+    method: &str,
+    uri: String,
+    headers: &HeaderMap,
+    body: Value,
+) {
+    probe.requests.push((
+        method.into(),
+        uri,
+        headers[reasonbraid_cli::PRINCIPAL_HEADER]
+            .to_str()
+            .unwrap()
+            .into(),
+        body,
+    ));
+}
+
+async fn inspect_policy(
+    State(origin): State<PolicyOrigin>,
+    OriginalUri(uri): OriginalUri,
+    headers: HeaderMap,
+) -> Json<Value> {
+    let mut probe = origin.lock().await;
+    record_policy(&mut probe, "GET", uri.to_string(), &headers, Value::Null);
+    Json(probe.selected.clone())
+}
+
+async fn configure_policy(
+    State(origin): State<PolicyOrigin>,
+    OriginalUri(uri): OriginalUri,
+    headers: HeaderMap,
+    Json(body): Json<Value>,
+) -> (StatusCode, Json<Value>) {
+    let mut probe = origin.lock().await;
+    record_policy(&mut probe, "POST", uri.to_string(), &headers, body.clone());
+    probe.posts += 1;
+    let error = match probe.posts {
+        4 => Some((StatusCode::CONFLICT, "invalid_transition")),
+        5 => Some((StatusCode::BAD_REQUEST, "invalid_command")),
+        6.. => Some((
+            StatusCode::INTERNAL_SERVER_ERROR,
+            "commit_outcome_unconfirmed",
+        )),
+        _ => None,
+    };
+    if let Some((status, code)) = error {
+        return (
+            status,
+            Json(json!({"code":code,"message":"owned policy-origin refusal"})),
+        );
+    }
+    // Simulated server data. Actual canonical/current/CAS/rollback semantics
+    // are independently checked by the PostgreSQL policy HTTP controls.
+    let changed = probe.posts != 2;
+    if changed {
+        let version = if probe.posts == 1 { 1 } else { 2 };
+        let mut policy = body["config"].clone();
+        policy["policy_version"] = json!(version);
+        policy["issued_at"] = json!("2026-10-31T00:00:00Z");
+        policy["created_at"] = policy["issued_at"].clone();
+        policy["authz_ref"] = json!(format!("owned-origin-version-{version}"));
+        probe.selected = json!({"tenant_id":body["tenant_id"],"recipient_role":body["recipient_role"],
+            "policy":policy,"allocation":{"policy_version":version,
+                "created_at":"2026-10-31T00:00:00Z","updated_at":"2026-10-31T00:00:00Z"}});
+    }
+    let mut response = probe.selected.clone();
+    response["outcome"] = json!(if changed { "applied" } else { "no_op" });
+    (
+        if changed {
+            StatusCode::CREATED
+        } else {
+            StatusCode::OK
+        },
+        Json(response),
+    )
+}
+
+#[tokio::test]
+async fn policy_cli_requires_explicit_finite_cas_and_preserves_recovery_data() {
+    let fixture = Fixture::new();
+    let human = HumanPrincipalId::new().to_string();
+    let role = AgentRoleId::new().to_string();
+    let administrator = AgentRoleId::new().to_string();
+    let tenant = TenantId::new().to_string();
+    let mut state = StateFile {
+        version: 1,
+        ..StateFile::default()
+    };
+    for (name, kind, id) in [
+        ("alice", "human", &human),
+        ("worker", "role", &role),
+        ("role-admin", "role", &administrator),
+    ] {
+        state.principals.insert(
+            name.into(),
+            StoredPrincipal {
+                kind: kind.into(),
+                id: id.clone(),
+                tenant: tenant.clone(),
+            },
+        );
+    }
+    state.save(&fixture.0.join("state")).unwrap();
+    let before = std::fs::read(fixture.0.join("state/state.json")).unwrap();
+    let origin = Arc::new(Mutex::new(PolicyProbe {
+        selected: json!({"tenant_id":tenant,"recipient_role":role,"policy":null,"allocation":null}),
+        ..PolicyProbe::default()
+    }));
+    let router = Router::new()
+        .route("/v1/admin/mailbox/policies/{role}", get(inspect_policy))
+        .route("/v1/admin/mailbox/policies", post(configure_policy))
+        .with_state(origin.clone());
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let base = format!("http://{}", listener.local_addr().unwrap());
+    let server = tokio::spawn(async move { axum::serve(listener, router).await.unwrap() });
+    let inspect = [
+        "mailbox",
+        "policy",
+        "inspect",
+        "--recipient",
+        "worker",
+        "--as",
+        "role-admin",
+        "--json",
+    ];
+    let (ok, out, err) = rb(&fixture, &base, &inspect).await;
+    assert!(ok, "{err}");
+    assert!(serde_json::from_str::<Value>(&out).unwrap()["policy"].is_null());
+    let one = json!({"calls":1,"input_tokens":0,"output_tokens":0,"wall_clock_seconds":1});
+    let config = json!({"enabled":true,"total_dimensions":{"calls":0,"input_tokens":0,"output_tokens":0,"wall_clock_seconds":0},
+        "per_attempt":one,"per_root":one,"max_reply_depth":2,"max_concurrent":1,"expires_at":"2026-11-01T00:00:00.000000123Z"});
+    let config_json = config.to_string();
+    let args = [
+        "mailbox",
+        "policy",
+        "configure",
+        "--recipient",
+        "worker",
+        "--config",
+        &config_json,
+        "--reason",
+        "Explicit finite recipient configuration",
+        "--as",
+        "alice",
+        "--json",
+    ];
+    let mut first = args.to_vec();
+    first.push("--first");
+    let (ok, out, err) = rb(&fixture, &base, &first).await;
+    assert!(ok, "{err}");
+    let applied: Value = serde_json::from_str(&out).unwrap();
+    assert_eq!(applied["outcome"], "applied");
+    assert_eq!(applied["policy"]["policy_version"], 1);
+    assert_eq!(
+        applied["policy"]["total_dimensions"],
+        config["total_dimensions"]
+    );
+    let (ok, out, err) = rb(&fixture, &base, &inspect).await;
+    assert!(ok, "{err}");
+    let selected: Value = serde_json::from_str(&out).unwrap();
+    assert_eq!(selected["policy"], applied["policy"]);
+    let mut cas = args.to_vec();
+    cas.extend(["--expected-version", "1", "--tenant", tenant.as_str()]);
+    let actor = cas.iter().position(|arg| *arg == "--as").unwrap();
+    cas[actor + 1] = &administrator;
+    let (ok, out, err) = rb(&fixture, &base, &cas).await;
+    assert!(ok, "{err}");
+    let noop: Value = serde_json::from_str(&out).unwrap();
+    assert_eq!(noop["outcome"], "no_op");
+    assert_eq!(noop["policy"], applied["policy"]);
+    assert_eq!(noop["allocation"], applied["allocation"]);
+    let mut disabled = config.clone();
+    disabled["enabled"] = json!(false);
+    let disabled = disabled.to_string();
+    let config_at = cas.iter().position(|arg| *arg == "--config").unwrap();
+    cas[config_at + 1] = &disabled;
+    let (ok, out, err) = rb(&fixture, &base, &cas).await;
+    assert!(ok, "{err}");
+    let second: Value = serde_json::from_str(&out).unwrap();
+    assert_eq!(second["policy"]["policy_version"], 2);
+    assert_eq!(second["policy"]["enabled"], false);
+    for code in [
+        "409 invalid_transition",
+        "400 invalid_command",
+        "500 commit_outcome_unconfirmed",
+    ] {
+        let count = origin.lock().await.requests.len();
+        let (ok, out, err) = rb(&fixture, &base, &cas).await;
+        assert!(!ok);
+        assert!(out.is_empty());
+        assert!(err.contains(code), "{err}");
+        assert_eq!(
+            origin.lock().await.requests.len(),
+            count + 1,
+            "no retry on refusal or uncertainty"
+        );
+    }
+    let (ok, out, err) = rb(&fixture, &base, &inspect).await;
+    assert!(ok, "{err}");
+    assert_eq!(
+        serde_json::from_str::<Value>(&out).unwrap()["policy"],
+        second["policy"],
+        "explicit read reconciles selected data after uncertainty"
+    );
+    let requests = origin.lock().await.requests.clone();
+    assert_eq!(requests.len(), 9);
+    for (method, path, actor, body) in &requests {
+        if method == "GET" {
+            assert_eq!(
+                path,
+                &format!("/v1/admin/mailbox/policies/{role}?tenant_id={tenant}")
+            );
+            assert_eq!(actor, &administrator);
+        } else {
+            assert_eq!(path, "/v1/admin/mailbox/policies");
+            assert_eq!(body["tenant_id"], tenant);
+            assert_eq!(body["recipient_role"], role);
+            assert_eq!(body["reason"], "Explicit finite recipient configuration");
+            assert!(body.get("issuer").is_none());
+        }
+    }
+    assert_eq!(requests[1].2, human);
+    assert!(requests[1].3["expected_version"].is_null());
+    assert_eq!(requests[1].3["config"], config);
+    for (_, _, actor, body) in requests.iter().filter(|row| row.0 == "POST").skip(1) {
+        assert_eq!(actor, &administrator);
+        assert_eq!(body["expected_version"], 1);
+    }
+    let count = requests.len();
+    // No implicit first choice; the two mutually exclusive forms are required.
+    assert!(!rb(&fixture, &base, &args).await.0);
+    let mut both = first.clone();
+    both.extend(["--expected-version", "1"]);
+    assert!(!rb(&fixture, &base, &both).await.0);
+    for version in ["0", "-1", "9223372036854775808"] {
+        let mut invalid = args.to_vec();
+        invalid.extend(["--expected-version", version]);
+        assert!(!rb(&fixture, &base, &invalid).await.0);
+    }
+    for flag in ["--config", "--reason", "--recipient", "--as"] {
+        let at = first.iter().position(|arg| *arg == flag).unwrap();
+        let mut invalid = first.clone();
+        invalid.drain(at..at + 2);
+        assert!(!rb(&fixture, &base, &invalid).await.0, "missing {flag}");
+    }
+    let mut invalid_configs = Vec::new();
+    for kind in 0..5 {
+        let mut invalid = config.clone();
+        match kind {
+            0 => {
+                invalid.as_object_mut().unwrap().remove("enabled");
+            }
+            1 => {
+                invalid["total_dimensions"]
+                    .as_object_mut()
+                    .unwrap()
+                    .remove("calls");
+            }
+            2 => invalid["extra"] = json!(true),
+            3 => invalid["max_concurrent"] = json!(0),
+            4 => invalid["per_attempt"]["calls"] = json!(-1),
+            _ => unreachable!(),
+        }
+        invalid_configs.push(invalid.to_string());
+    }
+    invalid_configs.push(config_json.replacen(
+        "\"enabled\":true",
+        "\"enabled\":true,\"enabled\":false",
+        1,
+    ));
+    invalid_configs.push(config_json.replacen("\"calls\":0", "\"calls\":0,\"calls\":1", 1));
+    for config in &invalid_configs {
+        let mut invalid = first.clone();
+        let at = invalid.iter().position(|arg| *arg == "--config").unwrap();
+        invalid[at + 1] = config;
+        let (ok, _, err) = rb(&fixture, &base, &invalid).await;
+        assert!(!ok);
+        assert!(err.contains("invalid --config JSON"), "{err}");
+    }
+    assert_eq!(
+        origin.lock().await.requests.len(),
+        count,
+        "strict local failures never dispatch"
     );
     assert_eq!(
         std::fs::read(fixture.0.join("state/state.json")).unwrap(),

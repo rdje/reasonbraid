@@ -180,8 +180,10 @@ conflict, rollback and final-effect faults, canonical expiry, an existing bounda
 refusal and permission expiry during an observed guard wait. Their boundary setup
 is controlled fixture data. Public configuration and selected inspection are
 described below; additional grants have their own public request and
-[`rb mailbox handle-grant`](cli.md#mailbox-administration). Finite-policy CLI support,
-protected local opt-in and complete feature verification remain separate work.
+[`rb mailbox handle-grant`](cli.md#mailbox-administration). The
+[policy CLI](cli.md#inspecting-and-configuring-a-finite-policy) exposes inspection
+and explicit CAS configuration. Protected local opt-in and complete feature
+verification remain separate work.
 
 ### Configuring a finite mailbox policy
 
@@ -331,7 +333,7 @@ in the target tenant, that human's current specific site capability and current
 tenant-administrator authority. The existing live enrollment boundary must
 already permit handling. The public request is described below and finite-policy
 configuration above. The CLI supports explicit additional Handle requests;
-finite-policy CLI support remains pending.
+it also supports selected-policy inspection and finite CAS configuration.
 
 Its administrative operation records the submitted request:
 
@@ -396,8 +398,8 @@ deployer-trusted issuer model. The additional-grant service does not replace
 ROADMAP §4.4's separate root-and-target enrollment act or qualify production
 identity authentication (G6). It creates no execution owner. Focused native
 controls exercise this composition. Public finite-policy configuration is
-available above; finite-policy CLI workflow, authenticated node/lease handling and deferred
-full-feature verification remain separate.
+available above and through the policy CLI. Authenticated node/lease handling
+and deferred full-feature verification remain separate.
 
 ### Public additional Handle grant request
 
@@ -460,7 +462,9 @@ The pre-existing Handle parent in that fixture is controlled data; these checks
 establish the additional-grant route, not a new root-and-target enrollment act,
 production authentication, local host opt-in or automatic execution. Finite-policy
 configuration is available above. The [Handle-grant CLI](cli.md#mailbox-administration)
-submits the same explicit request once; finite-policy CLI support remains separate.
+submits the same explicit request once.
+The [policy commands](cli.md#inspecting-and-configuring-a-finite-policy) provide
+selected inspection and explicit finite CAS configuration independently.
 
 ### The administrative verbs
 

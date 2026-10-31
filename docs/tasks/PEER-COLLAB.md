@@ -28515,7 +28515,7 @@ silently promoted.
               source values never truncated. Actual transport wrapper/profile/
               SDK/native capacity still .6/.7/.9 before activation.
       - ID: `PEER-COLLAB.4.4.3`
-        Status: `in_progress`
+        Status: `done` — R1123 implementation/focused controls complete; full feature9 remains
         Goal: additive mailbox allocation/handling/chain ledger and explicit
           grant/policy authority; shared guarded transactional send/quota/ACK
           primitives, tenant-data carrying/cleanup, tenant breaker/observation
@@ -30479,7 +30479,7 @@ silently promoted.
             reconstructs permission or repairs an imported owner. Keep
             import DAG acyclic; no metadata-driven owner or repair publication.
         - ID: `PEER-COLLAB.4.4.3.7`
-          Status: `active`
+          Status: `done` — R1123 implementation/focused controls complete; full feature9 remains
           Goal: explicit guarded administrative finite recipient-policy/allocation
             provisioning/versioning under actual root/boundary/grant contracts.
             Protected recipient opt-in remains independent; no default MessageHandle
@@ -30654,7 +30654,7 @@ silently promoted.
                   root/admin/role refusal controls. No new root enrollment act or
                   provider execution; public workflow remains3.7.4/full9 deferred.
           - ID: `PEER-COLLAB.4.4.3.7.4`
-            Status: `active`
+            Status: `done` — R1123 implementation/focused controls complete; full feature9 remains
             Goal: public explicit policy/provisioning workflow using children2/3,
               current book/CLI/API contracts and examples, no automatic activation.
             Acceptance: selected real authorized/refused/version/ceiling controls
@@ -30759,7 +30759,7 @@ silently promoted.
                   preserved old holds; matching book/API/source controls. No broad
                   verification before full feature9.
             - ID: `PEER-COLLAB.4.4.3.7.4.3`
-              Status: `active`
+              Status: `done` — R1123 implementation/focused controls complete; full feature9 remains
               Goal: thin rb CLI for explicit Handle grant request and finite policy
                 configuration using completed endpoints, stable explicit request
                 id/body on reconciliation and actual principal/tenant selection.
@@ -30805,7 +30805,32 @@ silently promoted.
                   row. This small warning repair prevents later strict build
                   failure; source scope explicitly expanded here before edit.
               - ID: `PEER-COLLAB.4.4.3.7.4.3.2`
-                Status: `pending`
+                Status: `done` — R1123 implementation/focused controls complete; full feature9 remains
+                Owner: REASONBRAID-REPAIR-1123 before source after cleanef5f39d9,
+                  normal hooks0/all26/85s, brief0/untracked/empty porcelain
+                  consumed; Handle CLI postcommit.json.
+                Selected scope: rb mailbox policy inspect/configure with existing
+                  actual actor/tenant/Role name/ID resolution and bounded GET/POST.
+                  Configure requires --config strict JSON, --reason and exactly
+                  one of --first/positive --expected-version. Local wire DTO uses
+                  actual core MailboxResources/u32/NonZeroU32 and required bool/
+                  expiry string, deny unknown/duplicate/missing fields; no limit
+                  defaults or DateTime/authority guess. Server retains actual
+                  expiry/domain/current authority/canonical/CAS validation. Reuse
+                  exact current endpoints and whole response JSON, named errors/
+                  uncertainty remain errors without application retry/state write.
+                  Private scope ID helper may share existing Handle parse logic;
+                  rerun both focused binary controls if changed, no broad suite.
+                Focused plan: real binary owned HTTP selected GET own header/query,
+                  first-null and positive expected-version POST exact finite body,
+                  Applied/NoOp/null read/409/domain400/500 unconfirmed, one request
+                  per invocation; required explicit choice/conflicting choice/
+                  nonpositive version and strict duplicate/unknown/missing config
+                  refusals before dispatch. Stored/explicit tenant and Role/Human
+                  actor paths, no local state changes. Native server semantics
+                  remain R1120/R1121 separate proof; book actual inspect/CAS/lost-
+                  response recovery and finite examples/remaining host/feature9
+                  limits, normal commit before node/lease endpoint lane4.
                 Goal: rb mailbox policy inspect/configure with explicit finite
                   configuration and first-versus-positive expected-version choice,
                   no omitted limit defaults or automatic uncertain-commit retry.
@@ -31878,7 +31903,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.3.7.4.3.2` | `pending` | Selected finite-policy inspection and explicit CAS configuration CLI after clean R1122 |
+| 1 | `PEER-COLLAB.4.4.4` | `pending` | Own/decompose lease-bound server claim/report/inspection after clean R1123; keep current channel8/7 until rollout7 |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -48125,3 +48150,69 @@ Regenerate review and retry normal hooks.
   proof required before policy CLI sibling2. Canonical current probe-only scope
   recorded. build_book_pages.py exit0/243 records; make book exit0, only known
   search-size warning P2 .38.6. No other qualification changed.
+
+
+## Change record — PEER-COLLAB.4.4.3.7.4.3.2
+
+- Change record: 2026-10-31 | REASONBRAID-REPAIR-1123 | Inspect and configure finite mailbox policies through rb
+- Behavior: rb mailbox policy inspect/configure uses the completed own-tenant
+  GET/POST with actual stored/raw Human/Role and tenant/recipient resolution.
+  Configure requires complete strict --config JSON and --reason plus exactly
+  --first or positive signed --expected-version. First sends null, never a
+  wildcard. Every finite resource/bool/depth/concurrency/expiry is required;
+  original JSON decodes into strict structs/core MailboxResources, rejecting
+  duplicate/unknown/missing keys instead of collapsing a generic Value map.
+  No limit defaults. Server owns expiry parsing/database time/domain/authority/
+  current parent/CAS; CLI sends once, prints full returned body, preserves named
+  errors and uncertainty, changes no local state. Shared typed scope/name helper
+  preserves existing Handle command. Explicit GET reconciles selected data before
+  another intentional write; no inferred version or automatic retry.
+- Limits: Focused real-binary wire/parser/response controls on owned simulated
+  HTTP origins, not a second server authority/transaction qualification. Actual
+  server semantics remain R1120/R1121 native proof. GET frozen-parent exception
+  and later snapshot timing unchanged; configure still needs live authority/Handle
+  parent. No H/Send/parent widening, old-budget refund, breaker reset, protected
+  local/provider opt-in, original execution owner or G6/new enrollment proof.
+  Storage/services/provisioning3 closes as implemented with focused checks, not
+  fully verified feature9/checkpoint38.3/remote38.4. Current server8/7 and prepared
+  channel9 DATA remain unchanged; lease-bound lane4 is next, no activation here.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Own before source after cleanef5f39d9 normal26/85s
+  and consumed brief0/untracked/empty porcelain. Read exact private Config's bool/
+  core resources/u32/NonZeroU32/expiry, core required/strict resources, existing CLI
+  actor/tenant/Role and JSON conventions, published selected/CAS API/book/roadmap.
+  No policy CLI existed. Generic Value parsing would collapse duplicate keys; use
+  strict wire structs and leave actual DateTime/domain decisions to the server.
+- [x] **FIX** — Nested policy commands and required conflicting first/version
+  choices, complete strict JSON codec, bounded actual GET/POST helpers and shared
+  scope/name resolution. Real binary selected/configure/NoOp/error/no-retry/strict
+  controls plus existing Handle control. Book full finite example, current scope/
+  frozen read/CAS/lost-response and body/header/current-parent limits; remove
+  stale pending-policy CLI wording. Reread actual chapters and old admin/binary
+  reasons: admin witness remains28:- and rb description key unchanged; correct
+  only the stale pending-CLI reason and add concrete new rb coverage rationale.
+  No route count/source instrumentation/timing judgment or runtime gate changes.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py cargo test --locked -p reasonbraid-cli --test mailbox_commands -- --nocapture`
+  exit0; compile1m14s/no warnings. Actual output: `test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.15s`.
+  Actual binary GET has exact own recipient path/tenant query/Role header and
+  null/selected response. First-null POST and positive-version CAS preserve full
+  finite values/reason/actual Human or Role header and explicit tenant. Simulated
+  Applied1/NoOp unchanged policy/allocation/disabled Applied2 pass through intact.
+  Named409/400/500 unconfirmed are unsuccessful with empty success output and
+  exactly one request; explicit later GET retains selected recovery data. Missing
+  choice/both choices/zero/negative/overflow expected version, missing required
+  actor/config/reason/recipient and unknown/missing/duplicate root or resource
+  keys/zero concurrency/negative counts refuse before dispatch. All local failures
+  leave nine intentional requests and exact original local state bytes. Existing
+  Handle parser/wire/historical status/error/no-retry control passes after shared
+  helper extraction. Owned HTTP servers aborted/joined, rb children joined and
+  successful fixtures removed. Five frozen candidate.json Rust hashes match after
+  native, no runtime edits afterward. Evidence target/mailbox_cli_policy_2026-10-31.
+  These simulated outcomes prove client behavior, not current server policy/CAS
+  admission; no broad CI.
+- [x] **LOCKSTEP** — Public explicit workflow3.7.4 and provisioning3.7 complete;
+  all seven direct storage/service children3.1–3.7 done, so parent3 closes with
+  focused scope and deferred full9 explicit. Current CLI/authority/site chapters
+  and adjudication reasons align. Derive/book/normal commit and brief0/untracked/
+  clean proof before owning/decomposing lane4. build_book_pages.py exit0/244
+  records; make book exit0 with only the known search-size warning P2 .38.6.

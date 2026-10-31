@@ -76,6 +76,9 @@ enum Command {
 
 #[derive(Debug, Subcommand)]
 enum MailboxCommand {
+    /// Inspect or configure an explicit finite recipient policy.
+    #[command(subcommand)]
+    Policy(MailboxPolicyCommand),
     /// Request an additional H-only grant. Retain the exact request on uncertain commit.
     HandleGrant {
         /// Recipient role: a stored name or a raw rol_ identifier.
@@ -87,6 +90,43 @@ enum MailboxCommand {
         /// Submitted RFC3339 expiry, bounded by the existing parent on the server.
         #[arg(long)]
         expires_at: String,
+        #[arg(long)]
+        reason: String,
+        #[arg(long)]
+        as_: Option<String>,
+        #[arg(long)]
+        tenant: Option<String>,
+        #[arg(long)]
+        json: bool,
+    },
+}
+
+#[derive(Debug, Subcommand)]
+enum MailboxPolicyCommand {
+    /// Read the selected policy/allocation before configuring or reconciling.
+    Inspect {
+        #[arg(long)]
+        recipient: String,
+        #[arg(long)]
+        as_: Option<String>,
+        #[arg(long)]
+        tenant: Option<String>,
+        #[arg(long)]
+        json: bool,
+    },
+    /// Apply every explicit finite limit, comparing the selected version once.
+    Configure {
+        #[arg(long)]
+        recipient: String,
+        /// Complete Config JSON: enabled, every resource/depth/concurrency and expiry.
+        #[arg(long)]
+        config: String,
+        /// Expect no existing allocation; conflicts with --expected-version.
+        #[arg(long, conflicts_with = "expected_version")]
+        first: bool,
+        /// Positive selected version from inspection; required unless --first.
+        #[arg(long, required_unless_present = "first", value_parser = clap::value_parser!(i64).range(1..))]
+        expected_version: Option<i64>,
         #[arg(long)]
         reason: String,
         #[arg(long)]
@@ -695,6 +735,19 @@ fn acting_principal(
     resolve_principal(state, actor_name(as_)?)
 }
 
+fn mailbox_scope(
+    state: &StateFile,
+    as_: Option<&str>,
+    tenant: Option<String>,
+    recipient: &str,
+) -> Result<(PrincipalRef, String, String), reasonbraid_cli::CliError> {
+    let principal = acting_principal(state, as_)?;
+    let tenant = tenant.or(principal.tenant.clone()).ok_or_else(|| {
+        reasonbraid_cli::CliError::usage("cannot determine the tenant — pass --tenant".into())
+    })?;
+    Ok((principal, tenant, resolve_agent(state, recipient)?))
+}
+
 #[tokio::main]
 async fn main() {
     let cli = Cli::parse();
@@ -1149,6 +1202,43 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
             let principal = acting_principal(&state, as_.as_deref())?;
             run_inspect_usage(cfg, &principal, tenant.as_deref(), json).await
         }
+        Command::Mailbox(MailboxCommand::Policy(MailboxPolicyCommand::Inspect {
+            recipient,
+            as_,
+            tenant,
+            json,
+        })) => {
+            let (principal, tenant, recipient) =
+                mailbox_scope(&state, as_.as_deref(), tenant, &recipient)?;
+            reasonbraid_cli::mailbox::run_policy_inspect(cfg, &principal, &tenant, &recipient, json)
+                .await
+        }
+        Command::Mailbox(MailboxCommand::Policy(MailboxPolicyCommand::Configure {
+            recipient,
+            config,
+            first,
+            expected_version,
+            reason,
+            as_,
+            tenant,
+            json,
+        })) => {
+            let (principal, tenant, recipient) =
+                mailbox_scope(&state, as_.as_deref(), tenant, &recipient)?;
+            reasonbraid_cli::mailbox::run_policy_configure(
+                cfg,
+                &principal,
+                &tenant,
+                reasonbraid_cli::mailbox::PolicyArgs {
+                    recipient: &recipient,
+                    expected_version: if first { None } else { expected_version },
+                    config: &config,
+                    reason: &reason,
+                },
+                json,
+            )
+            .await
+        }
         Command::Mailbox(MailboxCommand::HandleGrant {
             recipient,
             request_id,
@@ -1158,13 +1248,8 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
             tenant,
             json,
         }) => {
-            let principal = acting_principal(&state, as_.as_deref())?;
-            let tenant = tenant.or(principal.tenant.clone()).ok_or_else(|| {
-                reasonbraid_cli::CliError::usage(
-                    "cannot determine the tenant — pass --tenant".to_string(),
-                )
-            })?;
-            let recipient = resolve_agent(&state, &recipient)?;
+            let (principal, tenant, recipient) =
+                mailbox_scope(&state, as_.as_deref(), tenant, &recipient)?;
             reasonbraid_cli::mailbox::run_handle_grant(
                 cfg,
                 &principal,

@@ -14,8 +14,8 @@ threads, and `--json` prints the raw responses for scripts.
 
 Phase 0 ships a command-line surface for the vertical slice: `rb` (the
 `reasonbraid-cli` crate) drives the control plane over HTTP JSON. The CLI covers
-the established enrollment and thread workflows and explicit additional Handle
-grant requests; the additional authorization
+the established enrollment and thread workflows, explicit additional Handle
+grant requests and finite recipient policies; the additional authorization
 receipt surface below is accessed directly over HTTP.
 
 ## Starting the control plane
@@ -539,9 +539,86 @@ of this CLI output; use the [HTTP request](authority.md#public-additional-handle
 with `curl -i` to inspect those committed headers. Named server errors retain
 their status and code, exit unsuccessfully and print no success body. The
 command changes no local state and creates no Send grant, policy, host opt-in or
-execution owner. Finite-policy inspect/configure CLI commands remain pending;
-the [policy HTTP workflow](authority.md#configuring-a-finite-mailbox-policy)
-is available.
+execution owner. Policy administration has the separate commands below.
+
+### Inspecting and configuring a finite policy
+
+Read one recipient's selected policy and allocation before writing:
+
+```bash
+rb mailbox policy inspect --recipient worker --as alice --json
+```
+
+The command uses `GET /v1/admin/mailbox/policies/{role_id}?tenant_id=…` and
+prints the complete selected response. Both `policy` and `allocation` are null
+only for a known unconfigured recipient. Incomplete stored history remains an
+error. This snapshot may advance before a later write; it is not permission to
+overwrite a newer version.
+
+`rb mailbox policy configure` sends the complete finite configuration to
+`POST /v1/admin/mailbox/policies`. Choose a future RFC3339
+`POLICY_EXPIRES_AT` explicitly and supply all fields:
+
+```bash
+POLICY_CONFIG=$(cat <<JSON
+{
+  "enabled": true,
+  "total_dimensions": {"calls": 10, "input_tokens": 20000, "output_tokens": 20000, "wall_clock_seconds": 600},
+  "per_attempt": {"calls": 1, "input_tokens": 2000, "output_tokens": 2000, "wall_clock_seconds": 60},
+  "per_root": {"calls": 3, "input_tokens": 6000, "output_tokens": 6000, "wall_clock_seconds": 180},
+  "max_reply_depth": 2,
+  "max_concurrent": 1,
+  "expires_at": "$POLICY_EXPIRES_AT"
+}
+JSON
+)
+
+rb mailbox policy configure --recipient worker --as alice \
+  --config "$POLICY_CONFIG" --first \
+  --reason 'Explicit first finite policy' --json
+```
+
+Exactly one choice is required: `--first` expects no existing allocation, while
+`--expected-version` supplies the positive selected version from inspection.
+Neither form means overwrite any version. To change a configured recipient:
+
+```bash
+rb mailbox policy configure --recipient worker --as role-admin \
+  --tenant "$TENANT_ID" --config "$POLICY_CONFIG" \
+  --expected-version "$SELECTED_VERSION" \
+  --reason 'Explicit finite policy update' --json
+```
+
+If version 7 is selected and the configuration differs, the server appends
+version 8. A matching version and identical configuration returns `no_op` with
+the original selected policy and allocation metadata. A stale expectation
+returns `409 invalid_transition`. After a lost response or
+`500 commit_outcome_unconfirmed`, run `policy inspect` and reconcile the returned
+version and configuration before another explicit request. Repeating `--first`
+after a successful creation conflicts. The CLI does not infer a version, retry
+the write, or turn uncertainty into success.
+
+Configuration JSON rejects unknown, duplicate or missing fields, including
+duplicate resource counts, before dispatch. All four resource counts are
+required unsigned integers; no absent value becomes zero or unlimited. Zero
+recipient totals are explicit hard ceilings. Concurrency is a positive integer;
+depth is an unsigned integer. The CLI sends the submitted expiry string and
+finite values; the server validates RFC3339 expiry, database precision/current
+time, attempt/root bounds, current authority and the existing Handle-permitting
+parent. Do not treat local parsing as admission.
+
+Both commands require `--as` and accept a stored or raw Human/Role principal;
+the server applies each operation's administration contract. Inspection retains
+the documented frozen-parent read exception; configuration needs current live
+authority and an existing Handle-permitting parent. Recipient
+and tenant resolution follow the Handle command above. Configuration appends
+history without erasing old root ceilings, known charges or unknown holds;
+setting totals to zero or `enabled` to false refunds nothing. No H/Send grant,
+boundary change, breaker reset, protected local opt-in or execution owner follows.
+Output is the complete JSON response body, with `--json` selecting readable
+formatting; receipt headers remain available through `curl -i`. Neither command
+changes local CLI state. Authenticated node handling and complete feature
+verification remain separate work.
 
 ## Node administration
 

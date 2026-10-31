@@ -59,7 +59,7 @@ and the development HTTP principal header remains a development assumption.
 | `gate_evaluate` | Measure against that standard: run a gate. Separate from `evaluation_record` because a party that measures must not be able to move the standard. |
 | `charter_register` | Register a [governance charter](governance-charter.md) version for a tenant. |
 | `resolver_register` | Register a new resolver in the site-wide resolver registry that every tenant's acquisition ranks. |
-| `mailbox_handle_grant_issue` | Additional H-only grant issuance within an existing Handle-permitting tenant boundary, alongside actual enrolled-human tenant administration. Available through `POST /v1/admin/mailbox/handle-grants` and `rb mailbox handle-grant`; finite-policy configuration is available through `POST /v1/admin/mailbox/policies`; finite-policy CLI support remains pending. |
+| `mailbox_handle_grant_issue` | Additional H-only grant issuance within an existing Handle-permitting tenant boundary, alongside actual enrolled-human tenant administration. Available through `POST /v1/admin/mailbox/handle-grants` and `rb mailbox handle-grant`; separate finite-policy configuration is available through `POST /v1/admin/mailbox/policies` and `rb mailbox policy configure`. |
 
 Regions and pairs decide where work may be delivered. The site has one home
 region (`dev-local` in the development profile), and a node's region is its host's.
@@ -290,7 +290,8 @@ uses this same composition with independent current administration; its
 returns only confirmed receipts and has an explicit
 [`rb mailbox handle-grant`](cli.md#mailbox-administration) command. Public
 finite-policy [configuration](authority.md#configuring-a-finite-mailbox-policy)
-is available; its CLI support remains pending.
+is available, with explicit inspection/configuration through
+[`rb mailbox policy`](cli.md#inspecting-and-configuring-a-finite-policy).
 
 ## Deployment-local operator CLI
 

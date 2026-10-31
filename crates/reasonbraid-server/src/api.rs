@@ -953,6 +953,7 @@ fn api_router_with_state(state: Arc<ApiState>) -> Router {
             "/v1/admin/mailbox/policies/{role_id}",
             get(inspect_mailbox_policy),
         )
+        .route("/v1/admin/mailbox/policies", post(configure_mailbox_policy))
         .route(
             "/v1/admin/authorization-records/{record_id}",
             get(inspect_authorization_record),
@@ -9092,6 +9093,14 @@ async fn inspect_mailbox_policy(
     query: Result<Query<mailbox_admin::PolicyQuery>, axum::extract::rejection::QueryRejection>,
 ) -> Result<Response, ControlApiError> {
     mailbox_admin::inspect_policy(state, headers, path, query).await
+}
+
+async fn configure_mailbox_policy(
+    state: State<Arc<ApiState>>,
+    headers: HeaderMap,
+    request: ApiJson<mailbox_admin::PolicyRequest>,
+) -> Result<Response, ControlApiError> {
+    mailbox_admin::configure_policy(state, headers, request).await
 }
 
 async fn revoke_grant(

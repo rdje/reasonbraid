@@ -3,6 +3,7 @@
 use super::*;
 use chrono::Duration;
 pub(crate) mod policy;
+pub(crate) mod policy_configuration;
 use reasonbraid_core::{AuthorityGrant, GrantAction};
 
 async fn post(

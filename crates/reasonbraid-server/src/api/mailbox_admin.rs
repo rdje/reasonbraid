@@ -3,6 +3,7 @@
 use super::*;
 use crate::authority::transaction::{transact_with_error, Limits};
 use crate::mailbox::grants;
+use crate::mailbox::policy;
 use reasonbraid_core::{AdministrativeReason, AdministrativeRefusal, EventId};
 
 #[derive(Deserialize)]
@@ -19,6 +20,155 @@ pub(super) struct HandleGrantRequest {
 #[serde(deny_unknown_fields)]
 pub(super) struct PolicyQuery {
     tenant_id: TenantId,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct PolicyRequest {
+    tenant_id: TenantId,
+    recipient_role: AgentRoleId,
+    /// Absent/null expects no existing allocation; never a wildcard.
+    expected_version: Option<i64>,
+    config: policy::Config,
+    reason: AdministrativeReason,
+}
+
+fn policy_error(error: policy::Error) -> ControlApiError {
+    match error {
+        policy::Error::Guard(error) => error.into(),
+        policy::Error::BindingChanged => ControlApiError::invalid_transition(
+            "the calling principal's tenant bindings changed; inspect before retrying",
+        ),
+        policy::Error::Retired(role) => retired_principal_error(&role.to_string()),
+    }
+}
+
+fn principal_error(error: authority::ProfileAdminError) -> policy::Error {
+    match error {
+        authority::ProfileAdminError::Transaction(error) => policy::Error::Guard(error),
+        authority::ProfileAdminError::BindingChanged => policy::Error::BindingChanged,
+        authority::ProfileAdminError::Retired(role) => policy::Error::Retired(role),
+    }
+}
+
+fn refused(code: AdministrativeRefusal, detail: &'static str) -> Response {
+    ControlApiError {
+        status: match code {
+            AdministrativeRefusal::InvalidCommand => StatusCode::BAD_REQUEST,
+            AdministrativeRefusal::InvalidTransition => StatusCode::CONFLICT,
+            AdministrativeRefusal::NotFound => StatusCode::NOT_FOUND,
+            AdministrativeRefusal::Unauthorized => StatusCode::FORBIDDEN,
+        },
+        code: code.as_str(),
+        message: detail.into(),
+    }
+    .into_response()
+}
+
+async fn configure_in_context(
+    context: &mut TenantTransaction<'_>,
+    principal: GrantSubject,
+    route: authority::principal::PrincipalRoute,
+    scopes: std::collections::BTreeSet<TenantId>,
+    request: PolicyRequest,
+) -> Result<policy::Outcome, policy::Error> {
+    authority::require_live_principal(
+        context.connection(request.tenant_id, GuardMode::Exclusive)?,
+        &principal,
+        request.tenant_id,
+        &route,
+        &scopes,
+    )
+    .await
+    .map_err(principal_error)?;
+    crate::mailbox::policy::configure_in_tx(
+        context,
+        &policy::Request {
+            tenant: request.tenant_id,
+            principal: &principal,
+            recipient: request.recipient_role,
+            expected_version: request.expected_version,
+            config: &request.config,
+            reason: &request.reason,
+        },
+    )
+    .await
+}
+
+fn policy_response(tenant: TenantId, recipient: AgentRoleId, change: policy::Change) -> Response {
+    match change {
+        policy::Change::Applied { policy, allocation } => (
+            StatusCode::CREATED,
+            Json(json!({
+                "tenant_id":tenant,"recipient_role":recipient,"outcome":"applied",
+                "policy":policy,"allocation":allocation,
+            })),
+        )
+            .into_response(),
+        policy::Change::NoOp { policy, allocation } => Json(json!({
+            "tenant_id":tenant,"recipient_role":recipient,"outcome":"no_op",
+            "policy":policy,"allocation":allocation,
+        }))
+        .into_response(),
+        policy::Change::Refused { code, detail } => refused(code, detail),
+        policy::Change::Denied { .. } => {
+            crate::telemetry::metrics().incr("authorization_denials");
+            ControlApiError::unauthorized("current tenant administration is required")
+                .into_response()
+        }
+    }
+}
+
+/// Explicit finite configuration with complete actual caller scopes. The
+/// existing private service retains final current admission and all readback.
+pub(super) async fn configure_policy(
+    State(state): State<Arc<ApiState>>,
+    headers: HeaderMap,
+    ApiJson(request): ApiJson<PolicyRequest>,
+) -> Result<Response, ControlApiError> {
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(15);
+    let principal = resolve_principal(&headers)?;
+    let tenant = request.tenant_id;
+    let own = reader_tenant(&state.pool, &principal).await?;
+    if own.as_deref() != Some(tenant.to_string().as_str()) {
+        return Err(ControlApiError::unauthorized(
+            "an enrolled principal of this tenant is required",
+        ));
+    }
+    let route = authority::principal_write_route(&state.pool, &principal, tenant, deadline).await?;
+    let scopes = route.scopes(tenant);
+    let guards: Vec<_> = scopes
+        .iter()
+        .map(|id| {
+            (
+                *id,
+                if *id == tenant {
+                    GuardMode::Exclusive
+                } else {
+                    GuardMode::Shared
+                },
+            )
+        })
+        .collect();
+    let recipient = request.recipient_role;
+    let outcome = transact_with_error(
+        &state.pool,
+        &guards,
+        authority::principal_write_limits(deadline)?,
+        move |context| {
+            Box::pin(async move {
+                configure_in_context(context, principal, route, scopes, request).await
+            })
+        },
+    )
+    .await
+    .map_err(policy_error)?;
+    let response = policy_response(tenant, recipient, outcome.change);
+    Ok((
+        [("x-reasonbraid-authorization", outcome.record_id)],
+        response,
+    )
+        .into_response())
 }
 
 /// Existing direct inspection admission commits before the single-snapshot
@@ -154,17 +304,7 @@ pub(super) async fn issue_handle_grant(
             )
             .into_response()
         }
-        grants::Change::Refused { code, detail } => ControlApiError {
-            status: match code {
-                AdministrativeRefusal::InvalidCommand => StatusCode::BAD_REQUEST,
-                AdministrativeRefusal::InvalidTransition => StatusCode::CONFLICT,
-                AdministrativeRefusal::NotFound => StatusCode::NOT_FOUND,
-                AdministrativeRefusal::Unauthorized => StatusCode::FORBIDDEN,
-            },
-            code: code.as_str(),
-            message: detail.into(),
-        }
-        .into_response(),
+        grants::Change::Refused { code, detail } => refused(code, detail),
     };
     for (name, id) in [
         (

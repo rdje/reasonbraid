@@ -1358,3 +1358,24 @@ errors and own/foreign namespace hiding remain explicit. This enables CAS/lost-
 response inspection before the separately owned configuration POST .2.2.
 Development identity/new-enrollment/local opt-in/owner/full9 limits unchanged;
 focused evidence lives once in the owning leaf.
+
+
+## Public finite recipient policy configuration — R1121
+
+PEER-COLLAB.4.4.3.7.4.2.2 adds POST /v1/admin/mailbox/policies with the
+existing strict finite Config, explicit tenant/recipient/expected version/reason.
+The actual dev-header Human or Role must be enrolled in the target before any
+body-selected guard; the existing bounded principal route discovers complete
+Role coordination scopes. The runner retains target Exclusive and other Shared
+guards and rechecks actual caller liveness before the private current-Admin
+service. Existing post-allocation-wait admission, Handle-permitting parent,
+canonical finite values, immutable append/CAS/NoOp and whole rollback remain.
+Typed scope/storage/commit-uncertainty errors survive the runner. Confirmed
+Applied201 or NoOp200 returns full stored policy/allocation and the actual
+committed authorization reference; failures advertise no provisional receipt.
+Null/omitted expected version means first creation only. Lost responses require
+selected GET reconciliation, never wildcard replacement. New versions neither
+issue grants nor reset old root ceilings/charges/unknown holds or local opt-in.
+Role administration retains the existing development issuer trust; this is no
+G6/new root-and-target enrollment proof. Focused actual HTTP/rollback/source
+evidence lives once in the owning leaf; CLI3/full9/checkpoint/remote stay open.

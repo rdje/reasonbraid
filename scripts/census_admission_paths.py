@@ -88,11 +88,12 @@ GATES = [
     # the retained transaction. This label does not prove every branch runs.
     ("site authority", ("site_receipt_response", "site_registry_response",
                         "crate::mailbox::grants::issue_in_tx")),
-    # This exact service evaluates MessageSend on the caller-retained guarded
-    # transaction. Keep the graph API-bounded; the convention is a label, not
-    # proof of a caller's guard retention or of execution on every branch.
+    # These exact services evaluate MessageSend or TenantAdmin on the actual
+    # caller-retained guarded transaction. Keep the graph API-bounded; the label
+    # is not proof of guard retention or execution on every branch.
     ("guarded transaction", ("authorize_in_tx", "_in_one_transaction", "enroll_in_guard",
-                             "crate::messages::send::send_in_tx")),
+                             "crate::messages::send::send_in_tx",
+                             "crate::mailbox::policy::configure_in_tx")),
     ("command path", ("apply_authorized_command", "run_thread_command")),
     ("pool tenant-admin inspection", ("authorize_tenant_admin_inspection",)),
     ("pool tenant-admin", ("authorize_tenant_admin",)),
@@ -396,6 +397,11 @@ async fn handler_open() { resolve_principal(); }
         ('let quoted = "crate::mailbox::grants::issue_in_tx()";', "pool authorize"),
         ('let function = crate::mailbox::grants::issue_in_tx;', "pool authorize"),
         ('other::mailbox::grants::issue_in_tx();', "pool authorize"),
+        ('crate::mailbox::policy::configure_in_tx();', "guarded transaction"),
+        ('// crate::mailbox::policy::configure_in_tx();', "pool authorize"),
+        ('let quoted = "crate::mailbox::policy::configure_in_tx()";', "pool authorize"),
+        ('let function = crate::mailbox::policy::configure_in_tx;', "pool authorize"),
+        ('other::mailbox::policy::configure_in_tx();', "pool authorize"),
     ]
     for statement, expected in mention_cases:
         root = ('.route("/probe", get(handler))\nfn handler() {\n' + statement

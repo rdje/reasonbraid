@@ -30684,7 +30684,7 @@ silently promoted.
                 provider, local opt-in or policy installation. Public policy/CLI
                 children2/3 remain; full feature verification9 separate.
             - ID: `PEER-COLLAB.4.4.3.7.4.2`
-              Status: `active`
+              Status: `done` — R1121 public finite write focused native passes; full9 deferred
               Goal: public strict finite policy configuration/CAS endpoint reusing
                 private actual tenant-admin service, no grant or boundary changes;
                 native version/NoOp/conflict/invalid ceiling/status docs.
@@ -30719,7 +30719,36 @@ silently promoted.
                   purpose because0055 already allows outer inspection kind.
                   Config POST child2 and CLI3 remain; full9 deferred.
               - ID: `PEER-COLLAB.4.4.3.7.4.2.2`
-                Status: `pending`
+                Status: `done` — R1121 public finite write focused native passes; full9 deferred
+                Owner: REASONBRAID-REPAIR-1121 before source after clean2f99d256,
+                  normal retry0/all26/164s including instrument bank82s; brief0/
+                  untracked/empty porcelain consumed, inspection postcommit.json.
+                Selected scope: POST /v1/admin/mailbox/policies strict body
+                  tenant_id/recipient_role/expected_version/config/reason. Existing
+                  Config already strict serde, None expected means first only.
+                  Actual resolved Human/Role must be enrolled in target tenant
+                  before guard; discover actual Role enrollment/retirement scopes
+                  with existing bounded profile principal route helper, declare
+                  target Exclusive plus complete other Shared scopes, and run
+                  existing private current-Admin configure service. Actual data
+                  canonicalization/append/CAS/NoOp/refusal/whole rollback unchanged.
+                  Confirmed Applied201/NoOp200 + typed policy/allocation and actual
+                  admin receipt only after commit; original error/commit uncertainty
+                  retained. Shared typed refusal response helper may serve H grant
+                  and policy, no changed H semantics. Exact qualified policy
+                  service convention in admission label with positive/non-call
+                  controls; source label remains not runtime retention proof.
+                Focused plan: real HTTP first/appended versions, GET equality and
+                  expected-version NoOp/conflict/lost-response reconciliation,
+                  zero-recipient totals and disabled versions preserve all old
+                  history/holds. Own Role/no-admin and unknown/foreign/nonexistent
+                  scope refusal, strict config/body422 and domain finite-bound400,
+                  actual final-effect fault500/whole rollback/no receipt. Role
+                  fixture/enrollment/current parent remain explicit DATA, no new
+                  root/enrollment/G6/provider/local/owner proof or H/Send grant.
+                  Book public write examples/status/current scopes/limits and
+                  reviewed new admin28 family witness, normal commit. CLI3/full9
+                  remain; no broad matrix now.
                 Goal: strict finite policy POST with expected selected version,
                   actual own enrolled principal/complete retained scopes/current
                   TenantAdmin and unchanged private Config/service; confirmed
@@ -31803,7 +31832,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.3.7.4.2.2` | `pending` | Public finite-policy configuration/CAS after selected inspection R1120 clean commit |
+| 1 | `PEER-COLLAB.4.4.3.7.4.3` | `pending` | Explicit CLI for completed Handle-grant and finite-policy public surfaces; decompose after clean R1121 |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -47635,7 +47664,7 @@ PY
 - [x] **ROOT CAUSE / SCOPE** — Own/decompose before source after clean7b6f1c1d
   normal26/192s including instrument bank104s, brief0/untracked/empty porcelain
   consumed. `rg`/`sed` recover actual api_router/ApiState/dev principal/ApiJson/
-  reader_tenant/error From<GuardError>/site header, completed private grant
+  reader_tenant/error `From<GuardError>`/site header, completed private grant
   contracts, current authority/site/errors/canonical book. No existing public
   additional Handle route. Below native contract recovery distinguishes bad
   fixture premises from defects; owned scope-routing/source-reach issues fixed
@@ -47699,7 +47728,7 @@ behavioral RED claimed for this incorrect premise.
 Before commit, own P1 source-measured API routing defect: entering target guard
 from body tenant before binding actual Human's immutable enrollment lets an
 unknown tenant hit tenant_authority_guards FK/storage500, while a real foreign
-tenant reaches UnknownIssuer403. Tools: actual guard INSERT/From<GuardError>/
+tenant reaches UnknownIssuer403. Tools: actual guard INSERT/`From<GuardError>`/
 reader_tenant and migration FK. Resolve actual human's immutable own tenant
 before any target guard, compare body tenant without probing that tenant, then
 retain existing private in-guard own-human recheck. Add same-response403 for
@@ -47901,3 +47930,88 @@ next; runtime inputs remain byte-identical and native need not repeat.
 exit0 after expanding the original integration-test reference and keeping the
 repair narrative free of an ambiguous shortened positional citation. No runtime
 source edits, no source-position guard change; final derive/book/normal retry.
+
+R1121 scope refinement before source: reuse bounded profile-principal discovery
+(Std Instant/deadline), complete sorted guard set and require_live_principal
+under actual target Exclusive before configure_in_tx. Map its three errors into
+existing policy error variants, then keep typed policy/guard errors through the
+runner until HTTP conversion. BindingChanged409 and retired caller's existing
+public refusal convention preserved. Add actual development-enrolled Role-admin
+positive and published caller-retirement refusal controls alongside no-admin
+Role, with the inherited development issuer trust explicitly qualified. No role
+may issue H through this policy endpoint. Native/data scope otherwise unchanged.
+
+
+## Change record — PEER-COLLAB.4.4.3.7.4.2.2
+
+- Change record: 2026-10-31 | REASONBRAID-REPAIR-1121 | Configure finite mailbox policies through the current scoped administrator
+- Behavior: POST /v1/admin/mailbox/policies accepts the existing strict finite
+  Config plus tenant/recipient/expected version/reason. Resolve actual dev-header
+  Human or Role and require own enrollment before any selected target guard;
+  discover actual complete principal scopes within the existing deadline, retain
+  target Exclusive/others Shared, recheck liveness, then invoke the unchanged
+  private current-Admin policy service. Original current Handle parent, canonical
+  finite values, allocation-wait admission, immutable append/CAS/NoOp and typed
+  whole rollback remain. Applied201/NoOp200 return full typed policy/allocation
+  and real authorization header only after confirmed commit. Null/omitted expected
+  version means first creation, never wildcard. Lost response reconciles by GET.
+  Scope/retirement/guard/storage/commit-uncertainty types survive the runner;
+  shared typed administrative refusal response also preserves H grant behavior.
+- Limits: Focused implementation, not CLI3/full feature9/checkpoint38.3/remote38.4.
+  Development enrollment/Role-admin issuance retains the pre-existing trusted
+  issuer model, not G6 or new root-and-target H enrollment. No grant, boundary,
+  breaker reset, old budget/hold refund, protected local/provider opt-in or
+  execution owner. Source census convention is API-bounded lexical reach, not
+  proof of branch execution, current permission or retention through commit.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Own before source after clean2f99d256 R1120;
+  actual strict Config and private writer, principal route/scope/liveness helpers,
+  selected GET/CAS and current body/error contracts read. Public read alone could
+  not configure finite limits. Keep the existing service and actual runner; no
+  new SQL migration/private writer/node protocol or copied permit.
+- [x] **FIX** — Local typed route wrapper plus unique mailbox_admin child adapter,
+  own-tenant preprobe, complete retained actual guards/current liveness, original
+  service and typed outcomes/errors; real public native controls. Exact qualified
+  configure_in_tx seam in admission conventions has call/comment/literal/function
+  value/other-module controls, with source limitations explicit. Current book
+  curl/finite examples/CAS/recovery/result table/scopes and qualifications; stale
+  pending-policy statements corrected in authority and site-capability chapters.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py message_transactions`
+  exit0; compile56.28s/no warnings. Native output: `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 307 filtered out; finished in 51.02s`. Native
+  wrapper run-1ztctp6e native0/qualifiedTrue, PG run-14omowe3 stopped/removed.
+  Actual HTTP Human first201/version1 and Role-admin appended201/version2, exact
+  GET equality, canonical SQL readback and actual effect/admission/pointer instant,
+  real caller actor and auth header; NoOp200 preserves all metadata. First-null
+  replay/stale CAS409, required finite/domain400 and strict shape/ID/count422,
+  no-header401/no-adminRole403/current retired caller403, foreign/nonexistent
+  tenant identical early403/no receipt, default no-H parent403/no configuration.
+  Final-effect fault after provisional version/pointer write returns500 without
+  receipt and rolls back whole transaction. Old version1 exact, grants unchanged,
+  entire previous policy/pointer/admission/effects and unknown mailbox summary
+  unchanged. Earlier H grant and selected inspection controls pass again. Five
+  candidate.json Rust hashes match successful native; no runtime edits after run.
+  `python3 -B scripts/project_env.py python3 -B scripts/census_admission_paths.py --self-test`
+  exit0/34of34 actual/non-call controls. Shared-registry check0:82 mutating routes
+  classified, unchanged pinned44 rows/23 precise writers9identity10tables/residue0.
+  Book-surface precheck1 correctly detaches admin27:- to28:-. Reread actual new
+  chapter, native response/scopes/errors and prior27 reasons before updating ONLY
+  admin witness/reason; old route contracts preserved. Evidence
+  target/mailbox_policy_http_2026-10-31. No broad CI.
+- [x] **LOCKSTEP** — Public configuration/read recovery and unchanged H trust
+  limits align with source; canonical decision current. Parent configuration2
+  closes with inspection/write children; CLI3 next after normal commit and clean
+  brief0/untracked/porcelain check. Review generation/book/normal hooks next.
+
+Review generation exit0/242 records. Initial make book exit0 exposed an
+unclosed-HTML warning from two R1119 prose mentions of a Rust generic conversion.
+Own the rendering defect here: mark both original type expressions as inline
+code, preserving their facts. Regeneration exit0/242 records and make book
+exit0 confirm that warning is gone; only known search-size warning remains
+owned P2 .38.6. Runtime inputs unchanged. Surface check0/admin28. Normal commit
+and brief0/untracked/clean proof required before CLI ownership.
+
+Normal commit attempt1 exit1: TASK-ACCEPTANCE requires the runner's literal
+result signature; the condensed numeric outcome was not recognized as output.
+Paste the actual successful test-result line above without changing evidence
+tokens or gates. Full instrument bank75s passed; runtime inputs unchanged.
+Regenerate review and retry normal hooks.

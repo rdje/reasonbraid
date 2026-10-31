@@ -176,9 +176,86 @@ the expected version is a comparison, never permission to overwrite any version.
 Focused private controls cover actual administrative admission, version/NoOp/
 conflict, rollback and final-effect faults, canonical expiry, an existing boundary
 refusal and permission expiry during an observed guard wait. Their boundary setup
-is controlled fixture data. Additional grants have the public request described
-below. Public configuration, CLI support, protected local opt-in and complete
-feature verification remain separate work.
+is controlled fixture data. Public configuration and selected inspection are
+described below; additional grants have their own public request. CLI support,
+protected local opt-in and complete feature verification remain separate work.
+
+### Configuring a finite mailbox policy
+
+`POST /v1/admin/mailbox/policies` applies an explicit configuration under the
+caller's current tenant-administrator authority. The Human or Role principal
+must be enrolled in the target tenant. The handler discovers the actual Role
+enrollment/retirement scopes, retains the target exclusive guard and other
+required shared scopes, and rechecks the caller under those guards. The existing
+live enrollment boundary must already permit Handle. The configuration service
+rechecks current administration after allocation waits before applying a change.
+
+Read the selected policy first with the GET below. For a known unconfigured
+recipient, `expected_version: null` (or an omitted expected version) means
+create the first version. For a configured recipient, supply its selected
+positive version. None never means overwrite whichever version is present.
+
+```bash
+curl -i -X POST "$RB_URL/v1/admin/mailbox/policies" \
+  -H "x-reasonbraid-principal: $ADMIN_ID" \
+  -H 'content-type: application/json' --data @- <<JSON
+{
+  "tenant_id": "$TENANT_ID",
+  "recipient_role": "$RECIPIENT_ROLE_ID",
+  "expected_version": null,
+  "config": {
+    "enabled": true,
+    "total_dimensions": {"calls": 10, "input_tokens": 20000, "output_tokens": 20000, "wall_clock_seconds": 600},
+    "per_attempt": {"calls": 1, "input_tokens": 2000, "output_tokens": 2000, "wall_clock_seconds": 60},
+    "per_root": {"calls": 3, "input_tokens": 6000, "output_tokens": 6000, "wall_clock_seconds": 180},
+    "max_reply_depth": 2,
+    "max_concurrent": 1,
+    "expires_at": "$POLICY_EXPIRES_AT"
+  },
+  "reason": "Explicit finite recipient configuration"
+}
+JSON
+```
+
+Every count, enabled flag, depth, concurrency and expiry is explicit. Zero total
+is a hard ceiling; concurrency is positive, an attempt permits a call and
+positive wall time, and root dimensions cover the attempt. Choose a future
+RFC3339 expiry. The actual stored precision is canonicalized before validation
+and comparison. A policy window does not extend a mandate or boundary window.
+
+The confirmed response contains `tenant_id`, `recipient_role`, `outcome`, the full
+stored `policy` and `allocation`, plus `x-reasonbraid-authorization`. A change
+returns `201` with `outcome: "applied"`; exact selected configuration with a
+matching expected version returns `200` with `outcome: "no_op"` and unchanged
+version/timestamps. Policy, pointer, actual admission and administrative effect
+commit together. A storage/effect failure rolls the whole transaction back and
+advertises no provisional receipt.
+
+For example, if version 7 is selected, change `expected_version` to `7` to append
+version 8. Sending the old expectation after version 8 committed returns `409`.
+After a lost response or `500 commit_outcome_unconfirmed`, GET the selected
+version and configuration before another attempt. If the first creation
+committed, sending `null` again is a conflict; reconcile against the returned
+version and stored configuration. No request can silently replace history.
+
+| HTTP result | Meaning |
+| --- | --- |
+| `201` / `200` | Applied new immutable version / selected configuration already matches. |
+| `401 unauthenticated` | Missing or malformed development principal. |
+| `403` | No own enrollment/current administration, a retired caller, or no current Handle-permitting parent. Early identity/liveness failures carry no fabricated receipt. |
+| `404 not_found` | No recipient in this tenant; foreign and missing roles have the same answer. |
+| `409 invalid_transition` | Stale expected version, incomplete history, retired recipient or changed caller bindings. |
+| `400 invalid_command` | Invalid finite limits, expired window, nonpositive expected version, or malformed JSON syntax. |
+| `422 invalid_command` | Wrong strict body/configuration shape, identifier family, missing required counts or zero concurrency. |
+| `413` / `415 invalid_command` | Body too large or not declared JSON. |
+| `500 dependency_unavailable` | Storage or final-effect failure with whole rollback. |
+| `500 commit_outcome_unconfirmed` | Commit acknowledgment is uncertain; inspect before retrying. |
+
+Reducing totals, setting them to zero or disabling a recipient appends a new
+version and keeps prior versions, captured root ceilings, known charges and
+unknown holds. Configuration creates no H or Send grant and changes no boundary,
+spend-breaker state, provider authorization or protected host opt-in. The trusted
+development principal model and full-feature verification limits remain in force.
 
 ### Inspecting the selected mailbox policy
 
@@ -249,8 +326,8 @@ the protected deployment-operator boundary/grant APIs. Existing scopes receive
 no upgrade. The private additional-grant writer requires an actual human enrolled
 in the target tenant, that human's current specific site capability and current
 tenant-administrator authority. The existing live enrollment boundary must
-already permit handling. The public request is described below; finite-policy
-configuration and CLI provisioning remain pending.
+already permit handling. The public request is described below and finite-policy
+configuration above; CLI provisioning remains pending.
 
 Its administrative operation records the submitted request:
 
@@ -314,8 +391,9 @@ Development enrollment and standalone grant writers retain their documented
 deployer-trusted issuer model. The additional-grant service does not replace
 ROADMAP §4.4's separate root-and-target enrollment act or qualify production
 identity authentication (G6). It creates no execution owner. Focused native
-controls exercise this composition; finite-policy/CLI workflow, authenticated
-node/lease handling and the deferred full-feature verification remain separate.
+controls exercise this composition. Public finite-policy configuration is
+available above; CLI workflow, authenticated node/lease handling and deferred
+full-feature verification remain separate.
 
 ### Public additional Handle grant request
 
@@ -377,7 +455,7 @@ current-root refusal and final-audit failure with whole rollback and no receipts
 The pre-existing Handle parent in that fixture is controlled data; these checks
 establish the additional-grant route, not a new root-and-target enrollment act,
 production authentication, local host opt-in or automatic execution. Finite-policy
-configuration and CLI support remain tracked separately.
+configuration is available above; CLI support remains tracked separately.
 
 ### The administrative verbs
 

@@ -675,9 +675,26 @@ a repeated flag does not make a different report idempotent.
 
 For `closed_no_reply`, the named reasons are `known_failure`, `nonpublishable`,
 `input_expired`, `authority_revoked`, `policy_changed`, `role_retired`,
-`reply_refused` and `input_acknowledged`. A manual ACK that already won stays
-unchanged. Expiry or a refusal may prevent a reply while actual consumption
+`reply_refused`, `input_acknowledged` and `reply_quota_unavailable`. A manual ACK
+that already won stays unchanged. Expiry or a refusal may prevent a reply while actual consumption
 still needs accounting.
+
+`reply_quota_unavailable` names a known answer that cannot be sent because its
+sender quota is exhausted or has no configuration. It closes known accounting
+without a reply, answered ACK or new paid retry. Missing measurements still use
+the original held dimension. A quota storage failure aborts the transaction;
+it cannot be converted into this logical outcome. The prepared state is:
+
+```json
+{"state":"closed_no_reply","reason":"reply_quota_unavailable"}
+```
+
+The private settlement/receipt primitives accept this explicit reason, retaining
+the exact original answer and usage report. Forward migration0140 appends the
+reason to the existing validator without changing its identity, so the current
+trigger and effective accounting view agree. Actual quota-check selection and
+atomic automatic completion still require the completion service; this state
+does not enable a route or authenticate a refusal.
 
 For example, with an original hold of 3 calls, 100 input tokens, 200 output tokens
 and 10 seconds, a known outcome reporting 0 calls, unknown input tokens, 250
@@ -1895,7 +1912,7 @@ neither case permits a new execution or a guessed refund.
 | --- | --- |
 | Known failure | `closed_no_reply`, reason `known_failure`. |
 | Known nonpublishable output | `closed_no_reply`, reason `nonpublishable`. |
-| Known answer with a named server refusal to publish | `closed_no_reply`, reason `input_expired`, `authority_revoked`, `policy_changed`, `role_retired`, `reply_refused` or `input_acknowledged`. |
+| Known answer with a named server refusal to publish | `closed_no_reply`, reason `input_expired`, `authority_revoked`, `policy_changed`, `role_retired`, `reply_refused`, `input_acknowledged` or `reply_quota_unavailable`. |
 | Unknown original outcome | Sticky `outcome_unknown`; retain observations and the full hold. |
 | Answer awaiting publication | Refuse here; guarded atomic reply composition is a later step. |
 

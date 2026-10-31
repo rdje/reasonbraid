@@ -71,6 +71,7 @@ pub(in crate::mailbox) async fn atomic_original_receipts(
         },
         ..known.clone()
     };
+    quota_no_reply(pool, original, &first_context, &saved_answer).await;
     let mut tx = crate::db::begin(pool).await.unwrap();
     let saved = recorded(
         accept_in_tx(
@@ -356,4 +357,89 @@ pub(in crate::mailbox) async fn atomic_original_receipts(
     )
     .await;
     println!("mailbox report receipt witness: atomic known credit/rollback and canonical hash; exact first replay under newer transport epoch; changed event/usage/attempt/version refuses; actual event collision rollback; committed unknown full holds/no ACK; actual allocation wait {winner_pid}->{contender_pid} returns fixed winner receipt");
+}
+
+async fn quota_no_reply(
+    pool: &PgPool,
+    original: &Original,
+    context: &Context,
+    answer: &MailboxReport,
+) {
+    let mut tx = crate::db::begin(pool).await.unwrap();
+    let receipt = recorded(
+        accept_in_tx(
+            &mut tx,
+            context,
+            answer,
+            Disposition::CannotPublish(
+                reasonbraid_core::MailboxNoReplyReason::ReplyQuotaUnavailable,
+            ),
+        )
+        .await
+        .unwrap(),
+    );
+    assert_eq!(receipt.completion_status, "closed_no_reply");
+    let stored: (String, serde_json::Value, serde_json::Value, bool, i64, i64, String) = sqlx::query_as(
+        "SELECT a.no_reply_reason,a.observed_usage,a.charged_dimensions,
+         m.acknowledged_at IS NOT NULL,
+         (SELECT count(*) FROM role_messages reply WHERE reply.tenant_id=a.tenant_id AND reply.reply_to=m.message_id),
+         (SELECT count(*) FROM mailbox_answers answer WHERE answer.tenant_id=a.tenant_id AND answer.input_message_id=m.message_id),
+         r.report_json
+         FROM mailbox_command_accounting a JOIN role_messages m
+         ON (m.tenant_id,m.message_id)=(a.tenant_id,$3)
+         JOIN mailbox_report_receipts r ON (r.tenant_id,r.command_id)=(a.tenant_id,a.command_id)
+         WHERE a.tenant_id=$1 AND a.command_id=$2",
+    ).bind(&original.tenant_id).bind(&original.command_id).bind(&original.input_message_id)
+        .fetch_one(&mut *tx).await.unwrap();
+    assert_eq!(stored.0, "reply_quota_unavailable");
+    assert_eq!(
+        stored.1,
+        json!({"calls":0,"output_tokens":11,"wall_clock_seconds":2})
+    );
+    assert_eq!(
+        stored.2,
+        json!({"calls":0,"input_tokens":1,"output_tokens":11,"wall_clock_seconds":2})
+    );
+    assert_eq!(
+        (stored.3, stored.4, stored.5),
+        (false, 0, 0),
+        "quota no-reply has no answered ACK, reply or logical answer binding"
+    );
+    assert_eq!(
+        stored.6,
+        serde_json::to_string(answer).unwrap(),
+        "original exact answer/usage report is retained"
+    );
+    assert_eq!(
+        accept(&mut tx, context, answer).await,
+        Outcome::Existing(receipt)
+    );
+    let totals = ledger::totals(
+        &mut tx,
+        &original.tenant_id,
+        &original.recipient_role,
+        &original.root_message_id,
+    )
+    .await
+    .unwrap();
+    assert_eq!(
+        totals.root,
+        serde_json::from_value(
+            json!({"calls":0,"input_tokens":1,"output_tokens":11,"wall_clock_seconds":2})
+        )
+        .unwrap()
+    );
+    assert_eq!(
+        totals.root_open, 0,
+        "known receipt settles once; no paid retry slot"
+    );
+    tx.rollback().await.unwrap();
+    let outside:(String,i64)=sqlx::query_as("SELECT a.state,(SELECT count(*) FROM mailbox_report_receipts r WHERE r.tenant_id=a.tenant_id AND r.command_id=a.command_id) FROM mailbox_command_accounting a WHERE a.tenant_id=$1 AND a.command_id=$2")
+        .bind(&original.tenant_id).bind(&original.command_id).fetch_one(pool).await.unwrap();
+    assert_eq!(
+        outside,
+        ("offered".to_owned(), 0),
+        "caller rollback removes both quota terminal accounting and receipt"
+    );
+    println!("quota no-reply witness: exact known answer receipt/replay, zero/missing/overrun accounting, no reply/ACK/answer key, caller rollback");
 }

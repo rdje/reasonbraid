@@ -120,6 +120,8 @@ pub enum MailboxNoReplyReason {
     RoleRetired,
     ReplyRefused,
     InputAcknowledged,
+    /// Known answer cannot consume sender quota, including absent configuration.
+    ReplyQuotaUnavailable,
 }
 
 /// Transient operations, deliberately not a deserializable wire permit.

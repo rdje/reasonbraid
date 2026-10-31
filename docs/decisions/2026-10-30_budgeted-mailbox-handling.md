@@ -760,6 +760,25 @@ qualification. The selected native original-operation control passes; omitted
 content comparison failed before restoration. Composition6, shared spend3.5,
 actual endpoint4/journal/profile/producer and full feature9 remain later.
 
+## Explicit quota no-reply contract — R1102
+
+PEER-COLLAB.4.4.3.4.6.2 appends ReplyQuotaUnavailable, stored as
+reply_quota_unavailable, for a known answer blocked by exhausted sender quota
+or absent quota configuration. The previous no-reply list lacked an accurate
+reason for either result. This extends prepared core state and actual private
+known-answer settlement/receipt vocabulary; it does not select that outcome
+from an actual quota check until completion6.3 is composed.
+
+Forward0140 replaces the same accounting validator, preserving its identity
+and every original structural/time/charge rule while extending only the reason
+whitelist. Applied0135 and existing immutable history remain unchanged; both
+the trigger and effective view use that validator. Known usage keeps zero,
+missing-dimension holds and overruns, with no reply/answered ACK/answer key or
+new paid retry. Exact original answer/report receipt remains replayable and
+shares caller rollback with accounting. Quota storage failure still aborts the
+whole composition, never a manufactured logical terminal result. Focused core/
+native evidence lives once in6.2; no route/channel/default grant or activation.
+
 ## Immutable original saved-answer correction data — R1098
 
 PEER-COLLAB.4.4.3.4.5.1 owns additive0138 mailbox_corrections. Original unknown

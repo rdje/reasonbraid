@@ -30019,9 +30019,10 @@ silently promoted.
                 Existing direct composition case still passes, no new catalog or
                 broad suite/provider claim. Hand-judge new bound times if found.
             - ID: `PEER-COLLAB.4.4.3.4.6.2`
-              Status: `pending`
+              Status: `done` — focused contract/core/native; actual quota selection remains6.3
               Priority: P1 requirement/contract gap before completion code.
-              Owner: PEER-COLLAB composition lane; scheduled immediately after6.1.
+              Owner: REASONBRAID-REPAIR-1102 before source; after clean45738909
+                R1101 normal hooks0/all26/82s, brief0/untracked/porcelain consumed.
               Issue: actual SendRefusal has QuotaExceeded and QuotaUnconfigured,
                 while complete MailboxNoReplyReason/0135 allowed list has only
                 known_failure/nonpublishable/input_expired/authority_revoked/
@@ -30040,6 +30041,19 @@ silently promoted.
                 transaction, never a fabricated logical terminal result. Update
                 core/prepared state, forward SQL validator migration, primitive
                 mapping and book; focused exact native/codecs RED→GREEN.
+              Scope before code: append one closed core reason and map only
+                known Answer CannotPublish to its exact stored spelling. Add
+                forward0140 CREATE OR REPLACE validator retaining same function
+                identity and every original structural/time/charge/transition
+                rule; do not edit applied0135, replace historical rows or grant
+                permission. Existing trigger/view must use new validator.
+                Extend direct handling tests and exact private_release native
+                primitive/report-receipt controls: exact codec, known missing/
+                zero/overrun consumption, no reply/ACK/answer key, exact original
+                receipt/replay and caller rollback. Remove new SQL reason to
+                force actual23514 RED; restore candidate→GREEN. Actual quota
+                checks/outcome selection await completion6.3, no runtime route
+                claim or new paid execution. Small directly affected tests only.
             - ID: `PEER-COLLAB.4.4.3.4.6.3`
               Status: `pending`
               Goal: ordinary original completion atomically composes fresh
@@ -31162,7 +31176,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.3.4.6.2` | `pending` | P1 quota no-reply contract gap before ordinary completion6.3 and required correction6.4/5.3 |
+| 1 | `PEER-COLLAB.4.4.3.4.6.3` | `pending` | Ordinary atomic completion; decompose safely before source, required correction6.4/5.3 afterward |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -31620,6 +31634,7 @@ silently promoted.
 - `REASONBRAID-REPAIR-1097` (`PEER-COLLAB.4.4.3.4.4.2`): atomic original no-reply/unknown report receipt, exact replay/conflict and collision rollback, saved unknown answer/full hold; closes parent4 focused scope, exact revision via Git.
 - `REASONBRAID-REPAIR-1098` (`PEER-COLLAB.4.4.3.4.5.1`): immutable saved-answer correction data preserving unknown receipt/accounting/full hold, scoped carry/import/cleanup; actual admission/publication remains5.2/5.3, exact revision via Git.
 - `REASONBRAID-REPAIR-1099` (`PEER-COLLAB.4.4.3.4.5.2.1`): strict original-event saved-answer adjudication effect/0139 kind allowance, core/native focused controls; actual admission5.2.2 remains, exact revision via Git.
+- `REASONBRAID-REPAIR-1102` (`PEER-COLLAB.4.4.3.4.6.2`): explicit quota known no-reply core/forward0140/settlement/receipt contract, actual SQL omission RED→GREEN and focused core controls; next ordinary completion6.3, exact revision via Git.
 - `REASONBRAID-REPAIR-1101` (`PEER-COLLAB.4.4.3.4.6.1`): actual guarded delegated role send preserves caller/source permissions and actor, corrected owned-fixture RED→GREEN; next6.2 quota no-reply contract, exact revision via Git.
 - `REASONBRAID-REPAIR-1100` (`PEER-COLLAB.4.4.3.4.5.2.2`): actual guarded principal admission/fresh post-row-wait clock and refusal effects on original transaction, native expiry RED→GREEN; ready6/required5.3 remains open, exact revision via Git.
 
@@ -45610,3 +45625,75 @@ PY
   GREEN above reran after relocation and consumed all joins; earlier pre-relocation
   successful result retained as green-before-test-location.log. Final review/
   normal commit next; no baseline/instrument or product-source weakening.
+
+
+## Change record — PEER-COLLAB.4.4.3.4.6.2
+
+- Change record: 2026-10-31 | REASONBRAID-REPAIR-1102 | Name known answers blocked by reply quota without discarding consumption
+- Behavior: Append strict prepared ReplyQuotaUnavailable reason with exact
+  reply_quota_unavailable spelling. Known Answer CannotPublish maps it to
+  closed_no_reply while preserving original zero/missing/overrun observations
+  and conservative charge. Forward0140 replaces SAME accounting validator
+  identity and appends only the reason whitelist, retaining all old structural/
+  time/charge rules, trigger/view use and immutable history. Required original
+  report receipt preserves canonical answer/usage and exact replay; no reply,
+  answered ACK, logical answer key or ordinary paid retry is created.
+- Limits: Required contract gap fixed in prepared/core/private primitives,
+  not a measured prior live incident; no completion endpoint existed. Actual
+  exhausted/absent quota checks and disposition selection still completion6.3.
+  Quota storage failure aborts whole caller tx; reason DATA authenticates no
+  refusal/current caller/node/lease or original host completion. No new route,
+  grant/channel or provider activation. Required correction6.4/5.3, shared spend/
+  custody/legitimate issuer, endpoint/journal/profile/producer, feature9/full
+  checkpoint38.3 and remote38.4 remain separately owned.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Clean45738909 R1101 normal hooks exit=0/all26/82s,
+  brief0/untracked/empty porcelain consumed before R1102 ownership. Enumerated
+  actual MailboxNoReplyReason, SendRefusal quota results,0135 pure validator,
+  settlement mapping/report receipt and book/canonical. Known answer blocked
+  by exhausted or absent quota had no truthful reason; do not mislabel recipient
+  refusal, policy change or success and lose known consumption. Deliberately
+  omit new reason only from0140 SQL whitelist; run
+  `python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py mailbox_private_release`.
+  Native-red exit=101, compile1m41s/no warnings; exact named original-private case
+  fails at terminal close with actual PostgreSQL23514/mailbox_accounting_guard.
+  `test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 307 filtered out`
+  in38.36s. Wrapperhukvk75n native101/qualifiedfalse/result101; PGzwj4vr50 stopped/
+  retained. No historical migration or production default changes.
+- [x] **FIX / ADDRESSED** — Restore0140 candidate byte-exact
+  27d80b8ca649c99b9f5101998a140c68139f6b37c9f3e232376bf5b8b68e1b8f.
+  Existing validator function identity retains trigger/effective-view references;
+  only known no-reply spelling extends. Core reason and server mapping preserve
+  independent actual gate premises; actual quota storage errors stay errors.
+  `python3 -B scripts/project_env.py cargo test --locked -p reasonbraid-core --lib mailbox::handling::tests`
+  exit=0, compile23.21s/no warnings; `test result: ok. 5 passed; 0 failed;
+  0 ignored; 0 measured; 119 filtered out` in0.00s. Same exact native command
+  exit=0, compile42.88s/no warnings; `test result: ok. 1 passed; 0 failed;
+  0 ignored; 0 measured; 307 filtered out` in42.46s. No source changes after GREEN.
+- [x] **NO REGRESSION / FOCUSED CHECKS** —
+  `python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py mailbox_private_release`
+  exit=0, `test result: ok. 1 passed; 0 failed; 0 ignored`. Direct primitive
+  loop validates new reason and literal charge. Actual original report acceptance
+  retains exact canonical answer/usage, first receipt/exact replay, zero/missing/
+  above-hold dimensions and effective accounting/closed original slot, with no
+  reply/input ACK/answer binding. Caller rollback removes accounting and receipt
+  together. Prior original private release/exposure/late fixed receipt/known
+  closure/sticky unknown/collision/correction-storage/actual-admin assertions
+  pass. Actual admin wait73564→72992 still crosses its real grant expiry and
+  denies with fresh time; allocation/report waits72992→73291 and73521→73291
+  return fixed winner history. All waiters/server joins consumed before final
+  witness; wrapper6e1pzva3 native0/qualifiedtrue/result0, PGhwjihc24 stopped/
+  removed. Exact red/green/core logs/candidate under
+  target/mailbox_quota_reason_2026-10-31. Only selected five directly affected
+  core controls and one owned native case; no broad matrix/full CI or provider.
+- [x] **LOCKSTEP** — Book/canonical include exact state/example, exhausted/absent
+  configuration versus storage failure, unchanged history and actual completion
+  selection still6.3. Leaf/frontier/index/MEMORY select pending6.3; decompose
+  coherent actual completion lanes before source. Derive/build review surface,
+  normal per-leaf commit/brief0/untracked/clean before activation. Required
+  correction6.4/5.3 remains open, no full-feature qualification implied.
+
+  Review surface: build_book_pages.py exit=0/223 records written;
+  `python3 -B scripts/project_env.py make book` exit=0. Existing search-size
+  warning remains P2 .38.6, no measured failure/latency claim. Final derive/book,
+  normal commit and brief0/untracked/clean next.

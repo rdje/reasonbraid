@@ -219,6 +219,10 @@ pub(in crate::mailbox) async fn received_and_unknown(
         (MailboxNoReplyReason::RoleRetired, "role_retired"),
         (MailboxNoReplyReason::ReplyRefused, "reply_refused"),
         (
+            MailboxNoReplyReason::ReplyQuotaUnavailable,
+            "reply_quota_unavailable",
+        ),
+        (
             MailboxNoReplyReason::InputAcknowledged,
             "input_acknowledged",
         ),

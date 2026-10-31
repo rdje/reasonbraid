@@ -13,7 +13,7 @@ fn held() -> MailboxResources {
     }
 }
 
-fn reasons() -> [MailboxNoReplyReason; 8] {
+fn reasons() -> [MailboxNoReplyReason; 9] {
     use MailboxNoReplyReason::*;
     [
         KnownFailure,
@@ -24,6 +24,7 @@ fn reasons() -> [MailboxNoReplyReason; 8] {
         RoleRetired,
         ReplyRefused,
         InputAcknowledged,
+        ReplyQuotaUnavailable,
     ]
 }
 
@@ -196,6 +197,15 @@ fn known_reply_and_no_reply_settle_missing_zero_and_overrun_counts_conservativel
 
 #[test]
 fn persisted_state_and_named_no_reply_reasons_are_closed_data_not_wire_permits() {
+    assert_eq!(
+        serde_json::from_value::<MailboxHandlingState>(json!({
+            "state":"closed_no_reply", "reason":"reply_quota_unavailable"
+        }))
+        .unwrap(),
+        ClosedNoReply {
+            reason: MailboxNoReplyReason::ReplyQuotaUnavailable
+        }
+    );
     let mut states = vec![
         Reserved {},
         Offered {},

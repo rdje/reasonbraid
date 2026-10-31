@@ -97,6 +97,7 @@ fn decision(
                 RoleRetired => "role_retired",
                 ReplyRefused => "reply_refused",
                 InputAcknowledged => "input_acknowledged",
+                ReplyQuotaUnavailable => "reply_quota_unavailable",
                 KnownFailure | Nonpublishable => return Err(Refusal::InvalidDisposition),
             };
             Ok(("closed_no_reply", Some(reason)))

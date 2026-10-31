@@ -48,7 +48,7 @@ pub(in crate::mailbox) async fn configure(
         .bind(tenant.to_string()).bind(role).bind(version).execute(&mut *tx).await.unwrap();
     tx.commit().await.unwrap();
 }
-pub(in crate::mailbox::settlement::report) async fn offer(
+pub(in crate::mailbox) async fn offer(
     pool: &PgPool,
     tenant: TenantId,
     principal: &GrantSubject,

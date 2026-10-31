@@ -30297,7 +30297,7 @@ silently promoted.
                   window focused controls; no original host or attempt recreated.
                   Required5.3/parent5/6 close only after actual integration passes.
         - ID: `PEER-COLLAB.4.4.3.5`
-          Status: `active`
+          Status: `done` — shared spend/inspection implemented with focused checks; full feature9 deferred
           Goal: count mailbox holds/charges/observations in tenant spend breaker
             and concurrent thread+mailbox budgeting under shared lock order.
           Acceptance: focused actual shared-ceiling/overflow/unknown controls;
@@ -30412,7 +30412,38 @@ silently promoted.
                 typed storage whole rollback versus committed logical latch;
                 no handling/command for refused new attempt or fake BODY proof.
           - ID: `PEER-COLLAB.4.4.3.5.3`
-            Status: `pending`
+            Status: `done` — shared spend/inspection implemented with focused checks; full feature9 deferred
+            Owner: REASONBRAID-REPAIR-1112 before source; cleanf80bda83
+              normal hooks0/all26/91s, brief0/untracked/empty porcelain consumed.
+            Scope before code: actual tenant_admin inspection/response contract,
+              existing thread held/settled/overrun/denial and per-thread rows;
+              shared mailbox original-history/classifier/read errors. Add mailbox
+              held versus complete-known-charge and known overrun subtotals to
+              aggregate without dummy threads/double counting; expose independent
+              reported-value sums plus per-dimension reported/unreported command
+              counts, never fake missing observations as measured zero or invoice.
+              Preserve original held/unknown/correction and core finite arithmetic.
+              Keep original checked overflow detail for ledger_overflow; malformed
+              scoped stored data returns explicit error, never a fabricated total.
+              Existing denial count remains actual thread denied-reservation rows,
+              not guessed mailbox refusals lacking a dedicated denial row.
+            Relevant defects owned within slice: P2 admin_usage deserializes
+              unconstrained stored JSON using expect (api.rs usage loop), allowing
+              malformed persisted data to panic instead of scoped error; reproduce
+              with invalid dimensions JSON in owned reservation then authorized
+              GET. Fix and focused HTTP500/no invented totals check. P2 usage
+              route doc-comment attached to list_cross_domain_receipts instead of
+              admin_usage; move correct comment and update current scope. Preserve
+              BudgetError overflow context currently erased by mailbox unit
+              Failure::Overflow when exposed through new public inspection.
+            Focused plan: extend exact message_transactions after shared latch
+              controls, supplied enrolled human/Role and controlled added known
+              zero/missing/overrun original if needed. Actual own-tenant HTTP
+              aggregates match conservative reader/breaker, unknown observed-zero
+              full hold, known overrun and partial reporting counts; unauthorized
+              own Role/foreign principal denied before disclosure, malformed row
+              errors without panic. Omit mailbox held contribution for targeted
+              RED, restore→GREEN; no broad matrix9/provider/activation.
             Goal: include mailbox effective holds/charges and original raw usage
               observations in authorized tenant usage inspection without double
               counting, zero-for-unknown guesses or hidden overrun. Share amount
@@ -31512,7 +31543,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.3.5.3` | `pending` | Tenant usage includes conservative mailbox amounts and independent raw observations before shared-spend parent closes |
+| 1 | `PEER-COLLAB.4.4.3.6` | `pending` | Tenant custody/transfer/required-history completeness after focused shared spend and usage |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -31970,6 +32001,7 @@ silently promoted.
 - `REASONBRAID-REPAIR-1097` (`PEER-COLLAB.4.4.3.4.4.2`): atomic original no-reply/unknown report receipt, exact replay/conflict and collision rollback, saved unknown answer/full hold; closes parent4 focused scope, exact revision via Git.
 - `REASONBRAID-REPAIR-1098` (`PEER-COLLAB.4.4.3.4.5.1`): immutable saved-answer correction data preserving unknown receipt/accounting/full hold, scoped carry/import/cleanup; actual admission/publication remains5.2/5.3, exact revision via Git.
 - `REASONBRAID-REPAIR-1099` (`PEER-COLLAB.4.4.3.4.5.2.1`): strict original-event saved-answer adjudication effect/0139 kind allowance, core/native focused controls; actual admission5.2.2 remains, exact revision via Git.
+- `REASONBRAID-REPAIR-1112` (`PEER-COLLAB.4.4.3.5.3`): actual tenant-admin combined usage and independent mailbox reported/missing counters, aggregate omission RED→GREEN, scoped malformed-data error/P2 doc fix; closes shared spend3.5 focused, custody3.6 next, exact revision via Git.
 - `REASONBRAID-REPAIR-1111` (`PEER-COLLAB.4.4.3.5.2.2`): actual mailbox shared-latch admission, both-ordering thread/mailbox waits and storage rollback, missing-prelock expiry RED→GREEN; closes3.5.2 focused scope, usage3.5.3 next, exact revision via Git.
 - `REASONBRAID-REPAIR-1110` (`PEER-COLLAB.4.4.3.5.2.1`): detailed shared breaker typed storage versus logical unavailability, actual Tx prelock/no permit metadata and compound caller storage RED→GREEN rollback; actual mailbox admission child2 next, exact revision via Git.
 - `REASONBRAID-REPAIR-1109` (`PEER-COLLAB.4.4.3.5.1`): shared conservative tenant mailbox amount in existing thread breaker, actual omission RED→GREEN trip/no issued reservation; mailbox admission/latch child2 next, exact revision via Git.
@@ -46702,5 +46734,84 @@ PY
   per-leaf commit/brief0/untracked/clean. No broad CI/push/provider between slices.
 
   Review surface: build_book_pages.py exit=0/232 records written;
+  `python3 -B scripts/project_env.py make book` exit=0. Existing search-size
+  warning remains P2 .38.6. Final derive/book, normal commit/brief0/clean next.
+
+
+## Change record — PEER-COLLAB.4.4.3.5.3
+
+- Change record: 2026-10-31 | REASONBRAID-REPAIR-1112 | Inspect combined mailbox amounts and independent reported observations under actual tenant administration
+- Behavior: Existing admitted tenant-admin usage route adds conservative mailbox
+  held/complete-known charge/positive overrun to thread aggregate once per
+  command. New mailbox summary streams same original-history query/classifier
+  as actual breaker, including incomplete max(hold,charge), sticky unknown and
+  release zero. Per-thread rows remain thread-only; denied counts actual denied
+  thread reservation rows, no invented mailbox denial. Independent original
+  reported sums plus per-dimension reported/unreported command counts preserve
+  zero/missing/overrun without replacing charge or implying physical billing.
+  Empty mailbox keeps legacy thread nulls. Rich checked BudgetError overflow
+  context survives private ledger/reservation/breaker/API. Fix P2 persisted thread
+  JSON expect panic into scoped error and misplaced usage route doc comment.
+- Limits: Actual HTTP/scoped inspection implemented with focused native fixture
+  controls, not full regression or physical measurement/issuer/node/host proof.
+  Controlled refreshed H/policy16/new known-overrun original is DATA, no paid
+  provider or automatic activation. Inspection reads committed ledger facts;
+  no original command/accounting/report mutation or authority from telemetry.
+  Shared spend3.5 closes implemented focused scope. Custody3.6/provisioning3.7/
+  authenticated endpoints/profile/producer and full feature9/checkpoint38.3/
+  remote38.4 remain open. Missing/overflow/release/full timing matrix deferred9.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Ownership after cleanf80bda83 normal hooks0/all26/
+  91s, brief0/untracked/empty porcelain consumed. Read actual inspection
+  authorization/handler/legacy command_api controls, core optional usage/checked
+  arithmetic, shared classifier and CLI JSON consumer. Route summed thread rows
+  only despite shared breaker counting mailbox. P2 source diagnosis: stored
+  JSON unconstrained in0005, expect on malformed dimensions/usage panics; usage
+  doc-comment attached to cross-domain receipt function. Fix within owned scope.
+  First red.log compile E0423 was an incorrectly scoped mutation selector removing
+  a loop branch, NOT behavioral evidence; restore source/narrow exact mailbox
+  expression. Correctly omit ONLY mailbox held contribution;
+  `python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py message_transactions`
+  native-red exit=101, compile52.29s/no warnings. Actual HTTP test usage/tests/
+  mod.rs107 shows mailbox.held calls3 but aggregate.held calls1/null tokens/wall,
+  instead of combined4/3/3/3. `test result: FAILED. 0 passed; 1 failed; 0 ignored;
+  0 measured; 307 filtered out` in41.01s. Wrappervzl6d574 native101/qualifiedfalse;
+  PGl7w30r4t stopped/retained, red-held.log.
+- [x] **FIX / ADDRESSED** — Restore exact final API candidate
+  0821c3992915de9777c2157927dad9a5caaa5e94f8aa160aa9d8f77c29611423;
+  fmt --check exit=0. Actual aggregate includes shared held/known/overrun and
+  independent partial observation counts, not a second charge. Malformed stored
+  JSON maps scoped error, correct route comment and ledger overflow context.
+  Same exact native command exit=0, compile45.10s/no warnings; `test result: ok.
+  1 passed; 0 failed; 0 ignored; 0 measured; 307 filtered out` in41.04s. No Rust/
+  SQL changes after final GREEN/no mutant.
+- [x] **NO REGRESSION / FOCUSED CHECKS** —
+  `python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py message_transactions`
+  exit=0, `test result: ok. 1 passed; 0 failed; 0 ignored`. Actual HTTP tenant
+  admin reads seven commands: three holding/four known. Aggregate held4/3/3/3,
+  known charge0/14/3/3, overrun0/10/0/0; mailbox effective3/17/6/6 equals actual
+  shared tenant reader. Reported sums0/11/4/4, reported counts6/2/6/6, unreported
+  1/5/1/1 preserve known zero, missing own-hold charge, observed11/held1 overrun,
+  unknown observed-zero/full hold and corrected unknown. Threads sum one actual
+  held call, no dummy mailbox thread. Actual inspection authorization header on
+  200/403/500; own Role and unauthorized foreign human deny with no aggregate/
+  mailbox disclosure. Foreign own empty scope200 keeps prior nulls, malformed
+  own stored dimensions500/no panic/no total and does not poison foreign scope;
+  owned bad row removed, mailbox summary unchanged. Prior direct/delegated/
+  ordinary/correction/spend/fault/current expiry controls pass; actual shared
+  mailbox→thread73290→73292, thread→mailbox73293→73290, Handle latch expiry
+  73292→73293 observed. All joins consumed; wrapper92lga8qc native0/qualifiedtrue/
+  result0, PGgxnla618 stopped/removed. Evidence target/mailbox_usage_2026-10-31.
+  New usage files staged, tracked bound census exit=0/75sites73keys unchanged,
+  no script/judgment change. No broad CI/provider between slices.
+- [x] **LOCKSTEP** — Budget/messages/authority/CLI/error book gives combined
+  amount versus independent observations, explicit reported/missing example,
+  denial-row/per-thread meaning, no dummy thread/physical billing, own-tenant
+  authorization/empty nulls, malformed/checked overflow errors and activation
+  limits. Canonical contract current. Close usage/shared spend3.5 focused scope;
+  frontier/index/MEMORY pending custody3.6 after derive/build book, normal commit/
+  brief0/untracked/clean. Full feature9 stays deferred, no qualification inflation.
+
+  Review surface: build_book_pages.py exit=0/233 records written;
   `python3 -B scripts/project_env.py make book` exit=0. Existing search-size
   warning remains P2 .38.6. Final derive/book, normal commit/brief0/clean next.

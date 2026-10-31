@@ -1253,8 +1253,9 @@ view. It creates no rows or grants and invents no historical reserved or offered
 state. This is structural accounting storage. Private recipient/root reservation
 sums, exposure/receipt and atomic ordinary/correction settlement are implemented
 privately. The existing thread breaker counts the shared conservative mailbox
-amount; mailbox admission under that latch, usage inspection and authenticated
-claim/replay endpoints remain pending.
+amount; new private admission shares that latch and usage inspection exposes
+conservative amounts/independent observations. Authenticated claim/replay
+endpoints remain pending.
 
 Each child references its exact original command and tenant. Its identity and
 recorded time are fixed. Exposure, receipt and closure timestamps must be finite
@@ -1698,8 +1699,9 @@ deadline and checks canonical stored metadata, independent of the host clock;
 that control fails a deliberate Rust deadline echo and passes SQL readback.
 The selected reservation control qualifies its own focused scope. Private
 exposure/settlement and shared tenant admission are described in their later
-sections. Tenant usage inspection, legitimate provisioning, authenticated node
-composition and full feature verification remain separately owned.
+sections. Tenant usage inspection is described in the budget chapter; legitimate
+provisioning, authenticated node composition and full feature verification remain
+separately owned.
 
 ### Atomic root and logical admission
 
@@ -2267,8 +2269,9 @@ Focused controls observe both actual wait orders in PostgreSQL, test a real trip
 storage fault and compound caller rollback, and cross a real grant deadline
 while waiting. Conservative exposure in these fixtures supplies no mailbox body,
 node credential, current lease/local binding or physical host execution proof.
-Tenant usage observations, provisioning, authenticated claim/journal/producer and
-full feature verification remain required before automatic dispatch.
+Tenant usage observations now share the same conservative amount rules and
+retain independent missing counts. Provisioning, authenticated claim/journal/
+producer and full feature verification remain required before automatic dispatch.
 
 ## What is not built yet
 

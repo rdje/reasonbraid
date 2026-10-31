@@ -583,8 +583,8 @@ Private recipient/root reservation, exposure, receipt, ordinary completion and
 explicit saved-answer correction now use this accounting. The existing thread
 spend breaker also includes the conservative tenant-wide mailbox amount, as
 described below. New private mailbox admission also joins that latch before
-final current gates. Mailbox usage inspection, authenticated node/lease/host
-premises and activation remain required work. The current per-thread ceiling rules above stay in place. The [mailbox accounting section](messages.md#command-accounting-and-effective-holds)
+final current gates. Mailbox usage inspection now uses the same amount rules. Authenticated node/
+lease/host premises and activation remain required work. The current per-thread ceiling rules above stay in place. The [mailbox accounting section](messages.md#command-accounting-and-effective-holds)
 shows states, observation/charge examples, missing-state behavior and the selected
 native structural control's limits.
 
@@ -626,10 +626,10 @@ window decision, then projects its complete next envelope only after local
 eligibility. A true threshold crossing can commit the trip without new mailbox
 admission rows; actual storage errors abort the entire caller.
 
-The existing usage endpoint still reports thread budget rows; mailbox effective
-amounts and raw observations join its inspection in `PEER-COLLAB.4.4.3.5.3`.
-That remains required before automatic mailbox dispatch is enabled. Focused
-native controls are implementation evidence; full verification is still deferred.
+The usage endpoint now includes mailbox effective amounts and independent
+reported observations, as described below. Focused native controls are
+implementation evidence; provisioning, authenticated dispatch and full feature
+verification remain required before mailbox automation is enabled.
 
 ### Logical breaker refusal and storage failure
 
@@ -651,3 +651,66 @@ The operation returns no permit, lock flag or cached admission. The later check
 runs on the same retained transaction and latch. Private mailbox admission uses
 this path and its cross-domain queueing controls. No authenticated claim route
 or automatic dispatch is enabled by this private integration.
+
+## Inspecting mailbox amounts and reported observations
+
+`GET /v1/admin/usage?tenant_id=…` still requires an actual tenant-admin inspection
+admission before any ledger read. Its authorization header names that separate
+read receipt. An unauthorized role or foreign principal receives no aggregate or
+mailbox data. Malformed stored dimensions return an error instead of a panic or
+a guessed total; a sum too large for unsigned 64-bit counts returns
+`500 ledger_overflow` with the checked dimension and addends.
+
+The response now includes:
+
+| Field | Meaning |
+| --- | --- |
+| `aggregate.held` | Holding thread reservations plus mailbox open/unknown/incomplete holds, including conservative larger known amounts while children are missing. |
+| `aggregate.settled` | Thread settled amounts plus complete known mailbox conservative charges, preserving zero, missing-at-own-hold and overrun. This is not a provider invoice. |
+| `aggregate.overrun` | Sum of positive counted-charge-minus-original-hold differences. Original charge is not clamped. |
+| `aggregate.denied`, `denial_reasons` | Existing actual thread denied-reservation rows. A mailbox breaker refusal creates no such row; its trip is inspected through breaker state/audit, not guessed as a denial count. |
+| `threads` | Existing per-thread breakdown only; no dummy mailbox thread. |
+| `mailbox.command_counts` | Total commands, holding/settled/released partitions, and missing/invalid accounting counts. Unknown remains holding even with a published correction. |
+| `mailbox.held`, `settled`, `effective`, `overrun` | Mailbox-only subtotals using the same per-command classifier as admission/breaker. `effective = held + settled`; each command contributes once. |
+| `mailbox.observations.reported_sum` | Sum only the values actually present in original stored observations, including explicit zero. It does not replace conservative charge. |
+| `reported_commands`, `unreported_commands` inside observations | Independent counts per dimension. An absent/null observation remains unreported; it is never claimed as measured zero. |
+
+For example, seven mailbox commands can include four known completions, two
+unknown outcomes and one offered command with no observations. Suppose one known
+completion reports eleven input tokens against a hold of one, while the other
+known completions leave some input counts unknown. With one active thread call,
+a corresponding response excerpt is:
+
+```json
+{
+  "aggregate": {
+    "held": {"calls":4,"input_tokens":3,"output_tokens":3,"wall_clock_seconds":3},
+    "settled": {"calls":0,"input_tokens":14,"output_tokens":3,"wall_clock_seconds":3},
+    "overrun": {"calls":0,"input_tokens":10,"output_tokens":0,"wall_clock_seconds":0}
+  },
+  "mailbox": {
+    "command_counts": {
+      "total":7,"holding":3,"settled":4,"released":0,
+      "accounting_missing":0,"accounting_invalid":0
+    },
+    "effective": {"calls":3,"input_tokens":17,"output_tokens":6,"wall_clock_seconds":6},
+    "observations": {
+      "reported_sum": {"calls":0,"input_tokens":11,"output_tokens":4,"wall_clock_seconds":4},
+      "reported_commands": {"calls":6,"input_tokens":2,"output_tokens":6,"wall_clock_seconds":6},
+      "unreported_commands": {"calls":1,"input_tokens":5,"output_tokens":1,"wall_clock_seconds":1}
+    }
+  }
+}
+```
+
+The eleven reported input tokens remain eleven, and their known overrun is ten.
+The remaining five commands' input observations remain unknown even though their
+conservative amounts are counted. Reported calls can sum to zero while unknown
+and offered commands still hold calls. Publishing an archived unknown answer
+changes neither its original hold nor its reported observations.
+
+The CLI's JSON usage inspection includes the same `mailbox` object; its existing
+human aggregate reads the combined totals. Empty mailbox history preserves the
+original thread-only null/unmetered representation. Inspection changes no
+original command, accounting or report row. These are stored ledger facts and
+reported values, not new authority, physical execution proof or billing receipts.

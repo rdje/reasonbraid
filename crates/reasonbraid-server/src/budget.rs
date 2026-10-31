@@ -633,8 +633,8 @@ where
     let mailbox = crate::mailbox::ledger::tenant_total_in_tx(&mut *tx, tenant_id)
         .await
         .map_err(|error| match error {
-            crate::mailbox::ledger::Failure::Overflow => SpendError::Unavailable {
-                detail: "the tenant's mailbox spend overflow cannot be counted".into(),
+            crate::mailbox::ledger::Failure::Overflow(error) => SpendError::Unavailable {
+                detail: format!("the tenant's mailbox spend cannot be counted: {error}"),
             },
             crate::mailbox::ledger::Failure::Storage(error) => SpendError::Storage(error),
         })?;

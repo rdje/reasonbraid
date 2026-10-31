@@ -723,8 +723,10 @@ distinguished in the durable effect record rather than on the wire. See
 [arming and resetting a spend breaker](authority.md#arming-and-resetting-a-spend-breaker).
 
 The usage reconciliation (`.3.3`): the estimates-vs-receipts picture summed
-over the ledger rows — held vs settled vs overrun vs denied, per tenant and
-per thread:
+over the ledger rows — combined thread/mailbox held amounts, known charges and
+overrun per tenant, actual thread denial rows and the per-thread breakdown. JSON
+output also includes mailbox reported sums and per-dimension reported/unreported
+counts; observations remain separate from conservative charges:
 
 ```text
  inspect usage --as alice

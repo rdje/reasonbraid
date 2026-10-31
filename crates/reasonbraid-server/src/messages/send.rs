@@ -754,6 +754,15 @@ mod tests {
             (&client, &base),
         )
         .await;
+        crate::mailbox::ledger::usage::tests::inspect_usage(
+            &pool,
+            tenant_id,
+            &principal,
+            &GrantSubject::Human(admin["principal_id"].as_str().unwrap().parse().unwrap()),
+            recipient,
+            (&client, &base),
+        )
+        .await;
         server.abort();
         assert!(server.await.unwrap_err().is_cancelled());
         println!("send composition witness: provisional reply/quota/ACK invisible; caller rollback empty; caller commit visible; replay200/mismatch409/quota-storage500/NUL400 preserve committed counts");

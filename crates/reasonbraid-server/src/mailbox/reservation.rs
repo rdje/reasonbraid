@@ -423,7 +423,7 @@ async fn reserve_with_admission_in_tx(
     crate::budget::prelock_spend_breaker_in_tx(tx, &tenant).await?;
     let totals = match ledger::totals(tx, &tenant, &recipient, &root_id).await {
         Ok(totals) => Some(totals),
-        Err(ledger::Failure::Overflow) => None,
+        Err(ledger::Failure::Overflow(_)) => None,
         Err(ledger::Failure::Storage(error)) => return Err(error),
     };
     let at = authority::transaction::database_now_in_tx(tx).await?;

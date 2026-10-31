@@ -1,14 +1,14 @@
 //! Shared conservative tenant/recipient/root amounts under caller coordination.
 
 use futures_util::TryStreamExt;
-use reasonbraid_core::MailboxResources;
+use reasonbraid_core::{BudgetError, MailboxResources};
 use serde_json::Value;
 use sqlx::{Postgres, Transaction};
 
 #[derive(Debug)]
 pub(crate) enum Failure {
     Storage(sqlx::Error),
-    Overflow,
+    Overflow(BudgetError),
 }
 
 impl From<sqlx::Error> for Failure {
@@ -52,6 +52,7 @@ struct Row {
     state: Option<String>,
     accounting_valid: bool,
     terminal_complete: bool,
+    observed_usage: Option<Value>,
 }
 
 fn malformed() -> Failure {
@@ -68,8 +69,17 @@ fn add(total: MailboxResources, amount: MailboxResources) -> Result<MailboxResou
     let sum = total
         .dimensions()
         .add(&amount.dimensions())
-        .map_err(|_| Failure::Overflow)?;
+        .map_err(Failure::Overflow)?;
     MailboxResources::try_from(sum).map_err(|_| malformed())
+}
+
+fn count(held: u64, adding: u64, dimension: &'static str) -> Result<u64, Failure> {
+    held.checked_add(adding)
+        .ok_or(Failure::Overflow(BudgetError::Overflow {
+            dimension,
+            held,
+            adding,
+        }))
 }
 
 // A null recipient selects the whole tenant; a scoped read retains the prior
@@ -80,7 +90,7 @@ const HISTORY: &str = "SELECT c.recipient_role,l.root_message_id,
                  AND source_message.message_id IS NOT NULL
                  AND captured_policy.policy_version IS NOT NULL) AS parents_present,
                 c.held,e.effective_dimensions,e.state,
-                COALESCE(e.accounting_valid,FALSE) AS accounting_valid,
+                COALESCE(e.accounting_valid,FALSE) AS accounting_valid,a.observed_usage,
                 EXISTS (
                     SELECT 1 FROM mailbox_report_receipts r
                     WHERE r.tenant_id=c.tenant_id AND r.command_id=c.command_id
@@ -128,6 +138,11 @@ struct Counted {
     root: String,
     amount: MailboxResources,
     open: u64,
+    released: bool,
+    original_held: MailboxResources,
+    observed_usage: Option<Value>,
+    accounting_missing: bool,
+    accounting_invalid: bool,
 }
 fn counted(row: Row) -> Result<Counted, Failure> {
     if !row.parents_present {
@@ -164,6 +179,11 @@ fn counted(row: Row) -> Result<Counted, Failure> {
         root,
         amount,
         open,
+        released,
+        original_held: held,
+        observed_usage: row.observed_usage,
+        accounting_missing: row.state.is_none(),
+        accounting_invalid: !row.accounting_valid && row.state.is_some(),
     })
 }
 
@@ -213,18 +233,14 @@ pub(super) async fn totals(
         let row = counted(row)?;
         if row.recipient == recipient {
             totals.recipient = add(totals.recipient, row.amount)?;
-            totals.recipient_open = totals
-                .recipient_open
-                .checked_add(row.open)
-                .ok_or(Failure::Overflow)?;
+            totals.recipient_open = count(totals.recipient_open, row.open, "recipient_open")?;
         }
         if row.root == root {
             totals.root = add(totals.root, row.amount)?;
-            totals.root_open = totals
-                .root_open
-                .checked_add(row.open)
-                .ok_or(Failure::Overflow)?;
+            totals.root_open = count(totals.root_open, row.open, "root_open")?;
         }
     }
     Ok(totals)
 }
+
+pub(crate) mod usage;

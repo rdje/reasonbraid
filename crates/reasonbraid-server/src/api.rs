@@ -12094,14 +12094,6 @@ async fn unpair_regions(
     .await
 }
 
-/// `GET /v1/admin/usage?tenant_id=…` — the usage-reconciliation surface
-/// (`.3.3`, backlog 25's dev slice): the estimates-vs-receipts picture per
-/// tenant, SUMMED over the ledger rows (the same rows the budget engine
-/// enforces against — nothing computed or invented here): held (active
-/// unexpired reservations), settled (actual usage), overrun (settled minus
-/// reserved, per dimension, floored), and the denials with their reasons —
-/// plus the per-thread breakdown. tenant_admin-gated (the read carve-out's
-/// surface), read-only.
 /// `GET /v1/audit/receipts?tenant_id=…` — the tenant's cross-domain
 /// receipts (the read surface, tenant_admin-gated): each receipt names
 /// the remote domain's digest-pinned reference + the local record it
@@ -12120,9 +12112,9 @@ async fn list_cross_domain_receipts(
 }
 
 /// The usage view's answer when a ledger sum exceeds `u64`
-/// (`SIGNOFF-REPAIR.4.5.2`): a recorded usage too large to count, which only a
-/// node's report can put there. Its own code, rather than a wrong total or a
-/// bare `internal`, so the operator knows to look for that report.
+/// (`SIGNOFF-REPAIR.4.5.2`): recorded usage, holds or observation sums too large
+/// to count. Its own code, rather than a wrong total or a
+/// bare `internal`, so the operator knows to inspect those ledger values.
 fn ledger_overflow(error: BudgetError) -> ControlApiError {
     ControlApiError {
         status: StatusCode::INTERNAL_SERVER_ERROR,
@@ -12134,6 +12126,11 @@ fn ledger_overflow(error: BudgetError) -> ControlApiError {
 /// The code [`ledger_overflow`] answers with.
 pub(crate) const LEDGER_OVERFLOW: &str = "ledger_overflow";
 
+/// `GET /v1/admin/usage?tenant_id=…`: admitted tenant-only ledger inspection.
+/// Aggregate held/known charge/overrun includes conservative mailbox amounts;
+/// per-thread rows remain thread-only, and denial counts are actual thread
+/// denied-reservation rows. Mailbox reported sums/counts remain separate from
+/// conservative charge, unknown dimensions and any physical billing claim.
 async fn admin_usage(
     State(state): State<Arc<ApiState>>,
     Query(q): Query<AdminListQuery>,
@@ -12171,8 +12168,12 @@ async fn admin_usage(
             > = std::collections::BTreeMap::new();
 
             for (thread_id, dimensions, usage, status, reason, holding) in &rows {
-                let reserved: BudgetDimensions =
-                    serde_json::from_value(dimensions.clone()).expect("stored dims parse");
+                let reserved: BudgetDimensions = serde_json::from_value(dimensions.clone())
+                    .map_err(|error| {
+                        ControlApiError::internal_with_log(format!(
+                            "stored budget dimensions are malformed: {error}"
+                        ))
+                    })?;
                 let (held, settled, overrun, denied) =
                     threads.entry(thread_id.clone()).or_insert_with(|| {
                         (
@@ -12190,9 +12191,13 @@ async fn admin_usage(
                     "settled" => {
                         let used: BudgetDimensions = usage
                             .as_ref()
-                            .map(|u| {
-                                serde_json::from_value(u.clone()).expect("stored usage parses")
-                            })
+                            .map(|u| serde_json::from_value(u.clone()))
+                            .transpose()
+                            .map_err(|error| {
+                                ControlApiError::internal_with_log(format!(
+                                    "stored budget usage is malformed: {error}"
+                                ))
+                            })?
                             .unwrap_or_default();
                         *settled = settled.add(&used).map_err(ledger_overflow)?;
                         tenant_settled = tenant_settled.add(&used).map_err(ledger_overflow)?;
@@ -12230,6 +12235,30 @@ async fn admin_usage(
                 }
             }
 
+            let mailbox =
+                crate::mailbox::ledger::usage::read_in_tx(&pool, &q.tenant_id.to_string())
+                    .await
+                    .map_err(|error| match error {
+                        crate::mailbox::ledger::Failure::Overflow(error) => ledger_overflow(error),
+                        crate::mailbox::ledger::Failure::Storage(error) => {
+                            ControlApiError::from(error)
+                        }
+                    })?;
+            // Empty mailbox history preserves the existing thread-only nulls.
+            // Each command contributes ONCE: held (including unknown/incomplete)
+            // or complete known charge, never both; raw observations are separate.
+            if mailbox.command_counts.total != 0 {
+                tenant_held = tenant_held
+                    .add(&mailbox.held.dimensions())
+                    .map_err(ledger_overflow)?;
+                tenant_settled = tenant_settled
+                    .add(&mailbox.settled.dimensions())
+                    .map_err(ledger_overflow)?;
+                tenant_overrun = tenant_overrun
+                    .add(&mailbox.overrun.dimensions())
+                    .map_err(ledger_overflow)?;
+            }
+
             let dims_to_json = |d: BudgetDimensions| {
                 json!({
                     "calls": d.calls,
@@ -12240,6 +12269,7 @@ async fn admin_usage(
             };
             Ok(Json(json!({
                 "tenant_id": q.tenant_id.to_string(),
+                "mailbox": mailbox,
                 "aggregate": {
                     "held": dims_to_json(tenant_held),
                     "settled": dims_to_json(tenant_settled),

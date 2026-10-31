@@ -1195,3 +1195,22 @@ no early allowance or copied lock proof. Controlled fixture node/epoch data and
 conservative exposure authenticate no node/lease/site/physical host or issuer.
 Usage3.5.3 and full feature9/activation dependencies remain separately owned;
 focused native evidence belongs once in owning leaf.
+
+## Tenant usage and independent observations — R1112
+
+PEER-COLLAB.4.4.3.5.3 extends existing actual tenant-admin usage inspection.
+Shared original-history query/classifier supplies held versus complete known
+charge (or zero released), once per command, including incomplete known
+max(hold,charge), unknown full hold after expiry/correction and exact overrun.
+Aggregate adds mailbox held/known/positive overrun to legacy thread amounts;
+threads remain thread-only, denied counts actual denied thread reservations.
+Mailbox effective summary shares actual breaker amounts. Independent original
+reported sums and per-dimension reported/unreported command counts never turn
+missing values into measured zero, charge, provider invoice or host proof.
+Checked arithmetic preserves full BudgetError context for ledger_overflow,
+including observations/counters; scoped malformed data errors rather than
+inventing totals. Fix adjacent stored-thread-JSON expect panic path and misplaced
+route doc comment. Unauthorized inspection reads no ledger data; own empty
+scope keeps prior thread nulls. No original command/accounting/report mutation,
+new authority/default grant or automatic activation. Focused HTTP evidence lives
+once in owning leaf; custody/provisioning/endpoints and full feature9 remain.

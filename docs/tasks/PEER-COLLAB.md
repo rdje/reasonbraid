@@ -32064,7 +32064,94 @@ silently promoted.
                 original epoch/import/missing-child controls across actual factories;
                 no owner/binding repair/redispatch. Body3/carrier6 still separate.
         - ID: `PEER-COLLAB.4.4.4.3`
-          Status: `pending`
+          Status: `active`
+          Owner: REASONBRAID-REPAIR-1137 after clean31d4865c/normal26/81s/
+            book2580/brief0; ten committed input hashes exact, all jobs consumed.
+          Contract recovery/decomposition before source: read actual new exposure/
+            original caller and both factories, immutable source/root/command/local
+            binding/accounting schema, core command/input/limit contracts, existing
+            receipt primitive and canonical delivery/once/unknown boundaries.
+            Actual original admission retains source/root/allocation/principal and
+            current lease guards; copied Offer/Stored can never construct exposure.
+            BODY is returned only after current caller/H and immutable finite-window
+            checks following the original callback. Failure rolls back the entire
+            original creation, not a partially exposed paid attempt. Callback is
+            same-transaction server work only; no external effects. Successful old
+            replay remains receipt DATA without body or callback. Local opt-in/host
+            producer6 and channel activation7 stay separate.
+          - ID: `PEER-COLLAB.4.4.4.3.1`
+            Status: `done` — R1137; original-only BODY and final caller/H/window gates, focused checks
+            Owner: REASONBRAID-REPAIR-1137 before source; evidence
+              target/mailbox_original_delivery_2026-10-31.
+            Implementation/review sequence: OriginalExposure-only SQL
+              projection and strict core conversion, prepared bounded facade and
+              final actual caller/H/window gates after callback. Snapshot helper
+              now includes roots/lineage for whole original rollback checks.
+              Primary selected job71809 on PG2ty17dnt; nine candidate inputs
+              pinned, fmt/FK/write-reach0 before launch. No Rust edits while active.
+              Before closing: add shared MAX_MAILBOX_BODY_BYTES SQL predicate so
+              malformed oversized database text is filtered before server fetch,
+              in addition to existing strict core validation after fetch. This is
+              bounded-projection hardening owned in this leaf; native job consumed
+              before source edits. Initial native0/build47.12s/no warnings,
+              1passed0failed317filtered51.40s, PG2ty17dnt stopped/removed. Actual
+              H callback edge9381/9383 and window edge12315/12314; full64KiB UTF-8,
+              inherited root caps with recipient policy change, exact metadata,
+              receipt-only replay/no ACK/receipt and whole rollback assertions pass.
+              Add bound through shared MAX_MAILBOX_BODY_BYTES SQL parameter and
+              explicit pre-admission oversized database fixture refusal/rollback,
+              restore exact source text, rerun same focused control before close.
+              Bound-added run native101/build34.47s/no warnings,
+                0passed1failed317filtered42.47s; PGfm61go6f stopped/retained.
+                Root cause tools: actual failure is SQL23514 at oversized UPDATE,
+                constraint role_messages_body_check; migration0122 read in full,
+                already bounds octet_length(body) to1..65536. The proposed malformed
+                fixture was unreachable under the existing schema, not a product
+                projection failure. Keep schema intact; change control to require
+                actual named23514 and all original rows/holds unchanged. SQL fetch
+                predicate remains explicit shared-bound defense, not a claimed
+                repair of a feasible oversized-row defect. Only the selected test
+                changes after bound-added run; pin final nine inputs and rerun.
+              Final selected native0/build37.45s/no warnings,
+                1passed0failed317filtered51.41s; PGk9tbq3st stopped/removed.
+                Full64KiB body, strict encoded command, actual inherited root5/3
+                with recipient attempt2, exact scope/hold/audit/epoch/no ACK/receipt
+                and receipt-only replay all pass. Existing oversized SQL source
+                rejects named23514 with original rows/holds unchanged, no schema
+                bypass. Actual H callback88050/88049 and window98709/98725 expire
+                before return, typed errors/whole original rollback with parent/
+                session live. Nine fixed runtime hashes exact. Direct affected
+                first native0/build0.57s/no warnings/1passed317filtered51.40s,
+                selector native0/build1.09s/no warnings/1passed317filtered47.97s
+                on one PGmy11qokt stopped/removed. Actual first ACK66434/66443/
+                66455, H66454/66421 and lease66421/66455 waits and selector
+                original callback/progress/rollback/deadline assertions preserved.
+                All native jobs consumed, nine final runtime hashes exact. Director
+                requested stop at next clean checkpoint: finish this leaf's normal
+                book/commit/brief0/no-background handoff; leave3.2 pending until resume.
+            Goal: private actual original command BODY projection through bounded
+              admission, never a builder from saved command/receipt metadata.
+            Plan: consume OriginalExposure on its creating transaction; load exact
+              actual source/body digest/root/founding limits/captured recipient
+              version/reservation/original audit and epoch into strict core DATA.
+              Final actual caller/H and command-window gate after callback before
+              outward successful admission. Denial/error rolls whole provisional
+              original work back; no rolled-back audit reference returned. Prepared
+              bounded delivery facade supplies only that actual original callback;
+              replay variants contain no body or new execution owner.
+            Acceptance: real signed original admission with exact UTF-8 body and
+              original finite root/hold/source/epoch data, no input ACK or receipt;
+              replay with fresh mail returns receipt-only/no callback/new hold.
+              Actual callback wait crosses H or original window expiry while parent/
+              session live; whole paid/binding/claim/cursor rollback and no body.
+              Direct affected admission controls, focused native, book/normal commit.
+          - ID: `PEER-COLLAB.4.4.4.3.2`
+            Status: `pending`
+            Goal: prepared actual current-caller/Role/original local-binding command
+              transport receipt wrapper over existing fixed original primitive.
+            Acceptance: decompose before source; same/different actual epoch,
+              obsolete lease/import/missing binding/history/actual accounting wait,
+              post-window fixed receipt replay, no ACK/reopening/hold change/BODY.
           Goal: lease-bound original exposure/delivery receipt without new owner,
             duplicate dispatch or unknown-hold credit.
           Acceptance: decompose before source, actual original lease replacement/
@@ -33217,7 +33304,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.4.3` | `pending` | Compose actual lease-bound original BODY exposure/delivery without reconstructing ownership |
+| 1 | `PEER-COLLAB.4.4.4.3.2` | `pending` | Next on resume: actual current-caller transport receipt wrapper; director stop at clean R1137 checkpoint |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -50663,3 +50750,93 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   reusable DEV_NOTES lesson or full CI claim. Evidence:
   target/mailbox_factory_replay_2026-10-31.
 - Commit: REASONBRAID-REPAIR-1136 (leaf PEER-COLLAB.4.4.4.2.3.3).
+
+## Change record — PEER-COLLAB.4.4.4.3.1
+
+- Change record: 2026-10-31 | REASONBRAID-REPAIR-1137 | Project command BODY only from actual original exposure and recheck caller, Handle and window after callback
+- Behavior: The private bounded delivery facade supplies an original-only
+  callback. It consumes the actual OriginalExposure on its creating transaction,
+  checks source digest/size and matching exposure/local binding, and builds strict
+  core command DATA with exact source/body/participants/dates/root/depth,
+  reservation/captured recipient policy/original audit and epoch. Attempt cap
+  comes from this captured recipient policy; aggregate/depth/slots/window retain
+  immutable root provenance. The shared original kernel revalidates actual
+  caller/H and immutable command window after callback waits. Failure aborts the
+  whole original unit and returns no BODY or rolled-back audit reference. Old
+  replay remains receipt-only, without a new callback or ownership constructor.
+- Limits: Prepared private actual-caller delivery, not mounted channel9, node
+  journal/transport receipt, host producer/local opt-in or provider execution.
+  Synthetic H/policy fixtures do not qualify a legitimate issuer. Receipt3.2,
+  report4/inspection5/host-carrier6/rollout7/post-feature verification9/full CI/
+  push remain separate; public8/7 unchanged. Provisional callback performs only
+  same-transaction server work; unknown commit cannot authorize another input.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** — own/decompose before source after clean31d4865c,
+  normal26/81s/book2580/brief0/ten committed inputs exact. Read actual original
+  event/factory/caller/receipt and immutable root/command/accounting contracts,
+  core input/command/limits/codec, relevant book/canonical and accepted agent-side
+  design. This is the planned original delivery extension. Metadata replay never
+  creates an owner. Original callback may wait after admission H/window checks;
+  a new BODY facade requires explicit final checks before outward successful
+  result, plus actual current-caller/commit gates retained by the existing runner.
+- [x] **FIX** — OriginalExposure-only consuming projection with no constructor
+  from historical Stored/Offer. Actual creating-transaction SQL checks source
+  hash/body byte bound, exposure/local binding and no ACK; strict core conversion
+  checks identifiers/resources/depth/windows. Final kernel caller/H/window checks
+  follow callback; AuthorizationChanged aborts without referencing its rolled-back
+  denial audit. Exact old replay never enters this callback. Test-only snapshot
+  helper adds roots/lineage, retaining its existing paid/cursor/data checks.
+- [x] **ADDRESSED / INITIAL CONTROL** — supervised
+  `python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/mailbox_original_delivery_2026_10_31.py`
+  initial native0/build47.12s/no warnings,
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 317 filtered out; finished in 51.40s`.
+  Actual signed original-only facade projects exact full64KiB CRLF/UTF-8 text,
+  original source/hold/audit/epoch and strict encoded roundtrip; no ACK/receipt.
+  Actual reply inherits the first root while recipient policy changes attempt1
+  to2, current aggregate5 to30/depth3 to7: projection preserves original5/3 and
+  window, with this recipient's2-call attempt. Exact original replay before fresh
+  mail returns receipt-only and unchanged rows/holds. Real SQL callback waits
+  cross H expiry9381/9383 and original window12315/12314, returning typed errors
+  and whole original/root/binding/claim/cursor rollback with parent/session live.
+  PG2ty17dnt stopped/removed, nine initial candidates pinned.
+- [x] **BOUND REVIEW / FIXTURE CORRECTION** — add shared64KiB SQL predicate before
+  fetching body text. Bound-added native101/build34.47s/no warnings,
+  `test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 317 filtered out; finished in 42.47s`.
+  Failure at attempted65537-byte SQL fixture UPDATE, actual23514 with named
+  role_messages_body_check. Read full migration0122: existing schema already
+  bounds body bytes1..65536. The proposed malformed row is unreachable, not a
+  production projection defect. Preserve constraint; require that exact database
+  rejection plus unchanged original rows/holds instead of weakening schema.
+  PGfm61go6f stopped/retained. Only selected test changes afterward; final nine
+  candidates pinned. Explicit fetch predicate is defense matching the existing
+  schema bound, not a claim to repair a feasible oversized-row bug.
+- [x] **NO REGRESSION / FOCUSED CHECK** — actual final supervised child
+  `cargo test --locked -p reasonbraid-server --lib node_channel::mailbox_caller::guarded::tests::original_delivery::only_original_delivery_projects_exact_command_and_rechecks_after_callback_wait -- --exact --nocapture --test-threads=1`
+  native0/build37.45s/no warnings,
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 317 filtered out; finished in 51.41s`.
+  Existing named23514 size rejection, full body/strict data/inheritance/receipt-only
+  replay/no ACK and whole rollback all pass, actual H callback88050/88049 and
+  window98709/98725 after expiry with parent/session live. PGk9tbq3st removed.
+  Direct affected actual children
+  `cargo test --locked -p reasonbraid-server --lib node_channel::mailbox_caller::guarded::tests::first_admission::first_candidate_uses_original_transaction_and_rolls_back_after_waits -- --exact --nocapture --test-threads=1`
+  native0/build0.57s/no warnings,
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 317 filtered out; finished in 51.40s`;
+  `cargo test --locked -p reasonbraid-server --lib node_channel::mailbox_caller::guarded::tests::selection::bounded_selection_retains_original_callback_only_across_confirmed_probes -- --exact --nocapture --test-threads=1`
+  native0/build1.09s/no warnings,
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 317 filtered out; finished in 47.97s`.
+  One PGmy11qokt stopped/removed; actual first ACK66434/66443/66455,
+  H66454/66421 and lease66421/66455 waits, creating transaction/rollback; selector
+ 64-probe progress/unused original callback/committed prior cursor/root NOWAIT/
+  storage fault/deadline and exact replay preserved. Nine final runtime hashes
+  exact, all native jobs consumed. fmt/fixture-FK/write-reach0 before native;
+  mandatory normal hooks still apply, full feature verification deferred9.
+- [x] **LOCKSTEP** — messages book and canonical describe original-only delivery,
+  actual cap provenance/final gates/whole rollback and remaining receipt/host/
+  carrier/rollout limits. Keep parent3 active and choose receipt3.2 only after
+  focused checks, normal derive/book/hooks/brief0/clean. Director requested stop
+  at next handoff-ready checkpoint: leave3.2 pending until resume; run mandatory
+  no-background handoff check. No qualification snapshot or reusable DEV_NOTES
+  lesson, full CI/push or host-completion claim.
+  Evidence: target/mailbox_original_delivery_2026-10-31.
+- Commit: REASONBRAID-REPAIR-1137 (leaf PEER-COLLAB.4.4.4.3.1).

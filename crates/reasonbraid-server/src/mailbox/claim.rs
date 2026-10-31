@@ -22,6 +22,7 @@ pub(crate) const CLAIM_LOCK_CLASS: i32 = 0x4D4243;
 // actual channel remains8/7 until PEER-COLLAB.4.4.7 performs its rollout.
 const PREPARED_CHANNEL_VERSION: i64 = 9;
 
+pub(crate) mod delivery;
 pub(crate) mod first;
 pub(crate) mod replay;
 pub(crate) mod scan;
@@ -57,6 +58,8 @@ pub(crate) enum Error {
     CursorScope,
     AdmissionRace,
     WindowClosed,
+    /// Final permission failed after provisional original work; whole rollback.
+    AuthorizationChanged,
 }
 impl From<MailboxCallerError> for Error {
     fn from(error: MailboxCallerError) -> Self {
@@ -86,6 +89,9 @@ impl fmt::Display for Error {
             }
             Self::AdmissionRace => f.write_str("mailbox original admission did not complete"),
             Self::WindowClosed => f.write_str("original mailbox admission window closed"),
+            Self::AuthorizationChanged => {
+                f.write_str("mailbox handling permission changed during original admission")
+            }
         }
     }
 }

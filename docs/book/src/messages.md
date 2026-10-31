@@ -781,8 +781,8 @@ policy or provider execution is enabled by this slice.
 
 ## Prepared complete command data
 
-`MailboxCommandData` combines the original source, immutable root limits,
-central reservation and claim metadata. `MailboxCommandParts`,
+`MailboxCommandData` combines the original source, inherited root limits and
+captured recipient attempt ceiling, central reservation and claim metadata. `MailboxCommandParts`,
 `MailboxRootParts` and `MailboxReservationParts` are named construction data;
 conversion to the immutable command checks their relationships. Deserialization
 performs those same checks. This example is prepared core data, not a request
@@ -2069,6 +2069,48 @@ without local binding, and Handle expiry during each factory's accounting wait.
 Missing children, another Role or epoch, and an obsolete lease refuse. The
 directly affected first-admission and bounded-selection controls also pass.
 Their successful replay retains fresh Handle audits; paid state stays unchanged.
+
+## Prepared original command delivery
+
+A private bounded-admission facade projects the complete command only from the
+live original exposure on its creating transaction. The projection consumes
+that event, checks the actual source digest and matching exposure/local binding,
+filters body size in SQL before fetching its text, and builds the strict
+`MailboxCommandData` shape. Saved command or offer metadata
+has no constructor for this event. Original replay returns receipt data without
+entering the projection callback or selecting new mail.
+
+The command preserves exact UTF-8 body and opaque message references, original
+participants/kind/reply target and source dates, command/reservation/audit and
+issuing epoch, captured recipient policy version, and inherited root/depth.
+Its per-attempt ceiling comes from the recipient policy captured for this
+attempt. Aggregate resources, maximum reply depth, root concurrency and root
+window come from the immutable founding root. For example, a later recipient
+policy can change an attempt from one call to two; an existing root's five-call
+aggregate ceiling and depth three do not become that new policy's larger caps.
+
+After the server callback completes, the original admission kernel checks the
+actual caller and today's Handle permission again, then checks the original
+finite command window. A callback wait cannot carry earlier permission across
+expiry. Failure aborts the whole provisional original admission, including its
+cursor, command, binding and once receipt; no body or rolled-back audit reference
+is returned. The callback may perform same-transaction server work only. An
+unknown commit is still an error, never permission to retry another input.
+
+Successful original delivery remains conservative offered accounting. It does
+not record transport receipt, acknowledge the input, prove provider execution
+or create a host execution owner. The prepared transport-receipt wrapper is
+separately owned by `PEER-COLLAB.4.4.4.3.2`. Actual protected local opt-in,
+host-owned producer, framed carrier and rollout remain separate; supported8/7
+has no mounted mailbox endpoint.
+
+The focused signed-session delivery control passes under
+`PEER-COLLAB.4.4.4.3.1`: exact full64KiB CRLF/UTF-8 body and strict command
+roundtrip, inherited root caps under a changed recipient policy, no ACK or
+transport receipt, receipt-only replay before new mail, and actual callback SQL
+waits crossing Handle and original-window expiry with whole-admission rollback.
+It also checks the existing database rejection of an oversized source. This
+uses explicit finite H/policy fixtures, with no provider or host execution.
 
 ## Prepared durable scan position
 

@@ -1760,3 +1760,21 @@ original callback. Empty remains exact, including after new mail. Errors and
 denials stop before fresh selection; missing custody is never repaired. The
 empty-only API retains its narrow Offered refusal. Public8/7, RequestId-only
 intent, BODY/host/transport boundaries and deferred full verification remain.
+
+## Original-only command projection — R1137
+
+The private bounded delivery facade supplies the actual original callback;
+projection consumes its live OriginalExposure on the creating transaction.
+Saved Offer/Stored data cannot call this operation. Strict core command DATA
+preserves actual source bytes/digest and original scope, root/depth, reservation,
+captured policy, audit and epoch. Per-attempt resources come from this recipient's
+captured policy; aggregate/depth/slots/window retain original root provenance.
+Changing recipient policy never resets an inherited root's limits.
+
+The original admission kernel checks actual caller/H and the immutable command
+window after its callback. Failure rolls back all provisional original work;
+the error exposes no reference to a rolled-back denial audit. No external
+effects belong inside the callback. Only confirmed success may return command
+BODY; original replay contains receipt DATA only. Receipt, actual host producer,
+local opt-in, transport/rollout and full feature verification remain separately
+owned. This remains prepared private behavior, without public9 activation.

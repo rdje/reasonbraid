@@ -100,9 +100,11 @@ impl Factory {
         })
     }
 }
-async fn unchanged(pool: &PgPool, tenant: &str) -> Vec<Value> {
+pub(super) async fn unchanged(pool: &PgPool, tenant: &str) -> Vec<Value> {
     let mut rows = Vec::new();
     for table in [
+        "mailbox_roots",
+        "mailbox_message_lineage",
         "mailbox_commands",
         "mailbox_command_accounting",
         "mailbox_local_bindings",

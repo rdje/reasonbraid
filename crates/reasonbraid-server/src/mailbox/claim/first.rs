@@ -2,7 +2,10 @@
 //! Empty/terminal once result. Complete bounded selection remains a separate
 //! composition; this kernel never moves to another root after lower locks.
 
-use super::{replay, sources, Empty, Error, MailboxCaller, Request, PREPARED_CHANNEL_VERSION};
+use super::{
+    handle_in_caller, replay, sources, AuthorizationOutcome, Empty, Error, MailboxCaller, Request,
+    PREPARED_CHANNEL_VERSION,
+};
 use crate::{
     mailbox::{
         pending::{self, OriginalExposure, OriginalExposureOutcome, PendingOutcome},
@@ -161,6 +164,7 @@ where
         return Err(Error::Incomplete);
     }
     let authz = stored.authz_ref.clone();
+    let expires_at = stored.expires_at;
     let receipt = Offer {
         request_id: request.request_id,
         command_id: command,
@@ -178,6 +182,20 @@ where
         .bind(authz).bind(command.to_string()).bind(receipt.decided_at)
         .execute(&mut **exposure.transaction()).await?;
     let value = body(exposure).await?;
+    // The server callback can wait while intrinsic authority or the original
+    // immutable window expires. No provisional value may escape on that basis.
+    // Errors roll back the whole original unit, including its cursor and audits;
+    // never return a reference to a denial audit that will be rolled back.
+    let at = caller.revalidate().await?;
+    if !matches!(
+        handle_in_caller(caller, at).await?,
+        AuthorizationOutcome::Allowed { .. }
+    ) {
+        return Err(Error::AuthorizationChanged);
+    }
+    if at < receipt.decided_at || at >= expires_at {
+        return Err(Error::WindowClosed);
+    }
     Ok(Attempt::Original { receipt, value })
 }
 

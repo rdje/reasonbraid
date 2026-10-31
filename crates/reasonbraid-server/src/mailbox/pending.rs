@@ -48,6 +48,8 @@ pub(crate) struct OriginalExposure<'scope, 'connection> {
     exposed_at: DateTime<Utc>,
 }
 
+mod command;
+
 impl<'scope, 'connection> OriginalExposure<'scope, 'connection> {
     pub(crate) fn stored(&self) -> &Stored {
         &self.original

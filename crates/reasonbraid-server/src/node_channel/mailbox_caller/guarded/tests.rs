@@ -447,3 +447,6 @@ mod terminal_history;
 
 #[path = "tests/factory_replay.rs"]
 mod factory_replay;
+
+#[path = "tests/original_delivery.rs"]
+mod original_delivery;

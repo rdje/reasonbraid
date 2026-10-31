@@ -1633,10 +1633,12 @@ The internal server service can reserve one complete current-policy attempt for
 an existing tenant/input/recipient logical handling. It borrows its caller's
 PostgreSQL transaction and takes the actual shared tenant authority guard, then
 locks the recipient allocation, original root, source message and logical
-handling in that order. It checks source ancestry, acknowledgement, refusal,
+handling, then the shared tenant spend breaker, in that order. It checks source
+ancestry, acknowledgement, refusal,
 retirement, policy/root windows and fresh explicit `message_handle` authority
-after the reservation waits. It creates the immutable original command and its
-reserved accounting together; only the caller can commit them.
+after the reservation waits. An otherwise eligible complete next envelope must
+also fit the shared thread/mailbox spend projection. It creates the immutable
+original command and reserved accounting together; only the caller commits.
 
 Recipient totals include commands from every root and policy version. Root
 totals include all recipients belonging to the same original root. The service
@@ -1694,9 +1696,10 @@ The incomplete-known overrun regression was observed red before its correction
 and green afterward. The same case forces a fractional-microsecond caller
 deadline and checks canonical stored metadata, independent of the host clock;
 that control fails a deliberate Rust deadline echo and passes SQL readback.
-Full feature verification, exposure/settlement, shared tenant spend, legitimate
-provisioning and authenticated node composition remain owned by the subsequent
-mailbox tasks.
+The selected reservation control qualifies its own focused scope. Private
+exposure/settlement and shared tenant admission are described in their later
+sections. Tenant usage inspection, legitimate provisioning, authenticated node
+composition and full feature verification remain separately owned.
 
 ### Atomic root and logical admission
 
@@ -2227,6 +2230,45 @@ current send denial and required effect history. They do not qualify legitimate
 policy/grant issuance, authenticated current node/lease/site or original host
 completion. Shared spend, relocation, provisioning, endpoints and the full
 feature timing/recovery/fault matrix remain separately owned before activation.
+
+### Mailbox admission under the shared spend latch
+
+A new private mailbox reservation now shares the tenant breaker with thread
+reservations. It retains its actual recipient/root/source/logical locks, then
+locks the breaker **before** sampling its final advancing database time and
+checking handling permission, source windows, refusal and finite local headroom.
+The detailed breaker projection runs on that same retained transaction after
+local eligibility, before any new root, lineage, handling or command is written.
+No cached permission or copied lock flag can replace those operations.
+
+| Outcome | Result |
+| --- | --- |
+| Eligible mailbox envelope fits recipient, original root and shared tenant spend | Create one original command/accounting hold on the caller transaction. |
+| Thread or mailbox predecessor consumes the last shared headroom | Wait for its actual latch, see the committed hold and refuse the next reservation. |
+| Otherwise eligible mailbox request crosses threshold | Commit the real breaker trip and allowed permission audit if the caller chooses; create no root/lineage/handling/command. |
+| Handling grant expires during the breaker wait | Evaluate after the wait and deny before creating a command. |
+| Actual breaker SQL/storage fault | Return the original error and roll back the whole caller, including earlier provisional work. |
+| Existing scoped command lookup | Return historical metadata; no new hold or inferred body/execution permission. |
+
+Thread work keeps ceiling-then-breaker ordering. Mailbox work keeps recipient/
+root/source-then-breaker ordering and acquires no thread ceiling for its own
+hold. Both paths use the same conservative mailbox amounts, active thread holds,
+settled usage and checked projection. A threshold meters only its named
+dimensions. Local ineligibility is checked before the projection can trip the
+latch; no new admission rows precede all live gates.
+
+For example, one remaining shared call can admit a mailbox envelope. A queued
+thread reservation then sees that committed hold and refuses. In the reverse
+order, the thread hold can take the remaining call and the queued mailbox input
+stays unadmitted. A later handling-grant expiry during the actual wait cannot be
+hidden by an earlier allowance.
+
+Focused controls observe both actual wait orders in PostgreSQL, test a real trip
+storage fault and compound caller rollback, and cross a real grant deadline
+while waiting. Conservative exposure in these fixtures supplies no mailbox body,
+node credential, current lease/local binding or physical host execution proof.
+Tenant usage observations, provisioning, authenticated claim/journal/producer and
+full feature verification remain required before automatic dispatch.
 
 ## What is not built yet
 

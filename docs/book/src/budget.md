@@ -294,7 +294,8 @@ Each check now locks the row it decides against before it sums:
 | Check | Lock |
 | --- | --- |
 | Ceiling (`create_reservation_in_tx`) | `budget_ceilings … FOR UPDATE` |
-| Spend breaker (`check_spend_breaker_in_tx`) | `spend_breakers … FOR UPDATE`, after the ceiling |
+| Thread spend breaker (`check_spend_breaker_in_tx`) | `spend_breakers … FOR UPDATE`, after the ceiling |
+| Private mailbox admission | Recipient/root/source/logical rows, then the same `spend_breakers … FOR UPDATE` before final current gates |
 | Quota (`quota::check_in_tx`) | `usage_quotas … FOR UPDATE` |
 
 A second admission waits on the lock. Under READ COMMITTED its later sum sees
@@ -581,9 +582,9 @@ never-exposed release returns all four dimensions to zero.
 Private recipient/root reservation, exposure, receipt, ordinary completion and
 explicit saved-answer correction now use this accounting. The existing thread
 spend breaker also includes the conservative tenant-wide mailbox amount, as
-described below. New mailbox admission under that shared latch, mailbox usage
-inspection, authenticated node/lease/host premises and activation remain required
-work. The current per-thread ceiling rules above stay in place. The [mailbox accounting section](messages.md#command-accounting-and-effective-holds)
+described below. New private mailbox admission also joins that latch before
+final current gates. Mailbox usage inspection, authenticated node/lease/host
+premises and activation remain required work. The current per-thread ceiling rules above stay in place. The [mailbox accounting section](messages.md#command-accounting-and-effective-holds)
 shows states, observation/charge examples, missing-state behavior and the selected
 native structural control's limits.
 
@@ -618,13 +619,17 @@ malformed amount or unsigned overflow refuses the new reservation through the
 existing unavailable path; no wrapping, clamping or guessed room. Breaker
 inspection and refusal change no original mailbox accounting or receipt.
 
-This slice integrates mailbox amounts into the existing thread breaker. New
-mailbox admission must still join the same latch and demonstrate cross-domain
-queueing in `PEER-COLLAB.4.4.3.5.2`. The existing usage endpoint still reports
-thread budget rows; mailbox effective amounts and raw observations join its
-inspection in `PEER-COLLAB.4.4.3.5.3`. Both remain required before automatic
-mailbox dispatch is enabled. Focused native controls are implementation evidence;
-full feature verification is still deferred.
+Both existing thread reservations and new private mailbox admission now join
+the same tenant latch, with observed queueing in both directions. Mailbox locks
+its recipient/root/source rows before the latch and final advancing permission/
+window decision, then projects its complete next envelope only after local
+eligibility. A true threshold crossing can commit the trip without new mailbox
+admission rows; actual storage errors abort the entire caller.
+
+The existing usage endpoint still reports thread budget rows; mailbox effective
+amounts and raw observations join its inspection in `PEER-COLLAB.4.4.3.5.3`.
+That remains required before automatic mailbox dispatch is enabled. Focused
+native controls are implementation evidence; full verification is still deferred.
 
 ### Logical breaker refusal and storage failure
 
@@ -643,6 +648,6 @@ composition uses the detailed result.
 An actual transaction prelock is available so a mailbox caller can retain the
 tenant breaker row before sampling its final advancing permission/window time.
 The operation returns no permit, lock flag or cached admission. The later check
-runs on the same retained transaction and latch. Actual mailbox admission and
-cross-domain queueing still belong to `PEER-COLLAB.4.4.3.5.2.2`; this private
-foundation enables no route or dispatch.
+runs on the same retained transaction and latch. Private mailbox admission uses
+this path and its cross-domain queueing controls. No authenticated claim route
+or automatic dispatch is enabled by this private integration.

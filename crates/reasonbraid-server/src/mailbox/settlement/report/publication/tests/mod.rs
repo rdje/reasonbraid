@@ -17,7 +17,7 @@ use std::time::{Duration, Instant};
 fn amount(n: u64) -> Value {
     json!({"calls":n,"input_tokens":n,"output_tokens":n,"wall_clock_seconds":n})
 }
-pub(in crate::mailbox::settlement::report) async fn source(
+pub(in crate::mailbox) async fn source(
     transport: (&reqwest::Client, &str),
     sender: &str,
     recipient: &str,
@@ -29,7 +29,7 @@ pub(in crate::mailbox::settlement::report) async fn source(
     let body: Value = response.json().await.unwrap();
     MailboxMessageRef::new(body["message_id"].as_str().unwrap()).unwrap()
 }
-pub(in crate::mailbox::settlement::report) async fn configure(
+pub(in crate::mailbox) async fn configure(
     pool: &PgPool,
     tenant: TenantId,
     role: &str,

@@ -30334,7 +30334,7 @@ silently promoted.
               controls and checked overflow behavior; targeted amount controls
               where needed, no broad matrix before9.
           - ID: `PEER-COLLAB.4.4.3.5.2`
-            Status: `active`
+            Status: `done` — private shared admission implemented with focused checks; usage/full feature9 deferred
             Goal: new mailbox admission takes the same tenant breaker after its
               recipient/root/source locks, before fresh live authority/window
               gates and sums/insertion; shared projection includes current held
@@ -30380,7 +30380,30 @@ silently promoted.
                 logical Unavailable for intended RED, restore→GREEN. Existing
                 logical trip and conservative mailbox history remain checked.
             - ID: `PEER-COLLAB.4.4.3.5.2.2`
-              Status: `pending`
+              Status: `done` — private shared admission implemented with focused checks; usage/full feature9 deferred
+              Owner: REASONBRAID-REPAIR-1111 before source; clean742dca0c
+                normal hooks0/all26/170s/instrument91s, brief0/untracked/porcelain.
+              Scope before code: actual recipient allocation/root/source/logical
+                locks precede actual shared breaker prelock; final advancing
+                database time/Handle/source/window/headroom gates follow wait.
+                Detailed projection after all local eligibility but before any
+                new root/lineage/H/C; logical SpendBreaker refusal commits actual
+                latch only, Storage propagates whole rollback. No cached lock/
+                authority DTO, existing scoped lookup is not new spend. Retain
+                ceiling→breaker and recipient/root→breaker ordering. Supplied
+                caller Role unchanged from trusted caller; fixture node/epoch
+                selectors remain DATA, no authenticated host or BODY proof.
+              Focused plan: exact message_transactions after five-original
+                amount and typed-fault controls. Controlled wide policy8 allows
+                local room; actual first fresh Pending/conservative exposure
+                retains breaker, observed thread waiter denies after commit;
+                reverse thread hold then observed mailbox waiter denies with
+                no root/H/C. Owned actual trip SQL fault rolls back compound
+                caller ceiling/no new admission; Handle expires across actual
+                latch wait and must deny before C. Deliberately omit prelock
+                while detailed checker still locks: stale pre-wait Handle
+                incorrectly admits (RED); restore→GREEN. All joins consumed,
+                no real provider/node/issuer/activation or broad matrix9.
               Goal: actual mailbox admission uses child1 prelock before final
                 advancing authority/source/window and detailed shared projection;
                 joins thread latch in compatible recipient/root→breaker order.
@@ -31489,7 +31512,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.3.5.2.2` | `pending` | Actual mailbox admission/current gates and thread/mailbox latch queueing; typed foundation focused done |
+| 1 | `PEER-COLLAB.4.4.3.5.3` | `pending` | Tenant usage includes conservative mailbox amounts and independent raw observations before shared-spend parent closes |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -31947,6 +31970,7 @@ silently promoted.
 - `REASONBRAID-REPAIR-1097` (`PEER-COLLAB.4.4.3.4.4.2`): atomic original no-reply/unknown report receipt, exact replay/conflict and collision rollback, saved unknown answer/full hold; closes parent4 focused scope, exact revision via Git.
 - `REASONBRAID-REPAIR-1098` (`PEER-COLLAB.4.4.3.4.5.1`): immutable saved-answer correction data preserving unknown receipt/accounting/full hold, scoped carry/import/cleanup; actual admission/publication remains5.2/5.3, exact revision via Git.
 - `REASONBRAID-REPAIR-1099` (`PEER-COLLAB.4.4.3.4.5.2.1`): strict original-event saved-answer adjudication effect/0139 kind allowance, core/native focused controls; actual admission5.2.2 remains, exact revision via Git.
+- `REASONBRAID-REPAIR-1111` (`PEER-COLLAB.4.4.3.5.2.2`): actual mailbox shared-latch admission, both-ordering thread/mailbox waits and storage rollback, missing-prelock expiry RED→GREEN; closes3.5.2 focused scope, usage3.5.3 next, exact revision via Git.
 - `REASONBRAID-REPAIR-1110` (`PEER-COLLAB.4.4.3.5.2.1`): detailed shared breaker typed storage versus logical unavailability, actual Tx prelock/no permit metadata and compound caller storage RED→GREEN rollback; actual mailbox admission child2 next, exact revision via Git.
 - `REASONBRAID-REPAIR-1109` (`PEER-COLLAB.4.4.3.5.1`): shared conservative tenant mailbox amount in existing thread breaker, actual omission RED→GREEN trip/no issued reservation; mailbox admission/latch child2 next, exact revision via Git.
 - `REASONBRAID-REPAIR-1108` (`PEER-COLLAB.4.4.3.4.6.4.2`): actual saved-answer correction with current joint authority, whole publication/effect/replay, strict required history RED→GREEN and unknown full hold unchanged; closes required5.3/private services3.4 focused scope, shared spend3.5 next, exact revision via Git.
@@ -46607,3 +46631,76 @@ PY
   `python3 -B scripts/project_env.py make book` exit=0. Existing search-size
   warning remains P2 .38.6. Final derive/book, normal commit/mandatory instrument
   bank and brief0/untracked/clean next.
+
+
+## Change record — PEER-COLLAB.4.4.3.5.2.2
+
+- Change record: 2026-10-31 | REASONBRAID-REPAIR-1111 | Join mailbox admission to the shared tenant latch before final current gates
+- Behavior: Private new reservation retains recipient allocation/root/source/
+  logical locks then actual tenant breaker prelock before local ledger/final
+  advancing DB time and Handle/source/window/refusal/finite gates. Detailed shared
+  thread/mailbox projection runs on SAME retained latch after local eligibility
+  and selected authority expiry restriction, before any new root/lineage/H/C.
+  Logical SpendBreaker refusal may commit actual latch/audit with no admission;
+  Storage propagates original sqlxError for whole caller rollback. Existing scoped
+  lookup remains historical metadata/no new spend or owner. Thread ceiling→
+  breaker and mailbox recipient/root→breaker orders compatible, no mailbox thread
+  ceiling/reservation. Remove obsolete dead-code allowance from now-used prelock;
+  share only cfgtest source/configure fixture visibility within mailbox.
+- Limits: Implemented private admission with focused actual transaction controls,
+  no authenticated claim/dispatch or automatic activation. Supplied Role unchanged
+  from trusted caller, controlled policy8/thresholds and random node/epoch selectors
+  DATA only; conservative exposure is not body delivery/current credential/lease/
+  local binding/physical host/issuer qualification. Usage3.5.3 and full feature9
+  timing/overflow/recovery/fault matrix/checkpoint38.3/remote38.4 remain. Parent
+  shared admission3.5.2 closes focused; shared spend3.5 stays open through usage.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Ownership after clean742dca0c normal hooks0/all26/
+  170s/instrument91s, brief0/untracked/empty porcelain consumed. Read complete
+  actual reservation/pending, typed breaker/ledger/lock contracts and book.
+  Adding shared projection after existing final clock introduces a later wait;
+  prelock must precede that clock. Deliberately omit ONLY early prelock while
+  detailed checker still locks; `python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py message_transactions`
+  native-red exit=101, compile57.43s/no warnings. Both actual wait orderings and
+  compound storage rollback pass first. At reservation/tests/breaker/mod.rs350
+  current Handle expired across actual latch wait but result is Reserved instead
+  of required Authorization refusal. `test result: FAILED. 0 passed; 1 failed;
+  0 ignored; 0 measured; 307 filtered out` in40.97s. Wrappert8y0m453 native101/
+  qualifiedfalse; PGsuequki1 stopped/retained. Mutation proves stale authority
+  timing even when the later latch still serializes the shared spend sum.
+- [x] **FIX / ADDRESSED** — Restore exact reservation candidate
+  8d8bf28d3a0449053d60aa44a0a7995d2f2c3c12d7af02599f4469cf7e20bdbb;
+  remove obsolete prelock allowance before GREEN; fmt --check exit=0. Actual latch
+  wait now precedes final advancing permission/source/window evaluation. Same
+  exact native command exit=0, compile48.52s/no warnings; `test result: ok.
+  1 passed; 0 failed; 0 ignored; 0 measured; 307 filtered out` in41.00s. No Rust/
+  SQL changes after final GREEN/no mutant.
+- [x] **NO REGRESSION / FOCUSED CHECKS** —
+  `python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py message_transactions`
+  exit=0, `test result: ok. 1 passed; 0 failed; 0 ignored`. Controlled policy8
+  provides finite local room. Actual fresh Pending/conservative exposure retains
+  latch; observed thread waiter78324→78326 sees committed mailbox hold and trips.
+  Reverse actual thread hold/latch78327→mailbox78324 commits before mailbox
+  refusal, actual latch tripped and no new root/lineage/H/C. Owned mailbox trip
+  SQL fault propagates Storage through actual guarded compound caller, rolling
+  back earlier ceiling/no false latch/no admission. Actual Handle grants expire
+  across latch holder78326→waiter78327; final denied audit is at/after expiry,
+  no new command/admission. Final mailbox amounts equal pre-refusal values, no
+  invented refund or hold. Prior direct/delegated/current admin/Handle/source,
+  ordinary/correction/replay/required effect/unknown preservation, thread mailbox
+  amount trip and typed storage foundation all pass. All waiters/server joins
+  consumed; wrapperoumwa7oq native0/qualifiedtrue/result0, PGm_z6emka stopped/
+  removed. Evidence target/mailbox_shared_admission_2026-10-31. New test staged,
+  tracked bound census exit=0/75sites73keys unchanged, no script/judgment change.
+  Small exact control only; full feature matrix remains9 after implementation.
+- [x] **LOCKSTEP** — Budget/messages book gives actual lock order/final clock,
+  partial threshold/concurrent last-call examples, true trip/audit with no root/
+  lineage/H/C, whole storage rollback, metadata lookup versus original owner and
+  current node/host/issuer limits. Stale shared-admission-pending prose corrected;
+  usage and activation remain explicit. Canonical current, parent3.5.2 focused
+  done; frontier/index/MEMORY pending usage3.5.3 after derive/build book, normal
+  per-leaf commit/brief0/untracked/clean. No broad CI/push/provider between slices.
+
+  Review surface: build_book_pages.py exit=0/232 records written;
+  `python3 -B scripts/project_env.py make book` exit=0. Existing search-size
+  warning remains P2 .38.6. Final derive/book, normal commit/brief0/clean next.

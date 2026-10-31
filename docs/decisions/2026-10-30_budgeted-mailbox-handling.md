@@ -1178,3 +1178,20 @@ after the wait before the same retained latch projection. Existing ceiling→
 breaker ordering/amount arithmetic unchanged. New mailbox admission/concurrency
 remains child3.5.2.2 and usage3.5.3; no endpoint/default grant/activation follows.
 Focused SQL fault/caller rollback evidence belongs once in owning leaf.
+
+## Actual shared mailbox admission — R1111
+
+PEER-COLLAB.4.4.3.5.2.2 retains recipient allocation/root/source/logical locks,
+then actual tenant breaker prelock before local ledger sum and final advancing
+DB time/Handle/source/window/finite gates. Detailed shared thread/mailbox
+projection uses SAME retained latch after local eligibility/expiry restriction
+and before any new root/lineage/H/C. Logical SpendBreaker refusal may commit
+actual latch/audit with no admission rows; actual Storage propagates whole caller
+rollback. Existing scoped lookup is no new spend or host/body permission. Thread
+ceiling→breaker and mailbox recipient/root→breaker orders remain compatible,
+without a mailbox thread ceiling/reservation. Actual observed both-ordering waits
+and grant expiry across latch protect shared sum AND current permission timing;
+no early allowance or copied lock proof. Controlled fixture node/epoch data and
+conservative exposure authenticate no node/lease/site/physical host or issuer.
+Usage3.5.3 and full feature9/activation dependencies remain separately owned;
+focused native evidence belongs once in owning leaf.

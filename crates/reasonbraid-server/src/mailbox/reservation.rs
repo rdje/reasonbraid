@@ -61,6 +61,7 @@ pub(crate) enum Refusal {
     NoHeadroom(Scope),
     NoSlot(Scope),
     ArithmeticOverflow,
+    SpendBreaker { reason: String },
     Authorization { reason: String, record_id: String },
 }
 
@@ -182,8 +183,9 @@ fn lineage_matches(input: &Input, root_id: &str, message_id: &str) -> bool {
 /// Caller authenticates/derives this same-tenant role; this service acquires the
 /// actual Shared tenant guard and retains all locks on the borrowed transaction.
 /// Call it before lower row locks. It neither commits nor exposes a command body,
-/// binds an original host, reserves thread money or completes the shared breaker
-/// integration. Authenticated claim must compose those independent gates later.
+/// binds an original host or reserves thread money. New holds share the tenant
+/// breaker with thread work; authenticated claim still composes current node,
+/// lease, local binding and original host premises independently.
 pub(crate) async fn reserve_in_tx(
     tx: &mut Transaction<'_, Postgres>,
     request: &Request<'_>,
@@ -415,6 +417,10 @@ async fn reserve_with_admission_in_tx(
     let depth_limit = u32::try_from(root.max_reply_depth).map_err(|_| invalid_storage())?;
     let recipient_slots = slot_limit(policy.max_concurrent)?;
     let root_slots = slot_limit(root.max_concurrent)?;
+    // Shared order: recipient allocation/root/sources/logical rows BEFORE the
+    // tenant breaker, compatible with thread ceiling→breaker. Keep this ACTUAL
+    // lock before sampling the final advancing authority/source/window instant.
+    crate::budget::prelock_spend_breaker_in_tx(tx, &tenant).await?;
     let totals = match ledger::totals(tx, &tenant, &recipient, &root_id).await {
         Ok(totals) => Some(totals),
         Err(ledger::Failure::Overflow) => None,
@@ -524,6 +530,24 @@ async fn reserve_with_admission_in_tx(
     .ok_or_else(invalid_storage)?;
     if expires <= at {
         return refused(Refusal::WindowClosed);
+    }
+    // Same retained latch: no further primary-domain waits. Only an otherwise
+    // eligible finite next envelope can trip the shared breaker. Logical refusal
+    // may commit its latch; actual storage failure requires whole caller rollback.
+    if let Err(error) = crate::budget::check_spend_breaker_detailed_in_tx(
+        &mut **tx,
+        &tenant,
+        &held.dimensions(),
+        at,
+    )
+    .await
+    {
+        return match error {
+            crate::budget::SpendError::Storage(error) => Err(error),
+            crate::budget::SpendError::Unavailable { detail } => {
+                refused(Refusal::SpendBreaker { reason: detail })
+            }
+        };
     }
     // No admission row is written until every live gate/headroom check passes.
     // A collision after this point makes the entire composition roll back.
@@ -650,4 +674,4 @@ async fn reserve_with_admission_in_tx(
 mod pg_test_support;
 
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;

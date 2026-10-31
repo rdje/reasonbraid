@@ -1514,3 +1514,5 @@ async fn admission_creates_root_and_logical_identity_atomically() {
     assert!(server.await.unwrap_err().is_cancelled());
     println!("mailbox admission witness: observed allocation wait {winner_pid}->{contender_pid}; atomic rollback/commit/once, fresh authority, inherited original caps/depth, unknown ancestry and incomplete history; manual root-before-quota {root_owner_pid}->{known_pid}, captured absence quota {quota_owner_pid}->{late_pid}, replay and stopped descendants checked");
 }
+
+pub(crate) mod breaker;

@@ -546,7 +546,6 @@ pub(crate) enum SpendError {
 /// final fresh authority/window checks. Caller already holds its actual tenant
 /// coordination (also ordering creation when the breaker row is absent). This
 /// returns no permission/lock token or cached admission snapshot.
-#[allow(dead_code)] // Private prelock foundation; mailbox admission child3.5.2.2.
 pub(crate) async fn prelock_spend_breaker_in_tx(
     tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
     tenant: &str,

@@ -59,6 +59,7 @@ pub(in crate::mailbox) async fn atomic_original_receipts(
     pool: &PgPool,
     original: &Original,
     old_unknown: &Original,
+    administrator: &reasonbraid_core::GrantSubject,
 ) {
     let first_context = context(original);
     let known = report(original);
@@ -240,8 +241,11 @@ pub(in crate::mailbox) async fn atomic_original_receipts(
     assert_eq!(state, "offered", "collision rolls back provisional closure");
 
     let unknown = MailboxReport {
-        outcome: MailboxOutcome::OutcomeUnknown {
-            reason: MailboxUnknownReason::DispatchUncertain,
+        outcome: MailboxOutcome::Answer {
+            body: reasonbraid_core::MailboxBody::new(
+                "retained original answer for explicit adjudication",
+            )
+            .unwrap(),
         },
         usage: Some(MailboxUsage {
             calls: Some(0),
@@ -256,7 +260,16 @@ pub(in crate::mailbox) async fn atomic_original_receipts(
         .fetch_one(&mut *winner)
         .await
         .unwrap();
-    let first = recorded(accept(&mut winner, &first_context, &unknown).await);
+    let first = recorded(
+        accept_in_tx(
+            &mut winner,
+            &first_context,
+            &unknown,
+            Disposition::CompletionUncertain,
+        )
+        .await
+        .unwrap(),
+    );
     let contender_pool = pool.clone();
     let mut contender_context = context(original);
     contender_context.event = first_context.event;
@@ -334,5 +347,13 @@ pub(in crate::mailbox) async fn atomic_original_receipts(
         "provisional known/collision fixtures rolled back; original receipt once"
     );
     tx.commit().await.unwrap();
+    super::adjudication::tests::actual_admission(
+        pool,
+        original,
+        first_context.event,
+        administrator,
+        &unknown,
+    )
+    .await;
     println!("mailbox report receipt witness: atomic known credit/rollback and canonical hash; exact first replay under newer transport epoch; changed event/usage/attempt/version refuses; actual event collision rollback; committed unknown full holds/no ACK; actual allocation wait {winner_pid}->{contender_pid} returns fixed winner receipt");
 }

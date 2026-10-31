@@ -142,7 +142,7 @@ pub(crate) struct TenantTransaction<'connection> {
     guards: BTreeMap<TenantId, GuardMode>,
 }
 
-impl TenantTransaction<'_> {
+impl<'connection> TenantTransaction<'connection> {
     /// Check both the complete operation key and its strongest required mode.
     /// There is deliberately no acquisition/upgrade API on an existing context.
     pub(crate) fn require_scope(
@@ -162,6 +162,18 @@ impl TenantTransaction<'_> {
         tenant: TenantId,
         mode: GuardMode,
     ) -> Result<&mut PgConnection, GuardError> {
+        self.require_scope(tenant, mode)?;
+        Ok(&mut self.transaction)
+    }
+
+    /// Lend the SAME actual transaction for a caller-owned mailbox composition.
+    /// The runner retains commit/rollback and the complete sorted guard set.
+    /// This is no acquisition/upgrade API or reconstructible ownership token.
+    pub(crate) fn transaction(
+        &mut self,
+        tenant: TenantId,
+        mode: GuardMode,
+    ) -> Result<&mut Transaction<'connection, Postgres>, GuardError> {
         self.require_scope(tenant, mode)?;
         Ok(&mut self.transaction)
     }

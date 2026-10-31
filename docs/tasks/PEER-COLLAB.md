@@ -29836,7 +29836,7 @@ silently promoted.
                 Same leaf owns this missed new-table integration; retain failed
                 commit receipt/log and rerun normal commit, no bypass/native redo.
             - ID: `PEER-COLLAB.4.4.3.4.5.2`
-              Status: `active`
+              Status: `done` — REPAIR-1099/1100; effect/admission foundation focused
               Goal: actual guarded administrative principal admission, explicit
                 saved-report adjudication operation/effect and retained caller
                 transaction disposition, not a parsed admin/owner flag. Current
@@ -29896,7 +29896,7 @@ silently promoted.
                   consumed. No source edits after GREEN. Normal book/commit/
                   brief0/clean before actual guarded admission5.2.2.
               - ID: `PEER-COLLAB.4.4.3.4.5.2.2`
-                Status: `pending`
+                Status: `done` — REPAIR-1100; actual guarded admission focused checks
                 Goal: actual sorted-scope guarded tenant transaction integration
                   and current administrative principal admission after original
                   report/row waits, retained actual disposition for composition6.
@@ -29906,6 +29906,61 @@ silently promoted.
                   controls; no copied admission/owner flag. Revalidate actual
                   current authority after subsequent publication waits; specific
                   operation/effect same commit with correction/publication5.3.
+                Owner: REASONBRAID-REPAIR-1100 before source. Clean1907b501,
+                  normal hooks exit=0/97.26s/all26, brief0/untracked/empty
+                  porcelain consumed. Read actual TenantTransaction construction/
+                  scope/mode/connection/clock, principal_route full-key routing,
+                  node-admin guarded admission and new effect/saved report contracts.
+                Scope before code: actual TenantTransaction borrow accessor
+                  checks retained tenant/mode before lending SAME Transaction;
+                  actual production admission caller uses it. Require every
+                  current target/actor identity/retirement scope in Shared mode,
+                  no acquiring/expanding a lockset through flags. Derive original
+                  command/node from scoped immutable report, retain original
+                  ordered locks, recheck principal route/retirement after waits,
+                  sample fresh advancing DB clock then actual TenantAdmin engine.
+                  Denied audit only; post-allow missing/incomplete/occupied
+                  target has specific refused/NoOp effect on SAME tx. Strict
+                  bounded canonical unknown saved answer only. Admitted output
+                  is DATA/snapshot, not a capability, host owner or permission
+                  to publish later. Actual caller context retains all locks;
+                  composition5.3/6 must admit after its own quota/source/reply
+                  waits and write actual publication/correction/final effect
+                  atomically. No new grant, copied audit flag or input ACK.
+                Focused plan: extend separated existing exact owned native
+                  control with actual enrolled human/root allowance versus
+                  actual role denial, scoped missing report/effect, scope/mode
+                  refusal and rollback. Observe real accounting-row wait while
+                  actual administrative grant expires; post-wait admission
+                  denies. Deliberately use BEGIN-time now() to prove nativeRED,
+                  restore exact clock/candidate then GREEN. Hand-judge any new
+                  bound timestamps from actual origin/escape; no exclusion.
+                  No broad matrix/full CI/provider between slices.
+                Census recovery: initial70sites68keys covered tracked corpus only;
+                  stage owned new admission files, actual --check exit=1 with
+                  unjudged actual_admission::authority_grants.expires_at. Tool
+                  scan reports other/contained; read exact saved SQL expiry /
+                  exclusive fixture restore loop, no escape/current-proof use.
+                  Add explicit contained hand judgment (no logic/exclusion change),
+                  --check exit=0/71sites69keys and --self-test exit=0/27 controls.
+                  Actual new admission clock remains post-lock database_now_in_tx;
+                  no Rust now()/caller timestamp accepted as authority time.
+                Verification: intentional BEGIN-clock native-red exit=101/96.97s,
+                  compile53.40/no warnings, 0pass1fail307filtered42.46s at actual
+                  expired grant crossing original row wait (returned Admitted,
+                  expected Denied). Prior actual root/role/refusal/rollback/
+                  retirement controls reached expiry case. Wrapperailcnajp
+                  native101/qualifiedfalse; PGry2r6ivn stopped/retained.
+                  Restore exact source13b2e2537fad3ead748e42cb35eac3392c6673d2ee25317475e4cd00f970885a;
+                  fmt --check exit=0, tracked census --check exit=0/71sites69keys.
+                  Final native-green exit=0/77.22s, compile33.47/no warnings;
+                  1pass307filtered42.46s. Actual accounting wait59585→58363 crosses
+                  actual grant expiry and denies; real root/role/refusal/rollback/
+                  retirement/scope/mode controls pass. Wrappermrduc59f native0/
+                  qualifiedtrue; PG3k9wl2jn stopped/removed/all joins consumed.
+                  No Rust/SQL change after GREEN. Source/captures under
+                  target/mailbox_admin_admission_2026-10-31. Normal book/commit/
+                  brief0/clean next; ready composition6, required5.3 stays open.
             - ID: `PEER-COLLAB.4.4.3.4.5.3`
               Status: `pending` — depends on shared atomic publication6
               Goal: compose authorized correction and shared answer publication
@@ -29914,6 +29969,12 @@ silently promoted.
                 explicit authority cannot recreate original native attempt/owner.
                 Implement with composition6 before activation; parent5 stays open
                 until this required integration is verified.
+                Original role identity must come from its actual authenticated
+                current role/node context or legitimate explicit delegation,
+                never by turning stored role IDs/admin audit into caller proof.
+                TenantAdmin cannot stand in for MessageSend or manufacture an
+                original physical producer. Use actual node-adjudication/
+                delegation contracts when composing the explicit verdict path.
           - ID: `PEER-COLLAB.4.4.3.4.6`
             Status: `pending`
             Goal: compose these services with fresh authority/source/retirement/
@@ -31018,7 +31079,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.3.4.5.2.2` | `pending` | Prepared saved-answer effect focused checks pass; actual guarded principal admission and transaction integration next |
+| 1 | `PEER-COLLAB.4.4.3.4.6` | `pending` | Guarded administrative admission focused foundation complete; atomic ordinary/correction publication composition next (5.3 remains required) |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -31476,6 +31537,7 @@ silently promoted.
 - `REASONBRAID-REPAIR-1097` (`PEER-COLLAB.4.4.3.4.4.2`): atomic original no-reply/unknown report receipt, exact replay/conflict and collision rollback, saved unknown answer/full hold; closes parent4 focused scope, exact revision via Git.
 - `REASONBRAID-REPAIR-1098` (`PEER-COLLAB.4.4.3.4.5.1`): immutable saved-answer correction data preserving unknown receipt/accounting/full hold, scoped carry/import/cleanup; actual admission/publication remains5.2/5.3, exact revision via Git.
 - `REASONBRAID-REPAIR-1099` (`PEER-COLLAB.4.4.3.4.5.2.1`): strict original-event saved-answer adjudication effect/0139 kind allowance, core/native focused controls; actual admission5.2.2 remains, exact revision via Git.
+- `REASONBRAID-REPAIR-1100` (`PEER-COLLAB.4.4.3.4.5.2.2`): actual guarded principal admission/fresh post-row-wait clock and refusal effects on original transaction, native expiry RED→GREEN; ready6/required5.3 remains open, exact revision via Git.
 
 - `REASONBRAID-REPAIR-1094` (`PEER-COLLAB.4.4.3.4.3.2`): original conservative exposure with post-lock clock/fixed instant and retained actual object on closed window; exact revision via Git and focused record.
 
@@ -45284,4 +45346,87 @@ PY
   Review surface: build_book_pages.py exit=0/220 records written;
   `python3 -B scripts/project_env.py make book` exit=0/0.54s. Existing large
   search warning10729559bytes stays P2 .38.6, no measured failure/latency.
+  Normal commit and brief0/untracked/clean next.
+
+## Change record — PEER-COLLAB.4.4.3.4.5.2.2
+
+- Change record: 2026-10-31 | REASONBRAID-REPAIR-1100 | Admit saved-answer administration on the actual guarded transaction after waits
+- Behavior: Checked borrow of SAME actual Transaction from TenantTransaction;
+  runner retains sorted complete scopes/commit. Production admission requires
+  all current actor/target/retirement Shared keys, derives original command/node
+  from scoped immutable report, retains original ordered rows, rechecks route/
+  retirement after waits, then evaluates actual TenantAdmin at fresh advancing
+  DB time. Denials audit only; post-allow unavailable/occupied history has distinct
+  refusal effect. Canonical bounded original unknown saved answer returns an
+  actual admission/source snapshot, never a cached publication/owner permit.
+- Limits: Focused native actual principal/clock/transaction controls pass, not
+  fully verified feature. Provided principal must come from authenticated caller;
+  type/ID/audit data is no credential. Original command/node/report and window/
+  retirement fixtures do not qualify issuer, node lease, host custody, provider
+  execution or publication. No new grant/route, ACK, answer/correction/unknown
+  accounting/hold mutation. Final5.3/composition6 must admit after all its own
+  quota/source/reply waits and atomically write final publication/correction/
+  effect under independently authenticated original role/delegation and send
+  gates. Parent5.2 admission/effect foundation done focused only; parent5 stays
+  open through required5.3. Shared breaker/custody/issuer, endpoint/journal/
+  profile/producer and feature9/checkpoint38.3/remote38.4 remain.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Clean1907b501 R1099 normal hooks exit=0/97.26s/
+  all26, brief0/untracked/empty porcelain consumed. Read actual guarded context/
+  scope-mode/clock, principal full-key routing, node-admin current admission,
+  original locked report and prepared effect/book/canonical contracts. No actual
+  mailbox adjudication admission existed; a stored allowed row cannot supply it.
+  Deliberately use BEGIN-time now() in new actual authorizer; run
+  `python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py mailbox_private_release`.
+  Native-red exit=101/96.97s, compile53.40/no warnings; `test result: FAILED.
+  0 passed; 1 failed; 0 ignored; 0 measured; 307 filtered out` in42.46s. Actual
+  transaction began with live grant, observed accounting wait crossed actual
+  grant expiry; stale clock returned Admitted instead of required Denied.
+  Wrapperailcnajp native101/qualifiedfalse/result101; PGry2r6ivn stopped/retained.
+  Intentional owned falsification, no mutant remains.
+- [x] **FIX / ADDRESSED** — Borrow original context transaction only after
+  require_scope(tenant,mode), never construct another pool/tx or clone guard proof.
+  Require all actual principal keys before original locks; post-wait route/
+  retirement and advancing database_now_in_tx precede ordinary boundary-checked
+  actual TenantAdmin engine. Scoped original canonical bytes/hash/terminal data
+  and unoccupied shared answer required; output DATA only. Actual deny versus
+  post-allow refused effect separate, same caller tx; no implicit send authority.
+  Restore13b2e2537fad3ead748e42cb35eac3392c6673d2ee25317475e4cd00f970885a
+  byte-exact, fmt --check exit=0. Same native command exit=0/77.22s,
+  compile33.47/no warnings; `test result: ok. 1 passed; 0 failed; 0 ignored;
+  0 measured; 307 filtered out` in42.46s. Actual accounting wait59585→58363,
+  begins before expiry and releases after expiry; fresh denial audit time is
+  after every applicable actual human grant window. No stale admission crosses.
+- [x] **NO REGRESSION / FOCUSED CHECKS** — Same command exit=0, `test result: ok.
+  1 passed; 0 failed; 0 ignored`. Actual enrolled human/root allowance returns
+  exact saved original answer; actual role with handling permission lacks admin
+  and denies with audit/no fabricated effect. Actual allowed missing report
+  commits specific strict target/refused/not_found effect. Unknown tenant borrow
+  and exclusive request on held Shared scope refuse. Caller error rolls admission
+  audit back; actual uncommitted retirement under Exclusive scope is read and
+  rejected, then fixture rolls back. Actual grant window edit/restoration is
+  owned fixture configuration, not live issuance. Saved-answer unknown receipt,
+  full hold/no charge, ACK/answer/correction unchanged. Prior private cancellation/
+  exposure/transport/terminal/report/correction and real report wait58331→57936 /
+  prior57936→58331 assertions pass. All waiter/server joins consumed before final
+  witness; wrappermrduc59f native0/qualifiedtrue/result0, PG3k9wl2jn stopped/removed.
+  Exact native-red/native-green receipts/logs/candidate under
+  target/mailbox_admin_admission_2026-10-31. No Rust/SQL change after final GREEN.
+  Initial tracked-only census70/68 omitted new untracked files; stage intended
+  files, --check exit=1 identifies one unjudged grant expiry restore. Actual tool
+  scan reports other/contained; source is original expires_at SQL readback under
+  Exclusive fixture guard, restored only, no escape/comparison/current-proof use.
+  Add explicit contained hand judgment, no instrumentation logic/exclusion change.
+  `python3 -B scripts/project_env.py python3 -B scripts/census_bound_instants.py --check`
+  exit=0/71sites69keys; `--self-test` exit=0/27 controls. Directly affected native
+  lifecycle and timestamp instrument controls only; no broad feature matrix.
+- [x] **LOCKSTEP** — Book/canonical distinguish actual post-wait scoped admin
+  admission from data/cached permission, live role/delegation/send/once/root/
+  publication gates and final same-tx effect requirement. Census new origin /
+  escape judgment durable with original fixture provenance. Index/MEMORY select
+  ready composition6 after normal book/commit/brief0/untracked/clean; required
+  correction5.3 and parent5 remain open. No full feature/remote/provider claim.
+  Review surface: build_book_pages.py exit=0/221 records written;
+  `python3 -B scripts/project_env.py make book` exit=0/0.57s. Existing large
+  search warning10747671bytes stays P2 .38.6, no measured failure/latency.
   Normal commit and brief0/untracked/clean next.

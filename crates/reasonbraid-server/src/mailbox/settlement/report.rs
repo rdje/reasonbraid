@@ -189,3 +189,5 @@ pub(in crate::mailbox) mod tests;
 
 #[cfg(test)]
 mod correction_tests;
+
+pub(crate) mod adjudication;

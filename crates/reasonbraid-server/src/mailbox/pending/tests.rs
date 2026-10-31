@@ -619,6 +619,7 @@ async fn only_original_private_operation_can_release() {
         &pool,
         &report_original.original,
         &offered.original,
+        &GrantSubject::Human(admin["principal_id"].as_str().unwrap().parse().unwrap()),
     )
     .await;
     println!("mailbox receipt witness: post-expiry original receipt rollback/commit; actual accounting wait {winner_pid}->{contender_pid}; fixed winner stamp on repeats/terminal lookup; node/tenant/reserved/missing/closed scope refusals; full hold/slot and input ACK unchanged");

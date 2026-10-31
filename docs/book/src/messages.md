@@ -1462,6 +1462,52 @@ The selected core codec and owned native typed-effect checks pass. Deliberately
 omitting the new SQL kind failed before restoration; full feature verification
 remains deferred.
 
+### Guarded administrative admission for a saved answer
+
+The private admission service now runs on the caller's actual guarded tenant
+transaction. The transaction runner retains its complete sorted guard set and
+commit/rollback. Borrowing the original transaction checks both tenant and held
+mode; it cannot acquire another key or turn a shared scope into an exclusive one.
+The service requires every current target, acting-role identity and retirement
+scope before it reads original adjudication history.
+
+It derives the original command/node from the tenant-scoped immutable report,
+retains the original allocation/root/source/logical/accounting locks, then
+rechecks the principal route and retirement. It samples advancing database time
+after those waits and invokes the actual `TenantAdmin` authorization engine.
+A principal value still needs to come from an authenticated caller; a copied
+identifier or audit row is no credential.
+
+| Current principal and original history | Admission result |
+| --- | --- |
+| Eligible administrator and validated original unknown saved answer with no logical answer | Return the actual admission record and saved-answer snapshot to the trusted caller. |
+| Role with message handling but no tenant administration | Deny and retain its denial audit; no final effect is invented. |
+| Retired or changed acting principal | Refuse before inventing an admission record. |
+| Allowed administrator, missing or inconsistent original report | Record the actual allowance and a separate refusal effect. |
+| Existing logical answer key | Refuse another adjudication publication; no overwrite or inferred repair. |
+| Grant expires while original accounting is locked elsewhere | Evaluate at fresh post-wait time and deny. |
+
+The service validates bounded canonical report bytes/hash and original terminal
+scope; only an unknown acceptance retaining its original bounded answer is
+eligible. Its admitted result is a snapshot, not cached publication permission,
+original host ownership or a new native attempt. It changes no input ACK,
+answer/correction row, unknown accounting or full hold. The caller can roll back
+its audit and effects with the rest of the transaction.
+
+Atomic publication remains in composition5.3/6. That caller must perform actual
+administrative admission after its own quota/source/reply waits and commit the
+final effect with reply, ACK, correction and shared answer binding. `TenantAdmin`
+does not substitute for the original role's send authority or those live gates.
+No route, default grant or provider execution is enabled here.
+
+The existing exact `mailbox_private_release` control now includes real enrolled
+human/root allowance, role denial, actual refusal effect, transaction scope/mode,
+rollback, retirement data and an accounting wait crossing actual grant expiry.
+Its extension passes the selected native case; deliberately using BEGIN time
+failed before restoration. Grant-window/retirement changes are
+owned test configuration, not legitimate issuer or retirement qualification;
+authenticated endpoints and full feature verification remain later.
+
 ## Private finite reservation service
 
 The internal server service can reserve one complete current-policy attempt for

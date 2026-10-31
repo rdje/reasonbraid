@@ -778,6 +778,33 @@ fixture checks pass. The fixture is rollback-only audit DATA, not an
 actual authorized actor or applied adjudication. Deliberately omitting the new
 SQL kind failed before exact restoration; no broad feature/remote/provider claim.
 
+## Actual guarded saved-answer administrative admission — R1100
+
+PEER-COLLAB.4.4.3.4.5.2.2 adds a checked borrow of the SAME original Transaction
+from actual TenantTransaction; the runner retains all sorted scopes/commit.
+The production admission caller requires complete current actor/target/retirement
+Shared scopes, derives immutable report command/node, retains original ordered
+rows, rechecks principal route/retirement after waits and samples fresh advancing
+DB time for actual TenantAdmin evaluation. IDs/principal/audit metadata alone
+are not credentials or host proof. No lockset expansion or copied guard flag.
+
+Actual denials retain their audit only. Post-allow missing/incomplete/occupied
+original history records a distinct refused effect on the same transaction.
+Eligible original unknown canonical saved answer returns admission/source DATA,
+not cached permission or a recreated original owner. No publication, input ACK,
+answer/correction, unknown accounting/hold or grant/route change. Composition5.3/
+6 must admit after all its own quota/source/reply waits and atomically write final
+publication/correction/effect under independent original-role send/live gates.
+
+The selected existing exact native control uses actual enrolled human/root
+permission versus role denial, scope/mode/rollback, refusal effects, uncommitted
+retirement and actual grant expiry during an observed accounting wait. The
+selected native control passes; deliberate BEGIN-time clock failed before restore.
+The census's tracked corpus first missed untracked admission files; staging them
+revealed one new contained original SQL grant-expiry restore, explicitly hand-
+judged without changing logic/exclusions. All71sites69keys and27 controls pass.
+Actual endpoint authentication/issuer/publication and feature9 remain separate.
+
 ## Authority and local opt-in
 
 Initially handle same-tenant local roles only. Resolve the authenticated node's

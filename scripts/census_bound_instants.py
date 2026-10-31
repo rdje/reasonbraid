@@ -522,6 +522,11 @@ VERDICTS = ("contained", "database_clock", "normalized", "value_granularity",
             "input_echo", "triage_false_positive")
 
 ADJUDICATION: dict[tuple[str, str, str], tuple[str, str, str, str]] = {
+    # R1100 / PEER-COLLAB.4.4.3.4.5.2.2: restore owned grant-window fixture.
+    ("reasonbraid-server/src/mailbox/settlement/report/adjudication/tests.rs",
+     "actual_admission", "authority_grants.expires_at"):
+        ("other", "contained", "contained",
+         "saved is exact original expires_at SQL readback under the exclusive fixture guard; the loop restores that stored instant only, returns no time and never compares a Rust copy with its database value or uses it as current admission/ownership proof"),
     # R1088 / PEER-COLLAB.4.4.3.4.1 (2026-10-30): private reservation
     # timestamps and owned, rolled-back terminal snapshots. The service returns
     # canonical SQL readback, never the original Rust deadline copy.

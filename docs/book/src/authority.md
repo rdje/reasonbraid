@@ -400,6 +400,12 @@ and publication are still being implemented. It grants no `MessageSend`, changes
 no unknown hold and creates no new route. The [mailbox correction contract](messages.md#prepared-saved-answer-administrative-effect)
 shows its data shape and remaining gates.
 
+The private saved-answer admission service now evaluates the actual current
+principal on the retained guarded transaction after original-row waits. Its
+result is an admission snapshot; atomic mailbox publication and final permission
+checks after all publication waits remain separate work. It uses ordinary
+boundary-checked tenant administration, with no frozen-boundary read exception.
+
 Tenant administration is intended to remain tenant-scoped. The approved frozen
 boundary carve-out allows an otherwise eligible tenant administrator to inspect its
 own tenant after boundary revocation. It does not grant authority over other tenants.

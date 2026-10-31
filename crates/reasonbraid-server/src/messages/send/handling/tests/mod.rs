@@ -57,6 +57,7 @@ pub(in crate::messages::send) async fn coherent_role_send(
     recipient: &str,
     input: &str,
     human: &str,
+    transport: (&reqwest::Client, &str),
 ) {
     let sender = principal.id_string();
     let before = counts(pool, tenant, &sender).await;
@@ -179,6 +180,10 @@ pub(in crate::messages::send) async fn coherent_role_send(
         .await,
         Err(SendError::Handling(Error::NotLocalRole))
     ));
+    crate::mailbox::settlement::report::publication::tests::original_gates(
+        pool, tenant, principal, recipient, transport,
+    )
+    .await;
     expire_handle_across_quota(
         pool,
         tenant,

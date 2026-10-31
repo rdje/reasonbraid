@@ -349,6 +349,44 @@ completion, nor compose settlement, ACK and receipt. Those gates belong to the
 atomic controller before activation. Public direct and explicit delegated sends
 retain their existing permission and replay contracts.
 
+### Gated original reply, quota and ACK
+
+A private original-publication entry now derives the reply recipient, reply
+target and stable sender key from the actual original command and locked source.
+The report supplies only its bounded exact answer body. The authenticated role
+is provided independently and must match that original recipient; a command's
+stored role ID is never turned into the caller.
+
+The retained transaction locks the allocation, original root, source, handling
+and accounting before sender quota. After quota waits, it reads current source
+hash/kind, policy allocation/version/enabled window, root/depth window, input
+ACK/expiry, standing source refusal and answer-key occupancy again. These gates
+and both `message_handle`/`message_send` decisions use the same advancing
+database instant. An earlier source or policy allowance cannot cross the wait.
+
+For a permitted reply, its quota use and original input ACK stay on this caller
+transaction. The ACK uses the actual send decision instant and cannot replace a
+manual ACK. The provisional result carries the real selected send-audit ID for
+later terminal linkage; this metadata grants no cached permission. If an
+unbound manual message already occupies the derived sender key, publication
+refuses rather than treating that message as an original receipt or host result.
+
+| Current condition | Provisional outcome |
+| --- | --- |
+| Original source and both permissions remain applicable | Exact reply, sender quota use and input ACK; caller must still compose terminal accounting/receipt/answer before commit. |
+| Manual input ACK already won | `input_acknowledged`; preserve it. |
+| Source body no longer matches the original hash | `reply_refused`; no reply or ACK. |
+| Policy version/window or root window no longer applies | `policy_changed`; no reply or ACK. |
+| Sender quota exhausted or absent | `reply_quota_unavailable`; storage failure instead aborts the entire proposal. |
+
+This entry never commits or settles the original handling. Its caller must
+finish the terminal controller or roll back all provisional effects. Actual
+current node credentials/lease/site binding and original host completion remain
+independent caller premises, checked after waits before activation. The focused
+controls use real enrolled-role messaging and controlled policy/admission
+fixtures; they establish neither legitimate policy issuance nor host execution.
+The terminal controller and authenticated delivery surface remain pending.
+
 ## What the sender sees
 
 `GET /v1/messages/sent` lists what the caller sent, a role or a person, oldest

@@ -214,3 +214,4 @@ mod correction_tests;
 pub(crate) mod adjudication;
 
 pub(crate) mod answered;
+pub(crate) mod publication;

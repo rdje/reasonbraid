@@ -2,7 +2,8 @@
 
 use chrono::{DateTime, Utc};
 use reasonbraid_core::{
-    actor_handle_for_subject, GrantAction, GrantSubject, ResourceTarget, TenantId,
+    actor_handle_for_subject, GrantAction, GrantSubject, MailboxNoReplyReason, ResourceTarget,
+    TenantId,
 };
 use sqlx::{Postgres, Transaction};
 
@@ -17,9 +18,18 @@ pub(crate) mod handling;
 /// Existing is a key lookup, not a fingerprint-matched replay or host proof.
 #[derive(Debug)]
 pub(crate) enum SendOutcome {
-    Inserted { message: Stored, at: DateTime<Utc> },
-    Existing { message: Stored, at: DateTime<Utc> },
-    KeyConflict { at: DateTime<Utc> },
+    Inserted {
+        message: Stored,
+        at: DateTime<Utc>,
+        authz_ref: String,
+    },
+    Existing {
+        message: Stored,
+        at: DateTime<Utc>,
+    },
+    KeyConflict {
+        at: DateTime<Utc>,
+    },
     Refused(SendRefusal),
 }
 
@@ -46,6 +56,7 @@ pub(crate) enum SendRefusal {
         scope_kind: String,
         scope_id: String,
     },
+    Original(MailboxNoReplyReason),
 }
 
 #[derive(Debug)]
@@ -78,6 +89,15 @@ enum Identity<'a> {
     Direct(&'a GrantSubject),
     Delegated(&'a delegation::Checked<'a>),
     Handling(&'a handling::Checked<'a>),
+    Original {
+        caller: &'a handling::Checked<'a>,
+        source: &'a crate::mailbox::settlement::report::publication::Original,
+    },
+}
+
+enum Admission {
+    Allowed(String),
+    Refused(SendRefusal),
 }
 
 impl Identity<'_> {
@@ -86,6 +106,7 @@ impl Identity<'_> {
             Self::Direct(principal) => principal.id_string(),
             Self::Delegated(checked) => checked.sender(),
             Self::Handling(checked) => checked.sender(),
+            Self::Original { caller, .. } => caller.sender(),
         }
     }
 
@@ -100,6 +121,7 @@ impl Identity<'_> {
             },
             Self::Delegated(checked) => checked.command(tenant),
             Self::Handling(checked) => checked.command(tenant),
+            Self::Original { caller, .. } => caller.command(tenant),
         }
     }
 
@@ -110,6 +132,9 @@ impl Identity<'_> {
         if let Self::Handling(checked) = self {
             checked.validate(tx).await?;
         }
+        if let Self::Original { caller, .. } = self {
+            caller.validate(tx).await?;
+        }
         Ok(())
     }
 
@@ -118,14 +143,24 @@ impl Identity<'_> {
         tx: &mut Transaction<'_, Postgres>,
         command: &CommandAuthz,
         at: DateTime<Utc>,
-    ) -> Result<Option<SendRefusal>, SendError> {
-        if let Self::Handling(checked) = self {
+    ) -> Result<Admission, SendError> {
+        if let Self::Original { source, .. } = self {
+            if let Some(reason) = source.check_in_tx(tx, at).await? {
+                return Ok(Admission::Refused(SendRefusal::Original(reason)));
+            }
+        }
+        let handling = match self {
+            Self::Handling(checked) => Some(*checked),
+            Self::Original { caller, .. } => Some(*caller),
+            _ => None,
+        };
+        if let Some(checked) = handling {
             let mut handle = checked.command(*command.target.tenant_id());
             handle.action = GrantAction::MessageHandle;
             // Both actions use this SAME advancing instant sampled after the
             // actual waits. A prior Handle allowance is never carried forward.
-            if let Some(refusal) = authorize(tx, &handle, at).await? {
-                return Ok(Some(refusal));
+            if let Admission::Refused(refusal) = authorize(tx, &handle, at).await? {
+                return Ok(Admission::Refused(refusal));
             }
         }
         authorize(tx, command, at).await
@@ -136,13 +171,16 @@ async fn authorize(
     tx: &mut Transaction<'_, Postgres>,
     command: &CommandAuthz,
     at: DateTime<Utc>,
-) -> Result<Option<SendRefusal>, SendError> {
+) -> Result<Admission, SendError> {
     match authority::authorize_in_tx(&mut **tx, command, at).await? {
         AuthorizationOutcome::Denied { reason, record_id } => {
             crate::telemetry::metrics().incr("authorization_denials");
-            Ok(Some(SendRefusal::Authorization { reason, record_id }))
+            Ok(Admission::Refused(SendRefusal::Authorization {
+                reason,
+                record_id,
+            }))
         }
-        AuthorizationOutcome::Allowed { .. } => Ok(None),
+        AuthorizationOutcome::Allowed { record_id, .. } => Ok(Admission::Allowed(record_id)),
     }
 }
 
@@ -193,7 +231,7 @@ async fn send_with_identity_in_tx(
     // binding. These lookups pass their current conjunction before cached content.
     // Direct authenticated-principal replay keeps its historical behavior.
     if !matches!(identity, Identity::Direct(_)) {
-        if let Some(refusal) = identity.admit(tx, &command, at).await? {
+        if let Admission::Refused(refusal) = identity.admit(tx, &command, at).await? {
             return Ok(SendOutcome::Refused(refusal));
         }
     }
@@ -226,9 +264,10 @@ async fn send_with_identity_in_tx(
     let configured = crate::quota::lock_sender_in_tx(tx, &tenant, &sender).await?;
     identity.validate(tx).await?;
     let at = authority::transaction::database_now_in_tx(tx).await?;
-    if let Some(refusal) = identity.admit(tx, &command, at).await? {
-        return Ok(SendOutcome::Refused(refusal));
-    }
+    let authz_ref = match identity.admit(tx, &command, at).await? {
+        Admission::Allowed(record_id) => record_id,
+        Admission::Refused(refusal) => return Ok(SendOutcome::Refused(refusal)),
+    };
     if !super::recipient_in_tenant(tx, &tenant, draft.recipient_role).await? {
         return Ok(SendOutcome::Refused(SendRefusal::RecipientMissing));
     }
@@ -298,7 +337,11 @@ async fn send_with_identity_in_tx(
                 .execute(&mut **tx)
                 .await?;
             }
-            Ok(SendOutcome::Inserted { message, at })
+            Ok(SendOutcome::Inserted {
+                message,
+                at,
+                authz_ref,
+            })
         }
         None => Ok(SendOutcome::KeyConflict { at }),
     }
@@ -567,6 +610,7 @@ mod tests {
             recipient,
             input,
             admin["principal_id"].as_str().unwrap(),
+            (&client, &base),
         )
         .await;
         server.abort();

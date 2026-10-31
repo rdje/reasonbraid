@@ -43,7 +43,7 @@ impl std::fmt::Display for Error {
 }
 
 /// Private actual-context routing check, not serializable caller or host proof.
-pub(super) struct Checked<'a> {
+pub(crate) struct Checked<'a> {
     principal: &'a GrantSubject,
     role: AgentRoleId,
     route: PrincipalRoute,
@@ -87,6 +87,19 @@ pub(crate) async fn send_in_tx(
     principal: &GrantSubject,
     draft: &Draft<'_>,
 ) -> Result<SendOutcome, SendError> {
+    let checked = check_caller(context, tenant, principal).await?;
+    let tx = context
+        .transaction(tenant, GuardMode::Shared)
+        .map_err(Error::from)?;
+    super::send_with_identity_in_tx(tx, tenant, Identity::Handling(&checked), draft).await
+}
+
+/// Routing DATA checked against the actual retained context, never caller proof.
+pub(crate) async fn check_caller<'a>(
+    context: &mut TenantTransaction<'_>,
+    tenant: TenantId,
+    principal: &'a GrantSubject,
+) -> Result<Checked<'a>, SendError> {
     let GrantSubject::Role(role) = principal else {
         return Err(Error::NotLocalRole.into());
     };
@@ -106,15 +119,37 @@ pub(crate) async fn send_in_tx(
     if route.enrollment != Some(tenant) {
         return Err(Error::NotLocalRole.into());
     }
-    let checked = Checked {
+    Ok(Checked {
         principal,
         role: *role,
         route,
-    };
+    })
+}
+
+pub(crate) async fn send_original_in_tx(
+    context: &mut TenantTransaction<'_>,
+    tenant: TenantId,
+    principal: &GrantSubject,
+    source: &crate::mailbox::settlement::report::publication::Original,
+    draft: &Draft<'_>,
+) -> Result<SendOutcome, SendError> {
+    if source.tenant() != tenant || !source.matches_caller(principal) {
+        return Err(Error::Guard(GuardError::ScopeMismatch).into());
+    }
+    let checked = check_caller(context, tenant, principal).await?;
     let tx = context
         .transaction(tenant, GuardMode::Shared)
         .map_err(Error::from)?;
-    super::send_with_identity_in_tx(tx, tenant, Identity::Handling(&checked), draft).await
+    super::send_with_identity_in_tx(
+        tx,
+        tenant,
+        Identity::Original {
+            caller: &checked,
+            source,
+        },
+        draft,
+    )
+    .await
 }
 
 #[cfg(test)]

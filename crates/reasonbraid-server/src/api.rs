@@ -7369,7 +7369,7 @@ async fn send_message(
             )),
         })?;
     match outcome {
-        SendOutcome::Inserted { message, at } => {
+        SendOutcome::Inserted { message, at, .. } => {
             tx.commit().await?;
             Ok((StatusCode::CREATED, Json(message.receipt(at))).into_response())
         }
@@ -7406,6 +7406,9 @@ fn message_send_refusal(
 ) -> ControlApiError {
     use crate::messages::SendRefusal;
     match refusal {
+        SendRefusal::Original(reason) => ControlApiError::internal_with_log(format!(
+            "unexpected original mailbox refusal on direct send: {reason:?}"
+        )),
         SendRefusal::InvalidDraft(refusal) => ControlApiError::invalid_command(refusal.to_string()),
         SendRefusal::Authorization { reason, record_id } => {
             ControlApiError::unauthorized(format!("authorization denied ({record_id}): {reason}"))

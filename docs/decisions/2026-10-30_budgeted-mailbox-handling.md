@@ -528,6 +528,26 @@ remain6.3.2 with actual node/lease/producer dependencies before activation.
 No route/default grant or provider execution follows. Focused same-instant and
 actual quota-wait grant-expiry evidence belongs once to the owning leaf.
 
+## Gated original reply/quota/ACK — R1105
+
+PEER-COLLAB.4.4.3.4.6.3.2.2.1 derives exact draft fields from actual original
+command/source/report on caller-owned TenantTransaction. The provided actual
+caller remains unchanged, matches the original recipient and retains complete
+principal scopes. Original allocation/root/source/handling/accounting precede
+quota. Fresh source hash/kind/role, current policy/version/window, root/depth,
+input ACK/expiry, source refusal and answer-key gates run after quota waits at
+the SAME clock as both Handle/Send decisions, never cached early source proof.
+
+Successful provisional reply/quota/input ACK retains actual current send audit
+identity and one decision instant. Unbound manual-key occupancy refuses, not
+receipt/producer reconstruction. Source/policy/manual ACK/authority/refusal/
+quota cases yield named known cannot-publish data; storage or collision still
+requires whole caller rollback and SAME report reconciliation. No commit or
+terminal accounting/receipt/answer occurs here; child2 composes them. Node/
+lease/site/host proof remains independently established in4/6 before activation.
+The native fixture qualifies actual source/role/transaction/clock boundaries,
+not legitimate policy issuance or provider execution. Exact evidence in leaf.
+
 ## Refusal writer coordination — R1087
 
 PEER-COLLAB.4.4.3.3.3 coordinates the ordinary PUT/DELETE refusal writers with

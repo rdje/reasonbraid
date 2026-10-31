@@ -522,6 +522,11 @@ VERDICTS = ("contained", "database_clock", "normalized", "value_granularity",
             "input_echo", "triage_false_positive")
 
 ADJUDICATION: dict[tuple[str, str, str], tuple[str, str, str, str]] = {
+    # R1105 / PEER-COLLAB.4.4.3.4.6.3.2.2.1: same actual send decision clock.
+    ("reasonbraid-server/src/mailbox/settlement/report/publication.rs",
+     "publish_in_tx", "role_messages.acknowledged_at"):
+        ("other", "contained", "contained",
+         "at comes only from the actual shared SendOutcome::Inserted after root/quota waits and the advancing database clock; it is bound to the already locked original input ACK with expiry/empty-ACK predicates, never supplied by the report or returned as a retained ACK clock copy; Published returns the inserted message SQL readback and actual send audit identity, not a reconstructed permission"),
     # R1100 / PEER-COLLAB.4.4.3.4.5.2.2: restore owned grant-window fixture.
     ("reasonbraid-server/src/mailbox/settlement/report/adjudication/tests.rs",
      "actual_admission", "authority_grants.expires_at"):

@@ -30540,7 +30540,7 @@ silently promoted.
               disable/reconfigure creates immutable version, all finite bounds,
               no default-boundary widening or imported local policy installation.
           - ID: `PEER-COLLAB.4.4.3.7.3`
-            Status: `active`
+            Status: `done` — private human root/admin grant composition focused done
             Goal: explicit legitimate Handle grant provisioning under actual
               deployment operator gate and already Handle-permitting live tenant
               boundary. Actual consenting enrolled human admin is issuer; no
@@ -30577,7 +30577,7 @@ silently promoted.
                 introduced. Future domain callbacks must declare all scopes and
                 prelock their domain rows before site gate; no waits cached away.
             - ID: `PEER-COLLAB.4.4.3.7.3.2`
-              Status: `active`
+              Status: `done` — capability/request vocabulary and actual issuer/once replay focused done
               Goal: coherent explicit Handle-issuance capability/effect vocabulary
                 and actual requesting-human current site-root plus tenant-admin/
                 existing-parent admission, grant write and audits on child1 actual
@@ -30609,7 +30609,39 @@ silently promoted.
                   operation vocab retained, new capability never inferred from
                   tenant admin; core/effect DATA is not actual grant proof.
               - ID: `PEER-COLLAB.4.4.3.7.3.2.2`
-                Status: `pending`
+                Status: `done` — R1118 actual issuer/once replay including surviving-history edge focused pass; full9 deferred
+                Owner: REASONBRAID-REPAIR-1118 before source after clean3fc7f78a
+                  normal hook retry0/all26/80s; per-statement migration comments
+                  repaired with unchanged SQL tokens, brief0/untracked/clean consumed.
+                Scoped selection: same-context typed grant/effect/auth/parent
+                  readers (tenant filter before decode), actual own enrolled Human
+                  requester, initial actual Admin before target lookup, lock derived
+                  tenant/request grant and original Applied row before current
+                  specific site gate. Callback rechecks current Admin at SAME actual
+                  post-site-wait DB time, own live Handle parent/role/retirement.
+                  H-only TenantWide, nondelegable, parent risk/spend ceilings,
+                  valid_from actual clock/finite canonical requested expiry within
+                  parent. Atomic grant+tenant effect+site audit, no separate commit.
+                  Exact original issuer/body/reason/grant/Applied/admin/old parent
+                  replay returns historical grant without renewal (including expiry/
+                  revocation); current authority still required. Missing either
+                  child refuses, no repair. Original grant id derived from tenant/
+                  request only, no different grant after uncertain COMMIT.
+                  Original matching Applied site audit is also required history;
+                  its absence refuses, never reconstructs root consent.
+                Qualification boundary: development enrollment and standalone
+                  writers remain explicitly issuer-trusted; this additional-grant
+                  path names its actual requesting human and does not qualify G6
+                  or replace the separate root/target new-enrollment act. No
+                  default/parent widening, implicit Send, local/provider opt-in or
+                  budget reset. Stored grant data is no original execution owner.
+                Focused plan: native actual root/admin/known own human/conjunction,
+                  canonical issue/rollback/once replay/conflict/required effect and
+                  grant absence, storage/site-audit whole rollback, old unknown
+                  summary unchanged; admin expires across actual site wait while
+                  root/own Send stay live. Mutate helper Admin action to Send for
+                  RED against independent no-Admin/live-Send control, exact restore
+                  GREEN. No full matrix before9; public workflow3.7.4 stays next.
                 Goal: actual requesting-human current site capability plus own
                   tenant-admin/existing Handle parent, grant create/replay and
                   Applied/NoOp/refusal/site audits on same actual caller context.
@@ -31694,7 +31726,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.3.7.3.2.2` | `pending` | Actual requesting-human current root/admin Handle grant writer and complete once replay |
+| 1 | `PEER-COLLAB.4.4.3.7.4` | `pending` | Public explicit provisioning after R1118 clean commit; decompose before source |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -47347,3 +47379,152 @@ PY
   Review surface: build_book_pages.py exit=0/238 records written;
   `python3 -B scripts/project_env.py make book` exit=0. Existing search-size
   warning remains P2 .38.6. Final derive/book, normal commit/brief0/clean next.
+
+
+## Change record — PEER-COLLAB.4.4.3.7.3.2.2
+
+- Change record: 2026-10-31 | REASONBRAID-REPAIR-1118 | Issue additional H-only grants with current human root/admin and complete once replay
+- Behavior: Actual target-Exclusive caller transaction requires own enrolled
+  HumanPrincipalId, initial Admin before target lookup, typed locked own grant
+  and original Applied receipt before the actual site guard. Specific current
+  site capability/parent and final current Admin share the post-site-wait DB
+  instant; own live Handle parent/recipient/retirement checks precede issuance.
+  Stable tenant/request grant id, H-only TenantWide/nondelegable, actual human
+  issuer, copied parent risk/spend, no extra blocks and finite microsecond expiry
+  within parent. Typed stored readback, grant/effect/site audit same caller.
+  Exact original body/reason/issuer/grant/Applied/admin/old parent and matching
+  Applied site audit required together; NoOp returns historical status/window
+  without renewal including expiry/revocation. Missing child refuses no repair;
+  changed original specification conflicts, no second grant/Applied. Denial is
+  admission/audit only; original SQL/site/grant/guard errors and unconfirmed
+  commit remain typed and require whole caller rollback/reconciliation.
+- Limits: Private composition implemented with focused native checks passing;
+  full feature verification deferred to9.
+  Existing dev identity/enrollment/standalone issuer trust remains, not G6 or
+  ROADMAP4.4's separate new root-and-target enrollment act. Parent Handle scope
+  is pre-existing controlled fixture DATA, not root-created enrollment proof.
+  No implicit Send, automatic initiation, monetary/resource conversion, policy/
+  provider/local opt-in, budget reset or execution owner. Public3.7.4, node/host/
+  producer/full feature9/checkpoint38.3/remote38.4 remain. No broad matrix now.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Owned before source after clean3fc7f78a
+  normal retry0/all26/80s, brief0/untracked/empty porcelain consumed. Read actual
+  GrantRow/strict decoder/create_grant_in_guard prewrite refusal/error contracts,
+  tenant-scoped strict effect/admission readers, actual site caller gate/audit
+  schema and prior native fixtures; exact task/ROADMAP4.4/book/canonical scope.
+  `rg`/`sed` identify no earlier actual additional requesting-human root/admin
+  grant writer: R1117 prepares capability and simulated receipt DATA only.
+- [x] **FIX** — Add typed same-context scoped locked grant/historical parent
+  readers, expose existing strict receipt/admission in-tx readers without
+  changing their decoder, private mailbox/grants service and actual end-of-case
+  controls. Site callback now records Applied/NoOp values when consumed by the
+  actual writer; existing evaluator and operator factories unchanged.
+  RED: only administrator helper TenantAdmin→MessageSend, same source/test
+  otherwise. `python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py message_transactions`
+  exit=101; compile56.96s/no warnings, exact case0passed1failed307filtered47.89s.
+  grants/tests/mod.rs80 fails intended independent live-own-Send/no-Admin/root
+  conjunction with actual unauthorized Issued H-only grant, not setup/compiler
+  failure. Wrapper run-veyv3y6e, owned PG run-1uwu75q6 stopped/retained. Restore
+  exact candidate SHA2568f873c8139102ce57876c4f06da98ff9b19723e375b86bed35d0ae62ac0336e5
+  before GREEN. Evidence target/mailbox_handle_grants_2026-10-31.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py message_transactions`
+  exit=0; compile42.33s/no warnings, exact case1passed0failed307filtered50.96s.
+  Restored candidate SHA exact before/after GREEN. Wrapper run-7cdteig7 native0/
+  qualifiedTrue; owned PG run-0ubjrfai stopped/removed. Actual live Send/no-Admin
+  denies; revoked specific root denies/no grant, unknown human errors and missing
+  recipient/current parent H attenuation refuse. Actual H-only canonical grant
+  has same valid_from/admin/effect/root time, original actual human issuer and
+  nondelegable fields; outer caller rollback removes grant/admissions/effect/root.
+  Exact same request NoOp preserves grant; different submitted expiry/reason
+  conflicts, one Applied remains. Rollback-only original grant/Applied/site-audit
+  deletion each refuses incomplete without repair; revoked original returns
+  revoked unchanged, expired original returns exact same expired window. Real
+  final tenant-effect and root-audit SQL faults retain original typed errors,
+  whole snapshot unchanged. Actual target-owner waiter80352 on site-holder80350
+  begins before tenant-admin expiry; final denied admin/site audit share fresh
+  post-wait time, no grant while current root/own Send remain live. Restore
+  owned fixture admin instants only after holder/waiter joined. Entire original
+  mailbox summary unchanged, including old unknown full holds. All server/PG/
+  holder/worker jobs joined/stopped, no native job or mutant remains.
+  `cargo fmt --all -- --check` exit=0; staged `census_bound_instants.py --check`
+  exit=0/75sites73keys unchanged, no script or judgment changes. Evidence
+  target/mailbox_handle_grants_2026-10-31; no broader suite/provider collection.
+- [x] **LOCKSTEP** — Authority book exact request/current conjunction, finite
+  grant fields, provisional commit/rollback and once/history behavior with table;
+  capability table/private site Applied/NoOp composition and canonical decision
+  current. Public workflow and dev-identity/full verification limits explicit.
+
+  Review surface: build_book_pages.py exit=0/239 records written;
+  `python3 -B scripts/project_env.py make book` exit=0. Existing search-size
+  warning remains P2 .38.6. Normal commit/brief0/untracked/clean next;
+  next public3.7.4 cannot activate until clean boundary.
+
+  Commit attempt1 exit=1: normal26-check hook blocks PROJECT-SPECIFIC on
+  registry-read-reach site_audit -/- → complete_history!; population31 unchanged.
+  Read canonical shared-control adjudication and tracked baseline producer before
+  refresh. New read is exact actor/tenant-containing whole target/body/reason/time/
+  Applied audit evidence, not another tenant's policy or reusable current root
+  permission. Record judgment and refresh only observed reader set, no gate edit.
+  Before retry, same owned once-history scope has an additional defect to close:
+  both original grant and Applied effect missing currently bypass existing-history
+  branch even when original Applied site audit or later NoOp tenant effects
+  survive. Reproduce by rollback-only deletion after actual issue+NoOp; impact
+  same request can mint fresh active permission instead of refusing incomplete
+  history. P1 owned here/immediate, no pivot/public activation. Add independent
+  root-only and tenant-NoOp-only surviving evidence controls, RED on unrepaired
+  candidate, fix detection before mint and GREEN. No recovery from metadata.
+
+  Surviving-history reproduction: no artificial source mutant, new owned
+  root-only control against first actual candidate. `python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py message_transactions`
+  exit=101; compile47.52s/no warnings, exact0passed1failed307filtered47.98s.
+  grants/tests/mod.rs248 observes actual fresh Issued H-only permission after
+  both original grant+Applied tenant receipt are removed, with original Applied
+  root audit surviving and all tenant NoOps removed. Actual DB expiry remains
+  future, so this is behavioral RED, not an expired-window/setup false positive.
+  Wrapper run-dct9nfv4, PG run-pg_ey0wu stopped/retained. Fix prelocks own Applied
+  and NoOp receipt traces and checks explicit own-tenant/request Applied site
+  history under actual site guard. Any surviving original trace enters complete
+  history/refusal path, never a new grant. Independent root-only and tenant-NoOp-
+  only controls, no marker-derived permission. Final candidate source SHA
+  2883b636cb2f54e6db66665f6aaff18e2fd7d7eaf37d5664af0ebc61fc07f40d,
+  controls SHAf380692d20c250134cf561ec94f5c85fd8e62cccb5c64b59146c4a8fad6251aa.
+  Final GREEN pending; first Green above qualifies earlier candidate only.
+  Reader adjudication recorded in canonical2026-09-19 shared-control decision:
+  exact full-target JSON original audit match plus explicit tenant/request marker
+  can only reject missing history, no cross-tenant control/current-permission
+  authority. Mechanical baseline changes ONLY site_audit readers to
+  complete_history!,admitted; lexical ! reflects bound whole target rather than
+  a SQL-literal tenant identifier. Table set/count31→31 unchanged; required live
+  restatement corpus checked, only frozen historical SIGNOFF figures exist, no
+  current figure correction. No instrument/scan corpus/threshold changes.
+
+  Final repaired candidate: `python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py message_transactions`
+  exit=0; compile30.20s/no warnings, exact1passed0failed307filtered50.92s.
+  Wrapper run-6qtyuo_l native0/qualifiedTrue, PG run-ck9kzpnx stopped/removed;
+  all jobs joined/stopped. Both independent root-only and tenant-
+  NoOp-only surviving trace controls refuse InvalidTransition with no recreated
+  grant, rollback restores exact full snapshots. Previous root/admin/canonical/
+  rollback/fault/conflict/missing single child/expired/revoked/summary controls
+  pass again. Final candidate/control SHAs identical after GREEN, no runtime
+  changes afterward. Surviving-history P1 fixed/verified/closed in this leaf.
+  `census_registry_read_reach.py --check` exit=0/31 site-global tables unchanged,
+  exact reviewed read-surface delta pinned; no other baseline row change.
+  Final derive/book/normal commit retry/brief0/clean next.
+
+  Commit retry2 exit=1: PROJECT-SPECIFIC now passes55s (including reviewed
+  reader set); conservative full instrument bank catches the live pointer's
+  malformed active_work_unit, which lacked required frontier/backticked tree/
+  leaf/status tokens. Initial ordinary POINTER-CURRENCY skipped this unparsed
+  prose; instrument positive self-test correctly refused seeing nothing. P1
+  continuity defect owned here/immediate: correct MEMORY to actual pending
+  public frontier, explicit backticked HEAD token and parser-compatible tree/
+  frontier/leaf/status. No parser/gate/self-test arm weakened or edited.
+  Source/control SHAs unchanged from final native GREEN; this is live metadata
+  repair, not a reason to repeat runtime verification. Focused pointer checks
+  and final derive/book/normal retry next.
+
+  `python3 -B scripts/project_env.py python3 -B scripts/check_pointer_currency.py --self-test`
+  exit=0; pointer predicate and live-file positive control pass.
+  `python3 -B scripts/project_env.py python3 -B scripts/check_pointer_currency.py`
+  exit=0 on staged actual HEAD/frontier. Continuity formatting defect verified
+  closed; source/control unchanged, book derive/build refreshed for this record.

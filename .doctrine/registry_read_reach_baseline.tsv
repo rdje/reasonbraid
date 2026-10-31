@@ -127,6 +127,6 @@ recruitment_responses	recruitment_responses→recruitment_calls	list_offered_cal
 resolver_capabilities	-	resolve!,advertised_media_types!,sync_gated_entries!
 resource_references	-	submit!,get_for_tenant,submit,submit_external
 server_ca	-	renew_if_due!,load_ca_material!,load_ca_generations!
-site_audit	-	-
+site_audit	-	complete_history!,admitted
 snapshot_objects	-	submit!
 workflow_profiles	-	resolve!,record_recommendation!,resolve!,register!,list!

@@ -59,7 +59,7 @@ and the development HTTP principal header remains a development assumption.
 | `gate_evaluate` | Measure against that standard: run a gate. Separate from `evaluation_record` because a party that measures must not be able to move the standard. |
 | `charter_register` | Register a [governance charter](governance-charter.md) version for a tenant. |
 | `resolver_register` | Register a new resolver in the site-wide resolver registry that every tenant's acquisition ranks. |
-| `mailbox_handle_grant_issue` | Prepared explicit Handle-grant issuance capability within an existing tenant boundary, alongside actual human tenant administration; the grant writer remains pending. |
+| `mailbox_handle_grant_issue` | Additional H-only grant issuance within an existing Handle-permitting tenant boundary, alongside actual enrolled-human tenant administration. Private composition implemented; public provisioning pending. |
 
 Regions and pairs decide where work may be delivered. The site has one home
 region (`dev-local` in the development profile), and a node's region is its host's.
@@ -274,6 +274,7 @@ handling; it opens no separate transaction or savepoint.
 | --- | --- |
 | No current site capability | Provisional denied audit; callback does not run. |
 | Current capability, successful inspection | Provisional inspection value and site audit under the same decision time. |
+| Current capability, independently admitted grant issuance or exact reconciliation | Provisional Applied or NoOp domain value and matching site audit; the caller still owns commit. |
 | Current capability, domain refusal | Refusal audit retains the actual grant/boundary references. |
 | Callback or final site-audit storage failure | Original error; the whole caller transaction must roll back, including earlier caller writes. |
 
@@ -282,8 +283,10 @@ They are historical data, never a reusable permission or execution owner.
 Focused controls use an existing inspection capability explicitly issued through
 the protected operator APIs, check scope/denial, caller rollback/commit and a
 site-audit fault after an independently authorized policy change, and cross a real
-site-grant expiry while waiting for the site guard. Handle grant issuance and
-public mailbox provisioning remain separate work.
+site-grant expiry while waiting for the site guard. The private
+[additional Handle grant writer](authority.md#additional-handle-grants-and-request-receipts)
+uses this same composition with independent current administration. Public
+mailbox provisioning remains pending.
 
 ## Deployment-local operator CLI
 

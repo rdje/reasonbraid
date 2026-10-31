@@ -179,14 +179,14 @@ refusal and permission expiry during an observed guard wait. Their boundary setu
 is controlled fixture data. Legitimate grant issuance, public provisioning,
 protected local opt-in and complete feature verification remain separate work.
 
-### Prepared Handle grant request receipts
+### Additional Handle grants and request receipts
 
 The explicit site capability `mailbox_handle_grant_issue` can be issued through
 the protected deployment-operator boundary/grant APIs. Existing scopes receive
-no upgrade. This prepares independent root admission for a requesting human who
-must also hold current tenant-administrator authority within an existing live
-boundary that already permits handling. The actual grant writer and public
-provisioning workflow remain pending.
+no upgrade. The private additional-grant writer requires an actual human enrolled
+in the target tenant, that human's current specific site capability and current
+tenant-administrator authority. The existing live enrollment boundary must
+already permit handling. Public provisioning remains pending.
 
 Its administrative operation records the submitted request:
 
@@ -207,14 +207,51 @@ client and conveys no sending, execution or provider permission.
 Existing carried administrative-effect history holds the receipt. A partial
 unique index permits one Applied effect per tenant/request for this operation.
 Repeated NoOp or refused attempts remain separate history; another tenant can
-use the same request identifier independently. The future writer must require
-the matching original grant and Applied history together under current root and
-tenant admission. Missing history is never permission to reconstruct a grant.
+use the same request identifier independently. The grant identifier derives from
+tenant and request, so changing the recipient cannot create another grant under
+the same original request. A refused attempt creates no Applied receipt.
 
-Focused checks cover strict core data, protected issuance of the site capability,
-and rollback-only simulated Applied/NoOp receipt data, including duplicate and
-tenant isolation behavior. They create no Handle grant or enrollment-boundary
-change and do not qualify the pending grant writer.
+The caller retains one target-exclusive tenant transaction. It prelocks the
+original grant and Applied receipt before taking the site guard. After that wait,
+the same advancing database instant governs current root and final tenant-admin
+admission, grant start, tenant effect and site audit. Send authority does not
+replace administration. A missing or retired recipient refuses. The caller must
+commit before any returned grant or audit identifier is durable; any storage or
+audit error requires whole-caller rollback. An unconfirmed commit must be
+reconciled with the same request, never retried using a new request identifier.
+
+New grants contain only `message_handle`, use the tenant-wide selector and are
+nondelegable. They copy the existing parent's risk and spend ceilings, with no
+automatic-initiation, decision-rule or condition block. The actual resolved
+requesting human is the issuer. The submitted expiry is canonicalized to database
+microseconds, must be future at admission and must not exceed the parent's expiry.
+This grants no Send authority and installs no policy, budget, provider or local
+host opt-in. A monetary parent ceiling is not converted into mailbox resource
+units.
+
+| Request state under current root/admin/parent admission | Result |
+| --- | --- |
+| No original grant or Applied receipt | Issue the finite grant and one Applied receipt atomically with its site audit. |
+| Same issuer, recipient, submitted expiry and reason; complete matching original history | NoOp returns the stored grant without changing its window or status. |
+| Existing request with a different issuer or specification | Refuse; no second grant or Applied receipt. |
+| Original grant, Applied tenant effect, administrator admission, original parent or matching Applied site audit missing/inconsistent | Refuse incomplete history; no repair or reconstructed permission. |
+
+Surviving NoOp tenant history or an original Applied site audit also prevents
+the request from being treated as new when both its grant and original Applied
+tenant receipt are missing. Those traces force refusal; they cannot restore
+permission.
+
+An expired or revoked original grant remains expired or revoked on exact replay.
+NoOp is historical reconciliation, never renewal. Current root, administration,
+recipient and parent checks still apply. Changing recipient policy totals or
+issuing another mandate never clears existing charges or unknown holds.
+
+Development enrollment and standalone grant writers retain their documented
+deployer-trusted issuer model. The additional-grant service does not replace
+ROADMAP §4.4's separate root-and-target enrollment act or qualify production
+identity authentication (G6). It creates no execution owner. Focused native
+controls exercise this private composition; public workflow, authenticated
+node/lease handling and the deferred full-feature verification remain separate.
 
 ### The administrative verbs
 

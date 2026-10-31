@@ -18,12 +18,16 @@ pub(crate) struct Request<'a> {
 
 /// Domain facts for the final site audit, never a permission/ownership token.
 pub(crate) enum Effect<T> {
+    Applied(T),
+    NoOp(T),
     Inspected(T),
     Refused { value: T, reason: &'static str },
 }
 impl<T> Effect<T> {
     fn into_parts(self) -> (T, &'static str, &'static str) {
         match self {
+            Self::Applied(value) => (value, "applied", "applied"),
+            Self::NoOp(value) => (value, "noop", "noop"),
             Self::Inspected(value) => (value, "inspected", "inspected"),
             Self::Refused { value, reason } => (value, "denied", reason),
         }

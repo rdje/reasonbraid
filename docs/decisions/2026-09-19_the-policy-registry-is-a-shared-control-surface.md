@@ -327,3 +327,31 @@ This is a recipient-pinned visibility read, with no new grant or shared-control
 write authority. The reader baseline records the added function; table ownership
 and the population remain unchanged. Details:
 docs/decisions/2026-10-25_recruitment-hidden-target-answers.md.
+
+
+## Additional Handle request history — 2026-10-31
+
+R1118 adds complete_history's EXISTS read of site_audit. This is original
+issuance evidence for one own-tenant request, not a site-wide policy selector.
+It matches the whole target JSON constructed from guarded tenant plus strict
+operation/body, actual requesting human, submitted reason, original grant start,
+allowed/Applied and non-null original root references. The lexical census marks
+this complete-target comparison with ! because no tenant identifier appears in
+the SQL literal; the bound target value carries the exact tenant. That limitation
+is recorded rather than hiding the read or changing the detector.
+
+The admitted domain callback also checks for surviving Applied root history
+by explicit target tenant and request id when recognizing original issuance.
+Together with own-tenant NoOp tenant effects, this can only force refusal when
+primary original children are missing. It cannot supply a grant, reconstruct
+consent or make a request current. Independent current site grant/actual parent
+and own enrolled-human TenantAdmin still precede either replay or issuance on
+the same actual retained tenant/site guards. The current root evaluator and
+protected operator write authority are unchanged. One tenant's audit is never
+used to grant another tenant's permission. Database administration remains the
+trust root; no history rewrite/repair API is introduced.
+
+The table population and ownership verdicts stay unchanged. Refresh only the
+observed reader names after recording this judgment. Focused root-missing,
+root-only and tenant-NoOp-only controls belong to the R1118 owning leaf; the
+registry instrument and its corpus are not weakened.

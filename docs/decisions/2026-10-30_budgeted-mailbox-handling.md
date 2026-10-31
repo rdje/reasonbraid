@@ -1302,3 +1302,24 @@ The actual writer3.7.3.2.2 must combine current requesting-human site/tenant
 authority, existing live Handle parent and matching original grant/Applied
 history. Missing children never reconstruct permission. Public3.7.4/full9 remain
 separate; focused core/native/book evidence lives once in the owning leaf.
+
+## Actual additional Handle issuance and historical reconciliation — R1118
+
+PEER-COLLAB.4.4.3.7.3.2.2 implements the private caller-owned additional-grant
+writer. Its actual enrolled requesting human needs independent current specific
+site authority and TenantAdmin, with final decisions at the same advancing clock
+after the actual site wait. Existing live Handle parent, own current recipient,
+canonical finite expiry, H-only/nondelegable grant, actual issuer and unchanged
+parent risk/spend ceilings govern issuance. Target Exclusive and original
+grant/Applied prelocks precede the site guard. No pool/helper commit or copied
+permission is introduced. Grant, tenant effect and site audit share the caller's
+whole rollback and uncertain-commit handling.
+Stable tenant/request identity binds original body/reason/issuer. Exact replay
+requires original grant/Applied/admin/parent/matching Applied site audit and
+returns historical status/window without renewal, including expiry/revocation.
+Missing children refuse rather than reconstruct; no second Applied or grant.
+Current authority remains mandatory. No Send, policy/local/provider opt-in,
+resource conversion, budget reset or execution owner follows. Existing dev
+enrollment/standalone issuer trust is unchanged and does not qualify G6 or the
+separate root-and-target new-enrollment act. Public3.7.4, node/host/producer and
+full feature9 remain open; focused evidence lives once in the owning leaf.

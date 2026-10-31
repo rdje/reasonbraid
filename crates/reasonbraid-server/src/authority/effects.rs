@@ -147,7 +147,7 @@ pub async fn load_tenant_administrative_effect(
 }
 
 /// The identical strict tenant-scoped decoder on an already guarded transaction.
-pub(super) async fn load_tenant_administrative_effect_in_tx(
+pub(crate) async fn load_tenant_administrative_effect_in_tx(
     tx: &mut PgConnection,
     tenant_id: TenantId,
     record_id: AuthorizationRecordId,

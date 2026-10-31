@@ -234,6 +234,60 @@ pub(crate) async fn load_active_boundary_in_guard(
     .transpose()
 }
 
+/// Scoped historical parent DATA, including inactive history. This is not an
+/// issuer/current-permission check. Filter the tenant before strict decoding.
+pub(crate) async fn load_tenant_boundary_in_guard(
+    tx: &mut TenantTransaction<'_>,
+    tenant: TenantId,
+    id: &str,
+) -> Result<Option<EnrollmentAuthorityBoundary>, AuthorityTransactionError> {
+    let row: Option<BoundaryRow> = sqlx::query_as(
+        "SELECT boundary_id,tenant_id,parent_or_root_authority,target_owner,permitted_actions,
+         permitted_domains,risk_ceiling,spend_ceiling,delegable,max_delegation_depth,
+         valid_from,expires_at,charter_digest,policy_version,status
+         FROM enrollment_boundaries WHERE tenant_id=$1 AND boundary_id=$2",
+    )
+    .bind(tenant.to_string())
+    .bind(id)
+    .fetch_optional(tx.connection(tenant, GuardMode::Shared)?)
+    .await?;
+    row.map(|row| {
+        boundary_from_row(row).ok_or_else(|| {
+            GuardError::Storage(sqlx::Error::Protocol(
+                "stored enrollment boundary is malformed".into(),
+            ))
+        })
+    })
+    .transpose()
+}
+
+/// Locked own-tenant grant DATA on the actual exclusive caller context.
+/// No permission, pool/commit or revival follows from this historical lookup.
+pub(crate) async fn load_grant_in_guard(
+    tx: &mut TenantTransaction<'_>,
+    tenant: TenantId,
+    id: &str,
+) -> Result<Option<AuthorityGrant>, AuthorityTransactionError> {
+    let row: Option<super::GrantRow> = sqlx::query_as(
+        "SELECT grant_id,boundary_id,tenant_id,issuer,subject_kind,subject_id,actions,
+         selector,risk_ceiling,spend_limits,auto_bounds,decision_rule_constraints,
+         conditions,delegable,valid_from,expires_at,status
+         FROM authority_grants WHERE tenant_id=$1 AND grant_id=$2 FOR UPDATE",
+    )
+    .bind(tenant.to_string())
+    .bind(id)
+    .fetch_optional(tx.connection(tenant, GuardMode::Exclusive)?)
+    .await?;
+    row.map(|row| {
+        super::grant_from_row(row).ok_or_else(|| {
+            GuardError::Storage(sqlx::Error::Protocol(
+                "stored authority grant is malformed".into(),
+            ))
+        })
+    })
+    .transpose()
+}
+
 // `revoke_grant` and `revoke_boundary` used to live here: a second guarded
 // transaction that the HTTP handler ran AFTER its own admission transaction.
 // `SIGNOFF-REPAIR.3.3.4.8` replaced both with one transaction that holds the

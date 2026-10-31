@@ -39,7 +39,10 @@ mod issuance;
 pub(crate) mod transaction;
 
 pub use issuance::{create_boundary, create_grant};
-pub(crate) use issuance::{create_grant_in_guard, load_active_boundary_in_guard};
+pub(crate) use issuance::{
+    create_grant_in_guard, load_active_boundary_in_guard, load_grant_in_guard,
+    load_tenant_boundary_in_guard,
+};
 pub use transaction::GuardError as AuthorityTransactionError;
 pub(crate) use transaction::{transact_with_error, GuardMode, Limits, TenantTransaction};
 
@@ -59,6 +62,7 @@ mod selection;
 pub(crate) use breaker::{
     administer_breaker_in_one_transaction, BreakerCommand, BreakerError, BreakerResult,
 };
+pub(crate) use effects::load_tenant_administrative_effect_in_tx;
 pub use effects::{load_tenant_administrative_effect, record_administrative_effect_in_tx};
 pub(crate) use federation_admin::{
     accept_direction_in_one_transaction, propose_direction_in_one_transaction,
@@ -82,6 +86,7 @@ pub(crate) use profile_admin::{
     ProfileAdminError,
 };
 pub use records::load_authorization_record;
+pub(crate) use records::load_tenant_authorization_record_in_tx;
 pub(crate) use records::{load_tenant_authorization_record, load_thread_authorization_records};
 pub(crate) use retirement_cleanup::{load_retirement_cleanup, RetirementCleanup};
 pub(crate) use revocation::{

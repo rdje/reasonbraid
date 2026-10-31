@@ -33,7 +33,7 @@ impl Binding {
             recipient: self.role,
             input,
             command: MailboxCommandId::new(),
-            node: self.node,
+            node: self.node.into(),
             lease_epoch: 1,
             not_after: Utc::now() + ChronoDuration::minutes(1),
         }

@@ -1,7 +1,9 @@
 //! Owned native control. SQL provisioning below is fixture configuration only;
 //! it does not qualify an administrative issuer, node, lease or original host.
 use super::*;
-use reasonbraid_core::{AuthorityGrant, GrantStatus, HumanPrincipalId, RiskClass, TargetSelector};
+use reasonbraid_core::{
+    AuthorityGrant, GrantStatus, HumanPrincipalId, NodeId, RiskClass, TargetSelector,
+};
 use serde_json::json;
 use sqlx::{Executor, PgPool};
 use std::time::{Duration, Instant};
@@ -424,7 +426,7 @@ async fn finite_reservation_counts_holds_and_serializes_contenders() {
         recipient: recipient.parse().unwrap(),
         input: &input,
         command: MailboxCommandId::new(),
-        node: NodeId::new(),
+        node: NodeId::new().into(),
         lease_epoch: 1,
         not_after: Utc::now() + chrono::Duration::minutes(10),
     };
@@ -776,7 +778,7 @@ async fn admission_creates_root_and_logical_identity_atomically() {
         recipient: recipient.parse().unwrap(),
         input: &input,
         command: MailboxCommandId::new(),
-        node: NodeId::new(),
+        node: NodeId::new().into(),
         lease_epoch: 1,
         not_after: Utc::now() + chrono::Duration::seconds(60),
     };

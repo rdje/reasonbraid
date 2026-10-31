@@ -59,7 +59,7 @@ pub(in crate::mailbox) async fn offer(
         recipient: principal.id_string().parse().unwrap(),
         input,
         command: MailboxCommandId::new(),
-        node: NodeId::new(),
+        node: NodeId::new().into(),
         lease_epoch: 1,
         not_after: Utc::now() + chrono::Duration::minutes(1),
     };

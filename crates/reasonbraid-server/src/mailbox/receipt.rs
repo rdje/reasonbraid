@@ -1,9 +1,10 @@
 //! Original command transport receipt data, never execution or BODY permission.
 
 use chrono::{DateTime, Utc};
-use reasonbraid_core::{MailboxCommandId, NodeId, TenantId};
+use reasonbraid_core::{MailboxCommandId, TenantId};
 use sqlx::{Postgres, Transaction};
 
+use super::ExecutionNodeKey;
 use crate::authority::{self, GuardMode};
 
 /// Derived by the trusted delivery caller, not authenticated by these IDs.
@@ -11,7 +12,7 @@ use crate::authority::{self, GuardMode};
 /// endpoint after its waits and before commit. No payload accounting selector.
 pub(crate) struct Scope {
     pub tenant: TenantId,
-    pub node: NodeId,
+    pub node: ExecutionNodeKey,
     pub command: MailboxCommandId,
 }
 

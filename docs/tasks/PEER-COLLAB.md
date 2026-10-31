@@ -30915,7 +30915,9 @@ silently promoted.
               EXPLAIN from permanent regression test and verify exact original
               baseline control hash before final GREEN; no changed test threshold.
           - ID: `PEER-COLLAB.4.4.4.1.2`
-            Status: `pending`
+            Status: `active`
+            Decomposition: preserve exact actual registered execution key first,
+              then actual scoped caller/role/current credential/lease composition.
             Goal: scoped actual authenticated node/Role resolution through published
               role_execution, current lease/retirement/binding at final service clock.
             Acceptance: complete actual retained coordination scopes and guarded
@@ -30933,6 +30935,67 @@ silently promoted.
               ids, rename a Role node, relax unrelated public ID families or use
               copied binding data as authentication. Read all affected private
               reservation/report/custody contracts and tests before editing.
+            - ID: `PEER-COLLAB.4.4.4.1.2.1`
+              Status: `done` — R1125 actual local execution-key RED→repaired same-control GREEN; caller proof remains child2
+              Owner: REASONBRAID-REPAIR-1125 before source after clean974f94c0,
+                normal retry0/all26/81s, brief0/untracked/empty porcelain consumed;
+                lease-row-wait postcommit.json.
+              Goal: reproduce and repair private mailbox execution-key shape if
+                it cannot preserve actual local-role node identifiers. Published
+                role_execution returns local role_id as node_id; private
+                reservation::Request.node currently core NodeId/nod_ only.
+              Selected scope: read every affected private request/binding/report/
+                custody path and current ID codec/public enrollment/execution
+                contracts/tests before edit. Actual registered same-tenant local
+                Role execution query is the oracle, not random nod_ fixture data.
+                Never synthesize another node, rename a Role, loosen unrelated
+                public core ID families or claim metadata authenticates a caller.
+              Acceptance: original baseline actual mapping/representability RED
+                if reproduced; exact actual node key retained through original
+                guarded reserve/readback plus explicit rollback-only local-binding
+                schema fixture, relevant previous controls pass. This is no
+                original claim-factory/custody proof. Strict core NodeId rejects rol_;
+                no node selector/wire/profile/version/API activation change. This
+                proves private representation, not caller/credential/custody proof.
+                Book/canonical current, focused native/normal commit before child2.
+              Scope recovered before source: three private fields are affected —
+                reservation::Request.node, receipt::Scope.node and settlement::Scope.node;
+                SQL storage/locked DTOs use TEXT/String. Correction/adjudication
+                parse those same fields; prepared public command has no node id.
+                Existing private-release exact control exercises reserve/expose/
+                receipt/settlement/report and old standalone nod_ histories. Extend
+                it with an actual public-enrolled local Role, registered matching
+                node fixture and published role_execution query, expect that exact
+                key to fit all three private data scopes. Local binding insertion
+                is explicit structural fixture under retained own guard, rolled
+                back; actual guarded claim writer remains4.2. Read0134 scoped FK/
+                immutable identity/window trigger before fixture. Preserve closed
+                unrelated core ID families and all existing nod_ history/replay.
+              Confirmed P1 integration defect before repair: original exact
+                private-release native exit101/qualifiedFalse, compile40.38s/no
+                warnings,0passed1failed307filtered30.23s. Actual public-enrolled
+                local Role and matching registered node fixture resolve rol_ via
+                role_execution; core NodeId correctly rejects it. Private Request
+                construction then fails WrongPrefix expected nod before reservation.
+                No enabled endpoint/credential/provider failure is claimed. Both
+                owned processes stopped, PG run-5igpqo8e retained, wrapper
+                run-5aw1tz34. Evidence mailbox_execution_key baseline.log.
+              Repair selected before source: private Copy execution-key union of
+                existing strict NodeId OR AgentRoleId, preserving each family on
+                display/parse. Apply to the three private fields; keep same typed
+                IdParseError for correction/adjudication and all existing SQL keys.
+                Explicit .into for legacy standalone-node test values. No public
+                core parser/UUID/prefix or protocol/schema/migration change. Native
+                exact actual Role key through all three scopes plus rollback-only
+                binding fixture, then existing nod_ private history/report controls.
+            - ID: `PEER-COLLAB.4.4.4.1.2.2`
+              Status: `pending`
+              Goal: actual complete caller coordination scopes, same-tenant local
+                role derivation/retirement/current credential and final lease
+                checks, retaining same original transaction/clock/lock ordering.
+              Acceptance: decompose before source after representation child1;
+                actual own/foreign/imported/fenced/retired/lapsed/current source
+                controls, no metadata-created permission or execution owner.
         - ID: `PEER-COLLAB.4.4.4.2`
           Status: `pending`
           Goal: atomic claim/source/ancestry/finite original admission and fixed
@@ -32038,7 +32101,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.4.1.2` | `pending` | Actual scoped authenticated node/Role binding and final lease/retirement checks after clean R1124 |
+| 1 | `PEER-COLLAB.4.4.4.1.2.2` | `pending` | Actual scoped caller/role/current credential and final lease checks after clean R1125 |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -48428,3 +48491,68 @@ recorded supervised child command INSIDE the passing NO REGRESSION box, leaving
 evidence policy/gates unchanged. Native outcome/count/hash proof unchanged; no
 runtime edits or rerun needed. Normal remaining checks passed; regenerate review
 and retry hooks.
+
+
+## Change record — PEER-COLLAB.4.4.4.1.2.1
+
+- Change record: 2026-10-31 | REASONBRAID-REPAIR-1125 | Preserve actual local-role execution keys in private mailbox services
+- Behavior: Private ExecutionNodeKey is a closed Copy union of existing strict
+  NodeId and AgentRoleId families, preserving nod_ or rol_ on parse/display.
+  Reservation Request, transport-receipt Scope and settlement Scope use it.
+  A local role_execution key can now enter those private services without
+  inventing another node or changing its family. Existing correction/adjudication/
+  report/custody parsing infers the same typed IdParseError and accepts both
+  legitimate forms; stored SQL/locked DTO strings remain unchanged. Legacy
+  standalone-node fixture values use explicit From conversion, retaining Copy
+  semantics and original nod_ values. Public core ID families/view unchanged.
+- Limits: Private DATA representation, not registration/credential/current lease/
+  retirement/disclosure/host/producer authority. Actual caller composition remains
+  child2 and original guarded claim writer4.2. The new binding insert is explicit
+  rollback-only schema-fixture data, not a claimed production writer or owner.
+  No public node selector, protocol/schema/version/migration, default grant or
+  key namespace relaxation. Production8/7/prepared9 activation boundary unchanged;
+  no G6/new enrollment, paid provider or full9/checkpoint/remote qualification.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Own/decompose before source after clean974f94c0
+  normal retry26/81s and brief0/untracked/empty porcelain consumed. Read public
+  role_execution/local-role contract and core id_family FromStr, three private
+  fields, all dependent correction/adjudication/report/custody readers and nod_
+  fixtures, prepared payload (no node field),0134 scoped local-binding FK/window
+  trigger and existing exact private control. Original native exit101, compile
+  40.38s/no warnings: `test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 307 filtered out; finished in 30.23s`.
+  Actual public-enrolled local Role joined to its matching registered-node fixture
+  through published role_execution returns rol_. Core NodeId correctly rejects
+  that family; private reservation construction fails WrongPrefix expected nod
+  before attempting reservation. This is a staged integration defect, not a
+  demonstrated enabled endpoint failure. Wrapper run-5aw1tz34 native101/qualified
+  False; PG run-5igpqo8e stopped/retained. Fix the private shape, not global IDs or
+  the actual execution binding.
+- [x] **FIX** — New private closed data union and three private field types;
+  existing core family codecs/errors retained, explicit legacy fixture conversions.
+  Same original actual-key control file unmodified after failure; actual registered
+  local Role key is used, no fabricated nod_ alias. Exercise same original reserve/
+  readback, explicit local-binding schema fixture, transport receipt and terminal
+  settlement under one held caller transaction, then roll whole fixture back.
+  Book table/limits and canonical decision current; no active node API or original
+  host/caller claim from a data value. Existing nod_ lifecycle/report/correction
+  controls remain in the selected native case.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py mailbox_private_release`
+  exit0; compile1m03s/no warnings. Actual output: `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 307 filtered out; finished in 42.49s`.
+  Actual mapping/Core NodeId wrong-family refusal unchanged; same exact new
+  control SHA now constructs private scopes, stores exact rol_ key in original
+  command/readback/local binding, records original transport receipt and closes
+  terminal data under that same key. Whole caller rollback restores command and
+  registration fixture counts, with no source ACK/custody assertion. All existing
+  standalone nod_ private release/exposure/receipt/settlement/known/unknown/report/
+  required-child replay/answered/correction controls pass, including real row
+  contention, fresh post-wait grants and conservative unknown holds. Wrapper
+  run-iykm6m86 native0/qualifiedTrue, PG run-w74xktlb stopped/removed. 13 final
+  runtime/core-codec/view hashes match repaired-candidate.json after native;
+  original new control/core codec/0127 view unchanged from baseline. No runtime
+  edits afterward. Evidence target/mailbox_execution_key_2026-10-31. No broad CI.
+- [x] **LOCKSTEP** — Private key shapes, actual resolver keys and stored data
+  agree; book/canonical distinguish representation from current caller/host proof.
+  Caller composition remains child2 before claim/receipt/public prepared9 services,
+  rollout7/full9 separate. Derive/book/normal commit and clean brief proof before
+  next ownership. build_book_pages.py exit0/246 records; make book exit0 with
+  only known search-size warning P2 .38.6. Qualification status otherwise unchanged.

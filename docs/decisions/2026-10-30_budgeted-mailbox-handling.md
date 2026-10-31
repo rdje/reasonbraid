@@ -1408,3 +1408,20 @@ at the verifier's call point, not a permit across later waits or original host
 custody. Exact original regression/plan/repair evidence lives once in the leaf;
 other relevant projection candidates belong to post-feature verification9.1.
 Current production8/7 and prepared9 activation boundary remain unchanged.
+
+
+## Exact local-role execution-key representation — R1125
+
+PEER-COLLAB.4.4.4.1.2.1 repairs private reservation/receipt/settlement input
+shapes before authenticated caller composition. The actual published local
+role_execution node key is the rol_ role id, while the original private fields
+required the distinct nod_-only core NodeId. A native actual registered-role
+lookup reproduced that construction failure. Private ExecutionNodeKey now
+accepts either existing strict family and preserves that family; stored SQL
+strings, command/report/custody formats and public core parsers remain unchanged.
+No alternate node or relaxed global identifier family is introduced. The
+prepared public command still carries no node selector. This is DATA support,
+not current registration/credential/lease/retirement/custody proof. Actual caller
+checks and the guarded original claim writer remain later slices. Focused native
+evidence and limits live once in the owning leaf; production8/7/prepared9 rollout
+and full9/checkpoint/remote qualification boundaries remain unchanged.

@@ -10,6 +10,9 @@ use serde_json::{json, Value};
 use sqlx::PgPool;
 use std::time::{Duration, Instant};
 
+#[path = "tests/execution_key.rs"]
+mod execution_key;
+
 fn amount(n: u64) -> Value {
     json!({"calls":n,"input_tokens":n,"output_tokens":n,"wall_clock_seconds":n})
 }
@@ -130,7 +133,7 @@ async fn only_original_private_operation_can_release() {
         recipient: recipient.parse().unwrap(),
         input: &first,
         command: MailboxCommandId::new(),
-        node: NodeId::new(),
+        node: NodeId::new().into(),
         lease_epoch: 1,
         not_after: Utc::now() + chrono::Duration::minutes(1),
     };
@@ -162,6 +165,8 @@ async fn only_original_private_operation_can_release() {
         status: GrantStatus::Active,
     };
     authority::create_grant(&pool, &grant).await.unwrap();
+
+    execution_key::preserve_local_role_key(&pool, &request).await;
 
     let mut tx = crate::db::begin(&pool).await.unwrap();
     let PendingOutcome::New(private) = reserve_in_tx(&mut tx, &request).await.unwrap() else {
@@ -408,7 +413,7 @@ async fn only_original_private_operation_can_release() {
     for wrong in [
         transport::Scope {
             tenant: receipt_scope.tenant,
-            node: NodeId::new(),
+            node: NodeId::new().into(),
             command: receipt_scope.command,
         },
         transport::Scope {

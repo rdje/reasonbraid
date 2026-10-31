@@ -5,6 +5,8 @@
 //! explicit provisioning must be composed before automatic handling is enabled.
 
 pub(crate) mod ancestry;
+mod execution_key;
+pub(crate) use execution_key::ExecutionNodeKey;
 pub(crate) mod grants;
 pub(crate) mod ledger;
 pub(crate) mod pending;

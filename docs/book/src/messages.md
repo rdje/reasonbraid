@@ -1644,6 +1644,26 @@ after the reservation waits. An otherwise eligible complete next envelope must
 also fit the shared thread/mailbox spend projection. It creates the immutable
 original command and reserved accounting together; only the caller commits.
 
+The private reservation, transport-receipt and settlement inputs preserve the
+execution key returned by `role_execution`. A same-tenant local Role normally
+executes under its own `rol_…` key; existing standalone-node history retains its
+`nod_…` key. A private closed key representation validates either existing family
+and keeps that family when stored or compared. It creates no replacement node
+and does not widen the public `NodeId` family, which still accepts only `nod_…`.
+
+| Existing execution binding | Key retained by the private services |
+| --- | --- |
+| Local Role `rol_…` resolves to its registered `rol_…` node | The same `rol_…` key. |
+| Original standalone `nod_…` command history | The same `nod_…` key. |
+
+Recognizing a key supplies no registration, credential, current lease, retirement
+or original-host proof. Those remain actual caller checks. The focused data
+control uses an enrolled local Role and a matching registered-node fixture,
+reads the real execution view, and exercises original reservation/readback,
+receipt and settlement. Its explicit local-binding SQL is a rollback-only schema
+fixture; it does not qualify the future guarded claim writer or authenticated
+handling endpoint. Public command payloads gain no node selector.
+
 Recipient totals include commands from every root and policy version. Root
 totals include all recipients belonging to the same original root. The service
 uses checked sums in all four resource dimensions and checks both concurrency

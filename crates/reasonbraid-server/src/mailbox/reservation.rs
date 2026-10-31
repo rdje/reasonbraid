@@ -3,13 +3,13 @@
 use chrono::{DateTime, Utc};
 use reasonbraid_core::{
     actor_handle_for_subject, AgentRoleId, GrantAction, GrantSubject, MailboxCommandId,
-    MailboxMessageKind, MailboxMessageRef, MailboxReservationId, MailboxResources, NodeId,
-    ResourceTarget, TenantId,
+    MailboxMessageKind, MailboxMessageRef, MailboxReservationId, MailboxResources, ResourceTarget,
+    TenantId,
 };
 use serde_json::Value;
 use sqlx::{Postgres, Transaction};
 
-use super::ledger;
+use super::{ledger, ExecutionNodeKey};
 use crate::authority::{self, AuthorizationOutcome, CommandAuthz, GuardMode};
 
 /// Derived by the trusted caller. Node/epoch and the restrictive time cap are
@@ -20,7 +20,7 @@ pub(crate) struct Request<'a> {
     pub recipient: AgentRoleId,
     pub input: &'a MailboxMessageRef,
     pub command: MailboxCommandId,
-    pub node: NodeId,
+    pub node: ExecutionNodeKey,
     pub lease_epoch: i64,
     pub not_after: DateTime<Utc>,
 }

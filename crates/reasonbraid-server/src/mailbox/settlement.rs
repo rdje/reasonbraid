@@ -2,18 +2,19 @@
 
 use chrono::{DateTime, Utc};
 use reasonbraid_core::{
-    MailboxCommandId, MailboxNoReplyReason, MailboxOutcome, MailboxReport, NodeId, TenantId,
+    MailboxCommandId, MailboxNoReplyReason, MailboxOutcome, MailboxReport, TenantId,
 };
 use serde_json::Value;
 use sqlx::{Postgres, Transaction};
 
+use super::ExecutionNodeKey;
 use crate::authority::{self, GuardMode};
 
 /// Trusted-caller scope data. The caller must separately establish current node
 /// credentials, lease, original site binding and original completion/custody.
 pub(crate) struct Scope {
     pub tenant: TenantId,
-    pub node: NodeId,
+    pub node: ExecutionNodeKey,
 }
 
 /// A server decision, not a report field or proof that a live gate was checked.

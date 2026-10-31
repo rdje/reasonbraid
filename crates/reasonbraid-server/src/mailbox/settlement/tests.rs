@@ -4,7 +4,7 @@ use super::*;
 use crate::mailbox::{ledger, reservation::Stored};
 use reasonbraid_core::{
     MailboxBody, MailboxFailureReason, MailboxNonpublishableReason, MailboxUnknownReason,
-    MailboxUsage, ProviderAttemptId,
+    MailboxUsage, NodeId, ProviderAttemptId,
 };
 use serde_json::json;
 use sqlx::PgPool;
@@ -106,7 +106,7 @@ pub(in crate::mailbox) async fn received_and_unknown(
     let known = report(original);
     let mut tx = crate::db::begin(pool).await.unwrap();
     let mut wrong = scope(original);
-    wrong.node = NodeId::new();
+    wrong.node = NodeId::new().into();
     assert_eq!(
         close_in_tx(&mut tx, &wrong, &known, Disposition::ReportOnly)
             .await

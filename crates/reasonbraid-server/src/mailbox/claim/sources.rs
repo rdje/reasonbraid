@@ -16,6 +16,32 @@ pub(crate) struct Cursor {
     created_at: DateTime<Utc>,
     message: MailboxMessageRef,
 }
+
+impl Cursor {
+    /// Stored ordering DATA only. No constructor here creates source eligibility,
+    /// caller authority or an original operation; capture still checks its scope.
+    pub(super) fn from_position(
+        tenant: TenantId,
+        recipient: AgentRoleId,
+        created_at: DateTime<Utc>,
+        message: MailboxMessageRef,
+    ) -> Self {
+        Self {
+            tenant,
+            recipient,
+            created_at,
+            message,
+        }
+    }
+
+    pub(super) fn matches(&self, tenant: TenantId, recipient: AgentRoleId) -> bool {
+        self.tenant == tenant && self.recipient == recipient
+    }
+
+    pub(super) fn position(&self) -> (DateTime<Utc>, &MailboxMessageRef) {
+        (self.created_at, &self.message)
+    }
+}
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct RootHint {
     pub root: MailboxMessageRef,
@@ -34,6 +60,8 @@ pub(crate) struct Source {
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) struct Page {
     pub sources: Vec<Source>,
+    /// Exact first-source ordering DATA, including pages without a continuation.
+    pub first_cursor: Option<Cursor>,
     pub has_more: bool,
     pub next: Option<Cursor>,
     pub read_at: DateTime<Utc>,
@@ -142,6 +170,12 @@ pub(crate) async fn capture_in_caller(
         .into_iter()
         .map(Source::try_from)
         .collect::<Result<_, _>>()?;
+    let first_cursor = sources.first().map(|first| Cursor {
+        tenant,
+        recipient,
+        created_at: first.created_at,
+        message: first.input.clone(),
+    });
     let next = if has_more {
         sources.last().map(|last| Cursor {
             tenant,
@@ -155,6 +189,7 @@ pub(crate) async fn capture_in_caller(
     Ok(Outcome::Captured {
         page: Page {
             sources,
+            first_cursor,
             has_more,
             next,
             read_at,

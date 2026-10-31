@@ -22,6 +22,7 @@ pub(crate) const CLAIM_LOCK_CLASS: i32 = 0x4D4243;
 const PREPARED_CHANNEL_VERSION: i64 = 9;
 
 pub(crate) mod first;
+pub(crate) mod scan;
 pub(crate) mod sources;
 
 #[derive(Clone, Debug, Serialize, Deserialize)]

@@ -432,3 +432,6 @@ mod sources;
 
 #[path = "tests/first_admission.rs"]
 mod first_admission;
+
+#[path = "tests/scan_position.rs"]
+mod scan_position;

@@ -215,6 +215,10 @@ pub(crate) async fn transfer_history(
         .bind(tenant.to_string()).bind(&stored.command_id).execute(&mut *tx).await.unwrap();
     sqlx::query("INSERT INTO mailbox_claim_receipts(request_id,tenant_id,recipient_role,node_id,issuing_lease_epoch,channel_version,request_fingerprint,authz_ref,result,command_id,decided_at) SELECT $3,tenant_id,recipient_role,node_id,lease_epoch,9,sha256(convert_to(command_id,'UTF8')),authz_ref,'offered',command_id,issued_at FROM mailbox_commands WHERE tenant_id=$1 AND command_id=$2")
         .bind(tenant.to_string()).bind(&stored.command_id).bind(EventId::new().to_string()).execute(&mut *tx).await.unwrap();
+    // Portable ordering DATA only, with an original actual H trace. This is
+    // not the current-caller writer or permission/host-custody qualification.
+    sqlx::query("INSERT INTO mailbox_scan_positions(tenant_id,recipient_role,cursor_created_at,cursor_message_id,authz_ref) SELECT c.tenant_id,c.recipient_role,m.created_at,m.message_id,c.authz_ref FROM mailbox_commands c JOIN role_messages m ON (m.tenant_id,m.message_id,m.recipient_role)=(c.tenant_id,c.input_message_id,c.recipient_role) WHERE c.tenant_id=$1 AND c.command_id=$2")
+        .bind(tenant.to_string()).bind(&stored.command_id).execute(&mut *tx).await.unwrap();
     tx.commit().await.unwrap();
     let before = summary(pool, tenant).await;
     let fixture =
@@ -236,7 +240,7 @@ pub(crate) async fn transfer_history(
         .iter()
         .filter(|(name, _)| name.starts_with("mailbox_"))
         .collect();
-    assert_eq!(mailbox.len(), 11);
+    assert_eq!(mailbox.len(), 12);
     for (name, rows) in mailbox {
         assert!(
             !rows.as_array().unwrap().is_empty(),
@@ -317,5 +321,5 @@ pub(crate) async fn transfer_history(
         .execute(pool)
         .await
         .unwrap();
-    println!("mailbox custody witness: eleven nonempty carried tables exact; local binding/node/host excluded; no imported Pending; missing answer/effect refused without repair or unknown credit; owned destination closed and removed");
+    println!("mailbox custody witness: twelve nonempty carried tables exact; scan ordering DATA carried; local binding/node/host excluded; no imported Pending; missing answer/effect refused without repair or unknown credit; owned destination closed and removed");
 }

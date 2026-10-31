@@ -363,6 +363,7 @@ GRANT SELECT ON
     public.mailbox_commands, public.mailbox_corrections, public.mailbox_handlings,
     public.mailbox_message_lineage,
     public.mailbox_policy_versions, public.mailbox_report_receipts, public.mailbox_roots,
+    public.mailbox_scan_positions,
     public.message_refusals,
     public.policy_approvals, public.policy_corrections, public.policy_decisions,
     public.policy_drift, public.policy_outcomes, public.policy_projections,
@@ -400,6 +401,7 @@ GRANT INSERT ON
     public.mailbox_commands, public.mailbox_corrections, public.mailbox_handlings,
     public.mailbox_message_lineage,
     public.mailbox_policy_versions, public.mailbox_report_receipts, public.mailbox_roots,
+    public.mailbox_scan_positions,
     public.message_refusals,
     public.policy_approvals, public.policy_corrections, public.policy_decisions,
     public.policy_drift, public.policy_outcomes, public.policy_projections,
@@ -622,7 +624,7 @@ left.
 
 Mailbox policies, allocations, roots, message lineage, logical handlings,
 original commands, accounting, claim receipts, report receipts, answers and
-saved-answer corrections travel with the tenant. Their original identifiers,
+saved-answer corrections and scan-position metadata travel with the tenant. Their original identifiers,
 body hashes, report bytes and fingerprints, issuing epochs, timestamps and
 amounts remain history. The associated authorization records and administrative
 effects travel too. Import does not mint a new attempt or reset a budget.
@@ -643,9 +645,13 @@ binding is missing is incomplete and cannot replay successfully. A correction
 whose Applied effect is missing is likewise incomplete. Neither refusal repairs
 the missing child or grants execution permission from portable metadata.
 
-The focused custody control transfers eleven nonempty mailbox tables through
+The extended custody fixture includes twelve nonempty mailbox tables through
 the audited operator acts, re-exports them for exact row/digest comparison and
 checks conservative amounts and missing-history refusals on the destination.
+The added twelve-family composed case awaits post-feature task .4.4.9.2; its
+earlier eleven-family result does not qualify that extension. A separate focused
+signed-session control passes actual scan-position transfer/import and cleanup,
+exact row preservation and absence of local execution ownership.
 This covers prepared private history. Authenticated mailbox delivery, legitimate
 recipient provisioning, node/host custody and the complete rollout verification
 remain separate work; the transfer control does not activate them.

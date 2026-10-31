@@ -522,6 +522,11 @@ VERDICTS = ("contained", "database_clock", "normalized", "value_granularity",
             "input_echo", "triage_false_positive")
 
 ADJUDICATION: dict[tuple[str, str, str], tuple[str, str, str, str]] = {
+    # R1132 / PEER-COLLAB.4.4.4.2.2.2.2.2.1: restore actual locked SQL data.
+    ("reasonbraid-server/src/mailbox/claim/scan.rs",
+     "restore_inner", "mailbox_scan_positions.cursor_created_at"):
+        ("other", "contained", "database_clock",
+         "original.cursor_created_at comes only from the actual own-row locking SELECT decoded as Row before advance, already at PostgreSQL microsecond precision; restore binds that exact SQL readback, not a caller/Rust clock, and later cursor reads decode stored SQL again; advance itself uses UPDATE RETURNING and seed binds NULL"),
     # R1131 / PEER-COLLAB.4.4.4.2.2.2.2.1: same actual exposure SQL stamp.
     ("reasonbraid-server/src/mailbox/claim/first.rs",
      "in_caller", "mailbox_local_bindings.bound_at"):

@@ -123,5 +123,6 @@ mailbox_message_lineage	carry	the tenant's immutable message-root provenance and
 mailbox_policy_versions	carry	the tenant's immutable finite mailbox policy/allocation history and admission audit binding; no default activation
 mailbox_report_receipts	carry	the tenant original canonical report, fingerprint, accepted terminal receipt and once logical answer; history, not original completion proof
 mailbox_roots	carry	the tenant original mailbox lineage, immutable finite cap provenance and deadline; portable history, never execution permission
+mailbox_scan_positions	carry	the tenant recipient's server-selected bounded scan timestamp/reference and diagnostic H trace; ordering data only, never current permission, claim result, local binding or execution owner
 message_refusals	carry	a recipient's refusals are its own standing choice about its correspondence, and travel with it
 role_retirements	carry	which of the tenant's roles are gone for good, when and why; permanent, and the next site must keep it

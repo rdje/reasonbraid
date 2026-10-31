@@ -94,6 +94,7 @@ async fn pool() -> Option<PgPool> {
             "mailbox_answers",
             "mailbox_report_receipts",
             "mailbox_command_accounting",
+            "mailbox_scan_positions",
             "mailbox_claim_receipts",
             "mailbox_commands",
             "mailbox_handlings",

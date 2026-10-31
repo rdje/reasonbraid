@@ -1626,3 +1626,40 @@ Registry-read check remains31 site-global tables, unchanged. Bound census passes
 at78 sites/76 keys with27 controls. Actual source-wait freshness and mutation
 rejection are demonstrated separately by the selected native control; this
 precision judgment does not establish full-feature qualification.
+
+## Durable selection position DATA — R1132 plan and ownership
+
+Bounded stateless prefix scans can indefinitely hide a later admissible input
+behind refused heads. The planned selector will use separate confirmed no-offer
+transactions before another root, carrying the actual unused callback by move.
+Errors/unknown commits stop. Its per-recipient progress is durable tenant data,
+so process restart/tenant transfer does not erase every bounded probe. This
+changes no ordinary mailbox ordering and adds no client source selector.
+
+Add144 mailbox_scan_positions: one tenant/Role key, nullable paired actual source
+timestamp/opaque reference and diagnostic allowed-H audit reference. Carry it
+with tenant rows and assign import/cleanup/operator grants/fixture ownership
+before selector enablement. It contains no node/lease/provider/body/budget,
+handling/claim result or execution owner. Missing progress starts at beginning;
+that is not repair of missing original paid history. Imported old trace/progress
+never supplies current H or local custody.
+
+The private non-clone loan borrows actual MailboxCaller, seeds/locks only its
+derived own row under current H, and rechecks caller/H after actual row waits.
+Writes likewise recheck; a later logical denial restores original logical data
+or deletes this transaction's actual seed. Whole errors roll everything back.
+Advance before lower domain locks; restore touches the already-held position.
+No callback transaction-control SQL/savepoints or scope flags create ownership.
+This prepared store passes its focused signed-session control, independent
+postwait H-denial mutation/restoration and public metadata transfer/cleanup.
+Exact evidence is in owning leaf .4.4.4.2.2.2.2.2.1. Complete bounded selector,
+body/replay/carrier/rollout and full qualification are separate.
+
+Timestamp review before census adjudication: the one newly reported bound-unread
+site is scan::restore_inner/mailbox_scan_positions.cursor_created_at, classified
+(other, contained). The original row is decoded by the actual locking SQL SELECT,
+so its timestamp already has PostgreSQL microsecond precision. Restore writes
+exactly that value, not a caller or Rust clock; subsequent reads decode the stored
+SQL value again. The advance UPDATE returns its timestamp immediately and the
+seed binds NULL. Record the restore site's database_clock provenance without
+changing the detector, corpus or escape rules.

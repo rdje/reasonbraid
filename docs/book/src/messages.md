@@ -1897,6 +1897,49 @@ limits are owned by `PEER-COLLAB.4.4.4.2.2.2.2.1`. These focused checks do not
 qualify a new issuer, provider execution, body delivery, complete selection or
 channel9. The supported carrier remains8/7.
 
+## Prepared durable scan position
+
+The complete bounded selector is being built around a private per-recipient
+progress store. `mailbox_scan_positions` contains the caller's tenant and Role,
+a nullable paired source timestamp and opaque message reference, and a diagnostic
+Handle audit reference. For example, a stored `(created_at, message_id)` means
+"resume source discovery after this ordering position". A missing or null
+position means "start at the beginning". It says nothing about the source's
+current eligibility and is not an empty result or a completed claim.
+
+The store derives its scope from the actual authenticated caller. Its private
+loan retains that caller and its transaction, checks current Handle permission
+before reading, then checks again after the actual position-row wait. A move
+uses the captured source's SQL timestamp/reference and checks current permission
+around the write. A cursor from another recipient refuses. The old audit trace,
+including an imported trace, cannot authorize a move or a paid admission.
+
+Position locking and advancement precede allocation, root, source, handling and
+spend locks. If a later logical refusal should preserve the starting position,
+the loan restores the original values through its already-held row, or deletes
+the row it actually seeded. Storage and caller errors roll back the whole
+transaction. Releasing the Rust loan does not release database locks; the
+original guarded runner still owns commit or rollback.
+
+The metadata travels with the tenant and is included in checked fixture cleanup
+and the operator's documented export/import grants. It contains no node,
+credential, lease epoch, body, provider, budget, hold or execution owner. Import
+cannot turn it into local custody. Missing scan progress can start discovery
+again; missing paid history still cannot be repaired this way.
+
+The focused signed-session store control passes under
+`PEER-COLLAB.4.4.4.2.2.2.2.2.1`: actual transaction identity and uncommitted
+visibility, exact cursor readback, wrong-scope refusal, restore/rollback, schema
+constraints, and public tenant transfer/owned cleanup without an execution owner.
+It observes a real position-row wait across Handle expiry while the caller and
+parent remain live. A return-only mutation that exposes the old cursor after
+denial fails the independent read test; exact restoration passes. The directly
+affected transfer-ledger and deployment-grant controls pass too. Complete
+selection, callback retention across
+confirmed no-offer transactions, wrap/truncation semantics and the shared request
+deadline remain its following slice. This prepared component adds no client
+cursor field and activates no endpoint; the supported carrier remains8/7.
+
 ## Private finite reservation service
 
 The internal server service can reserve one complete current-policy attempt for

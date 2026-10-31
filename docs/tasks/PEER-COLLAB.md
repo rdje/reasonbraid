@@ -31521,7 +31521,7 @@ silently promoted.
                     no Rust edits while compiler/test active. Book/canonical state
                     prepared component/NoAdmission/selection/replay limits current.
                 - ID: `PEER-COLLAB.4.4.4.2.2.2.2.2`
-                  Status: `pending`
+                  Status: `active`
                   Goal: complete bounded server selection/terminal no-offer
                     result around the original single-candidate kernel without
                     head-of-line false Empty or late lock-set expansion.
@@ -31531,6 +31531,151 @@ silently promoted.
                     candidate cannot conceal a later admissible one. No cached
                     metadata authority/new owner on original history. Decompose
                     before source after child1; original replay reader2.3 separate.
+                  Choice after clean2e0082cf/normal26/184s/book2530/brief0:
+                    use separate actual guarded transactions for known no-offer
+                    probes. Continue only after confirmed completion releases all
+                    lower locks; preserve the actual unused callback by move.
+                    Every paid original still uses one creating transaction and
+                    actual Pending/exposure/binding/once receipt. Errors and
+                    uncertain outcomes stop, never automatically try another input.
+                  Planned risk and repair: restarting a bounded scan at the same
+                    refused prefix can starve a later admissible message. Own
+                    durable server-selected tenant/recipient cursor DATA, not a
+                    client selector or permission. Each new source still needs
+                    current caller/H/finite admission. Persist no Empty from a
+                    truncated/refused scan; reuse actual raw-empty proof only.
+                    Cursor survives restart/tenant transfer without carrying any
+                    node/lease/execution owner. No original history repair.
+                  Decomposition before source: guarded cursor schema/store with
+                    complete tenant ownership first, bounded selector/callback
+                    retention/deadline after its normal clean commit. No savepoint
+                    or callback transaction-control SQL, no multi-root attempt
+                    while previous lower locks remain held.
+                  - ID: `PEER-COLLAB.4.4.4.2.2.2.2.2.1`
+                    Status: `done` — REPAIR-1132; focused signed store/transfer,
+                      independent postwait denial mutation and restored GREEN
+                    Owner: REASONBRAID-REPAIR-1132 before schema/store/source;
+                      target/mailbox_scan_position_2026-10-31. Parent native jobs
+                      consumed; only this repository writable, current Git clean.
+                    Goal: additive144 tenant-owned per-recipient scan position,
+                      guarded actual-caller metadata loan and complete transfer/
+                      cleanup/audit/reset ownership before selector enablement.
+                    Scope: nullable paired source-created-at/opaque source ref,
+                      one tenant/Role key, same-tenant Role/diagnostic H-audit FKs;
+                      finite time/reference checks. No node/epoch/provider/body,
+                      grant/budget/hold/receipt/owner or terminal claim result.
+                      Current caller and actual H before read, after actual row
+                      waits and around metadata writes; old trace never grants H.
+                      Scoped non-clone loan retains actual caller/transaction and
+                      original position. Advance before lower domain locks;
+                      restore original logical position on later logical denial,
+                      deleting a newly seeded row, while holding that same row.
+                      Whole storage/caller error rolls back all changes. Missing
+                      hint legitimately starts at beginning, unlike missing paid
+                      history. Imported hint remains DATA under fresh local gates.
+                    Acceptance: additive shape/FK/finite/nullable guards, actual
+                      signed role/current-H/own-scope/creating-tx/rollback and
+                      real row-wait H-expiry denial. Exact opaque cursor readback,
+                      wrong-scope hint refuses, denied request preserves previous
+                      position or absence. Actual tenant export/import/cleanup
+                      carries hint data, still excludes local binding and creates
+                      no grant/caller/owner. Focused native control, affected
+                      ownership/fixture declarations, accurate book/canonical/
+                      task/index/MEMORY, normal commit/brief0/clean. No broad CI.
+                    Implementation: additive144 nullable finite cursor with own
+                      tenant/Role and diagnostic audit FKs; private non-clone
+                      actual-caller loan, current H before read and after waits/
+                      writes, exact captured first-source cursor, restore original
+                      row/actual seed absence and whole error rollback. Tenant
+                      carry verdict/canonical judgment, dynamic import, both
+                      deployment grants and31 complete fixture reset plans updated.
+                      Existing custody fixture extended11->12 families; its large
+                      composed runtime remains post-feature9, explicitly pending.
+                    Focused initial native: supervised driver
+                      docs/tasks/artifacts/peer-collab/mailbox_scan_position_2026_10_31.py,
+                      native0/build51.71s/no warnings,1passed0failed312filtered45.25s.
+                      Actual signed caller/no-default-H, creating transaction and
+                      uncommitted cursor, exact source SQL timestamp/ref, restore
+                      existing/absence/whole rollback, real wrong-recipient cursor,
+                      schema23514/23503, actual H-expiry position-row edge
+                      holder83371/waiter78010, preserved old position, public
+                      export/import/owned cleanup/no paid execution owner pass.
+                      PGkmgq51bd stopped/removed. Seven candidate hashes exact.
+                      Read-only path then strengthened to test open's postwait
+                      denial independently of advance's additional H check.
+                    Controlled mutation: exact original/fixed hashes saved under
+                      target/mailbox_scan_position_2026-10-31 before one return-only
+                      change: postwait H denial returns Opened rather than Denied.
+                      Fixed read-only witness/test/window inputs unchanged across
+                      mutant/restored runs; consume actual native result, restore
+                      original byte-for-byte, then require final focused GREEN.
+                    Source checks: tenant-data0; bound initial1 for new
+                      scan::restore_inner cursor_created_at binding, actual pair
+                      (other,contained), canonical SQL-readback precision judgment
+                      before exact database_clock ADJUDICATION. Check0/79sites77keys
+                      and self-test27; detector/corpus/rules unchanged. Registry
+                      reader check0/31 unchanged, no baseline adjustment.
+                    Reset-completeness correction owned here before commit:
+                      check_fixture_plan_children.py initial1 identifies exactly
+                      three omitted incoming-FK plans: CLI end-to-end, MCP library
+                      and server authority (which preserves agent_roles). The
+                      initial server-only roles+audit sweep was too narrow.
+                      Impact: their checked resets refuse before deletion. Repair
+                      all three immediately after active native job completes;
+                      run the exact FK plan gate again. No hook/predicate bypass.
+                    Final: mutant native101/build46.18s/no warnings,
+                      0passed1failed312filtered61.40s at exact H-expiry read result
+                      Stored(cursor) vs Denied, not compilation or fixture failure.
+                      PGr9diee14 stopped/retained. Exact original restored; all
+                      seven fixed candidate hashes match. Final native0/build3m51s,
+                      no warnings,1passed0failed312filtered49.74s; actual row edge
+                      holder21746/waiter21571. PGdf2jmrnj stopped/removed.
+                      All three reset omissions fixed, FK-plan check0, now34
+                      full reset declarations. Affected pure transfer/carry/
+                      documented SQL grants native0/4passed309filtered0.00s,
+                      build0.92s/no warnings. fmt0. No selected runtime edits after
+                      final pass; other Rust edits only three reset declarations.
+                      Store/metadata focused-qualified; complete selector2 next.
+                    Normal commit attempt1 blocked: PROJECT-SPECIFIC exact
+                      FIXTURE-WRITE-REACH identifies two public-send writes absent
+                      from new test's explicit cleanup: mailbox_message_lineage
+                      and quota_events. Own/fix here: include both before parents
+                      in that actual test cleanup plan, unchanged gate/exemptions.
+                      Re-run affected selected native after edit; earlier runtime
+                      result still valid for its prior candidate, not new cleanup.
+                    Cleanup correction: the first two-table addition exposed
+                      transitive lineage children; FK check1 names handlings.
+                      Native nnb7wxhf101/build31.70s/no warnings,
+                      0passed1failed312filtered46.03s at cleanup MissingDependency
+                      before deletion, after all behavior/transfer assertions.
+                      PG stopped/retained. No production cursor change. Derive
+                      complete11-table child-before-parent closure from actual
+                      migration FK graph; preview0, apply exact declaration;
+                      FK-plan0, fixture-write-reach0 and fmt0 before next launch.
+                      Complete cleanup candidate pinned; final-complete native
+                      recheck pending, test/precondition/window/production code
+                      unchanged except end-of-test cleanup declaration.
+                    Corrected final: native0/build29.23s/no warnings,
+                      1passed0failed312filtered46.29s, actual position-row H edge
+                      holder8978/waiter8357; complete actual cleanup succeeds.
+                      PGyciqokza stopped/removed. Seven complete-cleanup candidate
+                      hashes exact. First failed hook and both cleanup failures
+                      retained honestly; gate/exemptions unchanged. Derive/book
+                      current and normal commit retry required before next leaf.
+                  - ID: `PEER-COLLAB.4.4.4.2.2.2.2.2.2`
+                    Status: `pending`
+                    Goal: complete bounded server selector using durable cursor,
+                      retaining unused actual callback across confirmed probes,
+                      shared deadline and no false terminal Empty.
+                    Acceptance: first rejected root then later admissible root
+                      succeeds only after prior transaction/locks finish; actual
+                      same callback invoked once. Beyond-bound continuation and
+                      restart/wrap use metadata only, no client source selector.
+                      Current H/node/epoch/window rechecked per probe, faults/
+                      unknown commits stop, original replay never creates owner.
+                      Raw-empty terminal proof exact; source-containing or bounded
+                      no-offer stays explicit. Decompose/read contracts before
+                      source after cursor-store1; body/replay/carrier separate.
           - ID: `PEER-COLLAB.4.4.4.2.3`
             Status: `pending`
             Goal: complete original offered result reconciliation without a new
@@ -31616,6 +31761,16 @@ silently promoted.
             any confirmed defect gets an owned bounded repair with focused proof.
             No other occurrence is presently classified as defective. This task
             is deliberately not activated between implementation slices (doctrine22).
+        - ID: `PEER-COLLAB.4.4.9.2`
+          Status: `pending`
+          Owner: post-feature verification after agreed mailbox implementation.
+          Goal: run the extended composed send/custody control with all twelve
+            nonempty mailbox families, including R1132 scan metadata, and exact
+            destination re-export/unknown-hold/missing-history refusals. R1132's
+            selected signed store/public transfer test passes; it does not
+            establish this larger composed fixture's new runtime result.
+          Acceptance: consume actual native receipt/log; fix any exposed defect
+            in owned slices before claiming twelve-family composed qualification.
       - ID: `PEER-COLLAB.4.4.10`
         Status: `done` — REPAIR-1063; source candidate falsified, existing
           permanent response/rollback qualified, no production repair
@@ -32682,7 +32837,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.4.2.2.2.2.2` | `pending` | Complete bounded selection/terminal no-offer after focused original callback R1131 normal clean commit |
+| 1 | `PEER-COLLAB.4.4.4.2.2.2.2.2.2` | `pending` | Complete bounded selector/callback retention/deadline after focused guarded cursor R1132 |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -49712,3 +49867,85 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   book search warning stays .38.6. No new release/qualification snapshot or
   reusable DEV_NOTES lesson, full CI/push/provider action or feature9 claim.
 - Commit: REASONBRAID-REPAIR-1131 (leaf PEER-COLLAB.4.4.4.2.2.2.2.1).
+
+## Change record — PEER-COLLAB.4.4.4.2.2.2.2.2.1
+
+- Change record: 2026-10-31 | REASONBRAID-REPAIR-1132 | Guarded portable cursor records bounded scan progress without granting execution
+- Behavior: Additive144 per-tenant/recipient nullable source timestamp/reference
+  and diagnostic H trace, same-tenant FKs and finite/reference checks. Private
+  non-clone loan retains actual caller/transaction, derives scope, rechecks H
+  after waits and around writes. Actual captured first-source cursor is ordering
+  DATA only. Advance precedes lower locks; later logical denial can restore the
+  original row or actual seed absence; errors roll back. Carry with the tenant,
+  dynamic import, documented operator grants and34 full fixture reset plans.
+- Limits: Complete bounded selector/callback loop/deadline/wrap is child2;
+  offered replay4.2.3/body3/carrier6/rollout7 and full post-feature9 verification
+  remain separate. Extended twelve-family composed custody runtime is .4.4.9.2;
+  focused signed store/public metadata transfer pass. Explicit finite H fixtures
+  do not qualify a legitimate issuer/G6. No paid owner/body/provider/channel9
+  activation or full CI/push; supported8/7 unchanged.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** — owned selection decomposition before source:
+  stateless bounded refused-prefix scans can starve a later source across
+  requests/restarts. Inspect actual claim/sources/current-caller/transfer/schema
+  interfaces; durable progress is metadata, not permission or paid-history repair.
+  `python3 -B scripts/project_env.py python3 -B scripts/check_fixture_plan_children.py`
+  initial exit1 reproduces three omitted FK plans after initial server-only sweep:
+  CLI, MCP, server authority. Fixed within this leaf before commit, no gate bypass.
+- [x] **FIX** — guarded own-row seed/lock/read/move/restore/finish loan and exact
+  captured first-source cursor; no caller cursor/source/tenant/budget selectors,
+  cache permit, savepoints, lower-lock next-root iteration or paid owner from DATA.
+  Register tenant carry verdict after canonical decision; extend both SQL grants
+  and all34 full reset plans before enabling future selector. Missing cursor
+  begins discovery; missing original execution history remains incomplete.
+- [x] **ADDRESSED / ACTUAL CONTROL** — supervised
+  `python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/mailbox_scan_position_2026_10_31.py`
+  initial native0/build51.71s/no warnings,
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 312 filtered out; finished in 45.25s`.
+  Actual signed session/no-default-H, own creating txid/xmin/uncommitted visibility,
+  exact source SQL timestamp/ref, restore existing/absence/whole rollback, real
+  other-recipient cursor refusal, schema23514/23503, real H-expiry row edge
+  83371/78010, public export/import/owned cleanup and no execution owner pass.
+  PGkmgq51bd stopped/removed. Strengthen read-only witness before fixed candidates.
+- [x] **MUTATION / RESTORATION** — one postwait H-denial return changed to Opened,
+  fixed test/windows unchanged. Native101/build46.18s/no warnings,
+  `test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 312 filtered out; finished in 61.40s`.
+  Exact expiry assertion returns Stored(cursor) vs Denied; real behavioral RED,
+  not SQL/type/precondition failure. PGr9diee14 stopped/retained. Exact source
+  restored, all seven fixed candidate hashes match before final unchanged run.
+- [x] **NO REGRESSION / FOCUSED CHECK** — actual supervised child
+  `cargo test --locked -p reasonbraid-server --lib node_channel::mailbox_caller::guarded::tests::scan_position::scan_position_is_guarded_restorable_and_portable_after_real_wait -- --exact --nocapture --test-threads=1`
+  final native0/build3m51s/no warnings,
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 312 filtered out; finished in 49.74s`.
+  Independent open/read H-expiry edge holder21746/waiter21571 refuses before
+  advance; prior data unchanged, parent/session live. PGdf2jmrnj stopped/removed;
+  seven candidate hashes exact. Direct affected pure
+  `cargo test --locked -p reasonbraid-server --lib tenant_export::tests::the_ -- --nocapture --test-threads=1`
+  native0/build0.92s/no warnings,
+  `test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 309 filtered out; finished in 0.00s`.
+  FK-plan final exit0/no stdout after three exact declaration repairs; fmt0.
+  Tenant-data check0; bound initial1, canonical SQL-readback judgment before exact
+  database_clock entry (other,contained), final0/79sites77keys/self-test27;
+  detector/corpus/rules unchanged. Registry-reader check0/31 unchanged.
+  Normal hook attempt1 refused the test cleanup's missing public-send lineage/
+  quota writes. Their initial addition exposed lineage descendants; FK gate1,
+  native nnb7wxhf101/build31.70s/no warnings/0passed1failed312filtered46.03s at
+  cleanup MissingDependency before deletion, after behavior/transfer assertions;
+  PG stopped/retained. Derive complete11-table child-before-parent closure from
+  actual migration graph; preview0, apply, FK0/write-reach0/fmt0 before recheck.
+  Exact same selected cargo child, corrected final native0/build29.23s/no warnings,
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 312 filtered out; finished in 46.29s`.
+  Actual H-expiry row edge8978/8357; complete real cleanup passes. PGyciqokza
+  stopped/removed; all seven complete-cleanup candidate hashes exact. Only end
+  cleanup changed after earlier behavioral GREEN; production/window assertions,
+  mutation test and instrument rules unchanged. All native jobs consumed.
+- [x] **LOCKSTEP** — messages book documents store semantics/examples/limits;
+  transfer book/operator grants and canonical decision current. Extended custody
+  fixture's larger runtime explicitly deferred .4.4.9.2, not claimed as passed.
+  Owning tree/index/bounded MEMORY choose selector2 after normal commit/brief0/
+  clean. No release/status qualification change or reusable DEV_NOTES lesson.
+  Derive/book/normal hooks are mandatory before moving on; known search-size
+  warning remains owned .38.6. Native exits/logs/hashes retained under
+  target/mailbox_scan_position_2026-10-31, no background native test remains.
+- Commit: REASONBRAID-REPAIR-1132 (leaf PEER-COLLAB.4.4.4.2.2.2.2.2.1).

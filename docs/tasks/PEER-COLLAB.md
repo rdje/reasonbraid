@@ -30851,7 +30851,7 @@ silently promoted.
           include replaced/fenced/expired/retired/refused/manual-ACK races, hidden
           target equivalence and late known/unknown original reports.
         - ID: `PEER-COLLAB.4.4.4.1`
-          Status: `active`
+          Status: `done` — R1124 post-row-wait lease and R1125–1127 actual caller foundation, focused only
           Goal: actual caller-owned lease and same-tenant role_execution binding
             foundation; fresh checks after waits, no metadata-created permission.
           Acceptance: decompose exact lock/time/complete scope dependencies before
@@ -30915,7 +30915,7 @@ silently promoted.
               EXPLAIN from permanent regression test and verify exact original
               baseline control hash before final GREEN; no changed test threshold.
           - ID: `PEER-COLLAB.4.4.4.1.2`
-            Status: `active`
+            Status: `done` — R1125 exact execution key and R1126–1127 actual caller foundation; claim4.2 next
             Decomposition: preserve exact actual registered execution key first,
               then actual scoped caller/role/current credential/lease composition.
             Goal: scoped actual authenticated node/Role resolution through published
@@ -30989,7 +30989,7 @@ silently promoted.
                 exact actual Role key through all three scopes plus rollback-only
                 binding fixture, then existing nod_ private history/report controls.
             - ID: `PEER-COLLAB.4.4.4.1.2.2`
-              Status: `active`
+              Status: `done` — R1126 discovery and R1127 original guarded callback implemented with focused checks
               Decomposition: actual local-role/coordination discovery DATA first,
                 then guarded callback/current fact revalidation and rollback.
               Goal: actual complete caller coordination scopes, same-tenant local
@@ -31051,7 +31051,7 @@ silently promoted.
                   31-table population and ownership derivations unchanged.
                   Evidence target/mailbox_route_2026-10-31; guarded child2 next.
               - ID: `PEER-COLLAB.4.4.4.1.2.2.2`
-                Status: `pending`
+                Status: `done` — R1127 actual guarded-caller/mutant RED/restored GREEN, focused production regression
                 Goal: caller-owned complete-guard runner and actual fresh local
                   role/retirement/credential/lease validation around callbacks,
                   original error/rollback/commit uncertainty preserved.
@@ -31059,6 +31059,71 @@ silently promoted.
                   callback waits cross lease/credential expiry and all provisional
                   writes roll back; no cached route/permit, body or owner. Specific
                   claim/report services must compose final coherent clocks later.
+                Owner: REASONBRAID-REPAIR-1127 before source after cleand04022ee,
+                  normal26/178s, brief0/untracked/empty porcelain consumed;
+                  target/mailbox_route_2026-10-31/postcommit.json.
+                Selected scope: private bounded NodeChannelState callback runner
+                  using only its own pool. Discover actual session route, retain
+                  complete sorted principal scopes Shared on original guarded
+                  transaction; private non-clone callback context lends only that
+                  transaction/current route. Existing principal liveness and route
+                  checks, lock actual matching lease row without time projection,
+                  then separate snapshot at one fresh SQL clock validates original
+                  sole local binding/current lease/usable cert. Revalidate before
+                  and after callback; expose fresh revalidation for later domain
+                  composition. Preserve original callback/storage/guard errors and
+                  whole rollback, commit uncertainty/no automatic retry. No copied
+                  route constructor, second pool, callback-side commit/upgrade or
+                  external work. Initial metadata is never an admission permit.
+                Acceptance: actual enrolled/local signed session runs a provisional
+                  same-tenant callback; positive commit and current scope identity,
+                  callback failure rolls whole transaction back, callback actual
+                  row wait crossing lease/credential expiry refuses and restores
+                  earlier writes. Current retired Role/binding mismatch/fenced
+                  session refuse before callback. Remove only final revalidation
+                  for meaningful expiry/rollback RED then exact restore GREEN.
+                  Final domain coherent clocks/claim ownership remain4.2+. Book/
+                  scoped reader judgment aligned; normal commit before new leaf.
+                Initial native build101/E0310/E0311 before runtime: nested HRTB
+                  boxed callback captures F; require request closure to own inputs
+                  with F: static, while only actual transaction remains borrowed.
+                  No behavioral RED claimed, no lifetime transmute/spawn/leak or
+                  guard API widening. PGp1e1nq_l stopped/retained. Read precheck
+                  drift adds only revalidate! node_leases reader,31 unchanged;
+                  exact own node/token/epoch lock scope needs canonical judgment.
+                Typed native exit0, compile58.56s/no warnings,
+                  1passed308filtered66.30s. Lease-expiry host-row wait
+                  holder61528/waiter61529; credential-expiry wait holder61530/
+                  waiter61528. Provisional same-tenant names restored by whole
+                  rollback. Original Domain/Storage SQLstate22012 preserved,
+                  positive commit/fresh clock and original epoch/actual retirement
+                  callback refusals pass. PGtaf4293v stopped/removed. Four frozen
+                  candidate hashes match before final-check-only mutant.
+                Final-revalidation-only mutant native101, compile32.38s/no
+                  warnings,0passed1failed308filtered48.26s. Exact lease-expiry
+                  callback row-wait case returns Ok(()) after confirmed runner
+                  commit rather than Ineligible; PG rusmawez stopped/retained.
+                  All four original hashes restored before final exact GREEN,
+                  no test/deadline/expiry threshold change. One directly affected
+                  original route case also required: compile non-test cfg and
+                  exercise now-shared generic snapshot; no broad suite.
+                Final restored native exit0, compile33.02s/no warnings,
+                  1passed308filtered64.48s; lease-expiry wait holder69692/
+                  waiter69693, credential-expiry holder69694/waiter69692, whole
+                  callback writes rolled back. Original storage SQLstate22012/
+                  Domain errors preserved, positive commit/current clock and
+                  old-session/actual-retirement pre-callback refusals pass.
+                  PGj3n8kq88 stopped/removed, all four frozen hashes match.
+                  No runtime edits afterward. Focused original route production
+                  branch regression running, then final leaf/parent closure.
+                Final affected production route native exit0, compile1m11s/no
+                  warnings,1passed61filtered45.99s, actual expiry guard wait
+                  holder96911/waiter97001. Existing own/foreign/import/credential/
+                  token/epoch/superseded controls pass on generic snapshot;
+                  non-test cfg compiled without warnings. PGn09ct_a4 stopped/
+                  removed, same four candidate hashes match. Registry read check
+                  exit0/31 unchanged after canonical judgment and one revalidate!
+                  reader append. No runtime edits afterward; no broad suite.
         - ID: `PEER-COLLAB.4.4.4.2`
           Status: `pending`
           Goal: atomic claim/source/ancestry/finite original admission and fixed
@@ -32164,7 +32229,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.4.1.2.2.2` | `pending` | Guarded actual-caller callback, current-fact revalidation and whole rollback after discovery R1126 |
+| 1 | `PEER-COLLAB.4.4.4.2` | `pending` | Actual atomic original claim/source/ancestry admission and immutable request result after focused caller foundation |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -48679,3 +48744,110 @@ and retry hooks.
   exit0: registry-read-reach OK31 site-global tables unchanged.
   build_book_pages.py exit0/247 records; make book exit0, only existing
   search-index-size warning owned by P2 .38.6. Normal hooks remain enabled.
+
+
+## Change record — PEER-COLLAB.4.4.4.1.2.2.2
+
+- Change record: 2026-10-31 | REASONBRAID-REPAIR-1127 | Retain actual mailbox caller guards and roll back stale callback work
+- Behavior: Private NodeChannelState::with_mailbox_caller uses only its own
+  pool, discovers actual node/token/epoch routing and retains complete sorted
+  principal scopes Shared on the original guarded transaction. A private
+  non-clone borrowed context exposes derived route, only that home-tenant
+  transaction and fresh revalidate data. Existing principal route/liveness
+  checks precede matching lease row lock with no clock projection. Separate
+  same-connection snapshot then validates original sole local binding, lease
+  and usable credential at one advancing SQL clock. Recheck before and after
+  successful callback work. Original domain/SQL/guard errors and whole rollback
+  survive; original runner retains uncertain commit semantics and never retries.
+- Limits: Internal prepared composition, no BODY, H grant, command, cached-route
+  constructor, public pool accessor or caller-selected Role/tenant/second pool.
+  Closure owns request data; only real transaction is borrowed.
+  Callbacks must not control transactions, upgrade guards or do external work;
+  raw SQLx lending does not mechanically inspect SQL. Narrow unused-code
+  expectation applies only to this prepared runner module until claim4.2 wires
+  it. Actual claim/report predicates still need coherent post-wait domain clocks,
+  original custody and their own final gates. No HTTP/opcode/schema/version
+  activation/G6/import/new enrollment/provider or full9/checkpoint/remote proof;
+  current8/7/prepared9 rollout7 boundaries unchanged.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Own before source after cleand04022ee normal26/
+  178s and brief0/untracked/empty porcelain consumed. Read exact existing bounded
+  transaction/complete guard/liveness/error contracts, actual signed handshake/
+  registration fixture and post-row-lock clock ordering, private reservation
+  borrowing and relevant book/canonical contracts. Initial compile101/E0310/
+  E0311 before runtime: nested HRTB callback must own captured request inputs.
+  Correct F: static without unsafe/lifetime transmute/spawn/leak or broader guard
+  visibility. PGp1e1nq_l stopped/retained; no behavioral RED claimed.
+- [x] **FIX** — Original runner owns sorted guards, borrowed callback lifetime,
+  final session recheck and commit/rollback. Shared snapshot now borrows actual
+  executor and returns its SQL clock alongside private binding; public discovery
+  predicates unchanged. Typed native0 compile58.56s/no warnings,
+  1passed308filtered66.30s. Remove ONLY final revalidation after callback:
+  mutant exit101, compile32.38s/no warnings; `test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 308 filtered out; finished in 48.26s`.
+  Exact lease-expiry callback wait returns Ok(()) after confirmed runner commit,
+  proving a pre-callback check is insufficient. PGrusmawez stopped/retained.
+  Restore all four original candidate hashes and unchanged control/expiry/
+  deadline thresholds before final native; no test tailoring or policy waiver.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/mailbox_caller_2026_10_31.py`
+  supervises actual `cargo test --locked -p reasonbraid-server --lib node_channel::mailbox_caller::guarded::tests::actual_session_guards_callback_and_rolls_back_after_wait -- --exact --nocapture --test-threads=1`.
+  Final exit0, compile33.02s/no warnings; `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 308 filtered out; finished in 64.48s`.
+  Actual fixture registration plus real signed handshake, positive same-tenant
+  callback commit/fresh clock, original Domain/Storage SQLstate22012 and whole
+  rollback pass. Real domain-row waits cross lease expiry holder69692/waiter69693
+  and credential expiry holder69694/waiter69692; earlier writes both roll back.
+  Fresh actual handshake fences old epoch before callback; actual published Role
+  retirement (including cert revocation) refuses before callback. No mailbox
+  command or H grant created. PGj3n8kq88 stopped/removed.
+  One directly affected public route control also runs via
+  `python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/mailbox_route_2026_10_31.py`,
+  actual `cargo test --locked -p reasonbraid-server --test node_channel mailbox_caller::discovery_uses_actual_local_node_and_rechecks_after_coordination_wait -- --exact --nocapture --test-threads=1`.
+  Exit0, compile1m11s/no warnings; `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 61 filtered out; finished in 45.99s`.
+  This compiles non-test cfg and rechecks shared generic snapshot own/foreign/
+  imported-local/credential/token/epoch/actual post-guard expiry paths; holder96911/
+  waiter97001. PGn09ct_a4 stopped/removed. Four final candidate hashes match
+  after both controls before the fixture-only parameter grouping below. Evidence
+  target/mailbox_caller_2026-10-31. No full suite/broad CI.
+  After fixture Session argument grouping, the SAME exact caller command exits0,
+  compile44.57s/no warnings; `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 308 filtered out; finished in 66.33s`.
+  Lease-expiry wait holder10403/waiter10414 and credential-expiry holder10429/
+  waiter10403 both restore earlier names by whole rollback; all original domain/
+  storage/commit/current-clock/old-session/retirement/no-command/no-H assertions
+  unchanged and passing. PGu687nsw6 stopped/removed. All four final hashes match
+  committed-candidate.json; production/driver three hashes unchanged throughout
+  fixture grouping, no runtime edits after this final check.
+  After the fixture-only safe-BEGIN correction identified by normal hooks below,
+  the same exact caller command exits0, compile45.44s/no warnings;
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 308 filtered out; finished in 66.32s`.
+  Real lease wait holder89085/waiter89086 and credential wait holder89087/
+  waiter89085 both roll the whole provisional write back; all original assertions
+  pass unchanged. PGd9_17v8d stopped/removed. Four final hashes now match latest
+  committed-candidate.json; production/snapshot/driver unchanged throughout both
+  fixture corrections. No runtime edits afterward.
+- [x] **LOCKSTEP** — Book prepared runner/lifetime/ordering/examples/error table
+  and trust/qualification limits current; canonical mailbox and read-scope
+  judgments agree. Read precheck refuses only revalidate! on node_leases;
+  canonical exact original node/token/epoch scope judgment precedes one reader
+  append, unchanged derivation/instrument/corpus/population31. Read check exit0:
+  registry-read-reach OK31 site-global tables unchanged. Current restated31
+  remains correct in CHANGELOG/LIVE_STATUS/MEMORY/TASK_TREE/SIGNOFF-REPAIR;
+  historical counts retain revision scope. Parent caller foundation1/1.2/1.2.2
+  complete with focused checks, not full feature9. Original claim4.2 next after
+  derive/book/normal commit/brief0/untracked/clean proof.
+  build_book_pages.py exit0/248 records; make book exit0 with only existing
+  search-index-size warning owned by P2 .38.6. Normal hooks remain enabled.
+
+Final review groups the expiry helper's node/token/epoch as one named Session
+argument, keeping its parameter count within the standard lint limit without
+an allowance. Only test-fixture parameter packing changes; production runner/
+snapshot/driver hashes remain exact, assertion bodies/waits/expiry/deadlines
+unchanged. Rerun this same selected native case before commit and refresh final
+candidate evidence; earlier mutant proof remains explicitly at its recorded
+control version. No broad lint or suite expansion.
+
+Normal commit attempt1 exit1: all other doctrines and instrument bank76s pass;
+PROJECT-SPECIFIC/POOL-BEGIN correctly refuses new unit fixture's pool.begin.
+Use published crate::db::begin(pool) for its cancellation-safe holder transaction,
+not a detector exemption or weakened cancellation contract. Production guarded
+runner already uses its own safe connection lease unchanged. This one fixture
+call changes; rerun the selected case and refresh final fixture evidence before
+retrying normal hooks. No behavioral RED claimed for the hook failure.

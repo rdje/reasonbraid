@@ -410,3 +410,30 @@ in PEER-COLLAB.4.4.4.1.2.2.1. The read census first refuses exactly these two ad
 reader names. After this scope judgment and focused controls, refresh only those
 names: all 31 tables and both ownership derivations remain unchanged. Neither
 the lexical tenant label nor the reader count proves runtime guard retention.
+
+
+## Guarded mailbox caller lease lock — 2026-10-31
+
+R1127 adds the private callback context's revalidate reader of node_leases.
+Its locking SQL binds only the original node and server-issued token/epoch,
+so the lexical census marks revalidate! as lacking a tenant predicate. This is
+an exact caller-session row lock, not an unbounded policy read. Before it runs,
+the own-pool runner retains every sorted principal coordination guard and
+rechecks the original Role route/liveness. The separate mailbox_route_snapshot
+then verifies the exact original node/tenant/Role binding and explicit no-import
+rule, current lease and usable credential on the SAME transaction at one fresh
+clock. The lock statement itself projects no clock or expiry comparison.
+
+The context repeats validation before/after callback work. It lends only its
+actual guarded home-tenant transaction, with no cached-route constructor or
+second pool; the original runner owns commit, whole rollback and uncertainty.
+Domain callbacks remain trusted internal code and must not control transactions,
+upgrade guards or perform external work. Later claim/report composition must
+still place final domain predicates at its actual post-wait clock. No metadata
+or callback context grants BODY, H, custody, new enrollment or import authority.
+
+Ownership continues through nodes; the 31-table population is unchanged. The
+precheck refuses exactly the one added reader name. Refresh only that name after
+this scope judgment and the owning leaf's focused signed-session/wait/rollback
+controls; keep the instrument, corpus, derivation and count unchanged. A lexical
+label is not evidence of guard retention or when a SQL plan samples time.

@@ -116,7 +116,7 @@ node_certificates	node_certificates→nodes	revoke_node_in_one_transaction!,repl
 node_events	-	apply_dead_letter_in_tx,event_id_for_operation!,result_receipt_for_attempt!
 node_inbox_cursors	-	undelivered_in_tx!
 node_keys	node_keys→nodes	enroll!
-node_leases	node_leases→nodes	verify_fencing!,verify_fencing_in_tx!,classify_renewal_refusal!,mailbox_route_snapshot
+node_leases	node_leases→nodes	verify_fencing!,verify_fencing_in_tx!,classify_renewal_refusal!,mailbox_route_snapshot,revalidate!
 node_proof_nonces	-	consume_proof_nonce!
 policy_versions	-	register_proposal_in_tx!,list!,registered!,resolve!,impact!
 profile_versions	profile_versions→agent_roles	list_node_presence,create_thread_auto!,respondent_candidate!,inspect_call,replay_prefix_in_tx!,presence,current_profile!,version_at!,version_list!,current_profile_in_tx!,offer_to_scoped_subscribers

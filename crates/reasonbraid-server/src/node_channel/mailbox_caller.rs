@@ -1,13 +1,29 @@
 //! Prepared caller routing DATA. No mailbox endpoint or reusable allowance.
 
-use super::{NodeChannelState, PgPool};
+use super::NodeChannelState;
 use crate::authority::{self, principal::PrincipalRoute, transaction::GuardError};
+use chrono::{DateTime, Utc};
 use reasonbraid_core::{AgentRoleId, GrantSubject, TenantId};
+use sqlx::{Executor, Postgres};
 use std::{
     collections::BTreeSet,
     fmt,
     time::{Duration, Instant},
 };
+
+#[cfg_attr(
+    not(test),
+    expect(
+        dead_code,
+        reason = "Prepared caller runner is wired by PEER-COLLAB.4.4.4.2"
+    )
+)]
+mod guarded;
+
+struct Snapshot {
+    binding: Binding,
+    at: DateTime<Utc>,
+}
 
 #[derive(Clone, PartialEq, Eq)]
 struct Binding {
@@ -75,16 +91,16 @@ impl std::error::Error for MailboxCallerError {
     }
 }
 
-async fn mailbox_route_snapshot(
-    pool: &PgPool,
+async fn mailbox_route_snapshot<'e>(
+    executor: impl Executor<'e, Database = Postgres>,
     node: &str,
     token: &str,
     epoch: i64,
     deadline: Instant,
-) -> Result<Binding, MailboxCallerError> {
-    let query = sqlx::query_as::<_, (String, String, String)>(
+) -> Result<Snapshot, MailboxCallerError> {
+    let query = sqlx::query_as::<_, (String, String, String, DateTime<Utc>)>(
         "WITH route_clock AS MATERIALIZED (SELECT clock_timestamp() AS at)
-         SELECT n.node_id,n.tenant_id,re.role_id FROM nodes n
+         SELECT n.node_id,n.tenant_id,re.role_id,route_clock.at FROM nodes n
          JOIN node_leases l ON l.node_id=n.node_id
          JOIN role_execution re ON re.node_id=n.node_id AND re.tenant_id=n.tenant_id
          CROSS JOIN route_clock
@@ -100,18 +116,21 @@ async fn mailbox_route_snapshot(
     .bind(epoch);
     let rows = tokio::time::timeout_at(
         tokio::time::Instant::from_std(deadline),
-        query.fetch_all(pool),
+        query.fetch_all(executor),
     )
     .await
     .map_err(|_| GuardError::Deadline)??;
-    let [(node, tenant, role)] = rows.as_slice() else {
+    let [(node, tenant, role, at)] = rows.as_slice() else {
         return Err(MailboxCallerError::Ineligible);
     };
     let invalid = |_| sqlx::Error::Protocol("invalid stored mailbox caller route".into());
-    Ok(Binding {
-        node: node.clone(),
-        tenant: tenant.parse().map_err(invalid)?,
-        role: role.parse().map_err(invalid)?,
+    Ok(Snapshot {
+        binding: Binding {
+            node: node.clone(),
+            tenant: tenant.parse().map_err(invalid)?,
+            role: role.parse().map_err(invalid)?,
+        },
+        at: *at,
     })
 }
 
@@ -142,7 +161,9 @@ impl NodeChannelState {
         deadline: Instant,
     ) -> Result<MailboxCallerRoute, MailboxCallerError> {
         let deadline = deadline.min(Instant::now() + Duration::from_secs(15));
-        let binding = mailbox_route_snapshot(&self.pool, node, token, epoch, deadline).await?;
+        let binding = mailbox_route_snapshot(&self.pool, node, token, epoch, deadline)
+            .await?
+            .binding;
         let principal_route = authority::principal_write_route(
             &self.pool,
             &GrantSubject::Role(binding.role),
@@ -153,7 +174,7 @@ impl NodeChannelState {
         // Routing takes a tenant guard and can wait. A successful initial
         // snapshot is not evidence that this session/binding is still current.
         let current = mailbox_route_snapshot(&self.pool, node, token, epoch, deadline).await?;
-        if current != binding {
+        if current.binding != binding {
             return Err(MailboxCallerError::Ineligible);
         }
         Ok(MailboxCallerRoute {

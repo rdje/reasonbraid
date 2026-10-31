@@ -1425,3 +1425,29 @@ not current registration/credential/lease/retirement/custody proof. Actual calle
 checks and the guarded original claim writer remain later slices. Focused native
 evidence and limits live once in the owning leaf; production8/7/prepared9 rollout
 and full9/checkpoint/remote qualification boundaries remain unchanged.
+
+
+## Prepared actual mailbox caller composition — R1126–R1127
+
+PEER-COLLAB.4.4.4.1.2.2 separates metadata discovery from the original guarded
+callback lifetime. The public Rust NodeChannelState route method uses its own
+pool and the actual signed session's node/token/epoch, excludes all imported
+Roles and requires one same-tenant local execution binding/current lease/usable
+credential. Existing principal coordination may wait/create an anchor; discovery
+rereads eligibility afterward. The snapshot is no admission or guard receipt.
+
+The private callback runner retains the complete sorted principal scope set
+Shared on its own original transaction, rechecks Role routing/liveness, locks
+the matching actual lease without a clock projection, then validates binding,
+lease and credential at one separately sampled SQL clock. It repeats after
+successful callback work; failures roll back the entire composition and preserve
+original domain/storage errors and uncertain commit outcomes. A borrowed context
+can request fresh data after domain waits, never reconstruct ownership from
+stored metadata or switch pools. Its narrow unused-code expectation lasts only
+until actual claim composition4.2 uses this prepared internal API.
+
+Actual claim/source/ancestry/finite original admission, original custody, report
+and body services still require their own post-wait coherent predicates. Focused
+native evidence/limits live in the owning leaves. No handler/opcode or protocol
+activation, new H/G6/import authority, paid provider or full9/checkpoint/remote
+qualification follows from this foundation. Production8/7 remains unchanged.

@@ -1663,10 +1663,53 @@ or storage error, including an unconfirmed helper commit.
 This is a metadata snapshot that can become stale immediately. Its scope IDs
 do not prove guards are retained, and the value grants no disclosure, handling
 or retirement permission. Discovery creates no handling grant or command and
-returns no message body. A guarded callback runner and the actual claim/report
-services must still revalidate current facts around their own waits. Those
-services and the prepared channel-9 activation remain pending; the active
-channel stays at version 8 with minimum 7.
+returns no message body. The prepared guarded callback runner below revalidates
+current facts around callback work. Actual claim/report services and prepared
+channel-9 activation remain pending; the active channel stays at version 8 with
+minimum 7.
+
+### Prepared guarded caller callbacks
+
+The private `NodeChannelState::with_mailbox_caller` runner discovers the actual
+session's route using its own pool, then declares the complete sorted principal
+coordination set in shared mode before accessing domain state. It owns the
+original transaction through commit or rollback. Request closures own their
+inputs; they receive a non-cloneable context borrowing that transaction, with
+the derived route and a transaction accessor for the guarded home tenant.
+There is no caller-supplied pool or constructor from cached metadata.
+
+Before invoking the callback, the context rechecks principal routing and Role
+liveness under all retained scopes. It locks the exact matching node/token/epoch
+lease row without evaluating time in that locking statement. A separate
+snapshot then samples one advancing database clock for the current local
+binding, lease and usable credential. This ordering avoids evaluating a clock
+projection before a lease-row wait ends. The runner repeats validation after a
+successful callback returns, before attempting commit.
+
+For example, an internal callback may make a provisional domain update and
+then wait for another domain row. If its lease or registered credential expires
+during that wait, final validation refuses and the earlier update rolls back.
+A callback can also request fresh `revalidate()` data after its own waits; the
+returned database timestamp is no reusable permission. Future claim/report
+services must compose their domain predicates with that final clock.
+
+| Callback/session outcome | Runner behavior |
+| --- | --- |
+| Current eligible session and successful callback | Revalidate, then attempt one commit. |
+| Original callback domain or SQL failure | Preserve the original error and roll back the whole transaction. |
+| Lease or credential expires during a callback wait | Refuse and roll back provisional effects. |
+| Superseded session or an already retired Role | Refuse before invoking the callback. |
+| Commit error or acknowledgement deadline | Preserve the uncertain outcome; never infer rollback or automatically retry. |
+
+The entire operation, including discovery and commit, is bounded to 15 seconds;
+existing guard limits cap lock and statement waits. Callbacks must not issue
+transaction-control SQL, upgrade guards or do external work. Borrowing SQLx's
+transaction does not mechanically inspect callback SQL. This is a prepared
+internal composition, with a narrow temporary unused-code expectation until
+claim services use it. The focused native control uses fixture registration
+rows, a real certificate-backed handshake, actual callback row waits and
+committed/rolled-back host-name probes. It does not qualify a mailbox claim,
+body disclosure, original host execution, a new grant or an activated endpoint.
 
 ## Private finite reservation service
 

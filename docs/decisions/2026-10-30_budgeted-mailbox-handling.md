@@ -509,6 +509,25 @@ host-completion proof. Required final administrative/send conjunction and
 atomic correction/publication remain6.4/5.3; no new route/default grant/channel
 or mailbox execution is enabled. Exact focused native results belong to6.1.
 
+## Coherent current role Handle/Send foundation — R1103
+
+PEER-COLLAB.4.4.3.4.6.3.1 adds an actual guarded local-role entry to the shared
+send pipeline. It preserves the provided actual caller principal, requires its
+complete enrollment/retirement scopes and current liveness, and evaluates BOTH
+MessageHandle and MessageSend before cached lookup and at ONE advancing DB
+instant after root/quota waits. Both final audits and message use that instant;
+earlier handling permission cannot be carried across a wait or mixed with later
+send authority. The default send grant does not imply handling, and a human or
+stored role ID cannot replace the authenticated caller.
+
+The role remains actor/sender/quota owner; all effects share caller rollback.
+Direct and delegated sends preserve their prior contracts. This is a private
+permission foundation, not an original completion gate: source/hash/policy/
+depth/manual-ACK/once/host checks and atomic accounting/ACK/receipt/answer key
+remain6.3.2 with actual node/lease/producer dependencies before activation.
+No route/default grant or provider execution follows. Focused same-instant and
+actual quota-wait grant-expiry evidence belongs once to the owning leaf.
+
 ## Refusal writer coordination — R1087
 
 PEER-COLLAB.4.4.3.3.3 coordinates the ordinary PUT/DELETE refusal writers with

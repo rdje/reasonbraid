@@ -30055,7 +30055,7 @@ silently promoted.
                 checks/outcome selection await completion6.3, no runtime route
                 claim or new paid execution. Small directly affected tests only.
             - ID: `PEER-COLLAB.4.4.3.4.6.3`
-              Status: `pending`
+              Status: `active`
               Goal: ordinary original completion atomically composes fresh
                 current source/root/depth/policy/role/refusal/manual-ACK/once gates,
                 exact role reply/quota/known settlement/input ACK/receipt/answer
@@ -30066,6 +30066,53 @@ silently promoted.
                 Focused actual transaction rollback/commit/replay and directly
                 relevant refusal/quota/expiry controls, no broad matrix until9.
                 Decompose coherent completion lanes before code if needed.
+              Recovery: clean126e220d R1102 normal hooks0/all26/78s and
+                brief0/untracked/empty porcelain consumed before decomposition.
+              Mechanism ownership: current conjunctive role Handle/Send scope/
+                post-wait time in child1; original source/root/depth/policy/ACK/
+                once gates plus atomic effects/replay/no-reply in child2. Original
+                node/lease/site and host premises remain endpoint4/producer6;
+                broad verification remains9, no missing mechanism is dropped.
+              - ID: `PEER-COLLAB.4.4.3.4.6.3.1`
+                Status: `done` — focused actual permission conjunction only; controller child2 pending
+                Owner: REASONBRAID-REPAIR-1103 before source.
+                Goal: private actual guarded mailbox-role send entry requiring
+                  BOTH MessageHandle and MessageSend at SAME advancing DB instant
+                  after root/quota waits, never cached early handle allowance.
+                Scope: actual caller principal must be a local live Role; real
+                  TenantTransaction must retain complete enrollment/retirement
+                  scopes. Preserve actual actor/sender identity; no role principal
+                  manufactured from stored command or delegated admin audit.
+                  Both permissions pre-key for current cached lookup and both
+                  at one final post-wait instant for a new send. Share existing
+                  send/quota/lineage pipeline; direct/delegated behavior unchanged.
+                  Principal fields are DATA; caller authenticates independently.
+                  Original source/policy/host/publication/ACK/receipt/answer-key
+                  conjunction remains child2/activation dependencies, no route.
+                Focused plan: extend exact message_transactions case via actual
+                  test-directory helper. Role with default Send but no explicit
+                  Handle must deny even cached key; explicit owned fixture action/
+                  boundary/grant (not live issuer) permits conjunction, same
+                  decided_at for both actual audit actions, rollback/commit/replay.
+                  Actual Handle expiry across observed sender-quota wait denies
+                  although Send remains live. Deliberate BEGIN-time Handle check
+                  RED, restore→GREEN. No broad matrix/full gate/provider.
+              - ID: `PEER-COLLAB.4.4.3.4.6.3.2`
+                Status: `pending`
+                Goal: compose actual original ordinary completion and atomic
+                  answered/no-reply effects/replay on caller-owned guarded tx.
+                Scope: root/source/handling/accounting before quota, fresh original
+                  source/hash/role/policy/depth/window/manual-ACK/once gates;
+                  derive actual recipient/reply_to/key/body from source/report,
+                  current coherent authority conjunction. Reply/quota/known
+                  settlement/input ACK/original receipt/shared answer together,
+                  or named known no-reply preserving actual consumption. Unknown
+                  stays sticky; exact receipt replay and conflict/collision whole
+                  rollback, no copied producer permit. Read strict0137 reply/ACK/
+                  acceptance/publication time requirements and report/settlement
+                  limitations before code; split this child safely if needed.
+                  Required correction6.4/5.3 remains separate; full matrix9 after
+                  feature implementation, no interim broad verification campaign.
             - ID: `PEER-COLLAB.4.4.3.4.6.4`
               Status: `pending`
               Goal: authorized correction publication integrates required5.3
@@ -31176,7 +31223,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.3.4.6.3` | `pending` | Ordinary atomic completion; decompose safely before source, required correction6.4/5.3 afterward |
+| 1 | `PEER-COLLAB.4.4.3.4.6.3.2` | `pending` | Original ordinary atomic completion; read source/policy/time/receipt/answer contracts and safely split before source |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -31634,6 +31681,7 @@ silently promoted.
 - `REASONBRAID-REPAIR-1097` (`PEER-COLLAB.4.4.3.4.4.2`): atomic original no-reply/unknown report receipt, exact replay/conflict and collision rollback, saved unknown answer/full hold; closes parent4 focused scope, exact revision via Git.
 - `REASONBRAID-REPAIR-1098` (`PEER-COLLAB.4.4.3.4.5.1`): immutable saved-answer correction data preserving unknown receipt/accounting/full hold, scoped carry/import/cleanup; actual admission/publication remains5.2/5.3, exact revision via Git.
 - `REASONBRAID-REPAIR-1099` (`PEER-COLLAB.4.4.3.4.5.2.1`): strict original-event saved-answer adjudication effect/0139 kind allowance, core/native focused controls; actual admission5.2.2 remains, exact revision via Git.
+- `REASONBRAID-REPAIR-1103` (`PEER-COLLAB.4.4.3.4.6.3.1`): actual guarded role Handle/Send conjunction at one post-wait instant with current cached-key gates, split-clock RED→restored GREEN; controller child2 next, exact revision via Git.
 - `REASONBRAID-REPAIR-1102` (`PEER-COLLAB.4.4.3.4.6.2`): explicit quota known no-reply core/forward0140/settlement/receipt contract, actual SQL omission RED→GREEN and focused core controls; next ordinary completion6.3, exact revision via Git.
 - `REASONBRAID-REPAIR-1101` (`PEER-COLLAB.4.4.3.4.6.1`): actual guarded delegated role send preserves caller/source permissions and actor, corrected owned-fixture RED→GREEN; next6.2 quota no-reply contract, exact revision via Git.
 - `REASONBRAID-REPAIR-1100` (`PEER-COLLAB.4.4.3.4.5.2.2`): actual guarded principal admission/fresh post-row-wait clock and refusal effects on original transaction, native expiry RED→GREEN; ready6/required5.3 remains open, exact revision via Git.
@@ -45697,3 +45745,74 @@ PY
   `python3 -B scripts/project_env.py make book` exit=0. Existing search-size
   warning remains P2 .38.6, no measured failure/latency claim. Final derive/book,
   normal commit and brief0/untracked/clean next.
+
+
+## Change record — PEER-COLLAB.4.4.3.4.6.3.1
+
+- Change record: 2026-10-31 | REASONBRAID-REPAIR-1103 | Check current role handling and send permission at one post-wait instant
+- Behavior: Actual TenantTransaction entry accepts only provided actual live
+  local Role principal and requires all enrollment/retirement scopes. Shared
+  send identity preserves actor/sender/quota, evaluates MessageHandle and
+  MessageSend before cached-key lookup and BOTH at SAME advancing DB instant
+  after root/quota waits. Final audits and provisional message use that instant;
+  no early Handle allowance crosses a wait. Direct/delegated sends unchanged.
+- Limits: Private send permission foundation, not original completion admission
+  or authenticated endpoint. Caller independently authenticates actual role;
+  stored role ID/admin metadata never creates one. Original source/hash/policy/
+  depth/window/manual-ACK/once/host gates and atomic settlement/ACK/receipt/
+  answer key still child6.3.2, actual node/lease/site4/producer6 before activation.
+  Explicit Handle boundary/grant is controlled disposable fixture, not legitimate
+  issuer/default enrollment policy. Required correction6.4/5.3, shared spend/
+  custody/issuer and full feature9/checkpoint38.3/remote38.4 remain.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Clean126e220d R1102 normal hooks exit=0/all26/78s,
+  brief0/untracked/empty porcelain consumed before parent decomposition/ownership.
+  Read actual shared send/delegation/guards/routes/kernel, explicit fixture
+  handling policy, canonical/book and0137 original reply/ACK/time contracts.
+  Existing shared send evaluated only MessageSend, leaving completion unable to
+  establish coherent current handling/send authority. Deliberately evaluate
+  Handle at transaction_timestamp while Send keeps fresh current instant;
+  `python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py message_transactions`
+  native-red exit=101, compile50.98s/no warnings. Exact named case fails at
+  handling/tests/mod.rs141 same-final-audit/message-time assertion: only
+  message_send matches instead of message_handle+message_send. `test result:
+  FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 307 filtered out` in32.30s.
+  This falsifies coherence, not later expiry assertion (not reached). Wrapper
+  tphhidkz native101/qualifiedfalse/result101; PGf4f0odm8 stopped/retained.
+- [x] **FIX / ADDRESSED** — Restore actual send candidate exact
+  aa37d0c342495431d118ec082ee61a07de5f858713e70177030d0d3e20d4b23a;
+  fmt --check exit=0. Private actual guarded role identity validates scope/
+  current route/liveness, no cached permit. Both actual kernel action decisions
+  receive one post-lock database_now instant, also used by inserted message;
+  no BEGIN clock or metadata-built actor. Same exact native command exit=0,
+  compile50.38s/no warnings; `test result: ok. 1 passed; 0 failed; 0 ignored;
+  0 measured; 307 filtered out` in34.32s. No source changes after final GREEN.
+- [x] **NO REGRESSION / FOCUSED CHECKS** —
+  `python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py message_transactions`
+  exit=0, `test result: ok. 1 passed; 0 failed; 0 ignored`. Default role Send
+  cannot borrow absent Handle, even cached key; actual denial action is Handle
+  with nondelegated NULL subject. Explicit independent owned Handle grant/boundary
+  permits exact role actor/sender/body and both actual final audit actions at
+  exact message instant. Caller rollback removes reply/quota; commit inserts one,
+  authorized replay adds no quota. Human principal refuses this role-only path.
+  Actual quota wait24953→24955 crosses Handle expiry while actual Send remains
+  live; fresh Handle denial adds no reply/quota. Prior direct visibility/ACK/
+  rollback/commit/replay200/mismatch409/quota-storage500/NUL400 and delegated
+  caller/source/actor/retirement/scope plus caller-expiry wait24953→24954 pass.
+  All waiters/server joins consumed before final witness; wrapperra9acwtd
+  native0/qualifiedtrue/result0, PGk12p_8dw stopped/removed. Exact red/green/
+  candidate under target/mailbox_conjunctive_send_2026-10-31. Bound-instant
+  --check exit=0/71sites69keys with staged new files; no new judgment/instrument
+  logic/exclusion or catalog change. Only exact owned native case, no full
+  feature matrix/CI/provider execution or legitimate issuer claim.
+- [x] **LOCKSTEP** — Current book/canonical describe one fresh permission
+  conjunction, explicit Handle rather than default Send, actual caller/scope/
+  role, cached-key gates, rollback and pending original-controller/activation
+  requirements. Parent6.3 stays active; child2/frontier/index/MEMORY pending
+  ordinary atomic completion. Derive/build review surface, normal per-leaf
+  commit/brief0/untracked/clean before next child; required6.4/5.3 stays open.
+
+  Review surface: build_book_pages.py exit=0/224 records written;
+  `python3 -B scripts/project_env.py make book` exit=0. Existing search-size
+  warning remains owned P2 .38.6, no measured failure/latency claim. Final
+  derive/book, normal commit and brief0/untracked/clean next.

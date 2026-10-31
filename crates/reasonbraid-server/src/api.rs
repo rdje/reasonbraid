@@ -7364,6 +7364,9 @@ async fn send_message(
             SendError::Delegation(error) => ControlApiError::internal_with_log(format!(
                 "unexpected delegated identity error on direct send: {error}"
             )),
+            SendError::Handling(error) => ControlApiError::internal_with_log(format!(
+                "unexpected mailbox identity error on direct send: {error}"
+            )),
         })?;
     match outcome {
         SendOutcome::Inserted { message, at } => {

@@ -319,6 +319,36 @@ final administrative/send conjunction, shared answer key and atomic completion
 integration; current node credentials, lease and original execution custody
 remain separate activation requirements.
 
+### Mailbox-role permission conjunction
+
+A separate private send entry for the future completion controller requires an
+actual authenticated local role with **both** `message_handle` and
+`message_send`. The default send grant alone cannot enter this path, even to
+retrieve a cached sender key. A human cannot supply a stored role ID in place
+of the actual caller. The retained transaction must already hold every caller
+enrollment and retirement scope, and the role must still be live.
+
+Both actions are evaluated before cached-key lookup and again after the actual
+root and sender-quota waits. Each final decision uses the **same advancing
+database instant** as the provisional message. A prior handling allowance cannot
+be combined with a later send allowance across disjoint validity windows. For
+example, if a role's handling grant expires while its quota row is locked, the
+send must deny even when the role's send grant remains live. No reply or quota
+use is committed by that refusal.
+
+An explicitly authorized role keeps its own actor and sender identity. Its
+handling/send audit records, reply and quota use remain on the caller's actual
+transaction; rollback removes them together, while current authorized replay
+consumes no extra sender quota. This entry creates no default handling grant.
+Legitimate explicit provisioning remains separate from the disposable native
+test's controlled boundary/grant configuration.
+
+This is the permission foundation for completion. It does not yet check the
+original command's source hash, policy, depth, manual ACK, answer key or host
+completion, nor compose settlement, ACK and receipt. Those gates belong to the
+atomic controller before activation. Public direct and explicit delegated sends
+retain their existing permission and replay contracts.
+
 ## What the sender sees
 
 `GET /v1/messages/sent` lists what the caller sent, a role or a person, oldest

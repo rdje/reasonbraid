@@ -11,6 +11,7 @@ use crate::authority::{self, AuthorizationOutcome, CommandAuthz};
 use crate::quota::QuotaError;
 
 pub(crate) mod delegation;
+pub(crate) mod handling;
 
 /// Provisional data only. The caller owns commit or collision rollback.
 /// Existing is a key lookup, not a fingerprint-matched replay or host proof.
@@ -52,11 +53,18 @@ pub(crate) enum SendError {
     Storage(sqlx::Error),
     QuotaStorage(sqlx::Error),
     Delegation(delegation::Error),
+    Handling(handling::Error),
 }
 
 impl From<delegation::Error> for SendError {
     fn from(error: delegation::Error) -> Self {
         Self::Delegation(error)
+    }
+}
+
+impl From<handling::Error> for SendError {
+    fn from(error: handling::Error) -> Self {
+        Self::Handling(error)
     }
 }
 
@@ -69,6 +77,7 @@ impl From<authority::transaction::GuardError> for SendError {
 enum Identity<'a> {
     Direct(&'a GrantSubject),
     Delegated(&'a delegation::Checked<'a>),
+    Handling(&'a handling::Checked<'a>),
 }
 
 impl Identity<'_> {
@@ -76,6 +85,7 @@ impl Identity<'_> {
         match self {
             Self::Direct(principal) => principal.id_string(),
             Self::Delegated(checked) => checked.sender(),
+            Self::Handling(checked) => checked.sender(),
         }
     }
 
@@ -89,6 +99,7 @@ impl Identity<'_> {
                 target: ResourceTarget::Tenant { tenant_id: tenant },
             },
             Self::Delegated(checked) => checked.command(tenant),
+            Self::Handling(checked) => checked.command(tenant),
         }
     }
 
@@ -96,7 +107,28 @@ impl Identity<'_> {
         if let Self::Delegated(checked) = self {
             checked.validate(tx).await?;
         }
+        if let Self::Handling(checked) = self {
+            checked.validate(tx).await?;
+        }
         Ok(())
+    }
+
+    async fn admit(
+        &self,
+        tx: &mut Transaction<'_, Postgres>,
+        command: &CommandAuthz,
+        at: DateTime<Utc>,
+    ) -> Result<Option<SendRefusal>, SendError> {
+        if let Self::Handling(checked) = self {
+            let mut handle = checked.command(*command.target.tenant_id());
+            handle.action = GrantAction::MessageHandle;
+            // Both actions use this SAME advancing instant sampled after the
+            // actual waits. A prior Handle allowance is never carried forward.
+            if let Some(refusal) = authorize(tx, &handle, at).await? {
+                return Ok(Some(refusal));
+            }
+        }
+        authorize(tx, command, at).await
     }
 }
 
@@ -157,11 +189,11 @@ async fn send_with_identity_in_tx(
     identity.validate(tx).await?;
     let at = authority::transaction::database_now_in_tx(tx).await?;
     let command = identity.command(tenant_id);
-    // Stored messages have no original-delegate caller binding. A delegated
-    // lookup must pass BOTH current permissions before exposing cached content.
+    // Stored messages have no original-delegate caller or handling admission
+    // binding. These lookups pass their current conjunction before cached content.
     // Direct authenticated-principal replay keeps its historical behavior.
-    if matches!(identity, Identity::Delegated(_)) {
-        if let Some(refusal) = authorize(tx, &command, at).await? {
+    if !matches!(identity, Identity::Direct(_)) {
+        if let Some(refusal) = identity.admit(tx, &command, at).await? {
             return Ok(SendOutcome::Refused(refusal));
         }
     }
@@ -194,7 +226,7 @@ async fn send_with_identity_in_tx(
     let configured = crate::quota::lock_sender_in_tx(tx, &tenant, &sender).await?;
     identity.validate(tx).await?;
     let at = authority::transaction::database_now_in_tx(tx).await?;
-    if let Some(refusal) = authorize(tx, &command, at).await? {
+    if let Some(refusal) = identity.admit(tx, &command, at).await? {
         return Ok(SendOutcome::Refused(refusal));
     }
     if !super::recipient_in_tenant(tx, &tenant, draft.recipient_role).await? {
@@ -526,6 +558,15 @@ mod tests {
             recipient,
             input,
             (&client, &base),
+        )
+        .await;
+        handling::tests::coherent_role_send(
+            &pool,
+            tenant_id,
+            &principal,
+            recipient,
+            input,
+            admin["principal_id"].as_str().unwrap(),
         )
         .await;
         server.abort();

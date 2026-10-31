@@ -41,7 +41,8 @@ pub(crate) struct Request<'a> {
     pub reason: &'a AdministrativeReason,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, sqlx::FromRow)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, sqlx::FromRow)]
+#[serde(deny_unknown_fields)]
 pub(crate) struct Policy {
     pub policy_version: i64,
     pub enabled: bool,
@@ -66,11 +67,72 @@ impl Policy {
             && self.expires_at == config.expires_at
     }
 }
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, sqlx::FromRow)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, sqlx::FromRow)]
+#[serde(deny_unknown_fields)]
 pub(crate) struct Allocation {
     pub policy_version: i64,
     pub created_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,
+}
+
+pub(crate) enum Selection {
+    Unconfigured,
+    Configured {
+        policy: Box<Policy>,
+        allocation: Allocation,
+    },
+}
+
+/// Own-tenant DATA from one statement snapshot after the caller's actual
+/// inspection admission. No permission, repair, mutation or execution owner.
+/// None is a missing/foreign role; wholly absent history is Unconfigured.
+pub(crate) async fn read_selected(
+    pool: &sqlx::PgPool,
+    tenant: TenantId,
+    recipient: AgentRoleId,
+) -> Result<Option<Selection>, sqlx::Error> {
+    let (own, allocation, policy, latest): (
+        bool,
+        Option<Json<Allocation>>,
+        Option<Json<Policy>>,
+        Option<i64>,
+    ) = sqlx::query_as(
+        "WITH own_role AS (SELECT role_id FROM agent_roles WHERE tenant_id=$1 AND role_id=$2)
+         SELECT EXISTS(SELECT 1 FROM own_role),
+         (SELECT to_jsonb(a)-'tenant_id'-'recipient_role' FROM mailbox_allocations a
+          WHERE a.tenant_id=$1 AND a.recipient_role=$2 AND EXISTS(SELECT 1 FROM own_role)),
+         (SELECT to_jsonb(p)-'tenant_id'-'recipient_role' FROM mailbox_policy_versions p
+          JOIN mailbox_allocations a USING(tenant_id,recipient_role,policy_version)
+          WHERE p.tenant_id=$1 AND p.recipient_role=$2 AND EXISTS(SELECT 1 FROM own_role)),
+         (SELECT max(policy_version) FROM mailbox_policy_versions
+          WHERE tenant_id=$1 AND recipient_role=$2 AND EXISTS(SELECT 1 FROM own_role))",
+    )
+    .bind(tenant.to_string())
+    .bind(recipient.to_string())
+    .fetch_one(pool)
+    .await?;
+    if !own {
+        return Ok(None);
+    }
+    match (
+        allocation.map(|value| value.0),
+        policy.map(|value| value.0),
+        latest,
+    ) {
+        (None, None, None) => Ok(Some(Selection::Unconfigured)),
+        (Some(allocation), Some(policy), Some(latest))
+            if allocation.policy_version == policy.policy_version
+                && latest == policy.policy_version =>
+        {
+            Ok(Some(Selection::Configured {
+                policy: Box::new(policy),
+                allocation,
+            }))
+        }
+        _ => Err(sqlx::Error::Protocol(
+            "stored mailbox policy history is incomplete or not selected".into(),
+        )),
+    }
 }
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) enum Change {

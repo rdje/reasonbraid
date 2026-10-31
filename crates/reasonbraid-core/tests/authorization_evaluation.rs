@@ -70,6 +70,9 @@ fn inspection_provenance_round_trips_the_actual_subject_status_scope_and_purpose
             TenantAdminInspection::AuthorizationRecord {
                 record_id: AuthorizationRecordId::new(),
             },
+            TenantAdminInspection::MailboxPolicy {
+                recipient_role: "rol_00000000-0000-7000-8000-000000000142".parse().unwrap(),
+            },
         ] {
             let mut record = record();
             record.actor = actor_handle_for_subject(&principal);
@@ -111,6 +114,9 @@ fn evaluation_metadata_rejects_unknown_or_ambiguous_shapes() {
         json!({"kind":"tenant_admin_inspection","principal":principal,"inspection":["grants"]}),
         json!({"kind":"tenant_admin_inspection","principal":principal,"inspection":{"kind":"grants","extra":true}}),
         json!({"kind":"tenant_admin_inspection","principal":principal,"inspection":{"kind":"authorization_record","record_id":"not-a-record"}}),
+        json!({"kind":"tenant_admin_inspection","principal":principal,"inspection":{"kind":"mailbox_policy"}}),
+        json!({"kind":"tenant_admin_inspection","principal":principal,"inspection":{"kind":"mailbox_policy","recipient_role":"hpr_00000000-0000-7000-8000-000000000141"}}),
+        json!({"kind":"tenant_admin_inspection","principal":principal,"inspection":{"kind":"mailbox_policy","recipient_role":"rol_00000000-0000-7000-8000-000000000142","extra":true}}),
         json!({"kind":"tenant_admin_inspection","principal":principal,"inspection":{"kind":"grants"},"boundary_status":"unknown"}),
     ] {
         assert!(
@@ -124,6 +130,9 @@ fn evaluation_metadata_rejects_unknown_or_ambiguous_shapes() {
     .is_err());
     assert!(serde_json::from_str::<TenantAdminInspection>(
         r#"{"kind":"authorization_record","record_id":"authz_00000000-0000-7000-8000-000000000141","record_id":"authz_00000000-0000-7000-8000-000000000142"}"#
+    ).is_err());
+    assert!(serde_json::from_str::<TenantAdminInspection>(
+        r#"{"kind":"mailbox_policy","recipient_role":"rol_00000000-0000-7000-8000-000000000142","recipient_role":"rol_00000000-0000-7000-8000-000000000143"}"#
     ).is_err());
 }
 

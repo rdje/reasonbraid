@@ -3,7 +3,7 @@
 //! [`object_only`] is shared with `authority/effect.rs`, which needs the same
 //! refusal of the sequence and unit-marker alternatives for its own tagged types.
 use super::{AuthorizationRecordId, BoundaryStatus, GrantSubject, TargetSelector};
-use crate::ThreadId;
+use crate::{AgentRoleId, ThreadId};
 use serde::{de, Deserialize, Deserializer, Serialize};
 use std::{fmt, marker::PhantomData};
 
@@ -26,6 +26,9 @@ pub enum TenantAdminInspection {
     Incidents {},
     AuthorizationRecord {
         record_id: AuthorizationRecordId,
+    },
+    MailboxPolicy {
+        recipient_role: AgentRoleId,
     },
 }
 
@@ -122,6 +125,7 @@ enum InspectionWire {
     StormRefusals {},
     Incidents {},
     AuthorizationRecord { record_id: AuthorizationRecordId },
+    MailboxPolicy { recipient_role: AgentRoleId },
 }
 
 impl<'de> Deserialize<'de> for TenantAdminInspection {
@@ -140,6 +144,9 @@ impl<'de> Deserialize<'de> for TenantAdminInspection {
             InspectionWire::Incidents {} => Self::Incidents {},
             InspectionWire::AuthorizationRecord { record_id } => {
                 Self::AuthorizationRecord { record_id }
+            }
+            InspectionWire::MailboxPolicy { recipient_role } => {
+                Self::MailboxPolicy { recipient_role }
             }
         })
     }

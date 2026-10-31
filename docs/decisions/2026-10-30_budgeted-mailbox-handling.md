@@ -1338,3 +1338,23 @@ No receipt after failure/uncertain commit; reconcile with original stable reques
 No new parent/G6/local/provider/owner proof follows. Public policy and CLI remain
 children2/3, full feature9/checkpoint/remote separate. Focused actual public-route
 evidence lives once in the owning leaf.
+
+
+## Selected recipient policy inspection — R1120
+
+PEER-COLLAB.4.4.3.7.4.2.1 adds strict TenantAdminInspection::MailboxPolicy with
+recipient AgentRoleId to the existing evaluation codec, retaining object-only/
+duplicate-preserving decoding and old purpose variants. Existing0055 outer
+evaluation kind already permits this nested purpose; no SQL migration/table.
+The own-enrolled-tenant public GET /v1/admin/mailbox/policies/{role_id} requires
+the existing named direct administrator inspection, records actual frozen parent
+status and returns its real committed receipt. That established admission does
+not retain a guard across the response query or serialize later revocation.
+A single own-role-filtered SQL snapshot returns typed allocation/selected policy/
+latest history; wholly absent history is unconfigured null, partial/mismatched
+history fails closed without version0 or repair. It grants no permission and
+changes no policy, allocation, mandate, spend or unknown hold. Schema/path/query
+errors and own/foreign namespace hiding remain explicit. This enables CAS/lost-
+response inspection before the separately owned configuration POST .2.2.
+Development identity/new-enrollment/local opt-in/owner/full9 limits unchanged;
+focused evidence lives once in the owning leaf.

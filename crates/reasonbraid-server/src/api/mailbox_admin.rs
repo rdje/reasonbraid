@@ -15,6 +15,68 @@ pub(super) struct HandleGrantRequest {
     reason: AdministrativeReason,
 }
 
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct PolicyQuery {
+    tenant_id: TenantId,
+}
+
+/// Existing direct inspection admission commits before the single-snapshot
+/// DATA query. It does not retain a guard across that query or create a policy.
+pub(super) async fn inspect_policy(
+    State(state): State<Arc<ApiState>>,
+    headers: HeaderMap,
+    path: Result<Path<AgentRoleId>, axum::extract::rejection::PathRejection>,
+    query: Result<Query<PolicyQuery>, axum::extract::rejection::QueryRejection>,
+) -> Result<Response, ControlApiError> {
+    let principal = resolve_principal(&headers)?;
+    let Path(recipient) = path.map_err(|_| {
+        ControlApiError::invalid_command("the recipient path requires a strict role identifier")
+    })?;
+    let Query(PolicyQuery { tenant_id: tenant }) = query.map_err(|_| {
+        ControlApiError::invalid_command("the policy query requires only a strict tenant_id")
+    })?;
+    let own = reader_tenant(&state.pool, &principal).await?;
+    if own.as_deref() != Some(tenant.to_string().as_str()) {
+        return Err(ControlApiError::unauthorized(
+            "an enrolled principal of this tenant is required",
+        ));
+    }
+    super::inspect_tenant_admin(
+        &state,
+        &principal,
+        tenant,
+        reasonbraid_core::TenantAdminInspection::MailboxPolicy {
+            recipient_role: recipient,
+        },
+        move |pool| selected_policy_body(pool, tenant, recipient),
+    )
+    .await
+}
+
+async fn selected_policy_body(
+    pool: PgPool,
+    tenant: TenantId,
+    recipient: AgentRoleId,
+) -> Result<Json<Value>, ControlApiError> {
+    use crate::mailbox::policy::Selection;
+    let selected = crate::mailbox::policy::read_selected(&pool, tenant, recipient)
+        .await?
+        .ok_or_else(|| ControlApiError::not_found("no recipient role of this tenant"))?;
+    let (policy, allocation) = match selected {
+        Selection::Unconfigured => (Value::Null, Value::Null),
+        Selection::Configured { policy, allocation } => (
+            serde_json::to_value(policy)
+                .map_err(|error| ControlApiError::internal_with_log(error.to_string()))?,
+            serde_json::to_value(allocation)
+                .map_err(|error| ControlApiError::internal_with_log(error.to_string()))?,
+        ),
+    };
+    Ok(Json(
+        json!({"tenant_id":tenant,"recipient_role":recipient,"policy":policy,"allocation":allocation}),
+    ))
+}
+
 fn grant_error(error: grants::Error) -> ControlApiError {
     match error {
         grants::Error::Guard(error) => error.into(),

@@ -30684,12 +30684,51 @@ silently promoted.
                 provider, local opt-in or policy installation. Public policy/CLI
                 children2/3 remain; full feature verification9 separate.
             - ID: `PEER-COLLAB.4.4.3.7.4.2`
-              Status: `pending`
+              Status: `active`
               Goal: public strict finite policy configuration/CAS endpoint reusing
                 private actual tenant-admin service, no grant or boundary changes;
                 native version/NoOp/conflict/invalid ceiling/status docs.
               Acceptance: decompose exact API schema/error/readback before source,
                 focused public authorization/finite limits and old holds preserved.
+              Decomposition: CAS and lost-response recovery need an actual public
+                selected-version read; expose that before the configuration write.
+              - ID: `PEER-COLLAB.4.4.3.7.4.2.1`
+                Status: `done` — R1120 selected policy/strict purpose focused checks pass; full9 deferred
+                Owner: REASONBRAID-REPAIR-1120 before source after clean4d8b4ce4,
+                  normal retry0/all26/178s, brief0/untracked/empty porcelain consumed;
+                  target/mailbox_handle_http_2026-10-31/postcommit.json.
+                Goal: GET /v1/admin/mailbox/policies/{role_id}?tenant_id=..., actual
+                  enrolled own-tenant header principal and existing typed direct
+                  TenantAdmin inspection, new strict MailboxPolicy recipient-role
+                  purpose in core evaluation codec. Existing inspection's actual
+                  Shared-guard/frozen-parent provenance and post-commit query
+                  semantics preserved, no reusable permission or mutation owner.
+                  One SQL statement reads own role existence, allocation/selected
+                  immutable policy/latest history coherently. Typed strict policy/
+                  allocation read data, null only when no history/allocation;
+                  incomplete history is storage failure, no fabricated version0.
+                Acceptance: focused core strict object/required role/unknown/dupe
+                  codec controls; actual native HTTP selected policy/committed
+                  named receipt, denial and foreign/nonexistent tenant hiding,
+                  missing/foreign role same404, empty/null read, malformed path/
+                  query stable400, incomplete history500/actual receipt retained,
+                  frozen own boundary still inspected with original status and
+                  whole rollback fixture restore; no policy/grant/spend changes.
+                  Book actual GET shape/recovery/limits and source/book metadata
+                  adjudication before refresh; no SQL migration for new nested
+                  purpose because0055 already allows outer inspection kind.
+                  Config POST child2 and CLI3 remain; full9 deferred.
+              - ID: `PEER-COLLAB.4.4.3.7.4.2.2`
+                Status: `pending`
+                Goal: strict finite policy POST with expected selected version,
+                  actual own enrolled principal/complete retained scopes/current
+                  TenantAdmin and unchanged private Config/service; confirmed
+                  policy/allocation/effect receipt, no H grant/parent/local opt-in.
+                Acceptance: recover exact routing/scopes and existing Config serde
+                  (already strict), native Applied/NoOp/conflict/finite bounds/
+                  final-effect whole rollback, selected GET reconciliation and
+                  preserved old holds; matching book/API/source controls. No broad
+                  verification before full feature9.
             - ID: `PEER-COLLAB.4.4.3.7.4.3`
               Status: `pending`
               Goal: thin rb CLI for explicit Handle grant request and finite policy
@@ -31764,7 +31803,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.3.7.4.2` | `pending` | Public strict finite-policy configuration after R1119 clean commit |
+| 1 | `PEER-COLLAB.4.4.3.7.4.2.2` | `pending` | Public finite-policy configuration/CAS after selected inspection R1120 clean commit |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -47756,3 +47795,109 @@ repetition for this metadata-only adjudication. Derive/book/normal retry require
 exit0 with reviewed admin26:- and prior family judgments intact. No book coverage
 gap introduced; contract accuracy still rests on the actual reviewed chapter
 and focused HTTP receipts, not the mechanical mention proxy alone.
+
+
+## Change record — PEER-COLLAB.4.4.3.7.4.2.1
+
+- Change record: 2026-10-31 | REASONBRAID-REPAIR-1120 | Inspect the selected mailbox policy with named committed provenance
+- Behavior: Strict core MailboxPolicy inspection purpose carries recipient
+  AgentRoleId under existing object-only/duplicate-preserving evaluation codec.
+  GET /v1/admin/mailbox/policies/{role_id}?tenant_id resolves actual dev-header
+  own enrollment before target guard and uses the existing direct named admin
+  inspection, including actual frozen-parent provenance. Committed inspection
+  precedes its pooled response query; no guard spans that query or later
+  revocation. One own-role-filtered statement snapshot reads typed allocation/
+  selected immutable policy/latest history. Known recipient with wholly absent
+  history returns both null; missing/foreign role404, incomplete/mismatched state
+  storage500 without version0 or repair. Query failure retains real committed
+  admission header. Path/query400 code, identity401 and own/admin403 explicit.
+  Policy/Allocation strict Deserialize supports read data; existing Config codec,
+  writer logic, grant/boundary/version/counters/holds unchanged. No migration for
+  new nested purpose inside0055's existing allowed outer inspection kind.
+- Limits: Read/recovery foundation with focused checks, not configuration POST
+  child2.2/CLI3/full feature9/checkpoint38.3/remote38.4. Ordinary dev identity is
+  not G6; data/inspection receipt is no mandate, new enrollment, local/provider
+  opt-in, budget reset, remaining-capacity/billing claim or execution owner.
+  Snapshot describes query time after admission and may advance before CAS.
+  GET source instrument is explicitly file-bounded: it names mailbox_admin
+  delegate, not an automatic proof of the child permission/data query. Its
+  Result<Query<...>> form is not recognized as query fields. Child, named
+  inspector and scoped SQL manually read plus actual runtime controls below.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Own/decompose before source after clean4d8b4ce4
+  normal retry0/all26/178s, brief0/untracked/empty porcelain consumed. Recover
+  actual Config (already strict serde), Policy/Allocation/readback/CAS, existing
+  named inspector's Shared guard/frozen status/audit-then-query contract, core
+  evaluation Serialize/Wire/strict decoder and0055 outer-kind check. Need actual
+  selected-version read for configuration/lost-response recovery; no prior public
+  policy getter. Read0131 FK/mutable allocation/immutable version contracts
+  before fault fixture, and published revocation body/source before freezing
+  an independently owned fresh tenant; no supported source rows reactivated.
+- [x] **FIX** — New typed purpose/selected codec controls, typed own-tenant
+  single-statement data reader with explicit partial-state refusal, local typed
+  GET wrapper and child adapter/current identity scope, actual read controls.
+  Use existing inspector instead of a fabricated admission or returned permit.
+  Book exact curl/data/null/error/receipt/frozen/snapshot and pending writer/CLI
+  descriptions, canonical current. Reread new actual chapter against native
+  behavior before admin book witness26→27/reason refresh; old26 route contracts
+  and reasons preserved, previous original-twelve wording qualified as original.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py cargo test --locked -p reasonbraid-core --test authorization_evaluation`
+  exit0/6passed0failed, compile1m16s/no warnings: all old purpose/legacy/selector/
+  decision shapes retained; new purpose roundtrips for actual human and Role
+  provenance and refuses missing/wrong-family/extra/duplicate recipient data.
+  `python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py message_transactions`
+  exit0; compile2m02s/no warnings, exact1passed0failed307filtered50.96s. Wrapper
+  run-49bcizik native0/qualifiedTrue, PG run-gj90w51z stopped/removed. Actual GET
+  typed selected policy/allocation equals independent direct SQL FromRow data,
+  named committed record strict-decodes exact role/active status; own Role403,
+  missing header401, malformed path/query/extra query400, foreign/nonexistent
+  tenant same early403/no receipt, missing/foreign role same404/actual receipt.
+  Fresh real HTTP-enrolled own recipient returns null; actual published
+  boundary revoke leaves its eligible inspection200 with revoked provenance and
+  same null data, without reactivation. Owned mutable allocation missing while
+  history survives produces500 dependency_unavailable with real committed
+  inspection; no pointer repair or fake unconfigured state. Exact original row
+  restored under guard, full original policy/allocation/grants/effects snapshot
+  and mailbox summary unchanged. All prior composed controls pass again; server/
+  holder/worker/PG jobs joined/stopped. Eight candidate.json Rust SHA values
+  unchanged after successful native, no runtime edits afterward. No broad CI.
+  Surface precheck exit1 correctly detaches admin26:-→27:-; reviewed reason and
+  refreshed witness preserve the covered verdict after actual chapter reread.
+  The get-binding tool has no --check (usage exit2, no verification); actual
+  selected-row census names the file-bounded delegate. Do not treat that limited
+  report as absence of authorization. Evidence target/mailbox_policy_inspection_2026-10-31.
+- [x] **LOCKSTEP** — Book public getter and exact nested purpose/current source
+  semantics/statuses/recovery/data limits, inventory row and canonical decision
+  current. Configuration write and CLI stay owned separately; full9 remains.
+  Final surface/read/bound checks, derive/book/normal commit/brief0/clean next.
+
+Final staged source checks: bound-instant --check0/75sites73keys unchanged,
+registry-read-reach --check0/31 unchanged, shared-registry --check0/23 precise
+writers9identity-only10tables/residue0 and same pinned writer set. GET adds no
+mutating route. Surface reviewed admin27:- check0. Eight runtime source SHAs
+verified exact after native before source freeze; no timing judgment or source
+instrument changed. Final derive/book/normal commit before public write child2.2.
+
+Review surface: build_book_pages.py exit0/241 records written;
+`python3 -B scripts/project_env.py make book` exit0. Existing search-size warning
+remains P2 .38.6. Final derive/book, normal commit and brief0/untracked/clean
+required before activating public configuration .2.2.
+
+Normal commit attempt1 exit1: full instrument bank78s passes, but positional
+source-reference guard finds pre-existing SIGNOFF9.3.3 shortened policy-test citation now
+ambiguous with the new nested243-line policy test. Read its deployment-integrity
+record/lockstep context, original integration file (11955 lines), and the
+instrument's explicit dated-ledger/path-identity policy. Targeted old snapshots
+0523/a0a5ca4d and DOC0162/9073d714 confirm the integration source identity and
+expected historical line drift; no claim that2724 still describes today's fixed
+code. Own the resulting documentation repair here: expand ONLY the old source
+filename to crates/reasonbraid-server/tests/policy.rs, preserve the frozen
+reproduction and historical position, no exemption/renamed test/gate weakening
+or broad history audit. Citation identity, not semantic line drift, is this
+instrument's contract. Focused positional check and final derive/book/retry
+next; runtime inputs remain byte-identical and native need not repeat.
+
+`python3 -B scripts/project_env.py python3 -B scripts/census_positional_refs.py --check`
+exit0 after expanding the original integration-test reference and keeping the
+repair narrative free of an ambiguous shortened positional citation. No runtime
+source edits, no source-position guard change; final derive/book/normal retry.

@@ -807,6 +807,14 @@ mod tests {
             (&client, &base),
         )
         .await;
+        crate::api::mailbox_admin::tests::policy::selected_policy(
+            &pool,
+            tenant_id,
+            &principal,
+            &GrantSubject::Human(admin["principal_id"].as_str().unwrap().parse().unwrap()),
+            (&client, &base),
+        )
+        .await;
         server.abort();
         assert!(server.await.unwrap_err().is_cancelled());
         println!("send composition witness: provisional reply/quota/ACK invisible; caller rollback empty; caller commit visible; replay200/mismatch409/quota-storage500/NUL400 preserve committed counts");

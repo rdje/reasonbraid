@@ -176,8 +176,71 @@ the expected version is a comparison, never permission to overwrite any version.
 Focused private controls cover actual administrative admission, version/NoOp/
 conflict, rollback and final-effect faults, canonical expiry, an existing boundary
 refusal and permission expiry during an observed guard wait. Their boundary setup
-is controlled fixture data. Legitimate grant issuance, public provisioning,
-protected local opt-in and complete feature verification remain separate work.
+is controlled fixture data. Additional grants have the public request described
+below. Public configuration, CLI support, protected local opt-in and complete
+feature verification remain separate work.
+
+### Inspecting the selected mailbox policy
+
+`GET /v1/admin/mailbox/policies/{role_id}?tenant_id=…` returns the selected
+immutable policy and allocation for one recipient. The caller must be enrolled
+in that tenant and hold direct tenant-administrator inspection authority. It
+uses the ordinary development principal header:
+
+```bash
+curl -i "$RB_URL/v1/admin/mailbox/policies/$RECIPIENT_ROLE_ID?tenant_id=$TENANT_ID" \
+  -H "x-reasonbraid-principal: $HUMAN_ID"
+```
+
+The body contains `tenant_id`, `recipient_role`, `policy` and `allocation`.
+When configured, `policy` includes the version, enabled flag, all finite resource
+ceilings, depth/concurrency, stored issuance/expiry/creation times and original
+authorization reference. `allocation` includes the same selected version and
+its creation/update times. For a known recipient with no configuration:
+
+```json
+{
+  "tenant_id": "ten_00000000-0000-7000-8000-000000000031",
+  "recipient_role": "rol_00000000-0000-7000-8000-000000000032",
+  "policy": null,
+  "allocation": null
+}
+```
+
+Null means that both history and allocation are absent. Incomplete or mismatched
+history returns `500 dependency_unavailable`; it is never presented as an empty
+configuration, a zero version or permission to repair. The read does not change
+versions, grants, charges or unknown holds. An enabled flag or ceiling is stored
+configuration, without a claim that execution is currently authorized or that
+the ceiling is remaining capacity.
+
+The existing named-inspection admission records the purpose
+`{"kind":"mailbox_policy","recipient_role":"rol_…"}`. Its committed receipt
+is returned in `x-reasonbraid-authorization`, including an admitted query that
+later fails. The recipient's allocation, selected policy and latest history come
+from one database statement snapshot after that admission. The admission guard
+does not span the response query or serialize later revocation. Concurrent
+configuration can advance after the returned snapshot; a configuration write
+must compare its expected version again.
+
+The existing frozen-boundary read exception applies: an otherwise eligible
+unexpired direct tenant-wide administrator can inspect while the parent's
+actual status is revoked or suspended. The audit preserves that actual status;
+the read neither reactivates authority nor configures handling.
+
+| HTTP result | Meaning |
+| --- | --- |
+| `200` | Selected policy/allocation, or both null for an unconfigured recipient. |
+| `401 unauthenticated` | Missing or malformed development principal. |
+| `403 unauthorized` | No own enrollment or eligible direct administrator inspection. Foreign and nonexistent tenants have the same early answer. |
+| `404 not_found` | No recipient in the admitted tenant; a foreign role has the same answer. |
+| `400 invalid_command` | Malformed role path, tenant query or an unknown query parameter. |
+| `500 dependency_unavailable` | Query/decoding/incomplete-history failure; a committed inspection receipt remains available when admission succeeded. |
+
+Focused controls cover selected typed data, empty and incomplete states, tenant/
+role hiding, denial, strict input and an actual published boundary revocation
+whose inspection records revoked provenance. Current API data is not G6
+authentication, a new enrollment act, local opt-in or an execution owner.
 
 ### Additional Handle grants and request receipts
 
@@ -640,6 +703,7 @@ tenant administration over that tenant.
 | `GET /v1/admin/storm-refusals` | Every `429 storm_control` this tenant's callers were answered, newest first, with the control, its limit, the initiator and the thread named ([recruitment](recruitment.md#every-storm-control-refusal-is-recorded-and-an-operator-can-list-them)) |
 | `GET /v1/admin/incidents` | Active incidents — open `incident_review` threads, oldest first ([deployment](deployment.md)) |
 | `GET /v1/admin/grants` | Grant inventory and status |
+| `GET /v1/admin/mailbox/policies/{role_id}` | One recipient's selected finite policy/allocation or explicit unconfigured state; [inspection contract](authority.md#inspecting-the-selected-mailbox-policy) |
 | `GET /v1/admin/boundaries` | Enrollment boundaries and status |
 | `GET /v1/admin/incarnations` | Recorded role incarnations — the §8.1 facts each enrolled role node declared, and `node_id`, the node instance each ran on ([why that is the binding](node-channel.md#the-node-a-role-runs-on-is-a-ledger-fact)) |
 | `GET /v1/admin/runs` | Recorded runs — each links its attempt to the role's incarnation current when the result was folded. A result does not say which incarnation ran it, so one delivered after a re-enrollment is linked to the new incarnation (`SIGNOFF-REPAIR.11.48`; exact attribution is `.11.48.1`, deferred) |

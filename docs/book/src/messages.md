@@ -1917,8 +1917,8 @@ For example, if64 earlier roots are expired, a request can return
 `NotAdmitted { scanned: 64 }` with progress through that prefix and no paid
 attempt, callback or Empty receipt. A later request resumes after the stored
 position and can reach an admissible source. This is internal continuation data,
-not a completed once claim. Reusing original offered history still refuses
-through the separately owned reader path rather than creating another owner.
+not a completed once claim. Reusing an original offered key now returns its
+verified original receipt through the shared reader before any cursor operation.
 
 At the end after a stored cursor, a separate confirmed metadata-only probe wraps
 to the beginning. The wrap consumes one of the64 probes. A structural refusal
@@ -1946,12 +1946,13 @@ that discards cursor progress fails at the persisted-position check; exact
 restoration passes without warnings. Existing first/empty/scan controls pass
 sequentially on one supervised database. The test uses explicit finite H and expired-root
 metadata fixtures; those are not legitimate issuer or root-creation proof.
-This component adds no body delivery, provider dispatch, complete offered
-reconciliation or mounted endpoint; the supported carrier remains8/7.
+This selection control adds no body delivery, provider dispatch or mounted
+endpoint; complete original replay is described below. The supported carrier
+remains8/7.
 
 ## Prepared original-offer metadata reader
 
-A separate private reader is being checked for original offered and received
+A private reader reconciles original offered, received and represented terminal
 claim history. Its request is still exactly `request_id`; it derives tenant,
 Role, node and epoch from the actual signed session. It shares the existing
 request-key/session/fingerprint comparison and strict original H-audit validator.
@@ -1986,10 +1987,9 @@ of the binding predicate fails that imported-caller boundary; exact restoration
 passes without warnings. The directly affected existing empty-claim control
 passes too. Received and terminal accounting setup are explicit
 storage fixtures, not body-delivery or host-completion proof. The terminal
-extension passes its focused control in child2; factory integration remains
-child3. The original first and
-bounded-selector services still return the existing pending-reader error for an
-old offered key. No endpoint is activated; the supported carrier remains8/7.
+extension passes its focused control in child2. Both prepared admission
+factories now call that complete reader, as described below. No endpoint is
+activated; the supported carrier remains8/7.
 
 ### Represented terminal history
 
@@ -2032,12 +2032,48 @@ the original issuance time incorrectly returns an offer and fails. Exact
 restoration passes without warnings, as does the prior reader/import control.
 The test uses a real signed original writer and explicit synthetic report data through
 existing private producers, not original host completion or a legitimate issuer.
-Full feature verification and factory/carrier activation remain separate.
+Full feature verification and carrier activation remain separate.
+
+### Original replay in both admission factories
+
+The prepared single-candidate and bounded-selector services call the same
+complete original-history reader before capturing fresh mail or opening a scan
+position. Both return `OfferedReplay(original_receipt)` for a complete original
+offer. This result contains the original request and command identifiers,
+authorization reference and decision time. It contains no execution callback
+result or live exposure object.
+
+For example, request A originally offered command C. New mail B arrives, and
+the recipient's scan position advances during a different request. Retrying A
+through either factory still returns C's original receipt; it never selects B,
+moves the cursor, reserves another attempt or invokes the original callback.
+The same rule applies after C has a complete terminal report. An original Empty
+remains Empty even when new mail arrives. A fresh key follows ordinary admission.
+
+Both factories retain the reader's actual current-caller and Handle gates,
+including after terminal-history waits. An old allowed audit supplies no current
+permission. Missing required history refuses without falling through to fresh
+mail or repairing a local binding. Imported history cannot recreate that binding
+even with a freshly signed coincident node and epoch. Another Role or lease epoch
+conflicts with the original request context; an obsolete actual lease is refused.
+
+The narrow empty-only API still refuses an offered key with `Offered`; callers
+needing original offer metadata use the complete reader or admission factories.
+Request intent stays exactly `request_id`. BODY delivery, host-owned execution,
+channel9 activation and full feature verification remain separately owned.
+
+The focused signed-session control passes under `PEER-COLLAB.4.4.4.2.3.3`:
+both original factories, exact active/terminal/Empty replay with new mail,
+unchanged original rows/cursor/holds, only original callbacks, actual transfer
+without local binding, and Handle expiry during each factory's accounting wait.
+Missing children, another Role or epoch, and an obsolete lease refuse. The
+directly affected first-admission and bounded-selection controls also pass.
+Their successful replay retains fresh Handle audits; paid state stays unchanged.
 
 ## Prepared durable scan position
 
-The complete bounded selector is being built around a private per-recipient
-progress store. `mailbox_scan_positions` contains the caller's tenant and Role,
+The bounded selector uses a private per-recipient progress store.
+`mailbox_scan_positions` contains the caller's tenant and Role,
 a nullable paired source timestamp and opaque message reference, and a diagnostic
 Handle audit reference. For example, a stored `(created_at, message_id)` means
 "resume source discovery after this ordering position". A missing or null

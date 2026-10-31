@@ -1748,3 +1748,15 @@ new window, owner, cursor or paid effect follows. Old factories remain pending
 integration3. Selected terminal control, final-H stale-clock falsification/exact
 restored GREEN and affected prior-reader check pass under .4.4.4.2.3.2.
 Synthetic report/administration data is not actual host/issuer proof.
+
+## Admission-factory original replay — R1136
+
+Both prepared factories call the complete actual-caller/current-H reader before
+fresh capture, scan-position locking or reservation. Its request context returns
+the same fingerprint needed by original new admission, without a second history
+lookup or authorization copy. A verified old offer becomes explicit
+OfferedReplay DATA; only actual new admission enters OriginalExposure and the
+original callback. Empty remains exact, including after new mail. Errors and
+denials stop before fresh selection; missing custody is never repaired. The
+empty-only API retains its narrow Offered refusal. Public8/7, RequestId-only
+intent, BODY/host/transport boundaries and deferred full verification remain.

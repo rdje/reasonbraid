@@ -2,10 +2,7 @@
 //! Empty/terminal once result. Complete bounded selection remains a separate
 //! composition; this kernel never moves to another root after lower locks.
 
-use super::{
-    handle_in_caller, original_in_caller, sources, Empty, Error, MailboxCaller, Request,
-    PREPARED_CHANNEL_VERSION,
-};
+use super::{replay, sources, Empty, Error, MailboxCaller, Request, PREPARED_CHANNEL_VERSION};
 use crate::{
     mailbox::{
         pending::{self, OriginalExposure, OriginalExposureOutcome, PendingOutcome},
@@ -36,6 +33,7 @@ pub(crate) enum NoAdmission {
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) enum Outcome<T> {
     Original { receipt: Offer, value: T },
+    OfferedReplay(Offer),
     EmptyReplay(Empty),
     Denied { record_id: String, reason: String },
     NotAdmitted(NoAdmission),
@@ -66,15 +64,14 @@ where
         ) -> BoxFuture<'scope, Result<T, Error>>
         + Send,
 {
-    let (fingerprint, original) = original_in_caller(caller, request).await?;
-    if let Some(receipt) = original {
-        let at = caller.revalidate().await?;
-        return Ok(match handle_in_caller(caller, at).await? {
-            super::AuthorizationOutcome::Allowed { .. } => Outcome::EmptyReplay(receipt),
-            super::AuthorizationOutcome::Denied { record_id, reason } => {
-                Outcome::Denied { record_id, reason }
-            }
-        });
+    let (fingerprint, original) = replay::in_caller(caller, request).await?;
+    match original {
+        replay::Outcome::Missing => (),
+        replay::Outcome::Empty(receipt) => return Ok(Outcome::EmptyReplay(receipt)),
+        replay::Outcome::Offered(receipt) => return Ok(Outcome::OfferedReplay(receipt)),
+        replay::Outcome::Denied { record_id, reason } => {
+            return Ok(Outcome::Denied { record_id, reason })
+        }
     }
     let page = match sources::capture_in_caller(caller, None).await? {
         sources::Outcome::Captured { page, .. } => page,
@@ -189,7 +186,7 @@ where
 /// Callback performs same-transaction work only, with no transaction-control SQL
 /// or external effects. Actual runner revalidates caller and confirms commit.
 /// NoAdmission is NOT a completed once claim response and must not be mounted as
-/// the final claim endpoint. BODY delivery/complete selection/replay are separate.
+/// the final claim endpoint. BODY delivery and complete selection are separate.
 pub(crate) async fn admit<T, F>(
     state: &NodeChannelState,
     node: &str,

@@ -280,10 +280,19 @@ async fn first_candidate_uses_original_transaction_and_rolls_back_after_waits() 
     assert_eq!(offered.decided_at.timestamp_subsec_nanos() % 1000, 0);
     let before = counts(&pool, tenant).await;
     assert!(matches!(
-        session.run(key, pool.clone(), calls.clone(), false).await,
-        Err(Error::Offered)
+        session.run(key, pool.clone(), calls.clone(), false).await.unwrap(),
+        Outcome::OfferedReplay(receipt) if receipt == offered
     ));
-    assert_eq!(counts(&pool, tenant).await, before);
+    let after = counts(&pool, tenant).await;
+    assert_eq!(
+        &after[..7],
+        &before[..7],
+        "replay changes no paid/claim/binding data"
+    );
+    assert!(
+        after[7] > before[7],
+        "successful replay retains current Handle audits"
+    );
     assert_eq!(calls.load(Ordering::SeqCst), 1);
     assert_eq!(
         session

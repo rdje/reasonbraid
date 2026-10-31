@@ -31125,7 +31125,7 @@ silently promoted.
                   exit0/31 unchanged after canonical judgment and one revalidate!
                   reader append. No runtime edits afterward; no broad suite.
         - ID: `PEER-COLLAB.4.4.4.2`
-          Status: `active`
+          Status: `done` — R1136; claim/admission/replay implementation complete, focused checks
           Goal: atomic claim/source/ancestry/finite original admission and fixed
             request receipt under actual lease/Role service context.
           Acceptance: decompose before source, actual original-versus-replay and
@@ -31787,7 +31787,7 @@ silently promoted.
                       ancestors only; offered reader2.3 next after normal commit,
                       complete body/carrier/rollout/post-feature9 still pending.
           - ID: `PEER-COLLAB.4.4.4.2.3`
-            Status: `active`
+            Status: `done` — R1136; complete shared reader and both factory integrations
             Owner: REASONBRAID-REPAIR-1134 after clean65aa01e8/normal26/201s/
               book2550/brief0; nine committed candidate hashes exact, all jobs
               consumed. Contract recovery/decomposition before source owned here.
@@ -31996,7 +31996,66 @@ silently promoted.
                 Incomplete. PGwvajv9qs stopped/removed; nine final hashes exact,
                 all jobs consumed. Parent2.3 remains active for factory integration3.
             - ID: `PEER-COLLAB.4.4.4.2.3.3`
-              Status: `pending`
+              Status: `done` — R1136; exact factory replay and affected controls pass
+              Owner: REASONBRAID-REPAIR-1136 before source, clean1bf0c97a/
+                normal26/82s/book2570/brief0; nine committed inputs exact.
+                Evidence: target/mailbox_factory_replay_2026-10-31.
+              Scope/plan: factories call actual shared complete reader, returning
+                original Offer DATA before any fresh capture/cursor/reservation.
+                Preserve returned request fingerprint for actual new admission.
+                No historical owner or callback invocation; empty-only API keeps
+                Offered refusal. RequestId-only/public8/7 unchanged. Read actual
+                first/selector/request context/history, current-H/wait/import/
+                original callback controls, relevant book/canonical and shared-core
+                Knowledge Map lesson. Complete metadata history already checked
+                in child2; body/host/carrier remains separately owned.
+              Focused control: real signed first and selector original writers,
+                both factory replays with fresh mail, exact Empty and terminal
+                original data, stable paid/cursor/holds and callback counts.
+                Actual terminal-accounting wait crosses intrinsic H expiry;
+                denied audit after expiry with parent/session live. Missing local
+                binding/imported coincident destination and other Role/new epoch
+                refuse without fallback/repair. Direct affected first/selector
+                controls, minimal meaningful mutation/restoration if warranted;
+                then book/normal commit/brief0/clean before next leaf.
+              Implemented pending native: shared reader returns fingerprint plus
+                verified DATA; factories map Missing/Empty/Offered/Denied before
+                fresh capture/cursor. Explicit OfferedReplay has no callback value
+                or live owner. Empty-only error description now names actual narrow
+                contract. Shared test-only import callback exercises both factories
+                on actual coincident signed destination before teardown. Ten runtime
+                candidates pinned; fmt/fixture-FK/write-reach0. Sandbox native-1
+                refused before PG creation (process access); escalated native-2
+                supervised PG37650cau compiles/runs actual exact selected control.
+              Primary selected native0/build50.51s/no warnings,
+                1passed0failed316filtered50.12s; PG37650cau stopped/removed.
+                Actual signed first/selector writers followed by both exact active/
+                terminal/Empty factory replays with fresh mail, full original/cursor
+                snapshots and held resources unchanged; only two original callbacks.
+                Actual carried import/fresh signed coincident destination refuses
+                missing excluded binding across both factories. Missing report/local
+                binding cannot fall through; other Role/new epoch conflict, obsolete
+                lease errors. Both actual terminal accounting waits cross H expiry:
+                First holder70332/waiter70181, Select70181/70339; denied audit times
+                after expiry with parent/certificate/lease live. Explicit synthetic
+                H/report data, no host/provider qualification. Ten fixed candidate
+                hashes exact. Direct affected first/selector job29625 on one owned
+                PGdr5_raqq running; no runtime input edits while active.
+                Direct affected first native101/build0.58s/no warnings,
+                0passed1failed316filtered42.56s; PGdr5_raqq stopped/retained.
+                Actual exact replay succeeds then old counts assertion sees
+                [1,1,1,1,1,1,2,11] versus [1,1,1,1,1,1,2,9]: seven original
+                paid/claim/binding counts unchanged, two current H audits saved.
+                Root cause: former Offered error rolled back provisional audits,
+                so old fixture expected all eight counts unchanged. Own/update
+                directly affected assertion to retain all seven invariants and
+                require successful replay adds current H audits. This is contract
+                expectation repair, not a production audit omission or paid leak.
+                Selector not run after first failure; repeat both exact controls.
+                No additional mutation campaign: this integration calls already
+                falsified/restored common reader, while this exact new control
+                exercises actual positive and negative factory paths. Full feature
+                verification remains9, not repeated between slices.
               Goal: compose complete non-owning reader into prepared first/selector
                 original services while preserving empty-only API and RequestId-only
                 intent. Original replay returns unchanged receipt DATA, never invokes
@@ -33158,7 +33217,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.4.2.3.3` | `pending` | Integrate complete non-owning original reader into first/selector without new owner/callback/cursor effects |
+| 1 | `PEER-COLLAB.4.4.4.3` | `pending` | Compose actual lease-bound original BODY exposure/delivery without reconstructing ownership |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -50522,3 +50581,85 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   lesson needed. Native logs/source/hashes retained under
   target/mailbox_terminal_history_2026-10-31; known search-size warning stays .38.6.
 - Commit: REASONBRAID-REPAIR-1135 (leaf PEER-COLLAB.4.4.4.2.3.2).
+
+## Change record — PEER-COLLAB.4.4.4.2.3.3
+
+- Change record: 2026-10-31 | REASONBRAID-REPAIR-1136 | Reconcile original offer metadata before fresh selection in both prepared admission factories
+- Behavior: First and bounded-selector factories call the same complete original
+  reader before source capture, cursor locking or reservation. The shared request
+  context retains its original fingerprint for actual new admission. Both return
+  explicit OfferedReplay with unchanged four-field Offer DATA and no callback
+  value or live owner. Original Empty remains exact after new mail; missing
+  history and current caller/H failures stop without fresh selection or repair.
+  Empty-only API retains Offered refusal with an accurate error description.
+- Limits: Prepared internal behavior with focused checks, not full feature
+  qualification or an activated channel9 endpoint. Synthetic H/report data in
+  the real signed control is not legitimate issuer/host/provider proof. BODY3,
+  report4, inspection5, carrier6, rollout7 and post-feature verification9/full CI/
+  push remain separately owned; supported8/7 and RequestId-only intent unchanged.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** — own before source after clean1bf0c97a,
+  normal26/82s/book2570/brief0; nine committed predecessor inputs exact. Read
+  actual request-key/fingerprint/caller-H reader and both admission call graphs,
+  original callback/scan transaction boundaries, relevant book/canonical and
+  shared-core Knowledge Map lesson. This is the planned factory integration,
+  not a claimed prior runtime defect. Existing Offered error prevented complete
+  replay until the actual shared reader and required terminal children passed.
+- [x] **FIX** — extract the existing reader body behind one request-context
+  wrapper returning fingerprint and validated DATA. Both factories call it and
+  exhaustively map Missing/Empty/Offered/Denied before fresh work. Historical
+  DATA creates no exposure, reservation, hold, local binding, cursor move or
+  callback result. Fresh Missing follows the actual existing original kernel.
+  Test-only import helper accepts an extra scoped control before its existing
+  teardown, preserving actual export/import/signed-session setup and invariants.
+- [x] **ADDRESSED / ACTUAL CONTROL** — supervised
+  `python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/mailbox_factory_replay_2026_10_31.py`
+  native0/build50.51s/no warnings,
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 316 filtered out; finished in 50.12s`.
+  Both actual signed original factories then both active/terminal/Empty replays
+  with fresh mail, exact original rows/cursor/holds and only two original
+  callbacks. Actual export/import with fresh coincident signed destination
+  refuses excluded local binding; missing report/binding cannot fall through.
+  Other Role/new epoch conflict, obsolete lease errors. Actual accounting/H
+  expiry edges First70332/70181 and Select70181/70339, denied audit after expiry
+  with parent/certificate/lease live. PG37650cau stopped/removed, ten fixed input
+  hashes exact. Initial sandbox-only driver refused process access before PG;
+  actual escalated run consumed native0, not a skipped control.
+- [x] **AFFECTED EXPECTATION / REPAIR** — actual first control native101/
+  build0.58s/no warnings,
+  `test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 316 filtered out; finished in 42.56s`.
+  Exact offered replay succeeds, then old assertion includes H audits in an
+  all-eight-count equality: seven paid/claim/binding counts unchanged, audits11
+  versus9. Former Offered error rolled back all audits; successful replay now
+  must retain actual current H audits. Correct only that fixture assertion:
+  preserve all seven paid counts and require current H audits increase. PGdr5_raqq
+  stopped/retained; selector not run after first failure. No production change
+  after the new primary passed. Fixed ten-input hashes retain that exact single
+  affected-test delta. No new mutation campaign for this shared-call integration;
+  reader falsification/restoration evidence remains in children1/2, actual new
+  factory positive/negative paths run here.
+- [x] **NO REGRESSION / FOCUSED CHECK** — final supervised actual children
+  `cargo test --locked -p reasonbraid-server --lib node_channel::mailbox_caller::guarded::tests::first_admission::first_candidate_uses_original_transaction_and_rolls_back_after_waits -- --exact --nocapture --test-threads=1`
+  native0/build27.99s/no warnings,
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 316 filtered out; finished in 47.41s`;
+  `cargo test --locked -p reasonbraid-server --lib node_channel::mailbox_caller::guarded::tests::selection::bounded_selection_retains_original_callback_only_across_confirmed_probes -- --exact --nocapture --test-threads=1`
+  native0/build0.57s/no warnings,
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 316 filtered out; finished in 46.40s`.
+  One PGfdyossbq stopped/removed after both. First retains actual ACK76885/
+  76886/76888, H76887/76884 and lease76884/76885 waits, original creating
+  transaction/receipt/rollback; selector retains64-probe progress, unused actual
+  callback across confirmed commits, prior root NOWAIT/committed cursor, wrap/
+  bound/raw-empty/storage-fault/deadline and new exact offered replay. All native
+  jobs consumed; ten final runtime hashes exact. Primary code/control unchanged
+  since50.12s GREEN except the separately verified old fixture assertion.
+  fmt/fixture-FK/write-reach0; ordinary unchanged-instrument checks remain normal
+  hook work, full feature verification deferred9.
+- [x] **LOCKSTEP** — current messages book and canonical describe both factories,
+  exact original DATA before fresh work and explicit remaining boundaries. Close
+  claim/replay implementation ancestors only; parent server composition remains
+  active. Index/bounded MEMORY choose body/delivery3 pending after normal derive/
+  book/hooks/brief0/clean. No qualification snapshot,
+  reusable DEV_NOTES lesson or full CI claim. Evidence:
+  target/mailbox_factory_replay_2026-10-31.
+- Commit: REASONBRAID-REPAIR-1136 (leaf PEER-COLLAB.4.4.4.2.3.3).

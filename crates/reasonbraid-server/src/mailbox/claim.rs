@@ -52,7 +52,7 @@ pub(crate) enum Error {
     Incomplete,
     /// A raw live mailbox cannot produce an Empty result.
     NonEmpty,
-    /// Existing offered history requires the separately owned complete reader.
+    /// The empty-only API cannot return offered history; use the complete reader.
     Offered,
     CursorScope,
     AdmissionRace,
@@ -80,7 +80,7 @@ impl fmt::Display for Error {
             Self::Conflict => f.write_str("claim request identity conflicts"),
             Self::Incomplete => f.write_str("original mailbox claim history is incomplete"),
             Self::NonEmpty => f.write_str("live mailbox sources cannot produce an empty claim"),
-            Self::Offered => f.write_str("offered claim reconciliation is not implemented"),
+            Self::Offered => f.write_str("offered claim requires the original-offer reader"),
             Self::CursorScope => {
                 f.write_str("mailbox source cursor belongs to another recipient scope")
             }

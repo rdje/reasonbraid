@@ -70,7 +70,16 @@ async fn counts(pool: &PgPool, tenant: &str) -> (i64, i64, i64, i64, i64, i64) {
     sqlx::query_as("SELECT (SELECT count(*) FROM mailbox_commands WHERE tenant_id=$1),(SELECT count(*) FROM mailbox_command_accounting WHERE tenant_id=$1),(SELECT count(*) FROM mailbox_local_bindings WHERE tenant_id=$1),(SELECT count(*) FROM mailbox_claim_receipts WHERE tenant_id=$1),(SELECT count(*) FROM mailbox_handlings WHERE tenant_id=$1),(SELECT count(*) FROM mailbox_scan_positions WHERE tenant_id=$1)")
         .bind(tenant).fetch_one(pool).await.unwrap()
 }
-async fn imported(pool: &PgPool, tenant: &str, role: &str, key: RequestId, epoch: i64) {
+pub(super) async fn imported<F>(
+    pool: &PgPool,
+    tenant: &str,
+    role: &str,
+    key: RequestId,
+    epoch: i64,
+    factories: F,
+) where
+    F: FnOnce(Session, RequestId) -> futures_util::future::BoxFuture<'static, ()>,
+{
     use crate::{site_authority, tenant_export};
     let fixture =
         reasonbraid_core::fixture::Fixture::create("mailbox-offer-reader", "identities").unwrap();
@@ -134,6 +143,7 @@ async fn imported(pool: &PgPool, tenant: &str, role: &str, key: RequestId, epoch
         matches!(session.read(key).await, Err(Error::Incomplete)),
         "coincident current node/epoch cannot recreate original local binding"
     );
+    factories(session.clone(), key).await;
     assert_eq!(
         counts(&b, tenant).await,
         before,
@@ -291,7 +301,7 @@ async fn original_offer_reader_requires_current_h_and_exact_local_history() {
     assert!(
         matches!(session.read(second_key).await.unwrap(),Outcome::Offered(receipt) if receipt==second)
     );
-    imported(&pool, tenant, role, key, epoch).await;
+    imported(&pool, tenant, role, key, epoch, |_, _| Box::pin(async {})).await;
     let before = counts(&pool, tenant).await;
     let until:DateTime<Utc>=sqlx::query_scalar("UPDATE authority_grants SET expires_at=clock_timestamp()+interval '3 seconds' WHERE grant_id=$1 RETURNING expires_at")
         .bind(&grant.grant_id).fetch_one(&pool).await.unwrap();

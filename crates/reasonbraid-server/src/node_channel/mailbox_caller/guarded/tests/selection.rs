@@ -255,8 +255,8 @@ async fn bounded_selection_retains_original_callback_only_across_confirmed_probe
     assert_eq!(counts(&pool, tenant).await, (1, 1, 2));
     assert_eq!(cursor(&pool, tenant, role).await, Some(eligible.clone()));
     assert!(matches!(
-        session.run(key, calls.clone(), None).await,
-        Err(Error::Offered)
+        session.run(key, calls.clone(), None).await.unwrap(),
+        Outcome::OfferedReplay(receipt) if receipt == offered
     ));
     assert_eq!(calls.load(Ordering::SeqCst), 1);
     // No potential after the end commits a separate wrap, then bounded refused

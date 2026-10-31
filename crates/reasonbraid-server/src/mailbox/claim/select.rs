@@ -1,8 +1,8 @@
 //! Bounded original selection. Each successful no-offer probe must COMMIT
 //! before another root; only the actual unused callback crosses that boundary.
 use super::{
-    empty_in_caller, first, handle_in_caller, original_in_caller, scan, sources,
-    AuthorizationOutcome, Empty, Error, MailboxCaller, Request,
+    empty_in_caller, first, handle_in_caller, replay, scan, sources, AuthorizationOutcome, Empty,
+    Error, MailboxCaller, Request,
 };
 use crate::{
     mailbox::{pending::OriginalExposure, reservation},
@@ -19,6 +19,7 @@ pub(crate) enum Outcome<T> {
         receipt: first::Offer,
         value: T,
     },
+    OfferedReplay(first::Offer),
     Empty {
         receipt: Empty,
         replayed: bool,
@@ -49,20 +50,21 @@ where
         ) -> BoxFuture<'scope, Result<T, Error>>
         + Send,
 {
-    let (fingerprint, original) = original_in_caller(caller, request).await?;
-    if let Some(receipt) = original {
-        let at = caller.revalidate().await?;
-        return Ok(Probe::Complete(
-            match handle_in_caller(caller, at).await? {
-                AuthorizationOutcome::Allowed { .. } => Outcome::Empty {
-                    receipt,
-                    replayed: true,
-                },
-                AuthorizationOutcome::Denied { record_id, reason } => {
-                    Outcome::Denied { record_id, reason }
-                }
-            },
-        ));
+    let (fingerprint, original) = replay::in_caller(caller, request).await?;
+    match original {
+        replay::Outcome::Missing => (),
+        replay::Outcome::Empty(receipt) => {
+            return Ok(Probe::Complete(Outcome::Empty {
+                receipt,
+                replayed: true,
+            }))
+        }
+        replay::Outcome::Offered(receipt) => {
+            return Ok(Probe::Complete(Outcome::OfferedReplay(receipt)))
+        }
+        replay::Outcome::Denied { record_id, reason } => {
+            return Ok(Probe::Complete(Outcome::Denied { record_id, reason }))
+        }
     }
     let mut position = match scan::open(caller).await? {
         scan::Open::Opened(position) => position,

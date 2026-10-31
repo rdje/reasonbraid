@@ -1,5 +1,5 @@
 //! Non-owning original claim receipt DATA with required represented history.
-//! Factory integration follows separately; no BODY or new execution object.
+//! Shared by prepared admission factories; no BODY or new execution object.
 use super::{
     authority, first::Offer, handle_in_caller, original_authorization_valid, original_empty,
     request_context_in_caller, AuthorizationOutcome, Empty, Error, MailboxCaller, Request,
@@ -36,8 +36,17 @@ async fn current_handle(caller: &mut MailboxCaller<'_, '_>) -> Result<Authorizat
 pub(super) async fn in_caller(
     caller: &mut MailboxCaller<'_, '_>,
     request: &Request,
+) -> Result<(Vec<u8>, Outcome), Error> {
+    let (fingerprint, previous) = request_context_in_caller(caller, request).await?;
+    let outcome = from_previous_in_caller(caller, request, previous).await?;
+    Ok((fingerprint, outcome))
+}
+
+async fn from_previous_in_caller(
+    caller: &mut MailboxCaller<'_, '_>,
+    request: &Request,
+    previous: Option<super::Previous>,
 ) -> Result<Outcome, Error> {
-    let (_, previous) = request_context_in_caller(caller, request).await?;
     match current_handle(caller).await? {
         AuthorizationOutcome::Allowed { .. } => (),
         AuthorizationOutcome::Denied { record_id, reason } => {
@@ -172,8 +181,7 @@ pub(super) async fn in_caller(
     }))
 }
 
-/// Prepared non-owning lookup only. Existing admission factories keep their
-/// Offered error until complete reader integration is done.
+/// Prepared non-owning lookup using the same complete reader as admission.
 pub(crate) async fn reconcile(
     state: &NodeChannelState,
     node: &str,
@@ -183,7 +191,7 @@ pub(crate) async fn reconcile(
 ) -> Result<Outcome, Error> {
     state
         .with_mailbox_caller(node, token, epoch, move |mut caller| {
-            Box::pin(async move { in_caller(&mut caller, &request).await })
+            Box::pin(async move { Ok(in_caller(&mut caller, &request).await?.1) })
         })
         .await
 }

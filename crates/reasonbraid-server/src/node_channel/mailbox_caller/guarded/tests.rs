@@ -444,3 +444,6 @@ mod offer_reader;
 
 #[path = "tests/terminal_history.rs"]
 mod terminal_history;
+
+#[path = "tests/factory_replay.rs"]
+mod factory_replay;

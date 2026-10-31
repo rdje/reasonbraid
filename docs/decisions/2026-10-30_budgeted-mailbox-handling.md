@@ -761,6 +761,23 @@ issuer/current-node/admin/send/quota/publication. The selected native control
 passes; original binding-group falsification failed before restoration.
 Full relocation/window/feature matrix remains9 before checkpoint38.3/remote38.4.
 
+## Prepared saved-answer administrative effect — R1099
+
+PEER-COLLAB.4.4.3.4.5.2.1 appends MailboxSavedAnswerAdjudicate with strict
+original report_event_id:EventId to the operation serializer, closed object
+reader, kind producer and KINDS. Additive0139 widens only the existing database
+kind CHECK and preserves old operations/outcomes/admission JSON. It is evidence
+DATA, not a route, grant, actual principal admission, publication, host owner or
+unknown-hold release. Ordinary TenantAdmin remains independent of MessageSend;
+actual guarded admission/transaction integration5.2.2 and atomic publication5.3/
+6 remain required. No frozen-boundary inspection carve-out applies to a future
+administrative mutation merely because an effect kind is recognized.
+
+Selected core codec and existing exact owned private_release typed NoOp-effect
+fixture checks pass. The fixture is rollback-only audit DATA, not an
+actual authorized actor or applied adjudication. Deliberately omitting the new
+SQL kind failed before exact restoration; no broad feature/remote/provider claim.
+
 ## Authority and local opt-in
 
 Initially handle same-tenant local roles only. Resolve the authenticated node's

@@ -29836,7 +29836,7 @@ silently promoted.
                 Same leaf owns this missed new-table integration; retain failed
                 commit receipt/log and rerun normal commit, no bypass/native redo.
             - ID: `PEER-COLLAB.4.4.3.4.5.2`
-              Status: `pending`
+              Status: `active`
               Goal: actual guarded administrative principal admission, explicit
                 saved-report adjudication operation/effect and retained caller
                 transaction disposition, not a parsed admin/owner flag. Current
@@ -29845,6 +29845,67 @@ silently promoted.
                 controls, no grant or impersonated send implied by TenantAdmin.
                 Atomic publication must independently enforce original role send,
                 source/root/depth/window/refusal/ACK/quota/shared once-answer gates.
+              Recovery: clean cdfbc68b R1098 normal commit2 exit=0/187.38s/
+                all26, full instrument90s; brief0/untracked/empty porcelain
+                consumed. First commit TENANT-DATA omission owned/fixed, no
+                runtime source change or native redo; exact records in5.1.
+              - ID: `PEER-COLLAB.4.4.3.4.5.2.1`
+                Status: `done` — REPAIR-1099; typed saved-answer effect focused checks
+                Owner: REASONBRAID-REPAIR-1099 before source.
+                Goal: specific saved-answer adjudication operation/effect DATA
+                  targeting strict original EventId, mirrored in additive0139
+                  administrative_effects kind allowance; no route/grant activation.
+                Scope before code: append MailboxSavedAnswerAdjudicate with
+                  report_event_id:EventId to operation/strict object decoder/kind
+                  producer/KINDS, preserve every old kind/outcome and existing
+                  authorization JSON. Only widen database kind CHECK, no old
+                  rows/fields/grants changed. TenantAdmin does not imply original
+                  role MessageSend/publication or release unknown hold. Current
+                  metadata declarations prove neither admission nor applied work.
+                Focused plan: existing core administrative_effect integration
+                  controls roundtrip/kind enumeration/strict wrong/missing/extra/
+                  duplicate report target; existing exact native private_release
+                  rollback-only audit fixture writes/reads new typed NoOp effect,
+                  same actual tenant transaction. Deliberately omit new SQL kind
+                  to make native new effect insert fail23514, restore then GREEN.
+                  Core selected file plus directly affected native case, no full
+                  integration collection or matrix; actual services child2 next.
+                Verification: selected core command `cargo test --locked -p
+                  reasonbraid-core --test administrative_effect` via project_env
+                  exit=0/269.72s (cold compile4m29/no warnings), 11passed/0failed/
+                  0ignored/0filtered in0.00s. Actual strict original EventId,
+                  every operation/record roundtrip, kind completeness and old
+                  authorization JSON controls pass. Exact core-1 receipt/log
+                  target/mailbox_adjudication_operation_2026-10-31. Deliberately
+                  omit new SQL kind now; native-red running, do not overlap
+                  Cargo/edit source until actual completion. Candidate0139
+                  f5d0b012864fac3882f32851b4687010743db76b1a33a4d5b1beb5185f18e142
+                  retained for exact restoration/fmt/final nativeGREEN.
+                Intended falsification: native-red exit=101/147.99s,
+                  compile1m46/no warnings; 0pass1fail307filtered40.37s, actual
+                  administrative_effects_operation_check23514 rejects new typed
+                  NoOp operation when its SQL kind is omitted. Wrapper7rlkymsp
+                  native101/qualifiedfalse; PG_lyu6mk1 stopped/retained. Restore
+                  exact candidatef5d0b012864fac3882f32851b4687010743db76b1a33a4d5b1beb5185f18e142;
+                  fmt --check exit=0, timestamps --check exit=0/70sites68keys.
+                  Final native-green exit=0/74.14s, compile32.37/no warnings;
+                  1pass307filtered40.58s. Typed original-event NoOp effect roundtrip
+                  and all prior private/receipt/unknown/correction assertions pass.
+                  Actual report wait5026→1515/prior1515→5026; wrapperuef5v3eo
+                  native0/qualifiedtrue; PG8b9ulfma stopped/removed/all joins
+                  consumed. No source edits after GREEN. Normal book/commit/
+                  brief0/clean before actual guarded admission5.2.2.
+              - ID: `PEER-COLLAB.4.4.3.4.5.2.2`
+                Status: `pending`
+                Goal: actual sorted-scope guarded tenant transaction integration
+                  and current administrative principal admission after original
+                  report/row waits, retained actual disposition for composition6.
+                  Borrow original Transaction only after held scope/mode checks;
+                  include real production caller, not a helper-only commit.
+                Acceptance: actual grant/root/role/expiry/guard/rollback/replay
+                  controls; no copied admission/owner flag. Revalidate actual
+                  current authority after subsequent publication waits; specific
+                  operation/effect same commit with correction/publication5.3.
             - ID: `PEER-COLLAB.4.4.3.4.5.3`
               Status: `pending` — depends on shared atomic publication6
               Goal: compose authorized correction and shared answer publication
@@ -30957,7 +31018,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.3.4.5.2` | `pending` | Correction data focused checks pass; next actual guarded administrative admission/effect |
+| 1 | `PEER-COLLAB.4.4.3.4.5.2.2` | `pending` | Prepared saved-answer effect focused checks pass; actual guarded principal admission and transaction integration next |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -31414,6 +31475,7 @@ silently promoted.
 - `REASONBRAID-REPAIR-1096` (`PEER-COLLAB.4.4.3.4.4.1`): original terminal accounting/known no-reply and sticky unknown, literal zero/overrun plus actual contender focused checks; report receipts child2, exact revision via Git.
 - `REASONBRAID-REPAIR-1097` (`PEER-COLLAB.4.4.3.4.4.2`): atomic original no-reply/unknown report receipt, exact replay/conflict and collision rollback, saved unknown answer/full hold; closes parent4 focused scope, exact revision via Git.
 - `REASONBRAID-REPAIR-1098` (`PEER-COLLAB.4.4.3.4.5.1`): immutable saved-answer correction data preserving unknown receipt/accounting/full hold, scoped carry/import/cleanup; actual admission/publication remains5.2/5.3, exact revision via Git.
+- `REASONBRAID-REPAIR-1099` (`PEER-COLLAB.4.4.3.4.5.2.1`): strict original-event saved-answer adjudication effect/0139 kind allowance, core/native focused controls; actual admission5.2.2 remains, exact revision via Git.
 
 - `REASONBRAID-REPAIR-1094` (`PEER-COLLAB.4.4.3.4.3.2`): original conservative exposure with post-lock clock/fixed instant and retained actual object on closed window; exact revision via Git and focused record.
 
@@ -45155,3 +45217,71 @@ PY
   python3 -B scripts/census_tenant_data.py --check` exit=0. No runtime/Rust/SQL
   change, so focused native result retained. Rederive/build review and rerun
   normal commit; no bypass. Brief0/untracked/clean after actual commit success.
+
+## Change record — PEER-COLLAB.4.4.3.4.5.2.1
+
+- Change record: 2026-10-31 | REASONBRAID-REPAIR-1099 | Name original saved-answer adjudication in typed administrative effects
+- Behavior: Add MailboxSavedAnswerAdjudicate targeting strict original EventId
+  to operation serializer/closed object reader/kind producer/KINDS. Add0139,
+  widening administrative_effects kind CHECK while preserving prior operations,
+  outcome vocabulary and authorization JSON. A typed original-event NoOp effect
+  writes/reads on the same owned rollback-only audit fixture transaction.
+- Limits: Implemented with selected core codec and owned native lifecycle
+  checks, not fully verified feature. This declares evidence DATA, no route,
+  actual administrative principal admission, new GrantAction/default grant,
+  MessageSend/publication permission, host owner, unknown-hold release, channel/
+  profile version or real provider authority. Audit/effect fixtures do not
+  qualify the copied actor. Actual guarded admission/transaction integration
+  follows5.2.2; parent5.2/5 remain open through required publication5.3/composition6.
+  Shared spend/custody/issuer and feature9/checkpoint38.3/remote38.4 remain.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Clean cdfbc68b R1098 normal hooks2 exit=0/
+  187.38s/all26/full instrument90s, brief0/untracked/empty porcelain consumed.
+  Read actual effect enum/strict wire decoder/producer/KINDS, exhaustive core
+  controls, latest0125 SQL CHECK, original correction/audit data and book/canonical
+  admission versus applied distinction. No specific original saved-answer
+  adjudication kind existed; another node-attempt operation cannot name it.
+  After core codec checks pass, deliberately omit new SQL kind from0139; run
+  `python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py mailbox_private_release`.
+  Native-red exit=101/147.99s, affected dependencies compile1m46/no warnings;
+  `test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 307 filtered out` in40.37s.
+  Actual new typed NoOp effect insert rejects23514 at
+  administrative_effects_operation_check. Wrapper7rlkymsp native101/qualifiedfalse/
+  result101; PG_lyu6mk1 stopped/retained. Intentional owned mismatch, no mutant.
+- [x] **FIX / ADDRESSED** — Strict report_event_id:EventId variant and decoder
+  preserve target family/content; append producer/list entry and widen only the
+  SQL kind allowance with every prior kind retained. No changed admission or
+  outcome shape. `python3 -B scripts/project_env.py cargo test --locked -p
+  reasonbraid-core --test administrative_effect` exit=0/269.72s; cold compile
+  4m29/no warnings; `test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out`
+  in0.00s. Exact new shape/target, missing/null/extra/duplicate/wrong family,
+  every operation/record roundtrip, distinct complete kinds and old authorization
+  JSON pass. Restore0139 candidatef5d0b012864fac3882f32851b4687010743db76b1a33a4d5b1beb5185f18e142
+  byte-exact; fmt --check exit=0. Same native command exit=0/74.14s,
+  compile32.37/no warnings; `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured;
+  307 filtered out` in40.58s. New typed NoOp operation/outcome SQL write/readback
+  decodes to exact originals and asserts no protected state change.
+- [x] **NO REGRESSION / FOCUSED CHECKS** — Core selected command exit=0,
+  `test result: ok. 11 passed; 0 failed; 0 ignored`; all prior operation/record/
+  outcome/strict text/authorization JSON controls pass. Same native command
+  exit=0, `test result: ok. 1 passed; 0 failed; 0 ignored`. Rollback-only fixture
+  effect preserves original correction/accounting/report/full hold/carry/cleanup;
+  no live actor permission inferred. Prior private cancellation/exposure/
+  transport/known/unknown/report replay/conflict/collision checks pass; committed
+  recipient/root holds3/1 and slots3/1, ACK null. Actual report wait5026→1515 and
+  prior1515→5026 observed. All waiter/server joins consumed before final witness;
+  wrapperuef5v3eo native0/qualifiedtrue/result0, PG8b9ulfma stopped/removed.
+  Exact core-1/native-red/native-green receipts/logs and candidate under
+  target/mailbox_adjudication_operation_2026-10-31. No source changes after final
+  GREEN. Bound-instant --check exit=0/70sites68keys, SQL clocks/RETURNING no new
+  Rust judgment/exclusion. Scripts/catalog unchanged; directly affected core
+  file/native case only, no adjacent integration collection/full matrix.
+- [x] **LOCKSTEP** — Book/canonical show exact JSON target and prepared-only
+  effect distinction, independent actual TenantAdmin and original-role send
+  gates, retained unknown hold and actual admission/publication owners. Index/
+  MEMORY select5.2.2 after normal book/commit/brief0/untracked/clean. No full
+  feature/remote/provider qualification inferred.
+  Review surface: build_book_pages.py exit=0/220 records written;
+  `python3 -B scripts/project_env.py make book` exit=0/0.54s. Existing large
+  search warning10729559bytes stays P2 .38.6, no measured failure/latency.
+  Normal commit and brief0/untracked/clean next.

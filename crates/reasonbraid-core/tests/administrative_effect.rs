@@ -6,7 +6,7 @@ use reasonbraid_core::{
     actor_handle_for_subject, AdministrativeEffectRecord, AdministrativeOperation,
     AdministrativeOutcome, AdministrativeReason, AdministrativeRefusal, AdministrativeTargetId,
     AdministrativeTextError, AgentRoleId, AuthorizationDecisionRecord, AuthorizationEvaluation,
-    AuthorizationRecordId, Decision, GrantAction, GrantSubject, ResourceTarget, TenantId,
+    AuthorizationRecordId, Decision, EventId, GrantAction, GrantSubject, ResourceTarget, TenantId,
 };
 use serde_json::json;
 
@@ -81,6 +81,9 @@ fn every_operation() -> Vec<AdministrativeOperation> {
             remote_tenant_id: remote,
         },
         AdministrativeOperation::RoleRetire { role_id: role() },
+        AdministrativeOperation::MailboxSavedAnswerAdjudicate {
+            report_event_id: EventId::new(),
+        },
     ];
     // An exhaustive match over a borrowed value: adding a variant to the enum
     // without adding it here stops compiling, so the coverage claim below is
@@ -103,7 +106,8 @@ fn every_operation() -> Vec<AdministrativeOperation> {
             | AdministrativeOperation::FederationDirectionPropose { .. }
             | AdministrativeOperation::FederationDirectionAccept { .. }
             | AdministrativeOperation::FederationDirectionRevoke { .. }
-            | AdministrativeOperation::RoleRetire { .. } => {}
+            | AdministrativeOperation::RoleRetire { .. }
+            | AdministrativeOperation::MailboxSavedAnswerAdjudicate { .. } => {}
         }
     }
     all
@@ -221,6 +225,35 @@ fn an_operation_refuses_a_wrong_identifier_family() {
         "remote_tenant_id": "rol_00000000-0000-7000-8000-000000000032",
     }))
     .is_err());
+    assert!(serde_json::from_value::<AdministrativeOperation>(json!({
+        "kind": "mailbox_saved_answer_adjudicate",
+        "report_event_id": "ten_00000000-0000-7000-8000-000000000032",
+    }))
+    .is_err());
+}
+
+#[test]
+fn saved_answer_adjudication_keeps_its_strict_original_report_target() {
+    let event = EventId::new();
+    let operation = AdministrativeOperation::MailboxSavedAnswerAdjudicate {
+        report_event_id: event,
+    };
+    assert_eq!(
+        serde_json::to_value(&operation).unwrap(),
+        json!({
+            "kind":"mailbox_saved_answer_adjudicate","report_event_id":event,
+        })
+    );
+    for wire in [
+        json!({"kind":"mailbox_saved_answer_adjudicate"}),
+        json!({"kind":"mailbox_saved_answer_adjudicate","report_event_id":null}),
+        json!({"kind":"mailbox_saved_answer_adjudicate","report_event_id":event,"applied":true}),
+        json!({"kind":"mailbox_saved_answer_adjudicate","report_event_id":"not-an-event"}),
+    ] {
+        assert!(serde_json::from_value::<AdministrativeOperation>(wire).is_err());
+    }
+    let duplicate = format!("{{\"kind\":\"mailbox_saved_answer_adjudicate\",\"report_event_id\":\"{event}\",\"report_event_id\":\"{event}\"}}");
+    assert!(serde_json::from_str::<AdministrativeOperation>(&duplicate).is_err());
 }
 
 #[test]

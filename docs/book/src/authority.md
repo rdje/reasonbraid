@@ -393,6 +393,13 @@ are explicit corrective work, not guarantees inferred from the command core.
 
 ## Administrative authority
 
+The prepared `mailbox_saved_answer_adjudicate` effect targets a strict original
+report event and retains the distinction between admission and final outcome.
+Migration0139 adds only its stored kind; actual mailbox adjudication admission
+and publication are still being implemented. It grants no `MessageSend`, changes
+no unknown hold and creates no new route. The [mailbox correction contract](messages.md#prepared-saved-answer-administrative-effect)
+shows its data shape and remaining gates.
+
 Tenant administration is intended to remain tenant-scoped. The approved frozen
 boundary carve-out allows an otherwise eligible tenant administrator to inspect its
 own tenant after boundary revocation. It does not grant authority over other tenants.

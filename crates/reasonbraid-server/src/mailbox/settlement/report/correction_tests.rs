@@ -76,6 +76,35 @@ pub(super) async fn original_history(
     // actor was authorized. Child5.2 owns actual principal/root/grant admission.
     sqlx::query("INSERT INTO authorization_records (record_id,tenant_id,actor,action,target_kind,target_tenant,decision,policy_digest,policy_version,decided_at) SELECT $1,tenant_id,actor,'tenant_admin','tenant',tenant_id,'allowed',policy_digest,policy_version,clock_timestamp() FROM authorization_records WHERE tenant_id=$2 AND record_id=$3")
         .bind(&audit).bind(&original.tenant_id).bind(&original.authz_ref).execute(&mut **tx).await.unwrap();
+    // Prepared effect representation only, on this same rollback-only DATA
+    // fixture. This does not qualify the copied actor's administrative grant.
+    let operation = reasonbraid_core::AdministrativeOperation::MailboxSavedAnswerAdjudicate {
+        report_event_id: context.event,
+    };
+    let outcome = reasonbraid_core::AdministrativeOutcome::NoOp {
+        detail: AdministrativeReason::new("Fixture only; no runtime adjudication").unwrap(),
+    };
+    sqlx::query("INSERT INTO administrative_effects (record_id,tenant_id,operation,submitted_reason,outcome,effected_at) VALUES($1,$2,$3,$4,$5,clock_timestamp())")
+        .bind(&audit).bind(&original.tenant_id).bind(serde_json::to_value(&operation).unwrap())
+        .bind(AdministrativeReason::new("Retain original saved-answer target").unwrap().as_str())
+        .bind(serde_json::to_value(&outcome).unwrap()).execute(&mut **tx).await.unwrap();
+    let effect: (Value, Value) = sqlx::query_as(
+        "SELECT operation,outcome FROM administrative_effects WHERE tenant_id=$1 AND record_id=$2",
+    )
+    .bind(&original.tenant_id)
+    .bind(&audit)
+    .fetch_one(&mut **tx)
+    .await
+    .unwrap();
+    assert_eq!(
+        serde_json::from_value::<reasonbraid_core::AdministrativeOperation>(effect.0).unwrap(),
+        operation
+    );
+    assert_eq!(
+        serde_json::from_value::<reasonbraid_core::AdministrativeOutcome>(effect.1).unwrap(),
+        outcome
+    );
+    assert!(!outcome.changed_protected_state());
     let event = context.event.to_string();
     // Wrong action is not an administrative admission, even if allowed.
     refused(tx, original, &event, &original.authz_ref, "now", "23514").await;

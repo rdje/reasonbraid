@@ -1434,6 +1434,34 @@ before restoration. The fixture does not qualify actual administrative
 admission, send/quota or publication services; full relocation and feature
 verification remain deferred.
 
+### Prepared saved-answer administrative effect
+
+The administrative effect representation now names saved-answer adjudication
+separately from node-attempt adjudication and ordinary message handling:
+
+```json
+{
+  "kind": "mailbox_saved_answer_adjudicate",
+  "report_event_id": "evt_00000000-0000-7000-8000-000000000041"
+}
+```
+
+The target is the strict original `EventId`; a tenant ID, missing/null target,
+extra field or duplicate target is refused by the core decoder. Migration
+`0139_mailbox_adjudication_effect.sql` widens the existing administrative-effect
+kind allowance to include this representation, preserving all prior kinds.
+The effect still separately records `applied`, `no_op` or `refused`. An allowed
+authorization record does not imply that an adjudication applied.
+
+This is prepared evidence data. It creates no route, grant, principal admission,
+publication, original owner or unknown-hold release. Actual guarded administrative
+admission follows in its own slice; the original role's independent send/reply
+checks and atomic publication remain required. A `TenantAdmin` permission does
+not imply `MessageSend`, and an effect record cannot supply either permission.
+The selected core codec and owned native typed-effect checks pass. Deliberately
+omitting the new SQL kind failed before restoration; full feature verification
+remains deferred.
+
 ## Private finite reservation service
 
 The internal server service can reserve one complete current-policy attempt for

@@ -12,7 +12,8 @@
 //! [`AdministrativeOperation`] contains exactly the administrative mutations the
 //! `SIGNOFF-REPAIR.3.3.4` parent owns through its `.8`–`.12` integration
 //! children, plus `SIGNOFF-REPAIR.4.4.7.2.2`'s possible-duplicate replay and
-//! `PARTICIPATION.3.2.1`'s role retirement; [`AdministrativeOperation::KINDS`]
+//! `PARTICIPATION.3.2.1`'s role retirement and the explicitly owned prepared
+//! saved-answer adjudication in `PEER-COLLAB.4.4.3.4.5.2.1`; [`AdministrativeOperation::KINDS`]
 //! counts them, so no sentence here has to. The population was measured before the set was written
 //! (the census command and its classification are in that leaf); the four
 //! remaining `tenant_admin`-gated mutations are routed to other owners and are
@@ -33,7 +34,7 @@ use chrono::{DateTime, Utc};
 use serde::{Deserialize, Deserializer, Serialize};
 
 use super::evaluation::object_only;
-use crate::id::{AgentRoleId, AuthorizationRecordId, TenantId};
+use crate::id::{AgentRoleId, AuthorizationRecordId, EventId, TenantId};
 
 /// Why a bounded administrative text field was refused.
 ///
@@ -328,6 +329,11 @@ pub enum AdministrativeOperation {
     RoleRetire {
         role_id: AgentRoleId,
     },
+    /// Original saved-answer adjudication evidence. This target is DATA, not
+    /// actual administrative admission, publication or unknown-hold release.
+    MailboxSavedAnswerAdjudicate {
+        report_event_id: EventId,
+    },
 }
 
 impl AdministrativeOperation {
@@ -353,13 +359,14 @@ impl AdministrativeOperation {
             Self::FederationDirectionAccept { .. } => "federation_direction_accept",
             Self::FederationDirectionRevoke { .. } => "federation_direction_revoke",
             Self::RoleRetire { .. } => "role_retire",
+            Self::MailboxSavedAnswerAdjudicate { .. } => "mailbox_saved_answer_adjudicate",
         }
     }
 
     /// Every discriminant, in declaration order. The migration's CHECK and this
     /// list are the same vocabulary; a control asserts they agree, so a variant
     /// added without its constraint cannot pass silently.
-    pub const KINDS: [&'static str; 17] = [
+    pub const KINDS: [&'static str; 18] = [
         "grant_revoke",
         "boundary_revoke",
         "breaker_arm",
@@ -377,6 +384,7 @@ impl AdministrativeOperation {
         "federation_direction_accept",
         "federation_direction_revoke",
         "role_retire",
+        "mailbox_saved_answer_adjudicate",
     ];
 }
 
@@ -525,6 +533,9 @@ enum OperationWire {
     RoleRetire {
         role_id: AgentRoleId,
     },
+    MailboxSavedAnswerAdjudicate {
+        report_event_id: EventId,
+    },
 }
 
 impl<'de> Deserialize<'de> for AdministrativeOperation {
@@ -587,6 +598,9 @@ impl<'de> Deserialize<'de> for AdministrativeOperation {
                 Self::FederationDirectionRevoke { remote_tenant_id }
             }
             OperationWire::RoleRetire { role_id } => Self::RoleRetire { role_id },
+            OperationWire::MailboxSavedAnswerAdjudicate { report_event_id } => {
+                Self::MailboxSavedAnswerAdjudicate { report_event_id }
+            }
         })
     }
 }

@@ -579,6 +579,38 @@ trust, the import, the re-export that proves it). ⚠️ An exit copies a tenant
 does not remove it. Nothing in the product removes a tenant from the site it
 left.
 
+### Prepared mailbox history during a tenant transfer
+
+Mailbox policies, allocations, roots, message lineage, logical handlings,
+original commands, accounting, claim receipts, report receipts, answers and
+saved-answer corrections travel with the tenant. Their original identifiers,
+body hashes, report bytes and fingerprints, issuing epochs, timestamps and
+amounts remain history. The associated authorization records and administrative
+effects travel too. Import does not mint a new attempt or reset a budget.
+
+Local command bindings, nodes and hosts stay at the source site. For example,
+an imported claim receipt can still name the original node and epoch while
+the destination has no local binding for that command. Those names cannot
+recreate a private pending operation, authorize body delivery or prove an
+original host execution. Looking up the carried command returns history;
+using a different command identifier for the same logical handling refuses
+another admission.
+
+An imported unknown outcome keeps its full original hold and open slot, even
+when an administrator previously published its saved answer. That publication
+has separate correction and Applied-effect history; it does not convert unknown
+execution into known consumption. An answered report whose required answer
+binding is missing is incomplete and cannot replay successfully. A correction
+whose Applied effect is missing is likewise incomplete. Neither refusal repairs
+the missing child or grants execution permission from portable metadata.
+
+The focused custody control transfers eleven nonempty mailbox tables through
+the audited operator acts, re-exports them for exact row/digest comparison and
+checks conservative amounts and missing-history refusals on the destination.
+This covers prepared private history. Authenticated mailbox delivery, legitimate
+recipient provisioning, node/host custody and the complete rollout verification
+remain separate work; the transfer control does not activate them.
+
 Run the real binary controls alongside the existing service suite:
 
 ```bash

@@ -30454,7 +30454,20 @@ silently promoted.
               refusal has no foreign disclosure. Focused controls/book examples;
               no broad feature gate until9.
         - ID: `PEER-COLLAB.4.4.3.6`
-          Status: `pending`
+          Status: `done` — prepared custody implemented with focused checks; full feature9 deferred
+          Recovery/ownership: REASONBRAID-REPAIR-1113 selected coherent focused
+            custody integration before test source. Reuse the seven actual private
+            mailbox originals in message_transactions; add explicit source-local
+            binding/claim receipt DATA only, then real audited export, fresh owned
+            destination DB on the verified server, explicit exporter trust/import/
+            re-export. Compare all carried rows/digests and conservative totals;
+            ensure eleven nonempty mailbox tables and no destination local binding,
+            node or reconstructed Pending. Destination rollback-only missing answer
+            and saved-correction Applied-effect controls must refuse without repair
+            or unknown credit. Existing carried registration/cleanup ordering is
+            already implemented; no new production behavior expected. Falsify the
+            actual import by temporarily omitting correction insertion, restore
+            exact candidate, then green. No broad matrix/host/rollout qualification.
           Goal: register all new tables in tenant export/import/cleanup with
             exact identifiers/order/accounting/history and safe original custody
             after relocation; no import-induced execution or unknown-hold release.
@@ -31543,7 +31556,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.3.6` | `pending` | Tenant custody/transfer/required-history completeness after focused shared spend and usage |
+| 1 | `PEER-COLLAB.4.4.3.7` | `pending` | Legitimate guarded recipient opt-in policy/allocation provisioning after focused custody |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -46813,5 +46826,73 @@ PY
   brief0/untracked/clean. Full feature9 stays deferred, no qualification inflation.
 
   Review surface: build_book_pages.py exit=0/233 records written;
+  `python3 -B scripts/project_env.py make book` exit=0. Existing search-size
+  warning remains P2 .38.6. Final derive/book, normal commit/brief0/clean next.
+
+
+## Change record — PEER-COLLAB.4.4.3.6
+
+- Change record: 2026-10-31 | REASONBRAID-REPAIR-1113 | Preserve prepared mailbox custody through actual tenant transfer and refuse missing history
+- Behavior: Add one focused actual operator export/trust/import/re-export control
+  to the existing private seven-original message transaction fixture. All eleven
+  mailbox tables are nonempty; original ids, bodies/hashes, canonical reports,
+  fingerprints, epochs, times, versions, charges, correction and effects compare
+  exactly row-for-row and by table count/digest. Conservative summary unchanged.
+  Explicit source-local binding/node/host and claim receipt are storage DATA;
+  destination has no binding/node/host, no recreated Pending and no readmission
+  of the same logical handling under another command id. Complete answered and
+  saved correction history replays structurally; rollback-only missing answer
+  and Applied-effect controls refuse incomplete without repair or unknown credit.
+- Limits: Existing production carried registration/import/readback and cleanup
+  plans already include the new tables; no production behavior repair needed.
+  This is focused prepared private custody, not authenticated node/lease/host,
+  legitimate issuance/provisioning3.7, endpoint/producer or rollout qualification.
+  No live activation/provider execution/spend authority or broad feature9 gate.
+  Source fixtures are not original claim-producer proof. No tenant removal in
+  product; only the generated destination on the verified owned PG server is
+  closed/dropped, and the successful wrapper stops/removes its owned cluster.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Own after clean4f57f492 normal hooks0/all26/84s,
+  brief0/untracked/empty porcelain consumed. Read full custody acceptance,
+  actual CARRIED predicates, export snapshot/body/seal, schema/dependency/DAG/
+  savepoint/readback import, existing two-site ownership pattern and checked
+  cleanup lists. Registration was incrementally present; missing evidence was
+  actual mailbox carry and destination required-history/ownership behavior.
+  Temporarily skip ONLY mailbox_corrections insertion in tenant_import::write.
+  `python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py message_transactions`
+  RED exit=101; compile50.51s/no warnings; intended custody.rs272 actual audited
+  import refuses read_back after all eleven nonempty-source controls passed.
+  `test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 307 filtered out`
+  in41.70s. Wrapper19bv2cap native101/qualifiedfalse, PGt_1txjkq stopped/retained.
+- [x] **FIX / ADDRESSED** — Restore exact importer candidate SHA
+  e80849d8008ff098c14bc857e105950f83ae79a4a2229558c4f0f6684201ecef;
+  no remaining importer diff or mutant. New durable custody producer SHA
+  d85114cfcc196c5a8e9ad9d56e1d5e1178c2f15e330ccfcb75d526c444a16233.
+  Actual transfer control, structural refusal/no-owner checks and book contract
+  protect current registration without unnecessary production changes.
+- [x] **NO REGRESSION / FOCUSED CHECKS** —
+  `python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py message_transactions`
+  GREEN exit=0, compile33.10s/no warnings; `test result: ok. 1 passed; 0 failed;
+  0 ignored; 0 measured; 307 filtered out` in42.23s. Actual audited transfer of
+  eleven nonempty tables preserves all carried rows/manifests and summary;
+  destination local binding/node/host counts0, original lookup Existing only,
+  different command AlreadyAdmitted. Complete carried answered receipt replays
+  at newer transport epoch, then missing answer refuses Incomplete and retains
+  at least every original held dimension/open slot with no child repair. Actual
+  supplied enrolled administrator/delegation/current permissions replay original
+  correction; deleting only its Applied effect refuses Incomplete, leaves entire
+  unknown summary unchanged, whole rollback restores exact source rows. Existing
+  publication/conjunction/correction/shared spend/usage controls pass. All joins
+  consumed; wrapperrjre843z native0/qualifiedtrue/result0, PGeddkp8qw removed;
+  destination DB closed/dropped before final completion witness. fmt --check0;
+  tracked bound census --check0/75sites73keys unchanged, no script changes.
+  Evidence: target/mailbox_custody_2026-10-31. No Rust/SQL edits after GREEN.
+- [x] **LOCKSTEP** — Site-authority book describes carried history, original
+  identifiers versus excluded local owners, unchanged unknown holds and required
+  answer/correction-effect children; messages cross-link and canonical decision
+  current. Frontier/index/pointer pending provisioning3.7 after normal commit,
+  brief0/untracked/clean; full feature9 and checkpoint38.3/remote38.4 remain open.
+
+  Review surface: build_book_pages.py exit=0/234 records written;
   `python3 -B scripts/project_env.py make book` exit=0. Existing search-size
   warning remains P2 .38.6. Final derive/book, normal commit/brief0/clean next.

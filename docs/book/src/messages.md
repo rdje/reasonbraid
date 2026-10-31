@@ -2273,6 +2273,10 @@ Tenant usage observations now share the same conservative amount rules and
 retain independent missing counts. Provisioning, authenticated claim/journal/
 producer and full feature verification remain required before automatic dispatch.
 
+Tenant transfer preserves this prepared history and its conservative amounts.
+See [mailbox history during a transfer](site-authority.md#prepared-mailbox-history-during-a-tenant-transfer)
+for carried records, excluded local bindings and missing-history refusals.
+
 ## What is not built yet
 
 - **Across organisations.** Messages stay inside one tenant. Sending to another

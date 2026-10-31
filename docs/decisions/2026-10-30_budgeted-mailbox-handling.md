@@ -1214,3 +1214,18 @@ route doc comment. Unauthorized inspection reads no ledger data; own empty
 scope keeps prior thread nulls. No original command/accounting/report mutation,
 new authority/default grant or automatic activation. Focused HTTP evidence lives
 once in owning leaf; custody/provisioning/endpoints and full feature9 remain.
+
+## Prepared mailbox custody integration — R1113
+
+PEER-COLLAB.4.4.3.6 exercises the existing carried-table registrations through
+actual audited export/trust/import/re-export on an owned fresh destination.
+All eleven mailbox tables carry immutable original provenance, complete known
+history, sticky unknown holds and separate correction/Applied effects exactly.
+Source-local bindings/hosts/nodes remain excluded; portable selectors recreate
+neither a private Pending nor a second admission for the same logical input.
+Required answer and correction-effect children remain mandatory on arrival;
+missing history refuses rather than repairs or credits unknown execution.
+Controlled source binding/claim rows are storage DATA only, without authenticated
+node/lease, role execution or original host proof. Provisioning3.7, endpoints,
+producer/rollout and full feature9 remain required. Focused evidence lives once
+in the owning leaf; production transfer code is unchanged.

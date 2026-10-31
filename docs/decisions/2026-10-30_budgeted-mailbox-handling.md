@@ -1146,3 +1146,21 @@ Whole rollback on partial publication/storage/key collision; uncertain commit
 reconciles same correction/original event, never another native attempt. Actual
 node/lease/site/host/issuer and full feature9 remain separate before activation.
 Focused evidence belongs once in the owning leaf; no route/default grant enabled.
+
+## Shared tenant mailbox amount in thread breaker — R1109
+
+PEER-COLLAB.4.4.3.5.1 shares one original-history SQL query and conservative
+per-command amount classifier across recipient/root and tenant readers. Tenant
+mode scans every original command for that tenant, left-joins children and
+refuses missing original parents rather than losing a hold. Missing/invalid/open/
+unknown accounting keeps full original hold, known complete terminal uses exact
+charge, known incomplete children retain max(hold,charge), valid never-exposed
+release zero. Raw observations stay separate per frozen0135 contract; no unknown
+refund after expiry/correction and no discarded known zero/missing/overrun.
+Existing thread check_spend_breaker retains ceiling→tenant breaker row before
+adding checked tenant mailbox amount to thread recorded spend and requested
+reservation. Partial thresholds still meter only named dimensions. Malformed/
+overflow amount returns unavailable; no fictional mailbox thread reservation.
+New mailbox admission/latch concurrency and usage observations remain required
+3.5.2/3.5.3 before activation; full feature9 remains deferred. Focused actual
+native evidence is recorded once in owning leaf, not copied here.

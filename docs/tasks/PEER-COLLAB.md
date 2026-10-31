@@ -30297,11 +30297,74 @@ silently promoted.
                   window focused controls; no original host or attempt recreated.
                   Required5.3/parent5/6 close only after actual integration passes.
         - ID: `PEER-COLLAB.4.4.3.5`
-          Status: `pending`
+          Status: `active`
           Goal: count mailbox holds/charges/observations in tenant spend breaker
             and concurrent thread+mailbox budgeting under shared lock order.
           Acceptance: focused actual shared-ceiling/overflow/unknown controls;
             report observations retained, no silently omitted overrun or refunds.
+          Mechanism coverage: one conservative tenant mailbox reader plus
+            existing thread breaker in child1; mailbox admission under same
+            tenant latch and actual cross-domain queueing in child2; tenant
+            usage/read observations in child3. Keep raw observations separate
+            from frozen effective accounting (unknown full hold, known exact
+            zero/missing/overrun); never silently omit or double count.
+          - ID: `PEER-COLLAB.4.4.3.5.1`
+            Status: `done` — focused tenant reader/thread breaker; shared admission/usage children2/3 pending
+            Owner: REASONBRAID-REPAIR-1109 before source; clean25ea62ce
+              normal hooks0/all26/172s/instrument94s, brief0/untracked/porcelain.
+            Goal: reuse actual conservative per-command amount rules in a
+              tenant-wide mailbox reader and include that amount in existing
+              thread spend breaker projection, across all recipients/roots.
+            Scope: one SQL history/amount classifier for tenant and recipient/
+              root readers, immutable originals/left joins/conservative missing
+              accounting and required terminal children; checked sums fail
+              closed, known usage keeps zero/missing/overrun, unknown/full hold
+              stays after expiry and correction. Existing ceiling→breaker lock
+              and unmetered threshold semantics unchanged. Missing history must
+              not vanish. No dummy thread/budget reservation for mailbox work.
+              Correct stale prepared-only book qualification for now-private
+              settlement/controller services while documenting remaining shared
+              admission/usage/endpoints accurately. Read actual budget/breaker,
+              ledger/0135/0140, canonical budget contract and relevant book.
+            Focused plan: exact message_transactions extension with existing
+              actual mailbox history (known zero/unknown/corrected unknown) and
+              actual thread reservation component under a controlled armed
+              threshold. Removing mailbox contribution makes next thread hold
+              incorrectly fit (RED); restore→GREEN. Preserve prior transaction
+              controls and checked overflow behavior; targeted amount controls
+              where needed, no broad matrix before9.
+          - ID: `PEER-COLLAB.4.4.3.5.2`
+            Status: `pending`
+            Goal: new mailbox admission takes the same tenant breaker after its
+              recipient/root/source locks, before fresh live authority/window
+              gates and sums/insertion; shared projection includes current held
+              plus requested finite envelope. Logical trip refusal commits latch
+              but no handling/command; storage/collision rolls whole caller back.
+            Acceptance: actual thread/mailbox admissions queue on same latch,
+              both orderings see predecessor commit; post-wait permissions/time
+              refreshed, checked sums and no unknown/overrun refund. Existing
+              ceiling→breaker ordering not inverted, no fictional body exposure.
+            Implementation requirements: acquire actual breaker row before final
+              fresh permission/source/window decision, not a copied lock flag or
+              cached earlier allowance. Preserve actual SQL/storage failures as
+              whole-transaction errors separately from logical breaker denial;
+              old BudgetError wrapper alone conflates them. Correct existing
+              create_reservation_in_tx comment that every Unavailable writes a
+              denied row: actual R1109 breaker trip commits zero reservation rows,
+              whereas ceiling insufficiency records denied. This is doc scope,
+              not a newly measured product failure. Focused fault control owns
+              logical trip versus actual storage rollback; full matrix remains9.
+          - ID: `PEER-COLLAB.4.4.3.5.3`
+            Status: `pending`
+            Goal: include mailbox effective holds/charges and original raw usage
+              observations in authorized tenant usage inspection without double
+              counting, zero-for-unknown guesses or hidden overrun. Share amount
+              rules with actual breaker/admission and keep wire observations
+              distinct from conservative charge and physical billing claims.
+            Acceptance: actual authorized own-tenant read shows known explicit
+              zero/missing/overrun and sticky unknown hold/observations; scope
+              refusal has no foreign disclosure. Focused controls/book examples;
+              no broad feature gate until9.
         - ID: `PEER-COLLAB.4.4.3.6`
           Status: `pending`
           Goal: register all new tables in tenant export/import/cleanup with
@@ -31392,7 +31455,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.3.5` | `pending` | Shared tenant spend breaker and concurrent thread/mailbox budget integration after focused private services |
+| 1 | `PEER-COLLAB.4.4.3.5.2` | `pending` | Mailbox admission joins shared breaker latch with post-wait current gates; usage child3 remains |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -31850,6 +31913,7 @@ silently promoted.
 - `REASONBRAID-REPAIR-1097` (`PEER-COLLAB.4.4.3.4.4.2`): atomic original no-reply/unknown report receipt, exact replay/conflict and collision rollback, saved unknown answer/full hold; closes parent4 focused scope, exact revision via Git.
 - `REASONBRAID-REPAIR-1098` (`PEER-COLLAB.4.4.3.4.5.1`): immutable saved-answer correction data preserving unknown receipt/accounting/full hold, scoped carry/import/cleanup; actual admission/publication remains5.2/5.3, exact revision via Git.
 - `REASONBRAID-REPAIR-1099` (`PEER-COLLAB.4.4.3.4.5.2.1`): strict original-event saved-answer adjudication effect/0139 kind allowance, core/native focused controls; actual admission5.2.2 remains, exact revision via Git.
+- `REASONBRAID-REPAIR-1109` (`PEER-COLLAB.4.4.3.5.1`): shared conservative tenant mailbox amount in existing thread breaker, actual omission RED→GREEN trip/no issued reservation; mailbox admission/latch child2 next, exact revision via Git.
 - `REASONBRAID-REPAIR-1108` (`PEER-COLLAB.4.4.3.4.6.4.2`): actual saved-answer correction with current joint authority, whole publication/effect/replay, strict required history RED→GREEN and unknown full hold unchanged; closes required5.3/private services3.4 focused scope, shared spend3.5 next, exact revision via Git.
 - `REASONBRAID-REPAIR-1107` (`PEER-COLLAB.4.4.3.4.6.4.1`): actual direct/delegated caller administrative/Send conjunction with same final clock and actual audit metadata, quota-expiry RED→GREEN; original correction integration child2 next, exact revision via Git.
 - `REASONBRAID-REPAIR-1106` (`PEER-COLLAB.4.4.3.4.6.3.2.2.2`): ordinary whole-transaction terminal controller and first receipt replay, actual rollback/commit/unknown controls and replay-bypass RED→GREEN; required correction6.4/5.3 next, exact revision via Git.
@@ -46371,3 +46435,71 @@ PY
   `python3 -B scripts/project_env.py make book` exit=0. Existing search-size
   warning remains P2 .38.6. Final derive/book, normal commit/mandatory instrument
   bank and brief0/untracked/clean next.
+
+
+## Change record — PEER-COLLAB.4.4.3.5.1
+
+- Change record: 2026-10-31 | REASONBRAID-REPAIR-1109 | Count conservative tenant mailbox amounts in the existing thread spend breaker
+- Behavior: One original-history SQL query and amount classifier now serve
+  recipient/root totals and tenant-wide mailbox sum. Tenant mode reads all
+  original commands for its tenant across recipients/policies; left joins keep
+  missing accounting and required terminal children conservative. Missing
+  original parents refuse instead of vanishing. Valid known complete uses exact
+  zero/missing/overrun charge, incomplete known max(hold,charge), unknown/open/
+  invalid keeps full hold after expiry/correction, valid unexposed release zero.
+  Existing thread spend breaker adds checked mailbox dimensions under its same
+  retained ceiling→breaker lock, then thread requested amount. Partial threshold
+  semantics unchanged. Malformed/overflow refuses unavailable, no wrapping or
+  fictional mailbox thread reservation; observations remain separate from charge.
+- Limits: Existing thread breaker integration only; new mailbox admission must
+  join shared latch in3.5.2, tenant usage/observations3.5.3. Per-recipient/root
+  and current thread contracts remain; full aggregate overflow/window/race/fault
+  matrix9 deferred. Private mailbox services not activated, no actual node/
+  lease/site/host/legitimate issuer/provider qualification. Threshold/ceiling
+  fixtures are controlled DATA, not live administrative issuance.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Ownership after clean25ea62ce normal hooks0/all26/
+  172s/instrument94s, brief0/untracked/empty porcelain consumed. Read actual
+  budget holding/spend/threshold semantics, ledger/0135 frozen unknown effective
+  contract, canonical server budget boundaries and budget/messages book. Existing
+  thread breaker summed thread rows only. Deliberately keep shared tenant reader
+  but omit its contribution from projection; `python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py message_transactions`
+  native-red exit=101, compile56.50s/no warnings. Actual tenant amount first
+  equals calls2/input5/output5/wall5 from five originals. At budget/tests/mod.rs65
+  next one-call thread reservation returns Ok instead of required breaker
+  Unavailable. `test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured;
+  307 filtered out` in38.88s. Wrappery88moqm7 native101/qualifiedfalse; PGog4t820r
+  stopped/retained. Earlier direct/delegated/source/ordinary/correction pass.
+- [x] **FIX / ADDRESSED** — Restore exact budget candidate
+  8438c526082992a8c1b2796f056e3924077ef0071aa5a5bc38e68479682edb52;
+  fmt --check exit=0. Actual shared mailbox sum is added before requested thread
+  projection, using checked existing arithmetic and same retained tenant latch.
+  Same exact native command exit=0, compile31.36s/no warnings; `test result:
+  ok. 1 passed; 0 failed; 0 ignored; 0 measured; 307 filtered out` in38.90s.
+  No Rust/SQL changes after GREEN.
+- [x] **NO REGRESSION / FOCUSED CHECKS** —
+  `python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py message_transactions`
+  exit=0, `test result: ok. 1 passed; 0 failed; 0 ignored`. Shared tenant reader
+  counts three known zero-call originals plus two unknown full holds, including
+  explicit corrected saved answer, at exact calls2/tokens5/wall5. Controlled
+  existing thread ceiling has room; calls-only breaker at recorded mailbox amount
+  trips on requested one call, no issued thread reservation; trip commits while
+  mailbox amount remains identical. Nonmetered token/wall dimensions do not
+  constrain partial threshold. Prior direct rollback/commit/replay/mismatch/
+  quota-storage/NUL, delegated scope/source/retirement, Handle and original policy
+  expiry waits, ordinary completion and correction/current denial/required child/
+  unknown preservation all pass. All server/waiter joins consumed before final
+  witness; wrapper_ppw0yax native0/qualifiedtrue/result0, PGxsrjgonj stopped/
+  removed. Evidence target/mailbox_tenant_spend_2026-10-31. Tracked bound census
+  exit=0/75sites73keys unchanged, no new judgment/script change. Small exact case
+  only; broader cross-domain admission/usage/matrix remain owned2/3/9.
+- [x] **LOCKSTEP** — Budget/messages book fixes stale prepared-only settlement
+  qualification and describes shared actual amount rules, partial threshold
+  example, overflow/fail-closed original history, no mailbox dummy thread, and
+  remaining shared admission/usage/activation limits. Canonical contract current;
+  frontier/index/MEMORY pending child2 after normal per-leaf commit/brief0/
+  untracked/clean. Derive/build book; no full CI/push/provider between slices.
+
+  Review surface: build_book_pages.py exit=0/230 records written;
+  `python3 -B scripts/project_env.py make book` exit=0. Existing search-size
+  warning remains P2 .38.6. Final derive/book, normal commit/brief0/clean next.

@@ -744,6 +744,7 @@ mod tests {
             (&client, &base),
         )
         .await;
+        crate::budget::tests::thread_breaker_counts_mailbox(&pool, tenant_id).await;
         server.abort();
         assert!(server.await.unwrap_err().is_cancelled());
         println!("send composition witness: provisional reply/quota/ACK invisible; caller rollback empty; caller commit visible; replay200/mismatch409/quota-storage500/NUL400 preserve committed counts");

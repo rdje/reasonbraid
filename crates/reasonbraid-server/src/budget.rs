@@ -508,7 +508,7 @@ pub async fn release_reservation(
 ///
 /// A tripped breaker refuses every new reservation with the typed reason; an
 /// armed breaker trips the moment the tenant's recorded spend (settled usage
-/// plus active holds across ALL its ceilings) plus the REQUESTED reservation
+/// plus active thread holds and conservative mailbox amounts) plus the REQUESTED reservation
 /// crosses the declared threshold. The trip and the refusal commit with the
 /// caller's transaction — the latch never lags the ledger it guards.
 pub(crate) async fn check_spend_breaker_in_tx<'e, E>(
@@ -583,6 +583,26 @@ where
             detail: format!("the tenant's recorded spend cannot be counted: {e}"),
         })?;
     }
+    // SAME tenant latch already retained above. Count all original mailbox
+    // commands using the exact conservative amount rules of recipient/root
+    // admission; no thread reservation is fabricated for mailbox work.
+    let mailbox = crate::mailbox::ledger::tenant_total_in_tx(&mut *tx, tenant_id)
+        .await
+        .map_err(|error| BudgetError::Unavailable {
+            detail: match error {
+                crate::mailbox::ledger::Failure::Overflow => {
+                    "the tenant's mailbox spend overflow cannot be counted".into()
+                }
+                crate::mailbox::ledger::Failure::Storage(error) => {
+                    format!("the tenant's mailbox spend cannot be counted: {error}")
+                }
+            },
+        })?;
+    spend = spend
+        .add(&mailbox.dimensions())
+        .map_err(|error| BudgetError::Unavailable {
+            detail: format!("the tenant's recorded spend cannot be counted: {error}"),
+        })?;
     let projected = spend.add(requested).map_err(|e| BudgetError::Unavailable {
         detail: format!("the tenant's recorded spend cannot be counted: {e}"),
     })?;
@@ -617,3 +637,6 @@ where
         ),
     })
 }
+
+#[cfg(test)]
+pub(crate) mod tests;

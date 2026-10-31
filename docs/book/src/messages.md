@@ -1251,8 +1251,10 @@ Migration `0135_mailbox_command_accounting.sql` adds the carried
 `mailbox_command_accounting` child and read-only `mailbox_accounting_effective`
 view. It creates no rows or grants and invents no historical reserved or offered
 state. This is structural accounting storage. Private recipient/root reservation
-sums are implemented; guarded claim, settlement, the shared tenant breaker and
-authenticated replay remain pending.
+sums, exposure/receipt and atomic ordinary/correction settlement are implemented
+privately. The existing thread breaker counts the shared conservative mailbox
+amount; mailbox admission under that latch, usage inspection and authenticated
+claim/replay endpoints remain pending.
 
 Each child references its exact original command and tenant. Its identity and
 recorded time are fixed. Exposure, receipt and closure timestamps must be finite

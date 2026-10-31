@@ -1,4 +1,4 @@
-//! Conservative recipient/root accounting under the caller's retained locks.
+//! Shared conservative tenant/recipient/root amounts under caller coordination.
 
 use futures_util::TryStreamExt;
 use reasonbraid_core::MailboxResources;
@@ -6,7 +6,7 @@ use serde_json::Value;
 use sqlx::{Postgres, Transaction};
 
 #[derive(Debug)]
-pub(super) enum Failure {
+pub(crate) enum Failure {
     Storage(sqlx::Error),
     Overflow,
 }
@@ -72,19 +72,9 @@ fn add(total: MailboxResources, amount: MailboxResources) -> Result<MailboxResou
     MailboxResources::try_from(sum).map_err(|_| malformed())
 }
 
-/// Read every actual immutable command relevant to either ledger, across all
-/// recipient policy versions. Missing/invalid accounting never disappears from
-/// the sum. Known structural accounting needs its terminal receipt (and answer
-/// child when answered) before receiving credit. These are historical ledger
-/// facts, not live authority or original host proof.
-pub(super) async fn totals(
-    tx: &mut Transaction<'_, Postgres>,
-    tenant: &str,
-    recipient: &str,
-    root: &str,
-) -> Result<Totals, Failure> {
-    let mut rows = sqlx::query_as::<_, Row>(
-        "SELECT c.recipient_role,l.root_message_id,
+// A null recipient selects the whole tenant; a scoped read retains the prior
+// recipient/root union and global orphan detection. Never inner-join away a hold.
+const HISTORY: &str = "SELECT c.recipient_role,l.root_message_id,
                 (l.message_id IS NOT NULL AND h.input_message_id IS NOT NULL
                  AND history_root.root_message_id IS NOT NULL
                  AND source_message.message_id IS NOT NULL
@@ -128,58 +118,111 @@ pub(super) async fn totals(
          LEFT JOIN mailbox_accounting_effective e
            ON (e.tenant_id,e.command_id)=(c.tenant_id,c.command_id)
          WHERE c.tenant_id=$1
-           AND (c.recipient_role=$2 OR l.root_message_id=$3
+           AND ($2::text IS NULL OR c.recipient_role=$2 OR l.root_message_id=$3
                 OR l.message_id IS NULL OR h.input_message_id IS NULL
                 OR history_root.root_message_id IS NULL OR source_message.message_id IS NULL
-                OR captured_policy.policy_version IS NULL)",
-    )
-    .bind(tenant)
-    .bind(recipient)
-    .bind(root)
-    .fetch(&mut **tx);
+                OR captured_policy.policy_version IS NULL)";
+
+struct Counted {
+    recipient: String,
+    root: String,
+    amount: MailboxResources,
+    open: u64,
+}
+fn counted(row: Row) -> Result<Counted, Failure> {
+    if !row.parents_present {
+        return Err(malformed());
+    }
+    let root = row.root_message_id.ok_or_else(malformed)?;
+    let held = finite(row.held)?;
+    let released = row.accounting_valid && row.state.as_deref() == Some("released_unexposed");
+    let known = row.accounting_valid
+        && matches!(row.state.as_deref(), Some("answered" | "closed_no_reply"));
+    let complete = known && row.terminal_complete;
+    let amount = if released {
+        Totals::default().recipient
+    } else if known {
+        let charged = finite(row.effective_dimensions.ok_or_else(malformed)?)?;
+        if complete {
+            charged
+        } else {
+            // Missing required terminal children cannot refund any hold,
+            // and cannot erase a larger structurally valid known charge.
+            MailboxResources {
+                calls: held.calls.max(charged.calls),
+                input_tokens: held.input_tokens.max(charged.input_tokens),
+                output_tokens: held.output_tokens.max(charged.output_tokens),
+                wall_clock_seconds: held.wall_clock_seconds.max(charged.wall_clock_seconds),
+            }
+        }
+    } else {
+        held
+    };
+    let open = u64::from(!released && !complete);
+    Ok(Counted {
+        recipient: row.recipient_role,
+        root,
+        amount,
+        open,
+    })
+}
+
+/// Tenant amount for the shared spend breaker/inspection. Caller retains the
+/// actual tenant coordination and, for admission, its already acquired breaker
+/// latch. This reads DATA, never permission or original execution ownership.
+/// Unknown/open/missing accounting retains full hold, including after expiry;
+/// known incomplete terminal children retain max(original hold, known charge).
+/// Raw observations remain distinct from frozen effective accounting.
+pub(crate) async fn tenant_total_in_tx<'e, E>(
+    executor: E,
+    tenant: &str,
+) -> Result<MailboxResources, Failure>
+where
+    E: sqlx::Executor<'e, Database = Postgres>,
+{
+    let mut rows = sqlx::query_as::<_, Row>(HISTORY)
+        .bind(tenant.to_owned())
+        .bind(Option::<&str>::None)
+        .bind(Option::<&str>::None)
+        .fetch(executor);
+    let mut total = Totals::default().recipient;
+    while let Some(row) = rows.try_next().await? {
+        total = add(total, counted(row)?.amount)?;
+    }
+    Ok(total)
+}
+
+/// Read every actual immutable command relevant to either ledger, across all
+/// recipient policy versions. Missing/invalid accounting never disappears from
+/// the sum. Known structural accounting needs its terminal receipt (and answer
+/// child when answered) before receiving credit. These are historical ledger
+/// facts, not live authority or original host proof.
+pub(super) async fn totals(
+    tx: &mut Transaction<'_, Postgres>,
+    tenant: &str,
+    recipient: &str,
+    root: &str,
+) -> Result<Totals, Failure> {
+    let mut rows = sqlx::query_as::<_, Row>(HISTORY)
+        .bind(tenant)
+        .bind(Some(recipient))
+        .bind(Some(root))
+        .fetch(&mut **tx);
     let mut totals = Totals::default();
     while let Some(row) = rows.try_next().await? {
-        if !row.parents_present {
-            return Err(malformed());
-        }
-        let root_id = row.root_message_id.ok_or_else(malformed)?;
-        let held = finite(row.held)?;
-        let released = row.accounting_valid && row.state.as_deref() == Some("released_unexposed");
-        let known = row.accounting_valid
-            && matches!(row.state.as_deref(), Some("answered" | "closed_no_reply"));
-        let complete = known && row.terminal_complete;
-        let amount = if released {
-            Totals::default().recipient
-        } else if known {
-            let charged = finite(row.effective_dimensions.ok_or_else(malformed)?)?;
-            if complete {
-                charged
-            } else {
-                // Missing required terminal children cannot refund any hold,
-                // and cannot erase a larger structurally valid known charge.
-                MailboxResources {
-                    calls: held.calls.max(charged.calls),
-                    input_tokens: held.input_tokens.max(charged.input_tokens),
-                    output_tokens: held.output_tokens.max(charged.output_tokens),
-                    wall_clock_seconds: held.wall_clock_seconds.max(charged.wall_clock_seconds),
-                }
-            }
-        } else {
-            held
-        };
-        let open = u64::from(!released && !complete);
-        if row.recipient_role == recipient {
-            totals.recipient = add(totals.recipient, amount)?;
+        let row = counted(row)?;
+        if row.recipient == recipient {
+            totals.recipient = add(totals.recipient, row.amount)?;
             totals.recipient_open = totals
                 .recipient_open
-                .checked_add(open)
+                .checked_add(row.open)
                 .ok_or(Failure::Overflow)?;
         }
-        if root_id == root {
-            totals.root = add(totals.root, amount)?;
+        if row.root == root {
+            totals.root = add(totals.root, row.amount)?;
             totals.root_open = totals
                 .root_open
-                .checked_add(open)
+                .checked_add(row.open)
                 .ok_or(Failure::Overflow)?;
         }
     }

@@ -5,7 +5,7 @@
 //! explicit provisioning must be composed before automatic handling is enabled.
 
 pub(crate) mod ancestry;
-mod ledger;
+pub(crate) mod ledger;
 pub(crate) mod pending;
 pub(crate) mod receipt;
 pub(crate) mod reservation;

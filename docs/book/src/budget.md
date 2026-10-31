@@ -301,7 +301,7 @@ A second admission waits on the lock. Under READ COMMITTED its later sum sees
 what the first committed, so it decides on the first's hold or use. The breaker
 lock is the one that matters across ceilings: two admissions against different
 threads of one tenant share no ceiling, but the breaker sums both. Every
-admission takes the ceiling first and the breaker second. The breaker's arm and
+thread admission takes the ceiling first and the breaker second. The breaker's arm and
 reset verbs run under the tenant's exclusive guard, which shared-guard
 admissions already exclude.
 
@@ -575,12 +575,53 @@ Mailbox automation now has separate immutable command/hold storage and a carried
 accounting child. Its effective view counts every original command: missing,
 invalid, open or unknown accounting retains the complete original hold even
 after expiry; a known terminal uses measured dimensions with missing counts
-charged at their own holds. Explicit zero and overrun remain exact. Only a valid
+charged at their own holds. Explicit zero and overrun remain exact. A valid
 never-exposed release returns all four dimensions to zero.
 
-This is prepared accounting data, not integration into the live recipient/root
-admission, shared tenant breaker or usage endpoints. Those guarded services
-remain required before mailbox dispatch is enabled. The current thread rules
-above stay in place. The [mailbox accounting section](messages.md#command-accounting-and-effective-holds)
+Private recipient/root reservation, exposure, receipt, ordinary completion and
+explicit saved-answer correction now use this accounting. The existing thread
+spend breaker also includes the conservative tenant-wide mailbox amount, as
+described below. New mailbox admission under that shared latch, mailbox usage
+inspection, authenticated node/lease/host premises and activation remain required
+work. The current per-thread ceiling rules above stay in place. The [mailbox accounting section](messages.md#command-accounting-and-effective-holds)
 shows states, observation/charge examples, missing-state behavior and the selected
 native structural control's limits.
+
+## Mailbox amounts in the tenant spend breaker
+
+Before issuing a new thread reservation, an armed tenant breaker now adds all
+of that tenant's mailbox command amounts to its thread holds and settled usage.
+The thread path keeps its existing ceiling-then-breaker lock order; the mailbox
+amount is read while that same tenant latch is retained. Mailbox commands stay
+in their own ledger. They get no dummy thread, ceiling or thread reservation.
+
+The tenant reader shares the exact per-command query and conservative amount
+rules with recipient/root admission, across all recipient policy versions:
+
+| Mailbox history | Amount counted |
+| --- | --- |
+| Open/unknown or missing/invalid accounting | Original full hold, including after expiry and saved-answer correction. |
+| Valid known terminal with required receipt and answer child when applicable | Exact conservative charge: measured zero and overrun remain exact; missing counts retain their own held values. |
+| Known terminal missing required children | Per-dimension maximum of original hold and known charge; incomplete history gives no refund. |
+| Valid never-exposed release | Four explicit zeros. |
+| Missing required original lineage/logical/source/root/policy parent | Refuse to compute available spend; never drop that command from the sum. |
+
+For example, with two effective mailbox calls and no thread spend, a breaker
+metering two calls refuses the next one-call thread reservation and commits its
+trip. Other dimensions omitted from that threshold remain unmetered by the
+breaker; the thread's own ceiling still applies. Known charge zero can free its
+own amount, while an unknown report showing zero observations retains its full
+original hold. Raw observations remain separate from conservative charges.
+
+Mailbox and combined thread/mailbox additions use checked arithmetic. A
+malformed amount or unsigned overflow refuses the new reservation through the
+existing unavailable path; no wrapping, clamping or guessed room. Breaker
+inspection and refusal change no original mailbox accounting or receipt.
+
+This slice integrates mailbox amounts into the existing thread breaker. New
+mailbox admission must still join the same latch and demonstrate cross-domain
+queueing in `PEER-COLLAB.4.4.3.5.2`. The existing usage endpoint still reports
+thread budget rows; mailbox effective amounts and raw observations join its
+inspection in `PEER-COLLAB.4.4.3.5.3`. Both remain required before automatic
+mailbox dispatch is enabled. Focused native controls are implementation evidence;
+full feature verification is still deferred.

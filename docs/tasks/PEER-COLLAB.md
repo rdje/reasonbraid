@@ -30577,7 +30577,7 @@ silently promoted.
                 introduced. Future domain callbacks must declare all scopes and
                 prelock their domain rows before site gate; no waits cached away.
             - ID: `PEER-COLLAB.4.4.3.7.3.2`
-              Status: `pending`
+              Status: `active`
               Goal: coherent explicit Handle-issuance capability/effect vocabulary
                 and actual requesting-human current site-root plus tenant-admin/
                 existing-parent admission, grant write and audits on child1 actual
@@ -30587,6 +30587,40 @@ silently promoted.
                 authorization, typed exact replay/refusal/whole rollback/current
                 wait controls and book; public workflow remains3.7.4. Confirm exact
                 site/tenant schema/contracts and select bounded source scope first.
+              Bounded decomposition: use existing carried administrative
+                effect history as the stable request receipt, not a new mailbox
+                table. Operation names recipient/request EventId/submitted expiry;
+                original Applied effect plus matching grant/current admission are
+                required together. NoOp history never permits a second Applied.
+              - ID: `PEER-COLLAB.4.4.3.7.3.2.1`
+                Status: `done` — capability/request/once-receipt DATA focused checks; actual grant writer next
+                Owner: REASONBRAID-REPAIR-1117 before source after clean5639bf67
+                  normal hooks0/all26/80s, brief0/untracked/empty porcelain consumed.
+                Goal: explicit site MailboxHandleGrantIssue action, strict typed
+                  recipient/request EventId/requested expiry administrative operation,
+                  additive site/tenant effect vocab migrations and unique Applied
+                  receipt per tenant/request. No new table/default capability,
+                  Handle grant writer or public mailbox activation.
+                Acceptance: focused core strict operation/kind/record controls,
+                  actual protected operator issuance of new site capability on owned
+                  PG, rollback-only simulated Applied DATA duplicate23505 control
+                  while NoOp repeats remain allowed. Deliberately omit ONLY new
+                  partial unique index for RED→exact restore GREEN. Existing
+                  operation vocab retained, new capability never inferred from
+                  tenant admin; core/effect DATA is not actual grant proof.
+              - ID: `PEER-COLLAB.4.4.3.7.3.2.2`
+                Status: `pending`
+                Goal: actual requesting-human current site capability plus own
+                  tenant-admin/existing Handle parent, grant create/replay and
+                  Applied/NoOp/refusal/site audits on same actual caller context.
+                  Stable tenant/request-derived grant id, exact original body/
+                  issuer/grant/Applied history, missing child refusal with no
+                  reissued permission; no implicit Send/parent widening/refund.
+                Acceptance: recover exact producer/id/grant/effect/current-parent
+                  contracts before source, canonical bounded expiry and actual
+                  issuer, once replay/conflict/required child/whole rollback/current
+                  root/admin/role refusal controls. No new root enrollment act or
+                  provider execution; public workflow remains3.7.4/full9 deferred.
           - ID: `PEER-COLLAB.4.4.3.7.4`
             Status: `pending`
             Goal: public explicit policy/provisioning workflow using children2/3,
@@ -31660,7 +31694,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.3.7.3.2` | `pending` | Actual explicit Handle capability/current human-root-admin grant issuance; public workflow remains3.7.4 |
+| 1 | `PEER-COLLAB.4.4.3.7.3.2.2` | `pending` | Actual requesting-human current root/admin Handle grant writer and complete once replay |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -47223,5 +47257,93 @@ PY
   explicitly tracked, no generic identity/root proof inferred from metadata.
 
   Review surface: build_book_pages.py exit=0/237 records written;
+  `python3 -B scripts/project_env.py make book` exit=0. Existing search-size
+  warning remains P2 .38.6. Final derive/book, normal commit/brief0/clean next.
+
+
+## Change record — PEER-COLLAB.4.4.3.7.3.2.1
+
+- Change record: 2026-10-31 | REASONBRAID-REPAIR-1117 | Prepare explicit Handle issuer capability and once Applied request receipts
+- Behavior: New site Action::MailboxHandleGrantIssue/as_str/serde/CLI ValueEnum
+  vocabulary and0142 site boundary/grant array allowance preserve all old values,
+  no authority seeding/default upgrade. Strict core administrative operation names
+  recipient AgentRoleId, request EventId and submitted requested_expires_at.
+  Add0143 effect kind and partial unique Applied index per tenant/request for
+  this operation. Existing carried effect history is receipt, no new table or
+  changed carried DAG. NoOp/refused attempts remain distinct history and another
+  tenant can use same request independently. Protected operator API stores new
+  site capability; actual role Handle grant writer remains next.
+- Limits: Representation/SQL storage preparation implemented with focused checks,
+  not actual issuance/current requesting-human consent or public H workflow.
+  Submitted expiry is DATA, not granted window/trusted clock/permission. Native
+  Applied/NoOp receipts are explicitly simulated on rollback-only owned fixture
+  transactions; they establish no actual grant mutation, root/tenant issue
+  admission, sending, execution, local opt-in or provider authority. Actual
+  writer3.7.3.2.2 must require current root+enrolled human/admin/Handle parent and
+  matching original grant/Applied history together, never repair from metadata.
+  Public3.7.4/full9/checkpoint38.3/remote38.4 remain, no broad matrix now.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Own/decompose before source after clean5639bf67
+  normal hooks0/all26/80s, brief0/untracked/empty porcelain consumed. Read site
+  action/ValueEnum/latest0119 array predicates/operator Window/parent gate/book
+  table, core closed codec/exhaustive tests,0141 effect kinds,0058 effect FK/
+  outcome and typed storage reader. No distinct Handle issuer capability or
+  stable request/once Applied shape existed. Core controls pass, then omit ONLY
+  new partial index from0143, retaining all new vocabulary:
+  `python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py message_transactions`
+  RED exit=101, dependencies compile2m37/no warnings; intended grant_request.rs181
+  expect_err fails because second actual simulated Applied insert returns a new
+  authz id instead of duplicate23505. Protected new site capability issuance and
+  first strict effect readback already passed. `test result: FAILED. 0 passed;
+  1 failed; 0 ignored; 0 measured; 307 filtered out` in47.86s.
+  Wrapperferqx5y6 native101/qualifiedfalse, PG0w8m2q5i stopped/retained.
+- [x] **FIX / ADDRESSED** — Typed request operation/decoder/producer/KINDS,
+  explicit new site action and additive scope/effect CHECKs. Unique partial index
+  administrative_effects_mailbox_grant_request_applied on tenant/request for new
+  kind and Applied only. Restore exact0143 candidate SHA
+  591e177d0c0749f26bbec1e597b9ff23f561dfa632f66bb3ea735e55030c9ea4;
+  no mutant. `python3 -B scripts/project_env.py cargo test --locked -p reasonbraid-core --test administrative_effect`
+  exit=0, compile1m07/no warnings; `test result: ok. 13 passed; 0 failed; 0 ignored;
+  0 measured; 0 filtered out` in0.00s. Exact new role/event/expiry serialization,
+  missing/null/wrong identifier family/non-date/unknown issuer or send flag/
+  duplicate request refuse. Exhaustive existing record/outcome/authorization
+  controls preserved;20 distinct operation kinds match producer.
+- [x] **NO REGRESSION / FOCUSED CHECKS** —
+  `python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py message_transactions`
+  GREEN exit=0, compile40.61s/no warnings; `test result: ok. 1 passed; 0 failed;
+  0 ignored; 0 measured; 307 filtered out` in48.02s. Actual protected root APIs
+  explicitly store new site boundary/grant action. Simulated typed effect
+  readback exact; duplicate Applied23505 names actual index, two NoOps same
+  request allowed, distinct request allowed. While A holds its uncommitted
+  Applied receipt, independently enrolled B human/role uses same request id
+  without global-index collision/wait; both fixture transactions roll back.
+  Authority-grant counts unchanged, original enrollment boundary exact, fresh B
+  default still lacks Handle. Existing private policy/root/custody/spend/report
+  controls pass, actual root wait89031→89032/current admin wait89026→89027. All
+  joins consumed; wrapper0dke8w6t native0/qualifiedtrue/result0, PGm_kk6ibz stopped/
+  removed, custody destination already closed/dropped. Direct changed book/enum
+  check `python3 -B scripts/project_env.py cargo test --locked -p reasonbraid-server --lib site_authority::book_capability_table::the_books_capability_table_names_every_site_action_once -- --exact`
+  exit=0, cached0.89s, `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured;
+  307 filtered out` in0.02s; every declared site capability named once in book.
+  fmt --check0, staged bound census --check0/75sites73keys unchanged; no script/
+  judgment change. Evidence target/mailbox_grant_request_2026-10-31. No runtime
+  Rust or SQL token changes after GREEN; no broader/adjacent/provider collection.
+  Normal commit attempt1 exit=1: MIGRATION-EXPAND correctly rejects0142 because
+  a file-level expand-safe note attaches only to its first semicolon-delimited
+  statement. Add precise widening/old-value-preservation notes for each remaining
+  constraint statement; no guard weakening or renamed contraction. Tracked
+  check_migration_expand.strip_comments plus token comparison confirms identical
+  SQL before/after notes (0142-notes-check.json); original fixture runtime inputs
+  differ only in comments. `python3 -B scripts/project_env.py python3 -B scripts/check_migration_expand.py`
+  exit=0, all27 post-baseline migrations additive/named, all0142 statements now
+  explicitly accepted. Review pages regenerated; normal commit retry next.
+- [x] **LOCKSTEP** — Site capability table explicitly labels prepared issuer
+  operation, authority book gives exact JSON/submitted expiry/strict target/
+  once Applied versus repeated NoOp/tenant distinction and missing-history/current
+  actual grant requirements. Canonical decision current, no new authority table.
+  Frontier/index/pointer pending actual writer3.7.3.2.2 after derive/book/normal
+  commit/brief0/untracked/clean; public provisioning/full feature remain open.
+
+  Review surface: build_book_pages.py exit=0/238 records written;
   `python3 -B scripts/project_env.py make book` exit=0. Existing search-size
   warning remains P2 .38.6. Final derive/book, normal commit/brief0/clean next.

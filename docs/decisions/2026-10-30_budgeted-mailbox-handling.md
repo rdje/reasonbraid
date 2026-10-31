@@ -1283,3 +1283,22 @@ Root authority is explicit protected operator issuance, not implied by tenant
 administration, a database session naming another human, or a standalone grant
 writer. Actual requesting human/root/tenant admission remains required in the
 issuance controller. Focused native evidence lives once in the owning leaf.
+
+## Explicit Handle issuer capability and once-request data — R1117
+
+PEER-COLLAB.4.4.3.7.3.2.1 adds the explicitly issued site capability
+mailbox_handle_grant_issue and a strict administrative operation carrying
+recipient AgentRoleId, request EventId and submitted requested_expires_at.
+Submitted expiry is data, not a granted window or trusted decision clock;
+an issuer supplied in the body is not part of this vocabulary. Additive0142/0143
+retain old site/effect values and seed no authority. The existing carried
+administrative-effect history is the request receipt; a partial unique index
+permits one Applied per tenant/request for this kind while NoOp/refused attempts
+remain separate. Another tenant's same request id is independent.
+Protected operator APIs can explicitly issue this site capability; that creates
+no recipient Handle grant or local opt-in. Rollback-only simulated receipt DATA
+qualifies SQL uniqueness/readback, not actual issuance or actor consent.
+The actual writer3.7.3.2.2 must combine current requesting-human site/tenant
+authority, existing live Handle parent and matching original grant/Applied
+history. Missing children never reconstruct permission. Public3.7.4/full9 remain
+separate; focused core/native/book evidence lives once in the owning leaf.

@@ -59,6 +59,7 @@ and the development HTTP principal header remains a development assumption.
 | `gate_evaluate` | Measure against that standard: run a gate. Separate from `evaluation_record` because a party that measures must not be able to move the standard. |
 | `charter_register` | Register a [governance charter](governance-charter.md) version for a tenant. |
 | `resolver_register` | Register a new resolver in the site-wide resolver registry that every tenant's acquisition ranks. |
+| `mailbox_handle_grant_issue` | Prepared explicit Handle-grant issuance capability within an existing tenant boundary, alongside actual human tenant administration; the grant writer remains pending. |
 
 Regions and pairs decide where work may be delivered. The site has one home
 region (`dev-local` in the development profile), and a node's region is its host's.

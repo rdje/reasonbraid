@@ -15,3 +15,7 @@ pub(crate) mod settlement;
 #[cfg(test)]
 #[path = "mailbox/tests/custody.rs"]
 pub(crate) mod custody_tests;
+
+#[cfg(test)]
+#[path = "mailbox/tests/grant_request.rs"]
+pub(crate) mod grant_request_tests;

@@ -179,6 +179,43 @@ refusal and permission expiry during an observed guard wait. Their boundary setu
 is controlled fixture data. Legitimate grant issuance, public provisioning,
 protected local opt-in and complete feature verification remain separate work.
 
+### Prepared Handle grant request receipts
+
+The explicit site capability `mailbox_handle_grant_issue` can be issued through
+the protected deployment-operator boundary/grant APIs. Existing scopes receive
+no upgrade. This prepares independent root admission for a requesting human who
+must also hold current tenant-administrator authority within an existing live
+boundary that already permits handling. The actual grant writer and public
+provisioning workflow remain pending.
+
+Its administrative operation records the submitted request:
+
+```json
+{
+  "kind": "mailbox_handle_grant_issue",
+  "recipient_role": "rol_00000000-0000-7000-8000-000000000031",
+  "request_id": "evt_00000000-0000-7000-8000-000000000041",
+  "requested_expires_at": "2026-11-01T00:00:00Z"
+}
+```
+
+Role and request identifiers retain their strict families, every field is
+required, and unknown or duplicate fields refuse. The expiry is submitted data,
+not an issued grant window or a trusted clock. It names no issuer supplied by the
+client and conveys no sending, execution or provider permission.
+
+Existing carried administrative-effect history holds the receipt. A partial
+unique index permits one Applied effect per tenant/request for this operation.
+Repeated NoOp or refused attempts remain separate history; another tenant can
+use the same request identifier independently. The future writer must require
+the matching original grant and Applied history together under current root and
+tenant admission. Missing history is never permission to reconstruct a grant.
+
+Focused checks cover strict core data, protected issuance of the site capability,
+and rollback-only simulated Applied/NoOp receipt data, including duplicate and
+tenant isolation behavior. They create no Handle grant or enrollment-boundary
+change and do not qualify the pending grant writer.
+
 ### The administrative verbs
 
 `tenant_admin` used to be the **only** administrative action, so a grant issued

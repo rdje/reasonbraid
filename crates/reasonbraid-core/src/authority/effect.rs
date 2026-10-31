@@ -13,7 +13,7 @@
 //! `SIGNOFF-REPAIR.3.3.4` parent owns through its `.8`–`.12` integration
 //! children, plus `SIGNOFF-REPAIR.4.4.7.2.2`'s possible-duplicate replay and
 //! `PARTICIPATION.3.2.1`'s role retirement and the explicitly owned prepared
-//! saved-answer adjudication and recipient-policy provisioning in `PEER-COLLAB.4.4`;
+//! saved-answer adjudication and mailbox provisioning in `PEER-COLLAB.4.4`;
 //! [`AdministrativeOperation::KINDS`]
 //! counts them, so no sentence here has to. The population was measured before the set was written
 //! (the census command and its classification are in that leaf); the four
@@ -339,6 +339,12 @@ pub enum AdministrativeOperation {
     MailboxPolicyProvision {
         recipient_role: AgentRoleId,
     },
+    /// Submitted request DATA, not an issued grant or a granted expiry window.
+    MailboxHandleGrantIssue {
+        recipient_role: AgentRoleId,
+        request_id: EventId,
+        requested_expires_at: DateTime<Utc>,
+    },
 }
 
 impl AdministrativeOperation {
@@ -366,13 +372,14 @@ impl AdministrativeOperation {
             Self::RoleRetire { .. } => "role_retire",
             Self::MailboxSavedAnswerAdjudicate { .. } => "mailbox_saved_answer_adjudicate",
             Self::MailboxPolicyProvision { .. } => "mailbox_policy_provision",
+            Self::MailboxHandleGrantIssue { .. } => "mailbox_handle_grant_issue",
         }
     }
 
     /// Every discriminant, in declaration order. The migration's CHECK and this
     /// list are the same vocabulary; a control asserts they agree, so a variant
     /// added without its constraint cannot pass silently.
-    pub const KINDS: [&'static str; 19] = [
+    pub const KINDS: [&'static str; 20] = [
         "grant_revoke",
         "boundary_revoke",
         "breaker_arm",
@@ -392,6 +399,7 @@ impl AdministrativeOperation {
         "role_retire",
         "mailbox_saved_answer_adjudicate",
         "mailbox_policy_provision",
+        "mailbox_handle_grant_issue",
     ];
 }
 
@@ -546,6 +554,11 @@ enum OperationWire {
     MailboxPolicyProvision {
         recipient_role: AgentRoleId,
     },
+    MailboxHandleGrantIssue {
+        recipient_role: AgentRoleId,
+        request_id: EventId,
+        requested_expires_at: DateTime<Utc>,
+    },
 }
 
 impl<'de> Deserialize<'de> for AdministrativeOperation {
@@ -614,6 +627,15 @@ impl<'de> Deserialize<'de> for AdministrativeOperation {
             OperationWire::MailboxPolicyProvision { recipient_role } => {
                 Self::MailboxPolicyProvision { recipient_role }
             }
+            OperationWire::MailboxHandleGrantIssue {
+                recipient_role,
+                request_id,
+                requested_expires_at,
+            } => Self::MailboxHandleGrantIssue {
+                recipient_role,
+                request_id,
+                requested_expires_at,
+            },
         })
     }
 }

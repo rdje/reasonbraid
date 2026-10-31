@@ -87,6 +87,11 @@ fn every_operation() -> Vec<AdministrativeOperation> {
         AdministrativeOperation::MailboxPolicyProvision {
             recipient_role: role(),
         },
+        AdministrativeOperation::MailboxHandleGrantIssue {
+            recipient_role: role(),
+            request_id: EventId::new(),
+            requested_expires_at: Utc.with_ymd_and_hms(2026, 11, 1, 0, 0, 0).unwrap(),
+        },
     ];
     // An exhaustive match over a borrowed value: adding a variant to the enum
     // without adding it here stops compiling, so the coverage claim below is
@@ -111,7 +116,8 @@ fn every_operation() -> Vec<AdministrativeOperation> {
             | AdministrativeOperation::FederationDirectionRevoke { .. }
             | AdministrativeOperation::RoleRetire { .. }
             | AdministrativeOperation::MailboxSavedAnswerAdjudicate { .. }
-            | AdministrativeOperation::MailboxPolicyProvision { .. } => {}
+            | AdministrativeOperation::MailboxPolicyProvision { .. }
+            | AdministrativeOperation::MailboxHandleGrantIssue { .. } => {}
         }
     }
     all
@@ -541,5 +547,41 @@ fn policy_provisioning_names_only_a_strict_recipient_role() {
         assert!(serde_json::from_value::<AdministrativeOperation>(wire).is_err());
     }
     let duplicate = format!("{{\"kind\":\"mailbox_policy_provision\",\"recipient_role\":\"{recipient}\",\"recipient_role\":\"{recipient}\"}}");
+    assert!(serde_json::from_str::<AdministrativeOperation>(&duplicate).is_err());
+}
+
+#[test]
+fn handle_grant_request_keeps_its_strict_role_event_and_submitted_expiry() {
+    let recipient = role();
+    let request = EventId::new();
+    let expires = Utc.with_ymd_and_hms(2026, 11, 1, 0, 0, 0).unwrap();
+    let expected = json!({"kind":"mailbox_handle_grant_issue","recipient_role":recipient,"request_id":request,"requested_expires_at":expires});
+    let operation = AdministrativeOperation::MailboxHandleGrantIssue {
+        recipient_role: recipient,
+        request_id: request,
+        requested_expires_at: expires,
+    };
+    assert_eq!(serde_json::to_value(operation).unwrap(), expected);
+    for key in ["recipient_role", "request_id", "requested_expires_at"] {
+        let mut missing = expected.clone();
+        missing.as_object_mut().unwrap().remove(key);
+        assert!(serde_json::from_value::<AdministrativeOperation>(missing).is_err());
+        let mut null = expected.clone();
+        null[key] = serde_json::Value::Null;
+        assert!(serde_json::from_value::<AdministrativeOperation>(null).is_err());
+    }
+    for (key, value) in [
+        ("recipient_role", json!(TenantId::new())),
+        ("request_id", json!(recipient)),
+        ("requested_expires_at", json!(0)),
+        ("requested_expires_at", json!("not a timestamp")),
+        ("issuer", json!("untrusted selector")),
+        ("grants_send", json!(true)),
+    ] {
+        let mut invalid = expected.clone();
+        invalid[key] = value;
+        assert!(serde_json::from_value::<AdministrativeOperation>(invalid).is_err());
+    }
+    let duplicate=format!("{{\"kind\":\"mailbox_handle_grant_issue\",\"recipient_role\":\"{recipient}\",\"request_id\":\"{request}\",\"request_id\":\"{request}\",\"requested_expires_at\":\"2026-11-01T00:00:00Z\"}}");
     assert!(serde_json::from_str::<AdministrativeOperation>(&duplicate).is_err());
 }

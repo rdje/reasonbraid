@@ -209,6 +209,10 @@ pub enum Action {
     /// every other tenant's answer. The same shape [`Self::WorkflowRegister`]
     /// took for the other site-wide registry.
     ResolverRegister,
+    /// Explicit root-issued permission to provision a mailbox Handle grant
+    /// within an existing tenant boundary; actual human/tenant admission is
+    /// independently required. No default site grant gains this action.
+    MailboxHandleGrantIssue,
 }
 
 impl Action {
@@ -228,6 +232,7 @@ impl Action {
             Self::EvaluationRecord => "evaluation_record",
             Self::GateEvaluate => "gate_evaluate",
             Self::ResolverRegister => "resolver_register",
+            Self::MailboxHandleGrantIssue => "mailbox_handle_grant_issue",
         }
     }
 }

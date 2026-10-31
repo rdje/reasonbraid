@@ -395,15 +395,24 @@ the channel identity is the certificate.
    past on arrival.
 
    **One clock owns the lease, end to end** (`.4.2.3.1`). `lease_expires_at` is
-   both *written* and *compared* by the database: the handshake and the renewal
-   compute it as `now() + TTL` inside their own statements, `online` is derived
-   from it on that clock, and every admission check compares it there too. So the
+   written from the database clock, and every admission cutoff comes from that
+   clock too: the handshake and renewal compute it as `now() + TTL` inside their
+   own statements, and `online` is derived from it there. So the
    60 s is the TTL a node actually gets rather than a nominal figure — it used to
    be written from the server process's clock and read from the database's, which
    made the real duration 60 s plus whatever the two disagreed by. A renewal can
    never succeed for a node the presence surface simultaneously reports
    `offline`, and the renewal's single `now()` both checks the old expiry and
    grants the new one, so the check and the grant share one reading of one clock.
+
+   Transactional fencing first locks the matching node/token/epoch row and reads
+   its stored expiry, then samples `clock_timestamp()` in a separate statement
+   while retaining that lock. Merely putting the clock comparison in a locking
+   `SELECT` was insufficient: its projection ran before the row-lock wait. A
+   native control reproduced an expired lease being admitted when the holder
+   locked the row without updating it. That case now refuses after the wait;
+   token/epoch changes and an already expired lease keep their existing refusals.
+   The caller still owns the transaction, including rollback of earlier writes.
 6. **A renewal also requires a usable certificate.** Extending a lease is the
    one channel operation that asks whether the node is still trusted: if the
    node holds no workload certificate that is both unrevoked and unexpired, the

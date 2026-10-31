@@ -1392,3 +1392,19 @@ mapping arm. Production domain callers retain Applied/NoOp/refusal outcomes.
 This resolves the normal-library dead-code warning without a lint exemption or
 changed grant admission. Focused evidence is recorded once in the owning leaf;
 policy CLI/full9 remain separately owned.
+
+
+## Lease verification after actual row acquisition — R1124
+
+PEER-COLLAB.4.4.4.1.1 repairs the existing in-transaction fencing prerequisite
+before mailbox caller composition. Actual no-update lease-row contention
+reproduced expiry admission; the measured plan projected the volatile clock
+comparison in Index Scan below LockRows. A matching row is now locked and its
+expiry read first, then an advancing database clock is read in a separate
+statement on the same transaction. No caller transaction/commit or pool is
+introduced, and token/epoch refusal, immediate expiry, replacement handshake and
+renewal/revocation bounded-tail contracts are preserved. This proves freshness
+at the verifier's call point, not a permit across later waits or original host
+custody. Exact original regression/plan/repair evidence lives once in the leaf;
+other relevant projection candidates belong to post-feature verification9.1.
+Current production8/7 and prepared9 activation boundary remain unchanged.

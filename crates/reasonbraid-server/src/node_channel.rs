@@ -1885,7 +1885,10 @@ impl NodeChannelState {
     /// reading it here would admit a lease that lapsed during the wait, which is
     /// `.4.2.3`'s revival defect re-entering through the clock instead of
     /// through the write. `clock_timestamp()` advances inside the transaction
-    /// and is evaluated after the row lock is taken.
+    /// and must be sampled after the row lock is taken. A volatile expression
+    /// in SELECT's target list can run in an Index Scan below LockRows, before
+    /// blocking on an unchanged row. Read the matched expiry under that lock,
+    /// then read the database clock in a separate statement (R1124).
     pub async fn verify_fencing_in_tx(
         &self,
         tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
@@ -1893,8 +1896,8 @@ impl NodeChannelState {
         token: &str,
         lease_epoch: i64,
     ) -> Result<(), ApiError> {
-        let live: Option<bool> = sqlx::query_scalar(
-            "SELECT lease_expires_at > clock_timestamp() FROM node_leases \
+        let expiry: Option<DateTime<Utc>> = sqlx::query_scalar(
+            "SELECT lease_expires_at FROM node_leases \
              WHERE node_id = $1 AND fencing_token = $2 AND lease_epoch = $3 \
              FOR UPDATE",
         )
@@ -1903,16 +1906,20 @@ impl NodeChannelState {
         .bind(lease_epoch)
         .fetch_optional(&mut **tx)
         .await?;
-        match live {
-            None => {
-                crate::telemetry::metrics().incr("lease_refusals");
-                Err(ApiError::fencing_refused())
-            }
-            Some(false) => {
-                crate::telemetry::metrics().incr("lease_refusals");
-                Err(ApiError::lease_expired())
-            }
-            Some(true) => Ok(()),
+        let Some(expiry) = expiry else {
+            crate::telemetry::metrics().incr("lease_refusals");
+            return Err(ApiError::fencing_refused());
+        };
+        // Keep the lease row locked across both statements. Token/epoch cannot
+        // rotate, and the advancing clock cannot precede acquisition of its row.
+        let at: DateTime<Utc> = sqlx::query_scalar("SELECT clock_timestamp()")
+            .fetch_one(&mut **tx)
+            .await?;
+        if expiry <= at {
+            crate::telemetry::metrics().incr("lease_refusals");
+            Err(ApiError::lease_expired())
+        } else {
+            Ok(())
         }
     }
 
@@ -1928,8 +1935,8 @@ impl NodeChannelState {
     ///
     /// `lease_expires_at` is computed `now() + LEASE_TTL` in the statement, not
     /// `Utc::now() + LEASE_TTL` in this process, and the statement RETURNS what
-    /// it wrote. Every reader of the column is a SQL comparison against the
-    /// database clock — `node_presence.online`, the renewal's own `WHERE`, both
+    /// it wrote. Every reader compares the column against a database clock —
+    /// `node_presence.online`, the renewal's own `WHERE`, both
     /// admission checks — so producing it here in process terms made the lease's
     /// real duration `LEASE_TTL` plus the process↔database skew, and the
     /// published 60 s a nominal figure no reader actually got.

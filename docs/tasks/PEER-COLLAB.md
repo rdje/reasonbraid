@@ -30838,13 +30838,133 @@ silently promoted.
                   controls and current examples, reuse bounded client and actual
                   principal/tenant selection; no server writer changes/full9 claim.
       - ID: `PEER-COLLAB.4.4.4`
-        Status: `pending`
+        Status: `active`
+        Decomposition before source after clean3b26d57b: actual lease/Role caller
+          foundation, guarded claim, delivery receipt, complete/correct reporting,
+          inspection, then prepared authenticated channel9 adapter controls. Keep
+          current production8/7 untouched until rollout7; staged handlers are not
+          deployed/publicly activated channel9 qualification. Full feature9 remains.
         Goal: lease-bound server claim/receipt/complete/inspection, deriving local
           same-tenant role via role_execution, all actual current checks after
           waits; answer+quota+settlement+ACK+receipt atomic, replay once.
         Acceptance: decompose before code; focused authenticated public controls
           include replaced/fenced/expired/retired/refused/manual-ACK races, hidden
           target equivalence and late known/unknown original reports.
+        - ID: `PEER-COLLAB.4.4.4.1`
+          Status: `active`
+          Goal: actual caller-owned lease and same-tenant role_execution binding
+            foundation; fresh checks after waits, no metadata-created permission.
+          Acceptance: decompose exact lock/time/complete scope dependencies before
+            code; actual token/epoch/expiry/role/retirement controls and whole rollback.
+          - ID: `PEER-COLLAB.4.4.4.1.1`
+            Status: `done` — R1124 actual stale lease RED→repaired exact-control GREEN; full9 remains
+            Owner: REASONBRAID-REPAIR-1124 before source after clean3b26d57b,
+              normal hooks0/all26/165s, brief0/untracked/empty porcelain consumed;
+              policy CLI postcommit.json.
+            Goal: establish actual lease-row-wait freshness of the existing
+              verify_fencing_in_tx prerequisite before composing mailbox services.
+              Source selects clock_timestamp predicate in a SELECT FOR UPDATE
+              target expression; do not assume its evaluation follows the wait.
+            Hypothesis, not a verdict: tenant-guard wait controls do not establish
+              lease-row projection timing when a holder locks without updating.
+              Reproduce with actual current helper and live lease, observed row
+              contention crossing expiry; inspect actual plan/result before any
+              classification. Own a small fresh-after-lock repair if refuted.
+            Acceptance: focused owned PostgreSQL actual valid/fenced/epoch/expired
+              verification and actual row wait, original whole caller rollback;
+              RED/restore or regression-repair GREEN if actual defect reproduced.
+              No fake fixture permission/clock or node credential/host proof, no
+              changed renewal/revocation bounded-tail contract. Book/current timing
+              judgment and actual source evidence aligned; normal commit before
+              caller binding child2. Reuse test owner/runner after reading exact
+              public fixture/setup rather than inventing a CA or live session.
+            Native scope recovered before source: existing node_channel suite owns
+              DB purge/CA/node certs and signs real HTTP handshake; reuse those
+              fixtures in one child support module. ApiError exposes401 unauthorized
+              plus expired-versus-fenced messages. Existing fenced-row race updates
+              the row, unlike this no-update holder. A small tracked artifact
+              driver adds one exact selected test to the unchanged supervised PG
+              owner's dispatch for this run; no broad integration collection or
+              weakened zero-test/native/cleanup claim. Default full node_channel
+              target automatically includes the new test at feature9/checkpoint.
+            Confirmed finding2026-10-31, P1 owned/fix now: original production
+              verifier admits an actual issued lease after observed lease-row wait
+              crosses expiry with NO row UPDATE/xmin unchanged. Reproduce:
+              python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/lease_row_wait_2026_10_31.py.
+              Baseline exit101; compile1m55s/no warnings,0passed1failed60filtered
+              38.28s, holder48916/waiter66891/allowed=true. Earlier caller write
+              rolled back; wrong token/epoch/immediate expiry/new actual handshake
+              controls pass. This is actual verifier allowance, not a claim that
+              an HTTP mutation committed or a provider ran. Both owned jobs joined,
+              PG run-sl3jpsld stopped/retained. Baseline production SHA captured;
+              no mutant or production edit. Inspect actual EXPLAIN projection
+              before choosing fresh-after-lock repair; do not classify and defer.
+              Evidence target/lease_row_wait_2026-10-31/baseline.log.
+            Root cause confirmed before repair: second original-verifier run
+              exit101, compile27.23s/no warnings,0passed1failed60filtered38.30s,
+              holder77118/waiter78465/allowed=true, PG run-cmj5riqz stopped/retained.
+              Actual redacted EXPLAIN puts expiry>clock_timestamp in Index Scan
+              Output beneath LockRows. No row UPDATE means no replacement tuple
+              forces a later re-evaluation; the actual returned boolean is stale.
+              Plan/result evidence: target/lease_row_wait_2026-10-31/plan-red.log.
+              Fix now: fetch matching expiry under FOR UPDATE, then sample actual
+              database clock in a separate statement on SAME held transaction;
+              compare stored expiry to that fresh time. Preserve public unit return,
+              401/messages/metrics and whole caller ownership, no pool/commit or
+              renewal/credential/revocation-tail changes. Remove diagnostic-only
+              EXPLAIN from permanent regression test and verify exact original
+              baseline control hash before final GREEN; no changed test threshold.
+          - ID: `PEER-COLLAB.4.4.4.1.2`
+            Status: `pending`
+            Goal: scoped actual authenticated node/Role resolution through published
+              role_execution, current lease/retirement/binding at final service clock.
+            Acceptance: complete actual retained coordination scopes and guarded
+              callbacks, own/foreign/ambiguous/fenced/retired/lapsed refusal controls;
+              data/receipts never create credentials or original custody.
+            Priority/source finding before activation: local role_execution returns
+              role_id (rol_...) as node_id, while private reservation::Request.node
+              currently requires core NodeId whose codec accepts nod_ only. Core
+              command payload deliberately carries no node selector. This is a
+              source-confirmed representation mismatch to reproduce through the
+              actual local-role route before choosing the next fix; no enabled
+              mailbox endpoint or live failure is claimed. Own immediately next,
+              decompose a bounded representation slice before caller composition.
+              Preserve exact actual registered execution key; never invent nod_
+              ids, rename a Role node, relax unrelated public ID families or use
+              copied binding data as authentication. Read all affected private
+              reservation/report/custody contracts and tests before editing.
+        - ID: `PEER-COLLAB.4.4.4.2`
+          Status: `pending`
+          Goal: atomic claim/source/ancestry/finite original admission and fixed
+            request receipt under actual lease/Role service context.
+          Acceptance: decompose before source, actual original-versus-replay and
+            missing-child refusal, all final gates after waits and whole rollback.
+        - ID: `PEER-COLLAB.4.4.4.3`
+          Status: `pending`
+          Goal: lease-bound original exposure/delivery receipt without new owner,
+            duplicate dispatch or unknown-hold credit.
+          Acceptance: decompose before source, actual original lease replacement/
+            replay/source/binding and atomic storage/error controls.
+        - ID: `PEER-COLLAB.4.4.4.4`
+          Status: `pending`
+          Goal: guarded ordinary/late report and explicit correction composition
+            with actual current caller gates and original answer/ACK/quota/receipt.
+          Acceptance: decompose before source, known/unknown/later lease reports,
+            exact replay/missing required children/manual ACK/source drift/faults.
+        - ID: `PEER-COLLAB.4.4.4.5`
+          Status: `pending`
+          Goal: scoped current original claim/handling inspection for recovery,
+            without granting permission, repairing custody or redisclosing bodies.
+          Acceptance: decompose before source, hidden target equivalence/current
+            caller denial and typed incomplete history/recovery read controls.
+        - ID: `PEER-COLLAB.4.4.4.6`
+          Status: `pending`
+          Goal: prepared strict authenticated channel9 handler/encoded-bound
+            integration and focused public-contract fixture controls, unmounted
+            from production8/7 until rollout7.
+          Acceptance: decompose before source, actual certificate-issued lease and
+            all required handler controls; label prepared fixture versus activated
+            server, no extension or old-version fallback. Full9 still separate.
       - ID: `PEER-COLLAB.4.4.5`
         Status: `pending`
         Goal: typed local mailbox command/operation journal and opt-in policy;
@@ -30882,6 +31002,21 @@ silently promoted.
           its slices. Broad CI/API/source38.3, remote38.4 and live4.3.4/4.6 separate.
         Acceptance: full actual receipts/logs, root-cause/fix any failure in bounded
           owned committed slices; no focused-only implementation promoted to full.
+        - ID: `PEER-COLLAB.4.4.9.1`
+          Status: `pending`
+          Priority: P1 within post-feature verification, after agreed implementation
+            and before mailbox/full checkpoint qualification; owner repo-local.
+          Trigger: R1124 actual expired-lease allowance proves a volatile SELECT
+            target can run in Index Scan before LockRows on an unchanged row.
+          Goal: bounded candidate review of waited locking SQL projections in the
+            completed mailbox/current channel admission paths, followed by actual
+            producer-specific no-update row-wait controls where relevant. Do not
+            equate clock_timestamp spelling, source counts or row-update races
+            with a fresh-after-lock runtime proof.
+          Acceptance: inventory/read exact candidates and record actual outcomes;
+            any confirmed defect gets an owned bounded repair with focused proof.
+            No other occurrence is presently classified as defective. This task
+            is deliberately not activated between implementation slices (doctrine22).
       - ID: `PEER-COLLAB.4.4.10`
         Status: `done` — REPAIR-1063; source candidate falsified, existing
           permanent response/rollback qualified, no production repair
@@ -31903,7 +32038,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.4` | `pending` | Own/decompose lease-bound server claim/report/inspection after clean R1123; keep current channel8/7 until rollout7 |
+| 1 | `PEER-COLLAB.4.4.4.1.2` | `pending` | Actual scoped authenticated node/Role binding and final lease/retirement checks after clean R1124 |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -48216,3 +48351,80 @@ Regenerate review and retry normal hooks.
   and adjudication reasons align. Derive/book/normal commit and brief0/untracked/
   clean proof before owning/decomposing lane4. build_book_pages.py exit0/244
   records; make book exit0 with only the known search-size warning P2 .38.6.
+
+
+## Change record — PEER-COLLAB.4.4.4.1.1
+
+- Change record: 2026-10-31 | REASONBRAID-REPAIR-1124 | Recheck lease expiry after the actual lease row is locked
+- Behavior: Existing NodeChannelState::verify_fencing_in_tx locks and reads the
+  expiry of the matching actual node/token/epoch row, then samples database
+  clock_timestamp in a separate statement on SAME held transaction. It compares
+  the stored expiry to that fresh time. A lease that expires during unchanged-row
+  contention now refuses401 rather than returning allowance. Original token/
+  epoch/immediate expiry messages/metrics and unit return remain; original SQL
+  errors propagate, caller owns whole commit/rollback. No pool/commit/new permit
+  or renewal/credential/revocation bounded-tail change. Current8/7 unchanged.
+- Limits: Focused actual existing verifier, not mailbox claim/Role mapping/host
+  custody or full feature qualification. Test uses the suite's owned certificate
+  fixture and actual signed HTTP handshake, not G6/new enrollment/operator proof.
+  It demonstrates verifier allowance, never a claim that an unsafe HTTP mutation
+  committed or a provider ran. Freshness is at this call point; later waits need
+  their own current final checks. Source timestamp-binding census measures stored
+  Rust instants/precision, not SQL plan order. Other relevant projection candidates
+  are owned P1 by pending post-feature9.1, not classified defective or audited now.
+  Caller-binding child2/claim/report/prepared9/rollout7/full9/checkpoint/remote remain.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Own/decompose lane4 before source after clean3b26d57b
+  normal26/165s and brief0/untracked/empty porcelain consumed. Recover exact
+  current lease methods, signed handshake and scoped PG fixtures/runner, source
+  and book contracts. Hypothesis challenged before reuse: original volatile
+  projection in SELECT FOR UPDATE might precede its wait. Actual original
+  control exit101: compile1m55s/no warnings, `test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 60 filtered out; finished in 38.28s`.
+  Holder48916/waiter66891, unchanged xmin/no holder UPDATE, issued lease expired
+  during observed contention but actual verifier allowed=true. Earlier caller
+  write rolled back and other token/epoch/immediate-expiry/new-handshake controls
+  passed. PG run-sl3jpsld stopped/retained. Original source byte-identical repeat
+  with redacted EXPLAIN exit101, compile27.23s/no warnings,0passed1failed60filtered
+  38.30s, holder77118/waiter78465/allowed=true, PG run-cmj5riqz stopped/retained.
+  Actual plan puts expiry>clock_timestamp in Index Scan Output below LockRows.
+  No updated tuple forces re-evaluation; the boolean returned after waiting is
+  stale. Existing row-rotation test changes the tuple, so it did not establish
+  this case. Source production timing comment was wrong, not a mere test premise.
+- [x] **FIX** — Separate actual matching-row lock/read and later database-clock
+  read under same caller transaction; preserve earlier scope/error/ownership
+  semantics. Control reuses actual suite certificate/handshake fixtures and
+  observed pg_blocking_pids holder/waiter, unchanged xmin and database expiry,
+  rather than a guessed sleep. Tracked exact-selector artifact uses unchanged
+  supervised PG owner; no broad integration collection. Remove temporary EXPLAIN
+  diagnostic after consuming root cause and restore exact original control bytes
+  before final repaired run. Correct old source/book clock wording; canonical
+  current, reusable knowledge/map/DEV_NOTES link. Pending9.1 owns bounded pattern
+  review only after feature completion, with no unmeasured defect claim.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/lease_row_wait_2026_10_31.py`
+  The supervised owner's actual child command was `cargo test --locked -p reasonbraid-server --test node_channel lease_row_wait::live_verification_samples_time_after_actual_lease_row_wait -- --exact --nocapture --test-threads=1`.
+  exit0; compile1m12s/no warnings. Native output: `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 60 filtered out; finished in 38.25s`.
+  Same original failing control SHA exactly restored; holder86221/waiter86294,
+  no holder UPDATE/xmin unchanged and stored lease actually expired across row
+  contention now allowed=false/401 expired. Initial live token admitted, wrong
+  token/epoch refused; immediate expiry refuses, signed new handshake increases
+  epoch/fences original and current fresh lease admits. Whole caller rollback
+  restores its earlier host-name write. Holder/worker/server jobs joined; PG
+  run-vhxr6569 stopped/removed. Four repaired-candidate.json hashes match after
+  successful native; no runtime edits afterward. Baseline/plan failures are
+  retained in target/lease_row_wait_2026-10-31, not hidden or called passing.
+  `python3 -B scripts/project_env.py python3 -B scripts/census_bound_instants.py --check`
+  exit0/75sites73keys unchanged. That instrument does not prove projection order.
+  No broad CI, synthetic provider or copied clock/credential/owner proof.
+- [x] **LOCKSTEP** — Book actual fresh-after-row-wait behavior and unchanged
+  renewal/bounded tail/transaction contract align with source, canonical and
+  reusable lesson. Own deferred9.1 risk review and next caller-binding child2.
+  Derive/book/normal commit/brief0/untracked/clean next before any new source.
+  Registry-read check exit0/31 site-global tables unchanged. Review generation
+  exit0/245 records; make book exit0, only known search-size warning P2 .38.6.
+
+Normal commit attempt1 exit1: conditional FOCUSED CHECK recognizes the actual
+Cargo invocation, not the new artifact driver's filename. Add the already
+recorded supervised child command INSIDE the passing NO REGRESSION box, leaving
+evidence policy/gates unchanged. Native outcome/count/hash proof unchanged; no
+runtime edits or rerun needed. Normal remaining checks passed; regenerate review
+and retry hooks.

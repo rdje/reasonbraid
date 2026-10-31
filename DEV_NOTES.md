@@ -1,5 +1,13 @@
 # DEV_NOTES.md
 
+## 2026-10-31 — Separate lease locking from its admission clock (`PEER-COLLAB.4.4.4.1.1`)
+
+The actual PostgreSQL plan evaluated a volatile expiry comparison before its
+unchanged-row lock wait, admitting a lease that expired while blocked. Acquire
+the matching lease row first, then sample database time while retaining that
+lock. A row-update race can hide this defect. Reusable lesson and focused recipe:
+docs/knowledge/a-locking-select-can-project-before-its-row-lock.md.
+
 ## 2026-10-30 — Test every tagged state representation (`PEER-COLLAB.4.4.2.3.2`)
 
 A strictness attribute did not close a tagged unit variant: the selected parser

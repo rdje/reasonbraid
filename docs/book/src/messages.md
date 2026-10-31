@@ -287,6 +287,38 @@ same guarded completion transaction. Those services remain pending. The existing
 quota-wait/grant-expiry control also passes through the shared send path; full
 concurrent-collision and automatic-completion qualification remains deferred.
 
+### Explicit delegated role sending
+
+A private composition entry also accepts an authenticated caller and explicit
+`DelegationConstraints` for a role of the target tenant. For example, human H
+may request a reply on behalf of role A with tenant-wide scope. The kernel must
+find current `message_send` authority for **both H and A**, each under its own
+applicable grant and boundary. H's `tenant_admin` alone is insufficient. These
+typed values carry the request; they do not authenticate H or create a grant.
+The existing grant-chain delegability flag does not govern acting under an
+existing grant.
+
+The entry requires the actual guarded transaction to retain every caller and
+source enrollment/retirement scope. It checks routing and role retirement,
+evaluates both permissions before any cached-key result, then checks again at
+advancing database time after the shared root and sender-quota waits. A new
+delegated send records both admissions; an existing-key lookup records its
+current admission. The stored message has no original delegate-caller binding,
+so its cached content cannot substitute for this current permission check.
+
+Role A owns the message's sender identity and sender quota. Both audit records
+retain H as actor, A as delegated subject and A's actual selected source grant.
+The caller still compares exact cached payloads and rolls back key collisions.
+Reply, quota and admissions remain provisional until that same caller commits;
+caller rollback removes them together. A revoked source cannot borrow H's
+permission, and expiry during a quota wait must deny publication.
+
+This is an internal composition foundation. Public send requests retain their
+existing direct-principal behavior. Saved-answer correction still requires the
+final administrative/send conjunction, shared answer key and atomic completion
+integration; current node credentials, lease and original execution custody
+remain separate activation requirements.
+
 ## What the sender sees
 
 `GET /v1/messages/sent` lists what the caller sent, a role or a person, oldest

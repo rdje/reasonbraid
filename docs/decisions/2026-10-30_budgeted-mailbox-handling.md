@@ -489,6 +489,26 @@ acquisition or a copied label as authorization. Broader child re-export coverage
 needs independent scope calibration under .38.7 before the full checkpoint;
 the existing shared-registry baseline is preserved.
 
+## Explicit actor-preserving role send — R1101
+
+PEER-COLLAB.4.4.3.4.6.1 adds a private guarded delegated-role entry to the shared
+send pipeline. Actual TenantTransaction scope checks cover caller and source
+enrollment/retirement routes; represented sender must be a role of the target
+tenant. Route/retirement checks and actual existing kernel delegation evaluate
+caller OWN MessageSend and independent source grant/boundary/selector. The real
+caller remains audit actor; the represented role remains sender, delegated
+subject, source grant and quota owner. Grant-chain delegability is not a new
+condition for acting under an existing grant.
+
+Delegated authority is checked before key lookup because old role messages
+retain no original delegate-caller binding, and again at fresh post-root/quota
+wait time. Both admissions for a new send are recorded on the same caller
+transaction. Direct authenticated-principal send/key replay is unchanged.
+Parameters are DATA, never caller authentication, copied admin permission or
+host-completion proof. Required final administrative/send conjunction and
+atomic correction/publication remain6.4/5.3; no new route/default grant/channel
+or mailbox execution is enabled. Exact focused native results belong to6.1.
+
 ## Refusal writer coordination — R1087
 
 PEER-COLLAB.4.4.3.3.3 coordinates the ordinary PUT/DELETE refusal writers with

@@ -10,6 +10,8 @@ use super::{Draft, Stored};
 use crate::authority::{self, AuthorizationOutcome, CommandAuthz};
 use crate::quota::QuotaError;
 
+pub(crate) mod delegation;
+
 /// Provisional data only. The caller owns commit or collision rollback.
 /// Existing is a key lookup, not a fingerprint-matched replay or host proof.
 #[derive(Debug)]
@@ -49,6 +51,67 @@ pub(crate) enum SendRefusal {
 pub(crate) enum SendError {
     Storage(sqlx::Error),
     QuotaStorage(sqlx::Error),
+    Delegation(delegation::Error),
+}
+
+impl From<delegation::Error> for SendError {
+    fn from(error: delegation::Error) -> Self {
+        Self::Delegation(error)
+    }
+}
+
+impl From<authority::transaction::GuardError> for SendError {
+    fn from(error: authority::transaction::GuardError) -> Self {
+        delegation::Error::Guard(error).into()
+    }
+}
+
+enum Identity<'a> {
+    Direct(&'a GrantSubject),
+    Delegated(&'a delegation::Checked<'a>),
+}
+
+impl Identity<'_> {
+    fn sender(&self) -> String {
+        match self {
+            Self::Direct(principal) => principal.id_string(),
+            Self::Delegated(checked) => checked.sender(),
+        }
+    }
+
+    fn command(&self, tenant: TenantId) -> CommandAuthz {
+        match self {
+            Self::Direct(principal) => CommandAuthz {
+                actor: actor_handle_for_subject(principal),
+                principal: (*principal).clone(),
+                delegation: None,
+                action: GrantAction::MessageSend,
+                target: ResourceTarget::Tenant { tenant_id: tenant },
+            },
+            Self::Delegated(checked) => checked.command(tenant),
+        }
+    }
+
+    async fn validate(&self, tx: &mut Transaction<'_, Postgres>) -> Result<(), SendError> {
+        if let Self::Delegated(checked) = self {
+            checked.validate(tx).await?;
+        }
+        Ok(())
+    }
+}
+
+async fn authorize(
+    tx: &mut Transaction<'_, Postgres>,
+    command: &CommandAuthz,
+    at: DateTime<Utc>,
+) -> Result<Option<SendRefusal>, SendError> {
+    match authority::authorize_in_tx(&mut **tx, command, at).await? {
+        AuthorizationOutcome::Denied { reason, record_id } => {
+            crate::telemetry::metrics().incr("authorization_denials");
+            Ok(Some(SendRefusal::Authorization { reason, record_id }))
+        }
+        AuthorizationOutcome::Allowed { .. } => Ok(None),
+    }
 }
 
 impl From<sqlx::Error> for SendError {
@@ -76,13 +139,32 @@ pub(crate) async fn send_in_tx(
     principal: &GrantSubject,
     draft: &Draft<'_>,
 ) -> Result<SendOutcome, SendError> {
+    send_with_identity_in_tx(tx, tenant_id, Identity::Direct(principal), draft).await
+}
+
+async fn send_with_identity_in_tx(
+    tx: &mut Transaction<'_, Postgres>,
+    tenant_id: TenantId,
+    identity: Identity<'_>,
+    draft: &Draft<'_>,
+) -> Result<SendOutcome, SendError> {
     let ttl = match super::check(draft) {
         Ok(ttl) => ttl,
         Err(refusal) => return Ok(SendOutcome::Refused(SendRefusal::InvalidDraft(refusal))),
     };
     let tenant = tenant_id.to_string();
-    let sender = principal.id_string();
+    let sender = identity.sender();
+    identity.validate(tx).await?;
     let at = authority::transaction::database_now_in_tx(tx).await?;
+    let command = identity.command(tenant_id);
+    // Stored messages have no original-delegate caller binding. A delegated
+    // lookup must pass BOTH current permissions before exposing cached content.
+    // Direct authenticated-principal replay keeps its historical behavior.
+    if matches!(identity, Identity::Delegated(_)) {
+        if let Some(refusal) = authorize(tx, &command, at).await? {
+            return Ok(SendOutcome::Refused(refusal));
+        }
+    }
     if let Some(message) = super::by_key(tx, &tenant, &sender, draft.idempotency_key).await? {
         return Ok(SendOutcome::Existing { message, at });
     }
@@ -110,22 +192,10 @@ pub(crate) async fn send_in_tx(
         None
     };
     let configured = crate::quota::lock_sender_in_tx(tx, &tenant, &sender).await?;
+    identity.validate(tx).await?;
     let at = authority::transaction::database_now_in_tx(tx).await?;
-    let authz = CommandAuthz {
-        actor: actor_handle_for_subject(principal),
-        principal: principal.clone(),
-        delegation: None,
-        action: GrantAction::MessageSend,
-        target: ResourceTarget::Tenant { tenant_id },
-    };
-    if let AuthorizationOutcome::Denied { reason, record_id } =
-        authority::authorize_in_tx(&mut **tx, &authz, at).await?
-    {
-        crate::telemetry::metrics().incr("authorization_denials");
-        return Ok(SendOutcome::Refused(SendRefusal::Authorization {
-            reason,
-            record_id,
-        }));
+    if let Some(refusal) = authorize(tx, &command, at).await? {
+        return Ok(SendOutcome::Refused(refusal));
     }
     if !super::recipient_in_tenant(tx, &tenant, draft.recipient_role).await? {
         return Ok(SendOutcome::Refused(SendRefusal::RecipientMissing));
@@ -213,7 +283,7 @@ mod tests {
     use sqlx::{Executor, PgPool};
     use std::sync::Arc;
 
-    async fn enroll(client: &reqwest::Client, base: &str, body: Value) -> Value {
+    pub(super) async fn enroll(client: &reqwest::Client, base: &str, body: Value) -> Value {
         let response = client
             .post(format!("{base}/v1/enrollments"))
             .json(&body)
@@ -448,6 +518,16 @@ mod tests {
             effects(&pool, tenant, sender, &actor, input).await,
             committed
         );
+        delegation::tests::actor_preserving_send(
+            &pool,
+            tenant_id,
+            &admin,
+            sender,
+            recipient,
+            input,
+            (&client, &base),
+        )
+        .await;
         server.abort();
         assert!(server.await.unwrap_err().is_cancelled());
         println!("send composition witness: provisional reply/quota/ACK invisible; caller rollback empty; caller commit visible; replay200/mismatch409/quota-storage500/NUL400 preserve committed counts");

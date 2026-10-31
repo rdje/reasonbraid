@@ -29976,13 +29976,96 @@ silently promoted.
                 original physical producer. Use actual node-adjudication/
                 delegation contracts when composing the explicit verdict path.
           - ID: `PEER-COLLAB.4.4.3.4.6`
-            Status: `pending`
+            Status: `active`
             Goal: compose these services with fresh authority/source/retirement/
               refusal/once-answer/required-child gates on actual caller transaction,
               preserving internal reservations versus authenticated BODY exposure.
             Acceptance: focused atomic composition before endpoints4; no activation
               until shared spend3.5/transfer3.6/legitimate provisioning3.7 and
               authenticated current-node/lease/local-opt-in dependencies hold.
+            Recovery: clean7af0a7a3 R1100 normal commit exit=0/200.03s/all26/
+              full instrument102s, brief0/untracked/empty porcelain consumed.
+              Current admission/effect foundation done focused only;5.3/parent5
+              open. Read actual shared send/root→quota/fresh authority/key lookup,
+              explicit delegated caller+source rule, core no-reply/0135 and book.
+            - ID: `PEER-COLLAB.4.4.3.4.6.1`
+              Status: `done` — focused actual caller/source native controls; full feature9 deferred
+              Owner: REASONBRAID-REPAIR-1101 before source.
+              Goal: guarded on-behalf-of ROLE send preserving actual caller and
+                independent source authority, without changing direct send/replay.
+              Scope before code: actual TenantTransaction requires complete
+                caller/represented-role routing/retirement Shared scopes before
+                borrowing original tx; no reconstructed role credential or
+                user boolean. Explicit DelegationConstraints is DATA; actual
+                engine evaluates caller OWN MessageSend plus represented role
+                grant/selector/boundary at same current post-wait instant. Preserve
+                caller audit actor and delegated subject; source role owns quota/
+                sender identity. Verify actual same-tenant role/retirement and
+                routes, current delegation before key lookup (old role message
+                has no original-delegate caller binding), re-evaluate after
+                original root/quota waits. Existing direct authenticated-principal
+                send/key replay/audit/quota/refusal/lineage behavior unchanged.
+                No new default grants/route or grant-chain delegability rule;
+                published kernel distinguishes acting under existing grant from
+                issuing a delegated grant. TenantAdmin never implies MessageSend.
+              Focused plan: separated extension of exact owned message_transactions
+                case; actual human admin without own send denies even cached key,
+                explicit owned caller MessageSend plus source grant permits exact
+                role sender/caller audit+subject/quota, rollback/commit/replay;
+                revoked/expired source or caller and scope/retirement refuse.
+                Actual caller expiry across observed sender-quota wait denies
+                after fresh check. Deliberately substitute represented role for
+                caller to make no-own-authority control RED; restore→GREEN.
+                Existing direct composition case still passes, no new catalog or
+                broad suite/provider claim. Hand-judge new bound times if found.
+            - ID: `PEER-COLLAB.4.4.3.4.6.2`
+              Status: `pending`
+              Priority: P1 requirement/contract gap before completion code.
+              Owner: PEER-COLLAB composition lane; scheduled immediately after6.1.
+              Issue: actual SendRefusal has QuotaExceeded and QuotaUnconfigured,
+                while complete MailboxNoReplyReason/0135 allowed list has only
+                known_failure/nonpublishable/input_expired/authority_revoked/
+                policy_changed/role_retired/reply_refused/input_acknowledged.
+                A known answer blocked by sender quota has no truthful terminal
+                no-reply reason; do not mislabel refusal/policy change or invent
+                success/ACK, retry native execution or silently lose consumption.
+              Reproduce: inspect messages/send.rs quota result mapping and core
+                mailbox/handling.rs enum plus0135 no_reply_reason IN list. No
+                runtime completion route exists yet; a required future mapping
+                would currently be unrepresentable, not a measured live failure.
+              Goal: add explicit reply_quota_unavailable known no-reply data for
+                configured exhausted quota or missing quota configuration; preserve
+                actual known usage, no reply/answered ACK, once original receipt,
+                no ordinary paid retry. Quota storage failure still aborts entire
+                transaction, never a fabricated logical terminal result. Update
+                core/prepared state, forward SQL validator migration, primitive
+                mapping and book; focused exact native/codecs RED→GREEN.
+            - ID: `PEER-COLLAB.4.4.3.4.6.3`
+              Status: `pending`
+              Goal: ordinary original completion atomically composes fresh
+                current source/root/depth/policy/role/refusal/manual-ACK/once gates,
+                exact role reply/quota/known settlement/input ACK/receipt/answer
+                binding or truthful known no-reply; sticky unknown unchanged.
+              Acceptance: actual caller role identity/current node/lease/site/
+                original completion premises remain independently verified in4/
+                producer6 before activation, no caller proof flags from DTOs.
+                Focused actual transaction rollback/commit/replay and directly
+                relevant refusal/quota/expiry controls, no broad matrix until9.
+                Decompose coherent completion lanes before code if needed.
+            - ID: `PEER-COLLAB.4.4.3.4.6.4`
+              Status: `pending`
+              Goal: authorized correction publication integrates required5.3
+                with same shared answer key, caller/represented-source authority,
+                exact original archived answer and immutable unknown history/hold.
+              Acceptance: actual authenticated role context OR existing legitimate
+                explicit delegation, never build authenticated caller from stored
+                role ID. Actual admin and send authority form one final post-wait
+                decision; no cached earlier allowance or temporally disjoint
+                windows. Prelock all common rows/quota before final permission,
+                share actual evaluation instant where conjunctive checks require
+                it. Final reply/quota/ACK/correction/answer/admin effect same tx,
+                replay/refusal/current permissions, no new native attempt. Close
+                5.3/parent5/6 only after their required integration actually passes.
         - ID: `PEER-COLLAB.4.4.3.5`
           Status: `pending`
           Goal: count mailbox holds/charges/observations in tenant spend breaker
@@ -31079,7 +31162,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.3.4.6` | `pending` | Guarded administrative admission focused foundation complete; atomic ordinary/correction publication composition next (5.3 remains required) |
+| 1 | `PEER-COLLAB.4.4.3.4.6.2` | `pending` | P1 quota no-reply contract gap before ordinary completion6.3 and required correction6.4/5.3 |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -31537,6 +31620,7 @@ silently promoted.
 - `REASONBRAID-REPAIR-1097` (`PEER-COLLAB.4.4.3.4.4.2`): atomic original no-reply/unknown report receipt, exact replay/conflict and collision rollback, saved unknown answer/full hold; closes parent4 focused scope, exact revision via Git.
 - `REASONBRAID-REPAIR-1098` (`PEER-COLLAB.4.4.3.4.5.1`): immutable saved-answer correction data preserving unknown receipt/accounting/full hold, scoped carry/import/cleanup; actual admission/publication remains5.2/5.3, exact revision via Git.
 - `REASONBRAID-REPAIR-1099` (`PEER-COLLAB.4.4.3.4.5.2.1`): strict original-event saved-answer adjudication effect/0139 kind allowance, core/native focused controls; actual admission5.2.2 remains, exact revision via Git.
+- `REASONBRAID-REPAIR-1101` (`PEER-COLLAB.4.4.3.4.6.1`): actual guarded delegated role send preserves caller/source permissions and actor, corrected owned-fixture RED→GREEN; next6.2 quota no-reply contract, exact revision via Git.
 - `REASONBRAID-REPAIR-1100` (`PEER-COLLAB.4.4.3.4.5.2.2`): actual guarded principal admission/fresh post-row-wait clock and refusal effects on original transaction, native expiry RED→GREEN; ready6/required5.3 remains open, exact revision via Git.
 
 - `REASONBRAID-REPAIR-1094` (`PEER-COLLAB.4.4.3.4.3.2`): original conservative exposure with post-lock clock/fixed instant and retained actual object on closed window; exact revision via Git and focused record.
@@ -45430,3 +45514,99 @@ PY
   `python3 -B scripts/project_env.py make book` exit=0/0.57s. Existing large
   search warning10747671bytes stays P2 .38.6, no measured failure/latency.
   Normal commit and brief0/untracked/clean next.
+
+
+## Change record — PEER-COLLAB.4.4.3.4.6.1
+
+- Change record: 2026-10-31 | REASONBRAID-REPAIR-1101 | Preserve the actual caller in guarded delegated role sending
+- Behavior: Private actual TenantTransaction entry requires full caller/source
+  enrollment and retirement Shared scopes; represented sender is a local role.
+  The existing kernel evaluates real caller OWN MessageSend and independent
+  represented role source grant/boundary/selector. Pre-key current permission
+  prevents role cached-content lookup from borrowing a stored sender identity;
+  post-root/quota-wait route/retirement/fresh-clock permission precedes insert.
+  Shared pipeline retains real caller actor/delegated source role; role owns
+  sender identity/quota. Both new-send admissions stay on same caller transaction.
+  Direct authenticated-principal send/replay semantics remain unchanged.
+- Limits: Internal composition foundation, no authenticated endpoint, new default
+  grant, mailbox execution, saved-answer correction, ACK or original producer
+  proof. Principal/constraints values require actual independent authentication.
+  Grant-chain delegable flag is not a new once-acting permission requirement.
+  Final same-instant admin/send conjunction/correction5.3/6.4, ordinary completion,
+  shared spend/custody/legitimate issuer and node/lease/local journal/profile/
+  original producer remain separately owned. Full feature9/checkpoint38.3 and
+  remote38.4 deferred. This leaf's copied owned grant fixture is not legitimate
+  issuer or live administrative provisioning qualification.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — R1100 clean7af0a7a3 consumed before ownership.
+  Read shared send/key/root→quota/fresh clock, actual guarded modes/routes,
+  paired core/server delegation and real caller+source evaluator, retirement,
+  ROADMAP16.3 and canonical/book. No guarded delegated-role send existed.
+  Initial sandbox setup exit1 before test and compile101 (core/server paired
+  Delegation conversion and helper path) qualify no behavior; corrected.
+  First mutation and restored candidate BOTH returned Inserted at expected
+  no-own-caller denial assertion (compile52.68/42.12s; test0pass1fail307filtered
+  30.26/30.23s), so the claimed actor-substitution RED was not established.
+  Tools traced actual bootstrap ADMIN_ACTIONS includes explicit MessageSend
+  (api.rs1306–1324); TenantAdmin not implying Send was true, but this enrolled
+  human was not an admin-only fixture. Owned test now removes only its existing
+  MessageSend action under actual Exclusive guard before denial controls; keeps
+  TenantAdmin and later adds independent explicit fixture grant. No product
+  default/grant/evaluator is changed. Earlier logs saved unqualified-mutation.log/
+  premise-green.log; wrapperu8ooeqlq/wsv03xim qualifiedfalse and stopped retained
+  PG70vgzun0/eat68h7l qualify no desired behavioral falsification. Corrected
+  actor-substitution RED native exit=101, compile43.71s/no warnings; exact named
+  case panics at denial assertion108 (Inserted instead of Authorization refusal).
+  `test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 307 filtered out`
+  in30.33s. Wrapper9pmfhy3u native101/qualifiedfalse/result101; PG5n37pjya stopped/
+  retained. Candidate restored byte-exact before the same corrected fixture GREEN.
+- [x] **FIX / ADDRESSED** — Candidate restored exact
+  3df954a5821a9b25de0ce3f4169db43cfb5deee0f5dafae9435e7fda9d752410;
+  actual actor/principal retained, explicit core subject/scope converted together
+  into existing server Delegation, no policy-kernel changes. Complete actual
+  context guard validation plus post-wait route/retirement and fresh authorization
+  preserve caller and source boundaries. Same exact native command exit=0,
+  compile30.25s/no warnings; `test result: ok. 1 passed; 0 failed; 0 ignored;
+  0 measured; 307 filtered out` in32.30s. No source changes after final GREEN.
+- [x] **NO REGRESSION / FOCUSED CHECKS** — `python3 -B scripts/project_env.py
+  python3 -B scripts/run_pg_tests.py message_transactions` exit=0,
+  `test result: ok. 1 passed; 0 failed; 0 ignored`. Existing direct provisional
+  reply/quota/ACK invisibility, rollback/commit, public replay200/mismatch409,
+  quota-storage500 and NUL400 pass. Current delegated caller without own send
+  denies new/cached key; independently installed explicit fixture grant permits
+  source-role sender/quota and exact Unicode body. Both actual allowance audits
+  retain human actor/role subject/real selected source grant. Caller rollback
+  removes reply/quota, commit preserves exactly one; exact replay uses no extra
+  quota. Revoked source cannot borrow caller permission. Actual foreign caller
+  missing scope refuses; complete foreign scopes still cannot use foreign source
+  as local sender. Actual retirement under Exclusive refuses and rolls back.
+  Actual sender-quota wait24463→24468 spans caller grant expiry; fresh denial
+  audit time is after expiry, adds no send/quota. All waiter/server joins consumed
+  before final witness. Wrappert40ewii7 native0/qualifiedtrue/result0; PGknr7hzu1
+  stopped/removed. Exact logs/candidate under target/mailbox_delegated_send_2026-10-31.
+  Bound-instant --check exit=0/71sites69keys, new tracked files included; no new
+  timestamp judgment/instrument change. Only exact owned native case, no broad
+  feature matrix/full suite/provider execution. Production API defaults unchanged.
+- [x] **LOCKSTEP** — Current book/canonical describe caller/source conjunction,
+  actual scopes, quota/actor identities, pre-key versus post-wait admissions,
+  unchanged direct replay and pending activation/correction. Leaf/frontier/index/
+  MEMORY select owned P1 quota no-reply contract6.2; normal review-surface build,
+  commit and brief0/untracked/clean before activating it. Full verification deferred.
+
+  Review surface: build_book_pages.py exit=0/222 records written;
+  `python3 -B scripts/project_env.py make book` exit=0. Existing search-size
+  warning remains owned P2 .38.6, no measured failure/latency claim. Final derive/
+  book and normal commit/brief0/untracked/clean next.
+
+  Initial normal commit exit=1/2 doctrine breaches: conditional evidence omitted
+  the literal focused invocation while saying "same command"; now quoted above.
+  Registry-read reach also counted this new external cfg(test) helper as product
+  because its documented source population excludes /tests/ directories, not a
+  file named tests.rs. Move byte-identical actual test-only controls into
+  delegation/tests/mod.rs, preserving the Rust module/case/parent cfg(test);
+  no production read, baseline, instrument, default or permission changes.
+  `python3 -B scripts/project_env.py python3 -B scripts/census_registry_read_reach.py --check`
+  exit=0/31 unchanged tables; --self-test exit=0/0 failures. Final exact native
+  GREEN above reran after relocation and consumed all joins; earlier pre-relocation
+  successful result retained as green-before-test-location.log. Final review/
+  normal commit next; no baseline/instrument or product-source weakening.

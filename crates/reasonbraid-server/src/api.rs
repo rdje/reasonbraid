@@ -7361,6 +7361,9 @@ async fn send_message(
         .map_err(|error| match error {
             SendError::Storage(error) => ControlApiError::from(error),
             SendError::QuotaStorage(error) => storage_failure(error, "the send quota check failed"),
+            SendError::Delegation(error) => ControlApiError::internal_with_log(format!(
+                "unexpected delegated identity error on direct send: {error}"
+            )),
         })?;
     match outcome {
         SendOutcome::Inserted { message, at } => {

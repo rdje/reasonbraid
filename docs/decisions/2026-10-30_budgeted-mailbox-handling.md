@@ -1697,3 +1697,28 @@ exact restored GREEN, under leaf .4.4.4.2.2.2.2.2.2. Direct affected original
 first/empty/scan controls pass sequentially on one owned database, including
 tenant-scoped fixture assertions with legitimate earlier paid rows present.
 Full feature verification remains .4.4.9.
+
+## Non-owning original-offer reader decomposition — R1134
+
+Reconciliation of the original once offer is distinct from current BODY delivery
+and terminal report recovery. The reader returns only the original request,
+command, H reference and exposure stamp; it cannot create Pending/OriginalExposure,
+a dispatch window, hold, cursor move or local binding. Current actual caller/H
+before and after history reads remain mandatory, independent of the old audit.
+Share the actual request-key/session/fingerprint comparison and strict original
+audit predicate with existing claim code, not a second authorization path.
+
+The first bounded slice accepts only complete offered/received originals: actual
+scoped immutable command, source hash (text stays in SQL), logical/root/captured
+policy parents, valid original accounting/exposure and matching actual local
+node/binding/event stamps, plus original allowed Role H audit at issuance.
+Missing children refuse without repair or full-hold credit. Exact empty history
+uses its existing validation; a fresh key creates no claim. Valid closed-state
+accounting yields only TerminalPending, not a reconciled original result or a
+claim that report/answer children were checked. Child2 owns complete terminal
+closure, child3 integrates the complete reader into factories. Their existing
+Offered error remains until then. BODY/current source eligibility belongs3.
+Focused signed original writer/reader/import and missing-child/H-wait controls
+pass under .4.4.4.2.3.1, including an isolated local-binding predicate mutation
+rejected at the actual imported coincident caller boundary, exact restored GREEN
+and the affected old empty control. No full feature/channel9 qualification.

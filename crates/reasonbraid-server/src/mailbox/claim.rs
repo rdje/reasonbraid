@@ -23,6 +23,7 @@ pub(crate) const CLAIM_LOCK_CLASS: i32 = 0x4D4243;
 const PREPARED_CHANNEL_VERSION: i64 = 9;
 
 pub(crate) mod first;
+pub(crate) mod replay;
 pub(crate) mod scan;
 pub(crate) mod select;
 pub(crate) mod sources;
@@ -188,21 +189,7 @@ async fn original_empty(
     else {
         return Err(Error::Incomplete);
     };
-    if record.record_id != record_id
-        || record.tenant_id != tenant
-        || record.actor != actor_handle_for_subject(&GrantSubject::Role(role))
-        || record.subject.is_some()
-        || record.action != GrantAction::MessageHandle
-        || record.target != (ResourceTarget::Tenant { tenant_id: tenant })
-        || record.decision != Decision::Allowed
-        || !matches!(
-            record.evaluation,
-            AuthorizationEvaluation::BoundaryChecked {}
-        )
-        || record.boundary_id.is_none()
-        || record.grant_id.is_none()
-        || record.decided_at != original.decided_at
-    {
+    if !original_authorization_valid(&record, record_id, tenant, role, original.decided_at) {
         return Err(Error::Incomplete);
     }
     Ok(Empty {
@@ -210,6 +197,31 @@ async fn original_empty(
         authz_ref: record_id,
         decided_at: original.decided_at,
     })
+}
+
+/// Original audit DATA only, shared by empty and offered history. Today's H
+/// remains the actual evaluator call after waits, never this stored predicate.
+fn original_authorization_valid(
+    record: &reasonbraid_core::AuthorizationDecisionRecord,
+    record_id: AuthorizationRecordId,
+    tenant: TenantId,
+    role: AgentRoleId,
+    decided_at: DateTime<Utc>,
+) -> bool {
+    record.record_id == record_id
+        && record.tenant_id == tenant
+        && record.actor == actor_handle_for_subject(&GrantSubject::Role(role))
+        && record.subject.is_none()
+        && record.action == GrantAction::MessageHandle
+        && record.target == (ResourceTarget::Tenant { tenant_id: tenant })
+        && record.decision == Decision::Allowed
+        && matches!(
+            record.evaluation,
+            AuthorizationEvaluation::BoundaryChecked {}
+        )
+        && record.boundary_id.is_some()
+        && record.grant_id.is_some()
+        && record.decided_at == decided_at
 }
 
 /// Current H evaluation only; `at` must be a fresh actual caller SQL clock.
@@ -231,10 +243,12 @@ async fn handle_in_caller(
     Ok(authority::authorize_in_tx(&mut **caller.transaction()?, &authz, at).await?)
 }
 
-async fn original_in_caller(
+/// Actual key/session/context comparison, shared with the non-owning reader.
+/// The returned rows/fingerprint are DATA, never current H or paid ownership.
+async fn request_context_in_caller(
     caller: &mut MailboxCaller<'_, '_>,
     request: &Request,
-) -> Result<(Vec<u8>, Option<Empty>), Error> {
+) -> Result<(Vec<u8>, Option<Previous>), Error> {
     sqlx::query("SELECT pg_advisory_xact_lock($1, hashtext($2))")
         .bind(CLAIM_LOCK_CLASS)
         .bind(request.request_id.to_string())
@@ -245,7 +259,7 @@ async fn original_in_caller(
     let _ = caller.revalidate().await?;
     let fingerprint = fingerprint(caller, request)?;
     let previous = previous(caller, request).await?;
-    let original = if let Some(previous) = &previous {
+    if let Some(previous) = &previous {
         if previous.node_id != caller.route().node_id()
             || previous.issuing_lease_epoch != caller.lease_epoch()
             || previous.channel_version != PREPARED_CHANNEL_VERSION
@@ -253,6 +267,16 @@ async fn original_in_caller(
         {
             return Err(Error::Conflict);
         }
+    }
+    Ok((fingerprint, previous))
+}
+
+async fn original_in_caller(
+    caller: &mut MailboxCaller<'_, '_>,
+    request: &Request,
+) -> Result<(Vec<u8>, Option<Empty>), Error> {
+    let (fingerprint, previous) = request_context_in_caller(caller, request).await?;
+    let original = if let Some(previous) = &previous {
         if previous.result == "offered" {
             return Err(Error::Offered);
         }

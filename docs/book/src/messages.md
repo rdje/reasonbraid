@@ -1949,6 +1949,49 @@ metadata fixtures; those are not legitimate issuer or root-creation proof.
 This component adds no body delivery, provider dispatch, complete offered
 reconciliation or mounted endpoint; the supported carrier remains8/7.
 
+## Prepared original-offer metadata reader
+
+A separate private reader is being checked for original offered and received
+claim history. Its request is still exactly `request_id`; it derives tenant,
+Role, node and epoch from the actual signed session. It shares the existing
+request-key/session/fingerprint comparison and strict original H-audit validator.
+The reader evaluates today's Handle permission before and after actual history
+reads. An old audit or valid-row flag never supplies today's permission.
+
+For an offered result it checks the scoped immutable command, source digest,
+logical admission, lineage/root and captured policies, original accounting and
+exposure, and the site's actual node/local binding. The original receipt,
+accounting exposure and binding times must agree; its original allowed Role
+audit must match command issuance. The source text stays in SQL and is not
+returned. Missing accounting, changed source bytes or an absent local binding
+refuse without repair. Imported command/node/epoch metadata cannot recreate the
+excluded local binding, even if a newly signed destination happens to reuse
+those identifiers.
+
+For example, reading claim A returns only A's original command identifier,
+authorization reference and decision time. It does not reserve again, advance
+a cursor, acknowledge the message, disclose a body or create an execution owner.
+The original timestamps grant no new dispatch window. Actual current body
+delivery still needs its separately guarded composition.
+
+This first component accepts only `offered` or `received` accounting with complete
+original evidence. Valid closed accounting returns internal `TerminalPending`;
+the next reader slice must check its required original report/answer history.
+It does not declare a closed handling complete. Exact original Empty uses the
+existing audit validation; a genuinely fresh key returns internal `Missing`
+without saving a claim result.
+
+The focused signed-session control passes under `PEER-COLLAB.4.4.4.2.3.1`,
+including a real history-read wait crossing Handle expiry and actual tenant
+transfer with a coincident freshly signed destination node and epoch. A mutation
+of the binding predicate fails that imported-caller boundary; exact restoration
+passes without warnings. The directly affected existing empty-claim control
+passes too. Received and terminal accounting setup are explicit
+storage fixtures, not body-delivery or host-completion proof. Complete terminal
+closure and factory integration remain children2 and3. The original first and
+bounded-selector services still return the existing pending-reader error for an
+old offered key. No endpoint is activated; the supported carrier remains8/7.
+
 ## Prepared durable scan position
 
 The complete bounded selector is being built around a private per-recipient

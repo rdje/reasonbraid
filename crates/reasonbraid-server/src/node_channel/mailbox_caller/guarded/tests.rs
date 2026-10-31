@@ -438,3 +438,6 @@ mod scan_position;
 
 #[path = "tests/selection.rs"]
 mod selection;
+
+#[path = "tests/offer_reader.rs"]
+mod offer_reader;

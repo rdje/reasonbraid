@@ -31787,12 +31787,120 @@ silently promoted.
                       ancestors only; offered reader2.3 next after normal commit,
                       complete body/carrier/rollout/post-feature9 still pending.
           - ID: `PEER-COLLAB.4.4.4.2.3`
-            Status: `pending`
+            Status: `active`
+            Owner: REASONBRAID-REPAIR-1134 after clean65aa01e8/normal26/201s/
+              book2550/brief0; nine committed candidate hashes exact, all jobs
+              consumed. Contract recovery/decomposition before source owned here.
             Goal: complete original offered result reconciliation without a new
               Pending, body permission, missing-child repair or redispatch owner.
             Acceptance: decompose after fresh admission, original epoch/binding/
               required children/fingerprint conflicts and import/no local binding
               controls; actual lease-bound exposure/recovery belongs3/5.
+            Next: read exact immutable claim/command/local-binding/lineage/policy/
+              H-audit and mutable accounting contracts, existing original-history
+              refusal controls and relevant book. Define required original-offer
+              evidence versus body/terminal-report recovery explicitly, then
+              decompose bounded reader/integration slices before source. Current
+              Offered refusal stays until a complete actual-caller/current-H
+              non-owning reader can replace it. No body, new Pending/exposure,
+              reservation, binding repair or cursor move from historical DATA.
+            Contract choice/decomposition before source: preserve strict original
+              receipt identity and current caller/H; no new dispatch window or
+              permission even when original command expires. Original claim,
+              command, local binding, accounting exposure, logical/source/root/
+              captured policies and actual original H audit must agree. Source
+              body stays in SQL; compare its stored digest without returning text.
+              Current ACK/expiry/policy pointer do not replace original immutable
+              history; actual BODY permission remains3. Terminal history needs
+              its required report/answer children before full reconciliation.
+              Implement active offered/received reader first, explicitly refuse
+              to complete terminal history until child2, then integrate factories
+              only after the complete reader passes. No premature replay enablement.
+            - ID: `PEER-COLLAB.4.4.4.2.3.1`
+              Status: `done` — R1134; focused actual offered/received reader,
+                binding predicate RED/restored GREEN; terminal closure separate
+              Owner: REASONBRAID-REPAIR-1134 before source; evidence
+                target/mailbox_offer_reader_2026-10-31. Relevant source/schema,
+                book/canonical and Knowledge Map entry read; only this repo writes.
+              Goal: RequestId-only actual-caller/current-H non-owning original
+                offered/received receipt lookup, original/required-child validity
+                and complete-context/fingerprint matching. Factor the actual
+                request-key/session/history context shared with old empty/first/
+                selector; keep their current Offered behavior. No duplicated H
+                evaluator or request fingerprint/lease checks.
+              Scope: actual before/after-history caller/H, one joined own-command
+                read with fail-closed parent/local-node/binding/accounting/source
+                hash/window/cap checks, actual original H audit validation. Return
+                original Offer DATA only for offered/received, exact Empty history
+                under existing validation, Missing for genuinely fresh key. Valid
+                closed rows yield explicit TerminalPending, never a reconciled
+                offer/owner or a claim that terminal children were checked.
+              Acceptance: actual signed session/public original admission, exact
+                original receipt and unchanged paid/hold/binding/cursor records;
+                received fixture clearly labeled. Default/current H denial and
+                actual history-read wait crossing H expiry; wrong scope/key/epoch,
+                source digest drift, missing accounting and local binding refuse
+                without repair/full-hold credit. Actual tenant export/import with
+                complete carried rows, coincident freshly signed local node/epoch
+                still cannot recreate excluded binding or reconcile original offer.
+                Focused native and meaningful predicate mutation/restoration,
+                directly affected old empty control, accurate book and normal commit.
+              Initial: actual selected native0/build54.81s/no warnings,
+                1passed0failed314filtered58.98s; PG27r2oicz stopped/removed.
+                Actual first writer/once metadata and received fixture exact;
+                public export/import with complete carried histories and fresh
+                signed coincident node/epoch refuses missing excluded binding,
+                no paid/local binding/cursor repair. Actual history SELECT wait
+                holder94668/waiter94667 crosses H expiry, current denial preserves
+                all originals. Source hash drift/missing accounting/missing local
+                binding refuse; full holds2 retained; other Role/new epoch conflict.
+                Terminal fixture returns only Pending, not closed reconciliation.
+                All five runtime candidates exact. Predicate mutation now active:
+                replace only full binding-valid expression with typed$6 timestamp
+                nonnull (retains every SQL bind), fixed test/windows unchanged;
+                expect actual coincident imported caller to falsify bypass.
+                Exact original/five hashes saved, restore then final GREEN required.
+              Mutation native101,0passed1failed314filtered43.93s at actual
+                imported coincident signed node/epoch missing-binding assertion,
+                after original offered/received positives; no SQL parameter/type
+                failure. PGve49r2hm stopped/retained plus owned destination/identity
+                failure evidence. Exact original restored, all five fixed hashes
+                match; final unchanged selected reader native now active.
+              Restored final native0/build37.33s/no warnings,
+                1passed0failed314filtered58.77s; actual joined history/H-expiry
+                edge holder76931/waiter76839. Public transfer/coincident caller/
+                missing binding, exact offered/received/Empty, missing children/
+                hash drift/full holds/no repair and Role/new epoch checks unchanged.
+                PG4pp2l44u stopped/removed; all five fixed runtime hashes exact.
+                Direct affected existing empty control now active; no source edits
+                until consumed. Only active reader child1 closes after commit;
+                terminal closure2/factory integration3/body3 still pending.
+              Final affected empty native0/build0.83s/no warnings,
+                1passed0failed314filtered60.57s. Real lease/key edge93099/93095
+                and H/key93100/93099; original context/fingerprint/current-H/
+                strict audit/storage/rollback controls unchanged. PG__0vmtas
+                stopped/removed; five final runtime hashes exact, all native jobs
+                consumed. Only child1 done; parent2.3 remains active. Normal
+                book/commit/brief0/clean before terminal closure2 activation.
+            - ID: `PEER-COLLAB.4.4.4.2.3.2`
+              Status: `pending`
+              Goal: complete original offered reconciliation for terminal states,
+                including original canonical report/fingerprint/accounting and
+                required answer/correction-effect children; no missing-history repair.
+              Acceptance: actual closed/unknown/answered original histories and
+                independent missing/mismatched required-child refusals, no new
+                paid/execution owner or hold credit. Read exact existing report/
+                answer/correction contracts and factor common pure checks where
+                needed rather than duplicate authorization or mutating facades.
+            - ID: `PEER-COLLAB.4.4.4.2.3.3`
+              Status: `pending`
+              Goal: compose complete non-owning reader into prepared first/selector
+                original services while preserving empty-only API and RequestId-only
+                intent. Original replay returns unchanged receipt DATA, never invokes
+                the actual original callback or moves a cursor/reserves again.
+              Acceptance: exact original offered replay, new mail, current H/lease/
+                original epoch/import/missing-child controls across actual factories;
+                no owner/binding repair/redispatch. Body3/carrier6 still separate.
         - ID: `PEER-COLLAB.4.4.4.3`
           Status: `pending`
           Goal: lease-bound original exposure/delivery receipt without new owner,
@@ -32947,7 +33055,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.4.2.3` | `pending` | Exact offered-history reader/current caller and H; no new owner or binding repair |
+| 1 | `PEER-COLLAB.4.4.4.2.3.2` | `pending` | Complete terminal original-offer history closure before factory reader integration3 |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -50153,3 +50261,79 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   or reusable DEV_NOTES lesson. Derive/book/normal hooks before next activation;
   known search-size warning remains .38.6. Evidence target/mailbox_selection_2026-10-31.
 - Commit: REASONBRAID-REPAIR-1133 (leaf PEER-COLLAB.4.4.4.2.2.2.2.2.2).
+
+## Change record — PEER-COLLAB.4.4.4.2.3.1
+
+- Change record: 2026-10-31 | REASONBRAID-REPAIR-1134 | Guarded original-offer lookup returns unchanged metadata only with complete local evidence
+- Behavior: Private RequestId-only actual-caller/current-H reader shares the
+  original key/session/fingerprint comparison and strict original audit predicate
+  with existing claims. Checks H before and after history reads, then exact own
+  command/source digest/logical/root/captured policy/window/cap, valid accounting
+  exposure and matching actual local node/binding/event stamps. Source text stays
+  in SQL. Return unchanged original Offer DATA for offered/received only; exact
+  Empty uses existing validation, fresh key Missing creates no claim. Missing
+  children/hash drift refuse without repair, hold credit or new owner/cursor.
+- Limits: Valid closed accounting yields only TerminalPending, not complete
+  terminal reconciliation; required report/answer/effect closure belongs child2,
+  complete factory integration child3. Old factories still return Offered error.
+  BODY/delivery3/carrier6/rollout7/full feature9 verification separate. Explicit H,
+  received/terminal fixtures are not legitimate issuer/transport/host proof. No
+  provider or channel9 activation, new dispatch window or metadata-created
+  Pending/exposure/hold/binding; supported8/7 unchanged.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** — own/decompose before source after clean65aa01e8,
+  normal26/201s/book2550/brief0/nine committed inputs exact. Inspect immutable
+  original commands/claim/binding and mutable accounting, actual producer stamps,
+  original context/H helper, import/custody refusals, relevant book/canonical and
+  Knowledge Map shared-core lesson. Existing offered error is an owned feature
+  seam, not a claim of a baseline runtime defect. Child1 handles active original
+  history; terminal closure and factory integration explicitly scheduled.
+- [x] **FIX** — factor actual request context and original H-audit predicate,
+  preserving old original helper/error/empty behavior. New actual caller/H reader
+  uses scoped LEFT JOINs/fail-closed original/accounting/binding checks plus the
+  actual original audit decoder. Current permission uses existing evaluator,
+  not row flags/old audit. No transaction control, new owner, body selector or
+  history repair. Valid terminal state stays Pending until its closure is checked.
+- [x] **ADDRESSED / ACTUAL CONTROL** — supervised
+  `python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/mailbox_offer_reader_2026_10_31.py`
+  initial native0/build54.81s/no warnings,
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 314 filtered out; finished in 58.98s`.
+  Real signed caller and public original first writer, exact offered/received/
+  Empty/Missing/current-H data and unchanged paid/binding/cursor records; source
+  hash drift and missing accounting/local binding refuse, full holds2 retained.
+  Actual public export/import carries complete original rows; freshly signed
+  destination has same node/epoch yet cannot recreate excluded binding. Actual
+  joined read wait crosses H expiry, edge94668/94667, no original changes. Other
+  Role/new epoch conflict; terminal fixture only Pending. PG27r2oicz removed.
+- [x] **MUTATION / RESTORATION** — pin five candidates/exact original. Replace
+  only binding_valid expression with typed$6 timestamp nonnull, preserving all
+  SQL bind parameters and all other gates/test/windows. Native101/build31.62s/
+  no warnings,
+  `test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 314 filtered out; finished in 43.93s`.
+  Fails actual imported coincident signed node/epoch missing-binding assertion
+  after original offered/received positives, not SQL/type preparation. PGve49r2hm
+  stopped/retained with owned destination/identity failure evidence. Exact source
+  and all five hashes restored before final unchanged selected control.
+- [x] **NO REGRESSION / FOCUSED CHECK** — actual supervised child
+  `cargo test --locked -p reasonbraid-server --lib node_channel::mailbox_caller::guarded::tests::offer_reader::original_offer_reader_requires_current_h_and_exact_local_history -- --exact --nocapture --test-threads=1`
+  restored native0/build37.33s/no warnings,
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 314 filtered out; finished in 58.77s`.
+  Actual history/H-expiry edge76931/76839; all initial import/local-evidence/hash/
+  child/full-hold/once/Role/epoch assertions unchanged. PG4pp2l44u removed, five
+  fixed hashes exact. Direct affected original empty driver runs actual
+  `cargo test --locked -p reasonbraid-server --lib node_channel::mailbox_caller::guarded::tests::empty_claim::once_empty_requires_current_h_after_actual_request_wait -- --exact --nocapture --test-threads=1`
+  native0/build0.83s/no warnings,
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 314 filtered out; finished in 60.57s`.
+  Lease/key93099/93095 and H/key93100/93099 preserve original strict context/audit/
+  current-H/error/rollback behavior. PG__0vmtas stopped/removed. All five final
+  candidate hashes match, all native jobs consumed. fmt/fixture-FK/write-reach0,
+  bound check0/79sites77keys unchanged; no census/instrument/policy edits.
+- [x] **LOCKSTEP** — messages book gives non-owning reader examples, required
+  original evidence/current-H/import/missing-child limits and explicit pending
+  terminal/factory integration; canonical decomposition current. Task parent2.3
+  remains active, child1 done, index/bounded MEMORY choose terminal closure2 after
+  normal book/commit/brief0/clean. No new release/status qualification snapshot
+  or reusable DEV_NOTES lesson, full CI/push or complete replay/body claim.
+  Native logs/source/hashes retained under target/mailbox_offer_reader_2026-10-31.
+- Commit: REASONBRAID-REPAIR-1134 (leaf PEER-COLLAB.4.4.4.2.3.1).

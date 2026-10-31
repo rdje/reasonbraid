@@ -38,6 +38,46 @@ pub(crate) struct Offered {
     pub exposed_at: DateTime<Utc>,
 }
 
+/// Actual new exposure event with its creating transaction still borrowed.
+/// No constructor accepts Offered/Stored, a receipt or a state assertion.
+/// This is server mutation lifetime only, not current caller/BODY/host proof.
+#[must_use = "finish the same-transaction original composition before discarding this event"]
+pub(crate) struct OriginalExposure<'scope, 'connection> {
+    tx: &'scope mut Transaction<'connection, Postgres>,
+    original: Stored,
+    exposed_at: DateTime<Utc>,
+}
+
+impl<'scope, 'connection> OriginalExposure<'scope, 'connection> {
+    pub(crate) fn stored(&self) -> &Stored {
+        &self.original
+    }
+
+    pub(crate) fn exposed_at(&self) -> DateTime<Utc> {
+        self.exposed_at
+    }
+
+    /// Lend ONLY the actual creating transaction. Caller still owns all guards,
+    /// commit/rollback and live gates; do not issue transaction-control SQL.
+    pub(crate) fn transaction(&mut self) -> &mut Transaction<'connection, Postgres> {
+        self.tx
+    }
+
+    /// One-way loss of the live event; these fields cannot recreate it.
+    pub(crate) fn into_metadata(self) -> Offered {
+        Offered {
+            original: self.original,
+            exposed_at: self.exposed_at,
+        }
+    }
+}
+
+#[must_use = "handle the original exposure or the same retained unexposed operation"]
+pub(crate) enum OriginalExposureOutcome<'scope, 'connection> {
+    Exposed(OriginalExposure<'scope, 'connection>),
+    WindowClosed(Pending<'scope, 'connection>),
+}
+
 #[derive(sqlx::FromRow)]
 struct ExposureStamp {
     exposed_at: DateTime<Utc>,
@@ -120,9 +160,22 @@ impl<'scope, 'connection> Pending<'scope, 'connection> {
     /// sampled once after all actual locks, bounded to the immutable original
     /// dispatch window. Metadata is provisional; this method returns no body.
     /// A closed window keeps the original object available for private release.
-    pub(crate) async fn expose(
+    pub(crate) async fn expose(self) -> Result<ExposureOutcome<'scope, 'connection>, sqlx::Error> {
+        Ok(match self.expose_original().await? {
+            OriginalExposureOutcome::Exposed(original) => {
+                ExposureOutcome::Exposed(original.into_metadata())
+            }
+            OriginalExposureOutcome::WindowClosed(original) => {
+                ExposureOutcome::WindowClosed(original)
+            }
+        })
+    }
+
+    /// Retain the actual mutation and creating transaction for further original
+    /// composition. No lookup/data value can construct this scoped event.
+    pub(crate) async fn expose_original(
         mut self,
-    ) -> Result<ExposureOutcome<'scope, 'connection>, sqlx::Error> {
+    ) -> Result<OriginalExposureOutcome<'scope, 'connection>, sqlx::Error> {
         self.lock_unexposed().await?;
         let stamp: Option<ExposureStamp> = sqlx::query_as(
             "WITH exposure_clock AS MATERIALIZED (SELECT clock_timestamp() AS at)
@@ -141,11 +194,12 @@ impl<'scope, 'connection> Pending<'scope, 'connection> {
         .fetch_optional(&mut **self.tx)
         .await?;
         match stamp {
-            Some(stamp) => Ok(ExposureOutcome::Exposed(Offered {
+            Some(stamp) => Ok(OriginalExposureOutcome::Exposed(OriginalExposure {
+                tx: self.tx,
                 original: self.original,
                 exposed_at: stamp.exposed_at,
             })),
-            None => Ok(ExposureOutcome::WindowClosed(self)),
+            None => Ok(OriginalExposureOutcome::WindowClosed(self)),
         }
     }
 }

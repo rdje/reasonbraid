@@ -1514,3 +1514,31 @@ Add only this adjudication key after that judgment. Population75→76 sites and
 73→74 keys; prior sites/verdicts remain unchanged. The count is a source-census
 measurement, not a lease/permission/SQL-plan qualification. Earlier dated counts
 retain their revision scope. Owning evidence remains the R1128 leaf.
+
+
+## Retained original exposure lifetime — R1129
+
+PEER-COLLAB.4.4.4.2.2.1 prepares the original admission callback's transaction
+handoff without reconstructing permission from metadata. Pending::expose_original
+uses the SAME existing lock/validity/window/materialized-clock UPDATE/RETURNING
+and constructs OriginalExposure only on actual successful exposure. Its private
+non-Clone/non-decoded fields retain the creating mutable transaction, original
+Stored and exact first SQL stamp. No constructor accepts Stored/Offered, parsed
+state, receipts or boolean claims. A transaction accessor lends only that
+creating transaction; outer caller still owns all live gates, guards and commit/
+rollback. Internal SQL lending cannot inspect callback SQL or permit external
+work/transaction control.
+
+The existing expose metadata API delegates to this same event and consumes it
+one-way into Offered data. Confirmed window closure returns the SAME original
+Pending for never-exposed cancellation. No SQL clock/window/accounting mutation
+changes; successful exposure still removes private cancellation and retains full
+hold/slot past expiry. Discarding the live event does not refund it. No BODY,
+current credential/lease/Role, local binding or host execution proof is supplied.
+
+Actual retained local-role key/transaction identity/uncommitted visibility/SQL
+stamp, both interfaces' closed-window original release and data-only-no-update
+mutation controls belong to R1129. The local binding in that control remains an
+explicit rollback-only schema fixture. Authenticated original claim factory2,
+complete history4.2.3, lease-bound body exposure3, carrier6/rollout7 and full9/
+checkpoint/remote remain separately owned. Current8/7 stays unchanged.

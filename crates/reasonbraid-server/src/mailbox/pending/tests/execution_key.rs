@@ -57,6 +57,10 @@ pub(super) async fn preserve_local_role_key(pool: &PgPool, original: &Request<'_
             .expect("private reservation must represent the actual local-role execution key"),
         ..original.clone()
     };
+    let creating_xid: i64 = sqlx::query_scalar("SELECT txid_current()")
+        .fetch_one(&mut *tx)
+        .await
+        .unwrap();
     let PendingOutcome::New(private) = reserve_in_tx(&mut tx, &request).await.unwrap() else {
         panic!("fresh original local-role reservation")
     };
@@ -64,12 +68,42 @@ pub(super) async fn preserve_local_role_key(pool: &PgPool, original: &Request<'_
     assert_eq!(stored.node_id, actual);
     // This is a rollback-only schema fixture, not the future guarded original
     // claim writer and never evidence of a live lease or producer ownership.
-    let ExposureOutcome::Exposed(offered) = private.expose().await.unwrap() else {
-        panic!("owned local-role exposure data")
+    let OriginalExposureOutcome::Exposed(mut exposure) = private.expose_original().await.unwrap()
+    else {
+        panic!("actual original local-role exposure")
     };
+    assert_eq!(exposure.stored(), &stored);
+    let exposure_at = exposure.exposed_at();
+    assert!(exposure_at >= stored.issued_at && exposure_at < stored.expires_at);
+    assert_eq!(exposure_at.timestamp_subsec_nanos() % 1000, 0);
+    let retained_xid: i64 = sqlx::query_scalar("SELECT txid_current()")
+        .fetch_one(&mut **exposure.transaction())
+        .await
+        .unwrap();
+    assert_eq!(
+        retained_xid, creating_xid,
+        "retained original must lend its creating transaction"
+    );
+    assert_eq!(
+        count(pool, &tenant).await,
+        before,
+        "another connection cannot see the provisional command"
+    );
+    let actual_exposure: (String,Option<DateTime<Utc>>) = sqlx::query_as(
+        "SELECT state,exposed_at FROM mailbox_command_accounting WHERE tenant_id=$1 AND command_id=$2",
+    ).bind(&tenant).bind(&stored.command_id).fetch_one(&mut **exposure.transaction()).await.unwrap();
+    assert_eq!(
+        actual_exposure,
+        ("offered".to_owned(), Some(exposure_at)),
+        "retained event requires an actual exposure write, not fabricated metadata"
+    );
     sqlx::query("INSERT INTO mailbox_local_bindings(command_id,tenant_id,node_id,lease_epoch,bound_at) VALUES($1,$2,$3,$4,$5)")
         .bind(&stored.command_id).bind(&tenant).bind(&actual).bind(stored.lease_epoch).bind(stored.issued_at)
-        .execute(&mut *tx).await.unwrap();
+        .execute(&mut **exposure.transaction()).await.unwrap();
+    let offered = exposure.into_metadata();
+    assert_eq!(offered.original, stored);
+    assert_eq!(offered.exposed_at, exposure_at);
+    println!("retained original exposure witness: txid={creating_xid}, same creating transaction, exact SQL stamp/key/scope and uncommitted visibility; one-way metadata, no BODY/caller/host permission");
     let bound: String = sqlx::query_scalar(
         "SELECT node_id FROM mailbox_local_bindings WHERE command_id=$1 AND tenant_id=$2",
     )

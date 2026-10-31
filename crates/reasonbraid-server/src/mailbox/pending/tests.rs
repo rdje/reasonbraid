@@ -259,26 +259,38 @@ async fn only_original_private_operation_can_release() {
         assert_eq!(count(&pool, tenant).await, 1);
     }
 
-    // A confirmed closed window returns the SAME original private operation.
-    let closed_request = Request {
-        not_after: Utc::now() + chrono::Duration::seconds(2),
-        ..second_request.clone()
-    };
-    let mut tx = crate::db::begin(&pool).await.unwrap();
-    let PendingOutcome::New(private) = reserve_in_tx(&mut tx, &closed_request).await.unwrap()
-    else {
-        panic!("private closed-window exposure")
-    };
-    let original = private.stored().clone();
-    after_expiry(&pool, original.expires_at).await;
-    let ExposureOutcome::WindowClosed(private) = private.expose().await.unwrap() else {
-        panic!("expired command must retain original private cancellation")
-    };
-    assert_eq!(private.stored(), &original);
-    private.release_unexposed().await.unwrap();
-    counted(&mut tx, &original, 0).await;
-    tx.rollback().await.unwrap();
-    assert_eq!(count(&pool, tenant).await, 1);
+    // Both interfaces preserve the SAME original on a confirmed closed window.
+    for retained in [false, true] {
+        let closed_request = Request {
+            not_after: Utc::now() + chrono::Duration::seconds(2),
+            ..second_request.clone()
+        };
+        let mut tx = crate::db::begin(&pool).await.unwrap();
+        let PendingOutcome::New(private) = reserve_in_tx(&mut tx, &closed_request).await.unwrap()
+        else {
+            panic!("private closed-window exposure")
+        };
+        let original = private.stored().clone();
+        after_expiry(&pool, original.expires_at).await;
+        let private = if retained {
+            let OriginalExposureOutcome::WindowClosed(private) =
+                private.expose_original().await.unwrap()
+            else {
+                panic!("retained exposure must keep the expired original for cancellation")
+            };
+            private
+        } else {
+            let ExposureOutcome::WindowClosed(private) = private.expose().await.unwrap() else {
+                panic!("metadata exposure must keep the expired original for cancellation")
+            };
+            private
+        };
+        assert_eq!(private.stored(), &original);
+        private.release_unexposed().await.unwrap();
+        counted(&mut tx, &original, 0).await;
+        tx.rollback().await.unwrap();
+        assert_eq!(count(&pool, tenant).await, 1);
+    }
 
     let mut tx = crate::db::begin(&pool).await.unwrap();
     let PendingOutcome::New(private) = reserve_in_tx(&mut tx, &second_request).await.unwrap()

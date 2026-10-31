@@ -31237,13 +31237,92 @@ silently promoted.
               check order/empty-only/prepared9-not-wire boundaries synchronized;
               normal commit/brief proof before child2 original admission.
           - ID: `PEER-COLLAB.4.4.4.2.2`
-            Status: `pending`
+            Status: `active`
             Goal: original actual source/ancestry/finite H reservation with fresh
               same-transaction Pending callback and exact once request result.
             Acceptance: decompose before source, preserve original ownership,
               same-key races/no new hold on replay, source/manual ACK/retirement/
               quota/breaker/grant/expiry waits and whole rollback; actual exposure3
               consumes original on its creating transaction before commit.
+            Decomposition before source after clean1a5ec8a9: preserve a live
+              original exposure/transaction lifetime first, then actual source/
+              ancestry/finite admission callback and original correlation. The
+              existing Pending::expose returns DATA and consumes the actual
+              original; copied Offered/Stored cannot substitute for that event.
+              Future body/correlation composition must retain its creating
+              transaction through the actual exposure write, not reconstruct
+              permission from metadata or commit a partial original owner.
+            - ID: `PEER-COLLAB.4.4.4.2.2.1`
+              Status: `done` — R1129 retained original event, actual no-update RED/restored exact GREEN
+              Owner: REASONBRAID-REPAIR-1129 before source after clean1a5ec8a9,
+                normal retry26/167s, brief0/untracked/empty porcelain consumed;
+                target/mailbox_empty_claim_2026-10-31/postcommit.json.
+              Goal: sealed retained original private exposure from actual fresh
+                Pending mutation, borrowing only its creating transaction.
+              Selected scope: new non-Clone/non-serde private original-exposure
+                object with private fields and constructor only at actual new
+                exposure UPDATE/RETURNING. Retain exact Stored metadata/stamp and
+                same actual transaction; lend transaction for later scoped claim/
+                receipt/body composition, then one-way consume into existing
+                Offered DATA. No constructor from Stored/Offered/receipt/telemetry
+                or boolean, no new pool/commit/guard upgrade/host proof. Add
+                Pending retained-exposure method and window-closed disposition
+                that preserves SAME original Pending for never-exposed release.
+                Existing metadata expose wrapper delegates to same actual SQL
+                event and preserves its old result/storage/clock behavior.
+              Acceptance: actual existing native private-release case extended
+                through real original fresh reservation/exposure and registered
+                local Role key where possible. Show original same txid/visibility,
+                exact SQL exposure stamp/key/scope, one-way metadata and whole
+                rollback; expired-window case retains same original release,
+                no new owner from readback/old offered metadata. Existing private
+                lifecycle/receipt/settlement controls stay passing. Data/proof
+                type boundary is compiler privacy, not a copied SQL acceptance
+                predicate. No BODY/current signed caller/claim/host/9 activation
+                qualification from this kernel. Book/canonical current, focused
+                normal commit before actual factory child2.
+              Initial exact native exit0/qualifiedTrue, compile51.28s/no
+                warnings,1passed309filtered44.66s. Actual public-enrolled local
+                Role key/registered-node fixture now retains original exposure
+                txid1027, same actual SQL offered/stamp/creating scope and
+                uncommitted visibility. Existing local-binding insert remains
+                explicitly rollback-only fixture through that SAME transaction,
+                not original claim-writer qualification. One-way metadata then
+                old receipt/settlement/whole rollback, direct+wrapper closed
+                window release and all old private release/history/report/
+                correction controls pass. Wrapper run-vl76zr5h/PG u790dmtg
+                stopped/removed. Three candidate hashes match. Replace only
+                actual UPDATE with clock-only SELECT for data-without-mutation
+                RED, restore exact source before final GREEN; no test tailoring.
+              No-update/clock-only mutant actual native101/qualifiedFalse,
+                compile37.75s/no warnings,0passed1failed309filtered30.31s.
+                Fails exactly retained event needs actual exposure: database
+                (reserved,None) differs from claimed (offered,Some(stamp)).
+                No fabricated metadata accepted as the SQL event. Wrapper
+                run-r2al4lin/PG17vkuphb stopped/retained. All three original
+                hashes restored before unchanged final selected native GREEN;
+                original UPDATE/RETURNING/window/clock and test bytes exact.
+              Final restored selected native exit0/qualifiedTrue,
+                compile49.01s/no warnings,1passed309filtered44.71s; creating
+                txid1027 retained, exact actual SQL offered/stamp/local Role key/
+                uncommitted visibility and rollback. All old release/exposure/
+                receipt/report/correction plus direct/wrapper closed-window
+                original release pass. Wrapper run-xpmzi_my, PGsdasyrfc stopped/
+                removed, all three committed-candidate.json hashes match; no
+                runtime edits afterward. Book/canonical limits current, normal
+                commit/brief proof before actual authenticated factory child2.
+            - ID: `PEER-COLLAB.4.4.4.2.2.2`
+              Status: `pending`
+              Goal: actual server-selected source/ancestry/finite H admission
+                and fresh same-transaction claim callback, original local binding/
+                request correlation without reconstructing a Pending.
+              Acceptance: decompose before source after retained kernel; use
+                actual guarded caller/key/current H and final domain clocks,
+                preserve allocation→root→source/handling→spend order, scope
+                original lease/Role/not-after from actual caller only. Actual
+                new vs Existing/refusal/collision/race/window/source/manual ACK/
+                storage controls and conservative holds, no body until proper
+                exposure3 composes actual original event in same transaction.
           - ID: `PEER-COLLAB.4.4.4.2.3`
             Status: `pending`
             Goal: complete original offered result reconciliation without a new
@@ -32350,7 +32429,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.4.2.2` | `pending` | Fresh actual source/ancestry/finite admission with original same-transaction Pending callback |
+| 1 | `PEER-COLLAB.4.4.4.2.2.2` | `pending` | Actual scoped source/ancestry/finite original admission callback and correlation |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -49076,3 +49155,74 @@ Empty share it; exact original/replay native equality passes. No runtime source
 change/rerun needed, eight native candidate hashes unchanged. Source population
 75→76 sites,73→74 keys; no detector/corpus/exemption/verdict weakening. Run focused
 instrument controls/check, derive/book and normal retry. Preserve dated old counts.
+
+
+## Change record — PEER-COLLAB.4.4.4.2.2.1
+
+- Change record: 2026-10-31 | REASONBRAID-REPAIR-1129 | Retain original mailbox exposure on its creating transaction
+- Behavior: Pending::expose_original uses the same actual accounting lock,
+  validity/window predicate, materialized SQL clock and exposure UPDATE/RETURNING
+  to create a sealed non-Clone/non-decoded OriginalExposure. Private fields
+  retain only creating transaction, exact Stored and returned first exposure
+  stamp. Metadata accessors return data; transaction accessor lends that same
+  original transaction for later scoped composition. No constructor from Stored,
+  Offered, receipts, parsed states or boolean assertions. into_metadata consumes
+  the live event one-way into old Offered DATA. Existing expose delegates to
+  this same event and preserves its original interface. Both confirmed closed-
+  window forms return the SAME Pending for private never-exposed cancellation.
+- Limits: Server mutation lifetime, not current signed node/lease/Role, BODY,
+  local binding or original host/execution proof. Caller still owns all live
+  guards/gates and commit/rollback; SQL lending cannot inspect transaction-
+  control/foreign SQL and permits no external work. No new pool/commit/upgrade
+  API, implicit refund, public endpoint/protocol/schema/version/default grant or
+  provider. Losing the live exposure leaves conservative full hold/slot; only
+  whole caller rollback reverses provisional effects. Actual authenticated
+  admission callback4.2.2.2, offered history4.2.3, body3/carrier6/rollout7/full9/
+  checkpoint/remote remain pending; current8/7 unchanged. New native local-binding
+  use remains explicitly rollback-only schema fixture, not claim-writer proof.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Own/decompose before source after clean1a5ec8a9
+  normal retry26/167s and consumed brief0/untracked/empty porcelain. Read full
+  Pending/reserve/expose/release and existing local-role/receipt/settlement native
+  control,0134 binding FK/trigger/window, book/canonical original event/ownership
+  contracts. Existing exposure consumed actual original and returned metadata;
+  later original claim composition needs the live creating transaction retained
+  across that mutation. Add the scoped event, never a metadata-to-owner repair
+  or separate pool/transaction. This is new private API, not an enabled defect.
+- [x] **FIX** — Sealed retained event and one-way metadata wrapper preserve
+  original SQL/state/window behavior. Actual local-role native usage compares
+  original/retained txid, SQL state/stamp, exact key/scope/uncommitted visibility,
+  lends creating transaction for existing rollback-only binding fixture, then
+  consumes metadata and uses old receipt/settlement before whole rollback.
+  Both wrapper/direct window-closed paths retain/release original Pending.
+  Initial native0/qualifiedTrue, compile51.28s/no warnings,1passed44.66s.
+  Replace ONLY exposure UPDATE/RETURNING with SELECT clock_timestamp(): actual
+  mutant101/qualifiedFalse, compile37.75s/no warnings;
+  `test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 309 filtered out; finished in 30.31s`.
+  Fails exactly database(reserved,None) versus claimed(offered,Some(stamp)); an
+  object/stamp without actual exposure cannot satisfy the real state oracle.
+  Wrapper run-r2al4lin/PG17vkuphb stopped/retained. Restore exact three original
+  candidate hashes, same control and window/deadline values before final native.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py mailbox_private_release`
+  exit0; wrapper actual native0/qualifiedTrue, compile49.01s/no warnings;
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 309 filtered out; finished in 44.71s`.
+  Actual creating txid1027 retained through original SQL exposure and fixture
+  binding, exact first SQL stamp/key/scope, invisible provisional command,
+  one-way metadata and whole rollback pass. Both interfaces' closed-window
+  original release and all prior release/exposure/receipt/settlement/report/
+  answer/correction controls pass, including actual waits and no owner from
+  lookup. No extra source ACK or body/custody assertion. Wrapper run-xpmzi_my,
+  PGsdasyrfc stopped/removed. Three final runtime/control hashes match
+  committed-candidate.json, no runtime edits afterward. Evidence
+  target/mailbox_original_exposure_2026-10-31. Focused only, no broad CI.
+- [x] **LOCKSTEP** — Book retained/private transaction form versus one-way DATA,
+  exact shared mutation/old interface, window cancellation/conservative hold and
+  no caller/BODY/host permission aligned with canonical ownership. Actual
+  authenticated factory child2 remains next; no partial owner is carried across
+  a committed metadata result. Parent4.2.2 active. Derive/book/normal commit/
+  brief0/untracked/clean proof before new ownership. Full feature qualification
+  unchanged; previous precision76sites74keys/read31 classification untouched.
+  build_book_pages.py exit0/250 records; make book exit0 with only existing
+  search-index-size warning ownedP2 .38.6. Direct source inspection finds the
+  sole OriginalExposure constructor in successful actual UPDATE/RETURNING
+  branch; no metadata reconstruction route. Normal hooks remain enabled.

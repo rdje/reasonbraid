@@ -2070,6 +2070,29 @@ used both to set exposure and to check the original command window: the start
 is included, expiry excluded. It returns the stored first instant and immutable
 original metadata, with no body.
 
+There are two private interfaces to that same SQL event. `expose()` returns the
+existing `Offered` metadata. `expose_original()` instead returns a sealed
+`OriginalExposure` that still borrows its actual creating transaction. It has
+private fields, no clone/decoder and no constructor from stored metadata,
+receipts or a state assertion. Its metadata and timestamp accessors retain the
+exact original command and SQL `RETURNING` value. Its transaction accessor lends
+only that creating transaction, with no pool, commit or guard-upgrade API.
+Trusted internal code must still obey the caller's scope and transaction rules.
+
+The prepared original claim callback needs this retained event to compose its
+later binding/receipt/body work on the same transaction. That authenticated
+factory remains pending. The focused native usage appends only an explicitly
+rollback-only structural binding fixture; it does not qualify the actual claim
+writer. Calling `into_metadata()` consumes the retained event and returns the
+old metadata form. Those fields cannot recreate it. The old `expose()` interface
+delegates to the same actual write and then performs this one-way conversion.
+
+| Private value | Meaning |
+| --- | --- |
+| Retained `OriginalExposure` | This new exposure write and its creating transaction remain available for original composition. |
+| `Offered` or `Stored` metadata | Recorded fields only; no retained event can be reconstructed. |
+| Confirmed window-closed result | The same still-unexposed `Pending` remains available for private cancellation. |
+
 If that confirmed update cannot run because the window is closed, the method
 returns the **same** private object for original never-exposed cancellation.
 It does not create an object from a state flag or copied row. A storage failure
@@ -2078,6 +2101,9 @@ existing command lookup returns data and cannot create a new private object.
 The first exposure is fixed and the accounting remains full-held with an active
 slot, including after expiry. Neither exposure nor its later lookup sets the
 input ACK or proves that a node or provider began execution.
+Discarding the retained exposure or converting it to metadata also leaves that
+full hold intact; only rolling back the whole caller reverses the provisional
+write. The object supplies no current caller, body or original-host permission.
 
 | Original operation | Provisional result |
 | --- | --- |

@@ -1542,3 +1542,37 @@ mutation controls belong to R1129. The local binding in that control remains an
 explicit rollback-only schema fixture. Authenticated original claim factory2,
 complete history4.2.3, lease-bound body exposure3, carrier6/rollout7 and full9/
 checkpoint/remote remain separately owned. Current8/7 stays unchanged.
+
+
+## Bounded potential source capture — R1130
+
+PEER-COLLAB.4.4.4.2.2.2.1 adds private same-caller/H potential-source metadata,
+not an original admission. Current H precedes the source SELECT; caller and H
+are rechecked afterward so a waited query cannot return metadata under expired
+permission. Both gates use the existing own-role tenant evaluator on the SAME
+retained transaction. Empty-claim H evaluation is factored through that helper
+without changing its actor/target/clock or once-history semantics.
+
+The session snapshot now also selects actual lease expiry. revalidate_window
+retains the same principal/complete guard/lease lock/separate advancing clock
+checks and returns (at,expiry) DATA; revalidate delegates to its first element.
+No lease renewal, extended command window or copied permission is created.
+
+Source rows contain no BODY: exact input/sender/kind/time/reply/root hints only,
+bound to actual tenant/recipient and supported role-origin, live/unacked,
+unadmitted, non-retired/non-refused sources with supported references. Known
+stopped lineage stays stopped. Ordered64 plus a sentinel gives explicit
+has_more/same-scope server-only cursor, never a client selector or false Empty.
+Pages/hints can stale and authorize no source mutation, finite budget or owner.
+Discovery takes no lower allocation/root/source/handling/spend row locks; caller
+tenant/lease locks remain. The original factory must not loop into a new root
+after lower locks: complete its metadata discovery/declare needed scopes first,
+then rederive final facts or refuse/retry without silently calling a truncated
+scan empty. Actual candidate acceptance remains the next implementation slice.
+
+Focused signed-session/filter/order/page/lease-window/query-wait/missing-recipient
+controls live in R1130. H setup and the invitation-shaped adversarial row are
+explicit fixtures, not legitimate issuer/invitation or G6 qualification. The one
+real private released command and explicit ACK are setup history; source capture
+creates neither claim/hold/ACK nor BODY/host/provider permission. Current8/7,
+private RequestId-only intent and carrier6/rollout7/full9 boundaries are unchanged.

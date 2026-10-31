@@ -31312,7 +31312,7 @@ silently promoted.
                 runtime edits afterward. Book/canonical limits current, normal
                 commit/brief proof before actual authenticated factory child2.
             - ID: `PEER-COLLAB.4.4.4.2.2.2`
-              Status: `pending`
+              Status: `active`
               Goal: actual server-selected source/ancestry/finite H admission
                 and fresh same-transaction claim callback, original local binding/
                 request correlation without reconstructing a Pending.
@@ -31323,6 +31323,99 @@ silently promoted.
                 new vs Existing/refusal/collision/race/window/source/manual ACK/
                 storage controls and conservative holds, no body until proper
                 exposure3 composes actual original event in same transaction.
+              Decomposition before source after cleandf232b96: bounded actual
+                caller/H source metadata capture first, then original source/
+                ancestry/finite admission callback/correlation. Discovery must
+                finish before acquiring lower domain locks. Never iterate into
+                a new root after retaining source/handling/spend locks; future
+                factory declares needed higher scopes before lower locks or
+                refuses/retries truthfully, never false Empty on scan exhaustion.
+              - ID: `PEER-COLLAB.4.4.4.2.2.2.1`
+                Status: `done` — R1130 actual scoped bounded metadata/filter mutant RED/restored GREEN
+                Owner: REASONBRAID-REPAIR-1130 before source after cleandf232b96,
+                  normal26/83s and consumed brief0/untracked/empty porcelain;
+                  target/mailbox_original_exposure_2026-10-31/postcommit.json.
+                Goal: bounded same-caller current-H potential source metadata,
+                  actual lease-window DATA and scoped server-only pagination.
+                Selected scope: extend existing same-clock session snapshot with
+                  actual locked lease expiry, keep old revalidate At interface
+                  and expose private fresh window DATA for restrictive admission.
+                  Source capture takes ONLY actual borrowed MailboxCaller (no
+                  pool/tenant/Role/node pair), requires current H before reading,
+                  revalidates current caller/H after source-query waits before
+                  returning any metadata. Return potential input IDs/sender/kind/
+                  source times/reply/root hints, never BODY/hash permission or
+                  fresh owner. Own tenant+derived recipient, supported role-origin
+                  kinds, live/unacked/not-admitted/non-retired/non-refused filters;
+                  preserve (created_at,message_id) order. At most64 plus sentinel,
+                  explicit has_more/scoped private cursor (no client intent field),
+                  no silent full-queue/Empty assertion. No allocation/root/source/
+                  handling/spend row locks here; actual final source/finite/current
+                  gate belongs child2. Factor same current-H evaluator with empty
+                  service without changing its semantics. All snapshot metadata
+                  can stale and must be rechecked, never a current permit.
+                Acceptance: actual signed own-role session/no-H data refusal,
+                  own sorted eligible metadata/no body, foreign recipient/tenant,
+                  human/unsupported/acked/expired/retired/refused/admitted ignored,
+                  full+overflow page/same-scope cursor and wrong-scope refusal,
+                  exact actual lease expiry and source state untouched. Real source
+                  query wait crosses H expiry while parent/cert/session remain live,
+                  fresh final denial/no metadata. Remove only recipient restriction
+                  for meaningful same-tenant foreign-role RED, restore exact GREEN.
+                  No original receipt/command/hold/ACK/BODY/host/9 activation from
+                  discovery. Book/canonical and scoped census current, focused
+                  normal commit before actual factory child2.
+                Initial native101, compile49.87s/no warnings,
+                  0passed1failed310filtered45.38s. New capture/filter/order/root/
+                  page checks reach second same-tenant signed node fixture, then
+                  shared registered_session helper's constant host name conflicts
+                  with hosts_tenant_name_idx (23505). Own/fix fixture: derive
+                  unique name from each actual node, no production/schema/unique
+                  constraint relaxation. Not a production behavior or mutant RED.
+                  PG_v8ny3am stopped/retained; rerun complete case after correction.
+                  Clarify metadata API takes no LOWER domain row locks; actual
+                  tenant guards and lease row remain retained by caller.
+                Corrected actual native0, compile49.21s/no warnings,
+                  1passed310filtered63.45s. Own signed scope/no-H/filter/root/
+                  order/window/64+cursor and wrong-scope tests pass; actual source
+                  SELECT wait holder6876/waiter6784 crosses H expiry while parent/
+                  session/cert remain live, fresh denial/no metadata. Setup
+                  command1/claim0/ACK1 counts unchanged. PGnrwtmllr stopped/
+                  removed, seven candidate-fixed hashes match before recipient-
+                  restriction-only mutant. Read precheck DRIFT only renames
+                  guarded node_leases reader revalidate! -> revalidate_window!,
+                 31 unchanged; no baseline refresh before canonical judgment.
+                  Bound census check0/76sites74keys unchanged; detector/corpus source unchanged.
+                Recipient-restriction-only mutant native101, compile38.00s/
+                  no warnings,0passed1failed310filtered45.33s. Exact scope
+                  oracle receives7 refs versus5 own refs, including foreign
+                  recipient data in same tenant; H and tenant filters remain.
+                  PGmut45wxb stopped/retained. All seven original candidate
+                  hashes restored before final unchanged complete GREEN;
+                  no test/window/query-wait threshold changes.
+                Final exact restored native0, compile52.36s/no warnings,
+                  1passed310filtered63.55s. Actual source query wait holder51411/
+                  waiter50629 crosses H expiry, fresh denial/no page while parent/
+                  session/cert live; all scope/filter/root/order/64+cursor/window
+                  and unchanged setup command1/claim0/ACK1 checks pass.
+                  PGh1wfrbe3 stopped/removed; all seven committed-candidate.json
+                  hashes match, no runtime edits afterward. Canonical unchanged
+                  exact lease reader judgment precedes only name replacement;
+                  readcheck0/31 unchanged, boundcheck0/76sites74keys. Book/
+                  canonical private metadata/current-H/lock-order limits current,
+                  normal commit/brief proof before actual factory child2.
+              - ID: `PEER-COLLAB.4.4.4.2.2.2.2`
+                Status: `pending`
+                Goal: actual original admission callback and local binding/once
+                  offered correlation using captured non-owning hints only.
+                Acceptance: decompose before source; current own-pool caller/key/H,
+                  complete allocation/root/source/handling/spend order without
+                  later scope expansion, actual source/ancestry/finite gates after
+                  waits and original Pending->retained exposure on creating tx.
+                  Derive node/epoch/window only from actual caller, never stale
+                  hint permission. Existing/replay/refusal/collision no new owner,
+                  no false Empty on truncated discovery. Full body3/reader4.2.3
+                  remain separate until integrated same-transaction original path.
           - ID: `PEER-COLLAB.4.4.4.2.3`
             Status: `pending`
             Goal: complete original offered result reconciliation without a new
@@ -32429,7 +32522,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.4.2.2.2` | `pending` | Actual scoped source/ancestry/finite original admission callback and correlation |
+| 1 | `PEER-COLLAB.4.4.4.2.2.2.2` | `pending` | Actual original source/ancestry/finite admission callback and once correlation |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -49226,3 +49319,79 @@ instrument controls/check, derive/book and normal retry. Preserve dated old coun
   search-index-size warning ownedP2 .38.6. Direct source inspection finds the
   sole OriginalExposure constructor in successful actual UPDATE/RETURNING
   branch; no metadata reconstruction route. Normal hooks remain enabled.
+
+
+## Change record — PEER-COLLAB.4.4.4.2.2.2.1
+
+- Change record: 2026-10-31 | REASONBRAID-REPAIR-1130 | Capture bounded mailbox source metadata under actual current Handle permission
+- Behavior: Private capture borrows only actual MailboxCaller. Current H precedes
+  source SELECT; actual caller/H revalidate after it before any metadata returns.
+  Scope is derived tenant+recipient, supported ordinary role-origin kinds,
+  live/unacked/unadmitted, non-retired/non-refused and supported references;
+  stopped lineage stays stopped. Exact opaque input/sender/kind/times/reply/root
+  hints only, ordered(created_at,message_id),64+sentinel/explicit has_more and
+  private same-scope continuation. revalidate_window keeps old exact guarded
+  lease lock/separate SQL clock and returns actual(at,lease expiry) DATA;
+  revalidate preserves its old At API. Existing empty H evaluation shares the
+  same actual-role evaluator with unchanged actor/target/clock semantics.
+- Limits: Potential-source snapshot, not finite eligibility, policy/headroom,
+  durable Empty, a guard receipt, BODY/hash permission, claim, hold, ACK, Pending
+  or host owner. Truncation is explicit; cursor is no client claim field. No lower
+  allocation/root/source/handling/spend row locks; caller tenant/lease locks remain.
+  Actual factory must finish discovery/declare higher scopes before lower locks,
+  rederive final facts and never call exhausted scan empty. No paired pool/Role/
+  tenant/node selector, grant/lease renewal, public endpoint/protocol/schema
+  activation/provider or full9/checkpoint/remote proof; current8/7 unchanged.
+  H/invitation-shaped setup are explicit fixtures, not issuer/invitation/G6
+  qualification. Real released command/ACK are setup history, not capture effects.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Own/decompose before source after cleandf232b96
+  normal26/83s and consumed brief0/untracked/empty porcelain. Read exact Role
+  message/refusal/lineage/handling/core opaque ref/kind contracts, current H/
+  caller/clock and relevant book/canonical. Source discovery must precede lower
+  domain locks and produce only bounded non-owning hints. Core supports other
+  as well as question/bug/feature/reply; invitation is server-only unsupported.
+  Initial native101/compile49.87s/no warnings,0passed1failed310filtered45.38s:
+  second same-tenant signed-node setup finds shared helper's constant host name
+  violates hosts_tenant_name_idx23505. Fix fixture to unique caller-{node}, no
+  schema/constraint/product relaxation; no behavioral/mutant RED claimed.
+  PG_v8ny3am stopped/retained. Corrected initial native0/63.45s.
+- [x] **FIX** — Bounded metadata/two H gates/current window DATA/scoped cursor;
+  no body query or original admission. Current lease reader extracted without
+  scope change. Recipient-restriction-only mutant keeps tenant/H and bind type,
+  removes only actual recipient condition: native101, compile38.00s/no warnings;
+  `test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 310 filtered out; finished in 45.33s`.
+  Exact scope oracle sees7 references instead of5 own, including other recipients
+  in same tenant. PGmut45wxb stopped/retained. Restore all seven exact candidate
+  hashes and unchanged scope/page/time/wait assertions before final native.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/mailbox_sources_2026_10_31.py`
+  supervises actual `cargo test --locked -p reasonbraid-server --lib node_channel::mailbox_caller::guarded::tests::sources::potential_sources_are_scoped_bounded_and_recheck_h_after_actual_read_wait -- --exact --nocapture --test-threads=1`.
+  Final native0, compile52.36s/no warnings;
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 310 filtered out; finished in 63.55s`.
+  Actual signed local Role/no H refusal and explicit H fixture; exact own opaque
+  order/root-depth hints/actual SQL lease expiry, human/invitation/ACK/expired/
+  already-admitted/retired/refused/foreign recipient+tenant exclusions,64+sentinel
+  page and scoped cursor/no duplicates or lost refs/wrong-scope refusal/wildcard
+  refusal pass. Actual source SELECT wait holder51411/waiter50629 crosses H
+  expiry while parent/cert/session stay live: final fresh denial/no metadata.
+  Real setup command1/claim0/ACK1 counts unchanged. PGh1wfrbe3 stopped/removed;
+  seven committed-candidate.json runtime/control/driver hashes match, no runtime
+  edits afterward. Evidence target/mailbox_sources_2026-10-31. Focused only.
+- [x] **LOCKSTEP** — Book metadata/page/cursor/window/two-H examples and no
+  finite eligibility/Empty/owner/activation aligned with canonical. Read precheck
+  refuses only node_leases revalidate!->revalidate_window!; canonical exact same
+  guarded node/token/epoch SQL/scope judgment precedes reader-name-only refresh.
+  Read check0/31 tables/derivations unchanged; bound check0/76sites74keys unchanged.
+  Current restating counts remain correct; dated measurements retain scope.
+  Parent actual factory remains pending at child2, original Intent unchanged.
+  Derive/book/normal commit/brief0/untracked/clean proof before next ownership;
+  implementation+focused checks, not full feature9 qualification.
+  build_book_pages.py exit0/251 records; make book exit0 with only existing
+  search-index-size warning ownedP2 .38.6. Normal hooks remain enabled.
+
+Normal attempt1 exit1: GAP-CLAIM-CENSUS misclassifies a compact progress
+description as an unsupported universal absence claim. Clarify the actual
+measured property: bound census
+check0/76sites74keys; detector/corpus source unchanged. No instrument rule or
+native source changes; other doctrines and full instrument bank109s pass.
+Regenerate review and retry normal hooks. Runtime candidate remains exact.

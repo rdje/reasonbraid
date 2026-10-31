@@ -437,3 +437,28 @@ precheck refuses exactly the one added reader name. Refresh only that name after
 this scope judgment and the owning leaf's focused signed-session/wait/rollback
 controls; keep the instrument, corpus, derivation and count unchanged. A lexical
 label is not evidence of guard retention or when a SQL plan samples time.
+
+
+## Mailbox session window reader extraction — 2026-10-31
+
+R1130 extracts revalidate's SAME matching node/token/epoch lease row lock into
+revalidate_window; the old method delegates and returns its first clock value.
+The actual caller's complete sorted coordination scopes and principal liveness
+still precede the exact original-session lock, then the separate same-transaction
+snapshot validates original local binding/lease/usable credential. That snapshot
+also returns the actual lease expiry as restrictive DATA. It cannot renew the
+lease, lengthen original work or grant permission. No caller-selected pool or
+Role/tenant pair, new HTTP route or imported authority is introduced.
+
+Potential source capture borrows this actual caller only, requires current H
+before source metadata and rechecks caller/H after source-query waits. Metadata
+hints/cursors never become a guard receipt, execution owner, body permission or
+finite admission. Actual allocation/root/source/handling/spend composition stays
+separately owned. Focused native scope/window/H-query-wait evidence belongs to
+PEER-COLLAB.4.4.4.2.2.2.1.
+
+The precheck refuses exactly revalidate! -> revalidate_window! on node_leases.
+Refresh only that reader name after this unchanged own-session scope judgment
+and final focused controls. All31 tables, ownership derivations and other
+readers stay unchanged; the no-tenant-literal ! marker still records the bound
+node key's lexical form, not unbounded authority. The detector/corpus is unchanged.

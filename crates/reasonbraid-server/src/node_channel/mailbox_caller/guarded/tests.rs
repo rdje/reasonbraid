@@ -62,9 +62,10 @@ async fn registered_session(
     node: &str,
 ) -> (reasonbraid_node::NodeChannel, String, i64, String) {
     let host = format!("hst_caller_{}", &node[4..]);
-    sqlx::query("INSERT INTO hosts(host_id,tenant_id,name) VALUES($1,$2,'caller-original')")
+    sqlx::query("INSERT INTO hosts(host_id,tenant_id,name) VALUES($1,$2,$3)")
         .bind(&host)
         .bind(tenant)
+        .bind(format!("caller-{node}"))
         .execute(pool)
         .await
         .unwrap();
@@ -425,3 +426,6 @@ async fn actual_session_guards_callback_and_rolls_back_after_wait() {
 
 #[path = "tests/empty_claim.rs"]
 mod empty_claim;
+
+#[path = "tests/sources.rs"]
+mod sources;

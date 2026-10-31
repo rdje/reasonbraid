@@ -17,6 +17,7 @@ pub(crate) use guarded::MailboxCaller;
 struct Snapshot {
     binding: Binding,
     at: DateTime<Utc>,
+    lease_expires_at: DateTime<Utc>,
 }
 
 #[derive(Clone, PartialEq, Eq)]
@@ -92,9 +93,9 @@ async fn mailbox_route_snapshot<'e>(
     epoch: i64,
     deadline: Instant,
 ) -> Result<Snapshot, MailboxCallerError> {
-    let query = sqlx::query_as::<_, (String, String, String, DateTime<Utc>)>(
+    let query = sqlx::query_as::<_, (String, String, String, DateTime<Utc>, DateTime<Utc>)>(
         "WITH route_clock AS MATERIALIZED (SELECT clock_timestamp() AS at)
-         SELECT n.node_id,n.tenant_id,re.role_id,route_clock.at FROM nodes n
+         SELECT n.node_id,n.tenant_id,re.role_id,route_clock.at,l.lease_expires_at FROM nodes n
          JOIN node_leases l ON l.node_id=n.node_id
          JOIN role_execution re ON re.node_id=n.node_id AND re.tenant_id=n.tenant_id
          CROSS JOIN route_clock
@@ -114,7 +115,7 @@ async fn mailbox_route_snapshot<'e>(
     )
     .await
     .map_err(|_| GuardError::Deadline)??;
-    let [(node, tenant, role, at)] = rows.as_slice() else {
+    let [(node, tenant, role, at, lease_expires_at)] = rows.as_slice() else {
         return Err(MailboxCallerError::Ineligible);
     };
     let invalid = |_| sqlx::Error::Protocol("invalid stored mailbox caller route".into());
@@ -125,6 +126,7 @@ async fn mailbox_route_snapshot<'e>(
             role: role.parse().map_err(invalid)?,
         },
         at: *at,
+        lease_expires_at: *lease_expires_at,
     })
 }
 

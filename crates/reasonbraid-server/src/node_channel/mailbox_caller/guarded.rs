@@ -45,6 +45,14 @@ impl<'tx, 'connection> MailboxCaller<'tx, 'connection> {
     /// Fresh DATA after preceding domain waits. Later claim/report services must
     /// compose their final predicates with this clock; this is no cached permit.
     pub(crate) async fn revalidate(&mut self) -> Result<DateTime<Utc>, MailboxCallerError> {
+        Ok(self.revalidate_window().await?.0)
+    }
+
+    /// Actual SQL (evaluation time, locked lease expiry), restrictive DATA only.
+    /// This pair cannot grant action or renew/extend an original command window.
+    pub(crate) async fn revalidate_window(
+        &mut self,
+    ) -> Result<(DateTime<Utc>, DateTime<Utc>), MailboxCallerError> {
         let tenant = self.route.tenant_id();
         let scopes = self.route.coordination_scopes();
         for scope in &scopes {
@@ -91,7 +99,7 @@ impl<'tx, 'connection> MailboxCaller<'tx, 'connection> {
         if snapshot.binding != self.route.binding {
             return Err(MailboxCallerError::Ineligible);
         }
-        Ok(snapshot.at)
+        Ok((snapshot.at, snapshot.lease_expires_at))
     }
 }
 

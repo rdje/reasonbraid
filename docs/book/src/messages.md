@@ -1778,6 +1778,63 @@ channel version; the private call's prepared-9 data context does not establish
 a channel-9 network exchange. Original admission, non-owning offered replay,
 lease-bound body exposure and the activated carrier remain separately owned.
 
+## Potential source metadata before admission
+
+A private discovery service borrows the actual guarded mailbox caller and
+captures potential inputs for its own derived recipient Role. It takes no
+pool, tenant, Role or node selector. Current `message_handle` permission is
+required before the source read. After that query returns, it revalidates the
+caller and evaluates Handle permission again at a fresh database time. A grant
+that expires while the query waits yields a denial with no metadata returned.
+
+The result contains exact opaque message references, sender Role, kind, source
+times, optional reply reference and known root/depth hints. It reads no body
+column and returns no body hash as permission. It excludes human sources,
+invitation notices, acknowledged or expired inputs, already admitted inputs,
+retired senders, recipient refusals and stopped lineage. Supported ordinary
+role-origin kinds are question, bug report, feature request, reply and other.
+Reference limits are those of the prepared input shape; ordinary mailbox data
+outside that shape remains ordinary mail.
+
+Sources retain `(created_at, message_id)` order. A page contains at most 64
+sources; a 65th row sets `has_more` and supplies a server-only cursor for the
+next page. The private cursor is bound to the same tenant and recipient and
+preserves the exact stored reference. It is no client claim field or authority.
+A truncated page never proves that the full queue is empty. Even a complete
+page is a potential-source snapshot, not a durable empty-claim decision or
+proof of finite headroom.
+
+For example:
+
+| Stored input | Discovery result |
+| --- | --- |
+| Live unacknowledged role-origin question for this Role | Potential source metadata. |
+| Another Role's message in the same tenant | Excluded. |
+| An old original input already admitted, even if released without exposure | Excluded; ordinary discovery cannot restart it. |
+| A reply with existing valid lineage | Potential source with root/depth hints; the original admission must still rederive them after its waits. |
+| More than 64 potential sources | First page plus an explicit continuation; no implicit empty result. |
+| Handle permission ends during the source query | Fresh denial, no page. |
+
+Within the actual caller, `revalidate_window()` returns the same fresh SQL
+evaluation time and the matching locked lease's expiry as restrictive data.
+The old `revalidate()` time interface is preserved. Discovery records its read
+and final check times and that actual expiry. A lease-window snapshot can stale
+immediately; it neither renews the session nor extends an original command.
+
+Discovery takes no allocation, root, source, handling or spend row locks. The
+caller retains its tenant guards and lease row. The original factory must
+finish discovery before lower domain locks, declare its required scopes and
+recheck source, ancestry, policy, finite resources and authority after waits.
+It cannot acquire a new root after retaining lower locks or treat a copied page
+as an owner. That original admission remains pending.
+
+Focused controls use real signed sessions, current H and finite-policy fixture
+setup, exact source filtering/order/root hints, bounded pages, actual lease
+expiry and a real source-table wait crossing H expiry. The setup's one released
+private command and explicit ACK stay unchanged by discovery. The service adds
+no claim receipt, hold, ACK, producer or activated endpoint. Current channel
+8/7 and prepared-9 activation limits remain unchanged.
+
 ## Private finite reservation service
 
 The internal server service can reserve one complete current-policy attempt for

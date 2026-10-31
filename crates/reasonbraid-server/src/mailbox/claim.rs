@@ -21,6 +21,8 @@ pub(crate) const CLAIM_LOCK_CLASS: i32 = 0x4D4243;
 // actual channel remains8/7 until PEER-COLLAB.4.4.4.7 performs its rollout.
 const PREPARED_CHANNEL_VERSION: i64 = 9;
 
+pub(crate) mod sources;
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Request {
@@ -47,6 +49,7 @@ pub(crate) enum Error {
     NonEmpty,
     /// Existing offered history requires the separately owned complete reader.
     Offered,
+    CursorScope,
 }
 impl From<MailboxCallerError> for Error {
     fn from(error: MailboxCallerError) -> Self {
@@ -71,6 +74,9 @@ impl fmt::Display for Error {
             Self::Incomplete => f.write_str("original empty claim history is incomplete"),
             Self::NonEmpty => f.write_str("nonempty claim admission is not implemented"),
             Self::Offered => f.write_str("offered claim reconciliation is not implemented"),
+            Self::CursorScope => {
+                f.write_str("mailbox source cursor belongs to another recipient scope")
+            }
         }
     }
 }
@@ -198,6 +204,25 @@ async fn original_empty(
     })
 }
 
+/// Current H evaluation only; `at` must be a fresh actual caller SQL clock.
+/// Neither an old audit nor a source/cursor snapshot supplies permission.
+async fn handle_in_caller(
+    caller: &mut MailboxCaller<'_, '_>,
+    at: DateTime<Utc>,
+) -> Result<AuthorizationOutcome, Error> {
+    let principal = GrantSubject::Role(caller.route().role_id());
+    let authz = CommandAuthz {
+        actor: actor_handle_for_subject(&principal),
+        principal,
+        delegation: None,
+        action: GrantAction::MessageHandle,
+        target: ResourceTarget::Tenant {
+            tenant_id: caller.route().tenant_id(),
+        },
+    };
+    Ok(authority::authorize_in_tx(&mut **caller.transaction()?, &authz, at).await?)
+}
+
 async fn empty_in_caller(
     caller: &mut MailboxCaller<'_, '_>,
     request: &Request,
@@ -235,21 +260,12 @@ async fn empty_in_caller(
     let at = caller.revalidate().await?;
     let tenant = caller.route().tenant_id();
     let role = caller.route().role_id();
-    let principal = GrantSubject::Role(role);
-    let authz = CommandAuthz {
-        actor: actor_handle_for_subject(&principal),
-        principal,
-        delegation: None,
-        action: GrantAction::MessageHandle,
-        target: ResourceTarget::Tenant { tenant_id: tenant },
+    let authz_ref = match handle_in_caller(caller, at).await? {
+        AuthorizationOutcome::Allowed { record_id, .. } => record_id,
+        AuthorizationOutcome::Denied { reason, record_id } => {
+            return Ok(Outcome::Denied { record_id, reason })
+        }
     };
-    let authz_ref =
-        match authority::authorize_in_tx(&mut **caller.transaction()?, &authz, at).await? {
-            AuthorizationOutcome::Allowed { record_id, .. } => record_id,
-            AuthorizationOutcome::Denied { reason, record_id } => {
-                return Ok(Outcome::Denied { record_id, reason })
-            }
-        };
     if let Some(receipt) = original {
         return Ok(Outcome::Empty {
             receipt,

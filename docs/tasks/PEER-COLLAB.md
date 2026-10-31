@@ -30514,7 +30514,24 @@ silently promoted.
               control with deliberate omission RED then restored GREEN. No rows,
               grants, boundary changes, policy installation or activation.
           - ID: `PEER-COLLAB.4.4.3.7.2`
-            Status: `pending`
+            Status: `done` — private finite policy service focused checks; root/public provisioning remains3/4
+            Owner: REASONBRAID-REPAIR-1115 before source; cleancb4dfbd3
+              normal hooks0/all26/84s, brief0/untracked/empty porcelain consumed.
+            Scoped plan: private configure_in_tx borrows actual TenantTransaction
+              with target Exclusive and complete caller identity/retirement scopes.
+              Initial current actual TenantAdmin before target lookup; lock scoped
+              allocation, then fresh final principal/admin/boundary at after waits.
+              Existing live boundary must permit Handle; no Handle grant is issued.
+              Exact expected current version, finite total/attempt/root/depth/slot/
+              expiry and checked next immutable version. Canonicalize input expiry
+              through database before validation; stored fields read back. Same
+              config NoOp, mismatch/missing/ineligible/domain typed refusal. Atomic
+              policy/allocation/effect, caller owns whole rollback; no savepoints,
+              pool/commit, imported owner or unknown credit. Actual private native
+              controls compose enrolled admin versus denial, rollback/commit/CAS/
+              NoOp/boundary refusal and grant expiry across observed guard wait;
+              mutate only fresh service clock to BEGIN-time for RED→restore GREEN.
+              No full feature matrix, root issuer or public workflow qualification.
             Goal: guarded actual tenant-admin finite policy/version allocation
               service, live existing boundary covers Handle, exact monotonic CAS,
               source role/retirement/scopes, fresh post-wait authority, typed effect.
@@ -31605,7 +31622,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.3.7.2` | `pending` | Actual guarded finite recipient policy/version allocation service; issuer/public workflow remain3/4 |
+| 1 | `PEER-COLLAB.4.4.3.7.3` | `pending` | Legitimate explicit Handle grant issuance within existing boundary; public workflow remains4 |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -47004,5 +47021,86 @@ PY
   index/pointer pending3.7.2 after derive/book/normal commit/brief0/untracked/clean.
 
   Review surface: build_book_pages.py exit=0/235 records written;
+  `python3 -B scripts/project_env.py make book` exit=0. Existing search-size
+  warning remains P2 .38.6. Final derive/book, normal commit/brief0/clean next.
+
+
+## Change record — PEER-COLLAB.4.4.3.7.2
+
+- Change record: 2026-10-31 | REASONBRAID-REPAIR-1115 | Configure immutable finite recipient policies under actual current guarded administration
+- Behavior: New private policy::configure_in_tx borrows actual caller-owned
+  TenantTransaction with target Exclusive and complete actual principal identity/
+  retirement scopes. Initial current TenantAdmin before target lookup; actual
+  allocation row wait precedes final route/retirement/advancing DB-time permission.
+  Existing live enrollment boundary must already permit Handle. Finite required
+  counts/root-covers-attempt/positive call/wall/concurrency and future stored-
+  precision expiry; exact expected current version, incomplete history refusal,
+  checked next immutable version, monotonic allocation or exact-config NoOp.
+  Policy/allocation timestamps read back, actual final admin audit/time bound to
+  typed Applied/NoOp/Refused effect. Denial has audit only. All errors preserve
+  original storage/guard phase and require whole caller rollback. No pool/commit.
+- Limits: Actual private service implemented with focused checks, not public
+  workflow or fully verified feature. No grant issuance/default widening/parent
+  replacement, protected local opt-in, host/node credential/producer, execution
+  authority or provider spend. Controlled existing boundary/root grants are DATA,
+  not legitimate issuer proof. Actual root grant3.7.3/public3.7.4/full feature9/
+  checkpoint38.3/remote38.4 remain. Broader retirement/foreign-scope/concurrent
+  first-create/overflow/input matrix deferred, no broad between-slice campaign.
+  Total and root remain independent caps; a zero/lower new total disables new
+  spend without discarding old unknown/known amounts or captured root/command.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Own after cleancb4dfbd3 normal hooks0/all26/84s,
+  brief0/untracked/empty porcelain consumed. Read policy schema, allocation locks,
+  core finite limits, actual principal scopes/retirement/current admin, effect
+  writer and guarded transaction error/commit contracts plus authority/book.
+  Missing guarded configuration path; fixture configure helper is not a product
+  issuer. Implement current service, then replace ONLY permission's advancing
+  DB clock with transaction_timestamp. Run
+  `python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py message_transactions`
+  RED exit=101, compile56.22s/no warnings; intended policy/tests/mod.rs126
+  returns Applied version18/disabled after actual retained guard wait crossed
+  administration expiry, instead of Denied. Explicit observed waiter began while
+  authority still live; all earlier private policy positive/NoOp/CAS/canonical
+  precision/boundary/final-effect fault controls passed. `test result: FAILED.
+  0 passed; 1 failed; 0 ignored; 0 measured; 307 filtered out` in43.95s.
+  Wrapperhsia8uiu native101/qualifiedfalse; PGk4bw7xru stopped/retained.
+- [x] **FIX / ADDRESSED** — Restore exact policy candidate SHA
+  8b17fea86a09d40618cc2312facbee8944902a553be986a75306189513be5e18;
+  no mutant. Real guard and allocation waits precede fresh actual principal/admin
+  evaluation, not cached BEGIN permission. Canonicalize expiry through actual
+  DB parameter precision before window/NoOp checks; RETURNING gives stored
+  policy/allocation metadata. Same new version and effect atomically on actual
+  caller Tx, no independently committed helper or lost original storage detail.
+- [x] **NO REGRESSION / FOCUSED CHECKS** —
+  `python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py message_transactions`
+  GREEN exit=0, compile45.30s/no warnings; `test result: ok. 1 passed; 0 failed;
+  0 ignored; 0 measured; 307 filtered out` in44.31s. Actual own Role lacks admin
+  and leaves no effect/policy. Actual enrolled human admin composes whole caller
+  rollback then commit v16→17; exact current actual actor/audit/policy/allocation
+  instant and Applied effect. Raw123ns expiry difference returns canonical DB
+  microseconds, then same request/current version NoOp preserves all stored
+  fields. Stale expected version conflicts, missing role NotFound, zero call
+  envelope invalid, existing boundary without Handle refuses under allowed admin;
+  fixture attenuation wholly rolled back. Actual final-effect SQL fault after
+  provisional policy/allocation writes propagates Storage and whole caller
+  rollback leaves exact committed history. New recipient total four zeros keeps
+  all prior versions/unknown/known/overrun summary unchanged. Actual Shared guard
+  holder38523→Exclusive policy waiter38524 crosses human administration expiry;
+  actual final denied audit is after expiry, creates no version/effect. Original
+  fixture expiries restored after joined waiter, not live grant issuance.
+  Existing ordinary/delegated/correction/spend/usage/custody controls pass. All
+  joins consumed; wrapperm3fzrg6e native0/qualifiedtrue/result0, PG3jgd07ma stopped/
+  removed and custody destination already closed/dropped. fmt --check0, staged
+  bound census --check0/75sites73keys unchanged; actual timestamps read back,
+  no script/judgment change. Evidence target/mailbox_policy_service_2026-10-31.
+  No Rust/SQL edits after final GREEN, no broad feature matrix/provider run.
+- [x] **LOCKSTEP** — Authority book gives actual private guard/current admission,
+  explicit finite JSON example, expected-version first/update/NoOp/refusal rules,
+  canonical precision, whole error rollback and no refund from lower/zero totals.
+  Canonical decision current. Frontier/index/pointer pending3.7.3 actual root
+  grant issuance after derive/book/normal commit/brief0/untracked/clean; public
+  workflow3.7.4, local opt-in and full feature9 remain explicitly open.
+
+  Review surface: build_book_pages.py exit=0/236 records written;
   `python3 -B scripts/project_env.py make book` exit=0. Existing search-size
   warning remains P2 .38.6. Final derive/book, normal commit/brief0/clean next.

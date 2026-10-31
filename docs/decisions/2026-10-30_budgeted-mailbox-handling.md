@@ -1243,3 +1243,23 @@ The recovered deployment operator gate authenticates SESSION_USER, separately
 from current tenant administration and an actual enrolled human issuer. No
 default boundary/grant widens and no copied identity becomes issuer authority.
 Focused core/SQL representation evidence belongs once in the owning leaf.
+
+## Private guarded finite recipient policy — R1115
+
+PEER-COLLAB.4.4.3.7.2 borrows the actual caller TenantTransaction with target
+Exclusive and complete current principal/retirement scopes. Current TenantAdmin
+precedes target lookup; scoped allocation wait precedes final route/retirement/
+advancing database-time admission. Existing live enrollment boundary must already
+permit Handle. No grant/parent widening or protected local opt-in is performed.
+Explicit finite total/attempt/root/depth/concurrency/expiry and expected current
+version govern immutable append plus pointer update. Stored-precision expiry is
+validated against actual issuance; policy/allocation fields are read back.
+Exact selected configuration produces NoOp under current admission; stale version,
+missing/retired role, invalid bounds or incomplete history refuses with a typed
+effect. A final effect fault aborts the whole caller, including provisional rows.
+New zero/lower totals and disablement never change old versions, root ceilings,
+commands, unknown holds or known charges. Result metadata is provisional until
+the actual caller commits, with original guard errors/uncertainty preserved.
+Controlled fixture boundary/administrator checks do not qualify legitimate
+issuer3.7.3, public workflow3.7.4, host/producer or complete feature9. Focused
+evidence lives once in the owning leaf; no automatic dispatch is enabled.

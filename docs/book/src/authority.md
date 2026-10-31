@@ -99,7 +99,7 @@ Default enrollment boundaries and grants remain unchanged: roles retain
 ordinary sending where their boundary permits it, while handling requires
 explicit legitimate provisioning under
 a boundary that already permits it. No stored or new default boundary is widened
-by recognizing this action. The separate provisioning workflow remains pending.
+by recognizing this action. The public provisioning workflow remains pending.
 
 Its prepared administrative effect names the exact recipient role:
 
@@ -117,13 +117,67 @@ retaining every existing operation. An effect separately records `applied`,
 
 Provisioning must keep the existing boundary intact. Tenant administration cannot
 widen it, and standalone grant writers do not authenticate an issuer. Explicit
-operator issuance, guarded finite policy versions and the public workflow remain
-separate implementation work. Protected recipient opt-in remains independent.
+operator grant issuance and the public workflow remain separate implementation
+work. Protected recipient opt-in remains independent.
 
 Focused pure controls cover the shared boundary rule, production evaluator and
 actual default boundary constructor. They do not establish a live handling
 endpoint or runtime policy. Authenticated claims, allocation/ledger storage and
 automatic execution remain the [mailbox implementation work](messages.md).
+
+### Private finite mailbox policy configuration
+
+The private policy service borrows the actual caller-owned guarded transaction.
+It requires the target tenant's exclusive guard and every caller identity and
+retirement scope. It checks current tenant-administrator authority before looking
+up the recipient, locks the selected allocation, then rechecks the actual caller
+and permission at advancing database time after waits. The tenant's existing live
+enrollment boundary must already permit `message_handle`. Configuration grants no
+handling or sending action and changes no enrollment boundary.
+
+The caller separately supplies the recipient role, bounded administrative reason
+and expected selected version. Configuration data has explicit finite counts:
+
+```json
+{
+  "enabled": true,
+  "total_dimensions": {"calls": 10, "input_tokens": 20000, "output_tokens": 20000, "wall_clock_seconds": 600},
+  "per_attempt": {"calls": 1, "input_tokens": 2000, "output_tokens": 2000, "wall_clock_seconds": 60},
+  "per_root": {"calls": 3, "input_tokens": 6000, "output_tokens": 6000, "wall_clock_seconds": 180},
+  "max_reply_depth": 2,
+  "max_concurrent": 1,
+  "expires_at": "2026-11-01T00:00:00Z"
+}
+```
+
+Every count is required; zero is a hard ceiling. The root must cover the attempt,
+an attempt must allow a call and positive wall time, and concurrency is positive.
+The service validates expiry at the database's stored precision against its
+actual issuance time. Returned policy and allocation timestamps are read back;
+a finer input timestamp is not echoed as if PostgreSQL stored it exactly.
+
+| Request and current state | Result |
+| --- | --- |
+| Expected version is absent and no policy history/allocation exists | Create the first immutable version and select it. |
+| Expected version matches, configuration differs | Append the next version and advance the allocation; record Applied. |
+| Expected version matches, configuration is already selected | Preserve version and timestamps; record NoOp under current admission. |
+| Expected version differs, history is incomplete, recipient is missing/retired, or bounds fail | Record the admitted refusal; create no policy version. |
+| Current administrator permission fails | Keep its denial audit, with no administrative effect or configuration. |
+| Any storage/effect write fails | Roll back the whole caller transaction, including provisional policy/allocation changes. |
+
+Disabling or reducing a total creates a new version. For example, setting every
+total to zero prevents new spending while all prior known charges and unknown
+holds stay counted. Root and recipient caps remain independent limits; a smaller
+recipient total neither erases a root nor refunds its original command. Older
+policy versions, command bindings and captured root ceilings remain unchanged.
+After a lost response, inspect the selected version before another request;
+the expected version is a comparison, never permission to overwrite any version.
+
+Focused private controls cover actual administrative admission, version/NoOp/
+conflict, rollback and final-effect faults, canonical expiry, an existing boundary
+refusal and permission expiry during an observed guard wait. Their boundary setup
+is controlled fixture data. Legitimate grant issuance, public provisioning,
+protected local opt-in and complete feature verification remain separate work.
 
 ### The administrative verbs
 

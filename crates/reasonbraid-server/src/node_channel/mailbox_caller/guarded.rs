@@ -124,7 +124,36 @@ impl NodeChannelState {
             + Send
             + 'static,
     {
-        let deadline = Instant::now() + Duration::from_secs(15);
+        self.with_mailbox_caller_before(
+            node,
+            token,
+            epoch,
+            Instant::now() + Duration::from_secs(15),
+            body,
+        )
+        .await
+    }
+
+    /// Reuse one request deadline across confirmed probes. An internal caller
+    /// may shorten the normal cap, never renew it after a lower-lock wait.
+    pub(crate) async fn with_mailbox_caller_before<T, E, F>(
+        &self,
+        node: &str,
+        token: &str,
+        epoch: i64,
+        deadline: Instant,
+        body: F,
+    ) -> Result<T, E>
+    where
+        T: Send,
+        E: From<MailboxCallerError> + From<GuardError> + Send,
+        F: for<'tx, 'connection> FnOnce(
+                MailboxCaller<'tx, 'connection>,
+            ) -> BoxFuture<'tx, Result<T, E>>
+            + Send
+            + 'static,
+    {
+        let deadline = deadline.min(Instant::now() + Duration::from_secs(15));
         let route = self
             .discover_mailbox_route_before(node, token, epoch, deadline)
             .await

@@ -435,3 +435,6 @@ mod first_admission;
 
 #[path = "tests/scan_position.rs"]
 mod scan_position;
+
+#[path = "tests/selection.rs"]
+mod selection;

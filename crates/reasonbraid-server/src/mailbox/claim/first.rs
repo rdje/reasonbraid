@@ -41,6 +41,19 @@ pub(crate) enum Outcome<T> {
     NotAdmitted(NoAdmission),
 }
 
+/// Only a logical refusal returns the actual unused callback. Errors propagate
+/// out of the creating transaction; no caller may retry them as another source.
+pub(super) enum Attempt<T, F> {
+    Original {
+        receipt: Offer,
+        value: T,
+    },
+    Refused {
+        reason: reservation::Refusal,
+        body: F,
+    },
+}
+
 async fn in_caller<T, F>(
     caller: &mut MailboxCaller<'_, '_>,
     request: &Request,
@@ -72,6 +85,43 @@ where
     let Some(source) = page.sources.first() else {
         return Ok(Outcome::NotAdmitted(NoAdmission::NoPotentialSource));
     };
+    Ok(
+        match attempt_in_caller(
+            caller,
+            request,
+            fingerprint,
+            source,
+            page.lease_expires_at,
+            body,
+        )
+        .await?
+        {
+            Attempt::Original { receipt, value } => Outcome::Original { receipt, value },
+            Attempt::Refused { reason, .. } => Outcome::NotAdmitted(NoAdmission::Refused {
+                reason,
+                later_potential: page.sources.len() > 1 || page.has_more,
+            }),
+        },
+    )
+}
+
+/// One actual candidate, never a second root while its lower locks are held.
+/// Captured metadata restricts the request; only actual New creates the owner.
+pub(super) async fn attempt_in_caller<T, F>(
+    caller: &mut MailboxCaller<'_, '_>,
+    request: &Request,
+    fingerprint: Vec<u8>,
+    source: &sources::Source,
+    lease_expires_at: DateTime<Utc>,
+    body: F,
+) -> Result<Attempt<T, F>, Error>
+where
+    T: Send,
+    F: for<'scope, 'connection> FnOnce(
+            OriginalExposure<'scope, 'connection>,
+        ) -> BoxFuture<'scope, Result<T, Error>>
+        + Send,
+{
     // This API has no source/tenant/Role/node/budget selectors. Every binding
     // comes from the actual original caller and its freshly captured SQL window.
     let tenant = caller.route().tenant_id();
@@ -86,16 +136,13 @@ where
         command,
         node: node.parse().map_err(|_| Error::Incomplete)?,
         lease_epoch: epoch,
-        not_after: page.lease_expires_at,
+        not_after: lease_expires_at,
     };
     let original = match pending::reserve_in_tx(caller.transaction()?, &reservation).await? {
         PendingOutcome::New(original) => original,
         PendingOutcome::Other(reservation::Outcome::Refused(reason)) => {
             // A refusal retains lower locks. Do not select another root here.
-            return Ok(Outcome::NotAdmitted(NoAdmission::Refused {
-                reason,
-                later_potential: page.sources.len() > 1 || page.has_more,
-            }));
+            return Ok(Attempt::Refused { reason, body });
         }
         PendingOutcome::Other(reservation::Outcome::Existing(_)) => return Err(Error::Incomplete),
         PendingOutcome::Other(reservation::Outcome::Collision) => return Err(Error::AdmissionRace),
@@ -134,7 +181,7 @@ where
         .bind(authz).bind(command.to_string()).bind(receipt.decided_at)
         .execute(&mut **exposure.transaction()).await?;
     let value = body(exposure).await?;
-    Ok(Outcome::Original { receipt, value })
+    Ok(Attempt::Original { receipt, value })
 }
 
 /// Prepared private single-candidate composition. Only the actual new event

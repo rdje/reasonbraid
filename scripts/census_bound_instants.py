@@ -527,13 +527,13 @@ ADJUDICATION: dict[tuple[str, str, str], tuple[str, str, str, str]] = {
      "restore_inner", "mailbox_scan_positions.cursor_created_at"):
         ("other", "contained", "database_clock",
          "original.cursor_created_at comes only from the actual own-row locking SELECT decoded as Row before advance, already at PostgreSQL microsecond precision; restore binds that exact SQL readback, not a caller/Rust clock, and later cursor reads decode stored SQL again; advance itself uses UPDATE RETURNING and seed binds NULL"),
-    # R1131 / PEER-COLLAB.4.4.4.2.2.2.2.1: same actual exposure SQL stamp.
+    # R1131 actual exposure stamp; R1133 factors only the enclosing kernel.
     ("reasonbraid-server/src/mailbox/claim/first.rs",
-     "in_caller", "mailbox_local_bindings.bound_at"):
+     "attempt_in_caller", "mailbox_local_bindings.bound_at"):
         ("other", "reaches_return", "database_clock",
          "receipt.decided_at comes only from actual OriginalExposure.exposed_at, privately constructed from successful original accounting UPDATE RETURNING after lock_unexposed/materialized SQL clock and window predicates; creating transaction stays borrowed through binding/claim/callback, returned Offer retains the same PostgreSQL-microsecond value, no caller or Rust clock"),
     ("reasonbraid-server/src/mailbox/claim/first.rs",
-     "in_caller", "mailbox_claim_receipts.decided_at"):
+     "attempt_in_caller", "mailbox_claim_receipts.decided_at"):
         ("other", "reaches_return", "database_clock",
          "receipt.decided_at comes only from actual OriginalExposure.exposed_at, privately constructed from successful original accounting UPDATE RETURNING after lock_unexposed/materialized SQL clock and window predicates; creating transaction stays borrowed through binding/claim/callback, returned Offer retains the same PostgreSQL-microsecond value, no caller or Rust clock"),
     # R1128 / PEER-COLLAB.4.4.4.2.1: exact actual post-key/history SQL clock.

@@ -1365,8 +1365,9 @@ lease epoch, saved channel version, a 32-byte request fingerprint, same-tenant
 audit reference and finite decision time. A private empty-claim service now
 defines and checks a closed intent and derived fingerprint context, described
 below. A prepared first-source original-admission kernel now writes the offered
-correlation through its actual creating transaction. Complete nonempty selection
-and the offered-history reader remain pending.
+correlation through its actual creating transaction. The prepared bounded
+selector below composes that kernel and passes its focused runtime check.
+The offered-history reader remains pending.
 The authenticated HTTP wrapper and supported carrier still need their own
 integration. Storing a positive version does not activate channel9 or make a
 receipt valid under the current server's channel8/7 API.
@@ -1828,8 +1829,8 @@ caller retains its tenant guards and lease row. The original factory must
 finish discovery before lower domain locks, declare its required scopes and
 recheck source, ancestry, policy, finite resources and authority after waits.
 It cannot acquire a new root after retaining lower locks or treat a copied page
-as an owner. The single-source kernel below obeys this order; complete bounded selection
-remains pending.
+as an owner. The single-source kernel below obeys this order; the prepared
+bounded selector uses confirmed no-offer transactions before another root.
 
 Focused controls use real signed sessions, current H and finite-policy fixture
 setup, exact source filtering/order/root hints, bounded pages, actual lease
@@ -1873,8 +1874,8 @@ This is one component of the full claim service. A refused first candidate does
 not lead to another root while lower locks are held. Its `NotAdmitted` result is
 internal data: it saves neither an empty receipt nor a completed once claim
 result. `later_potential` only reports captured later potential sources; it is
-not current eligibility or permission. Complete bounded selection and terminal
-no-offer semantics remain the next component. This helper is not mounted as the
+not current eligibility or permission. The separate bounded selector below
+composes repeated attempts. This helper is not mounted as the
 final claim endpoint.
 
 | Situation | Internal result |
@@ -1896,6 +1897,57 @@ restoration. The directly affected empty-claim control also passes. Evidence and
 limits are owned by `PEER-COLLAB.4.4.4.2.2.2.2.1`. These focused checks do not
 qualify a new issuer, provider execution, body delivery, complete selection or
 channel9. The supported carrier remains8/7.
+
+## Prepared bounded original selection
+
+The private controller selects at most64 probes for one request. It retains one
+15-second deadline across discovery, tenant/session/domain waits and commits;
+starting a later probe does not renew that deadline. Requests still contain
+exactly `request_id`, with no client source, cursor, Role, node or budget selector.
+
+Each probe checks original request/session/history, opens the caller's own
+guarded position, captures current potential sources and records progress before
+lower domain locks. It attempts just the first captured source in that actual
+transaction. Only a confirmed successful no-offer commit permits another root.
+The actual unused `FnOnce` callback moves into that next probe; it is neither
+cloned nor reconstructed from metadata. A paid original invokes it once through
+the original creating transaction after binding and once-offer insertion.
+
+For example, if64 earlier roots are expired, a request can return
+`NotAdmitted { scanned: 64 }` with progress through that prefix and no paid
+attempt, callback or Empty receipt. A later request resumes after the stored
+position and can reach an admissible source. This is internal continuation data,
+not a completed once claim. Reusing original offered history still refuses
+through the separately owned reader path rather than creating another owner.
+
+At the end after a stored cursor, a separate confirmed metadata-only probe wraps
+to the beginning. The wrap consumes one of the64 probes. A structural refusal
+gets a final fresh caller/Handle check before cursor commit; denial restores
+that probe's starting position. Earlier confirmed progress remains ordering data.
+Storage/caller failures and unconfirmed commits stop without trying another
+input. A failing paid candidate rolls back its cursor, reservation, command,
+binding and once receipt together.
+
+No potential metadata is not an empty proof. At the beginning, the controller
+restores the position and reuses the actual empty-only service's raw live-mail
+check. Unsupported person-originated mail, refused sources and already-handled
+live messages still produce typed `NonEmpty`, with no saved Empty. A genuinely
+raw-empty mailbox can save one immutable Empty receipt; later mail does not
+change exact replay of that original result.
+
+The focused signed-session control passes under
+`PEER-COLLAB.4.4.4.2.2.2.2.2.2`. It observes64 refused roots with persisted
+progress and no Empty/callback, followed by a later original with the actual
+unused callback. During that callback the prior refused root is independently
+lockable and the prior cursor is already committed. Original transaction,
+binding and once stamps agree. Wrap/bound/raw-empty/replay/unsupported-source,
+receipt SQL-fault stop/rollback and unchanged-deadline controls pass. A mutation
+that discards cursor progress fails at the persisted-position check; exact
+restoration passes without warnings. Existing first/empty/scan controls pass
+sequentially on one supervised database. The test uses explicit finite H and expired-root
+metadata fixtures; those are not legitimate issuer or root-creation proof.
+This component adds no body delivery, provider dispatch, complete offered
+reconciliation or mounted endpoint; the supported carrier remains8/7.
 
 ## Prepared durable scan position
 
@@ -1934,10 +1986,9 @@ constraints, and public tenant transfer/owned cleanup without an execution owner
 It observes a real position-row wait across Handle expiry while the caller and
 parent remain live. A return-only mutation that exposes the old cursor after
 denial fails the independent read test; exact restoration passes. The directly
-affected transfer-ledger and deployment-grant controls pass too. Complete
-selection, callback retention across
-confirmed no-offer transactions, wrap/truncation semantics and the shared request
-deadline remain its following slice. This prepared component adds no client
+affected transfer-ledger and deployment-grant controls pass too. The bounded
+controller above composes confirmed probes, callback retention, wrap/truncation
+and the shared request deadline and passes its focused check. This store adds no client
 cursor field and activates no endpoint; the supported carrier remains8/7.
 
 ## Private finite reservation service

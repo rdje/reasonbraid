@@ -1,4 +1,5 @@
-//! Prepared private empty-claim branch. No body, offered owner or HTTP carrier.
+//! Prepared private original claim, source selection and metadata services.
+//! Body delivery and the authenticated carrier are integrated separately.
 
 use crate::{
     authority::{self, transaction::GuardError, AuthorizationOutcome, CommandAuthz},
@@ -23,6 +24,7 @@ const PREPARED_CHANNEL_VERSION: i64 = 9;
 
 pub(crate) mod first;
 pub(crate) mod scan;
+pub(crate) mod select;
 pub(crate) mod sources;
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -47,7 +49,7 @@ pub(crate) enum Error {
     Caller(MailboxCallerError),
     Conflict,
     Incomplete,
-    /// No false Empty: fresh nonempty admission is the next prepared slice.
+    /// A raw live mailbox cannot produce an Empty result.
     NonEmpty,
     /// Existing offered history requires the separately owned complete reader.
     Offered,
@@ -76,7 +78,7 @@ impl fmt::Display for Error {
             Self::Caller(error) => fmt::Display::fmt(error, f),
             Self::Conflict => f.write_str("claim request identity conflicts"),
             Self::Incomplete => f.write_str("original mailbox claim history is incomplete"),
-            Self::NonEmpty => f.write_str("nonempty claim admission is not implemented"),
+            Self::NonEmpty => f.write_str("live mailbox sources cannot produce an empty claim"),
             Self::Offered => f.write_str("offered claim reconciliation is not implemented"),
             Self::CursorScope => {
                 f.write_str("mailbox source cursor belongs to another recipient scope")
@@ -318,7 +320,8 @@ async fn empty_in_caller(
 }
 
 /// Only the prepared zero-live-message branch. Nonempty work rolls back rather
-/// than persisting false Empty; original admission/replay/exposure remain4.2.2+.
+/// than persisting false Empty. The bounded selector owns original admission;
+/// offered-history reconciliation and body delivery remain separate.
 /// The real signed handshake authenticates the session; this private Rust call's
 /// prepared9 DATA context does not qualify a channel9 network exchange.
 pub(crate) async fn empty(

@@ -1663,3 +1663,37 @@ exactly that value, not a caller or Rust clock; subsequent reads decode the stor
 SQL value again. The advance UPDATE returns its timestamp immediately and the
 seed binds NULL. Record the restore site's database_clock provenance without
 changing the detector, corpus or escape rules.
+
+## Bounded confirmed-probe composition — R1133
+
+The prepared controller keeps RequestId-only input, one original15s deadline and
+a64-probe cap including metadata-only wrap probes. Each probe holds actual own
+tenant guards/lease/request key and scan position, captures current H/source data,
+advances before lower locks, then attempts exactly one root. A known no-offer
+result returns the actual unused FnOnce, never a clone/reconstructed closure.
+Only confirmed successful completion releases lower locks and allows the next
+probe to consume it. Real storage/caller/guard/unknown-commit errors stop.
+Each paid original still uses its actual New/OriginalExposure creating transaction
+for binding/once receipt/callback; history and progress never recreate an owner.
+
+After a structural refusal, fresh caller/H gates cursor commit; denial restores
+this probe's original logical position. Earlier confirmed no-offer progress is
+ordering DATA. End after a stored position commits a null wrap before restarting.
+Bound exhaustion returns internal NotAdmitted, not a saved Empty/completed once
+result. At the beginning with no potential sources, restore the hint and reuse
+the actual empty-only service. Its raw live-mail check still returns NonEmpty for
+unsupported/refused/already-handled live mail; that error stops the controller.
+Only actual raw-empty proof writes Empty, with exact old replay unchanged.
+Offered reconciliation/body/carrier/rollout remain separate.
+
+Timestamp judgment before census key update: factoring the selected-source
+kernel moves the two actual exposure bindings from first::in_caller to
+first::attempt_in_caller. Both still have (other,reaches_return), preserve the
+same actual OriginalExposure SQL readback, creating transaction and microsecond
+stamp, and return the same Offer DATA. Change only those two enclosing-function
+keys; retain their database_clock reasons and all detector/corpus/rules. Native
+controller selected verification passes, including cursor-loss mutation and
+exact restored GREEN, under leaf .4.4.4.2.2.2.2.2.2. Direct affected original
+first/empty/scan controls pass sequentially on one owned database, including
+tenant-scoped fixture assertions with legitimate earlier paid rows present.
+Full feature verification remains .4.4.9.

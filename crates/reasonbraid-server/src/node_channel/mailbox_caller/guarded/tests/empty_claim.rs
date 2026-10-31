@@ -381,10 +381,12 @@ async fn once_empty_requires_current_h_after_actual_request_wait() {
         .bind(tenant).bind(record_id).fetch_one(&pool).await.unwrap();
     assert!(decided >= expiry);
     assert_eq!(receipt_count(&pool, expiring.request_id).await, 0);
-    let commands: i64 = sqlx::query_scalar("SELECT count(*) FROM mailbox_commands")
-        .fetch_one(&pool)
-        .await
-        .unwrap();
+    let commands: i64 =
+        sqlx::query_scalar("SELECT count(*) FROM mailbox_commands WHERE tenant_id=$1")
+            .bind(tenant)
+            .fetch_one(&pool)
+            .await
+            .unwrap();
     assert_eq!(commands, 0);
     server.abort();
     assert!(server.await.unwrap_err().is_cancelled());

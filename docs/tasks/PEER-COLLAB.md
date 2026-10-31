@@ -31237,7 +31237,7 @@ silently promoted.
               check order/empty-only/prepared9-not-wire boundaries synchronized;
               normal commit/brief proof before child2 original admission.
           - ID: `PEER-COLLAB.4.4.4.2.2`
-            Status: `active`
+            Status: `done` — R1129–1133 prepared original composition; focused checks, full9 separate
             Goal: original actual source/ancestry/finite H reservation with fresh
               same-transaction Pending callback and exact once request result.
             Acceptance: decompose before source, preserve original ownership,
@@ -31312,7 +31312,7 @@ silently promoted.
                 runtime edits afterward. Book/canonical limits current, normal
                 commit/brief proof before actual authenticated factory child2.
             - ID: `PEER-COLLAB.4.4.4.2.2.2`
-              Status: `active`
+              Status: `done` — R1129–1133 prepared original composition; focused checks, full9 separate
               Goal: actual server-selected source/ancestry/finite H admission
                 and fresh same-transaction claim callback, original local binding/
                 request correlation without reconstructing a Pending.
@@ -31405,7 +31405,7 @@ silently promoted.
                   canonical private metadata/current-H/lock-order limits current,
                   normal commit/brief proof before actual factory child2.
               - ID: `PEER-COLLAB.4.4.4.2.2.2.2`
-                Status: `active`
+                Status: `done` — R1129–1133 prepared original composition; focused checks, full9 separate
                 Goal: actual original admission callback and local binding/once
                   offered correlation using captured non-owning hints only.
                 Acceptance: decompose before source; current own-pool caller/key/H,
@@ -31521,7 +31521,7 @@ silently promoted.
                     no Rust edits while compiler/test active. Book/canonical state
                     prepared component/NoAdmission/selection/replay limits current.
                 - ID: `PEER-COLLAB.4.4.4.2.2.2.2.2`
-                  Status: `active`
+                  Status: `done` — R1129–1133 prepared original composition; focused checks, full9 separate
                   Goal: complete bounded server selection/terminal no-offer
                     result around the original single-candidate kernel without
                     head-of-line false Empty or late lock-set expansion.
@@ -31663,7 +31663,10 @@ silently promoted.
                       retained honestly; gate/exemptions unchanged. Derive/book
                       current and normal commit retry required before next leaf.
                   - ID: `PEER-COLLAB.4.4.4.2.2.2.2.2.2`
-                    Status: `pending`
+                    Status: `done` — R1129–1133 prepared original composition; focused checks, full9 separate
+                    Owner: REASONBRAID-REPAIR-1133 after clean42dfb2e5,
+                      normal26/156s/book2540/brief0; prior seven committed runtime
+                      hashes exact, native/hook jobs consumed. Own before source.
                     Goal: complete bounded server selector using durable cursor,
                       retaining unused actual callback across confirmed probes,
                       shared deadline and no false terminal Empty.
@@ -31676,6 +31679,113 @@ silently promoted.
                       Raw-empty terminal proof exact; source-containing or bounded
                       no-offer stays explicit. Decompose/read contracts before
                       source after cursor-store1; body/replay/carrier separate.
+                    Plan: factor actual selected-source reservation/exposure/
+                      binding/once/callback kernel; return the actual unused F
+                      only on logical refusal, never clone/reconstruct it. Preserve
+                      single-source API behavior. New bounded64-probe controller
+                      opens own durable position after original request/session/
+                      history, captures current H, advances before lower locks,
+                      attempts only one root in that actual transaction. Confirm
+                      successful no-offer commit before consuming returned F for
+                      next probe. All errors/unknown outcomes stop. Actual original
+                      paid/callback/once mutations stay one creating transaction.
+                      Final no-offer H denial restores this probe's starting
+                      position; earlier confirmed progress remains DATA. End after
+                      a stored cursor wraps by a separate confirmed metadata-only
+                      transaction. Bound exhaustion returns internal NotAdmitted,
+                      no terminal Empty/receipt. At an empty beginning, reuse
+                      actual existing empty-only service; raw live unsupported/
+                      refused/handled mail still causes typed NonEmpty/rollback,
+                      never a false Empty. No catching storage/guard errors.
+                    Shared deadline: retain original15s cap across all actual
+                      caller runners; new internal before-deadline entry can only
+                      shorten the normal cap, not renew it per probe. Request
+                      remains RequestId-only. Existing Offered refuses pending
+                      original reader2.3; no owner/binding repair from history.
+                    Focused acceptance: real signed caller/public policy/messages,
+                      explicit H and expired-root metadata fixtures.64 refused
+                      prefixes persist cursor/no callback/no Empty; subsequent
+                      refused root then later eligible source uses one retained
+                      FnOnce exactly once, prior root independently lockable and
+                      committed prior cursor visible during actual paid callback.
+                      Exact creating tx/node/epoch/binding/once/audit stamps;
+                      wrap/bound truth, raw empty/replay and unsupported NonEmpty;
+                      receipt SQL fault whole rollback/stops before next candidate.
+                      Same expired deadline cannot start a later callback. Focused
+                      native/mutation as needed, affected old first/empty checks,
+                      exact source timestamp judgments, book and normal commit.
+                    Small directly affected fixture defect owned/fixed here:
+                      R1132 signed store control's final paid-count query has no
+                      tenant predicate. Reproduce by running first_admission then
+                      scan_position in one owned library DB: first leaves its
+                      legitimate commands, making unrelated global counts nonzero.
+                      Impact is later combined verification contamination, not
+                      cursor permission. Scope the assertion to its actual tenant;
+                      new controller control likewise scopes all main-DB counts.
+                      Include the directly affected scan control with this slice.
+                    Initial native0: build48.17s/one unused test import warning,
+                      1passed0failed313filtered48.00s; full64 refused prefix,
+                      subsequent actual same FnOnce/lower-root NOWAIT/prior cursor
+                      committed witness, creating tx/binding/once stamps, wrap,
+                      raw-empty/replay/person-source NonEmpty, receipt SQL23514
+                      stops/candidate rollback and expired shared deadline pass.
+                      PG24xuj89c stopped/removed. Remove unused import before final.
+                    Focused follow-through: driver adds exact existing first,
+                      empty and scan controls, one owned cluster sequentially;
+                      first before scan concretely tests tenant-scoped count fix
+                      with existing legitimate paid rows. No broad collection.
+                      Pin fixed candidates, isolate cursor-advance-to-null mutation
+                      only; fixed source/test/windows, expect progress readback
+                      failure, exact restore and final unchanged selected GREEN.
+                    Mutation result: one advance operand filtered to None,
+                      native101/build31.55s/no warnings,
+                      0passed1failed313filtered42.52s; exact persisted progress
+                      assertion None vs actual64th message, after bounded result/
+                      no callback/no paid/Empty checks. PG0pe0t72j stopped/retained.
+                      All eight fixed candidate hashes restored exactly; final
+                      unchanged primary selected native pending. No runtime input
+                      edits during native jobs, no test/window threshold changes.
+                    Bound source review: initial check1 reports two old phantom/
+                      two new unadjudicated first-kernel function keys, same actual
+                      pairs (other,reaches_return). Canonical unchanged original
+                      exposure SQL readback/microsecond judgment before renaming
+                      exactly those keys to attempt_in_caller. Final check0/
+                      79sites77keys; detector/corpus/rules/reasons unchanged.
+                    Final primary native0/build30.08s/no warnings,
+                      1passed0failed313filtered44.81s, all original continuation/
+                      callback/commit/root-release/once/window/fault assertions
+                      unchanged. PGio4h90cg stopped/removed, all eight fixed runtime
+                      hashes exact. Direct first/empty/scan controls now running
+                      sequentially on one owned cluster; no source edits until
+                      actual outcomes consumed. Book primary focused pass current,
+                      complete feature/broad qualification remain post-feature9.
+                    Actual shared-DB fixture defect reproduced/owned here:
+                      h0x8dzy4 first native0/build0.99s/no warnings,
+                      1passed313filtered49.80s leaves one legitimate command.
+                      Empty next native101/build0.29s/no warnings,
+                      0passed1failed313filtered50.30s at final global command
+                      count1 vs0 (empty_claim.rs388), after its original/current-H/
+                      key-wait/rollback assertions. PG stopped/retained; scan not
+                      run. Root cause is another unscoped fixture assertion, not
+                      production empty admission. Fix tenant predicate now under
+                      same directly affected fixture scope, repeat exact three
+                      controls in one DB. Also correct predecessor claim module/
+                      NonEmpty/empty-service comments to actual selector state;
+                      comment-only production change after primary behavior GREEN,
+                      no executable body/clock/gate changes. Preserve exact diff.
+                    Final affected controls on ONE PG65k91y6u native0, no warnings:
+                      first build30.80s/1passed313filtered50.17s; empty build1.11s/
+                      1passed313filtered50.02s; scan build0.29s/1passed313filtered
+                      45.41s. First creates legitimate paid rows before both
+                      corrected tenant-scoped assertions, which now pass. Actual
+                      first ACK edge37773/37794/37817, H37816/37734, lease37734/
+                      37773; empty lease/key62888/62887, H/key62890/62888;
+                      scan H/row63193/62915. PG stopped/removed; all nine final
+                      hashes exact. Primary executable source unchanged since
+                      final44.81s GREEN; exact three comment-only changes saved.
+                      All native jobs consumed. Close original implementation
+                      ancestors only; offered reader2.3 next after normal commit,
+                      complete body/carrier/rollout/post-feature9 still pending.
           - ID: `PEER-COLLAB.4.4.4.2.3`
             Status: `pending`
             Goal: complete original offered result reconciliation without a new
@@ -32837,7 +32947,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.4.2.2.2.2.2.2` | `pending` | Complete bounded selector/callback retention/deadline after focused guarded cursor R1132 |
+| 1 | `PEER-COLLAB.4.4.4.2.3` | `pending` | Exact offered-history reader/current caller and H; no new owner or binding repair |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -49949,3 +50059,97 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   warning remains owned .38.6. Native exits/logs/hashes retained under
   target/mailbox_scan_position_2026-10-31, no background native test remains.
 - Commit: REASONBRAID-REPAIR-1132 (leaf PEER-COLLAB.4.4.4.2.2.2.2.2.1).
+
+## Change record — PEER-COLLAB.4.4.4.2.2.2.2.2.2
+
+- Change record: 2026-10-31 | REASONBRAID-REPAIR-1133 | Bounded selection carries the actual callback only across confirmed no-offer transactions
+- Behavior: RequestId-only private controller captures one15s deadline and at
+  most64 probes including wrap. Each actual own-caller transaction checks original
+  key/session/history, guarded cursor/current H/source, advances before lower
+  locks and attempts one root. Only successful confirmed no-offer commit returns
+  the actual unused FnOnce for another probe. New paid original keeps reserve,
+  exposure, local binding, once receipt and callback on its creating transaction.
+  Final no-offer H denial restores this probe's starting cursor; prior confirmed
+  progress remains DATA. End after a stored cursor commits a null wrap. Bound
+  exhaustion is NotAdmitted, never terminal Empty. At the beginning reuse actual
+  empty service; raw live unsupported/refused/handled mail remains NonEmpty and
+  all real errors/unknown commit outcomes stop. Existing first API preserved.
+- Limits: Prepared private selection/original composition with focused checks;
+  complete feature qualification remains .4.4.9. Offered reader2.3/body3/carrier6/
+  rollout7/local producer5–6/full CI/push separate. Explicit H/expired-root DATA
+  fixtures do not qualify a legitimate issuer/root producer/G6. No BODY/provider
+  execution, new custody from history or channel9 activation; supported8/7 stable.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** — owned before source after clean42dfb2e5,
+  normal26/156s/book2540/brief0. Actual first kernel cannot safely try another
+  root while holding lower locks. Review its callback, caller/deadline, reservation,
+  transaction confirmed-commit/error, durable cursor and raw-empty contracts.
+  Scoped direct fixture issue: final scan paid counts were global. Same-DB
+  first->empty run additionally reproduces empty's final global count1 vs0:
+  first native0/49.80s, empty101/50.30s at empty_claim.rs388 after original
+  current-H/key-wait/rollback checks. PGh0x8dzy4 stopped/retained, scan not run.
+  Source final query has no tenant predicate; first leaves one real command.
+- [x] **FIX** — factor one selected-source actual original kernel, returning
+  actual unused F only on logical refusal. Bounded controller opens/advances its
+  actual metadata loan before lower locks, confirms no-offer commit before next
+  root, propagates errors/uncertain outcomes, never reconstructs a callback or
+  paid owner. One capped deadline feeds every actual caller runner; cannot renew.
+  Preserve old single-source/empty behavior and exact existing offered refusal.
+  Scope both affected fixture count queries to their actual tenant. Three stale
+  claim module/NonEmpty/empty-service comments corrected, exact diff retained.
+- [x] **ADDRESSED / ACTUAL CONTROL** — supervised
+  `python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/mailbox_selection_2026_10_31.py`
+  initial native0/build48.17s/one unused test import warning,
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 313 filtered out; finished in 48.00s`.
+  Real signed session/public messages/policy, explicit finite H/expired-root
+  metadata.64 refused prefix persists progress/no callback/paid/Empty; next refused
+  root then later admissible source invokes moved FnOnce once. Actual prior root
+  independently NOWAIT lockable and prior cursor committed during creating-tx
+  callback; original txid/xmin, uncommitted visibility, binding/once/H/SQL exposure
+  stamps match. Wrap/bound, raw empty/replay, unsupported NonEmpty, receipt SQL23514
+  whole candidate rollback/error stop before next source, and expired original
+  deadline cannot start later callback pass. PG24xuj89c stopped/removed.
+- [x] **MUTATION / RESTORATION** — remove unused import, extend exact driver
+  aliases and pin eight fixed inputs before mutation. Only selected cursor operand
+  filtered to None. Native101/build31.55s/no warnings,
+  `test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 313 filtered out; finished in 42.52s`.
+  Behavioral RED at persisted progress None vs64th source after bounded/no-callback/
+  no-paid/Empty checks, not type/precondition failure. PG0pe0t72j stopped/retained;
+  exact source/eight hashes restored before final unchanged primary control.
+- [x] **NO REGRESSION / FOCUSED CHECK** — actual supervised primary child
+  `cargo test --locked -p reasonbraid-server --lib node_channel::mailbox_caller::guarded::tests::selection::bounded_selection_retains_original_callback_only_across_confirmed_probes -- --exact --nocapture --test-threads=1`
+  native0/build30.08s/no warnings,
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 313 filtered out; finished in 44.81s`.
+  PGio4h90cg removed; eight fixed hashes exact. After actual empty fixture defect
+  repair and three exact comment-only production corrections, final nine inputs
+  pinned. Same owned driver aliases run three actual selected cargo children in
+  ONE database, each with --exact/--nocapture/--test-threads=1. First
+  `cargo test --locked -p reasonbraid-server --lib node_channel::mailbox_caller::guarded::tests::first_admission::first_candidate_uses_original_transaction_and_rolls_back_after_waits`
+  native0/build30.80s/no warnings,
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 313 filtered out; finished in 50.17s`.
+  Empty
+  `cargo test --locked -p reasonbraid-server --lib node_channel::mailbox_caller::guarded::tests::empty_claim::once_empty_requires_current_h_after_actual_request_wait`
+  native0/build1.11s/no warnings,
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 313 filtered out; finished in 50.02s`.
+  Scan
+  `cargo test --locked -p reasonbraid-server --lib node_channel::mailbox_caller::guarded::tests::scan_position::scan_position_is_guarded_restorable_and_portable_after_real_wait`
+  native0/build0.29s/no warnings,
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 313 filtered out; finished in 45.41s`.
+  Actual first ACK37773/37794/37817,H37816/37734,lease37734/37773;
+  empty lease/key62888/62887,H/key62890/62888; scan H/row63193/62915. Both corrected
+  tenant counts pass with first's real paid rows still present. PG65k91y6u
+  stopped/removed; nine final hashes exact. Primary executable source unchanged
+  after its restored GREEN; exact comment-only delta saved. Fixture FK0/
+  write-reach0/fmt0 before initial launch. Bound initial1 for two moved phantom/
+  unadjudicated keys, actual same(other,reaches_return) pair; canonical same SQL
+  exposure/microsecond judgment before exact attempt_in_caller key update,
+  final check0/79sites77keys. Detector/corpus/rules/reasons unchanged.
+- [x] **LOCKSTEP** — book explains bounded probes/callback/cursor/wrap/deadline,
+  truthful NotAdmitted/NonEmpty/raw-empty/replay and current qualification limits
+  with examples; canonical architecture/timestamp judgment current. Tree closes
+  original implementation ancestors only, index/bounded MEMORY choose offered
+  reader2.3 after normal commit/brief0/clean. No new release/qualification snapshot
+  or reusable DEV_NOTES lesson. Derive/book/normal hooks before next activation;
+  known search-size warning remains .38.6. Evidence target/mailbox_selection_2026-10-31.
+- Commit: REASONBRAID-REPAIR-1133 (leaf PEER-COLLAB.4.4.4.2.2.2.2.2.2).

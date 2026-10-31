@@ -380,7 +380,7 @@ async fn scan_position_is_guarded_restorable_and_portable_after_real_wait() {
         .bind(tenant).bind(role).fetch_one(&pool).await.unwrap();
     assert!(live, "H expired while actual parent/session remained live");
     transfer(&pool, tenant, role).await;
-    let paid:(i64,i64,i64)=sqlx::query_as("SELECT (SELECT count(*) FROM mailbox_commands),(SELECT count(*) FROM mailbox_claim_receipts),(SELECT count(*) FROM mailbox_handlings)").fetch_one(&pool).await.unwrap();
+    let paid:(i64,i64,i64)=sqlx::query_as("SELECT (SELECT count(*) FROM mailbox_commands WHERE tenant_id=$1),(SELECT count(*) FROM mailbox_claim_receipts WHERE tenant_id=$1),(SELECT count(*) FROM mailbox_handlings WHERE tenant_id=$1)").bind(tenant).fetch_one(&pool).await.unwrap();
     assert_eq!(paid, (0, 0, 0));
     pg_cleanup::delete_tables(
         &pool,

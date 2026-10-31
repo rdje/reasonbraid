@@ -28,6 +28,7 @@
 use std::sync::Arc;
 
 mod bootstrap;
+pub(crate) mod mailbox_admin;
 mod recruitment_open;
 mod recruitment_transitions;
 mod work_failure;
@@ -944,6 +945,10 @@ fn api_router_with_state(state: Arc<ApiState>) -> Router {
             post(revoke_boundary),
         )
         .route("/v1/admin/grants", get(list_grants))
+        .route(
+            "/v1/admin/mailbox/handle-grants",
+            post(issue_mailbox_handle_grant),
+        )
         .route(
             "/v1/admin/authorization-records/{record_id}",
             get(inspect_authorization_record),
@@ -9066,6 +9071,16 @@ async fn run_revocation(
     Ok(([("x-reasonbraid-authorization", receipt)], response).into_response())
 }
 
+/// Typed local route entrypoint; the child owns HTTP composition and the
+/// actual grant service owns retained current authority and once-history rules.
+async fn issue_mailbox_handle_grant(
+    state: State<Arc<ApiState>>,
+    headers: HeaderMap,
+    request: ApiJson<mailbox_admin::HandleGrantRequest>,
+) -> Result<Response, ControlApiError> {
+    mailbox_admin::issue_handle_grant(state, headers, request).await
+}
+
 async fn revoke_grant(
     State(state): State<Arc<ApiState>>,
     Path(grant_id): Path<String>,
@@ -11829,9 +11844,8 @@ fn site_receipt_response(
     }
 }
 
-// Do not echo malformed caller input or driver diagnostics. Keep body-size and
-// media-type refusal statuses; normalize JSON syntax/schema errors to typed 400.
-/// A JSON body, or the `400 invalid_command` refusal that says what was wrong
+/// A JSON body, or an `invalid_command` refusal retaining its extraction status:
+/// 400 syntax, 422 schema, 413 size and 415 media type. The refusal says what was wrong
 /// with it in serde's own words, which name an unknown or missing field
 /// (`SIGNOFF-REPAIR.7.4.7`).
 ///
@@ -11871,7 +11885,7 @@ pub(crate) fn json_rejection(
 }
 
 /// A control-API request body (`SIGNOFF-REPAIR.11.36`): axum's `Json`, its
-/// rejection answered by [`json_body`] — `400 invalid_command` naming what was
+/// rejection answered by [`json_body`] — status-preserving `invalid_command` naming what was
 /// wrong — instead of axum's plain-text default. Every control-API handler takes
 /// its body as `ApiJson`, so a new route cannot reintroduce the default without
 /// failing `json_extraction::no_handler_takes_a_bare_json`.

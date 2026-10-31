@@ -59,7 +59,7 @@ and the development HTTP principal header remains a development assumption.
 | `gate_evaluate` | Measure against that standard: run a gate. Separate from `evaluation_record` because a party that measures must not be able to move the standard. |
 | `charter_register` | Register a [governance charter](governance-charter.md) version for a tenant. |
 | `resolver_register` | Register a new resolver in the site-wide resolver registry that every tenant's acquisition ranks. |
-| `mailbox_handle_grant_issue` | Additional H-only grant issuance within an existing Handle-permitting tenant boundary, alongside actual enrolled-human tenant administration. Private composition implemented; public provisioning pending. |
+| `mailbox_handle_grant_issue` | Additional H-only grant issuance within an existing Handle-permitting tenant boundary, alongside actual enrolled-human tenant administration. Available through `POST /v1/admin/mailbox/handle-grants`; finite-policy/CLI provisioning remains pending. |
 
 Regions and pairs decide where work may be delivered. The site has one home
 region (`dev-local` in the development profile), and a node's region is its host's.
@@ -285,8 +285,9 @@ the protected operator APIs, check scope/denial, caller rollback/commit and a
 site-audit fault after an independently authorized policy change, and cross a real
 site-grant expiry while waiting for the site guard. The private
 [additional Handle grant writer](authority.md#additional-handle-grants-and-request-receipts)
-uses this same composition with independent current administration. Public
-mailbox provisioning remains pending.
+uses this same composition with independent current administration; its
+[public request route](authority.md#public-additional-handle-grant-request)
+returns only confirmed receipts. Finite-policy/CLI provisioning remains pending.
 
 ## Deployment-local operator CLI
 

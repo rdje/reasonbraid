@@ -79,7 +79,7 @@ where
     };
     let evaluation = evaluate(tx, request.subject, request.action, at).await?;
     let Some(grant_id) = evaluation.grant_id else {
-        let audit_id = audit(
+        let audit_id = crate::site_authority::audit(
             tx,
             &intent,
             super::Outcome {
@@ -98,7 +98,7 @@ where
         });
     };
     let (value, outcome, reason) = effect(context, at).await?.into_parts();
-    let audit_id = audit(
+    let audit_id = crate::site_authority::audit(
         context.transaction(request.tenant, GuardMode::Exclusive)?,
         &intent,
         super::Outcome {

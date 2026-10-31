@@ -186,7 +186,8 @@ the protected deployment-operator boundary/grant APIs. Existing scopes receive
 no upgrade. The private additional-grant writer requires an actual human enrolled
 in the target tenant, that human's current specific site capability and current
 tenant-administrator authority. The existing live enrollment boundary must
-already permit handling. Public provisioning remains pending.
+already permit handling. The public request is described below; finite-policy
+configuration and CLI provisioning remain pending.
 
 Its administrative operation records the submitted request:
 
@@ -250,8 +251,70 @@ Development enrollment and standalone grant writers retain their documented
 deployer-trusted issuer model. The additional-grant service does not replace
 ROADMAP §4.4's separate root-and-target enrollment act or qualify production
 identity authentication (G6). It creates no execution owner. Focused native
-controls exercise this private composition; public workflow, authenticated
+controls exercise this composition; finite-policy/CLI workflow, authenticated
 node/lease handling and the deferred full-feature verification remain separate.
+
+### Public additional Handle grant request
+
+`POST /v1/admin/mailbox/handle-grants` exposes the additional-grant service.
+Present the requesting human through the ordinary development principal header;
+the body has no issuer or action selector. The header remains trusted development
+identity, with the same G6 limitation as the rest of the control API. A role
+cannot issue this mandate, even if it holds tenant administration.
+
+The human must already hold current tenant administration and the explicit
+`mailbox_handle_grant_issue` site capability. Its root must have been issued
+through the protected operator APIs. The target tenant's existing live enrollment
+boundary must already permit Handle. This request cannot widen that boundary.
+
+Choose one strict `evt_…` request identifier and retain the exact recipient,
+submitted expiry and reason when reconciling a response:
+
+```bash
+curl -i -X POST "$RB_URL/v1/admin/mailbox/handle-grants" \
+  -H "x-reasonbraid-principal: $HUMAN_ID" \
+  -H 'content-type: application/json' --data @- <<JSON
+{
+  "tenant_id": "$TENANT_ID",
+  "recipient_role": "$RECIPIENT_ROLE_ID",
+  "request_id": "$HANDLE_REQUEST_ID",
+  "requested_expires_at": "$HANDLE_EXPIRES_AT",
+  "reason": "Explicit additional recipient Handle mandate"
+}
+JSON
+```
+
+`HANDLE_EXPIRES_AT` is an explicit future RFC3339 instant within the existing
+parent window. The issued grant uses database microsecond precision. The
+response contains `tenant_id`, `request_id`, `outcome` and the full stored typed
+`grant`, including its actual issuer, H-only actions, nondelegability and window.
+`outcome` is `issued` on creation and `existing` on exact reconciliation.
+
+| HTTP result | Meaning |
+| --- | --- |
+| `201` | New grant, Applied tenant effect and site audit committed together. |
+| `200` | Exact historical grant returned, with a new NoOp receipt; no renewal. |
+| `400 invalid_command` | Malformed JSON syntax, or an invalid requested window after parsing. |
+| `422 invalid_command` | Well-formed JSON with unknown/missing/mistyped fields, malformed identifiers or an invalid reason. Extra `issuer` or `actions` fields refuse. |
+| `413` / `415 invalid_command` | Body too large or not declared JSON, using the ordinary control extractor. |
+| `401 unauthenticated` | Missing or malformed development principal header. |
+| `403 unauthorized` | A role/unknown or foreign human, missing current administration/site capability, or an existing parent that does not permit Handle. |
+| `404 not_found` | No recipient in the admitted tenant; a foreign recipient has the same answer. |
+| `409 invalid_transition` | Conflicting original request, incomplete history or retired recipient. |
+| `500 dependency_unavailable` | Storage/audit failed; no successful grant receipt is advertised. |
+| `500 commit_outcome_unconfirmed` | Commit acknowledgment is uncertain. Retain the same request specification and reconcile; do not issue a new request id to retry the grant. |
+
+Confirmed domain responses carry `x-reasonbraid-authorization` and, when the site
+gate ran, `x-reasonbraid-site-audit`. Early input/identity failures carry no
+admission receipt. A failure or uncertain commit advertises no provisional
+receipt. Audit identifiers refer to already committed rows when returned.
+
+Focused live HTTP controls cover actual issuance/replay/conflict, strict input,
+current-root refusal and final-audit failure with whole rollback and no receipts.
+The pre-existing Handle parent in that fixture is controlled data; these checks
+establish the additional-grant route, not a new root-and-target enrollment act,
+production authentication, local host opt-in or automatic execution. Finite-policy
+configuration and CLI support remain tracked separately.
 
 ### The administrative verbs
 

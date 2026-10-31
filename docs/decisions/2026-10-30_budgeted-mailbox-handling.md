@@ -1323,3 +1323,18 @@ resource conversion, budget reset or execution owner follows. Existing dev
 enrollment/standalone issuer trust is unchanged and does not qualify G6 or the
 separate root-and-target new-enrollment act. Public3.7.4, node/host/producer and
 full feature9 remain open; focused evidence lives once in the owning leaf.
+
+## Public additional Handle mandate request — R1119
+
+PEER-COLLAB.4.4.3.7.4.1 adds POST /v1/admin/mailbox/handle-grants as a strict
+adapter over the completed private writer. Actual resolved dev-header Human is
+the issuer; body supplies only tenant/recipient/request EventId/submitted expiry/
+reason. No body-selected issuer/actions or automatic mandate is admitted.
+The actual target-exclusive runner retains original root/admin/parent/once/
+rollback handling and must confirm commit before grant/tenant/site receipts
+reach the wire. New issue201, exact historical200, typed denial/refusal status
+mapping, original storage failure and commit_outcome_unconfirmed500 are retained.
+No receipt after failure/uncertain commit; reconcile with original stable request.
+No new parent/G6/local/provider/owner proof follows. Public policy and CLI remain
+children2/3, full feature9/checkpoint/remote separate. Focused actual public-route
+evidence lives once in the owning leaf.

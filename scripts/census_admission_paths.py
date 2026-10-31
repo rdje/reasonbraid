@@ -83,7 +83,11 @@ GATES = [
     # routes write site-global state on enrolment alone" over this classifier's
     # output, and that figure is restated in five live documents.
     # `SIGNOFF-REPAIR.7.1.2.1.1` owns re-deriving and correcting them.
-    ("site authority", ("site_receipt_response", "site_registry_response")),
+    # R1119's exact service convention independently requires the actual
+    # requesting human's current site capability and tenant administration on
+    # the retained transaction. This label does not prove every branch runs.
+    ("site authority", ("site_receipt_response", "site_registry_response",
+                        "crate::mailbox::grants::issue_in_tx")),
     # This exact service evaluates MessageSend on the caller-retained guarded
     # transaction. Keep the graph API-bounded; the convention is a label, not
     # proof of a caller's guard retention or of execution on every branch.
@@ -387,6 +391,11 @@ async fn handler_open() { resolve_principal(); }
         ('other::messages::send::send_in_tx();', "pool authorize"),
         ('send_in_tx();', "pool authorize"),
         ('unrelated.send_in_tx();', "pool authorize"),
+        ('crate::mailbox::grants::issue_in_tx();', "site authority"),
+        ('// crate::mailbox::grants::issue_in_tx();', "pool authorize"),
+        ('let quoted = "crate::mailbox::grants::issue_in_tx()";', "pool authorize"),
+        ('let function = crate::mailbox::grants::issue_in_tx;', "pool authorize"),
+        ('other::mailbox::grants::issue_in_tx();', "pool authorize"),
     ]
     for statement, expected in mention_cases:
         root = ('.route("/probe", get(handler))\nfn handler() {\n' + statement

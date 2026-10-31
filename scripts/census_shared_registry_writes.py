@@ -952,9 +952,17 @@ def self_test() -> int:
     # same-named root module. Five macro-generated evaluation wrappers now
     # require the labelled module-reach arm; the resolver becomes reachable
     # precisely. Thus26/9 becomes22/9 without changing the writer route set.
-    arms.append(("the current 22/9 are derived from the rows, not stored",
-                 len(precise) == 22
+    # R1119 adds one actual current-human root/admin additional Handle grant
+    # route writing site_audit. Existing rows/table set/identity-only9 stay put;
+    # explicit callback/audit dependencies let this producer reach the walk.
+    arms.append(("the current 23/9 are derived from the rows, not stored",
+                 len(precise) == 23
                  and sum(1 for r in precise if r["admission"] == "identity only") == 9))
+    arms.append(("the actual Handle route reaches its site-authority audit producer",
+                 any(r["route"] == "POST /v1/admin/mailbox/handle-grants"
+                     and r["admission"] == "site authority"
+                     and r["site_global"] == ["site_audit"] and r["arm"] == "walk"
+                     and not r["depth_bound_hit"] for r in live_rows)))
 
     # ── The OTHER two published figures (`SIGNOFF-REPAIR.7.1.2.2.3`) ─────────
     # ⛔ `N tables` and `residue N` were restated four times each and produced by

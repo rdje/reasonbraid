@@ -496,7 +496,7 @@ pub(crate) async fn issue_in_tx(
     let principal = GrantSubject::Human(request.principal);
     let site_reason = site::Reason::new(request.reason.as_str())?;
     let owned = request.clone();
-    let produced = site_tx::authorized_in_context(
+    let produced = crate::site_authority::tenant::authorized_in_context(
         context,
         &site_tx::Request {
             tenant: request.tenant,

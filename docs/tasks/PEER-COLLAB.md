@@ -30654,12 +30654,50 @@ silently promoted.
                   root/admin/role refusal controls. No new root enrollment act or
                   provider execution; public workflow remains3.7.4/full9 deferred.
           - ID: `PEER-COLLAB.4.4.3.7.4`
-            Status: `pending`
+            Status: `active`
             Goal: public explicit policy/provisioning workflow using children2/3,
               current book/CLI/API contracts and examples, no automatic activation.
             Acceptance: selected real authorized/refused/version/ceiling controls
               through actual public surfaces, no raw-SQL bootstrap presented as
               legitimate issuer proof; full feature9/checkpoint deferred.
+            - ID: `PEER-COLLAB.4.4.3.7.4.1`
+              Status: `done` — R1119 public Handle route focused native/source controls pass; full9 deferred
+              Owner: REASONBRAID-REPAIR-1119 before source after clean7b6f1c1d,
+                normal hooks0/all26/192s including full instrument bank104s;
+                brief0/untracked/empty porcelain consumed, postcommit.json.
+              Goal: public POST /v1/admin/mailbox/handle-grants, strict typed
+                tenant/recipient/request EventId/submitted expiry/reason body,
+                actual dev-header Human only (no body issuer/actions). Actual
+                target-exclusive runner invokes existing private grant service;
+                current root/admin/parent and once-history semantics unchanged.
+                Committed response grant + tenant/site receipt headers only
+                after runner returns; deny/refuse status mapping and original
+                commit_outcome_unconfirmed500 code retained with no false receipt.
+              Acceptance: actual loopback public route authorized201/exact200
+                replay/conflict409, missing header401/Role403/unknown human403,
+                strict extra issuer/actions and malformed ids422; malformed JSON400; final site-audit
+                SQL fault500/whole rollback/no receipt. Parent Handle scope stays
+                explicit inherited fixture DATA; actual current human/root/admin
+                path establishes additional-grant behavior, not new-enrollment/G6.
+                Focused same exact native case, book API example/status/limits,
+                route-census updates only after concrete gate evidence. No paid
+                provider, local opt-in or policy installation. Public policy/CLI
+                children2/3 remain; full feature verification9 separate.
+            - ID: `PEER-COLLAB.4.4.3.7.4.2`
+              Status: `pending`
+              Goal: public strict finite policy configuration/CAS endpoint reusing
+                private actual tenant-admin service, no grant or boundary changes;
+                native version/NoOp/conflict/invalid ceiling/status docs.
+              Acceptance: decompose exact API schema/error/readback before source,
+                focused public authorization/finite limits and old holds preserved.
+            - ID: `PEER-COLLAB.4.4.3.7.4.3`
+              Status: `pending`
+              Goal: thin rb CLI for explicit Handle grant request and finite policy
+                configuration using completed endpoints, stable explicit request
+                id/body on reconciliation and actual principal/tenant selection.
+              Acceptance: meaningful CLI parser/client/public examples, no implicit
+                defaults/widening/automatic retry with a new request after uncertain
+                commit; focused controls and book, full feature9 remains.
       - ID: `PEER-COLLAB.4.4.4`
         Status: `pending`
         Goal: lease-bound server claim/receipt/complete/inspection, deriving local
@@ -31726,7 +31764,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.3.7.4` | `pending` | Public explicit provisioning after R1118 clean commit; decompose before source |
+| 1 | `PEER-COLLAB.4.4.3.7.4.2` | `pending` | Public strict finite-policy configuration after R1119 clean commit |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -47528,3 +47566,193 @@ PY
   `python3 -B scripts/project_env.py python3 -B scripts/check_pointer_currency.py`
   exit=0 on staged actual HEAD/frontier. Continuity formatting defect verified
   closed; source/control unchanged, book derive/build refreshed for this record.
+
+
+## Change record — PEER-COLLAB.4.4.3.7.4.1
+
+- Change record: 2026-10-31 | REASONBRAID-REPAIR-1119 | Expose explicit additional Handle grants with confirmed HTTP receipts
+- Behavior: POST /v1/admin/mailbox/handle-grants accepts strict typed tenant,
+  recipient Role, request EventId, submitted expiry and reason. Issuer comes from
+  actual resolved dev-header Human, own immutable enrollment bound before any
+  body-tenant guard (foreign/nonexistent answer identically). Actual target-
+  exclusive runner invokes completed current root/admin/parent/once-history
+  service, with in-guard enrollment recheck. Confirmed issue201/existing200
+  returns typed grant and tenant/site receipt headers; typed deny/refuse maps
+  403/400/404/409. Ordinary ApiJson schema422/syntax400/size413/media415 retained;
+  no body-selected issuer/actions. Original guard/storage/uncertain-commit error
+  mapping retained, no provisional receipt on failure. Local wrapper/unique API
+  child plus explicit same service/callback/audit calls expose actual producer to
+  bounded source walk. Exact called service admission convention and controls,
+  canonical adjudication and one new pinned site audit writer, no weakened gate.
+- Limits: Public additional-grant route implemented with focused native/source
+  controls passing; full feature verification deferred to9. Ordinary trusted development header is not G6 authentication.
+  Existing Handle parent in fixture remains DATA, no new root-and-target
+  enrollment act, automatic/default Send or mandate widening. No policy/local/
+  provider opt-in, resource conversion, budget reset, execution owner or physical
+  billing/provisioned instance claim. Public finite-policy2 and CLI3 remain;
+  full feature9/checkpoint38.3/remote38.4 separate. Uncertain-commit API mapping
+  retained by type/source; this new HTTP fixture does not simulate COMMIT loss.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Own/decompose before source after clean7b6f1c1d
+  normal26/192s including instrument bank104s, brief0/untracked/empty porcelain
+  consumed. `rg`/`sed` recover actual api_router/ApiState/dev principal/ApiJson/
+  reader_tenant/error From<GuardError>/site header, completed private grant
+  contracts, current authority/site/errors/canonical book. No existing public
+  additional Handle route. Below native contract recovery distinguishes bad
+  fixture premises from defects; owned scope-routing/source-reach issues fixed
+  within this leaf before any commit, no pivot.
+- [x] **FIX** — Strict HTTP adapter, actual Human/own-route precheck and same
+  guarded private service, committed response/receipt mapping; selected real HTTP
+  controls and docs. Retain shared extraction behavior, correct its stale400
+  comments against canonical422 contract. Source-reach wrapper/module/callee
+  qualification and exact protected service convention expose the existing
+  site audit writer, no invented authority or changed evaluation/clock/effects.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py message_transactions`
+  exit=0 on final wrapper/unique child/explicit existing dependency candidate;
+  compile56.41s/no warnings, exact1passed0failed307filtered51.51s. Wrapper
+  run-pmtl410n native0/qualifiedTrue, PG run-wfqp2qx2 stopped/removed. Final
+  candidate-wiring.json six Rust SHAs unchanged after native, no runtime edits
+  afterward. HTTP201 typed actual-human H-only canonical grant plus committed
+  tenant/site receipts,200 exact same grant,409 changed reason; actual no-header
+  401/Role+unknown human403. Own-human foreign/nonexistent tenant bodies return
+  identical403/no receipt before target guard. Strict issuer/actions/wrong-family
+  ids422 and malformed syntax400 retain invalid_command; actual stored parent
+  expiry+1microsecond refuses400, no assumed parent duration. Revoked actual
+  root403 for new request and exact replay; explicit protected reissue restores
+  positive authority. Actual final site-audit SQL fault500 dependency_unavailable
+  advertises neither provisional header; full grant/effect/admission/root snapshot
+  unchanged after whole rollback. Old mailbox summary unchanged. Earlier private
+  once/replay/expiry/conjunction/rollback/transfer controls pass again. All owned
+  server/holder/worker/PG jobs joined/stopped, no mutant. `census_admission_paths.py --self-test`
+  exit=0/29controls; `census_shared_registry_writes.py --self-test` exit=0/46controls
+  and --check0/23 precise writers9identity-only10tables/residue0. Source-instrument
+  pre-refresh RED and exactly one new writer/no removed rows recorded below.
+  No broad regression/provider/full checkpoint run.
+- [x] **LOCKSTEP** — Authority book concrete curl/body/status/reconciliation/
+  committed-header/strict input examples and fixture/G6 limits; site capability
+  table and canonical mailbox/current shared-writer adjudication current. Source
+  census label explicitly not runtime branch/retention proof. Final frontier/
+  pointer/derive/book/normal commit follow final check.
+
+Contract recovery and diagnostic evidence:
+
+Initial native run exit101, compile56.80s/no warnings, exact0passed1failed
+307filtered51.28s: tests.rs58 expected400 but actual strict issuer field refusal
+is422. Wrapper run-nxicsx23, owned PG run-sm32hxdh stopped/retained. This is an
+incorrect test premise, not behavioral RED. Read actual json_rejection, existing
+an_unknown_field_is_a_422_that_names_it control, errors book and canonical
+2026-09-26 body-refusal decision: ApiJson preserves422 plus invalid_command for
+well-formed JSON of the wrong schema. The comments immediately around json_body
+and ApiJson still say400, conflicting with the actual mapping/canonical record.
+Own/fix those stale interface comments now in R1119, no extractor behavior change.
+Public test and book preserve422 shape versus400 syntax/domain,413 size/415 media.
+New native fixture moves byte-preserving to api/mailbox/tests/mod.rs before its
+assertion correction so product SQL censuses' /tests/ exclusion remains accurate;
+no test-source corpus/gate weakening. Final focused native rerun at actual path
+required. Current root/admin/issuer/source semantics unchanged.
+
+Second native exit101 (compile44.20s/no warnings,0passed1failed307filtered50.94s),
+wrapper run-3jlwqwis, PG run-qwa_9hu6 stopped/retained. The new route's201/200
+replay/409 conflict and422 shape/400 syntax passed; the fixture incorrectly
+assumed two hours exceeds the parent and got201. Fix the test to read the actual
+active parent expiry and exceed it by one microsecond; no producer defect or
+behavioral RED claimed for this incorrect premise.
+Before commit, own P1 source-measured API routing defect: entering target guard
+from body tenant before binding actual Human's immutable enrollment lets an
+unknown tenant hit tenant_authority_guards FK/storage500, while a real foreign
+tenant reaches UnknownIssuer403. Tools: actual guard INSERT/From<GuardError>/
+reader_tenant and migration FK. Resolve actual human's immutable own tenant
+before any target guard, compare body tenant without probing that tenant, then
+retain existing private in-guard own-human recheck. Add same-response403 for
+existing foreign/nonexistent tenant, no receipt. No current permission from this
+route probe; actual root/admin admission remains in retained Tx. Source-measured
+before repair, actual focused HTTP controls required afterward.
+Also diagnosed census handler truncation on post(mailbox::issue_handle_grant):
+actual collected row names handler mailbox, not-censused/module-reach and only
+API-owned tenant tables, missing this actual writer. Use ordinary named child
+function import/unqualified router registration so the walk names the actual
+handler; do not change scanner/exclusions or approve the false surface. Recheck
+the concrete row before adjudicating any actual baseline change.
+
+Corrected actual HTTP candidate GREEN0: compile48.43s/no warnings, exact1passed
+0failed307filtered50.88s, wrapper run-ga7x496p, PG run-s4z9lr7h stopped/removed.
+All planned public issue/replay/conflict/strict schema/syntax/current root/final
+audit rollback controls and own-human foreign/nonexistent-tenant identical403
+pass; candidate-final.json records source SHAs. No source/runtime defect claimed
+from the earlier two wrong fixture premises.
+Source-census integration remains blocking this same leaf: named import alone
+fixes handler spelling but tables_written starts by looking for the handler body
+in api.rs, finds none and does not resolve initial imports. module-reach still
+reports only unrelated tenant tables and misses actual site_audit write. New API
+child mailbox also collides by stem with the actual crate mailbox module. P1
+mechanical reach finding owned here/immediate. Add a normal typed local API
+wrapper and distinct mailbox_admin child module so the actual route/call chain
+is observable. Inspect concrete graph before any further change or baseline
+adjudication, no scanner/corpus exclusion changes. Public runtime/source mapping
+unchanged; rerun focused native if actual production inputs change.
+
+Actual local-wrapper graph now reaches mailbox_admin→grants::issue_in_tx and
+records site_tx::authorized_in_context as unresolved. The named callback alias
+and parent's wildcard audit import hide the existing site_audit producer; this
+is concrete source reach, not permission to pin a tenant-only verdict. Extend
+R1119's integration scope before edits: spell the SAME existing retained site
+callback and audit calls with explicit crate paths, and the API's actual grant
+service call likewise. No function/evaluation/clock/effect semantics change.
+Admission census is intentionally API-bounded; add this exact fully-qualified
+actual grant service convention to its site-authority label, like the existing
+exact messages::send seam. Label is not branch/retention proof; actual native
+root/admin controls remain the runtime evidence. Add real call versus comment/
+literal/function-value/other-module controls. Shared-registry self-test's frozen
+current22/9 must rederive23/9 ONLY if concrete new site_audit writer row appears,
+with old route/table rows intact and explicit canonical adjudication before
+baseline refresh. Focused instrument self-tests/route checks and final native
+required; no unobserved row, weaker gate, renamed omission or corpus exclusion.
+
+Mechanical reach rederived after explicit same-function dependencies: actual
+root handler issue_mailbox_handle_grant → mailbox_admin → exact grants service →
+retained site callback → actual root audit. Concrete row is walk/site authority/
+site_audit, no project delegate unresolved and no depth bound (SQLx driver calls
+remain externally unresolved as before). Added baseline row exactly one, removed
+zero; pinned writer rows43→44, precise22→23, identity-only9→9, table set unchanged.
+Pre-refresh check exit1 names only this added row; self-test43/45 refuses ONLY
+old live baseline and old22/9 count arms. This is the source-instrument RED.
+Admission convention self-test29/29 passes actual exact service call versus
+comment/literal/function-value/other-module controls. Canonical shared-control
+adjudication records actual site audit purpose/own tenant/current root+admin,
+lexical label limits and exact producer change before baseline refresh. No broad
+API graph expansion or ignored writer. Update existing current-count expectation
+and add actual Handle row producer assertion; old control arms remain.
+
+Final reader/bound census and book/normal commit follow; restatement corpus
+CHANGELOG/LIVE_STATUS/MEMORY/index carries no current writer measurement, SIGNOFF
+entries inspected are frozen historical records, so none is rewritten as current.
+Inherited stale extractor comments fixed/verified; own-tenant routing P1 and
+actual writer reach P1 fixed/verified/closed here. Evidence once in this leaf and
+target/mailbox_handle_http_2026-10-31.
+
+Final staged bound-instant census --check exit0/75sites73keys unchanged;
+registry-read-reach --check0/31 table set/readers unchanged. No timestamp
+judgment changes. Review derive/book/normal commit next; native final sources
+frozen since successful candidate-wiring run.
+
+Review surface: build_book_pages.py exit0/240 records written;
+`python3 -B scripts/project_env.py make book` exit0. Known search-size warning
+remains P2 .38.6. Final derive/book, normal commit and brief0/untracked/clean
+required before activating public policy child2.
+
+Normal commit attempt1 exit1: full instrument bank93s passes; PROJECT-SPECIFIC
+blocks ONLY book-surface route-family admin witness25:-→26:- after this actual
+new endpoint. Read the existing six-field covered/admin judgment and source
+witness contract, then reread authority book Public additional Handle grant
+request (full strict body/curl, human/root/admin/current parent, status table,
+confirmed receipts/reconciliation/uncertainty/limits) plus capability link. Source
+changes add exactly this one route; old25 route contracts/reasons remain. Extend
+reason with concrete reviewed new contract and refresh ONLY admin witness26:-,
+no blind witness copy, new internal/gap classification, removed reason or guard
+change. Focused surface check next; native sources/SHAs unchanged, no runtime
+repetition for this metadata-only adjudication. Derive/book/normal retry required.
+
+`python3 -B scripts/project_env.py python3 -B scripts/census_surface_judgement.py --check`
+exit0 with reviewed admin26:- and prior family judgments intact. No book coverage
+gap introduced; contract accuracy still rests on the actual reviewed chapter
+and focused HTTP receipts, not the mechanical mention proxy alone.

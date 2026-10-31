@@ -355,3 +355,30 @@ The table population and ownership verdicts stay unchanged. Refresh only the
 observed reader names after recording this judgment. Focused root-missing,
 root-only and tenant-NoOp-only controls belong to the R1118 owning leaf; the
 registry instrument and its corpus are not weakened.
+
+
+## Public additional Handle audit producer — 2026-10-31
+
+R1119 exposes POST /v1/admin/mailbox/handle-grants over the existing current
+enrolled-human root/admin service. It writes the site-global site_audit journal
+for the guarded own tenant and exact request, alongside tenant grant/effect data.
+It selects no other tenant's policy and widens no root or enrollment boundary.
+Current specific site capability/actual parent and own administration remain
+independent at one post-site-wait instant. Confirmed wire receipts follow actual
+caller commit; missing historical children refuse rather than recreate authority.
+
+The typed local API wrapper, unique mailbox_admin child and explicit existing
+service/callback/audit paths make that actual producer visible to the bounded
+write walk. This changes no evaluation, clock or transaction behavior. The
+API-bounded admission label recognizes only the exact called
+crate::mailbox::grants::issue_in_tx service convention, with comment/literal/
+function-value/other-module negative controls. That lexical label proves neither
+branch execution nor caller guard retention; focused actual root/admin/rollback
+and HTTP controls are the runtime evidence.
+
+The write set gains exactly this one site-authority site_audit route; no earlier
+row vanishes or changes, no new table or identity-only route appears. Precise
+writer population22→23 with identity-only9 unchanged; total pinned writer rows
+43→44. The old baseline and old current-count self-test refuse the observed
+delta before the documented refresh. The original site_audit read/ownership
+judgment above still applies. Evidence and limits live in R1119's owning leaf.

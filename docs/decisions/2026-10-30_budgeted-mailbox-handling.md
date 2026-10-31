@@ -1164,3 +1164,17 @@ overflow amount returns unavailable; no fictional mailbox thread reservation.
 New mailbox admission/latch concurrency and usage observations remain required
 3.5.2/3.5.3 before activation; full feature9 remains deferred. Focused actual
 native evidence is recorded once in owning leaf, not copied here.
+
+## Typed shared breaker and actual prelock — R1110
+
+PEER-COLLAB.4.4.3.5.2.1 preserves actual SQL/storage error separately from logical
+spend unavailability in the crate-private detailed checker. Existing public
+thread BudgetError wrapper keeps its signature. New compositions use detailed
+Storage to roll back WHOLE caller, including earlier provisional work; no guessed
+logical trip/refund. True threshold crossing remains logical and can commit its
+latch without an issued reservation. Actual transaction prelock borrows original
+Tx and returns no lock/permission metadata, allowing final advancing live gates
+after the wait before the same retained latch projection. Existing ceiling→
+breaker ordering/amount arithmetic unchanged. New mailbox admission/concurrency
+remains child3.5.2.2 and usage3.5.3; no endpoint/default grant/activation follows.
+Focused SQL fault/caller rollback evidence belongs once in owning leaf.

@@ -129,8 +129,10 @@ pub async fn create_reservation(
 /// The transactional body of [`create_reservation`] — shared with the `.6.2`
 /// invite/challenge dispatch so the reservation (or its denial row) commits in the
 /// SAME transaction as the thread event and the inbox enqueue. The caller owns
-/// `BEGIN`/`COMMIT`; on `Unavailable` a `denied` row has been written and the
-/// caller's transaction remains usable.
+/// `BEGIN`/`COMMIT`. Logical unavailability may record a ceiling denial or a
+/// breaker trip; missing/malformed input need not create a reservation row.
+/// New compositions use the detailed breaker API to keep storage failure
+/// distinct from a logical refusal requiring a committed latch.
 pub(crate) async fn create_reservation_in_tx<'e, E>(
     mut tx: E,
     ceiling_id: &str,
@@ -512,11 +514,58 @@ pub async fn release_reservation(
 /// crosses the declared threshold. The trip and the refusal commit with the
 /// caller's transaction — the latch never lags the ledger it guards.
 pub(crate) async fn check_spend_breaker_in_tx<'e, E>(
-    mut tx: E,
+    tx: E,
     tenant_id: &str,
     requested: &BudgetDimensions,
     at: DateTime<Utc>,
 ) -> Result<(), BudgetError>
+where
+    E: std::ops::DerefMut,
+    for<'c> &'c mut <E as std::ops::Deref>::Target: sqlx::Executor<'c, Database = sqlx::Postgres>,
+{
+    check_spend_breaker_detailed_in_tx(tx, tenant_id, requested, at)
+        .await
+        .map_err(|error| BudgetError::Unavailable {
+            detail: match error {
+                SpendError::Storage(error) => error.to_string(),
+                SpendError::Unavailable { detail } => detail,
+            },
+        })
+}
+
+/// A logical refusal leaves the transaction usable. Actual SQL/storage failure
+/// requires the caller to roll back its WHOLE transaction, never commit a guessed
+/// logical trip or partial reservation/publication.
+#[derive(Debug)]
+pub(crate) enum SpendError {
+    Storage(sqlx::Error),
+    Unavailable { detail: String },
+}
+
+/// Retain this ACTUAL row lock on the caller's original transaction before its
+/// final fresh authority/window checks. Caller already holds its actual tenant
+/// coordination (also ordering creation when the breaker row is absent). This
+/// returns no permission/lock token or cached admission snapshot.
+#[allow(dead_code)] // Private prelock foundation; mailbox admission child3.5.2.2.
+pub(crate) async fn prelock_spend_breaker_in_tx(
+    tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
+    tenant: &str,
+) -> Result<(), sqlx::Error> {
+    sqlx::query("SELECT tenant_id FROM spend_breakers WHERE tenant_id=$1 FOR UPDATE")
+        .bind(tenant)
+        .fetch_optional(&mut **tx)
+        .await?;
+    Ok(())
+}
+
+/// Same projection and retained row lock as the compatibility wrapper above,
+/// preserving storage failure for actual whole-transaction compositions.
+pub(crate) async fn check_spend_breaker_detailed_in_tx<'e, E>(
+    mut tx: E,
+    tenant_id: &str,
+    requested: &BudgetDimensions,
+    at: DateTime<Utc>,
+) -> Result<(), SpendError>
 where
     E: std::ops::DerefMut,
     for<'c> &'c mut <E as std::ops::Deref>::Target: sqlx::Executor<'c, Database = sqlx::Postgres>,
@@ -533,14 +582,12 @@ where
         .bind(tenant_id)
         .fetch_optional(&mut *tx)
         .await
-        .map_err(|e| BudgetError::Unavailable {
-            detail: e.to_string(),
-        })?;
+        .map_err(SpendError::Storage)?;
     let Some((threshold, tripped_at, tripped_reason)) = breaker else {
         return Ok(()); // no breaker armed
     };
     if tripped_at.is_some() {
-        return Err(BudgetError::Unavailable {
+        return Err(SpendError::Unavailable {
             detail: format!(
                 "the tenant's spend circuit breaker is tripped{} — reset it before new work",
                 tripped_reason
@@ -551,7 +598,7 @@ where
         });
     }
     let threshold: BudgetDimensions =
-        serde_json::from_value(threshold).map_err(|e| BudgetError::Unavailable {
+        serde_json::from_value(threshold).map_err(|e| SpendError::Unavailable {
             detail: format!("the stored breaker threshold is malformed: {e}"),
         })?;
 
@@ -570,16 +617,14 @@ where
     .bind(at)
     .fetch_all(&mut *tx)
     .await
-    .map_err(|e| BudgetError::Unavailable {
-        detail: e.to_string(),
-    })?;
+    .map_err(SpendError::Storage)?;
     let mut spend = BudgetDimensions::default();
     for row in spend_rows {
         let dims: BudgetDimensions =
-            serde_json::from_value(row).map_err(|e| BudgetError::Unavailable {
+            serde_json::from_value(row).map_err(|e| SpendError::Unavailable {
                 detail: format!("stored spend is malformed: {e}"),
             })?;
-        spend = spend.add(&dims).map_err(|e| BudgetError::Unavailable {
+        spend = spend.add(&dims).map_err(|e| SpendError::Unavailable {
             detail: format!("the tenant's recorded spend cannot be counted: {e}"),
         })?;
     }
@@ -588,22 +633,18 @@ where
     // admission; no thread reservation is fabricated for mailbox work.
     let mailbox = crate::mailbox::ledger::tenant_total_in_tx(&mut *tx, tenant_id)
         .await
-        .map_err(|error| BudgetError::Unavailable {
-            detail: match error {
-                crate::mailbox::ledger::Failure::Overflow => {
-                    "the tenant's mailbox spend overflow cannot be counted".into()
-                }
-                crate::mailbox::ledger::Failure::Storage(error) => {
-                    format!("the tenant's mailbox spend cannot be counted: {error}")
-                }
+        .map_err(|error| match error {
+            crate::mailbox::ledger::Failure::Overflow => SpendError::Unavailable {
+                detail: "the tenant's mailbox spend overflow cannot be counted".into(),
             },
+            crate::mailbox::ledger::Failure::Storage(error) => SpendError::Storage(error),
         })?;
     spend = spend
         .add(&mailbox.dimensions())
-        .map_err(|error| BudgetError::Unavailable {
+        .map_err(|error| SpendError::Unavailable {
             detail: format!("the tenant's recorded spend cannot be counted: {error}"),
         })?;
-    let projected = spend.add(requested).map_err(|e| BudgetError::Unavailable {
+    let projected = spend.add(requested).map_err(|e| SpendError::Unavailable {
         detail: format!("the tenant's recorded spend cannot be counted: {e}"),
     })?;
 
@@ -628,10 +669,8 @@ where
     ))
     .execute(&mut *tx)
     .await
-    .map_err(|e| BudgetError::Unavailable {
-        detail: e.to_string(),
-    })?;
-    Err(BudgetError::Unavailable {
+    .map_err(SpendError::Storage)?;
+    Err(SpendError::Unavailable {
         detail: format!(
             "the tenant's spend circuit breaker tripped: {spend:?} + {requested:?} crossed {threshold:?}"
         ),

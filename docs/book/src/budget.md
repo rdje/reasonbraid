@@ -625,3 +625,24 @@ thread budget rows; mailbox effective amounts and raw observations join its
 inspection in `PEER-COLLAB.4.4.3.5.3`. Both remain required before automatic
 mailbox dispatch is enabled. Focused native controls are implementation evidence;
 full feature verification is still deferred.
+
+### Logical breaker refusal and storage failure
+
+A logical threshold crossing can commit the breaker trip while refusing a new
+reservation. It does not create a thread reservation row. A per-ceiling budget
+denial can create its own denied row; missing or malformed data need not create
+one. These outcomes must not be inferred from the presence of a reservation row.
+
+The private detailed checker preserves actual SQL/storage errors separately
+from logical unavailability. A caller composing other work on that transaction
+must roll everything back on a storage error, including earlier provisional
+writes. It cannot relabel a failed trip write as a committed logical refusal.
+The existing public budget API retains its original error type; new mailbox
+composition uses the detailed result.
+
+An actual transaction prelock is available so a mailbox caller can retain the
+tenant breaker row before sampling its final advancing permission/window time.
+The operation returns no permit, lock flag or cached admission. The later check
+runs on the same retained transaction and latch. Actual mailbox admission and
+cross-domain queueing still belong to `PEER-COLLAB.4.4.3.5.2.2`; this private
+foundation enables no route or dispatch.

@@ -693,8 +693,9 @@ ADJUDICATION: dict[tuple[str, str, str], tuple[str, str, str, str]] = {
      "replay_command_in_one_transaction", "node_inbox.decided_at"):
         ("database_clock", "reaches_return", "database_clock",
          "`at` is tx.database_now() in the same transaction"),
+    # R1110: same contained binding extracted into detailed checker; pair unchanged.
     ("reasonbraid-server/src/budget.rs",
-     "check_spend_breaker_in_tx", "spend_breakers.tripped_at"):
+     "check_spend_breaker_detailed_in_tx", "spend_breakers.tripped_at"):
         ("caller_supplied", "contained", "contained",
          "written and never read back, so the caller's clock is irrelevant: no second copy exists for the column to disagree with"),
     ("reasonbraid-server/src/budget.rs",

@@ -889,6 +889,9 @@ pub struct NodeChannelState {
     cas: Arc<crate::ca::CaSet>,
 }
 
+mod mailbox_caller;
+pub use mailbox_caller::{MailboxCallerError, MailboxCallerRoute};
+
 impl NodeChannelState {
     /// One CA, as every caller before `.4.1.8.1` built it.
     pub fn new(pool: PgPool, ca: Arc<crate::ca::ServerCa>) -> Self {

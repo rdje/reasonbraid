@@ -195,8 +195,9 @@ pub use node_channel::{
     is_valid_node_identity, node_router, node_router_with_ca_set, AckRequest, AckResponse,
     AmbiguousAttempt, ApiError, ChannelVersionRange, Directive, EventReceipt, EventSubmission,
     HandshakeRequest, HandshakeResponse, HeartbeatRequest, HeartbeatResponse, KnownEvent,
-    NodeChannelState, PollRequest, PollResponse, PresenceParams, PresenceResponse, ReplayCommand,
-    CHANNEL_VERSION, LEASE_TTL, MAX_OFFLINE_BACKLOG, PREVIOUS_CHANNEL_VERSION,
+    MailboxCallerError, MailboxCallerRoute, NodeChannelState, PollRequest, PollResponse,
+    PresenceParams, PresenceResponse, ReplayCommand, CHANNEL_VERSION, LEASE_TTL,
+    MAX_OFFLINE_BACKLOG, PREVIOUS_CHANNEL_VERSION,
 };
 pub use outbox::{
     claim_ready, complete, deliver, ClaimedOutboxItem, CompleteOutcome, DeliverOutcome,

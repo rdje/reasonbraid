@@ -25,6 +25,9 @@ mod pg_cleanup;
 #[path = "support/lease_row_wait.rs"]
 mod lease_row_wait;
 
+#[path = "support/mailbox_caller.rs"]
+mod mailbox_caller;
+
 use std::net::SocketAddr;
 use std::sync::{Arc, OnceLock};
 

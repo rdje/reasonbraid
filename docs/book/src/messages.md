@@ -1631,6 +1631,43 @@ failed before restoration. Grant-window/retirement changes are
 owned test configuration, not legitimate issuer or retirement qualification;
 authenticated endpoints and full feature verification remain later.
 
+## Prepared mailbox caller discovery
+
+The server's Rust `NodeChannelState::discover_mailbox_route(node, token, epoch)`
+discovers routing data from that state's own database pool. The node uses the
+fencing token and epoch issued by its signed channel handshake. There is no
+caller-selected Role, tenant or development-principal header, and this method
+adds no HTTP endpoint or channel opcode.
+
+Discovery requires one local execution binding whose registered node and Role
+belong to the same tenant. The matching lease must be current, and that node
+must have a non-revoked, unexpired registered certificate. Every imported Role
+is excluded, including an import whose execution binding currently resolves
+locally. The lease and credential predicates share one database clock sample.
+
+The returned `MailboxCallerRoute` exposes `node_id()`, `tenant_id()`, `role_id()`
+and sorted `coordination_scopes()`. For example, a local Role whose registered
+execution node is its own `rol_…` key retains that key. A standalone `nod_…`
+registration with no local Role is ineligible. A correct token for another
+epoch is also ineligible; obtaining a fresh handshake does not revive the old
+session.
+
+Routing uses the existing principal coordination helper. It can create a
+minimal tenant guard anchor and wait for a shared tenant guard. Discovery
+therefore rereads the original node/binding, lease and usable credential after
+that helper returns, within a total limit of 15 seconds. A lease that expires
+during that wait is refused. `MailboxCallerError::Ineligible` covers failed
+eligibility; `MailboxCallerError::Guard` preserves the original bounded-routing
+or storage error, including an unconfirmed helper commit.
+
+This is a metadata snapshot that can become stale immediately. Its scope IDs
+do not prove guards are retained, and the value grants no disclosure, handling
+or retirement permission. Discovery creates no handling grant or command and
+returns no message body. A guarded callback runner and the actual claim/report
+services must still revalidate current facts around their own waits. Those
+services and the prepared channel-9 activation remain pending; the active
+channel stays at version 8 with minimum 7.
+
 ## Private finite reservation service
 
 The internal server service can reserve one complete current-policy attempt for

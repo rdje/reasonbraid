@@ -30989,13 +30989,76 @@ silently promoted.
                 exact actual Role key through all three scopes plus rollback-only
                 binding fixture, then existing nod_ private history/report controls.
             - ID: `PEER-COLLAB.4.4.4.1.2.2`
-              Status: `pending`
+              Status: `active`
+              Decomposition: actual local-role/coordination discovery DATA first,
+                then guarded callback/current fact revalidation and rollback.
               Goal: actual complete caller coordination scopes, same-tenant local
                 role derivation/retirement/current credential and final lease
                 checks, retaining same original transaction/clock/lock ordering.
               Acceptance: decompose before source after representation child1;
                 actual own/foreign/imported/fenced/retired/lapsed/current source
                 controls, no metadata-created permission or execution owner.
+              - ID: `PEER-COLLAB.4.4.4.1.2.2.1`
+                Status: `done` — R1126 actual signed-session/import-mutant RED/restored GREEN; metadata only
+                Owner: REASONBRAID-REPAIR-1126 before source after cleanf0cef8bb,
+                  normal26/82s, brief0/untracked/empty porcelain consumed;
+                  execution-key postcommit.json.
+                Goal: prepared Rust NodeChannelState mailbox route discovery,
+                  using ONLY its own pool and actual node/token/epoch, never a
+                  supplied Role/tenant/dev header. No new HTTP route/opcode.
+                Selected scope: public Rust metadata method/type with private
+                  selector/PrincipalRoute fields and data getters; same-tenant
+                  sole local role through role_execution/nodes, exclude every
+                  card_import (even executes_on NULL). One SQL clock for live
+                  matching token/epoch lease and usable certificate; bounded15s
+                  complete lookup/coordination discovery, then reread original
+                  binding/lease/credential after actual scope-helper waits. Keep
+                  typed GuardError, including unconfirmed scope-helper commit.
+                  Data may stale immediately, never a mutation permission/custody
+                  or callback owner. Reuse principal routing, no caller pool pair.
+                Acceptance: actual signed-handshake native positive own Role/
+                  exact key/tenant/coordination scopes, wrong token/epoch/unknown/
+                  standalone no-Role/foreign tenant/imported local binding/expired
+                  credential refusals, actual tenant-guard wait crossing lease
+                  expiry with final snapshot refusal. Snapshot has no H grant or
+                  source BODY. Mutant only removes imported-role exclusion for
+                  RED on actual executes_on NULL fixture, exact restore GREEN.
+                  No G6/import authority/active mailbox handler/provider proof.
+                  Book/canonical/public Rust API and required scoped reader
+                  adjudication aligned; focused normal commit before child2.
+                Initial focused build exit101/E0603 before runtime: new integration
+                  fixture reached private authority module. Reuse suite's existing
+                  tenant_transaction module (compiled production guard source) and
+                  its GuardMode, no visibility widening/copied lock SQL. This is
+                  fixture repair, not behavioral RED. PG run-geef1ltf stopped/
+                  retained; production metadata candidate unchanged. Read-reach
+                  precheck drift only adds mailbox_route_snapshot to node_leases
+                  and node_certificates; population remains31. Actual scope
+                  adjudication after native controls, never blind baseline refresh.
+                Initial actual native exit0, compile34.60s/no warnings,
+                  1passed61filtered76.09s; real guard wait holder18346/waiter18347
+                  crosses issued lease expiry, final snapshot refuses. PGfyjpsvgy
+                  stopped/removed. Import exclusion only mutant exit101, compile
+                  1m14s/no warnings,0passed1failed61filtered63.89s; fails exactly
+                  imported-local selector returns route data. PG0mlh7pav stopped/
+                  retained. Restored all six original candidate hashes before
+                  final exact native; no test edits or weaker thresholds.
+                Final restored exact native exit0, compile1m30s/no warnings,
+                  1passed61filtered70.29s; actual lease-expiry coordination wait
+                  holder65761/waiter65762 refused. PGk0nyxxvs stopped/removed.
+                  All six candidate hashes match; no runtime edits afterward.
+                  Canonical scoped judgment precedes two reader-name refreshes;
+                  31-table population and ownership derivations unchanged.
+                  Evidence target/mailbox_route_2026-10-31; guarded child2 next.
+              - ID: `PEER-COLLAB.4.4.4.1.2.2.2`
+                Status: `pending`
+                Goal: caller-owned complete-guard runner and actual fresh local
+                  role/retirement/credential/lease validation around callbacks,
+                  original error/rollback/commit uncertainty preserved.
+                Acceptance: decompose before source after discovery1, actual
+                  callback waits cross lease/credential expiry and all provisional
+                  writes roll back; no cached route/permit, body or owner. Specific
+                  claim/report services must compose final coherent clocks later.
         - ID: `PEER-COLLAB.4.4.4.2`
           Status: `pending`
           Goal: atomic claim/source/ancestry/finite original admission and fixed
@@ -32101,7 +32164,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.4.1.2.2` | `pending` | Actual scoped caller/role/current credential and final lease checks after clean R1125 |
+| 1 | `PEER-COLLAB.4.4.4.1.2.2.2` | `pending` | Guarded actual-caller callback, current-fact revalidation and whole rollback after discovery R1126 |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -48556,3 +48619,63 @@ and retry hooks.
   rollout7/full9 separate. Derive/book/normal commit and clean brief proof before
   next ownership. build_book_pages.py exit0/246 records; make book exit0 with
   only known search-size warning P2 .38.6. Qualification status otherwise unchanged.
+
+
+## Change record — PEER-COLLAB.4.4.4.1.2.2.1
+
+- Change record: 2026-10-31 | REASONBRAID-REPAIR-1126 | Discover prepared mailbox caller routes from actual signed node sessions
+- Behavior: Public Rust NodeChannelState::discover_mailbox_route uses its own
+  private pool and only node/token/epoch. It returns private-field route DATA
+  with node/tenant/Role/sorted coordination getters. A sole same-tenant local
+  role_execution/nodes binding must have a matching current server-issued lease
+  and usable registered certificate at one SQL clock; every card_import is
+  excluded even with local execution. Existing bounded principal coordination
+  runs before an exact fresh binding/lease/credential reread. Total15s; typed
+  GuardError, including unconfirmed helper commit, remains intact.
+- Limits: Metadata may stale immediately, proves no guard retention, current
+  retirement/handling/disclosure, original custody or callback ownership. The
+  routing helper can create a minimal guard anchor; not a write-free claim.
+  No H grant, command, BODY, HTTP route/opcode, dev principal, supplied tenant/
+  Role, public pool getter, wire/version/schema change or import/G6 authority.
+  Production8/7 unchanged, prepared9 unmounted until rollout7. Guarded callback
+  child2 and actual claim/report services remain pending; full9/checkpoint/
+  remote/projection review9.1 deferred. No paid-provider qualification.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Own/decompose before source after cleanf0cef8bb
+  normal26/82s and consumed brief0/untracked/empty porcelain. Read node lease/
+  credential/handshake, actual execution view and no-import rule, existing
+  principal scopes/bounded guard errors and signed-session fixture contracts.
+  Initial compile101/E0603 used a private module from integration fixture;
+  corrected to the suite's existing tenant_transaction compiled production
+  guard module, without visibility widening/copied lock SQL or production
+  edits. This is fixture repair, not behavioral RED. PGgeef1ltf stopped/retained.
+- [x] **FIX** — Prepared public Rust metadata method/type/error in child module,
+  actual own pool only, no external callback or second pool. Signed-session
+  control exercises own key/tenant/scopes, wrong token/epoch/unknown/standalone/
+  foreign/imported-local/unusable credential, actual guard wait across lease
+  expiry and real fresh handshake fencing. Initial native0 compile34.60s,
+  1passed61filtered76.09s. Remove ONLY the no-import SQL predicate: actual native
+  exit101, compile1m14s/no warnings; `test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 61 filtered out; finished in 63.89s`.
+  Failure is exactly imported local execution binding obtaining route DATA;
+  PG0mlh7pav stopped/retained. Restore all six original candidate hashes, with
+  unchanged test and deadline/window thresholds, before final native.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/mailbox_route_2026_10_31.py`
+  supervises actual `cargo test --locked -p reasonbraid-server --test node_channel mailbox_caller::discovery_uses_actual_local_node_and_rechecks_after_coordination_wait -- --exact --nocapture --test-threads=1`.
+  Final native exit0, compile1m30s/no warnings; `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 61 filtered out; finished in 70.29s`.
+  Actual signed local key/tenant/coordination and all refusal controls pass;
+  holder65761/waiter65762 proves actual coordination wait before lease-expiry
+  refusal. Fresh signed handshake replaces epoch, old session remains fenced.
+  No command or handling grant created. PGk0nyxxvs stopped/removed; all six
+  candidate hashes match final-candidate.json, no runtime edits afterward.
+  Evidence target/mailbox_route_2026-10-31; focused only, no broad CI.
+- [x] **LOCKSTEP** — Book prepared Rust API/getters/errors/examples, mutability
+  of metadata, helper anchor/wait and current8/7 limits current. Canonical
+  ownership adjudication precedes baseline refresh of only mailbox_route_snapshot
+  for node_certificates/node_leases; all31 tables/derivations unchanged. Targeted
+  census of CHANGELOG/LIVE_STATUS/MEMORY/TASK_TREE/SIGNOFF-REPAIR finds no current
+  count to correct; dated historical figures retain their original scope.
+  Derive/book/normal commit and brief0/untracked/clean proof before child2.
+  `python3 -B scripts/project_env.py python3 -B scripts/census_registry_read_reach.py --check`
+  exit0: registry-read-reach OK31 site-global tables unchanged.
+  build_book_pages.py exit0/247 records; make book exit0, only existing
+  search-index-size warning owned by P2 .38.6. Normal hooks remain enabled.

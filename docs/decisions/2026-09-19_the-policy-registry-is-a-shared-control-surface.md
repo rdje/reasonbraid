@@ -382,3 +382,31 @@ writer population22→23 with identity-only9 unchanged; total pinned writer rows
 43→44. The old baseline and old current-count self-test refuse the observed
 delta before the documented refresh. The original site_audit read/ownership
 judgment above still applies. Evidence and limits live in R1119's owning leaf.
+
+
+## Prepared mailbox caller routing — 2026-10-31
+
+R1126 adds mailbox_route_snapshot as a reader of node_leases and
+node_certificates. Both retain their existing ownership derivation through
+nodes. The snapshot binds the actual node plus server-issued fencing token and
+epoch, joins the node and sole role_execution result on tenant, and explicitly
+excludes every card_import, including an import with local execution. Current
+lease and usable registered credential predicates use the same SQL clock sample.
+There is no supplied Role, tenant or development-principal header.
+
+This is bounded caller-routing metadata, not another tenant's policy selector
+or a permission result. Existing principal coordination may create a minimal
+guard anchor and wait; the method rereads the original binding, lease and
+credential after that wait. Complete guard retention, current role/retirement
+admission and callback/domain freshness remain separately owned by child2 and
+later claim/report composition. The returned IDs can stale immediately and
+cannot authorize disclosure or mutation. No HTTP route, message body, handling
+grant, imported execution authority or channel activation is added.
+
+The actual signed-session control checks own, foreign, imported-local and
+unusable-credential selectors, original token/epoch replacement, and a real
+tenant-guard wait crossing lease expiry. Its evidence and mutation control live
+in PEER-COLLAB.4.4.4.1.2.2.1. The read census first refuses exactly these two added
+reader names. After this scope judgment and focused controls, refresh only those
+names: all 31 tables and both ownership derivations remain unchanged. Neither
+the lexical tenant label nor the reader count proves runtime guard retention.

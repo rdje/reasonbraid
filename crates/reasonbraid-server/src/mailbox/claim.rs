@@ -18,9 +18,10 @@ use std::fmt;
 // only serialize unrelated request IDs; they never match a stored request.
 pub(crate) const CLAIM_LOCK_CLASS: i32 = 0x4D4243;
 // Prepared DATA context, not acceptance of channel9 network requests. The
-// actual channel remains8/7 until PEER-COLLAB.4.4.4.7 performs its rollout.
+// actual channel remains8/7 until PEER-COLLAB.4.4.7 performs its rollout.
 const PREPARED_CHANNEL_VERSION: i64 = 9;
 
+pub(crate) mod first;
 pub(crate) mod sources;
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -50,6 +51,8 @@ pub(crate) enum Error {
     /// Existing offered history requires the separately owned complete reader.
     Offered,
     CursorScope,
+    AdmissionRace,
+    WindowClosed,
 }
 impl From<MailboxCallerError> for Error {
     fn from(error: MailboxCallerError) -> Self {
@@ -71,12 +74,14 @@ impl fmt::Display for Error {
         match self {
             Self::Caller(error) => fmt::Display::fmt(error, f),
             Self::Conflict => f.write_str("claim request identity conflicts"),
-            Self::Incomplete => f.write_str("original empty claim history is incomplete"),
+            Self::Incomplete => f.write_str("original mailbox claim history is incomplete"),
             Self::NonEmpty => f.write_str("nonempty claim admission is not implemented"),
             Self::Offered => f.write_str("offered claim reconciliation is not implemented"),
             Self::CursorScope => {
                 f.write_str("mailbox source cursor belongs to another recipient scope")
             }
+            Self::AdmissionRace => f.write_str("mailbox original admission did not complete"),
+            Self::WindowClosed => f.write_str("original mailbox admission window closed"),
         }
     }
 }
@@ -223,10 +228,10 @@ async fn handle_in_caller(
     Ok(authority::authorize_in_tx(&mut **caller.transaction()?, &authz, at).await?)
 }
 
-async fn empty_in_caller(
+async fn original_in_caller(
     caller: &mut MailboxCaller<'_, '_>,
     request: &Request,
-) -> Result<Outcome, Error> {
+) -> Result<(Vec<u8>, Option<Empty>), Error> {
     sqlx::query("SELECT pg_advisory_xact_lock($1, hashtext($2))")
         .bind(CLAIM_LOCK_CLASS)
         .bind(request.request_id.to_string())
@@ -255,6 +260,14 @@ async fn empty_in_caller(
     } else {
         None
     };
+    Ok((fingerprint, original))
+}
+
+async fn empty_in_caller(
+    caller: &mut MailboxCaller<'_, '_>,
+    request: &Request,
+) -> Result<Outcome, Error> {
+    let (fingerprint, original) = original_in_caller(caller, request).await?;
     // Request-key waiting precedes this advancing clock and the current H gate.
     // The original receipt/its old audit is not current Handle permission.
     let at = caller.revalidate().await?;

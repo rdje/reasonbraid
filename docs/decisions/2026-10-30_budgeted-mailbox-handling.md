@@ -1576,3 +1576,53 @@ explicit fixtures, not legitimate issuer/invitation or G6 qualification. The one
 real private released command and explicit ACK are setup history; source capture
 creates neither claim/hold/ACK nor BODY/host/provider permission. Current8/7,
 private RequestId-only intent and carrier6/rollout7/full9 boundaries are unchanged.
+
+
+## First-source original callback composition — R1131
+
+PEER-COLLAB.4.4.4.2.2.2.2.1 implements the bounded single-candidate kernel;
+its selected native control and directly affected empty-claim control pass.
+Shared original request-key/session/history
+comparison preserves the empty branch's separate final advancing caller clock/H.
+The new private RequestId-only helper captures actual caller/H source metadata,
+selects only its first source, derives actual node/epoch/locked lease cap, then
+uses the existing ordered finite reservation. No next-root iteration occurs after
+lower locks. NoAdmission is internal DATA without a saved Empty/terminal once
+result; complete bounded selection belongs child2 and must not hide a later
+admissible source behind a refused head.
+
+Only actual New Pending enters actual retained exposure. Through that SAME
+creating transaction, new local binding and once-offered receipt preserve actual
+node/epoch/exposureAt; receipt H comes from actual final reservation, not source
+preflight metadata. A single scoped generic callback consumes the retained event
+before original caller final revalidation/confirmed commit. No owner can be
+reconstructed from Existing/Stored/receipt or escape borrowed as callback T.
+Callback errors, collisions, original window closure and SQL faults abort the
+whole composition; a real refusal supplies DATA only. Existing offered history
+stays refused pending reader4.2.3; exact old Empty still needs current H and keeps
+its original receipt. Body3/carrier6/rollout7/full9/provider remain separate,
+current8/7 unchanged. H setup in the selected control is explicit fixture data,
+not new legitimate issuer authority.
+
+
+### R1131 timestamp provenance before adjudication
+
+The new first::in_caller writes mailbox_local_bindings.bound_at and
+mailbox_claim_receipts.decided_at from receipt.decided_at. Source census reports
+both exact keys as (other,reaches_return); the initial --check correctly refuses
+both unadjudicated sites. Each value is exposure.exposed_at(), whose private field
+is constructed ONLY from Pending::expose_original's successful accounting
+UPDATE RETURNING a.exposed_at. That UPDATE samples its materialized SQL
+clock_timestamp() after actual lock_unexposed and checks original start/expiry.
+The creating transaction stays borrowed through this stamp, both new writes and
+the callback. Offer retains the same value, already at PostgreSQL microsecond
+precision; neither caller time nor Rust wall clock enters either column. The
+original reservation H audit is a separate earlier actual admission reference,
+not a fabricated equality with exposure time. This is database_clock for both
+keys; source freshness/current permission remain separately enforced and tested.
+
+Add these two observed entries only, preserving detector/corpus/predicate logic.
+Registry-read check remains31 site-global tables, unchanged. Bound census passes
+at78 sites/76 keys with27 controls. Actual source-wait freshness and mutation
+rejection are demonstrated separately by the selected native control; this
+precision judgment does not establish full-feature qualification.

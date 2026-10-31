@@ -31405,7 +31405,7 @@ silently promoted.
                   canonical private metadata/current-H/lock-order limits current,
                   normal commit/brief proof before actual factory child2.
               - ID: `PEER-COLLAB.4.4.4.2.2.2.2`
-                Status: `pending`
+                Status: `active`
                 Goal: actual original admission callback and local binding/once
                   offered correlation using captured non-owning hints only.
                 Acceptance: decompose before source; current own-pool caller/key/H,
@@ -31416,6 +31416,121 @@ silently promoted.
                   hint permission. Existing/replay/refusal/collision no new owner,
                   no false Empty on truncated discovery. Full body3/reader4.2.3
                   remain separate until integrated same-transaction original path.
+                Decomposition after clean c593d4f8/CLEANUP-0005, normal26/75s,
+                  book252/build0, brief0/untracked; all native jobs consumed.
+                  First a coherent single-candidate original mutation callback,
+                  then complete bounded selection. This avoids acquiring a new
+                  root after a refused candidate retains lower locks. The first
+                  component is internal and cannot present NoAdmission as Empty
+                  or as a completed once claim result.
+                - ID: `PEER-COLLAB.4.4.4.2.2.2.2.1`
+                  Status: `done` — R1131 actual original callback/binding/once offer; mutant rejected/restored GREEN
+                  Owner: REASONBRAID-REPAIR-1131 before source; evidence
+                    target/mailbox_first_admission_2026-10-31.
+                  Goal: RequestId-only actual own-pool single first-source
+                    admission, retained original exposure callback and atomic
+                    local binding/once offered receipt. Select only first actual
+                    captured potential source; never iterate after lower locks.
+                  Implementation scope: factor existing once-key/session/history
+                    comparison into shared private helper; preserve empty branch
+                    final direct caller clock/H and old receipt semantics. New
+                    first-source helper uses actual caller/current-H capture,
+                    derives actual ExecutionNodeKey/epoch/lease cap, invokes
+                    existing actual Pending reservation in allocation/root/source/
+                    handling/spend order, and only New can expose on same tx.
+                    Insert local binding and offered receipt through retained
+                    OriginalExposure, using actual exposure stamp and reservation
+                    H audit, before one generic same-transaction callback. Runner
+                    revalidates actual caller and confirms commit before result.
+                    No T can borrow the callback transaction beyond its scope.
+                  Outcomes: no potential/refused selection is explicit internal
+                    NoAdmission DATA, no saved Empty or completed once result.
+                    Existing matched Empty gets current H and original replay;
+                    offered history still refuses pending reader4.2.3. Collision,
+                    storage or closed original window abort whole composition;
+                    existing/refused/collision never create fresh ownership.
+                  Acceptance: selected actual signed role session/default no H,
+                    actual public messages/policy with explicit H fixture (not
+                    new legitimate issuer), real same creating tx/uncommitted
+                    visibility/original node+epoch+window/binding/receipt/audit;
+                    request replay never calls callback again. Callback failure
+                    and actual SQL23514 on original receipt roll back admission/
+                    command/accounting/binding/once records. Actual waited source
+                    ACK/H expiry/session expiry refuse with no callback/new paid
+                    writes. Positive original kernel detects binding-write-only
+                    mutant, then exact restored GREEN. Keep tests bounded to this
+                    composition plus directly changed empty branch; no broad CI.
+                    Book/canonical/scoped census judgments if affected, normal
+                    commit/brief0/clean before next child. No BODY/9wire/provider.
+                  Source judgment: staged new runtime files before targeted
+                    censuses. Bound-instant initial1 correctly reports two new
+                    keys: first::in_caller local_bindings.bound_at and claim
+                    receipts.decided_at, both lexical(other,reaches_return).
+                    Canonical source proof follows actual Pending exposure
+                    UPDATE/RETURNING SQL stamp before two exact database_clock
+                    adjudications; detector/corpus/predicate code unchanged.
+                    Bound check0/78sites76keys; self-test0/27controls, registry
+                    read0/31 unchanged. Runtime still compiling, not yet passed.
+                  Owned small documentation defect: claim.rs prepared-version
+                    comment names nonexistent PEER-COLLAB.4.4.4.7; actual rollout
+                    is PEER-COLLAB.4.4.7. rg reproduces the stale pointer; impact
+                    is wrong resume guidance. Correct within this leaf after
+                    current native compile/test exits, preserving fixed inputs.
+                  Initial native0: cold compile101m42/no warnings, selected
+                    1passed0failed311filtered51.65s. Actual original transaction/
+                    binding/once receipt/current final H/exposure stamp and no
+                    input ACK pass; old offered refuses fresh ownership, old
+                    Empty stable/current-H replay, callback and original SQL23514
+                    whole rollback. Actual public ACK edge holder91912/ack91920/
+                    worker91931; H-expiry source edge holder91929/worker91893;
+                    lease-expiry source edge holder91893/worker91931. All five
+                    initial source hashes match; PGosdgqh08 stopped/removed.
+                    Corrected owned stale rollout comment only, pinned five
+                    candidate-fixed hashes and exact first-original.rs backup.
+                    Binding-write-only INSERT SELECT WHERE FALSE mutant now
+                    running under unchanged full control, native45894/PGxls1n6qh.
+                    Preserve actual native result, restore exact candidate, then
+                    complete unchanged GREEN and affected empty-case check.
+                  Binding-only mutant native101, compile4m59/no warnings,
+                    0passed1failed311filtered45.32s. Actual positive original
+                    callback binding lookup returns RowNotFound; all five SQL
+                    binds remain typed, so this is a missing-write runtime
+                    rejection, not a preparation/compilation failure. PGxls1n6qh
+                    stopped/retained. Only first.rs changed; saved mutant source/
+                    hashes, restored exact first-original.rs and verified all
+                    five candidate-fixed hashes. Unchanged complete restored
+                    native40079 now active; no test/window/assertion changes.
+                  Final restored native0, compile35.93s/no warnings,
+                    1passed0failed311filtered51.47s. Actual public ACK edge
+                    holder38979/ack38980/worker38982, H-expiry source edge
+                    holder38981/worker38978, lease-expiry source edge
+                    holder38978/worker38979. All original/once/rollback/window
+                    assertions unchanged. PGl5dfjlj8 stopped/removed, all five
+                    committed-candidate hashes exact. Direct affected old empty
+                    native0, build1.13s/no warnings,1passed311filtered55.44s;
+                    lease-before-history key edge holder39787/worker39786,
+                    H-expiry key edge holder39789/worker39787. PG3xt_avd9
+                    stopped/removed. No runtime edits after final GREEN.
+                    Complete selection child2 next after normal clean commit.
+                  Initial precompile candidate: shared original request-key/session/history
+                    helper and first-source retained exposure/binding/once receipt
+                    callback implemented; fmt0. Five runtime inputs frozen in
+                    candidate-initial.json. Selected supervised native test active,
+                    target/pg-tests/run-osdgqh08, command-1.log; dependency rebuild
+                    follows accepted cold-cache cleanup. No runtime pass yet;
+                    no Rust edits while compiler/test active. Book/canonical state
+                    prepared component/NoAdmission/selection/replay limits current.
+                - ID: `PEER-COLLAB.4.4.4.2.2.2.2.2`
+                  Status: `pending`
+                  Goal: complete bounded server selection/terminal no-offer
+                    result around the original single-candidate kernel without
+                    head-of-line false Empty or late lock-set expansion.
+                  Acceptance: declare complete required higher root/source scope
+                    before lower locks or qualify another ordered bounded strategy;
+                    fresh final gates and truthful truncation/retry; first refused
+                    candidate cannot conceal a later admissible one. No cached
+                    metadata authority/new owner on original history. Decompose
+                    before source after child1; original replay reader2.3 separate.
           - ID: `PEER-COLLAB.4.4.4.2.3`
             Status: `pending`
             Goal: complete original offered result reconciliation without a new
@@ -32567,7 +32682,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.4.2.2.2.2` | `pending` | Actual original admission after qualified CLEANUP-0005 normal commit/brief0/clean |
+| 1 | `PEER-COLLAB.4.4.4.2.2.2.2.2` | `pending` | Complete bounded selection/terminal no-offer after focused original callback R1131 normal clean commit |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -49508,3 +49623,92 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   MEMORY choose original admission2.2.2.2 after normal commit/brief0/clean.
   Derive/book/normal hook results must be consumed before moving on. No full
   product CI/push/provider action or new feature qualification.
+
+## Change record — PEER-COLLAB.4.4.4.2.2.2.2.1
+
+- Change record: 2026-10-31 | REASONBRAID-REPAIR-1131 | Original first-source callback atomically binds its actual node and once offer
+- Behavior: Private RequestId-only single-candidate composition borrows the
+  actual own-pool caller, shares original request/session/history comparison,
+  captures current-H potential sources and selects only the first. Derive actual
+  node/epoch/restrictive lease cap; existing ordered finite reservation creates
+  Pending only for New. Actual original exposure retains its creating transaction
+  for local binding and immutable once-offered receipt before one scoped callback.
+  Receipt cites actual final reservation H and the SQL exposure stamp. Runner
+  revalidates original caller and confirms commit before returning result DATA.
+  Old Empty keeps current-H original replay; existing offered history refuses
+  pending its reader, with no fresh owner or binding repair.
+- Limits: Internal NotAdmitted is not a completed claim result or saved Empty.
+  No next-root iteration after lower locks, no silent truncation/full eligibility
+  assertion. Complete bounded selection/terminal no-offer belongs child2; original
+  replay4.2.3/body3/carrier6/rollout7 and post-feature9/full CI remain separate.
+  H boundary/grant setup is an explicit fixture, not legitimate issuer/G6 proof.
+  No BODY/provider execution or channel9 activation; current8/7 unchanged.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** — `git show c593d4f8:crates/reasonbraid-server/src/mailbox/claim.rs`
+  inspected through rg: only sources module/private empty API, typed pending
+  NonEmpty and Offered errors. Retained exposure alone supplies no authenticated
+  original writer. This is an owned feature component, not a claimed baseline
+  runtime defect. Decomposition before source isolates a safe single-candidate
+  kernel before complete ordered selection. Also rg reproduces stale rollout
+  comment PEER-COLLAB.4.4.4.7; correct to real PEER-COLLAB.4.4.7 within this leaf.
+- [x] **FIX** — factor only original key/session/history comparison, retaining
+  empty branch direct fresh clock/H and old evidence checks. New first-source
+  helper composes actual caller/capture/Pending/OriginalExposure, no pool or
+  source/tenant/Role/budget client selector. Only new mutation can invoke callback;
+  no constructor accepts Stored/history/bools. Callback result cannot retain the
+  transaction-borrowed event. Window closure/collision/storage abort the whole
+  composition; refusal yields explicit DATA, never another root or false Empty.
+  Insert original local binding/claim receipt through actual exposure transaction,
+  preserving actual node/epoch/H/SQL microsecond stamp. Existing reader never
+  reconstructs a live event. Error paths preserve original storage/guard outcomes.
+- [x] **ADDRESSED / ACTUAL CONTROL** —
+  `python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/mailbox_first_admission_2026_10_31.py`
+  initial native0/cold compile101m42/no warnings,
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 311 filtered out; finished in 51.65s`.
+  Actual signed session/public messages/public finite policy and explicit H
+  fixture verify default denial, no-potential DATA/no saved terminal receipt,
+  actual creating txid equals command xmin, uncommitted invisibility, exact
+  binding/receipt/original H/exposure stamp/window/node/epoch and no input ACK.
+  Exact offered replay cannot call callback again; original Empty retains its
+  old receipt under current H. Callback failure and actual receipt SQL23514
+  roll back root/lineage/handling/command/accounting/binding/receipt/H together.
+  Real queued public ACK wins source row and refuses new owner; H expiry after
+  source wait records actual denial; final session expiry rolls everything back.
+  PGosdgqh08 stopped/removed; all five initial candidate hashes exact.
+- [x] **MUTATION / RESTORATION** — corrected rollout comment only, pinned five
+  candidate-fixed hashes/exact first-original.rs. Temporary binding INSERT SELECT
+  WHERE FALSE retains all five typed binds; unchanged complete control native101,
+  compile4m59/no warnings,
+  `test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 311 filtered out; finished in 45.32s`.
+  Actual original callback binding lookup fails RowNotFound in the positive
+  original case, not a SQL preparation/type failure. Only first.rs changed;
+  mutant source/hashes/log retained, PGxls1n6qh stopped/retained. Restore exact
+  original and verify all five candidate-fixed hashes before final unchanged run.
+- [x] **NO REGRESSION / FOCUSED CHECK** — actual supervised child
+  `cargo test --locked -p reasonbraid-server --lib node_channel::mailbox_caller::guarded::tests::first_admission::first_candidate_uses_original_transaction_and_rolls_back_after_waits -- --exact --nocapture --test-threads=1`
+  restored native0/compile35.93s/no warnings,
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 311 filtered out; finished in 51.47s`.
+  Actual ACK holder38979/ack38980/worker38982; H-expiry holder38981/worker38978;
+  lease-expiry holder38978/worker38979. PGl5dfjlj8 stopped/removed, all five
+  committed-candidate hashes match; no runtime edits afterward. Direct changed
+  helper regression through original supervised empty driver runs actual
+  `cargo test --locked -p reasonbraid-server --lib node_channel::mailbox_caller::guarded::tests::empty_claim::once_empty_requires_current_h_after_actual_request_wait -- --exact --nocapture --test-threads=1`
+  native0/build1.13s/no warnings,
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 311 filtered out; finished in 55.44s`.
+  Lease-before-history key edge39787/39786 and H-expiry key edge39789/39787 pass;
+  PG3xt_avd9 stopped/removed. All native job exits consumed. Source bound check
+  initially1 correctly identifies two new first::in_caller binding/receipt keys.
+  Canonical SQL exposure provenance precedes two exact database_clock entries;
+  detector/corpus/predicate logic unchanged. Check0/78sites76keys, self-test0/
+  27 controls; registry-read check0/31 unchanged, no reader baseline change.
+- [x] **LOCKSTEP** — messages book explains actual original writer, conservative
+  exposure, first-source-only/NoAdmission/replay/selection/body/activation limits
+  with examples; prior structural fixture distinguished from actual writer.
+  Existing canonical mailbox record carries composition and source judgments.
+  Owning tree/index/bounded MEMORY choose complete selection child2 after normal
+  commit/brief0/clean. Initial derive0/252/book0 reflects runtime-pending state;
+  final accepted record requires fresh derivation/book before commit. Known
+  book search warning stays .38.6. No new release/qualification snapshot or
+  reusable DEV_NOTES lesson, full CI/push/provider action or feature9 claim.
+- Commit: REASONBRAID-REPAIR-1131 (leaf PEER-COLLAB.4.4.4.2.2.2.2.1).

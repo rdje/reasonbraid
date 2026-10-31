@@ -522,6 +522,15 @@ VERDICTS = ("contained", "database_clock", "normalized", "value_granularity",
             "input_echo", "triage_false_positive")
 
 ADJUDICATION: dict[tuple[str, str, str], tuple[str, str, str, str]] = {
+    # R1131 / PEER-COLLAB.4.4.4.2.2.2.2.1: same actual exposure SQL stamp.
+    ("reasonbraid-server/src/mailbox/claim/first.rs",
+     "in_caller", "mailbox_local_bindings.bound_at"):
+        ("other", "reaches_return", "database_clock",
+         "receipt.decided_at comes only from actual OriginalExposure.exposed_at, privately constructed from successful original accounting UPDATE RETURNING after lock_unexposed/materialized SQL clock and window predicates; creating transaction stays borrowed through binding/claim/callback, returned Offer retains the same PostgreSQL-microsecond value, no caller or Rust clock"),
+    ("reasonbraid-server/src/mailbox/claim/first.rs",
+     "in_caller", "mailbox_claim_receipts.decided_at"):
+        ("other", "reaches_return", "database_clock",
+         "receipt.decided_at comes only from actual OriginalExposure.exposed_at, privately constructed from successful original accounting UPDATE RETURNING after lock_unexposed/materialized SQL clock and window predicates; creating transaction stays borrowed through binding/claim/callback, returned Offer retains the same PostgreSQL-microsecond value, no caller or Rust clock"),
     # R1128 / PEER-COLLAB.4.4.4.2.1: exact actual post-key/history SQL clock.
     ("reasonbraid-server/src/mailbox/claim.rs",
      "empty_in_caller", "mailbox_claim_receipts.decided_at"):

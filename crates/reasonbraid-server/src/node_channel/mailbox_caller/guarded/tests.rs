@@ -429,3 +429,6 @@ mod empty_claim;
 
 #[path = "tests/sources.rs"]
 mod sources;
+
+#[path = "tests/first_admission.rs"]
+mod first_admission;

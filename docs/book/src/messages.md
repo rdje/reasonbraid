@@ -1364,7 +1364,9 @@ A row records the server-derived tenant/recipient, original node and issuing
 lease epoch, saved channel version, a 32-byte request fingerprint, same-tenant
 audit reference and finite decision time. A private empty-claim service now
 defines and checks a closed intent and derived fingerprint context, described
-below. The original nonempty claim and offered-history reader remain pending.
+below. A prepared first-source original-admission kernel now writes the offered
+correlation through its actual creating transaction. Complete nonempty selection
+and the offered-history reader remain pending.
 The authenticated HTTP wrapper and supported carrier still need their own
 integration. Storing a positive version does not activate channel9 or make a
 receipt valid under the current server's channel8/7 API.
@@ -1759,7 +1761,7 @@ original evidence refuses without repairing it.
 | Current Handle permission; no live, unacknowledged message for the recipient | Save one immutable `empty` receipt with the actual allowed audit. |
 | Exact eligible replay, including after new mail arrives | Return that original empty result; create no replacement receipt or reservation. |
 | Current Handle permission is absent or expires during the key wait | Commit the actual denial audit; create no claim receipt. |
-| A new request finds live, unacknowledged mail | Typed `NonEmpty` error; roll back even its provisional permission audit. Original admission remains the next slice. |
+| A new request finds live, unacknowledged mail | Typed `NonEmpty` error; roll back even its provisional permission audit. The separate first-source kernel is described below; this empty-only API still refuses populated work. |
 | Existing offered history | Typed pending-reader error; return no body or new owner. |
 | Request/context collision or incomplete original evidence | Refuse; create no replacement and repair no history. |
 | Receipt-insert SQL failure | Preserve the original storage error and roll back the whole claim composition. |
@@ -1826,7 +1828,8 @@ caller retains its tenant guards and lease row. The original factory must
 finish discovery before lower domain locks, declare its required scopes and
 recheck source, ancestry, policy, finite resources and authority after waits.
 It cannot acquire a new root after retaining lower locks or treat a copied page
-as an owner. That original admission remains pending.
+as an owner. The single-source kernel below obeys this order; complete bounded selection
+remains pending.
 
 Focused controls use real signed sessions, current H and finite-policy fixture
 setup, exact source filtering/order/root hints, bounded pages, actual lease
@@ -1834,6 +1837,65 @@ expiry and a real source-table wait crossing H expiry. The setup's one released
 private command and explicit ACK stay unchanged by discovery. The service adds
 no claim receipt, hold, ACK, producer or activated endpoint. Current channel
 8/7 and prepared-9 activation limits remain unchanged.
+
+## Prepared first-source original admission
+
+A private first-source kernel composes the actual authenticated caller, current
+Handle permission, finite reservation and original exposure. Its request remains
+exactly one `RequestId`; the server selects the first potential source captured
+for the caller's derived Role. Tenant, input, node, epoch, budget and dispatch
+window are not client selectors. The actual matching lease expiry only restricts
+the new command window.
+
+The kernel shares the empty service's original request-key, session and history
+checks. A matched old empty receipt retains its original result after today's
+Handle check. Existing offered history refuses through the pending-reader path;
+it cannot create a second owner or reservation. Complete offered replay remains
+a later integration.
+
+For a fresh request, discovery finishes before lower locks. The one selected
+input enters the existing allocation, root, source/handling and spend order.
+That service rechecks source/ancestry, Handle permission, policy, finite headroom
+and windows after its actual waits. Only a new successful reservation yields the
+live private object. Only its actual exposure mutation yields the retained
+`OriginalExposure`; stored metadata or receipt data cannot recreate either.
+
+Through that event's creating transaction, the kernel writes the original local
+binding and immutable once-offered receipt before invoking one scoped callback.
+Both preserve the actual node/epoch and SQL exposure instant; the receipt cites
+the reservation's actual final Handle audit. Callback results return only after
+the outer runner revalidates the original caller and confirms commit. The callback
+performs internal same-transaction work and cannot retain a transaction-borrowed
+owner as its return value. Body delivery still needs its separately guarded
+composition; the current control returns metadata only.
+
+This is one component of the full claim service. A refused first candidate does
+not lead to another root while lower locks are held. Its `NotAdmitted` result is
+internal data: it saves neither an empty receipt nor a completed once claim
+result. `later_potential` only reports captured later potential sources; it is
+not current eligibility or permission. Complete bounded selection and terminal
+no-offer semantics remain the next component. This helper is not mounted as the
+final claim endpoint.
+
+| Situation | Internal result |
+| --- | --- |
+| First potential input passes actual finite admission | One original exposure, local binding and once offer; one callback on the creating transaction. |
+| Manual ACK wins the source-row wait | No original callback or new command; no scan into the next root. |
+| First source is refused and later potential sources were captured | Explicit refusal and a later-potential hint; no false empty result. |
+| No potential source is captured | Internal `NoPotentialSource`; no terminal claim result is saved. |
+| An earlier request already offered a command | Pending-reader refusal; no replacement owner or binding repair. |
+| Callback or receipt-insert storage failure | Roll back the provisional root/lineage/handling, command/accounting, binding and once receipt together. |
+| Original exposure window closes or insertion collides | Abort the whole composition; no fabricated offer. |
+
+The focused control passes with a real signed session, public messages and finite
+policy, with explicit Handle fixtures. It checks creating-transaction identity,
+uncommitted visibility, actual binding/receipt/audit stamps, callback and SQL-fault
+rollback, and manual ACK, Handle expiry and lease expiry across real source waits.
+The same control rejects a binding-insert-only mutation, then passes after exact
+restoration. The directly affected empty-claim control also passes. Evidence and
+limits are owned by `PEER-COLLAB.4.4.4.2.2.2.2.1`. These focused checks do not
+qualify a new issuer, provider execution, body delivery, complete selection or
+channel9. The supported carrier remains8/7.
 
 ## Private finite reservation service
 
@@ -2136,11 +2198,12 @@ exact original command and SQL `RETURNING` value. Its transaction accessor lends
 only that creating transaction, with no pool, commit or guard-upgrade API.
 Trusted internal code must still obey the caller's scope and transaction rules.
 
-The prepared original claim callback needs this retained event to compose its
-later binding/receipt/body work on the same transaction. That authenticated
-factory remains pending. The focused native usage appends only an explicitly
-rollback-only structural binding fixture; it does not qualify the actual claim
-writer. Calling `into_metadata()` consumes the retained event and returns the
+The prepared first-source callback uses this retained event for its actual
+binding and claim receipt. Lease-bound body delivery remains separate. The full
+factory remains pending. The earlier retained-exposure control appended an
+explicit rollback-only structural binding fixture. The first-source composition
+above adds the actual writer, qualified by its selected native control.
+Calling `into_metadata()` consumes the retained event and returns the
 old metadata form. Those fields cannot recreate it. The old `expose()` interface
 delegates to the same actual write and then performs this one-way conversion.
 

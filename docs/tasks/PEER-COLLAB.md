@@ -29317,7 +29317,7 @@ silently promoted.
               checked transaction/lock order and original manual outcomes. No
               guard copied from metadata and no unsupported qualification.
         - ID: `PEER-COLLAB.4.4.3.4`
-          Status: `in_progress` — reservation child1 done; root admission next
+          Status: `done` — implemented private scope with focused checks; activation/full feature9 deferred
           Goal: guarded central allocation/root reservation/exposure/known/unknown
             settlement and explicit authorized adjudication services. Original
             immutable physical bindings, checked sums/hold retention/one result.
@@ -29774,7 +29774,7 @@ silently promoted.
                 all waiters/server joined. No Rust edits after GREEN. Normal
                 book/commit/brief0/clean before authorized correction5.
           - ID: `PEER-COLLAB.4.4.3.4.5`
-            Status: `active`
+            Status: `done` — implemented private scope with focused checks; activation/full feature9 deferred
             Goal: explicitly authorized adjudication and separate correction
               history preserving original unknown receipt/accounting/full hold.
               Shared mailbox_answers key with ordinary completion; no new native
@@ -29962,7 +29962,7 @@ silently promoted.
                   target/mailbox_admin_admission_2026-10-31. Normal book/commit/
                   brief0/clean next; ready composition6, required5.3 stays open.
             - ID: `PEER-COLLAB.4.4.3.4.5.3`
-              Status: `pending` — depends on shared atomic publication6
+              Status: `done` — implemented private scope with focused checks; activation/full feature9 deferred
               Goal: compose authorized correction and shared answer publication
                 once, preserve original unknown receipt/accounting/full hold.
               Acceptance: actual replay/conflict/manual ACK/refusal/window races;
@@ -29976,7 +29976,7 @@ silently promoted.
                 original physical producer. Use actual node-adjudication/
                 delegation contracts when composing the explicit verdict path.
           - ID: `PEER-COLLAB.4.4.3.4.6`
-            Status: `active`
+            Status: `done` — implemented private scope with focused checks; activation/full feature9 deferred
             Goal: compose these services with fresh authority/source/retirement/
               refusal/once-answer/required-child gates on actual caller transaction,
               preserving internal reservations versus authenticated BODY exposure.
@@ -30221,7 +30221,7 @@ silently promoted.
                       new native execution or lost-consumption shortcut. Required
                       correction6.4/5.3 and broader feature9 remain later.
             - ID: `PEER-COLLAB.4.4.3.4.6.4`
-              Status: `active`
+              Status: `done` — implemented private scope with focused checks; activation/full feature9 deferred
               Goal: authorized correction publication integrates required5.3
                 with same shared answer key, caller/represented-source authority,
                 exact original archived answer and immutable unknown history/hold.
@@ -30261,7 +30261,33 @@ silently promoted.
                   Deliberately use BEGIN admin clock RED, restore→GREEN. Child2
                   supplies saved original/body/current-source/atomic effects.
               - ID: `PEER-COLLAB.4.4.3.4.6.4.2`
-                Status: `pending`
+                Status: `done` — implemented private scope with focused checks; activation/full feature9 deferred
+                Owner: REASONBRAID-REPAIR-1108 before source; clean8370ae7d
+                  normal hooks0/all26/78s, brief0/untracked/empty porcelain.
+                Scope before code: actual principal/explicit delegation from
+                  caller, initial independent current permission before target
+                  lookup, complete actual retained scopes, original ordered locks
+                  and canonical unknown saved report. Final current admin/Send
+                  and original source gates share post-quota DB instant. Preserve
+                  actual admin metadata on allowed operation refusals for a final
+                  typed effect; denied admin itself has no effect. Source/report/
+                  IDs are DATA, never host/caller proof. Original unknown row and
+                  receipt unchanged even after correction/full hold persists.
+                  Reply/quota/ACK/shared answer/correction/Applied effect whole
+                  caller tx; partial/key collision requires whole rollback.
+                  Exact correction ID/event/reason replay requires actual reply/
+                  ACK/answer/correction/admin audit+typed Applied effect plus
+                  fresh actual admin/Send, adds only NoOp effect not publication.
+                  Missing children refuse, no repair. Private service only.
+                Focused plan: exact message_transactions extension using actual
+                  enrolled role/human identities plus explicit delegation and
+                  controlled original admission/saved unknown fixture; role
+                  admin denial, manual ACK/source drift refusal, whole rollback/
+                  commit, fixed first replay/reason conflict/current denial,
+                  original unknown/full hold unchanged. Remove required effect
+                  history gate for intended missing-child replay RED, restore
+                  candidate→GREEN. Full timing/relocation/fault matrix remains9;
+                  no provider or credential/legitimate issuer qualification.
                 Goal: compose child1 with immutable unknown saved report, current
                   original source gates and same shared answer key, whole reply/
                   quota/input ACK/answer/correction/admin effect, exact replay
@@ -31366,7 +31392,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.3.4.6.4.2` | `pending` | Required saved-answer publication/correction/effect/replay integrates5.3 after focused authority component |
+| 1 | `PEER-COLLAB.4.4.3.5` | `pending` | Shared tenant spend breaker and concurrent thread/mailbox budget integration after focused private services |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -31824,6 +31850,7 @@ silently promoted.
 - `REASONBRAID-REPAIR-1097` (`PEER-COLLAB.4.4.3.4.4.2`): atomic original no-reply/unknown report receipt, exact replay/conflict and collision rollback, saved unknown answer/full hold; closes parent4 focused scope, exact revision via Git.
 - `REASONBRAID-REPAIR-1098` (`PEER-COLLAB.4.4.3.4.5.1`): immutable saved-answer correction data preserving unknown receipt/accounting/full hold, scoped carry/import/cleanup; actual admission/publication remains5.2/5.3, exact revision via Git.
 - `REASONBRAID-REPAIR-1099` (`PEER-COLLAB.4.4.3.4.5.2.1`): strict original-event saved-answer adjudication effect/0139 kind allowance, core/native focused controls; actual admission5.2.2 remains, exact revision via Git.
+- `REASONBRAID-REPAIR-1108` (`PEER-COLLAB.4.4.3.4.6.4.2`): actual saved-answer correction with current joint authority, whole publication/effect/replay, strict required history RED→GREEN and unknown full hold unchanged; closes required5.3/private services3.4 focused scope, shared spend3.5 next, exact revision via Git.
 - `REASONBRAID-REPAIR-1107` (`PEER-COLLAB.4.4.3.4.6.4.1`): actual direct/delegated caller administrative/Send conjunction with same final clock and actual audit metadata, quota-expiry RED→GREEN; original correction integration child2 next, exact revision via Git.
 - `REASONBRAID-REPAIR-1106` (`PEER-COLLAB.4.4.3.4.6.3.2.2.2`): ordinary whole-transaction terminal controller and first receipt replay, actual rollback/commit/unknown controls and replay-bypass RED→GREEN; required correction6.4/5.3 next, exact revision via Git.
 - `REASONBRAID-REPAIR-1105` (`PEER-COLLAB.4.4.3.4.6.3.2.2.1`): actual original gated reply/quota/ACK and selected send audit, policy/root wait clock RED→GREEN, ACK provenance judgment; terminal child2 next, exact revision via Git.
@@ -46253,3 +46280,94 @@ PY
   Review surface: build_book_pages.py exit=0/228 records written;
   `python3 -B scripts/project_env.py make book` exit=0. Existing search-size
   warning remains P2 .38.6. Final derive/book, normal commit/brief0/clean next.
+
+
+## Change record — PEER-COLLAB.4.4.3.4.6.4.2
+
+- Change record: 2026-10-31 | REASONBRAID-REPAIR-1108 | Publish the archived unknown answer atomically under current joint authority and require complete correction history
+- Behavior: Private correction controller uses actual independently supplied
+  principal/explicit delegation and retained caller/source scopes, initial
+  permission before scoped target lookup, original ordered locks and shared
+  canonical original validation. Saved bounded Answer/unknown only; derives
+  exact original routing/key and archived body. New shared Correction identity
+  checks actual current TenantAdmin/Send/source at SAME final post-quota DB time.
+  Return actual allowed admin metadata on logical send/source/quota refusal for
+  typed Refused effect; admin denial itself has no effect. Whole reply/quota/ACK/
+  shared answer/correction/Applied effect commits together; unknown receipt/
+  report/accounting/full hold/slot never change. Exact first ID/event/reason
+  replay retains required actual rows, freshly validates reply/ACK/answer/
+  correction/admin+Send audits/typed Applied effect, then rechecks actual current
+  joint authority after history/quota waits and adds NoOp only. Conflict or
+  incomplete history refuses, never repairs. Partial/key/storage failure requires
+  whole rollback; uncertain COMMIT reconciles SAME correction/original event,
+  never new native execution/caller/host proof from stored metadata.
+- Limits: Focused private service integration, no activated/authenticated route,
+  default grant or policy installation. Actual principal/delegation values need
+  independently authenticated caller; original node/lease/site/host and legitimate
+  issuer remain4/6/3.7 premises, no physical producer reconstructed. Controlled
+  policy5/original5/unknown fixture qualifies actual private transaction only.
+  Required5.3/parents5/6.4/6/private services3.4 close in implemented focused scope;
+  shared spend3.5/custody3.6/issuer3.7/endpoints and full feature9/checkpoint38.3/
+  remote38.4 remain open. Full timing/relocation/recovery/fault matrix deferred.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Clean8370ae7d normal hooks0/all26/78s and
+  brief0/untracked/empty porcelain consumed before ownership. Read original
+  report/unknown accounting/shared answer/correction0137/0138, actual send/
+  delegation/admin effect contracts and book. Required correction integration
+  missing despite storage/admission components. Initial native run red.log
+  exit=101 stopped at E0308 API helper requires owned String; fix `.into()`;
+  NOT behavioral RED. Deliberately disable ONLY history_complete rejection,
+  retaining its actual reads; `python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py message_transactions`
+  native-red exit=101, compile1m10/no warnings. Earlier role denial, source drift/
+  manual ACK, whole rollback/commit/archived body, first replay/reason conflict
+  pass. At correction/tests/mod.rs247 deleting actual Applied effect returns
+  Existing instead of required Incomplete. `test result: FAILED. 0 passed;
+  1 failed; 0 ignored; 0 measured; 307 filtered out` in39.02s. Wrapperq8ksxh7o
+  native101/qualifiedfalse; PGd_xj4v2f stopped/retained, red-history.log.
+- [x] **FIX / ADDRESSED** — Restore exact correction candidate
+  cd053a85873be0985981a92c2b786621b226115001379fcbf15ade1e1a99ce7e;
+  fmt --check exit=0. Actual required child history and current joint permission
+  both precede historical return. New publication uses actual source/current
+  authority plus typed final metadata, never a previous admission as permit.
+  Same exact native command exit=0, compile41.30s/no warnings; `test result:
+  ok. 1 passed; 0 failed; 0 ignored; 0 measured; 307 filtered out` in38.86s.
+  No Rust/SQL changes after final GREEN.
+- [x] **NO REGRESSION / FOCUSED CHECKS** —
+  `python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py message_transactions`
+  exit=0, `test result: ok. 1 passed; 0 failed; 0 ignored`. Supplied enrolled
+  human/Role unchanged and explicit delegation, controlled saved unknown Answer
+  original. Actual Role Send/Handle without admin denies before target; actual
+  source body drift/manual ACK refuses named reason. Caller error restores all
+  publication counts; pooled read sees no provisional reply/quota/ACK/answer/
+  correction. Commit adds exactly one reply and sender quota event plus ACK/
+  answer/correction, exact archived body; first replay passes full actual audit/
+  effect/time linkage, adds no publication/quota/ACK. Changed reason conflicts;
+  missing actual Applied effect refuses/no repair; revoked actual caller own
+  Send refuses even complete old history. Final unknown accounting JSON and
+  complete receipt JSON remain equal to prepublication baseline, full four-
+  dimension hold1 and slot1; actual replay has fresh typed NoOp effect.
+  Prior direct rollback/commit/replay/mismatch/quota-storage/NUL, delegated
+  scope/source/retirement and caller expiry82343→82342, ordinary terminal, Handle
+  expiry82351→82349, original policy82349→82348, admin expiry82349→82348 pass.
+  All joins consumed; wrapperj20vyv_d native0/qualifiedtrue/result0, PGq10qhiw_
+  stopped/removed. Evidence target/mailbox_saved_correction_2026-10-31. Clock
+  census first exit=1 identifies three new bindings; actual collect all other/
+  reaches_return. Add explicit database_clock hand judgments for original ACK,
+  answer published_at and correction recorded_at: at only actual Inserted shared
+  advancing post-quota database_now_in_tx readback/microsecond precision, same
+  actual audits/reply, retained receipt same DB value. No caller clock/current
+  permit/host claim, no logic/exclusion/baseline change. --check exit=0/75sites
+  73keys; --self-test exit=0/27 controls. Mandatory normal hook instrument bank
+  remains required for judgment edit; no interim broad product CI/provider.
+- [x] **LOCKSTEP** — Book explains exact archived-body example, independent
+  authority, same final clock, atomic effects, unchanged unknown hold, strict
+  replay/current denial, missing history/no repair, refusal effects versus admin
+  denial, whole rollback/commit uncertainty and actual activation limits.
+  Canonical contract links owning evidence. Parent5.3/5/6.4/6/3.4 close focused;
+  frontier/index/MEMORY pending shared spend3.5 after normal commit/brief0/
+  untracked/clean. Derive/build book before normal per-leaf commit.
+
+  Review surface: build_book_pages.py exit=0/229 records written;
+  `python3 -B scripts/project_env.py make book` exit=0. Existing search-size
+  warning remains P2 .38.6. Final derive/book, normal commit/mandatory instrument
+  bank and brief0/untracked/clean next.

@@ -34,6 +34,23 @@ pub(crate) enum SendOutcome {
         at: DateTime<Utc>,
     },
     Refused(SendRefusal),
+    AdjudicatedRefusal {
+        administrative_ref: String,
+        at: DateTime<Utc>,
+        reason: SendRefusal,
+    },
+}
+impl SendOutcome {
+    fn refused(reason: SendRefusal, administrative_ref: Option<String>, at: DateTime<Utc>) -> Self {
+        match administrative_ref {
+            Some(administrative_ref) => Self::AdjudicatedRefusal {
+                administrative_ref,
+                at,
+                reason,
+            },
+            None => Self::Refused(reason),
+        }
+    }
 }
 
 /// Logical refusals whose existing audit/denial effects may commit with the
@@ -93,6 +110,10 @@ enum Identity<'a> {
     Delegated(&'a delegation::Checked<'a>),
     Handling(&'a handling::Checked<'a>),
     Adjudicated(&'a adjudication::Checked<'a>),
+    Correction {
+        caller: &'a adjudication::Checked<'a>,
+        source: &'a crate::mailbox::settlement::report::publication::Original,
+    },
     Original {
         caller: &'a handling::Checked<'a>,
         source: &'a crate::mailbox::settlement::report::publication::Original,
@@ -104,7 +125,10 @@ enum Admission {
         record_id: String,
         administrative_ref: Option<String>,
     },
-    Refused(SendRefusal),
+    Refused {
+        reason: SendRefusal,
+        administrative_ref: Option<String>,
+    },
 }
 
 impl Identity<'_> {
@@ -113,7 +137,10 @@ impl Identity<'_> {
             Self::Direct(principal) => principal.id_string(),
             Self::Delegated(checked) => checked.sender(),
             Self::Handling(checked) => checked.sender(),
-            Self::Adjudicated(checked) => checked.sender(),
+            Self::Adjudicated(checked)
+            | Self::Correction {
+                caller: checked, ..
+            } => checked.sender(),
             Self::Original { caller, .. } => caller.sender(),
         }
     }
@@ -129,7 +156,10 @@ impl Identity<'_> {
             },
             Self::Delegated(checked) => checked.command(tenant),
             Self::Handling(checked) => checked.command(tenant),
-            Self::Adjudicated(checked) => checked.command(tenant),
+            Self::Adjudicated(checked)
+            | Self::Correction {
+                caller: checked, ..
+            } => checked.command(tenant),
             Self::Original { caller, .. } => caller.command(tenant),
         }
     }
@@ -138,7 +168,11 @@ impl Identity<'_> {
         if let Self::Delegated(checked) = self {
             checked.validate(tx).await?;
         }
-        if let Self::Adjudicated(checked) = self {
+        if let Self::Adjudicated(checked)
+        | Self::Correction {
+            caller: checked, ..
+        } = self
+        {
             checked.validate(tx).await?;
         }
         if let Self::Handling(checked) = self {
@@ -158,7 +192,10 @@ impl Identity<'_> {
     ) -> Result<Admission, SendError> {
         if let Self::Original { source, .. } = self {
             if let Some(reason) = source.check_in_tx(tx, at).await? {
-                return Ok(Admission::Refused(SendRefusal::Original(reason)));
+                return Ok(Admission::Refused {
+                    reason: SendRefusal::Original(reason),
+                    administrative_ref: None,
+                });
             }
         }
         let handling = match self {
@@ -171,11 +208,16 @@ impl Identity<'_> {
             handle.action = GrantAction::MessageHandle;
             // Both actions use this SAME advancing instant sampled after the
             // actual waits. A prior Handle allowance is never carried forward.
-            if let Admission::Refused(refusal) = authorize(tx, &handle, at).await? {
-                return Ok(Admission::Refused(refusal));
+            let result = authorize(tx, &handle, at).await?;
+            if matches!(result, Admission::Refused { .. }) {
+                return Ok(result);
             }
         }
-        let administrative_ref = if let Self::Adjudicated(checked) = self {
+        let administrative_ref = if let Self::Adjudicated(checked)
+        | Self::Correction {
+            caller: checked, ..
+        } = self
+        {
             let administrative = checked.administrative(*command.target.tenant_id());
             match authorize(tx, &administrative, at).await? {
                 Admission::Allowed { record_id, .. } => Some(record_id),
@@ -184,12 +226,23 @@ impl Identity<'_> {
         } else {
             None
         };
+        if let Self::Correction { source, .. } = self {
+            if let Some(reason) = source.check_in_tx(tx, at).await? {
+                return Ok(Admission::Refused {
+                    reason: SendRefusal::Original(reason),
+                    administrative_ref,
+                });
+            }
+        }
         match authorize(tx, command, at).await? {
             Admission::Allowed { record_id, .. } => Ok(Admission::Allowed {
                 record_id,
                 administrative_ref,
             }),
-            refused => Ok(refused),
+            Admission::Refused { reason, .. } => Ok(Admission::Refused {
+                reason,
+                administrative_ref,
+            }),
         }
     }
 }
@@ -202,10 +255,10 @@ async fn authorize(
     match authority::authorize_in_tx(&mut **tx, command, at).await? {
         AuthorizationOutcome::Denied { reason, record_id } => {
             crate::telemetry::metrics().incr("authorization_denials");
-            Ok(Admission::Refused(SendRefusal::Authorization {
-                reason,
-                record_id,
-            }))
+            Ok(Admission::Refused {
+                reason: SendRefusal::Authorization { reason, record_id },
+                administrative_ref: None,
+            })
         }
         AuthorizationOutcome::Allowed { record_id, .. } => Ok(Admission::Allowed {
             record_id,
@@ -265,7 +318,10 @@ async fn send_with_identity_in_tx(
             Admission::Allowed {
                 administrative_ref, ..
             } => administrative_ref,
-            Admission::Refused(refusal) => return Ok(SendOutcome::Refused(refusal)),
+            Admission::Refused {
+                reason,
+                administrative_ref,
+            } => return Ok(SendOutcome::refused(reason, administrative_ref, at)),
         }
     } else {
         None
@@ -308,23 +364,42 @@ async fn send_with_identity_in_tx(
             record_id,
             administrative_ref,
         } => (record_id, administrative_ref),
-        Admission::Refused(refusal) => return Ok(SendOutcome::Refused(refusal)),
+        Admission::Refused {
+            reason,
+            administrative_ref,
+        } => return Ok(SendOutcome::refused(reason, administrative_ref, at)),
     };
     if !super::recipient_in_tenant(tx, &tenant, draft.recipient_role).await? {
-        return Ok(SendOutcome::Refused(SendRefusal::RecipientMissing));
+        return Ok(SendOutcome::refused(
+            SendRefusal::RecipientMissing,
+            administrative_ref,
+            at,
+        ));
     }
     if authority::role_retired(tx, draft.recipient_role).await? {
-        return Ok(SendOutcome::Refused(SendRefusal::RecipientRetired));
+        return Ok(SendOutcome::refused(
+            SendRefusal::RecipientRetired,
+            administrative_ref,
+            at,
+        ));
     }
     if let Some(reply_to) = draft.reply_to {
         if !super::visible_to(tx, &tenant, &sender, reply_to).await? {
-            return Ok(SendOutcome::Refused(SendRefusal::ReplyInvisible {
-                message_id: reply_to.to_owned(),
-            }));
+            return Ok(SendOutcome::refused(
+                SendRefusal::ReplyInvisible {
+                    message_id: reply_to.to_owned(),
+                },
+                administrative_ref,
+                at,
+            ));
         }
     }
     if super::refuses(tx, &tenant, draft.recipient_role, &sender).await? {
-        return Ok(SendOutcome::Refused(SendRefusal::RecipientRefuses));
+        return Ok(SendOutcome::refused(
+            SendRefusal::RecipientRefuses,
+            administrative_ref,
+            at,
+        ));
     }
     let quota = if configured {
         crate::quota::check_in_tx(&mut **tx, &tenant, crate::quota::SCOPE_SENDER, &sender, at).await
@@ -352,7 +427,7 @@ async fn send_with_identity_in_tx(
             },
             QuotaError::Storage(error) => return Err(SendError::QuotaStorage(error)),
         };
-        return Ok(SendOutcome::Refused(refusal));
+        return Ok(SendOutcome::refused(refusal, administrative_ref, at));
     }
     match super::insert(tx, &tenant, &sender, draft, ttl, at).await? {
         Some(message) => {
@@ -658,6 +733,15 @@ mod tests {
         .await;
         adjudication::tests::administrative_conjunction(
             &pool, tenant_id, &admin, &principal, recipient, input,
+        )
+        .await;
+        crate::mailbox::settlement::report::correction::tests::saved_answer_flow(
+            &pool,
+            tenant_id,
+            &principal,
+            &GrantSubject::Human(admin["principal_id"].as_str().unwrap().parse().unwrap()),
+            recipient,
+            (&client, &base),
         )
         .await;
         server.abort();

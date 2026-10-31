@@ -106,7 +106,10 @@ pub(in crate::messages::send) async fn administrative_conjunction(
             )
             .await
             .unwrap(),
-            SendOutcome::Refused(SendRefusal::Authorization { .. })
+            SendOutcome::AdjudicatedRefusal {
+                reason: SendRefusal::Authorization { .. },
+                ..
+            }
         ),
         "actual caller's expired own Send cannot borrow role Send or admin, even for a cached key"
     );

@@ -1492,8 +1492,8 @@ custody remain later work; current channel8/7, SDK and profile are unchanged.
 Migration `0138_mailbox_corrections.sql` adds tenant-owned correction history
 for publication of a saved original answer whose acceptance remains unknown.
 It is additive data storage: no backfill, default grants, adjudication endpoint
-or live policy installation. Actual guarded administrative admission and atomic
-publication remain later implementation slices.
+or live policy installation. Guarded admission and private atomic correction
+publication are described below; authenticated endpoints remain later work.
 
 Each row names its correction identity, tenant, original report event, logical
 input/recipient, admission audit reference, submitted reason and recording time.
@@ -1611,9 +1611,9 @@ original host ownership or a new native attempt. It changes no input ACK,
 answer/correction row, unknown accounting or full hold. The caller can roll back
 its audit and effects with the rest of the transaction.
 
-Atomic publication remains in composition5.3/6. That caller must perform actual
-administrative admission after its own quota/source/reply waits and commit the
-final effect with reply, ACK, correction and shared answer binding. `TenantAdmin`
+The private correction controller composes final administrative admission and
+send authority after its own quota/source/history waits, and commits the final
+effect with reply, ACK, correction and shared answer binding. `TenantAdmin`
 does not substitute for the original role's send authority or those live gates.
 No route, default grant or provider execution is enabled here.
 
@@ -2127,9 +2127,9 @@ This controller has no pool or commit authority and creates no authenticated
 transport surface. Current node credentials/lease, original site binding and
 actual host completion remain independent caller premises checked after waits
 before activation. Controlled role/policy fixtures do not establish those or
-legitimate provisioning. Explicit unknown-answer correction, shared spend,
-custody, the node journal/profile/producer and full feature verification remain
-separately owned.
+legitimate provisioning. Explicit unknown-answer correction uses the separate
+private controller below. Shared spend, custody, the node journal/profile/producer
+and full feature verification remain separately owned.
 
 ### Current administrative and send conjunction
 
@@ -2158,11 +2158,73 @@ remains the administrative actor and delegated send actor; represented role owns
 sender identity and quota.
 
 The component returns the actual final administrative and send audit references
-for later atomic correction/effect recording. These references are metadata,
-never current permission or original host ownership. Saved original report/body,
-source gates, input ACK, shared answer, correction, final effect and replay
-integration remain required work in `PEER-COLLAB.4.4.3.4.6.4.2`; no new correction
-route or automatic handling is enabled by this component.
+for atomic correction/effect recording. An allowed administrative decision that
+ends in a logical send or source refusal retains its actual reference for the
+final refusal effect. These references are metadata, never current permission or
+original host ownership. The controller below supplies the saved original and
+atomic effects; no new correction route or automatic handling is enabled.
+
+### Explicit publication of an archived unknown answer
+
+The private correction controller can publish the exact answer retained in an
+original `outcome_unknown` report. The actual caller must independently pass the
+current administrative/send rules above; a supplied role ID, old audit record or
+imported correction cannot stand in for that caller. This service has no public
+correction route yet.
+
+For example, a completed original report may retain `"Use the pinned build."`
+while its execution acceptance remains uncertain. An authorized correction can
+publish exactly that saved text once. It cannot substitute a revised answer,
+create another native attempt, declare the original execution known or release
+its budget hold.
+
+The request selects the tenant-scoped original report event, a correction ID and
+a bounded administrative reason. It supplies no replacement body. Current
+permission is checked before target lookup, then the original allocation, root,
+source, logical handling and accounting are retained in their established lock
+order. Only a bounded canonical original answer with matching fingerprint,
+command, node, attempt and unknown accounting is eligible. Original identifiers
+select stored data; they recreate neither credentials nor a physical producer.
+
+For new publication, the actual current administrative permission, direct or
+delegated send permission, source body/hash, policy/version, root/depth/window,
+source refusal and once-answer checks share the final advancing database instant
+after sender-quota waits. A manual input ACK or occupied manual reply key refuses
+publication. Sender/recipient/reply-to/key derive from original rows and the body
+comes only from the archived report. Recipient liveness/refusal and sender quota
+remain shared send gates.
+
+| Result | Stored effects |
+| --- | --- |
+| New eligible correction | One exact reply and sender-quota event, input ACK, shared answer, immutable correction with reason, and typed `Applied` administrative effect in one caller transaction. |
+| Same correction ID, original event and reason | Validate complete publication history and current administrative/send permission; return the fixed first receipt and record a fresh `NoOp` effect, with no reply/quota/ACK mutation. |
+| Changed correction ID or reason for an already corrected original | Refuse conflict under current permission; retain the first history. |
+| Missing required reply/ACK/answer/correction/admin audit or applied effect | Refuse incomplete history; do not repair it from copied identifiers. |
+| Current send/source/quota refusal after administrative allowance | Record the actual allowed administration and typed refusal effect; preserve unknown history and full hold. |
+| Administrative permission denied | Keep its denial audit; invent no administrative effect or publication. |
+| Partial storage or key collision after provisional publication | Roll back the entire caller transaction and reconcile the same correction/original event. |
+
+Both publication audits, the reply, input ACK, shared answer, correction and
+applied effect use the same final publication instant. The original report
+receipt, canonical bytes/hash and accounting row remain unchanged. Its full
+unknown hold and open slot remain even after the saved answer has been published;
+this is explicit publication history, not a refund or an ordinary known
+completion.
+
+The caller owns commit and rollback. Lost commit acknowledgement remains
+unconfirmed: reconcile the same durable identifiers before deciding whether the
+publication exists. Never use that uncertainty to run another native execution.
+Complete historical publication can replay after the original source window has
+closed, but still needs the actual caller's current administrative/send
+permission. Required historical rows are retained and checked afresh after waits.
+
+Focused native controls exercise controlled original admission/saved unknown
+fixtures, actual supplied enrolled caller/role identities and explicit delegation,
+source drift/manual ACK refusal, whole rollback/commit, exact replay/conflict,
+current send denial and required effect history. They do not qualify legitimate
+policy/grant issuance, authenticated current node/lease/site or original host
+completion. Shared spend, relocation, provisioning, endpoints and the full
+feature timing/recovery/fault matrix remain separately owned before activation.
 
 ## What is not built yet
 

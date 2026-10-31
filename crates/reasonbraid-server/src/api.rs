@@ -7381,6 +7381,12 @@ async fn send_message(
             tx.commit().await?;
             Err(message_send_refusal(refusal, &draft))
         }
+        SendOutcome::AdjudicatedRefusal { .. } => {
+            tx.rollback().await?;
+            Err(ControlApiError::internal_with_log(
+                "unexpected administrative send on direct route".into(),
+            ))
+        }
         SendOutcome::KeyConflict { at } => {
             // Discard provisional authorization/quota use before reading the
             // winner. Existing key data still requires exact payload comparison.

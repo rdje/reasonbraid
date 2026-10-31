@@ -1125,3 +1125,24 @@ caller or host. Handle is not added to explicit correction's no-new-attempt send
 Original saved report/body/source/ACK/shared answer/correction/effect/replay
 composition remains required child6.4.2/5.3; no route/default grant/activation.
 Focused controlled grant fixtures do not qualify legitimate issuer or host.
+
+## Private saved-answer correction controller — R1108
+
+PEER-COLLAB.4.4.3.4.6.4.2 integrates required5.3 with the actual caller-owned
+guarded transaction. Actual independent caller/delegation is checked before
+target lookup and after all publication/replay waits, never reconstructed from
+stored role/node/audit data. Original ordered locks and shared canonical history
+validation select only original saved Answer/unknown accounting. New correction
+uses SAME final post-quota admin/Send/source instant, derives original exact body/
+routing/key and atomically records reply/quota/input ACK/shared answer/correction/
+typed Applied effect. Allowed admin plus logical source/send refusal retains
+actual final admin audit metadata for Refused effect; denied admin has no effect.
+Original unknown report/receipt/accounting/full hold and slot never change.
+Exact ID/event/reason replay requires actual matching reply/ACK/answer/correction/
+admin+Send audits and typed Applied effect, then fresh current admin/Send; adds
+NoOp only, no source-window expiry invalidates complete historical publication.
+Missing children refuse, no carry/import repair or copied host ownership.
+Whole rollback on partial publication/storage/key collision; uncertain commit
+reconciles same correction/original event, never another native attempt. Actual
+node/lease/site/host/issuer and full feature9 remain separate before activation.
+Focused evidence belongs once in the owning leaf; no route/default grant enabled.

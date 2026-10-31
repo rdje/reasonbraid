@@ -82,6 +82,36 @@ impl Stored {
     }
 }
 
+/// Structural original DATA validity only, never current caller or host proof.
+fn original_valid(locked: &super::Locked<'_, '_>, stored: &Stored) -> bool {
+    let decoded = MailboxReport::from_json_slice(stored.report_json.as_bytes()).ok();
+    let stored_canonical = decoded
+        .as_ref()
+        .and_then(|value| serde_json::to_string(value).ok());
+    if stored_canonical.as_deref() != Some(stored.report_json.as_str())
+        || Sha256::digest(stored.report_json.as_bytes()).to_vec() != stored.report_fingerprint
+        || stored.command_id != locked.command
+        || stored.input_message_id != locked.route.input_message_id
+        || stored.recipient_role != locked.route.recipient_role
+        || stored.node_id != locked.node
+        || stored.completion_status != locked.current.state
+        || !matches!(
+            stored.completion_status.as_str(),
+            "answered" | "closed_no_reply" | "outcome_unknown"
+        )
+        || locked.current.attempt_id.as_deref() != Some(stored.attempt_id.as_str())
+        || !locked
+            .current
+            .closed_at
+            .is_some_and(|at| stored.accepted_at >= at)
+        || (stored.completion_status != "answered"
+            && (stored.reply_message_id.is_some() || stored.reply_recipient_role.is_some()))
+    {
+        return false;
+    }
+    true
+}
+
 async fn previous_in_tx(
     locked: &mut super::Locked<'_, '_>,
     context: &Context,
@@ -97,30 +127,7 @@ async fn previous_in_tx(
          FROM mailbox_report_receipts WHERE tenant_id=$1 AND command_id=$2 FOR SHARE",
     ).bind(&locked.tenant).bind(&locked.command).fetch_optional(&mut **locked.tx).await?;
     if let Some(previous) = previous {
-        let decoded = MailboxReport::from_json_slice(previous.report_json.as_bytes()).ok();
-        let stored_canonical = decoded
-            .as_ref()
-            .and_then(|value| serde_json::to_string(value).ok());
-        if stored_canonical.as_deref() != Some(previous.report_json.as_str())
-            || Sha256::digest(previous.report_json.as_bytes()).to_vec()
-                != previous.report_fingerprint
-            || previous.command_id != locked.command
-            || previous.input_message_id != locked.route.input_message_id
-            || previous.recipient_role != locked.route.recipient_role
-            || previous.node_id != locked.node
-            || previous.completion_status != locked.current.state
-            || !matches!(
-                previous.completion_status.as_str(),
-                "answered" | "closed_no_reply" | "outcome_unknown"
-            )
-            || locked.current.attempt_id.as_deref() != Some(previous.attempt_id.as_str())
-            || !locked
-                .current
-                .closed_at
-                .is_some_and(|at| previous.accepted_at >= at)
-            || (previous.completion_status != "answered"
-                && (previous.reply_message_id.is_some() || previous.reply_recipient_role.is_some()))
-        {
+        if !original_valid(locked, &previous) {
             return refused(Refusal::Incomplete);
         }
         if previous.completion_status == "answered"
@@ -216,3 +223,5 @@ pub(crate) mod adjudication;
 pub(crate) mod answered;
 pub(crate) mod completion;
 pub(crate) mod publication;
+
+pub(crate) mod correction;

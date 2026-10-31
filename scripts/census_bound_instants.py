@@ -522,6 +522,19 @@ VERDICTS = ("contained", "database_clock", "normalized", "value_granularity",
             "input_echo", "triage_false_positive")
 
 ADJUDICATION: dict[tuple[str, str, str], tuple[str, str, str, str]] = {
+    # R1108 / PEER-COLLAB.4.4.3.4.6.4.2: actual final shared send DB clock.
+    ("reasonbraid-server/src/mailbox/settlement/report/correction.rs",
+     "publish_in_tx", "role_messages.acknowledged_at"):
+        ("other", "reaches_return", "database_clock",
+         "at comes only from actual SendOutcome::Inserted after original/root/quota waits and database_now_in_tx SQL clock readback, with PostgreSQL microsecond precision; current admin/Send audits and inserted reply share that instant, then original ACK/answer/correction/effect bind it on the same caller transaction; returned correction receipt retains this database value, never a caller clock, cached permission or host proof"),
+    ("reasonbraid-server/src/mailbox/settlement/report/correction.rs",
+     "publish_in_tx", "mailbox_answers.published_at"):
+        ("other", "reaches_return", "database_clock",
+         "at comes only from actual SendOutcome::Inserted after original/root/quota waits and database_now_in_tx SQL clock readback, with PostgreSQL microsecond precision; current admin/Send audits and inserted reply share that instant, then original ACK/answer/correction/effect bind it on the same caller transaction; returned correction receipt retains this database value, never a caller clock, cached permission or host proof"),
+    ("reasonbraid-server/src/mailbox/settlement/report/correction.rs",
+     "publish_in_tx", "mailbox_corrections.recorded_at"):
+        ("other", "reaches_return", "database_clock",
+         "at comes only from actual SendOutcome::Inserted after original/root/quota waits and database_now_in_tx SQL clock readback, with PostgreSQL microsecond precision; current admin/Send audits and inserted reply share that instant, then original ACK/answer/correction/effect bind it on the same caller transaction; returned correction receipt retains this database value, never a caller clock, cached permission or host proof"),
     # R1105 / PEER-COLLAB.4.4.3.4.6.3.2.2.1: same actual send decision clock.
     ("reasonbraid-server/src/mailbox/settlement/report/publication.rs",
      "publish_in_tx", "role_messages.acknowledged_at"):

@@ -1,5 +1,6 @@
 //! Current administrative/send conjunction; saved original composition is separate.
 
+use chrono::{DateTime, Utc};
 use reasonbraid_core::{
     actor_handle_for_subject, DelegationConstraints, GrantAction, GrantSubject, ResourceTarget,
     TenantId,
@@ -69,15 +70,101 @@ pub(crate) async fn send_in_tx(
     constraints: Option<&DelegationConstraints>,
     draft: &Draft<'_>,
 ) -> Result<SendOutcome, SendError> {
+    let checked = check_caller(context, tenant, principal, constraints).await?;
+    let tx = context.transaction(tenant, GuardMode::Shared)?;
+    super::send_with_identity_in_tx(tx, tenant, Identity::Adjudicated(&checked), draft).await
+}
+
+async fn check_caller<'a>(
+    context: &mut TenantTransaction<'_>,
+    tenant: TenantId,
+    principal: &'a GrantSubject,
+    constraints: Option<&'a DelegationConstraints>,
+) -> Result<Checked<'a>, SendError> {
     let sender = match constraints {
         Some(constraints) => Sender::Delegated(
             delegation::check_caller(context, tenant, principal, constraints).await?,
         ),
         None => Sender::Role(handling::check_caller(context, tenant, principal).await?),
     };
-    let checked = Checked { principal, sender };
+    Ok(Checked { principal, sender })
+}
+
+/// Permission snapshot only. Final callers invoke AFTER their actual waits;
+/// never carry an early result forward as publication authority.
+#[derive(Debug)]
+pub(crate) enum Permission {
+    Allowed {
+        administrative_ref: String,
+        at: DateTime<Utc>,
+    },
+    Refused {
+        administrative_ref: Option<String>,
+        at: DateTime<Utc>,
+        reason: super::SendRefusal,
+    },
+}
+
+pub(crate) async fn check_permissions_in_tx(
+    context: &mut TenantTransaction<'_>,
+    tenant: TenantId,
+    principal: &GrantSubject,
+    constraints: Option<&DelegationConstraints>,
+) -> Result<Permission, SendError> {
+    let checked = check_caller(context, tenant, principal, constraints).await?;
     let tx = context.transaction(tenant, GuardMode::Shared)?;
-    super::send_with_identity_in_tx(tx, tenant, Identity::Adjudicated(&checked), draft).await
+    checked.validate(tx).await?;
+    let at = crate::authority::transaction::database_now_in_tx(tx).await?;
+    match Identity::Adjudicated(&checked)
+        .admit(tx, &checked.command(tenant), at)
+        .await?
+    {
+        super::Admission::Allowed {
+            administrative_ref: Some(administrative_ref),
+            ..
+        } => Ok(Permission::Allowed {
+            administrative_ref,
+            at,
+        }),
+        super::Admission::Allowed { .. } => {
+            Err(sqlx::Error::Protocol("missing actual administrative decision".into()).into())
+        }
+        super::Admission::Refused {
+            reason,
+            administrative_ref,
+        } => Ok(Permission::Refused {
+            administrative_ref,
+            at,
+            reason,
+        }),
+    }
+}
+
+/// Actual source selectors supply no caller/host credentials. Both actual
+/// caller/source and current original gates are re-evaluated after quota.
+pub(crate) async fn send_original_in_tx(
+    context: &mut TenantTransaction<'_>,
+    tenant: TenantId,
+    principal: &GrantSubject,
+    constraints: Option<&DelegationConstraints>,
+    source: &crate::mailbox::settlement::report::publication::Original,
+    draft: &Draft<'_>,
+) -> Result<SendOutcome, SendError> {
+    let checked = check_caller(context, tenant, principal, constraints).await?;
+    if source.tenant() != tenant || !source.matches_sender(&checked.sender()) {
+        return Err(crate::authority::transaction::GuardError::ScopeMismatch.into());
+    }
+    let tx = context.transaction(tenant, GuardMode::Shared)?;
+    super::send_with_identity_in_tx(
+        tx,
+        tenant,
+        Identity::Correction {
+            caller: &checked,
+            source,
+        },
+        draft,
+    )
+    .await
 }
 
 #[cfg(test)]

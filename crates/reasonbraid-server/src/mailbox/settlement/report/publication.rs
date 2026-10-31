@@ -72,11 +72,48 @@ pub(crate) struct Original {
     key: String,
 }
 impl Original {
+    pub(super) async fn from_locked(
+        tenant: TenantId,
+        locked: &mut super::super::Locked<'_, '_>,
+    ) -> Result<Option<Self>, Error> {
+        let receiver:Option<String>=sqlx::query_scalar("SELECT m.sender_id FROM role_messages m JOIN agent_roles sender ON (sender.tenant_id,sender.role_id)=(m.tenant_id,m.sender_id) WHERE m.tenant_id=$1 AND m.message_id=$2 AND m.recipient_role=$3")
+            .bind(&locked.tenant).bind(&locked.route.input_message_id).bind(&locked.route.recipient_role).fetch_optional(&mut **locked.tx).await?;
+        let Some(receiver) = receiver else {
+            return Ok(None);
+        };
+        Ok(Some(Original {
+            tenant,
+            node: locked.node.clone(),
+            command: locked.command.clone(),
+            input: locked.route.input_message_id.clone(),
+            recipient: locked.route.recipient_role.clone(),
+            receiver,
+            root: locked
+                .route
+                .root_message_id
+                .clone()
+                .ok_or(Error::RollbackRequired)?,
+            key: format!("mailbox-reply:{}", locked.command),
+        }))
+    }
+    pub(super) fn draft<'a>(&'a self, body: &'a str) -> Draft<'a> {
+        Draft {
+            recipient_role: &self.receiver,
+            kind: "reply",
+            body,
+            reply_to: Some(&self.input),
+            idempotency_key: &self.key,
+            expires_in_seconds: None,
+        }
+    }
     pub(crate) fn tenant(&self) -> TenantId {
         self.tenant
     }
     pub(crate) fn matches_caller(&self, principal: &GrantSubject) -> bool {
-        principal.id_string() == self.recipient
+        self.matches_sender(&principal.id_string())
+    }
+    pub(crate) fn matches_sender(&self, sender: &str) -> bool {
+        sender == self.recipient
     }
 
     pub(crate) async fn check_in_tx(
@@ -154,7 +191,7 @@ pub(crate) async fn publish_in_tx(
     };
     let source = {
         let tx = context.transaction(scope.tenant, GuardMode::Shared)?;
-        let locked = match lock_original_in_tx(tx, scope, report.command_id).await? {
+        let mut locked = match lock_original_in_tx(tx, scope, report.command_id).await? {
             Ok(locked) => locked,
             Err(_) => return Ok(Outcome::Incomplete),
         };
@@ -164,23 +201,9 @@ pub(crate) async fn publish_in_tx(
         if principal.id_string() != locked.route.recipient_role {
             return Err(Error::CallerBinding);
         }
-        let receiver:Option<String>=sqlx::query_scalar("SELECT m.sender_id FROM role_messages m JOIN agent_roles sender ON (sender.tenant_id,sender.role_id)=(m.tenant_id,m.sender_id) WHERE m.tenant_id=$1 AND m.message_id=$2 AND m.recipient_role=$3")
-            .bind(&locked.tenant).bind(&locked.route.input_message_id).bind(&locked.route.recipient_role).fetch_optional(&mut **locked.tx).await?;
-        let Some(receiver) = receiver else {
-            return Ok(Outcome::Refused(MailboxNoReplyReason::ReplyRefused));
-        };
-        Original {
-            tenant: scope.tenant,
-            node: locked.node,
-            command: locked.command.clone(),
-            input: locked.route.input_message_id,
-            recipient: locked.route.recipient_role,
-            receiver,
-            root: locked
-                .route
-                .root_message_id
-                .ok_or(Error::RollbackRequired)?,
-            key: format!("mailbox-reply:{}", locked.command),
+        match Original::from_locked(scope.tenant, &mut locked).await? {
+            Some(source) => source,
+            None => return Ok(Outcome::Refused(MailboxNoReplyReason::ReplyRefused)),
         }
     };
     let draft = Draft {
@@ -215,7 +238,9 @@ pub(crate) async fn publish_in_tx(
         SendOutcome::Existing { .. } => {
             return Ok(Outcome::Refused(MailboxNoReplyReason::ReplyRefused))
         }
-        SendOutcome::KeyConflict { .. } => return Err(Error::RollbackRequired),
+        SendOutcome::KeyConflict { .. } | SendOutcome::AdjudicatedRefusal { .. } => {
+            return Err(Error::RollbackRequired)
+        }
         SendOutcome::Refused(reason) => {
             return Ok(Outcome::Refused(match reason {
                 SendRefusal::Original(reason) => reason,

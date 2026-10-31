@@ -54,7 +54,7 @@ pub(crate) struct Published {
 }
 #[derive(Debug)]
 pub(crate) enum Outcome {
-    Published(Published),
+    Published(Box<Published>),
     Refused(MailboxNoReplyReason),
     Incomplete,
 }
@@ -242,7 +242,10 @@ pub(crate) async fn publish_in_tx(
     let authz_ref = authz_ref
         .parse()
         .map_err(|_| sqlx::Error::Protocol("invalid generated send audit identity".into()))?;
-    Ok(Outcome::Published(Published { message, authz_ref }))
+    Ok(Outcome::Published(Box::new(Published {
+        message,
+        authz_ref,
+    })))
 }
 
 #[cfg(test)]

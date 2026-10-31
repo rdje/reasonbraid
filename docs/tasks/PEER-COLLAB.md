@@ -30055,7 +30055,7 @@ silently promoted.
                 checks/outcome selection await completion6.3, no runtime route
                 claim or new paid execution. Small directly affected tests only.
             - ID: `PEER-COLLAB.4.4.3.4.6.3`
-              Status: `active`
+              Status: `done` — focused private ordinary composition; activation/full feature9 deferred
               Goal: ordinary original completion atomically composes fresh
                 current source/root/depth/policy/role/refusal/manual-ACK/once gates,
                 exact role reply/quota/known settlement/input ACK/receipt/answer
@@ -30098,7 +30098,7 @@ silently promoted.
                   although Send remains live. Deliberate BEGIN-time Handle check
                   RED, restore→GREEN. No broad matrix/full gate/provider.
               - ID: `PEER-COLLAB.4.4.3.4.6.3.2`
-                Status: `active`
+                Status: `done` — focused private ordinary composition; activation/full feature9 deferred
                 Goal: compose actual original ordinary completion and atomic
                   answered/no-reply effects/replay on caller-owned guarded tx.
                 Scope: root/source/handling/accounting before quota, fresh original
@@ -30153,7 +30153,7 @@ silently promoted.
                     refusal and collision rollback. Remove child requirement for
                     deliberate RED, restore→GREEN. No full matrix/provider.
                 - ID: `PEER-COLLAB.4.4.3.4.6.3.2.2`
-                  Status: `active`
+                  Status: `done` — focused private ordinary composition; activation/full feature9 deferred
                   Goal: actual ordinary completion controller composes final
                     live source/policy/root/depth/authority/refusal/manual-ACK/
                     once gates, exact derived reply/quota/ACK and child1 storage,
@@ -30205,7 +30205,10 @@ silently promoted.
                       while permissions remain live. Deliberate early source
                       clock RED→restore/GREEN. Do not reconstruct caller from C.
                   - ID: `PEER-COLLAB.4.4.3.4.6.3.2.2.2`
-                    Status: `pending`
+                    Status: `done` — focused private ordinary composition; activation/full feature9 deferred
+                    Owner: REASONBRAID-REPAIR-1106 before source; after clean
+                      bc6a17cb R1105 normal hooks0/all26/177s/instrument98s,
+                      brief0/untracked/empty porcelain consumed.
                     Goal: ordinary terminal controller composes child1 and
                       answered storage, first immutable replay, known failure/
                       nonpublishable/unknown and named known cannot-publish
@@ -31327,7 +31330,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.3.4.6.3.2.2.2` | `pending` | Ordinary terminal controller: first replay/known/unknown/no-reply/answered atomic effects, correction6.4/5.3 later |
+| 1 | `PEER-COLLAB.4.4.3.4.6.4` | `pending` | Required correction integrates5.3; ordinary controller focused done, no endpoint activation |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -31785,6 +31788,7 @@ silently promoted.
 - `REASONBRAID-REPAIR-1097` (`PEER-COLLAB.4.4.3.4.4.2`): atomic original no-reply/unknown report receipt, exact replay/conflict and collision rollback, saved unknown answer/full hold; closes parent4 focused scope, exact revision via Git.
 - `REASONBRAID-REPAIR-1098` (`PEER-COLLAB.4.4.3.4.5.1`): immutable saved-answer correction data preserving unknown receipt/accounting/full hold, scoped carry/import/cleanup; actual admission/publication remains5.2/5.3, exact revision via Git.
 - `REASONBRAID-REPAIR-1099` (`PEER-COLLAB.4.4.3.4.5.2.1`): strict original-event saved-answer adjudication effect/0139 kind allowance, core/native focused controls; actual admission5.2.2 remains, exact revision via Git.
+- `REASONBRAID-REPAIR-1106` (`PEER-COLLAB.4.4.3.4.6.3.2.2.2`): ordinary whole-transaction terminal controller and first receipt replay, actual rollback/commit/unknown controls and replay-bypass RED→GREEN; required correction6.4/5.3 next, exact revision via Git.
 - `REASONBRAID-REPAIR-1105` (`PEER-COLLAB.4.4.3.4.6.3.2.2.1`): actual original gated reply/quota/ACK and selected send audit, policy/root wait clock RED→GREEN, ACK provenance judgment; terminal child2 next, exact revision via Git.
 - `REASONBRAID-REPAIR-1104` (`PEER-COLLAB.4.4.3.4.6.3.2.1`): actual answered accounting/receipt/answer storage and strict required-child replay, rollback-only row controls and missing-child RED→GREEN; live controller child2 next, exact revision via Git.
 - `REASONBRAID-REPAIR-1103` (`PEER-COLLAB.4.4.3.4.6.3.1`): actual guarded role Handle/Send conjunction at one post-wait instant with current cached-key gates, split-clock RED→restored GREEN; controller child2 next, exact revision via Git.
@@ -46072,3 +46076,69 @@ PY
   `python3 -B scripts/project_env.py make book` exit=0. Existing search-size
   warning remains P2 .38.6, no measured failure/latency claim. Final derive/book,
   normal commit/mandatory instrument bank and brief0/untracked/clean next.
+
+
+## Change record — PEER-COLLAB.4.4.3.4.6.3.2.2.2
+
+- Change record: 2026-10-31 | REASONBRAID-REPAIR-1106 | Compose ordinary completion atomically and return the first immutable receipt before publication
+- Behavior: Private caller-owned guarded controller retains actual supplied Role
+  and original recipient binding. Canonical bounded report and original ordered
+  locks precede validated first receipt replay. Known failure/nonpublishable and
+  sticky unknown use existing accounting/receipt acceptance. Answer publication
+  uses actual fresh source/policy/Handle/Send/quota gates; named cannot-publish
+  preserves known consumption without reply/ACK. Successful reply/quota/ACK plus
+  answered accounting/receipt/shared answer commit together, linked to actual
+  selected current Send audit. Any incomplete/colliding terminal write after
+  publication requires whole rollback. Guard commit uncertainty remains distinct;
+  reconcile SAME durable report/event, never another native execution.
+- Limits: Focused private ordinary composition, no authenticated endpoint or
+  automatic handling activation. Caller/node/lease/site/original host premises
+  remain independently established after waits before commit by endpoint4 and
+  producer6. Supplied principal/context/IDs and controlled fixture admissions are
+  not credentials or legitimate issuer qualification. Required correction6.4/5.3,
+  spend/custody/issuer, full feature9/checkpoint38.3/remote38.4 remain open.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Ownership before source after clean bc6a17cb.
+  Read shared publication, report/answered replay, actual guarded transaction and
+  strict0137 history requirements. Without a replay-first controller, a complete
+  committed answer reaches current publication again. Deliberately ignore the
+  previous immutable receipt result; `python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py message_transactions`
+  native-red exit=101, compile44.13s/no warnings. Earlier whole rollback/commit
+  and selected current audit assertions pass; first replay at completion/tests/
+  mod.rs130 returns Err(RollbackRequired) instead of Existing. `test result:
+  FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 307 filtered out` in36.57s.
+  Wrapperpl65ulyv native101/qualifiedfalse; PGw89zx3f_ stopped/retained.
+- [x] **FIX / ADDRESSED** — Restore exact controller candidate
+  63e8d325edccb66f98ecb3d33fcb79b78444ed2c613e46c31e4732e8e704753c;
+  fmt --check exit=0. Validated first immutable receipt precedes current gates;
+  historical replay requires matching children but does not expire with today's
+  source/policy. Actual selected Send audit replaces supplied DATA for answered
+  storage; no successful partial terminal write survives. Same exact native
+  command exit=0, compile34.30s/no warnings; `test result: ok. 1 passed; 0 failed;
+  0 ignored; 0 measured; 307 filtered out` in36.71s. No Rust changes after GREEN.
+- [x] **NO REGRESSION / FOCUSED CHECKS** —
+  `python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py message_transactions`
+  exit=0, `test result: ok. 1 passed; 0 failed; 0 ignored`. Actual caller rollback
+  restores original accounting/receipt/answer/ACK/reply/quota snapshot; commit
+  yields answered, one receipt, one answer/reply/ACK and one sender quota event.
+  Exact canonical report and actual allowed Send audit link receipt/answer;
+  audit, reply and input ACK share publication instant. New transport epoch2
+  returns fixed first receipt without effects; changed usage conflicts. Known
+  failure closes no-reply; expired policy Answer records policy_changed without
+  reply/ACK. Unknown with observed zeros retains full four-dimension hold and
+  open slot, no reply/ACK/answer; fixed first replay and earlier answered history
+  survive later policy. Prior direct/delegated/Handle/source controls also pass;
+  actual caller-expiry wait58901→58900, policy wait58926→58925 and Handle-expiry
+  wait58928→58926 observed. All joins consumed before final witness; wrapper
+  hwr22b7y native0/qualifiedtrue/result0, PGiyji_i9k stopped/removed. Exact logs
+  and candidate under target/mailbox_terminal_completion_2026-10-31. Bound
+  census exit=0/72sites70keys unchanged. No broad matrix/full CI/provider claim.
+- [x] **LOCKSTEP** — Book/canonical explain first receipt, atomic effects, known
+  consumption, sticky unknown, whole rollback and independent actual host/node
+  premises. Close ordinary parents6.3/6.3.2/6.3.2.2 in their focused private scope;
+  parent6 and required5.3 remain open, frontier/index/MEMORY select6.4 only after
+  normal commit/brief0/untracked/clean. Review surface derived and book checked.
+
+  Review surface: build_book_pages.py exit=0/227 records written;
+  `python3 -B scripts/project_env.py make book` exit=0. Existing search-size
+  warning remains owned P2 .38.6. Normal commit and brief0/untracked/clean next.

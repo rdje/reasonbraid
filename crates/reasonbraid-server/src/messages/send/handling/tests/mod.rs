@@ -180,7 +180,7 @@ pub(in crate::messages::send) async fn coherent_role_send(
         .await,
         Err(SendError::Handling(Error::NotLocalRole))
     ));
-    crate::mailbox::settlement::report::publication::tests::original_gates(
+    let originals = crate::mailbox::settlement::report::publication::tests::original_gates(
         pool, tenant, principal, recipient, transport,
     )
     .await;
@@ -194,6 +194,10 @@ pub(in crate::messages::send) async fn coherent_role_send(
     )
     .await;
     assert_eq!(counts(pool, tenant, &sender).await, committed);
+    crate::mailbox::settlement::report::completion::tests::terminal_flow(
+        pool, tenant, principal, recipient, transport, &originals,
+    )
+    .await;
     println!("handling conjunction witness: actual role/scope, cached-key Handle denial, explicit fixture permissions, same final audit/message instant, rollback/commit/replay, post-quota Handle expiry while Send remains live");
 }
 

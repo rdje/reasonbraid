@@ -2092,6 +2092,45 @@ They do not qualify actual send quota, current authority, node/lease/host custod
 or a live completion route. The controller still has to combine fresh source,
 policy, depth, manual-ACK and once-only gates with those effects before activation.
 
+### Ordinary terminal controller
+
+The private ordinary controller now composes publication and terminal storage
+on the caller's actual guarded transaction. It keeps the supplied role unchanged,
+checks that it matches the original command's recipient/node scope, and looks
+for the exact validated original receipt **before** attempting publication.
+Complete historical replay returns its first snapshot even after today's source
+or policy would refuse a new reply. Changed event/content/attempt/version remains
+a conflict; missing required history remains incomplete.
+
+Known failure, nonpublishable output and unknown reports use their existing
+accounting/receipt paths. For a known answer, the original-publication service
+either yields a named current refusal or composes reply/quota/input ACK. A
+refusal closes known no-reply accounting with its original report. A permitted
+publication then adds answered accounting, immutable receipt and shared answer
+key, linked to the actual selected current send audit.
+
+All six effects remain provisional until the caller commits. Caller rollback
+removes reply, quota, ACK, accounting, receipt and answer together. A collision,
+storage failure or terminal refusal after publication requires whole rollback;
+an unrelated new proposal cannot survive an `Existing` terminal result. If a
+window closes during the final write sequence, reconcile the **same** durable
+report/event after definite rollback. Never start a replacement native attempt.
+Lost COMMIT acknowledgement remains unconfirmed, not a guessed rollback.
+
+Unknown with reported zero counts still retains its full original hold and
+active slot. It cannot become a new paid attempt or a guessed answer through
+ordinary replay. The focused control checks whole-caller rollback/commit,
+actual send-audit linkage, first replay/newer epoch/conflict, known failure and
+policy no-reply, and sticky unknown accounting.
+
+This controller has no pool or commit authority and creates no authenticated
+transport surface. Current node credentials/lease, original site binding and
+actual host completion remain independent caller premises checked after waits
+before activation. Controlled role/policy fixtures do not establish those or
+legitimate provisioning. Explicit unknown-answer correction, shared spend,
+custody, the node journal/profile/producer and full feature verification remain
+separately owned.
+
 ## What is not built yet
 
 - **Across organisations.** Messages stay inside one tenant. Sending to another

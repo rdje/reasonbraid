@@ -838,6 +838,25 @@ Focused rollback-only DATA fixtures qualify storage; live controller gates/
 authenticated role/host/node/lease and actual atomic publication remain child2/
 endpoint4/producer6. No route, default grant, channel or execution is enabled.
 
+## Ordinary terminal controller — R1106
+
+PEER-COLLAB.4.4.3.4.6.3.2.2.2 composes actual supplied role/original binding,
+first validated immutable receipt replay and original publication/terminal
+storage on the caller's retained guarded transaction. Historical replay precedes
+current publication gates. Known failure/nonpublishable/unknown report paths
+remain distinct; actual known-answer refusal closes named no-reply accounting,
+while permitted reply/quota/ACK gains answered accounting/receipt/shared answer
+with its actual current send-audit reference before caller commit.
+
+Whole caller rollback removes all six effects; collision/storage/late terminal
+failure cannot leave a partial publication. Reconcile the SAME report/event,
+never replace native execution or infer rollback from unconfirmed COMMIT.
+Unknown observed zeros retain full hold/slot and fixed first replay. No pool/
+commit or authenticated transport/host proof is created; node/lease/site/host
+premises remain4/6 before activation. Controlled fixtures qualify functional
+transaction boundaries, not legitimate issuer/provider execution. Required
+explicit correction6.4/5.3 and other activation/feature verification remain.
+
 ## Immutable original saved-answer correction data — R1098
 
 PEER-COLLAB.4.4.3.4.5.1 owns additive0138 mailbox_corrections. Original unknown

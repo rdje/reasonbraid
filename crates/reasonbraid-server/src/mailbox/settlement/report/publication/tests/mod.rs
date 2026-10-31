@@ -17,7 +17,7 @@ use std::time::{Duration, Instant};
 fn amount(n: u64) -> Value {
     json!({"calls":n,"input_tokens":n,"output_tokens":n,"wall_clock_seconds":n})
 }
-async fn source(
+pub(in crate::mailbox::settlement::report) async fn source(
     transport: (&reqwest::Client, &str),
     sender: &str,
     recipient: &str,
@@ -29,7 +29,7 @@ async fn source(
     let body: Value = response.json().await.unwrap();
     MailboxMessageRef::new(body["message_id"].as_str().unwrap()).unwrap()
 }
-async fn configure(
+pub(in crate::mailbox::settlement::report) async fn configure(
     pool: &PgPool,
     tenant: TenantId,
     role: &str,
@@ -37,17 +37,18 @@ async fn configure(
     audit: &str,
     short: bool,
 ) {
+    let limit = version.max(2);
     let mut tx = crate::db::begin(pool).await.unwrap();
     acquire_in_tx(&mut tx, tenant, GuardMode::Exclusive)
         .await
         .unwrap();
-    sqlx::query("INSERT INTO mailbox_policy_versions (tenant_id,recipient_role,policy_version,enabled,total_dimensions,per_attempt,per_root,max_reply_depth,max_concurrent,issued_at,expires_at,authz_ref,created_at) VALUES($1,$2,$3,true,$4,$5,$5,1,2,clock_timestamp()-interval '1 hour',clock_timestamp()+CASE WHEN $7 THEN interval '2 seconds' ELSE interval '1 hour' END,$6,clock_timestamp())")
-        .bind(tenant.to_string()).bind(role).bind(version).bind(amount(2)).bind(amount(1)).bind(audit).bind(short).execute(&mut *tx).await.unwrap();
+    sqlx::query("INSERT INTO mailbox_policy_versions (tenant_id,recipient_role,policy_version,enabled,total_dimensions,per_attempt,per_root,max_reply_depth,max_concurrent,issued_at,expires_at,authz_ref,created_at) VALUES($1,$2,$3,true,$4,$5,$5,1,$8,clock_timestamp()-interval '1 hour',clock_timestamp()+CASE WHEN $7 THEN interval '2 seconds' ELSE interval '1 hour' END,$6,clock_timestamp())")
+        .bind(tenant.to_string()).bind(role).bind(version).bind(amount(u64::try_from(limit).unwrap())).bind(amount(1)).bind(audit).bind(short).bind(limit).execute(&mut *tx).await.unwrap();
     sqlx::query("INSERT INTO mailbox_allocations VALUES($1,$2,$3,clock_timestamp(),clock_timestamp()) ON CONFLICT(tenant_id,recipient_role) DO UPDATE SET policy_version=EXCLUDED.policy_version,updated_at=EXCLUDED.updated_at")
         .bind(tenant.to_string()).bind(role).bind(version).execute(&mut *tx).await.unwrap();
     tx.commit().await.unwrap();
 }
-async fn offer(
+pub(in crate::mailbox::settlement::report) async fn offer(
     pool: &PgPool,
     tenant: TenantId,
     principal: &GrantSubject,
@@ -72,7 +73,7 @@ async fn offer(
     tx.commit().await.unwrap();
     offered.original
 }
-fn report(original: &Command) -> MailboxReport {
+pub(in crate::mailbox::settlement::report) fn report(original: &Command) -> MailboxReport {
     MailboxReport {
         command_id: original.command_id.parse().unwrap(),
         attempt_id: ProviderAttemptId::new(),
@@ -87,7 +88,7 @@ fn report(original: &Command) -> MailboxReport {
         }),
     }
 }
-fn scope(original: &Command) -> Scope {
+pub(in crate::mailbox::settlement::report) fn scope(original: &Command) -> Scope {
     Scope {
         tenant: original.tenant_id.parse().unwrap(),
         node: original.node_id.parse().unwrap(),
@@ -100,7 +101,7 @@ pub(crate) async fn original_gates(
     principal: &GrantSubject,
     peer: &str,
     transport: (&reqwest::Client, &str),
-) {
+) -> [Command; 2] {
     let role = principal.id_string();
     let first = source(transport, peer, &role, "original-publication-first").await;
     let actor = actor_handle_for_subject(&GrantSubject::Role(peer.parse().unwrap())).to_string();
@@ -146,8 +147,9 @@ pub(crate) async fn original_gates(
     let second = source(transport, peer, &role, "original-publication-policy-wait").await;
     configure(pool, tenant, &role, 2, &audit, true).await;
     let expiring = offer(pool, tenant, principal, &second).await;
-    policy_wait(pool, tenant, principal.clone(), expiring).await;
+    policy_wait(pool, tenant, principal.clone(), expiring.clone()).await;
     println!("original publication witness: provided actual role, derived exact reply/key/body, real source hash/manual ACK gates, current audit/quota/ACK caller rollback, policy expiry after actual quota wait");
+    [original, expiring]
 }
 
 async fn policy_wait(pool: &PgPool, tenant: TenantId, principal: GrantSubject, original: Command) {

@@ -11,14 +11,8 @@ use std::{
     time::{Duration, Instant},
 };
 
-#[cfg_attr(
-    not(test),
-    expect(
-        dead_code,
-        reason = "Prepared caller runner is wired by PEER-COLLAB.4.4.4.2"
-    )
-)]
 mod guarded;
+pub(crate) use guarded::MailboxCaller;
 
 struct Snapshot {
     binding: Binding,

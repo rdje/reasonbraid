@@ -31125,11 +31125,132 @@ silently promoted.
                   exit0/31 unchanged after canonical judgment and one revalidate!
                   reader append. No runtime edits afterward; no broad suite.
         - ID: `PEER-COLLAB.4.4.4.2`
-          Status: `pending`
+          Status: `active`
           Goal: atomic claim/source/ancestry/finite original admission and fixed
             request receipt under actual lease/Role service context.
           Acceptance: decompose before source, actual original-versus-replay and
             missing-child refusal, all final gates after waits and whole rollback.
+          Decomposition before source after clean8abef2d8: closed private
+            request/current authenticated empty result first, then fresh original
+            source/ancestry/finite admission and same-transaction Pending callback,
+            then saved original non-owning replay/completeness. Actual exposure3
+            must consume the original object on its creating transaction; no
+            persisted metadata reconstructs an owner or body permission.
+          - ID: `PEER-COLLAB.4.4.4.2.1`
+            Status: `done` — R1128 once-empty/current H and post-key eligibility with actual RED/final GREEN
+            Owner: REASONBRAID-REPAIR-1128 before source after clean8abef2d8,
+              normal retry26/175s and consumed brief0/untracked/empty porcelain;
+              target/mailbox_caller_2026-10-31/postcommit.json.
+            Goal: actual private once empty-claim result/current H gate and closed
+              request identity/context fingerprint, no offered/body activation.
+            Selected scope: existing strict RequestId, server-derived own caller
+              tenant/Role/node/epoch and prepared9 context, no client Role/tenant/
+              body/provider/cap selector or token persistence. Read current source/
+              book/schema: actual closed claim request remains unimplemented,
+              existing command/report DATA is not that request. Define smallest
+              private closed intent and domain-separated deterministic fingerprint.
+              Serialize this global request identity before effects/current H,
+              using existing bounded two-key transaction advisory convention and
+              unused named class; collisions only over-serialize. Revalidate actual
+              caller and sample fresh DB clock AFTER key wait before H admission.
+              Existing receipt fingerprint/context collision refuses before effect;
+              preserve original stable empty/no new receipt/hold on exact replay,
+              current H remains independently required. Original empty receipt
+              must retain actual allowed audit binding/completeness. No cross-tenant
+              outcome decode: minimal foreign-key existence probe only refuses.
+              Write original Empty only for an actually empty live recipient queue;
+              any potentially nonempty case returns typed private continuation/error
+              and rolls whole provisional work back until child2. No silent empty
+              for unsupported nonempty work, offered reader, repair or new owner.
+              All original clock/SQL/guard/commit errors remain typed; one own-pool
+              guarded transaction. Remove narrow runner unused-code expectation
+              when this actual composition calls it; no new lint exemption.
+            Acceptance: actual signed local node/Role and explicit H fixture (no
+              legitimate issuer/G6 claim), default no-H refusal/no empty, first
+              empty and exact replay identity/fingerprint/original audit, changed
+              epoch/context/global foreign collision refusal, nonempty typed
+              rollback/no false empty, real request-key wait crossing H expiry
+              at post-wait clock, original storage fault whole rollback. Move
+              only H evaluation time before actual wait for meaningful RED, exact
+              restore GREEN. No BODY/pending reconstruction/new enrollment/
+              provider, public HTTP9/current8/7 or full9 verification claim.
+              Book/canonical/request history/read scope current, focused normal
+              commit/brief proof before child2.
+            Initial exact native exit0, compile49.26s/no warnings,
+              1passed309filtered63.37s. Real advisory request-key wait
+              holder18804/waiter18803 crosses only H grant expiry while its
+              parent H permission, current signed lease and usable cert stay
+              live; fresh decision denies/no empty receipt. Default no H,
+              original/exact empty replay stable after new mail, populated
+              branch rolls provisional H audit back/no false Empty/no ACK,
+              SQL23514 receipt fault whole rollback, fingerprint/foreign/epoch
+              conflicts and missing original grant reference refusal pass.
+              PGjvfke0pd stopped/removed; eight candidate hashes match.
+              One-clock-order mutant now moves only H evaluation instant before
+              actual advisory wait, then exact restore/final GREEN required.
+              Registry read check exit0/31 unchanged; no baseline refresh.
+            Source-level review finding owned within this private uncommitted
+              slice: after advisory key wait, receipt conflict interpretation
+              currently precedes refreshed node eligibility. A lease may expire
+              at the key and a historical Conflict return before Ineligible.
+              Reproduce actual signed-session/key-wait/lease-expiry path before
+              fixing; require fresh eligibility before any receipt lookup, and
+              keep a separate fresh H clock after history reads. No active wire/
+              BODY failure claimed. Fix and qualify within R1128, not deferred.
+              Attempted test edit failed its exact-text assertion before writing;
+              chained fmt masked that Python status and launched one unchanged
+              control rerun. Do not claim it as a new repro. Consume native job
+              before source edits; dependent multiline commands now stop on error.
+            Confirmed before repair: new actual signed-session/key-wait/lease-
+              expiry control against unchanged claim source native101,
+              compile34.37s/no warnings,0passed1failed309filtered63.33s.
+              Returns Err(Conflict) rather than required current Ineligible
+              after the actual wait; PG aouonku1 stopped/retained. The callback
+              errors before reaching its later session check; runner preserves
+              original callback errors, so its successful-return final check
+              cannot cover this branch. Root cause is the history lookup order,
+              not a missing generic runner error override. Fix immediately:
+              revalidate actual caller after key wait BEFORE any receipt read;
+              retain separate fresh H time after history. New source fixed
+              eight hashes frozen in fixed-candidate.json, updated H-clock-only
+              mutant running against complete current control, then exact
+              restore/final GREEN. No callback error/clock thresholds weakened.
+            Updated repaired-source H-clock-only mutant native101,
+              compile39.70s/no warnings,0passed1failed309filtered66.53s.
+              New real lease-expiry key/history case passes (holder64599/
+              waiter64598), then only H's stale pre-key evaluation commits
+              Empty after H expiry while current caller/parent/cert stay live.
+              PGdcpskib8 stopped/retained. This proves fresh node eligibility
+              does not replace fresh H evaluation. Exact repaired eight hashes
+              restored from claim.fixed.rs/fixed-candidate.json before final
+              unchanged complete native GREEN; no test/clock thresholds altered.
+            Final repaired exact native exit0, compile43.12s/no warnings,
+              1passed309filtered66.51s. Real lease-expiry/history key wait
+              holder72221/waiter72220 refuses current Ineligible before receipt;
+              separate H-expiry key wait holder72222/waiter72221 denies at fresh
+              post-wait clock while parent/session/cert remain live. All original
+              strict intent/stable empty/new mail/nonempty rollback/storage23514/
+              fingerprint/foreign/epoch/incomplete audit/no command assertions
+              unchanged and passing. PGae2rb54s stopped/removed; all eight final
+              hashes match committed-candidate.json, no runtime edits afterward.
+              Evidence target/mailbox_empty_claim_2026-10-31. Book/canonical two-
+              check order/empty-only/prepared9-not-wire boundaries synchronized;
+              normal commit/brief proof before child2 original admission.
+          - ID: `PEER-COLLAB.4.4.4.2.2`
+            Status: `pending`
+            Goal: original actual source/ancestry/finite H reservation with fresh
+              same-transaction Pending callback and exact once request result.
+            Acceptance: decompose before source, preserve original ownership,
+              same-key races/no new hold on replay, source/manual ACK/retirement/
+              quota/breaker/grant/expiry waits and whole rollback; actual exposure3
+              consumes original on its creating transaction before commit.
+          - ID: `PEER-COLLAB.4.4.4.2.3`
+            Status: `pending`
+            Goal: complete original offered result reconciliation without a new
+              Pending, body permission, missing-child repair or redispatch owner.
+            Acceptance: decompose after fresh admission, original epoch/binding/
+              required children/fingerprint conflicts and import/no local binding
+              controls; actual lease-bound exposure/recovery belongs3/5.
         - ID: `PEER-COLLAB.4.4.4.3`
           Status: `pending`
           Goal: lease-bound original exposure/delivery receipt without new owner,
@@ -32229,7 +32350,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.4.2` | `pending` | Actual atomic original claim/source/ancestry admission and immutable request result after focused caller foundation |
+| 1 | `PEER-COLLAB.4.4.4.2.2` | `pending` | Fresh actual source/ancestry/finite admission with original same-transaction Pending callback |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -48851,3 +48972,107 @@ not a detector exemption or weakened cancellation contract. Production guarded
 runner already uses its own safe connection lease unchanged. This one fixture
 call changes; rerun the selected case and refresh final fixture evidence before
 retrying normal hooks. No behavioral RED claimed for the hook failure.
+
+
+## Change record — PEER-COLLAB.4.4.4.2.1
+
+- Change record: 2026-10-31 | REASONBRAID-REPAIR-1128 | Record and replay authenticated empty mailbox claims with fresh Handle permission
+- Behavior: Private RequestId-only closed intent and fixed-order domain-separated
+  SHA256 context bind actual derived tenant/Role/node/epoch plus prepared9 and
+  format1; no bearer or mutable lease expiry is stored. Actual own-pool caller
+  runner retains complete scopes/lease and bounded global advisory request key
+  (separate two-key class0x4D4243; hash collisions only over-serialize). Refresh
+  caller eligibility immediately after key wait BEFORE any receipt read; compare
+  original fingerprint/context before effects, with only minimal foreign-key
+  existence probe to refuse collisions. Original empty requires exact allowed
+  Role/tenant/Handle/target/boundary-checked audit/source references/time. Refresh
+  again AFTER history for today's independent H gate. Denial commits its audit
+  only. First actual empty queue writes one immutable receipt; exact replay
+  preserves original request/audit/time despite new mail. A new populated case
+  returns NonEmpty and rolls even provisional H audit back. Original storage and
+  guard errors/commit uncertainty remain typed, no automatic retry or repair.
+- Limits: Prepared private Rust branch only. Signed current8/7 session proves
+  authentication; the private prepared9 DATA context is not a9 network exchange.
+  No HTTP/opcode/schema/version activation, source body/ACK, command, hold,
+  Pending/execution owner/provider or client Role/tenant/cap selector. Nonempty
+  admission2 and offered-history reader3 remain pending; no false Empty for them.
+  Fixture H config is not legitimate root issuer/G6/new enrollment qualification.
+  Source current caller context is actually wired, so its narrow temporary
+  unused-code expectation is removed; no new lint exemption. Full9/checkpoint/
+  remote/projection review9.1 and actual exposure3/carrier6/rollout7 remain owned.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Own/decompose before source after clean8abef2d8
+  normal retry26/175s and consumed brief0/untracked/empty porcelain. Read0136
+  global immutable request/empty/offered storage, actual caller/Pending borrowing,
+  strict RequestId, Role messages/ACK/source, current H/records decoder, existing
+  two-key advisory serialization and relevant book/canonical contracts. No closed
+  claim request existed; define private intent without pretending command/report
+  DATA or channel8 carries it. Initial native0/1passed63.37s before review.
+  Source review found receipt conflicts precede refreshed eligibility after key
+  wait. New actual signed lease-expiry case against original source exits101,
+  compile34.37s/no warnings; `test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 309 filtered out; finished in 63.33s`.
+  Returns Err(Conflict) after actual lease-expiry wait rather than Ineligible.
+  Callback errors before its later check; generic runner correctly preserves
+  callback errors, so successful-return final validation cannot cover it.
+  PG aouonku1 stopped/retained. No enabled endpoint/BODY vulnerability claimed.
+- [x] **FIX** — Revalidate real caller immediately after request-key wait and
+  before receipt interpretation; retain separate fresh post-history H clock.
+  Actual strict history and new Empty writes stay on the original guarded
+  transaction. Updated H-clock-only mutant moves ONLY H time before key, keeping
+  the new node check: native101, compile39.70s/no warnings;
+  `test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 309 filtered out; finished in 66.53s`.
+  Node/history expiry case now passes holder64599/waiter64598, then stale H time
+  wrongly commits Empty after H expiry while parent/session/cert remain live.
+  This distinguishes node eligibility from H evaluation. PGdcpskib8 stopped/
+  retained. Restore exact eight repaired candidate hashes and unchanged complete
+  test/deadline/expiry thresholds before final native; no tailored assertion.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/mailbox_empty_claim_2026_10_31.py`
+  supervises actual `cargo test --locked -p reasonbraid-server --lib node_channel::mailbox_caller::guarded::tests::empty_claim::once_empty_requires_current_h_after_actual_request_wait -- --exact --nocapture --test-threads=1`.
+  Final native exit0, compile43.12s/no warnings;
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 309 filtered out; finished in 66.51s`.
+  Actual signed own node/Role, default no H and explicit H fixture; strict
+  required/duplicate/unknown/family intent refusals, original 32-byte/context9
+  receipt and exact old audit/time, saved empty after new mail, populated typed
+  refusal/whole provisional H rollback/no ACK, original SQL23514 receipt-insert
+  fault/whole rollback, mismatched digest/global foreign/new-epoch conflicts and
+  incomplete old audit/no repair pass. Actual lease-expiry key wait holder72221/
+  waiter72220 refuses before history; separate H-expiry wait holder72222/
+  waiter72221 gives fresh denial/no receipt while parent/cert/current lease live.
+  No mailbox command. PGae2rb54s stopped/removed. All eight committed-candidate.json
+  hashes match; no runtime edits afterward. Read reach check0/31 unchanged, no
+  baseline change. Evidence target/mailbox_empty_claim_2026-10-31; focused only.
+- [x] **LOCKSTEP** — Book private JSON intent/fingerprint/once/replay/new-mail/
+  denial/nonempty/storage examples, actual two-check ordering and private9 DATA
+  versus current8/7 wire limits current. Canonical request key/class/ownership/
+  scope/history/trust and original Pending/no-body boundaries align; no new
+  registry table/read classification or mounted API family. Parent4.2 remains
+  active, fresh original admission2 next after derive/book/normal commit/brief
+  proof. Implementation+focused checks only, not full feature verification.
+  After normal hook's required new timestamp judgment, focused
+  `python3 -B scripts/project_env.py python3 -B scripts/census_bound_instants.py --check`
+  exit0:76 sites/74 keys, all adjudicated (contained45/database_clock22/input_echo1/
+  normalized4/triage_false_positive2/value_granularity2). Its --self-test exit0/
+  27 controls. Only one data judgment added; parser/detector/corpus/verdict rules
+  unchanged. Current-count restatement search finds no stale live75/73 figure;
+  dated historical measurements retain their scope. This proves precision
+  provenance, not SQL-plan execution order or fresh permission.
+  build_book_pages.py exit0/249 records; make book exit0 with only the existing
+  search-index-size warning owned by P2 .38.6. Normal hooks remain enabled.
+
+One failed exact-text test edit wrote nothing, but a subsequent fmt masked the
+Python failure and launched an unchanged selected case. It passed63.32s and is
+explicitly not a new reproduction. Dependent multiline shell operations now
+stop on error and tool results are checked before native launch. The correct
+new control's actual RED and repaired exact candidate evidence above stand
+independently. Initial fixture SQL quoting failed fmt before native and was
+corrected with jsonb_build_array; no behavioral RED claim for that parse repair.
+
+Normal attempt1 exit1 only BOUND-INSTANTS: new empty_in_caller /
+mailbox_claim_receipts.decided_at unadjudicated. Instrument correctly reports
+(other,reaches_return). Canonical trace/judgment precedes one added database_clock
+row: caller.revalidate returns same-transaction materialized SQL clock_timestamp
+AFTER key wait/history, already microsecond-granular. H audit/new receipt/returned
+Empty share it; exact original/replay native equality passes. No runtime source
+change/rerun needed, eight native candidate hashes unchanged. Source population
+75→76 sites,73→74 keys; no detector/corpus/exemption/verdict weakening. Run focused
+instrument controls/check, derive/book and normal retry. Preserve dated old counts.

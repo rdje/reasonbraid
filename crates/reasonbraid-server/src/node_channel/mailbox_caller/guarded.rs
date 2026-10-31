@@ -23,6 +23,11 @@ pub(crate) struct MailboxCaller<'tx, 'connection> {
 }
 
 impl<'tx, 'connection> MailboxCaller<'tx, 'connection> {
+    /// Original authenticated session metadata, never a renewal/dispatch permit.
+    pub(crate) fn lease_epoch(&self) -> i64 {
+        self.epoch
+    }
+
     pub(crate) fn route(&self) -> &MailboxCallerRoute {
         &self.route
     }

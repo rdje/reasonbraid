@@ -1451,3 +1451,66 @@ and body services still require their own post-wait coherent predicates. Focused
 native evidence/limits live in the owning leaves. No handler/opcode or protocol
 activation, new H/G6/import authority, paid provider or full9/checkpoint/remote
 qualification follows from this foundation. Production8/7 remains unchanged.
+
+
+## Actual private empty claim — R1128
+
+PEER-COLLAB.4.4.4.2.1 defines the smallest closed private claim intent: one
+existing RequestId. Its domain-separated SHA-256 context serializes fixed-order
+format1/prepared9/request/actual tenant/Role/node/epoch fields; no client target,
+body/provider/cap selector, token or mutable lease expiry enters it. This is not
+an activated channel9 wrapper. Actual signed8/7 sessions authenticate the native
+private invocation; they do not qualify a9 network exchange.
+
+The actual own-pool caller runner is now composed, so its narrow prepared-module
+dead-code expectation is removed. Complete sorted caller scopes/actual matching
+lease precede a global transaction advisory request key, using separate two-key
+class0x4D4243 and hashtext of the canonical request id. Other current classes are
+recruitment0x5EC5/0x5EC6. Collisions only over-serialize; exact stored request and
+context still decide identity. This orders request-key waiting BEFORE the fresh
+caller clock and current H admission. Caller eligibility is revalidated
+immediately after the key wait, before any receipt read/conflict interpretation;
+a separate revalidation supplies H's fresh time after those history checks.
+All work remains on the same bounded transaction; no callback-side pool,
+commit, upgrade or external work.
+
+Scoped original history/fingerprint/context checks precede effects. A minimal
+global-ID existence probe only refuses a collision, never decodes foreign
+outcome data. Exact empty replay preserves original request/audit/time even if
+mail arrived later, but still needs today's independent H admission. The old
+allowed boundary-checked audit must retain the exact actor/tenant/action/target,
+source references and original time; missing evidence refuses without repair.
+Current H denial commits only its actual denial audit. New empty writes require
+no current live unacknowledged recipient message. Any populated branch returns
+a typed error and rolls the whole provisional H audit back until original
+admission2 is implemented; valid offered history stays with reader3. No false
+empty, source ACK, BODY, command, hold, new Pending or producer is created.
+
+Exact focused evidence, post-key-wait H-expiry mutation control and storage/
+replay/collision limits live in the owning leaf. No root/G6/new enrollment,
+legitimate H issuer, paid provider or full9/checkpoint/remote qualification
+follows. Actual nonempty ownership, exposure/report and carrier6/rollout7 remain
+pending; current8/7 is unchanged.
+
+
+### R1128 bound timestamp adjudication
+
+The ordinary hook correctly refuses the new empty_in_caller write of
+mailbox_claim_receipts.decided_at until its provenance is judged. The lexical
+(origin,escape) pair is (other,reaches_return), because the clock comes through
+MailboxCaller::revalidate rather than a directly recognized clock expression.
+Do not broaden the classifier or hide the site. The verdict is database_clock:
+revalidate returns mailbox_route_snapshot's selected materialized
+clock_timestamp() value on the SAME transaction after the actual request-key
+wait and history reads. It is already PostgreSQL microsecond-granular before
+Rust receives it. The current H audit and first empty receipt bind exactly that
+value; the returned Empty keeps it, and exact replay reads it back unchanged.
+No Rust wall clock or caller timestamp participates, and no sub-microsecond
+copy can disagree with the database. The native exact original/replay equality
+exercises this path; clock freshness remains separately demonstrated by the
+real wait controls, not by this precision census.
+
+Add only this adjudication key after that judgment. Population75→76 sites and
+73→74 keys; prior sites/verdicts remain unchanged. The count is a source-census
+measurement, not a lease/permission/SQL-plan qualification. Earlier dated counts
+retain their revision scope. Owning evidence remains the R1128 leaf.

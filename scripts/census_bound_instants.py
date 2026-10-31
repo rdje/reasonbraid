@@ -522,6 +522,11 @@ VERDICTS = ("contained", "database_clock", "normalized", "value_granularity",
             "input_echo", "triage_false_positive")
 
 ADJUDICATION: dict[tuple[str, str, str], tuple[str, str, str, str]] = {
+    # R1128 / PEER-COLLAB.4.4.4.2.1: exact actual post-key/history SQL clock.
+    ("reasonbraid-server/src/mailbox/claim.rs",
+     "empty_in_caller", "mailbox_claim_receipts.decided_at"):
+        ("other", "reaches_return", "database_clock",
+         "at is returned only by actual caller.revalidate -> mailbox_route_snapshot SELECT materialized clock_timestamp() on the same retained transaction after request-key wait and history reads, already at PostgreSQL microsecond precision; first empty receipt and allowed H audit bind the same at, returned Empty/replay retain that database value; no caller/Rust clock or cached permission"),
     # R1108 / PEER-COLLAB.4.4.3.4.6.4.2: actual final shared send DB clock.
     ("reasonbraid-server/src/mailbox/settlement/report/correction.rs",
      "publish_in_tx", "role_messages.acknowledged_at"):

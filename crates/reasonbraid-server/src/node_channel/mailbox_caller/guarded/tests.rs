@@ -422,3 +422,6 @@ async fn actual_session_guards_callback_and_rolls_back_after_wait() {
     assert!(server.await.unwrap_err().is_cancelled());
     println!("mailbox guarded caller witness: actual signed local session, retained same-tenant scope/context, commit/current clock, original domain/storage errors and whole rollback, lease/credential expiry after real callback waits, old epoch and actual retired Role refused before callback; no BODY/command/H grant/HTTP activation");
 }
+
+#[path = "tests/empty_claim.rs"]
+mod empty_claim;

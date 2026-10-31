@@ -890,6 +890,7 @@ pub struct NodeChannelState {
 }
 
 mod mailbox_caller;
+pub(crate) use mailbox_caller::MailboxCaller;
 pub use mailbox_caller::{MailboxCallerError, MailboxCallerRoute};
 
 impl NodeChannelState {

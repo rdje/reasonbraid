@@ -1362,11 +1362,12 @@ thread request or new identifier family.
 
 A row records the server-derived tenant/recipient, original node and issuing
 lease epoch, saved channel version, a 32-byte request fingerprint, same-tenant
-audit reference and finite decision time. The fingerprint and saved version are
-stored data: the guarded endpoint and closed request type still need to define
-and enforce the actual hash/context comparison and supported carrier version.
-Storing a positive version does not activate channel9 or make a receipt valid
-under the current server's channel8/7 API.
+audit reference and finite decision time. A private empty-claim service now
+defines and checks a closed intent and derived fingerprint context, described
+below. The original nonempty claim and offered-history reader remain pending.
+The authenticated HTTP wrapper and supported carrier still need their own
+integration. Storing a positive version does not activate channel9 or make a
+receipt valid under the current server's channel8/7 API.
 
 | Stored result | Binding |
 | --- | --- |
@@ -1705,11 +1706,77 @@ The entire operation, including discovery and commit, is bounded to 15 seconds;
 existing guard limits cap lock and statement waits. Callbacks must not issue
 transaction-control SQL, upgrade guards or do external work. Borrowing SQLx's
 transaction does not mechanically inspect callback SQL. This is a prepared
-internal composition, with a narrow temporary unused-code expectation until
-claim services use it. The focused native control uses fixture registration
+internal composition used by the private empty-claim branch below; its temporary
+unused-code expectation has been removed. The focused native control uses fixture registration
 rows, a real certificate-backed handshake, actual callback row waits and
 committed/rolled-back host-name probes. It does not qualify a mailbox claim,
 body disclosure, original host execution, a new grant or an activated endpoint.
+
+## Private empty-claim service
+
+The private server service implements the zero-live-message branch of an
+original claim. It invokes the actual guarded caller runner with the state's
+own pool and authenticated node/token/epoch. It returns no body, command,
+reservation, execution owner or provider permission. There is no claim HTTP
+endpoint yet.
+
+Its closed private intent contains only the existing request identifier:
+
+```json
+{"request_id":"req_00000000-0000-7000-8000-000000000001"}
+```
+
+This is private intent data, not a request accepted by the active 8/7 channel.
+Missing, duplicate or unknown fields and another identifier family refuse.
+There is no supplied Role, tenant, message, body, provider or capacity selector.
+The server hashes a fixed-order context with a domain prefix, format 1,
+prepared version 9, the request key and actual derived tenant, recipient Role,
+node and lease epoch. It stores the 32-byte SHA-256 digest, never the bearer
+token. Mutable lease expiry is excluded, so renewing the same session does not
+change the intent; a new epoch conflicts with the original context.
+
+The complete caller guards and matching lease remain retained while a global
+transaction advisory key serializes that request identity. Hash collisions can
+only make unrelated requests wait. Immediately after the key wait, the service
+revalidates the actual caller before looking up original history. After those
+history checks it revalidates again and evaluates current `message_handle`
+permission at that fresh database time. An old empty receipt
+and its old audit never supply today's permission. Every successful invocation
+records its current Handle admission; exact replay keeps the original empty
+receipt's identifier, audit reference and decision time unchanged.
+The first receipt and its allowed audit use the same PostgreSQL clock value,
+already at database microsecond precision before it is bound or returned.
+
+The original audit must still exist and match the actual recipient actor,
+tenant target, allowed Handle action, ordinary boundary-checked provenance,
+source references and original decision time. A conflicting fingerprint or
+caller context refuses before effects. A minimal global request-key existence
+probe can refuse a collision but never decodes another tenant's result. Missing
+original evidence refuses without repairing it.
+
+| Situation | Private result and effects |
+| --- | --- |
+| Current Handle permission; no live, unacknowledged message for the recipient | Save one immutable `empty` receipt with the actual allowed audit. |
+| Exact eligible replay, including after new mail arrives | Return that original empty result; create no replacement receipt or reservation. |
+| Current Handle permission is absent or expires during the key wait | Commit the actual denial audit; create no claim receipt. |
+| A new request finds live, unacknowledged mail | Typed `NonEmpty` error; roll back even its provisional permission audit. Original admission remains the next slice. |
+| Existing offered history | Typed pending-reader error; return no body or new owner. |
+| Request/context collision or incomplete original evidence | Refuse; create no replacement and repair no history. |
+| Receipt-insert SQL failure | Preserve the original storage error and roll back the whole claim composition. |
+
+For example, request A records empty. A message then arrives. Replaying A still
+returns its original empty receipt; request B sees populated work and currently
+returns the typed pending-admission error. Neither operation acknowledges the
+message. The full nonempty claim will later select and reserve it on the same
+guarded transaction; it must not turn B into a false empty result.
+
+Focused native controls use actual certificate-backed signed sessions, explicit
+fixture Handle configuration, real request-key contention and whole-transaction
+storage faults. The fixture grant is not legitimate issuer or new-enrollment
+qualification. The signed handshake authenticates the session at the current
+channel version; the private call's prepared-9 data context does not establish
+a channel-9 network exchange. Original admission, non-owning offered replay,
+lease-bound body exposure and the activated carrier remain separately owned.
 
 ## Private finite reservation service
 

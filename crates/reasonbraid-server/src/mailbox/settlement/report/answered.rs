@@ -5,10 +5,20 @@ use sha2::{Digest, Sha256};
 use sqlx::{Postgres, Transaction};
 
 use super::super::{lock_original_in_tx, Locked};
+use super::history::History;
 use super::{Context, Outcome, Receipt, Refusal, Stored};
 
 pub(super) async fn history_complete(
     locked: &mut Locked<'_, '_>,
+    stored: &Stored,
+) -> Result<bool, sqlx::Error> {
+    let history = History::from_locked(locked);
+    history_complete_in_tx(locked.tx, &history, stored).await
+}
+
+pub(super) async fn history_complete_in_tx(
+    tx: &mut Transaction<'_, Postgres>,
+    history: &History,
     stored: &Stored,
 ) -> Result<bool, sqlx::Error> {
     let (Some(reply), Some(recipient)) = (&stored.reply_message_id, &stored.reply_recipient_role)
@@ -18,12 +28,12 @@ pub(super) async fn history_complete(
     // Required children may be deleted by scoped cleanup. Hold the ACTUAL rows,
     // then read their joined contents separately after every possible wait.
     let child:Option<String>=sqlx::query_scalar("SELECT report_event_id FROM mailbox_answers WHERE tenant_id=$1 AND input_message_id=$2 AND recipient_role=$3 FOR SHARE")
-        .bind(&locked.tenant).bind(&locked.route.input_message_id).bind(&locked.route.recipient_role).fetch_optional(&mut **locked.tx).await?;
+        .bind(&history.tenant).bind(&history.input).bind(&history.recipient).fetch_optional(&mut **tx).await?;
     if child.as_deref() != Some(stored.event_id.as_str()) {
         return Ok(false);
     }
     let present:Option<String>=sqlx::query_scalar("SELECT message_id FROM role_messages WHERE tenant_id=$1 AND message_id=$2 AND recipient_role=$3 FOR SHARE")
-        .bind(&locked.tenant).bind(reply).bind(recipient).fetch_optional(&mut **locked.tx).await?;
+        .bind(&history.tenant).bind(reply).bind(recipient).fetch_optional(&mut **tx).await?;
     if present.is_none() {
         return Ok(false);
     }
@@ -46,7 +56,7 @@ pub(super) async fn history_complete(
            AND reply.body=r.report_json::jsonb#>>'{outcome,body}'
            AND isfinite(reply.created_at) AND reply.created_at>=m.created_at AND reply.created_at<m.expires_at
            AND reply.created_at<=a.closed_at AND a.closed_at<=r.accepted_at)",
-    ).bind(&locked.tenant).bind(&stored.event_id).bind(&locked.command).fetch_one(&mut **locked.tx).await?;
+    ).bind(&history.tenant).bind(&stored.event_id).bind(&history.command).fetch_one(&mut **tx).await?;
     Ok(valid)
 }
 

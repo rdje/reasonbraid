@@ -1,5 +1,5 @@
-//! Non-owning original offered/received receipt DATA. Terminal closure and
-//! factory integration follow separately; no BODY or new execution object.
+//! Non-owning original claim receipt DATA with required represented history.
+//! Factory integration follows separately; no BODY or new execution object.
 use super::{
     authority, first::Offer, handle_in_caller, original_authorization_valid, original_empty,
     request_context_in_caller, AuthorizationOutcome, Empty, Error, MailboxCaller, Request,
@@ -13,12 +13,7 @@ pub(crate) enum Outcome {
     Missing,
     Empty(Empty),
     Offered(Offer),
-    /// No reconciled terminal result until its report/answer closure is checked.
-    TerminalPending,
-    Denied {
-        record_id: String,
-        reason: String,
-    },
+    Denied { record_id: String, reason: String },
 }
 
 #[derive(sqlx::FromRow)]
@@ -112,7 +107,7 @@ pub(super) async fn in_caller(
          LEFT JOIN mailbox_policy_versions rp ON (rp.tenant_id,rp.recipient_role,rp.policy_version)=(r.tenant_id,r.founder_role,r.policy_version)
          WHERE c.tenant_id=$1 AND c.command_id=$2 AND c.recipient_role=$3 AND c.node_id=$4 AND c.lease_epoch=$5",
     ).bind(tenant.to_string()).bind(command.to_string()).bind(recipient.to_string())
-        .bind(node).bind(epoch).bind(previous.decided_at)
+        .bind(&node).bind(epoch).bind(previous.decided_at)
         .fetch_optional(&mut **caller.transaction()?).await?;
     let record_id: AuthorizationRecordId =
         previous.authz_ref.parse().map_err(|_| Error::Incomplete)?;
@@ -146,19 +141,39 @@ pub(super) async fn in_caller(
         .parse()
         .map_err(|_| Error::Incomplete)?;
     match original.state.as_deref() {
-        Some("offered" | "received") => Ok(Outcome::Offered(Offer {
-            request_id: request.request_id,
-            command_id: command,
-            authz_ref: record_id,
-            decided_at: previous.decided_at,
-        })),
-        Some("outcome_unknown" | "answered" | "closed_no_reply") => Ok(Outcome::TerminalPending),
-        _ => Err(Error::Incomplete),
+        Some("offered" | "received") => (),
+        Some("outcome_unknown" | "answered" | "closed_no_reply") => {
+            let complete = crate::mailbox::settlement::report::history::is_complete_in_tx(
+                caller.transaction()?,
+                tenant,
+                &node,
+                command,
+            )
+            .await?;
+            // Terminal children can wait AFTER the joined-history H gate.
+            // Recheck the actual caller/H before interpreting their result.
+            match current_handle(caller).await? {
+                AuthorizationOutcome::Allowed { .. } => (),
+                AuthorizationOutcome::Denied { record_id, reason } => {
+                    return Ok(Outcome::Denied { record_id, reason })
+                }
+            }
+            if !complete {
+                return Err(Error::Incomplete);
+            }
+        }
+        _ => return Err(Error::Incomplete),
     }
+    Ok(Outcome::Offered(Offer {
+        request_id: request.request_id,
+        command_id: command,
+        authz_ref: record_id,
+        decided_at: previous.decided_at,
+    }))
 }
 
 /// Prepared non-owning lookup only. Existing admission factories keep their
-/// Offered error until terminal closure and full reader integration are done.
+/// Offered error until complete reader integration is done.
 pub(crate) async fn reconcile(
     state: &NodeChannelState,
     node: &str,

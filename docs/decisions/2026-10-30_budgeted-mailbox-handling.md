@@ -1722,3 +1722,29 @@ Focused signed original writer/reader/import and missing-child/H-wait controls
 pass under .4.4.4.2.3.1, including an isolated local-binding predicate mutation
 rejected at the actual imported coincident caller boundary, exact restored GREEN
 and the affected old empty control. No full feature/channel9 qualification.
+
+## Read-only terminal closure — R1135
+
+The terminal extension shares the actual structural report validator and row
+loader with existing report replay. A private owned History DATA snapshot is
+constructed from existing locked data or a scoped SQL read; it has no close,
+expose, dispatch or permission method. New reader code never constructs Locked
+or calls a mutating acceptance/publication facade. Answered/correction replay
+and the reader call common actual required-row/SQL completeness functions.
+
+Share actual accounting first, sample its fields separately after that wait,
+then retain report/answer/reply/audit/effect rows in existing compatible order.
+Canonical bounded typed JSON/hash and original command/input/recipient/node/
+state/attempt/closure correlation must agree. Known no-reply has no represented
+publication; answered needs matching answer/reply/body/ACK/windows. Unknown
+without represented publication remains valid unknown/full-held. Once answer
+or correction is represented, both plus original audits/typed Applied effect
+must be complete. Missing represented history refuses, with no repair or credit.
+
+The original reader revalidates actual caller/H AFTER all terminal-row waits,
+before interpreting either success or incomplete data. Return the unchanged
+original once-offer receipt, including after original window expiry; no BODY,
+new window, owner, cursor or paid effect follows. Old factories remain pending
+integration3. Selected terminal control, final-H stale-clock falsification/exact
+restored GREEN and affected prior-reader check pass under .4.4.4.2.3.2.
+Synthetic report/administration data is not actual host/issuer proof.

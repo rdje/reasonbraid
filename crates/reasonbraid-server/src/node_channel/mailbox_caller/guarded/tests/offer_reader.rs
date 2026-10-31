@@ -12,14 +12,14 @@ use reasonbraid_core::{
 use std::sync::atomic::AtomicUsize;
 
 #[derive(Clone)]
-struct Session {
-    state: Arc<NodeChannelState>,
-    node: String,
-    token: String,
-    epoch: i64,
+pub(super) struct Session {
+    pub(super) state: Arc<NodeChannelState>,
+    pub(super) node: String,
+    pub(super) token: String,
+    pub(super) epoch: i64,
 }
 impl Session {
-    async fn read(&self, key: RequestId) -> Result<Outcome, Error> {
+    pub(super) async fn read(&self, key: RequestId) -> Result<Outcome, Error> {
         replay::reconcile(
             &self.state,
             &self.node,
@@ -29,7 +29,7 @@ impl Session {
         )
         .await
     }
-    async fn offer(&self, key: RequestId, calls: Arc<AtomicUsize>) -> first::Offer {
+    pub(super) async fn offer(&self, key: RequestId, calls: Arc<AtomicUsize>) -> first::Offer {
         match first::admit(
             &self.state,
             &self.node,
@@ -51,7 +51,7 @@ impl Session {
         }
     }
 }
-async fn send(
+pub(super) async fn send(
     client: &reqwest::Client,
     base: &str,
     sender: &str,
@@ -341,11 +341,11 @@ async fn original_offer_reader_requires_current_h_and_exact_local_history() {
         .execute(&pool)
         .await
         .unwrap();
-    // Shape-only terminal fixture deliberately lacks a report. Child1 cannot
-    // return a completed terminal reconciliation until child2 checks closure.
+    // Shape-only terminal fixture deliberately lacks a report. Complete history
+    // cannot be reconstructed from the accounting state alone.
     sqlx::query("UPDATE mailbox_command_accounting SET state='outcome_unknown',closed_at=clock_timestamp() WHERE tenant_id=$1 AND command_id=$2")
         .bind(tenant).bind(offered.command_id.to_string()).execute(&pool).await.unwrap();
-    assert_eq!(session.read(key).await.unwrap(), Outcome::TerminalPending);
+    assert!(matches!(session.read(key).await, Err(Error::Incomplete)));
     sqlx::query("DELETE FROM mailbox_command_accounting WHERE tenant_id=$1 AND command_id=$2")
         .bind(tenant)
         .bind(offered.command_id.to_string())

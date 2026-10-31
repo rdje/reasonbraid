@@ -1974,12 +1974,10 @@ a cursor, acknowledge the message, disclose a body or create an execution owner.
 The original timestamps grant no new dispatch window. Actual current body
 delivery still needs its separately guarded composition.
 
-This first component accepts only `offered` or `received` accounting with complete
-original evidence. Valid closed accounting returns internal `TerminalPending`;
-the next reader slice must check its required original report/answer history.
-It does not declare a closed handling complete. Exact original Empty uses the
-existing audit validation; a genuinely fresh key returns internal `Missing`
-without saving a claim result.
+The reader accepts `offered` and `received` accounting with complete original
+evidence. It now also validates represented terminal history, described below.
+Exact original Empty uses the existing audit validation; a genuinely fresh key
+returns internal `Missing` without saving a claim result.
 
 The focused signed-session control passes under `PEER-COLLAB.4.4.4.2.3.1`,
 including a real history-read wait crossing Handle expiry and actual tenant
@@ -1987,10 +1985,54 @@ transfer with a coincident freshly signed destination node and epoch. A mutation
 of the binding predicate fails that imported-caller boundary; exact restoration
 passes without warnings. The directly affected existing empty-claim control
 passes too. Received and terminal accounting setup are explicit
-storage fixtures, not body-delivery or host-completion proof. Complete terminal
-closure and factory integration remain children2 and3. The original first and
+storage fixtures, not body-delivery or host-completion proof. The terminal
+extension passes its focused control in child2; factory integration remains
+child3. The original first and
 bounded-selector services still return the existing pending-reader error for an
 old offered key. No endpoint is activated; the supported carrier remains8/7.
+
+### Represented terminal history
+
+The terminal extension uses a private read-only snapshot with no execution or
+mutation methods. Existing report replay and the original-offer reader call the
+same canonical-report, fingerprint and original-correlation predicate. Existing
+answered and correction replay share their actual required-row and SQL checks
+with this reader. It calls no mutating acceptance or publication facade.
+
+It retains the actual accounting row in shared mode, reads its fields separately
+after the wait, then retains the original report and its required children.
+Canonical bounded typed JSON, SHA-256, command/input/recipient/node, accounting
+state, attempt and acceptance/closure times must agree. The actual caller and
+today's Handle permission are checked again after all terminal-child waits,
+including on an incomplete-history result.
+
+| Original terminal history | Required evidence |
+| --- | --- |
+| Known no reply | Original canonical report and matching accounting; no represented answer or correction. |
+| Answered | Matching logical answer, actual reply bytes/participants/reply target, input ACK, and original finite source/root publication windows. |
+| Unknown without represented publication | Matching original canonical unknown acceptance; full holds remain. |
+| Unknown with an answer or correction represented | Both children plus exact original reply/ACK, lineage, allowed administrative and Send audits, and the matching typed `Applied` effect. |
+
+Missing report, answer or represented correction effect, mismatched reply bytes,
+or noncanonical original report data refuses without repair. An unknown original
+without publication children does not claim to have published an answer. A later
+correction preserves that original unknown acceptance and its full hold.
+
+Successful reconciliation still returns only the original four-field offer
+receipt. For example, expiry of the original command window changes neither its
+saved request/command identifiers nor its original decision time. Returning that
+data cannot extend the window or disclose a body. Reads add current Handle
+audits and change no original paid/claim/binding/cursor/report/answer/correction,
+sender-quota or administrative-effect records.
+
+The focused terminal control passes under `PEER-COLLAB.4.4.4.2.3.2`, including
+complete/missing/canonical/drift cases, expired original-window metadata and old
+producer replay. A real answer-row wait crosses Handle expiry; a mutation using
+the original issuance time incorrectly returns an offer and fails. Exact
+restoration passes without warnings, as does the prior reader/import control.
+The test uses a real signed original writer and explicit synthetic report data through
+existing private producers, not original host completion or a legitimate issuer.
+Full feature verification and factory/carrier activation remain separate.
 
 ## Prepared durable scan position
 

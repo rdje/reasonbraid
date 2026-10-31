@@ -441,3 +441,6 @@ mod selection;
 
 #[path = "tests/offer_reader.rs"]
 mod offer_reader;
+
+#[path = "tests/terminal_history.rs"]
+mod terminal_history;

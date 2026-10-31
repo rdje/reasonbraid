@@ -8,6 +8,7 @@ use reasonbraid_core::{
 };
 
 use super::super::{lock_original_in_tx, Locked, Scope};
+use super::history::History;
 use super::{publication, Stored};
 use crate::authority::{self, transaction::GuardError, GuardMode, TenantTransaction};
 use crate::messages::{send::adjudication, SendError, SendOutcome, SendRefusal};
@@ -220,16 +221,27 @@ async fn history_complete(
     correction: &Correction,
     answer: &Answer,
 ) -> Result<bool, sqlx::Error> {
+    let history = History::from_locked(locked);
+    history_complete_in_tx(locked.tx, &history, stored, correction, answer).await
+}
+
+async fn history_complete_in_tx(
+    tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
+    history: &History,
+    stored: &Stored,
+    correction: &Correction,
+    answer: &Answer,
+) -> Result<bool, sqlx::Error> {
     // Retain each ACTUAL required row, then validate joined contents freshly.
     let reply:Option<String>=sqlx::query_scalar("SELECT message_id FROM role_messages WHERE tenant_id=$1 AND message_id=$2 AND recipient_role=$3 FOR SHARE")
-        .bind(&locked.tenant).bind(&answer.reply_message_id).bind(&answer.reply_recipient_role).fetch_optional(&mut **locked.tx).await?;
+        .bind(&history.tenant).bind(&answer.reply_message_id).bind(&answer.reply_recipient_role).fetch_optional(&mut **tx).await?;
     if reply.is_none() {
         return Ok(false);
     }
     sqlx::query("SELECT record_id FROM authorization_records WHERE tenant_id=$1 AND record_id IN ($2,$3) FOR SHARE")
-        .bind(&locked.tenant).bind(&correction.authz_ref).bind(&answer.authz_ref).fetch_all(&mut **locked.tx).await?;
+        .bind(&history.tenant).bind(&correction.authz_ref).bind(&answer.authz_ref).fetch_all(&mut **tx).await?;
     sqlx::query("SELECT record_id FROM administrative_effects WHERE tenant_id=$1 AND record_id=$2 FOR SHARE")
-        .bind(&locked.tenant).bind(&correction.authz_ref).fetch_all(&mut **locked.tx).await?;
+        .bind(&history.tenant).bind(&correction.authz_ref).fetch_all(&mut **tx).await?;
     let operation = serde_json::to_value(AdministrativeOperation::MailboxSavedAnswerAdjudicate {
         report_event_id: stored
             .event_id
@@ -264,8 +276,35 @@ async fn history_complete(
           AND send.action='message_send' AND send.decision='allowed' AND send.target_kind='tenant' AND send.target_tenant=c.tenant_id
           AND admin.actor=send.actor AND admin.decided_at=reply.created_at AND send.decided_at=reply.created_at
           AND e.operation=$5 AND e.outcome=$6 AND e.submitted_reason=c.submitted_reason AND e.effected_at=c.recorded_at)")
-        .bind(&locked.tenant).bind(&correction.correction_id).bind(&stored.event_id).bind(format!("mailbox-reply:{}",locked.command)).bind(operation).bind(applied)
-        .fetch_one(&mut **locked.tx).await
+        .bind(&history.tenant).bind(&correction.correction_id).bind(&stored.event_id).bind(format!("mailbox-reply:{}",history.command)).bind(operation).bind(applied)
+        .fetch_one(&mut **tx).await
+}
+
+/// Without represented publication, an unknown original remains full-held.
+/// Once either child is represented, require both and their original Applied
+/// effect. These checks establish structure, never today's admin/Send authority.
+pub(super) async fn history_for_report_in_tx(
+    tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
+    history: &History,
+    stored: &Stored,
+) -> Result<bool, sqlx::Error> {
+    let correction: Option<Correction> = sqlx::query_as(
+        "SELECT correction_id,report_event_id,authz_ref,submitted_reason,recorded_at FROM mailbox_corrections WHERE tenant_id=$1 AND report_event_id=$2 FOR SHARE",
+    ).bind(&history.tenant).bind(&stored.event_id).fetch_optional(&mut **tx).await?;
+    let answer: Option<Answer> = sqlx::query_as(
+        "SELECT report_event_id,reply_message_id,reply_recipient_role,authz_ref FROM mailbox_answers WHERE tenant_id=$1 AND input_message_id=$2 AND recipient_role=$3 FOR SHARE",
+    ).bind(&history.tenant).bind(&history.input).bind(&history.recipient).fetch_optional(&mut **tx).await?;
+    match (correction, answer) {
+        (None, None) => Ok(true),
+        (Some(correction), Some(answer))
+            if history.state == "outcome_unknown"
+                && correction.report_event_id == stored.event_id
+                && answer.report_event_id == stored.event_id =>
+        {
+            history_complete_in_tx(tx, history, stored, &correction, &answer).await
+        }
+        _ => Ok(false),
+    }
 }
 
 /// Actual principal/delegation must come from independently authenticated caller

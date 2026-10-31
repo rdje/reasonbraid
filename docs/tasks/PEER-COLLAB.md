@@ -31883,7 +31883,11 @@ silently promoted.
                 consumed. Only child1 done; parent2.3 remains active. Normal
                 book/commit/brief0/clean before terminal closure2 activation.
             - ID: `PEER-COLLAB.4.4.4.2.3.2`
-              Status: `pending`
+              Status: `done` — R1135; complete represented terminal history,
+                final-H-clock mutant RED/restored GREEN; integration3 separate
+              Owner: REASONBRAID-REPAIR-1135 after cleance183057/normal26/87s/
+                book2560/brief0, five committed reader inputs exact; jobs consumed.
+                Own contract recovery/bounded implementation before source.
               Goal: complete original offered reconciliation for terminal states,
                 including original canonical report/fingerprint/accounting and
                 required answer/correction-effect children; no missing-history repair.
@@ -31892,6 +31896,105 @@ silently promoted.
                 paid/execution owner or hold credit. Read exact existing report/
                 answer/correction contracts and factor common pure checks where
                 needed rather than duplicate authorization or mutating facades.
+              Next: read complete report/canonical/answered/correction/effect
+                contracts and actual producer APIs. Factor read-only structural
+                snapshot/child checks shared by current report/correction replay
+                and original-offer reader; no new Locked/host owner from data and
+                no mutating facade called by the reader. Retain actual required
+                rows in compatible order and recheck actual caller/H after all
+                terminal-child waits before metadata leaves. Preserve original
+                receipt fields, no new window or paid/claim/binding/cursor mutation.
+                Define canonical/attempt/status/accepted-time, original answered
+                child/reply/ACK, unknown correction+answer+Applied effect and
+                missing/orphan refusal cases before code. Public factory replay
+                enablement remains child3 after this complete reader passes.
+              Bounded implementation plan before source: add report::history
+                read-only validator using private owned History DATA (no close/
+                expose/dispatch methods). Existing report original_valid and new
+                reader call one canonical/fingerprint/correlation predicate;
+                extract actual shared report-row loader. Existing answered and
+                correction replay keep wrappers around common actual-row/SQL
+                completeness checks. Reader never constructs settlement::Locked
+                or calls any mutating acceptance/publication facade.
+                New lookup shares actual accounting row first, samples its fields
+                separately after that wait, then report/answer/reply/audit/effect
+                rows in existing compatible order. Before interpreting terminal
+                success/refusal, original reader revalidates actual caller/H after
+                ALL these waits. Return same original four-field Offer only;
+                remove TerminalPending when closure is implemented.
+              Required closure: canonical bounded typed JSON and SHA, original
+                command/input/recipient/node/state/attempt/closed-time agreement.
+                Answered requires actual matching answer/reply/body/ACK/window;
+                known no-reply permits no answer/correction. Unknown original
+                without represented publication stays valid/full-held; if answer
+                or correction is represented, require both and complete original
+                reply/ACK/lineage/admin+Send audits/typed Applied effect. Missing
+                represented children refuse, never infer or repair publication.
+              Focused control plan: signed original first writer; explicit
+                synthetic report data through existing private report/ordinary
+                completion/correction producers, not host-completion/issuer proof.
+                Known no-reply, unknown, answered and corrected unknown return
+                unchanged original claim metadata with no new effects. Drive old
+                exact replay paths too. Independent missing report/answer/effect,
+                reply drift and noncanonical-but-SQL-shaped report refusal; ledger
+                full holds where required. Actual answer-row wait crosses H expiry
+                while caller/parent live; meaningful final-H-clock mutation and
+                exact restoration. Expired original window retains receipt DATA
+                without new dispatch/body permission. Update old active reader's
+                missing-terminal-report fixture to Incomplete. Selected native,
+                directly affected prior reader control, book and normal commit.
+              Implemented pending native: private History owned DATA snapshot/
+                common canonical predicate/shared actual report loader; old report/
+                answered/correction wrappers call same validators. New read-only
+                is_complete_in_tx shares accounting then reads its fresh fields,
+                retains actual report/answer/reply/audit/effect rows and checks
+                represented publication closure. Original reader performs fresh
+                actual caller/H after all terminal waits, removes TerminalPending.
+                Old missing-terminal-report fixture now expects Incomplete.
+                New selected control drives actual signed first writer and private
+                synthetic ordinary/unknown/correction producers and old exact
+                replay; canonical/missing-child/reply/effect/full-hold/expiry and
+                actual answer-row H-expiry cases included. Quota snapshot uses
+                actual quota_id->usage_quotas tenant contract (read before launch).
+                fmt/FK/write-reach/bound79sites77keys0. Staged input census:
+                `git diff --cached --name-only -- scripts .doctrine .githooks`
+                returned no paths; those instrument/policy inputs are unchanged.
+              Initial selected native0/build55.37s/no warnings,
+                1passed0failed315filtered51.82s; PGiz0xu1i1 stopped/removed.
+                Signed original first writer plus explicit synthetic private
+                report/ordinary/correction producers and actual old exact replay
+                paths all pass. Original receipts stable for known/unknown/
+                answered/corrected, no read effects or hold credit; canonical
+                whitespace, missing report/answer/Applied effect and reply drift
+                refuse; expired original window still same DATA. Actual answer-row
+                edge46484/46485 crosses H expiry while parent/session live, final
+                denial audit after expiry. Nine runtime candidates exact.
+                Now isolate only terminal-final H time: use original issued_at
+                instead of fresh current_handle, fixed test/windows/data unchanged.
+                Exact original/nine hashes saved; consume RED, restore exact and
+                require final selected GREEN before prior reader control/commit.
+              Mutant native101/build30.04s/no warnings,
+                0passed1failed315filtered48.60s. Explicit runtime result is
+                Offered(original receipt) after actual terminal answer-row wait
+                crosses H expiry, where Denied is required; structural/old replay
+                positives pass first. PGmttfbo8_ stopped/retained. Exact source
+                restored and all nine fixed candidate hashes match; final
+                unchanged terminal selected native now active, no source edits.
+              Final selected native0/build36.02s/no warnings,
+                1passed0failed315filtered51.95s; actual answer-row H-expiry edge
+                holder93021/waiter93023. All complete/missing/canonical/drift/
+                full-hold/expired-window and old producer replay assertions
+                unchanged. PGiqwox8fk stopped/removed, nine fixed hashes exact.
+                Direct prior offer-reader selected control now active; no native
+                inputs changed. Only terminal child2 closes, factory integration3
+                remains pending after normal book/commit/brief0/clean.
+              Prior reader selected native0/build0.71s/no warnings,
+                1passed0failed315filtered46.75s, actual joined history/H wait
+                holder42490/waiter42489. Offered/received/Empty/Missing and actual
+                import/coincident node/local-binding/current-H/missing-child/full
+                hold/Role/new epoch controls pass; missing terminal report now
+                Incomplete. PGwvajv9qs stopped/removed; nine final hashes exact,
+                all jobs consumed. Parent2.3 remains active for factory integration3.
             - ID: `PEER-COLLAB.4.4.4.2.3.3`
               Status: `pending`
               Goal: compose complete non-owning reader into prepared first/selector
@@ -33055,7 +33158,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.4.2.3.2` | `pending` | Complete terminal original-offer history closure before factory reader integration3 |
+| 1 | `PEER-COLLAB.4.4.4.2.3.3` | `pending` | Integrate complete non-owning original reader into first/selector without new owner/callback/cursor effects |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -50337,3 +50440,85 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   or reusable DEV_NOTES lesson, full CI/push or complete replay/body claim.
   Native logs/source/hashes retained under target/mailbox_offer_reader_2026-10-31.
 - Commit: REASONBRAID-REPAIR-1134 (leaf PEER-COLLAB.4.4.4.2.3.1).
+
+## Change record — PEER-COLLAB.4.4.4.2.3.2
+
+- Change record: 2026-10-31 | REASONBRAID-REPAIR-1135 | Complete represented terminal history before returning the original once-offer metadata
+- Behavior: Read-only History DATA snapshot/common canonical-report predicate
+  and report-row loader serve existing report replay and original-offer lookup.
+  Answered/correction replay share actual required-child/SQL checks with the
+  reader. Retain actual accounting in shared mode, read fields separately after
+  that wait, then report/answer/reply/audit/effect rows in existing order. Validate
+  canonical bounded JSON/SHA, original scope/state/attempt/closure, answer/reply/
+  body/ACK/windows, and represented correction's original audits/typed Applied
+  effect. Unknown without represented publication remains full-held; represented
+  pair must be complete. Missing/invalid history refuses without repair or credit.
+  Actual caller/H checked again after ALL terminal waits before result. Return
+  unchanged original Offer, including after old window expiry; remove TerminalPending.
+- Limits: Complete represented-history metadata lookup with focused controls,
+  not complete feature qualification. Reader constructs no Locked/host owner and
+  calls no mutating facade. Actual producers in the control use explicit synthetic
+  report/H/admin data, not host/issuer/provider proof. Factory integration3 still
+  pending; first/selector keep Offered error. BODY3/carrier6/rollout7/post-feature9/
+  full CI/push remain separate, supported8/7 unchanged. No new dispatch window,
+  paid owner/hold, binding/cursor repair, reply/quota or correction effect from reads.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** — own before source after cleance183057,
+  normal26/87s/book2560/brief0/five committed inputs exact. Read full report/
+  accounting/answer/correction/effect schema and current private producer/replay
+  contracts. Child1 deliberately stops terminal reconciliation at Pending. This
+  is an owned feature extension, not a claimed baseline production defect.
+  Bound required represented children before code; no invented terminal completion
+  or publication when data is absent. Share actual validators by call graph.
+- [x] **FIX** — private owned History DATA from actual locked/scoped SQL fields,
+  no ownership/mutation methods. Existing report original_valid wraps common
+  structural predicate and actual report loader; answered/correction old wrappers
+  call same actual-row checks. New is_complete_in_tx only selects/shares required
+  rows, never constructs Locked or accepts/publishes from historical data. Original
+  reader revalidates actual caller/H after terminal helper, even before interpreting
+  incomplete result. Existing active-reader missing-report fixture now expects
+  Incomplete; test-only fixture methods shared without production API widening.
+- [x] **ADDRESSED / ACTUAL CONTROL** — supervised
+  `python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/mailbox_terminal_history_2026_10_31.py`
+  initial native0/build55.37s/no warnings,
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 315 filtered out; finished in 51.82s`.
+  Real signed first writer and explicit synthetic private original report/ordinary
+  completion/correction producers, old exact replays and missing-child refusals.
+  Known/unknown/answered/corrected original receipts unchanged; no reader effects
+  or hold credit. Noncanonical-but-SQL-shaped report, reply drift, missing report/
+  answer/Applied effect refuse. Full required holds retained; short original window
+  expires yet receipt/replay DATA stay fixed. Actual answer-row edge46484/46485
+  crosses H expiry; denial audit after expiry while parent/session live. PGiz0xu1i1
+  removed, nine runtime candidates exact.
+- [x] **MUTATION / RESTORATION** — only terminal-final H time changed from actual
+  current_handle to original.issued_at; structural checks, data, control and time
+  thresholds fixed. Native101/build30.04s/no warnings,
+  `test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 315 filtered out; finished in 48.60s`.
+  Explicit runtime result Offered(original receipt) after real expired answer-row
+  wait where Denied required; earlier structural/old-replay positives pass. This
+  is behavioral RED, not compilation/fixture/SQL failure. PGmttfbo8_ stopped/
+  retained. Exact source and nine fixed hashes restored before final unchanged run.
+- [x] **NO REGRESSION / FOCUSED CHECK** — actual supervised child
+  `cargo test --locked -p reasonbraid-server --lib node_channel::mailbox_caller::guarded::tests::terminal_history::terminal_original_offer_requires_complete_history_and_fresh_h_after_child_wait -- --exact --nocapture --test-threads=1`
+  restored native0/build36.02s/no warnings,
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 315 filtered out; finished in 51.95s`.
+  Actual answer-row H-expiry93021/93023, all complete/missing/canonical/drift/full
+  hold/expired-window and old producer replay assertions unchanged. PGiqwox8fk
+  removed, nine fixed inputs exact. Direct affected prior reader driver runs actual
+  `cargo test --locked -p reasonbraid-server --lib node_channel::mailbox_caller::guarded::tests::offer_reader::original_offer_reader_requires_current_h_and_exact_local_history -- --exact --nocapture --test-threads=1`
+  native0/build0.71s/no warnings,
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 315 filtered out; finished in 46.75s`.
+  Actual joined-history H edge42490/42489, exact active/Empty/import/local binding/
+  source hash/required child/full holds/Role/epoch controls pass. PGwvajv9qs
+  removed; nine final hashes exact, all native jobs consumed. fmt/fixture-FK/
+  write-reach0, bound check0/79sites77keys unchanged; no instrument/policy edits.
+- [x] **LOCKSTEP** — messages book/current canonical explain represented terminal
+  closure, current H after every child wait, unchanged original DATA after expiry,
+  unknown/full holds and complete required publication children with examples.
+  Factory integration and actual BODY/host/issuer/activation limits explicit.
+  Parent2.3 active, child2 done; index/bounded MEMORY choose child3 after normal
+  book/commit/brief0/clean. No release/qualification snapshot or reusable DEV_NOTES
+  lesson needed. Native logs/source/hashes retained under
+  target/mailbox_terminal_history_2026-10-31; known search-size warning stays .38.6.
+- Commit: REASONBRAID-REPAIR-1135 (leaf PEER-COLLAB.4.4.4.2.3.2).

@@ -84,32 +84,20 @@ impl Stored {
 
 /// Structural original DATA validity only, never current caller or host proof.
 fn original_valid(locked: &super::Locked<'_, '_>, stored: &Stored) -> bool {
-    let decoded = MailboxReport::from_json_slice(stored.report_json.as_bytes()).ok();
-    let stored_canonical = decoded
-        .as_ref()
-        .and_then(|value| serde_json::to_string(value).ok());
-    if stored_canonical.as_deref() != Some(stored.report_json.as_str())
-        || Sha256::digest(stored.report_json.as_bytes()).to_vec() != stored.report_fingerprint
-        || stored.command_id != locked.command
-        || stored.input_message_id != locked.route.input_message_id
-        || stored.recipient_role != locked.route.recipient_role
-        || stored.node_id != locked.node
-        || stored.completion_status != locked.current.state
-        || !matches!(
-            stored.completion_status.as_str(),
-            "answered" | "closed_no_reply" | "outcome_unknown"
-        )
-        || locked.current.attempt_id.as_deref() != Some(stored.attempt_id.as_str())
-        || !locked
-            .current
-            .closed_at
-            .is_some_and(|at| stored.accepted_at >= at)
-        || (stored.completion_status != "answered"
-            && (stored.reply_message_id.is_some() || stored.reply_recipient_role.is_some()))
-    {
-        return false;
-    }
-    true
+    history::original_valid(&history::History::from_locked(locked), stored)
+}
+
+async fn load_in_tx(
+    tx: &mut Transaction<'_, Postgres>,
+    tenant: &str,
+    command: &str,
+) -> Result<Option<Stored>, sqlx::Error> {
+    sqlx::query_as(
+        "SELECT event_id,command_id,input_message_id,recipient_role,node_id,
+                accepted_lease_epoch,channel_version,attempt_id,report_json,
+                report_fingerprint,completion_status,reply_message_id,reply_recipient_role,accepted_at
+         FROM mailbox_report_receipts WHERE tenant_id=$1 AND command_id=$2 FOR SHARE",
+    ).bind(tenant).bind(command).fetch_optional(&mut **tx).await
 }
 
 async fn previous_in_tx(
@@ -120,12 +108,7 @@ async fn previous_in_tx(
 ) -> Result<Option<Outcome>, sqlx::Error> {
     let refused = |reason| Ok(Some(Outcome::Refused(reason)));
     // Fresh after every original-row wait, never a snapshot captured before one.
-    let previous: Option<Stored> = sqlx::query_as(
-        "SELECT event_id,command_id,input_message_id,recipient_role,node_id,
-                accepted_lease_epoch,channel_version,attempt_id,report_json,
-                report_fingerprint,completion_status,reply_message_id,reply_recipient_role,accepted_at
-         FROM mailbox_report_receipts WHERE tenant_id=$1 AND command_id=$2 FOR SHARE",
-    ).bind(&locked.tenant).bind(&locked.command).fetch_optional(&mut **locked.tx).await?;
+    let previous = load_in_tx(locked.tx, &locked.tenant, &locked.command).await?;
     if let Some(previous) = previous {
         if !original_valid(locked, &previous) {
             return refused(Refusal::Incomplete);
@@ -225,3 +208,5 @@ pub(crate) mod completion;
 pub(crate) mod publication;
 
 pub(crate) mod correction;
+
+pub(in crate::mailbox) mod history;

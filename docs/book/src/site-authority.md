@@ -209,7 +209,7 @@ returns an attributable no-op rather than rewriting issuance history.
 
 ## Transaction and audit behavior
 
-Each supported site operation takes the same database guard before reading
+Each standalone site operation takes the same database guard before reading
 authority or changing the registry. This serializes the small configuration
 control plane, including site grant/boundary issuance and disabling. Transactions
 contain database work only, use READ COMMITTED, and set five-second lock and
@@ -253,6 +253,36 @@ RB_DEMO=0 bash scripts/run_pg_tests.sh site_registry_http allowlist regions site
 The decision and durable verification record are
 `docs/decisions/2026-09-09_site-operator-authority.md` and
 `docs/tasks/SIGNOFF-REPAIR.md`.
+
+### Site authority in a caller-owned tenant transaction
+
+A private composition helper now borrows the caller's actual guarded tenant
+transaction. It requires the target tenant's exclusive guard, then takes the
+real site guard on the same connection. Current site grant and actual boundary
+checks use the database clock after that wait. The authorized callback receives
+the same instant for its independent domain admission. Tenant administration
+alone supplies no site capability.
+
+The caller declares every tenant identity/retirement scope and takes its domain
+row locks before entering this helper. Lock order is tenant guards, then site
+guard. The callback contains database work only and must independently authorize
+tenant mutations. The composition inherits the caller's timeouts and commit
+handling; it opens no separate transaction or savepoint.
+
+| Site admission and callback | Caller-owned result |
+| --- | --- |
+| No current site capability | Provisional denied audit; callback does not run. |
+| Current capability, successful inspection | Provisional inspection value and site audit under the same decision time. |
+| Current capability, domain refusal | Refusal audit retains the actual grant/boundary references. |
+| Callback or final site-audit storage failure | Original error; the whole caller transaction must roll back, including earlier caller writes. |
+
+Values and audit identifiers become durable only when the actual caller commits.
+They are historical data, never a reusable permission or execution owner.
+Focused controls use an existing inspection capability explicitly issued through
+the protected operator APIs, check scope/denial, caller rollback/commit and a
+site-audit fault after an independently authorized policy change, and cross a real
+site-grant expiry while waiting for the site guard. Handle grant issuance and
+public mailbox provisioning remain separate work.
 
 ## Deployment-local operator CLI
 

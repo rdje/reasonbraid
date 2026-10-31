@@ -777,6 +777,13 @@ mod tests {
             &GrantSubject::Human(admin["principal_id"].as_str().unwrap().parse().unwrap()),
         )
         .await;
+        crate::site_authority::tenant::tests::caller_owned_site_gate(
+            &pool,
+            tenant_id,
+            &principal,
+            &GrantSubject::Human(admin["principal_id"].as_str().unwrap().parse().unwrap()),
+        )
+        .await;
         server.abort();
         assert!(server.await.unwrap_err().is_cancelled());
         println!("send composition witness: provisional reply/quota/ACK invisible; caller rollback empty; caller commit visible; replay200/mismatch409/quota-storage500/NUL400 preserve committed counts");

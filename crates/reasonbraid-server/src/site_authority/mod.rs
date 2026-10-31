@@ -12,6 +12,7 @@ mod policies;
 mod registry;
 pub mod resolvers;
 mod retention;
+pub(crate) mod tenant;
 mod workflows;
 
 pub use operator::{

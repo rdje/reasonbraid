@@ -1263,3 +1263,23 @@ the actual caller commits, with original guard errors/uncertainty preserved.
 Controlled fixture boundary/administrator checks do not qualify legitimate
 issuer3.7.3, public workflow3.7.4, host/producer or complete feature9. Focused
 evidence lives once in the owning leaf; no automatic dispatch is enabled.
+
+## Caller-owned site authority composition — R1116
+
+PEER-COLLAB.4.4.3.7.3.1 adds a private site gate on the actual caller's retained
+TenantTransaction. Target Exclusive precedes the real site guard; actual current
+site grant/parent evaluation uses database time after that wait. The callback
+receives that same clock for independent domain admission. Existing pool-owned
+site factories and evaluator/audit semantics remain unchanged. No transaction,
+commit, savepoint, guard upgrade or reusable metadata permit is introduced.
+The caller prelocks its domain rows/complete tenant scopes before entering and
+retains original rollback/commit handling. Denied site authority never invokes
+the callback; current-authority domain refusals retain actual root references.
+Callback or final site-audit errors abort the whole caller, including earlier
+independently admitted mutations. Returned identifiers/values are provisional
+until caller commit. Current prepared outcomes cover inspection/domain refusal;
+Handle-issuance capability and actual grant effects follow3.7.3.2/public3.7.4.
+Root authority is explicit protected operator issuance, not implied by tenant
+administration, a database session naming another human, or a standalone grant
+writer. Actual requesting human/root/tenant admission remains required in the
+issuance controller. Focused native evidence lives once in the owning leaf.

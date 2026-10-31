@@ -30540,7 +30540,7 @@ silently promoted.
               disable/reconfigure creates immutable version, all finite bounds,
               no default-boundary widening or imported local policy installation.
           - ID: `PEER-COLLAB.4.4.3.7.3`
-            Status: `pending`
+            Status: `active`
             Goal: explicit legitimate Handle grant provisioning under actual
               deployment operator gate and already Handle-permitting live tenant
               boundary. Actual consenting enrolled human admin is issuer; no
@@ -30549,6 +30549,44 @@ silently promoted.
             Acceptance: bounded root/operator plus tenant admission and original
               parent subset/window checks, atomic audit/grant or refusal/rollback;
               missing/default boundary refuses. Local protected opt-in independent.
+            Implementation selection: actual requesting human must be the
+              issuer; a database operator naming a human selector is not consent.
+              Use a current explicit site capability rooted in published
+              SESSION_USER operator boundary/grant issuance, conjunct current
+              tenant administration in the SAME caller-owned transaction.
+              No automatic root capability or enrollment-boundary widening.
+              Existing site factories own pool/commit; new borrowed composition
+              must retain tenant-before-site order and no metadata permit.
+            - ID: `PEER-COLLAB.4.4.3.7.3.1`
+              Status: `done` — caller-owned site composition focused checks; no Handle issuance
+              Owner: REASONBRAID-REPAIR-1116 before source after clean336aebcf
+                normal hooks0/all26/81s, brief0/untracked/empty porcelain consumed.
+              Goal: actual caller TenantTransaction site-authority composition,
+                requiring target Exclusive before real site guard, current existing
+                site grant/boundary evaluation after waits and audit/callback in
+                same Tx. Actual DB clock passed to domain admission, never a copied
+                permit. No pool/commit/guard upgrade or new root action/Handle grant.
+              Acceptance: focused native existing RegistryInspect capability
+                explicitly issued by actual protected operator APIs; no implicit
+                authority from tenant admin, exclusive-scope enforcement, actual
+                callback/read/audit provisional rollback/commit and root-audit fault
+                whole earlier caller rollback. Observed site-guard wait crosses
+                actual site-grant expiry; helper-only BEGIN-time mutation RED then
+                exact restore GREEN. Source census found no site module acquiring
+                tenant authority guards; new order tenant→site, no reverse callback
+                introduced. Future domain callbacks must declare all scopes and
+                prelock their domain rows before site gate; no waits cached away.
+            - ID: `PEER-COLLAB.4.4.3.7.3.2`
+              Status: `pending`
+              Goal: coherent explicit Handle-issuance capability/effect vocabulary
+                and actual requesting-human current site-root plus tenant-admin/
+                existing-parent admission, grant write and audits on child1 actual
+                caller transaction. Immutable source, once request binding and
+                bounded window; no fabricated issuer, Send grant or parent widening.
+              Acceptance: actual protected root issuance/current independent human
+                authorization, typed exact replay/refusal/whole rollback/current
+                wait controls and book; public workflow remains3.7.4. Confirm exact
+                site/tenant schema/contracts and select bounded source scope first.
           - ID: `PEER-COLLAB.4.4.3.7.4`
             Status: `pending`
             Goal: public explicit policy/provisioning workflow using children2/3,
@@ -31622,7 +31660,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.3.7.3` | `pending` | Legitimate explicit Handle grant issuance within existing boundary; public workflow remains4 |
+| 1 | `PEER-COLLAB.4.4.3.7.3.2` | `pending` | Actual explicit Handle capability/current human-root-admin grant issuance; public workflow remains3.7.4 |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -47102,5 +47140,88 @@ PY
   workflow3.7.4, local opt-in and full feature9 remain explicitly open.
 
   Review surface: build_book_pages.py exit=0/236 records written;
+  `python3 -B scripts/project_env.py make book` exit=0. Existing search-size
+  warning remains P2 .38.6. Final derive/book, normal commit/brief0/clean next.
+
+
+## Change record — PEER-COLLAB.4.4.3.7.3.1
+
+- Change record: 2026-10-31 | REASONBRAID-REPAIR-1116 | Compose current site authority and audits on the actual caller-owned tenant transaction
+- Behavior: New private authorized_in_context borrows actual TenantTransaction,
+  requires target Exclusive, then takes real site guard and actual current
+  grant/parent evaluation at advancing DB time after its wait. Authorized domain
+  callback receives same instant/actual retained context; no root permission
+  metadata or extra pool/commit/savepoint. Missing capability returns provisional
+  denied audit without callback. Current-capability domain refusal preserves
+  actual root references. Callback or final site-audit error propagates original
+  type and requires whole caller rollback, including earlier actual caller writes.
+  Existing pool-owned site factories/evaluator/audit are reused unchanged. Current
+  callback outcomes inspection/refusal; actual grant mutation follows child2.
+- Limits: Actual caller-owned composition implemented with focused native checks,
+  not Handle capability/issuance or public provisioning. Actual caller resolution
+  retains development identity assumptions; a subject value is no credential.
+  Site capability is explicitly issued through protected SESSION_USER operator
+  APIs, never inferred from tenant admin or an operator naming another human.
+  Caller declares complete tenant/identity scopes and prelocks its domain rows
+  before site gate; new order tenant→site, no reverse scope acquisition. Caller
+  timeouts/commit uncertainty preserved. No provider/host/lease/producer/activation
+  authority or new action/schema/grant defaults. Child3.7.3.2/public3.7.4/full9/
+  checkpoint38.3/remote38.4 remain, broader callback/retirement matrix deferred.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Own after clean336aebcf normal hooks0/all26/81s,
+  brief0/untracked/empty porcelain consumed. Read protected operator gate/actual
+  current site grant+parent evaluator, pool-owned authorized callback/commit/audit,
+  tenant guarded borrow/phase errors and affected site-authority book. Existing
+  site factories commit independently; legitimate root+tenant grant composition
+  cannot call them as a separately committed permission check. Source search of
+  site modules for authority::/tenant_authority/acquire_in_tx/TenantTransaction
+  found no tenant-guard acquisition; target guard→site guard is new compatible
+  order. Implement borrowed gate using existing evaluator/audit. Temporarily
+  replace ONLY helper's decision at after real site lock with transaction_timestamp.
+  `python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py message_transactions`
+  RED exit=101, compile57.21s/no warnings; intended tenant/tests/mod.rs328
+  incorrectly returns Completed with registry count8 after actual site-grant expiry
+  across observed site guard wait, instead of Denied/no callback. Explicit waiter
+  began before root expiry; prior no-root denial/scope/current inspection/domain
+  refusal/rollback/audit-fault controls passed. `test result: FAILED. 0 passed;
+  1 failed; 0 ignored; 0 measured; 307 filtered out` in47.82s.
+  Wrappertfx93far native101/qualifiedfalse; PGqzuv83xg stopped/retained.
+- [x] **FIX / ADDRESSED** — Restore exact helper candidate SHA
+  b2c9d73c03c689e18c5fc4c90416c4fbe99f915edf408b71fd4419d09ac91086;
+  no mutant. Real actual context/guard evaluation, original scope/error handling
+  and DB clock after site wait, callback and root audit on SAME actual caller Tx.
+  No copied guard/permit or independent authorization commit; callers retain
+  whole composition and must admit tenant domain actions at shared actual at.
+- [x] **NO REGRESSION / FOCUSED CHECKS** —
+  `python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py message_transactions`
+  GREEN exit=0, compile41.91s/no warnings; `test result: ok. 1 passed; 0 failed;
+  0 ignored; 0 measured; 307 filtered out` in47.88s. Actual enrolled human tenant
+  admin without site capability denies/callback counter0; Shared target context
+  refuses actual ScopeMismatch before callback. Actual protected issue_boundary/
+  issue_grant grants existing RegistryInspect only, not H/new implicit authority.
+  Same actual context supports provisional caller rollback then committed
+  inspection/canonical audit timestamp/root grant; actual callback count2 (one
+  rolled-back, one committed) and returned shared registry count matches source.
+  Missing shared profile domain refusal retains actual root grant/denied/reason.
+  Actual site-audit SQL fault preserves original site::Error::Sql and outer caller
+  rollback removes earlier independently authorized policy/allocation/effect.
+  Actual site holder10785→caller waiter10786 crosses real root-grant expiry;
+  waiter began while grant live, final Denied/callback count unchanged, original
+  policy history/unknown amount summary unchanged. Root-only holder acquires no
+  tenant guard. Existing policy, custody, ordinary/correction/spend/usage controls
+  pass; all joins consumed. Wrapper55kw_tow native0/qualifiedtrue/result0,
+  PG3509pzms stopped/removed; custody destination already closed/dropped. fmt0,
+  staged bound census --check0/75sites73keys unchanged, no new script/judgment.
+  Evidence target/site_tenant_context_2026-10-31; no Rust/SQL edits after GREEN.
+  No full/adjacent collection or provider run between features.
+- [x] **LOCKSTEP** — Site-authority book scopes standalone timeouts and documents
+  actual caller-owned lock order, callback/domain admission, provisional values/
+  denial/domain audit distinctions, inherited timeouts, whole error rollback,
+  current root expiry and no Handle activation. Canonical decision current;
+  frontier/index/pointer pending3.7.3.2 actual Handle capability/issuer after
+  derive/book/normal commit/brief0/untracked/clean. Root/public/feature work remains
+  explicitly tracked, no generic identity/root proof inferred from metadata.
+
+  Review surface: build_book_pages.py exit=0/237 records written;
   `python3 -B scripts/project_env.py make book` exit=0. Existing search-size
   warning remains P2 .38.6. Final derive/book, normal commit/brief0/clean next.

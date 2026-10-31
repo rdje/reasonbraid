@@ -1229,3 +1229,17 @@ Controlled source binding/claim rows are storage DATA only, without authenticate
 node/lease, role execution or original host proof. Provisioning3.7, endpoints,
 producer/rollout and full feature9 remain required. Focused evidence lives once
 in the owning leaf; production transfer code is unchanged.
+
+## Prepared recipient policy effect — R1114
+
+PEER-COLLAB.4.4.3.7.1 names MailboxPolicyProvision with a strict recipient
+AgentRoleId in the closed administrative operation codec and SQL kind allowance.
+Applied/NoOp/Refused remain separate from admission. This representation installs
+no policy, grant or local opt-in; actual finite versioning/admission follows3.7.2,
+explicit legitimate grant issuance3.7.3 and public workflow3.7.4. Existing live
+boundary must already permit Handle; ROADMAP4.4's new root-and-target enrollment
+act cannot be replaced by tenant administration or a trusted standalone writer.
+The recovered deployment operator gate authenticates SESSION_USER, separately
+from current tenant administration and an actual enrolled human issuer. No
+default boundary/grant widens and no copied identity becomes issuer authority.
+Focused core/SQL representation evidence belongs once in the owning leaf.

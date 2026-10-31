@@ -84,6 +84,9 @@ fn every_operation() -> Vec<AdministrativeOperation> {
         AdministrativeOperation::MailboxSavedAnswerAdjudicate {
             report_event_id: EventId::new(),
         },
+        AdministrativeOperation::MailboxPolicyProvision {
+            recipient_role: role(),
+        },
     ];
     // An exhaustive match over a borrowed value: adding a variant to the enum
     // without adding it here stops compiling, so the coverage claim below is
@@ -107,7 +110,8 @@ fn every_operation() -> Vec<AdministrativeOperation> {
             | AdministrativeOperation::FederationDirectionAccept { .. }
             | AdministrativeOperation::FederationDirectionRevoke { .. }
             | AdministrativeOperation::RoleRetire { .. }
-            | AdministrativeOperation::MailboxSavedAnswerAdjudicate { .. } => {}
+            | AdministrativeOperation::MailboxSavedAnswerAdjudicate { .. }
+            | AdministrativeOperation::MailboxPolicyProvision { .. } => {}
         }
     }
     all
@@ -513,4 +517,29 @@ fn the_effect_record_does_not_relabel_the_authorization_record() {
     assert_eq!(effect.record_id, admission.record_id);
     assert!(!effect.outcome.changed_protected_state());
     assert!(serde_json::from_value::<AdministrativeEffectRecord>(wire).is_err());
+}
+
+#[test]
+fn policy_provisioning_names_only_a_strict_recipient_role() {
+    let recipient = role();
+    let operation = AdministrativeOperation::MailboxPolicyProvision {
+        recipient_role: recipient,
+    };
+    assert_eq!(
+        serde_json::to_value(operation).unwrap(),
+        json!({
+            "kind":"mailbox_policy_provision", "recipient_role":recipient,
+        })
+    );
+    for wire in [
+        json!({"kind":"mailbox_policy_provision"}),
+        json!({"kind":"mailbox_policy_provision","recipient_role":null}),
+        json!({"kind":"mailbox_policy_provision","recipient_role":recipient,"grant_handle":true}),
+        json!({"kind":"mailbox_policy_provision","recipient_role":"not-a-role"}),
+        json!({"kind":"mailbox_policy_provision","recipient_role":TenantId::new()}),
+    ] {
+        assert!(serde_json::from_value::<AdministrativeOperation>(wire).is_err());
+    }
+    let duplicate = format!("{{\"kind\":\"mailbox_policy_provision\",\"recipient_role\":\"{recipient}\",\"recipient_role\":\"{recipient}\"}}");
+    assert!(serde_json::from_str::<AdministrativeOperation>(&duplicate).is_err());
 }

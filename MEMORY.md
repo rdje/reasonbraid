@@ -2,7 +2,7 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: next R1113 closes PEER-COLLAB.4.4.3.6; preceding4f57f492 R1112 normal hooks0/all26/84s, brief0/untracked/clean consumed.
-- active_work_unit: PEER-COLLAB frontier .4.4.3.7 pending legitimate guarded opt-in provisioning, after current custody commit/postconditions.
-- next_action: consume normal R1113 commit/brief0/untracked/clean, then read .4.4.3.7, existing public root/issuance admission and actual policy/allocation services/book before selecting coherent children. Standalone create_boundary/create_grant coordinate locks but do not authenticate issuer. Design explicit authorized finite provisioning/versioning with independent recipient opt-in; no default Handle grant or live installation. No broad verification before feature9.
-- in_flight_uncommitted: R1113 focused custody tests/docs complete; GREEN0/1pass307filtered42.23s, wrapperrjre843z/PGeddkp8qw removed, all joins consumed. Exact importer restored/no production diff or mutant. Derive/build book and normal commit next. Cleanup due2026-10-31T16:37:24UTC, not due.
+- latest_commit: next R1114 closes PEER-COLLAB.4.4.3.7.1; preceding984e1953 R1113 normal hooks0/all26/91s, brief0/untracked/clean consumed.
+- active_work_unit: PEER-COLLAB frontier .4.4.3.7.2 pending actual guarded finite policy/version service after current representation commit/postconditions.
+- next_action: consume R1114 normal commit and brief0/untracked/clean. Then read3.7.2, mailbox policy schema/reservation allocation locks, authority principal/scopes/live boundary/admin/effect transaction patterns and relevant book before source. Implement explicit version/CAS policy updates preserving all unknown/spent across versions, real tenant-admin permission after waits and typed effect. Existing parent boundary must cover Handle; no boundary/grant widening. Actual legitimate Handle issuance/public workflow remain3.7.3/4. No broad gate before feature9.
+- in_flight_uncommitted: R1114 code/docs verified, exact0141 restored/no mutant. Core12pass0/46.33s; native GREEN0/1pass307filtered42.48s/wrappers3v5ykzi, PGkg1nr6tx removed/all joins. Book derive/build/normal commit next. Cleanup due2026-10-31T16:37:24UTC, not due.

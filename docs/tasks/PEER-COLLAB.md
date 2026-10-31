@@ -30479,7 +30479,7 @@ silently promoted.
             reconstructs permission or repairs an imported owner. Keep
             import DAG acyclic; no metadata-driven owner or repair publication.
         - ID: `PEER-COLLAB.4.4.3.7`
-          Status: `pending`
+          Status: `active`
           Goal: explicit guarded administrative finite recipient-policy/allocation
             provisioning/versioning under actual root/boundary/grant contracts.
             Protected recipient opt-in remains independent; no default MessageHandle
@@ -30490,6 +30490,55 @@ silently promoted.
             Design explicit legitimate opt-in provisioning and audit; focused
             authorized/refused/version/ceiling controls. No automatic widening of
             old/new enrollment, no live policy installation or provider spend.
+          Authority recovery before code: ROADMAP4.4 forbids tenant-admin
+            boundary widening; new enrollment requires parent/root AND target-side
+            authority. Current defaults omit Handle. Standalone authority issuance
+            is deployer-trusted, not issuer-authenticating. Existing site operator
+            begin_operator checks actual SESSION_USER root authority before/after
+            guard wait, separately audited. Provisioning must require a pre-existing
+            live boundary covering Handle and preserve it unchanged. Existing
+            admin policy/allocation and explicit operator grant issuance are distinct
+            admissions; actual enrolled human issuer only, never invented id.
+            Deployment/profile credential limits remain explicit. No boundary
+            replacement, implicit default grant or remote/protected local opt-in.
+          - ID: `PEER-COLLAB.4.4.3.7.1`
+            Status: `done` — prepared effect vocabulary only; actual provisioning remains children2–4
+            Owner: REASONBRAID-REPAIR-1114 before source after clean984e1953
+              normal hooks0/all26/91s, brief0/untracked/empty porcelain consumed.
+            Goal: typed recipient-targeted MailboxPolicyProvision administrative
+              operation and additive SQL effect-kind allowance. Representation only;
+              guarded policy/version writes, actual issuer/root admission and public
+              workflow are children2–4, not certified by a codec or audit kind.
+            Acceptance: strict typed-role target/unknown-field roundtrip/rejection
+              and existing effect vocabulary retained; focused SQL kind allowance
+              control with deliberate omission RED then restored GREEN. No rows,
+              grants, boundary changes, policy installation or activation.
+          - ID: `PEER-COLLAB.4.4.3.7.2`
+            Status: `pending`
+            Goal: guarded actual tenant-admin finite policy/version allocation
+              service, live existing boundary covers Handle, exact monotonic CAS,
+              source role/retirement/scopes, fresh post-wait authority, typed effect.
+              Preserve unknown/spent across versions; no Handle grant issuance.
+            Acceptance: coherent actual authorized/refused/CAS/rollback controls;
+              disable/reconfigure creates immutable version, all finite bounds,
+              no default-boundary widening or imported local policy installation.
+          - ID: `PEER-COLLAB.4.4.3.7.3`
+            Status: `pending`
+            Goal: explicit legitimate Handle grant provisioning under actual
+              deployment operator gate and already Handle-permitting live tenant
+              boundary. Actual consenting enrolled human admin is issuer; no
+              fabricated identity or inferred authority from standalone writers.
+              Never widen/replace parent boundary or automatically add Send.
+            Acceptance: bounded root/operator plus tenant admission and original
+              parent subset/window checks, atomic audit/grant or refusal/rollback;
+              missing/default boundary refuses. Local protected opt-in independent.
+          - ID: `PEER-COLLAB.4.4.3.7.4`
+            Status: `pending`
+            Goal: public explicit policy/provisioning workflow using children2/3,
+              current book/CLI/API contracts and examples, no automatic activation.
+            Acceptance: selected real authorized/refused/version/ceiling controls
+              through actual public surfaces, no raw-SQL bootstrap presented as
+              legitimate issuer proof; full feature9/checkpoint deferred.
       - ID: `PEER-COLLAB.4.4.4`
         Status: `pending`
         Goal: lease-bound server claim/receipt/complete/inspection, deriving local
@@ -31556,7 +31605,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.3.7` | `pending` | Legitimate guarded recipient opt-in policy/allocation provisioning after focused custody |
+| 1 | `PEER-COLLAB.4.4.3.7.2` | `pending` | Actual guarded finite recipient policy/version allocation service; issuer/public workflow remain3/4 |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -46894,5 +46943,66 @@ PY
   brief0/untracked/clean; full feature9 and checkpoint38.3/remote38.4 remain open.
 
   Review surface: build_book_pages.py exit=0/234 records written;
+  `python3 -B scripts/project_env.py make book` exit=0. Existing search-size
+  warning remains P2 .38.6. Final derive/book, normal commit/brief0/clean next.
+
+
+## Change record — PEER-COLLAB.4.4.3.7.1
+
+- Change record: 2026-10-31 | REASONBRAID-REPAIR-1114 | Name recipient policy provisioning in typed administrative effects
+- Behavior: Add MailboxPolicyProvision {recipient_role:AgentRoleId} to strict
+  operation object codec/kind producer/KINDS. Add0141 SQL kind allowance while
+  retaining every existing kind/outcome. Controlled rollback-only NoOp effect
+  writes and reads on original audit DATA, restoring the preceding effect before
+  existing correction checks. No new table or carried registration is needed.
+- Limits: Prepared evidence representation, no policy/grant/boundary mutation,
+  endpoint, issuer authentication, protected recipient opt-in or activation.
+  Grant writers remain deployer-trusted; actual operator root and tenant-admin
+  policy admission are separately required. Existing live boundary must already
+  permit Handle; new root-and-target enrollment cannot be replaced by a tenant
+  admin or automatic default widening. Controlled audit is not caller authority.
+  Children3.7.2–4/full feature9/checkpoint38.3/remote38.4 remain open.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Own/decompose before source after clean984e1953
+  normal hooks0/all26/91s, brief0/untracked/empty porcelain consumed. Read
+  ROADMAP4.4, canonical opt-in design, current default boundary/action set,
+  actual standalone issuance versus SESSION_USER operator gate, strict effect
+  codec/exhaustive controls and current0139 CHECK. Missing specific recipient
+  policy operation cannot be represented by saved-answer or breaker targets.
+  Deliberately omit ONLY new kind from0141 after core controls passed:
+  `python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py mailbox_private_release`
+  RED exit=101; affected dependencies compile1m48/no warnings; actual new typed
+  policy NoOp insert rejects23514 at administrative_effects_operation_check,
+  correction_tests.rs126, after prior saved-answer effect succeeded.
+  `test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 307 filtered out`
+  in40.44s. Wrapper6djl1ti_ native101/qualifiedfalse; PGr1mmtau4 stopped/retained.
+- [x] **FIX / ADDRESSED** — Closed strict typed-role variant/decoder/producer,
+  19 distinct operation kinds and additive CHECK. Restore exact0141 candidate
+  f25d4396db54c94acedebd1feadc8955019d9aa59e255070470ea38c6b84907c;
+  no mutant. `python3 -B scripts/project_env.py cargo test --locked -p reasonbraid-core --test administrative_effect`
+  exit=0, compile46.33s/no warnings; `test result: ok. 12 passed; 0 failed;
+  0 ignored; 0 measured; 0 filtered out` in0.00s. Exact new target shape,
+  missing/null/extra/duplicate/wrong family refuse, exhaustive existing operation/
+  record/outcome roundtrips and old authorization JSON unchanged.
+- [x] **NO REGRESSION / FOCUSED CHECKS** —
+  `python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py mailbox_private_release`
+  GREEN exit=0, compile56.51s/no warnings; `test result: ok. 1 passed; 0 failed;
+  0 ignored; 0 measured; 307 filtered out` in42.48s. Actual typed policy NoOp
+  effect writes/read-decodes unchanged, original saved-answer effect restored
+  before existing correction checks; unknown original receipt/accounting/full
+  hold, carries/DAG/child cleanup stay unchanged. Existing actual administrative
+  admission/post-accounting-wait expiry6182→6126, original report/receipt replay/
+  collision/known/unknown/private cancellation/exposure checks pass. All joins
+  consumed; wrappers3v5ykzi native0/qualifiedtrue/result0, PGkg1nr6tx stopped/
+  removed. fmt --check0, tracked bound census --check0/75sites73keys unchanged,
+  no script/judgment change. Evidence target/mailbox_policy_effect_2026-10-31;
+  no Rust/SQL changes after GREEN. No broader collection/full feature gate.
+- [x] **LOCKSTEP** — Authority book gives exact recipient-targeted JSON,
+  strict/refusal/Applied distinctions, prepared-only limits and unchanged issuer/
+  boundary/local opt-in requirements. Canonical decision and parent/children
+  accurately split remaining actual services/root grant/public workflow. Frontier/
+  index/pointer pending3.7.2 after derive/book/normal commit/brief0/untracked/clean.
+
+  Review surface: build_book_pages.py exit=0/235 records written;
   `python3 -B scripts/project_env.py make book` exit=0. Existing search-size
   warning remains P2 .38.6. Final derive/book, normal commit/brief0/clean next.

@@ -105,6 +105,46 @@ pub(super) async fn original_history(
         outcome
     );
     assert!(!outcome.changed_protected_state());
+    // Separate prepared recipient-policy effect DATA on the same audit fixture.
+    // Restore the original effect before the correction controls continue.
+    sqlx::query("SAVEPOINT policy_effect_kind")
+        .execute(&mut **tx)
+        .await
+        .unwrap();
+    sqlx::query("DELETE FROM administrative_effects WHERE tenant_id=$1 AND record_id=$2")
+        .bind(&original.tenant_id)
+        .bind(&audit)
+        .execute(&mut **tx)
+        .await
+        .unwrap();
+    let policy = reasonbraid_core::AdministrativeOperation::MailboxPolicyProvision {
+        recipient_role: original.recipient_role.parse().unwrap(),
+    };
+    sqlx::query("INSERT INTO administrative_effects (record_id,tenant_id,operation,submitted_reason,outcome,effected_at) VALUES($1,$2,$3,$4,$5,clock_timestamp())")
+        .bind(&audit).bind(&original.tenant_id).bind(serde_json::to_value(&policy).unwrap())
+        .bind(AdministrativeReason::new("Fixture only; no policy provisioned").unwrap().as_str())
+        .bind(serde_json::to_value(&outcome).unwrap()).execute(&mut **tx).await.expect("typed recipient policy effect is allowed by the SQL kind vocabulary");
+    let saved: Value = sqlx::query_scalar(
+        "SELECT operation FROM administrative_effects WHERE tenant_id=$1 AND record_id=$2",
+    )
+    .bind(&original.tenant_id)
+    .bind(&audit)
+    .fetch_one(&mut **tx)
+    .await
+    .unwrap();
+    assert_eq!(
+        serde_json::from_value::<reasonbraid_core::AdministrativeOperation>(saved).unwrap(),
+        policy
+    );
+    sqlx::query("ROLLBACK TO SAVEPOINT policy_effect_kind")
+        .execute(&mut **tx)
+        .await
+        .unwrap();
+    sqlx::query("RELEASE SAVEPOINT policy_effect_kind")
+        .execute(&mut **tx)
+        .await
+        .unwrap();
+
     let event = context.event.to_string();
     // Wrong action is not an administrative admission, even if allowed.
     refused(tx, original, &event, &original.authz_ref, "now", "23514").await;

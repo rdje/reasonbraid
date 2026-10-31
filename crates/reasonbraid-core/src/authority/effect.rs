@@ -13,7 +13,8 @@
 //! `SIGNOFF-REPAIR.3.3.4` parent owns through its `.8`–`.12` integration
 //! children, plus `SIGNOFF-REPAIR.4.4.7.2.2`'s possible-duplicate replay and
 //! `PARTICIPATION.3.2.1`'s role retirement and the explicitly owned prepared
-//! saved-answer adjudication in `PEER-COLLAB.4.4.3.4.5.2.1`; [`AdministrativeOperation::KINDS`]
+//! saved-answer adjudication and recipient-policy provisioning in `PEER-COLLAB.4.4`;
+//! [`AdministrativeOperation::KINDS`]
 //! counts them, so no sentence here has to. The population was measured before the set was written
 //! (the census command and its classification are in that leaf); the four
 //! remaining `tenant_admin`-gated mutations are routed to other owners and are
@@ -334,6 +335,10 @@ pub enum AdministrativeOperation {
     MailboxSavedAnswerAdjudicate {
         report_event_id: EventId,
     },
+    /// Recipient policy evidence DATA, not grant issuance or local opt-in.
+    MailboxPolicyProvision {
+        recipient_role: AgentRoleId,
+    },
 }
 
 impl AdministrativeOperation {
@@ -360,13 +365,14 @@ impl AdministrativeOperation {
             Self::FederationDirectionRevoke { .. } => "federation_direction_revoke",
             Self::RoleRetire { .. } => "role_retire",
             Self::MailboxSavedAnswerAdjudicate { .. } => "mailbox_saved_answer_adjudicate",
+            Self::MailboxPolicyProvision { .. } => "mailbox_policy_provision",
         }
     }
 
     /// Every discriminant, in declaration order. The migration's CHECK and this
     /// list are the same vocabulary; a control asserts they agree, so a variant
     /// added without its constraint cannot pass silently.
-    pub const KINDS: [&'static str; 18] = [
+    pub const KINDS: [&'static str; 19] = [
         "grant_revoke",
         "boundary_revoke",
         "breaker_arm",
@@ -385,6 +391,7 @@ impl AdministrativeOperation {
         "federation_direction_revoke",
         "role_retire",
         "mailbox_saved_answer_adjudicate",
+        "mailbox_policy_provision",
     ];
 }
 
@@ -536,6 +543,9 @@ enum OperationWire {
     MailboxSavedAnswerAdjudicate {
         report_event_id: EventId,
     },
+    MailboxPolicyProvision {
+        recipient_role: AgentRoleId,
+    },
 }
 
 impl<'de> Deserialize<'de> for AdministrativeOperation {
@@ -600,6 +610,9 @@ impl<'de> Deserialize<'de> for AdministrativeOperation {
             OperationWire::RoleRetire { role_id } => Self::RoleRetire { role_id },
             OperationWire::MailboxSavedAnswerAdjudicate { report_event_id } => {
                 Self::MailboxSavedAnswerAdjudicate { report_event_id }
+            }
+            OperationWire::MailboxPolicyProvision { recipient_role } => {
+                Self::MailboxPolicyProvision { recipient_role }
             }
         })
     }

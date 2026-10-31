@@ -14,7 +14,8 @@ threads, and `--json` prints the raw responses for scripts.
 
 Phase 0 ships a command-line surface for the vertical slice: `rb` (the
 `reasonbraid-cli` crate) drives the control plane over HTTP JSON. The CLI covers
-the established enrollment and thread workflows; the additional authorization
+the established enrollment and thread workflows and explicit additional Handle
+grant requests; the additional authorization
 receipt surface below is accessed directly over HTTP.
 
 ## Starting the control plane
@@ -500,6 +501,47 @@ The view is read-only and `thread_inspect`-gated: it shows the ceiling plus
 every reservation row — held vs settled usage, denials with their reasons —
 the same ledger rows the budget engine enforces against, so spend and
 uncertainty are visible without database surgery.
+
+## Mailbox administration
+
+`rb mailbox handle-grant` submits one explicit additional H-only mandate request
+to `POST /v1/admin/mailbox/handle-grants`. The server requires an actual enrolled
+Human with current tenant administration, the specific site capability and an
+existing Handle-permitting parent. The CLI's development principal header does
+not create those permissions or qualify production authentication.
+
+```bash
+rb mailbox handle-grant \
+  --recipient worker --request-id "$HANDLE_REQUEST_ID" \
+  --expires-at "$HANDLE_EXPIRES_AT" --reason 'Explicit finite H mandate' \
+  --as alice --tenant "$TENANT_ID" --json
+```
+
+Every request needs a strict `evt_…` identifier chosen and retained by the
+operator, an RFC3339 expiry and a reason. No request identifier or expiry is
+generated. `--recipient` resolves a stored Role name or a raw `rol_…` identifier;
+`--as` is required and resolves a stored Human name or raw `hpr_…` identifier.
+The tenant is explicit or comes from that principal's stored enrollment. A raw
+principal absent from local state needs `--tenant`. The server decides current
+authority and expiry bounds; local name resolution is not admission.
+
+Keep the exact request identifier, recipient, submitted expiry and reason when
+reconciling a lost response. Run the same command once to obtain the server's
+historical reconciliation result; it may return an expired or revoked grant and
+never renews it. A changed specification returns `409 invalid_transition`.
+`500 commit_outcome_unconfirmed` and transport failures remain errors: the CLI
+does not retry, generate a new identifier, or turn uncertainty into success.
+
+Both success modes print the complete JSON response body: `outcome: "issued"`
+for new issuance or `outcome: "existing"` for reconciliation. `--json` formats
+that body for readability. HTTP authorization/site receipt headers are not part
+of this CLI output; use the [HTTP request](authority.md#public-additional-handle-grant-request)
+with `curl -i` to inspect those committed headers. Named server errors retain
+their status and code, exit unsuccessfully and print no success body. The
+command changes no local state and creates no Send grant, policy, host opt-in or
+execution owner. Finite-policy inspect/configure CLI commands remain pending;
+the [policy HTTP workflow](authority.md#configuring-a-finite-mailbox-policy)
+is available.
 
 ## Node administration
 

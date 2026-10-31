@@ -69,6 +69,33 @@ enum Command {
     /// Spend circuit breaker administration (`.3.2`).
     #[command(subcommand)]
     Breaker(BreakerCommand),
+    /// Explicit mailbox administration (no automatic activation or retry).
+    #[command(subcommand)]
+    Mailbox(MailboxCommand),
+}
+
+#[derive(Debug, Subcommand)]
+enum MailboxCommand {
+    /// Request an additional H-only grant. Retain the exact request on uncertain commit.
+    HandleGrant {
+        /// Recipient role: a stored name or a raw rol_ identifier.
+        #[arg(long)]
+        recipient: String,
+        /// Explicit stable evt_ identifier; never generated or replaced by this command.
+        #[arg(long)]
+        request_id: String,
+        /// Submitted RFC3339 expiry, bounded by the existing parent on the server.
+        #[arg(long)]
+        expires_at: String,
+        #[arg(long)]
+        reason: String,
+        #[arg(long)]
+        as_: Option<String>,
+        #[arg(long)]
+        tenant: Option<String>,
+        #[arg(long)]
+        json: bool,
+    },
 }
 
 #[derive(Debug, Subcommand)]
@@ -1121,6 +1148,36 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
         Command::Inspect(InspectCommand::Usage { as_, tenant, json }) => {
             let principal = acting_principal(&state, as_.as_deref())?;
             run_inspect_usage(cfg, &principal, tenant.as_deref(), json).await
+        }
+        Command::Mailbox(MailboxCommand::HandleGrant {
+            recipient,
+            request_id,
+            expires_at,
+            reason,
+            as_,
+            tenant,
+            json,
+        }) => {
+            let principal = acting_principal(&state, as_.as_deref())?;
+            let tenant = tenant.or(principal.tenant.clone()).ok_or_else(|| {
+                reasonbraid_cli::CliError::usage(
+                    "cannot determine the tenant — pass --tenant".to_string(),
+                )
+            })?;
+            let recipient = resolve_agent(&state, &recipient)?;
+            reasonbraid_cli::mailbox::run_handle_grant(
+                cfg,
+                &principal,
+                &tenant,
+                reasonbraid_cli::mailbox::HandleGrantArgs {
+                    recipient: &recipient,
+                    request_id: &request_id,
+                    expires_at: &expires_at,
+                    reason: &reason,
+                },
+                json,
+            )
+            .await
         }
         Command::Grant(GrantCommand::Revoke {
             grant,

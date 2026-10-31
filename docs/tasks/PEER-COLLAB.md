@@ -30759,13 +30759,59 @@ silently promoted.
                   preserved old holds; matching book/API/source controls. No broad
                   verification before full feature9.
             - ID: `PEER-COLLAB.4.4.3.7.4.3`
-              Status: `pending`
+              Status: `active`
               Goal: thin rb CLI for explicit Handle grant request and finite policy
                 configuration using completed endpoints, stable explicit request
                 id/body on reconciliation and actual principal/tenant selection.
               Acceptance: meaningful CLI parser/client/public examples, no implicit
                 defaults/widening/automatic retry with a new request after uncertain
                 commit; focused controls and book, full feature9 remains.
+              Decomposition: first explicit additional Handle request, then selected
+                policy read/CAS configuration; neither invents authority or retries.
+              - ID: `PEER-COLLAB.4.4.3.7.4.3.1`
+                Status: `done` — R1122 real binary focused control passes; full9 deferred
+                Owner: REASONBRAID-REPAIR-1122 before source after cleande81d5c7,
+                  normal retry0/all26/157s, brief0/untracked/empty porcelain
+                  consumed; policy HTTP postcommit.json.
+                Goal: rb mailbox handle-grant with required recipient/request-id/
+                  expires-at/reason and actual --as/tenant resolution, using the
+                  existing bounded post_admin client exactly once. Keep original
+                  explicit request id/body on refusals and uncertain commit.
+                Acceptance: real binary parser and loopback HTTP wire/output/error/
+                  no-retry controls, missing required values and invalid EventId
+                  refuse before dispatch, stored Human/Role recipient resolution,
+                  no local state writes. Actual server authority already native
+                  qualified by R1119; a simulated response is no root/G6 proof.
+                  Current CLI/book command examples and pending policy CLI limits,
+                  focused controls/normal commit; no broad suite or paid calls.
+                Documentation finding owned here: targeted current-workflow read
+                  found stale pending-public-provisioning claims in authority,
+                  site-authority and messages, including already implemented
+                  private exposure/settlement. Correct with actual public links
+                  and existing-parent/development/remaining authenticated-node
+                  limits; distinguish pending message clients from this Handle
+                  administration command. Routine doc repair, no roadmap pivot.
+                Focused findings owned before repair: first real binary test
+                  compile23m57s then exit101/0passed1failed at fixture save, before
+                  HTTP: state version2 requires bootstrap data, fixture has none.
+                  Reproduce with recorded CLI cargo command; use supported plain
+                  version1 state, no weakened validator. Same production server
+                  dependency emits dead_code for Effect::Inspected in
+                  site_authority/tenant.rs. Exact source census finds its sole
+                  constructor in the native control and one mapping arm; no
+                  production consumer. Confine that probe-only variant/arm to
+                  cfg(test), preserve actual production Applied/NoOp/refusal and
+                  native inspection behavior, qualify book's native-only table
+                  row. This small warning repair prevents later strict build
+                  failure; source scope explicitly expanded here before edit.
+              - ID: `PEER-COLLAB.4.4.3.7.4.3.2`
+                Status: `pending`
+                Goal: rb mailbox policy inspect/configure with explicit finite
+                  configuration and first-versus-positive expected-version choice,
+                  no omitted limit defaults or automatic uncertain-commit retry.
+                Acceptance: real binary parser/wire/selected GET/CAS/NoOp/refusal
+                  controls and current examples, reuse bounded client and actual
+                  principal/tenant selection; no server writer changes/full9 claim.
       - ID: `PEER-COLLAB.4.4.4`
         Status: `pending`
         Goal: lease-bound server claim/receipt/complete/inspection, deriving local
@@ -31832,7 +31878,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.3.7.4.3` | `pending` | Explicit CLI for completed Handle-grant and finite-policy public surfaces; decompose after clean R1121 |
+| 1 | `PEER-COLLAB.4.4.3.7.4.3.2` | `pending` | Selected finite-policy inspection and explicit CAS configuration CLI after clean R1122 |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -48015,3 +48061,67 @@ result signature; the condensed numeric outcome was not recognized as output.
 Paste the actual successful test-result line above without changing evidence
 tokens or gates. Full instrument bank75s passed; runtime inputs unchanged.
 Regenerate review and retry normal hooks.
+
+
+## Change record — PEER-COLLAB.4.4.3.7.4.3.1
+
+- Change record: 2026-10-31 | REASONBRAID-REPAIR-1122 | Submit explicit Handle grant requests through rb
+- Behavior: rb mailbox handle-grant requires recipient/request-id/expires-at/reason
+  and an explicit acting Human, with existing stored-or-explicit tenant resolution
+  and stored-name/raw Role resolution. Typed tenant/recipient/EventId validation
+  precedes the existing bounded client. Send the exact submitted expiry/reason
+  and stable request identifier to the completed public endpoint once, without
+  issuer/actions, generated identifiers or application retry. Print the complete
+  server response body, preserving issued/existing and historical grant status;
+  named server/uncertain-commit errors retain status/code, fail and print no
+  success body. Local state is read only; server still decides actual authority.
+- Limits: CLI wire behavior with focused simulated HTTP controls, not another
+  root/admin/parent/G6 proof. Actual server authority/once/rollback was separately
+  native-qualified in R1119. Receipt headers are not CLI response-body output;
+  curl -i remains the published route for those headers. No Send/policy/local
+  opt-in/owner, new enrollment or real provider call. Policy CLI sibling2 and
+  full9/checkpoint38.3/remote38.4 remain; no broad CI here.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Own/decompose before source after cleande81d5c7
+  normal retry0/all26/157s, brief0/untracked/empty porcelain consumed. Read actual
+  CLI parser/explicit actor/name/tenant/state resolution, bounded post_admin/error/
+  output contracts, server body/outcomes and affected book/ROADMAP4.4. No existing
+  mailbox CLI. First focused command exit101 after23m57s compilation, 0passed1failed
+  before HTTP: fixture incorrectly selected state version2 without bootstrap.
+  Actual state validator and existing writer fixture require plain version1;
+  correct the test, not validation. This was not a production behavior RED.
+  The same production dependency build exposed dead_code for the site callback's
+  Inspected variant. Exact source search finds only the native-control constructor
+  and mapping arm, no production consumer. Own that strict-build blocker before
+  source repair and keep the native-only probe outcome under cfg(test), preserving
+  actual production Applied/NoOp/refusal and native inspection semantics.
+- [x] **FIX** — Thin CLI command/module, required stable request fields, resolved
+  actual Human/tenant/Role, typed ID refusals and existing one-request transport/
+  response errors. Real binary controls and supported version1 fixture; probe-only
+  server enum variant/arm test-scoped, no lint allow or production admission change.
+  Book command/reconciliation/body-versus-headers/limits current. Also own and fix
+  targeted stale pending-provisioning/private-settlement statements in authority,
+  site-authority and messages; retain existing-parent, development and pending
+  authenticated-node/local opt-in/full-feature limits. Separate ordinary message
+  clients from the new Handle administration command. No roadmap pivot.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py cargo test --locked -p reasonbraid-cli --test mailbox_commands explicit_handle_request_preserves_wire_identity_and_never_retries -- --nocapture`
+  exit0; compile1m32s/no warnings. Actual output: `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.64s`.
+  Real rb binary against owned HTTP origin: stored Human/tenant/Role resolve to
+  exact header/path/body, nano-precision submitted expiry/reason and EventId stay
+  identical across five requests. Issued and historical revoked existing bodies
+  preserved;409 invalid_transition/500 commit_outcome_unconfirmed/500 storage
+  errors exit unsuccessfully with empty success output and no automatic retry.
+  Missing required inputs/actor and wrong request family/Role issuer/Human target/
+  bad tenant refuse without dispatch. Stored state bytes unchanged. Owned server
+  aborted/joined, successful fixture removed, all rb children joined. Five final
+  Rust hashes match candidate-retry.json; no runtime edits afterward. Initial
+  failed log/fixture retained separately, not a passing behavior claim. Evidence
+  target/mailbox_cli_handle_2026-10-31. Production library warning absent; test-only
+  inspection constructor/arm unchanged in native build, full9 still deferred.
+- [x] **LOCKSTEP** — CLI examples and API authority/error/recovery bounds align
+  with actual wire controls, original public/native qualification remains separate.
+  Book's caller-owned inspection row now explicitly native-only; existing producer
+  domain mutation outcomes unchanged. Derive/book/normal commit and clean brief
+  proof required before policy CLI sibling2. Canonical current probe-only scope
+  recorded. build_book_pages.py exit0/243 records; make book exit0, only known
+  search-size warning P2 .38.6. No other qualification changed.

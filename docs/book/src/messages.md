@@ -951,17 +951,20 @@ gives the action and selector rules.
 
 Default enrollment remains unchanged. It retains ordinary sending and leaves
 handling absent. Recognizing the new action never widens an old or new default
-boundary or its grants. Explicit legitimate provisioning and the guarded mailbox
-allocation/claim/completion services remain separate work; no provider or live
-policy is started by this change.
+boundary or its grants. Explicit [additional Handle grants and finite policies](authority.md#configuring-a-finite-mailbox-policy)
+have public administration workflows within an existing Handle-permitting
+parent. Those requests create no protected local opt-in or execution owner.
+Authenticated claim/completion endpoints remain separate work.
 
 ## Recipient policy and allocation storage
 
 Migration `0131_mailbox_policy_allocations.sql` adds two tenant-owned tables.
 The migration creates no policy, allocation or grant rows. The configuration
-schema and private finite reservation service are implemented; administrative
-provisioning, exposure/settlement and handling endpoints remain pending. The
-private service has focused native verification, as described below.
+schema and private finite reservation, exposure and settlement services are
+implemented with focused checks described below. Public [policy configuration
+and inspection](authority.md#configuring-a-finite-mailbox-policy) and
+[additional Handle grants](authority.md#public-additional-handle-grant-request)
+are available; authenticated node handling endpoints remain pending.
 
 | Table | Record and constraints |
 | --- | --- |
@@ -1699,9 +1702,10 @@ deadline and checks canonical stored metadata, independent of the host clock;
 that control fails a deliberate Rust deadline echo and passes SQL readback.
 The selected reservation control qualifies its own focused scope. Private
 exposure/settlement and shared tenant admission are described in their later
-sections. Tenant usage inspection is described in the budget chapter; legitimate
-provisioning, authenticated node composition and full feature verification remain
-separately owned.
+sections. Tenant usage inspection is described in the budget chapter, and public
+additional-grant/finite-policy administration in the authority chapter. An
+existing Handle-permitting parent is still required. Authenticated node
+composition and full feature verification remain separately owned.
 
 ### Atomic root and logical admission
 
@@ -2230,8 +2234,10 @@ fixtures, actual supplied enrolled caller/role identities and explicit delegatio
 source drift/manual ACK refusal, whole rollback/commit, exact replay/conflict,
 current send denial and required effect history. They do not qualify legitimate
 policy/grant issuance, authenticated current node/lease/site or original host
-completion. Shared spend, relocation, provisioning, endpoints and the full
-feature timing/recovery/fault matrix remain separately owned before activation.
+completion. Shared spend, custody and additional-grant/policy administration
+have their own focused controls; this controller's fixtures do not qualify them.
+Authenticated endpoints and the full feature timing/recovery/fault matrix remain
+separately owned before activation.
 
 ### Mailbox admission under the shared spend latch
 
@@ -2284,7 +2290,9 @@ for carried records, excluded local bindings and missing-history refusals.
   tenants first need it.
 - **Changing a rate limit.** No route changes any quota's ceiling, the
   `sender` one included; today an operator changes it in the database.
-- **The MCP tool and `rb` commands**: these wait with the other client work.
+- **Message send/read/refusal clients**: their MCP tool and `rb` commands remain
+  pending. Explicit additional Handle grants have the separate
+  [`rb mailbox handle-grant`](cli.md#mailbox-administration) command.
 - **Automatic node handling**: prepared types/storage and private reservation
   work exist, but automatic node handling has no live qualification or enabled
   endpoint. The node supports its scripted fake and an explicit,

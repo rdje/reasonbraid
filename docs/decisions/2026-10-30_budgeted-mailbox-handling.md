@@ -1379,3 +1379,16 @@ issue grants nor reset old root ceilings/charges/unknown holds or local opt-in.
 Role administration retains the existing development issuer trust; this is no
 G6/new root-and-target enrollment proof. Focused actual HTTP/rollback/source
 evidence lives once in the owning leaf; CLI3/full9/checkpoint/remote stay open.
+
+
+## CLI adapter and native inspection outcome — R1122
+
+PEER-COLLAB.4.4.3.7.4.3.1 exposes the existing additional-grant request through
+rb with explicit retained request data and the existing bounded HTTP client;
+server admission/once/rollback authority is unchanged. The caller-owned site
+gate's inspection-only outcome has no production constructor: it belongs to
+the native gate control and is now compiled only for tests, including its audit
+mapping arm. Production domain callers retain Applied/NoOp/refusal outcomes.
+This resolves the normal-library dead-code warning without a lint exemption or
+changed grant admission. Focused evidence is recorded once in the owning leaf;
+policy CLI/full9 remain separately owned.

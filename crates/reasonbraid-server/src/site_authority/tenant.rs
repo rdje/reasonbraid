@@ -20,14 +20,20 @@ pub(crate) struct Request<'a> {
 pub(crate) enum Effect<T> {
     Applied(T),
     NoOp(T),
+    // The native gate control observes an inspection without a domain mutation.
+    #[cfg(test)]
     Inspected(T),
-    Refused { value: T, reason: &'static str },
+    Refused {
+        value: T,
+        reason: &'static str,
+    },
 }
 impl<T> Effect<T> {
     fn into_parts(self) -> (T, &'static str, &'static str) {
         match self {
             Self::Applied(value) => (value, "applied", "applied"),
             Self::NoOp(value) => (value, "noop", "noop"),
+            #[cfg(test)]
             Self::Inspected(value) => (value, "inspected", "inspected"),
             Self::Refused { value, reason } => (value, "denied", reason),
         }

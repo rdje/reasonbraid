@@ -33,6 +33,7 @@ use uuid::Uuid;
 mod bootstrap_flow;
 mod bootstrap_state;
 mod kill_point;
+pub mod mailbox;
 mod state_store;
 
 pub use bootstrap_state::{

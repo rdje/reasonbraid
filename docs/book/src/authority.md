@@ -99,7 +99,9 @@ Default enrollment boundaries and grants remain unchanged: roles retain
 ordinary sending where their boundary permits it, while handling requires
 explicit legitimate provisioning under
 a boundary that already permits it. No stored or new default boundary is widened
-by recognizing this action. The public provisioning workflow remains pending.
+by recognizing this action. Explicit additional grants and finite-policy
+configuration are available through the public requests below; protected local
+opt-in and authenticated execution remain separate work.
 
 Its prepared administrative effect names the exact recipient role:
 
@@ -177,7 +179,8 @@ Focused private controls cover actual administrative admission, version/NoOp/
 conflict, rollback and final-effect faults, canonical expiry, an existing boundary
 refusal and permission expiry during an observed guard wait. Their boundary setup
 is controlled fixture data. Public configuration and selected inspection are
-described below; additional grants have their own public request. CLI support,
+described below; additional grants have their own public request and
+[`rb mailbox handle-grant`](cli.md#mailbox-administration). Finite-policy CLI support,
 protected local opt-in and complete feature verification remain separate work.
 
 ### Configuring a finite mailbox policy
@@ -327,7 +330,8 @@ no upgrade. The private additional-grant writer requires an actual human enrolle
 in the target tenant, that human's current specific site capability and current
 tenant-administrator authority. The existing live enrollment boundary must
 already permit handling. The public request is described below and finite-policy
-configuration above; CLI provisioning remains pending.
+configuration above. The CLI supports explicit additional Handle requests;
+finite-policy CLI support remains pending.
 
 Its administrative operation records the submitted request:
 
@@ -392,7 +396,7 @@ deployer-trusted issuer model. The additional-grant service does not replace
 ROADMAP §4.4's separate root-and-target enrollment act or qualify production
 identity authentication (G6). It creates no execution owner. Focused native
 controls exercise this composition. Public finite-policy configuration is
-available above; CLI workflow, authenticated node/lease handling and deferred
+available above; finite-policy CLI workflow, authenticated node/lease handling and deferred
 full-feature verification remain separate.
 
 ### Public additional Handle grant request
@@ -455,7 +459,8 @@ current-root refusal and final-audit failure with whole rollback and no receipts
 The pre-existing Handle parent in that fixture is controlled data; these checks
 establish the additional-grant route, not a new root-and-target enrollment act,
 production authentication, local host opt-in or automatic execution. Finite-policy
-configuration is available above; CLI support remains tracked separately.
+configuration is available above. The [Handle-grant CLI](cli.md#mailbox-administration)
+submits the same explicit request once; finite-policy CLI support remains separate.
 
 ### The administrative verbs
 

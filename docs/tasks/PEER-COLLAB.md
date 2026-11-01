@@ -32934,7 +32934,7 @@ silently promoted.
                 heartbeat; no signed session/issuer/mailbox/provider proof.
                 Read same actual client/heartbeat and book transport contracts.
           - ID: `PEER-COLLAB.4.4.5.6.2`
-            Status: `pending`
+            Status: `done` — R1159 focused archival HTTP and eight-intent codec pass
             Owner: REASONBRAID-REPAIR-1159 before source; decompose exact guarded
               archival operation/wire/bounds after reading current interfaces.
             Goal: conservative uncertain saved-answer wire path, carried since
@@ -32945,8 +32945,25 @@ silently promoted.
             Acceptance: selected actual signed archival/replay/correction control
               plus strict finite codec bound check; no automatic reply/quota/input
               ACK/grant/new attempt/refund/producer proof. Keep public8/7 unchanged.
+            Plan after cleancc5d3ad6/R1158: add closed report_uncertain intent
+              carrying same event/report DATA, supporting all immutable local
+              CompletionUncertain reports (not just saved Answer). Actual guarded
+              archive entry reuses original lock order/full scoped history/current
+              caller and whole rollback; invokes existing CompletionUncertain
+              disposition without ordinary publication. Recorded/Existing success
+              MUST remain outcome_unknown; reject reusing an already-known receipt
+              as uncertain. Ordinary replay of a prior unknown stays unknown and
+              cannot promote it. No assertion supplies completion/usage credit.
+              Extend finite envelope max for longer report_uncertain discriminator
+              (derive independently; core report/original/metadata bounds fixed).
+              Selected actual signed private HTTP archive/replay/new-lease/zero-
+              usage-full-held/changed-event/mode refusal and explicit Admin+Send
+              saved correction checks; strict codec/bounds control separate.
+              No ordinary Answer fallback, new Node owner or provider activation.
           - ID: `PEER-COLLAB.4.4.5.6.3`
             Status: `pending`
+            Owner: REASONBRAID-REPAIR-1160 before source; read/decompose actual
+              current eight-intent wire/result/inspection/context contracts first.
             Goal: independent strict prepared9 Node wire DATA codec after uncertain
               variant6.2, closed request/result/status/inspection types, finite
               pre-serde bounds and exact original/context correlation. Decoding
@@ -34126,7 +34143,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.5.6.2` | `pending` | Add already-owned uncertain saved-answer archival wire before strict client codec and actual Node receive |
+| 1 | `PEER-COLLAB.4.4.5.6.3` | `pending` | Strict independent Node wire DATA codec before actual receive and private ownership |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -34583,6 +34600,7 @@ silently promoted.
 - `REASONBRAID-REPAIR-1156` (`PEER-COLLAB.4.4.5.5.1.1`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1157` (`PEER-COLLAB.4.4.5.5.1.2`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1158` (`PEER-COLLAB.4.4.5.6.1.1`): see attached change record; exact revision via Git.
+- `REASONBRAID-REPAIR-1159` (`PEER-COLLAB.4.4.5.6.2`): see attached change record; exact revision via Git.
 
 - `REASONBRAID-REPAIR-1154` (`PEER-COLLAB.4.4.5.4.1`): see attached change record; exact revision via Git.
 
@@ -53162,3 +53180,89 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   wire6.2/R1159, then strict codecs/actual receive/client6/Node5/host6. No new
   LIVE_STATUS/full CI/push; no real historical credential leak claim.
 - Commit: REASONBRAID-REPAIR-1158 (leaf PEER-COLLAB.4.4.5.6.1.1).
+
+
+## Change record — PEER-COLLAB.4.4.5.6.2
+
+- Change record: 2026-11-01 | REASONBRAID-REPAIR-1159 | Archive uncertain original mailbox reports without publication or known credit
+- Behavior: Closed report_uncertain invokes actual guarded original bookkeeping,
+  full original history/order/current caller checks and conservative disposition.
+  Any immutable strict report, including saved Answer/zero usage, stays full-held
+  unknown. Known receipt cannot acknowledge uncertain mode; ordinary replay of
+  prior unknown cannot promote it. Longer tag raises request cap10 to396019;
+  core report/original413166/metadata22528 unchanged. No Node/host owner created.
+- Limits: private signed fixture and synthetic report/usage only; no actual host
+  completion/provider/production9 negotiation/full feature qualification. Local
+  schema15/public8/7 unchanged. Strict Node codec6.3/actual receive6.4/owner5/host6/
+  full9 still owned; no full CI/push or known-usage proof inferred from numbers.
+- Documentation: current
+- Initial selected HTTP pass: native0/build2m19s/no warnings/1passed329filtered
+  46.34s, native-1.log; target/pg-tests/run-nlkmpkdn stopped/removed. Report/zero
+  full-held/replay/fault/known-mode/correction assertions pass. Review tightens
+  fixture before final closure: explicitly count zero active recipient Handle
+  grants after restoring Send/creating Admin, rather than leave absence inferred
+  from fixture grant arrays. Same focused HTTP rerun against final source next.
+  Wire/parser/book bounds remain unchanged after codec native0/build0.82s/
+  1passed329filtered0.28s, codec.log (exact command/results below on closure).
+
+- [x] **ROOT CAUSE / SCOPE** — Cleancc5d3ad6/R1158/26hooks186s/brief0 before
+  source. R1148 carried the missing conservative saved-answer wire: local report
+  disposition is immutable, but ordinary Answer delivery invokes publication;
+  body-free core OutcomeUnknown cannot carry saved Answer data. Read actual
+  guarded caller/full history/terminal receipt replay/ordinary completion/private
+  CompletionUncertain settlement, correction and local journal mode/acceptance,
+  codec/HTTP bounds and book. No enabled mailbox producer/runtime leak claimed.
+  Existing report fingerprint omits disposition, so new uncertain successful
+  replay must explicitly exclude already-known receipts rather than reinterpret
+  their accounting. Ordinary prior-unknown replay remains nonpublishing.
+- [x] **FIX** — add private actual guarded archive entry selected by closed
+  report_uncertain, reusing original allocation/root/source/logical/accounting
+  and claim-history order, historical original authorization and current caller
+  rechecks. Existing conservative disposition keeps charges NULL/full-held under
+  unknown, whatever bounded usage values say. Unknown-only Recorded/Existing;
+  known receipt alias returns whole rollback/reconciliation. No publication or
+  new H/Send permission is invoked for original bookkeeping. Ordinary completion
+  logic stays unchanged within explicit mode branch. Finite longest-tag budget
+  grows10 bytes, request396019 =2404+91+393524; original413166/metadata22528/core
+  report unchanged. Test witnesses print current allowance rather than stale
+  literals; shared response fixture visibility only, no behavior or public8 edit.
+- [x] **ADDRESSED (verified)** —
+  `python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/mailbox_uncertain_transport_2026_11_01.py`
+  final native0/build1m18s/no warnings;
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 329 filtered out; finished in 46.29s`.
+  Actual signed supported session/private HTTP archives exact64KiB sixfold Answer
+  and zero usage under unknown/NULL charge/full hold with all current recipient
+  H/S grants revoked. Only accounting/receipt tables change; input ACK, replies,
+  quota/admin counts and other original rows unchanged. Stored typed report is
+  exact; changed event and unknown completion flag refuse. Ordinary/uncertain
+  and newer-lease replay preserve first receipt/time/epoch/body and unknown;
+  fenced old credential401. Actual later receipt-insert SQL fault returns fixed
+  500, rolls back provisional unknown and complete snapshots/held totals. Other
+  original's synthetic ordinary known-failure receipt cannot acknowledge same
+  uncertain event/report (409, no changes). Explicit Admin+Send correction after
+  asserted zero active Handle grants publishes exact saved answer but keeps
+  original unknown/full hold and its replay receipt immutable. Public router404.
+  Native source fixed throughout final child; runner stopped/removed
+  target/pg-tests/run-ihr8xzf0. Evidence
+  target/mailbox_uncertain_transport_2026-11-01/native.log.
+- [x] **NO REGRESSION / FOCUSED CHECK** —
+  `python3 -B scripts/project_env.py cargo test --locked -p reasonbraid-server --lib mailbox::transport::codec::tests::closed_envelopes_bound_full_text_and_reject_unknown_or_credential_disclosing_data -- --exact --nocapture --test-threads=1`
+  native0/build0.82s/no warnings;
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 329 filtered out; finished in 0.28s`.
+  Eight strict intents, independently serialized maximum396019/413166 vs book,
+  exact/excess bounds, full64KiB sixfold/UTF8/CRLF and old-version/duplicate/
+  unknown-selector/sanitized refusal pass. Evidence
+  target/mailbox_uncertain_transport_2026-11-01/codec.log. Parser/wire/book bound
+  inputs unchanged afterward; only extra active-Handle SQL fixture assertion
+  added before final signed rerun. `python3 -B scripts/project_env.py cargo fmt
+  --all` native0; git diff --check0. No broad HTTP/host/platform/old-reader matrix.
+- [x] **LOCKSTEP** — leaf/frontier/commit log, MEMORY.md/index, canonical archive
+  contract and book full operation example/unknown accounting/known-mode refusal/
+  first receipt/explicit correction/longer request limit align; local journal
+  chapter resolves carried wire gap while actual client/original Node/host remain
+  pending. No core/Node/worker/SDK/profile premise input moves; static364 snapshot
+  unchanged. Strict independent DATA codec6.3/R1160 is next, actual receive6.4
+  before private Node owner5.5.2; report/outbox/inspection6.5, host6/rollout/full9
+  separately owned. Derive/consume/stage pages, normal commit/brief0/clean before
+  next source. No qualification/LIVE_STATUS/full CI/push change or host proof.
+- Commit: REASONBRAID-REPAIR-1159 (leaf PEER-COLLAB.4.4.5.6.2).

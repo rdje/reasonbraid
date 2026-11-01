@@ -84,6 +84,7 @@ fn closed_envelopes_bound_full_text_and_reject_unknown_or_credential_disclosing_
         json!({"kind":"claim","request_id":key}),
         json!({"kind":"receipt","command_id":command}),
         json!({"kind":"report","event_id":event,"report":maximum_report()}),
+        json!({"kind":"report_uncertain","event_id":event,"report":maximum_report()}),
         json!({"kind":"inspect_claim","request_id":key}),
         json!({"kind":"inspect_command","command_id":command}),
         json!({"kind":"check_start","command_id":command}),
@@ -112,7 +113,8 @@ fn closed_envelopes_bound_full_text_and_reject_unknown_or_credential_disclosing_
             assert!(Request::from_json_slice(&serde_json::to_vec(&bad).unwrap()).is_err());
         }
     }
-    let mut maximum = envelope(json!({"kind":"report","event_id":event,"report":maximum_report()}));
+    let mut maximum =
+        envelope(json!({"kind":"report_uncertain","event_id":event,"report":maximum_report()}));
     maximum["fencing_token"] = json!("\u{1}".repeat(MAX_TOKEN_BYTES));
     // Independent serializer witness: every token/body byte escapes sixfold;
     // actual valid node ID is40 literal bytes versus conservative6*128 budget.
@@ -235,5 +237,5 @@ fn closed_envelopes_bound_full_text_and_reject_unknown_or_credential_disclosing_
     assert!(
         matches!(request.into_parts().operation,Operation::Claim { request_id } if request_id==key)
     );
-    println!("prepared envelope witness: all7 closed intents; request{} and original{} byte allowances independently match serializer/book; full64KiB sixfold escaped/UTF8/CRLF preserved, exact padded boundaries/excess and duplicates/unknown/old versions refuse with sanitized errors; DATA only, no HTTP/authentication/host/provider or public channel9 activation",MAX_REQUEST_JSON_BYTES,MAX_ORIGINAL_JSON_BYTES);
+    println!("prepared envelope witness: all8 closed intents; request{} and original{} byte allowances independently match serializer/book; full64KiB sixfold escaped/UTF8/CRLF preserved, exact padded boundaries/excess and duplicates/unknown/old versions refuse with sanitized errors; DATA only, no HTTP/authentication/host/provider or public channel9 activation",MAX_REQUEST_JSON_BYTES,MAX_ORIGINAL_JSON_BYTES);
 }

@@ -412,7 +412,7 @@ async fn prepared_http_bounds_authenticates_and_keeps_failures_private() {
     .await;
     assert_eq!(status, 409);
     assert_eq!(conflicted["code"], "invalid_transition");
-    println!("prepared HTTP witness: unchanged public8/7 router404; separate prepared fixture on actual supported certificate-issued session; JSON/query/encoding/duplicate/old-version/credential/principal controls, exact396009 and content-length/chunked excess gate before parser; original full64KiB UTF8+CRLF once and full64KiB sixfold Answer exact atomic reply/ACK, real receipt SQL fault500 sanitized and whole audit/quota/publication rollback; fixed report replay/inspection metadata, actual15-second streaming deadline408 with no state/audit writes, fenced credential401/new-lease conflict409; typed commit uncertainty mapping only, no actual commit fault/production9/host/provider proof");
+    println!("prepared HTTP witness: unchanged public8/7 router404; separate prepared fixture on actual supported certificate-issued session; JSON/query/encoding/duplicate/old-version/credential/principal controls, exact{} and content-length/chunked excess gate before parser; original full64KiB UTF8+CRLF once and full64KiB sixfold Answer exact atomic reply/ACK, real receipt SQL fault500 sanitized and whole audit/quota/publication rollback; fixed report replay/inspection metadata, actual15-second streaming deadline408 with no state/audit writes, fenced credential401/new-lease conflict409; typed commit uncertainty mapping only, no actual commit fault/production9/host/provider proof",codec::MAX_REQUEST_JSON_BYTES);
     drop(channel);
     prepared.abort();
     server.abort();

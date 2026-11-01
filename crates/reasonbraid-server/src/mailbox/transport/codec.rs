@@ -17,8 +17,9 @@ const ID_BYTES: usize = 4 + 36;
 // decoded UTF-8 byte below. Positive i64 epoch uses its complete19-digit width.
 const SESSION_FIXED: usize = br#"{"channel_version":9,"node_id":"","fencing_token":"","lease_epoch":9223372036854775807,"operation":null}"#.len() - 4;
 const SESSION_BYTES: usize = SESSION_FIXED + 6 * (MAX_NODE_BYTES + MAX_TOKEN_BYTES);
+// The conservative report discriminator is longer; both carry the same core report.
 const REPORT_OPERATION: usize =
-    br#"{"kind":"report","event_id":"","report":null}"#.len() - 4 + ID_BYTES;
+    br#"{"kind":"report_uncertain","event_id":"","report":null}"#.len() - 4 + ID_BYTES;
 const CORRECTION_OPERATION: usize =
     br#"{"kind":"publish_saved","report_event_id":"","correction_id":"","reason":""}"#.len()
         + 2 * ID_BYTES
@@ -66,6 +67,10 @@ pub(crate) enum Operation {
         command_id: MailboxCommandId,
     },
     Report {
+        event_id: EventId,
+        report: MailboxReport,
+    },
+    ReportUncertain {
         event_id: EventId,
         report: MailboxReport,
     },

@@ -1,4 +1,4 @@
-//! Prepared current-caller original reports with atomic ordinary completion.
+//! Prepared current-caller reports: ordinary completion or conservative archive.
 use super::{completion, Context, Outcome, Refusal};
 use crate::{
     authority::transaction::GuardError,
@@ -88,7 +88,16 @@ impl std::error::Error for Error {
     }
 }
 
-async fn in_caller(caller: &mut MailboxCaller<'_, '_>, request: Request) -> Result<Outcome, Error> {
+enum Acceptance {
+    Ordinary,
+    CompletionUncertain,
+}
+
+async fn in_caller(
+    caller: &mut MailboxCaller<'_, '_>,
+    request: Request,
+    acceptance: Acceptance,
+) -> Result<Outcome, Error> {
     let tenant = caller.route().tenant_id();
     let role = caller.route().role_id();
     let scope = settlement::Scope {
@@ -130,14 +139,36 @@ async fn in_caller(caller: &mut MailboxCaller<'_, '_>, request: Request) -> Resu
         channel_version: claim::PREPARED_CHANNEL_VERSION,
         authz_ref: original.authz_ref.parse().map_err(|_| Error::Incomplete)?,
     };
-    let principal = GrantSubject::Role(role);
-    let result = completion::complete_in_tx(
-        caller.tenant_transaction()?,
-        &principal,
-        &context,
-        &request.report,
-    )
-    .await?;
+    let result = match acceptance {
+        Acceptance::Ordinary => {
+            let principal = GrantSubject::Role(role);
+            completion::complete_in_tx(
+                caller.tenant_transaction()?,
+                &principal,
+                &context,
+                &request.report,
+            )
+            .await?
+        }
+        Acceptance::CompletionUncertain => {
+            let result = super::accept_in_tx(
+                caller.transaction()?,
+                &context,
+                &request.report,
+                settlement::Disposition::CompletionUncertain,
+            )
+            .await?;
+            // The lower immutable replay precedes disposition. A previously
+            // known receipt cannot acknowledge a new uncertainty delivery mode.
+            // Nothing here can downgrade known history or grant usage credit.
+            if matches!(&result, Outcome::Recorded(receipt) | Outcome::Existing(receipt)
+                if receipt.completion_status != "outcome_unknown")
+            {
+                return Err(Error::RollbackRequired);
+            }
+            result
+        }
+    };
     if matches!(result, Outcome::Collision) {
         return Err(Error::RollbackRequired);
     }
@@ -170,7 +201,26 @@ pub(crate) async fn accept(
 ) -> Result<Outcome, Error> {
     state
         .with_mailbox_caller(node, token, epoch, move |mut caller| {
-            Box::pin(async move { in_caller(&mut caller, request).await })
+            Box::pin(async move { in_caller(&mut caller, request, Acceptance::Ordinary).await })
+        })
+        .await
+}
+
+/// Conservative delivery of an original report whose completion is uncertain.
+/// The assertion can only retain full-held unknown, including saved Answer DATA.
+/// It grants no reply, known charge, input ACK, completion proof or retry owner.
+pub(crate) async fn archive_uncertain(
+    state: &NodeChannelState,
+    node: &str,
+    token: &str,
+    epoch: i64,
+    request: Request,
+) -> Result<Outcome, Error> {
+    state
+        .with_mailbox_caller(node, token, epoch, move |mut caller| {
+            Box::pin(async move {
+                in_caller(&mut caller, request, Acceptance::CompletionUncertain).await
+            })
         })
         .await
 }

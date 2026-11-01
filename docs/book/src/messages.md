@@ -987,6 +987,7 @@ or authority verification; current session checks still belong to actual service
 | `claim` | Original `request_id`. |
 | `receipt` | Original `command_id`. |
 | `report` | Durable `event_id` and strict core `report`. |
+| `report_uncertain` | Same immutable event/report, conservatively archived as unknown. |
 | `inspect_claim` | Historical `request_id`. |
 | `inspect_command` | Historical `command_id`. |
 | `check_start` | Original `command_id`; current pre-producer check only. |
@@ -1012,11 +1013,11 @@ actual current handshake; the guarded service authenticates it:
 
 | Prepared transport data | Byte allowance |
 | --- | --- |
-| Complete prepared request envelope | 396009 |
+| Complete prepared request envelope | 396019 |
 | Complete original command response | 413166 |
 
-The request allowance is2404 session bytes plus81 report-intent bytes plus the
-core393524-byte report. The session budget includes its fixed100 JSON bytes,
+The request allowance is2404 session bytes plus91 uncertain-report intent bytes
+plus the core393524-byte report. The ordinary report tag uses10 fewer bytes. The session budget includes its fixed100 JSON bytes,
 maximum positive i64 width and sixfold escaping of128 node and256 token bytes.
 Correction reason and the five single-ID operations fit smaller branches.
 The original response adds117 bytes to the core413049 command allowance,
@@ -1035,6 +1036,54 @@ This codec supplies only bytes already presented to it. Actual service dispatch
 and the implemented private bounded HTTP fixture are described below. The
 production route remains unmounted; no9 handshake, host/provider execution or
 full feature qualification follows from parsing.
+
+### Conservative uncertain report delivery
+
+Use `report_uncertain` for an immutable local `CompletionUncertain` report.
+It carries the same original event ID and strict core report as ordinary report
+delivery, including an exact saved Answer when one exists. For example:
+
+```json
+{
+  "kind": "report_uncertain",
+  "event_id": "evt_ffffffff-ffff-7fff-8fff-ffffffffffff",
+  "report": {
+    "command_id": "mbc_ffffffff-ffff-7fff-8fff-ffffffffffff",
+    "attempt_id": "patt_ffffffff-ffff-7fff-8fff-ffffffffffff",
+    "outcome": {"status": "answer", "body": "Exact saved answer"},
+    "usage": {"calls": 0, "input_tokens": 0, "output_tokens": 0, "wall_clock_seconds": 0}
+  }
+}
+```
+
+This is an operation inside the required session envelope. The outer archival
+mode retains full-held `outcome_unknown` accounting; it never runs ordinary
+Answer publication. Zero usage fields release nothing. The core
+`outcome_unknown` report variant remains body-free; this separate operation can
+archive an unchanged core Answer as data while its execution stays unknown.
+Other immutable uncertain report variants use the same conservative path.
+
+The actual current signed caller must still match the original node, Role,
+tenant and complete retained claim/site-binding history. Allocation/root/source/
+handling/accounting lock order and final current-session checks remain in force.
+New Handle or Send permission is unnecessary for this original bookkeeping; it
+creates no grant, reservation, reply, sender quota use, input ACK or producer.
+
+Successful first recording and exact replay return `report_accepted` with
+`state: outcome_unknown`. Original report/event/body/counts and first acceptance
+epoch/time stay fixed across a newer current carrier lease. Changed intent
+refuses. An ordinary report replay of that same archived answer stays unknown;
+it cannot publish or turn zero counts into known credit. Conversely, uncertain
+mode refuses an already-known receipt rather than acknowledging it as unknown
+or rewriting its accounting. Storage/late-context failure rolls back the whole
+provisional closure and receipt; uncertain commit remains a reconciliation error.
+
+An explicit `publish_saved` correction still requires current Admin plus Send,
+with its independent original-source gates. It can publish the exact archived
+answer without resolving original unknown execution or releasing its full hold.
+Private wire delivery is implemented with focused synthetic signed controls;
+actual Node receive, retained original host completion and activation stay in
+later owned work.
 
 ## Prepared signed-service dispatch
 
@@ -1108,7 +1157,7 @@ separate fixture listener sharing the actual state.
 
 The request is body-only JSON, with no query selector and no compressed encoding.
 Uncompressed `identity` is accepted without ASCII case sensitivity.
-Content length above396009 refuses immediately. Chunked bodies are checked
+Content length above396019 refuses immediately. Chunked bodies are checked
 against the remaining allowance before extending the owned buffer. The whole
 body read has a15-second deadline, before parsing or entering a signed service.
 A slow body cannot retain a database transaction. The strict codec then checks
@@ -3273,9 +3322,10 @@ Role's target is hidden as not found, even when that Role has its own Admin/Send
 
 This wrapper remains unmounted. The selected control uses the existing private
 CompletionUncertain producer to construct synthetic saved-answer origins in an
-actual signed context. It does not qualify a saved-answer wire producer or
-original host completion. Carrier/host integration and full feature verification
-remain separately owned. The focused signed-caller control passes under
+actual signed context. The separate `report_uncertain` wire path above now
+archives actual authenticated report data; neither control proves original host
+completion. Actual Node/host integration and full feature verification remain
+separately owned. The focused signed-caller control passes under
 `PEER-COLLAB.4.4.4.4.2`, including H-only denial, Admin/Send with revoked H,
 fixed newer-lease replay, import/missing-history refusal, preserved unknown holds,
 and whole rollback after storage failure or actual quota wait across lease expiry.

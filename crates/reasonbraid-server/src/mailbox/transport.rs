@@ -142,6 +142,33 @@ pub(crate) async fn dispatch(state: &NodeChannelState, request: Request) -> Resu
                 inspection::Outcome::Denied { record_id, .. } => metadata::denied(&record_id)?,
             }
         }
+        Operation::ReportUncertain {
+            event_id,
+            report: value,
+        } => {
+            match report::guarded::archive_uncertain(
+                state,
+                &node_id,
+                &fencing_token,
+                lease_epoch,
+                report::guarded::Request {
+                    event: event_id,
+                    report: value,
+                },
+            )
+            .await?
+            {
+                report::Outcome::Recorded(value) => metadata::report(value, false)?,
+                report::Outcome::Existing(value) => metadata::report(value, true)?,
+                report::Outcome::Refused(reason) => ResultData::Refused {
+                    reason: reason.into(),
+                    authorization_id: None,
+                },
+                report::Outcome::Collision => {
+                    return Err(Error::Report(report::guarded::Error::RollbackRequired))
+                }
+            }
+        }
         Operation::CheckStart { command_id } => {
             match preproducer::check(state, &node_id, &fencing_token, lease_epoch, command_id)
                 .await?

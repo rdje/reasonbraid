@@ -2123,3 +2123,21 @@ confirmed controlled fixture, not a claim of any historical real credential leak
 Strict finite mailbox codec/client and private original Node receive/ownership
 remain next, with loopback development transport and existing authentication
 limits explicit. Native evidence and static review limits live in the task leaf.
+
+## Conservative uncertain-report wire — R1159
+
+PEER-COLLAB.4.4.5.6.2 carries immutable local CompletionUncertain event/report
+through closed report_uncertain, using actual guarded original scope/full history
+and existing CompletionUncertain settlement. It archives any strict report,
+including exact Answer data, as full-held unknown without ordinary publication,
+new Handle/Send grant, quota, input ACK, known usage credit or producer proof.
+Recorded/Existing success must remain unknown; already-known receipt replay
+refuses this mode. Ordinary replay of a prior unknown stays unknown. First
+receipt/body/counts/event/carrier epoch/time stay immutable under newer current
+leases; whole rollback/commit uncertainty remains. Explicit Admin+Send saved
+correction stays separate and never releases original unknown. Longer outer tag
+raises complete request allowance10 bytes to396019 (2404+91+393524); core report/
+original413166/metadata22528 limits unchanged. Core OutcomeUnknown remains
+body-free. Strict Node codec/actual original receive/ownership still follow;
+public8/7/schema15/activation/full qualification unchanged. Exact focused receipts
+belong to the owning task leaf.

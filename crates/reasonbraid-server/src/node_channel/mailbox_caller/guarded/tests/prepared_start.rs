@@ -13,7 +13,7 @@ fn envelope(session: &Session, command: MailboxCommandId) -> Value {
     json!({"channel_version":9,"node_id":session.node,"fencing_token":session.token,
         "lease_epoch":session.epoch,"operation":{"kind":"check_start","command_id":command}})
 }
-async fn response(client: &reqwest::Client, url: &str, value: &Value) -> (u16, Value) {
+pub(super) async fn response(client: &reqwest::Client, url: &str, value: &Value) -> (u16, Value) {
     let result = client
         .post(url)
         .timeout(Duration::from_secs(30))
@@ -254,7 +254,7 @@ async fn private_start_check_is_strict_scoped_body_free_and_not_publicly_mounted
     );
     assert_eq!(unchanged(&pool, tenant).await, after_policy);
     assert!(serde_json::to_vec(&request).unwrap().len() <= codec::MAX_REQUEST_JSON_BYTES);
-    println!("private check_start HTTP witness: unchanged public404, actual signed caller exact scoped/time/audit metadata only; strict selectors/duplicate/wrong-ID reject, bad/fenced credential401, actual Send revocation denied, policy replacement refuses across current lease; fixed request396009/metadata22528 caps and independent shape witnesses; domain/held unchanged; no Node/host owner/provider/production9/full qualification");
+    println!("private check_start HTTP witness: unchanged public404, actual signed caller exact scoped/time/audit metadata only; strict selectors/duplicate/wrong-ID reject, bad/fenced credential401, actual Send revocation denied, policy replacement refuses across current lease; fixed request{}/metadata22528 caps and independent shape witnesses; domain/held unchanged; no Node/host owner/provider/production9/full qualification",codec::MAX_REQUEST_JSON_BYTES);
     drop(channel);
     prepared.abort();
     server.abort();

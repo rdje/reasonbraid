@@ -201,9 +201,13 @@ This API stores assertions, not authenticated provider telemetry or an original
 host proof. It invokes no provider, publishes no reply, releases no hold and ACKs
 no input. Later host integration must establish actual original completion before
 choosing ordinary known success/failure. An uncertain saved answer cannot become
-ordinary success merely because it survived a restart. Its conservative wire
-representation and any explicit authorized saved-answer correction remain owned
-by prepared client/host integration.
+ordinary success merely because it survived a restart. The private prepared
+`report_uncertain` wire operation archives this immutable report under unknown
+accounting, including exact saved Answer data. It does not publish or credit
+zero counts. An explicit Admin+Send correction can publish saved data while
+original execution stays unknown. Actual client delivery/original Node and host
+integration remain separately owned; the DATA journal creates no delivery owner.
+See [uncertain delivery](messages.md#conservative-uncertain-report-delivery).
 
 Exact replay preserves the first event, payload, version, disposition and local
 recorded instant. A prepared-only closure may receive its first named no-dispatch

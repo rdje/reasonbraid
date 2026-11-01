@@ -2165,6 +2165,45 @@ its winner's exact receipt, imported or missing history, and late receipt after
 command-window expiry and Handle revocation. Full feature verification remains
 deferred until implementation is complete.
 
+## Prepared current-caller non-answer reports
+
+A private service accepts an original durable event identifier and a typed
+non-answer report through the actual guarded node caller. Tenant, Role, node and
+current lease come from that caller. The stored original command still supplies
+its input, reservation, original allowed audit and immutable site binding.
+No report field selects an accounting scope or creates an execution owner.
+
+The service first retains the existing terminal lock order: recipient allocation,
+conversation root, source, logical handling, then accounting. It then reads the
+original claim checksum and complete command/history through the same private
+reader used by transport receipts. A replacement current lease may carry the
+original command and event; its original issuing epoch and local binding stay
+unchanged. Imported history cannot recreate that site-local row.
+
+Known failure or nonpublishable output uses the existing once accounting and
+immutable report receipt. Unknown remains conservative even when every reported
+usage count is zero. Existing complete receipts replay their original acceptance
+metadata; a changed event, report content or attempt refuses. No input is ACKed,
+no reply is published and no unknown hold is credited by this service.
+
+The caller is checked after original-history waits and again after terminal
+bookkeeping and represented-history reads. A caller that expires while waiting
+cannot commit a terminal receipt or credit. A unique event collision requires
+whole rollback; storage errors and missing history also abort the unit. The
+transaction runner retains commit uncertainty, so a lost acknowledgement still
+requires reconciliation of the same durable event and report.
+
+This first composition explicitly refuses Answer with `PublicationPending`.
+The next implementation slice composes the existing ordinary completion path's
+current Handle/Send, reply/quota, input ACK, accounting and answer key. Explicit
+saved-answer administrative correction remains separate. These are private
+prepared services; no channel9 endpoint, node journal, host completion proof or
+provider execution is enabled. The focused signed-session control passes under
+`PEER-COLLAB.4.4.4.4.1.1`, including known and unknown zero usage, newer-lease
+replay, import/missing-history refusal, a real accounting wait crossing lease
+expiry, event collision and storage rollback. Broad feature verification remains
+deferred.
+
 ## Prepared durable scan position
 
 The bounded selector uses a private per-recipient progress store.

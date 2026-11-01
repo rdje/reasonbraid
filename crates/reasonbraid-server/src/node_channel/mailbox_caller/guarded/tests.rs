@@ -453,3 +453,6 @@ mod original_delivery;
 
 #[path = "tests/transport_receipt.rs"]
 mod transport_receipt;
+
+#[path = "tests/handling_report.rs"]
+mod handling_report;

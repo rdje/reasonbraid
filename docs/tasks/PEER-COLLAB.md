@@ -32221,11 +32221,63 @@ silently promoted.
           Acceptance: decompose before source, actual original lease replacement/
             replay/source/binding and atomic storage/error controls.
         - ID: `PEER-COLLAB.4.4.4.4`
-          Status: `pending`
+          Status: `active`
           Goal: guarded ordinary/late report and explicit correction composition
             with actual current caller gates and original answer/ACK/quota/receipt.
-          Acceptance: decompose before source, known/unknown/later lease reports,
-            exact replay/missing required children/manual ACK/source drift/faults.
+          Acceptance: known/unknown/later lease reports, exact replay/missing
+            required children/manual ACK/source drift/faults, actual final caller.
+          Decomposition before source, 2026-11-01: .1 owns original reports;
+            .2 owns explicit saved-answer administrative correction composition.
+          Mechanism mapping: original command/site/current caller and known/
+            unknown once closure -> .1.1; answer/Send/quota/ACK/manual-ACK/source/
+            late-publication and after-quota caller rollback -> .1.2; explicit
+            TenantAdmin/send/effect/correction composition -> .2.
+          - ID: `PEER-COLLAB.4.4.4.4.1`
+            Status: `active`
+            Goal: prepared original report composition, with exact historical
+              replay, current actual caller and whole ordinary reply accounting.
+            Acceptance: children1/2 finish focused scopes, no runtime activation
+              or new host completion proof inferred from supplied report DATA.
+            - ID: `PEER-COLLAB.4.4.4.4.1.1`
+              Status: `done` — R1140 focused signed original non-answer report passes
+              Owner: REASONBRAID-REPAIR-1140 before source after clean9a767859,
+                normal26 hooks0/brief0/untracked. Evidence owned at
+                target/mailbox_guarded_report_2026-11-01 and dated selected driver.
+              Goal: command/event/report-only intent with actual signed node/Role,
+                original epoch/site/claim/history and known-failure/nonpublishable/
+                unknown terminal bookkeeping. Exact fixed replay by newer current
+                lease, no input ACK, reply or unknown hold credit.
+              Plan: preserve existing allocation/root/source/logical/accounting
+                lock order through original settlement locker before reading
+                lower original claim/report history. Share original command claim
+                checksum/history reader with receipt; neither helper grants a
+                permit. Reject Answer explicitly as PublicationPending until
+                child2 composes existing ordinary completion and actual context.
+                On collision/storage/history/caller failure whole rollback; check
+                actual caller after all history/effect waits before commit.
+              Acceptance: selected signed original known/unknown and exact/changed
+                replay, same/newer/obsolete/foreign/imported bindings, missing
+                required history, actual no-update accounting wait crossing lease
+                expiry and storage rollback; focused native/book/normal commit.
+                No Host proof, default grant or channel9 mounting. .4.4.9 remains
+                broad verification owner.
+            - ID: `PEER-COLLAB.4.4.4.4.1.2`
+              Status: `pending`
+              Goal: original Answer composition with existing ordinary completion,
+                actual caller-owned context, H/Send/reply/quota/ACK/accounting and
+                first receipt/answer key, including late no-reply outcomes.
+              Acceptance: actual signed answer and exact replay, manual ACK/source
+                drift/current authority/policy/window decisions, actual quota wait
+                crossing session expiry and whole reply/accounting rollback;
+                no host or full-feature qualification.
+          - ID: `PEER-COLLAB.4.4.4.4.2`
+            Status: `pending`
+            Goal: explicitly authorized saved-answer correction over actual node
+              caller and original command/site history, with independent current
+              TenantAdmin plus role Handle/Send and immutable effect/answer key.
+            Acceptance: decompose before source if needed; ordinary H-only node
+              cannot adjudicate, original exact admin event replay remains fixed,
+              missing history and actual final-caller waits preserve rollback.
         - ID: `PEER-COLLAB.4.4.4.5`
           Status: `pending`
           Goal: scoped current original claim/handling inspection for recovery,
@@ -33368,7 +33420,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.4.4` | `pending` | Decompose guarded ordinary/late reports and correction composition |
+| 1 | `PEER-COLLAB.4.4.4.4.1.2` | `pending` | Compose ordinary Answer and late no-reply over actual current caller |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -33821,6 +33873,7 @@ silently promoted.
 
 ## Commit Log
 
+- `REASONBRAID-REPAIR-1140` (`PEER-COLLAB.4.4.4.4.1.1`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1139` (`PEER-COLLAB.4.4.4.3.2.2`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1138` (`PEER-COLLAB.4.4.4.3.2.1`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1095` (`PEER-COLLAB.4.4.3.4.3.3`): fixed original scoped transport receipt after lock waits, no ACK/credit/execution proof; closes parent3 focused scope, exact revision via Git.
@@ -51037,3 +51090,68 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   No qualification snapshot or reusable lesson changed. Full CI/push remains
   after agreed feature implementation, owned9 and existing checkpoint owners.
 - Commit: REASONBRAID-REPAIR-1139 (leaf PEER-COLLAB.4.4.4.3.2.2).
+
+## Change record — PEER-COLLAB.4.4.4.4.1.1
+
+- Change record: 2026-11-01 | REASONBRAID-REPAIR-1140 | Bind original non-answer reports to current signed caller and immutable local history
+- Behavior: Private event/report-only intent derives actual tenant/Role/node and
+  current lease from MailboxCaller. Retain the existing allocation/root/source/
+  logical/accounting lock order, then load the original claim checksum and full
+  command/history through a shared DATA reader also used by transport receipts.
+  Existing once report acceptance records known-failure/nonpublishable/unknown
+  bookkeeping; exact newer-lease replay retains first metadata and original
+  binding. Current caller checks follow original waits and all terminal effects/
+  history. Collision/storage/history/caller failure rolls back the whole unit.
+  Unknown zero assertions grant no hold credit. No reply, input ACK or new owner.
+- Limits: Answer explicitly returns PublicationPending until child2 composes the
+  existing ordinary completion/H/Send/quota/ACK/answer controller. Explicit
+  correction4.2, inspection5, handler6, node/host/rollout and full verification9
+  remain separate. Actual signed sessions/original exposure with synthetic H and
+  report DATA qualify no legitimate issuer, host/provider completion or measured
+  usage. Private service remains unmounted; public8/7 unchanged.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** — `sed -n '135,247p' crates/reasonbraid-server/src/mailbox/settlement.rs`
+  locates the actual allocation/root/source/logical/accounting order and retained
+  original. `cat crates/reasonbraid-server/src/mailbox/settlement/report/completion.rs`
+  names authenticated node/current lease/original site binding as external
+  premises. `sed -n '140,201p' crates/reasonbraid-server/src/mailbox/settlement/report.rs`
+  shows first once receipt/collision occurs after provisional closure. New guarded
+  composition must supply actual caller and cannot commit Collision. Own/decompose
+  before source after clean9a767859/normal26/87s/brief0; do not reuse receipt's
+  accounting-first order ahead of this controller's allocation/root locks.
+- [x] **FIX** — report/guarded.rs uses the actual runner, existing original
+  terminal locker, complete immutable command/claim/site reader, existing report
+  acceptance, explicit collision rollback and final post-wait caller checks.
+  Share command-in-caller checksum/history DATA with receipt; preserve each
+  service's original lock order and caller validation. The first stage explicitly
+  refuses Answer rather than creating a partial publication path. Shared test
+  fixture helpers gain sibling visibility only; their behavior is unchanged.
+- [x] **ADDRESSED (verified)** — supervised
+  `python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/mailbox_guarded_report_2026_11_01.py`
+  native0/build50.57s/no warnings,
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 319 filtered out; finished in 49.37s`.
+  Actual signed first known-zero report, exact same/newer-lease fixed replay and
+  first old-command unknown acceptance under newer lease pass; original binding
+  stays old. Unknown zero retains exact full held amount. Actual carried import
+  with coincident fresh node/epoch, foreign or obsolete session, missing binding/
+  terminal receipt and changed event/usage/attempt refuse. Real unchanged-row
+  accounting wait60874->60875 crosses lease expiry and all original rows remain
+  unchanged. Unique event collision after closure and storage receipt trigger
+  fault roll back full snapshots. Known bookkeeping after Handle revocation can
+  settle, unknown stays fully held. No input ACK/reply/answer/new execution.
+  Answer's explicit PublicationPending leaves snapshots unchanged. PG yeg33ith
+  stopped/removed. Evidence: target/mailbox_guarded_report_2026-11-01/native.log.
+- [x] **NO REGRESSION / FOCUSED CHECK** — same actual selected child
+  `cargo test --locked -p reasonbraid-server --lib node_channel::mailbox_caller::guarded::tests::handling_report::current_caller_keeps_original_report_and_unknown_holds_across_waits -- --exact --nocapture --test-threads=1`
+  returns `test result: ok. 1 passed; 0 failed` with no warnings. It also records an
+  original transport receipt through the extracted shared reader before report
+  acceptance. `python3 -B scripts/project_env.py cargo fmt --all` native0. Full
+  receipt/report/feature regression is deliberately owned by post-feature9;
+  ordinary focused work does not claim that qualification.
+- [x] **LOCKSTEP** — owning decomposition/leaf/frontier/commit pointer, MEMORY.md,
+  task index, messages book and canonical design describe non-answer scope and
+  explicit Answer/correction/host/carrier/full-verification limits. Derive all
+  book views and stage intended generated files with normal hooks; clear brief
+  and prove clean before child2. No qualification fact or reusable lesson changed.
+- Commit: REASONBRAID-REPAIR-1140 (leaf PEER-COLLAB.4.4.4.4.1.1).

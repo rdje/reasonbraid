@@ -202,6 +202,7 @@ pub(in crate::mailbox) mod tests;
 mod correction_tests;
 
 pub(crate) mod adjudication;
+pub(crate) mod guarded;
 
 pub(crate) mod answered;
 pub(crate) mod completion;

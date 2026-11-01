@@ -1,9 +1,9 @@
 //! Shared original command/history DATA. No current Handle or receipt permit.
 //! The caller revalidates actual identity/permission after every possible wait.
-use super::{original_authorization_valid, Error, MailboxCaller};
+use super::{original_authorization_valid, Error, MailboxCaller, Request};
 use crate::authority;
 use chrono::{DateTime, Utc};
-use reasonbraid_core::{AuthorizationRecordId, MailboxCommandId, MailboxReservationId};
+use reasonbraid_core::{AuthorizationRecordId, MailboxCommandId, MailboxReservationId, RequestId};
 
 /// Original claim correlation, read from immutable history, never a current epoch.
 pub(in crate::mailbox) struct Context<'a> {
@@ -121,4 +121,70 @@ pub(in crate::mailbox) async fn is_complete_in_caller(
         _ => return Ok(false),
     }
     Ok(true)
+}
+
+#[derive(sqlx::FromRow)]
+pub(in crate::mailbox) struct OriginalClaim {
+    request_id: String,
+    issuing_lease_epoch: i64,
+    channel_version: i64,
+    request_fingerprint: Vec<u8>,
+    pub authz_ref: String,
+    decided_at: DateTime<Utc>,
+}
+
+/// Original claim/history DATA for transport/report readers. Call only after
+/// retaining accounting in the service's existing lock order. The returned
+/// snapshot grants no permission; revalidate the actual caller after all waits.
+pub(in crate::mailbox) async fn command_in_caller(
+    caller: &mut MailboxCaller<'_, '_>,
+    command: MailboxCommandId,
+) -> Result<Option<OriginalClaim>, Error> {
+    let tenant = caller.route().tenant_id();
+    let role = caller.route().role_id();
+    let node = caller.route().node_id().to_owned();
+    let original: Option<OriginalClaim> = sqlx::query_as(
+        "SELECT r.request_id,r.issuing_lease_epoch,r.channel_version,
+                r.request_fingerprint,r.authz_ref,r.decided_at
+         FROM mailbox_commands c JOIN mailbox_claim_receipts r
+           ON (r.tenant_id,r.command_id,r.recipient_role,r.node_id,r.issuing_lease_epoch)=
+              (c.tenant_id,c.command_id,c.recipient_role,c.node_id,c.lease_epoch)
+         WHERE c.tenant_id=$1 AND c.command_id=$2 AND c.recipient_role=$3
+           AND c.node_id=$4 AND r.result='offered' FOR SHARE OF r",
+    )
+    .bind(tenant.to_string())
+    .bind(command.to_string())
+    .bind(role.to_string())
+    .bind(&node)
+    .fetch_optional(&mut **caller.transaction()?)
+    .await?;
+    let Some(original) = original else {
+        return Ok(None);
+    };
+    let complete = {
+        let request = original.request_id.parse::<RequestId>().ok();
+        let fingerprint_matches = if let Some(request_id) = request {
+            super::fingerprint_for_epoch(
+                caller,
+                &Request { request_id },
+                original.issuing_lease_epoch,
+            )? == original.request_fingerprint
+        } else {
+            false
+        };
+        original.channel_version == super::PREPARED_CHANNEL_VERSION
+            && original.issuing_lease_epoch <= caller.lease_epoch()
+            && fingerprint_matches
+            && is_complete_in_caller(
+                caller,
+                command,
+                &Context {
+                    lease_epoch: original.issuing_lease_epoch,
+                    authz_ref: &original.authz_ref,
+                    exposed_at: original.decided_at,
+                },
+            )
+            .await?
+    };
+    Ok(complete.then_some(original))
 }

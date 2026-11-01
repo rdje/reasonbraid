@@ -26,7 +26,7 @@ async fn record(session: &Session, command: MailboxCommandId) -> Result<Outcome,
     )
     .await
 }
-async fn offer(
+pub(super) async fn offer(
     session: &Session,
     client: &reqwest::Client,
     base: &str,
@@ -38,7 +38,7 @@ async fn offer(
         .offer(RequestId::new(), Arc::new(AtomicUsize::new(0)))
         .await
 }
-async fn policy(
+pub(super) async fn policy(
     client: &reqwest::Client,
     base: &str,
     tenant: &str,
@@ -118,7 +118,11 @@ fn without_receipt(mut snapshot: Vec<Value>, command: MailboxCommandId) -> Vec<V
     });
     snapshot
 }
-async fn wait_accounting<T>(pool: &PgPool, holder: i32, job: &tokio::task::JoinHandle<T>) -> i32 {
+pub(super) async fn wait_accounting<T>(
+    pool: &PgPool,
+    holder: i32,
+    job: &tokio::task::JoinHandle<T>,
+) -> i32 {
     tokio::time::timeout(Duration::from_secs(4), async {
         loop {
             assert!(!job.is_finished(), "actual wrapper must queue on accounting");
@@ -129,7 +133,7 @@ async fn wait_accounting<T>(pool: &PgPool, holder: i32, job: &tokio::task::JoinH
         }
     }).await.unwrap()
 }
-async fn block_accounting<'a>(
+pub(super) async fn block_accounting<'a>(
     pool: &'a PgPool,
     tenant: &str,
     command: MailboxCommandId,
@@ -150,7 +154,7 @@ async fn block_accounting<'a>(
         .bind(tenant).bind(command.to_string()).execute(&mut *tx).await.unwrap();
     (tx, pid)
 }
-async fn held(pool: &PgPool, tenant: &str) -> Value {
+pub(super) async fn held(pool: &PgPool, tenant: &str) -> Value {
     serde_json::to_value(ledger::tenant_total_in_tx(pool, tenant).await.unwrap()).unwrap()
 }
 

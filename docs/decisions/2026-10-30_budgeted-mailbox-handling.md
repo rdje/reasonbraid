@@ -1808,3 +1808,21 @@ node/lease/Role eligibility still holds. It ACKs no input, changes no paid hold,
 publishes no answer and proves no local journal or original host custody. The
 private service remains unmounted; handler/node/host/rollout and full feature
 verification keep their separate owners.
+
+## Current-caller non-answer terminal composition — R1140
+
+Decompose reports into original non-answer bookkeeping and subsequent ordinary
+Answer composition, then explicit saved-answer correction. The first private
+service derives actual node/Role/tenant/current epoch from MailboxCaller, keeps
+allocation/root/source/logical/accounting lock order through the existing
+terminal locker, and shares original claim checksum/history DATA with transport
+receipts. The original issuing epoch stays immutable under a newer current lease.
+
+Known-failure/nonpublishable/unknown reports use existing once acceptance and
+terminal accounting. Complete exact replay returns the first receipt; unknown
+never gains credit from zero usage. Current caller validation follows original
+waits and terminal/history work, before the runner commits. Event collision or
+missing/storage/caller failure cannot retain provisional closure. Answer is
+explicitly PublicationPending until child2 composes actual caller-owned ordinary
+completion, H/Send/reply/quota/ACK/answer. No mounted handler or host proof is
+claimed; whole feature verification stays later.

@@ -1890,3 +1890,22 @@ history is never repaired. No BODY, new owner, hold/cursor/ACK or publication.
 Empty is the original decision, not a present mailbox-empty assertion. Exact
 focused receipts and limits belong to the owning leaf. Private prepared
 inspection completes server5; handler6 and node/host/rollout/full9 remain separate.
+
+## Prepared closed transport envelope — R1145
+
+`PEER-COLLAB.4.4.4.6.1` adds a private strict9 byte codec outside the core
+payload limits. Required node/token/positive-epoch context and one closed tagged
+claim/receipt/report/claim-inspect/command-inspect/saved-correction intent carry
+no caller-selected tenant/Role/root/budget/actor/delegation/profile/extension.
+Node identity uses the existing family validator; node/token limits are128/256
+UTF-8 bytes, token nonempty/no NUL. These checks authenticate no credential.
+Analytical complete request396009 is2404 session+81 report intent+393524 core
+report; original command response413166 is413049 core+117 outer metadata.
+Other operations fit smaller branches. Parsers reject excess before serde and
+retain only fixed errors/counts/positions. Original result discriminator and
+request correlation preserve exact command DATA, without constructing custody.
+Actual dispatcher must select the service's creating Original branch; no replay
+BODY permission follows from encoding. Focused serializer/visible-book/boundary/
+strictness receipts live in the leaf. Actual service integration6.2, finite HTTP
+buffer/unmounted fixture6.3, node/host/rollout/full9 remain separate. Public8/7
+schemas/router and production handshake negotiation stay unchanged.

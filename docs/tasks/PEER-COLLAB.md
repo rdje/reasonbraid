@@ -32395,13 +32395,57 @@ silently promoted.
               historical Empty, old offered key returns only original metadata,
               no cursor/admission/ACK/owner/hold change and current Handle waits.
         - ID: `PEER-COLLAB.4.4.4.6`
-          Status: `pending`
+          Status: `active`
+          Decomposition before source after clean d9922b27/CLEANUP-0006,
+            normal26/75s/brief0/untracked, selected/cleanup/commit jobs consumed.
+          Mechanism mapping: strict closed full-envelope encoded bounds -> .1;
+            actual authenticated service dispatch and metadata projections -> .2;
+            finite HTTP buffering/prepared unmounted router and signed fixtures
+            -> .3. Public current8/7 schemas/router remain unchanged until rollout7.
           Goal: prepared strict authenticated channel9 handler/encoded-bound
             integration and focused public-contract fixture controls, unmounted
             from production8/7 until rollout7.
           Acceptance: decompose before source, actual certificate-issued lease and
             all required handler controls; label prepared fixture versus activated
             server, no extension or old-version fallback. Full9 still separate.
+          - ID: `PEER-COLLAB.4.4.4.6.1`
+            Status: `done` — R1145 selected strict full-envelope control passes
+            Owner: REASONBRAID-REPAIR-1145 before source, evidence owned at
+              target/mailbox_prepared_codec_2026-11-01.
+            Goal: closed prepared9 full request parser and original command
+              response encoder, with finite encoded overhead outside core payload
+              bounds and sanitized refusals; no actual endpoint or grants.
+            Plan: required version/node/token/positive epoch plus exactly one
+              tagged claim/receipt/report/claim-inspect/command-inspect/correction
+              intent. No tenant/Role/root/budget/actor/profile/extension selectors.
+              Bound node/token data, reuse strict report/ID/administrative reason
+              validators and actual node identity family. Count worst JSON escaping
+              and fixed metadata before serde; keep credential out of diagnostics.
+              Original response holds exactly request correlation and typed command;
+              downstream dispatcher must still require actual original branch.
+            Acceptance: one selected pure native control for every closed intent,
+              duplicates/unknown fields/old versions, sanitized secret/text errors,
+              full64KiB escaped/UTF8 report and command response, finite exact
+              allowance/padding/over-limit. Book/canonical/normal commit; HTTP
+              buffer/authentication and service integration are children2/3.
+          - ID: `PEER-COLLAB.4.4.4.6.2`
+            Status: `pending`
+            Goal: prepared request dispatcher uses only existing actual signed
+              caller services; typed bounded results distinguish original BODY
+              from replay/Empty/not-admitted/inspection/refusals/receipts, preserve
+              uncertain commit and no disclosure on caller failure.
+            Acceptance: selected actual current signed fixture through new adapter;
+              service lock orders/current authority unchanged, original only body,
+              report/correction atomicity and metadata no owner; no mounted route.
+          - ID: `PEER-COLLAB.4.4.4.6.3`
+            Status: `pending`
+            Goal: finite predecode HTTP body reader and unmounted prepared9 router,
+              with actual certificate-issued session fixture and strict refusals.
+            Acceptance: selected real HTTP exchange/boundary/malformed/duplicate/
+              missing or fenced credential controls, current route/authority and
+              old-version refusal. Explicitly distinguish fixture's actual current
+              supported handshake from future production9 negotiation/activation7;
+              no8/7 extension/fallback/new command, no host/provider qualification.
       - ID: `PEER-COLLAB.4.4.5`
         Status: `pending`
         Goal: typed local mailbox command/operation journal and opt-in policy;
@@ -33561,7 +33605,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.4.6` | `pending` | Prepare strict authenticated channel9 handler before node/host/rollout |
+| 1 | `PEER-COLLAB.4.4.4.6.2` | `pending` | Compose actual signed services and bounded typed results before prepared HTTP |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -34017,6 +34061,7 @@ silently promoted.
 - `REASONBRAID-REPAIR-1143` (`PEER-COLLAB.4.4.4.5.1`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1144` (`PEER-COLLAB.4.4.4.5.2`): see attached change record; exact revision via Git.
 - `REASONBRAID-CLEANUP-0006` (`PEER-COLLAB.4.4.11.2`): see attached change record; exact revision via Git.
+- `REASONBRAID-REPAIR-1145` (`PEER-COLLAB.4.4.4.6.1`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1142` (`PEER-COLLAB.4.4.4.4.2`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1141` (`PEER-COLLAB.4.4.4.4.1.2`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1140` (`PEER-COLLAB.4.4.4.4.1.1`): see attached change record; exact revision via Git.
@@ -51620,3 +51665,62 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   Derive/stage book review views and normal hooks; clear brief/prove clean before
   prepared handler6. No qualification snapshot/reusable lesson changed. No push.
 - Commit: REASONBRAID-CLEANUP-0006 (leaf PEER-COLLAB.4.4.11.2).
+
+## Change record — PEER-COLLAB.4.4.4.6.1
+
+- Change record: 2026-11-01 | REASONBRAID-REPAIR-1145 | Bound closed prepared9 request and original command response envelopes
+- Behavior: Private complete-byte codec requires version9, existing node identity,
+  nonempty bounded no-NUL token, positive epoch and one strict tagged intent.
+  Six operations carry only their original request/command/event/correction IDs,
+  core report or bounded administrative reason; reject extra tenant/Role/root/
+  budget/actor/delegation/profile/extension fields. Whole request396009 and
+  original response413166 allowances include fixed session/intent overhead and
+  conservative JSON escaping outside core payloads. Original result is explicitly
+  tagged and correlates the original request; exact typed body survives unchanged.
+  Excess refuses before serde; errors omit participant/credential values/chains.
+- Limits: Byte/data validation only, with no mounted route, current credential/
+  authority evaluation, permission or owner. Caller must bound its HTTP buffer
+  before decoder. Encoding command DATA never proves original exposure: actual
+  dispatcher6.2 must select creating Original only. Metadata/service6.2 and HTTP
+  fixture6.3, node/host/rollout and full9 remain separate; public8/7 unchanged.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** —
+  `cat crates/reasonbraid-core/src/mailbox/codec.rs` bounds only standalone core
+  command/report and explicitly requires outer transport overhead. Actual
+  node_channel::issue_lease emits fnc_ plus UUID, identity accepts existing nod_/
+  rol_ families; share its validator without interpreting token shape as proof.
+  `sed -n '868,950p' docs/book/src/messages.md` shows core413049/393524 and pending
+  carrier buffering. Own/decompose6 before source after cleand9922b27/26hooks75s/
+  brief0/untracked, all native jobs consumed; no production8/7/router changes.
+- [x] **FIX** — transport/codec wraps closed Parts in byte-gated Request (no
+  Deserialize bypass), uses shared core strict report/IDs/reason, and validates
+  version/context without credential diagnostics. Independent fixed JSON templates
+  and sixfold variable-byte widths derive branch maximum; original frame carries
+  kind original plus request/typed command, with bounded strict reader/encoder.
+  No new dependencies or permission/owner-producing conversion.
+- [x] **ADDRESSED (verified)** —
+  `python3 -B scripts/project_env.py cargo test --locked -p reasonbraid-server --lib mailbox::transport::codec::tests::closed_envelopes_bound_full_text_and_reject_unknown_or_credential_disclosing_data -- --exact --nocapture --test-threads=1`
+  native0/build53.50s/no warnings,
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 324 filtered out; finished in 0.15s`.
+  All6 intents roundtrip; each rejects unknown outer/intent selectors. Full64KiB
+  sixfold escaped report, UTF8 and CRLF survive; independent maximum serializer
+  matches request396009 (actual canonical node leaves728 conservative bytes),
+  and original413166 (core inherited-reply witness10 below). Exact padded caps
+  accept; extra invalid byte refuses before parsing. Duplicate root/kind, missing
+  fields, wrong ID family, old/future versions, bad epoch/node/token widths/NUL,
+  unknown thread kind, report NUL, unknown original discriminator/extension refuse.
+  Sanitized Display/Debug omit secret field/value markers. Visible book allowances
+  are consumed by the same native control. Evidence: target/mailbox_prepared_codec_2026-11-01/native.log.
+- [x] **NO REGRESSION / FOCUSED CHECK** — same selected exact pure child above
+  returns `test result: ok. 1 passed; 0 failed`; code shares existing identity/
+  strict core validators rather than changing current8/7 types or auth services.
+  `python3 -B scripts/project_env.py cargo fmt --all` native0. No PG job needed
+  for this byte-only slice. Actual current service/HTTP checks are children2/3;
+  broad feature verification9 remains later, not claimed from this pure check.
+- [x] **LOCKSTEP** — owning6 decomposition/leaf/frontier/commit log, MEMORY.md/task
+  index, canonical wrapper allowance/boundaries and book operation/example/numeric
+  tables updated before native test; published values match serializer witness.
+  Derive/stage book review views and normal hooks; clear brief/prove clean before
+  actual dispatcher2. No qualification snapshot/reusable lesson change or push.
+- Commit: REASONBRAID-REPAIR-1145 (leaf PEER-COLLAB.4.4.4.6.1).

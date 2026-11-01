@@ -16,6 +16,7 @@ pub(crate) mod policy;
 pub(crate) mod receipt;
 pub(crate) mod reservation;
 pub(crate) mod settlement;
+pub(crate) mod transport;
 
 #[cfg(test)]
 #[path = "mailbox/tests/custody.rs"]

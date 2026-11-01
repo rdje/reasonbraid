@@ -935,6 +935,68 @@ Current channel 8/7 schemas, contribution profile and actual mailbox runtime are
 unchanged. Storage and authenticated integration follow these prepared core
 contracts; native transport/profile qualification remains separately owned.
 
+## Prepared closed transport envelopes
+
+The private prepared9 codec adds finite metadata overhead around the core data.
+It requires `channel_version`, `node_id`, `fencing_token`, positive `lease_epoch`
+and exactly one tagged `operation`. Node identity uses the existing node/Role
+identity families and at most128 UTF-8 bytes. The opaque token is nonempty,
+at most256 UTF-8 bytes and contains no NUL. These are data checks, not credential
+or authority verification; current session checks still belong to actual services.
+
+| Operation kind | Intent fields |
+| --- | --- |
+| `claim` | Original `request_id`. |
+| `receipt` | Original `command_id`. |
+| `report` | Durable `event_id` and strict core `report`. |
+| `inspect_claim` | Historical `request_id`. |
+| `inspect_command` | Historical `command_id`. |
+| `publish_saved` | Original `report_event_id`, fixed `correction_id` and bounded administrative `reason`. |
+
+Every level rejects unknown or duplicate fields. There is no tenant, recipient,
+root, budget, actor, delegation, profile or extensions selector. Only version9
+is accepted by this prepared codec; an old version is not reinterpreted. Existing
+public8/7 request schemas and routes do not gain these fields or operations.
+
+For example, a claim envelope has this shape; the credential must come from the
+actual current handshake before a future service can authenticate it:
+
+```json
+{
+  "channel_version": 9,
+  "node_id": "rol_ffffffff-ffff-7fff-8fff-ffffffffffff",
+  "fencing_token": "<current fencing token>",
+  "lease_epoch": 1,
+  "operation": {"kind": "claim", "request_id": "req_ffffffff-ffff-7fff-8fff-ffffffffffff"}
+}
+```
+
+| Prepared transport data | Byte allowance |
+| --- | --- |
+| Complete prepared request envelope | 396009 |
+| Complete original command response | 413166 |
+
+The request allowance is2404 session bytes plus81 report-intent bytes plus the
+core393524-byte report. The session budget includes its fixed100 JSON bytes,
+maximum positive i64 width and sixfold escaping of128 node and256 token bytes.
+Correction reason and the four single-ID operations fit smaller branches.
+The original response adds117 bytes to the core413049 command allowance,
+including fixed version, `result.kind: original` and original request correlation.
+It contains the exact typed command, with no normalization or truncation.
+
+Whitespace or alternate escaping consumes these same allowances. Excess bytes
+refuse before serde, and invalid data returns only byte counts, line/column or
+fixed context/version errors. No credential, participant field/value text or
+underlying parser error crosses diagnostics. The original response decoder also
+requires its exact original discriminator and version. Encoding data does not
+prove original exposure; the dispatcher must select only the creating service's
+Original branch before returning a BODY.
+
+This slice supplies only bytes already presented to it. Actual authenticated
+service dispatch and preallocation HTTP buffering remain the next children of
+`PEER-COLLAB.4.4.4.6`; no endpoint is mounted and no9 handshake, host/provider
+execution or full feature qualification follows from parsing.
+
 ## Explicit handling action
 
 The `message_handle` grant vocabulary and actual server evaluator's tenant-only

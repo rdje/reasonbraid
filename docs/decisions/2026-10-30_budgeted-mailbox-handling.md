@@ -2212,3 +2212,17 @@ retain this actual receive before client6.5 and host6 integration. Production
 route remains unmounted, public8/7/schema15 unchanged. Controlled loopback HTTP
 checks do not qualify signed issuance/TLS/server interoperability/full feature;
 exact native results and static source review belong to the owning leaf.
+
+## Live Node original retention — R1165
+
+PEER-COLLAB.4.4.5.5.2.1 adds synchronous custody registration from the actual
+sealed receive, checking Node/opaque channel provenance and atomically refusing
+duplicate command/request keys while returning the rejected receive. Node clones
+share the live registry; canceled/dropped read-only handles do not lose its
+original. A live lookup aliases an existing actual object only, and reopening
+SQLite creates no live original even when complete historical DATA is readable.
+No state/lease/policy/permission/hold/journal/receipt/dispatch/release operation
+follows from custody or a provenance query. Client6.5.1 next composes journal
+before transport receipt, then Node5.5.2.2 current admission/3 never-dispatched
+closure and host6 actual original producer proof. Schema15/public8/7 unchanged;
+controlled native HTTP+file Node checks/full qualification limits live in leaf.

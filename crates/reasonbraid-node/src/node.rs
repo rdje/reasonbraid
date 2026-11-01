@@ -102,6 +102,7 @@ impl From<ChannelError> for NodeError {
 }
 
 mod host_admission;
+mod mailbox;
 pub use host_admission::{
     ActiveGuestTask, ActiveHostTurn, DispatchedHostCall, FinishingHostTurn,
     GuestFixtureAttachError, GuestFixtureAttachment, GuestFixturePhase, GuestTaskAttachment,
@@ -120,6 +121,7 @@ pub use host_admission::{
     HostGuestConfig, HostGuestPreparationConfig, HostGuestProcessError, HostGuestWorker,
     PreparedGuestSourceFixture, PreparedHostGuest, StoppedHostGuest,
 };
+pub use mailbox::{MailboxRetainError, MailboxRetainRefusal, RetainedMailboxOriginal};
 
 /// What became of a journaled event handed to [`Node::deliver_journaled_event`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -142,6 +144,7 @@ pub struct Node {
     journal: Journal,
     channel: NodeChannel,
     state: Arc<RwLock<NodeState>>,
+    mailbox: Arc<mailbox::Runtime>,
 }
 
 impl Node {
@@ -188,6 +191,7 @@ impl Node {
             journal: Journal::open(journal_path).await?,
             channel,
             state: Arc::new(RwLock::new(NodeState::Offline)),
+            mailbox: Arc::new(mailbox::Runtime::default()),
         })
     }
 

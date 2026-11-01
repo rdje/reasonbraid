@@ -709,7 +709,7 @@ impl NodeChannel {
     /// API: the defect `SIGNOFF-REPAIR.4.2.8` repairs lives in this state, not
     /// in the HTTP path, so its control drives the state rather than a server.
     #[cfg(test)]
-    fn install_lease_for_test(&self, token: String, epoch: i64) {
+    pub(crate) fn install_lease_for_test(&self, token: String, epoch: i64) {
         *self.lease.lock().expect("the lease lock is not poisoned") = Some(Lease {
             token,
             epoch,

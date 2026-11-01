@@ -32882,7 +32882,7 @@ silently promoted.
                 Correct directly encountered descriptions/source annotations;
                 preserve public activation/host proof limits, no historical audit.
           - ID: `PEER-COLLAB.4.4.5.5.2`
-            Status: `pending`
+            Status: `active`
             Goal: actual Node original-only retained owner, separate from restart
               DATA classification, through canceled ticks/errors and explicit
               never-dispatched closure. No row/result/boolean constructor.
@@ -32895,6 +32895,51 @@ silently promoted.
               inside actual private ownership; host6 owns original producer proof.
             Acceptance: focused native original-retention/cancellation/recovery
               checks with actual contexts/creating branch, no provider inferred.
+            Decomposition after cleanfd9f9fc8/R1164/26hooks214s/brief0: retain
+              actual receive first, compose client journal-before-receipt6.5.1,
+              then current Node admission and explicit never-dispatched closure.
+              No task/host/process proof is rebuilt from SQLite or wire DATA.
+            - ID: `PEER-COLLAB.4.4.5.5.2.1`
+              Status: `done` — R1165 selected actual receive/Node cancellation/reopen control passes
+              Owner: REASONBRAID-REPAIR-1165 before source; evidence owned at
+                target/mailbox_node_retention_2026-11-01.
+              Goal: synchronous Node live registry consumes actual noncopy receive,
+                verifies own node and opaque channel family, atomically rejects
+                duplicate command/request without discarding rejected receive.
+                Clones share registry; dropped/canceled consumer handles do not
+                lose actual receive. Live lookup aliases existing custody only,
+                no decoder/snapshot/ID/boolean constructor or producer method.
+              Acceptance: selected native actual controlled HTTP receive + file
+                Node/SQLite fixture; wrong family/node preserves returned receive,
+                duplicates refuse, cancellation/drop/clone retain exact original,
+                reopened Node has no live original even with full journal DATA.
+              Plan: private Node Arc runtime and atomic command/request indexes;
+                sealed read-only retained handle and fixed refusal returning the
+                actual receive. Ownership only, valid even Offline/expired DATA;
+                current state/policy/lease/budget/server gates remain2/6.5.1 and
+                host6. No journal write, receipt, launch, closure or slot credit
+                from retaining/looking up. Existing Worker task runtime informs
+                lifetime discipline but contributes no mailbox producer proof.
+                Read Node open/clone/state, actual receive provenance, journal
+                claim/full command/attempt/local budget, policy and book first.
+            - ID: `PEER-COLLAB.4.4.5.5.2.2`
+              Status: `pending`
+              Goal: compose retained actual original with current Node/session,
+                immutable journal/transport receipt/attempt/full local hold,
+                fresh protected policy and actual server CheckStart after waits.
+                Decompose executable once/cancellation phases before source.
+              Dependency: actual journal-before-receipt client6.5.1 after1;
+                host6 owns paid original producer/source/absolute cut proof.
+              Acceptance: native gate/refusal/cancellation retries cannot create
+                a second original or make a durable row a reusable start permit.
+            - ID: `PEER-COLLAB.4.4.5.5.2.3`
+              Status: `pending`
+              Goal: explicit proven never-dispatched closure and conservative
+                pending/recovery classification across errors/cancel/lease loss;
+                actual dispatched host owner still belongs to6. No saved flags
+                release unknown resources or construct replacement execution.
+              Acceptance: selected native history/full-held/no retry and actual
+                original lifetime checks after2; decompose before source.
         - ID: `PEER-COLLAB.4.4.5.6`
           Status: `active`
           Goal: strict private prepared9 client and journal-before-transport ACK,
@@ -33145,6 +33190,28 @@ silently promoted.
           its slices. Broad CI/API/source38.3, remote38.4 and live4.3.4/4.6 separate.
         Acceptance: full actual receipts/logs, root-cause/fix any failure in bounded
           owned committed slices; no focused-only implementation promoted to full.
+            - ID: `PEER-COLLAB.4.4.5.6.5.1`
+              Status: `pending`
+              Goal: actual retained original journal-before-transport-receipt
+                pipeline, immutable claim/body first, fixed actual receipt next,
+                no generic input ACK; cancellation retains live owner for retry.
+              Dependency: actual live retention5.5.2.1; then Node admission5.5.2.2.
+              Acceptance: focused native lost/canceled receipt, immutable replay,
+                storage failure and actual receive binding; decompose before code.
+            - ID: `PEER-COLLAB.4.4.5.6.5.2`
+              Status: `pending`
+              Goal: immutable original report/disposition/event outbox delivery
+                and first acceptance through actual strict exchange, preserving
+                uncertain full-held saved answers and original context.
+              Acceptance: focused native delivery/replay/refusal/unknown checks;
+                host6 completion proof independent, decompose before source.
+            - ID: `PEER-COLLAB.4.4.5.6.5.3`
+              Status: `pending`
+              Goal: actual historical inspection and read-only CLI DATA without
+                body/owner/current-authority reconstruction or marked-row repair.
+              Acceptance: focused native reader/CLI controls after contracts read;
+                full qualification stays9.
+
         - ID: `PEER-COLLAB.4.4.9.1`
           Status: `pending`
           Priority: P1 within post-feature verification, after agreed implementation
@@ -34267,7 +34334,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.5.5.2` | `pending` | Retain actual channel-bound original receive through canceled Node work before client6.5/host6 |
+| 1 | `PEER-COLLAB.4.4.5.6.5.1` | `pending` | Compose actual captured Claim intent/journal/body before transport receipt, using live retention |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -34730,6 +34797,7 @@ silently promoted.
 - `REASONBRAID-REPAIR-1162` (`PEER-COLLAB.4.4.5.6.3.2.2`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1163` (`PEER-COLLAB.4.4.5.6.3.3`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1164` (`PEER-COLLAB.4.4.5.6.4`): see attached change record; exact revision via Git.
+- `REASONBRAID-REPAIR-1165` (`PEER-COLLAB.4.4.5.5.2.1`): see attached change record; exact revision via Git.
 
 - `REASONBRAID-REPAIR-1154` (`PEER-COLLAB.4.4.5.4.1`): see attached change record; exact revision via Git.
 
@@ -53695,3 +53763,97 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   target/mailbox_exchange_2026-11-01/premise-review.txt. Derive/consume book and
   normal commit/brief0/clean before pivot. No LIVE_STATUS/reusable lesson/push.
 - Commit: REASONBRAID-REPAIR-1164 (leaf PEER-COLLAB.4.4.5.6.4).
+
+## Change record — PEER-COLLAB.4.4.5.5.2.1
+
+- Change record: 2026-11-01 | REASONBRAID-REPAIR-1165 | Retain actual mailbox original in Node outside cancelable consumers
+- Behavior: synchronous Node registry consumes actual receive, checks own Node
+  and opaque channel family, atomically indexes original command/request and
+  rejects duplicates while returning actual rejected receive. Read-only sealed
+  handle/live lookup aliases the same original; Node clones share registry and
+  canceled/dropped handles do not remove it. A fresh Node has an empty registry,
+  even with coherent full original SQLite DATA. No snapshot/boolean constructor.
+- Limits: custody only; Offline/expired DATA can be retained without execution
+  eligibility. No journal/receipt/ACK/budget/dispatch/closure/release method.
+  Client6.5.1 captured intent/journal-before-receipt, Node5.5.2.2 fresh gates/3
+  never-dispatched closure and host6 actual producer proof remain. Schema15/
+  public8/7 unchanged; no signed issuer/server interoperability/host/provider/full
+  feature qualification. Native uses controlled current lease and actual HTTP.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** — Cleanfd9f9fc8/R1164/26hooks214s/brief0 before
+  source. Read Node open/state/clone, actual receive/family, journal claim/full
+  original/attempt/local admission and boundary, protected policy, canonical/book
+  and existing Worker original-retention discipline. No existing Node mailbox
+  registry. Decompose retention before client journal/receipt, current admission
+  and explicit never-dispatched closure; all remaining work owns separate leaves.
+- [x] **FIX** — private Arc runtime with command/request indexes under one lock,
+  actual receive only; sealed live aliases and fixed retain refusal retaining
+  rejected object. Actual channel/Node provenance cannot be replaced by matching
+  visible IDs. Node open creates fresh empty runtime, clones share it. Read-only
+  live lookup aliases existing custody without restoring missing original from
+  rows/IDs. No host/profile/paid capability API or current authority from custody.
+- [x] **ADDRESSED (verified)** —
+  `python3 -B scripts/project_env.py cargo test --locked -p reasonbraid-node --lib node::mailbox::tests::live_retention_survives_canceled_consumers_and_is_never_restored_from_journal_data -- --exact --nocapture --test-threads=1`
+  final native0/build28.34s/no warnings;
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 155 filtered out; finished in 0.05s`.
+  Initial native0/build1m10s same behavioral pass retained at native-1.log,
+  before explicit local cfg(test) on test fixture. Final selected native still
+  runs1/155filtered with unchanged assertions; source fixed throughout final
+  command, receipt consumed0. Evidence
+  target/mailbox_node_retention_2026-11-01/native.log. Actual controlled HTTP
+  receive persists exact CRLF body outside canceled/dropped consumer handles;
+  clone lookup aliases actual same object. Wrong Node/family return actual
+  receive which the proper Node can retain; duplicate command/request refuse
+  without replacing original or consuming rejected object. Independent/reopened
+  Node has no live original from readable full SQLite15 historical DATA. Native
+  per-test server is reaped outside assertion/panic scope; fixture normal guard.
+- [x] **NO REGRESSION / FOCUSED CHECK** — selected real HTTP/file Node control
+  checks no local claim/journal/thread-count side effects from registration,
+  Offline custody without eligibility and rejection DATA/debug redaction. Only
+  cfg(test) current-lease setter becomes crate-visible for this native fixture;
+  no production credential API added. Node clone/open fields type-checked by same
+  selected library command; cargo fmt0/git diff --check0, no broad suite/full CI.
+- [x] **LOCKSTEP** — book registration/error-return/live-lookup/clone/drop/restart/
+  Offline limits and usage, canonical note, leaf/dependency tree/frontier/log,
+  index/MEMORY agree. Client6.5 decomposed into journal/receipt1, immutable report
+  delivery2, historical reader/CLI3. Node5.5.2 remains active on pending gates and
+  explicit closure. Source review only new retention/control, Node Arc init/module,
+  exports/cfg(test) setter visibility/explicit test-function cfg: static374->376, eight qualification
+  owners and SDK/worker/profile/protected selection unchanged; evidence
+  target/mailbox_node_retention_2026-11-01/premise-review.txt. Derive/consume book,
+  normal hooks/brief0/clean before next source. No LIVE_STATUS/reusable lesson/push.
+- Commit: REASONBRAID-REPAIR-1165 (leaf PEER-COLLAB.4.4.5.5.2.1).
+
+### R1165 mandatory commit-integrity repair — test-only route scope
+
+- Owned P1 blocker: first normal commit returned1, SELF-TEST45/46 and
+  SHARED-REGISTRY-WRITES wrongly added POST /v1/nodes/mailbox from
+  crates/reasonbraid-node/src/node/mailbox/tests.rs (also attempted table on).
+  Evidence target/mailbox_node_retention_2026-11-01/commit-1.log.
+- Root cause with tools: registered_routes reads every tracked Rust source
+  independently; imported route_registrations uses outside_tests/test_block_spans
+  to exclude explicit cfg(test) items. This new external test file inherits cfg
+  only from its parent mod tests declaration, so the independent file scan cannot
+  see it. The route-owning function has only tokio::test locally and is counted
+  as product. The server production mount/pin has not changed.
+- Fix owned here before edit: explicitly cfg(test) the route-owning test function
+  itself, giving the existing canonical exclusion its actual compiler-enforced
+  local test-only fact. Keep route/path/handler and census/baseline unchanged;
+  no string/handler syntax evasion or deleted guard. Observe before/after local
+  extraction plus negative removal of that marker, selected native rerun and
+  exact shared-write self-test/check. Normal full hooks must pass before commit.
+- Parent module cfg remains; no production route is added or hidden. Scope is
+  existing per-file classifier's explicit test item contract, not a claim that
+  it follows arbitrary inherited module cfg across the crate graph.
+
+- Integrity repair verified: local extraction before1 fixture route, after0,
+  negative removal of the exact compiler cfg(test) restores1; evidence
+  route-scope-before.txt/route-scope.txt under the owning target directory.
+  `python3 -B scripts/project_env.py python3 -B scripts/census_shared_registry_writes.py --self-test`
+  native0/46of46 and exact `--check` native0:82 mutating routes/all classified,
+  23 site-global writers/9 identity-only/10 tables/residue0 matching existing
+  baseline. No census/script/baseline/product route change. Final selected
+  native0/build28.34s/1passed155filtered0.05s proves test still exists/runs;
+  normal hooks retry remains required. This closes the owned fixture-scope
+  mismatch, within the classifier's explicit per-file cfg contract.

@@ -1255,6 +1255,43 @@ control uses a controlled lease fixture and owned loopback listeners. It qualifi
 these client boundaries, not signed issuance, TLS, actual server interoperability,
 retained Node/host completion, provider execution or full mailbox rollout.
 
+### Retain an actual original in Node
+
+`Node::retain_mailbox_original(receive)` synchronously consumes the actual
+`MailboxOriginalReceive` before any cancelable admission work. It verifies the
+Node identity and opaque channel family and registers the command and request
+under one local lock. A second live command or request refuses, even if its
+visible DATA matches. A refusal returns `MailboxRetainError`: `reason()` supplies
+a fixed reason and `into_original()` returns the actual rejected receive.
+
+```rust
+let retained = node.retain_mailbox_original(receive)?;
+let command_id = retained.command_id();
+drop(retained); // Node still retains the actual original.
+let same_live_original = node.pending_mailbox_original(command_id);
+```
+
+`RetainedMailboxOriginal` is a read-only live alias, with no Clone, serde reader,
+public constructor, dispatch or release method. `data()` preserves the original
+DATA; request/command accessors expose its keys. `is_retained_by(&node)` checks
+only the actual registry family. Node clones share that registry. Dropping a
+handle or canceling a consumer that owns a handle leaves the original in Node.
+A lookup can return an alias only when that live registry already holds the
+actual receive. It cannot populate a missing entry from an ID or snapshot.
+
+A fresh `Node::open` creates an empty live registry, including when it opens the
+same journal file and reads a complete historical original. Such DATA supplies
+no live receive or replacement execution owner. A handle from the previous Node
+family does not become part of the reopened Node's registry.
+
+Retention is custody only. An Offline Node can retain an expired original without
+being allowed to execute it. Registration writes no journal/receipt/ACK, reserves
+no budget, starts no producer and releases no slot. It pins no current permission
+or lease. Journal-before-receipt integration, current state/session/protected
+policy/full hold and server CheckStart gates, never-dispatched closure and original
+host completion remain separately owned steps before automatic handling. There
+is no removal/release API on this retention surface.
+
 ### Conservative uncertain report delivery
 
 Use `report_uncertain` for an immutable local `CompletionUncertain` report.
@@ -1300,7 +1337,7 @@ An explicit `publish_saved` correction still requires current Admin plus Send,
 with its independent original-source gates. It can publish the exact archived
 answer without resolving original unknown execution or releasing its full hold.
 Private wire delivery is implemented with focused synthetic signed controls;
-actual Node original retention, retained original host completion and activation stay in
+current Node admission, retained original host completion and activation stay in
 later owned work.
 
 ## Prepared signed-service dispatch

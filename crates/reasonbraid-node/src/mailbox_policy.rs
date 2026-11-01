@@ -60,6 +60,21 @@ fn distinct<T: PartialEq>(items: &[T], maximum: usize) -> bool {
 }
 
 impl MailboxPolicy {
+    /// Fresh protected optional repository-local operator DATA. Only NotFound
+    /// means absent/disabled; invalid or untrusted sources return an error. Each
+    /// call reopens and checks the actual file. It does not open named profiles
+    /// or create a continuing attestation, producer owner or current permission.
+    /// Protected filesystem loading is supported only on macOS/Linux.
+    pub fn load_optional(relative: &str) -> std::io::Result<Option<Self>> {
+        let bytes = match crate::configuration_file::read(relative, MAX_MAILBOX_POLICY_JSON_BYTES) {
+            Ok(bytes) => bytes,
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+            Err(error) => return Err(error),
+        };
+        Self::parse(&bytes)
+            .map(Some)
+            .map_err(|error| std::io::Error::new(std::io::ErrorKind::InvalidData, error))
+    }
     /// Decode closed version1 JSON and structurally valid finite core limits.
     /// No actual clock, headroom, protected file, profile or authority is checked.
     pub fn parse(bytes: &[u8]) -> Result<Self, MailboxPolicyError> {

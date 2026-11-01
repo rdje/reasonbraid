@@ -2020,3 +2020,17 @@ or original producer. Raw-byte SHA256 is correlation, never local attestation or
 remote budget permission. Token zero remains an explicit hard ceiling. Protected
 optional file read/reload follows3.2; actual local admission/custody/client/host
 and rollout/full qualification stay4–9. Exact focused evidence belongs to the leaf.
+
+## Protected local mailbox policy file data — R1153
+
+`PEER-COLLAB.4.4.5.3.2` reuses the owned task-file descriptor algorithm through a
+shared private bounded operator-data reader. Separate task/mailbox byte bounds
+and parsers remain; structural source wording is generic operator data, native
+IO causes remain. Optional mailbox load returns None only for NotFound; invalid
+or untrusted source refuses. Each call reopens/checks root/file before/after read
+and parses protected bytes, never the named profiles/keys. Preserve same volume,
+effective ownership, no symlinks/nested repository/hardlink/group-write/ACL/invalid
+extent, macOS/Linux only. Loaded/cloned data is no continuing file attestation or
+producer permission. Actual Node before-start recheck remains5; local budgets,
+client/host and rollout/full qualification stay4–9. Focused file/old-task-loader
+evidence and Linux/race limits belong to the owning leaf.

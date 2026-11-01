@@ -32657,7 +32657,7 @@ silently promoted.
                 thread counts. No network/provider/input ACK/refund; actual strict
                 network decode/current session/saved9 delivery remain5.6/full9.
         - ID: `PEER-COLLAB.4.4.5.3`
-          Status: `active`
+          Status: `done` — R1152–53 focused local policy/parser/file implementation
           Goal: independently protected repository-local mailbox opt-in, finite
             sender/kind/input disclosure/runtime-provider profile/budget/depth/
             deadline/concurrency restriction; missing disables. Declared digest
@@ -32696,16 +32696,28 @@ silently promoted.
               identity/sender/kind/cap restrictions, digest exact-byte correlation,
               strict/bounded malformed input and no referenced path opens.
           - ID: `PEER-COLLAB.4.4.5.3.2`
-            Status: `pending`
+            Status: `done` — R1153 selected protected policy/task-loader checks pass
+            Owner: REASONBRAID-REPAIR-1153 before source; evidence owned at
+              target/mailbox_policy_file_2026-11-01.
             Goal: protected same-volume repository-relative optional policy file
               reader and fresh reload using the existing owned descriptor contract.
               Extract shared bounded operator-data reader without weakening task
               config protection. Missing disables new production; invalid/untrusted
               source refuses. Only macOS/Linux protected loading, no symlink/nested
               repo/hardlink/writable/ACL/extent bypass or profile/key opens.
-            Acceptance: selected file absence/fresh-change/provenance/refusal and
-              directly affected existing task-loader check. Actual before-producer
-              Node recheck remains5, source race/full Linux qualification full9.
+            Plan after clean46ae9108/R1152/26hooks179s/brief0: extract unchanged
+              descriptor algorithm into private configuration_file with explicit
+              per-caller byte bound. Keep task parser/API/8192 bound, generalize
+              fixed structural source diagnostic to operator data and retain native
+              IO causes/kinds. Optional mailbox file load parses only protected
+              bytes; only NotFound yields None. Every call reopens/rechecks named
+              root/file and held descriptor before returning DATA. No continuing
+              file attestation, actual producer permission or referenced path open.
+              Actual Node before-start recheck stays5. Native OS chmod executable
+              may alter only owned fixture ACL for the macOS negative control.
+            Acceptance: one selected file absence/fresh-change/provenance/refusal
+              control plus directly affected existing task-loader exact check.
+              Actual adversarial races/full Linux/host/current gates remain full9.
         - ID: `PEER-COLLAB.4.4.5.4`
           Status: `pending`
           Goal: actual serialized local mailbox per-root finite admission and
@@ -33885,7 +33897,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.5.3.2` | `pending` | Load optional mailbox policy through shared protected descriptors and fresh reload |
+| 1 | `PEER-COLLAB.4.4.5.4` | `pending` | Serialize finite local mailbox root/attempt budgets with checked sums, fresh cuts and retained unknown holds |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -34337,6 +34349,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-1153` (`PEER-COLLAB.4.4.5.3.2`): see attached change record; exact revision via Git.
 
 - `REASONBRAID-REPAIR-1152` (`PEER-COLLAB.4.4.5.3.1`): see attached change record; exact revision via Git.
 
@@ -52481,3 +52495,70 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   stage review pages, normal commit, brief0/clean before protected file3.2. No
   reusable lesson/qualification snapshot/full CI/push.
 - Commit: REASONBRAID-REPAIR-1152 (leaf PEER-COLLAB.4.4.5.3.1).
+
+
+## Change record — PEER-COLLAB.4.4.5.3.2
+
+- Change record: 2026-11-01 | REASONBRAID-REPAIR-1153 | Read optional mailbox policy through shared protected descriptors with fresh named-file validation
+- Behavior: Extract existing owned task descriptor algorithm to private shared
+  configuration_file with explicit per-caller extent bound. Retain supported OS,
+  same-volume/owner/no link/nested marker/group-write/ACL/single regular extent
+  checks and held/named before-after identity/stamps. Task parser/API/8192 bound
+  remain; structural source diagnostics now use fixed generic operator wording,
+  native IO causes/kinds remain. Optional mailbox load returns None only on
+  NotFound; every call reopens/checks/reads/parses actual source. Invalid/untrusted
+  source refuses. Loaded/cloned DATA creates no continuing source attestation or
+  current permission. Named runtime/provider/credential/journal paths stay unopened.
+- Limits: Focused native macOS controls only, not actual Linux/adversarial-race/
+  host or cross-target qualification. No actual Node before-producer recheck,
+  root budget, execution owner, provider invocation or opt-in activation. Node5
+  must independently reload operator-selected path; message/remote payload cannot
+  choose it. Local root ledger4/client6/host6/rollout/full9 remain separate.
+  Missing policy disables new production without discarding fixed started reports.
+  Public8/7 and schema14 unchanged. Parent policy3 focused implementation complete.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Clean46ae9108/R1152/26hooks179s/brief0 before
+  source. Read complete existing task_config/file descriptor code, public parser/
+  loader contract and affected file tests, canonical local opt-in and book policy/
+  adapter sections. Reuse owned source protections with independent caller bounds;
+  no copied stale parser result may claim present named-file truth.
+- [x] **FIX** — shared private reader preserves canonical no-follow component/root
+  traversal, nested-boundary refusal, current owner/volume/mode/ACL and bounded
+  one-link regular source checks; held/name metadata/root identity rechecked after
+  read. Separate caller bounds keep task8192 and mailbox8192 independent. Mailbox
+  parser errors become fixed InvalidData while native IO survives. Only NotFound
+  yields None. Shared structural wording intentionally replaces task-specific
+  source wording; task schema errors/parser behavior unchanged. No new profile IO.
+- [x] **ADDRESSED (verified)** —
+  `python3 -B scripts/project_env.py cargo test --locked -p reasonbraid-node --lib mailbox_policy::tests::files::optional_policy_reopens_protected_local_data_and_refuses_untrusted_sources -- --exact --nocapture --test-threads=1`
+  native0/build28.32s/no warnings;
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 146 filtered out; finished in 0.02s`.
+  Actual file absence/present/change/delete/reload yields fresh data/digest while
+  stale clone stays old DATA. Referenced profiles remain uncreated; no extra data
+  path is opened. Invalid lexical/empty/oversize/parser, symlink/file/ancestor,
+  hardlink, directory, FIFO, writable file/parent and owned fake nested .git marker
+  refuse. Native macOS ACL addition refuses, then ACL removal restores success.
+  Read-only OS executable /bin/chmod changes only this owned project fixture;
+  no initialized external/nested Git repo is inspected or changed. Same-volume/
+  owner/before-after checks are retained source contract, not adversarial race
+  or cross-volume runtime qualification. Evidence
+  target/mailbox_policy_file_2026-11-01/native.log.
+- [x] **NO REGRESSION / FOCUSED CHECK** — directly affected existing
+  `python3 -B scripts/project_env.py cargo test --locked -p reasonbraid-node --lib guest_adapter::task_config::tests::files::protected_config_file_loads_only_data_and_reuses_closed_parser -- --exact --nocapture --test-threads=1`
+  native0/build0.44s,
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 146 filtered out; finished in 0.00s`.
+  Actual protected task file still parses data only, retains limits/duration and
+  refuses an unknown nested field without referenced path creation. Evidence
+  task-loader.log in same custody. Native sources unchanged throughout both
+  selected children. `python3 -B scripts/project_env.py cargo fmt --all` native0;
+  git diff --check0. No broader bank; actual Linux/races/host/current gates full9.
+- [x] **LOCKSTEP** — close focused parent3; leaf/frontier/commit log, MEMORY.md/
+  task index, canonical data and policy/adapter book API/absence/protection/reload/
+  diagnostic examples align. Explicit scoped static review covers shared reader,
+  task wrapper, optional policy API/control and lib/test module links; worker/
+  provider/SDK/protected selection/profile/eight qualification owners unchanged.
+  Refresh source record only, granting no runtime permit/qualification; evidence
+  target/mailbox_policy_file_2026-11-01/premise-review.txt. Derive/consume/stage
+  review pages, normal commit, brief0/clean before local root ledger4 decomposition.
+  No reusable lesson/qualification snapshot/full CI/push.
+- Commit: REASONBRAID-REPAIR-1153 (leaf PEER-COLLAB.4.4.5.3.2).

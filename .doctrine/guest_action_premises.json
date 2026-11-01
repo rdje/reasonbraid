@@ -96,6 +96,9 @@
     "crates/reasonbraid-node/src/channel.rs": {
       "sha256": "b660b5a3548c9787a6811c6273afd79500a590389b4f82ca3cb9f05dbf8041c8"
     },
+    "crates/reasonbraid-node/src/configuration_file.rs": {
+      "sha256": "28705075bfbb47809bc4400d4aaa05cc54b6825a278ac448f6f44ad0eff24d59"
+    },
     "crates/reasonbraid-node/src/configuration_path.rs": {
       "sha256": "0576f8c46484097e4b0bc26493cf4fe3b0912924c0b9e84e4aa992ead7d3ad29"
     },
@@ -130,7 +133,7 @@
       "sha256": "4a5e769ceafb3b2b8249d4e1c39d06d7f775cb82535adf491f0dcfa68d207459"
     },
     "crates/reasonbraid-node/src/guest_adapter/task_config/file.rs": {
-      "sha256": "7c6a7686304979d531e567c5255e8885feea841559ae51480746bd1e59f45c98"
+      "sha256": "da04b54b57f27920a66b40d1514c6eaa9b379d0a0406a9b018dce122825290e2"
     },
     "crates/reasonbraid-node/src/guest_adapter/task_config/tests.rs": {
       "sha256": "4fbbea085684b85e7eeb6db1657b8fd47b61d65f5d164058794f69b79958160f"
@@ -262,13 +265,16 @@
       "sha256": "5676fab26831ab6c20fd719485ef03f63f9534b5a95059fd67982db57fbd46a7"
     },
     "crates/reasonbraid-node/src/lib.rs": {
-      "sha256": "b224e3a5d2ed05b96d68ae65dabdd06a27fd79a9282cd7f6c0db7ea0b1fe90f6"
+      "sha256": "6c347c3b3f1749aa34123af6a234ff3f30b52b1f9eda4be11c4738d2dca0bdb8"
     },
     "crates/reasonbraid-node/src/mailbox_policy.rs": {
-      "sha256": "1264e86f78c4fc612115405482488c19a9649914e53765bc181aeb0f9db9d23b"
+      "sha256": "81fcc48f5d5d2a404036c404869a3df50099126a638d4dd6f5348b901a5e3c1a"
     },
     "crates/reasonbraid-node/src/mailbox_policy/tests.rs": {
-      "sha256": "bdceb5c8df4a109c337d47c0da45ddef7680b17491f8e51c3d6b670b7ce6cc2c"
+      "sha256": "d3d9720285788088c4f3bebce1d7f7a7b256dc388d3d7475f485fa53093f925c"
+    },
+    "crates/reasonbraid-node/src/mailbox_policy/tests/files.rs": {
+      "sha256": "03476cd334e585c849360979714abf975d9c392c4f513d899d30dde2a7a033e1"
     },
     "crates/reasonbraid-node/src/node.rs": {
       "sha256": "c40104418a098858e645179dc47852310b1a58dd1119c842ed908d128fe3d8c5"

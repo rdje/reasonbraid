@@ -1377,7 +1377,10 @@ The read is bounded by the checked extent. Descriptor metadata and a fresh open
 of the name must agree after reading. The returned configuration is data from
 that read, not a continuing claim about the file or permission to run anything.
 Only the JSON file is read: its runtime profile, artifact, provider profile and
-certificate names are validated as data without opening them. Focused macOS
+certificate names are validated as data without opening them. The shared
+operator-data reader also serves optional mailbox policy with its own byte bound
+and parser. Structural source refusals use fixed operator-configuration wording;
+native IO causes and the closed task parser remain intact. Focused macOS
 controls cover these input refusals and parser compatibility; Linux execution,
 adversarial mutation races and operator CLI end-to-end qualification remain
 separate.

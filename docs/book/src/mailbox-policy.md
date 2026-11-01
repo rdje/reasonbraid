@@ -6,8 +6,9 @@ Mailbox automation requires an independent local opt-in as well as central
 handling authority and budgets. The prepared `MailboxPolicy` library parses
 bounded operator data: who may supply input, which profiles may be selected and
 which finite restrictions apply. Parsing or matching this data starts nothing.
-Protected file loading and the actual Node/host admission path remain separate
-implementation owners; automatic mailbox handling is not enabled.
+Protected optional file loading is implemented with focused macOS checks. The
+actual Node/host admission path remains separate; automatic mailbox handling is
+not enabled.
 
 ## Explicit local restrictions
 
@@ -112,6 +113,60 @@ no continuing claim about a file and no original producer.
 The selected pure control covers full65536-byte UTF-8 input, maximum finite
 counts, explicit zero token limits, scope/list/disclosure/cap comparisons,
 exact-byte digest, strict duplicate/missing/scalar/path rejection and the exact
-encoded boundary. Protected optional file loading/fresh recheck, local budgets,
-actual Node custody, strict prepared9 delivery, host integration and full feature
+encoded boundary. Actual before-producer file recheck, local budgets,
+Node custody, strict prepared9 delivery, host integration and full feature
 qualification remain separate tasks. Public8/7 transport is unchanged.
+
+
+## Protected optional file loading
+
+`MailboxPolicy::load_optional` reads a named operator file relative to the
+repository discovered at runtime. Moving the repository does not change the
+stored name. Only a missing source returns None; a present disabled policy is
+Some data whose input comparison is false. Invalid or untrusted sources return
+an error rather than opt-in permission.
+
+```rust,ignore
+let policy = reasonbraid_node::MailboxPolicy::load_optional(
+    "target/mailbox-operator/policy.json",
+)?;
+// None disables new mailbox production. Existing fixed reports remain durable.
+```
+
+On macOS/Linux, the reader opens each relative component without following
+symlinks. Root, directories and final file must stay on the root volume, be
+owned by the effective user, have no extended ACL and have no group/other write
+permission. A nested `.git` marker refuses entry. The final source must be a
+single-link regular file of1–8192 bytes; directory, FIFO, empty or oversized
+sources refuse. Owned0644 is permitted. Other platforms return Unsupported;
+the pure parser remains separate from filesystem protection.
+
+The source extent is checked before allocation and reading. Held-descriptor
+metadata is compared before/after the read; a new open of the named root/file
+must still match. The check includes identity, owner, mode, link count, length,
+modification/change stamps and protected source properties. Only the policy JSON
+is opened: referenced runtime/provider profiles and credentials remain unopened.
+Native IO errors retain their kinds/causes; structural source refusals use a
+fixed operator-configuration diagnostic, and parser errors omit the invalid
+value.
+
+Every call performs a fresh open/read/parse. For example, after an operator
+changes disclosure from true to false, another call observes the changed data
+and digest. A clone of the earlier value still contains old data; it supplies
+no current claim about the file. The actual later Node gate must re-read the
+trusted operator-selected path before starting an original producer. A message
+or remote work payload must never choose that path.
+
+The descriptor algorithm is shared with task-worker configuration, with separate
+caller byte bounds and parsers. The task loader retains its protection rules,
+8192-byte bound and closed task parser; structural source diagnostics now use
+the common operator-data wording. A focused task-loader control still passes
+valid protected data and rejects an unknown nested field without opening its
+referenced profiles.
+
+The selected policy-file control covers missing/present/changed/deleted/reloaded
+sources, uncreated profile paths, lexical/extent/parser/refusal cases, symlinks,
+hard links, writable files/directories, a FIFO, an owned fake nested-repository
+marker and native macOS ACL rejection. These focused macOS results do not qualify
+Linux execution or every adversarial mutation race. Those checks and actual
+Node/host/current-clock/budget gates remain in later owned qualification work.

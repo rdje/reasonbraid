@@ -17,6 +17,7 @@
 //! `docs/book/src/node-channel.md` and `docs/book/src/adapter-boundary.md`.
 
 mod channel;
+mod configuration_file;
 mod configuration_path;
 mod guest_adapter;
 mod guest_task;

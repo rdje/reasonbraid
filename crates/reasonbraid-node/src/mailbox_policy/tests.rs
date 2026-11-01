@@ -193,3 +193,6 @@ fn local_policy_is_bounded_closed_restriction_data_without_file_or_authority() {
     }
     println!("mailbox local policy DATA witness: closed bounded8192 version1, explicit enabled/disclosure/identity/sender/kind/full64KiB cap match only; independent finite root/attempt zero-max counts/depth/slots/window retained, canonical relative unopened profile names and exact-byte digest correlation; unknown/duplicate/missing/scalar/oversize/path refusals; no file/profile/key/journal/worker/owner/current authority or execution");
 }
+
+#[cfg(any(target_os = "macos", target_os = "linux"))]
+mod files;

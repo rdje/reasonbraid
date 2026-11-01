@@ -2,9 +2,7 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: REASONBRAID-REPAIR-1137 (this commit), actual original-only command BODY/final caller-H-window gates; prior clean31d4865c R1136. Derive/book/normal hooks and brief0/clean/no-background proof complete the handoff.
-- director_stop: user requested stop at next handoff-ready checkpoint on2026-10-31. Finish R1137 normal commit and handoff, then stop; do not activate3.2 until resume.
-- active_work_unit: `PEER-COLLAB` frontier `.4.4.4.3.2` pending. Original delivery3.1 done with focused checks; parent3/server/feature remain active, no next leaf executing.
-- next_action_on_resume: own/decompose prepared actual current-caller/Role/original local-binding transport receipt wrapper over existing fixed receipt primitive. Read exact node/epoch/current lease/history/import/post-expiry receipt and relevant canonical/book contracts before source. No BODY/new owner/ACK/reopening/hold credit. Report4/inspection5/host-carrier6/rollout7/post-feature9 still separate; supported8/7 unchanged.
-- closing_evidence: target/mailbox_original_delivery_2026-10-31. Final delivery0/build37.45s/no warnings/1passed317filtered51.41s; full64KiB UTF-8/source metadata/strict codec/inherited root caps/current recipient attempt/no ACK/receipt/replay and actual callback H88050/88049/window98709/98725 expiry whole rollback pass, PGk9tbq3st removed. Bound-added fixture failed23514 because0122 already forbids oversized rows; preserve schema, corrected check requires exact named rejection/unchanged state. Actual first0/build0.57/1passed51.40s and selector0/build1.09/1passed47.97s, PGmy11qokt removed. Nine final runtime hashes exact, native jobs consumed. Synthetic H/policy, not legitimate issuer/host/provider proof. Book/hooks before final handoff; full CI/push deferred until feature completion.
-- cleanup: completed2026-10-31T16:03:54Z/CLEANUP-0005 c593d4f8; observed13.16GiB target decrease, evidence/PG/logs/pins retained. Next roughly24h2026-11-01T16:03:54Z. No cargo clean/foreign write.
+- latest_commit: REASONBRAID-REPAIR-1138 (this commit), shared original history DATA; prior e47055be R1137.
+- active_work_unit: `PEER-COLLAB` frontier `.4.4.4.3.2.2` pending.
+- next_action: Implement guarded command-only transport receipt over existing fixed primitive and shared original history. Derive current caller/Role, retain original issuing-epoch local binding, final post-wait validation; same/newer epoch, stale/import/missing history and accounting wait controls. No BODY/ACK/reopening/hold credit. Full feature verification .4.4.9 and rollout .4.4.7 remain later.
+- in_flight_uncommitted: none after normal commit; PNT resumed 2026-11-01.

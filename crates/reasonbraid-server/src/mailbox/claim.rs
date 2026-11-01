@@ -24,6 +24,7 @@ const PREPARED_CHANNEL_VERSION: i64 = 9;
 
 pub(crate) mod delivery;
 pub(crate) mod first;
+pub(in crate::mailbox) mod history;
 pub(crate) mod replay;
 pub(crate) mod scan;
 pub(crate) mod select;

@@ -1778,3 +1778,14 @@ effects belong inside the callback. Only confirmed success may return command
 BODY; original replay contains receipt DATA only. Receipt, actual host producer,
 local opt-in, transport/rollout and full feature verification remain separately
 owned. This remains prepared private behavior, without public9 activation.
+
+## Shared original command history — R1138
+
+Receipt composition needs the same complete original source/root/captured-policy,
+allowed issuance audit, local binding and represented terminal history already
+validated by claim replay. Extract that actual reader into private history DATA
+code rather than maintaining another predicate. Its correlation uses the
+immutable issuing epoch, not a replacement session's epoch. Claim replay still
+compares its exact request context and evaluates actual caller/Handle after all
+history waits before interpreting complete or incomplete DATA. No accounting,
+permission, transport endpoint or BODY ownership follows from the helper.

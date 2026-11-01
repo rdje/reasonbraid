@@ -32146,12 +32146,43 @@ silently promoted.
               session live; whole paid/binding/claim/cursor rollback and no body.
               Direct affected admission controls, focused native, book/normal commit.
           - ID: `PEER-COLLAB.4.4.4.3.2`
-            Status: `pending`
+            Status: `active`
             Goal: prepared actual current-caller/Role/original local-binding command
               transport receipt wrapper over existing fixed original primitive.
-            Acceptance: decompose before source; same/different actual epoch,
-              obsolete lease/import/missing binding/history/actual accounting wait,
-              post-window fixed receipt replay, no ACK/reopening/hold change/BODY.
+            Acceptance: same/different actual epoch, obsolete lease/import/missing
+              binding/history/actual accounting wait, post-window fixed receipt
+              replay, no ACK/reopening/hold change/BODY.
+            Decomposition before source, 2026-11-01: .1 shares existing original
+              command/history DATA validation without making current permission;
+              .2 composes it with guarded receipt and focused actual-caller proof.
+            Mechanism mapping: original source/root/policy/audit/local binding and
+              represented terminal children -> .1; current session/Role and
+              immutable issuing epoch/fixed primitive/post-wait commit -> .2.
+            - ID: `PEER-COLLAB.4.4.4.3.2.1`
+              Status: `done` — R1138 shared original history, focused reader passes
+              Owner: REASONBRAID-REPAIR-1138 before source, clean e47055be.
+              Goal: extract the existing original command/history DATA validator
+                from claim replay for reuse by a command-scoped receipt wrapper;
+                retain current Handle checks around the actual reader result.
+              Acceptance: existing exact signed original-offer reader passes its
+                original local binding/source/audit/history/current-H controls;
+                no new allowance, BODY, accounting mutation or history repair.
+              Scope: claim replay/history module, focused existing PG reader,
+                book/canonical/task/pointer and normal commit. Evidence owned at
+                target/mailbox_receipt_history_2026-11-01; do not change runner.
+              Startup: bootstrap/README/resume/frontier/COMMIT and relevant book/
+                canonical reviewed. Main clean, ahead693; hooks .githooks active.
+                Claim donor exact; README neutral body equal; containment donor
+                SHA2568f77fa39 unchanged. Cleanup not due until16:03:54Z.
+            - ID: `PEER-COLLAB.4.4.4.3.2.2`
+              Status: `pending`
+              Goal: compose command-only transport receipt with actual current
+                caller/Role, original issuing-epoch local binding and complete
+                represented history over existing fixed receipt primitive.
+              Acceptance: actual same/newer epoch, obsolete session/import/missing
+                local binding or children refuse, accounting wait final caller
+                gate rolls back, late/fixed replay never ACKs/reopens/credits or
+                returns BODY. Focused native/book/normal commit, no live endpoint.
           Goal: lease-bound original exposure/delivery receipt without new owner,
             duplicate dispatch or unknown-hold credit.
           Acceptance: decompose before source, actual original lease replacement/
@@ -33304,7 +33335,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.4.3.2` | `pending` | Next on resume: actual current-caller transport receipt wrapper; director stop at clean R1137 checkpoint |
+| 1 | `PEER-COLLAB.4.4.4.3.2.2` | `pending` | Compose actual current caller with original command receipt and shared history |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -50840,3 +50871,57 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   lesson, full CI/push or host-completion claim.
   Evidence: target/mailbox_original_delivery_2026-10-31.
 - Commit: REASONBRAID-REPAIR-1137 (leaf PEER-COLLAB.4.4.4.3.1).
+
+## Change record — PEER-COLLAB.4.4.4.3.2.1
+
+- Change record: 2026-11-01 | REASONBRAID-REPAIR-1138 | Share original command history DATA for guarded receipt composition
+- Behavior: Extract the actual original source/root/captured-policy/issuance-audit/
+  local-binding/accounting and represented-terminal history validator from claim
+  replay. Its context names the immutable issuing epoch and original exposure;
+  it returns completeness DATA with no state mutation or permission. Claim replay
+  keeps its exact request fingerprint/current epoch comparison and fresh actual
+  caller/Handle gate after the entire history read, including incomplete DATA.
+- Limits: Private extraction preparing receipt composition in child2. No receipt
+  wrapper, endpoint, BODY, journal, host custody or channel9 activation. Existing
+  terminal structural predicates are reused unchanged. Focused reader evidence
+  does not qualify the full feature; broad verification remains .4.4.9.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** — `cat crates/reasonbraid-server/src/mailbox/claim/replay.rs`
+  and `cat crates/reasonbraid-server/src/mailbox/receipt.rs` locate the existing
+  original validation in replay and the fixed receipt primitive's explicit
+  trusted-caller precondition. Receipt must reuse that validation, including
+  original epoch rather than equating it to the replacement caller epoch.
+  `git diff -- crates/reasonbraid-server/src/mailbox/claim/replay.rs` shows the
+  original query/predicates moved to the shared private reader and the actual
+  final Handle evaluation retained by replay. This is planned composition work,
+  not a claimed pre-existing live endpoint defect.
+- [x] **FIX** — share actual history reader through claim/history.rs, including
+  original allowed Role audit, matching exposure/local binding and existing
+  read-only terminal child validator. Missing/invalid history returns false;
+  claim replay interprets it only after fresh caller/Handle evaluation. No new
+  constructor for exposure, ownership or paid state.
+- [x] **ADDRESSED / FOCUSED CHECK** —
+  `python3 -B scripts/project_env.py cargo fmt --all` native0. Supervised
+  `python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/mailbox_offer_reader_2026_10_31.py`
+  native0/build40.76s/no warnings;
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 317 filtered out; finished in 45.90s`.
+  Signed original writer/reader, exact request replay, source/parents/audit/
+  accounting/local binding, actual coincident imported session, missing children,
+  Role/new-epoch conflicts and real history wait11407->11406 crossing Handle
+  expiry all pass, without BODY or original paid-state mutation. PGxoq1pzz2
+  stopped/removed. Initial sandbox attempt refused Operation not permitted before
+  a cluster started; permitted native run supplies the actual evidence.
+  Evidence: target/mailbox_receipt_history_2026-11-01/reader-native.log.
+- [x] **NO REGRESSION** — the same selected native
+  `cargo test --locked -p reasonbraid-server --lib node_channel::mailbox_caller::guarded::tests::offer_reader::original_offer_reader_requires_current_h_and_exact_local_history -- --exact --nocapture --test-threads=1`
+  returns `test result: ok. 1 passed; 0 failed` with original refusal/import/H-wait
+  controls preserved. First normal hook correctly refused the combined acceptance
+  label as lacking a separate NO REGRESSION bullet; split labels without source
+  changes or rerunning unchanged native input. Evidence remains the same log.
+- [x] **LOCKSTEP** — owning leaf/decomposition/frontier, MEMORY.md, task index,
+  messages book and canonical design updated; derive book views before normal
+  commit. Startup donor comparison unchanged, cleanup not due until16:03:54Z.
+  Next child2 remains pending until this slice is committed. No qualification
+  fact or reusable lesson changed; full CI/push remains post-feature work.
+- Commit: REASONBRAID-REPAIR-1138 (leaf PEER-COLLAB.4.4.4.3.2.1).

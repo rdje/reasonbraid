@@ -1959,6 +1959,14 @@ request-key/session/fingerprint comparison and strict original H-audit validator
 The reader evaluates today's Handle permission before and after actual history
 reads. An old audit or valid-row flag never supplies today's permission.
 
+The original command validator is shared private DATA code. It accepts the
+immutable issuing epoch and original audit/exposure correlation, checks source,
+root, captured policies, local binding and represented terminal children, and
+reports completeness. The claim reader still compares its current request
+context first and evaluates current Handle permission after the complete read.
+This prepares command-scoped receipt composition; the validator itself changes
+no accounting and grants no transport, BODY or execution permission.
+
 For an offered result it checks the scoped immutable command, source digest,
 logical admission, lineage/root and captured policies, original accounting and
 exposure, and the site's actual node/local binding. The original receipt,

@@ -1842,3 +1842,20 @@ rollback-required variants, including commit uncertainty; no partially successfu
 publication result escapes. Remove temporary PublicationPending. Private prepared
 composition does not establish host completion/usage or mount channel9. Explicit
 administrative correction and node/host/rollout/full-feature work remain separate.
+
+## Current node caller for explicit correction — R1142
+
+The prepared event/correction/reason-only wrapper derives actual node/Role/tenant
+from MailboxCaller. Independent current Admin+Send precedes scoped target lookup;
+no current Handle is added to this explicit no-new-attempt operation (R1107).
+Only the actual node/Role's original report9/command is eligible. Preserve the
+existing original lock order and require original claim/site/represented history.
+
+Reuse the actual correction controller on the same retained TenantTransaction,
+with direct Role principal and no delegated actor selector. It re-evaluates final
+Admin/Send/source after quota. Positive results get complete-history and actual
+caller checks again before commit; failure rolls back provisional publication,
+effect and audits. Original unknown acceptance/accounting/full holds never change.
+Exact replay preserves its receipt and uses current permission/NoOp, no new quota.
+The private uncertainty producer in focused fixtures is not a wire/host proof;
+handler/host assembly and full feature verification remain separate.

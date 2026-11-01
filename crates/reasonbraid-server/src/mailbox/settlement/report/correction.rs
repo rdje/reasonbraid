@@ -526,5 +526,7 @@ pub(crate) async fn publish_in_tx(
     }))
 }
 
+pub(crate) mod guarded;
+
 #[cfg(test)]
 pub(crate) mod tests;

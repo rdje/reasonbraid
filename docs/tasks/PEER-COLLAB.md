@@ -32221,7 +32221,7 @@ silently promoted.
           Acceptance: decompose before source, actual original lease replacement/
             replay/source/binding and atomic storage/error controls.
         - ID: `PEER-COLLAB.4.4.4.4`
-          Status: `active`
+          Status: `done` — R1140–R1142 guarded ordinary/late reports and explicit correction, focused
           Goal: guarded ordinary/late report and explicit correction composition
             with actual current caller gates and original answer/ACK/quota/receipt.
           Acceptance: known/unknown/later lease reports, exact replay/missing
@@ -32293,7 +32293,34 @@ silently promoted.
                 crossing session expiry and whole reply/accounting rollback;
                 no host or full-feature qualification.
           - ID: `PEER-COLLAB.4.4.4.4.2`
-            Status: `pending`
+            Status: `done` — R1142 focused actual-caller correction/control passes
+            Owner: REASONBRAID-REPAIR-1142 before source after cleand4146154,
+              normal26 hooks0/brief0/untracked. Evidence owned at
+              target/mailbox_guarded_correction_2026-11-01 and dated selected driver.
+            Bounded composition, no further split needed: reuse the existing
+              correction controller; no new administrative/send/answer algorithm.
+              Read actual correction/adjudication/controller/history, accepted
+              R1107/R1108 and current caller/TenantTransaction/book contracts.
+            Plan: event/correction/reason-only intent. Actual Role has independent
+              TenantAdmin+own Send before scoped target lookup, never current H
+              as a new prerequisite. Derive tenant/node/Role from retained caller;
+              scope original report9/command, retain existing original lock order,
+              require complete original claim/site/history before action. Invoke
+              existing controller on same actual context, no delegation selector.
+              Recheck complete history and actual caller after all publication/
+              quota/replay waits. Positive incomplete result is whole rollback;
+              denial/refusal uses existing current audit/effect semantics.
+            Fixture boundary: existing accept_in_tx CompletionUncertain produces
+              synthetic saved Answer/unknown originals on actual signed context.
+              This proves wrapper/adjudication scope, not a new saved-answer wire
+              producer or host proof. Actual carrier/host assembly remains6.
+            Acceptance detail: H-only node denied; explicit Admin+Send Role can
+              correct even after H revocation, exact newer-lease replay/no new
+              quota/unchanged unknown report/accounting/full hold. Actual import
+              without binding, missing represented child/effect and changed id/
+              reason refuse; actual quota wait across lease expiry and storage
+              failure roll back reply/quota/ACK/answer/correction/effect together.
+              Focused native/book/normal commit; no grants/defaults/activation.
             Goal: explicitly authorized saved-answer correction over actual node
               caller and original command/site history, with independent current
               TenantAdmin plus own MessageSend and immutable effect/answer key.
@@ -33446,7 +33473,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.4.4.2` | `pending` | Compose explicitly authorized saved-answer correction through actual caller |
+| 1 | `PEER-COLLAB.4.4.4.5` | `pending` | Decompose scoped original claim/handling inspection for recovery |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -33899,6 +33926,7 @@ silently promoted.
 
 ## Commit Log
 
+- `REASONBRAID-REPAIR-1142` (`PEER-COLLAB.4.4.4.4.2`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1141` (`PEER-COLLAB.4.4.4.4.1.2`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1140` (`PEER-COLLAB.4.4.4.4.1.1`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1139` (`PEER-COLLAB.4.4.4.3.2.2`): see attached change record; exact revision via Git.
@@ -51256,3 +51284,71 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   Handle for its no-new-attempt send. Correct my newer pending plan/pointer;
   earlier canonical decision wins and no new authority is introduced.
 - Commit: REASONBRAID-REPAIR-1141 (leaf PEER-COLLAB.4.4.4.4.1.2).
+
+## Change record — PEER-COLLAB.4.4.4.4.2
+
+- Change record: 2026-11-01 | REASONBRAID-REPAIR-1142 | Compose explicit saved-answer correction through the actual current node Role
+- Behavior: Private report-event/correction/reason-only intent derives actual
+  tenant/node/Role from MailboxCaller. Require independent current Admin+Send
+  before scoped report9/command lookup, then existing ordered original locks and
+  complete claim/site/history. Invoke the existing correction controller on the
+  same actual context, direct Role and no delegated-actor selector. Its final
+  Admin/Send/source gates follow quota; wrapper complete-history/current-caller
+  checks follow publication/replay before commit. Incomplete positive result or
+  storage/caller failure rolls back the whole tuple and audits. Original unknown
+  report/accounting/full hold remain unchanged; exact replay returns fixed data
+  and a fresh NoOp, with no new quota or native attempt.
+- Limits: Private unmounted wrapper. Saved Answer/unknown origins are synthetic
+  existing CompletionUncertain producer data in an actual signed context, not
+  a new wire producer or host/usage proof. Explicit Admin/Send fixtures qualify
+  no legitimate issuer or default privilege. Current Handle is deliberately not
+  added to no-new-attempt correction, per accepted R1107. Inspection5, handler6,
+  node/host/rollout and full feature verification9 remain separately owned.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** —
+  `sed -n '316,532p' crates/reasonbraid-server/src/mailbox/settlement/report/correction.rs`
+  shows the existing caller-owned controller, initial/final permission, original
+  locks, exact history, whole publication/effect tuple and external authenticated
+  caller premises. `cat crates/reasonbraid-server/src/messages/send/adjudication.rs`
+  and canonical R1107 independently specify own Admin+Send, no added Handle.
+  Own before source after cleand4146154/normal26/86s/brief0. No new send or
+  adjudication algorithm is needed; compose actual caller/site and final checks.
+- [x] **FIX** — correction/guarded.rs supplies the actual derived principal and
+  context, initial independent permission, own node/Role/report9 target scope,
+  original complete-history reader and final post-wait checks. Keep existing
+  controller denial/refusal/NoOp/Applied semantics and storage/Guard/collision
+  error identity through the shared typed error wrapper. A different Role's
+  target is not found, even with its own explicit Admin+Send. No owner/permission
+  is constructed from imported identifiers or saved body data.
+- [x] **ADDRESSED (verified)** — supervised
+  `python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/mailbox_guarded_correction_2026_11_01.py`
+  native0/build56.85s/no warnings,
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 321 filtered out; finished in 50.52s`.
+  Actual signed H-only denial is a current TenantAdmin denial audit with no
+  effect. Explicit actual Role Admin+Send publishes exact retained UTF-8 body
+  after H revocation, with linked reply/ACK/answer/correction/typed Applied instant.
+  Original unknown accounting/report and exact full held amount remain unchanged.
+  Same/newer lease replay preserves fixed receipt, adds one typed NoOp and no
+  quota; obsolete session refuses. Actual coincident signed import without local
+  binding, missing binding or Applied effect and changed id/reason refuse without
+  repair. Foreign Role with its own Admin+Send receives scoped not found. Storage
+  correction-insert fault rolls back full snapshots and authorization audits.
+  Real unchanged quota wait14692->15464 crosses current lease expiry, rolling
+  back all reply/quota/ACK/answer/correction/effect/audits. Same intent after lease
+  renewal then publishes once; unknown originals/holds still unchanged. PG p4_ww9xz
+  stopped/removed. Evidence: target/mailbox_guarded_correction_2026-11-01/native.log.
+- [x] **NO REGRESSION / FOCUSED CHECK** — same actual selected child
+  `cargo test --locked -p reasonbraid-server --lib node_channel::mailbox_caller::guarded::tests::saved_correction::explicit_current_role_correction_keeps_unknown_and_rolls_back_after_quota_wait -- --exact --nocapture --test-threads=1`
+  returns `test result: ok. 1 passed; 0 failed` with no warnings. Shared ordinary
+  report runtime branches remain unchanged; only a typed correction error branch
+  and sibling test-helper visibility are added. `python3 -B scripts/project_env.py cargo fmt --all`
+  native0. Full receipt/report/correction regression remains owned9 after feature
+  implementation, not promoted from this focused signed-caller check.
+- [x] **LOCKSTEP** — leaf/parent4 report closure and inspection5 frontier, MEMORY.md,
+  task index, canonical design and book current-node correction examples/limits
+  updated. Derived review/book views staged with normal hooks; clear brief and
+  prove clean before inspection. No qualification snapshot or reusable lesson
+  changed; actual host/saved-answer wire assembly remains handler/host6, not
+  inferred from the private producer fixture. No full CI/push between slices.
+- Commit: REASONBRAID-REPAIR-1142 (leaf PEER-COLLAB.4.4.4.4.2).

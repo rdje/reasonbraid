@@ -21,6 +21,7 @@ pub(crate) enum Error {
     History(claim::Error),
     Incomplete,
     Completion(Box<completion::Error>),
+    Correction(Box<super::correction::Error>),
     RollbackRequired,
 }
 impl From<MailboxCallerError> for Error {
@@ -53,6 +54,16 @@ impl From<completion::Error> for Error {
         }
     }
 }
+impl From<super::correction::Error> for Error {
+    fn from(value: super::correction::Error) -> Self {
+        match value {
+            super::correction::Error::Guard(error) => Self::Caller(error.into()),
+            super::correction::Error::Storage(error) => Self::Caller(error.into()),
+            super::correction::Error::RollbackRequired => Self::RollbackRequired,
+            other => Self::Correction(Box::new(other)),
+        }
+    }
+}
 impl std::fmt::Display for Error {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
@@ -60,6 +71,7 @@ impl std::fmt::Display for Error {
             Self::History(error) => write!(f, "{error}"),
             Self::Incomplete => f.write_str("original mailbox report history is incomplete"),
             Self::Completion(error) => write!(f, "{error}"),
+            Self::Correction(error) => write!(f, "{error}"),
             Self::RollbackRequired => {
                 f.write_str("whole original report requires rollback and reconciliation")
             }

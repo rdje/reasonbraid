@@ -51,7 +51,11 @@ async fn summary(
     sqlx::query_as("SELECT a.state,a.no_reply_reason,m.acknowledged_at IS NOT NULL,(SELECT count(*) FROM mailbox_report_receipts r WHERE r.command_id=c.command_id),(SELECT count(*) FROM mailbox_answers ans WHERE ans.tenant_id=c.tenant_id AND ans.input_message_id=c.input_message_id),(SELECT count(*) FROM role_messages reply WHERE reply.tenant_id=c.tenant_id AND reply.reply_to=c.input_message_id) FROM mailbox_commands c JOIN mailbox_command_accounting a USING(tenant_id,command_id) JOIN role_messages m ON(m.tenant_id,m.message_id,m.recipient_role)=(c.tenant_id,c.input_message_id,c.recipient_role) WHERE c.command_id=$1")
         .bind(command.to_string()).fetch_one(pool).await.unwrap()
 }
-async fn wait_quota<T>(pool: &PgPool, holder: i32, job: &tokio::task::JoinHandle<T>) -> i32 {
+pub(super) async fn wait_quota<T>(
+    pool: &PgPool,
+    holder: i32,
+    job: &tokio::task::JoinHandle<T>,
+) -> i32 {
     tokio::time::timeout(Duration::from_secs(4), async {
         loop {
             assert!(!job.is_finished(), "ordinary completion must actually wait on quota");

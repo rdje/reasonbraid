@@ -2945,6 +2945,46 @@ have their own focused controls; this controller's fixtures do not qualify them.
 Authenticated endpoints and the full feature timing/recovery/fault matrix remain
 separately owned before activation.
 
+### Current node caller for saved-answer correction
+
+A private prepared wrapper now composes that controller with the actual signed
+node caller. Intent supplies only the original report event, correction ID and
+bounded reason. The wrapper derives tenant, node and Role from its retained
+context and accepts no delegated actor or replacement answer body.
+
+It checks the actual Role's independent TenantAdmin and MessageSend permissions
+before target lookup. A Role holding only Handle cannot adjudicate. Explicit
+correction starts no new native attempt, so it adds no current Handle requirement;
+the original command's allowed issuance history is still required.
+
+The target must be the same actual node/Role's original channel9 report and
+command. The wrapper retains the original allocation/root/source/logical/
+accounting order, then checks original claim checksum, site-local binding and
+complete represented history. An imported report cannot reconstruct that binding.
+The existing controller repeats current administrative/send and source checks
+at its final post-quota instant; the wrapper's early verdict is no cached permit.
+
+After publication or exact replay, the wrapper checks complete history and the
+actual current caller again before the runner commits. Session expiry during a
+quota wait aborts the entire provisional reply/quota/ACK/answer/correction/effect
+and its audits. Storage failure likewise requires whole rollback. Unconfirmed
+commit retains the same correction/event reconciliation rule.
+
+Exact replay returns the first correction receipt and records the controller's
+fresh NoOp under current permission, without new quota use or any change to the
+original unknown report, accounting or full hold. Missing binding or represented
+Applied effect refuses without repairing custody or history. A different node
+Role's target is hidden as not found, even when that Role has its own Admin/Send.
+
+This wrapper remains unmounted. The selected control uses the existing private
+CompletionUncertain producer to construct synthetic saved-answer origins in an
+actual signed context. It does not qualify a saved-answer wire producer or
+original host completion. Carrier/host integration and full feature verification
+remain separately owned. The focused signed-caller control passes under
+`PEER-COLLAB.4.4.4.4.2`, including H-only denial, Admin/Send with revoked H,
+fixed newer-lease replay, import/missing-history refusal, preserved unknown holds,
+and whole rollback after storage failure or actual quota wait across lease expiry.
+
 ### Mailbox admission under the shared spend latch
 
 A new private mailbox reservation now shares the tenant breaker with thread

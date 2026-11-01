@@ -95,7 +95,7 @@ admission, not these historical read methods.
 
 Remote Empty/known-without-BODY outcomes and dedicated inspection/CLI delivery
 are owned by the prepared client slice. Existing `rb-journal` counts remain the
-ordinary thread/host views. Mailbox delivery receipts, protected local
+ordinary thread/host views. Protected local
 opt-in, local root budgets, original pending lifetime, host integration and
 production channel9 activation remain separate implementation owners. No provider
 is invoked by these storage methods.
@@ -156,8 +156,7 @@ omit participant text.
 The focused SQLite control covers rollback of preparation, dispatch and recovery
 when a real history trigger refuses an insert, durable boundary visibility,
 reopen, sticky uncertainty, prepared closure and corrupt-history refusal. Generic
-thread counts stay unchanged. Saved report acceptance receipts and actual host
-completion, paid admission, retained process custody, client delivery, production
+thread counts stay unchanged. Actual host completion, paid admission, retained process custody, client delivery, production
 activation and full feature qualification remain separately owned work.
 
 ## Prepared fixed mailbox reports
@@ -224,9 +223,77 @@ The focused SQLite control covers actual report-insert rollback, atomic visibili
 from a second read-only connection, full answer/count preservation, exact replay,
 identity/body/count/disposition conflicts, reopen, conservative uncertain answers,
 predispatch refusal and missing/corrupt report refusal. Fixed server acceptance
-receipts and bounded pending enumeration are the next slice; actual network
+receipts and bounded pending enumeration are described below; actual network
 handling, current session/policy/budget gates, process custody and full feature
 qualification remain separate. Current public8/7 transport is unchanged.
+
+## Prepared mailbox report receipts and pending pages
+
+Schema14 adds immutable `mailbox_report_acceptances`. It stores the actual first
+server acceptance's event, command, version9, positive accepted lease epoch,
+closed state and server acceptance instant, plus a separate local recorded time.
+It adds no constraint to an older table. `record_mailbox_report_acceptance`
+serializes the complete original command/attempt/report/receipt checks before
+writing. Exact replay preserves the first receipt and local time; a changed
+accepted epoch, state or instant conflicts.
+
+The accepted epoch belongs to the first server receipt. A later delivery under
+a replacement lease must retain that old value; it must not substitute the
+current outer lease. Server acceptance time and local recorded time have distinct
+clock domains. Neither is used here to infer current permission or usage.
+
+Receipt state must agree with the fixed original intent:
+
+| Saved intent | Permitted server acceptance state |
+| --- | --- |
+| CompletionUncertain, including a saved answer | OutcomeUnknown only. |
+| Ordinary unknown outcome | OutcomeUnknown only. |
+| Ordinary answer | Answered or ClosedNoReply. |
+| Ordinary known failure or nonpublishable output | ClosedNoReply only. |
+
+`mailbox_report_acceptance` returns historical checked receipt DATA. Recording it
+marks that fixed report delivered locally; it authenticates no provider result,
+changes no original report/disposition, releases no hold and ACKs no input. An
+unknown accepted report leaves its original uncertainty intact. Actual transport
+must independently verify the expected event/command and current authenticated
+session before giving these values to the journal.
+
+`pending_mailbox_reports(after, limit)` scans **1 through16 event markers** per
+page in ascending event-id order. The limit counts scanned markers, including
+acknowledged entries, rather than the number of returned pending reports. The
+page validates every scanned original chain and receipt before omitting an
+acknowledged entry. It starts from immutable binding markers, so a missing full
+report cannot disappear from the pending view. A malformed stored receipt or
+missing marked report returns incomplete history without a partial successful
+page.
+
+An empty pending page can still have `next_after`. Always follow that cursor:
+
+```rust
+let mut after = None;
+loop {
+    let page = journal.pending_mailbox_reports(after, 16).await?;
+    after = page.next_after;
+    for saved in page.reports {
+        println!("{}", saved.event_id); // inspect fixed pending identities
+    }
+    if after.is_none() { break; }
+}
+```
+
+This cursor is correlation DATA, with no authority or execution-owner semantics.
+The page API bounds each read, not the total size of a caller's full traversal.
+Its coherent read transaction and saved context do not themselves permit a
+network send. Current public8/7 remains unchanged; the strict prepared9 client,
+actual host completion/custody, protected policy, local root budgets, rollout and
+full qualification remain separately owned work.
+
+The focused SQLite control covers first/repeated/conflicting receipts, invalid
+version/epoch/event/command/state, insert fault, read-only refusal, second-reader
+visibility and reopen. It also covers empty-page continuation, unknown receipt
+restrictions and corrupt-receipt/missing-report refusal before omission. Generic
+thread counts and fixed report payloads stay unchanged. No network or provider
+is invoked by these methods.
 
 ## Checked cached-admission metadata
 
@@ -997,7 +1064,7 @@ journal_mode: wal (recorded profile)
 synchronous: FULL (recorded profile)
 foreign_keys: 1
 busy_timeout_ms: 5000
-schema user_version: 13
+schema user_version: 14
 quick_check: ok
 commands: 3 · operations: 3
 attempts: prepared=1 dispatched=0 completed=1 failed_before_dispatch=0 failed_known=0 outcome_unknown=1 reconciled=0

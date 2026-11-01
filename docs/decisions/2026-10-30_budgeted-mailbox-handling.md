@@ -1991,3 +1991,19 @@ refreshing terminal time. Missing marked payload/hash/history refuses without
 repair or a fresh event. Fixed server acceptance/pending DATA follows2.2.2; actual
 wire/host proof remains5.6/6. Current8/7 is unchanged; no provider is invoked.
 Exact focused receipts/limits belong to the owning leaf.
+
+## Prepared mailbox report delivery data — R1151
+
+`PEER-COLLAB.4.4.5.2.2.2` adds SQLite14 immutable first server acceptance DATA
+and bounded pending report pages. Preserve first event/command/version9/positive
+accepted epoch/closed state/server instant and separate local recorded time, even
+when later delivered by a replacement lease. Receipt state must match fixed
+ordinary/uncertain intent; unknown cannot become answered through receipt DATA.
+Exact replay retains first context; changed receipt conflicts. Scan at most16
+immutable event markers, including acknowledged entries, and validate each full
+chain/receipt before omission. Empty pending pages can have a continuation;
+missing marked report or malformed receipt refuses without partial success.
+No provider/host proof, current send permit, refund or input ACK follows. Actual
+strict transport/session/uncertain-answer wire integration remains5.6/host6;
+protected policy/local budgets/pending custody and rollout/full qualification
+remain separate. Focused evidence/limits belong to the owning leaf.

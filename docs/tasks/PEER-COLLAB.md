@@ -32546,7 +32546,7 @@ silently promoted.
             keep product date logic unchanged. Preserve native-2.log and fixture
             target/mailbox-node-journal/records-01a19849-432b-76f2-9257-edcda23eea4a.
         - ID: `PEER-COLLAB.4.4.5.2`
-          Status: `active`
+          Status: `done` — R1149–51 focused local DATA implementation only
           Goal: typed mailbox-only local operations/attempt transitions, mark
             possible dispatch before external work, atomic saved report ID/body/
             channel9 context and terminal state; never-dispatched versus sticky
@@ -32583,7 +32583,7 @@ silently promoted.
               rollback, exact/reopen recovery, sticky unknown/no redispatch, missing
               or corrupt history refusal and unchanged generic thread counts.
           - ID: `PEER-COLLAB.4.4.5.2.2`
-            Status: `active`
+            Status: `done` — R1150–51 focused fixed report/receipt DATA passes
             Goal: mailbox terminal transition and one immutable saved report/event
               with exact payload/id/original version9/delivery disposition commit
               atomically. Fixed replay/conflict and acknowledgement do not refresh
@@ -32628,14 +32628,34 @@ silently promoted.
                 atomic visibility, max answer/counts, reopen/unknown preservation,
                 prepared/known/unknown consistency and missing/corrupt refusal.
             - ID: `PEER-COLLAB.4.4.5.2.2.2`
-              Status: `pending`
+              Status: `done` — R1151 selected SQLite receipt/pending DATA passes
+              Owner: REASONBRAID-REPAIR-1151 before source; evidence owned at
+                target/mailbox_node_delivery_2026-11-01.
               Goal: bounded pending report enumeration and exact server acceptance
                 receipt DATA. Fixed event/command/version/accepted epoch/state/time
                 replay preserves first instants; a different/malformed receipt
                 cannot remove a pending event or rewrite original context. This
                 records transport bookkeeping only, not domain success/input ACK.
-              Acceptance: selected SQLite pending/replay/conflict/reopen controls;
-                actual network decode/current session and saved9 delivery5.6.
+              Plan after clean f4a3bcfa/R1150/26hooks184s/brief0: additive14 fresh
+                immutable receipt table, no new constraints on existing tables.
+                Read actual server ReportAccepted metadata and strict saved report
+                mode/state relationship; preserve actual first accepted epoch even
+                when later carried by a replacement lease. Match fixed9/event/
+                command/positive epoch/closed state and parse exact server time;
+                local recorded time stays a distinct clock domain. Uncertain and
+                ordinary unknown can accept only unknown; ordinary Answer accepts
+                answered/known-no-reply, named failure/nonpublishable only no-reply.
+                Serialize writes before full command/attempt/report/receipt checks.
+                Bounded pending pages scan at most16 immutable event markers,
+                validate every scanned chain/receipt before omitting acknowledged
+                entries, and expose a last-scanned cursor. Empty page may have a
+                continuation; missing marked body/corrupt receipt refuses rather
+                than silently hiding work. No marker/body/receipt creates an owner.
+              Acceptance: one selected SQLite valid/invalid/fixed receipt replay,
+                conflict/insert fault/reopen/readonly and bounded empty-page/next
+                controls, missing report/corrupt receipt refusal and unchanged
+                thread counts. No network/provider/input ACK/refund; actual strict
+                network decode/current session/saved9 delivery remain5.6/full9.
         - ID: `PEER-COLLAB.4.4.5.3`
           Status: `pending`
           Goal: independently protected repository-local mailbox opt-in, finite
@@ -33824,7 +33844,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.5.2.2.2` | `pending` | Enumerate pending fixed reports and preserve exact server acceptance receipt DATA |
+| 1 | `PEER-COLLAB.4.4.5.3` | `pending` | Add independent protected repository-local mailbox opt-in and finite execution restrictions |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -34276,6 +34296,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-1151` (`PEER-COLLAB.4.4.5.2.2.2`): see attached change record; exact revision via Git.
 
 - `REASONBRAID-REPAIR-1150` (`PEER-COLLAB.4.4.5.2.2.1`): see attached change record; exact revision via Git.
 
@@ -52287,3 +52309,68 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   Derive/consume/stage review pages, normal commit, clear brief/prove clean before
   acceptance receipt2.2.2. No reusable lesson/qualification snapshot/full CI/push.
 - Commit: REASONBRAID-REPAIR-1150 (leaf PEER-COLLAB.4.4.5.2.2.1).
+
+
+## Change record — PEER-COLLAB.4.4.5.2.2.2
+
+- Change record: 2026-11-01 | REASONBRAID-REPAIR-1151 | Retain fixed mailbox acceptance receipts and validate bounded pending pages before omission
+- Behavior: Additive SQLite14 immutable first server acceptance DATA and pending
+  pages over fixed report markers. Serialize full command/attempt/report/receipt
+  validation before writes. Preserve original event/command/version9/positive
+  accepted epoch/closed state/server instant and separate first local record time.
+  Exact replay keeps receipt/context; changed receipt conflicts. Allowed server
+  state follows original ordinary/uncertain intent; unknown cannot become answered
+  via receipt data. Scan1–16 markers including acknowledged entries, validate each
+  full chain before omission, and return last-scanned continuation. Empty pending
+  page may continue. Missing marked payload or malformed receipt refuses rather
+  than silently hiding work or returning partial success.
+- Limits: Local DATA only, no actual network/session authentication, provider/host
+  proof, domain effect, hold release or input ACK. Current public8/7 unchanged;
+  actual strict9 client/session checks and uncertain saved-answer wire remain5.6/
+  host6. Protected policy/local budgets/pending custody/rollout/full qualification
+  remain separate. Eight existing schema expectations move to14; their broader
+  suites remain deferred, not implied passed. Parent attempt/report2 is focused
+  implementation complete only, not full feature qualification.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Clean f4a3bcfa/R1150/26hooks184s/brief0 before
+  source. Read actual prepared ReportAccepted DTO (fixed event/command/state/
+  accepted epoch/version/time), saved disposition/state and current journal/book.
+  First receipt epoch is not a later carrier lease. Start pending pages from
+  immutable markers and include acknowledged records in bounded scans, so an
+  invalid receipt or missing body cannot be silently filtered out as delivered.
+- [x] **FIX** — fresh immutable receipt table14, no new old-table constraint;
+  typed closed acceptance data, exact replay/relationship checks and shared raw
+  connection loader. Report/attempt readers validate receipt data without pool
+  reentry or recursion. Coherent pending page reads at most17 marker metadata
+  rows (16 scanned plus one continuation witness), validates at most16 complete
+  chains, and preserves original full saved intent. Cursor grants no authority.
+- [x] **ADDRESSED (verified)** —
+  `python3 -B scripts/project_env.py cargo test --locked -p reasonbraid-node --lib journal::mailbox::tests::delivery::mailbox_receipts_are_fixed_and_pending_pages_validate_before_omission -- --exact --nocapture --test-threads=1`
+  native0/build27.45s/no warnings;
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 144 filtered out; finished in 3.40s`.
+  Actual file SQLite14 valid first receipt, exact replay/reopen/second read-only
+  visibility and distinct server MAX_UTC/local instants. Wrong version/zero epoch/
+  event/command/state, read-only write and real receipt-insert trigger fault leave
+  pending intent unchanged. Changed accepted epoch/time/permitted state conflicts.
+  Empty first page retains continuation after acknowledged marker; pending middle
+  and acknowledged final pages traverse correctly. Limits0/17/u32max refuse.
+  Ordinary unknown and uncertain Answer reject answered receipts. Raw receipt
+  update refuses; malformed imported accepted_at in a rolled-back transaction
+  causes incomplete page before omission. Missing marked pending body also
+  refuses. Evidence target/mailbox_node_delivery_2026-11-01/native.log.
+- [x] **NO REGRESSION / FOCUSED CHECK** — same selected actual child above proves
+  fixed saved payload/disposition and generic JournalCounts unchanged. No network/
+  provider/domain effect/input ACK/refund or metadata-created owner.
+  `python3 -B scripts/project_env.py cargo fmt --all` native0; git diff --check0.
+  No runtime source changed during selected native child. Broader journal/old-
+  writer/kill and actual transport/host/full feature checks remain full9.
+- [x] **LOCKSTEP** — close focused parent2.2/2; leaf/frontier/commit log, MEMORY.md/
+  task index, canonical data and book schema/API/clock/state/pagination examples
+  align. Explicit scoped static review covers fresh14/delivery data APIs/readers/
+  tests, report receipt validation, exports/helper visibility and eight schema
+  expectations; worker/provider/SDK/protected selection/profile/eight qualification
+  owners unchanged. Refresh source fingerprints only, granting no runtime permit
+  or qualification; evidence target/mailbox_node_delivery_2026-11-01/premise-review.txt.
+  Derive/consume/stage review pages, normal commit, brief0/clean before protected
+  opt-in3 decomposition. No reusable lesson/qualification snapshot/full CI/push.
+- Commit: REASONBRAID-REPAIR-1151 (leaf PEER-COLLAB.4.4.5.2.2.2).

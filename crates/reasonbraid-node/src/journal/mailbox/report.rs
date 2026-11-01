@@ -116,7 +116,7 @@ pub(super) async fn load(
     original: &MailboxAttemptSnapshot,
 ) -> Result<Option<MailboxSavedReport>, MailboxJournalError> {
     let row: Option<Row> = sqlx::query_as("SELECT event_id,command_id,attempt_id,channel_version,disposition,report_json,report_sha256,recorded_at FROM mailbox_outgoing_reports WHERE command_id=?")
-        .bind(original.command_id.to_string()).fetch_optional(conn).await?;
+        .bind(original.command_id.to_string()).fetch_optional(&mut *conn).await?;
     let Some(row) = row else {
         return if original.report_event_id.is_some()
             || matches!(
@@ -153,6 +153,7 @@ pub(super) async fn load(
     {
         return Err(MailboxJournalError::Incomplete);
     }
+    delivery::load(conn, &saved).await?;
     Ok(Some(saved))
 }
 

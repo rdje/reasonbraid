@@ -9,7 +9,12 @@ use sha2::{Digest, Sha256};
 use sqlx::{Sqlite, SqliteConnection, Transaction};
 
 mod attempt;
+mod delivery;
 mod report;
+pub use delivery::{
+    MailboxPendingReports, MailboxReportAcceptance, MailboxReportAcceptanceState,
+    MailboxReportDeliveryReceipt,
+};
 pub use report::{MailboxReportDisposition, MailboxSavedReport};
 mod storage;
 pub use attempt::{MailboxAttemptSnapshot, MailboxAttemptTransition};

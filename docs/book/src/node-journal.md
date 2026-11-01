@@ -95,7 +95,7 @@ admission, not these historical read methods.
 
 Remote Empty/known-without-BODY outcomes and dedicated inspection/CLI delivery
 are owned by the prepared client slice. Existing `rb-journal` counts remain the
-ordinary thread/host views. Atomic mailbox report storage, protected local
+ordinary thread/host views. Mailbox delivery receipts, protected local
 opt-in, local root budgets, original pending lifetime, host integration and
 production channel9 activation remain separate implementation owners. No provider
 is invoked by these storage methods.
@@ -156,9 +156,77 @@ omit participant text.
 The focused SQLite control covers rollback of preparation, dispatch and recovery
 when a real history trigger refuses an insert, durable boundary visibility,
 reopen, sticky uncertainty, prepared closure and corrupt-history refusal. Generic
-thread counts stay unchanged. Atomic saved reports/context and actual host
+thread counts stay unchanged. Saved report acceptance receipts and actual host
 completion, paid admission, retained process custody, client delivery, production
 activation and full feature qualification remain separately owned work.
+
+## Prepared fixed mailbox reports
+
+Schema13 adds `mailbox_report_bindings` and `mailbox_outgoing_reports`.
+The new immutable binding table keeps the fixed original command/attempt/event
+marker without adding constraints to existing tables. The report writer commits its complete payload, event
+id, intended version9, delivery disposition, state and transition history in one
+BEGIN IMMEDIATE transaction. An insertion failure rolls all those writes back.
+One physical command freezes one report; another event id or changed payload,
+attempt or disposition conflicts instead of creating another paid attempt.
+
+`record_mailbox_report` accepts a typed MailboxReport with independent optional
+u64 usage counts. It preserves a full65536-byte valid answer, zeros, absent
+counts and counts above a hold exactly. It stores bounded canonical report JSON
+and its SHA256 digest. The core393524-byte allowance bounds stored UTF-8 JSON;
+unknown dimensions never become zero through this storage path.
+
+Delivery disposition is explicit and immutable:
+
+| Disposition | Stored attempt classification |
+| --- | --- |
+| `Ordinary` answer or completed nonpublishable output | Completed; the actual original producer must independently establish completion. |
+| `Ordinary` named failure after possible dispatch | FailedKnown; the actual producer must independently establish that known failure. |
+| `Ordinary` named local refusal before dispatch | FailedBeforeDispatch; an execution-failed reason cannot stand for work that never began. |
+| `Ordinary` unknown outcome | OutcomeUnknown. |
+| `CompletionUncertain`, including an archived answer | OutcomeUnknown; retaining valid text never supplies missing completion proof. |
+
+For example, an original producer with retained answer data but uncertain
+completion can freeze its conservative intent:
+
+```rust
+journal.record_mailbox_report(
+    event_id, &report, MailboxReportDisposition::CompletionUncertain, now,
+).await?;
+let saved = journal.mailbox_report(report.command_id).await?;
+// The exact event, report and disposition are retained for later reconciliation.
+// Reading saved data never creates a host, completion or delivery owner.
+```
+
+This API stores assertions, not authenticated provider telemetry or an original
+host proof. It invokes no provider, publishes no reply, releases no hold and ACKs
+no input. Later host integration must establish actual original completion before
+choosing ordinary known success/failure. An uncertain saved answer cannot become
+ordinary success merely because it survived a restart. Its conservative wire
+representation and any explicit authorized saved-answer correction remain owned
+by prepared client/host integration.
+
+Exact replay preserves the first event, payload, version, disposition and local
+recorded instant. A prepared-only closure may receive its first named no-dispatch
+report later; an already-recovered unknown may receive its first unknown intent.
+Neither refreshes the original terminal/uncertainty time. Completed/failed-known
+records without their fixed report are incomplete history and are not repaired
+into new intent.
+
+`mailbox_report` returns checked historical DATA even after original expiry.
+Attempt readers also validate a marked report's full payload, digest, identities,
+version, disposition and state relationship. A missing marked payload or invalid
+digest refuses reads, recovery and resubmission without repair. Debug for the
+saved report omits participant text. Original scope comes from the complete
+command and attempt binding, with no new tenant/node/reservation selectors.
+
+The focused SQLite control covers actual report-insert rollback, atomic visibility
+from a second read-only connection, full answer/count preservation, exact replay,
+identity/body/count/disposition conflicts, reopen, conservative uncertain answers,
+predispatch refusal and missing/corrupt report refusal. Fixed server acceptance
+receipts and bounded pending enumeration are the next slice; actual network
+handling, current session/policy/budget gates, process custody and full feature
+qualification remain separate. Current public8/7 transport is unchanged.
 
 ## Checked cached-admission metadata
 
@@ -929,7 +997,7 @@ journal_mode: wal (recorded profile)
 synchronous: FULL (recorded profile)
 foreign_keys: 1
 busy_timeout_ms: 5000
-schema user_version: 12
+schema user_version: 13
 quick_check: ok
 commands: 3 · operations: 3
 attempts: prepared=1 dispatched=0 completed=1 failed_before_dispatch=0 failed_known=0 outcome_unknown=1 reconciled=0

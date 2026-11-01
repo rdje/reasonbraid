@@ -63,8 +63,8 @@ mod host_budget;
 mod mailbox;
 pub use mailbox::{
     MailboxAttemptSnapshot, MailboxAttemptTransition, MailboxClaimContext, MailboxClaimSnapshot,
-    MailboxCommandSnapshot, MailboxJournalError, MailboxRecorded, MailboxTransportReceipt,
-    MAILBOX_JOURNAL_CHANNEL_VERSION,
+    MailboxCommandSnapshot, MailboxJournalError, MailboxRecorded, MailboxReportDisposition,
+    MailboxSavedReport, MailboxTransportReceipt, MAILBOX_JOURNAL_CHANNEL_VERSION,
 };
 mod transition;
 pub use host_budget::{
@@ -1988,7 +1988,7 @@ mod tests {
         assert_eq!(health.journal_mode, "wal");
         assert_eq!(health.synchronous, "FULL");
         assert_eq!(health.foreign_keys, 1);
-        assert_eq!(health.user_version, 12, "migrations set the schema version");
+        assert_eq!(health.user_version, 13, "migrations set the schema version");
         assert_eq!(health.quick_check, "ok");
         assert!(health.busy_timeout_ms > 0);
     }

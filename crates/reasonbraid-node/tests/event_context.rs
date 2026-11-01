@@ -34,7 +34,7 @@ async fn event_context_preserves_original_emission_and_refuses_conflicting_repla
     let fixture = Fixture::create("journal-tests", "event-context").unwrap();
     let path = fixture.join("node.db");
     let journal = Journal::open(&path).await.unwrap();
-    assert_eq!(journal.health().await.unwrap().user_version, 12);
+    assert_eq!(journal.health().await.unwrap().user_version, 13);
     let op = operation(&journal, "context").await;
     let now = Utc::now();
     let original = json!({"kind":"work_result","command_id":"context","content":"original"});

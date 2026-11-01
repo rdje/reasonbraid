@@ -1,6 +1,8 @@
 //! Original local attempt DATA, with a checked canonical history. No producer.
 use super::*;
-use reasonbraid_core::{ProviderAttemptId, ProviderAttemptState, ProviderAttemptTransition};
+use reasonbraid_core::{
+    EventId, ProviderAttemptId, ProviderAttemptState, ProviderAttemptTransition,
+};
 
 /// A retained journal transition, not proof of dispatch or provider completion.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -20,6 +22,7 @@ pub struct MailboxAttemptSnapshot {
     pub status: ProviderAttemptState,
     pub created_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,
+    pub report_event_id: Option<EventId>,
     pub transitions: Vec<MailboxAttemptTransition>,
 }
 
@@ -99,6 +102,7 @@ pub(super) async fn read(
         status: parsed(&row.status)?,
         created_at: parsed(&row.created_at)?,
         updated_at: parsed(&row.updated_at)?,
+        report_event_id: None,
         transitions: Vec::new(),
     };
     if snapshot.attempt_id.to_string() != row.attempt_id {
@@ -110,7 +114,7 @@ pub(super) async fn read(
         "SELECT seq,from_status,event,to_status,at FROM mailbox_attempt_transitions WHERE attempt_id=? ORDER BY seq LIMIT 5",
     )
     .bind(&row.attempt_id)
-    .fetch_all(conn)
+    .fetch_all(&mut *conn)
     .await?;
     if rows.is_empty() || rows.len() > 4 {
         return Err(MailboxJournalError::Incomplete);
@@ -151,6 +155,8 @@ pub(super) async fn read(
     {
         return Err(MailboxJournalError::Incomplete);
     }
+    snapshot.report_event_id = report::bound_event(conn, &snapshot).await?;
+    report::load(conn, &snapshot).await?;
     Ok(Some(snapshot))
 }
 

@@ -1,7 +1,7 @@
 use super::*;
 use reasonbraid_core::{ProviderAttemptId, ProviderAttemptState};
 
-async fn original(journal: &Journal) -> MailboxCommandId {
+pub(super) async fn original(journal: &Journal) -> MailboxCommandId {
     let mut data = serde_json::to_value(maximum_command()).unwrap();
     data["command_id"] = json!(MailboxCommandId::new());
     let data: MailboxCommandData = serde_json::from_value(data).unwrap();
@@ -30,7 +30,7 @@ async fn mailbox_attempt_boundary_and_recovery_are_atomic_sticky_data() {
         reasonbraid_core::fixture::Fixture::create("mailbox-node-attempts", "boundary").unwrap();
     let path = fixture.join("node.db");
     let journal = Journal::open(&path).await.unwrap();
-    assert_eq!(journal.health().await.unwrap().user_version, 12);
+    assert_eq!(journal.health().await.unwrap().user_version, 13);
     let baseline = journal.counts().await.unwrap();
     let at = DateTime::from_timestamp(1_800_000_000, 0).unwrap();
     let later = at + chrono::TimeDelta::seconds(1);
@@ -335,5 +335,5 @@ async fn mailbox_attempt_boundary_and_recovery_are_atomic_sticky_data() {
     ));
     assert_eq!(journal.counts().await.unwrap(), baseline);
     journal.pool.close().await;
-    println!("mailbox attempt DATA witness: SQLite12, atomic original binding and boundary/history rollback; second read-only connection observes committed possible dispatch before any external action; reopen converts once to sticky unknown, prepared stays unchanged, no replacement attempt/redispatch/usage/refund/input ACK/owner/provider/thread work; missing attempt/history refuses without repair");
+    println!("mailbox attempt DATA witness: SQLite13, atomic original binding and boundary/history rollback; second read-only connection observes committed possible dispatch before any external action; reopen converts once to sticky unknown, prepared stays unchanged, no replacement attempt/redispatch/usage/refund/input ACK/owner/provider/thread work; missing attempt/history refuses without repair");
 }

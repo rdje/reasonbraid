@@ -1976,3 +1976,18 @@ attempt/history or inconsistent projection refuses without repair. This layer
 invokes no provider, fills no usage, releases no hold and ACKs no input. Fixed
 saved reports/context follow2.2, policy/budget/pending/client remain3–6 and actual
 host/rollout/full qualification6–9. Focused evidence belongs to the owning leaf.
+
+## Prepared fixed local mailbox report data — R1150
+
+`PEER-COLLAB.4.4.5.2.2.1` adds SQLite13 outgoing report plus a separate immutable
+command/attempt/event binding table. Original event/report/version9/disposition and terminal history
+commit atomically. Exact replay retains first identity/context/instants. Ordinary
+known results remain assertions requiring independent original producer proof;
+CompletionUncertain always stays unknown, including a saved full answer. Never
+promote archived text or counts to completion, refund or publication authority.
+Prepared supports a named local refusal, never a completed/execution-failed result.
+Prior prepared closure or recovery unknown can acquire first report intent without
+refreshing terminal time. Missing marked payload/hash/history refuses without
+repair or a fresh event. Fixed server acceptance/pending DATA follows2.2.2; actual
+wire/host proof remains5.6/6. Current8/7 is unchanged; no provider is invoked.
+Exact focused receipts/limits belong to the owning leaf.

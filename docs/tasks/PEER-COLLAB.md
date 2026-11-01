@@ -32583,16 +32583,59 @@ silently promoted.
               rollback, exact/reopen recovery, sticky unknown/no redispatch, missing
               or corrupt history refusal and unchanged generic thread counts.
           - ID: `PEER-COLLAB.4.4.5.2.2`
-            Status: `pending`
+            Status: `active`
             Goal: mailbox terminal transition and one immutable saved report/event
               with exact payload/id/original version9/delivery disposition commit
               atomically. Fixed replay/conflict and acknowledgement do not refresh
               context or invent usage, process custody, completion proof or refund.
               Preserve uncertain-saved-answer DATA separately from ordinary Answer
               success; client5.6/host6 own actual wire/proof integration.
-            Acceptance: selected SQLite terminal/report collision and later-write
-              rollback, duplicate/context/mode conflicts, reopen/pending/receipt
-              controls. Decompose only if necessary before source; no provider.
+            Decomposition before source after clean f40bd8e3/R1149/26hooks192s/
+              brief0: atomic saved report/state .1, then pending enumeration and
+              exact server acceptance/receipt DATA .2. No transport is activated.
+            Acceptance: selected SQLite atomicity/replay/reopen/receipt controls;
+              actual wire/client/host/full qualification remain5.6/6/9.
+            - ID: `PEER-COLLAB.4.4.5.2.2.1`
+              Status: `done` — R1150 final additive SQLite fixed intent/state DATA passes
+              Owner: REASONBRAID-REPAIR-1150 before source; evidence owned at
+                target/mailbox_node_reports_2026-11-01.
+              Goal: additive SQLite13 immutable report event/payload/version9 and
+                delivery disposition bound to the fixed original attempt. Report,
+                terminal transition/history and marker commit atomically. One
+                physical command freezes one event/report, never a new retry.
+              Plan: preserve exact canonical report/independent u64 usage and
+                full answer bytes. Ordinary versus CompletionUncertain is fixed
+                DATA; uncertain completion always stays unknown even with Answer,
+                never becomes ordinary success after restart. Missing body/hash/
+                mode/history refuses without repair. Readers validate full
+                command/attempt/report chain and Debug omits participant text.
+                Public data writer establishes no provider/host proof or refund;
+                actual original producer must independently satisfy those gates.
+                First normal commit refused new unique indexes on existing
+                mailbox_attempts under MIGRATION-EXPAND. Replace unpublished
+                migration13 with new immutable mailbox_report_bindings and its
+                payload child; existing tables gain no constraints. Preserve
+                initial pre-fix native0 in native-1.log. Final-source rerun
+                native.log/native0/build29.01s/1passed143filtered2.59s consumed;
+                focused migration guard0. No old-binary rollback qualification.
+                Prepared can save a named predispatch known failure, never an
+                execution-failed or completed result; post-boundary known result
+                requires later actual original completion. Existing prepared-only
+                close may acquire its fixed no-dispatch report without refreshing
+                the original terminal time. Current schema expectations/book13.
+              Acceptance: one selected actual SQLite terminal/report insert-fault
+                rollback, event/payload/mode/identity conflicts, second-reader
+                atomic visibility, max answer/counts, reopen/unknown preservation,
+                prepared/known/unknown consistency and missing/corrupt refusal.
+            - ID: `PEER-COLLAB.4.4.5.2.2.2`
+              Status: `pending`
+              Goal: bounded pending report enumeration and exact server acceptance
+                receipt DATA. Fixed event/command/version/accepted epoch/state/time
+                replay preserves first instants; a different/malformed receipt
+                cannot remove a pending event or rewrite original context. This
+                records transport bookkeeping only, not domain success/input ACK.
+              Acceptance: selected SQLite pending/replay/conflict/reopen controls;
+                actual network decode/current session and saved9 delivery5.6.
         - ID: `PEER-COLLAB.4.4.5.3`
           Status: `pending`
           Goal: independently protected repository-local mailbox opt-in, finite
@@ -33781,7 +33824,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.5.2.2` | `pending` | Atomically retain fixed mailbox report identity, terminal state and original delivery context |
+| 1 | `PEER-COLLAB.4.4.5.2.2.2` | `pending` | Enumerate pending fixed reports and preserve exact server acceptance receipt DATA |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -34233,6 +34276,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-1150` (`PEER-COLLAB.4.4.5.2.2.1`): see attached change record; exact revision via Git.
 
 - `REASONBRAID-REPAIR-1149` (`PEER-COLLAB.4.4.5.2.1`): see attached change record; exact revision via Git.
 
@@ -52169,3 +52214,76 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   consume book generation, stage all review pages, normal hooks, brief0/clean
   before report2.2. No reusable lesson/qualification snapshot/full CI/push.
 - Commit: REASONBRAID-REPAIR-1149 (leaf PEER-COLLAB.4.4.5.2.1).
+
+
+## Change record — PEER-COLLAB.4.4.5.2.2.1
+
+- Change record: 2026-11-01 | REASONBRAID-REPAIR-1150 | Freeze mailbox report intent and terminal history atomically with immutable uncertain-completion disposition
+- Behavior: Additive SQLite13 outgoing report and separate immutable
+  command/attempt/event marker table, with no new constraint on old tables. One BEGIN IMMEDIATE commits terminal/history/marker/payload
+  together. Preserve full valid answer, independent optional u64 usage, canonical
+  report/digest, fixed event/version9/disposition and first local instant. Exact
+  replay retains original data; changed event/attempt/body/count/mode conflicts.
+  Ordinary known reports remain assertions requiring later actual producer proof;
+  CompletionUncertain always stays unknown even with a saved full answer. Prepared
+  permits named no-dispatch refusal, never completed/execution-failed output.
+  Prior prepared closure or recovery unknown may acquire first intent without
+  changing terminal time. Full-chain readers reject missing/corrupt fixed report
+  without repair; saved-report Debug omits participant text.
+- Limits: DATA storage only, no provider/host proof, usage authentication, budget
+  release, reply publication or input ACK. No active prepared9 transport or ordinary
+  public8/7 change. Pending/acceptance receipt DATA follows2.2.2; actual wire/client
+  uncertain-answer path remains5.6/host6. Protected policy/local budgets/pending
+  custody/full qualification remain separate. Seven existing schema expectations
+  move to13; their broader suites remain deferred, not implied passed.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Clean f40bd8e3/R1149/brief0 before decomposition
+  and code. Read core MailboxReport/outcomes/encoded limits, canonical fixed
+  report/context and saved-answer uncertainty, actual server Disposition and
+  guarded completion/receipt metadata, original attempt/history writer and book.
+  Existing private9 wire lacks conservative archived-answer mode; retain its
+  explicit client5.6/host6 owner rather than send ordinary Answer under uncertainty.
+  This slice records that distinction immutably without activating a wire shape.
+- [x] **FIX** — migration13 binds event/command/attempt by composite FK, fixed9,
+  closed disposition and bounded canonical JSON with exact ID projections/hash.
+  Marker survives a missing payload; status/history/report write shares the same
+  transaction. Complete original/attempt/report readers share a connection without
+  pool reentry/recursive reads. Known terminals without a report, mismatched mode/
+  state or corrupt digest refuse. Exact replay precedes mutation; current session
+  context is not invented or refreshed. No ordinary retry/new event after freeze.
+- [x] **ADDRESSED (verified)** —
+  `python3 -B scripts/project_env.py cargo test --locked -p reasonbraid-node --lib journal::mailbox::tests::reports::mailbox_saved_report_and_terminal_are_atomic_fixed_and_uncertainty_preserving -- --exact --nocapture --test-threads=1`
+  native0/build29.01s/no warnings;
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 143 filtered out; finished in 2.59s`.
+  Actual SQLite13 report-insert trigger failure rolls terminal/history/marker back.
+  Full64KiB sixfold answer, u64max/zero/absent independent counts, fixed9/event/
+  disposition and original times survive second read-only connection/reopen/replay.
+  Event collision cannot terminalize another command; changed body/count/attempt/
+  event/disposition conflicts. Saved uncertain Answer remains unknown across reopen
+  and cannot change to ordinary success. Prepared execution-failed/Answer refuse;
+  named local refusal and prior prepared closure retain proper classification/time.
+  Prior recovery unknown acquires report without time refresh. Raw payload/marker
+  updates refuse. Missing marked payload/bad digest refuse reads/recovery/re-record
+  without repair. Evidence: target/mailbox_node_reports_2026-11-01/native.log.
+- [x] **NO REGRESSION / FOCUSED CHECK** — same selected actual child above proves
+  generic JournalCounts unchanged; no thread work/event/provider/refund/input ACK.
+  `python3 -B scripts/project_env.py cargo fmt --all` native0; git diff --check0.
+  First normal hook refused two unique indexes on existing mailbox_attempts under
+  MIGRATION-EXPAND. Replace unpublished13 with new immutable report binding table
+  and full payload child; no old table gains a constraint. Preserve initial pass
+  native-1.log as pre-fix source only. Final native0 above consumed, and
+  `python3 -B scripts/check_migration_expand.py` native0/migration-expand.log:
+  MIGRATION-EXPAND: OK. No waiver or contracting migration name introduced.
+  No runtime source changed during either native child. Direct current schema13
+  expectations/source alignment are updated, with broader journal/old-writer/kill
+  and actual host/transport qualification still full9. No full CI between slices.
+- [x] **LOCKSTEP** — decomposed children/frontier/commit log, MEMORY.md/task index,
+  canonical data/uncertainty contract and book schema/API/atomicity/examples align.
+  Explicit scoped static review covers additive report schema/data APIs/tests,
+  attempt marker/full report validation, reexports/helper visibility and seven
+  schema expectations; worker/provider/SDK/protected selection/profile/eight
+  qualification owners unchanged. Refresh source record only, granting no runtime
+  permit/qualification. Evidence target/mailbox_node_reports_2026-11-01/premise-review.txt.
+  Derive/consume/stage review pages, normal commit, clear brief/prove clean before
+  acceptance receipt2.2.2. No reusable lesson/qualification snapshot/full CI/push.
+- Commit: REASONBRAID-REPAIR-1150 (leaf PEER-COLLAB.4.4.5.2.2.1).

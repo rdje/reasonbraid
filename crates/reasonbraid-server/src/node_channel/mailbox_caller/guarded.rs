@@ -42,6 +42,17 @@ impl<'tx, 'connection> MailboxCaller<'tx, 'connection> {
             .transaction(self.route.tenant_id(), GuardMode::Shared)?)
     }
 
+    /// Lend the SAME guarded context to existing atomic mailbox controllers.
+    /// It retains the runner's complete scopes and has no acquisition, commit or
+    /// guard-upgrade API. Controllers receive the actual Role derived from this caller.
+    pub(crate) fn tenant_transaction(
+        &mut self,
+    ) -> Result<&mut TenantTransaction<'connection>, MailboxCallerError> {
+        self.transaction
+            .require_scope(self.route.tenant_id(), GuardMode::Shared)?;
+        Ok(&mut *self.transaction)
+    }
+
     /// Fresh DATA after preceding domain waits. Later claim/report services must
     /// compose their final predicates with this clock; this is no cached permit.
     pub(crate) async fn revalidate(&mut self) -> Result<DateTime<Utc>, MailboxCallerError> {

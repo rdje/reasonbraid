@@ -1,13 +1,12 @@
-//! Prepared current-caller original report bookkeeping. Answer publication is
-//! explicitly separate until ordinary completion is composed here.
-use super::{Context, Outcome, Refusal};
+//! Prepared current-caller original reports with atomic ordinary completion.
+use super::{completion, Context, Outcome, Refusal};
 use crate::{
     authority::transaction::GuardError,
     mailbox::{claim, settlement},
     node_channel::MailboxCaller,
     MailboxCallerError, NodeChannelState,
 };
-use reasonbraid_core::{EventId, MailboxOutcome, MailboxReport};
+use reasonbraid_core::{EventId, GrantSubject, MailboxReport};
 
 /// Original durable event/report intent only, with no tenant, Role, node,
 /// reservation, charge selector or current-caller permission in the payload.
@@ -21,7 +20,7 @@ pub(crate) enum Error {
     Caller(MailboxCallerError),
     History(claim::Error),
     Incomplete,
-    PublicationPending,
+    Completion(Box<completion::Error>),
     RollbackRequired,
 }
 impl From<MailboxCallerError> for Error {
@@ -44,15 +43,23 @@ impl From<claim::Error> for Error {
         Self::History(value)
     }
 }
+impl From<completion::Error> for Error {
+    fn from(value: completion::Error) -> Self {
+        match value {
+            completion::Error::Guard(error) => Self::Caller(error.into()),
+            completion::Error::Storage(error) => Self::Caller(error.into()),
+            completion::Error::RollbackRequired => Self::RollbackRequired,
+            other => Self::Completion(Box::new(other)),
+        }
+    }
+}
 impl std::fmt::Display for Error {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Self::Caller(error) => write!(f, "{error}"),
             Self::History(error) => write!(f, "{error}"),
             Self::Incomplete => f.write_str("original mailbox report history is incomplete"),
-            Self::PublicationPending => {
-                f.write_str("guarded answer publication is not composed yet")
-            }
+            Self::Completion(error) => write!(f, "{error}"),
             Self::RollbackRequired => {
                 f.write_str("whole original report requires rollback and reconciliation")
             }
@@ -70,9 +77,6 @@ impl std::error::Error for Error {
 }
 
 async fn in_caller(caller: &mut MailboxCaller<'_, '_>, request: Request) -> Result<Outcome, Error> {
-    if matches!(request.report.outcome, MailboxOutcome::Answer { .. }) {
-        return Err(Error::PublicationPending);
-    }
     let tenant = caller.route().tenant_id();
     let role = caller.route().role_id();
     let scope = settlement::Scope {
@@ -114,11 +118,12 @@ async fn in_caller(caller: &mut MailboxCaller<'_, '_>, request: Request) -> Resu
         channel_version: claim::PREPARED_CHANNEL_VERSION,
         authz_ref: original.authz_ref.parse().map_err(|_| Error::Incomplete)?,
     };
-    let result = super::accept_in_tx(
-        caller.transaction()?,
+    let principal = GrantSubject::Role(role);
+    let result = completion::complete_in_tx(
+        caller.tenant_transaction()?,
+        &principal,
         &context,
         &request.report,
-        settlement::Disposition::ReportOnly,
     )
     .await?;
     if matches!(result, Outcome::Collision) {

@@ -249,9 +249,9 @@ The ordinary route owns a transaction under the tenant's shared authority
 guard, rechecks the role's retirement, and calls the shared ACK primitive on
 that retained transaction. The primitive locks only the tenant/recipient's
 exact message before reading advancing database time, and does not commit.
-Future automatic completion can therefore include its ACK in the same
-transaction as reply, quota and accounting; that completion service remains
-unimplemented.
+The private current-caller ordinary completion service includes its ACK in the
+same transaction as reply, quota, accounting, report receipt and answer binding.
+Node journal/host integration and the automatic channel endpoint remain separate.
 
 ## Shared send and ACK transactions
 
@@ -2165,10 +2165,10 @@ its winner's exact receipt, imported or missing history, and late receipt after
 command-window expiry and Handle revocation. Full feature verification remains
 deferred until implementation is complete.
 
-## Prepared current-caller non-answer reports
+## Prepared current-caller reports
 
 A private service accepts an original durable event identifier and a typed
-non-answer report through the actual guarded node caller. Tenant, Role, node and
+report through the actual guarded node caller. Tenant, Role, node and
 current lease come from that caller. The stored original command still supplies
 its input, reservation, original allowed audit and immutable site binding.
 No report field selects an accounting scope or creates an execution owner.
@@ -2193,16 +2193,56 @@ whole rollback; storage errors and missing history also abort the unit. The
 transaction runner retains commit uncertainty, so a lost acknowledgement still
 requires reconciliation of the same durable event and report.
 
-This first composition explicitly refuses Answer with `PublicationPending`.
-The next implementation slice composes the existing ordinary completion path's
-current Handle/Send, reply/quota, input ACK, accounting and answer key. Explicit
-saved-answer administrative correction remains separate. These are private
-prepared services; no channel9 endpoint, node journal, host completion proof or
-provider execution is enabled. The focused signed-session control passes under
-`PEER-COLLAB.4.4.4.4.1.1`, including known and unknown zero usage, newer-lease
-replay, import/missing-history refusal, a real accounting wait crossing lease
-expiry, event collision and storage rollback. Broad feature verification remains
-deferred.
+Ordinary Answer composition uses the same original command and current-caller
+boundary, as described below. Explicit saved-answer administrative correction
+remains separate. These are private prepared services; no channel9 endpoint,
+node journal, host completion proof or provider execution is enabled. The focused
+non-answer control passes under `PEER-COLLAB.4.4.4.4.1.1`; broad feature
+verification remains deferred.
+
+### Ordinary Answer composition through the current caller
+
+The wrapper lends the actual caller-owned guarded transaction to the existing
+ordinary completion controller and derives its Role principal from the caller.
+The borrowed context retains the complete guard set and has no acquisition,
+commit or guard-upgrade API. A copied command or principal identifier cannot
+construct that context.
+
+The controller checks complete historical replay first. New publication uses
+current MessageHandle and MessageSend permissions and the original source,
+recipient policy, immutable root, refusal, manual ACK and shared answer key.
+It derives the reply recipient and reply target from the original input. Model
+text supplies only the bounded answer body. The ordinary send primitive retains
+its quota lock and evaluates the final permission and source gates with fresh
+database time after waits.
+
+Reply, sender quota use, original input ACK, terminal accounting, immutable
+report receipt and logical answer binding belong to one transaction. The reply
+keeps the whole accepted body, including a valid full-size UTF-8 answer. A
+required-child or storage failure aborts the whole unit. Final original-history
+and actual-caller checks still follow the controller; expiry of the current
+session during a quota wait rolls back every provisional effect.
+
+| Original report and current state | Result |
+| --- | --- |
+| New bounded Answer, current Handle/Send and original publication gates hold | One reply, quota event, input ACK, accounting closure, receipt and answer binding. |
+| Complete exact report replay through a newer current lease | Original receipt, without another reply or quota use. |
+| Manual input ACK already won | Named `input_acknowledged` no-reply outcome; preserve that first ACK. |
+| Current publication authority is denied | Named `authority_revoked` no-reply outcome and once accounting. |
+| Original root expired or recipient policy changed | Named `policy_changed` no-reply outcome; no fabricated reply or ACK. |
+| Source bytes drift or represented answer history is missing | Incomplete history; no ordinary repair or new publication. |
+| Current node lease expires during a quota wait | Whole transaction rolls back, including provisional reply and ACK. |
+
+A no-reply result still records the original known accounting once. Unknown
+outcomes keep their conservative holds. None of these paths authorizes another
+provider execution. The report remains an authenticated node assertion; actual
+original host completion and measured usage are separately established by the
+node/host producer integration. The focused ordinary-Answer control passes under
+`PEER-COLLAB.4.4.4.4.1.2`, including a full-size UTF-8 body, newer-lease replay,
+manual ACK, authority/root no-reply, missing child/source drift and complete
+rollback after an actual quota wait crosses lease expiry. The directly affected
+non-answer control also passes. Automatic runtime and full feature qualification
+remain separate.
 
 ## Prepared durable scan position
 
@@ -2674,8 +2714,9 @@ readback. Input ACK, reply publication and transport receipt remain unchanged.
 The caller owns commit or rollback. A known accounting row missing its required
 terminal report receipt still occupies its slot and counts the componentwise
 maximum of held and charged dimensions; this intermediate primitive cannot earn
-credit by itself. Atomic original report acceptance is described below; shared
-tenant spend and authenticated completion remain later.
+credit by itself. Atomic original report acceptance is described below. Shared tenant spend and
+the private current-caller ordinary completion are also implemented; mounted
+transport, host/journal integration and full verification remain separate.
 
 The exact `mailbox_private_release` control now includes terminal accounting
 checks; its terminal-accounting extension passes the selected native case,
@@ -2725,8 +2766,9 @@ canonical hash, exact replay and changed-content/event/version refusal, a real
 unique collision with whole-transaction rollback, and concurrent acceptance.
 Its report-acceptance extension passes the selected native case; deliberately
 omitting content comparison failed before restoration. Authenticated
-endpoints, original host/journal integration, atomic reply/quota/ACK/answer binding,
-shared spend and full feature verification remain later work.
+endpoints, original host/journal integration and full feature verification remain
+separate. The private ordinary controller described below composes reply, quota,
+ACK and answer binding; shared-spend composition is also implemented privately.
 
 ### Answered accounting, receipt and answer key
 
@@ -2762,8 +2804,9 @@ reply/quota/ACK already composed, then reconciliation of the same original event
 The focused controls use rollback-only reply/ACK data fixtures to qualify storage,
 known charge, visibility, replay, required-child refusal and collision rollback.
 They do not qualify actual send quota, current authority, node/lease/host custody
-or a live completion route. The controller still has to combine fresh source,
-policy, depth, manual-ACK and once-only gates with those effects before activation.
+or a live completion route. The private current-caller ordinary controller now
+combines fresh source, policy, depth, manual-ACK and once-only gates with those
+effects. Actual host/journal integration and activation remain separate.
 
 ### Ordinary terminal controller
 
@@ -2797,11 +2840,12 @@ actual send-audit linkage, first replay/newer epoch/conflict, known failure and
 policy no-reply, and sticky unknown accounting.
 
 This controller has no pool or commit authority and creates no authenticated
-transport surface. Current node credentials/lease, original site binding and
-actual host completion remain independent caller premises checked after waits
-before activation. Controlled role/policy fixtures do not establish those or
-legitimate provisioning. Explicit unknown-answer correction uses the separate
-private controller below. Shared spend, custody, the node journal/profile/producer
+transport surface. Its private current-caller wrapper verifies actual node
+credentials/lease and original site binding after waits; original host completion
+remains a separate producer premise before activation. Controlled role/policy
+fixtures do not establish legitimate provisioning or host custody. Explicit
+unknown-answer correction uses the separate private controller below. Shared
+spend is implemented privately; custody, node journal/profile/producer, activation
 and full feature verification remain separately owned.
 
 ### Current administrative and send conjunction

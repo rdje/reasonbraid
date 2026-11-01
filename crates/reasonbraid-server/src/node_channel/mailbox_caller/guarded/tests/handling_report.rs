@@ -12,12 +12,12 @@ use crate::mailbox::{
     },
 };
 use reasonbraid_core::{
-    AuthorityGrant, EventId, GrantAction, GrantStatus, GrantSubject, MailboxBody,
-    MailboxFailureReason, MailboxOutcome, MailboxReport, MailboxUnknownReason, MailboxUsage,
-    ProviderAttemptId, RiskClass, TargetSelector,
+    AuthorityGrant, EventId, GrantAction, GrantStatus, GrantSubject, MailboxFailureReason,
+    MailboxOutcome, MailboxReport, MailboxUnknownReason, MailboxUsage, ProviderAttemptId,
+    RiskClass, TargetSelector,
 };
 
-async fn accept(
+pub(super) async fn accept(
     session: &Session,
     event: EventId,
     report: &MailboxReport,
@@ -325,17 +325,6 @@ async fn current_caller_keeps_original_report_and_unknown_holds_across_waits() {
         "unique event collision must roll back provisional closure"
     );
     assert_eq!(unchanged(&pool, tenant).await, before);
-    let answer = MailboxReport {
-        outcome: MailboxOutcome::Answer {
-            body: MailboxBody::new("not yet composed").unwrap(),
-        },
-        ..report.clone()
-    };
-    assert!(matches!(
-        accept(&session, event, &answer).await,
-        Err(guarded::Error::PublicationPending)
-    ));
-    assert_eq!(unchanged(&pool, tenant).await, before);
     sqlx::query("CREATE FUNCTION report_fault() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'owned report receipt fault'; END $$").execute(&pool).await.unwrap();
     sqlx::query("CREATE TRIGGER report_fault BEFORE INSERT ON mailbox_report_receipts FOR EACH ROW EXECUTE FUNCTION report_fault()").execute(&pool).await.unwrap();
     assert!(matches!(
@@ -385,7 +374,7 @@ async fn current_caller_keeps_original_report_and_unknown_holds_across_waits() {
         1,
         "unknown full hold survives independent known bookkeeping"
     );
-    println!("guarded non-answer report witness: signed original known zero/unknown zero full hold, current replacement carries original command without rebinding and exact immutable event replay; obsolete/foreign/imported/missing originals and changed event/usage/attempt refuse; actual no-update accounting wait {holder_pid}->{waiter} crosses lease expiry, collision and storage faults roll back all provisional closure; no input ACK/reply/answer/new execution; Answer explicitly pending composition");
+    println!("guarded non-answer report witness: signed original known zero/unknown zero full hold, current replacement carries original command without rebinding and exact immutable event replay; obsolete/foreign/imported/missing originals and changed event/usage/attempt refuse; actual no-update accounting wait {holder_pid}->{waiter} crosses lease expiry, collision and storage faults roll back all provisional closure; no input ACK/reply/answer/new execution; ordinary Answer is separately exercised");
     drop((channel, foreign_channel));
     server.abort();
     assert!(server.await.unwrap_err().is_cancelled());

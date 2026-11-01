@@ -32233,7 +32233,7 @@ silently promoted.
             late-publication and after-quota caller rollback -> .1.2; explicit
             TenantAdmin/send/effect/correction composition -> .2.
           - ID: `PEER-COLLAB.4.4.4.4.1`
-            Status: `active`
+            Status: `done` — R1140–R1141 original non-answer/ordinary Answer composition, focused
             Goal: prepared original report composition, with exact historical
               replay, current actual caller and whole ordinary reply accounting.
             Acceptance: children1/2 finish focused scopes, no runtime activation
@@ -32262,7 +32262,29 @@ silently promoted.
                 No Host proof, default grant or channel9 mounting. .4.4.9 remains
                 broad verification owner.
             - ID: `PEER-COLLAB.4.4.4.4.1.2`
-              Status: `pending`
+              Status: `done` — R1141 focused full Answer/late no-reply and non-answer checks
+              Owner: REASONBRAID-REPAIR-1141 before source after clean351fe9a1,
+                normal26 hooks0/brief0/untracked. Evidence owned at
+                target/mailbox_guarded_answer_2026-11-01 and dated selected driver.
+              Contract recovery: read actual caller/guarded non-answer controller,
+                TenantTransaction borrowed APIs, ordinary completion/publication/
+                answered source, current H/Send and quota/send/ACK contracts and
+                book ordinary completion/shared ACK/report sections. Preserve
+                retained lock order, original once context and commit uncertainty.
+              Plan: lend the actual caller's TenantTransaction without acquisition,
+                pool, commit or guard upgrade; derive actual Role principal from
+                caller, invoke existing complete_in_tx for all typed outcomes,
+                then existing complete-history/final caller gates. Keep known/
+                unknown behavior. Replace temporary PublicationPending test/claim
+                with actual answered and named no-reply controls. Correct current
+                book future-tense ACK/completion claims in this owned scope.
+              Acceptance detail: full64KiB UTF-8 answer and exact reply/quota/ACK/
+                accounting/receipt/answer tuple, newer-lease exact replay, missing
+                required answer/local binding, manual ACK, revoked H and policy/
+                root expiry no-reply, source drift, receipt-storage rollback and
+                actual quota wait crossing lease expiry with full provisional
+                tuple rollback. Focused native, directly changed non-answer control,
+                book/normal commit; no provider/host/full feature qualification.
               Goal: original Answer composition with existing ordinary completion,
                 actual caller-owned context, H/Send/reply/quota/ACK/accounting and
                 first receipt/answer key, including late no-reply outcomes.
@@ -32274,7 +32296,11 @@ silently promoted.
             Status: `pending`
             Goal: explicitly authorized saved-answer correction over actual node
               caller and original command/site history, with independent current
-              TenantAdmin plus role Handle/Send and immutable effect/answer key.
+              TenantAdmin plus own MessageSend and immutable effect/answer key.
+            Contract correction, R1141 recovery: canonical R1107 explicitly says
+              Handle is not added to explicit no-new-attempt correction. My newer
+              H/Send plan was wrong; keep current Admin+Send and original allowed
+              issuance history, with actual current node/Role/site gates.
             Acceptance: decompose before source if needed; ordinary H-only node
               cannot adjudicate, original exact admin event replay remains fixed,
               missing history and actual final-caller waits preserve rollback.
@@ -33420,7 +33446,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.4.4.1.2` | `pending` | Compose ordinary Answer and late no-reply over actual current caller |
+| 1 | `PEER-COLLAB.4.4.4.4.2` | `pending` | Compose explicitly authorized saved-answer correction through actual caller |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -33873,6 +33899,7 @@ silently promoted.
 
 ## Commit Log
 
+- `REASONBRAID-REPAIR-1141` (`PEER-COLLAB.4.4.4.4.1.2`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1140` (`PEER-COLLAB.4.4.4.4.1.1`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1139` (`PEER-COLLAB.4.4.4.3.2.2`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1138` (`PEER-COLLAB.4.4.4.3.2.1`): see attached change record; exact revision via Git.
@@ -51155,3 +51182,77 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   book views and stage intended generated files with normal hooks; clear brief
   and prove clean before child2. No qualification fact or reusable lesson changed.
 - Commit: REASONBRAID-REPAIR-1140 (leaf PEER-COLLAB.4.4.4.4.1.1).
+
+## Change record — PEER-COLLAB.4.4.4.4.1.2
+
+- Change record: 2026-11-01 | REASONBRAID-REPAIR-1141 | Compose ordinary Answer and named late no-reply in the actual node caller transaction
+- Behavior: MailboxCaller lends its same actual TenantTransaction, retaining the
+  complete guarded scopes with no acquisition/commit/upgrade API. The report
+  wrapper derives the actual Role and invokes existing ordinary complete_in_tx
+  for every typed outcome. Preserve original command/site/history checks, existing
+  allocation/root/source/accounting order, first receipt replay and final history/
+  caller gates. New Answer uses current H/Send and original live publication
+  gates; reply/quota/ACK/accounting/receipt/answer commit together. Manual ACK,
+  denied authority and expired root become named once no-reply outcomes.
+  Remove temporary PublicationPending; preserve typed storage/GuardError and
+  whole rollback-required behavior. Unknown and non-answer semantics remain.
+- Limits: Private prepared services, not mounted channel9 or node journal/host
+  completion/provider usage qualification. Signed original sessions consume
+  synthetic bounded Answer/usage and H policy fixtures. Explicit correction4.2,
+  inspection5, handler6 and node/host/rollout/full verification remain separate.
+  A supplied report is still DATA; no new owner or provider execution follows.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** —
+  `git show 351fe9a1:crates/reasonbraid-server/src/mailbox/settlement/report/guarded.rs` with
+  `rg -n 'PublicationPending|Answer|accept_in_tx'` shows the temporary explicit
+  Answer refusal and non-answer primitive. Current `rg -n 'complete_in_tx|GrantSubject::Role|tenant_transaction' crates/reasonbraid-server/src/mailbox/settlement/report/guarded.rs crates/reasonbraid-server/src/node_channel/mailbox_caller/guarded.rs`
+  shows actual Role derivation and borrowed guarded-context composition. Read
+  completion/publication/answered, current H/Send, quota/ACK and relevant book
+  contracts before source. This completes the planned private feature stage,
+  without claiming a defect in a formerly mounted Answer endpoint.
+- [x] **FIX** — reuse complete_in_tx on the runner's actual context, with actual
+  Role principal; no pool/commit, copied context, fabricated principal or second
+  reply/authorization implementation. Preserve storage/Guard errors and map the
+  controller's RollbackRequired to the existing wrapper variant. Replace only
+  the temporary pending-Answer fixture; non-answer coverage stays live. Clarify
+  the context-borrow comment after native checks without changing runtime code.
+- [x] **ADDRESSED (verified)** — supervised
+  `python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/mailbox_guarded_answer_2026_11_01.py`
+  native0/build48.83s/no warnings,
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 320 filtered out; finished in 48.22s`.
+  Actual signed original full64KiB UTF-8/CRLF Answer preserves every byte and
+  derives reply participants/target. One quota/ACK/accounting/receipt/answer tuple
+  has matching actual Send audit/time/canonical report and known-zero accounting.
+  Same/newer lease exact replay changes none of the original tuple; missing
+  answer refuses without repair. Manual ACK timestamp is preserved with named
+  input_acknowledged; mutated source refuses; actual H fixture revocation gives
+  authority_revoked and expired root gives policy_changed, with no reply/ACK/quota.
+  Receipt insert fault rolls back all provisional effects. Real unchanged quota
+  wait13050->13052 crosses actual lease expiry, rolling back complete provisional
+  reply/quota/ACK/closure/receipt/answer. Valid same-report retry then commits once.
+  PG8gbsy0ue stopped/removed. Evidence: target/mailbox_guarded_answer_2026-11-01/native.log.
+- [x] **NO REGRESSION / FOCUSED CHECK** — actual selected child
+  `cargo test --locked -p reasonbraid-server --lib node_channel::mailbox_caller::guarded::tests::ordinary_answer::signed_ordinary_answer_commits_whole_tuple_and_rolls_back_after_quota_wait -- --exact --nocapture --test-threads=1`
+  returns `test result: ok. 1 passed; 0 failed`. Directly changed existing child
+  `cargo test --locked -p reasonbraid-server --lib node_channel::mailbox_caller::guarded::tests::handling_report::current_caller_keeps_original_report_and_unknown_holds_across_waits -- --exact --nocapture --test-threads=1`
+  native0/build0.55s/no warnings,
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 320 filtered out; finished in 45.41s`.
+  Known/unknown zero, fixed newer-lease replay, imported/missing/foreign/obsolete
+  history, changed event/usage/attempt, storage and unique-event collision rollback,
+  and actual accounting wait14125->14127 crossing lease expiry all remain green
+  through the common ordinary controller. PG3wvkftpm stopped/removed. Existing
+  `python3 -B scripts/project_env.py cargo fmt --all` native0; all native jobs
+  consumed. Full feature verification remains9, not inferred from these controls.
+- [x] **LOCKSTEP** — owning leaf and parent report1 closure/frontier/commit log,
+  MEMORY.md/task index, canonical design and current reports/Answer book examples
+  updated. Correct old shared-ACK/report future-tense claims to the implemented
+  private completion; keep live automatic endpoint and host limits explicit.
+  Derive and stage all generated book views, normal hooks, clear brief/clean
+  before explicit correction4.2. No qualification snapshot or reusable lesson
+  changed; no full CI/push between implementation slices. Next-slice contract
+  recovery read actual messages/send/adjudication.rs and canonical R1107:
+  explicit correction requires actual TenantAdmin+Send, deliberately no current
+  Handle for its no-new-attempt send. Correct my newer pending plan/pointer;
+  earlier canonical decision wins and no new authority is introduced.
+- Commit: REASONBRAID-REPAIR-1141 (leaf PEER-COLLAB.4.4.4.4.1.2).

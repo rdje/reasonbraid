@@ -1826,3 +1826,19 @@ missing/storage/caller failure cannot retain provisional closure. Answer is
 explicitly PublicationPending until child2 composes actual caller-owned ordinary
 completion, H/Send/reply/quota/ACK/answer. No mounted handler or host proof is
 claimed; whole feature verification stays later.
+
+## Current-caller ordinary Answer composition — R1141
+
+The actual MailboxCaller lends its same TenantTransaction, retaining the runner's
+complete scopes without acquisition/upgrade/commit. Derive the Role principal
+from the actual caller and invoke the existing ordinary completion controller
+for all reports. Its first complete historical replay precedes current publication
+checks. New Answer uses current H/Send, original source/policy/root/ACK/refusal
+and quota, with reply/ACK/quota/accounting/receipt/answer on one transaction.
+
+Keep wrapper original command/site checks and final complete-history/current
+caller checks after the controller. Preserve actual storage/GuardError and
+rollback-required variants, including commit uncertainty; no partially successful
+publication result escapes. Remove temporary PublicationPending. Private prepared
+composition does not establish host completion/usage or mount channel9. Explicit
+administrative correction and node/host/rollout/full-feature work remain separate.

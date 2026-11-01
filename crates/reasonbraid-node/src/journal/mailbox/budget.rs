@@ -7,6 +7,7 @@ use reasonbraid_core::{
 };
 
 mod admission;
+mod boundary;
 mod storage;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -15,8 +16,10 @@ pub enum MailboxBudgetRefusal {
     MissingClock,
     InputMismatch,
     NotPrepared,
+    WrongAttemptState,
     WindowClosed,
     RootConflict,
+    PolicyChanged,
     Headroom,
     Incomplete,
 }
@@ -91,6 +94,20 @@ fn zero() -> MailboxResources {
         output_tokens: 0,
         wall_clock_seconds: 0,
     }
+}
+
+async fn recorded_correction(
+    conn: &mut SqliteConnection,
+) -> Result<ClockCorrection, MailboxBudgetError> {
+    let offset: Option<String> =
+        sqlx::query_scalar("SELECT value FROM channel_state WHERE key='clock_offset_ms'")
+            .fetch_optional(conn)
+            .await?;
+    let offset = offset
+        .ok_or_else(|| refused(MailboxBudgetRefusal::MissingClock))?
+        .parse::<i64>()
+        .map_err(|_| incomplete())?;
+    Ok(ClockCorrection::from_offset_ms(offset)?)
 }
 fn minimum(a: MailboxResources, b: MailboxResources) -> MailboxResources {
     MailboxResources {

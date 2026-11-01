@@ -75,7 +75,7 @@ async fn command(
         "command_id":MailboxCommandId::new(),"input":input,
         "root":{"root_message_id":root,"input_depth":depth,"limits":limits},
         "reservation":{"reservation_id":MailboxReservationId::new(),
-            "held":{"calls":1,"input_tokens":input_tokens,"output_tokens":10,"wall_clock_seconds":3},
+            "held":{"calls":1,"input_tokens":input_tokens,"output_tokens":10,"wall_clock_seconds":limits.as_parts().per_attempt.wall_clock_seconds},
             "issued_at":now-chrono::TimeDelta::milliseconds(500),"expires_at":expires},
         "policy_version":1,"authorization_id":reasonbraid_core::AuthorizationRecordId::new(),"lease_epoch":1
     })).unwrap();
@@ -452,3 +452,5 @@ async fn local_root_admission_is_serialized_full_held_fresh_and_never_report_cre
     journal.pool.close().await;
     println!("local mailbox budget witness: SQLite15 complete original full envelope/root and frozen local cut; serialized competing headroom, immutable-marker/history fault rollback, full u64 and checked overflow, actual unchanged write wait crosses original expiry, unknown/zero-report/expiry never credits holds or slots, exact historical replay/reopen/missing-history refusal; no producer, host/session permission, measured usage/refund or thread work");
 }
+
+mod boundary;

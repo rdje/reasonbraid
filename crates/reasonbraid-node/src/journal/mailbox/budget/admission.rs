@@ -28,15 +28,8 @@ pub(super) async fn reserve(
     if !policy.matches_input_data(&original.command.as_parts().input) {
         return Err(refused(MailboxBudgetRefusal::InputMismatch));
     }
-    let offset: Option<String> =
-        sqlx::query_scalar("SELECT value FROM channel_state WHERE key='clock_offset_ms'")
-            .fetch_optional(&mut **tx)
-            .await?;
-    let offset = offset
-        .ok_or_else(|| refused(MailboxBudgetRefusal::MissingClock))?
-        .parse::<i64>()
-        .map_err(|_| incomplete())?;
-    let correction = ClockCorrection::from_offset_ms(offset)?;
+    let correction = recorded_correction(tx).await?;
+    let offset = correction.milliseconds();
     // Sample only after acquiring the write lock and all policy/history reads.
     let now = Utc::now();
     window(&original.command, &policy, now, correction)?;

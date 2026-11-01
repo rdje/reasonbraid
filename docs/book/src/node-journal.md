@@ -360,7 +360,7 @@ At this implementation stage **every hold retains its full resources and slot**.
 Expiry, a saved terminal report, an accepted receipt or reported zeros do not
 supply unused/completion proof and cannot give credit. Actual original host/
 custody proof must drive known charges or unused release in the later host
-integration. The next local slice adds the fresh existing-hold boundary gate;
+integration. The fresh existing-hold boundary records are described below;
 actual Node/session/custody, strict client, host, rollout and full feature
 qualification remain separate. Public8/7 stays unchanged.
 
@@ -372,6 +372,69 @@ admission after the wait. Unknown/zero-report/expiry retains holds, historical
 replay/reopen is fixed, old-field-only updates remain accepted, and missing hold
 history refuses. This is focused ledger evidence, not actual old-binary,
 producer, authenticated Node or full feature qualification.
+
+## Prepared local mailbox boundary records
+
+`record_mailbox_budget_dispatch` records one first budget-checked possible-
+dispatch intent. It begins IMMEDIATE before reading the complete original
+command/attempt/root/hold or the actual protected policy. The supplied expected
+hold must match every frozen field. Only prepared state can transition through
+this API; a dispatched/unknown/repeated call refuses instead of returning an
+idempotent success that could be confused with another first start.
+
+```rust,ignore
+journal.record_mailbox_budget_dispatch(&original_hold, policy_file).await?;
+// This wrote journal DATA. It did not create a Node/host owner or invoke work.
+journal.check_mailbox_budget_startup(&original_hold, policy_file).await?;
+// Actual original Node/session/custody and producer checks remain mandatory.
+```
+
+The gate loads current policy and the required recorded server-clock correction,
+then samples actual local time after the write wait and history/file reads.
+Original server/local windows, frozen root and per-hold cuts, depth, the complete
+original envelope, aggregate full holds and slots must still fit. Runtime/provider
+names stay bound to the original policy. A smaller current answer cap refuses
+this frozen context; a larger cap cannot enlarge the original source restriction.
+No referenced profile or credential file is opened by these journal operations.
+
+The transition uses the canonical attempt state machine. Status and history
+commit together; a later history-insert failure rolls the provisional status
+back. Competing connections cannot both record the same first transition.
+Repeated intent and recovery unknown leave the original time/history/hold intact.
+No result or reported count gives headroom credit.
+
+`check_mailbox_budget_startup` performs the same fresh serialized local checks
+for an already-dispatched record without writing another boundary. It observes
+current revocation, missing policy or expired original cut after the marker.
+It is an as-of-data check, with no continuing permission to act later. Actual
+Node/host startup must check again at its real boundary, using the original
+private retained owner, current identity/session and exact qualified producer.
+The current repository still has no enabled mailbox producer.
+
+Before Node ownership is added, a current server Handle+Send conjunction is
+required. Prepared claim/inspection checks Handle; the conjunction currently
+exists in publication. The missing pre-producer check is owned by
+PEER-COLLAB.4.4.5.5.1 before any producer can be enabled. Historical audit IDs,
+local budget success or participant-supplied permission flags cannot replace
+that actual authenticated context. No no-Send live paid path is claimed observed.
+
+A copied hold, a successful check or a generic dispatch record supplies no
+original custody. The later Node layer must combine genuine current context
+with its private one-shot owner, retain that owner through cancellation/errors
+and give the actual host its original input. An unconfirmed commit cannot be
+interpreted as safe to start another producer or retry a paid attempt.
+Already-started report bookkeeping keeps its separate delivery path.
+
+The selected SQLite control covers exact-context and policy/profile/answer/slot/
+clock refusals, read-only writes and a real history-trigger rollback. Two
+connections race one prepared transition; one succeeds and the other refuses.
+Startup sees revoked/missing policy, and unknown/replay never creates another
+first success. During an actual unchanged write-lock wait, policy revocation is
+observed after acquisition. Another wait crosses a frozen local cut while a
+newer policy widens its own window; the original cut still refuses the marker.
+These are local data-gate results, with no provider, Node/session/host proof or
+actual commit-fault qualification. Those remain separate implementation/full
+verification owners. Schema15 and public8/7 are unchanged.
 
 ## Checked cached-admission metadata
 

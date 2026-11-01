@@ -32719,7 +32719,7 @@ silently promoted.
               control plus directly affected existing task-loader exact check.
               Actual adversarial races/full Linux/host/current gates remain full9.
         - ID: `PEER-COLLAB.4.4.5.4`
-          Status: `active`
+          Status: `done` — R1154–55 focused local ledger/boundary DATA implementation
           Goal: actual serialized local mailbox per-root finite admission and
             call/attempt envelope, checked sums/deadlines/concurrency and retained
             unknown holds. Current local policy can restrict original central/root
@@ -32768,16 +32768,48 @@ silently promoted.
               control; directly meaningful concurrency/waited window as needed for
               this entrypoint. Current Node/host/custody and full9 remain separate.
           - ID: `PEER-COLLAB.4.4.5.4.2`
-            Status: `pending`
+            Status: `done` — R1155 selected strict local boundary control passes
+            Owner: REASONBRAID-REPAIR-1155 before source; evidence owned at
+              target/mailbox_budget_boundary_2026-11-01.
             Goal: fresh protected policy/clock/root envelope recheck under serialized
               existing hold before first possible-dispatch boundary, strict prepared
               CAS and no existing-row permission. Actual Node5 will combine with
               current session/identity and return original retained one-shot owner;
               host6 consumes it. No paid retry or refund from copied journal DATA.
-            Acceptance: selected actual write-wait deadline/policy narrowing and
-              competing boundary controls, stable unknown/full hold/replay refusals.
+            Plan after cleanfb4d04db/R1154/26hooks189s/brief0: checked journal-DATA
+              record intent and startup-check entrypoints, no launchable owner.
+              BEGIN IMMEDIATE before complete original/root/hold and actual policy
+              read; sample actual clock after all waits/reads, using required recorded
+              server correction. Compare exact expected frozen hold, prepared status,
+              original/current windows/cuts/depth/full envelope/aggregate slots and
+              resource ceilings. Current runtime/provider names and answer capacity
+              must cover original profile restriction; no profile file is opened.
+              Strict first Prepared->Dispatched uses canonical history; repeated
+              Dispatched/Unknown never returns Existing success or refreshes time.
+              Fresh startup check requires Dispatched and writes no new boundary.
+              Both are DATA only; Node5 must retain actual private original custody
+              and current session/identity, host6 separately verifies producer/profile
+              and checks startup again. Existing public generic dispatch remains
+              DATA and supplies no paid owner. No hold credit or schema change.
+            Acceptance: one selected actual SQLite strict competing transition,
+              exact context/policy/budget/clock/readonly refusals, unknown/replay
+              invariance, policy revocation during a real write wait, and frozen
+              deadline crossing while newer policy widens its window. No provider,
+              Node/session proof or actual commit fault; full9 remains later.
         - ID: `PEER-COLLAB.4.4.5.5`
           Status: `pending`
+          Owned prerequisite found during R1155 next-scope read: canonical Authority
+            and local opt-in requires both server handling/send rights before a
+            provider. claim::handle_in_caller and reservation admission check only
+            MessageHandle; inspection uses that H guard. The conjunction is in
+            messages/send/handling at publication. Prepared codec has only claim/
+            receipt/report/inspect/publish_saved, no current conjunction before
+            producer ownership. Local gates4 authenticate no server authority.
+            This is an unimplemented feature prerequisite, not an observed enabled
+            unauthorized provider: no mailbox producer is enabled. Resolve .1
+            before original-owner work; audit/local success/participant boolean
+            cannot substitute for actual current context. Decompose remaining
+            actual Node ownership/cancellation with its real interfaces afterward.
           Goal: actual Node original-only pending lifetime through canceled ticks/
             errors and explicit never-dispatched closure, separate from restart
             classification. Fresh node/session/policy/local budget gates before
@@ -32785,6 +32817,39 @@ silently promoted.
           Acceptance: decompose with actual existing custody APIs before source;
             focused original-retention/cancel/recovery controls without provider.
             Host6 alone owns original Child/join/private completion proof.
+          - ID: `PEER-COLLAB.4.4.5.5.1`
+            Status: `pending`
+            Priority: P1 prerequisite before any actual mailbox producer ownership.
+            Goal: current authenticated same-original command pre-producer Handle
+              and Send conjunction, with current node/credential/lease/scope/root/
+              source/policy/window checks after waits. No grant/quota/reply/ACK/
+              reservation widening, body replay or reusable serialized permit.
+            Evidence: canonical Authority and local opt-in; claim.rs
+              handle_in_caller creates GrantAction::MessageHandle; reservation.rs
+              checks MessageHandle; messages/send/handling.rs checks both in
+              publication; transport/codec.rs Operation has no before-producer
+              check. Source proves this gap; no no-Send live claim/paid path is
+              claimed runtime-reproduced. No enabled mailbox producer exists.
+            - ID: `PEER-COLLAB.4.4.5.5.1.1`
+              Status: `pending`
+              Owner: REASONBRAID-REPAIR-1156 before any source; evidence owned at
+                target/mailbox_preproducer_authority_2026-11-01.
+              Goal: actual guarded pre-producer service for the original command,
+                deriving actual Role/tenant/node from MailboxCaller, reusing full
+                original history/lock order and live authority conjunction. Scope
+                data/audits are metadata, not constructors for Node/host owner.
+              Acceptance: selected signed actual PG caller positive and missing/
+                revoked Send/Handle/expired waited-context controls; no provider
+                or ordinary grant borrowing. Read/decompose exact implementation
+                with shared authorization/public contracts before source.
+            - ID: `PEER-COLLAB.4.4.5.5.1.2`
+              Status: `pending`
+              Goal: closed unmounted prepared9 request/metadata for that check,
+                finite bounds/fixed errors; current8/7 router/window unchanged.
+                Actual client6 verifies origin/context inside private Node
+                admission; copying result DATA grants no continuing permission.
+              Acceptance: focused codec plus actual signed private HTTP check,
+                strict selector/unknown-field rejection, no body/money mutation.
         - ID: `PEER-COLLAB.4.4.5.6`
           Status: `pending`
           Goal: strict private prepared9 client and journal-before-transport ACK,
@@ -33951,7 +34016,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.5.4.2` | `pending` | Recheck existing local hold and actual policy/time before strict first possible-dispatch CAS |
+| 1 | `PEER-COLLAB.4.4.5.5.1.1` | `pending` | Add actual current Handle+Send pre-producer service before Node owner construction |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -34403,6 +34468,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-1155` (`PEER-COLLAB.4.4.5.4.2`): see attached change record; exact revision via Git.
 
 - `REASONBRAID-REPAIR-1154` (`PEER-COLLAB.4.4.5.4.1`): see attached change record; exact revision via Git.
 
@@ -52689,3 +52756,70 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   review pages, normal commit, brief0/clean before paid-boundary4.2. No reusable
   lesson/qualification snapshot/full CI/push.
 - Commit: REASONBRAID-REPAIR-1154 (leaf PEER-COLLAB.4.4.5.4.1).
+
+
+## Change record — PEER-COLLAB.4.4.5.4.2
+
+- Change record: 2026-11-01 | REASONBRAID-REPAIR-1155 | Recheck local mailbox policy, full hold and actual time before one strict possible-dispatch record
+- Behavior: Fresh serialized local record/startup DATA entrypoints require exact
+  original hold/history, current protected policy/profile names/answer capacity,
+  original/current windows/cuts/depth/full envelope/aggregate amounts and slots.
+  BEGIN IMMEDIATE precedes reads; actual local time follows lock/history/file/
+  required clock correction. Strict Prepared->Dispatched records status/history
+  together; repeated or unknown intent refuses with no Existing success or time
+  refresh. Startup requires dispatched state, repeats fresh checks and writes no
+  boundary. Neither returns Node/session/host custody or a reusable paid permit.
+  Actual Node5/private owner and host6 producer/profile checks remain independent.
+- Limits: Local DATA checks only, no provider, actual current authenticated Node/
+  session or host proof, refund or input ACK. Complete full holds/slots stay
+  unchanged. Public generic dispatch still supplies no owner. Actual original
+  custody/cancellation5, strict client/uncertain-answer wire6/host6/rollout/full9
+  remain separate. Schema15/public8/7 unchanged. Real commit faults/full matrices
+  remain full9, not inferred from this insert-trigger test. Close focused parent4.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Cleanfb4d04db/R1154/26hooks189s/brief0 before
+  source. Read actual Node PreparedHostTurn ownership/begin/error retention and
+  host start/startup checks, original budget/history/current file/clock contracts
+  and book. Local ledger snapshots are DATA; actual original Node/producer owner
+  must stay private and retained through cancellation/errors under5/6.
+- [x] **FIX** — strict budget-checked first intent plus dispatched startup check,
+  each under write serialization. Exact frozen context cannot be replaced by a
+  copied/edited hold; current policy cannot extend original cut/envelope or change
+  bound profile names. Shared recorded-correction helper retains missing/corrupt
+  clock refusal for admission and boundary. Timestamp sampled after all wait/read
+  boundaries. Canonical attempt writer retains atomic state/history; failures
+  propagate whole rollback. No new ledger hold, credit or generic retry success.
+- [x] **ADDRESSED (verified)** —
+  `python3 -B scripts/project_env.py cargo test --locked -p reasonbraid-node --lib journal::mailbox::budget::tests::boundary::local_budget_boundary_rechecks_after_waits_and_records_only_one_first_intent -- --exact --nocapture --test-threads=1`
+  native0/build27.32s/no warnings;
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 148 filtered out; finished in 2.21s`.
+  Actual SQLite exact-context edit, narrowed slots/profile/answer capacity,
+  missing clock, readonly write and real later history-insert fault refuse with
+  prepared projection/history unchanged. Separate journal connections race the
+  same transition: exactly one succeeds, loser/replay refuse. Successful startup
+  changes no history, then revoked/missing policy refuses. Unknown/replay cannot
+  create another first success. During actual unchanged write wait, file consent
+  revocation is seen after lock acquisition. Another wait crosses frozen cut
+  despite newer wider policy window: no transition; hold fixed. Complete root
+  holds/slots and generic thread counts unchanged. Evidence
+  target/mailbox_budget_boundary_2026-11-01/native.log.
+- [x] **NO REGRESSION / FOCUSED CHECK** — same selected actual child exercises
+  original full-envelope admission through shared clock helper and policy/attempt
+  history. Existing fixture helper follows its central wall ceiling (default3
+  unchanged); ordinary boundary positive uses30s, with separate explicit short-cut
+  wait so unrelated refusals do not depend on a tiny positive window. Native source
+  stayed fixed during selected child. `python3 -B scripts/project_env.py cargo fmt
+  --all` native0; git diff --check0. No broad suite/actual commit-fault claim.
+- [x] **LOCKSTEP** — close focused parent4; leaf/frontier/commit log, MEMORY.md/
+  task index, canonical DATA boundary and book methods/gates/owner distinction/
+  replay/wait/remaining work align. Explicit scoped review covers boundary methods,
+  closed refusals/shared correction, fixture helper and selected control; worker/
+  provider/SDK/protected selection/profile/eight qualification owners unchanged.
+  Refresh static source record only, granting no runtime permit/qualification;
+  evidence target/mailbox_budget_boundary_2026-11-01/premise-review.txt. Derive/
+  consume/stage review pages, normal commit, brief0/clean before Node5 decomposition.
+  No reusable lesson/qualification snapshot/full CI/push.
+  Next-scope source review owns missing actual pre-producer Handle+Send conjunction
+  as prerequisite5.5.1.1/R1156; no enabled unauthorized producer or no-Send runtime
+  reproduction claimed.
+- Commit: REASONBRAID-REPAIR-1155 (leaf PEER-COLLAB.4.4.5.4.2).

@@ -2051,3 +2051,32 @@ public saved terminal/zero-usage DATA. Actual known charge/unused release requir
 original host/custody proof under6; fresh paid-boundary4.2/Node5/client6/host6 and
 rollout/full qualification remain separate. No provider or session permission
 is issued. Exact focused SQLite evidence/limits belong to the owning leaf.
+
+## Fresh local mailbox boundary records — R1155
+
+`PEER-COLLAB.4.4.5.4.2` adds strict first budget-checked Prepared->Dispatched DATA
+and fresh dispatched startup check. BEGIN IMMEDIATE precedes complete original
+root/hold/history, protected current policy and required recorded clock reads;
+actual time is sampled afterward. Compare exact frozen hold, original/current
+windows/cuts/depth/full amounts/aggregate resources/slots and fixed profile names/
+answer capacity. Current data cannot extend the original cut/envelope. Repeated
+or unknown intent never returns Existing success. Status/history commit together;
+startup writes no second boundary. These records/checks grant no reusable permit,
+authenticated Node/session or original host owner. Node5 must combine actual
+current context with retained private custody; host6 separately checks startup,
+qualified producer/source and original terminal proof. All holds stay full; no
+report/receipt/row flag credits them. Schema15/public8/7 unchanged. Exact focused
+wait/race/refusal evidence and commit-fault limits belong to the owning leaf.
+
+## Pre-producer authority prerequisite owned during Node review — R1155
+
+Source review before Node5 finds the current prepared claim/reservation and
+inspection path checks Handle, while the Handle+Send conjunction is at publication.
+The six prepared transport operations provide no separate current conjunction
+before a producer. The accepted design requires both before provider work.
+PEER-COLLAB.4.4.5.5.1/R1156 owns the actual current-caller service and closed private
+transport before Node/host owner construction. Do not use original audit IDs,
+local DATA success or participant booleans as current server authority. This is
+an unimplemented feature prerequisite; no mailbox producer is enabled and no
+no-Send live paid path is claimed runtime-reproduced. Exact source evidence and
+acceptance are tracked in the owning child.

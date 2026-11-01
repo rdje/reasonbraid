@@ -6,6 +6,13 @@ use reasonbraid_core::{
 };
 use serde::{Deserialize, Serialize};
 
+mod metadata;
+pub use metadata::{
+    MailboxWireCorrectionReceiptData, MailboxWireHistoricalEmptyData, MailboxWireInspectionData,
+    MailboxWireMetadata, MailboxWireMetadataResult, MailboxWireRefusal,
+    MailboxWireReportReceiptData, MailboxWireReportState, MAX_MAILBOX_WIRE_METADATA_JSON_BYTES,
+};
+
 mod original;
 pub use original::{MailboxWireOriginalData, MAX_MAILBOX_WIRE_ORIGINAL_JSON_BYTES};
 
@@ -162,6 +169,7 @@ pub enum MailboxWireError {
     InvalidData { line: usize, column: usize },
     InvalidContext,
     UnsupportedVersion,
+    InvalidMetadata,
 }
 impl std::fmt::Display for MailboxWireError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -174,6 +182,7 @@ impl std::fmt::Display for MailboxWireError {
             }
             Self::InvalidContext => f.write_str("invalid mailbox session DATA"),
             Self::UnsupportedVersion => f.write_str("mailbox DATA requires prepared version9"),
+            Self::InvalidMetadata => f.write_str("invalid mailbox metadata structure"),
         }
     }
 }

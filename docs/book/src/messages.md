@@ -1098,6 +1098,44 @@ policy, opens no journal/socket and constructs no authenticated receive or host
 owner. Metadata/inspection decoding, request-context correlation and the actual
 private receive/Node ownership path remain separately owned work.
 
+### Independent Node metadata DATA
+
+`MailboxWireMetadata::from_json_slice` bounds the complete response to22528
+bytes before serde and reads the13 closed metadata result kinds. It also uses
+closed refusal codes and typed historical inspection, report/correction receipt
+and Empty structures. Unknown/duplicate fields, unexpected bodies, old versions
+and omitted nullable slots refuse. Canonical nullable slots must explicitly carry
+`null` when absent; missing data is not silently filled in.
+
+```rust
+let metadata = MailboxWireMetadata::from_json_slice(&bytes)?;
+let result = metadata.result();
+// Inspect typed, body-free DATA. This constructs no actual receive or owner.
+```
+
+The reader checks the represented structure. Epochs are positive, nested channel
+versions remain9, node keys use the existing families, and exposure, receipt,
+closure, acceptance and correction times retain their declared ordering.
+Inspection allows offered/received and complete represented unknown/answered/
+closed-no-reply states. Open states carry no terminal children. Unknown has no
+known charge; its optional explicit correction preserves that original state.
+Answered/corrected data includes the represented input ACK. No new current clock
+or manual-ACK chronology is inferred.
+
+Late receipt or closure after the original expiry remains valid historical DATA.
+For known accounting, zero or over-hold observations replace only their own
+dimension and missing measurements keep the held amount. For example, held
+calls1 and reported calls7 require charged calls7 in known DATA; the reader does
+not clamp the overrun. Unknown with reported calls0 still carries no known charge.
+These comparisons change no ledger and authenticate no measurement or host proof.
+
+Debug omits fields and diagnostics retain only fixed codes/counts/positions.
+Cloning or `into_result()` returns the same non-owning data. No database history,
+current permission/policy, remote origin or producer custody is established by
+reading a snapshot or a `start_checked` result. Request/response context
+correlation and actual bounded authenticated exchange remain separately owned
+before original Node/host execution and public activation.
+
 ### Conservative uncertain report delivery
 
 Use `report_uncertain` for an immutable local `CompletionUncertain` report.

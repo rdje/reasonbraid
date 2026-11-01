@@ -2165,3 +2165,17 @@ representable without checking current time/authority. Metadata/inspection reade
 6.3.2.2, context6.3.3 and actual private receive6.4 remain next, before Node5.5.2
 ownership. Public8/7/schema15 unchanged; exact focused controls/static review in
 owning leaf, no runtime qualification from decoding.
+
+## Independent Node metadata DATA — R1162
+
+PEER-COLLAB.4.4.5.6.3.2.2 adds the closed22528 metadata reader with13 results/
+15 refusals and explicit required-nullable inspection/report/correction/Empty
+shapes. Represented scalar/version/node/state/time/terminal-child constraints
+follow published accounting0140/known-charge0135/correction0138 contracts;
+known dimensions preserve zero/over-hold values and missing dimensions stay held.
+Unknown has no known charge. Late received/closed facts can exceed expiry, and
+manual ACK chronology is not invented. No current clock, stored-history query,
+network/journal/permission/owner method follows from parsing or Clone/into_result.
+Safe fixed diagnostics/opaque Debug and pre-serde bound protect the data surface.
+Context6.3.3 and actual source receive6.4 remain before Node5.5.2/host6/activation;
+public8/7/schema15 unchanged. Exact focused controls/static review in owning leaf.

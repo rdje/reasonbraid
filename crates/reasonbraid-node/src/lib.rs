@@ -32,9 +32,13 @@ mod worker;
 
 pub use mailbox_policy::{MailboxPolicy, MailboxPolicyError, MAX_MAILBOX_POLICY_JSON_BYTES};
 pub use mailbox_wire::{
-    MailboxWireError, MailboxWireOperation, MailboxWireOriginalData, MailboxWireRequest,
-    MailboxWireRequestParts, MAX_MAILBOX_WIRE_ORIGINAL_JSON_BYTES,
-    MAX_MAILBOX_WIRE_REQUEST_JSON_BYTES, PREPARED_MAILBOX_WIRE_VERSION,
+    MailboxWireCorrectionReceiptData, MailboxWireError, MailboxWireHistoricalEmptyData,
+    MailboxWireInspectionData, MailboxWireMetadata, MailboxWireMetadataResult,
+    MailboxWireOperation, MailboxWireOriginalData, MailboxWireRefusal,
+    MailboxWireReportReceiptData, MailboxWireReportState, MailboxWireRequest,
+    MailboxWireRequestParts, MAX_MAILBOX_WIRE_METADATA_JSON_BYTES,
+    MAX_MAILBOX_WIRE_ORIGINAL_JSON_BYTES, MAX_MAILBOX_WIRE_REQUEST_JSON_BYTES,
+    PREPARED_MAILBOX_WIRE_VERSION,
 };
 
 pub use channel::{

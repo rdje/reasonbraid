@@ -52,8 +52,10 @@ pub use journal::{
     HostBudgetClosure, HostBudgetError, HostBudgetLimits, HostBudgetScope, HostCallEvent,
     HostCallFact, HostCallHold, HostCallUsage, HostMeasuredUsage, HostTurnAccounting,
     HostTurnFinalization, HostTurnOutcome, Journal, JournalCounts, JournalError, JournalHealth,
-    OperationRecorded, ProvenStatus, RecoveryReport, ResultEvent, TransitionRow, WorkItem,
-    DURABILITY_JOURNAL_MODE, DURABILITY_SYNCHRONOUS,
+    MailboxClaimContext, MailboxClaimSnapshot, MailboxCommandSnapshot, MailboxJournalError,
+    MailboxRecorded, MailboxTransportReceipt, OperationRecorded, ProvenStatus, RecoveryReport,
+    ResultEvent, TransitionRow, WorkItem, DURABILITY_JOURNAL_MODE, DURABILITY_SYNCHRONOUS,
+    MAILBOX_JOURNAL_CHANNEL_VERSION,
 };
 pub use node::{
     ActiveGuestTask, ActiveHostTurn, DispatchedHostCall, EventDelivery, FinishingHostTurn,

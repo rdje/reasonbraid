@@ -60,6 +60,11 @@ mod adapter_dispatch;
 mod attempt_prepare;
 mod cached_admission;
 mod host_budget;
+mod mailbox;
+pub use mailbox::{
+    MailboxClaimContext, MailboxClaimSnapshot, MailboxCommandSnapshot, MailboxJournalError,
+    MailboxRecorded, MailboxTransportReceipt, MAILBOX_JOURNAL_CHANNEL_VERSION,
+};
 mod transition;
 pub use host_budget::{
     HostBudgetClosure, HostBudgetError, HostBudgetLimits, HostBudgetScope, HostCallEvent,
@@ -1982,7 +1987,7 @@ mod tests {
         assert_eq!(health.journal_mode, "wal");
         assert_eq!(health.synchronous, "FULL");
         assert_eq!(health.foreign_keys, 1);
-        assert_eq!(health.user_version, 10, "migrations set the schema version");
+        assert_eq!(health.user_version, 11, "migrations set the schema version");
         assert_eq!(health.quick_check, "ok");
         assert!(health.busy_timeout_ms > 0);
     }

@@ -46,6 +46,60 @@ which durability the writer actually enforces (connection pragmas are otherwise
 invisible to other readers). `PRAGMA quick_check` is surfaced by the inspection
 CLI for integrity checks.
 
+## Prepared mailbox journal data
+
+Schema11 adds a separate typed mailbox store. It keeps the ordinary thread
+`commands`, `operations`, `attempts` and event path intact; it creates no dummy
+thread or WorkItem. The current worker/channel still follows that existing path.
+These new data APIs do not enable automatic mailbox execution.
+
+| Record | Meaning |
+| --- | --- |
+| `mailbox_claims` | Original request intent and immutable tenant/recipient/node/issuing-epoch context, recorded before a future RPC. |
+| `mailbox_commands` | Complete original command, canonical JSON and source-body SHA256 digests, original source/root/reservation/policy/window and first local receipt time. |
+| `mailbox_transport_receipts` | Fixed server exposure/receipt instants, saved only after the complete local command is durable. |
+
+For example, the journal can first record a request intent, then save the full
+original command in one serialized SQLite transaction. A second read-only
+connection can observe that complete data before the node acknowledges command
+transport. The write transaction binds the claim marker and full command together:
+if insertion fails, neither a marker nor a partial command is committed.
+
+The data-only Rust entrypoints are `prepare_mailbox_claim`,
+`record_mailbox_original` and `record_mailbox_transport_receipt`. Historical
+reads are `mailbox_claim`, `mailbox_command` and `mailbox_transport_receipt`.
+`MailboxClaimContext` restricts expected tenant, recipient, node and issuing epoch;
+it is not proof of a current authenticated node. Recording New or reading a
+snapshot creates no original host, provider-call owner or current permission.
+The command snapshot's Debug output omits participant data.
+
+The original body frame does not contain an exposure timestamp. The journal
+therefore leaves the transport receipt absent until an actual server receipt
+supplies it; it never substitutes the reservation's issue time. A first receipt
+may arrive after the dispatch window. Its receipt instant is bookkeeping and
+never renews that window, changes a hold or acknowledges the input message.
+
+Exact duplicate context/command/receipt data preserves the first instants. A
+changed key, scope, payload or receipt conflicts. Once the claim marks a complete
+body as recorded, a missing child or invalid digest is incomplete history;
+re-presenting data does not repair it. Reads retain expired original data, with
+no inferred present eligibility. Canonical JSON preserves full bounded participant
+text and u64 policy/resource values without SQLite numeric coercion. The core
+413049-byte command allowance also bounds the stored UTF-8 JSON.
+
+The new records contain no credential or profile/path selector. WAL/FULL and
+foreign-key enforcement still come from the existing journal open contract.
+Local recorded times remain in the local clock domain; original command windows
+remain server data. Fresh clock/policy/current-node checks belong to later
+admission, not these historical read methods.
+
+Remote Empty/known-without-BODY outcomes and dedicated inspection/CLI delivery
+are owned by the prepared client slice. Existing `rb-journal` counts remain the
+ordinary thread/host views. Mailbox attempts/report recovery, protected local
+opt-in, local root budgets, original pending lifetime, host integration and
+production channel9 activation remain separate implementation owners. No provider
+is invoked by these storage methods.
+
 ## Checked cached-admission metadata
 
 The journal's `cached_decision(command_id)` decodes the original durable
@@ -815,7 +869,7 @@ journal_mode: wal (recorded profile)
 synchronous: FULL (recorded profile)
 foreign_keys: 1
 busy_timeout_ms: 5000
-schema user_version: 10
+schema user_version: 11
 quick_check: ok
 commands: 3 · operations: 3
 attempts: prepared=1 dispatched=0 completed=1 failed_before_dispatch=0 failed_known=0 outcome_unknown=1 reconciled=0

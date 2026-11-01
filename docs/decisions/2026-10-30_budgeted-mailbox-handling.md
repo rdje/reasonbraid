@@ -1943,3 +1943,21 @@ separate. The selected actual HTTP fixture uses an unchanged supported signed
 session and a separate internal listener; synthetic full Answer/report asserts
 no original host/provider truth. Native receipt SQL-fault and read-deadline
 receipts, typed uncertainty-mapping limits and exact outcomes live in the leaf.
+
+## Prepared local mailbox journal data — R1148
+
+`PEER-COLLAB.4.4.5.1` adds separate SQLite11 claim intent, full immutable command
+and transport-receipt DATA. BEGIN IMMEDIATE serializes correlation/first writes;
+claim marker and full body commit together before transport acknowledgement.
+Store canonical command and exact UTF8 body digests, original root/reservation/
+policy/epoch/window and first local instants. The original BODY frame has no
+exposure instant: never infer it from reservation issued_at; only later actual
+receipt data supplies exposed_at. Exact duplicates do not refresh original data;
+changed data conflicts, missing marked-body or invalid digest refuses without
+repair. Read expired history without granting new eligibility or a host owner.
+No thread WorkItem/operation/event or provider is created. New mailbox rows carry
+no credential/profile/path. Existing WAL/FULL/expansion behavior remains; current
+8 worker/channel and old thread APIs stay unchanged. Remote Empty/known-without-
+BODY persistence belongs to prepared client5.6; attempts/recovery, protected local
+policy, finite root accounting and actual pending custody remain children2–5,
+with host6/rollout7/full9 separate. Exact focused receipts belong to the leaf.

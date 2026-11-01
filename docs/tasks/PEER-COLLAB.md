@@ -32482,12 +32482,113 @@ silently promoted.
               actual Identity positive control before final check. Full body/
               storage/deadline proof not claimed from first partial run.
       - ID: `PEER-COLLAB.4.4.5`
-        Status: `pending`
+        Status: `active`
+        Decomposition before source after clean118a8416/R1147, normal26/96s,
+          brief0/untracked and all prior native/commit jobs consumed. Read canonical
+          authority/local opt-in and channel/journal sections925–1049, actual WAL/
+          FULL/open/expansion/record/recovery APIs and node-journal book. Generic
+          commands require thread IDs; use separate mailbox tables, never WorkItem.
+        Mechanism mapping: additive immutable claim/command/receipt DATA -> .1;
+          boundary-before-boundary attempts and atomic fixed report/context -> .2;
+          protected bounded local opt-in/sender/kind/disclosure/profile limits -> .3;
+          finite local root/attempt admission/unknown holds -> .4; original in-
+          process retention/cancel versus restart DATA -> .5; strict prepared9
+          client, journal-before-transport-receipt and inspection/CLI -> .6.
+          Actual host/source/profile custody remains6; activation/8 preparation7,
+          complete loop8 and full crash/rollback/fault matrix9 stay separate.
+        Contract follow-through retained for .6/host6: current prepared report
+          carries an Answer or body-free unknown, while saved-answer correction
+          requires an archived Answer under private CompletionUncertain. Before
+          producer enable, own the conservative uncertain-saved-answer wire path
+          explicitly: preserve unknown/full holds, never submit ordinary Answer
+          success when completion is uncertain, and update closed9 bounds/book if
+          extending intent. Existing private saved fixtures are not wire/host proof.
         Goal: typed local mailbox command/operation journal and opt-in policy;
           original source/root/reservation/dispatch and saved event/version;
           never-dispatched recovery versus sticky unknown, no fabricated thread.
         Acceptance: decompose before code; focused SQLite/policy/replay/cancellation
           checks without provider execution or metadata-created owner.
+        - ID: `PEER-COLLAB.4.4.5.1`
+          Status: `done` — R1148 selected file SQLite DATA control passes
+          Owner: REASONBRAID-REPAIR-1148 before source, evidence owned at
+            target/mailbox_node_journal_2026-11-01.
+          Goal: additive SQLite claim intent/original command/transport receipt
+            DATA, exact source/body digest and complete immutable root/reservation/
+            epoch/policy binding, no fabricated thread or execution-owner method.
+          Plan: migration11, WAL/FULL unchanged; BEGIN IMMEDIATE before correlated
+            reads/writes. Persist claim context before RPC and exact typed command
+            plus original claim binding atomically before transport receipt.
+            Scope refinement before node source: .1 owns pending claim context,
+            full original command and transport receipt; remote historical Empty/
+            known-without-BODY outcomes are decoded/persisted by client .6, with
+            no full command/owner manufactured. All mechanism ownership retained.
+            Original BODY frame carries no exposure timestamp: store exposed_at
+            only from actual receipt data, never substitute reservation issued_at.
+            Duplicate exact DATA keeps first timestamps; any
+            changed key/context/bytes conflicts, incomplete stored data refuses
+            rather than repair. Read helpers are DATA, including expired history.
+            No provider dispatch, paid admission or metadata-created owner. Update
+            directly affected schema-version expectations and book example to11.
+          Acceptance: focused actual file SQLite, reopen/readonly/WAL/FULL, full
+            body/source/root/large-count preservation, exact replay/conflict,
+            missing/corrupt history and injected storage rollback; generic thread
+            tables unchanged. Small existing durability check as warranted, no
+            broad journal/kill-point bank between implementation slices.
+          Investigation: first selected native101 before tests, E0277 only in
+            new fixture's serde_json::to_value(JournalCounts); existing counts
+            already derive PartialEq/Eq. Compare them directly, no existing API
+            change. Preserve native-1.log. Before schema publication make new
+            text PKs explicitly NOT NULL and add actual SQLite NULL-insert refusal
+            controls; typed public APIs already require non-null branded IDs.
+            Second native101 compiled successfully and ran0.29s through original
+            receipt replay; new negative fixture then overflowed MAX_UTC by adding
+            1ns to max received_at. Use a distinct in-range earlier receipt instant,
+            keep product date logic unchanged. Preserve native-2.log and fixture
+            target/mailbox-node-journal/records-01a19849-432b-76f2-9257-edcda23eea4a.
+        - ID: `PEER-COLLAB.4.4.5.2`
+          Status: `pending`
+          Goal: typed mailbox-only local operations/attempt transitions, mark
+            possible dispatch before external work, atomic saved report ID/body/
+            channel9 context and terminal state; never-dispatched versus sticky
+            unknown recovery DATA. No provider execution or fresh owner from read.
+          Acceptance: decompose before source if needed; selected SQLite atomicity/
+            reopen/late/replay controls, zero invented usage/refund or thread rows.
+        - ID: `PEER-COLLAB.4.4.5.3`
+          Status: `pending`
+          Goal: independently protected repository-local mailbox opt-in, finite
+            sender/kind/input disclosure/runtime-provider profile/budget/depth/
+            deadline/concurrency restriction; missing disables. Declared digest
+            is DATA, never remote authority or permission. Recheck actual file
+            before original producer; message/remote payload cannot select paths.
+          Acceptance: decompose around bounded data and protected loader; focus
+            closed/schema/file provenance/refusal controls, no profile execution.
+        - ID: `PEER-COLLAB.4.4.5.4`
+          Status: `pending`
+          Goal: actual serialized local mailbox per-root finite admission and
+            call/attempt envelope, checked sums/deadlines/concurrency and retained
+            unknown holds. Current local policy can restrict original central/root
+            maxima, never widen them or turn absent counts into zero.
+          Acceptance: selected SQLite concurrency/headroom/expiry/known/unknown
+            controls; no current-time snapshot before write wait or new paid owner.
+        - ID: `PEER-COLLAB.4.4.5.5`
+          Status: `pending`
+          Goal: actual Node original-only pending lifetime through canceled ticks/
+            errors and explicit never-dispatched closure, separate from restart
+            classification. Fresh node/session/policy/local budget gates before
+            host start; no host/process/call owner reconstructed from records.
+          Acceptance: decompose with actual existing custody APIs before source;
+            focused original-retention/cancel/recovery controls without provider.
+            Host6 alone owns original Child/join/private completion proof.
+        - ID: `PEER-COLLAB.4.4.5.6`
+          Status: `pending`
+          Goal: strict private prepared9 client and journal-before-transport ACK,
+            fixed outgoing report/context delivery and historical inspection/CLI
+            DATA. Keep current public8 wire and thread event journal unchanged
+            until rollout7. No notification/count grants body/spend permission.
+          Acceptance: decompose before source; finite request/response buffers,
+            strict independently decoded tags, selected synthetic transport/lost-
+            response/receipt/replay and read-only CLI controls. No provider or
+            activation/old-reader qualification inferred; full9 remains later.
       - ID: `PEER-COLLAB.4.4.6`
         Status: `pending`
         Goal: original mailbox producer/SDK/public profile integration, full input/
@@ -33640,7 +33741,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.5` | `pending` | Decompose typed local mailbox journal and opt-in policy before node source |
+| 1 | `PEER-COLLAB.4.4.5.2` | `pending` | Add honest mailbox attempt boundaries and fixed outgoing report recovery DATA |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -34099,6 +34200,7 @@ silently promoted.
 - `REASONBRAID-REPAIR-1145` (`PEER-COLLAB.4.4.4.6.1`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1146` (`PEER-COLLAB.4.4.4.6.2`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1147` (`PEER-COLLAB.4.4.4.6.3`): see attached change record; exact revision via Git.
+- `REASONBRAID-REPAIR-1148` (`PEER-COLLAB.4.4.5.1`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1142` (`PEER-COLLAB.4.4.4.4.2`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1141` (`PEER-COLLAB.4.4.4.4.1.2`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1140` (`PEER-COLLAB.4.4.4.4.1.1`): see attached change record; exact revision via Git.
@@ -51890,3 +51992,75 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   normal hooks; clear brief/prove clean before local node5 decomposition. No
   qualification snapshot/reusable lesson change or full CI/push.
 - Commit: REASONBRAID-REPAIR-1147 (leaf PEER-COLLAB.4.4.4.6.3).
+
+## Change record — PEER-COLLAB.4.4.5.1
+
+- Change record: 2026-11-01 | REASONBRAID-REPAIR-1148 | Store immutable local mailbox claim, complete command and transport-receipt DATA without thread work
+- Behavior: Additive SQLite11 tables separate mailbox intents/commands/receipts
+  from thread commands/operations/events. BEGIN IMMEDIATE serializes context and
+  first command writes; marker plus full typed body commit atomically before
+  transport acknowledgment. Store canonical command/exact UTF8-body SHA256,
+  original source/root/reservation/policy/epoch/window and first local instants.
+  Exact duplicates keep times; scope/key/body/receipt changes conflict. Marked
+  missing body or invalid digest refuses without repair, including resubmission.
+  Receipt exposure comes only from server receipt DATA, never issued_at inference;
+  late received_at does not renew dispatch. Public library readers return historical
+  DATA, Debug omits participant body, and no permission/host/provider owner is made.
+- Limits: No current authentication, local opt-in, paid budget admission, attempts,
+  reports or provider execution. Current8 worker/channel still uses its existing
+  thread path. Remote Empty/known-without-BODY persistence and dedicated CLI are
+  client5.6; remaining node children2–6, host6/rollout7/full9 remain separate.
+  Updated five directly affected schema-version expectations and book example;
+  their broader suites remain deferred, not implied passed by this selected check.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** —
+  `cat crates/reasonbraid-node/migrations/0001_node_journal.sql` shows required
+  thread_id in commands; the mailbox must not fabricate a WorkItem. Actual
+  Journal::open verifies WAL/FULL and supports additive schema windows, while
+  host_budget/admission uses BEGIN IMMEDIATE. Read canonical925–1049 and relevant
+  journal/book/data contracts before decomposing5, after clean118a8416/26hooks96s/
+  brief0/untracked. Body frame has no exposed_at; retain absence until actual
+  transport receipt rather than equating it with reservation issuance.
+- [x] **FIX** — migration11 adds explicit non-null primary IDs, exact JSON projection
+  checks/digests, one original command per request, immutable scope/body/receipt
+  triggers and a marker that survives missing-child corruption. Shared connection
+  readers avoid one-pool reentry, decode bounded canonical core data and validate
+  every projection/context/hash. Historical expired reads grant no current allow.
+  Public Journal data APIs/reexports add no owner/execution method or thread rows.
+- [x] **ADDRESSED (verified)** —
+  `python3 -B scripts/project_env.py cargo test --locked -p reasonbraid-node --lib journal::mailbox::tests::mailbox_data_is_durable_immutable_scoped_and_never_thread_work -- --exact --nocapture --test-threads=1`
+  native0/build26.64s/no warnings,
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 141 filtered out; finished in 0.53s`.
+  Actual file SQLite11/WAL/FULL/FK, explicit NULL identity refusals, exact full64KiB
+  escaped body and all original root/reservation/u64max policy/resource values;
+  second read-only connection sees complete command before receipt. Exact replay,
+  reopen and first dates fixed; changed context/body/key/receipt conflict. Real
+  insertion trigger failure rolls marker/body back together. Read-only attempted
+  fresh claim cannot write. Missing marked body and malformed stored digest refuse
+  read/re-record/preparation/receipt without repair. Receipt absent initially, late
+  receipt retains original expiry and fixed instants. Generic thread counts exactly
+  unchanged. Evidence: target/mailbox_node_journal_2026-11-01/native.log.
+- [x] **NO REGRESSION / FOCUSED CHECK** — same selected actual child above gives
+  `test result: ok. 1 passed; 0 failed`; existing durability health and generic
+  counts are checked directly in this one small control. First cold native101
+  before tests: new fixture wrongly assumed Serialize for existing JournalCounts;
+  use its existing PartialEq/Eq directly, no product API change. Preserve native-1.
+  Second native101/build26.33s/0.29s reached receipt replay, then fixture added1ns
+  to MAX_UTC; use a distinct in-range earlier conflicting instant. Preserve
+  native-2.log and target/mailbox-node-journal/records-01a19849-432b-76f2-9257-edcda23eea4a.
+  Product timestamp logic unchanged. Prepublication explicit NOT NULL constraints
+  are verified by native SQL refusal controls. Final native0 above; formatting
+  `python3 -B scripts/project_env.py cargo fmt --all` native0. Full9 still later.
+- [x] **LOCKSTEP** — leaf/frontier/commit log, MEMORY.md/task index, canonical DATA
+  contract and node-journal table/API/timestamp/limits/examples updated. Retain
+  uncertain saved-answer wire follow-through under client5.6/host6; no ordinary
+  Answer when completion unknown. Derive/stage book review views, normal hooks,
+  clear brief/prove clean before attempt/report2. First normal hook refused ten
+  changed node premises. Explicit scoped review covers additive DATA schema/APIs/
+  readers/tests, exports and five version expectations; no dispatch/worker/SDK/
+  protected selection/profile or eight qualification owners changed. Refresh only
+  the static source record, granting no runtime qualification or permit; evidence
+  target/mailbox_node_journal_2026-11-01/premise-review.txt. No reusable lesson
+  changed; no full CI/push.
+- Commit: REASONBRAID-REPAIR-1148 (leaf PEER-COLLAB.4.4.5.1).

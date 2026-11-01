@@ -412,3 +412,132 @@ async fn prepared_exchange_bounds_actual_http_and_only_creates_original_after_fi
     }
     println!("prepared Node actual HTTP witness: exact original413166/full64KiB body and metadata22528, Content-Length/chunked excess before growth, strict headers/decoding/context, fixed sanitized status/redirect/truncation/timeout refusals, final atomic replacement fence, opaque origin family accepts clones and rejects independent same-ID/token/epoch channels at same or different origins; original only from actual successful response; every listener joined/closed. Controlled lease fixture, no signed issuer/TLS/server interoperability/journal/producer/feature qualification");
 }
+
+#[tokio::test]
+async fn captured_request_keeps_one_actual_pair_across_wait_and_refuses_changed_or_foreign_send() {
+    let f = Fixture::new();
+    // Exercise the old one-shot facade after it delegates to capture/send.
+    assert!(matches!(
+        f.exchange(
+            f.receipt(),
+            Some(response(200, JSON, &f.received(), false)),
+            false
+        )
+        .await
+        .unwrap(),
+        PreparedMailboxExchange::Metadata(_)
+    ));
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let origin = format!("http://{}", listener.local_addr().unwrap());
+    let channel = NodeChannel::for_enrollment(&origin, f.node.to_string());
+    assert!(matches!(
+        channel.prepare_mailbox_exchange(f.claim(), f.tenant, f.role),
+        Err(MailboxExchangeError::NotAuthenticated)
+    ));
+    channel.install_lease_for_test(TOKEN.into(), 7);
+    let capture = channel
+        .prepare_mailbox_exchange(f.claim(), f.tenant, f.role)
+        .unwrap();
+    let context = capture.context_data();
+    assert_eq!(context.tenant_id, f.tenant);
+    assert_eq!(context.recipient_role, f.role);
+    assert_eq!(context.node_id, f.node.to_string());
+    assert_eq!(context.lease_epoch, 7);
+    assert!(!format!("{capture:?} {context:?}").contains(TOKEN));
+    let mut edited = context.clone();
+    edited.lease_epoch = 99;
+    assert_eq!(capture.context_data(), context);
+    assert_ne!(capture.context_data(), edited);
+    tokio::task::yield_now().await; // The actual Node intent write is a later slice.
+    assert!(
+        tokio::time::timeout(Duration::from_millis(50), listener.accept())
+            .await
+            .is_err(),
+        "capture opened transport before consuming send"
+    );
+    channel.install_lease_for_test("controlled-new-token".into(), 7);
+    assert_eq!(
+        channel
+            .send_prepared_mailbox_exchange(capture)
+            .await
+            .unwrap_err(),
+        MailboxExchangeError::SessionChanged
+    );
+    assert!(
+        tokio::time::timeout(Duration::from_millis(50), listener.accept())
+            .await
+            .is_err()
+    );
+    channel.install_lease_for_test(TOKEN.into(), 7);
+    let capture = channel
+        .prepare_mailbox_exchange(f.claim(), f.tenant, f.role)
+        .unwrap();
+    channel.install_lease_for_test(TOKEN.into(), 8);
+    assert_eq!(
+        channel
+            .send_prepared_mailbox_exchange(capture)
+            .await
+            .unwrap_err(),
+        MailboxExchangeError::SessionChanged
+    );
+    assert!(
+        tokio::time::timeout(Duration::from_millis(50), listener.accept())
+            .await
+            .is_err()
+    );
+    channel.install_lease_for_test(TOKEN.into(), 7);
+    let capture = channel
+        .prepare_mailbox_exchange(f.claim(), f.tenant, f.role)
+        .unwrap();
+    let independent = NodeChannel::for_enrollment(&origin, f.node.to_string());
+    independent.install_lease_for_test(TOKEN.into(), 7);
+    assert_eq!(
+        independent
+            .send_prepared_mailbox_exchange(capture)
+            .await
+            .unwrap_err(),
+        MailboxExchangeError::WrongChannel
+    );
+    assert!(
+        tokio::time::timeout(Duration::from_millis(50), listener.accept())
+            .await
+            .is_err()
+    );
+    let capture = channel
+        .prepare_mailbox_exchange(f.claim(), f.tenant, f.role)
+        .unwrap();
+    let context = capture.context_data();
+    tokio::task::yield_now().await;
+    assert_eq!(capture.context_data(), context);
+    let original = serde_json::to_vec(&f.original()).unwrap();
+    let server = tokio::spawn(async move {
+        let (mut socket, _) = listener.accept().await.unwrap();
+        let (head, body) = read_request(&mut socket).await;
+        socket
+            .write_all(&response(200, JSON, &original, true))
+            .await
+            .unwrap();
+        socket.shutdown().await.unwrap();
+        (head, body)
+    });
+    let sender = channel.clone().with_timeouts(ChannelTimeouts {
+        connect: Duration::from_secs(1),
+        request: Duration::from_secs(2),
+    });
+    let result = sender.send_prepared_mailbox_exchange(capture).await;
+    let (head, bytes) = server.await.unwrap(); // Reap before inspecting the result.
+    assert!(head.starts_with("POST /v1/nodes/mailbox HTTP/1.1\r\n"));
+    let request = MailboxWireRequest::from_json_slice(&bytes).unwrap();
+    assert_eq!(request.as_parts().node_id, context.node_id);
+    assert_eq!(request.as_parts().lease_epoch, context.lease_epoch);
+    assert_eq!(request.as_parts().fencing_token, TOKEN);
+    let PreparedMailboxExchange::Original(receive) = result.unwrap() else {
+        panic!("expected actual creating receive")
+    };
+    assert!(receive.was_received_by(&channel) && receive.was_received_by(&sender));
+    assert!(!receive.was_received_by(&independent));
+    assert_eq!(receive.data().request_id(), f.key);
+    assert_eq!(receive.lease_epoch(), context.lease_epoch);
+    assert!(!format!("{receive:?}").contains(TOKEN));
+    println!("actual request capture witness: context DATA stable across await, no socket before consuming send; changed token/epoch and independent same-visible-credential channel refuse with no request; clone/timeout-clone sends exact captured pair and receives actual original with same opaque family; one-shot facade remains functional. No journal write/issuer/TLS/server interoperability/Node admission/producer/full feature qualification");
+}

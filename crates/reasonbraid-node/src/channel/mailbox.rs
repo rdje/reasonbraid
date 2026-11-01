@@ -1,9 +1,10 @@
 //! Explicit prepared exchange. The production server route remains unmounted.
 use super::{ChannelTimeouts, Lease, NodeChannel};
 use crate::{
-    MailboxWireError, MailboxWireMetadata, MailboxWireOperation, MailboxWireOriginalData,
-    MailboxWireRequest, MailboxWireRequestParts, MAX_MAILBOX_WIRE_METADATA_JSON_BYTES,
-    MAX_MAILBOX_WIRE_ORIGINAL_JSON_BYTES, PREPARED_MAILBOX_WIRE_VERSION,
+    MailboxClaimContext, MailboxWireError, MailboxWireMetadata, MailboxWireOperation,
+    MailboxWireOriginalData, MailboxWireRequest, MailboxWireRequestParts,
+    MAX_MAILBOX_WIRE_METADATA_JSON_BYTES, MAX_MAILBOX_WIRE_ORIGINAL_JSON_BYTES,
+    PREPARED_MAILBOX_WIRE_VERSION,
 };
 use reasonbraid_core::{AgentRoleId, TenantId};
 use reqwest::{header, Url};
@@ -35,6 +36,7 @@ pub enum MailboxExchangeError {
     ResponseTooLarge { maximum: usize },
     Wire(MailboxWireError),
     SessionChanged,
+    WrongChannel,
 }
 impl std::fmt::Display for MailboxExchangeError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -61,6 +63,7 @@ impl std::fmt::Display for MailboxExchangeError {
             Self::SessionChanged => f.write_str(
                 "mailbox session changed during exchange; reconcile original identifiers",
             ),
+            Self::WrongChannel => f.write_str("mailbox request belongs to another channel family"),
         }
     }
 }
@@ -117,6 +120,36 @@ enum Decoded {
     Metadata(Box<MailboxWireMetadata>),
 }
 
+/// One actually captured outbound request, before transport or journal work.
+/// No Clone/serde/public constructor recreates its channel/credential binding.
+/// This is neither an original receive nor a producer/current-authority permit.
+pub struct PreparedMailboxRequest {
+    request: MailboxWireRequest,
+    bytes: Vec<u8>,
+    endpoint: Url,
+    tenant_id: TenantId,
+    recipient_role: AgentRoleId,
+    channel_lease: Arc<Mutex<Option<Lease>>>,
+}
+impl PreparedMailboxRequest {
+    /// Scope/epoch DATA for recording the intent BEFORE sending. This omits the
+    /// credential; copying it cannot construct a sendable capture or owner.
+    pub fn context_data(&self) -> MailboxClaimContext {
+        let parts = self.request.as_parts();
+        MailboxClaimContext {
+            tenant_id: self.tenant_id,
+            recipient_role: self.recipient_role,
+            node_id: parts.node_id.clone(),
+            lease_epoch: parts.lease_epoch,
+        }
+    }
+}
+impl std::fmt::Debug for PreparedMailboxRequest {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("PreparedMailboxRequest { actual capture; credentials/content omitted }")
+    }
+}
+
 impl NodeChannel {
     /// Explicit prepared9 exchange; no negotiation or ordinary worker activation.
     /// Node/token/epoch come from this channel, never caller request fields.
@@ -128,20 +161,22 @@ impl NodeChannel {
         tenant_id: TenantId,
         recipient_role: AgentRoleId,
     ) -> Result<PreparedMailboxExchange, MailboxExchangeError> {
-        tokio::time::timeout(
-            self.timeouts.request,
-            self.mailbox_exchange(operation, tenant_id, recipient_role),
-        )
+        tokio::time::timeout(self.timeouts.request, async {
+            let captured = self.prepare_mailbox_exchange(operation, tenant_id, recipient_role)?;
+            self.mailbox_exchange(captured).await
+        })
         .await
         .map_err(|_| MailboxExchangeError::Timeout)?
     }
 
-    async fn mailbox_exchange(
+    /// Capture and encode one complete finite request synchronously. No socket
+    /// or journal is opened. A later send rechecks the same actual pair/family.
+    pub fn prepare_mailbox_exchange(
         &self,
         operation: MailboxWireOperation,
         tenant_id: TenantId,
         recipient_role: AgentRoleId,
-    ) -> Result<PreparedMailboxExchange, MailboxExchangeError> {
+    ) -> Result<PreparedMailboxRequest, MailboxExchangeError> {
         let mut url =
             Url::parse(&self.base_url).map_err(|_| MailboxExchangeError::InvalidEndpoint)?;
         if !matches!(url.scheme(), "http" | "https")
@@ -158,7 +193,6 @@ impl NodeChannel {
         let (fencing_token, lease_epoch) = self
             .current_lease()
             .map_err(|_| MailboxExchangeError::NotAuthenticated)?;
-        let claim = matches!(operation, MailboxWireOperation::Claim { .. });
         let request = MailboxWireRequest::new(MailboxWireRequestParts {
             channel_version: PREPARED_MAILBOX_WIRE_VERSION,
             node_id: self.node_id.clone(),
@@ -168,9 +202,59 @@ impl NodeChannel {
         })
         .map_err(MailboxExchangeError::Wire)?;
         let bytes = request.to_json_vec().map_err(MailboxExchangeError::Wire)?;
+        Ok(PreparedMailboxRequest {
+            request,
+            bytes,
+            endpoint: url,
+            tenant_id,
+            recipient_role,
+            channel_lease: self.lease.clone(),
+        })
+    }
+
+    /// Consume a capture after intent persistence. Replacement observed at the
+    /// pre-send check refuses before transport; later races still require the
+    /// actual server and final local fence checks. No automatic retry occurs.
+    pub async fn send_prepared_mailbox_exchange(
+        &self,
+        captured: PreparedMailboxRequest,
+    ) -> Result<PreparedMailboxExchange, MailboxExchangeError> {
+        tokio::time::timeout(self.timeouts.request, self.mailbox_exchange(captured))
+            .await
+            .map_err(|_| MailboxExchangeError::Timeout)?
+    }
+
+    async fn mailbox_exchange(
+        &self,
+        captured: PreparedMailboxRequest,
+    ) -> Result<PreparedMailboxExchange, MailboxExchangeError> {
+        if !Arc::ptr_eq(&self.lease, &captured.channel_lease) {
+            return Err(MailboxExchangeError::WrongChannel);
+        }
+        {
+            let lease = self.lease.lock().expect("the lease lock is not poisoned");
+            let expected = captured.request.as_parts();
+            if !lease.as_ref().is_some_and(|current| {
+                current.epoch == expected.lease_epoch && current.token == expected.fencing_token
+            }) {
+                return Err(MailboxExchangeError::SessionChanged);
+            }
+        }
+        let PreparedMailboxRequest {
+            request,
+            bytes,
+            endpoint,
+            tenant_id,
+            recipient_role,
+            ..
+        } = captured;
+        let claim = matches!(
+            request.as_parts().operation,
+            MailboxWireOperation::Claim { .. }
+        );
         let response = self
             .mailbox_client
-            .post(url)
+            .post(endpoint)
             .header(header::CONTENT_TYPE, "application/json")
             .header(header::ACCEPT, "application/json")
             .body(bytes)

@@ -1255,6 +1255,49 @@ control uses a controlled lease fixture and owned loopback listeners. It qualifi
 these client boundaries, not signed issuance, TLS, actual server interoperability,
 retained Node/host completion, provider execution or full mailbox rollout.
 
+### Capture a request before journaling its intent
+
+Use the two-stage API when a durable write must precede transport. A
+`PreparedMailboxRequest` holds the actual channel family, one captured atomic
+credential/epoch pair, fixed endpoint, expected scope and complete bounded JSON.
+The whole request is validated and encoded before preparation returns; preparing
+opens no socket or journal.
+
+```rust
+let request_id = RequestId::new();
+let captured = channel.prepare_mailbox_exchange(
+    MailboxWireOperation::Claim { request_id }, tenant, recipient,
+)?;
+let context = captured.context_data();
+journal.prepare_mailbox_claim(request_id, &context, now).await?;
+let reply = channel.send_prepared_mailbox_exchange(captured).await?;
+```
+
+This shows the library ordering; the complete Node journal/body/receipt driver
+remains separate work. `context_data()` returns the expected tenant/Role and the
+captured node/epoch as the existing claim-context DATA. It omits the token. Editing
+or copying that data cannot edit the capture or construct a sendable request.
+The capture has private fields, opaque Debug, no Clone, no serde reader/writer
+and no public constructor from raw request parts or context DATA.
+
+Send consumes the capture. It first requires the same opaque channel family and
+checks the captured token/epoch against the current atomic pair. Clones, including
+timeout-rebuilt clones, share that family. An independent channel with identical
+visible node/token/epoch values does not. A replacement already visible at this
+check returns SessionChanged before HTTP is invoked; the client never silently
+recaptures a different epoch after the intent write. A change after the pre-send
+check still requires the actual server's fence checks and the final local check;
+preparation provides no continuing permission or lifetime pin.
+
+The send deadline covers transport and response processing. Time spent in the
+caller's journal wait is outside that send deadline. Server/session/window checks
+remain necessary after such a wait. The existing one-shot
+`prepared_mailbox_exchange` delegates to the same capture/send machinery with its
+whole-exchange deadline. Finite request/response limits, fixed error diagnostics,
+strict DATA comparisons and actual original-receive provenance remain the same.
+Neither API writes a journal/receipt/ACK or starts a producer itself. Failed or
+lost transport still requires reconciliation using the original identifiers.
+
 ### Retain an actual original in Node
 
 `Node::retain_mailbox_original(receive)` synchronously consumes the actual

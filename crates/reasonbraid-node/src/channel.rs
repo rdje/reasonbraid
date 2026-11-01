@@ -31,7 +31,9 @@ use serde_json::Value;
 use crate::identity::decode_identity_hex as from_hex;
 
 mod mailbox;
-pub use mailbox::{MailboxExchangeError, MailboxOriginalReceive, PreparedMailboxExchange};
+pub use mailbox::{
+    MailboxExchangeError, MailboxOriginalReceive, PreparedMailboxExchange, PreparedMailboxRequest,
+};
 
 /// The node channel's wire protocol version this node speaks. A server serves its
 /// own version and the one before it (ADR-036), so this node is served by a server

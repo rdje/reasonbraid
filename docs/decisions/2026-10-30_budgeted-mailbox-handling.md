@@ -2226,3 +2226,17 @@ follows from custody or a provenance query. Client6.5.1 next composes journal
 before transport receipt, then Node5.5.2.2 current admission/3 never-dispatched
 closure and host6 actual original producer proof. Schema15/public8/7 unchanged;
 controlled native HTTP+file Node checks/full qualification limits live in leaf.
+
+## Actual request capture before journal intent — R1166
+
+PEER-COLLAB.4.4.5.6.5.1.1 adds sealed noncopy prepared request capture before
+caller awaits: actual channel family/current atomic pair/fixed endpoint/expected
+scope/complete bounded encoded request. Read-only claim context DATA omits token
+and cannot construct a capture. Consuming send requires the actual same channel
+family and current captured pair before transport; it never silently recaptures
+another epoch after the intent write. Later races still need actual server/final
+local checks. One-shot exchange delegates to the same finite machinery. No
+journal/receipt/ACK, current authority, actual receive before response or producer
+proof follows. Node journal/body/receipt driver6.5.1.2 remains next, then current
+admission/closure5.5.2.2/3 and host6. Focused native actual HTTP evidence belongs
+to leaf; public8/7/schema15 and production unmounted state remain unchanged.

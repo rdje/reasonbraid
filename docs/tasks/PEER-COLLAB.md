@@ -33191,13 +33191,52 @@ silently promoted.
         Acceptance: full actual receipts/logs, root-cause/fix any failure in bounded
           owned committed slices; no focused-only implementation promoted to full.
             - ID: `PEER-COLLAB.4.4.5.6.5.1`
-              Status: `pending`
+              Status: `active`
               Goal: actual retained original journal-before-transport-receipt
                 pipeline, immutable claim/body first, fixed actual receipt next,
                 no generic input ACK; cancellation retains live owner for retry.
               Dependency: actual live retention5.5.2.1; then Node admission5.5.2.2.
               Acceptance: focused native lost/canceled receipt, immutable replay,
                 storage failure and actual receive binding; decompose before code.
+              Decomposition after clean4800c69c/R1165/26hooks183s/brief0: actual
+                captured request seam before Node driver so its claim context
+                cannot be recaptured differently after journal waits. A context
+                DATA snapshot by itself cannot construct a sendable capture.
+              - ID: `PEER-COLLAB.4.4.5.6.5.1.1`
+                Status: `done` — R1166 selected actual captured request/fence/family control passes
+                Owner: REASONBRAID-REPAIR-1166 before source; evidence owned at
+                  target/mailbox_request_capture_2026-11-01.
+                Goal: actual sealed noncopy prepared request captures current
+                  atomic pair/fixed endpoint/bounded encoded envelope and expected
+                  scope before journal work. Read-only context_data omits token;
+                  consuming send requires actual same channel family and current
+                  captured pair immediately before transport. Existing explicit
+                  one-shot API delegates to capture/send, finite codec/buffer/
+                  response provenance/final fence behavior stays intact.
+                Acceptance: selected actual controlled HTTP two-stage/copy-free
+                  API, context retained across a wait, clones accepted, matching
+                  visible credentials from independent family rejected, changed
+                  token/epoch before send produces no request, current pair sent
+                  exactly, fixed diagnostics. No original/producer owner before
+                  successful actual creating response, public8/7 unchanged.
+                Plan: read channel receive/lease/URL/timeout/buffer/correlation
+                  functions, journal MailboxClaimContext intent immutability,
+                  current retained Node/source tests, canonical and book before
+                  source. Private fields/no Clone/Serde capture, complete request
+                  encode before return, context DATA only; no journal side effect
+                  or reusable permission. Pre-send check has no future lifetime
+                  pin; server and final local checks still enforce later changes.
+              - ID: `PEER-COLLAB.4.4.5.6.5.1.2`
+                Status: `pending`
+                Goal: actual Node captured Claim intent before send, synchronous
+                  actual receive retention, full command commit before Receipt,
+                  immutable receipt and retry of same identifiers through live
+                  slot across storage/HTTP/cancel failures. Decompose state and
+                  current-session/clock/policy interfaces before source.
+                Acceptance: selected native actual HTTP/file Node ordering,
+                  canceled/lost receipt/storage/refusal/fenced-context/replay;
+                  no generic input ACK or producer. Node current admission5.5.2.2
+                  and explicit never-dispatched closure3/host6 remain separate.
             - ID: `PEER-COLLAB.4.4.5.6.5.2`
               Status: `pending`
               Goal: immutable original report/disposition/event outbox delivery
@@ -34334,7 +34373,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.5.6.5.1` | `pending` | Compose actual captured Claim intent/journal/body before transport receipt, using live retention |
+| 1 | `PEER-COLLAB.4.4.5.6.5.1.2` | `pending` | Actual Node captured Claim intent/full journal body before Receipt through retained original |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -34798,6 +34837,7 @@ silently promoted.
 - `REASONBRAID-REPAIR-1163` (`PEER-COLLAB.4.4.5.6.3.3`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1164` (`PEER-COLLAB.4.4.5.6.4`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1165` (`PEER-COLLAB.4.4.5.5.2.1`): see attached change record; exact revision via Git.
+- `REASONBRAID-REPAIR-1166` (`PEER-COLLAB.4.4.5.6.5.1.1`): see attached change record; exact revision via Git.
 
 - `REASONBRAID-REPAIR-1154` (`PEER-COLLAB.4.4.5.4.1`): see attached change record; exact revision via Git.
 
@@ -53857,3 +53897,61 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   native0/build28.34s/1passed155filtered0.05s proves test still exists/runs;
   normal hooks retry remains required. This closes the owned fixture-scope
   mismatch, within the classifier's explicit per-file cfg contract.
+
+## Change record — PEER-COLLAB.4.4.5.6.5.1.1
+
+- Change record: 2026-11-01 | REASONBRAID-REPAIR-1166 | Seal actual mailbox request context before a caller journal wait
+- Behavior: prepare_mailbox_exchange synchronously captures actual channel family,
+  current atomic pair, fixed endpoint/expected scope and complete bounded encoded
+  envelope. Sealed non-Clone/non-Serde request exposes only credential-free
+  context_data. Consuming send requires same actual family/current pair before
+  HTTP, keeps finite transport/strict response/provenance/final-fence machinery;
+  one-shot facade delegates to capture/send with whole-exchange deadline.
+- Limits: no journal write/receipt/ACK/current permission/producer start; context
+  DATA cannot recreate capture or actual receive. Pre-send check pins no future
+  lifetime, later races require actual server/final local checks. Node driver
+  6.5.1.2, current admission/closure5.5.2.2/3 and host6/full9 remain. Public8/7/
+  schema15/production unmounted unchanged; controlled lease HTTP is no signed
+  issuer/TLS/server interoperability/provider/full feature qualification.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** — Clean4800c69c/R1165/26hooks183s/brief0 before
+  activation/source. Read actual channel capture/lease/URL/timeout/finite response/
+  scope checks, immutable journal Claim context, live Node retention, canonical/
+  book. Operation-only exchange captures inside transport; a durable intent
+  written before it needs the same actual captured epoch, never a data snapshot
+  followed by recapturing another pair after waits. Decompose seam before driver.
+- [x] **FIX** — private-field PreparedMailboxRequest holds actual encoded request/
+  endpoint/scope/shared lease family, no Clone/serde/generic parts constructor.
+  Context getter omits credential and cannot change capture. Preparation writes
+  nothing/opens no socket. Consuming send validates opaque family and current
+  pair before HTTP; replaced or independently constructed matching-credential
+  channel refuses. One-shot API uses same core; original event stays private to
+  successful real creating response with final atomic local check, no owner from
+  context boolean/serialized fields. Send deadline excludes caller's prior wait.
+- [x] **ADDRESSED (verified)** —
+  `python3 -B scripts/project_env.py cargo test --locked -p reasonbraid-node --lib channel::mailbox::tests::captured_request_keeps_one_actual_pair_across_wait_and_refuses_changed_or_foreign_send -- --exact --nocapture --test-threads=1`
+  native0/build31.50s/no warnings;
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 156 filtered out; finished in 0.23s`.
+  Source unchanged, receipt consumed0; evidence
+  target/mailbox_request_capture_2026-11-01/native.log. Context scope/node/epoch
+  exact and stable across await/edited copy; actual listener sees no connection
+  on preparation or changed token/epoch/foreign-family send. Same visible node/
+  token/epoch on independent channel cannot substitute. Timeout-rebuilt clone
+  sends exact captured pair, gets actual original on same opaque family. All
+  owned listeners close/join; no real journal wait/producer/issuer qualified.
+- [x] **NO REGRESSION / FOCUSED CHECK** — same native control exercises old
+  one-shot facade through new capture/send and existing metadata reader, plus
+  actual full original/chunked response on explicit captured send. Existing
+  buffer/status/header/decoder/final receive provenance paths retained. No body/
+  token/URL diagnostics, no current protocol window change. cargo fmt0 and
+  git diff --check0; no adjacent collection/full CI or qualification expansion.
+- [x] **LOCKSTEP** — book two-stage ordering/example/context-copy semantics/
+  family/fence/race/deadline/credential limits, canonical note, leaf/decomposition/
+  frontier/log, MEMORY/index align on actual Node driver next. Explicit scoped
+  review refreshes four hashes at376 sources (exchange/control, channel/root
+  exports), no eight qualification owner or SDK/worker/profile/protected selection
+  change; evidence target/mailbox_request_capture_2026-11-01/premise-review.txt.
+  Derive/consume book and normal hooks/brief0/clean before next source. No
+  LIVE_STATUS/reusable lesson/push change; no script/census/baseline input edit.
+- Commit: REASONBRAID-REPAIR-1166 (leaf PEER-COLLAB.4.4.5.6.5.1.1).

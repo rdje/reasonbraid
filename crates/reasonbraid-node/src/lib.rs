@@ -24,12 +24,17 @@ mod guest_task;
 mod identity;
 mod journal;
 mod mailbox_policy;
+mod mailbox_wire;
 mod node;
 mod report_text;
 mod supervisor;
 mod worker;
 
 pub use mailbox_policy::{MailboxPolicy, MailboxPolicyError, MAX_MAILBOX_POLICY_JSON_BYTES};
+pub use mailbox_wire::{
+    MailboxWireError, MailboxWireOperation, MailboxWireRequest, MailboxWireRequestParts,
+    MAX_MAILBOX_WIRE_REQUEST_JSON_BYTES, PREPARED_MAILBOX_WIRE_VERSION,
+};
 
 pub use channel::{
     compute_cert_proof, compute_rotate_proof, fresh_proof_nonce, AckResponse, AmbiguousAttempt,

@@ -1037,6 +1037,43 @@ and the implemented private bounded HTTP fixture are described below. The
 production route remains unmounted; no9 handshake, host/provider execution or
 full feature qualification follows from parsing.
 
+### Independent Node request DATA
+
+The Node library exposes `MailboxWireRequestParts`, `MailboxWireOperation` and
+validated `MailboxWireRequest` for these eight prepared intents. This is an
+independent codec using the published core IDs/report/reason types; it has no
+server-crate or server-source dependency at runtime or build time.
+
+For example, this constructs and encodes a check intent as DATA:
+
+```rust
+let request = MailboxWireRequest::new(MailboxWireRequestParts {
+    channel_version: PREPARED_MAILBOX_WIRE_VERSION,
+    node_id: node_id.to_owned(),
+    fencing_token: token.to_owned(),
+    lease_epoch: epoch,
+    operation: MailboxWireOperation::CheckStart { command_id },
+})?;
+let bytes = request.to_json_vec()?;
+let parsed = MailboxWireRequest::from_json_slice(&bytes)?;
+```
+
+`new` validates version9, a positive epoch, the existing Node/Role identifier
+families within128 bytes, and a nonempty token of at most256 UTF-8 bytes with no
+NUL. `from_json_slice` first applies the complete396019-byte allowance, then
+strictly decodes the same required fields and closed intent. Unknown/duplicate
+fields, thread-work tags and old versions refuse. `to_json_vec` uses compact
+serialization and checks the complete encoded bound. Alternate escaping or
+whitespace consumes that same finite allowance. Debug and errors omit credentials
+and participant content; encoded requests contain their supplied credential.
+
+These constructors validate caller-supplied data only. They open no socket or
+journal, authenticate no workload, check no current permission/policy and create
+no original receive or producer owner. `PREPARED_MAILBOX_WIRE_VERSION` is distinct
+from the still-current public channel8/7 window. Independent reply decoders,
+context correlation, actual bounded authenticated exchange and original Node
+custody remain separately owned work before automatic handling is enabled.
+
 ### Conservative uncertain report delivery
 
 Use `report_uncertain` for an immutable local `CompletionUncertain` report.

@@ -2141,3 +2141,15 @@ original413166/metadata22528 limits unchanged. Core OutcomeUnknown remains
 body-free. Strict Node codec/actual original receive/ownership still follow;
 public8/7/schema15/activation/full qualification unchanged. Exact focused receipts
 belong to the owning task leaf.
+
+## Independent Node request DATA — R1160
+
+PEER-COLLAB.4.4.5.6.3.1 adds Node library closed request parts/operation/validated
+reader-writer, using core public IDs/report/reason contracts. No server build or
+runtime dependency is introduced. Complete396019 allowance is independently
+budgeted; before-serde gate, required/duplicate/unknown/typed fields, current
+prepared9/positive epoch/128-byte Node-or-Role/256-byte nonempty non-NUL token
+checks and safe encoding/Debug/errors preserve the published eight-intent wire.
+It is DATA only: no socket/journal/current rights/owner or public8/7 activation.
+Reply DATA6.3.2/context6.3.3 and actual authenticated private receive6.4 remain
+before original Node5.5.2 custody. Focused controls/static review live in the leaf.

@@ -20,7 +20,7 @@ use std::fmt;
 pub(crate) const CLAIM_LOCK_CLASS: i32 = 0x4D4243;
 // Prepared DATA context, not acceptance of channel9 network requests. The
 // actual channel remains8/7 until PEER-COLLAB.4.4.7 performs its rollout.
-const PREPARED_CHANNEL_VERSION: i64 = 9;
+pub(in crate::mailbox) const PREPARED_CHANNEL_VERSION: i64 = 9;
 
 pub(crate) mod delivery;
 pub(crate) mod first;
@@ -118,6 +118,16 @@ struct Previous {
 }
 
 fn fingerprint(caller: &MailboxCaller<'_, '_>, request: &Request) -> Result<Vec<u8>, Error> {
+    fingerprint_for_epoch(caller, request, caller.lease_epoch())
+}
+
+/// Checksum DATA for an original immutable issuing epoch. This does not validate
+/// a session or grant permission; current caller checks remain independent.
+pub(in crate::mailbox) fn fingerprint_for_epoch(
+    caller: &MailboxCaller<'_, '_>,
+    request: &Request,
+    epoch: i64,
+) -> Result<Vec<u8>, Error> {
     // Fixed field order and strict existing ID displays; no raw JSON map order,
     // caller-selected target, bearer token or mutable lease expiry enters it.
     #[derive(Serialize)]
@@ -137,7 +147,7 @@ fn fingerprint(caller: &MailboxCaller<'_, '_>, request: &Request) -> Result<Vec<
         tenant_id: caller.route().tenant_id(),
         recipient_role: caller.route().role_id(),
         node_id: caller.route().node_id(),
-        lease_epoch: caller.lease_epoch(),
+        lease_epoch: epoch,
     })
     .map_err(|_| sqlx::Error::Protocol("claim context encoding failed".into()))?;
     let mut hash = Sha256::new();

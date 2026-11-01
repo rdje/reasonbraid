@@ -32064,7 +32064,7 @@ silently promoted.
                 original epoch/import/missing-child controls across actual factories;
                 no owner/binding repair/redispatch. Body3/carrier6 still separate.
         - ID: `PEER-COLLAB.4.4.4.3`
-          Status: `active`
+          Status: `done` — R1137–R1139, private original BODY/receipt with focused checks
           Owner: REASONBRAID-REPAIR-1137 after clean31d4865c/normal26/81s/
             book2580/brief0; ten committed input hashes exact, all jobs consumed.
           Contract recovery/decomposition before source: read actual new exposure/
@@ -32146,7 +32146,7 @@ silently promoted.
               session live; whole paid/binding/claim/cursor rollback and no body.
               Direct affected admission controls, focused native, book/normal commit.
           - ID: `PEER-COLLAB.4.4.4.3.2`
-            Status: `active`
+            Status: `done` — R1138–R1139, original history and guarded fixed receipt
             Goal: prepared actual current-caller/Role/original local-binding command
               transport receipt wrapper over existing fixed original primitive.
             Acceptance: same/different actual epoch, obsolete lease/import/missing
@@ -32175,7 +32175,40 @@ silently promoted.
                 Claim donor exact; README neutral body equal; containment donor
                 SHA2568f77fa39 unchanged. Cleanup not due until16:03:54Z.
             - ID: `PEER-COLLAB.4.4.4.3.2.2`
-              Status: `pending`
+              Status: `done` — R1139 focused signed caller/receipt/wait control passes
+              Owner: REASONBRAID-REPAIR-1139 before source, clean9f490b89,
+                normal26 hooks0/brief0/untracked. Evidence owned at
+                target/mailbox_guarded_receipt_2026-11-01 and dated selected
+                wrapper under docs/tasks/artifacts/peer-collab.
+              Initial selected native101: test E0308, local accounting state
+                String shadows Arc<NodeChannelState> before foreign Session
+                construction. Exact compiler location transport_receipt.rs300;
+                rename only the test local to accounting_state. PG lznd9nq7
+                stopped/retained; original product candidate unchanged.
+              Runtime selected native101/build complete, 0passed1failed318filtered
+                54.34s. Actual failure is late-receipt snapshot assertion at504;
+                accounting command order is identical on both sides (log extractor
+                run), so do not assume ordering or relax invariants. Own the
+                bounded debug-value log diagnostic in this leaf before creating
+                it; pinpoint exact changed field before repair. PG aimrcrgh stopped/
+                retained; no product changes until diagnosis.
+              Diagnosis: read-only DebugValue parser of actual left/right log
+                pinpoints accounting-row permutation. Sorting accounting by its
+                immutable command key yields zero field differences; shared
+                unchanged() orders by whole row JSON, whose receipt fields change.
+                Preliminary raw regex had read a different table and was not a
+                valid accounting diagnosis. Fix only new without_receipt test
+                projection to sort by command after masking exactly state/time;
+                keep all other fields/invariants and product source unchanged.
+              Plan: command-only intent; derive actual tenant/Role/node from
+                retained caller, account-lock first through fixed primitive,
+                retain original claim correlation with original-epoch checksum
+                and shared required-history reader, then fresh caller check.
+                Missing history after provisional timestamp is whole rollback;
+                newer current epoch never replaces original local binding.
+                No new MessageHandle action is performed by transport bookkeeping;
+                original allowed issuance audit remains required. Actual node
+                journal custody is separate5/6, public carrier separate6/7.
               Goal: compose command-only transport receipt with actual current
                 caller/Role, original issuing-epoch local binding and complete
                 represented history over existing fixed receipt primitive.
@@ -33335,7 +33368,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.4.3.2.2` | `pending` | Compose actual current caller with original command receipt and shared history |
+| 1 | `PEER-COLLAB.4.4.4.4` | `pending` | Decompose guarded ordinary/late reports and correction composition |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -33788,6 +33821,8 @@ silently promoted.
 
 ## Commit Log
 
+- `REASONBRAID-REPAIR-1139` (`PEER-COLLAB.4.4.4.3.2.2`): see attached change record; exact revision via Git.
+- `REASONBRAID-REPAIR-1138` (`PEER-COLLAB.4.4.4.3.2.1`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1095` (`PEER-COLLAB.4.4.3.4.3.3`): fixed original scoped transport receipt after lock waits, no ACK/credit/execution proof; closes parent3 focused scope, exact revision via Git.
 - `REASONBRAID-REPAIR-1096` (`PEER-COLLAB.4.4.3.4.4.1`): original terminal accounting/known no-reply and sticky unknown, literal zero/overrun plus actual contender focused checks; report receipts child2, exact revision via Git.
 - `REASONBRAID-REPAIR-1097` (`PEER-COLLAB.4.4.3.4.4.2`): atomic original no-reply/unknown report receipt, exact replay/conflict and collision rollback, saved unknown answer/full hold; closes parent4 focused scope, exact revision via Git.
@@ -50925,3 +50960,80 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   Next child2 remains pending until this slice is committed. No qualification
   fact or reusable lesson changed; full CI/push remains post-feature work.
 - Commit: REASONBRAID-REPAIR-1138 (leaf PEER-COLLAB.4.4.4.3.2.1).
+
+## Change record — PEER-COLLAB.4.4.4.3.2.2
+
+- Change record: 2026-11-01 | REASONBRAID-REPAIR-1139 | Compose current node caller with fixed original command transport receipt
+- Behavior: Private command-only intent derives tenant/Role/node from the actual
+  guarded caller. Scope the immutable command, acquire accounting through the
+  existing fixed primitive before lower claim/report/answer rows, rederive the
+  original claim checksum using its stored request and issuing epoch, and reuse
+  the complete original-history reader. Recheck actual caller after waits, with
+  the runner's final gate before commit. A newer current epoch does not rewrite
+  original custody. Missing history or expiry aborts provisional first receipt
+  bookkeeping. Late/fixed replay grants no new window, input ACK or paid credit.
+- Limits: Unmounted private service; no node-journal durability, host dispatch/
+  completion, provider or legitimate Handle issuer proof. Synthetic H and report
+  fixtures are labeled. No new Handle action is performed by transport receipt;
+  original allowed issuance audit and actual current node/Role/lease eligibility
+  remain mandatory. Carrier, journal, host, rollout and full feature verification
+  remain separately owned under .4.4.4.6, .4.4.5–.9. No full CI/push.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** — `cat crates/reasonbraid-server/src/mailbox/receipt.rs`
+  locates the existing trusted-scope primitive and its actual-caller precondition.
+  `cat migrations/0134_mailbox_original_commands.sql` and
+  `cat migrations/0136_mailbox_claim_receipts.sql` show immutable original epoch/
+  local binding and claim correlation. `git diff -- crates/reasonbraid-server/src/mailbox/claim.rs`
+  shows existing fingerprint delegates with the current epoch unchanged; the new
+  historical checksum entry point accepts the stored original epoch as DATA.
+  Scope was owned/decomposed before source after clean9f490b89.
+- [x] **FIX** — receipt/guarded.rs composes the actual runner, scoped command,
+  accounting-first primitive, retained original claim, shared original history
+  and explicit post-wait caller revalidation. Incomplete originals return error
+  so the runner rolls back provisional receipt changes. No copied metadata can
+  create a local binding, exposure owner, paid attempt or BODY result.
+- [x] **FAILURE DIAGNOSIS** — initial native101 at test-local E0308: String state
+  shadowed Arc<NodeChannelState>; rename to accounting_state. PG lznd9nq7 stopped/
+  retained. Next native101, 0passed1failed318filtered54.34s, at late-receipt snapshot
+  assertion. `python3 -B docs/tasks/artifacts/peer-collab/diagnose_receipt_snapshot.py target/mailbox_guarded_receipt_2026-11-01/native-final.log`
+  parses actual Debug values without evaluating strings and pinpoints accounting
+  row permutation. Its `accounting_sorted_differences: []` proves all unmasked
+  fields agree by immutable command. The earlier raw regex read a different
+  table, so its apparent identical accounting order was not valid evidence.
+  Shared snapshot sorts whole JSON, including changed receipt fields. Normalize
+  only the new test's accounting set by command after masking exactly state/time;
+  preserve every remaining field and all other table comparisons. Product source
+  unchanged. PG aimrcrgh stopped/retained. Diagnostic is tracked with this leaf.
+
+- [x] **ADDRESSED (verified)** — selected supervised
+  `python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/mailbox_guarded_receipt_2026_11_01.py`
+  native0/build34.46s/no warnings, 1passed0failed318filtered51.50s. Actual signed
+  same/newer sessions retain fixed receipt and immutable original binding; old
+  session and foreign scope refuse. Actual export/import with coincident signed
+  destination cannot recreate excluded binding. Missing binding/claim/accounting/
+  terminal report and corrupted original fingerprint refuse without repair or
+  retained provisional timestamp. A real unchanged accounting wait21425->21428
+  crosses lease expiry and whole bookkeeping rolls back. Actual winner21427->21425
+  returns the winner's fixed instant. Complete terminal replay is unchanged;
+  terminal without first receipt refuses without reopening. First/fixed receipt
+  after original window and Handle revocation changes only state/received_at,
+  preserving all remaining table fields, input ACK and exact effective holds.
+  PG y522y0k1 stopped/removed. Evidence: target/mailbox_guarded_receipt_2026-11-01/native-verified.log.
+- [x] **NO REGRESSION / FOCUSED CHECK** — actual same selected child
+  `cargo test --locked -p reasonbraid-server --lib node_channel::mailbox_caller::guarded::tests::transport_receipt::current_caller_records_only_original_transport_receipt_after_waits -- --exact --nocapture --test-threads=1`
+  returns `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 318 filtered out; finished in 51.50s`.
+  Storage trigger fault preserves original snapshots. Current/obsolete/new epoch,
+  real accounting expiry/winner waits, exact no-body/no-ACK/no-hold-credit and
+  required history controls share this one native run; no broad verification
+  campaign. `python3 -B scripts/project_env.py cargo fmt --all` native0.
+  Read-only log diagnostic rerun with deterministic field ordering still gives
+  `accounting_sorted_differences: []` on the retained failing snapshot.
+- [x] **LOCKSTEP** — owning leaf and parent3/3.2 closure, next report frontier,
+  MEMORY.md and task index, messages book and canonical design describe actual
+  private receipt behavior and remaining handler/node/host/rollout/full-check
+  limits. Derive all book views before staging every changed derived file and
+  normal commit; clear brief and verify clean before picking next slice.
+  No qualification snapshot or reusable lesson changed. Full CI/push remains
+  after agreed feature implementation, owned9 and existing checkpoint owners.
+- Commit: REASONBRAID-REPAIR-1139 (leaf PEER-COLLAB.4.4.4.3.2.2).

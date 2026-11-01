@@ -1789,3 +1789,22 @@ immutable issuing epoch, not a replacement session's epoch. Claim replay still
 compares its exact request context and evaluates actual caller/Handle after all
 history waits before interpreting complete or incomplete DATA. No accounting,
 permission, transport endpoint or BODY ownership follows from the helper.
+
+## Guarded original transport bookkeeping — R1139
+
+The prepared command-only receipt service derives actual tenant/Role/node from
+MailboxCaller, scopes the original command, locks accounting through the fixed
+primitive before lower history, then validates original claim9/request checksum
+with the immutable issuing epoch and the shared complete original-history reader.
+A same-node newer current lease may carry the receipt without rebinding the old
+command. Actual caller validation after all accounting/history waits and the
+runner's final gate precede commit; incomplete history or expiry rolls back any
+provisional first timestamp. The runner preserves unconfirmed-commit errors.
+
+Receipt records no new Handle action or allowance; original allowed issuance
+history remains required. It can record first transport bookkeeping after the
+original command window, including after Handle revocation, while current signed
+node/lease/Role eligibility still holds. It ACKs no input, changes no paid hold,
+publishes no answer and proves no local journal or original host custody. The
+private service remains unmounted; handler/node/host/rollout and full feature
+verification keep their separate owners.

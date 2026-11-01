@@ -450,3 +450,6 @@ mod factory_replay;
 
 #[path = "tests/original_delivery.rs"]
 mod original_delivery;
+
+#[path = "tests/transport_receipt.rs"]
+mod transport_receipt;

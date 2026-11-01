@@ -2120,6 +2120,51 @@ waits crossing Handle and original-window expiry with whole-admission rollback.
 It also checks the existing database rejection of an oversized source. This
 uses explicit finite H/policy fixtures, with no provider or host execution.
 
+## Prepared current-caller transport receipt
+
+A private prepared service now composes the fixed original receipt primitive
+with the actual guarded node caller. Intent selects only the command identifier.
+The service derives tenant, recipient Role and node from the current signed
+session, checks the original command belongs to that scope, and acquires its
+accounting lock before reading lower claim/report/answer history.
+
+It validates the original claim's saved request identifier, channel version and
+fingerprint using the immutable issuing epoch. The shared original-history
+reader checks source/root/captured policies, the original allowed issuance audit,
+site-local binding, accounting and all represented terminal children. The current
+session may have a newer epoch; it does not replace the original local binding.
+A freshly signed node on an imported site cannot reconstruct that excluded row.
+
+After accounting and history waits, the service revalidates the actual caller.
+The guarded runner checks again before committing. Missing history or a caller
+that expires during a wait aborts the entire transaction, including a provisional
+first receipt timestamp. A storage failure also rolls back the unit. Unconfirmed
+commit outcomes retain the runner's existing uncertainty semantics.
+
+| Example | Result |
+| --- | --- |
+| Current original session records a first receipt | Store and return the first exposure/receipt timestamps. |
+| Same node replaces its lease and resends the original command ID | Return the same stored receipt; retain the original issuing epoch and local binding. |
+| Original command window has expired | A first transport receipt can still be recorded; its full applicable hold remains counted. |
+| Complete terminal history already has a first receipt | Return its fixed metadata without reopening the command. |
+| Terminal history has no first receipt | Refuse without inventing a journal event. |
+| Missing original claim, binding or represented report | Refuse without repairing history or retaining a provisional timestamp. |
+
+The service returns receipt metadata only. It acknowledges no input, publishes
+no answer, creates no execution owner and changes no budget charge or hold.
+Transport bookkeeping performs no new MessageHandle action; the original
+allowed issuance audit remains required, and current node identity/lease/Role
+eligibility is still enforced. A late receipt cannot extend the original
+execution window or prove node journaling, host dispatch or completion.
+
+The service remains unmounted. Channel9 handler integration, node journal,
+original host custody and the supported-version rollout are separately owned.
+The focused signed-session control passes under `PEER-COLLAB.4.4.4.3.2.2`,
+including an unchanged-row accounting wait crossing lease expiry, a waiter reading
+its winner's exact receipt, imported or missing history, and late receipt after
+command-window expiry and Handle revocation. Full feature verification remains
+deferred until implementation is complete.
+
 ## Prepared durable scan position
 
 The bounded selector uses a private per-recipient progress store.

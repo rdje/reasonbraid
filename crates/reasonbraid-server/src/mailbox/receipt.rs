@@ -7,6 +7,8 @@ use sqlx::{Postgres, Transaction};
 use super::ExecutionNodeKey;
 use crate::authority::{self, GuardMode};
 
+pub(crate) mod guarded;
+
 /// Derived by the trusted delivery caller, not authenticated by these IDs.
 /// Current node credential/lease/original site binding must be validated by the
 /// endpoint after its waits and before commit. No payload accounting selector.

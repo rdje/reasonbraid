@@ -473,6 +473,9 @@ fn bounded_client(timeouts: ChannelTimeouts) -> reqwest::Client {
     reqwest::Client::builder()
         .connect_timeout(timeouts.connect)
         .timeout(timeouts.request)
+        // Credentials live in JSON bodies. A 307/308 can preserve that body
+        // across origins; changing the method is not a permitted route either.
+        .redirect(reqwest::redirect::Policy::none())
         .build()
         // The same condition `reqwest::Client::new()` panics on: the TLS
         // backend could not initialize, which no caller could recover from.
@@ -761,6 +764,15 @@ impl NodeChannel {
         response: reqwest::Response,
     ) -> Result<T, ChannelError> {
         let status = response.status().as_u16();
+        if response.status().is_redirection() {
+            // Do not buffer/echo an arbitrary redirect body or Location. The
+            // operator's configured control-plane endpoint remains unchanged.
+            return Err(ChannelError::Server {
+                status,
+                code: "redirect_refused".into(),
+                message: "node channel redirects are refused".into(),
+            });
+        }
         let body = response.bytes().await?;
         if !(200..300).contains(&status) {
             return Err(Self::parse_error(status, &body));
@@ -1554,3 +1566,6 @@ mod identity_persistence {
         );
     }
 }
+
+#[cfg(test)]
+mod redirect_tests;

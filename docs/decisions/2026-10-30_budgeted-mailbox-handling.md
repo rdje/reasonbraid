@@ -2109,3 +2109,17 @@ Actual signed private HTTP and seven-intent codec checks belong to the leaf;
 current8/7/public routing, client6/Node5/host6/activation/full9 stay separate.
 Correct directly encountered prose calling private HTTP/controller foundations
 pending; they are implemented privately and remain unmounted in production.
+
+## Fixed-destination client prerequisite — R1158
+
+Before reusing NodeChannel for strict mailbox receive, the owned actual loopback
+control reproduced shared-client redirect forwarding:307/308 preserved a
+controlled JSON lease-token body to another listener;302 also reached it after
+changing method. R1158/PEER-COLLAB.4.4.5.6.1.1 disables automatic redirects in
+the shared builder (including with_timeouts rebuilds), returning fixed sanitized
+redirect_refused3xx before reading body/Location. Original endpoint/public8/7
+payloads/default timeouts stay fixed; direct replies still work. This repairs a
+confirmed controlled fixture, not a claim of any historical real credential leak.
+Strict finite mailbox codec/client and private original Node receive/ownership
+remain next, with loopback development transport and existing authentication
+limits explicit. Native evidence and static review limits live in the task leaf.

@@ -162,6 +162,29 @@ bounds it fails at 30 s.
 The bounds are `ChannelTimeouts`; production uses the defaults, and a test can
 shorten them with `NodeChannel::with_timeouts`.
 
+### Requests stay at the configured endpoint
+
+The shared node channel client refuses automatic HTTP redirects, including when
+`with_timeouts` rebuilds that client. Lease tokens travel in JSON request bodies;
+a307 or308 redirect can preserve the entire POST body at another endpoint.
+Changing the request to GET is also refused. An operator must configure the
+intended control-plane address directly.
+
+Every3xx response returns `ChannelError::Server` with its original HTTP status,
+fixed code `redirect_refused` and message `node channel redirects are refused`.
+The client reads neither a redirect body nor its `Location` into that diagnostic,
+and sends no second request. Ordinary direct replies and the10/30-second
+connection/request defaults keep their existing behavior. For example, a307
+from the heartbeat endpoint is an error; it cannot renew the lease through the
+redirect target or send that target the lease token.
+
+The focused native control uses two owned loopback listeners and a controlled
+private test lease fixture. Before the repair,307/308 forwarded its exact token
+body and302 reached the receiver after changing method. The repaired control
+checks no forwarding, fixed sanitized errors and working direct heartbeat with
+both default and rebuilt clients. It does not qualify signed session issuance,
+TLS, mailbox custody or actual provider execution.
+
 ## Authentication (`.1.2.2`, certificate-proofed)
 
 The channel is authenticated end to end with the workload certificate

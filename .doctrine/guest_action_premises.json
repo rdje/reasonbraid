@@ -97,7 +97,10 @@
       "sha256": "f7903fed4df12e6f1e19464df2e0736c65a321e61b9c1d337bfb700678c3c3fc"
     },
     "crates/reasonbraid-node/src/channel.rs": {
-      "sha256": "b660b5a3548c9787a6811c6273afd79500a590389b4f82ca3cb9f05dbf8041c8"
+      "sha256": "342626dd90d01c8bf33c18bf45c72e8bd4d5cf86264ba4581bc46fa2b74d881f"
+    },
+    "crates/reasonbraid-node/src/channel/redirect_tests.rs": {
+      "sha256": "e3b166aa9a0e661c054647abbca1fac4bb16c743d2360531bbd74c496628c531"
     },
     "crates/reasonbraid-node/src/configuration_file.rs": {
       "sha256": "28705075bfbb47809bc4400d4aaa05cc54b6825a278ac448f6f44ad0eff24d59"

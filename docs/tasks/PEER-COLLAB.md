@@ -32896,7 +32896,7 @@ silently promoted.
             Acceptance: focused native original-retention/cancellation/recovery
               checks with actual contexts/creating branch, no provider inferred.
         - ID: `PEER-COLLAB.4.4.5.6`
-          Status: `pending`
+          Status: `active`
           Goal: strict private prepared9 client and journal-before-transport ACK,
             fixed outgoing report/context delivery and historical inspection/CLI
             DATA. Keep current public8 wire and thread event journal unchanged
@@ -32905,6 +32905,71 @@ silently promoted.
             strict independently decoded tags, selected synthetic transport/lost-
             response/receipt/replay and read-only CLI controls. No provider or
             activation/old-reader qualification inferred; full9 remains later.
+          Dependency: actual original Node owner5.5.2 needs a strict actual
+            client creating receive branch before source. Own transport seam
+            prerequisite1 before codec/receive/report client decomposition.
+          - ID: `PEER-COLLAB.4.4.5.6.1`
+            Status: `done` — R1158 selected fixed-destination control passes
+            Goal: fixed-destination shared transport prerequisite before bounded
+              mailbox exchange; no mailbox network/owner activation.
+            - ID: `PEER-COLLAB.4.4.5.6.1.1`
+              Status: `done` — R1158 actual native red->green redirect control
+              Priority: P1 before reusing shared client for mailbox credentials.
+              Owner: REASONBRAID-REPAIR-1158 before source; evidence owned at
+                target/node_channel_redirect_2026-11-01.
+              Finding: bounded_client sets timeouts but no redirect policy;
+                heartbeat/other current requests place lease token in JSON body.
+                Possible307/308 forwarding would disclose body to new endpoint.
+                No real credential leak or actual forwarding is yet claimed.
+              Reproduction: two owned loopback HTTP listeners; actual NodeChannel
+                heartbeat with private test-only controlled lease fixture, first
+                returns redirect to receiver. Observe receiver request count/body
+                correlation without printing fixture token, reap both listeners
+                before assertions. Verify actual old behavior before repair.
+              Goal: shared client refuses every automatic redirect, keeping
+                original destination and ordinary direct replies/timeouts/public
+                wire8/7 unchanged. Fixed redirect error, no automatic new POST.
+              Acceptance: selected actual native HTTP red->green control checks
+                body-preserving redirect/changed-method redirect and direct
+                heartbeat; no signed session/issuer/mailbox/provider proof.
+                Read same actual client/heartbeat and book transport contracts.
+          - ID: `PEER-COLLAB.4.4.5.6.2`
+            Status: `pending`
+            Owner: REASONBRAID-REPAIR-1159 before source; decompose exact guarded
+              archival operation/wire/bounds after reading current interfaces.
+            Goal: conservative uncertain saved-answer wire path, carried since
+              R1148. Journal CompletionUncertain Answer must be archived under
+              unknown accounting, full held resources/slots; never ordinary
+              Answer publication or known usage credit. Actual current guarded
+              original scope/full history/immutable report identity remain.
+            Acceptance: selected actual signed archival/replay/correction control
+              plus strict finite codec bound check; no automatic reply/quota/input
+              ACK/grant/new attempt/refund/producer proof. Keep public8/7 unchanged.
+          - ID: `PEER-COLLAB.4.4.5.6.3`
+            Status: `pending`
+            Goal: independent strict prepared9 Node wire DATA codec after uncertain
+              variant6.2, closed request/result/status/inspection types, finite
+              pre-serde bounds and exact original/context correlation. Decoding
+              DATA or copying metadata never constructs actual receive/ownership.
+            Acceptance: decompose before source; focused serializer/unknown-field/
+              invalid context/whole input+answer/bounds controls against wire/book.
+          - ID: `PEER-COLLAB.4.4.5.6.4`
+            Status: `pending`
+            Goal: actual private channel exchange with finite buffers before growth,
+              fixed destination/timeouts/atomic current lease, fixed private errors
+              and private creating original receive branch. Node5.5.2 depends on
+              this actual origin/context, no serialized owner constructor.
+            Acceptance: decompose actual session/interfaces before source; selected
+              synthetic native HTTP/size/truncation/fenced-context/lost-response
+              controls, no provider or production9 negotiation inferred.
+          - ID: `PEER-COLLAB.4.4.5.6.5`
+            Status: `pending`
+            Goal: journal before transport receipt, fixed report/disposition/event
+              delivery/outbox acceptance, historical inspection/read-only CLI DATA.
+              Compose actual creating receive with original Node5 retention first;
+              no restarting unknown, repairing marked history or generic thread ACK.
+            Acceptance: decompose before source; focused native persistence/lost-
+              response/replay/metadata/CLI controls; full9 and rollout7 separate.
       - ID: `PEER-COLLAB.4.4.6`
         Status: `pending`
         Goal: original mailbox producer/SDK/public profile integration, full input/
@@ -34061,7 +34126,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.5.5.2` | `pending` | Decompose actual retained Node ownership with its current channel/client dependencies before source |
+| 1 | `PEER-COLLAB.4.4.5.6.2` | `pending` | Add already-owned uncertain saved-answer archival wire before strict client codec and actual Node receive |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -34517,6 +34582,7 @@ silently promoted.
 - `REASONBRAID-REPAIR-1155` (`PEER-COLLAB.4.4.5.4.2`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1156` (`PEER-COLLAB.4.4.5.5.1.1`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1157` (`PEER-COLLAB.4.4.5.5.1.2`): see attached change record; exact revision via Git.
+- `REASONBRAID-REPAIR-1158` (`PEER-COLLAB.4.4.5.6.1.1`): see attached change record; exact revision via Git.
 
 - `REASONBRAID-REPAIR-1154` (`PEER-COLLAB.4.4.5.4.1`): see attached change record; exact revision via Git.
 
@@ -53020,3 +53086,79 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   normal commit/brief0/clean before next source. No reusable lesson/LIVE_STATUS/
   full CI/push change. Retain initial failed fixture and exact root-cause record.
 - Commit: REASONBRAID-REPAIR-1157 (leaf PEER-COLLAB.4.4.5.5.1.2).
+
+
+## Change record — PEER-COLLAB.4.4.5.6.1.1
+
+- Change record: 2026-11-01 | REASONBRAID-REPAIR-1158 | Keep node lease requests at the original channel endpoint
+- Behavior: Every shared NodeChannel client, including with_timeouts rebuilds,
+  refuses automatic redirects. Every3xx returns original status with fixed code
+  redirect_refused/message before reading body/Location. No redirected request
+  can carry JSON lease credentials or change request method at another endpoint.
+  Original URL, public8/7 wire, default10/30-second bounds and direct replies stay
+  unchanged. This fixes actual controlled-token forwarding reproduced below.
+- Limits: controlled local HTTP/token fixture only, no real credential leak,
+  signed session, issuer/TLS, mailbox client/owner/provider or full qualification.
+  Public8/7 wire remains unchanged; client/Node5/host6/full9 stay separately owned.
+- Documentation: current
+- Initial fixture compile: native101 E0599, mistakenly named constructor
+  NodeChannel::unenrolled does not exist; actual public API is for_enrollment.
+  Correct the fixture constructor; no runtime redirect result claimed. Evidence
+  target/node_channel_redirect_2026-11-01/compile-1.log. No product edit yet.
+
+- Actual before-repair reproduction: native101/build1m06s/no warnings;
+  0passed1failed149filtered0.01s. Receiver observed3 forwarded requests,2 POST
+  with exact controlled-token bodies (307/308) and one changed-method302.
+  Default/reconfigured clients both forwarded; both listeners reaped BEFORE
+  failing assertion. Evidence target/node_channel_redirect_2026-11-01/before.log.
+  This confirms controlled fixture forwarding, not any historical real leak.
+  Root mechanism: shared bounded_client left automatic redirects enabled and
+  JSON token bodies survived body-preserving redirects; current parse then read
+  successful receiver JSON as ordinary heartbeat. Fix shared builder Policy::none
+  plus fixed redirect_refused3xx before reading response body/Location, preserving
+  original configured URL, direct heartbeats, timeouts and public8/7 payloads.
+
+- [x] **ROOT CAUSE / SCOPE** — Clean0542e0d1/R1157/26hooks89s/brief0 before
+  next Node scope read. Node facade has no original mailbox receive; strict
+  client6 is prerequisite to private owner5.5.2. Read actual atomic channel lease,
+  constructors/with_timeouts/shared HTTP parser/heartbeat, Node state, retained
+  Worker task custody/private host preparation and book. bounded_client had only
+  timeouts/no redirect policy; lease tokens reside in JSON bodies. Actual before
+  native101 observed3 forwarded requests/2 exact body tokens, proving the owned
+  local defect without claiming real signed-session exposure. No third-party
+  endpoint or real token used. Root is shared automatic redirection, not a race.
+- [x] **FIX** — shared builder uses reqwest Policy::none; shared parse refuses
+  all3xx with fixed status/code/message before body/Location read. No configured
+  route mutation or automatic fallback/retry. Native fixture independently
+  observes receiver method/body correlation for307/302/308, including rebuilt
+  client, and direct heartbeat success with both client configurations. Actual
+  first passing candidate25.09s/1passed149filtered0.01s in after-1.log; review
+  moved cfg(test) module to EOF so it cannot capture another module's historical
+  rustdoc, then reran the same control against fixed final source.
+- [x] **ADDRESSED (verified)** —
+  `python3 -B scripts/project_env.py cargo test --locked -p reasonbraid-node --lib channel::redirect_tests::channel_keeps_lease_bodies_at_the_original_endpoint -- --exact --nocapture --test-threads=1`
+  final native0/build33.99s/no warnings;
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 149 filtered out; finished in 0.01s`.
+  Before3forwarded/2POST/exact2controlled-token bodies -> after0forwarded/0POST/
+  0token bodies; all307/302/308 fixed and sanitized decisions true. Exactly5
+  original endpoint requests, both direct heartbeats work. Both listeners reaped
+  before assertions in red and green controls. Native source fixed throughout
+  final child. Evidence target/node_channel_redirect_2026-11-01/after.log.
+- [x] **NO REGRESSION / FOCUSED CHECK** — same selected actual HTTP control
+  independently confirms valid direct decode and rebuilt-client operation, not
+  blanket request failure. Default bounds/public payload types/state/lease pair
+  methods unchanged; no endpoint-method matrix or broad suite between slices.
+  `python3 -B scripts/project_env.py cargo fmt --all` native0; git diff --check0.
+  Initial constructor compile failure and actual red reproduction retained, no
+  error weakened. Signed PG/TLS/host/provider/full qualification not inferred.
+- [x] **LOCKSTEP** — leaf/frontier/commit log, MEMORY.md/index, canonical client
+  prerequisite and node-channel book fixed destination/error/operator example/
+  actual controlled scope align. Explicit scoped source review covers channel
+  builder/parser and private test only,363->364 static inputs; no SDK/worker/
+  producer/protected selection/profile or eight qualification owners change.
+  Refresh reviewed snapshot only, not a runtime permit; evidence
+  target/node_channel_redirect_2026-11-01/premise-review.txt. Derive/consume/stage
+  review pages, normal commit/brief0/clean before already-owned uncertain-answer
+  wire6.2/R1159, then strict codecs/actual receive/client6/Node5/host6. No new
+  LIVE_STATUS/full CI/push; no real historical credential leak claim.
+- Commit: REASONBRAID-REPAIR-1158 (leaf PEER-COLLAB.4.4.5.6.1.1).

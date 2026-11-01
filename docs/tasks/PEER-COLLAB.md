@@ -32546,13 +32546,53 @@ silently promoted.
             keep product date logic unchanged. Preserve native-2.log and fixture
             target/mailbox-node-journal/records-01a19849-432b-76f2-9257-edcda23eea4a.
         - ID: `PEER-COLLAB.4.4.5.2`
-          Status: `pending`
+          Status: `active`
           Goal: typed mailbox-only local operations/attempt transitions, mark
             possible dispatch before external work, atomic saved report ID/body/
             channel9 context and terminal state; never-dispatched versus sticky
             unknown recovery DATA. No provider execution or fresh owner from read.
-          Acceptance: decompose before source if needed; selected SQLite atomicity/
-            reopen/late/replay controls, zero invented usage/refund or thread rows.
+          Decomposition before source after clean bc1fcb7f/R1148/26hooks183s/
+            brief0: attempt boundary/history/recovery DATA .1, then atomic fixed
+            report/outbox/terminal state and immutable delivery mode/context .2.
+            Prepared is only a durable boundary classification, never current
+            admission or a recreated producer. No generic thread rows or usage
+            defaults. Actual paid admission/pending custody/host proof stay4/5/6.
+          Acceptance: selected SQLite atomicity/reopen/late/replay controls;
+            feature-wide fault/kill/old-writer qualification remains full9.
+          - ID: `PEER-COLLAB.4.4.5.2.1`
+            Status: `done` — R1149 selected SQLite boundary/recovery DATA passes
+            Owner: REASONBRAID-REPAIR-1149 before source; evidence owned at
+              target/mailbox_node_attempts_2026-11-01.
+            Goal: additive SQLite12 fixed one-operation/one-attempt binding per
+              complete mailbox command, canonical ProviderAttemptState history,
+              prepared/possible-dispatch/sticky-unknown recovery DATA. Commit
+              possible dispatch before any later external boundary; no invocation.
+            Plan: separate immutable operation binding plus checked attempt and
+              append-only transition history. BEGIN IMMEDIATE serializes writes;
+              exact preparation/dispatch replay keeps original identity/instants.
+              Shared connection reader checks complete original command, binding,
+              bounded full canonical transition chain and terminal projection.
+              Missing/corrupt rows refuse without repair or a fresh attempt.
+              Recovery converts dispatched to outcome_unknown once, leaves
+              prepared unchanged, never retries or returns an execution owner.
+              Only prepared can close before dispatch through this DATA surface;
+              post-boundary proven closure and report transitions belong .2/host6.
+              Update current schema expectations/book to12; do not rewrite11.
+            Acceptance: one selected actual SQLite test of identity conflicts,
+              second-connection durable boundary visibility, history/storage-fault
+              rollback, exact/reopen recovery, sticky unknown/no redispatch, missing
+              or corrupt history refusal and unchanged generic thread counts.
+          - ID: `PEER-COLLAB.4.4.5.2.2`
+            Status: `pending`
+            Goal: mailbox terminal transition and one immutable saved report/event
+              with exact payload/id/original version9/delivery disposition commit
+              atomically. Fixed replay/conflict and acknowledgement do not refresh
+              context or invent usage, process custody, completion proof or refund.
+              Preserve uncertain-saved-answer DATA separately from ordinary Answer
+              success; client5.6/host6 own actual wire/proof integration.
+            Acceptance: selected SQLite terminal/report collision and later-write
+              rollback, duplicate/context/mode conflicts, reopen/pending/receipt
+              controls. Decompose only if necessary before source; no provider.
         - ID: `PEER-COLLAB.4.4.5.3`
           Status: `pending`
           Goal: independently protected repository-local mailbox opt-in, finite
@@ -33741,7 +33781,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.5.2` | `pending` | Add honest mailbox attempt boundaries and fixed outgoing report recovery DATA |
+| 1 | `PEER-COLLAB.4.4.5.2.2` | `pending` | Atomically retain fixed mailbox report identity, terminal state and original delivery context |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -34193,6 +34233,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-1149` (`PEER-COLLAB.4.4.5.2.1`): see attached change record; exact revision via Git.
 
 - `REASONBRAID-REPAIR-1143` (`PEER-COLLAB.4.4.4.5.1`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1144` (`PEER-COLLAB.4.4.4.5.2`): see attached change record; exact revision via Git.
@@ -52064,3 +52106,66 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   target/mailbox_node_journal_2026-11-01/premise-review.txt. No reusable lesson
   changed; no full CI/push.
 - Commit: REASONBRAID-REPAIR-1148 (leaf PEER-COLLAB.4.4.5.1).
+
+
+## Change record — PEER-COLLAB.4.4.5.2.1
+
+- Change record: 2026-11-01 | REASONBRAID-REPAIR-1149 | Retain original mailbox attempt boundaries and sticky restart uncertainty as checked DATA
+- Behavior: Additive SQLite12 mailbox-only immutable operation binding, attempt
+  projection and canonical transition chain. One complete physical command keeps
+  one original attempt, never a replacement after closure/uncertainty. Serialize
+  original command/binding/history checks and writes with BEGIN IMMEDIATE.
+  Possible dispatch commits before the future external boundary; transition and
+  projection share the transaction. Recovery changes dispatched to unknown once,
+  leaves prepared unchanged and keeps first instants. Only prepared can close
+  before dispatch through this surface. Bounded chain reads reject missing rows,
+  broken edges or inconsistent terminal projection without repair. Public values
+  are historical DATA, including expired originals; no execution owner is minted.
+- Limits: No provider invocation, host proof, current admission, usage defaults,
+  hold release or input ACK. Generic thread rows/counts and current8/7 unchanged.
+  Atomic report/context2.2 follows; protected policy/local budgets/pending/client
+  and actual host/rollout/full qualification remain separately owned. Six current
+  schema expectations move to12; adjacent broader suites are deferred, not passed.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Clean bc1fcb7f/R1148/brief0 before decomposition
+  and source. Read canonical Channel and node journal, ROADMAP11.4/17.4 and26.1,
+  core ProviderAttemptState::apply, existing transaction-owned transition/event
+  writer, atomic known-failure contract and node-journal book. Thread attempts
+  require ordinary operations; keep mailbox state separate rather than fabricate
+  WorkItem. Prepared is boundary classification DATA, never current retry/custody.
+- [x] **FIX** — migration12 keeps immutable command/attempt operation marker,
+  identity constraints, same-transaction history and status. Shared connection
+  reader requires complete original command, branded identity and every canonical
+  edge/sequence/final instant. Read at most five rows and refuse beyond current
+  four-row acyclic machine maximum. Exact identity/boundary replay keeps dates;
+  unknown cannot redispatch or close as unused. Only prepared closure is public;
+  post-boundary original proof remains actual host6, with no accounting shortcut.
+- [x] **ADDRESSED (verified)** —
+  `python3 -B scripts/project_env.py cargo test --locked -p reasonbraid-node --lib journal::mailbox::tests::attempts::mailbox_attempt_boundary_and_recovery_are_atomic_sticky_data -- --exact --nocapture --test-threads=1`
+  native0/build27.20s/no warnings;
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 142 filtered out; finished in 1.34s`.
+  Actual file SQLite12 original binding/history fault rolls preparation back;
+  later dispatch and recovery history faults undo their status update. Separate
+  read-only connection sees complete committed possible dispatch before any
+  external work. Exact replay and reopen retain first IDs/times; recovery after
+  original expiry changes to sticky unknown once. Prepared stays unchanged,
+  prepared closure is fixed, post-boundary close/redispatch and new attempt refuse.
+  Missing attempt/history and terminal projection without chain refuse; same/new
+  IDs cannot repair. Operation/history raw updates refuse. Evidence owned at
+  target/mailbox_node_attempts_2026-11-01/native.log.
+- [x] **NO REGRESSION / FOCUSED CHECK** — same selected control above verifies
+  generic JournalCounts exactly unchanged throughout; no thread work/event,
+  provider call, usage/refund or input ACK. `python3 -B scripts/project_env.py
+  cargo fmt --all` native0 and git diff --check0. No runtime source changed during
+  the native child. The six schema expectation updates are directly affected
+  source alignment only; broad journal/kill/old-writer checks remain full9.
+- [x] **LOCKSTEP** — task children/frontier/commit log, MEMORY.md/task index,
+  canonical DATA boundary and book schema/API/ordering/recovery examples align.
+  Explicit scoped static premise review covers additive mailbox schema/attempt
+  APIs/readers/tests, data exports and six schema expectations; worker/provider/
+  SDK/protected selection/profile/eight qualification owners unchanged. Refresh
+  the source fingerprints only, granting no runtime permit or qualification;
+  evidence target/mailbox_node_attempts_2026-11-01/premise-review.txt. Derive and
+  consume book generation, stage all review pages, normal hooks, brief0/clean
+  before report2.2. No reusable lesson/qualification snapshot/full CI/push.
+- Commit: REASONBRAID-REPAIR-1149 (leaf PEER-COLLAB.4.4.5.2.1).

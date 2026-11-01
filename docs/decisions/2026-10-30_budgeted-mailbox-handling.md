@@ -1961,3 +1961,18 @@ no credential/profile/path. Existing WAL/FULL/expansion behavior remains; curren
 BODY persistence belongs to prepared client5.6; attempts/recovery, protected local
 policy, finite root accounting and actual pending custody remain children2–5,
 with host6/rollout7/full9 separate. Exact focused receipts belong to the leaf.
+
+## Prepared local mailbox attempt data — R1149
+
+`PEER-COLLAB.4.4.5.2.1` adds SQLite12 mailbox-only fixed operation/attempt and
+canonical transition history. Serialize the full original-command/binding/history
+check and write with BEGIN IMMEDIATE. One command keeps one attempt; exact replay
+retains first instants. Possible dispatch must be committed before external work.
+Restart classification changes possible dispatch to sticky unknown once; prepared
+stays prepared, and reading/cloning records creates no current permission or
+original producer. Only prepared can close through this data surface; original
+post-boundary proof remains host6. Status/history share the transaction; a missing
+attempt/history or inconsistent projection refuses without repair. This layer
+invokes no provider, fills no usage, releases no hold and ACKs no input. Fixed
+saved reports/context follow2.2, policy/budget/pending/client remain3–6 and actual
+host/rollout/full qualification6–9. Focused evidence belongs to the owning leaf.

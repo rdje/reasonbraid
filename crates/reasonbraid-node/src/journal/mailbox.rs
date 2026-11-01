@@ -8,7 +8,9 @@ use reasonbraid_core::{
 use sha2::{Digest, Sha256};
 use sqlx::{Sqlite, SqliteConnection, Transaction};
 
+mod attempt;
 mod storage;
+pub use attempt::{MailboxAttemptSnapshot, MailboxAttemptTransition};
 
 /// Fixed prepared writer context; this does not activate a channel reader.
 pub const MAILBOX_JOURNAL_CHANNEL_VERSION: i64 = 9;
@@ -74,6 +76,7 @@ pub enum MailboxJournalError {
     InvalidContext,
     Conflict,
     Incomplete,
+    InvalidTransition(reasonbraid_core::TransitionError),
 }
 impl From<sqlx::Error> for MailboxJournalError {
     fn from(value: sqlx::Error) -> Self {
@@ -87,6 +90,7 @@ impl std::fmt::Display for MailboxJournalError {
             Self::InvalidContext => "invalid mailbox journal context",
             Self::Conflict => "mailbox journal identity conflicts",
             Self::Incomplete => "original mailbox journal data is incomplete",
+            Self::InvalidTransition(_) => "invalid mailbox attempt transition",
         })
     }
 }
@@ -94,6 +98,7 @@ impl std::error::Error for MailboxJournalError {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
         match self {
             Self::Storage(error) => Some(error),
+            Self::InvalidTransition(error) => Some(error),
             _ => None,
         }
     }

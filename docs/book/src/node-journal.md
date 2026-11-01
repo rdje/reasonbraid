@@ -95,10 +95,70 @@ admission, not these historical read methods.
 
 Remote Empty/known-without-BODY outcomes and dedicated inspection/CLI delivery
 are owned by the prepared client slice. Existing `rb-journal` counts remain the
-ordinary thread/host views. Mailbox attempts/report recovery, protected local
+ordinary thread/host views. Atomic mailbox report storage, protected local
 opt-in, local root budgets, original pending lifetime, host integration and
 production channel9 activation remain separate implementation owners. No provider
 is invoked by these storage methods.
+
+## Prepared mailbox attempt boundaries
+
+Schema12 adds `mailbox_operations`, `mailbox_attempts` and
+`mailbox_attempt_transitions`. They bind one fixed original local attempt to each
+complete mailbox command. They remain separate from thread operations and do not
+invoke a provider. No second attempt can replace the original after failure,
+uncertainty or a changed session.
+
+The data APIs are `prepare_mailbox_attempt`, `record_mailbox_dispatch`,
+`close_mailbox_before_dispatch`, `mailbox_attempt` and
+`recover_mailbox_attempt`. Preparation requires the complete original command.
+Each write acquires BEGIN IMMEDIATE before reading its binding and history.
+An immutable operation marker preserves the attempt identity even if a child
+row is missing. Exact duplicate preparation or dispatch keeps the first times;
+a changed attempt identity conflicts.
+
+A future original producer must commit `record_mailbox_dispatch` before crossing
+its external boundary. A successful commit means the provider **may** have been
+contacted. It does not prove contact, output or usage. The transition and its
+status projection commit together, and another read-only connection can observe
+the committed boundary before any external work begins.
+
+```rust
+// Storage illustration only. Current admission and actual producer custody
+// are independent requirements of the later Node/host integration.
+journal.prepare_mailbox_attempt(command_id, attempt_id, prepared_at).await?;
+journal.record_mailbox_dispatch(command_id, attempt_id, dispatch_at).await?;
+// The original caller may cross its external boundary only after this commit
+// and after all actual current policy, budget and custody gates permit it.
+```
+
+Recovery reads and validates the complete original command, fixed operation
+binding and canonical ProviderAttemptState transition chain. It changes
+`dispatched` to `outcome_unknown` once, retaining the original attempt id.
+Repeated recovery preserves that first uncertainty instant. A still-prepared
+record remains unchanged. These are historical boundary classifications; neither
+reading nor cloning a snapshot creates a producer, admission or retry permission.
+Even an expired command can be inspected and classified without renewing it.
+
+Only a still-prepared record can close through
+`close_mailbox_before_dispatch`; a repeated close preserves its first instant.
+Once possible dispatch was recorded, this API refuses that closure. Actual proof
+of unused work after the boundary belongs to the later original-host path. No
+classification releases a hold, fills missing usage with zero or ACKs an input.
+
+The reader checks every sequence, state-machine edge, identity and final status/
+time projection. The current acyclic machine allows at most four history rows,
+including creation; the query reads at most five and refuses an excess. Missing
+attempts, missing history or a terminal projection without its chain are
+incomplete history. Re-presenting the same or a new attempt does not repair it.
+Native storage errors retain their underlying cause; outward domain diagnostics
+omit participant text.
+
+The focused SQLite control covers rollback of preparation, dispatch and recovery
+when a real history trigger refuses an insert, durable boundary visibility,
+reopen, sticky uncertainty, prepared closure and corrupt-history refusal. Generic
+thread counts stay unchanged. Atomic saved reports/context and actual host
+completion, paid admission, retained process custody, client delivery, production
+activation and full feature qualification remain separately owned work.
 
 ## Checked cached-admission metadata
 
@@ -869,7 +929,7 @@ journal_mode: wal (recorded profile)
 synchronous: FULL (recorded profile)
 foreign_keys: 1
 busy_timeout_ms: 5000
-schema user_version: 11
+schema user_version: 12
 quick_check: ok
 commands: 3 · operations: 3
 attempts: prepared=1 dispatched=0 completed=1 failed_before_dispatch=0 failed_known=0 outcome_unknown=1 reconciled=0

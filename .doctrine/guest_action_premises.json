@@ -87,6 +87,9 @@
     "crates/reasonbraid-node/migrations/0014_mailbox_report_acceptance.sql": {
       "sha256": "81cf3513ae2a67f29241e57555f6cac5fc7538ec1ec133691d5f7c05c012084c"
     },
+    "crates/reasonbraid-node/migrations/0015_mailbox_local_budget.sql": {
+      "sha256": "ceecb918bf0628f9e9f2c0835455a1391cebb74d3ed60b9863edc0673b00029c"
+    },
     "crates/reasonbraid-node/src/bin/rb-journal.rs": {
       "sha256": "f02a4c132d63fba54ada3478cb4412fb3d43a7b474a0272b02ec810af9dc1545"
     },
@@ -178,7 +181,7 @@
       "sha256": "82ffa0615e0489aed2a431d918eac31a9eacea7e4e42e942699009e06548b341"
     },
     "crates/reasonbraid-node/src/journal.rs": {
-      "sha256": "0e570d9681f39f13526848ad51caaede43fe0ff0f5214785d5b4102975bbae7d"
+      "sha256": "b4836ca8d50ecc9b165b5d3ab7722356ad6ceb5a7c81aa7d4a25627a0130ce6d"
     },
     "crates/reasonbraid-node/src/journal/adapter_dispatch.rs": {
       "sha256": "7bb5ae5a12c4771a5ac265684734b5692632cc1236e57c05c27ebf6f09d27be0"
@@ -235,10 +238,22 @@
       "sha256": "648eef12c39a430c9d5376119a1d67ee4eae2152245028d8481e23a49d9f11c7"
     },
     "crates/reasonbraid-node/src/journal/mailbox.rs": {
-      "sha256": "ef084c75a5c7b9b644ce60245d4b40768cf3bafa323f30428c31826d5ca7ea9c"
+      "sha256": "34f94c0eb9af04320515513f59a566b45a6f8df082632171357a82911f4ef928"
     },
     "crates/reasonbraid-node/src/journal/mailbox/attempt.rs": {
-      "sha256": "3e09eb794f32a0aa966ff4702123781edad0fb06c24dd50828f55502ce21d3b2"
+      "sha256": "3b812a1da72555ea7f248c641d922bef6a9f8d8a760feb65b99e3f359fca5585"
+    },
+    "crates/reasonbraid-node/src/journal/mailbox/budget.rs": {
+      "sha256": "e023d58996eded12dbb4b7b46172a91f0812d61c737e1a4adcbc75f868aeabdd"
+    },
+    "crates/reasonbraid-node/src/journal/mailbox/budget/admission.rs": {
+      "sha256": "20cc1992b5b397bc5c611abc5e2f62a261d0b088017448268c28bb2107662c8f"
+    },
+    "crates/reasonbraid-node/src/journal/mailbox/budget/storage.rs": {
+      "sha256": "6ec4b24d8069c41d0061922732a53160a69e149a024560ccd9232da9703d5d14"
+    },
+    "crates/reasonbraid-node/src/journal/mailbox/budget/tests.rs": {
+      "sha256": "c7d82965016f535981b0cc132bf27eeefc66a0cbcd61b85cec6bc7490b1f7d49"
     },
     "crates/reasonbraid-node/src/journal/mailbox/delivery.rs": {
       "sha256": "99573a6ecc68f4501a26376e21c5e48d7100a28acd5847132f81aae9686d378e"
@@ -250,25 +265,25 @@
       "sha256": "4842eeded5d3e7ddd22878acb84c0f069bb6af8d48996f1d53130a44f9c55dc7"
     },
     "crates/reasonbraid-node/src/journal/mailbox/tests.rs": {
-      "sha256": "c3be16b1afa7b6482ed12bd4f67eada66376a3d6d0d0d279ef7a70462436d988"
+      "sha256": "cd9943af9c10dc8067c8495ac6e2ff30eb8591592181774417227ed52df77943"
     },
     "crates/reasonbraid-node/src/journal/mailbox/tests/attempts.rs": {
-      "sha256": "9341947503ee5385f7af5e2056288f0955abfaef8feabc0146cb3dccbc17ab6c"
+      "sha256": "1858bed7cd9b13e19ab7429f39df4075b8a631de5c78fb2dd270b5354c185d29"
     },
     "crates/reasonbraid-node/src/journal/mailbox/tests/delivery.rs": {
-      "sha256": "efa92dd1d2141a644c2b205d04f6566fe781baebe64bf2e72b6c56bfd59e4dbd"
+      "sha256": "a7adeb54dd9b48734eb5cd5400689cd9ef802309a6027085ad5c1ff1b4ad77aa"
     },
     "crates/reasonbraid-node/src/journal/mailbox/tests/reports.rs": {
-      "sha256": "87a09afbb20bada406f59d9469955708d6eeef504dae3319445467337eecf86e"
+      "sha256": "517f25d0cf4e275dc1fe46f88695e624792c4af7a98a32944379db82d461c82c"
     },
     "crates/reasonbraid-node/src/journal/transition.rs": {
       "sha256": "5676fab26831ab6c20fd719485ef03f63f9534b5a95059fd67982db57fbd46a7"
     },
     "crates/reasonbraid-node/src/lib.rs": {
-      "sha256": "6c347c3b3f1749aa34123af6a234ff3f30b52b1f9eda4be11c4738d2dca0bdb8"
+      "sha256": "ed63cf6b0b25397397156b0b3f78e3fede6f647423572e70f35524cd51fb44fa"
     },
     "crates/reasonbraid-node/src/mailbox_policy.rs": {
-      "sha256": "81fcc48f5d5d2a404036c404869a3df50099126a638d4dd6f5348b901a5e3c1a"
+      "sha256": "6410172363734600d915b9651a8df2ca88d1fde30b6e0c816110eedd3f257267"
     },
     "crates/reasonbraid-node/src/mailbox_policy/tests.rs": {
       "sha256": "d3d9720285788088c4f3bebce1d7f7a7b256dc388d3d7475f485fa53093f925c"
@@ -538,16 +553,16 @@
       "sha256": "7fa438dcbadd91c2ebb7e75212d7ea573b17ec00d82ff6e85f6e06bb8a91200a"
     },
     "crates/reasonbraid-node/tests/event_context.rs": {
-      "sha256": "49564685624705a4dae06d02a2125740884feffb9d7f69a79eee0ddd888f0a80"
+      "sha256": "32cf0522baaffe9857e65ede26f2d9695d6a493df75567051f58f2f815b590cc"
     },
     "crates/reasonbraid-node/tests/host_budget.rs": {
-      "sha256": "0d9ce51855523e1b563eca3adf1868f17bfb907c7a75f9396e102905209d84b4"
+      "sha256": "7e3427dd4ec2bd57c29869df09bbcd765eb8dc4c149682e3f806c35d7b000577"
     },
     "crates/reasonbraid-node/tests/host_budget/terminal_cases.rs": {
-      "sha256": "168dd0e2995b54364bd8293c2dc56c16a6e4e36917cdbd7c926d980c456c5973"
+      "sha256": "c64b261c84867418113e14d6af92b42b16174bf64bcfee6803e4852ca1b3c5a9"
     },
     "crates/reasonbraid-node/tests/journal_cli.rs": {
-      "sha256": "6451a4b92396e75f66a125235f3cc806bed132bae1928d13a4c41a11a4349f74"
+      "sha256": "7b8479b762e41eebc13819588e192a963f4e9da0f8f4938fe7f5f31d98383f89"
     },
     "crates/reasonbraid-node/tests/journal_kill_points.rs": {
       "sha256": "6cc339730f4f3ac2cdca344486d97a71db615a63dd0da540f7be647c2e0046e3"

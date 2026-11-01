@@ -32719,13 +32719,63 @@ silently promoted.
               control plus directly affected existing task-loader exact check.
               Actual adversarial races/full Linux/host/current gates remain full9.
         - ID: `PEER-COLLAB.4.4.5.4`
-          Status: `pending`
+          Status: `active`
           Goal: actual serialized local mailbox per-root finite admission and
             call/attempt envelope, checked sums/deadlines/concurrency and retained
             unknown holds. Current local policy can restrict original central/root
             maxima, never widen them or turn absent counts into zero.
-          Acceptance: selected SQLite concurrency/headroom/expiry/known/unknown
-            controls; no current-time snapshot before write wait or new paid owner.
+          Decomposition before source after clean2db29b55/R1153/26hooks187s/
+            brief0: persistent root/full original hold admission .1, then fresh
+            existing-hold paid-boundary recheck/CAS .2. Both remain local ledger
+            gates, not actual Node/session/host permission; original owner5/6 stays
+            independent. Reserve the complete original central envelope only when
+            local limits cover it, consistent with existing host parent admission;
+            do not silently reduce amounts. Founding central/local root ceilings
+            and local cut never increase. Full holds/slots remain charged regardless
+            of expiry or reported terminal/zero counts. Actual known charge/unused
+            release must consume original host/custody proof under6; no credit
+            API from public report/receipt/status DATA. No paid invocation here.
+          Acceptance: selected actual SQLite current policy/headroom/replay/fault/
+            concurrency/waited-expiry controls; full fault matrix9 remains later.
+          - ID: `PEER-COLLAB.4.4.5.4.1`
+            Status: `done` — R1154 selected local ledger admission control passes
+            Owner: REASONBRAID-REPAIR-1154 before source; evidence owned at
+              target/mailbox_local_budget_2026-11-01.
+            Goal: additive SQLite15 immutable founding local root ceilings/cut and
+              one full original hold per prepared physical mailbox attempt; serialized
+              fresh local-policy admission and checked aggregate headroom/slots.
+            Plan: private transactional composer with public checked ledger-DATA
+              write/inspection wrapper, no launchable token or provider. BEGIN IMMEDIATE before full original/history and
+              actual protected policy load; sample actual local time after reads
+              and use checked recorded server-clock correction for original windows.
+              Require complete prepared command/attempt, matched actual policy DATA,
+              finite per-attempt/root coverage, next depth and fresh windows. Missing
+              policy/clock, invalid source, closed/unknown attempt, changed original
+              root, insufficient capacity or overflow refuses with whole rollback.
+              Store u64 resources in bounded JSON without signed coercion;
+              sum via existing checked BudgetDimensions. Preserve bounded exact
+              original protected policy bytes/digest for historical validation,
+              never as continuing file attestation. A new nullable attempt budget
+              marker (old writers preserve NULL/new field untouched) and immutable
+              root admission count/full hold set detect missing history; constrain
+              only that new marker, no new unique index/constraint on old fields. Existing exact hold
+              is historical DATA, not a new admission/owner or time refresh.
+              All holds retain full resources and slot until actual proof integration6;
+              synthetic known reports/receipts cannot credit them. Existing fields
+              and writes remain valid; current schema expectations/book15.
+            Acceptance: one selected SQLite complete hold/root/large-count identity,
+              duplicate/refusal/fault rollback and aggregate headroom/unknown retention
+              control; directly meaningful concurrency/waited window as needed for
+              this entrypoint. Current Node/host/custody and full9 remain separate.
+          - ID: `PEER-COLLAB.4.4.5.4.2`
+            Status: `pending`
+            Goal: fresh protected policy/clock/root envelope recheck under serialized
+              existing hold before first possible-dispatch boundary, strict prepared
+              CAS and no existing-row permission. Actual Node5 will combine with
+              current session/identity and return original retained one-shot owner;
+              host6 consumes it. No paid retry or refund from copied journal DATA.
+            Acceptance: selected actual write-wait deadline/policy narrowing and
+              competing boundary controls, stable unknown/full hold/replay refusals.
         - ID: `PEER-COLLAB.4.4.5.5`
           Status: `pending`
           Goal: actual Node original-only pending lifetime through canceled ticks/
@@ -32750,6 +32800,10 @@ silently promoted.
         Goal: original mailbox producer/SDK/public profile integration, full input/
           answer bounds and finite per-root local budgets; actual custody/join/
           private host proof/frozen terminal, no fake fallback or thread wrapper.
+          Known local charge/unused release consumes actual original host/custody
+          proof; public saved report/receipt/terminal-row DATA never credits4 holds.
+          Integrate atomic local terminal/accounting/report with retained unknown
+          full holds and slots before the complete-loop8 proof.
         Acceptance: decompose before code; relevant source/action boundary and
           selected synthetic native controls before operator opt-in. No submodule
           internals/pins or real-provider authority inferred from contribution proof.
@@ -33897,7 +33951,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.5.4` | `pending` | Serialize finite local mailbox root/attempt budgets with checked sums, fresh cuts and retained unknown holds |
+| 1 | `PEER-COLLAB.4.4.5.4.2` | `pending` | Recheck existing local hold and actual policy/time before strict first possible-dispatch CAS |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -34349,6 +34403,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-1154` (`PEER-COLLAB.4.4.5.4.1`): see attached change record; exact revision via Git.
 
 - `REASONBRAID-REPAIR-1153` (`PEER-COLLAB.4.4.5.3.2`): see attached change record; exact revision via Git.
 
@@ -52562,3 +52618,74 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   review pages, normal commit, brief0/clean before local root ledger4 decomposition.
   No reusable lesson/qualification snapshot/full CI/push.
 - Commit: REASONBRAID-REPAIR-1153 (leaf PEER-COLLAB.4.4.5.3.2).
+
+
+## Change record — PEER-COLLAB.4.4.5.4.1
+
+- Change record: 2026-11-01 | REASONBRAID-REPAIR-1154 | Reserve complete original mailbox envelopes under finite frozen local root ceilings with honest retained holds
+- Behavior: SQLite15 local root/hold ledger and nullable new immutable attempt
+  marker. BEGIN IMMEDIATE precedes full history/protected current policy reads;
+  actual local time is sampled afterward, with required checked recorded clock
+  correction for server windows. Require complete prepared original, consent/
+  identity/kind/cap match, full central envelope coverage, finite root/depth/slots
+  and fresh windows. Freeze founding central/local root minima and cut; current
+  policy can narrow, never raise them. Store full u64 JSON and checked aggregate
+  sums, no signed resource coercion, saturation or silent envelope reduction.
+  Counter/marker/hold/founder history must agree; scans validate bounded16-row
+  pages/one complete original at a time. Exact existing hold is historical DATA
+  with first times/policy/cut, never new admission or owner. Expiry or public
+  terminal/zero counts credit nothing; every full hold and slot remains charged.
+- Limits: Local ledger DATA, no authenticated Node/session/current authority,
+  producer/host permission, measured usage, refund or thread work. Actual paid
+  boundary4.2/Node5 and host-proof settlement6 remain separate. Nine current schema
+  expectations move to15; broader journal/old-binary/fault matrices remain full9.
+  Current public8/7 unchanged. Original host/custody proof under6 must authorize
+  any known charge/unused release before complete-loop8; no public row flag does.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Clean2db29b55/R1153/26hooks187s/brief0 before
+  decomposition/source. Read canonical local/server root/unknown contracts, core
+  checked budget arithmetic/limits, actual ClockCorrection and host full-parent
+  admission/closure/uncertainty APIs, policy/command/attempt/report and book.
+  Reuse full original envelope reservation, independent finite policy and checked
+  sums. Source/route/actual process proof is not supplied by parsed DATA.
+- [x] **FIX** — fresh local root/hold tables plus nullable new marker. Old-field
+  writes remain valid; only new marker gets immutability, no new old-field unique
+  key. Counter/marker/full hold/founding-command checks detect missing history
+  without reset. Freeze exact original policy bytes/digest and canonical central
+  limits, complete command fingerprint, original hold, clock and cut. Historical
+  policy is no current file attestation. Public ledger write/read wrappers return
+  DATA only; private transaction composer issues no paid token. Preserve all holds
+  independent of reported terminal/receipt/status, pending actual proof integration6.
+- [x] **ADDRESSED (verified)** —
+  `python3 -B scripts/project_env.py cargo test --locked -p reasonbraid-node --lib journal::mailbox::budget::tests::local_root_admission_is_serialized_full_held_fresh_and_never_report_credited -- --exact --nocapture --test-threads=1`
+  native0/build1m02s/no warnings;
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 147 filtered out; finished in 3.66s`.
+  Actual SQLite15 missing policy/clock refuses; real hold-insert trigger fault
+  rolls new root/marker back. Exact full envelope/root preserved, replay fixed;
+  two actual separate journal connections compete and only one remaining envelope
+  wins. Current policy widening cannot raise founding root. Full input-token
+  u64max survives, +1 aggregate overflows with no new marker. Unknown/zero report
+  and actual expiry leave full resources/slots unchanged; existing read/replay
+  works after policy removal. Actual held BEGIN IMMEDIATE blocks a candidate;
+  original window expires before release and resumed admission refuses without
+  hold. Old-field-only UPDATE succeeds, marker reset refuses. Reopen fixed;
+  deleted hold causes incomplete root/re-reservation, no repair. Generic thread
+  counts unchanged. Evidence target/mailbox_local_budget_2026-11-01/native.log.
+- [x] **NO REGRESSION / FOCUSED CHECK** — same selected actual child above checks
+  existing policy/complete command/attempt/report persistence with no thread work,
+  provider, owner or data-derived credit. Native source unchanged throughout the
+  selected child. `python3 -B scripts/project_env.py cargo fmt --all` native0;
+  git diff --check0. `python3 -B scripts/check_migration_expand.py` native0,
+  migration-expand.log: MIGRATION-EXPAND: OK. This and old-field UPDATE are not
+  actual old-binary rollback qualification. No broad suite between slices.
+- [x] **LOCKSTEP** — children/frontier/commit log, MEMORY.md/task index, canonical
+  root contract and policy/journal book schema/API/full-envelope/cut/history/data
+  examples align. Host6 explicitly owns original-proof known accounting/unused
+  release. Explicit scoped source review covers new ledger/schema/control, marker
+  projection, bounded policy bytes, exports and nine schema expectations; worker/
+  provider/SDK/protected selection/profile/eight qualification owners unchanged.
+  Refresh static record only, granting no runtime permit/qualification; evidence
+  target/mailbox_local_budget_2026-11-01/premise-review.txt. Derive/consume/stage
+  review pages, normal commit, brief0/clean before paid-boundary4.2. No reusable
+  lesson/qualification snapshot/full CI/push.
+- Commit: REASONBRAID-REPAIR-1154 (leaf PEER-COLLAB.4.4.5.4.1).

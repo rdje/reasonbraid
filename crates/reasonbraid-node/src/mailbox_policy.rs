@@ -44,6 +44,7 @@ struct Data {
 pub struct MailboxPolicy {
     data: Data,
     digest: [u8; 32],
+    encoded: Vec<u8>,
 }
 impl std::fmt::Debug for MailboxPolicy {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -97,11 +98,16 @@ impl MailboxPolicy {
         Ok(Self {
             data,
             digest: Sha256::digest(bytes).into(),
+            encoded: bytes.to_vec(),
         })
     }
 
     /// Correlation digest of the exact complete JSON bytes, including whitespace.
     /// Matching it does not attest local provenance, permission or remaining money.
+    pub(crate) fn encoded(&self) -> &[u8] {
+        &self.encoded
+    }
+
     pub fn digest(&self) -> [u8; 32] {
         self.digest
     }

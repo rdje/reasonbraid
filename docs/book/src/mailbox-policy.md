@@ -77,9 +77,10 @@ dimension, slots must be nonzero, and expiry must follow issuance. Reply depth
 zero permits no automatic reply. Local window instants belong to the local
 policy's clock domain, separate from the server's command/reservation window.
 
-These checks do not reserve headroom or install a central root. Later serialized
-local admission must enforce original/current minima, checked sums, concurrency,
-depth and fresh deadlines after any wait. Unknown holds remain charged after
+These parser checks do not reserve headroom or install a central root. The
+[local journal ledger](node-journal.md#prepared-local-mailbox-budget-ledger)
+now applies serialized original/current minima, checked sums, concurrency,
+depth and fresh deadlines after write waits; its result remains ledger DATA. Unknown holds remain charged after
 expiry. Changing a local file cannot widen an original admitted root or restart
 a physical attempt that already became unknown or failed.
 
@@ -113,7 +114,7 @@ no continuing claim about a file and no original producer.
 The selected pure control covers full65536-byte UTF-8 input, maximum finite
 counts, explicit zero token limits, scope/list/disclosure/cap comparisons,
 exact-byte digest, strict duplicate/missing/scalar/path rejection and the exact
-encoded boundary. Actual before-producer file recheck, local budgets,
+encoded boundary. Actual before-producer file recheck, paid-boundary gating,
 Node custody, strict prepared9 delivery, host integration and full feature
 qualification remain separate tasks. Public8/7 transport is unchanged.
 

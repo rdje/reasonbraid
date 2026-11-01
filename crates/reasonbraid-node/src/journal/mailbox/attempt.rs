@@ -23,6 +23,7 @@ pub struct MailboxAttemptSnapshot {
     pub created_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,
     pub report_event_id: Option<EventId>,
+    pub local_budget_recorded: bool,
     pub transitions: Vec<MailboxAttemptTransition>,
 }
 
@@ -38,6 +39,7 @@ struct AttemptRow {
     status: String,
     created_at: String,
     updated_at: String,
+    local_budget_recorded: Option<i64>,
 }
 #[derive(sqlx::FromRow)]
 struct TransitionRow {
@@ -87,7 +89,7 @@ pub(super) async fn read(
     };
     original.ok_or(MailboxJournalError::Incomplete)?;
     let row: AttemptRow = sqlx::query_as(
-        "SELECT attempt_id,command_id,status,created_at,updated_at FROM mailbox_attempts WHERE attempt_id=?",
+        "SELECT attempt_id,command_id,status,created_at,updated_at,local_budget_recorded FROM mailbox_attempts WHERE attempt_id=?",
     )
     .bind(&operation.attempt_id)
     .fetch_optional(&mut *conn)
@@ -103,6 +105,11 @@ pub(super) async fn read(
         created_at: parsed(&row.created_at)?,
         updated_at: parsed(&row.updated_at)?,
         report_event_id: None,
+        local_budget_recorded: match row.local_budget_recorded {
+            None => false,
+            Some(1) => true,
+            _ => return Err(MailboxJournalError::Incomplete),
+        },
         transitions: Vec::new(),
     };
     if snapshot.attempt_id.to_string() != row.attempt_id {

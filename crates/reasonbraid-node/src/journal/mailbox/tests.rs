@@ -41,7 +41,7 @@ async fn mailbox_data_is_durable_immutable_scoped_and_never_thread_work() {
     let path = fixture.join("node.db");
     let journal = Journal::open(&path).await.unwrap();
     let health = journal.health().await.unwrap();
-    assert_eq!(health.user_version, 14);
+    assert_eq!(health.user_version, 15);
     assert_eq!(health.journal_mode, "wal");
     assert_eq!(health.synchronous, "FULL");
     assert_eq!(health.foreign_keys, 1);
@@ -340,7 +340,7 @@ async fn mailbox_data_is_durable_immutable_scoped_and_never_thread_work() {
         journal.record_mailbox_original(key, &command, at).await,
         Err(MailboxJournalError::Incomplete)
     ));
-    println!("mailbox journal DATA witness: file SQLite14/WAL/FULL/FK, exact full64KiB body/root/reservation and u64max policy/counts, first times/reopen/readonly/second connection before ACK; atomic marker/body rollback, context/body/key/receipt conflicts, no exposure-time guess or renewal, missing/bad-digest rows refuse without repair; generic thread counts unchanged, no provider, owner, current authority or channel activation");
+    println!("mailbox journal DATA witness: file SQLite15/WAL/FULL/FK, exact full64KiB body/root/reservation and u64max policy/counts, first times/reopen/readonly/second connection before ACK; atomic marker/body rollback, context/body/key/receipt conflicts, no exposure-time guess or renewal, missing/bad-digest rows refuse without repair; generic thread counts unchanged, no provider, owner, current authority or channel activation");
 }
 
 mod attempts;

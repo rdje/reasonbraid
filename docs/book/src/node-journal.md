@@ -295,6 +295,84 @@ restrictions and corrupt-receipt/missing-report refusal before omission. Generic
 thread counts and fixed report payloads stay unchanged. No network or provider
 is invoked by these methods.
 
+## Prepared local mailbox budget ledger
+
+Schema15 adds `mailbox_local_roots`, `mailbox_local_holds` and a nullable local
+budget marker on mailbox attempts. Old-field-only writes leave that new marker
+alone; no old field or unique key is narrowed. The root/hold tables are separate
+from ordinary thread budgets. These library APIs reserve local ledger headroom;
+they return DATA and create no original Node, authenticated session or host owner.
+Actual before-dispatch and Node/host integration remain separately owned work.
+
+`reserve_mailbox_local_budget` takes a complete prepared mailbox command and an
+operator-selected repository-relative policy file. It begins IMMEDIATE before
+reading original command/attempt/root history or loading the actual protected
+policy. A missing policy or recorded server-clock correction refuses new local
+admission. Input consent, tenant/recipient, sender/kind and whole-body capacity
+must match. The clock correction is a measured estimate, not a secure clock or
+credential; actual Node/session checks remain independent.
+
+```rust,ignore
+let (recorded, hold) = journal.reserve_mailbox_local_budget(
+    command_id, "target/mailbox-operator/policy.json",
+).await?;
+// Both New and Existing are ledger DATA. Neither authorizes a provider start.
+```
+
+The local ledger reserves the **complete original central envelope**. Local
+per-attempt/root limits must cover it; the ledger never silently reduces the
+original amounts to make a message fit. Resource values use bounded JSON and
+checked core arithmetic, preserving complete u64 values without SQLite signed
+integer coercion. Overflow refuses the new admission without a partial hold.
+
+The first admitted command freezes a root keyed by tenant, recipient and exact
+original root message reference. Its effective per-attempt/root limits, reply
+depth and slots are the narrower original-central and founding-local values.
+Its local cut is the earlier converted original root expiry and local policy
+expiry. Later commands must retain the original central root data. Current local
+policy may narrow admission; it cannot raise the founding ceiling, reset depth
+or extend the stored cut.
+
+Local time is sampled after acquiring the write lock and reading policy/history.
+The original server window is checked using the recorded clock correction;
+local policy and frozen root cuts are checked in the local domain. The hold's
+cut also includes original reservation expiry and its finite wall envelope.
+Unknown/missing correction or an unrepresentable/closed window refuses. No caller
+can supply an evaluation instant to this admission method.
+
+A root counter, original attempt markers, full hold set and founding command
+must agree. Each hold is checked against its complete original command/attempt,
+source scope/root, full amount, captured policy bytes/digest, clock/window and
+fixed deadline. The reader scans hold metadata in pages of at most16, validates
+one original chain at a time and aggregates without retaining all participant
+bodies. The total scan still depends on retained root history. A missing marker,
+hold or founding history refuses rather than reconstructing or resetting budget.
+Marker/root/hold writes commit together; an insertion failure rolls back the new
+marker and provisional root/counter change.
+
+`mailbox_local_hold` and `mailbox_local_root` inspect checked historical data.
+An exact existing reservation returns its original hold and times, including
+after expiry or policy-file removal. Its stored policy is a bounded snapshot of
+that original read, never a continuing claim about the present file. A new call
+with current policy data cannot turn this replay into a paid-launch owner.
+
+At this implementation stage **every hold retains its full resources and slot**.
+Expiry, a saved terminal report, an accepted receipt or reported zeros do not
+supply unused/completion proof and cannot give credit. Actual original host/
+custody proof must drive known charges or unused release in the later host
+integration. The next local slice adds the fresh existing-hold boundary gate;
+actual Node/session/custody, strict client, host, rollout and full feature
+qualification remain separate. Public8/7 stays unchanged.
+
+The selected SQLite control verifies full hold/root persistence, rollback after
+a real hold-insert fault, competing connections for one remaining envelope,
+founding ceilings after policy widening, u64max storage and checked overflow.
+An actual unchanged write transaction crosses an original expiry and refuses
+admission after the wait. Unknown/zero-report/expiry retains holds, historical
+replay/reopen is fixed, old-field-only updates remain accepted, and missing hold
+history refuses. This is focused ledger evidence, not actual old-binary,
+producer, authenticated Node or full feature qualification.
+
 ## Checked cached-admission metadata
 
 The journal's `cached_decision(command_id)` decodes the original durable
@@ -1064,7 +1142,7 @@ journal_mode: wal (recorded profile)
 synchronous: FULL (recorded profile)
 foreign_keys: 1
 busy_timeout_ms: 5000
-schema user_version: 14
+schema user_version: 15
 quick_check: ok
 commands: 3 · operations: 3
 attempts: prepared=1 dispatched=0 completed=1 failed_before_dispatch=0 failed_known=0 outcome_unknown=1 reconciled=0

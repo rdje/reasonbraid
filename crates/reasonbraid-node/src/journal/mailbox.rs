@@ -9,6 +9,8 @@ use sha2::{Digest, Sha256};
 use sqlx::{Sqlite, SqliteConnection, Transaction};
 
 mod attempt;
+mod budget;
+pub use budget::{MailboxBudgetError, MailboxBudgetRefusal, MailboxLocalHold, MailboxLocalRoot};
 mod delivery;
 mod report;
 pub use delivery::{

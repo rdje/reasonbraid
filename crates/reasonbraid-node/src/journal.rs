@@ -62,8 +62,9 @@ mod cached_admission;
 mod host_budget;
 mod mailbox;
 pub use mailbox::{
-    MailboxAttemptSnapshot, MailboxAttemptTransition, MailboxClaimContext, MailboxClaimSnapshot,
-    MailboxCommandSnapshot, MailboxJournalError, MailboxPendingReports, MailboxRecorded,
+    MailboxAttemptSnapshot, MailboxAttemptTransition, MailboxBudgetError, MailboxBudgetRefusal,
+    MailboxClaimContext, MailboxClaimSnapshot, MailboxCommandSnapshot, MailboxJournalError,
+    MailboxLocalHold, MailboxLocalRoot, MailboxPendingReports, MailboxRecorded,
     MailboxReportAcceptance, MailboxReportAcceptanceState, MailboxReportDeliveryReceipt,
     MailboxReportDisposition, MailboxSavedReport, MailboxTransportReceipt,
     MAILBOX_JOURNAL_CHANNEL_VERSION,
@@ -1990,7 +1991,7 @@ mod tests {
         assert_eq!(health.journal_mode, "wal");
         assert_eq!(health.synchronous, "FULL");
         assert_eq!(health.foreign_keys, 1);
-        assert_eq!(health.user_version, 14, "migrations set the schema version");
+        assert_eq!(health.user_version, 15, "migrations set the schema version");
         assert_eq!(health.quick_check, "ok");
         assert!(health.busy_timeout_ms > 0);
     }

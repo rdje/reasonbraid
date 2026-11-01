@@ -2034,3 +2034,20 @@ extent, macOS/Linux only. Loaded/cloned data is no continuing file attestation o
 producer permission. Actual Node before-start recheck remains5; local budgets,
 client/host and rollout/full qualification stay4–9. Focused file/old-task-loader
 evidence and Linux/race limits belong to the owning leaf.
+
+## Serialized local mailbox root admission — R1154
+
+`PEER-COLLAB.4.4.5.4.1` adds SQLite15 local root/full original hold records and
+new nullable immutable attempt marker. Preserve old fields/writes. BEGIN IMMEDIATE
+precedes full history/current protected policy reads; actual local time is sampled
+afterward, with checked recorded clock correction for original server windows.
+Reserve the complete original central envelope only when local finite limits
+cover it. Freeze founding central/local root minima/cut; current policy can only
+narrow. Store complete u64 JSON values and aggregate with checked core arithmetic.
+Counter/marker/hold/founding-command mismatches refuse without repair. Hold scans
+use bounded pages and validate complete original history. Exact replay is old DATA,
+not new admission or owner. All holds/slots stay fully charged past expiry and
+public saved terminal/zero-usage DATA. Actual known charge/unused release requires
+original host/custody proof under6; fresh paid-boundary4.2/Node5/client6/host6 and
+rollout/full qualification remain separate. No provider or session permission
+is issued. Exact focused SQLite evidence/limits belong to the owning leaf.

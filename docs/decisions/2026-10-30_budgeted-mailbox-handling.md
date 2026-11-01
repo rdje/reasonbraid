@@ -2007,3 +2007,16 @@ No provider/host proof, current send permit, refund or input ACK follows. Actual
 strict transport/session/uncertain-answer wire integration remains5.6/host6;
 protected policy/local budgets/pending custody and rollout/full qualification
 remain separate. Focused evidence/limits belong to the owning leaf.
+
+## Prepared local mailbox policy data — R1152
+
+`PEER-COLLAB.4.4.5.3.1` adds closed bounded8192-byte version1 local restrictions:
+explicit enabled/full-input disclosure, expected tenant/recipient, distinct finite
+role sender/kind lists, canonical repository-relative runtime/provider profile
+names, input/answer byte caps and core finite local limits/window/depth/slots.
+Parsing opens no path or credential and qualifies no profile. Input matching is
+membership/disclosure/cap DATA only, with no current authority/clock/root headroom
+or original producer. Raw-byte SHA256 is correlation, never local attestation or
+remote budget permission. Token zero remains an explicit hard ceiling. Protected
+optional file read/reload follows3.2; actual local admission/custody/client/host
+and rollout/full qualification stay4–9. Exact focused evidence belongs to the leaf.

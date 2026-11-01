@@ -38,6 +38,7 @@
 - [Deployment — local and LAN](deployment.md)
 - [The two-host demonstration](two-host-demo.md)
 - [The node journal](node-journal.md)
+- [Local mailbox policy](mailbox-policy.md)
 - [The node channel](node-channel.md)
 - [The adapter boundary](adapter-boundary.md)
 - [The MCP surface](mcp.md)

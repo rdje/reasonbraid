@@ -32657,14 +32657,55 @@ silently promoted.
                 thread counts. No network/provider/input ACK/refund; actual strict
                 network decode/current session/saved9 delivery remain5.6/full9.
         - ID: `PEER-COLLAB.4.4.5.3`
-          Status: `pending`
+          Status: `active`
           Goal: independently protected repository-local mailbox opt-in, finite
             sender/kind/input disclosure/runtime-provider profile/budget/depth/
             deadline/concurrency restriction; missing disables. Declared digest
             is DATA, never remote authority or permission. Recheck actual file
             before original producer; message/remote payload cannot select paths.
-          Acceptance: decompose around bounded data and protected loader; focus
-            closed/schema/file provenance/refusal controls, no profile execution.
+          Decomposition before source after clean349f5437/R1151/26hooks196s/
+            brief0: closed bounded policy DATA .1, then shared protected file
+            read/reload .2. Actual Node fresh gate/policy binding stays5; paid
+            per-root serialized restrictions stay4. Missing policy disables new
+            production without discarding started fixed reports. No profile
+            is qualified or executed by parsing/configuring a name.
+          Acceptance: focused parser then file provenance/refusal controls;
+            actual producer/current-clock/headroom/host and full9 remain separate.
+          - ID: `PEER-COLLAB.4.4.5.3.1`
+            Status: `done` — R1152 selected pure policy DATA control passes
+            Owner: REASONBRAID-REPAIR-1152 before source; evidence owned at
+              target/mailbox_policy_data_2026-11-01.
+            Goal: independently bounded closed version1 local policy DATA, explicit
+              enabled/full-input disclosure, expected tenant/recipient, allowed
+              role senders/kinds, canonical repository-relative runtime/provider
+              profile names, finite limits and body capacity restrictions.
+            Plan: at most8192 complete encoded bytes before serde; required typed
+              fields/strict duplicates/scalars and unique nonempty sender<=32/
+              kind<=5 lists. Input/answer caps1..65536; reuse core MailboxLimits
+              required finite dimensions/root-covers-attempt/depth/nonzero slots/
+              local issued/expires window. Explicit token zero is a hard ceiling,
+              never unknown. Profiles are bounded canonical operator path DATA,
+              not opened or qualified. Raw JSON SHA256 is correlation only.
+              Membership/disclosure/input-cap comparison is DATA only; it checks
+              no current time/root headroom/credential or actual host capability.
+              Pure canonical path helper becomes available outside cfg(unix) as
+              it uses only std; file-loading OS protection stays .2. No schema,
+              Node/worker/channel selection or contribution envelope conversion.
+            Acceptance: one selected pure parser/restriction control including
+              exact fullbody/zero/maximum finite counts, disabled/disclosure/
+              identity/sender/kind/cap restrictions, digest exact-byte correlation,
+              strict/bounded malformed input and no referenced path opens.
+          - ID: `PEER-COLLAB.4.4.5.3.2`
+            Status: `pending`
+            Goal: protected same-volume repository-relative optional policy file
+              reader and fresh reload using the existing owned descriptor contract.
+              Extract shared bounded operator-data reader without weakening task
+              config protection. Missing disables new production; invalid/untrusted
+              source refuses. Only macOS/Linux protected loading, no symlink/nested
+              repo/hardlink/writable/ACL/extent bypass or profile/key opens.
+            Acceptance: selected file absence/fresh-change/provenance/refusal and
+              directly affected existing task-loader check. Actual before-producer
+              Node recheck remains5, source race/full Linux qualification full9.
         - ID: `PEER-COLLAB.4.4.5.4`
           Status: `pending`
           Goal: actual serialized local mailbox per-root finite admission and
@@ -33844,7 +33885,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.5.3` | `pending` | Add independent protected repository-local mailbox opt-in and finite execution restrictions |
+| 1 | `PEER-COLLAB.4.4.5.3.2` | `pending` | Load optional mailbox policy through shared protected descriptors and fresh reload |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -34296,6 +34337,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-1152` (`PEER-COLLAB.4.4.5.3.1`): see attached change record; exact revision via Git.
 
 - `REASONBRAID-REPAIR-1151` (`PEER-COLLAB.4.4.5.2.2.2`): see attached change record; exact revision via Git.
 
@@ -52374,3 +52417,67 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   Derive/consume/stage review pages, normal commit, brief0/clean before protected
   opt-in3 decomposition. No reusable lesson/qualification snapshot/full CI/push.
 - Commit: REASONBRAID-REPAIR-1151 (leaf PEER-COLLAB.4.4.5.2.2.2).
+
+
+## Change record — PEER-COLLAB.4.4.5.3.1
+
+- Change record: 2026-11-01 | REASONBRAID-REPAIR-1152 | Parse bounded independent local mailbox restriction DATA without opening profiles or granting execution
+- Behavior: Closed version1 local policy parser checks whole encoded8192-byte
+  bound before serde. Required enabled/full-input disclosure, expected tenant/
+  recipient, distinct nonempty sender1–32/kind1–5 lists, canonical root-relative
+  runtime/provider profile names, input/answer caps1–65536 and core finite local
+  limits/window/depth/slots. Preserve explicit zero token ceilings and u64max
+  values, never missing/unknown defaults. Input match compares membership/scope/
+  disclosure/full-byte cap only; no current time/root/depth/headroom/capability or
+  custody inference. Raw complete JSON SHA256 is correlation only, including
+  whitespace. Fixed errors/Debug omit offending values/profile paths. Parsing
+  and cloning open no file/key/journal or producer; pure canonical path helper
+  is available on all targets, with filesystem OS protection still separate.
+- Limits: No protected file loader/recheck, installed profile qualification,
+  actual Node/worker selection, local root reservation, provider invocation or
+  current authorization. True input match is DATA, not permission to produce.
+  Actual fresh protected source follows3.2; local budgets/pending/client/host/
+  rollout/full qualification remain4–9. Public8/7 and schema14 unchanged.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Clean349f5437/R1151/26hooks196s/brief0 before
+  decomposition/source. Read canonical Authority and local opt-in, core input
+  kinds/limits/command, actual canonical configuration_path and protected task
+  config parser/file contract, messages and adapter-boundary book sections.
+  Local restrictions must independently name consent/senders/kinds/profiles and
+  finite limits; no message selector or smaller contribution wrapper supplies it.
+- [x] **FIX** — bounded typed wrapper/private closed data, required scalar/list/
+  profile/cap validation and existing core MailboxLimits relationships. Reuse pure
+  canonical path rules, making that std-only module unconditional without changing
+  its behavior. Profiles stay unopened DATA. Membership check explicitly leaves
+  clock/depth/root/admission/profile proof independent; digest creates no remote
+  attestation. No current channel or actual worker path is selected.
+- [x] **ADDRESSED (verified)** —
+  `python3 -B scripts/project_env.py cargo test --locked -p reasonbraid-node --lib mailbox_policy::tests::local_policy_is_bounded_closed_restriction_data_without_file_or_authority -- --exact --nocapture --test-threads=1`
+  native0/build26.57s/no warnings;
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 145 filtered out; finished in 0.00s`.
+  Full65536-byte UTF8 input matches exact cap but not65535; disabled/disclosure/
+  tenant/recipient/sender/kind restrictions fail match. Zero tokens, maxroot u64,
+  zero depth/nonzero maxslots and local dates preserved; depth0 matching illustrates
+  no admission implication. Clone equal; raw digest matches SHA256 and changes
+  with equivalent whitespace. Exactly8192 padded bytes parse, +1 refuses. Missing/
+  unknown/nested duplicate/scalar/null/nonfinite/overflow/root/window/slot/cap/
+  duplicate-list/empty-list/invitation/path violations refuse.32 distinct senders
+  parse,33 refuse. Fixed error/Debug omits bad participant value/profile path.
+  Referenced profile names remain unopened. Evidence
+  target/mailbox_policy_data_2026-11-01/native.log.
+- [x] **NO REGRESSION / FOCUSED CHECK** — same selected pure child above exercises
+  the existing core kind/limit/path contracts through this new parser. No journal
+  migration/worker/SDK/producer/file policy change; native source stayed fixed
+  throughout selected child. `python3 -B scripts/project_env.py cargo fmt --all`
+  native0; git diff --check0. Protected file controls follow3.2; cross-target and
+  actual host/window/fault qualification remain full9, not implied passed here.
+- [x] **LOCKSTEP** — children/frontier/commit log, MEMORY.md/task index, canonical
+  policy data and new book local-policy chapter/SUMMARY/messages link align with
+  exact JSON example/bounds and remaining gates. Explicit scoped static review
+  covers new data module/control, lib export and pure path module availability;
+  worker/provider/SDK/protected selection/profile/eight qualification owners
+  unchanged. Refresh source record only, granting no runtime permit/qualification;
+  evidence target/mailbox_policy_data_2026-11-01/premise-review.txt. Derive/consume/
+  stage review pages, normal commit, brief0/clean before protected file3.2. No
+  reusable lesson/qualification snapshot/full CI/push.
+- Commit: REASONBRAID-REPAIR-1152 (leaf PEER-COLLAB.4.4.5.3.1).

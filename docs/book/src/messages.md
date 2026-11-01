@@ -497,6 +497,9 @@ local opt-in, explicit server handling/send grants and finite central/local
 allocations precede any provider. Message text cannot choose its runtime,
 provider, credentials, reply recipient or budget.
 
+The prepared [local policy data](mailbox-policy.md) records the independent
+operator restrictions; parsing it grants no execution permission.
+
 A command receipt only says the node journaled it. For an authorized answer,
 reply creation, send quota, accounting, input acknowledgement and the result
 receipt commit together. A failed or unknown attempt stays visible in a separate

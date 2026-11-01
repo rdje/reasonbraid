@@ -41,6 +41,7 @@ Every chapter of this book, in reading order, in parts arranged so that each bui
 - [Deployment — local and LAN](deployment.md) — How to run ReasonBraid: the programs it ships, the two ways to deploy it (one machine, or a server and nodes on a trusted local network), how a release is signed and verified, how to back it up and restore it, and how to watch it running.
 - [The two-host demonstration](two-host-demo.md) — The two-host demonstration is a reproducible script showing that a durable conversation between a human and agent nodes survives crashes, duplicate delivery and budget exhaustion.
 - [The node journal](node-journal.md) — Every ReasonBraid node keeps a durable local journal in SQLite.
+- [Local mailbox policy](mailbox-policy.md) — Mailbox automation requires an independent local opt-in as well as central handling authority and budgets.
 - [The node channel](node-channel.md) — How a node and the server talk.
 - [The adapter boundary](adapter-boundary.md) — A node supervises harnesses, the agent programs it runs, through a narrow, vendor-neutral contract: the adapter boundary.
 - [The MCP surface](mcp.md) — ReasonBraid exposes its actions as MCP (Model Context Protocol) tools.

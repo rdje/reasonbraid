@@ -1040,10 +1040,59 @@ An actual service error produces no successful encoded result. Original typed
 errors, including unconfirmed commit/deadline outcomes, remain available to the
 transport boundary; they are not converted to a success or safe retry. The
 outward diagnostic is fixed and the boundary must not serialize underlying error
-causes. This adapter remains unmounted; actual HTTP buffering/response mapping
-is child3, production9 negotiation/activation is rollout7 and full fault/window
-qualification remains9. Supported signed-session fixtures do not qualify a9
+causes. This adapter remains unmounted in production; the prepared HTTP fixture is
+described below. Production9 negotiation/activation is rollout7 and full
+fault/window qualification remains9. Supported signed-session fixtures do not qualify a9
 handshake, original host or provider execution.
+
+## Unmounted prepared HTTP fixture
+
+The private prepared router offers POST `/v1/nodes/mailbox` only when explicitly
+mounted by an internal fixture. The production node router omits it and continues
+to serve8/7; that path returns404 there. This is prepared integration, not an
+operator endpoint or a qualified9 handshake. Its real HTTP control uses a
+certificate-issued supported session from the unchanged public router and a
+separate fixture listener sharing the actual state.
+
+The request is body-only JSON, with no query selector and no compressed encoding.
+Uncompressed `identity` is accepted without ASCII case sensitivity.
+Content length above396009 refuses immediately. Chunked bodies are checked
+against the remaining allowance before extending the owned buffer. The whole
+body read has a15-second deadline, before parsing or entering a signed service.
+A slow body cannot retain a database transaction. The strict codec then checks
+version/shape/context before actual services validate current credentials and
+current authority. A development-principal header supplies no mailbox authority.
+
+| Handler result | HTTP behavior |
+| --- | --- |
+| Complete successful service result | 200 JSON with fixed version and tagged original or bounded metadata. |
+| Invalid JSON/shape/context or query selector | 400 `invalid_command`, with fixed sanitized text. |
+| Old/future prepared payload version | 400 `protocol_incompatible`; no fallback. |
+| Body excess by content length or chunks | 413 `invalid_command`, before deserialization. |
+| Not declared JSON or compressed encoding | 415 `invalid_command`. |
+| Body not completed by its deadline | 408 `invalid_command`, before service/audit work. |
+| Stale/incorrect credential or ineligible current lease/local binding | 401 `unauthorized`; no principal-header substitute. |
+| Changed original claim context or incomplete operation history | 409 `invalid_transition`; inspect original state. |
+| Authority changes during provisional original work | 403 `unauthorized`, with whole provisional rollback. |
+| Storage/response unavailable | 500 `dependency_unavailable`; reconcile original identifiers. |
+| Actual guard reports commit acknowledgment uncertainty | 500 `commit_outcome_unconfirmed`; inspect before retrying. |
+
+An authenticated service's denied/refused DATA remains its tagged result, with
+its real audit reference where supplied; this differs from an ineligible session
+that cannot enter the service. Error bodies never format participant/credential
+text or underlying storage causes. A missing service response does not establish
+that nothing committed: retain the original claim/event specification and use
+historical inspection or the same durable report identity, never manufacture a
+new execution owner or safe paid retry.
+
+The selected HTTP scenario sends a full65536-byte original input and a fully
+escaped65536-byte synthetic Answer. Reply, quota, ACK and terminal receipt use
+the same actual service transaction. A real receipt-insert storage fault is
+checked for whole provisional rollback and sanitized error; exact replay retains
+its original metadata. Typed commit-error mapping is tested separately from a
+native commit fault. Actual commit/recovery fault qualification, host proof,
+provider execution, operator opt-in and production9 rollout remain their named
+later owners.
 
 ## Explicit handling action
 

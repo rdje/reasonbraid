@@ -30838,7 +30838,7 @@ silently promoted.
                   controls and current examples, reuse bounded client and actual
                   principal/tenant selection; no server writer changes/full9 claim.
       - ID: `PEER-COLLAB.4.4.4`
-        Status: `active`
+        Status: `done` — R1124–R1147 private server implementation/focused controls; full9 later
         Decomposition before source after clean3b26d57b: actual lease/Role caller
           foundation, guarded claim, delivery receipt, complete/correct reporting,
           inspection, then prepared authenticated channel9 adapter controls. Keep
@@ -32395,7 +32395,7 @@ silently promoted.
               historical Empty, old offered key returns only original metadata,
               no cursor/admission/ACK/owner/hold change and current Handle waits.
         - ID: `PEER-COLLAB.4.4.4.6`
-          Status: `active`
+          Status: `done` — R1145–R1147 closed codec/actual services/unmounted HTTP, focused
           Decomposition before source after clean d9922b27/CLEANUP-0006,
             normal26/75s/brief0/untracked, selected/cleanup/commit jobs consumed.
           Mechanism mapping: strict closed full-envelope encoded bounds -> .1;
@@ -32451,7 +32451,22 @@ silently promoted.
               service lock orders/current authority unchanged, original only body,
               report/correction atomicity and metadata no owner; no mounted route.
           - ID: `PEER-COLLAB.4.4.4.6.3`
-            Status: `pending`
+            Status: `done` — R1147 selected actual HTTP boundary controls pass
+            Owner: REASONBRAID-REPAIR-1147 before source after clean18015661,
+              normal26/90s/brief0/untracked and all native jobs consumed.
+              Evidence: target/mailbox_prepared_http_2026-11-01 and dated driver.
+            Plan: crate-private router unreferenced by production router, POST
+              body-only prepared path. JSON/identity encoding, no query selectors,
+              finite content-length/chunk accumulation before parser and15-second
+              body deadline, no development-principal authority path. Fixed JSON
+              diagnostics; existing commit_outcome_unconfirmed for actual guarded
+              Commit/CommitDeadline, no raw cause or safe-retry signal. Real HTTP
+              fixture uses separate unchanged public router to issue supported
+              signed session and prove prepared path404 there, plus unmounted
+              fixture router using same actual state. Selected full BODY/Answer,
+              replay/inspection/strict parser/max+chunked excess/auth fence/storage
+              rollback and actual body deadline; typed uncertain error mapping
+              only, native commit-fault matrix still9. No production9 claim.
             Goal: finite predecode HTTP body reader and unmounted prepared9 router,
               with actual certificate-issued session fixture and strict refusals.
             Acceptance: selected real HTTP exchange/boundary/malformed/duplicate/
@@ -32459,6 +32474,13 @@ silently promoted.
               old-version refusal. Explicitly distinguish fixture's actual current
               supported handshake from future production9 negotiation/activation7;
               no8/7 extension/fallback/new command, no host/provider qualification.
+            Investigation: first native run-9dfbc1hd exits101/build41.47s/
+              42.25s, only new negative media-header fixture expects415 but gets200.
+              Inspect actual constructed nonsecret headers on rerun; use raw JSON
+              bytes with exactly one explicit media header. Source review also
+              makes uncompressed identity token ASCII-case insensitive with an
+              actual Identity positive control before final check. Full body/
+              storage/deadline proof not claimed from first partial run.
       - ID: `PEER-COLLAB.4.4.5`
         Status: `pending`
         Goal: typed local mailbox command/operation journal and opt-in policy;
@@ -33618,7 +33640,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.4.6.3` | `pending` | Bound incoming HTTP bytes and map actual results on an unmounted prepared router |
+| 1 | `PEER-COLLAB.4.4.5` | `pending` | Decompose typed local mailbox journal and opt-in policy before node source |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -34076,6 +34098,7 @@ silently promoted.
 - `REASONBRAID-CLEANUP-0006` (`PEER-COLLAB.4.4.11.2`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1145` (`PEER-COLLAB.4.4.4.6.1`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1146` (`PEER-COLLAB.4.4.4.6.2`): see attached change record; exact revision via Git.
+- `REASONBRAID-REPAIR-1147` (`PEER-COLLAB.4.4.4.6.3`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1142` (`PEER-COLLAB.4.4.4.4.2`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1141` (`PEER-COLLAB.4.4.4.4.1.2`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1140` (`PEER-COLLAB.4.4.4.4.1.1`): see attached change record; exact revision via Git.
@@ -51801,3 +51824,69 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   focused runtime. Derive/stage review views with normal hooks; clear brief/prove
   clean before HTTP6.3. No qualification snapshot/reusable lesson change or push.
 - Commit: REASONBRAID-REPAIR-1146 (leaf PEER-COLLAB.4.4.4.6.2).
+
+## Change record — PEER-COLLAB.4.4.4.6.3
+
+- Change record: 2026-11-01 | REASONBRAID-REPAIR-1147 | Bound prepared HTTP input and preserve private actual service/uncertainty outcomes
+- Behavior: Crate-private unmounted POST router requires body-only JSON/no query
+  or compressed coding. Content-length and each chunk obey396009 allowance before
+  growing the owned buffer; whole body has15-second deadline before any signed
+  service transaction. Identity coding is ASCII-case insensitive. Strict codec
+  then actual dispatcher retain current caller/authority. Fixed JSON errors omit
+  raw parser/driver/participant/credential text; actual guard Commit/CommitDeadline
+  retain existing commit_outcome_unconfirmed rather than success or safe retry.
+  Public8/7 router/schema unchanged and prepared path404 there.
+- Limits: Private fixture uses actual supported certificate-issued session and a
+  separate listener; no9 handshake or production activation. H and full Answer
+  are synthetic fixture assertions, not legitimate issuer/host/provider or measured
+  usage proof. Typed uncertain-error mapping is tested, native commit fault is
+  deferred9. Server4 implementation completes with focused checks only; local
+  node5, host6, rollout7, complete loop8 and full verification9 remain separate.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** — existing node_router mounts only current8/7 paths;
+  core codec checks bytes already supplied and explicitly requires an earlier
+  carrier bound. `sed -n '366,423p' crates/reasonbraid-server/src/api.rs` confirms
+  existing500 commit_outcome_unconfirmed for actual Guard Commit/CommitDeadline.
+  Reuse that semantic without formatting underlying causes. Own HTTP leaf before
+  source after clean18015661/26hooks90s/brief0/untracked/all prior jobs consumed.
+- [x] **FIX** — unmounted router checks content type/query/coding/length then
+  finite chunk accumulator under actual15-second timeout, then strict Request and
+  existing actual dispatcher. Exhaustive typed guard/caller/domain mapping keeps
+  uncertainty and no-success errors; no development-principal authority path or
+  new transaction/production route. Content coding identity folds ASCII case.
+- [x] **ADDRESSED (verified)** — supervised
+  `python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/mailbox_prepared_http_2026_11_01.py`
+  native0/build39.00s/no warnings,
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 326 filtered out; finished in 58.40s`.
+  Unchanged public router404; separate actual HTTP fixture authenticates supported
+  signed lease into prepared9 payload. Wrong version/query/duplicate/unknown/media/
+  coding/credential/principal cases refuse with fixed private text. Exact396009
+  padded claim accepted; content-length and actual chunked invalid-JSON excess
+  each413 before parsing. Identity200. Original full65536 UTF8+CRLF BODY only once;
+  synthetic full65536 sixfold-escaped Answer stores exact reply/ACK. Actual report
+  receipt trigger23514 returns500 dependency_unavailable without secret marker and
+  rolls complete quota/publication/accounting/receipt AND auth audits back. Same
+  event succeeds after fault removal; exact replay timestamp/paid tuple fixed,
+  inspection answered metadata/body-free. Actual configured15-second open streaming
+  body returns408 (elapsed >=14s, client30s bound), no state/audit writes. Rotated
+  token401 and newer-lease old claim409. Commit/CommitDeadline typed response
+  controls each500 commit_outcome_unconfirmed with no raw driver marker; no native
+  commit-fault claim. PG run-htsp1jl7 stopped/removed. Evidence: target/mailbox_prepared_http_2026-11-01/native.log.
+- [x] **NO REGRESSION / FOCUSED CHECK** — same selected actual child
+  `cargo test --locked -p reasonbraid-server --lib node_channel::mailbox_caller::guarded::tests::prepared_http::prepared_http_bounds_authenticates_and_keeps_failures_private -- --exact --nocapture --test-threads=1`
+  returns `test result: ok. 1 passed; 0 failed`. First native101/build41.47s/
+  42.25s stopped at a new negative media fixture expecting415 but receiving200.
+  Final native diagnostic proves old json().header construction sent Content-Type
+  values application/json AND text/plain, so first JSON declaration was valid;
+  corrected fixture uses raw bytes with one intended header. That partial run
+  stays native-1.log/PG run-9dfbc1hd; no production media-rule defect inferred.
+  Source review also adds case-insensitive identity with final actual200 control.
+  Formatting `python3 -B scripts/project_env.py cargo fmt --all` native0. Existing
+  services/8/7 untouched; full9 fault/window/rollout verification stays deferred.
+- [x] **LOCKSTEP** — leaf/handler6/server4 implementation closure/frontier5/commit
+  log, MEMORY.md/task index, canonical boundary/limits and book HTTP status/body/
+  credential/error/reconciliation examples updated. Derive/stage review views and
+  normal hooks; clear brief/prove clean before local node5 decomposition. No
+  qualification snapshot/reusable lesson change or full CI/push.
+- Commit: REASONBRAID-REPAIR-1147 (leaf PEER-COLLAB.4.4.4.6.3).

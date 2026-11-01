@@ -5,6 +5,7 @@ use crate::{
 };
 
 pub(crate) mod codec;
+pub(crate) mod http;
 pub(crate) mod metadata;
 use codec::{Operation, Request};
 use metadata::ResultData;

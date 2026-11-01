@@ -1927,3 +1927,19 @@ HTTP mapping must not serialize underlying causes or imply safe retry. No8/7
 router/schema or handshake activation changes. Exact focused receipts and fixture
 limits belong to the leaf; finite HTTP buffering/unmounted fixture6.3, node/host/
 rollout and full9 remain separate owners.
+
+## Prepared unmounted HTTP boundary — R1147
+
+`PEER-COLLAB.4.4.4.6.3` adds a crate-private prepared router, omitted by the
+unchanged public8/7 node router. Body-only JSON has no query/encoding selectors;
+content length/chunks are bounded before extending the decoder buffer, with an
+actual15-second read deadline before any signed service transaction. Strict
+codec then actual dispatcher/services retain current caller/authority ordering.
+Fixed JSON errors omit raw parser/driver/participant/credential text. Existing
+commit_outcome_unconfirmed explicitly retains guard Commit/CommitDeadline;
+other absent responses do not imply nothing committed or safe new paid retry.
+Production route/9 handshake negotiation, node/host/opt-in/rollout/full9 remain
+separate. The selected actual HTTP fixture uses an unchanged supported signed
+session and a separate internal listener; synthetic full Answer/report asserts
+no original host/provider truth. Native receipt SQL-fault and read-deadline
+receipts, typed uncertainty-mapping limits and exact outcomes live in the leaf.

@@ -32332,7 +32332,7 @@ silently promoted.
               cannot adjudicate, original exact admin event replay remains fixed,
               missing history and actual final-caller waits preserve rollback.
         - ID: `PEER-COLLAB.4.4.4.5`
-          Status: `active`
+          Status: `done` — R1143 command and R1144 claim-key focused controls pass
           Goal: scoped current original claim/handling inspection for recovery,
             without granting permission, repairing custody or redisclosing bodies.
           Acceptance: hidden target equivalence/current caller denial and typed
@@ -32368,7 +32368,25 @@ silently promoted.
               Correct stale offered-reader and future BODY-replay book wording in
               this owned inspection scope. Full verification remains9.
           - ID: `PEER-COLLAB.4.4.4.5.2`
-            Status: `pending`
+            Status: `done` — R1144 historical read/current caller controls pass
+            Owner: REASONBRAID-REPAIR-1144 before source after clean92744588,
+              normal26 hooks0/87s, brief0/untracked and all selected jobs consumed.
+              Evidence: target/mailbox_claim_inspection_2026-11-01 and dated driver.
+            Plan: scope by actual tenant/node/Role/request with no foreign-ID
+              collision probe. Empty locks only its original receipt, validates
+              original stored epoch/checksum and shared original H audit. Offered
+              reads use the existing command inspector's accounting-before-claim
+              order and require its returned request correlation. Recheck actual
+              caller/H after waits before any incomplete/absent result. A new
+              current lease may select original DATA but cannot replay admission.
+              Keep original claim/factory epoch comparison untouched.
+            Investigation: first native run-hgd5k2tg exits101 only because the
+              new negative fixture attempted UPDATE of an immutable claim receipt
+              (23514, mailbox claim receipt is immutable); runtime compiled47.85s
+              without warnings, reached that fixture after original/foreign/import
+              controls. Keep trigger and product unchanged. Replace with separate
+              wrong-key checksum import and delete/reinsert second Empty audit
+              fixture, preserving the actual original used by replay/wait controls.
             Goal: claim-request selector for historical Empty/original command
               inspection, including newer current lease as non-owning DATA. Never
               change original admission fingerprint/epoch conflict or body rules.
@@ -33512,7 +33530,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.4.5.2` | `pending` | Add original claim-key inspection without admission/owner/body replay |
+| 1 | `PEER-COLLAB.4.4.4.6` | `pending` | Prepare strict authenticated channel9 handler before node/host/rollout |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -33966,6 +33984,7 @@ silently promoted.
 ## Commit Log
 
 - `REASONBRAID-REPAIR-1143` (`PEER-COLLAB.4.4.4.5.1`): see attached change record; exact revision via Git.
+- `REASONBRAID-REPAIR-1144` (`PEER-COLLAB.4.4.4.5.2`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1142` (`PEER-COLLAB.4.4.4.4.2`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1141` (`PEER-COLLAB.4.4.4.4.1.2`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1140` (`PEER-COLLAB.4.4.4.4.1.1`): see attached change record; exact revision via Git.
@@ -51454,3 +51473,65 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   book views with normal hooks; clear brief/clean before claim-key child2. No
   qualification snapshot or reusable lesson changed; no full CI/push.
 - Commit: REASONBRAID-REPAIR-1143 (leaf PEER-COLLAB.4.4.4.5.1).
+
+## Change record — PEER-COLLAB.4.4.4.5.2
+
+- Change record: 2026-11-01 | REASONBRAID-REPAIR-1144 | Inspect historical original Empty or command by claim key across current lease changes
+- Behavior: Private strict RequestId read scopes the actual tenant/node/Role and
+  current caller/Handle before and after waits. Original Empty retains its receipt
+  and validates stored epoch/checksum and shared strict original allowed audit;
+  offered keys reuse the complete command inspector and its accounting-before-
+  claim order, requiring the returned original request correlation. Newer current
+  lease returns immutable historical DATA; actual claim/factory epoch conflict
+  rules remain untouched. Missing/foreign match; incomplete history is explicit
+  without repair. No BODY, owner, reservation/cursor/ACK/publication or paid changes.
+- Limits: Historical Empty is not a present empty-mailbox assertion. Current H
+  audits are the only successful read writes. Private prepared entrypoint, with
+  synthetic H/imported-history fixtures; no legitimate issuer/host/provider/wire9
+  qualification. Server inspection5 completes with focused checks only. Handler6,
+  node/host/rollout and full feature verification9 remain separately owned.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** —
+  `cat crates/reasonbraid-server/src/mailbox/claim.rs` shows the original admission
+  context requires equal issuing/current epoch and checksum, while original_empty
+  validates the exact original allowed audit. `cat migrations/0136_mailbox_claim_receipts.sql`
+  shows positive epochs, fixed32-byte checksums, unique command correlation and
+  BEFORE UPDATE immutable trigger. Own child2 before source after clean92744588,
+  hooks26/87s/brief0/untracked. Historical read must not relax actual admission.
+- [x] **FIX** — request inspection uses own-scope selector without global collision
+  disclosure, original Empty helper under claim/history reuses original_empty,
+  and offered metadata composes existing complete command inspection. Final H
+  interprets incomplete audit/checksum only after actual waits. New DTO serializes
+  metadata only; no owner construction/body reads or changed factory predicates.
+- [x] **ADDRESSED (verified)** — supervised
+  `python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/mailbox_claim_inspection_2026_11_01.py`
+  native0/build29.40s/no warnings,
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 323 filtered out; finished in 49.29s`.
+  Original Empty survives new mail/new current lease; original offer equals the
+  command snapshot, with no body marker. Foreign/missing keys equal NotFound;
+  actual imported coincident signed session without binding stays Incomplete.
+  Separate malformed checksum and audit-time fixtures stay Incomplete without
+  repair. Actual Empty/reconcile/first factory still Conflict under newer epoch,
+  with original callback never entered. Real unchanged receipt wait83642->83656
+  crosses Handle expiry and returns fresh denied audit; second83656->83642 crosses
+  actual lease expiry, returns Ineligible and rolls provisional audits back.
+  Original paid/claim/cursor/source snapshots and effective hold totals unchanged.
+  PG run-ypkl6o5u stopped/removed. Evidence: target/mailbox_claim_inspection_2026-11-01/native.log.
+- [x] **NO REGRESSION / FOCUSED CHECK** — same selected actual child
+  `cargo test --locked -p reasonbraid-server --lib node_channel::mailbox_caller::guarded::tests::claim_inspection::historical_claim_selector_preserves_empty_and_original_epoch_without_admission -- --exact --nocapture --test-threads=1`
+  gives `test result: ok. 1 passed; 0 failed`. First native101/build47.85s/42.77s
+  failed only at new fixture's forbidden receipt UPDATE,23514 immutable, preserved
+  in native-1.log/PG run-hgd5k2tg. Kept product/trigger unchanged; corrected test to
+  separate imported wrong-key/audit fixtures, then actual rerun0 above. Formatting
+  `python3 -B scripts/project_env.py cargo fmt --all` native0. First commit hook
+  refused new test helper's direct pool.begin (POOL-BEGIN); changed only that
+  fixture to crate::db::begin, then final native0/build29.40s/49.29s above. Prior
+  selected pass0/build34.78s/48.74s stays native-2.log; final runtime/SQL unchanged.
+  Hook refusal stays commit-1.log. Full9 remains later.
+- [x] **LOCKSTEP** — leaf/inspection5 closure/frontier6/commit log, MEMORY.md/task
+  index, canonical read-selector distinction and book Empty/new-mail/new-lease/
+  original offer examples updated; derive/stage book views and normal hooks.
+  Cleanup is now due at the next clean boundary before handler6. No qualification
+  snapshot/reusable lesson changed and no full CI/push between feature slices.
+- Commit: REASONBRAID-REPAIR-1144 (leaf PEER-COLLAB.4.4.4.5.2).

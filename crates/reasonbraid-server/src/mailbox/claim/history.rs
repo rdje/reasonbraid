@@ -188,3 +188,41 @@ pub(in crate::mailbox) async fn command_in_caller(
     };
     Ok(complete.then_some(original))
 }
+
+/// Original Empty DATA for historical inspection, independent of today's lease
+/// epoch comparison used by admission. No accounting row exists for Empty.
+pub(in crate::mailbox) async fn empty_for_request_in_caller(
+    caller: &mut MailboxCaller<'_, '_>,
+    request: &Request,
+) -> Result<Option<(super::Empty, i64)>, Error> {
+    let tenant = caller.route().tenant_id().to_string();
+    let role = caller.route().role_id().to_string();
+    let node = caller.route().node_id().to_owned();
+    let previous: Option<super::Previous> = sqlx::query_as(
+        "SELECT node_id,issuing_lease_epoch,channel_version,request_fingerprint,
+                authz_ref,result,command_id,decided_at FROM mailbox_claim_receipts
+         WHERE tenant_id=$1 AND recipient_role=$2 AND node_id=$3 AND request_id=$4
+         FOR SHARE",
+    )
+    .bind(tenant)
+    .bind(role)
+    .bind(node)
+    .bind(request.request_id.to_string())
+    .fetch_optional(&mut **caller.transaction()?)
+    .await?;
+    let Some(previous) = previous else {
+        return Ok(None);
+    };
+    if previous.result != "empty"
+        || previous.command_id.is_some()
+        || previous.issuing_lease_epoch <= 0
+        || previous.issuing_lease_epoch > caller.lease_epoch()
+        || previous.channel_version != super::PREPARED_CHANNEL_VERSION
+        || previous.request_fingerprint
+            != super::fingerprint_for_epoch(caller, request, previous.issuing_lease_epoch)?
+    {
+        return Err(Error::Incomplete);
+    }
+    let receipt = super::original_empty(caller, request, &previous).await?;
+    Ok(Some((receipt, previous.issuing_lease_epoch)))
+}

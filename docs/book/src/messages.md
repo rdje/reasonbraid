@@ -2285,10 +2285,48 @@ A Handle grant that expires while the reader waits yields a fresh denial before
 any metadata is returned. An obsolete actual session is ineligible. Successful
 reads retain current Handle audits, but change no claim/cursor/command/ledger,
 input ACK or publication. Metadata grants no retry, cancellation, dispatch or
-new execution owner. Claim-key lookup is the next separate implementation slice.
+new execution owner. Claim-key lookup is described below.
 This is private prepared inspection, with no mounted channel9 endpoint, host
 qualification or full feature verification. Focused evidence belongs to
 `PEER-COLLAB.4.4.4.5.1`.
+
+## Prepared historical inspection by claim key
+
+A separate private inspection selector accepts only the strict original
+`request_id`. The actual current caller supplies tenant, node and Role. Unlike
+claim or admission replay, this historical read can run under a newer current
+lease. It preserves the original issuing epoch; it creates no new claim result.
+Both current caller and current Handle are checked before and after waits.
+
+| Original history | Inspection result |
+| --- | --- |
+| Valid original Empty | Original request, issuing epoch/version, allowed audit reference and decision time. |
+| Valid original offer | The same body-free command snapshot as command inspection, after complete original site/history checks. |
+| Missing or another node/Role's key | The same not-found result. |
+| Own corrupt checksum/audit or missing required command history | Explicit incomplete data; no repair. |
+
+For example, claim A may have recorded Empty at epoch 4. New mail arrives and a
+replacement session starts at epoch 5. Inspection of A still says only that A's
+original decision was Empty at epoch 4. It says nothing about current mailbox
+emptiness and does not inspect or acknowledge the new mail. An old offered key
+similarly returns its original command metadata, never its body or an execution
+owner. An imported original offer without the excluded site-local binding stays
+incomplete even under a coincident signed node and epoch.
+
+The Empty branch retains only its original receipt, checks the checksum using
+its stored epoch and uses the existing strict original authorization validator.
+The offered branch uses command inspection's accounting-before-claim lock order.
+Neither branch advances a cursor, reserves again, ACKs, publishes or changes a
+hold. Successful reads record only current Handle audits. A real receipt-row
+wait crossing Handle expiry returns a fresh denial; actual lease expiry rolls
+back the provisional read audits.
+
+This selector leaves admission rules unchanged: sending the original key through
+an actual claim/factory under a different issuing epoch still conflicts and
+cannot enter an original exposure callback. Use inspection to read historical
+DATA, and a fresh claim key for a genuinely new claim. This is private prepared
+behavior; channel9 mounting and full feature verification remain separately
+owned. Focused evidence belongs to `PEER-COLLAB.4.4.4.5.2`.
 
 ## Prepared durable scan position
 

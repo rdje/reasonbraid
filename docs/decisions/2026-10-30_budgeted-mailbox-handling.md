@@ -1876,3 +1876,17 @@ permission. Unknown stays unknown after explicit publication; manual ACK is a
 separate fact. Current H expiry after a wait denies rather than returning cached
 metadata. Claim-key inspection is child2; no cursor, ACK, repair, owner or paid
 credit is created here. Carrier/host/full feature verification remain separate.
+
+## Historical claim-key inspection — R1144
+
+`PEER-COLLAB.4.4.4.5.2` adds a read selector distinct from admission replay.
+Actual current caller/Handle scope tenant/node/Role; historical Empty validates
+its original stored epoch/checksum and the shared strict original authorization
+record after retaining its receipt. Offered history goes through the existing
+accounting-before-claim command inspector and must correlate the requested key.
+A newer current lease reads original DATA without changing actual claim/factory
+fingerprint/epoch conflict rules. Missing/foreign match; incomplete original
+history is never repaired. No BODY, new owner, hold/cursor/ACK or publication.
+Empty is the original decision, not a present mailbox-empty assertion. Exact
+focused receipts and limits belong to the owning leaf. Private prepared
+inspection completes server5; handler6 and node/host/rollout/full9 remain separate.

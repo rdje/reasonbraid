@@ -465,3 +465,5 @@ mod saved_correction;
 
 #[path = "tests/handling_inspection.rs"]
 mod handling_inspection;
+
+mod claim_inspection;

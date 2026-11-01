@@ -10,6 +10,8 @@ use reasonbraid_core::{
 use serde::Serialize;
 use sqlx::types::Json;
 
+pub(crate) mod request;
+
 #[derive(Debug, PartialEq, Eq, Serialize)]
 pub(crate) struct ReportReceipt {
     pub event_id: EventId,

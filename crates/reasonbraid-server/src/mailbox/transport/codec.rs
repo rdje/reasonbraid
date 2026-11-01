@@ -23,7 +23,7 @@ const CORRECTION_OPERATION: usize =
     br#"{"kind":"publish_saved","report_event_id":"","correction_id":"","reason":""}"#.len()
         + 2 * ID_BYTES
         + 6 * AdministrativeReason::MAX_BYTES;
-// All four single-ID branches fit the longest kind/key combination. Its empty
+// All five single-ID branches fit the longest kind/key combination. Its empty
 // string quotes are already counted; canonical ID bytes do not need escaping.
 const SELECTOR_OPERATION: usize = br#"{"kind":"inspect_command","command_id":""}"#.len() + ID_BYTES;
 const REPORT_REQUEST: usize = SESSION_BYTES + REPORT_OPERATION + MAX_MAILBOX_REPORT_JSON_BYTES;
@@ -73,6 +73,9 @@ pub(crate) enum Operation {
         request_id: RequestId,
     },
     InspectCommand {
+        command_id: MailboxCommandId,
+    },
+    CheckStart {
         command_id: MailboxCommandId,
     },
     PublishSaved {

@@ -1,10 +1,10 @@
 //! Closed metadata only. Bodies and credentials have no field in this frame.
-use super::codec::VERSION;
+use super::codec::{MAX_NODE_BYTES, VERSION};
 use crate::mailbox::{claim, inspection, receipt, settlement};
 use chrono::{DateTime, Utc};
 use reasonbraid_core::{
-    AuthorizationRecordId, EventId, MailboxCommandId, MailboxMessageRef, MailboxNoReplyReason,
-    RequestId, MAX_MAILBOX_REFERENCE_BYTES,
+    AgentRoleId, AuthorizationRecordId, EventId, MailboxCommandId, MailboxMessageRef,
+    MailboxNoReplyReason, RequestId, TenantId, MAX_MAILBOX_REFERENCE_BYTES,
 };
 use serde::Serialize;
 
@@ -12,6 +12,8 @@ use serde::Serialize;
 // six JSON syntax bytes per field,16 object pairs,12 u64 resource counts, eight
 // other integers, eight48-byte IDs, eight33-byte UTC instants and256 fixed status
 // bytes:3768 <=4096. A maximum structural witness checks those shape premises.
+// StartChecked has no references: bounded node escaping plus its fixed fields
+// also fit4096, independently witnessed below the same complete response cap.
 pub(crate) const MAX_JSON_BYTES: usize = 6 * 3 * MAX_MAILBOX_REFERENCE_BYTES + 4096;
 
 #[derive(Serialize)]
@@ -58,6 +60,16 @@ pub(crate) enum ResultData {
     HistoricalEmpty {
         receipt: inspection::request::HistoricalEmpty,
     },
+    StartChecked {
+        command_id: MailboxCommandId,
+        tenant_id: TenantId,
+        recipient_role: AgentRoleId,
+        node_id: String,
+        lease_epoch: i64,
+        checked_at: DateTime<Utc>,
+        handle_authorization_id: AuthorizationRecordId,
+        send_authorization_id: AuthorizationRecordId,
+    },
     CorrectionPublished {
         correction_id: EventId,
         report_event_id: EventId,
@@ -97,6 +109,8 @@ pub(crate) enum Refusal {
     Conflict,
     NotUnknownAnswer,
     SendPermission,
+    WindowClosed,
+    Ineligible { reason: MailboxNoReplyReason },
     Publication { reason: MailboxNoReplyReason },
 }
 impl From<receipt::Refusal> for Refusal {
@@ -163,6 +177,24 @@ pub(super) fn known(receipt: claim::first::Offer) -> ResultData {
         authorization_id: receipt.authz_ref,
         decided_at: receipt.decided_at,
     }
+}
+pub(super) fn start(value: settlement::preproducer::Checked) -> Result<ResultData, super::Error> {
+    if value.lease_epoch <= 0
+        || value.node_id.len() > MAX_NODE_BYTES
+        || !crate::node_channel::is_valid_node_identity(&value.node_id)
+    {
+        return Err(super::Error::IncompleteMetadata);
+    }
+    Ok(ResultData::StartChecked {
+        command_id: value.command_id,
+        tenant_id: value.tenant_id,
+        recipient_role: value.recipient_role,
+        node_id: value.node_id,
+        lease_epoch: value.lease_epoch,
+        checked_at: value.checked_at,
+        handle_authorization_id: value.handle_authz_ref,
+        send_authorization_id: value.send_authz_ref,
+    })
 }
 pub(super) fn report(
     receipt: settlement::report::Receipt,

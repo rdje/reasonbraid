@@ -178,7 +178,7 @@ impl Original {
 /// remain caller/endpoint/producer premises, rechecked after waits before commit.
 /// This creates provisional reply/quota/ACK only, no terminal record or commit.
 /// On Error the caller MUST roll back everything, then reconcile SAME report.
-#[allow(dead_code)] // Original terminal controller and endpoints remain pending.
+// Composed by private terminal completion; the production route remains unmounted.
 pub(crate) async fn publish_in_tx(
     context: &mut TenantTransaction<'_>,
     principal: &GrantSubject,

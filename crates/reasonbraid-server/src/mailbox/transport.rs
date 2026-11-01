@@ -1,6 +1,9 @@
 //! Prepared9 service adapter. Unmounted, with no new authority predicates.
 use crate::{
-    mailbox::{claim, inspection, receipt, settlement::report},
+    mailbox::{
+        claim, inspection, receipt,
+        settlement::{preproducer, report},
+    },
     NodeChannelState,
 };
 
@@ -137,6 +140,27 @@ pub(crate) async fn dispatch(state: &NodeChannelState, request: Request) -> Resu
                 inspection::Outcome::NotFound => ResultData::NotFound,
                 inspection::Outcome::Incomplete => ResultData::Incomplete,
                 inspection::Outcome::Denied { record_id, .. } => metadata::denied(&record_id)?,
+            }
+        }
+        Operation::CheckStart { command_id } => {
+            match preproducer::check(state, &node_id, &fencing_token, lease_epoch, command_id)
+                .await?
+            {
+                preproducer::Outcome::Checked(value) => metadata::start(value)?,
+                preproducer::Outcome::Denied { record_id, .. } => metadata::denied(&record_id)?,
+                preproducer::Outcome::NotFound => ResultData::NotFound,
+                preproducer::Outcome::Closed => ResultData::Refused {
+                    reason: metadata::Refusal::Closed,
+                    authorization_id: None,
+                },
+                preproducer::Outcome::WindowClosed => ResultData::Refused {
+                    reason: metadata::Refusal::WindowClosed,
+                    authorization_id: None,
+                },
+                preproducer::Outcome::Ineligible(reason) => ResultData::Refused {
+                    reason: metadata::Refusal::Ineligible { reason },
+                    authorization_id: None,
+                },
             }
         }
         Operation::InspectClaim { request_id } => {

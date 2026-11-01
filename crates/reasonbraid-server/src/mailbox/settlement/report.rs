@@ -1,4 +1,4 @@
-//! Atomic original report acceptance DATA; authenticated completion is later.
+//! Atomic original report acceptance DATA, composed by private guarded completion.
 
 use chrono::{DateTime, Utc};
 use reasonbraid_core::{

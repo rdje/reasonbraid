@@ -179,5 +179,6 @@ signed Role's own Handle and Send rights for the original command, after
 original-history waits. A local policy match or budget transition supplies
 neither right. Its body-free check metadata does not construct the private Node
 or host owner. See [the current server check](messages.md#prepared-current-authority-before-a-producer)
-for original-window and policy-version refusal examples; actual client/Node/host
+for original-window and policy-version refusal examples. The private
+`check_start` transport returns only that metadata. Actual client, Node and host
 composition and public activation remain separate work.

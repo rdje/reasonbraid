@@ -69,7 +69,7 @@ fn no_publication(outcome: Outcome) -> Result<Outcome, Error> {
 /// receipt/answer effects. Error requires whole rollback; uncertain COMMIT stays
 /// GuardError::Commit/CommitDeadline, not guessed rollback or new execution.
 /// Reconcile the SAME durable report/event. This helper never owns pool/commit.
-#[allow(dead_code)] // Controller exists privately; authenticated endpoint is later.
+// Composed by the private authenticated report service; public activation is later.
 pub(crate) async fn complete_in_tx(
     transaction: &mut TenantTransaction<'_>,
     principal: &GrantSubject,

@@ -2094,3 +2094,18 @@ window follows. Returned scope/time/audit IDs are DATA only; no existing row,
 check result or copied receipt constructs original Node/host custody. Transport
 prerequisite5.5.1.2 and actual Node5/client6/host6 remain before activation.
 Exact focused runtime evidence and limits belong to the owning task leaf.
+
+## Closed private pre-producer transport — R1157
+
+PEER-COLLAB.4.4.5.5.1.2 adds check_start(command_id) to the closed unmounted9
+transport, dispatching only the actual current-caller service. start_checked
+contains exact original ID, derived tenant/Role/node/current epoch, check time
+and two typed audit IDs. Denial stays fixed audit metadata; closed/window/source
+refusals use finite codes/typed reasons. No BODY/reply/quota/ACK/reservation or
+owner follows. Five single-ID intents remain below the existing longest selector;
+request396009/original413166/metadata22528 bounds remain unchanged. Separate
+start metadata structural witness includes sixfold128-byte node and fits4096.
+Actual signed private HTTP and seven-intent codec checks belong to the leaf;
+current8/7/public routing, client6/Node5/host6/activation/full9 stay separate.
+Correct directly encountered prose calling private HTTP/controller foundations
+pending; they are implemented privately and remain unmounted in production.

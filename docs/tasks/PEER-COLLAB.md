@@ -32818,7 +32818,7 @@ silently promoted.
             focused original-retention/cancel/recovery controls without provider.
             Host6 alone owns original Child/join/private completion proof.
           - ID: `PEER-COLLAB.4.4.5.5.1`
-            Status: `active`
+            Status: `done` — R1156/R1157 focused service/private transport complete
             Priority: P1 prerequisite before any actual mailbox producer ownership.
             Goal: current authenticated same-original command pre-producer Handle
               and Send conjunction, with current node/credential/lease/scope/root/
@@ -32855,7 +32855,7 @@ silently promoted.
                 Native control uses actual signed sessions, explicit role grants,
                 immutable domain snapshots and unchanged accounting waits.
             - ID: `PEER-COLLAB.4.4.5.5.1.2`
-              Status: `pending`
+              Status: `done` — R1157 selected signed HTTP and seven-intent codec pass
               Owner: REASONBRAID-REPAIR-1157 before source.
               Goal: closed unmounted prepared9 request/metadata for that check,
                 finite bounds/fixed errors; current8/7 router/window unchanged.
@@ -32863,6 +32863,38 @@ silently promoted.
                 admission; copying result DATA grants no continuing permission.
               Acceptance: focused codec plus actual signed private HTTP check,
                 strict selector/unknown-field rejection, no body/money mutation.
+              Plan: seventh closed check_start(command_id) intent; actual
+                guarded service dispatch returns start_checked scoped metadata
+                with separate audit IDs/time/current epoch, or fixed existing
+                denial/absence/closed/eligibility/window refusal. No new BODY
+                branch. Its single-ID request fits existing longest selector;
+                bounded node metadata fits fixed4096 allowance under22528 cap.
+                Add separate structural metadata witness and verify seven-intent
+                strict codec/book bounds. Selected signed private HTTP control
+                checks positive/exact fields, revoked actual Send, malformed/
+                duplicate/selectors/fenced credentials/public404 and unchanged
+                domain/held amounts. Preserve existing HTTP guard uncertainty
+                mapping and current public8/7; no old broad HTTP matrix repetition.
+              Encountered documentation defect owned here: messages book still
+                says finite HTTP and terminal controller are pending despite
+                private R1141/R1147 implementations. Impact: reader cannot tell
+                implemented private foundations from unmounted production work.
+                Correct directly encountered descriptions/source annotations;
+                preserve public activation/host proof limits, no historical audit.
+          - ID: `PEER-COLLAB.4.4.5.5.2`
+            Status: `pending`
+            Goal: actual Node original-only retained owner, separate from restart
+              DATA classification, through canceled ticks/errors and explicit
+              never-dispatched closure. No row/result/boolean constructor.
+            Activation: after current server prerequisite5.5.1 is committed clean,
+              read actual Node/channel/session/prepared-host/private journal and
+              original exposure interfaces, then decompose bounded executable
+              leaves before source. Identify strict prepared client6 dependencies
+              and own required prerequisite first. Current authenticated context,
+              current local policy/full hold and fresh server check must compose
+              inside actual private ownership; host6 owns original producer proof.
+            Acceptance: focused native original-retention/cancellation/recovery
+              checks with actual contexts/creating branch, no provider inferred.
         - ID: `PEER-COLLAB.4.4.5.6`
           Status: `pending`
           Goal: strict private prepared9 client and journal-before-transport ACK,
@@ -34029,7 +34061,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.5.5.1.2` | `pending` | Carry current Handle+Send check through closed private transport before Node owner construction |
+| 1 | `PEER-COLLAB.4.4.5.5.2` | `pending` | Decompose actual retained Node ownership with its current channel/client dependencies before source |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -34484,6 +34516,7 @@ silently promoted.
 
 - `REASONBRAID-REPAIR-1155` (`PEER-COLLAB.4.4.5.4.2`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1156` (`PEER-COLLAB.4.4.5.5.1.1`): see attached change record; exact revision via Git.
+- `REASONBRAID-REPAIR-1157` (`PEER-COLLAB.4.4.5.5.1.2`): see attached change record; exact revision via Git.
 
 - `REASONBRAID-REPAIR-1154` (`PEER-COLLAB.4.4.5.4.1`): see attached change record; exact revision via Git.
 
@@ -52907,3 +52940,83 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   Derive/consume/stage review pages; normal commit/brief0/clean before transport
   prerequisiteR1157. No reusable lesson or LIVE_STATUS/full CI/push change.
 - Commit: REASONBRAID-REPAIR-1156 (leaf PEER-COLLAB.4.4.5.5.1.1).
+
+
+## Change record — PEER-COLLAB.4.4.5.5.1.2
+
+- Change record: 2026-11-01 | REASONBRAID-REPAIR-1157 | Carry the actual current mailbox start check through closed private transport
+- Behavior: Seventh closed check_start(command_id) calls the actual current
+  guarded service. start_checked contains original ID, derived tenant/Role/node/
+  current epoch/check time and typed separate Handle/Send audits. Denial carries
+  fixed audit metadata, while closed/window/eligibility use finite refusal codes.
+  New request fits the existing longest selector; start metadata fits the4096
+  fixed allowance. No BODY branch or service transaction/authority copy is added.
+  Request396009/original413166/metadata22528 caps remain unchanged.
+- Limits: private body-free check DATA only, no Node/host owner/provider/public9
+  activation. Schema15/public8/7 and HTTP handler/uncertain-commit mapping unchanged;
+  actual client6/Node5/host6 and full9 remain separate, no full CI/push.
+- Documentation: current
+- Initial selected control: native101/build57.96s/no warnings/0passed1failed
+  328filtered45.38s; target/mailbox_preproducer_transport_2026-11-01/native-1.log,
+  retained full target/pg-tests/run-lauc4at1. Structural metadata witnesses pass
+  (inspection44fields/9objects/fixed1578; start11fields/2objects/1230<=4096).
+  Actual HTTP positive/strict/current Send checks reach policy fixture; helper
+  expected201 but identical policy correctly returned200. Root cause via actual
+  Policy::matches compares all fields including expiry, configure Change::NoOp
+  and policy_response maps it to200. Fixture reused the original identical expiry,
+  so no replacement version could exist. Change only requested expiry +1minute
+  to create actual wider version2, preserve strict201 and verify old command
+  PolicyChanged. No product assertion weakened; rerun same selected native child.
+
+- [x] **ROOT CAUSE / SCOPE** — Cleanf6a0be80/R1156/26hooks92s/brief0 before
+  source. Actual current service exists but closed codec has no matching intent.
+  Read codec/dispatch, explicit metadata shapes/analytical bounds/witnesses,
+  original/private HTTP/fixed guard error mapping, actual signed fixtures and
+  book. Preserve current8/7 router/window and only creating claim BODY branch.
+  Directly encountered prose calls private HTTP/controller pending despite
+  R1141/R1147 implementations; log/own/correct that reader-visible drift here.
+- [x] **FIX** — Add command-only closed intent, actual service dispatch and scoped
+  start metadata with derived node/positive-epoch structural validation. Existing
+  fixed denied audit hides arbitrary reason text; window_closed/ineligible map
+  exhaustively without guessing an owner. No HTTP handler/error mapping change.
+  Separate maximum metadata shape witness covers node escaping and forbidden
+  body/token/owner keys, existing seven-intent codec control covers strictness.
+  Remove outdated unused-controller annotations/update source/book descriptions;
+  private authenticated foundations exist, production activation stays pending.
+
+- [x] **ADDRESSED (verified)** —
+  `python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/mailbox_preproducer_transport_2026_11_01.py`
+  final native0/build1m14s/no warnings;
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 328 filtered out; finished in 45.45s`.
+  Actual signed supported session against explicitly mounted private HTTP fixture:
+  exact nine result keys including kind/current scope/time/distinct audit IDs;
+  no credential/body/owner field. Public router404 unchanged. Unknown selectors,
+  duplicate command field and wrong ID reject400, bad/fenced credentials401;
+  revoke all actual recipient Send grants -> denied, matching real message_send
+  denial audit. Distinct wider policy creates actual version2; original check
+  refuses ineligible/policy_changed through both original and newer current lease.
+  Complete domain snapshots and held amounts unchanged around each check phase
+  (policy fixture's legitimate admin mutation captured separately, never masked).
+  Structural witnesses inspection44fields/9objects/fixed1578 and start11fields/
+  2objects/1230bytes<=4096 pass. Rust source fixed throughout child; supervised
+  runner stopped/removed target/pg-tests/run-mpbzkif2. Evidence
+  target/mailbox_preproducer_transport_2026-11-01/native.log.
+- [x] **NO REGRESSION / FOCUSED CHECK** —
+  `python3 -B scripts/project_env.py cargo test --locked -p reasonbraid-server --lib mailbox::transport::codec::tests::closed_envelopes_bound_full_text_and_reject_unknown_or_credential_disclosing_data -- --exact --nocapture --test-threads=1`
+  native0/build0.95s/no warnings;
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 328 filtered out; finished in 0.16s`.
+  All7 closed intents preserve strict typed/unknown selector/old-version/duplicate
+  refusals; independent serializer/book request396009/original413166 bounds,
+  full64KiB escaping/UTF8/CRLF and exact/excess boundaries pass. Evidence
+  target/mailbox_preproducer_transport_2026-11-01/codec.log.
+  `python3 -B scripts/project_env.py cargo fmt --all` native0; git diff --check0.
+  No old broad HTTP timeout/commit-fault/host/platform matrix repeated/inferred.
+- [x] **LOCKSTEP** — close focused server prerequisite only; leaf/frontier/
+  commit log, MEMORY.md/task index, canonical metadata and book seventh intent/
+  response fields/fixed caps/policy example/current private foundation status
+  align. Own next Node decomposition5.5.2; strict client6 dependency must be owned
+  before source, actual original custody/host/activation/full9 remain. No static
+  Node/worker/profile premise input changed. Derive/consume/stage review pages,
+  normal commit/brief0/clean before next source. No reusable lesson/LIVE_STATUS/
+  full CI/push change. Retain initial failed fixture and exact root-cause record.
+- Commit: REASONBRAID-REPAIR-1157 (leaf PEER-COLLAB.4.4.5.5.1.2).

@@ -343,11 +343,11 @@ consumes no extra sender quota. This entry creates no default handling grant.
 Legitimate explicit provisioning remains separate from the disposable native
 test's controlled boundary/grant configuration.
 
-This is the permission foundation for completion. It does not yet check the
-original command's source hash, policy, depth, manual ACK, answer key or host
-completion, nor compose settlement, ACK and receipt. Those gates belong to the
-atomic controller before activation. Public direct and explicit delegated sends
-retain their existing permission and replay contracts.
+This is the permission foundation for completion. The private original
+publication and terminal controllers below compose source hash, policy, depth,
+manual ACK, answer-key, settlement and receipt gates. Actual original host
+completion remains separate before activation. Public direct and explicit
+delegated sends retain their existing permission and replay contracts.
 
 ### Prepared current authority before a producer
 
@@ -378,9 +378,9 @@ check time and separate Handle/Send audit IDs. These describe that check only.
 Copying or decoding them cannot construct Node or host custody, prove that an
 original producer is retained, or supply continuing authority. Node admission
 must combine actual current context with its private original owner and local
-budget/policy gates. The private transport operation and actual Node/host path
-remain separately owned; public channel8/7 is unchanged and mailbox production
-is not enabled. The focused control uses signed sessions and actual unchanged
+budget/policy gates. The private `check_start` transport operation returns these
+same scoped data. The actual Node/host path remains separately owned; public
+channel8/7 is unchanged and mailbox production is not enabled. The focused control uses signed sessions and actual unchanged
 accounting waits, with no provider execution.
 
 ### Gated original reply, quota and ACK
@@ -419,7 +419,8 @@ current node credentials/lease/site binding and original host completion remain
 independent caller premises, checked after waits before activation. The focused
 controls use real enrolled-role messaging and controlled policy/admission
 fixtures; they establish neither legitimate policy issuance nor host execution.
-The terminal controller and authenticated delivery surface remain pending.
+The private terminal controller and authenticated prepared HTTP fixture are
+implemented. Public activation and actual original host completion remain pending.
 
 ## What the sender sees
 
@@ -988,6 +989,7 @@ or authority verification; current session checks still belong to actual service
 | `report` | Durable `event_id` and strict core `report`. |
 | `inspect_claim` | Historical `request_id`. |
 | `inspect_command` | Historical `command_id`. |
+| `check_start` | Original `command_id`; current pre-producer check only. |
 | `publish_saved` | Original `report_event_id`, fixed `correction_id` and bounded administrative `reason`. |
 
 Every level rejects unknown or duplicate fields. There is no tenant, recipient,
@@ -996,7 +998,7 @@ is accepted by this prepared codec; an old version is not reinterpreted. Existin
 public8/7 request schemas and routes do not gain these fields or operations.
 
 For example, a claim envelope has this shape; the credential must come from the
-actual current handshake before a future service can authenticate it:
+actual current handshake; the guarded service authenticates it:
 
 ```json
 {
@@ -1016,7 +1018,7 @@ actual current handshake before a future service can authenticate it:
 The request allowance is2404 session bytes plus81 report-intent bytes plus the
 core393524-byte report. The session budget includes its fixed100 JSON bytes,
 maximum positive i64 width and sixfold escaping of128 node and256 token bytes.
-Correction reason and the four single-ID operations fit smaller branches.
+Correction reason and the five single-ID operations fit smaller branches.
 The original response adds117 bytes to the core413049 command allowance,
 including fixed version, `result.kind: original` and original request correlation.
 It contains the exact typed command, with no normalization or truncation.
@@ -1030,9 +1032,9 @@ prove original exposure; the dispatcher must select only the creating service's
 Original branch before returning a BODY.
 
 This codec supplies only bytes already presented to it. Actual service dispatch
-is described below; preallocation HTTP buffering remains child3 of
-`PEER-COLLAB.4.4.4.6`. No endpoint is mounted and no9 handshake, host/provider
-execution or full feature qualification follows from parsing.
+and the implemented private bounded HTTP fixture are described below. The
+production route remains unmounted; no9 handshake, host/provider execution or
+full feature qualification follows from parsing.
 
 ## Prepared signed-service dispatch
 
@@ -1053,8 +1055,8 @@ Command and claim inspection retain their historical-only metadata meaning.
 
 Every successful response has fixed version9 and one tagged `result`. Metadata
 kinds cover claim-known/Empty/not-admitted, received/report-accepted, inspection/
-historical-Empty, correction-published and fixed not-found/incomplete/denied/
-refused results. Receipt results distinguish first recording from exact replay
+historical-Empty, correction-published, start-checked and fixed not-found/
+incomplete/denied/refused results. Receipt results distinguish first recording from exact replay
 and preserve original timestamps. A denial returns its typed audit identifier,
 without arbitrary reason text. Domain refusals use a closed code and, where
 applicable, typed publication reason and administrative audit reference.
@@ -1063,8 +1065,21 @@ Metadata contains no body, saved report JSON, fencing token, execution owner or
 permission. Its allowance covers three1024-byte references at sixfold escaping
 plus4096 fixed bytes. The fixed ceiling exceeds the declared maximum field/key,
 object, number, identifier, timestamp and status widths; a structural maximum
-serializer witness checks those shape premises. The fixture establishes a byte
-bound, not a valid handling history or host completion.
+serializer witness checks those shape premises. A separate start-check witness
+includes sixfold escaping of128 node bytes and fits the same4096 fixed allowance.
+These fixtures establish byte bounds, not valid handling history or host completion.
+
+`check_start` calls the actual current signed service described
+[above](#prepared-current-authority-before-a-producer). A successful
+`start_checked` result has only `command_id`, derived `tenant_id`,
+`recipient_role`, `node_id`, current `lease_epoch`, `checked_at`,
+`handle_authorization_id` and `send_authorization_id`. Denial returns the fixed
+`denied` result and audit ID; a closed window returns refusal code
+`window_closed`, and changed policy/source eligibility returns `ineligible` with
+a typed reason. The result starts no provider and constructs no Node/host owner.
+For example, after replacing the command's policy version, this check returns
+`ineligible` / `policy_changed` even when the replacement has wider limits.
+Repeated checks obtain fresh observations, with no new command or reservation.
 
 For example, a first transport receipt returns `received` with `replayed:false`;
 its duplicate has the same receipt instant and `replayed:true`. A known failure

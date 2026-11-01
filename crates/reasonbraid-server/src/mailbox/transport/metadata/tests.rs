@@ -101,4 +101,23 @@ pub(crate) fn check_bound() {
         MAX_JSON_BYTES
     );
     println!("metadata structural witness: {} fields/{} objects/fixed{} bytes <=4096, three sixfold1024-byte references; cap{}; not actual history/host evidence",fields,objects,fixed,MAX_JSON_BYTES);
+    // Independent maximum structural shape, not a valid node identity/history.
+    // The actual start converter separately validates the derived node family.
+    let bytes = encode(ResultData::StartChecked {
+        command_id: MailboxCommandId::new(),
+        tenant_id: TenantId::new(),
+        recipient_role: AgentRoleId::new(),
+        node_id: "\u{1}".repeat(MAX_NODE_BYTES),
+        lease_epoch: i64::MAX,
+        checked_at: at,
+        handle_authorization_id: AuthorizationRecordId::new(),
+        send_authorization_id: AuthorizationRecordId::new(),
+    })
+    .unwrap();
+    let value: Value = serde_json::from_slice(&bytes).unwrap();
+    let (mut fields, mut objects) = (0, 0);
+    shape(&value, &mut fields, &mut objects);
+    assert!(fields <= 64 && objects <= 16);
+    assert!(bytes.len() <= 4096);
+    println!("start-check structural witness: {} fields/{} objects/{} bytes <=4096 including sixfold128-byte node; no references/body/token/owner; cap{} unchanged",fields,objects,bytes.len(),MAX_JSON_BYTES);
 }

@@ -301,7 +301,13 @@
       "sha256": "03476cd334e585c849360979714abf975d9c392c4f513d899d30dde2a7a033e1"
     },
     "crates/reasonbraid-node/src/mailbox_wire.rs": {
-      "sha256": "5f6803fba08bf4c7ed67869a01e74e97c819bfa71246ca764545b4723ec719d7"
+      "sha256": "ef3bdc61086f0d9f73e91df1b7cbad6e2777ebb97d769f397795fecfcd7bcfb9"
+    },
+    "crates/reasonbraid-node/src/mailbox_wire/correlation.rs": {
+      "sha256": "371f1b7d1ec21493b7b6dfdf1e009775d672352b0bc76805cb8bef88d4cd511f"
+    },
+    "crates/reasonbraid-node/src/mailbox_wire/correlation/tests.rs": {
+      "sha256": "a73450692d6e2943df6d61f4866e217ea15a4b57d8c439b42492736530aab75d"
     },
     "crates/reasonbraid-node/src/mailbox_wire/metadata.rs": {
       "sha256": "011125c41a08ff1527924aef432a64485182801e2ab63c1d719371367863ddf1"

@@ -32961,7 +32961,7 @@ silently promoted.
               saved correction checks; strict codec/bounds control separate.
               No ordinary Answer fallback, new Node owner or provider activation.
           - ID: `PEER-COLLAB.4.4.5.6.3`
-            Status: `active`
+            Status: `done` — R1160–R1163 independent DATA codecs and comparisons pass focused checks
             Goal: independent strict prepared9 Node wire DATA codec after uncertain
               variant6.2, closed request/result/status/inspection types, finite
               pre-serde bounds and exact original/context correlation. Decoding
@@ -33032,7 +33032,7 @@ silently promoted.
                   from shape. Read Knowledge Map/canonical metadata and own
                   focused synthetic native states/strictness/byte cases first.
             - ID: `PEER-COLLAB.4.4.5.6.3.3`
-              Status: `pending`
+              Status: `done` — R1163 selected operation/context DATA control passes without warnings
               Owner: REASONBRAID-REPAIR-1163 before source; decompose after readers.
               Goal: operation-specific original/event/scope/version/epoch result
                 correlation DATA, including uncertain report Unknown-only receipts
@@ -33040,6 +33040,24 @@ silently promoted.
                 Actual authenticated exchange6.4 remains the independent premise.
               Acceptance: focused edited/cross-operation/scope/epoch fixtures;
                 no snapshot/boolean/decoder value constructs Node ownership.
+              Plan after cleanfdd298ee/R1162/26hooks183s/brief0: add request
+                check_original_data/check_metadata_data predicates returning
+                only unit/error. Read all8 actual transport branches,13 metadata
+                results/15 refusals, core command/report, report replay-before-
+                publication semantics, claim original<=current history and book.
+                Original requires Claim/request ID/current issuing epoch/input
+                tenant+recipient. Metadata restricts each operation's actual
+                result/refusal family and nullable audit shape; bind echoed IDs,
+                StartChecked tenant/Role/node/current epoch, inspected original
+                and accepted epochs<=captured carrier. Fresh report acceptance
+                equals carrier; replay keeps first older epoch. Uncertain report
+                requires Unknown, ordinary Unknown for known report only replay.
+                No invented tenant/node/epoch echoes in body-free inspection,
+                no current clock/authority/remote origin/producer custody.
+              Owned documentation defect: request/original reader paragraphs
+                still describe already completed reply decoders as pending;
+                update those paragraphs with correlation implementation here.
+                No runtime defect or qualification inference from these codecs.
           - ID: `PEER-COLLAB.4.4.5.6.4`
             Status: `pending`
             Goal: actual private channel exchange with finite buffers before growth,
@@ -34213,7 +34231,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.5.6.3.3` | `pending` | Operation-specific DATA correlation before actual exchange and original retention |
+| 1 | `PEER-COLLAB.4.4.5.6.4` | `pending` | Actual bounded fixed-origin private exchange before retained Node original ownership |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -34674,6 +34692,7 @@ silently promoted.
 - `REASONBRAID-REPAIR-1160` (`PEER-COLLAB.4.4.5.6.3.1`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1161` (`PEER-COLLAB.4.4.5.6.3.2.1`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1162` (`PEER-COLLAB.4.4.5.6.3.2.2`): see attached change record; exact revision via Git.
+- `REASONBRAID-REPAIR-1163` (`PEER-COLLAB.4.4.5.6.3.3`): see attached change record; exact revision via Git.
 
 - `REASONBRAID-REPAIR-1154` (`PEER-COLLAB.4.4.5.4.1`): see attached change record; exact revision via Git.
 
@@ -53509,3 +53528,60 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   target/mailbox_wire_metadata_2026-11-01/premise-review.txt. Derive and consume
   book pages before staging. No LIVE_STATUS/reusable lesson/full CI/push change.
 - Commit: REASONBRAID-REPAIR-1162 (leaf PEER-COLLAB.4.4.5.6.3.2.2).
+
+## Change record — PEER-COLLAB.4.4.5.6.3.3
+
+- Change record: 2026-11-01 | REASONBRAID-REPAIR-1163 | Compare Node mailbox reply DATA with the operation and actual echoes
+- Behavior: request DATA checks original Claim/request/issuing epoch/input scope,
+  or restricts metadata to exact operation/result/refusal families and represented
+  ID/scope/node/epoch echoes. Fresh report acceptance equals carrier; replay and
+  inspection preserve first historical epochs no later than carrier. Uncertain
+  report receipts are unknown-only; ordinary replay retains a prior unknown archive.
+- Limits: unit/error DATA comparison only. No absent tenant/Role/node/epoch echo
+  is invented, no clock/current authority/stored history/network/original receive
+  or host owner. Actual exchange6.4, Node5.5.2, host6/full9 remain. Schema15/public8/7
+  unchanged; pure synthetic checks do not qualify server interoperability.
+- Documentation: current
+- First native0/build1m14s/1passed153filtered0.01s/no warnings at
+  target/mailbox_wire_correlation_2026-11-01/native-1.log. Added explicit saved
+  Answer ordinary-replay Unknown regression, formatted and reran same selected
+  control; source unchanged during each command. No verification expansion.
+
+- [x] **ROOT CAUSE / SCOPE** — Cleanfdd298ee/R1162/26hooks183s/brief0 before
+  activation/source. Read all8 actual dispatch branches,13 results/15 refusals,
+  core command/report, report previous-before-publication semantics, claim
+  original<=current history and book. Decoder validity alone binds no request.
+  Owned stale book paragraphs that still called implemented reply readers pending.
+- [x] **FIX** — check_original_data/check_metadata_data return only unit/fixed
+  mismatch error. Original permits Claim only with exact request/current epoch/
+  tenant/recipient. Metadata matches operation's actual successful/refusal family,
+  actual echoed IDs, StartChecked full scope/node/current epoch; inspected
+  original/report and Empty epochs cannot exceed carrier. Report receipt state
+  matches immutable assertion/delivery mode; no known settlement from uncertain
+  mode, no ordinary promotion of an earlier unknown. Audit-null shape exact.
+- [x] **ADDRESSED (verified)** —
+  `python3 -B scripts/project_env.py cargo test --locked -p reasonbraid-node --lib mailbox_wire::correlation::tests::correlation_binds_only_actual_echoes_and_preserves_first_historical_acceptance -- --exact --nocapture --test-threads=1`
+  final native0/build1m07s/no warnings;
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 153 filtered out; finished in 0.01s`.
+  Native receipt consumed0; evidence
+  target/mailbox_wire_correlation_2026-11-01/native.log. All8 result families and
+  15 refusal codes/audit flips, cross-operation results, all echoed ID edits,
+  original and current-start scope/epoch/node mutations refuse. Fresh-old/future
+  epochs reject; first older accepted epoch and old inspected facts pass. Saved
+  Answer stays Unknown on ordinary replay and never gains known settlement
+  through report_uncertain. Historical2000 data still samples no current clock.
+- [x] **NO REGRESSION / FOCUSED CHECK** — same selected native control exercises
+  public core/report and independent Node request/reply readers without server
+  dependency/I/O/owner. Existing codec byte/parse behavior unchanged; fixed new
+  error contains no request/credential/body values. cargo fmt native0 and git
+  diff --check0. No broad suite/provider/full feature qualification claim.
+- [x] **LOCKSTEP** — corrected previously stale request/original book paragraphs,
+  documented usage/all8 operation comparisons/replay/unknown/absent-echo limits;
+  canonical note, leaf/frontier/commit log, index/MEMORY align on actual6.4 next.
+  Explicit review only correlation module/control and parent module/error:
+  static370->372, eight qualification owners and SDK/worker/profile/protected
+  selection unchanged. Evidence
+  target/mailbox_wire_correlation_2026-11-01/premise-review.txt. Derive/consume
+  book and normal hooks/brief0/clean before next source. No LIVE_STATUS/reusable
+  lesson/full CI/push change.
+- Commit: REASONBRAID-REPAIR-1163 (leaf PEER-COLLAB.4.4.5.6.3.3).

@@ -1070,9 +1070,10 @@ and participant content; encoded requests contain their supplied credential.
 These constructors validate caller-supplied data only. They open no socket or
 journal, authenticate no workload, check no current permission/policy and create
 no original receive or producer owner. `PREPARED_MAILBOX_WIRE_VERSION` is distinct
-from the still-current public channel8/7 window. Independent reply decoders,
-context correlation, actual bounded authenticated exchange and original Node
-custody remain separately owned work before automatic handling is enabled.
+from the still-current public channel8/7 window. Independent reply readers and
+request/reply DATA comparisons are described below. Actual bounded authenticated
+exchange and original Node custody remain separately owned work before automatic
+handling is enabled.
 
 ### Independent Node original-response DATA
 
@@ -1095,8 +1096,9 @@ Debug omits input content. Valid historical or future windows remain representab
 a structurally coherent response whose reservation expired in2000 can still be
 read as data. Parsing samples no current clock, checks no current permission or
 policy, opens no journal/socket and constructs no authenticated receive or host
-owner. Metadata/inspection decoding, request-context correlation and the actual
-private receive/Node ownership path remain separately owned work.
+owner. Metadata/inspection decoding and request-context DATA comparisons are
+described below. The actual private receive/Node ownership path remains separately
+owned work.
 
 ### Independent Node metadata DATA
 
@@ -1132,9 +1134,57 @@ These comparisons change no ledger and authenticate no measurement or host proof
 Debug omits fields and diagnostics retain only fixed codes/counts/positions.
 Cloning or `into_result()` returns the same non-owning data. No database history,
 current permission/policy, remote origin or producer custody is established by
-reading a snapshot or a `start_checked` result. Request/response context
-correlation and actual bounded authenticated exchange remain separately owned
-before original Node/host execution and public activation.
+reading a snapshot or a `start_checked` result. Request/response DATA comparisons
+are described below; actual bounded authenticated exchange remains separately
+owned before original Node/host execution and public activation.
+
+### Compare reply DATA with its request
+
+`MailboxWireRequest::check_original_data` and `check_metadata_data` compare
+already decoded DATA with the request and expected tenant/recipient Role DATA:
+
+```rust
+request.check_original_data(&original, expected_tenant, expected_recipient)?;
+request.check_metadata_data(&metadata, expected_tenant, expected_recipient)?;
+// Each returns only unit or a fixed mismatch error. Neither creates an owner.
+```
+
+The original comparison requires a Claim, the exact original request ID, the
+request's current issuing lease epoch and the input's expected tenant/recipient.
+A metadata comparison accepts only the operation's closed result/refusal family
+and its actual echoed identifiers:
+
+| Intent | Successful DATA comparison |
+| --- | --- |
+| Claim | ClaimKnown/Empty request ID; NotAdmitted has no identifier echo |
+| Receipt | Received command ID |
+| Report | ReportAccepted event/command IDs, compatible state and acceptance epoch |
+| ReportUncertain | Same IDs/epoch; state must remain outcome_unknown |
+| InspectClaim | Inspection or HistoricalEmpty request ID and historical epochs |
+| InspectCommand | Inspection command ID and historical epochs |
+| CheckStart | Command, tenant, recipient Role, node and current lease epoch |
+| PublishSaved | Original report event and correction event IDs |
+
+A fresh report acceptance must use the sending lease epoch. A replay can retain
+its first positive epoch at or below that carrier epoch. Inspection and historical
+Empty also retain their original epochs; future epochs refuse. For example, a
+report accepted under lease3 and replayed under lease7 still returns3. It does
+not become a new acceptance under7.
+
+Ordinary Answer DATA can represent answered or closed-no-reply; a known failure
+or nonpublishable result can represent closed-no-reply. An earlier conservative
+unknown archive can return outcome_unknown on ordinary replay. Fresh ordinary
+known results cannot newly claim unknown here. OutcomeUnknown reports and every
+ReportUncertain delivery require outcome_unknown, including a saved Answer.
+Refusals must also match their operation and audit-slot shape: correction
+refusals carry their explicit audit ID; receipt/report/start refusals carry null.
+
+These are comparisons of supplied DATA. Inspection has no tenant/Role/node echo;
+Received and correction receipts have no lease echo; NotAdmitted has no request-ID
+echo. The checker does not invent these fields, query stored history, inspect a
+clock or establish remote origin/current authority. A successful unit result is
+never a dispatch permit or original receive/producer owner. The actual fixed-origin
+exchange and retained original custody remain required before execution.
 
 ### Conservative uncertain report delivery
 

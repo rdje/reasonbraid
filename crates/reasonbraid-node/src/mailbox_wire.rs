@@ -6,6 +6,7 @@ use reasonbraid_core::{
 };
 use serde::{Deserialize, Serialize};
 
+mod correlation;
 mod metadata;
 pub use metadata::{
     MailboxWireCorrectionReceiptData, MailboxWireHistoricalEmptyData, MailboxWireInspectionData,
@@ -170,6 +171,7 @@ pub enum MailboxWireError {
     InvalidContext,
     UnsupportedVersion,
     InvalidMetadata,
+    MismatchedResponse,
 }
 impl std::fmt::Display for MailboxWireError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -183,6 +185,9 @@ impl std::fmt::Display for MailboxWireError {
             Self::InvalidContext => f.write_str("invalid mailbox session DATA"),
             Self::UnsupportedVersion => f.write_str("mailbox DATA requires prepared version9"),
             Self::InvalidMetadata => f.write_str("invalid mailbox metadata structure"),
+            Self::MismatchedResponse => {
+                f.write_str("mailbox response DATA does not match request DATA")
+            }
         }
     }
 }

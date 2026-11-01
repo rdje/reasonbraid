@@ -2179,3 +2179,16 @@ network/journal/permission/owner method follows from parsing or Clone/into_resul
 Safe fixed diagnostics/opaque Debug and pre-serde bound protect the data surface.
 Context6.3.3 and actual source receive6.4 remain before Node5.5.2/host6/activation;
 public8/7/schema15 unchanged. Exact focused controls/static review in owning leaf.
+
+## Independent request/reply DATA comparison — R1163
+
+PEER-COLLAB.4.4.5.6.3.3 adds unit/error comparisons on validated Node request
+DATA. Original Claim correlation binds request ID/current issuing epoch/input
+scope; metadata binds its operation/result/refusal family, actual echoed IDs,
+StartChecked scope/node/current epoch and historical epochs no later than carrier.
+Fresh acceptance equals carrier; replay preserves its first older epoch. Uncertain
+report receipts remain unknown-only, and ordinary replay preserves an earlier
+conservative unknown archive. No absent scope/node/epoch echo is invented and no
+DATA predicate constructs remote origin, current permission or original custody.
+Actual exchange6.4 remains before Node5.5.2 and host6/activation. The owning leaf
+retains focused synthetic mutation checks and reviewed static source evidence.

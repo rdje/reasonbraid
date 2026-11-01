@@ -1909,3 +1909,21 @@ BODY permission follows from encoding. Focused serializer/visible-book/boundary/
 strictness receipts live in the leaf. Actual service integration6.2, finite HTTP
 buffer/unmounted fixture6.3, node/host/rollout/full9 remain separate. Public8/7
 schemas/router and production handshake negotiation stay unchanged.
+
+## Prepared actual-service dispatcher — R1146
+
+`PEER-COLLAB.4.4.4.6.2` composes the parsed request through existing actual signed
+caller services, with no new transaction/authority predicate. Only actual creating
+claim Original returns encoded BODY. Offer replay, fixed Empty/not-admitted,
+receipt/report, historical inspection and explicit correction return closed
+metadata. Denial carries typed audit identity without arbitrary reason text;
+refusals map exhaustively to bounded codes/publication reasons. Whole metadata
+cap22528 covers three maximum references at sixfold escaping plus4096 fixed
+bytes. Its explicit field/object/scalar/key/status premises have a structural
+serializer witness, independent of actual history validity. Metadata has no
+body/token/owner or permission field. Actual typed service errors and uncertain
+commit states remain unchanged internally; public diagnostic is fixed and future
+HTTP mapping must not serialize underlying causes or imply safe retry. No8/7
+router/schema or handshake activation changes. Exact focused receipts and fixture
+limits belong to the leaf; finite HTTP buffering/unmounted fixture6.3, node/host/
+rollout and full9 remain separate owners.

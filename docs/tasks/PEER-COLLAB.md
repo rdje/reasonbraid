@@ -32429,7 +32429,20 @@ silently promoted.
               allowance/padding/over-limit. Book/canonical/normal commit; HTTP
               buffer/authentication and service integration are children2/3.
           - ID: `PEER-COLLAB.4.4.4.6.2`
-            Status: `pending`
+            Status: `done` — R1146 selected actual signed adapter control passes
+            Owner: REASONBRAID-REPAIR-1146 before source after clean90a0340f,
+              normal26/85s/brief0/untracked and pure codec jobs consumed.
+              Evidence: target/mailbox_prepared_dispatch_2026-11-01 and dated driver.
+            Plan: parsed Request only, dispatch each closed intent through its
+              existing actual signed service without copying authority predicates
+              or starting another transaction. Original creating claim alone uses
+              body encoder; all other results have explicit tagged typed metadata,
+              current denied audit ID with no arbitrary reason text, exhaustive
+              domain refusals and conservative finite metadata budget. Retain
+              exact underlying service/uncertain-commit error types; fixed public
+              diagnostic, no conversion to success or safe retry. Focused actual
+              signed dispatcher loop plus unchanged accounting wait/caller expiry;
+              no repeated lower-service window matrix, which remains full9.
             Goal: prepared request dispatcher uses only existing actual signed
               caller services; typed bounded results distinguish original BODY
               from replay/Empty/not-admitted/inspection/refusals/receipts, preserve
@@ -33605,7 +33618,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.4.6.2` | `pending` | Compose actual signed services and bounded typed results before prepared HTTP |
+| 1 | `PEER-COLLAB.4.4.4.6.3` | `pending` | Bound incoming HTTP bytes and map actual results on an unmounted prepared router |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -34062,6 +34075,7 @@ silently promoted.
 - `REASONBRAID-REPAIR-1144` (`PEER-COLLAB.4.4.4.5.2`): see attached change record; exact revision via Git.
 - `REASONBRAID-CLEANUP-0006` (`PEER-COLLAB.4.4.11.2`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1145` (`PEER-COLLAB.4.4.4.6.1`): see attached change record; exact revision via Git.
+- `REASONBRAID-REPAIR-1146` (`PEER-COLLAB.4.4.4.6.2`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1142` (`PEER-COLLAB.4.4.4.4.2`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1141` (`PEER-COLLAB.4.4.4.4.1.2`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1140` (`PEER-COLLAB.4.4.4.4.1.1`): see attached change record; exact revision via Git.
@@ -51724,3 +51738,66 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   Derive/stage book review views and normal hooks; clear brief/prove clean before
   actual dispatcher2. No qualification snapshot/reusable lesson change or push.
 - Commit: REASONBRAID-REPAIR-1145 (leaf PEER-COLLAB.4.4.4.6.1).
+
+## Change record — PEER-COLLAB.4.4.4.6.2
+
+- Change record: 2026-11-01 | REASONBRAID-REPAIR-1146 | Dispatch prepared intents through actual signed services with original-only BODY and bounded metadata
+- Behavior: Parsed Request dispatch calls existing actual guarded claim delivery,
+  receipt/report/correction and command/claim inspection services; starts no new
+  transaction or authority predicate. Only actual creating Original returns BODY.
+  Other outcomes use tagged fixed-version metadata, strict typed identifiers,
+  first/replayed receipt instants and exhaustive bounded refusal/publication codes.
+  Denial carries its typed audit ID without arbitrary reason text. Metadata22528
+  cap covers three sixfold1024-byte references plus4096 fixed-byte ceiling.
+  Actual service errors/uncertain commit types remain intact; no successful
+  encoded result follows a failure, and public diagnostic is fixed.
+- Limits: Private unmounted adapter on supported signed-session fixtures, not9
+  HTTP/handshake activation. Synthetic H/admin/saved-unknown producer fixtures
+  establish no legitimate issuer, original host/provider or usage proof. Metadata
+  maximum is structural DATA, deliberately not a valid terminal history. Native
+  CommitDeadline fault/recovery remains full9; here only typed conversion is
+  checked. HTTP6.3, node/host/rollout and full verification remain separate.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** —
+  `cat crates/reasonbraid-server/src/mailbox/claim/delivery.rs` shows only actual
+  creating selection branch can contain original command BODY; replay is receipt
+  DATA. `cat crates/reasonbraid-server/src/mailbox/settlement/report/guarded.rs`
+  shows actual authority/context and original lock/history/commit ownership.
+  Shared correction explicitly requires Admin+Send with no added current H.
+  Compose these existing contracts after clean90a0340f/26hooks85s/brief0, rather
+  than copying authorization predicates or reconstructing an original owner.
+- [x] **FIX** — thin six-intent dispatcher preserves service errors and branches;
+  actual Original alone calls bounded body encoder. Closed typed metadata frame
+  drops raw denial reason, parses receipt IDs, maps terminal state/refusal enums
+  exhaustively, and caps encoded bytes. Its fixed analytic premises cover at most
+  64 bounded keys/16 objects, resources/integers/IDs/dates/status plus three refs.
+  No body/token/permission/owner field, new pool/guard or production route changes.
+- [x] **ADDRESSED (verified)** — supervised
+  `python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/mailbox_prepared_dispatch_2026_11_01.py`
+  native0/build49.00s/no warnings,
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 325 filtered out; finished in 45.37s`.
+  Structural maximum witness44 fields/9 objects/fixed1578 <=4096 and cap22528,
+  all max refs/counts/dates; visible book allowance equal. Actual supported signed
+  caller into prepared9 adapter receives exact full64KiB UTF8+CRLF BODY once;
+  original replay and later-mail Empty fixed without new paid state. First/fixed
+  transport/report receipts retain instants; command/claim inspection agree and
+  contain no body/token/owner keys. H-only correction denied, explicit Admin+Send
+  with H revoked publishes saved original, exact replay preserves reply/ACK/unknown
+  one-call hold and quota, adding only existing NoOp administrative effect. Missing
+  receipt target returns fixed not-found refusal. New current lease claim conflicts.
+  Real unchanged accounting wait47876->47878 crosses actual lease expiry: original
+  Ineligible error, no encoded success and complete paid/claim/source snapshots
+  unchanged. Typed CommitDeadline conversion retained (not native fault evidence).
+  PG run-butxw3fp stopped/removed. Evidence: target/mailbox_prepared_dispatch_2026-11-01/native.log.
+- [x] **NO REGRESSION / FOCUSED CHECK** — same actual selected child
+  `cargo test --locked -p reasonbraid-server --lib node_channel::mailbox_caller::guarded::tests::prepared_dispatch::prepared_dispatch_preserves_original_only_body_receipts_and_actual_caller_failure -- --exact --nocapture --test-threads=1`
+  returns `test result: ok. 1 passed; 0 failed`; current service algorithms/locks/
+  authority policies and8/7 schemas/router untouched. New max-bound checker is
+  called in this exact child, not a second broad bank. Formatting
+  `python3 -B scripts/project_env.py cargo fmt --all` native0. Full9 later.
+- [x] **LOCKSTEP** — leaf/frontier/commit log, MEMORY.md/task index, canonical
+  service/error boundaries and book typed metadata/examples/cap updated before
+  focused runtime. Derive/stage review views with normal hooks; clear brief/prove
+  clean before HTTP6.3. No qualification snapshot/reusable lesson change or push.
+- Commit: REASONBRAID-REPAIR-1146 (leaf PEER-COLLAB.4.4.4.6.2).

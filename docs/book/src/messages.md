@@ -992,10 +992,58 @@ requires its exact original discriminator and version. Encoding data does not
 prove original exposure; the dispatcher must select only the creating service's
 Original branch before returning a BODY.
 
-This slice supplies only bytes already presented to it. Actual authenticated
-service dispatch and preallocation HTTP buffering remain the next children of
-`PEER-COLLAB.4.4.4.6`; no endpoint is mounted and no9 handshake, host/provider
+This codec supplies only bytes already presented to it. Actual service dispatch
+is described below; preallocation HTTP buffering remains child3 of
+`PEER-COLLAB.4.4.4.6`. No endpoint is mounted and no9 handshake, host/provider
 execution or full feature qualification follows from parsing.
+
+## Prepared signed-service dispatch
+
+A private dispatcher accepts only the byte-gated request and calls the existing
+actual signed-caller service for its intent. The service still owns current
+credentials, current authority, lock order and the whole transaction. The adapter
+starts no extra transaction and copies no authority predicate.
+
+Only the creating claim service's Original branch produces an original BODY
+response. Replayed offers produce `claim_known`, an original identifier/audit/time
+receipt with no body. Exact Empty remains fixed even after new mail, while
+`not_admitted` reports bounded scan progress without inventing an Empty result.
+Command and claim inspection retain their historical-only metadata meaning.
+
+| Prepared transport data | Byte allowance |
+| --- | --- |
+| Complete metadata response | 22528 |
+
+Every successful response has fixed version9 and one tagged `result`. Metadata
+kinds cover claim-known/Empty/not-admitted, received/report-accepted, inspection/
+historical-Empty, correction-published and fixed not-found/incomplete/denied/
+refused results. Receipt results distinguish first recording from exact replay
+and preserve original timestamps. A denial returns its typed audit identifier,
+without arbitrary reason text. Domain refusals use a closed code and, where
+applicable, typed publication reason and administrative audit reference.
+
+Metadata contains no body, saved report JSON, fencing token, execution owner or
+permission. Its allowance covers three1024-byte references at sixfold escaping
+plus4096 fixed bytes. The fixed ceiling exceeds the declared maximum field/key,
+object, number, identifier, timestamp and status widths; a structural maximum
+serializer witness checks those shape premises. The fixture establishes a byte
+bound, not a valid handling history or host completion.
+
+For example, a first transport receipt returns `received` with `replayed:false`;
+its duplicate has the same receipt instant and `replayed:true`. A known failure
+report returns `report_accepted` and its recorded closed-no-reply state, with no
+input ACK implied. An explicit saved-answer correction returns only its fixed
+reply identifier, not the saved text; original execution remains unknown and
+held. It still needs actual Admin plus Send, without adding current Handle.
+
+An actual service error produces no successful encoded result. Original typed
+errors, including unconfirmed commit/deadline outcomes, remain available to the
+transport boundary; they are not converted to a success or safe retry. The
+outward diagnostic is fixed and the boundary must not serialize underlying error
+causes. This adapter remains unmounted; actual HTTP buffering/response mapping
+is child3, production9 negotiation/activation is rollout7 and full fault/window
+qualification remains9. Supported signed-session fixtures do not qualify a9
+handshake, original host or provider execution.
 
 ## Explicit handling action
 

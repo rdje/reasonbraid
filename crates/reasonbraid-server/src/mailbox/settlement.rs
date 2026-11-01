@@ -10,6 +10,8 @@ use sqlx::{Postgres, Transaction};
 use super::ExecutionNodeKey;
 use crate::authority::{self, GuardMode};
 
+pub(crate) mod preproducer;
+
 /// Trusted-caller scope data. The caller must separately establish current node
 /// credentials, lease, original site binding and original completion/custody.
 pub(crate) struct Scope {

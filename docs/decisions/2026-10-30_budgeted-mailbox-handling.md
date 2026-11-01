@@ -2080,3 +2080,17 @@ local DATA success or participant booleans as current server authority. This is
 an unimplemented feature prerequisite; no mailbox producer is enabled and no
 no-Send live paid path is claimed runtime-reproduced. Exact source evidence and
 acceptance are tracked in the owning child.
+
+## Actual current pre-producer service — R1156
+
+PEER-COLLAB.4.4.5.5.1.1 owns the private guarded service before Node ownership.
+It derives actual current caller scope, requires own Handle+Send before probing,
+retains original completion lock order, validates complete original claim/local
+binding history, then authorizes both actions at one fresh post-wait DB instant.
+The original offered/received reservation, captured current policy version,
+source/ACK/standing-refusal/answer occupancy/root/depth window and sender liveness
+must remain applicable. No new reservation, quota, reply, ACK, grant or extended
+window follows. Returned scope/time/audit IDs are DATA only; no existing row,
+check result or copied receipt constructs original Node/host custody. Transport
+prerequisite5.5.1.2 and actual Node5/client6/host6 remain before activation.
+Exact focused runtime evidence and limits belong to the owning task leaf.

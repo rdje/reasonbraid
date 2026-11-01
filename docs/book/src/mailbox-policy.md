@@ -171,3 +171,13 @@ hard links, writable files/directories, a FIFO, an owned fake nested-repository
 marker and native macOS ACL rejection. These focused macOS results do not qualify
 Linux execution or every adversarial mutation race. Those checks and actual
 Node/host/current-clock/budget gates remain in later owned qualification work.
+
+## Separate current server authority
+
+The prepared server pre-producer check independently requires the current
+signed Role's own Handle and Send rights for the original command, after
+original-history waits. A local policy match or budget transition supplies
+neither right. Its body-free check metadata does not construct the private Node
+or host owner. See [the current server check](messages.md#prepared-current-authority-before-a-producer)
+for original-window and policy-version refusal examples; actual client/Node/host
+composition and public activation remain separate work.

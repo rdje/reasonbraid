@@ -349,6 +349,40 @@ completion, nor compose settlement, ACK and receipt. Those gates belong to the
 atomic controller before activation. Public direct and explicit delegated sends
 retain their existing permission and replay contracts.
 
+### Prepared current authority before a producer
+
+The private server `settlement::preproducer::check` checks one original command
+using the actual signed node session. It derives tenant, recipient Role and node
+from the guarded caller, and requires both the Role's own `message_handle` and
+`message_send`. It creates no grant. Claim and inspection remain data operations
+with their existing Handle requirement; they do not grant permission to start a
+provider.
+
+The check retains allocation, original root, source, logical handling and
+accounting locks in the completion order, then validates complete original claim
+history and local site binding. After those waits it samples advancing database
+time, rechecks both actions at that same instant, and requires the original
+reservation window to remain open. Offered or received originals can be checked;
+unknown or terminal accounting cannot become another producer through this API.
+
+Current source hash/kind, sender liveness, manual input ACK, source expiry,
+standing refusal, answer occupancy and root/depth window still apply. The
+allocation must select the command's captured enabled policy version. For
+example, replacing policy version1 with a wider version2 does not renew a
+version1 command or its reservation. A new check consumes no sender quota,
+creates no reservation and publishes or acknowledges no message. Authorization
+audits are the only intended writes.
+
+The result contains the command, derived tenant/Role/node/current lease epoch,
+check time and separate Handle/Send audit IDs. These describe that check only.
+Copying or decoding them cannot construct Node or host custody, prove that an
+original producer is retained, or supply continuing authority. Node admission
+must combine actual current context with its private original owner and local
+budget/policy gates. The private transport operation and actual Node/host path
+remain separately owned; public channel8/7 is unchanged and mailbox production
+is not enabled. The focused control uses signed sessions and actual unchanged
+accounting waits, with no provider execution.
+
 ### Gated original reply, quota and ACK
 
 A private original-publication entry now derives the reply recipient, reply

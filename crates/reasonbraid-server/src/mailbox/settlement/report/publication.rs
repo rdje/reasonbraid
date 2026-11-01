@@ -72,7 +72,7 @@ pub(crate) struct Original {
     key: String,
 }
 impl Original {
-    pub(super) async fn from_locked(
+    pub(in crate::mailbox::settlement) async fn from_locked(
         tenant: TenantId,
         locked: &mut super::super::Locked<'_, '_>,
     ) -> Result<Option<Self>, Error> {

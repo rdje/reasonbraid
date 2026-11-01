@@ -32797,7 +32797,7 @@ silently promoted.
               deadline crossing while newer policy widens its window. No provider,
               Node/session proof or actual commit fault; full9 remains later.
         - ID: `PEER-COLLAB.4.4.5.5`
-          Status: `pending`
+          Status: `active`
           Owned prerequisite found during R1155 next-scope read: canonical Authority
             and local opt-in requires both server handling/send rights before a
             provider. claim::handle_in_caller and reservation admission check only
@@ -32818,7 +32818,7 @@ silently promoted.
             focused original-retention/cancel/recovery controls without provider.
             Host6 alone owns original Child/join/private completion proof.
           - ID: `PEER-COLLAB.4.4.5.5.1`
-            Status: `pending`
+            Status: `active`
             Priority: P1 prerequisite before any actual mailbox producer ownership.
             Goal: current authenticated same-original command pre-producer Handle
               and Send conjunction, with current node/credential/lease/scope/root/
@@ -32831,7 +32831,7 @@ silently promoted.
               check. Source proves this gap; no no-Send live claim/paid path is
               claimed runtime-reproduced. No enabled mailbox producer exists.
             - ID: `PEER-COLLAB.4.4.5.5.1.1`
-              Status: `pending`
+              Status: `done` — R1156 selected signed current-authority control passes
               Owner: REASONBRAID-REPAIR-1156 before any source; evidence owned at
                 target/mailbox_preproducer_authority_2026-11-01.
               Goal: actual guarded pre-producer service for the original command,
@@ -32842,8 +32842,21 @@ silently promoted.
                 revoked Send/Handle/expired waited-context controls; no provider
                 or ordinary grant borrowing. Read/decompose exact implementation
                 with shared authorization/public contracts before source.
+              Implementation plan: settlement/preproducer child retains existing
+                allocation/root/source/logical/accounting order, then complete
+                scoped claim history; reuse Original publication source/policy/
+                root eligibility without send/quota/ACK. Original offered/received
+                accounting and immutable reservation window must remain open.
+                Derive both own actions from actual caller, authorize at one fresh
+                post-wait SQL instant, returning only scoped check/audit metadata.
+                Any policy version change refuses the old captured envelope;
+                rechecking never allocates, adds held amounts or extends windows.
+                Actual current-caller runner owns commit/rollback uncertainty.
+                Native control uses actual signed sessions, explicit role grants,
+                immutable domain snapshots and unchanged accounting waits.
             - ID: `PEER-COLLAB.4.4.5.5.1.2`
               Status: `pending`
+              Owner: REASONBRAID-REPAIR-1157 before source.
               Goal: closed unmounted prepared9 request/metadata for that check,
                 finite bounds/fixed errors; current8/7 router/window unchanged.
                 Actual client6 verifies origin/context inside private Node
@@ -34016,7 +34029,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.5.5.1.1` | `pending` | Add actual current Handle+Send pre-producer service before Node owner construction |
+| 1 | `PEER-COLLAB.4.4.5.5.1.2` | `pending` | Carry current Handle+Send check through closed private transport before Node owner construction |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -34470,6 +34483,7 @@ silently promoted.
 ## Commit Log
 
 - `REASONBRAID-REPAIR-1155` (`PEER-COLLAB.4.4.5.4.2`): see attached change record; exact revision via Git.
+- `REASONBRAID-REPAIR-1156` (`PEER-COLLAB.4.4.5.5.1.1`): see attached change record; exact revision via Git.
 
 - `REASONBRAID-REPAIR-1154` (`PEER-COLLAB.4.4.5.4.1`): see attached change record; exact revision via Git.
 
@@ -52823,3 +52837,73 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   as prerequisite5.5.1.1/R1156; no enabled unauthorized producer or no-Send runtime
   reproduction claimed.
 - Commit: REASONBRAID-REPAIR-1155 (leaf PEER-COLLAB.4.4.5.4.2).
+
+
+## Change record — PEER-COLLAB.4.4.5.5.1.1
+
+- Change record: 2026-11-01 | REASONBRAID-REPAIR-1156 | Check current own Handle and Send before original mailbox producer ownership
+- Behavior: Actual current-caller service derives tenant/Role/node from signed
+  credentials/lease, requires own Handle+Send before existence probe, retains
+  original completion lock order and complete scoped original claim/site-binding
+  history, then authorizes both at one fresh post-wait DB instant. Original
+  offered/received reservation, current captured policy version, source hash/kind/
+  sender liveness/ACK/expiry/refusal/answer occupancy/root/depth must remain valid.
+  Returned check/scope/time/separate audit IDs are DATA, never private custody.
+  No new envelope or held amount is added; wider policy never renews originals.
+- Limits: private body-free current check DATA only, no Node/host owner, provider,
+  refund, reservation/quota/reply/ACK/grant or public9 activation. Actual private
+  transport5.5.1.2/Node5/client6/host6/full9 remain separate. Schema15/public8/7
+  unchanged; no full CI/push or qualification promotion.
+- Documentation: current
+- Initial focused control: native0/build1m43s/no warnings/1passed327filtered49.49s,
+  target/mailbox_preproducer_authority_2026-11-01/native-1.log. Actual signed
+  grants/domain/held/wait assertions pass. Review found printed wait-edge used
+  later shadowed holder with first waiter, so diagnostic could show equal PIDs;
+  retain the actual original send holder/waiter pair. No assertion relaxed and
+  no wait result inferred from that print. Also remove unnecessary Copy clone.
+  Rerun the same selected child against final source before closure.
+
+- [x] **ROOT CAUSE / SCOPE** — Cleanb936e541/R1155/brief0 before source;
+  canonical Authority/local opt-in requires both actions before paid work, while
+  current claim/reservation/inspection only H and publication H+S. No enabled
+  mailbox producer exists. Read current signed caller/liveness/uncertain commit,
+  full claim history, settlement lock order, current Original publication source
+  check, reservation immutable root/complete hold policy contracts and book.
+  Actual existing held envelope needs no second admission or ledger addition.
+- [x] **FIX** — settlement/preproducer retains allocation/root/source/logical/
+  accounting before claim children, reuses Original source eligibility without
+  send/quota/ACK and requires immutable original reservation window after waits.
+  Actual caller revalidation covers current credential, local Role and retirement;
+  sender retirement is separately checked. H+S use same final advancing instant;
+  original current-policy version equality blocks wider replacement. Existing
+  runner owns whole rollback/commit and preserves uncertainty. Widen only the
+  private Original constructor visibility to its settlement parent for reuse.
+- [x] **ADDRESSED (verified)** —
+  `python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/mailbox_preproducer_authority_2026_11_01.py`
+  native0/build47.69s/no warnings;
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 327 filtered out; finished in 49.44s`.
+  Actual signed caller, explicit independent H/S grants after revoking all prior
+  recipient grants: missing Send, revoked H/S, wrong credentials and absent command
+  refuse; positive/repeated check returns exact original/current derived context
+  with distinct audits, no new attempt. Unchanged actual accounting wait278->294
+  crosses Send expiry and final check denies. Separate unchanged waits cross
+  original policy-bounded reservation and actual lease expiry, both refuse.
+  Wider current policy never renews short original; older live captured version
+  refuses PolicyChanged. Complete domain snapshots (12 tables plus quota/admin
+  counts) and conservative held totals remain unchanged through check outcomes.
+  Native source fixed throughout selected child; supervised runner stopped and
+  removed target/pg-tests/run-26808_z7. Evidence
+  target/mailbox_preproducer_authority_2026-11-01/native.log.
+- [x] **NO REGRESSION / FOCUSED CHECK** — same selected actual signed control
+  exercises real ordinary sending, H-only original admission and exact current
+  history without body replay/provider/owner. `python3 -B scripts/project_env.py
+  cargo fmt --all` native0; git diff --check0. Original publication source query
+  unchanged; shared constructor visibility only. Focused behavior evidence, not
+  full mailbox/source/host/old-reader qualification; deferred full9 remains.
+- [x] **LOCKSTEP** — leaf/frontier/commit log, MEMORY.md/task index, canonical
+  service and book current-check usage/window/policy example/DATA distinction
+  align. Node/host/custody/client/activation/full qualification remain separately
+  owned. No Node/worker/profile premise inputs changed, static map untouched.
+  Derive/consume/stage review pages; normal commit/brief0/clean before transport
+  prerequisiteR1157. No reusable lesson or LIVE_STATUS/full CI/push change.
+- Commit: REASONBRAID-REPAIR-1156 (leaf PEER-COLLAB.4.4.5.5.1.1).

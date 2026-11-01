@@ -29702,7 +29702,7 @@ silently promoted.
               Verification: intentional omitted-calls observation mutant actual
                 native-red exit=101/98.98s, compile59.56/no warnings; 0pass1fail
                 307filtered38.31s at literal charge expected calls0 versus1.
-                Wrappersa1dihco native101/qualifiedfalse; PG3nx42fe1 stopped/
+                Wrappersa1dihco native101/qualifiedfalse; PG run-3nx42fe1 stopped/
                 retained. Restore candidate37b4ae194ca669814d12b844c4e9d07c7a759d5aad45a556a81c03c911b75854
                 byte-exact; fmt --check exit=0. Final native-green exit=0/83.81s,
                 compile44.15/no warnings; 1pass307filtered38.36s. Actual allocation
@@ -29758,13 +29758,13 @@ silently promoted.
                 qualified. Fix cfg(test)-only visibility to crate::mailbox (no
                 public API export); preserve initial capture/source, rerun
                 intended omitted-content comparison mutant as native-red-2.
-                Wrapper9kb5dicp native101/qualifiedfalse; PG12a4mcj1 stopped/
+                Wrapper9kb5dicp native101/qualifiedfalse; PG run-12a4mcj1 stopped/
                 retained. Exact captures target/mailbox_report_receipt_2026-10-31.
               Verification: intended native-red-2 exit=101/89.44s, compile47.89/
                 no warnings; 0pass1fail307filtered40.45s, same-event changed usage
                 wrongly returned Existing instead of Conflict with comparisons
                 deliberately removed. Wrapperry5wp8lx native101/qualifiedfalse;
-                PG_wopr_ts stopped/retained. Restored corrected report candidate
+                PG run-_wopr_ts stopped/retained. Restored corrected report candidate
                 b206b711a47d6b70b6d2c493edce1cea195756f96a1678f53a444b5c8688737d
                 byte-exact; fmt --check exit=0; timestamps exit=0/70sites68keys.
                 Final native-green exit=0/69.74s, compile28.24/no warnings;
@@ -29816,7 +29816,7 @@ silently promoted.
                 binding group deliberately; native-red exit=101/78.29s,
                 compile36.74/no warnings; 0pass1fail307filtered40.44s at invalid
                 correction accepted/rows1 instead of refusal. Wrapperxiryniax
-                native101/qualifiedfalse; PG5r2vxgn3 stopped/retained. Restore
+                native101/qualifiedfalse; PG run-5r2vxgn3 stopped/retained. Restore
                 0138 candidate48d7427cd90fc41a425faeea49e9ca7fc68e90bc177b15edecdfeb031a7bee4e
                 byte-exact; fmt --check exit=0. Bound timestamps exit=0/70sites
                 68keys unchanged. Final native-green exit=0/84.78s, compile43.15/
@@ -29885,7 +29885,7 @@ silently promoted.
                   compile1m46/no warnings; 0pass1fail307filtered40.37s, actual
                   administrative_effects_operation_check23514 rejects new typed
                   NoOp operation when its SQL kind is omitted. Wrapper7rlkymsp
-                  native101/qualifiedfalse; PG_lyu6mk1 stopped/retained. Restore
+                  native101/qualifiedfalse; PG run-_lyu6mk1 stopped/retained. Restore
                   exact candidatef5d0b012864fac3882f32851b4687010743db76b1a33a4d5b1beb5185f18e142;
                   fmt --check exit=0, timestamps --check exit=0/70sites68keys.
                   Final native-green exit=0/74.14s, compile32.37/no warnings;
@@ -29950,7 +29950,7 @@ silently promoted.
                   expired grant crossing original row wait (returned Admitted,
                   expected Denied). Prior actual root/role/refusal/rollback/
                   retirement controls reached expiry case. Wrapperailcnajp
-                  native101/qualifiedfalse; PGry2r6ivn stopped/retained.
+                  native101/qualifiedfalse; PG run-ry2r6ivn stopped/retained.
                   Restore exact source13b2e2537fad3ead748e42cb35eac3392c6673d2ee25317475e4cd00f970885a;
                   fmt --check exit=0, tracked census --check exit=0/71sites69keys.
                   Final native-green exit=0/77.22s, compile33.47/no warnings;
@@ -31040,7 +31040,7 @@ silently promoted.
                   crosses issued lease expiry, final snapshot refuses. PGfyjpsvgy
                   stopped/removed. Import exclusion only mutant exit101, compile
                   1m14s/no warnings,0passed1failed61filtered63.89s; fails exactly
-                  imported-local selector returns route data. PG0mlh7pav stopped/
+                  imported-local selector returns route data. PG run-0mlh7pav stopped/
                   retained. Restored all six original candidate hashes before
                   final exact native; no test edits or weaker thresholds.
                 Final restored exact native exit0, compile1m30s/no warnings,
@@ -31088,7 +31088,7 @@ silently promoted.
                   boxed callback captures F; require request closure to own inputs
                   with F: static, while only actual transaction remains borrowed.
                   No behavioral RED claimed, no lifetime transmute/spawn/leak or
-                  guard API widening. PGp1e1nq_l stopped/retained. Read precheck
+                  guard API widening. PG run-p1e1nq_l stopped/retained. Read precheck
                   drift adds only revalidate! node_leases reader,31 unchanged;
                   exact own node/token/epoch lock scope needs canonical judgment.
                 Typed native exit0, compile58.56s/no warnings,
@@ -31102,7 +31102,7 @@ silently promoted.
                 Final-revalidation-only mutant native101, compile32.38s/no
                   warnings,0passed1failed308filtered48.26s. Exact lease-expiry
                   callback row-wait case returns Ok(()) after confirmed runner
-                  commit rather than Ineligible; PG rusmawez stopped/retained.
+                  commit rather than Ineligible; PG run-rusmawez stopped/retained.
                   All four original hashes restored before final exact GREEN,
                   no test/deadline/expiry threshold change. One directly affected
                   original route case also required: compile non-test cfg and
@@ -31205,7 +31205,7 @@ silently promoted.
               expiry control against unchanged claim source native101,
               compile34.37s/no warnings,0passed1failed309filtered63.33s.
               Returns Err(Conflict) rather than required current Ineligible
-              after the actual wait; PG aouonku1 stopped/retained. The callback
+              after the actual wait; PG run-aouonku1 stopped/retained. The callback
               errors before reaching its later session check; runner preserves
               original callback errors, so its successful-return final check
               cannot cover this branch. Root cause is the history lookup order,
@@ -31220,7 +31220,7 @@ silently promoted.
               New real lease-expiry key/history case passes (holder64599/
               waiter64598), then only H's stale pre-key evaluation commits
               Empty after H expiry while current caller/parent/cert stay live.
-              PGdcpskib8 stopped/retained. This proves fresh node eligibility
+              PG run-dcpskib8 stopped/retained. This proves fresh node eligibility
               does not replace fresh H evaluation. Exact repaired eight hashes
               restored from claim.fixed.rs/fixed-candidate.json before final
               unchanged complete native GREEN; no test/clock thresholds altered.
@@ -31299,7 +31299,7 @@ silently promoted.
                 Fails exactly retained event needs actual exposure: database
                 (reserved,None) differs from claimed (offered,Some(stamp)).
                 No fabricated metadata accepted as the SQL event. Wrapper
-                run-r2al4lin/PG17vkuphb stopped/retained. All three original
+                run-r2al4lin/PG run-17vkuphb stopped/retained. All three original
                 hashes restored before unchanged final selected native GREEN;
                 original UPDATE/RETURNING/window/clock and test bytes exact.
               Final restored selected native exit0/qualifiedTrue,
@@ -31372,7 +31372,7 @@ silently promoted.
                   with hosts_tenant_name_idx (23505). Own/fix fixture: derive
                   unique name from each actual node, no production/schema/unique
                   constraint relaxation. Not a production behavior or mutant RED.
-                  PG_v8ny3am stopped/retained; rerun complete case after correction.
+                  PG run-_v8ny3am stopped/retained; rerun complete case after correction.
                   Clarify metadata API takes no LOWER domain row locks; actual
                   tenant guards and lease row remain retained by caller.
                 Corrected actual native0, compile49.21s/no warnings,
@@ -31390,7 +31390,7 @@ silently promoted.
                   no warnings,0passed1failed310filtered45.33s. Exact scope
                   oracle receives7 refs versus5 own refs, including foreign
                   recipient data in same tenant; H and tenant filters remain.
-                  PGmut45wxb stopped/retained. All seven original candidate
+                  PG run-mut45wxb stopped/retained. All seven original candidate
                   hashes restored before final unchanged complete GREEN;
                   no test/window/query-wait threshold changes.
                 Final exact restored native0, compile52.36s/no warnings,
@@ -31488,14 +31488,14 @@ silently promoted.
                     Corrected owned stale rollout comment only, pinned five
                     candidate-fixed hashes and exact first-original.rs backup.
                     Binding-write-only INSERT SELECT WHERE FALSE mutant now
-                    running under unchanged full control, native45894/PGxls1n6qh.
+                    running under unchanged full control, native45894/PG run-xls1n6qh.
                     Preserve actual native result, restore exact candidate, then
                     complete unchanged GREEN and affected empty-case check.
                   Binding-only mutant native101, compile4m59/no warnings,
                     0passed1failed311filtered45.32s. Actual positive original
                     callback binding lookup returns RowNotFound; all five SQL
                     binds remain typed, so this is a missing-write runtime
-                    rejection, not a preparation/compilation failure. PGxls1n6qh
+                    rejection, not a preparation/compilation failure. PG run-xls1n6qh
                     stopped/retained. Only first.rs changed; saved mutant source/
                     hashes, restored exact first-original.rs and verified all
                     five candidate-fixed hashes. Unchanged complete restored
@@ -31626,7 +31626,7 @@ silently promoted.
                     Final: mutant native101/build46.18s/no warnings,
                       0passed1failed312filtered61.40s at exact H-expiry read result
                       Stored(cursor) vs Denied, not compilation or fixture failure.
-                      PGr9diee14 stopped/retained. Exact original restored; all
+                      PG run-r9diee14 stopped/retained. Exact original restored; all
                       seven fixed candidate hashes match. Final native0/build3m51s,
                       no warnings,1passed0failed312filtered49.74s; actual row edge
                       holder21746/waiter21571. PGdf2jmrnj stopped/removed.
@@ -31741,7 +31741,7 @@ silently promoted.
                       native101/build31.55s/no warnings,
                       0passed1failed313filtered42.52s; exact persisted progress
                       assertion None vs actual64th message, after bounded result/
-                      no callback/no paid/Empty checks. PG0pe0t72j stopped/retained.
+                      no callback/no paid/Empty checks. PG run-0pe0t72j stopped/retained.
                       All eight fixed candidate hashes restored exactly; final
                       unchanged primary selected native pending. No runtime input
                       edits during native jobs, no test/window threshold changes.
@@ -31863,7 +31863,7 @@ silently promoted.
               Mutation native101,0passed1failed314filtered43.93s at actual
                 imported coincident signed node/epoch missing-binding assertion,
                 after original offered/received positives; no SQL parameter/type
-                failure. PGve49r2hm stopped/retained plus owned destination/identity
+                failure. PG run-ve49r2hm stopped/retained plus owned destination/identity
                 failure evidence. Exact original restored, all five fixed hashes
                 match; final unchanged selected reader native now active.
               Restored final native0/build37.33s/no warnings,
@@ -31977,7 +31977,7 @@ silently promoted.
                 0passed1failed315filtered48.60s. Explicit runtime result is
                 Offered(original receipt) after actual terminal answer-row wait
                 crosses H expiry, where Denied is required; structural/old replay
-                positives pass first. PGmttfbo8_ stopped/retained. Exact source
+                positives pass first. PG run-mttfbo8_ stopped/retained. Exact source
                 restored and all nine fixed candidate hashes match; final
                 unchanged terminal selected native now active, no source edits.
               Final selected native0/build36.02s/no warnings,
@@ -32040,9 +32040,9 @@ silently promoted.
                 after expiry with parent/certificate/lease live. Explicit synthetic
                 H/report data, no host/provider qualification. Ten fixed candidate
                 hashes exact. Direct affected first/selector job29625 on one owned
-                PGdr5_raqq running; no runtime input edits while active.
+                PG run-dr5_raqq running; no runtime input edits while active.
                 Direct affected first native101/build0.58s/no warnings,
-                0passed1failed316filtered42.56s; PGdr5_raqq stopped/retained.
+                0passed1failed316filtered42.56s; PG run-dr5_raqq stopped/retained.
                 Actual exact replay succeeds then old counts assertion sees
                 [1,1,1,1,1,1,2,11] versus [1,1,1,1,1,1,2,9]: seven original
                 paid/claim/binding counts unchanged, two current H audits saved.
@@ -32102,7 +32102,7 @@ silently promoted.
               explicit pre-admission oversized database fixture refusal/rollback,
               restore exact source text, rerun same focused control before close.
               Bound-added run native101/build34.47s/no warnings,
-                0passed1failed317filtered42.47s; PGfm61go6f stopped/retained.
+                0passed1failed317filtered42.47s; PG run-fm61go6f stopped/retained.
                 Root cause tools: actual failure is SQL23514 at oversized UPDATE,
                 constraint role_messages_body_check; migration0122 read in full,
                 already bounds octet_length(body) to1..65536. The proposed malformed
@@ -32183,14 +32183,14 @@ silently promoted.
               Initial selected native101: test E0308, local accounting state
                 String shadows Arc<NodeChannelState> before foreign Session
                 construction. Exact compiler location transport_receipt.rs300;
-                rename only the test local to accounting_state. PG lznd9nq7
+                rename only the test local to accounting_state. PG run-lznd9nq7
                 stopped/retained; original product candidate unchanged.
               Runtime selected native101/build complete, 0passed1failed318filtered
                 54.34s. Actual failure is late-receipt snapshot assertion at504;
                 accounting command order is identical on both sides (log extractor
                 run), so do not assume ordering or relax invariants. Own the
                 bounded debug-value log diagnostic in this leaf before creating
-                it; pinpoint exact changed field before repair. PG aimrcrgh stopped/
+                it; pinpoint exact changed field before repair. PG run-aimrcrgh stopped/
                 retained; no product changes until diagnosis.
               Diagnosis: read-only DebugValue parser of actual left/right log
                 pinpoints accounting-row permutation. Sorting accounting by its
@@ -32490,10 +32490,10 @@ silently promoted.
           body-limit behavior preserved, relevant book and focused commit.
 
       - ID: `PEER-COLLAB.4.4.11`
-        Status: `done` — CLEANUP-0005 guarded retirement/residue/protection qualified
+        Status: `done` — CLEANUP-0006 exact guarded daily review qualified
         Goal: director-requested safe generated-artifact maintenance at clean
           feature boundaries, preserving current mailbox evidence and resuming
-          original admission4.4.4.2.2.2.2 after the maintenance commit.
+          the committed feature frontier after each maintenance commit.
         Acceptance: every cleanup has fresh custody, current safety premises,
           actual outcomes, exact residue/protection and its own normal commit.
         - ID: `PEER-COLLAB.4.4.11.1`
@@ -32533,6 +32533,37 @@ silently promoted.
           Verification: actual native controls/freeze/review/protection/retirement/
             serialized residue/qualification and single-pass allocation all0;
             exact details in the attached change record. Book/normal commit next.
+
+        - ID: `PEER-COLLAB.4.4.11.2`
+          Status: `done` — CLEANUP-0006 citation protection/guarded residue pass
+          Owner: REASONBRAID-CLEANUP-0006 after clean9d037ca1, normal26 hooks0/87s,
+            brief0/untracked and all native test/commit jobs consumed.
+          Trigger: last cleanup2026-10-31T16:03:54Z is now over24h old. Own fresh
+            target/cleanup_2026-11-01 and dated review artifacts before creation.
+          Goal: daily guarded PG/log/bin/stray review, preserving cited evidence
+            and compiler caches; update latest-only record then resume handler6.
+          Finding P1 resolved here: R1139 originally abbreviated run-lznd9nq7
+            and run-aimrcrgh without run- prefix. Tool root cause:
+            census_pg_test_clusters.py tracked_references searches the complete
+            directory name; initial exact-name git grep probes each returned1
+            despite suffix hits in this tree. Their actual
+            stopped failed receipts are evidence, not disposable. Normalize exact
+            citations before any act and inspect suffix references for the bounded
+            dry retirement set; record full-name protection for any such evidence.
+          Plan: public guard self-test and dry census; independently review actual
+            candidates/citations/receipt state/same-volume/no-live-PG with positive
+            process visibility. Freeze exact qualified set and kept identities
+            before published --retire --confirm; refuse changing/unproven sets.
+            Inspect required Rust release/incremental/deps bin/log and root stray
+            artifacts. Keep caches/logs/pins/failed evidence without proven disposal.
+            No cargo clean, manual PG removal, other-repo or submodule writes.
+            Read-only OS process access is the necessary documented locality
+            exception. No broad feature CI; normal commit hooks stay active.
+          Acceptance: citation defect measured/refusal repaired; actual native
+            receipts/full logs, frozen/removed/residue sets and kept identities
+            agree (including zero if all protected); original current evidence
+            untouched, latest-only record/book/task/MEMORY and normal commit/brief0/
+            clean, then resume4.4.4.6. No allocation-recovery claim without measure.
 
     - ID: `PEER-COLLAB.4.5`
       Status: `pending`
@@ -33985,6 +34016,7 @@ silently promoted.
 
 - `REASONBRAID-REPAIR-1143` (`PEER-COLLAB.4.4.4.5.1`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1144` (`PEER-COLLAB.4.4.4.5.2`): see attached change record; exact revision via Git.
+- `REASONBRAID-CLEANUP-0006` (`PEER-COLLAB.4.4.11.2`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1142` (`PEER-COLLAB.4.4.4.4.2`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1141` (`PEER-COLLAB.4.4.4.4.1.2`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1140` (`PEER-COLLAB.4.4.4.4.1.1`): see attached change record; exact revision via Git.
@@ -46914,7 +46946,7 @@ PY
   fixture reads actual root deadline. Its initial SQL snapshots reconstructed
   only disposable data; final probes instead roll back all history mutation and
   verify committed unknown survives before version advance. Wrapper x98ykyrr
-  native101/qualifiedfalse/result101, PG7lk3jacj stopped/retained. Raw initial
+  native101/qualifiedfalse/result101, PG run-7lk3jacj stopped/retained. Raw initial
   source/baseline and every failed capture preserved; no overall pass inferred.
 - [x] **COMMIT-INTEGRITY REPAIR** — Normal commit1 exits1/179.65s, solely
   BOUND-INSTANTS five unadjudicated new writes; mandatory instrument bank passes
@@ -46942,7 +46974,7 @@ PY
   Native4 deliberate precision RED consumed: parent101/75.71s,
   compile43.98/no warnings,0passed/1failed/305filtered/30.24s; actual returned
   remainder123 versus required0. Wrapper y5xndfg8 native101/qualifiedfalse,
-  PG on_d7omt stopped/retained. Restore exact saved service before fmt and verify
+  PG run-on_d7omt stopped/retained. Restore exact saved service before fmt and verify
   SHA f8377d4274f49f93200d7b58d05c7b94d9c15bf4ecbacd0048e9bdcd0ef9b913
   both before/after formatting. Temporary mutant bytes retained only as raw
   experiment evidence; no mutant remains in final service. New precision test
@@ -47079,7 +47111,7 @@ PY
   `test result: FAILED. 0 passed; 1 failed; 0 ignored; 306 filtered out` in
   30.26s. This is the planned feature gap, not a historical public-send promise
   or new provider permission. Wrapper5mhpx25w native101/qualifiedfalse/result101;
-  owned PG8vqek4bg stopped/failure retained. Parent decomposed before code.
+  owned PG run-8vqek4bg stopped/failure retained. Parent decomposed before code.
 - [x] **FIX / ADDRESSED** — Capture actual parent source/lineage/root with
   tenant and sender visibility predicates before quota; no late lookup for
   captured absence. Root lock follows actual shared tenant guard and precedes
@@ -47159,7 +47191,7 @@ PY
   holds actual input row; helper holds hinted root and demonstrably waits on
   source. Owner commits different-root lineage. Locking JOIN still returns old
   missing-input/depth2 proposal, where root-switch refusal requires None.
-  Wrapper u3u28f70 native101/qualifiedfalse/result101; failed PGg5hkub4y stopped/
+  Wrapper u3u28f70 native101/qualifiedfalse/result101; failed PG run-g5hkub4y stopped/
   retained. This defect is in the new uncommitted data helper, never public
   dispatch. Own/fix it here before integration, not a historical live defect.
 - [x] **FIX / ADDRESSED** — Separate sorted source-lock acquisition from
@@ -47193,7 +47225,7 @@ PY
 - [x] **FALSIFICATION / INITIAL CHECKS ACCOUNTED** — Initial intentional
   MAX_SOURCES=1 mutation refuses a valid three-source path: native-red exit=101/
   70.47s, compile38.87/no warnings,0passed/1failed/306filtered/30.40s, wrapper
-  lur4v6we native101/qualifiedfalse, PG u1w4f5zr stopped/retained. Restore exact
+  lur4v6we native101/qualifiedfalse, PG run-u1w4f5zr stopped/retained. Restore exact
   intended1024 candidate SHA7650355a491a409179f984fe96f29054aee2cb663370461b3e6b6d2204fe6411,
   add accepting1024/rejecting1025 assertions. Initial native-green exit=0/60.61s,
   compile28.61/no warnings,1passed/306filtered/30.76s; root wait61840→59984,
@@ -47242,7 +47274,7 @@ PY
   exit=101/60.18s, compile28.78/no warnings. Actual `pre-root multi-hop admission
   must reserve` fails, `test result: FAILED. 0 passed; 1 failed; 0 ignored;
   306 filtered out` in30.31s. Wrapper8lkm8y4x native101/qualifiedfalse/result101;
-  owned PGt40fzysw stopped/retained. Planned feature gap, not a historical public
+  owned PG run-t40fzysw stopped/retained. Planned feature gap, not a historical public
   automatic-handling promise. Source/test changes already owned before code.
 - [x] **FIX / ADDRESSED** — Common missing-reply admission derives locked actual
   path, never caller ancestry/permission. Allocation→original root→ordered
@@ -47315,7 +47347,7 @@ PY
   `run_pg_tests.py mailbox_private_release` deliberately treating Existing as
   New exit=101/85.65s, compile52.30/no warnings. Expected Other Existing check
   fails, `test result: FAILED. 0 passed; 1 failed; 0 ignored; 307 filtered out`
-  in32.24s. Wrapperhvlceiac native101/qualifiedfalse/result101; failed PGnurhnn8u
+  in32.24s. Wrapperhvlceiac native101/qualifiedfalse/result101; failed PG run-nurhnn8u
   stopped/retained. Intentional private constructor falsification, not a live
   defect or actual owner/permission source; no mutant staged.
 - [x] **FIX / ADDRESSED** — Fresh-only factory actual admit/reserve mutation
@@ -47399,7 +47431,7 @@ PY
   Native-red exit=101/83.72s, compile48.32/no warnings, `test result: FAILED.
   0 passed; 1 failed; 0 ignored; 307 filtered out` in34.28s. Actual23514 on
   exposed_at outside original window where closed-window original should return.
-  Wrapper3qoarb7k native101/qualifiedfalse/result101; PGzkwz8_ie stopped/retained.
+  Wrapper3qoarb7k native101/qualifiedfalse/result101; PG run-zkwz8_ie stopped/retained.
   Intentional owned private counterexample, no live defect or mutant staged.
 - [x] **FIX / ADDRESSED** — Factor actual unexposed-accounting guard for release/
   exposure on retained same creating transaction. One post-lock MATERIALIZED SQL
@@ -47470,7 +47502,7 @@ PY
   Native-red exit=101/77.83s, compile38.34/no warnings, `test result: FAILED.
   0 passed; 1 failed; 0 ignored; 307 filtered out` in38.31s at required late
   original receipt assertion. Wrapperxc8gyejq native101/qualifiedfalse/result101;
-  PGiaskzy2u stopped/retained. Intentional owned counterexample, no mutant staged.
+  PG run-iaskzy2u stopped/retained. Intentional owned counterexample, no mutant staged.
   Record date is director-local2026-10-31; raw dated capture root uses UTC Oct30.
 - [x] **FIX / ADDRESSED** — Scoped command route and actual accounting lock;
   fresh separate SELECT AFTER any accounting wait, validate actual original row.
@@ -47542,7 +47574,7 @@ PY
   Native-red exit=101/98.98s, compile59.56/no warnings; `test result: FAILED.
   0 passed; 1 failed; 0 ignored; 307 filtered out` in38.31s. Literal expected
   charges calls0/input1/output11/wall2 instead showed calls1; unknown is not zero.
-  Wrappersa1dihco native101/qualifiedfalse/result101, PG3nx42fe1 stopped/retained.
+  Wrappersa1dihco native101/qualifiedfalse/result101, PG run-3nx42fe1 stopped/retained.
   Intentional owned falsification; no mutant remains.
 - [x] **FIX / ADDRESSED** — Retain original scope/rows under actual ordered
   locks, separate fresh readback after all waits, reject missing/invalid/
@@ -47612,14 +47644,14 @@ PY
   public contract, bounded core codec/book/canonical requirements. No atomic
   original report acceptance existed; state is insufficient for exact replay.
   First native-red exit=101/34.81s failed compiler E0603 test-only nested module
-  visibility (wrapper9kb5dicp, PG12a4mcj1 stopped/retained); owned defect corrected
+  visibility (wrapper9kb5dicp, PG run-12a4mcj1 stopped/retained); owned defect corrected
   to crate::mailbox cfg(test) visibility, no behavior qualified then.
   Deliberately remove both new-report content/fingerprint replay comparisons;
   `python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py mailbox_private_release`
   native-red-2 exit=101/89.44s, compile47.89/no warnings; `test result: FAILED.
   0 passed; 1 failed; 0 ignored; 307 filtered out` in40.45s. Same-event changed
   calls usage wrongly returned Existing rather than Conflict. Wrapperry5wp8lx
-  native101/qualifiedfalse/result101; PG_wopr_ts stopped/retained. Intentional
+  native101/qualifiedfalse/result101; PG run-_wopr_ts stopped/retained. Intentional
   counterexample; no mutant remains. Initial and corrected candidates retained.
 - [x] **FIX / ADDRESSED** — Actual non-clonable locked transaction object owns
   original rows, separate fresh readback after waits; scoped receipt lookup
@@ -47698,7 +47730,7 @@ PY
   Native-red exit=101/78.29s, compile36.74/no warnings; `test result: FAILED.
   0 passed; 1 failed; 0 ignored; 307 filtered out` in40.44s. Invalid correction
   attached to another existing receipt returned rows1 instead of refusal.
-  Wrapperxiryniax native101/qualifiedfalse/result101; PG5r2vxgn3 stopped/retained.
+  Wrapperxiryniax native101/qualifiedfalse/result101; PG run-5r2vxgn3 stopped/retained.
   Intentional owned falsification, no mutant remains. Initial fixture-list edit
   completed before operator-doc exact-text assertion refused; inspected actual
   Git/context and finished the remaining docs/explicit cleanup edit, no blind
@@ -47779,7 +47811,7 @@ PY
   `test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 307 filtered out` in40.37s.
   Actual new typed NoOp effect insert rejects23514 at
   administrative_effects_operation_check. Wrapper7rlkymsp native101/qualifiedfalse/
-  result101; PG_lyu6mk1 stopped/retained. Intentional owned mismatch, no mutant.
+  result101; PG run-_lyu6mk1 stopped/retained. Intentional owned mismatch, no mutant.
 - [x] **FIX / ADDRESSED** — Strict report_event_id:EventId variant and decoder
   preserve target family/content; append producer/list entry and widen only the
   SQL kind allowance with every prior kind retained. No changed admission or
@@ -47852,7 +47884,7 @@ PY
   0 passed; 1 failed; 0 ignored; 0 measured; 307 filtered out` in42.46s. Actual
   transaction began with live grant, observed accounting wait crossed actual
   grant expiry; stale clock returned Admitted instead of required Denied.
-  Wrapperailcnajp native101/qualifiedfalse/result101; PGry2r6ivn stopped/retained.
+  Wrapperailcnajp native101/qualifiedfalse/result101; PG run-ry2r6ivn stopped/retained.
   Intentional owned falsification, no mutant remains.
 - [x] **FIX / ADDRESSED** — Borrow original context transaction only after
   require_scope(tenant,mode), never construct another pool/tx or clone guard proof.
@@ -47940,11 +47972,11 @@ PY
   TenantAdmin and later adds independent explicit fixture grant. No product
   default/grant/evaluator is changed. Earlier logs saved unqualified-mutation.log/
   premise-green.log; wrapperu8ooeqlq/wsv03xim qualifiedfalse and stopped retained
-  PG70vgzun0/eat68h7l qualify no desired behavioral falsification. Corrected
+  PG run-70vgzun0/run-eat68h7l qualify no desired behavioral falsification. Corrected
   actor-substitution RED native exit=101, compile43.71s/no warnings; exact named
   case panics at denial assertion108 (Inserted instead of Authorization refusal).
   `test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 307 filtered out`
-  in30.33s. Wrapper9pmfhy3u native101/qualifiedfalse/result101; PG5n37pjya stopped/
+  in30.33s. Wrapper9pmfhy3u native101/qualifiedfalse/result101; PG run-5n37pjya stopped/
   retained. Candidate restored byte-exact before the same corrected fixture GREEN.
 - [x] **FIX / ADDRESSED** — Candidate restored exact
   3df954a5821a9b25de0ce3f4169db43cfb5deee0f5dafae9435e7fda9d752410;
@@ -48029,7 +48061,7 @@ PY
   Native-red exit=101, compile1m41s/no warnings; exact named original-private case
   fails at terminal close with actual PostgreSQL23514/mailbox_accounting_guard.
   `test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 307 filtered out`
-  in38.36s. Wrapperhukvk75n native101/qualifiedfalse/result101; PGzwj4vr50 stopped/
+  in38.36s. Wrapperhukvk75n native101/qualifiedfalse/result101; PG run-zwj4vr50 stopped/
   retained. No historical migration or production default changes.
 - [x] **FIX / ADDRESSED** — Restore0140 candidate byte-exact
   27d80b8ca649c99b9f5101998a140c68139f6b37c9f3e232376bf5b8b68e1b8f.
@@ -48101,7 +48133,7 @@ PY
   message_send matches instead of message_handle+message_send. `test result:
   FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 307 filtered out` in32.30s.
   This falsifies coherence, not later expiry assertion (not reached). Wrapper
-  tphhidkz native101/qualifiedfalse/result101; PGf4f0odm8 stopped/retained.
+  tphhidkz native101/qualifiedfalse/result101; PG run-f4f0odm8 stopped/retained.
 - [x] **FIX / ADDRESSED** — Restore actual send candidate exact
   aa37d0c342495431d118ec082ee61a07de5f858713e70177030d0d3e20d4b23a;
   fmt --check exit=0. Private actual guarded role identity validates scope/
@@ -48172,7 +48204,7 @@ PY
   case fails at answered/tests/mod.rs158 after required answer deletion: Existing
   instead of Incomplete. `test result: FAILED. 0 passed; 1 failed; 0 ignored;
   0 measured; 307 filtered out` in40.40s. Wrapperzpt3y4ag native101/qualifiedfalse/
-  result101; PG7nnhk1qn stopped/retained. No applied migration/default changed.
+  result101; PG run-7nnhk1qn stopped/retained. No applied migration/default changed.
 - [x] **FIX / ADDRESSED** — Restore answered helper exact
   4ea2a9533b43f719ad4869f8b9ce12a339c48aceb0f94b199fae81250c719d52;
   fmt --check exit=0. Actual required receipt/answer/reply locks plus separate
@@ -48246,7 +48278,7 @@ PY
   publication/tests/mod.rs207 after observed quota wait crosses real policy/root
   expiry: Published instead of required PolicyChanged. `test result: FAILED.
   0 passed; 1 failed; 0 ignored; 0 measured; 307 filtered out` in34.40s. Wrapper
-  1zf336gy native101/qualifiedfalse/result101; PG1b1igycz stopped/retained.
+  1zf336gy native101/qualifiedfalse/result101; PG run-1b1igycz stopped/retained.
 - [x] **FIX / ADDRESSED** — Restore publication candidate exact
   48ca0a810169dcb95a52177a00085ffcb885c80a5892a01484b792f5d79e0d8a;
   fmt --check exit=0. Source query and both actual role action decisions use
@@ -48320,7 +48352,7 @@ PY
   and selected current audit assertions pass; first replay at completion/tests/
   mod.rs130 returns Err(RollbackRequired) instead of Existing. `test result:
   FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 307 filtered out` in36.57s.
-  Wrapperpl65ulyv native101/qualifiedfalse; PGw89zx3f_ stopped/retained.
+  Wrapperpl65ulyv native101/qualifiedfalse; PG run-w89zx3f_ stopped/retained.
 - [x] **FIX / ADDRESSED** — Restore exact controller candidate
   63e8d325edccb66f98ecb3d33fcb79b78444ed2c613e46c31e4732e8e704753c;
   fmt --check exit=0. Validated first immutable receipt precedes current gates;
@@ -48387,7 +48419,7 @@ PY
   intended expiry assertion adjudication/tests/mod.rs228 returns Inserted after
   observed quota wait despite expired admin/live Send. `test result: FAILED.
   0 passed; 1 failed; 0 ignored; 0 measured; 307 filtered out` in38.58s. Wrapper
-  ji0w_xw6 native101/qualifiedfalse; PG6nd9ujnu stopped/retained. This is actual
+  ji0w_xw6 native101/qualifiedfalse; PG run-6nd9ujnu stopped/retained. This is actual
   authorization-time failure, not a setup or compile failure.
 - [x] **FIX / ADDRESSED** — Restore exact shared-send candidate
   c89083747bc3ceb846fe1b9c1b3a1fe2901cc83814576f4a55c231c9820db4cd;
@@ -48472,7 +48504,7 @@ PY
   pass. At correction/tests/mod.rs247 deleting actual Applied effect returns
   Existing instead of required Incomplete. `test result: FAILED. 0 passed;
   1 failed; 0 ignored; 0 measured; 307 filtered out` in39.02s. Wrapperq8ksxh7o
-  native101/qualifiedfalse; PGd_xj4v2f stopped/retained, red-history.log.
+  native101/qualifiedfalse; PG run-d_xj4v2f stopped/retained, red-history.log.
 - [x] **FIX / ADDRESSED** — Restore exact correction candidate
   cd053a85873be0985981a92c2b786621b226115001379fcbf15ade1e1a99ce7e;
   fmt --check exit=0. Actual required child history and current joint permission
@@ -48553,7 +48585,7 @@ PY
   equals calls2/input5/output5/wall5 from five originals. At budget/tests/mod.rs65
   next one-call thread reservation returns Ok instead of required breaker
   Unavailable. `test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured;
-  307 filtered out` in38.88s. Wrappery88moqm7 native101/qualifiedfalse; PGog4t820r
+  307 filtered out` in38.88s. Wrappery88moqm7 native101/qualifiedfalse; PG run-og4t820r
   stopped/retained. Earlier direct/delegated/source/ordinary/correction pass.
 - [x] **FIX / ADDRESSED** — Restore exact budget candidate
   8438c526082992a8c1b2796f056e3924077ef0071aa5a5bc38e68479682edb52;
@@ -48620,7 +48652,7 @@ PY
   passes first; owned trip fault at budget/tests/mod.rs113 returns Unavailable
   with actual SQL fault instead of Storage. `test result: FAILED. 0 passed;
   1 failed; 0 ignored; 0 measured; 307 filtered out` in39.11s. Wrapperobg22fmw
-  native101/qualifiedfalse; PGsz026hx_ stopped/retained, red.log.
+  native101/qualifiedfalse; PG run-sz026hx_ stopped/retained, red.log.
 - [x] **FIX / ADDRESSED** — Restore exact budget candidate
   a100aa13d405bb471809c24bd28903d49c642ace061bef36a746e6a7566a8379;
   fmt --check exit=0. Actual SQL failure survives detailed checker and actual
@@ -48692,7 +48724,7 @@ PY
   current Handle expired across actual latch wait but result is Reserved instead
   of required Authorization refusal. `test result: FAILED. 0 passed; 1 failed;
   0 ignored; 0 measured; 307 filtered out` in40.97s. Wrappert8y0m453 native101/
-  qualifiedfalse; PGsuequki1 stopped/retained. Mutation proves stale authority
+  qualifiedfalse; PG run-suequki1 stopped/retained. Mutation proves stale authority
   timing even when the later latch still serializes the shared spend sum.
 - [x] **FIX / ADDRESSED** — Restore exact reservation candidate
   8d8bf28d3a0449053d60aa44a0a7995d2f2c3c12d7af02599f4469cf7e20bdbb;
@@ -48770,7 +48802,7 @@ PY
   mod.rs107 shows mailbox.held calls3 but aggregate.held calls1/null tokens/wall,
   instead of combined4/3/3/3. `test result: FAILED. 0 passed; 1 failed; 0 ignored;
   0 measured; 307 filtered out` in41.01s. Wrappervzl6d574 native101/qualifiedfalse;
-  PGl7w30r4t stopped/retained, red-held.log.
+  PG run-l7w30r4t stopped/retained, red-held.log.
 - [x] **FIX / ADDRESSED** — Restore exact final API candidate
   0821c3992915de9777c2157927dad9a5caaa5e94f8aa160aa9d8f77c29611423;
   fmt --check exit=0. Actual aggregate includes shared held/known/overrun and
@@ -48844,7 +48876,7 @@ PY
   RED exit=101; compile50.51s/no warnings; intended custody.rs272 actual audited
   import refuses read_back after all eleven nonempty-source controls passed.
   `test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 307 filtered out`
-  in41.70s. Wrapper19bv2cap native101/qualifiedfalse, PGt_1txjkq stopped/retained.
+  in41.70s. Wrapper19bv2cap native101/qualifiedfalse, PG run-t_1txjkq stopped/retained.
 - [x] **FIX / ADDRESSED** — Restore exact importer candidate SHA
   e80849d8008ff098c14bc857e105950f83ae79a4a2229558c4f0f6684201ecef;
   no remaining importer diff or mutant. New durable custody producer SHA
@@ -48907,7 +48939,7 @@ PY
   policy NoOp insert rejects23514 at administrative_effects_operation_check,
   correction_tests.rs126, after prior saved-answer effect succeeded.
   `test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 307 filtered out`
-  in40.44s. Wrapper6djl1ti_ native101/qualifiedfalse; PGr1mmtau4 stopped/retained.
+  in40.44s. Wrapper6djl1ti_ native101/qualifiedfalse; PG run-r1mmtau4 stopped/retained.
 - [x] **FIX / ADDRESSED** — Closed strict typed-role variant/decoder/producer,
   19 distinct operation kinds and additive CHECK. Restore exact0141 candidate
   f25d4396db54c94acedebd1feadc8955019d9aa59e255070470ea38c6b84907c;
@@ -48978,7 +49010,7 @@ PY
   authority still live; all earlier private policy positive/NoOp/CAS/canonical
   precision/boundary/final-effect fault controls passed. `test result: FAILED.
   0 passed; 1 failed; 0 ignored; 0 measured; 307 filtered out` in43.95s.
-  Wrapperhsia8uiu native101/qualifiedfalse; PGk4bw7xru stopped/retained.
+  Wrapperhsia8uiu native101/qualifiedfalse; PG run-k4bw7xru stopped/retained.
 - [x] **FIX / ADDRESSED** — Restore exact policy candidate SHA
   8b17fea86a09d40618cc2312facbee8944902a553be986a75306189513be5e18;
   no mutant. Real guard and allocation waits precede fresh actual principal/admin
@@ -49062,7 +49094,7 @@ PY
   began before root expiry; prior no-root denial/scope/current inspection/domain
   refusal/rollback/audit-fault controls passed. `test result: FAILED. 0 passed;
   1 failed; 0 ignored; 0 measured; 307 filtered out` in47.82s.
-  Wrappertfx93far native101/qualifiedfalse; PGqzuv83xg stopped/retained.
+  Wrappertfx93far native101/qualifiedfalse; PG run-qzuv83xg stopped/retained.
 - [x] **FIX / ADDRESSED** — Restore exact helper candidate SHA
   b2c9d73c03c689e18c5fc4c90416c4fbe99f915edf408b71fd4419d09ac91086;
   no mutant. Real actual context/guard evaluation, original scope/error handling
@@ -49139,7 +49171,7 @@ PY
   authz id instead of duplicate23505. Protected new site capability issuance and
   first strict effect readback already passed. `test result: FAILED. 0 passed;
   1 failed; 0 ignored; 0 measured; 307 filtered out` in47.86s.
-  Wrapperferqx5y6 native101/qualifiedfalse, PG0w8m2q5i stopped/retained.
+  Wrapperferqx5y6 native101/qualifiedfalse, PG run-0w8m2q5i stopped/retained.
 - [x] **FIX / ADDRESSED** — Typed request operation/decoder/producer/KINDS,
   explicit new site action and additive scope/effect CHECKs. Unique partial index
   administrative_effects_mailbox_grant_request_applied on tenant/request for new
@@ -50030,7 +50062,7 @@ and retry hooks.
   1passed61filtered76.09s. Remove ONLY the no-import SQL predicate: actual native
   exit101, compile1m14s/no warnings; `test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 61 filtered out; finished in 63.89s`.
   Failure is exactly imported local execution binding obtaining route DATA;
-  PG0mlh7pav stopped/retained. Restore all six original candidate hashes, with
+  PG run-0mlh7pav stopped/retained. Restore all six original candidate hashes, with
   unchanged test and deadline/window thresholds, before final native.
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/mailbox_route_2026_10_31.py`
   supervises actual `cargo test --locked -p reasonbraid-server --test node_channel mailbox_caller::discovery_uses_actual_local_node_and_rechecks_after_coordination_wait -- --exact --nocapture --test-threads=1`.
@@ -50085,7 +50117,7 @@ and retry hooks.
   borrowing and relevant book/canonical contracts. Initial compile101/E0310/
   E0311 before runtime: nested HRTB callback must own captured request inputs.
   Correct F: static without unsafe/lifetime transmute/spawn/leak or broader guard
-  visibility. PGp1e1nq_l stopped/retained; no behavioral RED claimed.
+  visibility. PG run-p1e1nq_l stopped/retained; no behavioral RED claimed.
 - [x] **FIX** — Original runner owns sorted guards, borrowed callback lifetime,
   final session recheck and commit/rollback. Shared snapshot now borrows actual
   executor and returns its SQL clock alongside private binding; public discovery
@@ -50093,7 +50125,7 @@ and retry hooks.
   1passed308filtered66.30s. Remove ONLY final revalidation after callback:
   mutant exit101, compile32.38s/no warnings; `test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 308 filtered out; finished in 48.26s`.
   Exact lease-expiry callback wait returns Ok(()) after confirmed runner commit,
-  proving a pre-callback check is insufficient. PGrusmawez stopped/retained.
+  proving a pre-callback check is insufficient. PG run-rusmawez stopped/retained.
   Restore all four original candidate hashes and unchanged control/expiry/
   deadline thresholds before final native; no test tailoring or policy waiver.
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/mailbox_caller_2026_10_31.py`
@@ -50201,7 +50233,7 @@ retrying normal hooks. No behavioral RED claimed for the hook failure.
   Returns Err(Conflict) after actual lease-expiry wait rather than Ineligible.
   Callback errors before its later check; generic runner correctly preserves
   callback errors, so successful-return final validation cannot cover it.
-  PG aouonku1 stopped/retained. No enabled endpoint/BODY vulnerability claimed.
+  PG run-aouonku1 stopped/retained. No enabled endpoint/BODY vulnerability claimed.
 - [x] **FIX** — Revalidate real caller immediately after request-key wait and
   before receipt interpretation; retain separate fresh post-history H clock.
   Actual strict history and new Empty writes stay on the original guarded
@@ -50210,7 +50242,7 @@ retrying normal hooks. No behavioral RED claimed for the hook failure.
   `test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 309 filtered out; finished in 66.53s`.
   Node/history expiry case now passes holder64599/waiter64598, then stale H time
   wrongly commits Empty after H expiry while parent/session/cert remain live.
-  This distinguishes node eligibility from H evaluation. PGdcpskib8 stopped/
+  This distinguishes node eligibility from H evaluation. PG run-dcpskib8 stopped/
   retained. Restore exact eight repaired candidate hashes and unchanged complete
   test/deadline/expiry thresholds before final native; no tailored assertion.
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/mailbox_empty_claim_2026_10_31.py`
@@ -50309,7 +50341,7 @@ instrument controls/check, derive/book and normal retry. Preserve dated old coun
   `test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 309 filtered out; finished in 30.31s`.
   Fails exactly database(reserved,None) versus claimed(offered,Some(stamp)); an
   object/stamp without actual exposure cannot satisfy the real state oracle.
-  Wrapper run-r2al4lin/PG17vkuphb stopped/retained. Restore exact three original
+  Wrapper run-r2al4lin/PG run-17vkuphb stopped/retained. Restore exact three original
   candidate hashes, same control and window/deadline values before final native.
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py mailbox_private_release`
   exit0; wrapper actual native0/qualifiedTrue, compile49.01s/no warnings;
@@ -50370,14 +50402,14 @@ instrument controls/check, derive/book and normal retry. Preserve dated old coun
   second same-tenant signed-node setup finds shared helper's constant host name
   violates hosts_tenant_name_idx23505. Fix fixture to unique caller-{node}, no
   schema/constraint/product relaxation; no behavioral/mutant RED claimed.
-  PG_v8ny3am stopped/retained. Corrected initial native0/63.45s.
+  PG run-_v8ny3am stopped/retained. Corrected initial native0/63.45s.
 - [x] **FIX** — Bounded metadata/two H gates/current window DATA/scoped cursor;
   no body query or original admission. Current lease reader extracted without
   scope change. Recipient-restriction-only mutant keeps tenant/H and bind type,
   removes only actual recipient condition: native101, compile38.00s/no warnings;
   `test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 310 filtered out; finished in 45.33s`.
   Exact scope oracle sees7 references instead of5 own, including other recipients
-  in same tenant. PGmut45wxb stopped/retained. Restore all seven exact candidate
+  in same tenant. PG run-mut45wxb stopped/retained. Restore all seven exact candidate
   hashes and unchanged scope/page/time/wait assertions before final native.
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/mailbox_sources_2026_10_31.py`
   supervises actual `cargo test --locked -p reasonbraid-server --lib node_channel::mailbox_caller::guarded::tests::sources::potential_sources_are_scoped_bounded_and_recheck_h_after_actual_read_wait -- --exact --nocapture --test-threads=1`.
@@ -50538,7 +50570,7 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   `test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 311 filtered out; finished in 45.32s`.
   Actual original callback binding lookup fails RowNotFound in the positive
   original case, not a SQL preparation/type failure. Only first.rs changed;
-  mutant source/hashes/log retained, PGxls1n6qh stopped/retained. Restore exact
+  mutant source/hashes/log retained, PG run-xls1n6qh stopped/retained. Restore exact
   original and verify all five candidate-fixed hashes before final unchanged run.
 - [x] **NO REGRESSION / FOCUSED CHECK** — actual supervised child
   `cargo test --locked -p reasonbraid-server --lib node_channel::mailbox_caller::guarded::tests::first_admission::first_candidate_uses_original_transaction_and_rolls_back_after_waits -- --exact --nocapture --test-threads=1`
@@ -50612,7 +50644,7 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   fixed test/windows unchanged. Native101/build46.18s/no warnings,
   `test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 312 filtered out; finished in 61.40s`.
   Exact expiry assertion returns Stored(cursor) vs Denied; real behavioral RED,
-  not SQL/type/precondition failure. PGr9diee14 stopped/retained. Exact source
+  not SQL/type/precondition failure. PG run-r9diee14 stopped/retained. Exact source
   restored, all seven fixed candidate hashes match before final unchanged run.
 - [x] **NO REGRESSION / FOCUSED CHECK** — actual supervised child
   `cargo test --locked -p reasonbraid-server --lib node_channel::mailbox_caller::guarded::tests::scan_position::scan_position_is_guarded_restorable_and_portable_after_real_wait -- --exact --nocapture --test-threads=1`
@@ -50632,7 +50664,7 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   quota writes. Their initial addition exposed lineage descendants; FK gate1,
   native nnb7wxhf101/build31.70s/no warnings/0passed1failed312filtered46.03s at
   cleanup MissingDependency before deletion, after behavior/transfer assertions;
-  PG stopped/retained. Derive complete11-table child-before-parent closure from
+  PG run-nnb7wxhf stopped/retained. Derive complete11-table child-before-parent closure from
   actual migration graph; preview0, apply, FK0/write-reach0/fmt0 before recheck.
   Exact same selected cargo child, corrected final native0/build29.23s/no warnings,
   `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 312 filtered out; finished in 46.29s`.
@@ -50678,7 +50710,7 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   Scoped direct fixture issue: final scan paid counts were global. Same-DB
   first->empty run additionally reproduces empty's final global count1 vs0:
   first native0/49.80s, empty101/50.30s at empty_claim.rs388 after original
-  current-H/key-wait/rollback checks. PGh0x8dzy4 stopped/retained, scan not run.
+  current-H/key-wait/rollback checks. PG run-h0x8dzy4 stopped/retained, scan not run.
   Source final query has no tenant predicate; first leaves one real command.
 - [x] **FIX** — factor one selected-source actual original kernel, returning
   actual unused F only on logical refusal. Bounded controller opens/advances its
@@ -50705,7 +50737,7 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   filtered to None. Native101/build31.55s/no warnings,
   `test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 313 filtered out; finished in 42.52s`.
   Behavioral RED at persisted progress None vs64th source after bounded/no-callback/
-  no-paid/Empty checks, not type/precondition failure. PG0pe0t72j stopped/retained;
+  no-paid/Empty checks, not type/precondition failure. PG run-0pe0t72j stopped/retained;
   exact source/eight hashes restored before final unchanged primary control.
 - [x] **NO REGRESSION / FOCUSED CHECK** — actual supervised primary child
   `cargo test --locked -p reasonbraid-server --lib node_channel::mailbox_caller::guarded::tests::selection::bounded_selection_retains_original_callback_only_across_confirmed_probes -- --exact --nocapture --test-threads=1`
@@ -50794,7 +50826,7 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   no warnings,
   `test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 314 filtered out; finished in 43.93s`.
   Fails actual imported coincident signed node/epoch missing-binding assertion
-  after original offered/received positives, not SQL/type preparation. PGve49r2hm
+  after original offered/received positives, not SQL/type preparation. PG run-ve49r2hm
   stopped/retained with owned destination/identity failure evidence. Exact source
   and all five hashes restored before final unchanged selected control.
 - [x] **NO REGRESSION / FOCUSED CHECK** — actual supervised child
@@ -50876,7 +50908,7 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   `test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 315 filtered out; finished in 48.60s`.
   Explicit runtime result Offered(original receipt) after real expired answer-row
   wait where Denied required; earlier structural/old-replay positives pass. This
-  is behavioral RED, not compilation/fixture/SQL failure. PGmttfbo8_ stopped/
+  is behavioral RED, not compilation/fixture/SQL failure. PG run-mttfbo8_ stopped/
   retained. Exact source and nine fixed hashes restored before final unchanged run.
 - [x] **NO REGRESSION / FOCUSED CHECK** — actual supervised child
   `cargo test --locked -p reasonbraid-server --lib node_channel::mailbox_caller::guarded::tests::terminal_history::terminal_original_offer_requires_complete_history_and_fresh_h_after_child_wait -- --exact --nocapture --test-threads=1`
@@ -50953,7 +50985,7 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   all-eight-count equality: seven paid/claim/binding counts unchanged, audits11
   versus9. Former Offered error rolled back all audits; successful replay now
   must retain actual current H audits. Correct only that fixture assertion:
-  preserve all seven paid counts and require current H audits increase. PGdr5_raqq
+  preserve all seven paid counts and require current H audits increase. PG run-dr5_raqq
   stopped/retained; selector not run after first failure. No production change
   after the new primary passed. Fixed ten-input hashes retain that exact single
   affected-test delta. No new mutation campaign for this shared-call integration;
@@ -51041,7 +51073,7 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   bounds body bytes1..65536. The proposed malformed row is unreachable, not a
   production projection defect. Preserve constraint; require that exact database
   rejection plus unchanged original rows/holds instead of weakening schema.
-  PGfm61go6f stopped/retained. Only selected test changes afterward; final nine
+  PG run-fm61go6f stopped/retained. Only selected test changes afterward; final nine
   candidates pinned. Explicit fetch predicate is defense matching the existing
   schema bound, not a claim to repair a feasible oversized-row bug.
 - [x] **NO REGRESSION / FOCUSED CHECK** — actual final supervised child
@@ -51161,7 +51193,7 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   so the runner rolls back provisional receipt changes. No copied metadata can
   create a local binding, exposure owner, paid attempt or BODY result.
 - [x] **FAILURE DIAGNOSIS** — initial native101 at test-local E0308: String state
-  shadowed Arc<NodeChannelState>; rename to accounting_state. PG lznd9nq7 stopped/
+  shadowed Arc<NodeChannelState>; rename to accounting_state. PG run-lznd9nq7 stopped/
   retained. Next native101, 0passed1failed318filtered54.34s, at late-receipt snapshot
   assertion. `python3 -B docs/tasks/artifacts/peer-collab/diagnose_receipt_snapshot.py target/mailbox_guarded_receipt_2026-11-01/native-final.log`
   parses actual Debug values without evaluating strings and pinpoints accounting
@@ -51171,7 +51203,7 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   Shared snapshot sorts whole JSON, including changed receipt fields. Normalize
   only the new test's accounting set by command after masking exactly state/time;
   preserve every remaining field and all other table comparisons. Product source
-  unchanged. PG aimrcrgh stopped/retained. Diagnostic is tracked with this leaf.
+  unchanged. PG run-aimrcrgh stopped/retained. Diagnostic is tracked with this leaf.
 
 - [x] **ADDRESSED (verified)** — selected supervised
   `python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/mailbox_guarded_receipt_2026_11_01.py`
@@ -51535,3 +51567,56 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   Cleanup is now due at the next clean boundary before handler6. No qualification
   snapshot/reusable lesson changed and no full CI/push between feature slices.
 - Commit: REASONBRAID-REPAIR-1144 (leaf PEER-COLLAB.4.4.4.5.2).
+
+## Change record — PEER-COLLAB.4.4.11.2
+
+- Change record: 2026-11-01 | REASONBRAID-CLEANUP-0006 | Protect shortened retained-failure citations and finish exact daily guarded cleanup
+- Behavior: Due daily review repairs53 shortened PG failure identifiers into
+  exact guard-visible references before action. The original native outcomes
+  stay unchanged. Public guard alone removes4 independently frozen uncited,
+  stopped same-volume fixtures; exact residue retains373 clusters, their full
+  file metadata/receipt identities and24 hashes of current mailbox evidence.
+  All compiler caches/logs and the own registered worktree remain protected.
+- Limits: Removed198,161,850 logical bytes, with no physical-recovery attribution.
+  Root/depth2 PG stray review has its published bounded reach. Metadata digests
+  do not hash PG payload contents. No compiler retirement, manual PG deletion,
+  other-repository/submodule writes or broad feature verification. Resume handler6.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** — last cleanup2026-10-31T16:03:54Z is over24h at
+  clean9d037ca1. `sed -n '248,296p' scripts/census_pg_test_clusters.py` shows
+  tracked_references passes the complete cluster name to git grep. Actual
+  `git grep -l -F run-lznd9nq7`/run-aimrcrgh each exit1 despite tracked suffix
+  references: abbreviated retention prose was invisible to the published guard.
+  Own P1 repair and bounded candidate alias review before any deletion. First
+  post-two-repair dry0 reports377 clusters/55 eligible/322kept/no depth2 strays.
+- [x] **FIX** — normalize original PG prose for the first2 and51 further
+  suffix-cited candidate identifiers; independently correlate scan-position's
+  native-only failure to its actual stopped101 runner receipt. Do not alter the
+  guard's contract or historic measured outcomes. Dated read-only observers freeze
+  and recheck current candidates/kept metadata/evidence; only public guard mutates.
+- [x] **ADDRESSED (verified)** — public guard self-test native0:7 refusal arms,
+  citation two directions,6 stray and7 worktree arms all fire. Actual alias reader
+  native0:55 candidates/51 suffix-cited. Fresh dry0 after repair:4 eligible/373kept.
+  Independent freeze0:377 clusters/4 eligible/24 mailbox hashes, positive native
+  process visibility/PG processes0, same device and actual uncited stopped receipts.
+  Exact fresh preflight0 before act. Public
+  `python3 -B scripts/project_env.py python3 -B scripts/census_pg_test_clusters.py --retire --confirm`
+  native0 removes exactly4 frozen paths/198161850 logical bytes and prints
+  `residue verified: 373 cluster(s) remain, 198161850 bytes removed`.
+  Fresh census0:retirable0/kept373/no bounded strays. Independent residue0:exact
+  removed-path/size set, every kept tree metadata/receipt and24 mailbox hashes equal,
+  positive process visibility/PG0. Actual after-census check confirms all53 formerly
+  abbreviated failure IDs now KEEP as cited evidence. Custody: target/cleanup_2026-11-01/.
+- [x] **NO REGRESSION / FOCUSED CHECK** —
+  `python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/cleanup_2026_11_01/population.py residue`
+  native0:residue373/eligible4/mailbox evidence hashes24/PG0. Read-only cache
+  inventory native0; rg/scandir sets equal. Main incremental10334 bins/
+  60475448267 logical bytes; own worktree745/7592663127; release/deps bin/log0
+  in both. All2612 root/target log/bin artifacts retained. Public guard self-test
+  native0 above; no product code changed or broad feature checks repeated.
+- [x] **LOCKSTEP** — latest-only ARTIFACT_CLEANUP record, leaf/parent/frontier/
+  commit log, MEMORY.md/task index and book complete-name citation rule updated.
+  Derive/stage book review views and normal hooks; clear brief/prove clean before
+  prepared handler6. No qualification snapshot/reusable lesson changed. No push.
+- Commit: REASONBRAID-CLEANUP-0006 (leaf PEER-COLLAB.4.4.11.2).

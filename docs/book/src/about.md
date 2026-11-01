@@ -44,6 +44,11 @@ that inspected outcome still advances the daily record. A `.bin` or `.log`
 extension alone does not justify deleting a cache or retained diagnostic.
 The build annex explains the current compiler-retirement procedure and results.
 
+Cite retained PostgreSQL fixtures using their complete `run-<id>` directory name.
+The retirement guard checks that exact name in tracked files; a shortened suffix
+alone does not protect the fixture. The daily review checks shortened citations
+in its proposed retirement set and repairs them before any guarded removal.
+
 ## Reading historical changes
 
 New implementation records live in their owning task leaves and the generated

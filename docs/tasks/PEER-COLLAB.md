@@ -33059,7 +33059,7 @@ silently promoted.
                 update those paragraphs with correlation implementation here.
                 No runtime defect or qualification inference from these codecs.
           - ID: `PEER-COLLAB.4.4.5.6.4`
-            Status: `pending`
+            Status: `done` — R1164 selected actual HTTP/bounds/fence/provenance control passes
             Goal: actual private channel exchange with finite buffers before growth,
               fixed destination/timeouts/atomic current lease, fixed private errors
               and private creating original receive branch. Node5.5.2 depends on
@@ -33067,6 +33067,42 @@ silently promoted.
             Acceptance: decompose actual session/interfaces before source; selected
               synthetic native HTTP/size/truncation/fenced-context/lost-response
               controls, no provider or production9 negotiation inferred.
+            Owner: REASONBRAID-REPAIR-1164 before source; evidence owned at
+              target/mailbox_exchange_2026-11-01.
+            Plan after cleanf481a7b2/R1163/26hooks189s/brief0: one coherent
+              prepared NodeChannel exchange API and actual original-receive
+              branch. Read shared current_lease atomic pair, constructors/clones/
+              with_timeouts, request/decode/context APIs, exact unmounted server
+              HTTP path/header/status/deadline/errors and existing loopback test.
+              Dedicated pooled direct client with no proxies or redirects keeps
+              fixed configured origin/path; ordinary channel APIs retain existing
+              behavior. Capture current token+epoch internally, no caller lease
+              fields. Fixed per-request deadline and finite pre-growth response
+              buffer413166 Claim/22528 others; header caps/type/identity encoding,
+              exact200 only, fixed transport/status/decode diagnostics. Parse and
+              compare before final atomic current-lease check; only then private
+              constructor creates non-Clone/non-Serde original-receive event.
+              Read-only DATA access stays non-owning; no method starts producer,
+              writes journal/receipt or treats metadata as original. Actual
+              controlled loopback fixtures check valid metadata/original, changed
+              result/scope, chunked exact/excess, truncation/timeout/status/redirect,
+              local lease replacement and listener cleanup. Public8/7/schema15,
+              server production unmounted and Node/host execution unchanged.
+            Finding owned P1 before commit: source review of new
+              MailboxOriginalReceive found only command DATA/node ID, no opaque
+              identity of the receiving channel family. Distinct channels can
+              have identical node/epoch/token DATA and a different configured
+              origin; a later Node consumer must distinguish them without
+              reconstructing custody from visible fields. No actual Node
+              consumer is enabled, so no exposed execution bypass is claimed.
+            Root cause: the actual exchange branch initially retained response
+              and visible context only. Fix here: retain the actual shared lease
+              Arc as private provenance; expose only was_received_by(&channel)
+              equality of that opaque family, never an arbitrary boolean owner
+              input. Clones/rebuilt-timeout clones match, independent constructors
+              with identical IDs/credentials/same or different origins reject.
+              Add native controls now, then Node5.5.2 must consume actual receive
+              and check its own family. Track until this leaf's verified closure.
           - ID: `PEER-COLLAB.4.4.5.6.5`
             Status: `pending`
             Goal: journal before transport receipt, fixed report/disposition/event
@@ -34231,7 +34267,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.5.6.4` | `pending` | Actual bounded fixed-origin private exchange before retained Node original ownership |
+| 1 | `PEER-COLLAB.4.4.5.5.2` | `pending` | Retain actual channel-bound original receive through canceled Node work before client6.5/host6 |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -34693,6 +34729,7 @@ silently promoted.
 - `REASONBRAID-REPAIR-1161` (`PEER-COLLAB.4.4.5.6.3.2.1`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1162` (`PEER-COLLAB.4.4.5.6.3.2.2`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1163` (`PEER-COLLAB.4.4.5.6.3.3`): see attached change record; exact revision via Git.
+- `REASONBRAID-REPAIR-1164` (`PEER-COLLAB.4.4.5.6.4`): see attached change record; exact revision via Git.
 
 - `REASONBRAID-REPAIR-1154` (`PEER-COLLAB.4.4.5.4.1`): see attached change record; exact revision via Git.
 
@@ -53585,3 +53622,76 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   book and normal hooks/brief0/clean before next source. No LIVE_STATUS/reusable
   lesson/full CI/push change.
 - Commit: REASONBRAID-REPAIR-1163 (leaf PEER-COLLAB.4.4.5.6.3.3).
+
+## Change record — PEER-COLLAB.4.4.5.6.4
+
+- Change record: 2026-11-01 | REASONBRAID-REPAIR-1164 | Actual finite fixed-origin prepared Node exchange and sealed original receive
+- Behavior: explicit prepared9 NodeChannel exchange captures one atomic current
+  token/epoch, sends only fixed configured-origin private path through a dedicated
+  direct pooled no-proxy/no-redirect client with connect/request/whole-exchange
+  deadline. Exact200/JSON/identity response, pre-growth complete413166 Claim or
+  22528 other buffers and strict independent DATA readers/comparisons. Final
+  local pair check and private original-receive construction share one lock;
+  no later await. Opaque Arc provenance binds actual channel family, not visible IDs.
+- Limits: no Node journal/transport receipt/input ACK/automatic retry/producer
+  start/current permission/lease lifetime/host completion proof. Production route
+  unmounted, public8/7/schema15 unchanged. Controlled lease loopback test does not
+  qualify signed issuance/TLS/actual server interoperability/provider/full feature.
+  Node5.5.2 original retention precedes client6.5 and host6/rollout7/full9.
+- Documentation: current
+- Initial format invocation preceded creation of its planned tests module and
+  returned1 for missing channel/mailbox/tests.rs; complete the owned control file
+  then cargo fmt returned0. No product failure was inferred from that edit order.
+- First selected native0/build1m16s/1passed154filtered1.09s/no warnings retained
+  target/mailbox_exchange_2026-11-01/native-1.log. Box response DATA to keep enums/
+  stack small, rerun native0/build1m08s/1passed154filtered1.10s/no warnings at
+  native-2.log. Before commit, source review then identified/owned opaque family
+  provenance gap; final same focused native check pending consumption below.
+
+- [x] **ROOT CAUSE / SCOPE** — Cleanf481a7b2/R1163/26hooks189s/brief0 before
+  activation/source. Read actual NodeChannel atomic lease/shared clone/client/
+  timeout/constructor surfaces, independent request/reply/correlation APIs,
+  unmounted server HTTP path/status/header/deadline/error contracts, canonical/
+  book and existing owned loopback tests. Add one coherent actual exchange.
+  P1 source-review finding: initially new receive retained node ID/epoch DATA
+  only, so a future Node could not distinguish a separate channel with identical
+  visible context at another origin. No enabled Node consumer/bypass is claimed.
+- [x] **FIX** — actual exchange, finite buffers before extension (fixed capacity
+  also avoids growth doubling), status/body/Location/driver redaction, strict
+  header/type/core/wire/context checks and whole deadline. Only successful
+  actual original branch constructs non-Clone/non-Serde private-field receive;
+  readonly DATA can be copied without reconstructing it. Retain private actual
+  shared-lease Arc; was_received_by compares opaque families and checks no current
+  authority. Clones retain family; independently constructed same-ID/token/epoch
+  channels at same or different origins cannot substitute for the Node's family.
+- [x] **ADDRESSED (verified)** —
+  `python3 -B scripts/project_env.py cargo test --locked -p reasonbraid-node --lib channel::mailbox::tests::prepared_exchange_bounds_actual_http_and_only_creates_original_after_final_context_check -- --exact --nocapture --test-threads=1`
+  final native0/build1m10s/no warnings;
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 154 filtered out; finished in 1.09s`.
+  Final source unchanged during command, consumed native receipt0. Evidence
+  target/mailbox_exchange_2026-11-01/native.log. Actual original/full64KiB body,
+  finite exact/excess/framing/type/timeout/redaction/changed context controls pass.
+  Opaque provenance positively matches channel/timeout-rebuilt clones and rejects
+  independent same-node/token/epoch constructors at same and different origins.
+  This closes the P1 in-progress provenance defect before any Node consumer.
+  Every per-case listener joined; redirect receiver observed no incoming socket
+  before its explicit close. No provider/signed issuer/TLS/server interop proof.
+- [x] **NO REGRESSION / FOCUSED CHECK** — same owned raw HTTP control observes
+  actual client bytes/path/current captured pair; every per-case listener joins
+  before assertions. Complete original413166/full64KiB exact body, metadata22528,
+  Content-Length and chunked excess, nested Claim metadata's smaller22528 bound,
+  strict types/context, final replacement fence, no forwarded redirects, fixed
+  3xx/401/409/500/other2xx, malformed/truncated/timeout/no-session/endpoint refusals
+  all covered. Ordinary channel client behavior stays unchanged; constructors/
+  clones/with_timeouts also initialize/rebuild the separate private client. No
+  broad suite or full CI; cargo fmt0 and git diff --check0.
+- [x] **LOCKSTEP** — book explicit API/usage/buffers/deadlines/error/lost-Claim/
+  opaque provenance/limits, canonical note, task/frontier/log, MEMORY/index align
+  on actual original Node retention next. Source review scoped to new mailbox
+  exchange/control plus parent channel separate-client initialization/timeouts
+  and library exports; static372->374, eight qualification owners unchanged,
+  no SDK/worker/profile/protected selection change. Final hash refresh reviewed
+  against committed R1163 includes opaque provenance source/control; evidence
+  target/mailbox_exchange_2026-11-01/premise-review.txt. Derive/consume book and
+  normal commit/brief0/clean before pivot. No LIVE_STATUS/reusable lesson/push.
+- Commit: REASONBRAID-REPAIR-1164 (leaf PEER-COLLAB.4.4.5.6.4).

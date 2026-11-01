@@ -1,0 +1,282 @@
+//! Explicit prepared exchange. The production server route remains unmounted.
+use super::{ChannelTimeouts, Lease, NodeChannel};
+use crate::{
+    MailboxWireError, MailboxWireMetadata, MailboxWireOperation, MailboxWireOriginalData,
+    MailboxWireRequest, MailboxWireRequestParts, MAX_MAILBOX_WIRE_METADATA_JSON_BYTES,
+    MAX_MAILBOX_WIRE_ORIGINAL_JSON_BYTES, PREPARED_MAILBOX_WIRE_VERSION,
+};
+use reasonbraid_core::{AgentRoleId, TenantId};
+use reqwest::{header, Url};
+use std::sync::{Arc, Mutex};
+
+const PATH: &str = "/v1/nodes/mailbox";
+
+pub(super) fn client(timeouts: ChannelTimeouts) -> reqwest::Client {
+    reqwest::Client::builder()
+        .connect_timeout(timeouts.connect)
+        .timeout(timeouts.request)
+        .redirect(reqwest::redirect::Policy::none())
+        .no_proxy()
+        .build()
+        .expect("the direct prepared mailbox client builds")
+}
+
+/// Fixed diagnostics never retain raw driver errors, URLs, headers or bodies.
+/// A failed exchange grants no rollback, new execution or retry permission;
+/// retain the original request/event/command identifiers for reconciliation.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum MailboxExchangeError {
+    NotAuthenticated,
+    InvalidEndpoint,
+    Transport,
+    Timeout,
+    Http { status: u16 },
+    InvalidResponseHeaders,
+    ResponseTooLarge { maximum: usize },
+    Wire(MailboxWireError),
+    SessionChanged,
+}
+impl std::fmt::Display for MailboxExchangeError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::NotAuthenticated => f.write_str("a current mailbox session is required"),
+            Self::InvalidEndpoint => {
+                f.write_str("mailbox endpoint requires a plain configured origin")
+            }
+            Self::Transport => {
+                f.write_str("mailbox transport did not complete; reconcile original identifiers")
+            }
+            Self::Timeout => {
+                f.write_str("mailbox exchange timed out; reconcile original identifiers")
+            }
+            Self::Http { status } => write!(
+                f,
+                "mailbox HTTP status {status}; reconcile original identifiers"
+            ),
+            Self::InvalidResponseHeaders => f.write_str("invalid mailbox response headers"),
+            Self::ResponseTooLarge { maximum } => {
+                write!(f, "mailbox response exceeds {maximum} bytes")
+            }
+            Self::Wire(error) => write!(f, "{error}"),
+            Self::SessionChanged => f.write_str(
+                "mailbox session changed during exchange; reconcile original identifiers",
+            ),
+        }
+    }
+}
+impl std::error::Error for MailboxExchangeError {}
+fn transport(error: reqwest::Error) -> MailboxExchangeError {
+    if error.is_timeout() {
+        MailboxExchangeError::Timeout
+    } else {
+        MailboxExchangeError::Transport
+    }
+}
+
+/// Actual successful creating response from the configured prepared endpoint.
+/// Construction is private to that exchange branch; no Clone/Deserialize or
+/// conversion from arbitrary DATA is available. Current eligibility, durable
+/// receipt, local policy and retained original producer custody remain separate.
+pub struct MailboxOriginalReceive {
+    original: Box<MailboxWireOriginalData>,
+    node_id: String,
+    channel_lease: Arc<Mutex<Option<Lease>>>,
+}
+impl MailboxOriginalReceive {
+    /// Read-only, copyable DATA is never another actual receive event.
+    pub fn data(&self) -> &MailboxWireOriginalData {
+        &self.original
+    }
+    pub fn node_id(&self) -> &str {
+        &self.node_id
+    }
+    pub fn lease_epoch(&self) -> i64 {
+        self.original.command().as_parts().lease_epoch
+    }
+    /// Actual channel-family provenance only, including its clones. Identical
+    /// visible IDs/credentials from an independently constructed channel do not
+    /// match. This checks no current lease, authority or producer permission.
+    pub fn was_received_by(&self, channel: &NodeChannel) -> bool {
+        Arc::ptr_eq(&self.channel_lease, &channel.lease)
+    }
+}
+impl std::fmt::Debug for MailboxOriginalReceive {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("MailboxOriginalReceive { actual exchange; content omitted }")
+    }
+}
+/// Only Original carries the noncopyable actual receive. Metadata and cloned
+/// original DATA cannot reconstruct it or start a producer.
+#[derive(Debug)]
+pub enum PreparedMailboxExchange {
+    Original(MailboxOriginalReceive),
+    Metadata(Box<MailboxWireMetadata>),
+}
+enum Decoded {
+    Original(Box<MailboxWireOriginalData>),
+    Metadata(Box<MailboxWireMetadata>),
+}
+
+impl NodeChannel {
+    /// Explicit prepared9 exchange; no negotiation or ordinary worker activation.
+    /// Node/token/epoch come from this channel, never caller request fields.
+    /// Expected tenant/Role are DATA constraints; the actual server session owns
+    /// routing/authority. No outcome here proves host completion or paid usage.
+    pub async fn prepared_mailbox_exchange(
+        &self,
+        operation: MailboxWireOperation,
+        tenant_id: TenantId,
+        recipient_role: AgentRoleId,
+    ) -> Result<PreparedMailboxExchange, MailboxExchangeError> {
+        tokio::time::timeout(
+            self.timeouts.request,
+            self.mailbox_exchange(operation, tenant_id, recipient_role),
+        )
+        .await
+        .map_err(|_| MailboxExchangeError::Timeout)?
+    }
+
+    async fn mailbox_exchange(
+        &self,
+        operation: MailboxWireOperation,
+        tenant_id: TenantId,
+        recipient_role: AgentRoleId,
+    ) -> Result<PreparedMailboxExchange, MailboxExchangeError> {
+        let mut url =
+            Url::parse(&self.base_url).map_err(|_| MailboxExchangeError::InvalidEndpoint)?;
+        if !matches!(url.scheme(), "http" | "https")
+            || url.host_str().is_none()
+            || !url.username().is_empty()
+            || url.password().is_some()
+            || url.query().is_some()
+            || url.fragment().is_some()
+            || url.path() != "/"
+        {
+            return Err(MailboxExchangeError::InvalidEndpoint);
+        }
+        url.set_path(PATH);
+        let (fencing_token, lease_epoch) = self
+            .current_lease()
+            .map_err(|_| MailboxExchangeError::NotAuthenticated)?;
+        let claim = matches!(operation, MailboxWireOperation::Claim { .. });
+        let request = MailboxWireRequest::new(MailboxWireRequestParts {
+            channel_version: PREPARED_MAILBOX_WIRE_VERSION,
+            node_id: self.node_id.clone(),
+            fencing_token,
+            lease_epoch,
+            operation,
+        })
+        .map_err(MailboxExchangeError::Wire)?;
+        let bytes = request.to_json_vec().map_err(MailboxExchangeError::Wire)?;
+        let response = self
+            .mailbox_client
+            .post(url)
+            .header(header::CONTENT_TYPE, "application/json")
+            .header(header::ACCEPT, "application/json")
+            .body(bytes)
+            .send()
+            .await
+            .map_err(transport)?;
+        // No redirect/error body or Location is buffered or exposed.
+        if response.status().as_u16() != 200 {
+            return Err(MailboxExchangeError::Http {
+                status: response.status().as_u16(),
+            });
+        }
+        let maximum = if claim {
+            MAX_MAILBOX_WIRE_ORIGINAL_JSON_BYTES
+        } else {
+            MAX_MAILBOX_WIRE_METADATA_JSON_BYTES
+        };
+        let bytes = bounded_response(response, maximum).await?;
+        let decoded = if claim {
+            if let Ok(original) = MailboxWireOriginalData::from_json_slice(&bytes) {
+                request
+                    .check_original_data(&original, tenant_id, recipient_role)
+                    .map_err(MailboxExchangeError::Wire)?;
+                Decoded::Original(Box::new(original))
+            } else {
+                let metadata = decode_metadata(&request, &bytes, tenant_id, recipient_role)?;
+                Decoded::Metadata(Box::new(metadata))
+            }
+        } else {
+            Decoded::Metadata(Box::new(decode_metadata(
+                &request,
+                &bytes,
+                tenant_id,
+                recipient_role,
+            )?))
+        };
+        // Final atomic local pair check and event construction share this lock.
+        // No await follows. A later lease change still requires fresh eligibility
+        // before starting a producer; this is no lifetime/current-authority pin.
+        let lease = self.lease.lock().expect("the lease lock is not poisoned");
+        let captured = request.as_parts();
+        if !lease.as_ref().is_some_and(|current| {
+            current.epoch == captured.lease_epoch && current.token == captured.fencing_token
+        }) {
+            return Err(MailboxExchangeError::SessionChanged);
+        }
+        Ok(match decoded {
+            Decoded::Original(original) => {
+                PreparedMailboxExchange::Original(MailboxOriginalReceive {
+                    original,
+                    node_id: self.node_id.clone(),
+                    channel_lease: self.lease.clone(),
+                })
+            }
+            Decoded::Metadata(metadata) => PreparedMailboxExchange::Metadata(metadata),
+        })
+    }
+}
+
+fn decode_metadata(
+    request: &MailboxWireRequest,
+    bytes: &[u8],
+    tenant: TenantId,
+    role: AgentRoleId,
+) -> Result<MailboxWireMetadata, MailboxExchangeError> {
+    let metadata =
+        MailboxWireMetadata::from_json_slice(bytes).map_err(MailboxExchangeError::Wire)?;
+    request
+        .check_metadata_data(&metadata, tenant, role)
+        .map_err(MailboxExchangeError::Wire)?;
+    Ok(metadata)
+}
+async fn bounded_response(
+    mut response: reqwest::Response,
+    maximum: usize,
+) -> Result<Vec<u8>, MailboxExchangeError> {
+    let headers = response.headers();
+    let json = headers
+        .get(header::CONTENT_TYPE)
+        .and_then(|v| v.to_str().ok())
+        .and_then(|v| v.split(';').next())
+        .is_some_and(|v| v.trim().eq_ignore_ascii_case("application/json"));
+    if !json
+        || headers
+            .get(header::CONTENT_ENCODING)
+            .is_some_and(|v| !v.as_bytes().eq_ignore_ascii_case(b"identity"))
+    {
+        return Err(MailboxExchangeError::InvalidResponseHeaders);
+    }
+    if response
+        .content_length()
+        .is_some_and(|length| length > maximum as u64)
+    {
+        return Err(MailboxExchangeError::ResponseTooLarge { maximum });
+    }
+    // Fixed capacity avoids allocator doubling beyond the complete allowance.
+    // Every received chunk is checked BEFORE growing this owned response buffer.
+    let mut bytes = Vec::with_capacity(maximum);
+    while let Some(chunk) = response.chunk().await.map_err(transport)? {
+        if chunk.len() > maximum - bytes.len() {
+            return Err(MailboxExchangeError::ResponseTooLarge { maximum });
+        }
+        bytes.extend_from_slice(&chunk);
+    }
+    Ok(bytes)
+}
+
+#[cfg(test)]
+mod tests;

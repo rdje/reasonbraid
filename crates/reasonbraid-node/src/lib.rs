@@ -47,6 +47,7 @@ pub use channel::{
     HandshakeResponse, HeartbeatResponse, KnownEvent, NodeChannel, PollResponse, ProofCoverage,
     ReplayCommand, ResultRefusal, RotateRequest, RotateResponse, CHANNEL_VERSION,
 };
+pub use channel::{MailboxExchangeError, MailboxOriginalReceive, PreparedMailboxExchange};
 pub use guest_adapter::{
     GuestFixtureRun, GuestFixtureStartControl, GuestFixtureStartError, GuestFixtureStartExecution,
     GuestFixtureStartResult, GUEST_FIXTURE_PROFILE,

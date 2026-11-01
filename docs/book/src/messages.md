@@ -1072,8 +1072,8 @@ journal, authenticate no workload, check no current permission/policy and create
 no original receive or producer owner. `PREPARED_MAILBOX_WIRE_VERSION` is distinct
 from the still-current public channel8/7 window. Independent reply readers and
 request/reply DATA comparisons are described below. Actual bounded authenticated
-exchange and original Node custody remain separately owned work before automatic
-handling is enabled.
+exchange is described below; original Node custody remains separately owned
+work before automatic handling is enabled.
 
 ### Independent Node original-response DATA
 
@@ -1097,8 +1097,8 @@ a structurally coherent response whose reservation expired in2000 can still be
 read as data. Parsing samples no current clock, checks no current permission or
 policy, opens no journal/socket and constructs no authenticated receive or host
 owner. Metadata/inspection decoding and request-context DATA comparisons are
-described below. The actual private receive/Node ownership path remains separately
-owned work.
+described below. The actual prepared exchange is also implemented below;
+retained Node ownership remains separately owned work.
 
 ### Independent Node metadata DATA
 
@@ -1135,8 +1135,8 @@ Debug omits fields and diagnostics retain only fixed codes/counts/positions.
 Cloning or `into_result()` returns the same non-owning data. No database history,
 current permission/policy, remote origin or producer custody is established by
 reading a snapshot or a `start_checked` result. Request/response DATA comparisons
-are described below; actual bounded authenticated exchange remains separately
-owned before original Node/host execution and public activation.
+are described below. The actual prepared exchange follows; original Node/host
+execution and public activation remain separately owned work.
 
 ### Compare reply DATA with its request
 
@@ -1184,7 +1184,76 @@ Received and correction receipts have no lease echo; NotAdmitted has no request-
 echo. The checker does not invent these fields, query stored history, inspect a
 clock or establish remote origin/current authority. A successful unit result is
 never a dispatch permit or original receive/producer owner. The actual fixed-origin
-exchange and retained original custody remain required before execution.
+exchange is described below; retained original custody remains required before
+execution.
+
+### Actual Node prepared exchange
+
+`NodeChannel::prepared_mailbox_exchange` explicitly sends one of the eight
+prepared intents to `/v1/nodes/mailbox` at the channel's configured origin:
+
+```rust
+let reply = channel.prepared_mailbox_exchange(
+    MailboxWireOperation::Claim { request_id }, expected_tenant, expected_recipient,
+).await?;
+match reply {
+    PreparedMailboxExchange::Original(receive) => {
+        let original_data = receive.data();
+        // Exact original DATA; retain this actual receive for later Node admission.
+    }
+    PreparedMailboxExchange::Metadata(metadata) => {
+        let result = metadata.result();
+        // Historical/decision DATA, including ClaimKnown after a lost response.
+    }
+}
+```
+
+The API captures node identity and one atomic current token/epoch pair itself.
+Callers supply no credential or lease fields. Expected tenant/recipient are DATA
+constraints; the server's actual authenticated session still derives authority
+and routing. The endpoint must be an HTTP(S) origin with no user information,
+path prefix, query or fragment. The fixed path cannot be supplied by participant
+content. A dedicated pooled direct client disables proxies and redirects. Clones
+share the lease and pool; `with_timeouts` rebuilds both channel clients with its
+chosen bounds. Defaults remain10 seconds to connect and30 seconds for the request;
+an outer deadline also covers the complete prepared exchange.
+
+Only HTTP200 is decoded. Other statuses, including redirects and server errors,
+return a fixed status diagnostic without buffering their body or Location. A200
+response must declare application/json and identity or absent Content-Encoding.
+Content-Length above the allowance refuses before allocation. The owned response
+buffer has a fixed complete capacity:413166 for Claim,22528 for other operations.
+Each body chunk is checked against remaining space before extension, including
+chunked responses without Content-Length. Claim metadata still has its own22528
+reader bound within the larger possible original response allowance.
+
+The client applies the strict readers and request/reply comparisons above, then
+checks the captured token/epoch again under one local lock. A replacement during
+the exchange returns SessionChanged. Only the actual successful original branch
+can privately construct `MailboxOriginalReceive`; this type has no Clone, serde
+reader or public constructor. Its read-only `data()`, `node_id()` and
+`lease_epoch()` expose DATA and captured context. It also privately retains the
+actual channel family: `was_received_by(&channel)` accepts that channel and its
+clones, including timeout-rebuilt clones. An independently constructed channel
+with identical node/token/epoch values, at either the same or another origin,
+does not match. The later Node consumer must consume this actual receive and
+check its own channel family. This provenance query checks no current authority.
+Copying its DATA produces no second receive. The final check constructs the event under the same lock and
+contains no further await. It pins no future permission or lease lifetime.
+
+Transport errors, truncation, timeout, malformed data or non200 status never prove
+rollback. Preserve and reconcile the original request/command/event identifiers.
+For example, if a successful Claim response is lost, retrying that same request
+can return ClaimKnown metadata. That metadata supplies no body or original receive
+and cannot start another paid attempt. The API performs no automatic retry,
+journal write, transport receipt, generic ACK or producer start.
+
+This explicit library API uses the current channel's session. The server's
+production router still omits the private route and public protocol remains8/7;
+there is no9 handshake or automatic worker activation. The selected native HTTP
+control uses a controlled lease fixture and owned loopback listeners. It qualifies
+these client boundaries, not signed issuance, TLS, actual server interoperability,
+retained Node/host completion, provider execution or full mailbox rollout.
 
 ### Conservative uncertain report delivery
 
@@ -1231,7 +1300,7 @@ An explicit `publish_saved` correction still requires current Admin plus Send,
 with its independent original-source gates. It can publish the exact archived
 answer without resolving original unknown execution or releasing its full hold.
 Private wire delivery is implemented with focused synthetic signed controls;
-actual Node receive, retained original host completion and activation stay in
+actual Node original retention, retained original host completion and activation stay in
 later owned work.
 
 ## Prepared signed-service dispatch

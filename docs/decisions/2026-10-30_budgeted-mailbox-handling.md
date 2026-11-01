@@ -2192,3 +2192,23 @@ conservative unknown archive. No absent scope/node/epoch echo is invented and no
 DATA predicate constructs remote origin, current permission or original custody.
 Actual exchange6.4 remains before Node5.5.2 and host6/activation. The owning leaf
 retains focused synthetic mutation checks and reviewed static source evidence.
+
+## Actual prepared Node exchange and original receive — R1164
+
+PEER-COLLAB.4.4.5.6.4 composes the independent DATA codecs/comparisons with
+an explicit actual NodeChannel HTTP exchange. It captures the existing atomic
+current lease, uses a fixed configured-origin private path and dedicated direct
+pooled no-proxy/no-redirect client, finite before-growth buffers/headers/deadline,
+fixed diagnostics and a final atomic local pair check. Only a successful actual
+original branch creates private-field non-Clone/non-Serde MailboxOriginalReceive;
+read-only/copied DATA cannot reconstruct it. Private shared-lease Arc provenance
+binds the actual channel family: clones match, independent channels with the
+same visible node/epoch/token at the same or different origins do not. The
+source-review gap and native mutation controls are owned/fixed in this leaf;
+later Node admission must consume the receive and check its actual family.
+No future authority/lease lifetime,
+journal/receipt/ACK, producer start or host completion follows. Node5.5.2 must
+retain this actual receive before client6.5 and host6 integration. Production
+route remains unmounted, public8/7/schema15 unchanged. Controlled loopback HTTP
+checks do not qualify signed issuance/TLS/server interoperability/full feature;
+exact native results and static source review belong to the owning leaf.

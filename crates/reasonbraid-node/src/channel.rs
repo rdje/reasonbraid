@@ -30,6 +30,9 @@ use serde_json::Value;
 
 use crate::identity::decode_identity_hex as from_hex;
 
+mod mailbox;
+pub use mailbox::{MailboxExchangeError, MailboxOriginalReceive, PreparedMailboxExchange};
+
 /// The node channel's wire protocol version this node speaks. A server serves its
 /// own version and the one before it (ADR-036), so this node is served by a server
 /// at this version or the next; the history is on `CHANNEL_VERSION` in
@@ -530,6 +533,8 @@ pub struct NodeChannel {
     /// The bounds `client` was built with (`SIGNOFF-REPAIR.4.4.5.1`).
     timeouts: ChannelTimeouts,
     client: reqwest::Client,
+    /// Explicit prepared exchange uses a direct, separately pooled client.
+    mailbox_client: reqwest::Client,
 }
 
 impl fmt::Debug for NodeChannel {
@@ -609,6 +614,7 @@ impl NodeChannel {
             clock_offset_ms: Arc::new(Mutex::new(0)),
             timeouts: ChannelTimeouts::default(),
             client: bounded_client(ChannelTimeouts::default()),
+            mailbox_client: mailbox::client(ChannelTimeouts::default()),
         }
     }
 
@@ -625,6 +631,7 @@ impl NodeChannel {
             clock_offset_ms: Arc::new(Mutex::new(0)),
             timeouts: ChannelTimeouts::default(),
             client: bounded_client(ChannelTimeouts::default()),
+            mailbox_client: mailbox::client(ChannelTimeouts::default()),
         }
     }
 
@@ -652,6 +659,7 @@ impl NodeChannel {
     pub fn with_timeouts(mut self, timeouts: ChannelTimeouts) -> Self {
         self.timeouts = timeouts;
         self.client = bounded_client(timeouts);
+        self.mailbox_client = mailbox::client(timeouts);
         self
     }
 

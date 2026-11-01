@@ -2153,3 +2153,15 @@ checks and safe encoding/Debug/errors preserve the published eight-intent wire.
 It is DATA only: no socket/journal/current rights/owner or public8/7 activation.
 Reply DATA6.3.2/context6.3.3 and actual authenticated private receive6.4 remain
 before original Node5.5.2 custody. Focused controls/static review live in the leaf.
+
+## Independent Node original DATA reader — R1161
+
+PEER-COLLAB.4.4.5.6.3.2.1 adds the closed original413166 reader, using published
+core full command validation and request identity. Whole-envelope gate precedes
+serde; exact original tag/version/required/unknown/duplicate/typed fields and
+redacted diagnostics protect the DATA boundary. Read-only access/Clone/into_parts
+never construct an actual receive/producer owner; valid past/future windows stay
+representable without checking current time/authority. Metadata/inspection reader
+6.3.2.2, context6.3.3 and actual private receive6.4 remain next, before Node5.5.2
+ownership. Public8/7/schema15 unchanged; exact focused controls/static review in
+owning leaf, no runtime qualification from decoding.

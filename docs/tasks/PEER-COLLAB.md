@@ -32986,18 +32986,38 @@ silently promoted.
                 Public8/7/schema15 unchanged. Actual client captures own context
                 later; arbitrary valid DATA cannot prove authentication/spend.
             - ID: `PEER-COLLAB.4.4.5.6.3.2`
-              Status: `pending`
-              Owner: REASONBRAID-REPAIR-1161 before source; decompose exact reply
-                scalar/inspection/metadata invariants before code.
+              Status: `active`
               Goal: closed independently decoded original413166/metadata22528
                 DATA responses, bounded before serde with safe errors/Debug,
                 typed states and complete historical snapshots. No constructors
                 for actual creating receive or original producer custody.
               Acceptance: focused synthetic native strict decoder/byte/semantic
                 controls; raw bytes never grant current rights or repair history.
+              Decompose complete original reader before larger metadata/inspection
+                reader; each gets bounded native use/strictness examples/commit.
+              - ID: `PEER-COLLAB.4.4.5.6.3.2.1`
+                Status: `done` — R1161 selected original DATA control passes without warnings
+                Owner: REASONBRAID-REPAIR-1161 before source; evidence owned at
+                  target/mailbox_wire_original_2026-11-01.
+                Goal: independent original413166 request-ID/full-command DATA
+                  reader, closed fields/version/discriminator, before-serde cap,
+                  exact body/core invariants/safe Debug and read-only access.
+                  No actual original receive/Node producer owner constructor.
+                Acceptance: selected synthetic native full maximum core command,
+                  serializer/book/exact/excess/unknown/duplicate/version/ID/NUL/
+                  historical DATA controls. Current8/7/schema15 unchanged.
+              - ID: `PEER-COLLAB.4.4.5.6.3.2.2`
+                Status: `pending`
+                Owner: REASONBRAID-REPAIR-1162 before source; read/decompose full
+                  metadata/inspection/receipt/null/temporal/state invariants first.
+                Goal: independently closed metadata22528 DATA reader, strict
+                  nested historical shapes and scalar/represented-state validity.
+                  No current authorization/owner or history repair from parsing.
+                Acceptance: focused native maximum/closed field/status/history
+                  structure/safe diagnostics control; actual exchange remains6.4.
             - ID: `PEER-COLLAB.4.4.5.6.3.3`
               Status: `pending`
-              Owner: REASONBRAID-REPAIR-1162 before source; decompose after readers.
+              Owner: REASONBRAID-REPAIR-1163 before source; decompose after readers.
               Goal: operation-specific original/event/scope/version/epoch result
                 correlation DATA, including uncertain report Unknown-only receipts
                 and first older accepted epoch vs current carrier distinction.
@@ -34177,7 +34197,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.5.6.3.2` | `pending` | Independent closed Node reply DATA readers before context correlation and actual receive |
+| 1 | `PEER-COLLAB.4.4.5.6.3.2.2` | `pending` | Independent strict metadata/inspection DATA reader before context and actual receive |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -34636,6 +34656,7 @@ silently promoted.
 - `REASONBRAID-REPAIR-1158` (`PEER-COLLAB.4.4.5.6.1.1`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1159` (`PEER-COLLAB.4.4.5.6.2`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1160` (`PEER-COLLAB.4.4.5.6.3.1`): see attached change record; exact revision via Git.
+- `REASONBRAID-REPAIR-1161` (`PEER-COLLAB.4.4.5.6.3.2.1`): see attached change record; exact revision via Git.
 
 - `REASONBRAID-REPAIR-1154` (`PEER-COLLAB.4.4.5.4.1`): see attached change record; exact revision via Git.
 
@@ -53359,3 +53380,63 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   Derive/consume/stage review pages; normal commit/brief0/clean before independent
   replies6.3.2/R1161. No reusable lesson/LIVE_STATUS/full CI/push change.
 - Commit: REASONBRAID-REPAIR-1160 (leaf PEER-COLLAB.4.4.5.6.3.1).
+
+
+## Change record — PEER-COLLAB.4.4.5.6.3.2.1
+
+- Change record: 2026-11-01 | REASONBRAID-REPAIR-1161 | Independently decode complete original mailbox response DATA on Node
+- Behavior: closed original/request-ID/full core command reader applies413166
+  pre-serde allowance, exact discriminator/version and typed fields. Read-only
+  access/Clone/into_parts preserve full data; Debug omits content. No current
+  clock/authorization/network/journal/actual receive or host owner is constructed.
+- Limits: pure synthetic DATA control; metadata/inspection6.3.2.2, context6.3.3,
+  actual private receive6.4/original Node5.5.2 and host6/full9 remain. Public8/7/
+  local schema15 unchanged, no server interop/provider/runtime qualification.
+- Documentation: current
+- Initial control: native0/build28.99s/1passed151filtered0.13s with one unused
+  Value import warning; remove unused test import and rerun same selected check
+  before closure. Maximum/historical/strictness assertions passed; evidence
+  target/mailbox_wire_original_2026-11-01/native-1.log, not final warning-free proof.
+
+- [x] **ROOT CAUSE / SCOPE** — Cleanc34c2e1e/R1160/26hooks186s/brief0 before
+  source. Current Node has strict request DATA but no original reply reader.
+  Read Knowledge Map Node/server entries, canonical original/inspection/metadata
+  contracts, core full command/bounded codec, existing exports and book. Split
+  original reader from larger metadata/inspection reader before source; context
+  correlation stays6.3.3 and actual receive remains6.4, no fake ownership path.
+- [x] **FIX** — independent closed original frame/type, complete413166 gate
+  before serde and core typed command validation, exact original tag/version/
+  request ID. Read-only request/command and consumed parts/Clone are DATA only.
+  No generic Deserialize bypass on wrapper, current clock or network/journal/
+  policy/permission/actual original receive constructor. Safe Debug omits input
+  content; common size diagnostic now correctly says DATA for both reader types.
+- [x] **ADDRESSED (verified)** —
+  `python3 -B scripts/project_env.py cargo test --locked -p reasonbraid-node --lib mailbox_wire::original::tests::original_data_reader_preserves_full_core_shape_and_refuses_forged_frames -- --exact --nocapture --test-threads=1`
+  final native0/build23.26s/no warnings;
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 151 filtered out; finished in 0.13s`.
+  Full64KiB sixfold body/three1024-byte references/u64/u32/i64 maxima/future
+  nanosecond window preserve exact complete core command and request ID, including
+  Clone/read-only/into_parts roundtrip. Independent serializer is413156 plus10
+  conservative slack vs413166 book allowance. Exact padded boundary accepted,
+  one excess invalid byte refuses TooLarge before serde. Old version, wrong
+  discriminator/ID, top/nested unknown fields, missing frame fields, duplicate
+  top/discriminator and core NUL body refuse with redacted diagnostics. Separate
+  coherent2000 expired window remains representable as DATA; no current permit
+  inferred. Native source fixed throughout final child. Evidence
+  target/mailbox_wire_original_2026-11-01/native.log.
+- [x] **NO REGRESSION / FOCUSED CHECK** — same selected control exercises public
+  core full command/ID/time/body contracts and Node exports without I/O/owner.
+  Existing request byte/context logic unchanged; only generic size error label
+  now says DATA. `python3 -B scripts/project_env.py cargo fmt --all` native0;
+  git diff --check0. No broad suite or actual server/native host qualification.
+- [x] **LOCKSTEP** — leaf/frontier/commit log, MEMORY.md/index, canonical original
+  contract and book public reader/read-only usage/byte limits/historical meaning/
+  no-owner distinction align. Metadata6.3.2.2/R1162 next, correlation6.3.3 now
+  reservedR1163, actual receive6.4 before Node5.5.2. Explicit scoped review covers
+  new original module/control and parent/lib exports/generic diagnostic only;
+  static366->368, no SDK/worker/profile/protected selection or eight qualification
+  owners change. Static record is no runtime permit; evidence
+  target/mailbox_wire_original_2026-11-01/premise-review.txt. Derive/consume/stage
+  pages, normal commit/brief0/clean before next source. No reusable lesson/
+  LIVE_STATUS/full CI/push change; initial warning evidence retained.
+- Commit: REASONBRAID-REPAIR-1161 (leaf PEER-COLLAB.4.4.5.6.3.2.1).

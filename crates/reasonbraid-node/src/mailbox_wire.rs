@@ -1,10 +1,13 @@
-//! Independent prepared mailbox request DATA. No network/journal/owner methods.
+//! Independent prepared mailbox DATA codecs. No network/journal/owner methods.
 //! Wire fields mirror the published private contract, not server implementation.
 use reasonbraid_core::{
     AdministrativeReason, AgentRoleId, EventId, MailboxCommandId, MailboxReport, NodeId, RequestId,
     MAX_MAILBOX_REPORT_JSON_BYTES,
 };
 use serde::{Deserialize, Serialize};
+
+mod original;
+pub use original::{MailboxWireOriginalData, MAX_MAILBOX_WIRE_ORIGINAL_JSON_BYTES};
 
 /// Prepared DATA format only; the public channel remains8/7.
 pub const PREPARED_MAILBOX_WIRE_VERSION: u32 = 9;
@@ -164,7 +167,7 @@ impl std::fmt::Display for MailboxWireError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Self::TooLarge { bytes, maximum } => {
-                write!(f, "mailbox request is {bytes} bytes; at most {maximum}")
+                write!(f, "mailbox DATA is {bytes} bytes; at most {maximum}")
             }
             Self::InvalidData { line, column } => {
                 write!(f, "invalid mailbox DATA at line {line} column {column}")

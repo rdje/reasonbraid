@@ -1074,6 +1074,30 @@ from the still-current public channel8/7 window. Independent reply decoders,
 context correlation, actual bounded authenticated exchange and original Node
 custody remain separately owned work before automatic handling is enabled.
 
+### Independent Node original-response DATA
+
+`MailboxWireOriginalData::from_json_slice` reads only the closed version9
+`original` response, with its original request ID and complete core command.
+It checks the whole413166-byte allowance before serde. The core command keeps
+its own typed full body/reference/resource/depth/window validation; no text is
+truncated or normalized. Wrong versions, discriminators, ID families, unknown or
+duplicate fields and malformed core data refuse with fixed diagnostics.
+
+```rust
+let original = MailboxWireOriginalData::from_json_slice(&bytes)?;
+let request_id = original.request_id();
+let command = original.command();
+// Read-only DATA, including the exact input body and original reservation.
+```
+
+Cloning or `into_parts()` returns the same non-owning request-ID/command data.
+Debug omits input content. Valid historical or future windows remain representable:
+a structurally coherent response whose reservation expired in2000 can still be
+read as data. Parsing samples no current clock, checks no current permission or
+policy, opens no journal/socket and constructs no authenticated receive or host
+owner. Metadata/inspection decoding, request-context correlation and the actual
+private receive/Node ownership path remain separately owned work.
+
 ### Conservative uncertain report delivery
 
 Use `report_uncertain` for an immutable local `CompletionUncertain` report.

@@ -1367,7 +1367,8 @@ defines and checks a closed intent and derived fingerprint context, described
 below. A prepared first-source original-admission kernel now writes the offered
 correlation through its actual creating transaction. The prepared bounded
 selector below composes that kernel and passes its focused runtime check.
-The offered-history reader remains pending.
+The complete original-offer metadata reader is implemented privately, including
+represented terminal history and both admission factories' fixed replay.
 The authenticated HTTP wrapper and supported carrier still need their own
 integration. Storing a positive version does not activate channel9 or make a
 receipt valid under the current server's channel8/7 API.
@@ -1403,11 +1404,11 @@ WHERE tenant_id = $1 AND request_id = $2;
 These records carry tenant claim-to-original-command history. The existing
 generic control API's site idempotency keys remain excluded; their purpose is
 different. A carried mailbox receipt creates no excluded local binding,
-accounting child, original producer or host custody. Future **command-body**
-replay needs current authenticated proof in the original issuing epoch, the
-actual original site-local binding and all admission gates. A later current
-lease may separately transmit a saved original report; that is no permission to
-redispatch the old command body. Receipt metadata alone authorizes neither.
+accounting child, original producer or host custody. Current prepared factories
+replay receipt metadata only; original BODY is projected only from its
+actual creating exposure. Inspection never rediscloses that body. A later current
+lease may transmit a saved original report without permission to redispatch the
+old command. Receipt metadata supplies no execution owner.
 
 The table is selected by its own tenant filter and included in operator
 SELECT/INSERT instructions. Its source command, recipient and audit precede it
@@ -2243,6 +2244,51 @@ manual ACK, authority/root no-reply, missing child/source drift and complete
 rollback after an actual quota wait crosses lease expiry. The directly affected
 non-answer control also passes. Automatic runtime and full feature qualification
 remain separate.
+
+## Prepared handling inspection by command
+
+A private command-only lookup now returns historical metadata for the actual
+node/Role's original command. It uses the existing reader's current Handle
+permission and actual caller checks before and after history/accounting waits.
+A missing or foreign target has the same not-found result; an own scoped
+original with missing required history returns explicit incomplete data.
+
+The reader retains the accounting row in shared mode, uses the common complete
+original claim/site/history validator, then projects explicit metadata. It
+returns no source text, archived answer, reply body, token or execution owner.
+The complete-history validator may inspect bounded stored report data internally;
+that data never enters the outward snapshot.
+
+| Metadata group | Meaning |
+| --- | --- |
+| Command, claim, input and reservation IDs; issuing epoch and dates | Original correlations and fixed dispatch window, including under a newer current lease. |
+| Held dimensions | The immutable original reservation amount; this field is not remaining headroom or a new spend allowance. |
+| Handling state and exposure/receipt/closure/attempt metadata | Recorded original handling, separate from proof of actual dispatch or host completion. |
+| Reported usage and charged dimensions | Independent stored observations and known charge; missing remains null, with no invented zero. |
+| Report and correction receipts | Original event/epoch/version/times and reply identifiers, without body redisclosure. |
+| Input acknowledgement time | Message delivery bookkeeping, separate from the handling state and budget. |
+
+For example, a known no-reply snapshot may show an original one-call hold,
+reported zero and charged zero. An unknown snapshot retains its original hold
+with no known charge. If an explicit correction published its saved answer,
+handling still says unknown and the separate correction receipt identifies that
+publication. A manual input ACK can likewise coexist with an offered command;
+inspection changes neither one.
+
+Original expiry does not erase valid metadata or renew its window. A replacement
+current lease returns the same original issuing epoch and receipt instants.
+Missing accounting, local binding or represented terminal history cannot be
+reconstructed by this read. An imported coincident node/epoch therefore cannot
+turn portable history into original site custody.
+
+A Handle grant that expires while the reader waits yields a fresh denial before
+any metadata is returned. An obsolete actual session is ineligible. Successful
+reads retain current Handle audits, but change no claim/cursor/command/ledger,
+input ACK or publication. Metadata grants no retry, cancellation, dispatch or
+new execution owner. Claim-key lookup is the next separate implementation slice.
+This is private prepared inspection, with no mounted channel9 endpoint, host
+qualification or full feature verification. Focused evidence belongs to
+`PEER-COLLAB.4.4.4.5.1`.
 
 ## Prepared durable scan position
 

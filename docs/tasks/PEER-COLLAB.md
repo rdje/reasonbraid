@@ -32332,11 +32332,50 @@ silently promoted.
               cannot adjudicate, original exact admin event replay remains fixed,
               missing history and actual final-caller waits preserve rollback.
         - ID: `PEER-COLLAB.4.4.4.5`
-          Status: `pending`
+          Status: `active`
           Goal: scoped current original claim/handling inspection for recovery,
             without granting permission, repairing custody or redisclosing bodies.
-          Acceptance: decompose before source, hidden target equivalence/current
-            caller denial and typed incomplete history/recovery read controls.
+          Acceptance: hidden target equivalence/current caller denial and typed
+            incomplete history/recovery read controls; no body or new owner.
+          Decomposition before source, 2026-11-01: .1 owns command-only historical
+            handling/receipt metadata; .2 owns original claim-key lookup, including
+            Empty and newer-lease historical correlation without changing actual
+            claim/admission replay rules. Current caller and current Handle before
+            and after waits match existing R1134 reader policy; no new read bypass.
+          Mechanism mapping: stable own original command/accounting/represented
+            report/correction snapshot and hidden targets -> .1; claim-key context,
+            Empty/original offer correlation and recovery distinction -> .2.
+          - ID: `PEER-COLLAB.4.4.4.5.1`
+            Status: `done` — R1143 focused body-free command inspection passes
+            Owner: REASONBRAID-REPAIR-1143 before source after clean1a6578e0,
+              normal26 hooks0/brief0/untracked. Evidence owned at
+              target/mailbox_handling_inspection_2026-11-01 and dated selected driver.
+            Goal: prepared command-only own-node/Role handling snapshot DATA with
+              original reservation/window, strict state, independent reported and
+              charged dimensions and receipt/correction metadata; no body/proof.
+            Plan: reuse actual current Handle evaluator from existing reader;
+              scope command to actual tenant/node/Role, retain accounting SHARE
+              then complete original claim/site/history, project explicit metadata
+              only, final actual caller/Handle before interpreting missing/invalid
+              data. Missing/foreign target equal; scoped incomplete stays explicit.
+              Historical expiry/replacement lease cannot renew a window or create
+              Pending/OriginalExposure/host owner, ACK or paid credit.
+            Acceptance: selected signed command states/first/fixed receipts and
+              complete known/unknown/corrected metadata, no source/saved/reply body
+              or token in projection, same/newer/obsolete/foreign/imported context,
+              missing accounting/site/terminal children, actual unchanged accounting
+              wait across Handle expiry with no paid mutation. Book/normal commit.
+              Correct stale offered-reader and future BODY-replay book wording in
+              this owned inspection scope. Full verification remains9.
+          - ID: `PEER-COLLAB.4.4.4.5.2`
+            Status: `pending`
+            Goal: claim-request selector for historical Empty/original command
+              inspection, including newer current lease as non-owning DATA. Never
+              change original admission fingerprint/epoch conflict or body rules.
+            Acceptance: strict original checksum/audit correlation, own-scope
+              foreign/missing equivalence, old Empty with new mail remains only
+              historical Empty, old offered key returns only original metadata,
+              no cursor/admission/ACK/owner/hold change and current Handle waits.
         - ID: `PEER-COLLAB.4.4.4.6`
           Status: `pending`
           Goal: prepared strict authenticated channel9 handler/encoded-bound
@@ -33473,7 +33512,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.4.5` | `pending` | Decompose scoped original claim/handling inspection for recovery |
+| 1 | `PEER-COLLAB.4.4.4.5.2` | `pending` | Add original claim-key inspection without admission/owner/body replay |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -33926,6 +33965,7 @@ silently promoted.
 
 ## Commit Log
 
+- `REASONBRAID-REPAIR-1143` (`PEER-COLLAB.4.4.4.5.1`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1142` (`PEER-COLLAB.4.4.4.4.2`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1141` (`PEER-COLLAB.4.4.4.4.1.2`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1140` (`PEER-COLLAB.4.4.4.4.1.1`): see attached change record; exact revision via Git.
@@ -51352,3 +51392,65 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   changed; actual host/saved-answer wire assembly remains handler/host6, not
   inferred from the private producer fixture. No full CI/push between slices.
 - Commit: REASONBRAID-REPAIR-1142 (leaf PEER-COLLAB.4.4.4.4.2).
+
+## Change record — PEER-COLLAB.4.4.4.5.1
+
+- Change record: 2026-11-01 | REASONBRAID-REPAIR-1143 | Inspect original own-command handling and receipt metadata without bodies or execution permission
+- Behavior: Private command-only read scopes actual tenant/node/Role, reuses the
+  actual reader's current Handle evaluator before/after waits, retains accounting
+  SHARE, and calls shared complete original claim/site/history validation. Project
+  strict typed original reservation/window/state, exposure/receipt/closure/attempt,
+  independent reported and charged dimensions, input ACK time and report/correction
+  metadata only. Missing/foreign match; own missing required history is explicit
+  Incomplete. Replacement lease/expiry/manual ACK or correction changes no original
+  custody or execution permission. No body, token, owner, cursor, ACK or ledger
+  mutation; current H audits are the read's only durable effects.
+- Limits: Private unmounted inspection; claim-key lookup remains child2. The held
+  field is original reservation data, not current headroom. Unknown remains
+  unknown even with a published correction. Signed sessions use synthetic report/
+  correction/H fixtures; no legitimate issuer, host/usage proof or channel9/full
+  feature qualification. Handler6/node/host/rollout and post-feature9 remain separate.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** —
+  `sed -n '12,36p' crates/reasonbraid-server/src/mailbox/claim/replay.rs` shows actual
+  current Handle from fresh caller time; share that evaluator rather than add a
+  read bypass. `cat crates/reasonbraid-server/src/mailbox/pending/command.rs` shows
+  BODY belongs only to consuming creating-transaction OriginalExposure. Core
+  handling/resources distinguish recorded state, observations and finite original
+  amounts. Own/decompose before source after clean1a6578e0/normal26/89s/brief0.
+- [x] **FIX** — inspection.rs returns boxed typed metadata with no body/token
+  fields or owner constructors. Explicit SQL projection follows retained accounting
+  and complete shared history; interpret absent/incomplete data only after fresh
+  caller/H. Reuse current_handle with mailbox-only visibility, no changed existing
+  evaluator behavior. Test helpers gain sibling visibility only. Correct stale
+  offered-reader book wording and distinguish original-only body projection from
+  metadata recovery; no new BODY-replay promise.
+- [x] **ADDRESSED (verified)** — supervised
+  `python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/mailbox_handling_inspection_2026_11_01.py`
+  native0/build47.03s/no warnings,
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 322 filtered out; finished in 49.31s`.
+  Actual signed no-H denial, offered/received/known-zero/unknown/corrected state
+  and original epoch/receipt metadata pass. New current lease preserves exact
+  historical snapshot; obsolete session refuses, foreign/missing both NotFound.
+  Actual coincident imported session without local binding and missing binding/
+  report/accounting are Incomplete without repair. Corrected unknown retains
+  unknown state, original hold/no charge and separate correction/ACK metadata.
+  Serialization has no source/saved/reply body or token fields and contains no
+  saved participant text/credential. Original expired window and manual ACK remain
+  separate recorded facts. Real unchanged accounting wait65371->66046 crosses H
+  expiry; actual denied H audit is after expiry and no cached metadata escapes.
+  Original paid/claim/cursor/source snapshots and effective held totals unchanged.
+  PG vi2uxrh9 stopped/removed. Evidence: target/mailbox_handling_inspection_2026-11-01/native.log.
+- [x] **NO REGRESSION / FOCUSED CHECK** — same actual selected child
+  `cargo test --locked -p reasonbraid-server --lib node_channel::mailbox_caller::guarded::tests::handling_inspection::own_historical_handling_inspection_is_body_free_and_rechecks_handle_after_waits -- --exact --nocapture --test-threads=1`
+  returns `test result: ok. 1 passed; 0 failed` with no warnings. Existing reader
+  runtime behavior is unchanged; current Handle and complete command/history are
+  shared calls, not new predicate copies. `python3 -B scripts/project_env.py cargo fmt --all`
+  native0. Full feature verification remains9, not a repeated matrix here.
+- [x] **LOCKSTEP** — leaf/decomposition/frontier/commit log, MEMORY.md/task index,
+  canonical design and book inspection examples, null/zero/original-held meaning
+  and current permission/body/owner limits updated. Derive and stage all review/
+  book views with normal hooks; clear brief/clean before claim-key child2. No
+  qualification snapshot or reusable lesson changed; no full CI/push.
+- Commit: REASONBRAID-REPAIR-1143 (leaf PEER-COLLAB.4.4.4.5.1).

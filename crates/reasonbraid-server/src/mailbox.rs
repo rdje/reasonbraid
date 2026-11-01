@@ -9,6 +9,7 @@ pub(crate) mod claim;
 mod execution_key;
 pub(crate) use execution_key::ExecutionNodeKey;
 pub(crate) mod grants;
+pub(crate) mod inspection;
 pub(crate) mod ledger;
 pub(crate) mod pending;
 pub(crate) mod policy;

@@ -462,3 +462,6 @@ mod ordinary_answer;
 
 #[path = "tests/saved_correction.rs"]
 mod saved_correction;
+
+#[path = "tests/handling_inspection.rs"]
+mod handling_inspection;

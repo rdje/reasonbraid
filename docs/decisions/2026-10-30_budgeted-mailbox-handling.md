@@ -1859,3 +1859,20 @@ effect and audits. Original unknown acceptance/accounting/full holds never chang
 Exact replay preserves its receipt and uses current permission/NoOp, no new quota.
 The private uncertainty producer in focused fixtures is not a wire/host proof;
 handler/host assembly and full feature verification remain separate.
+
+## Original command handling inspection — R1143
+
+The command-only private reader uses actual current caller and the existing
+current Handle evaluator before/after waits (R1134), with no new read bypass.
+Scope by actual tenant/node/Role, retain accounting SHARE, validate complete
+original claim/site/represented history, then project explicit typed metadata.
+Missing/foreign targets match; own incomplete history stays explicit.
+
+Original reservation/window, strict handling state, exposure/receipt/closure,
+reported and charged dimensions, input ACK time and report/correction metadata
+remain DATA. No source/saved/reply text or credential is projected. A newer
+current lease or expired original window does not rewrite history or renew
+permission. Unknown stays unknown after explicit publication; manual ACK is a
+separate fact. Current H expiry after a wait denies rather than returning cached
+metadata. Claim-key inspection is child2; no cursor, ACK, repair, owner or paid
+credit is created here. Carrier/host/full feature verification remain separate.

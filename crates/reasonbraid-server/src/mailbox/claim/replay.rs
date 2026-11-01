@@ -15,7 +15,9 @@ pub(crate) enum Outcome {
     Denied { record_id: String, reason: String },
 }
 
-async fn current_handle(caller: &mut MailboxCaller<'_, '_>) -> Result<AuthorizationOutcome, Error> {
+pub(in crate::mailbox) async fn current_handle(
+    caller: &mut MailboxCaller<'_, '_>,
+) -> Result<AuthorizationOutcome, Error> {
     let at = caller.revalidate().await?;
     handle_in_caller(caller, at).await
 }

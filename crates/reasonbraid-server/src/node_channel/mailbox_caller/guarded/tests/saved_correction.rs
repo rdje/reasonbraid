@@ -20,12 +20,12 @@ use reasonbraid_core::{
     MailboxBody, MailboxOutcome, MailboxReport, ProviderAttemptId, RiskClass, TargetSelector,
 };
 
-struct Saved {
-    offer: Offer,
-    event: EventId,
-    body: String,
+pub(super) struct Saved {
+    pub(super) offer: Offer,
+    pub(super) event: EventId,
+    pub(super) body: String,
 }
-async fn saved(
+pub(super) async fn saved(
     session: &Session,
     client: &reqwest::Client,
     base: &str,
@@ -83,7 +83,7 @@ async fn saved(
         body,
     }
 }
-async fn publish(
+pub(super) async fn publish(
     session: &Session,
     event: EventId,
     correction: EventId,
@@ -102,7 +102,7 @@ async fn publish(
     )
     .await
 }
-async fn grant_admin(pool: &PgPool, tenant: &str, owner: &str, role: &str, key: &str) {
+pub(super) async fn grant_admin(pool: &PgPool, tenant: &str, owner: &str, role: &str, key: &str) {
     // Owned explicit fixture copied from the enrolled human's applicable ceiling.
     // No claim of legitimate issuance and no product default is changed.
     let rows=sqlx::query("INSERT INTO authority_grants (grant_id,boundary_id,tenant_id,issuer,subject_kind,subject_id,actions,selector,risk_ceiling,spend_limits,delegable,valid_from,expires_at,status) SELECT $1,boundary_id,tenant_id,issuer,'role',$2,'[\"tenant_admin\"]'::jsonb,selector,risk_ceiling,spend_limits,false,valid_from,expires_at,status FROM authority_grants WHERE tenant_id=$3 AND subject_kind='human' AND subject_id=$4 AND status='active' AND actions @> '[\"tenant_admin\"]'::jsonb LIMIT 1")

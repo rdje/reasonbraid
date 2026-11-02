@@ -1,7 +1,8 @@
 use super::*;
 use crate::{
-    Journal, MailboxClaimProgress, MailboxPreparationError, MailboxRecorded, MailboxWireOperation,
-    MailboxWireRequest, NodeState,
+    Journal, MailboxClaimProgress, MailboxInspectionError, MailboxLiveStage,
+    MailboxOriginalHistory, MailboxOriginalObservation, MailboxPreparationError, MailboxRecorded,
+    MailboxWireOperation, MailboxWireRequest, NodeState,
 };
 use axum::{body::to_bytes, extract::Request, routing::post, Json, Router};
 use chrono::TimeDelta;
@@ -39,10 +40,21 @@ fn frame(
         "policy_version":1,"authorization_id":AuthorizationRecordId::new(),"lease_epoch":7}}})
 }
 
+fn observed_attempt(observation: &MailboxOriginalObservation) -> &crate::MailboxAttemptSnapshot {
+    let MailboxOriginalHistory::Command {
+        attempt: Some(attempt),
+        ..
+    } = &observation.history
+    else {
+        panic!("expected checked historical attempt")
+    };
+    attempt
+}
+
 // Local compiler condition is visible to the per-file route census too.
 #[cfg(test)]
 #[tokio::test]
-async fn closure_keeps_first_live_intent_across_cancel_and_fault_and_refuses_possible_dispatch() {
+async fn closure_and_inspection_keep_live_intent_and_historical_uncertainty_separate() {
     let fixture =
         reasonbraid_core::fixture::Fixture::create("mailbox-node-closure", "first-intent").unwrap();
     let path = fixture.join("node.db");
@@ -134,6 +146,12 @@ async fn closure_keeps_first_live_intent_across_cancel_and_fault_and_refuses_pos
     let server = tokio::spawn(async move { axum::serve(listener, router).await.unwrap() });
     let exercise = tokio::spawn(async move {
         let counts = node.journal().counts().await.unwrap();
+        let absent = node
+            .inspect_mailbox_original(MailboxCommandId::new())
+            .await
+            .unwrap();
+        assert_eq!(absent.live, None);
+        assert_eq!(absent.history, MailboxOriginalHistory::Unrecorded);
         let mut originals = Vec::new();
         for key in keys {
             let MailboxClaimProgress::Original { original, .. } = node
@@ -146,11 +164,25 @@ async fn closure_keeps_first_live_intent_across_cancel_and_fault_and_refuses_pos
             originals.push(original);
         }
         let original = &originals[0];
+        let retained = node.inspect_mailbox_original(commands[0]).await.unwrap();
+        assert_eq!(retained.live, Some(MailboxLiveStage::Retained));
+        assert!(matches!(
+            retained.history,
+            MailboxOriginalHistory::Command { attempt: None, .. }
+        ));
+        assert!(!format!("{retained:?}").contains("closure exact"));
         let prepared = node
             .prepare_mailbox_original(original, &policy_name)
             .await
             .unwrap();
         let hold = prepared.local_hold().clone();
+        let recorded = node.inspect_mailbox_original(commands[0]).await.unwrap();
+        assert_eq!(recorded.live, Some(MailboxLiveStage::AttemptRecorded));
+        assert_eq!(observed_attempt(&recorded).attempt_id, hold.attempt_id);
+        assert_eq!(
+            observed_attempt(&recorded).status,
+            ProviderAttemptState::Prepared
+        );
         let second = node
             .prepare_mailbox_original(&originals[1], &policy_name)
             .await
@@ -196,6 +228,12 @@ async fn closure_keeps_first_live_intent_across_cancel_and_fault_and_refuses_pos
             .clone();
         assert_eq!(intent.report.attempt_id, hold.attempt_id);
         assert!(!intent.recorded);
+        let canceled = node.inspect_mailbox_original(commands[0]).await.unwrap();
+        assert_eq!(canceled.live, Some(MailboxLiveStage::Closing));
+        assert_eq!(
+            observed_attempt(&canceled).status,
+            ProviderAttemptState::Prepared
+        );
         *node.state.write().await = NodeState::Offline;
         assert!(matches!(
             node.close_mailbox_original_before_dispatch(
@@ -222,6 +260,8 @@ async fn closure_keeps_first_live_intent_across_cancel_and_fault_and_refuses_pos
                 .await
                 .unwrap();
         assert_eq!(bindings, 0);
+        let failed = node.inspect_mailbox_original(commands[0]).await.unwrap();
+        assert_eq!(failed, canceled);
         sqlx::query("DROP TRIGGER owned_mailbox_closure_fault")
             .execute(&writer)
             .await
@@ -249,6 +289,9 @@ async fn closure_keeps_first_live_intent_across_cancel_and_fault_and_refuses_pos
         assert_eq!(terminal.status, ProviderAttemptState::FailedBeforeDispatch);
         assert_eq!(terminal.transitions.len(), 2);
         assert_eq!(terminal.updated_at, intent.at);
+        let observed_closed = node.inspect_mailbox_original(commands[0]).await.unwrap();
+        assert_eq!(observed_closed.live, Some(MailboxLiveStage::ClosedLocally));
+        assert_eq!(observed_attempt(&observed_closed), &terminal);
         let repeated = node
             .close_mailbox_original_before_dispatch(
                 original,
@@ -297,6 +340,22 @@ async fn closure_keeps_first_live_intent_across_cancel_and_fault_and_refuses_pos
             .record_mailbox_dispatch(commands[1], second_hold.attempt_id, Utc::now())
             .await
             .unwrap();
+        let dispatched = node.inspect_mailbox_original(commands[1]).await.unwrap();
+        assert_eq!(dispatched.live, Some(MailboxLiveStage::AttemptRecorded));
+        assert_eq!(
+            observed_attempt(&dispatched).status,
+            ProviderAttemptState::Dispatched
+        );
+        assert_eq!(
+            reader
+                .mailbox_attempt(commands[1])
+                .await
+                .unwrap()
+                .unwrap()
+                .status,
+            ProviderAttemptState::Dispatched,
+            "inspection must not perform a recovery transition"
+        );
         let report = MailboxReport {
             command_id: commands[1],
             attempt_id: second_hold.attempt_id,
@@ -327,6 +386,28 @@ async fn closure_keeps_first_live_intent_across_cancel_and_fault_and_refuses_pos
             .unwrap()
             .unwrap();
         assert_eq!(unknown.status, ProviderAttemptState::OutcomeUnknown);
+        let observed_unknown = node.inspect_mailbox_original(commands[1]).await.unwrap();
+        assert_eq!(observed_unknown.live, Some(MailboxLiveStage::Closing));
+        assert_eq!(observed_attempt(&observed_unknown), &unknown);
+        let reopened = Node::open(
+            &path,
+            &url,
+            id.to_string(),
+            vec![1, 2],
+            rcgen::KeyPair::generate().unwrap(),
+        )
+        .await
+        .unwrap();
+        let historical_unknown = reopened
+            .inspect_mailbox_original(commands[1])
+            .await
+            .unwrap();
+        assert_eq!(historical_unknown.live, None);
+        assert_eq!(historical_unknown.history, observed_unknown.history);
+        assert_eq!(
+            reader.mailbox_attempt(commands[1]).await.unwrap().unwrap(),
+            unknown
+        );
         assert!(matches!(
             node.close_mailbox_original_before_dispatch(
                 &originals[1],
@@ -395,15 +476,12 @@ async fn closure_keeps_first_live_intent_across_cancel_and_fault_and_refuses_pos
                 reason: MailboxFailureReason::InputUnsupported
             }
         );
-        let reopened = Node::open(
-            &path,
-            &url,
-            id.to_string(),
-            vec![1, 2],
-            rcgen::KeyPair::generate().unwrap(),
-        )
-        .await
-        .unwrap();
+        let historical_closed = reopened
+            .inspect_mailbox_original(commands[0])
+            .await
+            .unwrap();
+        assert_eq!(historical_closed.live, None);
+        assert_eq!(historical_closed.history, observed_closed.history);
         assert!(reopened.pending_mailbox_original(commands[0]).is_none());
         assert!(matches!(
             reopened
@@ -426,6 +504,13 @@ async fn closure_keeps_first_live_intent_across_cancel_and_fault_and_refuses_pos
             matches!(node.close_mailbox_original_before_dispatch(original,MailboxBeforeDispatchReason::LocalAdmissionRefused).await,
             Err(MailboxCloseError::Journal(ref error)) if matches!(**error,MailboxJournalError::Incomplete))
         );
+        assert!(matches!(node.inspect_mailbox_original(commands[0]).await,
+            Err(MailboxInspectionError::Journal(ref error)) if matches!(**error, MailboxJournalError::Incomplete)));
+        assert!(
+            matches!(reopened.inspect_mailbox_original(commands[0]).await,
+            Err(MailboxInspectionError::Journal(ref error)) if matches!(**error, MailboxJournalError::Incomplete))
+        );
+        assert_eq!(requests.load(Ordering::SeqCst), 8);
         let remaining: i64 =
             sqlx::query_scalar("SELECT COUNT(*) FROM mailbox_outgoing_reports WHERE event_id=?")
                 .bind(saved.event_id.to_string())
@@ -437,7 +522,7 @@ async fn closure_keeps_first_live_intent_across_cancel_and_fault_and_refuses_pos
         drop(reader);
         drop(reopened);
         drop(node);
-        println!("Node closure witness: actual retained original/first attempt/event/zero report survive blocked-write cancel and atomic report fault; Offline retry/replay preserves first terminal/full hold/slot, preparation and changed reason refuse. Strict report refuses post-precheck Dispatch; recovery unknown stays full held, general known-report DATA semantics unchanged. Unprepared actual refusal creates no hold, reopened runtime has no owner; missing confirmed report refuses repair. No provider/profile/RPC report/input ACK/credit, controlled lease/state/clock/HTTP+SQLite only, no full feature qualification");
+        println!("Node closure/inspection witness: body-free absent/retained/recorded/closing/closed observations, actual live facts separate from reopened historical unknown/terminal DATA; inspection neither creates owner nor changes recovery/history/transport/accounting. Actual retained original/first attempt/event/zero report survive blocked-write cancel and atomic report fault; Offline retry/replay preserves first terminal/full hold/slot, preparation and changed reason refuse. Strict report refuses post-precheck Dispatch; recovery unknown stays full held, general known-report DATA semantics unchanged. Unprepared actual refusal creates no hold, reopened runtime has no owner; missing confirmed report refuses repair. No provider/profile/RPC report/input ACK/credit, controlled lease/state/clock/HTTP+SQLite only, no full feature qualification");
     });
     let result = exercise.await;
     server.abort();

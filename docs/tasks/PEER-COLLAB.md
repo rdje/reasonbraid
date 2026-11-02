@@ -32974,7 +32974,7 @@ silently promoted.
                 Acceptance: focused actual original startup/cancel/fence/deadline
                   controls with no extra paid attempt; full qualification9 later.
             - ID: `PEER-COLLAB.4.4.5.5.2.3`
-              Status: `active`
+              Status: `done` — R1171/R1172 actual closure and conservative observation pass focused checks
               Goal: explicit proven never-dispatched closure and conservative
                 pending/recovery classification across errors/cancel/lease loss;
                 actual dispatched host owner still belongs to6. No saved flags
@@ -33012,12 +33012,28 @@ silently promoted.
                   sealed alias exposes saved DATA only; actual host6 completion/
                   accounting proof and pending classification2 remain separate.
               - ID: `PEER-COLLAB.4.4.5.5.2.3.2`
-                Status: `pending`
+                Status: `done` — R1172 selected actual live/history observation control passes
                 Goal: explicit conservative live pending/closure and historical
                   recovery classification without reconstructing original,
                   retrying provider or releasing full-held uncertainty.
                 Acceptance: decompose after closure1 concrete interfaces; focused
                   native canceled/closed/reopen/unknown/missing history controls.
+                Owner: REASONBRAID-REPAIR-1172 before source; evidence owned at
+                  target/mailbox_node_inspection_2026-11-02.
+                Plan after cleanea84941d/R1171/26hooks187s/brief0: inspect actual
+                  live slot and checked history read on one journal transaction;
+                  expose body-free cloneable DATA with separate live stage and
+                  historical attempt. Privately chosen/recorded/closing versus
+                  confirmed closed facts come only from actual runtime, never
+                  promoted from rows; reopened Node has no live stage. Verify
+                  confirmed identity/report/hold, refuse marked loss, no writes/
+                  recovery transitions/transport/current permission/credit. Extend
+                  the actual closure lifecycle native control with before/after
+                  cancellation, closed, unknown, reopened and missing-history
+                  observations; preserve first event/attempt/hold and RPC counts.
+                  Read concrete closure/preparation/history/claim/recovery/budget
+                  APIs and book/canonical/host6 contracts before source. Actual
+                  host start remains Node2.2/host6, not inferred from this DATA.
         - ID: `PEER-COLLAB.4.4.5.6`
           Status: `active`
           Goal: strict private prepared9 client and journal-before-transport ACK,
@@ -34527,7 +34543,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.5.5.2.3.2` | `pending` | Explicit live pending/closure and historical recovery classification, without reconstructing owners or credit |
+| 1 | `PEER-COLLAB.4.4.6` | `pending` | Decompose actual mailbox host/SDK/public profile integration from published contracts, full bounds and original custody |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -34997,6 +35013,7 @@ silently promoted.
 - `REASONBRAID-REPAIR-1169` (`PEER-COLLAB.4.4.5.5.2.2.1`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1170` (`PEER-COLLAB.4.4.5.6.5.4`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1171` (`PEER-COLLAB.4.4.5.5.2.3.1`): see attached change record; exact revision via Git.
+- `REASONBRAID-REPAIR-1172` (`PEER-COLLAB.4.4.5.5.2.3.2`): see attached change record; exact revision via Git.
 
 - `REASONBRAID-REPAIR-1154` (`PEER-COLLAB.4.4.5.4.1`): see attached change record; exact revision via Git.
 
@@ -54445,3 +54462,66 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   target/mailbox_node_closure_2026-11-02/premise-review.txt. Derive/consume book,
   normal hooks then brief0/clean before next source. No LIVE_STATUS/roadmap/push.
 - Commit: REASONBRAID-REPAIR-1171 (leaf PEER-COLLAB.4.4.5.5.2.3.1).
+
+
+## Change record — PEER-COLLAB.4.4.5.5.2.3.2
+
+- Change record: 2026-11-02 | REASONBRAID-REPAIR-1172 | Observe live original stages separately from body-free historical recovery data
+- Behavior: explicit Node inspection returns cloneable DATA with actual live
+  retained/chosen/recorded/closing/confirmed-local-closed stage separately from
+  historical request/attempt. Original/attempt/report consistency shares one
+  journal read transaction; compare actual original/request and confirmed private
+  attempt/report/full hold. Unconfirmed intent never promoted by a row; reopened
+  Node has history only. Missing marked/confirmed history refuses, no repair.
+- Limits: as-of local observation only, no owner construction, current permission,
+  recovery transition, transport, provider, ACK or credit. Public result omits
+  body/report payload; existing full holds stay full. Actual host6 current final
+  gates/source/start/Child/join/accounting and Node5.5.2.2.2 remain; outbox6.5.2,
+  remote/read-only CLI3, rollout7/full9 still separate. Schema15/public8/7/production
+  unmounted unchanged; controlled lease/state/clock/HTTP+SQLite is no issuer/TLS/
+  actual server/provider/full feature qualification.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** — Cleanea84941d/R1171/26hooks187s/brief0 before
+  source. Concrete closure/preparation/private intent, immutable claim/original/
+  attempt/report/budget/recovery APIs plus canonical/book/host6 contracts read.
+  Existing row snapshots describe history, not actual live closing confirmation
+  or original ownership. A reopened Prepared row and an unconfirmed closing
+  intent must not become another execution owner or confirmed local closure.
+- [x] **FIX** — internal bounded read transaction checks full original/attempt/
+  report, public body-free observation separates private live stage from checked
+  historical request/attempt. Actual registry lookup supplies existing slot only;
+  serialize with its current consumer, verify full original and private confirmed
+  attempt/report/hold. Factor exact-saved comparison from closure unchanged.
+  Closing stays unconfirmed regardless of row; no writes/transport or context
+  reconstruction. Fixed outer errors preserve native causes separately. Public
+  observation/history/stages Clone DATA only; no actual-owner constructor/serde.
+- [x] **ADDRESSED (verified)** —
+  `python3 -B scripts/project_env.py cargo test --locked -p reasonbraid-node --lib node::mailbox::closure::tests::closure_and_inspection_keep_live_intent_and_historical_uncertainty_separate -- --exact --nocapture --test-threads=1`
+  native0/build33.97s/no warnings;
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 160 filtered out; finished in 0.10s`.
+  Actual native receipt consumed0/source unchanged; evidence
+  target/mailbox_node_inspection_2026-11-02/native.log. Extended actual original/
+  receipt/preparation/cancel/fault/closure control: absent Unrecorded, actual
+  Retained/no attempt, AttemptRecorded/Prepared, canceled/faulted Closing/Prepared,
+  confirmed ClosedLocally/exact first terminal. Inspect Dispatched does not call
+  recovery; explicit recovery unknown remains exact unknown with actual Closing
+  versus reopened liveNone. Reopened closed history also liveNone. Body-free
+  diagnostics and missing report error checked; no additional RPC beyond8.
+- [x] **NO REGRESSION / FOCUSED CHECK** — same selected lifecycle verifies
+  previous first intent/attempt/full hold/slot/deadline/fault rollback/replay,
+  strict possible-dispatch refusal and generic known report behavior. Every
+  inspection leaves attempt/history unchanged; unknown and known zero still full
+  held, no owner manufactured on reopen, marked report not repaired. Normal
+  server reaped outside assertion/panic scope and external pool closed; local
+  compiler cfg preserved. cargo fmt0/git diff --check0. No adjacent/broad suite,
+  exhaustive stage matrix or actual host/full feature qualification inferred.
+- [x] **LOCKSTEP** — book API/table/examples/separate as-of live/history/body-free/
+  missing/no-transition/no-credit semantics, canonical note, leaf/frontier/log,
+  MEMORY/index align on host6 decomposition next. Node5.5.2.3 complete focused,
+  Node5.5.2 remains active pending actual startup2.2 viahost6. Explicit source
+  review384->386/eight paths; eight qualification owners and SDK/worker/profile/
+  protected selection unchanged; evidence
+  target/mailbox_node_inspection_2026-11-02/premise-review.txt. Derive/consume book,
+  normal hooks then brief0/clean before source. No LIVE_STATUS/roadmap/push.
+- Commit: REASONBRAID-REPAIR-1172 (leaf PEER-COLLAB.4.4.5.5.2.3.2).

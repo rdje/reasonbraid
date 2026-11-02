@@ -123,7 +123,8 @@ pub use host_admission::{
 };
 pub use mailbox::{
     ClosedMailboxOriginal, MailboxBeforeDispatchReason, MailboxClaimError, MailboxClaimProgress,
-    MailboxCloseError, MailboxDeliveryError, MailboxDeliveryProgress, MailboxPreparationError,
+    MailboxCloseError, MailboxDeliveryError, MailboxDeliveryProgress, MailboxInspectionError,
+    MailboxLiveStage, MailboxOriginalHistory, MailboxOriginalObservation, MailboxPreparationError,
     MailboxRetainError, MailboxRetainRefusal, PreparedMailboxOriginal, RetainedMailboxOriginal,
 };
 

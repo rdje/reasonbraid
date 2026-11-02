@@ -2300,3 +2300,19 @@ awaits; original producer/Child/join/current final gates and accounting remain
 separate, as does conservative pending/recovery classification2 and outbox6.5.2.
 Focused controlled loopback/SQLite evidence and limits belong to leaf; no actual
 issuer/TLS/server/provider/full feature or activation qualification.
+
+
+## Body-free original versus recovery observation — R1172
+
+PEER-COLLAB.4.4.5.5.2.3.2 separates actual live retained/chosen/recorded/closing/
+confirmed-local-closure facts from checked historical command/attempt DATA.
+Command/attempt/report consistency shares one read transaction; live identities,
+confirmed report and retained full hold are compared without reconstructing
+owners. An unconfirmed closing intent stays Closing even if a row is visible;
+reopened history supplies no live stage. Missing marked history refuses, no
+repair or implicit fresh command. The public cloneable observation omits bodies/
+report payloads, performs no recovery transition/transport/provider/ACK/credit
+and pins no current authority. Host6 once-start/current final gates/source/Child/
+join/accounting, outbox6.5.2, remote/read-only CLI3 and rollout/full verification
+remain separate. Focused actual controlled lifecycle evidence belongs to leaf;
+no issuer/TLS/actual server/provider/full feature qualification.

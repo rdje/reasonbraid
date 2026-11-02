@@ -35,6 +35,17 @@ pub(super) struct Intent {
     at: DateTime<Utc>,
     recorded: bool,
 }
+impl Intent {
+    pub(super) fn is_recorded(&self) -> bool {
+        self.recorded
+    }
+    pub(super) fn matches_saved(&self, saved: &MailboxSavedReport) -> bool {
+        saved.event_id == self.event
+            && saved.report == self.report
+            && saved.disposition == MailboxReportDisposition::Ordinary
+            && saved.recorded_at == self.at
+    }
+}
 
 /// Live alias after local closure. Saved report access exposes DATA only; no
 /// public constructor/Clone/serde, budget release or central delivery is provided.
@@ -206,11 +217,7 @@ impl Node {
             .mailbox_report(original.command_id())
             .await?
             .ok_or(MailboxCloseError::History)?;
-        if saved.event_id != intent.event
-            || saved.report != intent.report
-            || saved.disposition != MailboxReportDisposition::Ordinary
-            || saved.recorded_at != intent.at
-        {
+        if !intent.matches_saved(&saved) {
             return Err(MailboxCloseError::History);
         }
         Ok(ClosedMailboxOriginal {

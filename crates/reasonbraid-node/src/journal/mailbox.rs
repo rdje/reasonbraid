@@ -12,6 +12,7 @@ mod attempt;
 mod budget;
 pub use budget::{MailboxBudgetError, MailboxBudgetRefusal, MailboxLocalHold, MailboxLocalRoot};
 mod delivery;
+mod recovery;
 mod report;
 pub use delivery::{
     MailboxPendingReports, MailboxReportAcceptance, MailboxReportAcceptanceState,

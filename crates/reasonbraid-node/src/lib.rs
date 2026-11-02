@@ -89,6 +89,9 @@ pub use node::{
     MailboxDeliveryError, MailboxDeliveryProgress, MailboxRetainError, MailboxRetainRefusal,
     RetainedMailboxOriginal,
 };
+pub use node::{
+    MailboxInspectionError, MailboxLiveStage, MailboxOriginalHistory, MailboxOriginalObservation,
+};
 pub use node::{MailboxPreparationError, PreparedMailboxOriginal};
 pub use supervisor::{
     execute_attempt, execute_attempt_emitting, execute_attempt_reporting, prepare_guest_fixture,

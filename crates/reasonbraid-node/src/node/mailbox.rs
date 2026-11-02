@@ -13,6 +13,10 @@ mod preparation;
 pub use preparation::{MailboxPreparationError, PreparedMailboxOriginal};
 mod closure;
 pub use closure::{ClosedMailboxOriginal, MailboxBeforeDispatchReason, MailboxCloseError};
+mod inspection;
+pub use inspection::{
+    MailboxInspectionError, MailboxLiveStage, MailboxOriginalHistory, MailboxOriginalObservation,
+};
 
 struct Original {
     receive: MailboxOriginalReceive,

@@ -1527,6 +1527,57 @@ this implementation has no producer-start API. Selected loopback/SQLite controls
 establish these local behaviors, not issuer/TLS/actual server/provider or full
 mailbox qualification.
 
+### Observe live custody separately from recovery history
+
+`Node::inspect_mailbox_original(command_id)` returns body-free local DATA with
+separate `live` and `history` fields. It reads checked command/attempt/report
+history in one SQLite read transaction. When an actual live slot exists, it
+also compares the original request/full command and any confirmed attempt,
+report and full hold with that slot. It waits for the same preparation/closing
+lock; it does not interrupt an operation to guess its result.
+
+```rust
+let observed = node.inspect_mailbox_original(command_id).await?;
+match observed.live {
+    Some(MailboxLiveStage::Closing) => {
+        // The actual slot retains an intent; its writer has not confirmed it.
+    }
+    Some(MailboxLiveStage::ClosedLocally) => {
+        // Confirmed local closure; saved report DATA still grants no credit.
+    }
+    None => {
+        // History alone cannot supply a live original or another paid attempt.
+    }
+    _ => { /* Read-only retained/attempt facts. */ }
+}
+```
+
+| Live stage | As-of fact |
+| --- | --- |
+| Retained | The actual receive remains in this Node; its slot has chosen no attempt. |
+| AttemptChosen | The live slot fixed an attempt ID; its journal writer has not confirmed it. |
+| AttemptRecorded | That same live slot confirmed its attempt; historical state remains separate. |
+| Closing | The live slot fixed a closing intent; it remains unconfirmed, even if a matching row is already visible. |
+| ClosedLocally | The original writer confirmed local closure and the stored first report matches its retained intent. |
+
+`history` is Unrecorded or Command with the original request ID and optional
+checked `MailboxAttemptSnapshot`. It includes boundary/history facts and any
+report event ID, without command body or report payload. A live AttemptRecorded
+stage can coexist with historical Dispatched; a pending Closing stage can
+coexist with OutcomeUnknown. Neither supplies current eligibility. If the Node
+is reopened, history can show a Prepared or terminal attempt while `live` remains
+None. Reading it never registers an original or changes the recovery state.
+
+An unknown command returns no live stage and Unrecorded. Unrecorded is an
+observation, not permission for a new Claim. Missing marked original/report or
+confirmed history refuses rather than becoming a fresh command or repaired row.
+Outer diagnostics are fixed and native causes remain separately available.
+The observation is cloneable DATA with no execution-owner constructor. No policy,
+current lease or schedulability is required for this local read; no transport,
+provider, ACK, recovery transition or accounting write occurs. These as-of facts
+pin no future authority and release no hold. Historical CLI/remote inspection
+and actual host integration remain separate work.
+
 ### Conservative uncertain report delivery
 
 Use `report_uncertain` for an immutable local `CompletionUncertain` report.

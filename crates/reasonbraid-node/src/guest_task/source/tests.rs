@@ -1,6 +1,6 @@
 use super::*;
 use crate::guest_task::{MAX_TASK_OBJECTIVE_BYTES, MAX_TASK_PAYLOAD_BYTES};
-use serde_json::json;
+use serde_json::{json, Value};
 
 fn run(objective: &str) -> GuestTaskRun {
     GuestTaskRun::new(

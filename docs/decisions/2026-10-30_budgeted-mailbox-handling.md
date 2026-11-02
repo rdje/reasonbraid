@@ -2382,3 +2382,20 @@ no frame proves actual source/completion/usage/cleanup/accounting or grants cred
 Input5/contribution4/public8/7/current SDK/worker/profile selection unchanged.
 Protected source/profile2.3 and original host3–5 retain actual I/O/cut/cancel/current
 gates/Child/join/private proof before opt-in. Exact focused evidence in leaf.
+
+
+## Exact original mailbox source-request DATA association — R1177
+
+PEER-COLLAB.4.4.6.2.3.1 adds whole canonical mailbox envelope versus final user
+single input_text comparison under same2MiB strict unique-key parser as task.
+Generic parser extracted unchanged; no mailbox-to-contribution conversion.
+Earlier environment/later non-user history permitted, changed/ambiguous/duplicate/
+malformed/nonfinite/Unicode/depth/oversize refuse without trim/re-serialization.
+Focused full run413126/source482108 and exact2MiB/+1 controls pass plus five
+existing task source controls. No file/Call/digest/current policy/actual source/
+producer/completion/accounting proof. Actual held-source/profile/startup2.3.2/3
+requires original mailbox host3 before attachment/launch; select that owner next.
+Current task capture65536 does not guarantee escaped full64KiB mailbox answer,
+so dedicated profile must derive full finite capture/input/answer capacities.
+No current SDK/worker/profile selection/public8/7/schema15 change. Evidence/limits
+in leaf; source matching alone carries no authority or runtime qualification.

@@ -9,6 +9,8 @@ use serde::{Deserialize, Serialize};
 use std::io::{self, Write};
 
 mod answer;
+mod source;
+pub use source::MAX_MAILBOX_SOURCE_REQUEST_BYTES;
 mod input;
 pub use answer::{
     decode_mailbox_answer_frames, MAILBOX_ANSWER_MAX_FRAMES, MAILBOX_ANSWER_MAX_STREAM_BYTES,

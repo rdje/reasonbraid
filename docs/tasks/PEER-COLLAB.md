@@ -33520,13 +33520,56 @@ silently promoted.
                 valid/invalid/refusal plus actual bidirectional native codec proof;
                 no source/runtime/profile activation, current input5 unchanged.
           - ID: `PEER-COLLAB.4.4.6.2.3`
-            Status: `pending`
+            Status: `active`
             Goal: bind exact mailbox run to actual source request input and
               protected mailbox profile/preparation/entrypoint, full finite
               capacity independent of contribution; original cut/cancel/held bytes.
             Acceptance: decompose concrete contracts after1/2; actual readiness
               and fixed launcher composition wait for original host3/4 seam;
               no default route/action/runtime qualification from codec checks.
+            Decompose after clean8ef5d220/R1176/26hooks195s/brief0: pure
+              source association first; dedicated protected profile/preparation
+              and actual request-file/Ready binding require concrete mailbox host3.
+              Existing task capture65536 cannot guarantee all escaped64KiB mailbox
+              answers (current task canonical note explicitly limits this); new
+              profile must derive its own finite capture/input/answer capacity.
+            - ID: `PEER-COLLAB.4.4.6.2.3.1`
+              Status: `done` — R1177 focused full mailbox source and five task compatibility controls pass
+              Owner: REASONBRAID-REPAIR-1177 before source; evidence owned at
+                target/mailbox_source_match_2026-11-02.
+              Goal: exact canonical full mailbox run in final user input_text of
+                bounded strict source request, duplicate keys refused throughout,
+                permitted earlier environment/later non-user history. Pure DATA,
+                no file/call/current policy/Node/source/dispatch/completion proof.
+              Acceptance: focused native full escaped source bytes/opaque input/
+                exact text/history/refusal/size controls and directly affected
+                existing task matching controls after shared parser extraction.
+              Plan: read original task source/request unique-key parser/controls
+                and canonical host/source/answer contract plus book and mailbox
+                data before edits. Factor unchanged bounded generic final-user
+                matcher into common module (no mailbox->contribution conversion),
+                existing task wrapper delegates unchanged; add mailbox wrapper.
+                Same2MiB data ceiling, actual held policy/Call extent still checked
+                later. Whole source request metadata/roles grant no permission.
+            - ID: `PEER-COLLAB.4.4.6.2.3.2`
+              Status: `pending`
+              Goal: dedicated protected mailbox profile/entrypoint/source data
+                and exact held input/output/capture capacities, independent of
+                contribution. No generic/task root boolean selects mailbox work.
+              Dependency: actual original mailbox host3 before attachment/launch;
+                read-only profile/source preparation may precede it if no route.
+              Acceptance: decompose after1 and concrete owner interfaces; finite
+                full-input/answer/capture contracts and held-source controls,
+                relevant action/source review before any actual selection.
+            - ID: `PEER-COLLAB.4.4.6.2.3.3`
+              Status: `pending`
+              Goal: actual mailbox request-file/Call binding and fixed startup/
+                Ready/frame/source checks through original host custody, retaining
+                first cut/cancel/FD/child/native joins and spent claims.
+              Dependency: original host3/profile2 before actual producer4.
+              Acceptance: focused actual original private file/changed name/
+                SQL wait/cancel/readiness refusal controls, no root from metadata;
+                complete execution/host proof remains4/5.
         - ID: `PEER-COLLAB.4.4.6.3`
           Status: `pending`
           Goal: actual original mailbox host/root/call custody and private proof,
@@ -34698,7 +34741,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.2.3` | `pending` | Decompose exact source association and protected mailbox profile/entrypoint; actual launch waits original host seam |
+| 1 | `PEER-COLLAB.4.4.6.3` | `pending` | Decompose actual original mailbox host/root/call custody before profile/startup attachment and private accounting proof |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -35173,6 +35216,7 @@ silently promoted.
 - `REASONBRAID-REPAIR-1174` (`PEER-COLLAB.4.4.6.2.1`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1175` (`PEER-COLLAB.4.4.6.2.2.1`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1176` (`PEER-COLLAB.4.4.6.2.2.2`): see attached change record; exact revision via Git.
+- `REASONBRAID-REPAIR-1177` (`PEER-COLLAB.4.4.6.2.3.1`): see attached change record; exact revision via Git.
 
 - `REASONBRAID-REPAIR-1154` (`PEER-COLLAB.4.4.5.4.1`): see attached change record; exact revision via Git.
 
@@ -54961,3 +55005,66 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   owns reachable source review; derive/consume book, normal hooks then brief0/
   clean before source. No LIVE_STATUS/roadmap/push/cross-repository write.
 - Commit: REASONBRAID-REPAIR-1176 (leaf PEER-COLLAB.4.4.6.2.2.2).
+
+
+## Change record — PEER-COLLAB.4.4.6.2.3.1
+
+- Change record: 2026-11-02 | REASONBRAID-REPAIR-1177 | Associate complete canonical mailbox input with bounded exact source request text
+- Behavior: GuestMailboxRun.matches_source_request compares whole canonical run
+  with final single user input_text under2MiB strict duplicate-key JSON. Earlier
+  environment/later non-user history allowed; changed text/routing/body, ambiguous
+  content/roles, malformed/duplicate/UTF8/nonfinite/surrogate/depth/oversize refuse.
+  Generic unchanged parser shared with separate task wrapper, no conversion.
+- Limits: pure DATA bool, no file/Call/digest/current policy/Node/source/cut/
+  producer/dispatch/completion/usage/accounting authority or resource credit.
+  Actual protected held-source/profile/startup2.3.2/3 depends on concrete original
+  mailbox host3; no generic/task root boolean attachment. Dedicated capacity must
+  cover full input/output/capture, unlike existing task65536 capture. Current
+  SDK/worker/profile/public8/7/schema15/production activation unchanged; selected
+  data/compatibility evidence is no original source/VM/host/full qualification.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** — Clean8ef5d220/R1176/26hooks195s/brief0 before
+  source. Read original task source matcher/unique JSON/control code, canonical
+  original task source/answer/host proof contract and book, plus mailbox run/data.
+  Mailbox needs whole original envelope binding, not a body-only/substituted task
+  prompt. Exact text matching is a validation under actual source custody; it
+  cannot create source/Call proof or bypass fresh original admission after waits.
+- [x] **FIX** — extract existing generic final-user/unique-key parser into owned
+  common request_input module without changing algorithm/default2MiB/shape grammar.
+  Task wrapper delegates same expected bytes; explicit Value test import removes
+  incidental parent-import dependence. New independent mailbox wrapper/constant
+  delegates its full canonical bytes, no WorkItem/task/profile reinterpretation.
+  Existing file/Call/source/SDK/worker routes untouched. No raw serde diagnostics
+  escape because public observation remains boolean DATA only.
+- [x] **ADDRESSED (verified)** —
+  `python3 -B scripts/project_env.py cargo test --locked -p reasonbraid-node --lib guest_mailbox::source::tests::full_original_mailbox_source_is_exact_bounded_unique_final_user_data_without_authority -- --exact --nocapture --test-threads=1`
+  native0/build1m15s/no warnings;
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 165 filtered out; finished in 0.55s`.
+  target/mailbox_source_match_2026-11-02/native.log. Actual receipt consumed0/
+  source unchanged. Full worst escaped run413126 -> actual source JSON482108,
+  full text/earlier environment/later function/reasoning/assistant data preserved;
+  body-only/changed fields/new final user/leading-trailing/pretty innerJSON/
+  ambiguous/malformed/duplicate escaped keys/nonfinite/surrogate/invalidUTF8/depth
+  refuse. Exactly2097152-byte request accepts, +1 refuses; opaque Unicode/CRLF
+  exact. No I/O, original actor or installed capacity inferred from this match.
+- [x] **NO REGRESSION / FOCUSED CHECK** — directly affected existing task source
+  controls after common parser extraction:
+  `python3 -B scripts/project_env.py cargo test --locked -p reasonbraid-node --lib guest_task::source::tests -- --nocapture --test-threads=1`
+  native0/build0.25s/no warnings;
+  `test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 161 filtered out; finished in 0.02s`.
+  target/mailbox_source_match_2026-11-02/task-compatibility.log; native receipt0
+  consumed. Existing simple/opaque/max task+history, exact final text, ambiguous
+  shape/roles, duplicates/invalid JSON/UTF8/numbers/depth and inclusive2MiB tests
+  unchanged/pass. cargo fmt0/git diff --check0. No broad library/VM/native profile
+  suite or qualification matrix; only changed data and directly affected wrapper.
+- [x] **LOCKSTEP** — book API/actual source size/whole-text/outer-versus-innerJSON/
+  strict grammar/current custody/installed capacity limits and example, canonical
+  note, leaf/decomposition/frontier/log, MEMORY/index aligned on actual host3 next.
+  Source/profile2.3 stays active; actual attachment/readiness requires host3 and
+  new full capture capacity, not generic source DTO. Explicit source392->395/
+  seven Rust paths; eight qualification owners and current SDK/worker/profile/
+  protected/current channel behavior unchanged; evidence
+  target/mailbox_source_match_2026-11-02/premise-review.txt. Derive/consume book,
+  normal hooks then brief0/clean before source. No LIVE_STATUS/roadmap/push.
+- Commit: REASONBRAID-REPAIR-1177 (leaf PEER-COLLAB.4.4.6.2.3.1).

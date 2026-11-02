@@ -1818,6 +1818,48 @@ private completion and accounting proof remain separate. No frame/label releases
 a hold, supplies usage, ACKs input or activates a runtime/profile. Contribution4,
 input5 and public8/7 retain their contracts.
 
+### Match the complete original mailbox source input
+
+`GuestMailboxRun::matches_source_request(request_bytes)` compares the source
+request's final user message with the entire canonical mailbox envelope. It
+accepts at most2097152 bytes (`MAX_MAILBOX_SOURCE_REQUEST_BYTES`) of strict JSON,
+checking the byte ceiling before parsing. The expected text comes from that
+run's complete encoded payload; the message body alone is insufficient.
+
+```rust
+let matches_data = run.matches_source_request(&source_request_bytes);
+// Pure data association; actual Call/file/source/current gates remain required.
+```
+
+The final user message must have one input_text part containing exactly the
+canonical envelope text. Earlier CLI environment messages and later assistant,
+function-call/output or reasoning history may be present. A later replacement
+user message, changed command/routing/body, leading/trailing whitespace in the
+embedded text, pretty-printed inner JSON, alternate string content or multipart
+content refuses. Outer request JSON escaping may vary because its decoded user
+text is what is compared; participant strings inside the envelope stay exact.
+
+Duplicate keys anywhere, including ignored metadata and escaped duplicate names,
+malformed UTF-8/JSON, nonfinite numbers, invalid Unicode or excessive nesting
+refuse. Task and mailbox wrappers share the same bounded exact final-user parser;
+mailbox data remains a distinct full-command run. Existing contribution matching
+keeps its behavior and its directly affected five controls pass.
+
+The focused mailbox control measures a413126-byte worst-escaped run embedded in
+a482108-byte source request, accepts exact2MiB including trailing request JSON
+whitespace and refuses one byte more. It also checks opaque Unicode/CRLF, history,
+exact full input and malformed/changed/ambiguous requests. The2MiB data allowance
+is independent of actual protected policy, original Call extent and installed
+profile capacity; matching it does not install or qualify a mailbox profile.
+
+This method opens no request file and verifies no original Call/digest/FD/current
+source permission. The actual source path must retain and check the original
+request under its actual mailbox host owner, including after waits and through
+credential/source preparation. Current Node/session/local policy/full hold/server
+and source/join/private completion/accounting gates remain independently required.
+Protected mailbox profile/startup/held-source integration waits for that concrete
+host seam. A boolean data match cannot substitute for it or release resources.
+
 ### Conservative uncertain report delivery
 
 Use `report_uncertain` for an immutable local `CompletionUncertain` report.

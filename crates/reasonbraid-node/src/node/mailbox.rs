@@ -7,6 +7,8 @@ use std::sync::{Arc, Mutex};
 
 mod delivery;
 pub use delivery::{MailboxDeliveryError, MailboxDeliveryProgress};
+mod claim;
+pub use claim::{MailboxClaimError, MailboxClaimProgress};
 
 struct Original {
     receive: MailboxOriginalReceive,

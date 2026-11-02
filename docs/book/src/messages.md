@@ -1273,8 +1273,8 @@ journal.prepare_mailbox_claim(request_id, &context, now).await?;
 let reply = channel.send_prepared_mailbox_exchange(captured).await?;
 ```
 
-This shows the library ordering; the complete Node journal/body/receipt driver
-remains separate work. `context_data()` returns the expected tenant/Role and the
+This shows the library ordering; the explicit Node orchestration described below
+composes it with retained body/receipt delivery. `context_data()` returns the expected tenant/Role and the
 captured node/epoch as the existing claim-context DATA. It omits the token. Editing
 or copying that data cannot edit the capture or construct a sendable request.
 The capture has private fields, opaque Debug, no Clone, no serde reader/writer
@@ -1375,8 +1375,58 @@ remote refusal DATA remain available separately for diagnosis. A handle from an
 independent Node runtime refuses before writes or transport. Recorded/Deferred
 are bookkeeping DATA, not producer admission. This method creates no attempt or
 budget hold, starts no provider, ACKs no input and releases no resources. Captured
-Claim orchestration remains separate, followed by fresh Node admission and
+Claim orchestration follows below, with fresh Node admission and
 original host completion before automation is enabled.
+
+### Orchestrate an explicit Node Claim
+
+`Node::claim_mailbox_delivery(request_id, policy_file)` combines capture, intent,
+actual response handoff and retained delivery. The policy path is an operator
+repository-relative name, never message content. This is an explicit library
+entry; the ordinary worker and public9 negotiation remain unactivated.
+
+```rust
+let progress = node.claim_mailbox_delivery(request_id, "mailbox-policy.json").await?;
+// Match Disabled, Deferred, RecoveryRequired, Metadata or Original.
+```
+
+| Result | Meaning |
+| --- | --- |
+| Disabled | No new Claim: local policy is absent, disabled, disallows full input disclosure or is outside its local window. |
+| Deferred | No new Claim while the Node is not schedulable. |
+| RecoveryRequired | Valid historical intent/body DATA exists without the needed live original or with different captured context; nothing is reconstructed or rewritten. |
+| Metadata | Actual body-free Claim decision/replay DATA, including Empty, ClaimKnown, NotAdmitted or Denied; no live owner is created. |
+| Original | The actual receive is retained in this Node and its body/receipt progress is returned; this grants no paid-start permission. |
+
+For a new Claim, the method reads protected local policy afresh, captures the
+actual request once and commits its exact context before the POST. Untrusted or
+malformed policy returns an error; only absence supplies the disabled default.
+The server still derives actual tenant/Role/authority from its authenticated
+session. Local expected scope is a constraint, not a request selector or grant.
+After the intent wait, the method rechecks live/marked history and schedulability;
+send refuses a changed captured pair rather than silently using another epoch.
+
+A successful original response is registered synchronously before the next
+await. The retained body-before-Receipt pipeline then runs. Cancellation during
+a body write leaves the actual original in the live registry; retrying the same
+request resumes that object without another Claim. Existing live custody may
+finish transport bookkeeping even if local policy has since been removed; fresh
+policy and all paid gates remain required before any producer can start.
+
+A saved bound command in a reopened Node supplies RecoveryRequired DATA rather
+than another original. An old unbound intent whose context differs from the new
+capture is also retained for recovery without rewriting it or posting a new
+Claim in that context. If the original response was lost, a replay can return
+ClaimKnown metadata; metadata creates no registry entry and cannot recover a
+body or authorize another paid attempt. Errors preserve original identifiers and
+actual registry custody for diagnosis/reconciliation.
+
+No attempt, local budget hold, provider, input ACK or refund is created here.
+Current Node admission, fresh protected policy/profile capacity, full local hold,
+actual server CheckStart and original host completion remain separate gates.
+Selected controls use controlled lease/state and a loopback controller; signed
+issuance, TLS, actual server interoperability and full mailbox qualification are
+separately owned work.
 
 ### Conservative uncertain report delivery
 

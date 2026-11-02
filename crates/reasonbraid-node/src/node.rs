@@ -122,8 +122,8 @@ pub use host_admission::{
     PreparedGuestSourceFixture, PreparedHostGuest, StoppedHostGuest,
 };
 pub use mailbox::{
-    MailboxDeliveryError, MailboxDeliveryProgress, MailboxRetainError, MailboxRetainRefusal,
-    RetainedMailboxOriginal,
+    MailboxClaimError, MailboxClaimProgress, MailboxDeliveryError, MailboxDeliveryProgress,
+    MailboxRetainError, MailboxRetainRefusal, RetainedMailboxOriginal,
 };
 
 /// What became of a journaled event handed to [`Node::deliver_journaled_event`].

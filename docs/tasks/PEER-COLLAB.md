@@ -33191,7 +33191,7 @@ silently promoted.
         Acceptance: full actual receipts/logs, root-cause/fix any failure in bounded
           owned committed slices; no focused-only implementation promoted to full.
             - ID: `PEER-COLLAB.4.4.5.6.5.1`
-              Status: `active`
+              Status: `done` — R1166–R1168 captured Claim/journal/body/receipt focused implementation complete
               Goal: actual retained original journal-before-transport-receipt
                 pipeline, immutable claim/body first, fixed actual receipt next,
                 no generic input ACK; cancellation retains live owner for retry.
@@ -33227,7 +33227,7 @@ silently promoted.
                   or reusable permission. Pre-send check has no future lifetime
                   pin; server and final local checks still enforce later changes.
               - ID: `PEER-COLLAB.4.4.5.6.5.1.2`
-                Status: `active`
+                Status: `done` — R1167/R1168 retained delivery and Claim orchestration pass focused checks
                 Goal: actual Node captured Claim intent before send, synchronous
                   actual receive retention, full command commit before Receipt,
                   immutable receipt and retry of same identifiers through live
@@ -33270,13 +33270,37 @@ silently promoted.
                     canonical opt-in/channel/book before source. Journal-before-
                     Claim orchestration remains2, paid gates Node5.5.2.2/3/host6.
                 - ID: `PEER-COLLAB.4.4.5.6.5.1.2.2`
-                  Status: `pending`
+                  Status: `done` — R1168 selected actual opt-in/Claim/handoff/recovery control passes
                   Goal: actual captured Claim/intent-before-send and synchronous
                     original registry handoff before any next await, invoking1;
                     local opt-in/scope/state, existing live requests and historical
                     no-owner recovery boundaries. Decompose before source.
                   Acceptance: focused native ordering/cancel/fenced context/
                     historical metadata/policy/storage controls; no provider.
+                  Owner: REASONBRAID-REPAIR-1168 before source; evidence owned at
+                    target/mailbox_node_claim_2026-11-02.
+                  Plan after clean0b457211/R1167/26hooks201s/brief0: actual Node
+                    claim orchestration first resumes only an existing live
+                    request, else reads immutable history without making owner.
+                    Bound/reopened history returns recovery DATA. New Claim needs
+                    schedulable Node and freshly protected present enabled/full-
+                    disclosure local policy with applicable local window; missing/
+                    disabled policy does no RPC. Capture fixed request once,
+                    persist its exact context before send; mismatched historical
+                    context requires recovery, never rewriting it. Recheck live/
+                    marked history and schedulability after intent wait. Actual
+                    Original is synchronously registered before next await, then
+                    committed body/receipt pipeline runs. Metadata creates no
+                    registry entry. No current paid permission from delivery.
+                    Test controlled actual HTTP/private Node state/lease/file
+                    SQLite: opt-out/invalid policy no RPC; controller sees intent
+                    before Claim; block body DB write after response, cancel and
+                    resume actual registry without another Claim; lost original
+                    response replays metadata only/no owner; reopen/history and
+                    replacement-epoch context never reconstruct or repair.
+                    Read actual protected policy/file examples, canonical opt-in/
+                    channel and journal/registry/capture/recovery paths before code.
+                    Fresh paid gates/closure5.5.2.2/3 and host6 remain separate.
 
             - ID: `PEER-COLLAB.4.4.5.6.5.2`
               Status: `pending`
@@ -34414,7 +34438,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.5.6.5.1.2.2` | `pending` | Actual captured Claim/intent/original handoff invokes committed retained body/receipt pipeline |
+| 1 | `PEER-COLLAB.4.4.5.5.2.2` | `pending` | Actual retained original current Node admission/full hold/fresh policy/server CheckStart gates before host6 |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -34880,6 +34904,7 @@ silently promoted.
 - `REASONBRAID-REPAIR-1165` (`PEER-COLLAB.4.4.5.5.2.1`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1166` (`PEER-COLLAB.4.4.5.6.5.1.1`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1167` (`PEER-COLLAB.4.4.5.6.5.1.2.1`): see attached change record; exact revision via Git.
+- `REASONBRAID-REPAIR-1168` (`PEER-COLLAB.4.4.5.6.5.1.2.2`): see attached change record; exact revision via Git.
 
 - `REASONBRAID-REPAIR-1154` (`PEER-COLLAB.4.4.5.4.1`): see attached change record; exact revision via Git.
 
@@ -54061,3 +54086,66 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   target/mailbox_node_delivery_2026-11-02/premise-review.txt. Derive/consume book,
   normal hooks/brief0/clean before next source. No LIVE_STATUS/reusable lesson/push.
 - Commit: REASONBRAID-REPAIR-1167 (leaf PEER-COLLAB.4.4.5.6.5.1.2.1).
+
+## Change record — PEER-COLLAB.4.4.5.6.5.1.2.2
+
+- Change record: 2026-11-02 | REASONBRAID-REPAIR-1168 | Actual Node local opt-in, captured Claim intent and original handoff
+- Behavior: claim_mailbox_delivery resumes actual live request or returns valid
+  historical recovery DATA without recreating custody. New Claim requires
+  schedulable Node and freshly protected present enabled/full-disclosure local
+  policy/applicable local window. Capture once, commit exact intent before POST,
+  recheck live/marked history and state, then consume same capture. Actual
+  Original is synchronously registered before next await and retained delivery
+  commits body before Receipt. Metadata creates no registry entry. Live custody
+  can finish bookkeeping after policy removal without another Claim.
+- Limits: no attempt/local hold/current paid permission/provider/input ACK/credit.
+  Historical/reopened/lost-body metadata cannot recreate original; context mismatch
+  does not rewrite intent. Node5.5.2.2 fresh admission/3 closure, reports/inspection,
+  host6/rollout7/full9 remain. Public8/7/schema15/production unmounted unchanged.
+  Controlled private lease/state/controller+SQLite qualifies client boundaries,
+  not signed issuer/TLS/actual server interoperability/provider/full feature.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** — Clean0b457211/R1167/26hooks201s/brief0 before
+  activation/source. Read actual Node state/registry, captured request/send,
+  immutable claim/body/receipt/recovery, protected policy/file examples, canonical
+  Authority/local opt-in/Channel and book. Retained delivery exists; orchestration
+  needs intent before Claim and actual original handoff across canceled writes.
+  Historical/new row results and ClaimKnown DATA are not actual custody.
+- [x] **FIX** — live-only request lookup aliases existing registry; otherwise
+  bound/reopened or different-context history returns RecoveryRequired DATA.
+  Missing/disabled/disclosure-off/out-of-window local policy does no new Claim;
+  invalid/untrusted policy errors rather than defaults. Actual server still owns
+  role/tenant/authority derivation, expected scope only constrains reply. Exact
+  captured context persists before transport; post-wait state/history/fence checks
+  prevent silent recapture/marked-history repair. No await between actual receive
+  and registry insertion; async retained body/receipt then safely progresses.
+- [x] **ADDRESSED (verified)** —
+  `python3 -B scripts/project_env.py cargo test --locked -p reasonbraid-node --lib node::mailbox::claim::tests::actual_claim_commits_intent_and_retains_handoff_without_recreating_lost_or_reopened_original -- --exact --nocapture --test-threads=1`
+  native0/build29.65s/no warnings;
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 158 filtered out; finished in 0.03s`.
+  Source unchanged, consumed native receipt0; evidence
+  target/mailbox_node_claim_2026-11-02/native.log. Actual controller independently
+  reads exact committed context BEFORE Claim and body BEFORE Receipt. Protected
+  missing/disabled/invalid policy does0 Claim RPC. Body SQLite write blocked after
+  actual response: original already in Node registry, cancellation preserves it;
+  retry after policy removal resumes actual original with1 total Claim/1 Receipt.
+  Lost original response replay is ClaimKnown metadata/no body/no registry; bound
+  history in reopened Node and unbound older-epoch intent return recovery without
+  extra RPC/intent rewrite/actual owner. Every fixture server reaped outside
+  assertion/panic scope and SQLite lock/pool explicitly closed; no paid attempt.
+- [x] **NO REGRESSION / FOCUSED CHECK** — same selected actual HTTP/protected
+  file/file-SQLite control composes prior capture/registry/delivery, checks exact
+  CRLF body, old-context immutability, no local attempt and safe outer diagnostics.
+  Existing live bookkeeping can continue when policy absent, but current paid
+  gates remain independent. Explicit local cfg(test) fixture route, cargo fmt0,
+  git diff --check0. No adjacent/broad suite/full CI or qualification expansion.
+- [x] **LOCKSTEP** — book full API/outcomes/opt-in/context/intent/handoff/cancel/
+  lost/reopen/policy-removal/no-paid semantics, canonical note, leaf/frontier/log,
+  MEMORY/index align on actual Node admission next. Client6.5.1/1.2 completed
+  focused only; Node5.5.2 stays active. Explicit source review only claim/control,
+  parent module and Node/root exports: static378->380/five paths, eight qualification
+  owners and SDK/worker/profile/protected selection unchanged; evidence
+  target/mailbox_node_claim_2026-11-02/premise-review.txt. Derive/consume book,
+  normal hooks/brief0/clean before next source. No LIVE_STATUS/reusable lesson/push.
+- Commit: REASONBRAID-REPAIR-1168 (leaf PEER-COLLAB.4.4.5.6.5.1.2.2).

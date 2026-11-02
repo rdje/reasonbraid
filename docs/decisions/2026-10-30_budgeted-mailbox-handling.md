@@ -2253,3 +2253,17 @@ No attempt/hold/input ACK/provider/credit/current paid gate follows. Captured
 Claim orchestration2 remains, then Node5.5.2.2/3 and host6. Controlled actual HTTP/
 SQLite focused evidence and limitations live in leaf; production unmounted,
 public8/7/schema15 unchanged, no signed issuer/actual server/full feature claim.
+
+## Actual Node Claim intent and original handoff — R1168
+
+PEER-COLLAB.4.4.5.6.5.1.2.2 composes new Claim with current schedulability,
+fresh protected local enable/disclosure/window opt-in, fixed actual captured
+context persisted before POST, and synchronous actual receive registration before
+any next await, then retained body/Receipt delivery. Existing live requests resume
+actual objects; valid bound/reopened or mismatched historical context returns
+recovery DATA with no repair. Claim metadata/lost-body replay constructs no
+original; no paid permission follows. Live custody can finish bookkeeping after
+policy removal while paid gates still require fresh policy. Node5.5.2.2/3 and
+host6/report/inspection/rollout/full qualification remain separate. Focused native
+controlled HTTP/file SQLite evidence and limits live in leaf; public8/7/schema15
+and production unmounted state stay unchanged.

@@ -83,6 +83,7 @@ pub use node::{
     HostTurnResolutionError, HostTurnStartError, HostTurnUncertaintyError, Node, NodeError,
     NodeState, PendingHostCall, PreparedGuestTask, PreparedHostTurn, UncertainHostTurn,
 };
+pub use node::{MailboxClaimError, MailboxClaimProgress};
 pub use node::{
     MailboxDeliveryError, MailboxDeliveryProgress, MailboxRetainError, MailboxRetainRefusal,
     RetainedMailboxOriginal,

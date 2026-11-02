@@ -2386,6 +2386,58 @@ measurement remains next; original Node/current permission, source/producer join
 private accounting and later feature qualification remain separate. The new
 mailbox library is still unselected by current workers.
 
+### Exact full mailbox synthetic request carrier
+
+The existing generic/task provider validator keeps its65536-byte limit per text
+value. A full413136-byte mailbox envelope therefore needs a dedicated carrier;
+the overall2MiB source frame allowance alone does not make it acceptable.
+
+`scripts/harness_mailbox_provider.py` supplies `MailboxDiagnosticBroker` for the
+synthetic mailbox diagnostic. It retains the actual original `MailboxInput`, uses
+that input’s identical first deadline and checks original file/cut/cancel before
+and after validation. Its model, synthetic credential shape, one-call allowance,
+2MiB request and existing1MiB response/2048 output settings are fixed.
+
+```python
+from harness_inference_broker import Policy
+from harness_mailbox_provider import MailboxDiagnosticBroker, MODEL
+
+policy = Policy(synthetic_endpoint, MODEL, prepared.input.deadline)
+gateway = MailboxDiagnosticBroker(policy, synthetic_credential, prepared.input)
+# A source frame may now carry prepared.input.data as its exact final user text.
+# This grants no original Node/source admission or provider/accounting authority.
+```
+
+Each user item must have exactly one typed `input_text`; its final user value must
+match the complete original mailbox bytes exactly, including whitespace/escapes.
+A shallow validation projection replaces only that one value with empty text for
+the existing structural/type checks. The original body is neither mutated nor
+replaced: only its complete original text is encoded for transport. Every other
+text/schema/field retains existing bounds; remote content, duplicate JSON fields,
+wrong route/model, changed or ambiguous user input and oversized frames refuse.
+Later assistant history is allowed, as in the existing Rust association contract.
+
+Original input replacement, expiry or cancellation refuses before transport/call
+charge. Exact file-check exceptions remain in `gateway.private_causes`; public
+refusal JSON contains only a fixed reason. The existing irreversible one-call
+charge and credential/transport guards still apply. These are diagnostic file and
+DATA associations, not actual source/Call custody or current permission.
+
+Six focused controls pass with real held input files and controlled version/query
+transport, plus seven existing provider-input and eight actual local synthetic
+broker controls. The original65536 default still refuses the full envelope; the
+dedicated path preserves it unchanged. No actual mailbox QEMU/firmware/CLI path
+is qualified by those controls.
+
+A further measured response boundary remains owned before native measurement:
+a valid65536-byte non-NUL control-character answer produces1,181,558 bytes in the
+current synthetic Responses stream, which repeats text in three events. That
+exceeds the current1MiB broker/guest response carrier, though it fits2MiB. The next
+leaf owns a dedicated finite full-answer response bridge/fixture and newly
+measured mailbox archive/pin; generic/task limits and pins stay separate. Actual
+full firmware/CLI measurement follows that repair, then original Node/source/
+accounting integration and later feature qualification.
+
 ### Conservative uncertain report delivery
 
 Use `report_uncertain` for an immutable local `CompletionUncertain` report.

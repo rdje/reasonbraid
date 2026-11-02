@@ -2568,3 +2568,23 @@ full input/answer measurement remains sibling2 before original host/startup/sour
 Node/accounting integration. Exact commands, failed witnesses, final native
 statuses and limits are in the owning leaf; book includes execute/capture/result
 examples. Source premise refresh is not runtime qualification.
+
+
+## Dedicated exact full mailbox provider request carrier — R1187
+
+PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.1 repairs the dedicated full envelope
+incompatibility with existing per-text65536 validation. The complete413136 input
+fits the2MiB source frame but is wider than generic/task text. Only the exact
+final single typed user text gets its mailbox bound, via validation-only shallow
+projection; original encoded bytes remain unchanged. Other field/text/schema/
+route/credential/call guards remain, with actual MailboxInput and identical first
+cut checked before/after validation. Actual input errors remain private.
+
+Six new file/carrier controls, seven provider-input and eight existing local
+synthetic broker controls pass. This establishes no actual mailbox VM/CLI or
+current Node/source/Call/accounting authority. A separate measured response issue
+is owned next: valid65536 control-byte answer becomes1,181,558-byte repeated
+Responses SSE, above existing1MiB broker/guest response bound. Dedicated full
+response bridge/fixture and new measured mailbox archive/pin must precede native
+boundary measurement. Exact witness/evidence and scheduled children are in the
+owning leaf/task tree; old generic/task limits/pins are not widened.

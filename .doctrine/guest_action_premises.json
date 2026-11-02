@@ -1054,7 +1054,7 @@
       "sha256": "9f38978442158af0927e2f9bd2a0f81167430b8947ad981d7ab9cb3e60d70c83"
     },
     "scripts/harness_inference_broker.py": {
-      "sha256": "672d283abd5a15c4a65cddd02386f392fcf12dba577e35bc3fcf82608e98da73"
+      "sha256": "42c61fb0df5fc390fe4c507a95ebeac909b97958242e7a7ab7d69cdc0705a8bd"
     },
     "scripts/harness_monitored_worker.py": {
       "sha256": "80e893791b7d0567a76bcc241c8d4b13d4106f16533beddbae809ac43ccfb9ce"

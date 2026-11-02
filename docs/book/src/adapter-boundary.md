@@ -3886,7 +3886,12 @@ list, including nested input_file/file_url, input_image/image_url and remote
 items. Those shapes now refuse before transport or admitted call charging.
 
 The shared broker uses bounded nested validation: depth32/value nodes16,384/
-collection1,024/text65,536 UTF-8 bytes plus the existing2MiB request limit.
+collection1,024/text65,536 UTF-8 bytes plus the existing2MiB request limit. The dedicated
+mailbox synthetic carrier validates only its exact full original final-user
+input through a shallow validation projection; all other typed text limits remain
+unchanged and original bytes are transported. This diagnostic association grants
+no current Node/source permission or accounting proof. See the mailbox chapter
+for its original input/cut checks and still-pending full response/native path.
 Messages allow explicit/implicit type and system/developer/user/assistant roles,
 string content or at most64 input_text/output_text parts. Local function history
 uses known names/call IDs/string arguments or output; no function executes in

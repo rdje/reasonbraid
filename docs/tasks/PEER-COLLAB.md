@@ -33869,7 +33869,7 @@ silently promoted.
                                 under this leaf before commit; all close callers must
                                 wait through descriptor cleanup and retain causes.
                             - ID: `PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2`
-                              Status: `pending`
+                              Status: `active`
                               Goal: selected actual fixed QEMU/mailbox firmware/
                                 CLI full413136 input and full answer/capture path,
                                 dedicated archive and synthetic source/provider,
@@ -33880,6 +33880,74 @@ silently promoted.
                                 actual receipts/cause/refusal and explicit limits.
                                 No Node/current permission/private accounting,
                                 semantic billing or full feature9 qualification.
+                              Decompose after clean1c1e1fcc/R1186/26hooks239s/
+                                30affectedbanks/brief0: public provider text limit
+                                is65536, below full413136 mailbox envelope. Source
+                                frame2MiB alone never proves all carrier capacities.
+                                First repair dedicated exact final-user carrier;
+                                then actual native fixed firmware/CLI measurement.
+                              - ID: `PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.1`
+                                Status: `done` — R1187 focused full carrier/compatibility checks pass
+                                Owner: REASONBRAID-REPAIR-1187 before source; evidence
+                                  target/mailbox_provider_carrier_2026-11-02.
+                                Goal: dedicated synthetic mailbox source carrier
+                                  accepts only exact original full mailbox input in
+                                  final single user input_text; retain current typed
+                                  limits on all other text/fields and unchanged
+                                  generic/task validator/API/frame/call guards.
+                                Defect: harness_provider_input.MAX_TEXT_BYTES65536
+                                  rejects full mailbox413136 final prompt despite
+                                  overall2MiB source bound. Reproduce original
+                                  broker.safe_body on full valid mailbox request;
+                                  impact blocks full native diagnostic and later
+                                  mailbox source integration. Own/fix here at once.
+                                Acceptance: exact full input reaches encoded source
+                                  unchanged, default refuses, changed/earlier-only/
+                                  duplicate user/other oversized or remote content
+                                  refuses, original file/cut/cancel checked, no call
+                                  on refusal; focused existing provider controls.
+                                Plan: read complete provider validator/broker/input,
+                                  existing source association and full probe/book.
+                                  Factor private fixed body validator seam only;
+                                  dedicated diagnostic broker retains actual input,
+                                  exact deadline and finite synthetic policy. No
+                                  arbitrary generic selector/root/current permission,
+                                  no real provider or runtime qualification.
+                              - ID: `PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.2`
+                                Status: `pending`
+                                Goal: one actual full413136 mailbox firmware/CLI
+                                  input and full65536 answer/capture measurement
+                                  with fixed measured archive, synthetic provider,
+                                  all actual native Child/thread/FD cleanup consumed.
+                                Acceptance: actual public fixed runtime/pins only,
+                                  exact input/hash/provider text/answer and first
+                                  receipts; explicit physical carrier limits and
+                                  no Node/accounting/full9 qualification.
+                                Owned follow-on defect: existing Responses fixture
+                                  repeats final answer three times; full escaped
+                                  non-NUL control-character answer can exceed1MiB
+                                  response guard in synthetic broker/guest bridge.
+                                  Establish exact witness and repair before native
+                                  boundary measurement; request repair1 is complete.
+                                - ID: `PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.2.1`
+                                  Status: `pending`
+                                  Goal: dedicated full-answer Responses fixture,
+                                    mailbox-only finite response bridge/broker
+                                    capacity and newly measured fixed archive/pin.
+                                    Preserve old generic/task response bounds/pins.
+                                  Acceptance: exact escaped65536 answer response
+                                    fits dedicated finite carrier, old bound refuses;
+                                    original archive/pin owned full readbacks and
+                                    focused controls, before actual native launch.
+                                  Priority: next before native measurement2.
+                                - ID: `PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.2.2`
+                                  Status: `pending`
+                                  Goal: actual fixed runtime/full opaque mailbox
+                                    input/full escaped answer native measurement
+                                    after coherent response carrier repair1.
+                                  Acceptance: original input/hash/full answer,
+                                    actual receipts and all Child/thread/FD cleanup
+                                    consumed, no Node/accounting/full9 claim.
             - ID: `PEER-COLLAB.4.4.6.2.3.3`
               Status: `pending`
               Goal: actual mailbox request-file/Call binding and fixed startup/
@@ -35104,7 +35172,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2` | `pending` | Actual fixed mailbox firmware/CLI full input/answer measurement after once-run execution implementation |
+| 1 | `PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.2.1` | `pending` | Dedicated full escaped-answer response carrier/archive before actual native measurement |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -35589,6 +35657,7 @@ silently promoted.
 - `REASONBRAID-REPAIR-1184` (`PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.1`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1185` (`PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.1`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1186` (`PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.1`): see attached change record; exact revision via Git.
+- `REASONBRAID-REPAIR-1187` (`PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.1`): see attached change record; exact revision via Git.
 
 - `REASONBRAID-REPAIR-1154` (`PEER-COLLAB.4.4.5.4.1`): see attached change record; exact revision via Git.
 
@@ -56066,3 +56135,79 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   target/mailbox_vm_execution_2026-11-02/source-review.txt. Derive book and consume
   normal hooks/brief0/clean before next leaf; no LIVE_STATUS/push change.
 - Commit: REASONBRAID-REPAIR-1186 (leaf PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.1).
+
+
+## Change record — PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.1
+
+- Change record: 2026-11-02 | REASONBRAID-REPAIR-1187 | Carry exact original full mailbox final-user text through dedicated synthetic provider validation
+- Behavior: dedicated MailboxDiagnosticBroker retains actual MailboxInput and
+  unchanged first cut, fixed synthetic model/credential/call/carrier policy.
+  Every user message has one typed input_text; only the exact full final mailbox
+  envelope gets its wider bound. A shallow validation projection substitutes that
+  one text for existing typed validation, never mutates or sends the projection.
+  Original full bytes are encoded and sent unchanged; all other text, route,
+  model, tools, frame, output and irreversible one-call guards remain. Original
+  file/cut/cancel checked before and after validation; actual file refusal causes
+  stay private, fixed public refusal text only.
+- Limits: synthetic DATA/file carrier foundation, controlled curl version/transport
+  in new controls. No actual mailbox VM/firmware/CLI/provider measurement yet,
+  production source/Call/Node current permission, root accounting or feature9
+  qualification. Default generic/task/public safe_body API and65536 text limits
+  unchanged. Existing actual broker compatibility uses local synthetic sockets
+  and consumed curl children; it does not qualify the new full native path.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** — clean1c1e1fcc/R1186/26hooks239s/30affectedbanks/
+  brief0 before source. Read full shared provider validator/broker, actual input,
+  existing task diagnostic/provider fixture/thread custody and Rust exact source
+  association/book. Executed original broker.safe_body against valid413136-byte
+  mailbox envelope: source frame482065 within2097152, native1 and traceback
+  `harness_private_store.Refused: bounded provider text required`, wrapped as
+  `harness_inference_broker.Refused: typed provider input refused` at before.log.
+  The per-text65536 cap, not frame capacity, blocks this path. Dedicated repair
+  owns the incompatibility without changing existing generic/task bounds.
+- [x] **FIX** — factor only private fixed body-validation/request-body seams in
+  existing synthetic broker; default public wrapper delegates unchanged validator.
+  New dedicated module validates original bounded closed mailbox bytes and exact
+  final typed user text. Validation-only shallow projection keeps all other
+  fields/limits and rejects malformed or earlier duplicate full prompts. Dedicated
+  broker requires actual original input, identical deadline and fixed finite
+  synthetic policy; no arbitrary generic profile selector. Input errors retained
+  exact/private while public refusal remains fixed, no call/transport on refusal.
+- [x] **ADDRESSED (verified)** —
+  `python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_harness_mailbox_provider.py`
+  native0; `Ran 6 tests in 0.060s`, `OK`, focused-final.log. Exact413136 input
+  survives encoded source unchanged, original body unmodified, default still
+  refuses; later assistant history accepted, changed/later replacement/earlier
+  duplicate full user/multipart/string/remote/other oversized text refuse. Actual
+  held input name/cancel/cut and post-validation replacement refuse before fake
+  transport or call charge; private causes retained and absent from receipt JSON.
+  Exact source frame/duplicate/route/model/output guards and one irreversible
+  call preserved. Fixed policy/actual input required before runtime query.
+- [x] **NO REGRESSION / FOCUSED CHECK** —
+  `python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_harness_provider_input.py`
+  native0; `Ran 7 tests in 0.013s`, `OK`, provider-compatibility.log.
+  `python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_harness_inference_broker.py`
+  native0; `Ran 8 tests in 1.548s`, `OK`, broker-compatibility.log. Existing local
+  synthetic provider/socket/curl behavior needed native sandbox access, repository
+  fixtures only. Initial new6tests also passed; final adds strict earlier-user
+  shape alignment with existing Rust association. git diff --check0. Mandatory
+  normal hooks still run; no broad product matrix between slices.
+- [x] **LOCKSTEP** — mailbox book includes exact original carrier API/validation
+  projection/example and retained first cut/file/private errors; adapter book
+  distinguishes unchanged default limits. Canonical mailbox note and leaf/
+  frontier/log/MEMORY/index point to dedicated full escaped-answer response
+  carrier/archive repair under sibling2.1, R1188, then actual native2.2. Source400 unchanged/one reachable broker hash and two new unselected
+  paths reviewed/eight qualification owners unchanged; no runtime qualification
+  from premise update. Evidence target/mailbox_provider_carrier_2026-11-02/
+  source-review.txt. Derive/consume book/normal commit/brief0/clean before source;
+  no LIVE_STATUS/push change.
+- Commit: REASONBRAID-REPAIR-1187 (leaf PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.1).
+
+- R1187 follow-on finding, owned/scheduled before native launch: response-boundary.log
+  actual native0 rederives valid65536-byte non-NUL control answer,393216 escaped
+  bytes and1,181,558-byte Responses SSE (all three text values independently
+  decoded exact). Existing1,048,576 response maximum is exceeded; dedicated2MiB
+  fits. No VM/provider call. Priority next at
+  PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.2.1, new full response bridge/fixture and
+  actual archive/pin; then native measurement2.2. Request carrier remains complete.

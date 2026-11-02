@@ -111,6 +111,11 @@ class Policy:
 
 
 def safe_body(frame, policy):
+    return _safe_body(frame, policy, _validate=provider_input.validate_body)
+
+
+def _safe_body(frame, policy, *, _validate):
+    """Private fixed-validator seam; public generic limits remain unchanged."""
     if not isinstance(frame, bytes) or not 0 < len(frame) <= policy.max_request_bytes:
         raise Refused("request size refused")
     request = strict_json(frame)
@@ -141,7 +146,7 @@ def safe_body(frame, policy):
         raise Refused("output ceiling refused")
     body["max_output_tokens"] = ceiling
     try:
-        provider_input.validate_body(body)
+        _validate(body)
     except OwnershipRefused as error:
         raise Refused("typed provider input refused") from error
     try:
@@ -206,10 +211,13 @@ class Broker:
         except (OSError, subprocess.SubprocessError, IndexError) as error:
             raise Refused("bounded curl contract unavailable") from error
 
+    def _request_body(self, frame):
+        return safe_body(frame, self.policy)
+
     def handle(self, frame):
         with self._lock:
             try:
-                body = safe_body(frame, self.policy)
+                body = self._request_body(frame)
                 if self._credential.encode() in body:
                     raise Refused("credential in request refused")
                 if self.cancelled.is_set() or time.monotonic() >= self.policy.deadline:

@@ -40,7 +40,8 @@ def frame(value):
 def gateway():
     raw=full_input();cancel=threading.Event();cut=time.monotonic()+5
     with private_work() as work,MailboxInput(work,raw,deadline=cut,cancel=cancel.is_set) as original:
-        policy=broker.Policy('http://127.0.0.1:9/v1/responses',mailbox.MODEL,cut)
+        policy=broker.Policy('http://127.0.0.1:9/v1/responses',mailbox.MODEL,cut,
+                             max_response_bytes=mailbox.MAX_RESPONSE_BYTES)
         version=subprocess.CompletedProcess([],0,stdout='curl 8.4.0 fixture\n')
         with patch.object(broker.subprocess,'run',return_value=version):
             carrier=mailbox.MailboxDiagnosticBroker(policy,'synthetic-'+'a'*32,original)
@@ -125,6 +126,7 @@ class MailboxProviderControls(unittest.TestCase):
         with gateway() as (carrier,original,_,_):
             for policy,credential,data in (
                     (replace(carrier.policy,deadline=carrier.policy.deadline+.1),'synthetic-'+'a'*32,original),
+                    (replace(carrier.policy,max_response_bytes=1024*1024),'synthetic-'+'a'*32,original),
                     (replace(carrier.policy,max_calls=2),'synthetic-'+'a'*32,original),
                     (replace(carrier.policy,max_request_bytes=65536),'synthetic-'+'a'*32,original),
                     (carrier.policy,'arbitrary-real-provider-key',original),

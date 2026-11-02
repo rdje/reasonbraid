@@ -339,6 +339,17 @@ printf 'RB_MAILBOX_INPUT_SHA256 '; sha256sum /data/state/mailbox-input.json
 '''
 
 
+MAILBOX_RESPONSE_BYTES = 2 * 1024 * 1024
+
+
+def _mailbox_bridge():
+    """Only the fixed mailbox response carrier differs from existing bridges."""
+    original = 'test "${#size}" -le 7 && test "$size" -gt 0 && test "$size" -le 1048576 || refuse'
+    if HTTP_BRIDGE.count(original) != 1:
+        raise Refused('fixed mailbox response bridge generation seam changed')
+    return HTTP_BRIDGE.replace(original, original.replace('1048576', str(MAILBOX_RESPONSE_BYTES)), 1)
+
+
 def _mailbox_program():
     """Bind only fixed templates and fail if an exact generation seam drifts."""
     extra = CODEX_PHYSICAL + ACTION_RUNTIME + SERIAL_COMPLETION_EXTRA
@@ -380,7 +391,8 @@ class Program:
         bodies={'probe/input.txt':input_data,'probe/private-relative':private_relative.encode('ascii'),
                 'probe/run.sh':PROTECTED_ROOT.encode('ascii'),
                 'probe/additional-controls.sh':extra.encode('ascii'),
-                'probe/http-bridge.sh':HTTP_BRIDGE.encode('ascii'),'init':PROTECTED_BOOT.encode('ascii')}
+                'probe/http-bridge.sh':(_mailbox_bridge() if variant == MAILBOX_INPUT_DIAGNOSTIC
+                                        else HTTP_BRIDGE).encode('ascii'),'init':PROTECTED_BOOT.encode('ascii')}
         entries=[]
         for name,(kind,mode,maximum) in policy.GENERATED_RULES.items():
             data=b'' if kind=='directory' else bodies[name]

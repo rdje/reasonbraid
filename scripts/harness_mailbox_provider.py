@@ -7,6 +7,7 @@ import harness_private_store as store
 import harness_provider_input as provider
 
 MAX_REQUEST_BYTES = 2 * 1024 * 1024
+MAX_RESPONSE_BYTES = 2 * 1024 * 1024
 MODEL = 'reasonbraid-probe-model'
 
 
@@ -56,7 +57,7 @@ class MailboxDiagnosticBroker(broker.Broker):
         if (type(original_input) is not MailboxInput or type(policy) is not broker.Policy
                 or policy.model != MODEL or policy.deadline != original_input.deadline
                 or policy.max_calls != 1 or policy.max_request_bytes != MAX_REQUEST_BYTES
-                or policy.max_response_bytes != 1024 * 1024 or policy.max_output_tokens != 2048
+                or policy.max_response_bytes != MAX_RESPONSE_BYTES or policy.max_output_tokens != 2048
                 or type(credential) is not str or re.fullmatch(r'synthetic-[0-9a-f]{32}',credential) is None):
             raise store.Refused('fixed original synthetic mailbox carrier required')
         original_input.check_preparation()

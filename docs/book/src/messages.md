@@ -2112,42 +2112,43 @@ It establishes no actual public-asset image or native firmware/CLI execution.
 The actual archive build/readback and pin follow below. Protected held
 source/input/image preparation, full capture enforcement and startup/producer
 integration under the original mailbox host remain next. All existing image
-variant bytes, current selected workers and public8/7 remain unchanged.
+generic/task/action variant bytes, current selected workers and public8/7 remain unchanged.
 
 ### Verified dedicated mailbox archive
 
-R1182 builds a fresh `mailbox-input-diagnostic` archive from the retained,
-published pinned inputs through the owned public artifact workflow. It does not
-reuse or relabel the task archive. The monitored builder completed with exit0,
-and complete parent readbacks verified generated newc, one gzip member and all
-archive extents, kernel/drivers copies and the sparse disk's zero contents.
+R1188 builds a fresh `mailbox-input-diagnostic` archive with its dedicated2MiB
+response bridge. It uses the retained published pinned inputs and owned public
+artifact workflow, never relabels a task archive, and preserves the earlier
+R1182 mailbox archive as historical evidence. Complete parent readbacks verify
+generated newc, one gzip member and every archive extent, kernel/drivers copies
+and the sparse disk’s zero contents.
 
-| Measured mailbox initramfs fact | Value |
+| Current measured mailbox initramfs fact | Value |
 | --- | --- |
-| Encoded file bytes | 165605097 |
-| SHA-256 | c32a90a5dfc344a31fbc63fad20c6356c8884155bd5105196659bb9751c6ce2e |
-| Retained private artifact directory | `target/harness-gateway-probes/guest-composite/dd50a8e0a0604f8da57e7f67b1289c0a` |
+| Encoded file bytes | 165605095 |
+| SHA-256 | b4c29e336d7926f0e205aecf9e1bbf0556ba19afb20db48d3a6e808f924edd45 |
+| Retained private artifact directory | `target/harness-gateway-probes/guest-composite/a44ed5eaff13453b9143ab478a44ce05` |
 
-A separate complete file read independently derives the same size/digest with
-unchanged file metadata before/after. The archive judge rejects task/default
-variant relabeling, missing complete parent readback and missing consumed-source
-pin verification. The new directory holds the fresh `current-qualification.json`
-DATA snapshot for later protected preparation; future consumers must still open
-and verify their original actual descriptors/names/pins under their own cuts.
+Independent complete file hashing derives the same size/digest with unchanged
+metadata before/after. The fresh protected `current-qualification.json` stores
+checked archive DATA; consumers must still open and verify their actual original
+descriptors/names/pins under their own cuts. The actual boot-source diagnostic
+accepts this new pin and consumes all four read-only descriptors.
 
-The native builder's direct child was reaped, group cleanup/output/final CPU
-observations were consumed, and the run started zero VMs and zero provider calls.
-`artifacts_qualified` is true only for the complete archive workflow.
-`image_qualified` and `launch_qualified` remain false: archive bytes do not prove
-physical boot, full firmware delivery, CLI/answer capacity, confinement, current
-mailbox admission or original producer/completion/accounting authority. Existing
-task/action pins and selected runtime behavior remain unchanged.
+The builder’s direct child completed with exit0 and12.4049621662125 monitored
+elapsed seconds; direct reap, groups, output and final CPU observations were
+consumed. Zero VM or provider calls occurred. `artifacts_qualified` applies only
+to the complete archive workflow; image/launch qualification remains false.
+Archive bytes do not prove physical firmware/CLI delivery, current admission,
+producer completion, usage or accounting. Generic/task/action pins stay unchanged.
 
-The owning leaf and `target/mailbox_image_2026-11-02/` retain the exact nine-input
-build command, native receipt, full output, independent hash and falsifiers.
-Dedicated original protected image/input/source and finite capture preparation
-are next, followed by focused actual mailbox firmware/CLI measurement and the
-original host/startup/source integration. Full feature verification stays
+The owning leaf and `target/mailbox_response_carrier_2026-11-02/` retain the exact
+nine-input build command, full output, actual native status, independent hash and
+boot-source result. The earlier165605097-byte R1182 archive under
+`target/harness-gateway-probes/guest-composite/dd50a8e0a0604f8da57e7f67b1289c0a`
+is retained with its historical record; it is no longer the current mailbox pin
+and cannot be adopted as the new bridge. Physical mailbox measurement follows
+before original host/startup/source integration; full feature verification stays
 separately scheduled.
 
 ### Original protected mailbox boot sources
@@ -2156,7 +2157,7 @@ separately scheduled.
 exact private artifact `Directory` and retains four actual read-only descriptors:
 the qualification file plus kernel, initramfs and drivers. Construction verifies
 the complete archive judge, dedicated mailbox variant, exact directory association
-and fixed R1182 initramfs pin. Each boot file is opened and fully hashed through
+and the current measured R1188 initramfs pin. Each boot file is opened and fully hashed through
 the protected pin reader. No caller-supplied pin, FD, script or task-image selector
 can replace these inputs.
 
@@ -2195,13 +2196,13 @@ preparation and verifies descriptor closure:
 
 ```bash
 python3 -B scripts/project_env.py python3 -B scripts/harness_mailbox_images.py \
-  target/harness-gateway-probes/guest-composite/dd50a8e0a0604f8da57e7f67b1289c0a
+  target/harness-gateway-probes/guest-composite/a44ed5eaff13453b9143ab478a44ce05
 ```
 
 Four focused controls use small patched fixture pins solely to test file/FD
 custody, replacement/mutation/mode/inheritance, first cut/cancel, immutability and
-partial-construction cleanup. The separate diagnostic uses the actual R1182
-archive and unchanged fixed pins: three boot files plus qualification file open,
+partial-construction cleanup. The separate diagnostic uses the actual current
+R1188 archive and fixed pins: three boot files plus qualification file open,
 all four descriptor closes are observed, and no child, disk, VM or provider starts.
 The returned scope is `original-protected-mailbox-boot-source-data`, with
 image/launch qualification false.
@@ -2396,13 +2397,14 @@ the overall2MiB source frame allowance alone does not make it acceptable.
 synthetic mailbox diagnostic. It retains the actual original `MailboxInput`, uses
 that input’s identical first deadline and checks original file/cut/cancel before
 and after validation. Its model, synthetic credential shape, one-call allowance,
-2MiB request and existing1MiB response/2048 output settings are fixed.
+2MiB request/response and2048 output settings are fixed.
 
 ```python
 from harness_inference_broker import Policy
 from harness_mailbox_provider import MailboxDiagnosticBroker, MODEL
 
-policy = Policy(synthetic_endpoint, MODEL, prepared.input.deadline)
+policy = Policy(synthetic_endpoint, MODEL, prepared.input.deadline,
+                max_response_bytes=2 * 1024 * 1024)
 gateway = MailboxDiagnosticBroker(policy, synthetic_credential, prepared.input)
 # A source frame may now carry prepared.input.data as its exact final user text.
 # This grants no original Node/source admission or provider/accounting authority.
@@ -2429,14 +2431,48 @@ broker controls. The original65536 default still refuses the full envelope; the
 dedicated path preserves it unchanged. No actual mailbox QEMU/firmware/CLI path
 is qualified by those controls.
 
-A further measured response boundary remains owned before native measurement:
-a valid65536-byte non-NUL control-character answer produces1,181,558 bytes in the
-current synthetic Responses stream, which repeats text in three events. That
-exceeds the current1MiB broker/guest response carrier, though it fits2MiB. The next
-leaf owns a dedicated finite full-answer response bridge/fixture and newly
-measured mailbox archive/pin; generic/task limits and pins stay separate. Actual
-full firmware/CLI measurement follows that repair, then original Node/source/
-accounting integration and later feature qualification.
+A valid65536-byte non-NUL control-character answer produces1,181,558 bytes in
+the synthetic Responses stream, which repeats text in three events. The dedicated
+mailbox broker/guest bridge now allows at most2MiB responses, and the new measured
+mailbox archive above binds that exact bridge. Generic/task responses retain
+1MiB. This repairs the measured response boundary without widening their profiles.
+
+### Full-answer synthetic response fixture
+
+`scripts/harness_mailbox_fixture.py` supplies `full_response(answer)` and the
+owned local `provider_fixture`. The builder accepts1–65536 UTF-8 bytes, excludes
+NUL/surrogates, JSON-escapes the answer and binds the existing fixed six-event
+synthetic Responses shape. Its three answer insertions must still occur exactly
+once each in the fixed template; drift refuses. Every encoded response stays
+within2MiB. The older helper’s1024-byte parameter bound is unchanged.
+
+```python
+from harness_mailbox_fixture import provider_fixture
+
+with provider_fixture(work, synthetic_credential, "\x01" * 65536,
+                      deadline=prepared.input.deadline) as (endpoint, fixture_data):
+    # Use the dedicated policy/example above while retaining work and preparation.
+    pass
+# Actual fixture thread and listening socket have been consumed before return.
+```
+
+The fixture accepts only a local private original working directory, finite first
+cut and fixed synthetic credential shape. A single owned native server thread
+handles the request directly with finite socket waits; it starts no daemon or
+additional handler threads. It saves one bounded original request, records actual
+auth/model/body observations, and returns valid bounded SSE. Cleanup retains the
+borrowed work until the actual thread join and socket close finish, including a
+join interruption or body error. Diagnostic booleans do not grant outer guest/
+source completion or accounting authority.
+
+Five focused controls pass, including actual owned curl over local HTTP with the
+full413136 input and1,181,558-byte escaped-answer response. Exact request/response,
+auth, one-call and host positive controls agree, with actual thread/socket cleanup
+consumed. Thirteen program, six carrier, four boot-source and one directly affected
+archive-binding controls pass. A new actual archive/full readback and boot-source
+preparation pass as described above. No mailbox VM or physical firmware/CLI path
+has run yet. That measurement is next, before original Node/source/accounting
+integration and later feature qualification.
 
 ### Conservative uncertain report delivery
 

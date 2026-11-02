@@ -139,10 +139,17 @@ class GuestProgramControls(unittest.TestCase):
                 self.assertNotIn(payload, body)
                 parsed = subprocess.run(['/bin/sh', '-n'], input=body, capture_output=True, timeout=5)
                 self.assertEqual(parsed.returncode, 0, parsed.stderr)
+        bridge = value.bodies['probe/http-bridge.sh']
+        self.assertEqual(bridge, program.HTTP_BRIDGE.replace('"$size" -le 1048576',
+                         '"$size" -le 2097152').encode('ascii'))
+        self.assertIn(b'"$length" -le 2097000', bridge)
         original = self.build(payload)
         for name in original.bodies:
-            if name != 'probe/additional-controls.sh':
+            if name not in ('probe/additional-controls.sh','probe/http-bridge.sh'):
                 self.assertEqual(value.bodies[name], original.bodies[name])
+        with patch.object(program,'HTTP_BRIDGE',program.HTTP_BRIDGE+'\n'+program.HTTP_BRIDGE), self.assertRaises(Refused):
+            program.Program(payload,'target/private/key',profile=program.PROFILE_ID,
+                            variant=program.MAILBOX_INPUT_DIAGNOSTIC)
         self.assertFalse(value.receipt()['image_qualified'])
         self.assertFalse(value.receipt()['launch_qualified'])
         for changed in (program.SERIAL_COMPLETION_EXTRA.replace(

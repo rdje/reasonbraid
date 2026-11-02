@@ -18,10 +18,10 @@ from harness_provider_fixture import HeldBytes
 from harness_runtime_profile import _preparation_guard, metadata_stamp, relative_path
 import probe_harness_guest_composite as artifacts
 
-# R1182 actual complete archive/readbacks, independently rederived full file.
+# R1188 full-response mailbox archive/readbacks, independently rederived full file.
 # This pin is distinct from the task image; neither pin grants runtime use.
 MAILBOX_INITRAMFS_PIN = (
-    165605097, 'c32a90a5dfc344a31fbc63fad20c6356c8884155bd5105196659bb9751c6ce2e')
+    165605095, 'b4c29e336d7926f0e205aecf9e1bbf0556ba19afb20db48d3a6e808f924edd45')
 BOOT_PINS = MappingProxyType({
     'kernel': composite.PINS['kernel'],
     'initramfs.gz': MAILBOX_INITRAMFS_PIN,

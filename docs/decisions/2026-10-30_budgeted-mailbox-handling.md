@@ -2588,3 +2588,25 @@ Responses SSE, above existing1MiB broker/guest response bound. Dedicated full
 response bridge/fixture and new measured mailbox archive/pin must precede native
 boundary measurement. Exact witness/evidence and scheduled children are in the
 owning leaf/task tree; old generic/task limits/pins are not widened.
+
+
+## Full escaped-answer response carrier and new mailbox archive — R1188
+
+PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.2.1 closes the measured response
+boundary: fixed mailbox bridge/broker responses2MiB, existing generic/task1MiB
+unchanged. Bounded full-answer valid JSON SSE preserves existing fixed event
+shape, plus an actual original single-thread local provider fixture retains work
+through native join/socket cleanup and interruptions. New full transport controls
+pass with413136 input and65536 non-NUL control-byte answer/1,181,558-byte SSE.
+
+Actual new public mailbox archive/full parent readbacks and independent hash
+measure165605095 bytes/SHA256
+b4c29e336d7926f0e205aecf9e1bbf0556ba19afb20db48d3a6e808f924edd45,
+work target/harness-gateway-probes/guest-composite/a44ed5eaff13453b9143ab478a44ce05.
+Only the fixed mailbox pin is advanced after actual evidence. R1182 archive stays
+historical, never overwritten/relabelled; old task/action/default pins stay intact.
+Actual fresh boot-source read opens/verifies/closes all four FDs. Artifact-only
+qualification, zero VMs/live provider calls; native full mailbox firmware/CLI
+measurement remains sibling2 before actual host/Node/source/accounting/full9.
+Exact commands/results and initial selected-test-name typo are in owning leaf;
+book reflects current pin/bridge/fixture API and physical qualification limits.

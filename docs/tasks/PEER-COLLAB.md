@@ -33930,7 +33930,18 @@ silently promoted.
                                   Establish exact witness and repair before native
                                   boundary measurement; request repair1 is complete.
                                 - ID: `PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.2.1`
-                                  Status: `pending`
+                                  Status: `done` — R1188 focused carrier/archive/readback controls pass
+                                  Owner: REASONBRAID-REPAIR-1188 before source;
+                                    evidence target/mailbox_response_carrier_2026-11-02.
+                                  Plan: fixed mailbox-only bridge response2MiB,
+                                    bounded full-answer valid JSON SSE builder and
+                                    original owned synthetic HTTP fixture/thread,
+                                    exact same input/cut/call/default guards. Run
+                                    focused stream/host transport controls, public
+                                    new mailbox archive/full parent readbacks and
+                                    independent actual pin before selecting it.
+                                    No old archive overwrite/relabel or generic/task
+                                    bridge/pin changes, no VM/provider activation.
                                   Goal: dedicated full-answer Responses fixture,
                                     mailbox-only finite response bridge/broker
                                     capacity and newly measured fixed archive/pin.
@@ -35172,7 +35183,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.2.1` | `pending` | Dedicated full escaped-answer response carrier/archive before actual native measurement |
+| 1 | `PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.2.2` | `pending` | Actual full mailbox firmware/CLI input and escaped-answer native measurement with new archive |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -35658,6 +35669,7 @@ silently promoted.
 - `REASONBRAID-REPAIR-1185` (`PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.1`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1186` (`PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.1`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1187` (`PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.1`): see attached change record; exact revision via Git.
+- `REASONBRAID-REPAIR-1188` (`PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.2.1`): see attached change record; exact revision via Git.
 
 - `REASONBRAID-REPAIR-1154` (`PEER-COLLAB.4.4.5.4.1`): see attached change record; exact revision via Git.
 
@@ -56211,3 +56223,88 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   fits. No VM/provider call. Priority next at
   PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.2.1, new full response bridge/fixture and
   actual archive/pin; then native measurement2.2. Request carrier remains complete.
+
+
+## Change record — PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.2.1
+
+- Change record: 2026-11-02 | REASONBRAID-REPAIR-1188 | Carry full escaped mailbox responses and bind a newly verified mailbox archive
+- Behavior: dedicated fixed mailbox bridge and synthetic broker response bound2MiB;
+  generic/task1MiB and request bounds unchanged. Bounded valid full-answer SSE
+  builder preserves fixed event shape with JSON DATA only. Original single-thread
+  local provider fixture owns native thread/socket cleanup before borrowed work
+  may close, retaining first errors/interruption. New actual mailbox archive and
+  complete parent/read-only boot readbacks bind new static measured pin, no reuse
+  or relabel of historical archive.
+- Limits: actual local synthetic source/curl/full response and actual archive/
+  boot-source custody only. Zero mailbox VM/firmware/CLI starts, zero live provider
+  calls; no Node/source/Call current permission, producer/outer joins, usage,
+  private completion/accounting or full9 qualification. Sampled monitored builder
+  receipts are not hard caps/peak/tree proofs. Existing selected workers and
+  generic/task/action pins and public8/7/schema15 remain unchanged.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** — cleanad084709/R1187/26hooks252s/14affectedbanks/
+  brief0 before source. R1187 exact native0 response-boundary witness decoded all
+  three occurrences of valid65536-byte non-NUL control answer:393216 escaped
+  bytes and1,181,558-byte SSE, above1,048,576 response cap, within2MiB. Read fixed
+  program/bridge/codec/body validation, public archive builder/judge, current
+  boot pin/readers, provider fixture/native thread custody and book/canonical.
+  Response geometry, not request cap or CLI answer reader, blocked this boundary.
+- [x] **FIX** — mailbox-only bridge specialization requires exact one fixed
+  response-guard generation anchor, bounds response2MiB; other bridge bytes and
+  all old variants remain. Dedicated broker requires exact2MiB response policy;
+  same original input/cut/model/synthetic credential/one call. Full response
+  builder validates raw1–65536 UTF-8/non-NUL bytes, JSON-escapes three fixed
+  insertions, refuses generation drift/oversize; old1024 helper unchanged. Local
+  HTTP fixture directly handles one bounded source request in one actual owned
+  thread, finite socket waits, exact private request evidence/auth/model data;
+  all thread/socket cleanup consumed before return including body/join error.
+- [x] **ADDRESSED (verified)** —
+  `python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_harness_mailbox_fixture.py`
+  native0; `Ran 5 tests in 0.225s`, `OK`, fixture.log. Exact1,181,558 valid SSE
+  decodes all three full answers, old helper rejects widened parameter; actual
+  owned curl/local HTTP transports exact413136 input/full response/auth/one call,
+  host before/after positives agree. Real held work remains through body error,
+  actual interrupted native join retries to completion and closes socket before
+  same first interruption propagates. Invalid input/cut refuses before socket.
+  `python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_harness_mailbox_provider.py`
+  native0; `Ran 6 tests in 0.064s`, `OK`, carrier.log; exact new fixed policy,
+  all original request/cut/refusal controls remain. Native access needed only for
+  actual local sockets/owned curl; all project artifacts remain local.
+- [x] **ACTUAL ARCHIVE / PIN** — public command:
+  `python3 -B scripts/project_env.py python3 -B scripts/probe_harness_guest_composite.py --mailbox-input-diagnostic target/harness-gateway-probes/initramfs-contract/4ea1f34306714bf48e1606755232d40b target/harness-gateway-probes/tar-stream/973f6068f384474eac0b82663a7e4d76 target/harness-gateway-probes/apk-stream/a51947241df640549ab57790cb5fe183 target/harness-gateway-probes/iso-stream/4fc3ccd558bc4c7fb52a31f4c4885bba target/harness-gateway-probes/tar-to-newc/f93d58d261fb4596bdd2d17ed2df731d target/harness-gateway-probes/apk-to-newc/4bda362cfa47486e925165312711e063 target/harness-gateway-probes/guest-sources/0322f839b0d84225aaaa060835e86b34 target/harness-gateway-probes/codex-prefix/722524de7d5b428db4188a1b14d5cde7 target/harness-gateway-probes/program-fixture/private-canary`
+  Actual native0; full artifact.log. Complete artifact judge/parent generated
+  newc/gzip/extents/kernel/drivers/zero-disk readbacks true. Actual child completed
+  exit0/12.4049621662125s/reaped/groups/output/finalCPU consumed; actual VM/provider0.
+  Fresh work target/harness-gateway-probes/guest-composite/a44ed5eaff13453b9143ab478a44ce05,
+  measured initramfs165605095/SHA256
+  b4c29e336d7926f0e205aecf9e1bbf0556ba19afb20db48d3a6e808f924edd45.
+  Separate full hashlib file_digest pass/native0 matches actual encoder pin and
+  stable before/after identity/extent/timestamps; measurement.json retains facts.
+  Create-only current-qualification.json saved only after actual checks; old
+  R1182 artifact untouched/historical. Update static mailbox-only pin from this
+  evidence, never relabel old archive or alter task/action/default pins.
+- [x] **NO REGRESSION / FOCUSED CHECK** —
+  `python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_harness_guest_program.py`
+  native0; `Ran 13 tests in 0.088s`, `OK`, program.log; public shell syntax,
+  mailbox bridge-only difference/guard drift, all unchanged old variants.
+  `python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_harness_mailbox_images.py`
+  native0; `Ran 4 tests in 0.092s`, `OK`, boot.log.
+  `python3 -B scripts/project_env.py python3 -B -c 'import sys,unittest; sys.path.insert(0,"scripts/tests"); result=unittest.TextTestRunner().run(unittest.defaultTestLoader.loadTestsFromName("test_harness_guest_composite.GuestCompositeControls.test_mailbox_variant_requires_distinct_complete_program_readbacks_without_relabeling")); sys.exit(not result.wasSuccessful())'`
+  native0; `Ran 1 test in 0.030s`, `OK`, composite-final.log. Initial selected
+  command used nonexistent CompositeControls class: native1/loader error/no test
+  ran, composite.log; corrected inspected GuestCompositeControls name only.
+  Actual new archive boot read:
+  `python3 -B scripts/project_env.py python3 -B scripts/harness_mailbox_images.py target/harness-gateway-probes/guest-composite/a44ed5eaff13453b9143ab478a44ce05`
+  native0, actual-boot.log; full pin/private receipt+three files accepted, four
+  owned FD closes observed, no VM/provider. git diff --check0. No broad product
+  verification matrix; mandatory normal hooks still apply.
+- [x] **LOCKSTEP** — current book archive/pin/boot diagnostic and dedicated
+  response policy/valid SSE/fixture example/cleanup/limits, canonical note and
+  leaf/frontier/log/MEMORY/index point to actual full mailbox firmware/CLI native
+  measurement sibling2, R1189. Source400 unchanged/one reachable program hash
+  and six unselected module/control paths reviewed/eight qualification owners
+  unchanged; no runtime qualification from premise refresh. Evidence
+  target/mailbox_response_carrier_2026-11-02/source-review.txt. Derive/consume book,
+  normal commit/brief0/clean before native leaf; no LIVE_STATUS/push change.
+- Commit: REASONBRAID-REPAIR-1188 (leaf PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.2.1).

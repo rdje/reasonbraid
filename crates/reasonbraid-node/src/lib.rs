@@ -20,6 +20,7 @@ mod channel;
 mod configuration_file;
 mod configuration_path;
 mod guest_adapter;
+mod guest_mailbox;
 mod guest_task;
 mod identity;
 mod journal;
@@ -29,6 +30,11 @@ mod node;
 mod report_text;
 mod supervisor;
 mod worker;
+
+pub use guest_mailbox::{
+    GuestMailboxAnswer, GuestMailboxDataError, GuestMailboxRun, GUEST_MAILBOX_PROFILE,
+    MAX_MAILBOX_RUN_JSON_BYTES,
+};
 
 pub use mailbox_policy::{MailboxPolicy, MailboxPolicyError, MAX_MAILBOX_POLICY_JSON_BYTES};
 pub use mailbox_wire::{

@@ -1578,6 +1578,72 @@ provider, ACK, recovery transition or accounting write occurs. These as-of facts
 pin no future authority and release no hold. Historical CLI/remote inspection
 and actual host integration remain separate work.
 
+### Full-bound mailbox run and answer data
+
+`GuestMailboxRun` describes a separate mailbox run with the complete validated
+original `MailboxCommandData`. Its closed payload has only kind=guest_mailbox,
+profile=darwin_arm64_serial_mailbox, version=1 and command. The profile string is
+an internal run-spec name; no installed runtime, selected adapter or capacity
+qualification follows from it. This preserves the full valid 64 KiB input,
+original routing/root/reservation data and exact participant strings. Authority
+and budget references in the command remain untrusted correlation DATA.
+
+```rust
+let run = GuestMailboxRun::from_command(retained.data().command(), original_cut)?;
+let sdk_request_data = run.request();
+let same_data = GuestMailboxRun::try_from(&sdk_request_data)?;
+let outcome_data = GuestMailboxAnswer::from_bytes(&complete_output).into_outcome();
+// No runtime/producer/current admission or accounting proof is created.
+```
+
+The distinct envelope has these finite encoded allowances:
+
+| Mailbox run component | Bytes |
+| --- | --- |
+| Complete command allowance | 413049 |
+| Fixed mailbox run wrapper | 87 |
+| Complete payload, `MAX_MAILBOX_RUN_JSON_BYTES` | 413136 |
+
+The wrapper adds its fixed JSON prefix and closing brace. A serializer witness
+with maximum count/date/reference widths and sixfold-escaped full input measures
+413126 bytes, ten below that analytical allowance because its Reply kind is
+shorter than the longest budgeted kind. This is the run payload allowance;
+transport/source/profile wrappers must budget their own framing separately.
+
+`from_json_slice(bytes, cut)` checks the entire encoded size before decoding,
+then strict fields, kinds/version and core command relationships. Extra selectors,
+duplicate fields and incompatible shapes refuse with fixed diagnostics. The cut
+must be after original reservation issuance and no later than its expiry. The
+reader does not sample current time: a structurally valid old cut stays old,
+without renewing its dispatch window or implying current eligibility.
+
+The SDK1 conversion supplies only this payload, the same deadline and no budget
+hint. It accepts no runtime/provider/path/credential/usage selector. SDK1 exposes
+an already allocated Value: conversion first uses an iterative borrowed traversal
+with at most eight container layers and a finite node count, then an exact
+byte-counting sink, before cloning/decoding it. The valid closed shape uses at
+most five object layers. Byte counting alone does not bound nesting before
+recursive serialization; this guard closes that latent risk without allocating
+a traversal stack proportional to an arbitrary array's width. Raw malformed or
+oversized data and SDK values refuse without echoing participant fields.
+
+`GuestMailboxAnswer::from_bytes` classifies complete observed output DATA.
+Nonempty storage-compatible UTF-8 up to 65536 bytes becomes an exact Answer,
+including Unicode, whitespace and CRLF. Empty output becomes Empty, more than
+65536 bytes becomes TooLarge, invalid UTF-8 becomes InvalidUtf8 and NUL becomes
+ContainsNul. Oversize is checked before decoding. Invalid output is never trimmed,
+normalized or copied into a fabricated answer. `into_outcome` produces only the
+corresponding core Answer/Nonpublishable DATA, with no assertion of completion or
+measured usage. Debug output omits valid participant text.
+
+The contribution task's 16 KiB objective and 32 KiB payload/answer limits remain
+unchanged. There is no conversion through a thread WorkItem. This data slice
+opens no profile/file/VM, implements no SDK adapter, starts no provider and grants
+no source ownership, acknowledgement or resource credit. Independent protected
+mailbox input/answer transport, actual profile capacity, original host/Child/join,
+current final gates and private completion/accounting proof remain later steps
+before operator opt-in. The focused control qualifies the data contract only.
+
 ### Conservative uncertain report delivery
 
 Use `report_uncertain` for an immutable local `CompletionUncertain` report.

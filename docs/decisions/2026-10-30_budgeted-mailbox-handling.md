@@ -2316,3 +2316,20 @@ and pins no current authority. Host6 once-start/current final gates/source/Child
 join/accounting, outbox6.5.2, remote/read-only CLI3 and rollout/full verification
 remain separate. Focused actual controlled lifecycle evidence belongs to leaf;
 no issuer/TLS/actual server/provider/full feature qualification.
+
+
+## Distinct full-bound mailbox run DATA — R1173
+
+PEER-COLLAB.4.4.6.1 adds GuestMailboxRun with full validated command, separate
+closed guest_mailbox/darwin_arm64_serial_mailbox/version1 envelope and SDK1 data
+conversion. Analytical413136-byte payload allowance=core413049+fixed87; actual
+maximum Reply witness413126. Raw cap precedes decode; SDK already allocated
+Value gets iterative bounded depth/node traversal and exact byte count before
+clone. This closes the latent byte-only preflight depth omission discovered
+before commit (no crash observed). Original cut cannot extend reservation; old
+valid DATA is not renewed. Full64KiB exact answers map to Answer DATA, while
+empty/large/NUL/invalid UTF8 become named Nonpublishable without trimming. No
+WorkItem reinterpretation or contribution limit change; no runtime/adapter/profile
+capacity/current permission/actual producer/source/join/completion/usage/credit.
+Actual protected transport/profile2, original host3/4, Node/accounting5 and selected
+complete path6 remain before opt-in; focused evidence and limits belong to leaf.

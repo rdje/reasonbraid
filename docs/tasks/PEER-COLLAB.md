@@ -33388,7 +33388,7 @@ silently promoted.
                 headers, host6/7/8/9 order and9.1 nesting preserved; book and
                 pointers current, normal commit hooks/brief0/clean.
       - ID: `PEER-COLLAB.4.4.6`
-        Status: `pending`
+        Status: `active`
         Goal: original mailbox producer/SDK/public profile integration, full input/
           answer bounds and finite per-root local budgets; actual custody/join/
           private host proof/frozen terminal, no fake fallback or thread wrapper.
@@ -33399,6 +33399,74 @@ silently promoted.
         Acceptance: decompose before code; relevant source/action boundary and
           selected synthetic native controls before operator opt-in. No submodule
           internals/pins or real-provider authority inferred from contribution proof.
+        Decomposition after cleane5eed9c3/R1172/26hooks184s/brief0: separate
+          full-bound mailbox DATA/profile from contribution's16KiB objective/
+          32KiB payload/answer. SDK1 public contract read in owned adapter crate;
+          no .gitmodules present, no external/submodule implementation inspected.
+          Existing actual task/host owners inform lifetime only, not mailbox proof.
+        - ID: `PEER-COLLAB.4.4.6.1`
+          Status: `done` — R1173 selected full-bound mailbox run/answer DATA control passes
+          Owner: REASONBRAID-REPAIR-1173 before source; evidence owned at
+            target/mailbox_guest_data_2026-11-02.
+          Goal: distinct closed mailbox run DATA carrying full validated original
+            command, analytical finite encoded envelope bound and SDK1 request
+            conversion with original dispatch-window cut/no selectors/budget hint.
+            Full64KiB exact answer/nonpublishable classification without trim,
+            normalization, usage/producer truth or contribution WorkItem wrapper.
+          Acceptance: one focused native pure-data control covers worst escaped
+            full input/references, Unicode/CRLF roundtrip, finite predecode and
+            SDK Value preflight bounds, invalid/missing/extra selectors/deadline,
+            full64KiB answer and named invalid output. No profile/runtime/VM starts.
+          Plan: read core command/input/report finite codecs and SDK1 RunRequest,
+            existing GuestTaskRun/answer/source public owned interfaces plus book/
+            canonical and host once-only boundary contracts before edits. Use
+            separate guest_mailbox module/profile identity DATA, no widening
+            contribution profile. Full command remains untrusted correlation DATA;
+            fixed envelope includes no runtime/provider/path/credential selector.
+            Cap raw bytes before decode and count SDK Value encoding before clone;
+            reject cut beyond original reservation, allow old valid data without
+            pretending current eligibility. Later2/3/4 actual transport/owners.
+          Owned finding during review: byte-counting an already constructed SDK
+            Value alone does not bound its nesting before recursive serialization/
+            clone. No crash was observed; latent preflight omission in this new
+            uncommitted slice. Fix now with iterative borrowed depth/node traversal
+            (eight containers, valid closed shape at most five) before exact byte
+            counter. Native deep/wide rejection and existing worst valid value
+            control must pass before closure; no new product/qualification scope.
+        - ID: `PEER-COLLAB.4.4.6.2`
+          Status: `pending`
+          Goal: separate protected mailbox profile/input/answer/source codecs and
+            held exact transport through public harness contracts, full bounds,
+            duplicate/selector/extent refusal, no contribution reinterpretation.
+          Acceptance: decompose after1; focused independent-reader/held-byte/source
+            binding controls, no profile capacity assumed from parsed metadata.
+        - ID: `PEER-COLLAB.4.4.6.3`
+          Status: `pending`
+          Goal: actual original mailbox host/root/call custody and private proof,
+            full finite per-root budgets, no second generic supervisor reservation.
+            Known unused/usage accounting must consume actual retained proof.
+          Acceptance: decompose against concrete1/2 and existing owned host seams;
+            focused actual ownership/cancel/fault/full-held controls, no row permit.
+        - ID: `PEER-COLLAB.4.4.6.4`
+          Status: `pending`
+          Goal: once-only actual mailbox producer/SDK/guest/source execution with
+            retained original Child/native join/first errors/absolute cut/answers,
+            current final admission and qualified action boundary before opt-in.
+          Acceptance: decompose actual interfaces after2/3; selected native
+            synthetic positive/refusal/cancel/join/unknown, no provider truth.
+        - ID: `PEER-COLLAB.4.4.6.5`
+          Status: `pending`
+          Goal: compose actual host seam with Node5.5.2.2.2 start phase under same
+            preparation/closing lock; original terminal/report/local accounting,
+            immutable uncertainty and full-held unknown, then outbox6.5.2.
+          Acceptance: focused actual startup/cancel/terminal/fault proof, no launch/
+            credit from as-of prepared aliases, report DATA or copied receipts.
+        - ID: `PEER-COLLAB.4.4.6.6`
+          Status: `pending`
+          Goal: selected complete original synthetic mailbox host path and focused
+            compatibility after1–5, with current book/operator limits; broad9 later.
+          Acceptance: actual consumed receipts/joins and relevant action source
+            review; no real provider/full feature/rollout qualification inferred.
       - ID: `PEER-COLLAB.4.4.7`
         Status: `pending`
         Goal: independent node8 preparation/drain old receipts, freeze8 and
@@ -34543,7 +34611,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6` | `pending` | Decompose actual mailbox host/SDK/public profile integration from published contracts, full bounds and original custody |
+| 1 | `PEER-COLLAB.4.4.6.2` | `pending` | Decompose independent protected mailbox profile/input/answer/source codecs and held transport after full-bound DATA |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -35014,6 +35082,7 @@ silently promoted.
 - `REASONBRAID-REPAIR-1170` (`PEER-COLLAB.4.4.5.6.5.4`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1171` (`PEER-COLLAB.4.4.5.5.2.3.1`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1172` (`PEER-COLLAB.4.4.5.5.2.3.2`): see attached change record; exact revision via Git.
+- `REASONBRAID-REPAIR-1173` (`PEER-COLLAB.4.4.6.1`): see attached change record; exact revision via Git.
 
 - `REASONBRAID-REPAIR-1154` (`PEER-COLLAB.4.4.5.4.1`): see attached change record; exact revision via Git.
 
@@ -54525,3 +54594,74 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   target/mailbox_node_inspection_2026-11-02/premise-review.txt. Derive/consume book,
   normal hooks then brief0/clean before source. No LIVE_STATUS/roadmap/push.
 - Commit: REASONBRAID-REPAIR-1172 (leaf PEER-COLLAB.4.4.5.5.2.3.2).
+
+
+## Change record — PEER-COLLAB.4.4.6.1
+
+- Change record: 2026-11-02 | REASONBRAID-REPAIR-1173 | Preserve full mailbox command and answer in a distinct bounded run data contract
+- Behavior: separate closed mailbox run envelope/SDK1 request DATA carries the
+  complete command without contribution WorkItem conversion. Analytical encoded
+  allowance413136=core413049+fixed87; raw cap before decode, SDK Value bounded
+  iterative depth/node and exact byte preflight before clone. Original cut cannot
+  extend reservation; old valid cut stays old. Full64KiB exact answers become core
+  Answer DATA, invalid output named Nonpublishable without trim/normalization.
+- Limits: run-spec identity is DATA, no installed/qualified runtime/profile,
+  SDK adapter or capacity. No file/VM/provider/current admission/source/original
+  owner/completion/usage/credit from decode/match/copy. Contribution limits and
+  SDK1 unchanged. Protected independent transport/profile2, actual host3/4,
+  Node startup/accounting5 and selected complete path6 remain, then rollout/full9.
+  Public8/7/schema15/production unmounted unchanged; pure unit control is no
+  issuer/TLS/server/harness/host/provider/full feature qualification.
+- Documentation: current
+- Owned finding resolved before commit: first selected native0/build31.46s/
+  1passed161filtered0.07s established original codec. Source review then found
+  byte-only preflight did not bound arbitrary constructed SDK Value nesting
+  before recursive serialization/clone. No crash observed. Added iterative
+  borrowed depth8/node cap (valid shape at most5), then exact byte sink, and
+  deep256/wide oversized controls. First log native-1.log retained; final native
+  below consumed. This is owned guard completion within same slice, no pivot.
+
+- [x] **ROOT CAUSE / SCOPE** — Cleane5eed9c3/R1172/26hooks184s/brief0 before
+  source. Read roadmap/canonical full64KiB separate-profile mandate, core command/
+  input/report/analytical codecs, SDK1 public RunRequest, existing owned task/
+  source/answer and actual once-only host/SDK contracts/book. No .gitmodules or
+  external/submodule implementation inspected. Contribution16KiB objective/
+  32KiB payload/answer cannot implement mailbox full input by reinterpretation.
+  New full-bound DATA must remain separate from actual ownership/profile capacity.
+- [x] **FIX** — distinct guest_mailbox module with strict kind/profile/version/
+  command envelope, sealed internal fields/Clone DATA, exact encode/raw reader and
+  SDK request conversion with absent budget_hint and bounded before-clone checks.
+  Cut must lie after original issuance/at-or-before expiry; no now sampling or
+  renewal. Exact command equality only DATA. Answer classifies complete bytes
+  with size before UTF8/NUL, preserves valid body and named failure without invalid
+  text copy. Fixed debug/errors omit participant fields and retain no serde chain.
+  No existing runtime/profile/source/SDK adapter or original host path changed.
+- [x] **ADDRESSED (verified)** —
+  `python3 -B scripts/project_env.py cargo test --locked -p reasonbraid-node --lib guest_mailbox::tests::full_mailbox_run_and_answer_bounds_preserve_data_and_refuse_selectors_without_authority -- --exact --nocapture --test-threads=1`
+  native0/build30.62s/no warnings;
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 161 filtered out; finished in 0.08s`.
+  Actual receipt consumed0/source unchanged; evidence
+  target/mailbox_guest_data_2026-11-02/native.log. Serializer independently measures
+  command413039, wrapper87, complete Reply413126/allowance413136 (ten-byte
+  conservative kind gap). Full worst escaped body/three references/max counts/
+  dates fit, exact-cap whitespace accepts/+1 malformed refuses before decode.
+  SDK/fullcommand roundtrip, no hint, extended/missing cut/selector/duplicate/
+  incompatible version/type refuse. SDK oversize Value,256 nested and >allowance
+  flat nodes refuse; raw diagnostics fixed. Unicode/CRLF/literal shell-like text
+  and expired valid cut preserved. Full64KiB multibyte/control answers exact;
+  empty/65537/invalid UTF8/NUL map to named nonpublishable.
+- [x] **NO REGRESSION / FOCUSED CHECK** — same selected native asserts SDK1
+  unchanged and contribution profile does not parse as mailbox; copies preserve
+  original data, changed command mismatch, diagnostics omit participant text.
+  No file/Node/HTTP/native producer or profile opened by control. cargo fmt0/
+  git diff --check0. Existing contribution/source/worker contracts untouched;
+  no broad suite/exhaustive matrix or profile/runtime capability promotion.
+- [x] **LOCKSTEP** — book API/finite allowance table/serializer witness/SDK
+  preclone nesting finding/original cut/invalid-output/examples/no-capacity limits,
+  canonical note, host6 decomposition/leaf/frontier/log, MEMORY/index align on
+  protected independent transport/profile2 next. Explicit source386->388/three
+  paths; eight qualification owners and existing SDK/worker/protected profile
+  selection unchanged; target/mailbox_guest_data_2026-11-02/premise-review.txt.
+  Derive/consume book, normal hooks then brief0/clean before source. No LIVE_STATUS/
+  roadmap/new public activation/push or cross-repository write.
+- Commit: REASONBRAID-REPAIR-1173 (leaf PEER-COLLAB.4.4.6.1).

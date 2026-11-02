@@ -83,6 +83,13 @@ pub(crate) enum Selection {
     },
 }
 
+type SelectedPolicyRow = (
+    bool,
+    Option<Json<Allocation>>,
+    Option<Json<Policy>>,
+    Option<i64>,
+);
+
 /// Own-tenant DATA from one statement snapshot after the caller's actual
 /// inspection admission. No permission, repair, mutation or execution owner.
 /// None is a missing/foreign role; wholly absent history is Unconfigured.
@@ -91,12 +98,7 @@ pub(crate) async fn read_selected(
     tenant: TenantId,
     recipient: AgentRoleId,
 ) -> Result<Option<Selection>, sqlx::Error> {
-    let (own, allocation, policy, latest): (
-        bool,
-        Option<Json<Allocation>>,
-        Option<Json<Policy>>,
-        Option<i64>,
-    ) = sqlx::query_as(
+    let (own, allocation, policy, latest): SelectedPolicyRow = sqlx::query_as(
         "WITH own_role AS (SELECT role_id FROM agent_roles WHERE tenant_id=$1 AND role_id=$2)
          SELECT EXISTS(SELECT 1 FROM own_role),
          (SELECT to_jsonb(a)-'tenant_id'-'recipient_role' FROM mailbox_allocations a

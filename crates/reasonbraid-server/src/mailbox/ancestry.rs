@@ -137,7 +137,7 @@ impl Path {
         tx: &mut Transaction<'_, Postgres>,
         tenant: TenantId,
     ) -> Result<Option<Derived>, sqlx::Error> {
-        authority::transaction::acquire_in_tx(&mut **tx, tenant, GuardMode::Shared).await?;
+        authority::transaction::acquire_in_tx(tx, tenant, GuardMode::Shared).await?;
         let root: Option<String> = sqlx::query_scalar(
             "SELECT root_message_id FROM mailbox_roots WHERE tenant_id=$1 AND root_message_id=$2 FOR UPDATE",
         ).bind(tenant.to_string()).bind(&self.root).fetch_optional(&mut **tx).await?;

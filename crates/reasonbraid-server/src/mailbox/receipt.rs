@@ -61,7 +61,7 @@ pub(crate) async fn record_in_tx(
     let command = scope.command.to_string();
     let node = scope.node.to_string();
     let refused = |reason| Ok(Outcome::Refused(reason));
-    authority::transaction::acquire_in_tx(&mut **tx, scope.tenant, GuardMode::Shared).await?;
+    authority::transaction::acquire_in_tx(tx, scope.tenant, GuardMode::Shared).await?;
     let original: Option<String> = sqlx::query_scalar(
         "SELECT command_id FROM mailbox_commands WHERE tenant_id=$1 AND command_id=$2 AND node_id=$3",
     ).bind(&tenant).bind(&command).bind(&node).fetch_optional(&mut **tx).await?;

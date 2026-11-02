@@ -34417,7 +34417,7 @@ silently promoted.
               No guard logic/allowance, profile, ordinary dispatch or runtime
               permission change. Full mailbox native/other B3 owners stay due.
           - ID: `PEER-COLLAB.4.4.13.2.2`
-            Status: `active` — actual command waits for clean R1192 commit
+            Status: `active` — clean aaed2cfe checkpoint stopped; server repair1
             Owner: repo-local engineering; fresh complete checkpoint after repair1.
             Goal: all eight required local steps on the new clean frozen revision,
               no skipped/resumed/dirty run. Preserve first failed checkpoint and
@@ -34425,6 +34425,37 @@ silently promoted.
             Acceptance: native0, result passed/clean_tree true/skipped[], eight
               matching real command rc0 receipts; own any newly exposed defect
               before another clean full run. Then publication/remote CI13.3.
+            Actual run: target/checkpoint/20261102T123014Z-aaed2cfe-5u25vs6m,
+              clean aaed2cfe/no skipped steps; native23625 consumed1, summary
+              stopped02-check. Build0/126.8s; make check2/813.9s, formatting passes, server strict
+              Clippy reports18 explicit_auto_deref and one type_complexity
+              error. No full pass or push; actual remaining receipt below.
+            - ID: `PEER-COLLAB.4.4.13.2.2.1`
+              Status: `done` — R1193 focused strict server-library Clippy passes
+              Owner: REASONBRAID-REPAIR-1193 before any source/doc change.
+              Priority: immediate P1 blocker before fresh clean CI/publication.
+              Goal: replace only the18 compiler-identified redundant mutable
+                dereferences into concrete transaction/connection parameters,
+                and name the existing four-column policy SQL row tuple.
+              Scope: server mailbox ancestry/policy/receipt/reservation/
+                settlement/report-adjudication and messages source. Preserve
+                original transaction/connection, SQL text/column order, existing
+                authority/cut/locking/commit semantics. No lint allowance,
+                public protocol/version/API or runtime behavior redesign.
+              Acceptance: smallest meaningful strict server library Clippy/type
+                check, normal docs/book/commit/brief0/clean. Full workspace,
+                PG/demo/runtime regression remains owned by fresh complete
+                checkpoint after the repair, not implied by compiler checks.
+              Completion: REASONBRAID-REPAIR-1193; actual evidence/limits in
+                single change record. Normal book/commit/brief0/clean before2.
+            - ID: `PEER-COLLAB.4.4.13.2.2.2`
+              Status: `active` — actual command waits for clean R1193 commit
+              Owner: repo-local engineering; complete checkpoint after server repair1.
+              Goal: NEW full eight-step clean checkpoint on frozen new revision,
+                no --from/--allow-dirty; consume actual receipts and full logs.
+              Acceptance: native0/result passed/clean true/skipped[], all eight
+                real matching rc0 commands; any failure stays owned before
+                another clean full run. Then publish/consume remote CI13.3 and PNT.
         - ID: `PEER-COLLAB.4.4.13.3`
           Status: `pending`
           Owner: repo-local engineering; director authorizes push then PNT.
@@ -35476,7 +35507,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.2.2` | `active` | R1192 scoped repair/constructor review pass; finish normal commit, then fresh full clean checkpoint and authorized push/remote CI before continuing PNT |
+| 1 | `PEER-COLLAB.4.4.13.2.2.2` | `active` | R1193 focused server-library lint passes; normal commit then fresh full clean checkpoint before authorized push/remote CI/PNT |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -56948,3 +56979,60 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   source-review-seven.json. Source drift acceptance is not runtime qualification;
   LIVE_STATUS snapshot and all selected native/profile limitations remain.
 - Commit: REASONBRAID-REPAIR-1192 (leaf PEER-COLLAB.4.4.13.2.1).
+
+
+## Change record — PEER-COLLAB.4.4.13.2.2.1
+
+- Change record: 2026-11-02 | REASONBRAID-REPAIR-1193 | Repair server library reference and row-type lint blockers
+- Behavior: eighteen reported calls into concrete PgConnection helpers now use
+  Rust's automatic mutable dereference of the existing transaction loan.
+  SelectedPolicyRow names the existing bool/allocation/policy/latest SQL tuple.
+  SQL executor calls retain their necessary explicit connection dereferences;
+  SQL text, tuple column order, original loans, guard acquisition, row locks,
+  fresh database-clock positions, refusal handling and commit ownership remain.
+- Limits: focused strict server-library compiler/lint check passes. No runtime,
+  database, PG/demo, other targets or full-workspace pass is claimed. The complete
+  clean checkpoint remains required under PEER-COLLAB.4.4.13.2.2.2 before push
+  and actual remote CI13.3. Feature9/full mailbox native and broader B3/operator
+  qualification remain separately owned. No protocol/schema/SDK/profile change.
+- Documentation: current
+- [x] **ROOT CAUSE (WHY + WHERE)** — actual
+  `python3 -B scripts/project_env.py python3 -B scripts/run_checkpoint.py`
+  full clean checkpoint on aaed2cfe,
+  target/checkpoint/20261102T123014Z-aaed2cfe-5u25vs6m: build0/126.8s;
+  formatting passes, make check2/813.9s, underlying Clippy101 and native23625
+  consumed1, result stopped02-check/clean true/skipped[]. Server library reports
+  eighteen explicit_auto_deref sites in mailbox ancestry/receipt/reservation/
+  settlement/report-adjudication and messages, plus type_complexity for the
+  existing four-column mailbox policy row at
+  crates/reasonbraid-server/src/mailbox/policy.rs:94. Actual diagnostics include
+  "error: deref which would be done by auto-deref" and "error: very complex type
+  used". This stops before tests and steps03–08.
+  Caller/actual helper signatures and original guarded-transaction/clock/tenant
+  contracts reviewed; only concrete-parameter dereferences identified by Clippy
+  are eligible, not generic SQL executor calls.
+- [x] **ADDRESSED (verified)** —
+  `env -u DATABASE_URL python3 -B scripts/project_env.py cargo clippy -p reasonbraid-server --lib --all-features -- -D warnings`
+  native30866 consumed0, full log ends Finished dev profile in21m58s;
+  target/checkpoint_server_lint_2026-11-02/server-clippy.log. All nineteen
+  reported library errors absent. Package rustfmt native7775 consumed0, fmt.log;
+  git diff --check native0. No lint suppression or dependency/toolchain change.
+- [x] **NO REGRESSION** — compiler/type scope only:
+  `env -u DATABASE_URL python3 -B scripts/project_env.py cargo clippy -p reasonbraid-server --lib --all-features -- -D warnings`
+  native0, actual "Finished dev profile [unoptimized + debuginfo] target(s) in
+  21m58s", with no warnings or type/borrow errors across the
+  affected library and its current interfaces. Full diff review confirms only
+  the18 named helper arguments, the exact existing row-type alias and normal
+  Rust formatting change; every SQL literal/parameter/await position remains.
+  Runtime and PG regression is deferred explicitly to the fresh full checkpoint
+  under13.2.2.2; no existing test is represented as having run in this slice.
+- [x] **FIX** — seven server files, automatic connection coercions and private
+  SelectedPolicyRow alias. No transaction reconstruction, additional guard,
+  authority grant, pool operation, new data decoder or boundary waiver.
+- [x] **LOCKSTEP** — failed second checkpoint, focused repair, current frontier,
+  index/MEMORY/CI and derived book agree. Seven changed server paths are outside
+  the selected guest source map, confirmed by exact map membership inspection;
+  source inputs401/eight qualification owners and reviewed Worker constructor
+  pin remain unchanged. Full fresh clean verification, authorized push/remote CI
+  precede PNT continuation per latest director instruction; earlier pause revoked.
+- Commit: REASONBRAID-REPAIR-1193 (leaf PEER-COLLAB.4.4.13.2.2.1).

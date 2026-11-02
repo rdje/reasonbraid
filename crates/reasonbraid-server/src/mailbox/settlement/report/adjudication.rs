@@ -166,7 +166,7 @@ async fn unavailable(
     scopes: &BTreeSet<TenantId>,
     reason: Refusal,
 ) -> Result<Outcome, Error> {
-    match authorize(&mut **tx, request, route, scopes).await? {
+    match authorize(tx, request, route, scopes).await? {
         AuthorizationOutcome::Denied { record_id, reason } => {
             Ok(Outcome::Denied { record_id, reason })
         }
@@ -174,7 +174,7 @@ async fn unavailable(
             record_id,
             decided_at,
             ..
-        } => refuse(&mut **tx, request, record_id, decided_at, reason).await,
+        } => refuse(tx, request, record_id, decided_at, reason).await,
     }
 }
 
@@ -228,7 +228,7 @@ async fn admit_locked(
     route: &PrincipalRoute,
     scopes: &BTreeSet<TenantId>,
 ) -> Result<Outcome, Error> {
-    let (record_id, at) = match authorize(&mut **locked.tx, request, route, scopes).await? {
+    let (record_id, at) = match authorize(locked.tx, request, route, scopes).await? {
         AuthorizationOutcome::Denied { record_id, reason } => {
             return Ok(Outcome::Denied { record_id, reason })
         }
@@ -241,14 +241,7 @@ async fn admit_locked(
     let stored: Option<Stored> = sqlx::query_as("SELECT event_id,command_id,input_message_id,recipient_role,node_id,accepted_lease_epoch,channel_version,attempt_id,report_json,report_fingerprint,completion_status,reply_message_id,reply_recipient_role,accepted_at FROM mailbox_report_receipts WHERE tenant_id=$1 AND event_id=$2")
         .bind(&locked.tenant).bind(request.event.to_string()).fetch_optional(&mut **locked.tx).await?;
     let Some(stored) = stored else {
-        return refuse(
-            &mut **locked.tx,
-            request,
-            record_id,
-            at,
-            Refusal::Incomplete,
-        )
-        .await;
+        return refuse(locked.tx, request, record_id, at, Refusal::Incomplete).await;
     };
     let decoded =
         reasonbraid_core::MailboxReport::from_json_slice(stored.report_json.as_bytes()).ok();
@@ -268,53 +261,25 @@ async fn admit_locked(
             .closed_at
             .is_some_and(|at| stored.accepted_at >= at)
     {
-        return refuse(
-            &mut **locked.tx,
-            request,
-            record_id,
-            at,
-            Refusal::Incomplete,
-        )
-        .await;
+        return refuse(locked.tx, request, record_id, at, Refusal::Incomplete).await;
     }
     let Some(reasonbraid_core::MailboxReport {
         outcome: MailboxOutcome::Answer { body },
         ..
     }) = decoded
     else {
-        return refuse(
-            &mut **locked.tx,
-            request,
-            record_id,
-            at,
-            Refusal::NotUnknownAnswer,
-        )
-        .await;
+        return refuse(locked.tx, request, record_id, at, Refusal::NotUnknownAnswer).await;
     };
     if stored.completion_status != "outcome_unknown"
         || stored.reply_message_id.is_some()
         || stored.reply_recipient_role.is_some()
     {
-        return refuse(
-            &mut **locked.tx,
-            request,
-            record_id,
-            at,
-            Refusal::NotUnknownAnswer,
-        )
-        .await;
+        return refuse(locked.tx, request, record_id, at, Refusal::NotUnknownAnswer).await;
     }
     let answered: bool = sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM mailbox_answers WHERE tenant_id=$1 AND input_message_id=$2 AND recipient_role=$3)")
         .bind(&locked.tenant).bind(&locked.route.input_message_id).bind(&locked.route.recipient_role).fetch_one(&mut **locked.tx).await?;
     if answered {
-        return refuse(
-            &mut **locked.tx,
-            request,
-            record_id,
-            at,
-            Refusal::AlreadyAnswered,
-        )
-        .await;
+        return refuse(locked.tx, request, record_id, at, Refusal::AlreadyAnswered).await;
     }
     Ok(Outcome::Admitted(Admitted {
         record_id,

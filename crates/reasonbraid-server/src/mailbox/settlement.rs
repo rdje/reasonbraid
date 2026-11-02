@@ -154,7 +154,7 @@ async fn lock_original_in_tx<'scope, 'connection>(
     let tenant = scope.tenant.to_string();
     let node = scope.node.to_string();
     let command = command.to_string();
-    authority::transaction::acquire_in_tx(&mut **tx, scope.tenant, GuardMode::Shared).await?;
+    authority::transaction::acquire_in_tx(tx, scope.tenant, GuardMode::Shared).await?;
     let route: Option<Route> = sqlx::query_as(
         "SELECT c.input_message_id,c.recipient_role,l.root_message_id
          FROM mailbox_commands c LEFT JOIN mailbox_message_lineage l

@@ -443,7 +443,7 @@ pub async fn acknowledge(
     if stored.acknowledged_at.is_some() {
         return Ok(Acknowledged::Already(stored));
     }
-    let now = crate::authority::transaction::database_now_in_tx(&mut **transaction).await?;
+    let now = crate::authority::transaction::database_now_in_tx(transaction).await?;
     if stored.expires_at <= now {
         return Ok(Acknowledged::Expired(stored));
     }

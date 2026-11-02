@@ -213,13 +213,13 @@ async fn reserve_with_admission_in_tx(
     let tenant = request.tenant.to_string();
     let recipient = request.recipient.to_string();
     let refused = |reason| Ok(Outcome::Refused(reason));
-    authority::transaction::acquire_in_tx(&mut **tx, request.tenant, GuardMode::Shared).await?;
+    authority::transaction::acquire_in_tx(tx, request.tenant, GuardMode::Shared).await?;
     if request.lease_epoch <= 0
-        || !crate::messages::recipient_in_tenant(&mut **tx, &tenant, &recipient).await?
+        || !crate::messages::recipient_in_tenant(tx, &tenant, &recipient).await?
     {
         return refused(Refusal::Ineligible);
     }
-    if authority::role_retired(&mut **tx, &recipient).await? {
+    if authority::role_retired(tx, &recipient).await? {
         return refused(Refusal::Retired);
     }
     // A routing hint only. Revalidate against the locked input/logical rows.
@@ -477,14 +477,14 @@ async fn reserve_with_admission_in_tx(
     }
     if serde_json::from_value::<MailboxMessageKind>(Value::String(input.kind)).is_err()
         || input.sender_id.parse::<AgentRoleId>().is_err()
-        || !crate::messages::recipient_in_tenant(&mut **tx, &tenant, &input.sender_id).await?
+        || !crate::messages::recipient_in_tenant(tx, &tenant, &input.sender_id).await?
     {
         return refused(Refusal::Ineligible);
     }
-    if authority::role_retired(&mut **tx, &input.sender_id).await? {
+    if authority::role_retired(tx, &input.sender_id).await? {
         return refused(Refusal::Retired);
     }
-    if crate::messages::refuses(&mut **tx, &tenant, &recipient, &input.sender_id).await? {
+    if crate::messages::refuses(tx, &tenant, &recipient, &input.sender_id).await? {
         return refused(Refusal::SenderRefused);
     }
     if totals.recipient_open >= recipient_slots {

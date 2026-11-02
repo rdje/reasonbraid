@@ -164,6 +164,14 @@ unchanged action-boundary production/negative controls pass.
 The fresh complete clean run is owned by PEER-COLLAB.4.4.13.2.2 and is required
 before publication; the stopped run and focused repair supply no full-CI pass.
 
+The next clean run on aaed2cfe also stops at02-check: build0/126.8s, formatting
+passes, then server-library Clippy reports18 redundant connection dereferences
+and one complex policy row tuple. Make returns2/813.9s; native driver1, no
+steps03–08. Evidence: target/checkpoint/20261102T123014Z-aaed2cfe-5u25vs6m.
+R1193 under PEER-COLLAB.4.4.13.2.2.1 fixes only those sites and passes focused
+strict server-library Clippy. Full workspace/runtime/PG/demo verification stays
+pending in the new complete clean checkpoint PEER-COLLAB.4.4.13.2.2.2.
+
 ### What the checkpoint costs, and why
 
 `02-check` took 3,922 s at source `165cb3a` while cargo's own summaries accounted

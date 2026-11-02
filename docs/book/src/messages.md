@@ -1695,6 +1695,65 @@ provider, original Node owner, current permission, completion or accounting proo
 follows. Input/answer framing, protected profile and actual host integration are
 still separately owned work before opt-in.
 
+### Bounded mailbox input records
+
+`encode_mailbox_input_frames(scope, bytes)` and
+`decode_mailbox_input_frames(scope, stream)` provide pure Rust data codecs for
+the complete mailbox run bytes. The independent Python equivalents live in
+`scripts/harness_mailbox_input_wire.py`. They preserve exact accepted JSON bytes,
+including whitespace/escapes, and validate the entire input before returning it.
+They perform no file/socket read or write and claim no startup or execution.
+
+| Mailbox input framing component | Bound |
+| --- | --- |
+| Complete input | 413136 bytes |
+| Decoded chunk | 1500 bytes |
+| Records per complete input | 276 |
+| JSON payload per record | 4096 bytes |
+| Big-endian payload length prefix | 4 bytes |
+| Complete framed stream allowance | 1131600 bytes |
+
+Each record has protocol=5, kind=guest_mailbox_input, scope_id, sequence,
+offset, total_bytes and lower-case data_hex. The scope label is 1..256 ASCII
+letters/digits/underscore/hyphen. Sequence starts at one, offset is exactly
+(sequence−1)×1500, every full intermediate chunk has 1500 bytes and the final
+chunk has the exact remaining extent. All records carry the same finite total.
+The complete stream contains exactly those records, without partial or trailing
+records. Protocol5 here is a private mailbox record family, separate from the
+public node channel and contribution task protocol4.
+
+```rust
+let frames = encode_mailbox_input_frames(scope_data, run.encoded_payload())?;
+let stream_data = frames.concat();
+let exact_original = decode_mailbox_input_frames(scope_data, &stream_data)?;
+// Labels and data roundtrips grant no original scope or producer permission.
+```
+
+The readers cap the entire supplied stream, prefix length and each payload
+before decoding. They check strict fields/duplicates/types, scope/family/order,
+totals/offsets and exact lower-hex extent before extending the bounded complete
+buffer. Complete envelope validation precedes return. Rust allocates that buffer
+only after its bounded total is checked. Actual transport must independently
+bound receive buffers before calling these data codecs and retain its original
+cut/cancel/source/Node owner through each real read or send.
+
+Records use the producer's complete value vocabulary: explicit optional defaults,
+canonical typed IDs and UTC seconds/milliseconds/microseconds/nanoseconds spelling.
+Object key order, whitespace and equivalent JSON escapes may vary. The general
+run/input readers can accept additional metadata spellings/default omissions;
+record codecs refuse them without rewriting the original bytes. The independent
+readers enforce that same record contract. Participant text remains exact.
+
+Focused Python controls check full extent and malformed family/scope/type/order/
+length/hex/duplicate/extra/partial/complete-input refusals. The native bidirectional
+control carries actual Rust records for413136 bytes through Python reconstruction
+and the actual held private file, then Python encoding back through the Rust
+reader. It exercises all four producer time precisions in the same command and
+preserves every original byte. Contribution4, public8/7 and existing runtime/
+worker selection stay unchanged. Answer records, actual transport/profile/source
+and original host integration remain separately owned; no parsed label or
+successful codec grants current admission, completion, usage or accounting proof.
+
 ### Conservative uncertain report delivery
 
 Use `report_uncertain` for an immutable local `CompletionUncertain` report.

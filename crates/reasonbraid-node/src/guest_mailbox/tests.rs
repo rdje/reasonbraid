@@ -2,7 +2,7 @@ use super::*;
 use chrono::TimeDelta;
 use serde_json::{json, Value};
 
-fn maximum_command() -> MailboxCommandData {
+pub(super) fn maximum_command() -> MailboxCommandData {
     let last = DateTime::<Utc>::MAX_UTC;
     serde_json::from_value(json!({
         "command_id":"mbc_ffffffff-ffff-7fff-8fff-ffffffffffff",

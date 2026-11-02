@@ -2351,3 +2351,19 @@ VM/source/provider/current Node ownership/permission/completion/credit claim.
 New script is unselected by existing protected runtime roots;2.2 framing and2.3
 source/profile plus host3–5 retain actual integration owners. Exact evidence and
 limits belong to leaf; no current SDK/profile/worker or public8/7/schema15 change.
+
+
+## Distinct bounded mailbox input records — R1175
+
+PEER-COLLAB.4.4.6.2.2.1 adds pure protocol5/guest_mailbox_input record codecs in
+Rust/Python: input413136, chunk1500,276 records, JSON4096+length4 and complete
+stream1131600. Prefix/metadata/ordered extent/lowerhex/complete envelope checked
+before return; exact original JSON bytes preserved. Canonical producer values
+(defaults/IDs/UTC precision) are distinct from broader general serde inputs and
+are never silently normalized by record transport. Independent readers agree
+through actual Rust->Python/held-file->Python->Rust proof with four time precisions.
+Scope/context labels remain DATA, no file/socket startup/claim/producer/permission/
+completion/usage/accounting authority. Contribution4/public8/7/current profile/
+worker selection unchanged. Answer2, actual protected source/profile2.3 and host3–5
+remain. Actual I/O must bound receive buffers before decode and retain original
+cut/cancel/current gates; codec success supplies none. Evidence/limits in leaf.

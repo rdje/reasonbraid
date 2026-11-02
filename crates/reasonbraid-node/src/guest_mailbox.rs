@@ -8,6 +8,12 @@ use reasonbraid_core::{
 use serde::{Deserialize, Serialize};
 use std::io::{self, Write};
 
+mod input;
+pub use input::{
+    decode_mailbox_input_frames, encode_mailbox_input_frames, MAILBOX_INPUT_MAX_FRAMES,
+    MAILBOX_INPUT_MAX_STREAM_BYTES,
+};
+
 /// Distinct internal run-spec name, not an installed or qualified runtime profile.
 pub const GUEST_MAILBOX_PROFILE: &str = "darwin_arm64_serial_mailbox";
 const PREFIX: &[u8] =
@@ -33,6 +39,20 @@ struct Envelope {
     profile: Profile,
     version: u8,
     command: MailboxCommandData,
+}
+
+fn decode_envelope(bytes: &[u8]) -> Result<Envelope, GuestMailboxDataError> {
+    if bytes.len() > MAX_MAILBOX_RUN_JSON_BYTES {
+        return Err(GuestMailboxDataError::TooLarge {
+            maximum: MAX_MAILBOX_RUN_JSON_BYTES,
+        });
+    }
+    let envelope: Envelope =
+        serde_json::from_slice(bytes).map_err(|_| GuestMailboxDataError::InvalidData)?;
+    if envelope.version != 1 {
+        return Err(GuestMailboxDataError::InvalidData);
+    }
+    Ok(envelope)
 }
 
 /// Fixed diagnostics retain no untrusted serde field, body or source chain.
@@ -103,16 +123,7 @@ impl GuestMailboxRun {
         bytes: &[u8],
         deadline: DateTime<Utc>,
     ) -> Result<Self, GuestMailboxDataError> {
-        if bytes.len() > MAX_MAILBOX_RUN_JSON_BYTES {
-            return Err(GuestMailboxDataError::TooLarge {
-                maximum: MAX_MAILBOX_RUN_JSON_BYTES,
-            });
-        }
-        let envelope: Envelope =
-            serde_json::from_slice(bytes).map_err(|_| GuestMailboxDataError::InvalidData)?;
-        if envelope.version != 1 {
-            return Err(GuestMailboxDataError::InvalidData);
-        }
+        let envelope = decode_envelope(bytes)?;
         Self::from_command(&envelope.command, deadline)
     }
 

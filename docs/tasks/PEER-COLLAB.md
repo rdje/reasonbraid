@@ -33465,12 +33465,45 @@ silently promoted.
               authority. Validate before any file mutation; fixed new filename,
               no contribution input reuse. Relevant source guards stay active.
           - ID: `PEER-COLLAB.4.4.6.2.2`
-            Status: `pending`
+            Status: `active`
             Goal: distinct full-bound input/answer record codecs and independent
               Rust/Python reader controls, finite frame/count bounds and exact
               source/context/ordered extent. No actual read/launch from labels.
             Acceptance: decompose after1; full64KiB/escaped input and complete
               answer assembly, invalid output retained as named DATA, no clipping.
+            Decompose after clean37e108b8/R1174/26hooks184s/brief0: input
+              record codec/independent reconstruction first, then complete answer
+              and nonpublishable records. Each direction includes own focused
+              interop/refusal checks, not a later qualification-only micro-slice.
+            - ID: `PEER-COLLAB.4.4.6.2.2.1`
+              Status: `done` — R1175 focused Python/native bidirectional full-input records pass
+              Owner: REASONBRAID-REPAIR-1175 before source; evidence owned at
+                target/mailbox_input_records_2026-11-02.
+              Goal: distinct mailbox input protocol5/kind/context/ordered extent
+                DATA records, full413136-byte input in at most276 chunks of1500,
+                each JSON4096 max plus length4. Bound all frames/aggregate before
+                decode, strict duplicates/lower-hex/IDs/totals/order, retain exact
+                complete bytes and validate full envelope before return.
+              Acceptance: focused Rust/Python codec refusals and actual native
+                producer/independent reader both directions with full escaped/
+                alternate JSON bytes and actual private file; reject wrong scope/
+                old family/duplicates/out-of-order/partial/extra/oversize/invalid
+                complete input. No channel read/write, startup claim or launch.
+              Plan: current task4 input/answer/startup and host-owned task frame
+                contracts, new mailbox raw/SDK/independent reader/file APIs,
+                book/canonical read before source. Keep source/profile2.3 and
+                actual host3/4 separate; labels and parsed frames are DATA only.
+                Reuse fixed4096 framing ceiling, no change to contribution4 or
+                public channel8/7; later actual consumer must retain original
+                cut/cancel/Node/source and finite reads before buffer allocation.
+            - ID: `PEER-COLLAB.4.4.6.2.2.2`
+              Status: `pending`
+              Goal: separate complete mailbox answer/nonpublishable record DATA,
+                full64KiB valid answer and named invalid output without trimming;
+                exact source/scope/ordered extent, independent readers.
+              Acceptance: decompose after input1; relevant focused native/Python
+                full-answer/refusal/interop controls, no completion/usage proof
+                from guest labels; actual source/join remains host3/4.
           - ID: `PEER-COLLAB.4.4.6.2.3`
             Status: `pending`
             Goal: bind exact mailbox run to actual source request input and
@@ -34650,7 +34683,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.2.2` | `pending` | Distinct full-bound mailbox input/answer records and independent readers, no launch from context DATA |
+| 1 | `PEER-COLLAB.4.4.6.2.2.2` | `pending` | Complete mailbox answer/nonpublishable records and independent readers before actual source/profile |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -35123,6 +35156,7 @@ silently promoted.
 - `REASONBRAID-REPAIR-1172` (`PEER-COLLAB.4.4.5.5.2.3.2`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1173` (`PEER-COLLAB.4.4.6.1`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1174` (`PEER-COLLAB.4.4.6.2.1`): see attached change record; exact revision via Git.
+- `REASONBRAID-REPAIR-1175` (`PEER-COLLAB.4.4.6.2.2.1`): see attached change record; exact revision via Git.
 
 - `REASONBRAID-REPAIR-1154` (`PEER-COLLAB.4.4.5.4.1`): see attached change record; exact revision via Git.
 
@@ -54773,3 +54807,76 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   Derive/consume book and normal hooks then brief0/clean before source. No
   LIVE_STATUS/roadmap/push/cross-repository write or cleanup-policy change.
 - Commit: REASONBRAID-REPAIR-1174 (leaf PEER-COLLAB.4.4.6.2.1).
+
+
+## Change record — PEER-COLLAB.4.4.6.2.2.1
+
+- Change record: 2026-11-02 | REASONBRAID-REPAIR-1175 | Preserve complete mailbox input through bounded independent record codecs
+- Behavior: distinct pure protocol5/guest_mailbox_input records in Rust/Python,
+  413136-byte input/1500 chunk/276 records/4096 JSON+4 prefix/1131600 stream cap.
+  Check scope/family/types/duplicates/order/totals/offsets/lowerhex/full envelope;
+  retain exact accepted JSON bytes. Canonical producer value vocabulary enforced
+  equally, no silent normalization of general serde metadata/default spellings.
+- Limits: DATA codecs only, no file/socket read/write/startup claim, actual scope/
+  cut/cancel/Node/source/current admission/producer/completion/usage/credit.
+  Actual I/O must separately bound its incoming buffer before these readers and
+  retain original owner/current gates. Contribution4/public8/7/schema15/current
+  runtime/SDK/worker selection unchanged. Answer2/profile2.3 and actual host3–5
+  remain; selected synthetic codec/file proof is no full host/feature qualification.
+- Documentation: current
+- Edit tooling: guarded exact-text enhancement stopped with AssertionError on
+  rustfmt's wrapped Rust anchor after its Python test edit had landed. Inspect
+  actual source, insert the Rust counterpart at formatted anchor and rerun focused
+  checks; no product edit lost, no Rust result inferred from that edit command.
+- Initial Python0/3tests0.072s before making default-omission negative independent
+  of missing Reply target; final Python below0.074s. Initial native0/build28.30s/
+  1passed163filtered0.30s before tightening same fixture to all four canonical time
+  precisions; retained python-1.log/native-1.log. Final native below consumed.
+
+- [x] **ROOT CAUSE / SCOPE** — Clean37e108b8/R1174/26hooks184s/brief0 before
+  source; relevant canonical/book, current task4 input/answer/startup/host frame
+  code and new mailbox raw/SDK/reader/file APIs read. Contribution22 records do
+  not cover full mailbox encoded input; context labels alone cannot supply actual
+  scope or once-only read/start. General core serde accepts metadata spellings
+  broader than canonical producer; records need equal independent vocabulary
+  while retaining exact original JSON bytes rather than silently rewriting them.
+- [x] **FIX** — separate input Rust module and Python wire reader/encoder,
+  finite count/frame/aggregate caps, bounded header/field checks and one checked
+  complete Rust buffer, exact reconstruction/full envelope validation. Shared
+  parent envelope reader factored unchanged, internal test helper visibility only.
+  Enforce producer values (including explicit null default and UTC precision),
+  allow JSON whitespace/key order/escape variation, refuse extra/partial records
+  and invalid complete input. Fixed diagnostics/no participant echo. Pure data,
+  no existing actual startup/source/runtime/admission path or protocol4 changed.
+- [x] **ADDRESSED (verified)** —
+  `python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_harness_mailbox_input_wire.py`
+  native0: `Ran 3 tests in 0.074s` / `OK`;
+  target/mailbox_input_records_2026-11-02/python.log. Full413136/276/frame/stream
+  boundaries, actual private file, scope/old family/types/duplicate/order/total/
+  offset/hex/partial/extra/oversize/invalid full input refusal; general valid
+  missing default/fraction inputs accepted by base reader but refused by records.
+  `python3 -B scripts/project_env.py cargo test --locked -p reasonbraid-node --lib guest_mailbox::input::tests::full_mailbox_input_records_preserve_bytes_and_cross_independent_readers_without_authority -- --exact --nocapture --test-threads=1`
+  native0/build23.61s/no warnings;
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 163 filtered out; finished in 0.28s`.
+  target/mailbox_input_records_2026-11-02/native.log; actual receipt consumed0/
+  source unchanged. Actual Rust full encoded input/padded exact cap -> Rust276
+  records -> independent Python reconstruction/hash/actual private held file ->
+  Python encoder -> Rust reader exactly original413136 bytes. Same command uses
+  native seconds/millis/micros/nanos output, calibrating canonical formatter.
+  Rust malformed/context/metadata/complete input refusals pass; general valid
+  offset/default omission refuses record encoding without silent normalization.
+- [x] **NO REGRESSION / FOCUSED CHECK** — same selected native reuses actual
+  complete command/run and unchanged raw-reader semantics, source hash and file
+  checks, complete native child stdout/status consumed, fixture removed normally.
+  No actual I/O/producer/Node admission from record APIs. Compiler-test-local cfg
+  preserved, cargo fmt0/git diff --check0. Python bank covers the changed scripts;
+  no broad suite/verification matrix or original-source/runtime qualification.
+- [x] **LOCKSTEP** — book APIs/byte table/ordering/value vocabulary/actual-I/O/
+  no-authority limits and examples, canonical note, leaf/decomposition/frontier/
+  log, MEMORY/index align on answer2 next. Explicit source388->390/five Rust paths,
+  seven reviewed total; new Python wire/test unselected by current runtime roots,
+  eight qualification owners and SDK/worker/protected/current channel selection
+  unchanged; target/mailbox_input_records_2026-11-02/premise-review.txt. Actual
+  profile integration2.3 still owns reachable source review. Derive/consume book,
+  normal hooks then brief0/clean before source. No LIVE_STATUS/roadmap/push.
+- Commit: REASONBRAID-REPAIR-1175 (leaf PEER-COLLAB.4.4.6.2.2.1).

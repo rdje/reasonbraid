@@ -32,8 +32,9 @@ mod supervisor;
 mod worker;
 
 pub use guest_mailbox::{
-    GuestMailboxAnswer, GuestMailboxDataError, GuestMailboxRun, GUEST_MAILBOX_PROFILE,
-    MAX_MAILBOX_RUN_JSON_BYTES,
+    decode_mailbox_input_frames, encode_mailbox_input_frames, GuestMailboxAnswer,
+    GuestMailboxDataError, GuestMailboxRun, GUEST_MAILBOX_PROFILE, MAILBOX_INPUT_MAX_FRAMES,
+    MAILBOX_INPUT_MAX_STREAM_BYTES, MAX_MAILBOX_RUN_JSON_BYTES,
 };
 
 pub use mailbox_policy::{MailboxPolicy, MailboxPolicyError, MAX_MAILBOX_POLICY_JSON_BYTES};

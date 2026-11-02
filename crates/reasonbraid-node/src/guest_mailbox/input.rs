@@ -3,8 +3,8 @@ use super::{decode_envelope, MAX_MAILBOX_RUN_JSON_BYTES};
 use serde::{Deserialize, Serialize};
 use std::io;
 
-const CHUNK_BYTES: usize = 1500;
-const FRAME_BYTES: usize = 4096;
+pub(super) const CHUNK_BYTES: usize = 1500;
+pub(super) const FRAME_BYTES: usize = 4096;
 pub const MAILBOX_INPUT_MAX_FRAMES: usize = MAX_MAILBOX_RUN_JSON_BYTES.div_ceil(CHUNK_BYTES);
 pub const MAILBOX_INPUT_MAX_STREAM_BYTES: usize = MAILBOX_INPUT_MAX_FRAMES * (FRAME_BYTES + 4);
 
@@ -14,7 +14,7 @@ fn refused() -> io::Error {
         "bounded mailbox input records refused",
     )
 }
-fn context(scope: &str) -> bool {
+pub(super) fn context(scope: &str) -> bool {
     !scope.is_empty()
         && scope.len() <= 256
         && scope

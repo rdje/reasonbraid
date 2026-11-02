@@ -1754,6 +1754,70 @@ worker selection stay unchanged. Answer records, actual transport/profile/source
 and original host integration remain separately owned; no parsed label or
 successful codec grants current admission, completion, usage or accounting proof.
 
+### Complete mailbox answer and nonpublishable records
+
+`GuestMailboxAnswer::frames(scope, source_sequence)` encodes complete outcome
+DATA; `decode_mailbox_answer_frames` reconstructs it. The independent Python
+codec is `scripts/harness_mailbox_answer_wire.py`, with `classify_output`,
+`answer_frames` and `decode_answer_frames`. Classifying a caller's complete bytes
+still proves no actual producer completion or measured usage.
+
+```rust
+let outcome_data = GuestMailboxAnswer::from_bytes(&complete_output);
+let records = outcome_data.frames(scope_data, source_sequence)?;
+let restored_data = decode_mailbox_answer_frames(
+    scope_data, source_sequence, &records.concat(),
+)?;
+```
+
+A valid Answer uses protocol5/kind=guest_mailbox_answer, scope_id,
+source_sequence, chunk_sequence, offset, total_bytes and lower-case data_hex.
+The same scope label and source sequence appear in every record. Source sequence
+is 1..=i64::MAX; scope uses the input record's 1..256 ASCII label vocabulary.
+Chunks are ordered exact extents; text is checked after complete assembly, so a
+multi-byte UTF-8 scalar may span records without truncation.
+
+| Mailbox answer framing component | Bound |
+| --- | --- |
+| Complete valid answer | 65536 bytes |
+| Decoded chunk | 1500 bytes |
+| Records per complete valid answer | 44 |
+| JSON payload per record | 4096 bytes |
+| Big-endian payload length prefix | 4 bytes |
+| Complete framed stream allowance | 180400 bytes |
+
+A named nonpublishable outcome uses exactly one separate record, without raw
+invalid content, chunk fields or an invented replacement answer:
+
+```json
+{"protocol":5,"kind":"guest_mailbox_nonpublishable","scope_id":"mailbox-scope","source_sequence":1,"reason":"too_large"}
+```
+
+The closed reasons are empty, too_large, contains_nul and invalid_utf8. Encoding
+complete output DATA preserves a full valid answer exactly, including whitespace
+and CRLF, or emits the named result. It does not copy invalid content into the
+record. A caller can construct these DATA labels; only the actual host owner can
+establish that they describe its original finished producer.
+
+Both readers bound the aggregate stream/prefix/payload before decode, enforce
+closed fields/types/duplicates/family/context/source/order/total/hex and reject
+partial or trailing records. Answer records must reconstruct a nonempty valid
+storage-compatible body. An Answer claim that reconstructs NUL or invalid UTF-8
+is malformed wire data and refuses. It does not silently become a named outcome.
+A missing/empty stream refuses too: an absent frame cannot establish Empty or
+any other known result. Nonpublishable is permitted only as the single complete
+separate record.
+
+The native bidirectional control carries an actual full64KiB answer that splits
+a UTF-8 scalar, then each of the four named outcomes through Rust->Python->Rust.
+Python controls verify context/schema/extent/refusal and exact small CRLF text.
+All control children/statuses are consumed, with project-local fixtures. These
+are codec DATA facts. Actual transport still needs bounded receive buffers,
+original cut/cancel/source custody and current gates; actual joined producer/
+private completion and accounting proof remain separate. No frame/label releases
+a hold, supplies usage, ACKs input or activates a runtime/profile. Contribution4,
+input5 and public8/7 retain their contracts.
+
 ### Conservative uncertain report delivery
 
 Use `report_uncertain` for an immutable local `CompletionUncertain` report.

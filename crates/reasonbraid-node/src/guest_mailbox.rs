@@ -8,7 +8,11 @@ use reasonbraid_core::{
 use serde::{Deserialize, Serialize};
 use std::io::{self, Write};
 
+mod answer;
 mod input;
+pub use answer::{
+    decode_mailbox_answer_frames, MAILBOX_ANSWER_MAX_FRAMES, MAILBOX_ANSWER_MAX_STREAM_BYTES,
+};
 pub use input::{
     decode_mailbox_input_frames, encode_mailbox_input_frames, MAILBOX_INPUT_MAX_FRAMES,
     MAILBOX_INPUT_MAX_STREAM_BYTES,

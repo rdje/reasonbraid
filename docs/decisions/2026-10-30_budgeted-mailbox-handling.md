@@ -2367,3 +2367,18 @@ completion/usage/accounting authority. Contribution4/public8/7/current profile/
 worker selection unchanged. Answer2, actual protected source/profile2.3 and host3–5
 remain. Actual I/O must bound receive buffers before decode and retain original
 cut/cancel/current gates; codec success supplies none. Evidence/limits in leaf.
+
+
+## Complete mailbox answer/nonpublishable record DATA — R1176
+
+PEER-COLLAB.4.4.6.2.2.2 adds protocol5 answer chunks and separate single named
+nonpublishable record, exact source/scope/ordered extent and full64KiB valid
+text in44 chunks. JSON4096+prefix4 and stream180400 bound decoding; UTF8 checked
+only after complete assembly, permitting scalar splits. Invalid complete Answer
+claims and missing/partial/extra/malformed streams refuse, never synthesizing
+empty/known output. Named empty/large/NUL/invalidUTF8 DATA omits invalid content.
+Actual Rust/Python bidirectional control covers full answer and all four labels;
+no frame proves actual source/completion/usage/cleanup/accounting or grants credit.
+Input5/contribution4/public8/7/current SDK/worker/profile selection unchanged.
+Protected source/profile2.3 and original host3–5 retain actual I/O/cut/cancel/current
+gates/Child/join/private proof before opt-in. Exact focused evidence in leaf.

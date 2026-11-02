@@ -33465,7 +33465,7 @@ silently promoted.
               authority. Validate before any file mutation; fixed new filename,
               no contribution input reuse. Relevant source guards stay active.
           - ID: `PEER-COLLAB.4.4.6.2.2`
-            Status: `active`
+            Status: `done` — R1175/R1176 input and complete answer DATA records pass focused checks
             Goal: distinct full-bound input/answer record codecs and independent
               Rust/Python reader controls, finite frame/count bounds and exact
               source/context/ordered extent. No actual read/launch from labels.
@@ -33497,13 +33497,28 @@ silently promoted.
                 public channel8/7; later actual consumer must retain original
                 cut/cancel/Node/source and finite reads before buffer allocation.
             - ID: `PEER-COLLAB.4.4.6.2.2.2`
-              Status: `pending`
+              Status: `done` — R1176 focused Python/native bidirectional answer/nonpublishable records pass
               Goal: separate complete mailbox answer/nonpublishable record DATA,
                 full64KiB valid answer and named invalid output without trimming;
                 exact source/scope/ordered extent, independent readers.
               Acceptance: decompose after input1; relevant focused native/Python
                 full-answer/refusal/interop controls, no completion/usage proof
                 from guest labels; actual source/join remains host3/4.
+              Owner: REASONBRAID-REPAIR-1176 before source; evidence owned at
+                target/mailbox_answer_records_2026-11-02.
+              Plan after cleancd817c78/R1175/26hooks199s/brief0: protocol5
+                guest_mailbox_answer bounded chunks/total/context/source plus
+                separate one-frame guest_mailbox_nonpublishable named reason,
+                no invalid output content. Full valid64KiB in44records; JSON4096
+                +prefix4, complete stream180400. UTF8 validated only after full
+                assembly, permit byte splits but reject Answer frames whose
+                complete body is invalid; missing/partial/extra frames stay errors.
+                Nonpublishable labels are DATA, never inferred actual completion/
+                known usage or original producer proof. Read complete-output/core
+                reasons/new answer data, task4 answer and mailbox5 input contracts/
+                book/canonical before source. Focused independent Rust/Python
+                valid/invalid/refusal plus actual bidirectional native codec proof;
+                no source/runtime/profile activation, current input5 unchanged.
           - ID: `PEER-COLLAB.4.4.6.2.3`
             Status: `pending`
             Goal: bind exact mailbox run to actual source request input and
@@ -34683,7 +34698,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.2.2.2` | `pending` | Complete mailbox answer/nonpublishable records and independent readers before actual source/profile |
+| 1 | `PEER-COLLAB.4.4.6.2.3` | `pending` | Decompose exact source association and protected mailbox profile/entrypoint; actual launch waits original host seam |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -35157,6 +35172,7 @@ silently promoted.
 - `REASONBRAID-REPAIR-1173` (`PEER-COLLAB.4.4.6.1`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1174` (`PEER-COLLAB.4.4.6.2.1`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1175` (`PEER-COLLAB.4.4.6.2.2.1`): see attached change record; exact revision via Git.
+- `REASONBRAID-REPAIR-1176` (`PEER-COLLAB.4.4.6.2.2.2`): see attached change record; exact revision via Git.
 
 - `REASONBRAID-REPAIR-1154` (`PEER-COLLAB.4.4.5.4.1`): see attached change record; exact revision via Git.
 
@@ -54880,3 +54896,68 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   profile integration2.3 still owns reachable source review. Derive/consume book,
   normal hooks then brief0/clean before source. No LIVE_STATUS/roadmap/push.
 - Commit: REASONBRAID-REPAIR-1175 (leaf PEER-COLLAB.4.4.6.2.2.1).
+
+
+## Change record — PEER-COLLAB.4.4.6.2.2.2
+
+- Change record: 2026-11-02 | REASONBRAID-REPAIR-1176 | Encode complete mailbox answer and named nonpublishable data without inventing completion
+- Behavior: protocol5 valid answer chunks/full64KiB plus distinct one-frame
+  nonpublishable reason, exact scope/source/order/extent and full body preserved.
+  JSON4096+prefix4/44 records/stream180400 bound decoding. UTF8 only after complete
+  assembly allows scalar splits; malformed/partial/missing/extra streams and
+  invalid complete Answer claims refuse without synthesizing empty/known output.
+- Limits: DATA only; named label or valid body proves no original source/current
+  admission/producer completion/usage/cleanup/accounting or credit. Invalid raw
+  output omitted; actual I/O must bound buffers before decode and retain original
+  cut/cancel/source/Child/join/private proof. Protected profile/source2.3 and host3–5
+  remain. Input5/contribution4/public8/7/schema15/current SDK/worker/profile choice
+  unchanged, no VM/provider/full feature/host qualification from codec controls.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** — Cleancd817c78/R1175/26hooks199s/brief0 before
+  source. Read core reasons/body/new answer DATA, task4 answer framing, input5 and
+  canonical/book complete-output/current proof boundaries. Contribution32KiB and
+  ordinary UTF8 record shape do not support full mailbox64KiB or named invalid
+  output. Missing/partial frames cannot justify a zero-length known completion.
+- [x] **FIX** — separate answer module/independent Python codec and tests,
+  shared input chunk/frame/scope helpers gain internal visibility only. Strict
+  Answer versus Nonpublishable schemas, source1..i64max, finite frame/count/
+  stream/total and exact lowerhex. Valid body checked after assembly; invalid
+  Answer is wire error, named label only in single separate record. Data enum
+  framing and complete-bytes classifier carry no source/cleanup/usage truth;
+  fixed errors omit participant values. No actual startup/source/profile/SDK
+  execution or report/accounting path touched.
+- [x] **ADDRESSED (verified)** —
+  `python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_harness_mailbox_answer_wire.py`
+  native0: `Ran 3 tests in 0.015s` / `OK`;
+  target/mailbox_answer_records_2026-11-02/python.log. Full64KiB/44/4096+4/180400,
+  first chunk deliberately invalid UTF8 alone but full body exact, named empty/
+  tooLarge/NUL/invalidUTF8 omit content, small whitespace/CRLF exact. Scope/source/
+  family/types/duplicates/extent/hex/partial/extra/aggregate/invalid Answer claim
+  refuse; missing stream is error rather than Empty. Closed encoder data rejects
+  invalid Answer/raw types/arbitrary reason/usage fields.
+  `python3 -B scripts/project_env.py cargo test --locked -p reasonbraid-node --lib guest_mailbox::answer::tests::full_mailbox_answer_and_named_invalid_data_cross_independent_readers_without_completion_proof -- --exact --nocapture --test-threads=1`
+  native0/build33.65s/no warnings;
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 164 filtered out; finished in 0.64s`.
+  target/mailbox_answer_records_2026-11-02/native.log; actual receipt consumed0/
+  source unchanged. Actual Rust->independent Python->Rust full answer plus all
+  four named outcomes; every child output/status consumed, exact body/hash/enum,
+  source max and scalar split, malformed/refusal cases including invalid complete
+  claims pass. Project-local fixture removed normally, no host/runtime started.
+- [x] **NO REGRESSION / FOCUSED CHECK** — same selected native composes existing
+  GuestMailboxAnswer/body/reason types, shared unchanged input constants/scope and
+  complete data semantics. Input behavior unchanged; only internal helper
+  visibility expanded. Python bank covers changed scripts. Test-local cfg,
+  cargo fmt0/git diff --check0, fixed diagnostics. No broad suite/verification
+  matrix or original host/source/VM/SDK/provider capability promotion.
+- [x] **LOCKSTEP** — book API/table/named schema/examples/partial-versus-complete/
+  UTF8/source/current-proof/actual-I/O limits, canonical note, leaf/frontier/log,
+  MEMORY/index align on source/profile2.3 decomposition next. Parent records2
+  complete focused; host2 remains active, actual original startup later. Explicit
+  source390->392/five Rust paths, seven reviewed total, new Python answer/test
+  unselected by current runtime roots; eight qualification owners and SDK/worker/
+  protected/current protocol selection unchanged. Evidence
+  target/mailbox_answer_records_2026-11-02/premise-review.txt. Actual selection2.3
+  owns reachable source review; derive/consume book, normal hooks then brief0/
+  clean before source. No LIVE_STATUS/roadmap/push/cross-repository write.
+- Commit: REASONBRAID-REPAIR-1176 (leaf PEER-COLLAB.4.4.6.2.2.2).

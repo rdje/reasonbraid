@@ -2213,6 +2213,80 @@ Original private input/image/VM/capture/result support and actual firmware/CLI
 measurement follow, before actual host/startup/source integration. Existing task/
 generic configuration, image pins and public8/7 remain unchanged.
 
+### Original mailbox input, disk and VM argument preparation
+
+`scripts/harness_mailbox_vm.py` adds `MailboxVmPreparation`. It borrows an actual
+`MailboxBootSources` and a separate private working `Directory`, and owns its
+exact `MailboxInput`, fresh sparse disk, channels and installed QEMU metadata
+handle. It accepts no replacement deadline/cancel, external FD, child or image
+pin: the input keeps the boot owner's original cut and cancellation observation.
+Closing the boot owner also cancels the input's future use.
+
+```python
+from harness_mailbox_vm import MailboxVmPreparation
+
+# boot, its artifact directory and work remain held through the consumer.
+with MailboxVmPreparation(boot, work, complete_mailbox_json) as prepared:
+    prepared.check_preparation()
+    argv_data = prepared.arguments(host_control_port)
+    descriptor_data = prepared.pass_fds
+    # Preparation/argv/FD numbers grant no execution or source permission.
+```
+
+Validate complete input before creating anything. Boot artifacts and private
+work must be separate, with neither inside the other. The constructor exclusively
+creates `mailbox-input.json`, `inference.in`, `inference.out` and `vm-disk.raw`;
+existing names refuse without adoption or deletion. The disk has1GiB logical
+size, initially verified against the complete zero-file pin. Writable/read-only
+disk access descriptors bind the same original private file. Channels are
+original private600 FIFOs. Input, channels, disk and runtime handles remain
+non-inheritable until an actual owning launcher explicitly transfers its allowed
+descriptors.
+
+The existing `Executable` holder opens only the fixed QEMU role read-only and
+checks installed metadata. That OS/toolchain executable is a necessary read-only
+external dependency; its implementation/build is not inspected or changed.
+Preparation performs no version query, runtime command, child, VM or provider
+start. It does not qualify the installed runtime or create a local root budget.
+
+`arguments(port)` requires current original preparation checks and emits the
+fixed no-NIC/no-share QEMU argument DATA with the dedicated
+`opt/reasonbraid/mailbox-v1` file item. Mailbox bytes stay in the held input file;
+they never enter argument strings or shell source. Commas in derived file paths
+are escaped for QEMU, and only the three original driver/disk access descriptors
+appear in the declared inheritance set. The actual input FD and directory FDs
+are not in that set. The optional diagnostic pause flag is a bool, and ports
+are exact positive u16 values. No extra command/argument selector is accepted.
+
+Generic/task preparation keeps its original guards and argument values. A
+shared private helper now constructs only the unchanged fixed argument vector;
+it opens nothing and grants no current authority. The new mailbox preparation
+remains a separate type. `check()` observes original metadata/names/bytes after
+expiry, while `check_preparation()` and `arguments()` enforce the unchanged cut
+and cancellation for new use. Input/disk/channel/work replacement, mutation,
+changed permissions/flags or lost boot custody refuses. This is the initial disk
+state; actual execution and live mutable-disk observation are still pending.
+
+Refusal closes every acquired handle while preserving files and borrowed
+owners. The object cannot be copied, serialized, reinitialized, subclassed or
+normally mutated. The caller must retain all scopes through any real consumer
+cleanup before closing preparation; this class starts no child and supplies no
+child-join/result proof. Actual execution must own its first claim and errors
+before awaits/queries and complete native/Child/thread cleanup before releasing
+these scopes.
+
+Four focused controls cover full input, private files/FDs, fixed arguments,
+collisions/refusals, cut/cancel/boot loss and cleanup with small fixture pins/disk
+and a simulated runtime. Seven directly affected task-session controls and the
+focused generic argument control pass. A separate preparation uses the real
+R1182 archive/pins, full413136 input, actual1GiB sparse disk and read-only QEMU
+metadata handle: exact input/firmware binding and first cut agree, six preparation
+FDs and four boot FDs close, and no process/VM/provider starts. Evidence is under
+`target/mailbox_vm_preparation_2026-11-02/`. These checks establish preparation
+facts only; the new library remains unselected by current workers. Full capture,
+once-only actual execution/result/joins and physical mailbox firmware/CLI
+measurement follow before actual Node/startup/source/accounting integration.
+
 ### Conservative uncertain report delivery
 
 Use `report_uncertain` for an immutable local `CompletionUncertain` report.

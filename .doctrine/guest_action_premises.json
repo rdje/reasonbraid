@@ -1042,7 +1042,7 @@
       "sha256": "338d748d0e168e5dae45b39ae8345e234bba6069ff503ccae494f30667e6e46f"
     },
     "scripts/harness_guest_vm.py": {
-      "sha256": "ad6eb12826dd24c72be908d27efa8330146fe5ffc49977e527504c60896d479e"
+      "sha256": "3aaa0737bb3531e0e8405370d358f2f722d5d6596db32940640b83369c4543c7"
     },
     "scripts/harness_guest_worker.py": {
       "sha256": "9d4f2a930316dc2b41abb792d150cebc6d260260ec6ff2df01eb675ba779d3cb"

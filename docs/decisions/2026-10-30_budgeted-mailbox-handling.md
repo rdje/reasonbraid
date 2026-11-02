@@ -2514,3 +2514,24 @@ New module remains unselected; existing runtime/SDK/public8/7 unchanged. Dedicat
 input/image/VM/capture/result support and focused native firmware/CLI measurement
 remain before actual original host/startup/source integration. Exact evidence
 and limits are owned by the leaf; book includes context lifetime/diagnostic usage.
+
+## Original full mailbox VM preparation and fixed arguments — R1184
+
+PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.1 adds separate MailboxVmPreparation from
+actual boot sources/private work, exact full input under the same first boot cut/
+cancel, original exclusive FIFOs/disk/access FDs and fixed installed QEMU metadata
+holder. No query/child/VM/provider starts. Sparse1GiB initial zero pin verified;
+read-only and writable disk handles share original identity. Fixed dedicated
+firmware argv and three driver/disk inheritance descriptors, no input/body in
+arguments or generic/task selector/root substitute. Shared pure argv extraction
+preserves existing generic/task guards and bytes.
+
+Four mailbox controls pass plus seven directly affected task-session controls
+and one focused generic argv control. Separate real archive/full413136 input/
+1GiB disk preparation passes, six owned plus four boot FD closes observed, no
+process/VM/provider. Actual runtime version/execution, live disk/capture/result/
+first-error/Child/native/thread joins and physical firmware/CLI measurement remain
+before actual original Node/startup/source/accounting integration. Initial file
+preparation/argv/as-of checks cannot mint permission or completion/unused credit.
+Exact commands/results and retained actual stdin diagnostic source are owned by
+the leaf; book includes interface, external read-only tool dependency and limits.

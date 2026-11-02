@@ -103,6 +103,12 @@ class MailboxBootSources:
         if self._closed:
             raise store.Refused('mailbox boot sources closed during cancellation check')
 
+    def is_set(self):
+        """Original cancellation observation only, never a new-use permit."""
+        if self._closed:
+            return True
+        return bool(self._cancel()) or self._closed
+
     def check(self):
         """Original metadata/names/receipt inspection, including after expiry.
 

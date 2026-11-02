@@ -228,10 +228,24 @@ def arguments(qemu, images, work, port, *, start_paused=False, task_input=None):
             or task_input is not None and (type(task_input) is not TaskInput or task_input.work is not work
                 or images.pins['initramfs.gz'] != TASK_INITRAMFS_PIN)):
         raise store.Refused('original task input and exact selected image required')
-    drivers, disk, disk_read = images.pass_fds
-    boot = store.ROOT / images.artifact_work.relative
-    pipe = store.ROOT / work.relative / 'inference'
-    result = [str(qemu.path), '-machine', 'virt', '-accel', 'hvf', '-cpu', 'host', '-m', '2048', '-smp', '1',
+    result = _fixed_arguments(qemu.path, images.artifact_work.relative, work.relative, images.pass_fds, port)
+    if task_input is not None:
+        path = str(task_input.checked_path()).replace(',', ',,')
+        result.extend(['-fw_cfg', 'name='+FIRMWARE_NAME+',file='+path])
+    if start_paused: result.append('-S')
+    return result
+
+
+def _fixed_arguments(qemu_path, artifact_relative, work_relative, pass_fds, port):
+    """Pure fixed argv DATA; original typed callers must validate their custody.
+
+    This helper opens nothing and grants no runtime/source/Node permission.
+    Generic/task and dedicated mailbox preparation retain their own guards.
+    """
+    drivers, disk, disk_read = pass_fds
+    boot = store.ROOT / artifact_relative
+    pipe = store.ROOT / work_relative / 'inference'
+    return [str(qemu_path), '-machine', 'virt', '-accel', 'hvf', '-cpu', 'host', '-m', '2048', '-smp', '1',
             '-nodefaults', '-no-user-config', '-nic', 'none', '-display', 'none', '-monitor', 'none',
             '-semihosting-config', 'enable=off', '-no-reboot', '-run-with', 'exit-with-parent=on', '-serial', 'stdio',
             '-kernel', str(boot / 'kernel'), '-initrd', str(boot / 'initramfs.gz'), '-append',
@@ -243,11 +257,6 @@ def arguments(qemu, images, work, port, *, start_paused=False, task_input=None):
             '-device', 'virtio-blk-pci,drive=drivers', '-device', 'virtio-serial-pci',
             '-chardev', 'pipe,id=inference,path=' + str(pipe).replace(',', ',,'),
             '-device', 'virtserialport,chardev=inference,name=reasonbraid.inference']
-    if task_input is not None:
-        path = str(task_input.checked_path()).replace(',', ',,')
-        result.extend(['-fw_cfg', 'name='+FIRMWARE_NAME+',file='+path])
-    if start_paused: result.append('-S')
-    return result
 
 
 def admission(arguments, limits, strength, accounting_scope, cancel):

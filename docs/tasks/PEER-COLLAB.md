@@ -33739,7 +33739,7 @@ silently promoted.
                           sixty-second helper ceiling, never recomputed. No actual
                           image use, Node/root/producer or permission from snapshot.
                       - ID: `PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2`
-                        Status: `pending`
+                        Status: `active`
                         Goal: dedicated original mailbox input/image/VM finite
                           capture/result diagnostic support, no generic/task flag;
                           actual Child/native/thread joins, first cut/cancel and
@@ -33749,6 +33749,46 @@ silently promoted.
                         Acceptance: focused FD/child/capture/input/cancel/fault/
                           cleanup and actual synthetic positive without claiming
                           Node/current permission/usage/private completion credit.
+                        Decompose after cleand9327eec/R1183/26hooks207s/brief0:
+                          separate original input/disk/FIFO/QEMU argument preparation
+                          first, then once-only execution/full capture/result and
+                          actual pending Child/native/thread cleanup before physical
+                          full mailbox firmware/CLI measurement. No old mode flag.
+                        - ID: `PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.1`
+                          Status: `done` — R1184 focused mailbox/task/generic and actual full preparation controls pass
+                          Owner: REASONBRAID-REPAIR-1184 before source; evidence at
+                            target/mailbox_vm_preparation_2026-11-02.
+                          Goal: original MailboxVmPreparation borrows actual boot
+                            sources/private work, owns exact full MailboxInput,
+                            exclusive private disk/access FDs/FIFOs and fixed public
+                            QEMU handle, one original boot cut/cancel. Fixed dedicated
+                            firmware argv, no caller-supplied descriptor/child/pin or
+                            generic/task root substitution. No process/query/VM yet.
+                          Acceptance: focused original input/disk/name/channel/cut/
+                            flags/refusal/cleanup/argv controls and actual unpatched
+                            archive/full input/private disk preparation; borrowed
+                            sources/work survive cleanup. Directly affected existing
+                            task/VM argv controls after pure fixed argv extraction.
+                          Plan: current Images/arguments/admission/run, Session/
+                            Executable/monitor/result and pending cleanup/public
+                            firmware contracts, BootSources/MailboxInput and book/
+                            canonical read before source. Extract unchanged pure
+                            fixed QEMU argv data only; old guards/bytes preserved.
+                            Dedicated prep uses boot owner's actual first cut/cancel,
+                            no renewed now+lifetime, no VM or completion permission.
+                            Actual producer owns every scope through joins later2.
+                        - ID: `PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2`
+                          Status: `pending`
+                          Goal: actual once-only mailbox VM diagnostic execution,
+                            fixed public runtime query, full524288 combined capture/
+                            original result and retained native Child/first errors/
+                            pending cleanup before closing input/boot/work scopes.
+                            Decompose concrete prep1 before source; then actual
+                            full mailbox firmware/CLI input/answer measurement.
+                          Acceptance: focused actual child/capture/cancel/fault/
+                            cleanup controls and selected synthetic native positive;
+                            no Node/current source permission/private completion/
+                            usage/accounting authority from diagnostic DATA.
             - ID: `PEER-COLLAB.4.4.6.2.3.3`
               Status: `pending`
               Goal: actual mailbox request-file/Call binding and fixed startup/
@@ -34973,7 +35013,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2` | `pending` | Dedicated original mailbox input/image/VM/capture/result support, then actual firmware/CLI measurement |
+| 1 | `PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2` | `pending` | Once-only actual mailbox VM execution/full capture/result/retained cleanup before physical firmware/CLI measurement |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -35455,6 +35495,7 @@ silently promoted.
 - `REASONBRAID-REPAIR-1181` (`PEER-COLLAB.4.4.6.2.3.2.2.2.1`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1182` (`PEER-COLLAB.4.4.6.2.3.2.2.2.2.1`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1183` (`PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.1`): see attached change record; exact revision via Git.
+- `REASONBRAID-REPAIR-1184` (`PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.1`): see attached change record; exact revision via Git.
 
 - `REASONBRAID-REPAIR-1154` (`PEER-COLLAB.4.4.5.4.1`): see attached change record; exact revision via Git.
 
@@ -55709,3 +55750,80 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   source-review.txt; future actual selection must review newly reachable closure.
   Derive book/normal hooks/brief0/clean before source; no LIVE_STATUS/push change.
 - Commit: REASONBRAID-REPAIR-1183 (leaf PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.1).
+
+## Change record — PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.1
+
+- Change record: 2026-11-02 | REASONBRAID-REPAIR-1184 | Prepare original full mailbox input, private disk/channels and fixed VM arguments
+- Behavior: separate immutable MailboxVmPreparation from actual BootSources and
+  borrowed private work, full exact MailboxInput under same first boot cut/cancel,
+  fresh original FIFOs/sparse disk and two access FDs, fixed QEMU metadata holder.
+  Full initial zero-disk pin, private names/identity/bytes/extent/access/inheritance
+  checks, exact dedicated firmware argv/three driver-disk descriptors only. Pure
+  fixed argv extraction preserves old generic/task guards/values. Boot close
+  cancels input use. Constructor failure closes all own FDs/preserves files and
+  borrowed owners; copy/reinit/serialization/subclass/mutation prohibited.
+- Limits: initial preparation/DATA only, no query/child/VM/provider start or
+  current Node/root/source permission/completion/unused/usage/accounting credit.
+  Initial disk stamp expects no guest writes; live disk/execution/capture/result/
+  retained first errors/pending Child/native/thread joins still next2. Actual
+  caller retains every scope through real consumer cleanup. QEMU is a necessary
+  read-only installed OS/toolchain metadata dependency, no implementation/build
+  inspection or write. New library unselected; actual runtime/version/firmware/
+  CLI/SDK host integration not qualified. Public8/7/schema15/current task behavior
+  unchanged, actual mailbox startup/source/producer/accounting/selected/full9 remain.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** — cleand9327eec/R1183/26hooks207s/brief0 before
+  source. Read actual Images/arguments/admission/run/Session/Executable/monitor/
+  result/pending cleanup/public firmware contracts, original BootSources/input,
+  canonical/book. Existing task mode cannot represent full mailbox input/image;
+  copied argv/FD numbers cannot create original custody/permission. Own input,
+  private disk/channels/runtime metadata under same first cut before actual use.
+- [x] **FIX** — dedicated once-created preparation, no generic/task root/flag,
+  external FD/child/pin or new deadline/cancel parameters. Actual boot cancellation
+  observer feeds original Input; fixed private sparse disk/FIFO/native FD guards,
+  held installed metadata only. Shared pure fixed argv function, original task
+  input checks retained. No actual producer or runtime query introduced.
+- [x] **ADDRESSED (verified)** —
+  `python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_harness_mailbox_vm.py`
+  final actual native0; `Ran 4 tests in 0.247s`, `OK` at
+  target/mailbox_vm_preparation_2026-11-02/python-final.log. Real small protected
+  files/full413136 input with controlled small disk/boot pins/simulated executable:
+  exact bytes/same cut/private disk/FIFO/FD flags/54 fixed args/dedicated firmware/
+  comma escapes/three allowed driver-disk FDs, invalid/colliding/overlapping work,
+  input/disk/extent/FIFO/flags/work replacement and cancel/expiry/boot-close refuse.
+  Input cancellation observes actual boot close. Immutable aliases and six closes,
+  borrowed boot/work preserved; actual partial runtime-open OSError identity
+  preserved while every recorded acquired FD closes. Initial4tests0.224s also0;
+  final adds direct boot-close/cancel association, no production change after it.
+  Actual stdin diagnostic `python3 -B scripts/project_env.py python3 -B -`
+  native0; exact source retained at
+  target/mailbox_vm_preparation_2026-11-02/actual-preparation.py, output at
+  target/mailbox_vm_preparation_2026-11-02/actual-preparation.log. Unpatched actual
+  R1182 archive/fixed pins, full413136 input and1073741824 logical-byte zero-pinned
+  sparse disk, installed QEMU read-only metadata holder, fixed54 args and actual
+  firmware/input bytes/same cut agree. Six preparation and four boot descriptors
+  closed; processes_started/vm_starts/provider_calls0, launch_qualified=false.
+  New work target/harness-gateway-probes/mailbox-vm-preparation/a1d3bbd2b4294fa8ad9b8940149999dd.
+  No physical VM/CLI/source or completion/accounting inference from this diagnostic.
+- [x] **NO REGRESSION / FOCUSED CHECK** — directly affected old task input/argv/
+  query gate contracts after pure vector extraction:
+  `python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_harness_guest_task_session.py`
+  native0; `Ran 7 tests in 0.120s`, `OK` at
+  target/mailbox_vm_preparation_2026-11-02/task-compatibility.log.
+  `python3 -B scripts/project_env.py python3 -B -c 'import sys, unittest; sys.path.insert(0, "scripts/tests"); suite = unittest.defaultTestLoader.loadTestsFromName("test_harness_guest_vm.GuestVMControls.test_fixed_arguments_bind_private_boot_names_and_driver_disk_fdsets"); result = unittest.TextTestRunner().run(suite); sys.exit(not result.wasSuccessful())'`
+  native0; `Ran 1 test in 0.002s`, `OK` at
+  target/mailbox_vm_preparation_2026-11-02/generic-arguments.log. Existing typed
+  root/task checks, current image/input/work bindings, comma escapes and FDsets
+  preserved; no broad VM regression/matrix or native execution qualification.
+  git diff --check0. Actual process/joins/fault/capture verification owns next2.
+- [x] **LOCKSTEP** — book new prep/API/first cut/cancel/original fields/files/
+  private disk/FIFO/argv/no permission/cleanup scope/actual diagnostic/external
+  read-only dependency and remaining execution, canonical note, leaf/frontier/
+  log/MEMORY/index align on actual once-execution/full capture/result/cleanup2,
+  R1185/decompose before source. Explicit source400 unchanged/one reachable argv
+  helper hash plus three unselected module/control paths reviewed; eight owners
+  unchanged. New mailbox sources remain outside selected roots, no runtime
+  qualification from updated premise hash. target/mailbox_vm_preparation_2026-11-02/source-review.txt.
+  Derive book/normal hooks/brief0/clean before source; no LIVE_STATUS/push change.
+- Commit: REASONBRAID-REPAIR-1184 (leaf PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.1).

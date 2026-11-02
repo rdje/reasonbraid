@@ -414,7 +414,7 @@ async fn explicit_current_role_correction_keeps_unknown_and_rolls_back_after_quo
         .unwrap();
     let mut holder = crate::db::begin(&pool).await.unwrap();
     crate::authority::transaction::acquire_in_tx(
-        &mut *holder,
+        &mut holder,
         tenant.parse().unwrap(),
         GuardMode::Shared,
     )

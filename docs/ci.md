@@ -172,6 +172,16 @@ R1193 under PEER-COLLAB.4.4.13.2.2.1 fixes only those sites and passes focused
 strict server-library Clippy. Full workspace/runtime/PG/demo verification stays
 pending in the new complete clean checkpoint PEER-COLLAB.4.4.13.2.2.2.
 
+The third clean run on2cb2fb49 also stops at02-check: build0/107.6s, formatting
+passes, then server test targets report16 diagnostics (four duplicate support
+modules, one generic borrow, twelve redundant dereferences and two row tuples).
+Make2/810.1s/native1; no03–08. Evidence:
+target/checkpoint/20261102T132948Z-2cb2fb49-xmjbagwr. R1194 under
+PEER-COLLAB.4.4.13.2.2.2.1 fixes those sites, passes strict server all-target/
+all-feature Clippy and one metadata-only ownership preflight test. No live PG
+pass is implied. A new full clean checkpoint is required under
+PEER-COLLAB.4.4.13.2.2.2.2 before publication and actual remote CI13.3.
+
 ### What the checkpoint costs, and why
 
 `02-check` took 3,922 s at source `165cb3a` while cargo's own summaries accounted

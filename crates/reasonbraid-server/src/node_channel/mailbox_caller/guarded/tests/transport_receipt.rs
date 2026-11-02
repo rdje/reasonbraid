@@ -140,7 +140,7 @@ pub(super) async fn block_accounting<'a>(
 ) -> (Transaction<'a, Postgres>, i32) {
     let mut tx = crate::db::begin(pool).await.unwrap();
     crate::authority::transaction::acquire_in_tx(
-        &mut *tx,
+        &mut tx,
         tenant.parse().unwrap(),
         GuardMode::Shared,
     )

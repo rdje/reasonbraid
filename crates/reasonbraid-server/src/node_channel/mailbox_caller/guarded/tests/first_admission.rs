@@ -255,7 +255,16 @@ async fn first_candidate_uses_original_transaction_and_rolls_back_after_waits() 
         other => panic!("actual original: {other:?}"),
     };
     assert_eq!(calls.load(Ordering::SeqCst), 1);
-    let binding:(String,i64,DateTime<Utc>,String,Option<DateTime<Utc>>,DateTime<Utc>,DateTime<Utc>)=sqlx::query_as(
+    type StoredBindingRow = (
+        String,
+        i64,
+        DateTime<Utc>,
+        String,
+        Option<DateTime<Utc>>,
+        DateTime<Utc>,
+        DateTime<Utc>,
+    );
+    let binding: StoredBindingRow = sqlx::query_as(
         "SELECT b.node_id,b.lease_epoch,b.bound_at,a.state,a.exposed_at,c.expires_at,l.lease_expires_at
         FROM mailbox_local_bindings b JOIN mailbox_commands c USING(command_id,tenant_id)
         JOIN mailbox_command_accounting a USING(command_id,tenant_id) JOIN node_leases l ON l.node_id=b.node_id WHERE b.command_id=$1")

@@ -234,7 +234,7 @@ async fn manual_reply(
     pid_tx: tokio::sync::oneshot::Sender<i32>,
 ) -> String {
     let mut tx = crate::db::begin(&pool).await.unwrap();
-    authority::transaction::acquire_in_tx(&mut *tx, request.tenant, GuardMode::Shared)
+    authority::transaction::acquire_in_tx(&mut tx, request.tenant, GuardMode::Shared)
         .await
         .unwrap();
     let pid: i32 = sqlx::query_scalar("SELECT pg_backend_pid()")

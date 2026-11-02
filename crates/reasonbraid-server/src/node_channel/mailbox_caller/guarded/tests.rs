@@ -9,8 +9,7 @@ use std::sync::{
     Arc,
 };
 
-#[path = "../../../../tests/support/mod.rs"]
-mod pg_test_support;
+use crate::pg_test_support;
 
 #[derive(Debug)]
 enum ControlError {

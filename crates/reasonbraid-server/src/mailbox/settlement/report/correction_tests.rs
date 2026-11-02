@@ -245,7 +245,7 @@ pub(super) async fn original_history(
         .unwrap()
     );
     assert_eq!(totals.root_open, 1);
-    let order = crate::tenant_import::order(&mut **tx).await.unwrap();
+    let order = crate::tenant_import::order(tx).await.unwrap();
     let at = |name| order.iter().position(|v| v == name).unwrap();
     for parent in [
         "mailbox_answers",
@@ -254,7 +254,7 @@ pub(super) async fn original_history(
     ] {
         assert!(at(parent) < at("mailbox_corrections"));
     }
-    let carried = crate::tenant_export::read_carried(&mut **tx, &original.tenant_id)
+    let carried = crate::tenant_export::read_carried(tx, &original.tenant_id)
         .await
         .unwrap();
     assert_eq!(carried["mailbox_corrections"].len(), 1);
@@ -262,7 +262,7 @@ pub(super) async fn original_history(
         carried["mailbox_corrections"][0]["correction_id"],
         correction
     );
-    let foreign_carried = crate::tenant_export::read_carried(&mut **tx, &other_tenant)
+    let foreign_carried = crate::tenant_export::read_carried(tx, &other_tenant)
         .await
         .unwrap();
     assert!(foreign_carried["mailbox_corrections"].is_empty());

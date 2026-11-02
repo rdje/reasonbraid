@@ -328,7 +328,7 @@ async fn signed_ordinary_answer_commits_whole_tuple_and_rolls_back_after_quota_w
         .unwrap();
     let mut holder = crate::db::begin(&pool).await.unwrap();
     crate::authority::transaction::acquire_in_tx(
-        &mut *holder,
+        &mut holder,
         tenant.parse().unwrap(),
         GuardMode::Shared,
     )

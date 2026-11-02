@@ -157,7 +157,17 @@ async fn only_original_delivery_projects_exact_command_and_rechecks_after_callba
         MailboxCommandData::from_json_slice(&encoded).unwrap(),
         command
     );
-    let stored:(String,String,i64,DateTime<Utc>,DateTime<Utc>,DateTime<Utc>,Option<DateTime<Utc>>,Option<DateTime<Utc>>)=sqlx::query_as(
+    type StoredDeliveryRow = (
+        String,
+        String,
+        i64,
+        DateTime<Utc>,
+        DateTime<Utc>,
+        DateTime<Utc>,
+        Option<DateTime<Utc>>,
+        Option<DateTime<Utc>>,
+    );
+    let stored: StoredDeliveryRow = sqlx::query_as(
         "SELECT c.reservation_id,c.node_id,c.lease_epoch,c.issued_at,c.expires_at,b.bound_at,a.received_at,m.acknowledged_at FROM mailbox_commands c JOIN mailbox_local_bindings b USING(tenant_id,command_id) JOIN mailbox_command_accounting a USING(tenant_id,command_id) JOIN role_messages m ON (m.tenant_id,m.message_id,m.recipient_role)=(c.tenant_id,c.input_message_id,c.recipient_role) WHERE c.command_id=$1")
         .bind(offer.command_id.to_string()).fetch_one(&pool).await.unwrap();
     assert_eq!(parts.reservation.reservation_id.to_string(), stored.0);

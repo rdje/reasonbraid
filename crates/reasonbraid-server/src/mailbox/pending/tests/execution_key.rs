@@ -19,7 +19,7 @@ pub(super) async fn preserve_local_role_key(pool: &PgPool, original: &Request<'_
             .unwrap();
     let mut tx = crate::db::begin(pool).await.unwrap();
     authority::transaction::acquire_in_tx(
-        &mut *tx,
+        &mut tx,
         original.tenant,
         authority::GuardMode::Exclusive,
     )

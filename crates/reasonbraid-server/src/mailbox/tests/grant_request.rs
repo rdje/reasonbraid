@@ -44,7 +44,7 @@ async fn simulated_effect(
     // Simulated receipt storage only, on an always-rolled-back owned fixture.
     // No Handle grant, root/tenant issuance admission or execution is asserted.
     authority::record_administrative_effect_in_tx(
-        &mut **tx,
+        tx,
         &AdministrativeEffectRecord {
             record_id: record_id.parse().unwrap(),
             tenant_id: tenant,

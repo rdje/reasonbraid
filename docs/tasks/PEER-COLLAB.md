@@ -34449,13 +34449,51 @@ silently promoted.
               Completion: REASONBRAID-REPAIR-1193; actual evidence/limits in
                 single change record. Normal book/commit/brief0/clean before2.
             - ID: `PEER-COLLAB.4.4.13.2.2.2`
-              Status: `active` — actual command waits for clean R1193 commit
+              Status: `active` — clean2cb2fb49 checkpoint stopped; server test repair1
               Owner: repo-local engineering; complete checkpoint after server repair1.
               Goal: NEW full eight-step clean checkpoint on frozen new revision,
                 no --from/--allow-dirty; consume actual receipts and full logs.
               Acceptance: native0/result passed/clean true/skipped[], all eight
                 real matching rc0 commands; any failure stays owned before
                 another clean full run. Then publish/consume remote CI13.3 and PNT.
+              Actual run target/checkpoint/20261102T132948Z-2cb2fb49-xmjbagwr,
+                clean2cb2fb49/no skips, native34573 consumed1, stopped02-check;
+                build0/107.6s, make check2/810.1s, formatting pass. Library-test Clippy reports15
+                errors, then one integration support error after draining jobs:
+                duplicate_mod, needless generic borrow,12 total explicit-auto-
+                dereference sites and two complex row tuples. No later steps.
+              - ID: `PEER-COLLAB.4.4.13.2.2.2.1`
+                Status: `done` — R1194 strict all-target server lint and metadata control pass
+                Owner: REASONBRAID-REPAIR-1194 before source changes.
+                Priority: immediate P1 strict-checkpoint blocker.
+                Goal: one test-only shared PG support module instead of four
+                  path inclusions; exact equivalent reported test borrows and
+                  two named row tuple types. Preserve assertions, fixtures,
+                  ownership/cleanup, transaction and SQL/column contracts.
+                Plan: inspect support globals/import/visibility contracts before
+                  deduplication; any state-sharing change needs focused actual
+                  fixture verification. No lint allowances, deleted control,
+                  production capability or weaker predicate.
+                Acceptance: focused server test-target strict Clippy and smallest
+                  meaningful affected support check; normal docs/book/commit/
+                  brief0/clean, then NEW full clean checkpoint before publication.
+                Review: shared support source is stateless, no mutable globals
+                  or cached pool; exact source bytes unchanged. Root private
+                  cfg(test) inclusion plus four imports preserve each owned
+                  receipt/per-connection proof and no production export.
+                  Focused metadata-only pg_guard preflight control is selected;
+                  actual database/runtime suites remain for full checkpoint.
+                Completion: R1194; exact focused receipts and limits in attached
+                  change record. No test/helper assertion or SQL change.
+              - ID: `PEER-COLLAB.4.4.13.2.2.2.2`
+                Status: `active`
+                Owner: repo-local engineering after committed R1194 repair.
+                Goal: NEW full eight-step checkpoint on clean frozen revision;
+                  no --from/--allow-dirty, consume every real receipt/full log.
+                Acceptance: native0/result passed/clean true/skipped[], eight
+                  matching rc0 commands. Own newly exposed failures before a
+                  fresh complete run. Publication/actual remote CI13.3 then PNT;
+                  previous three stopped runs establish no full pass.
         - ID: `PEER-COLLAB.4.4.13.3`
           Status: `pending`
           Owner: repo-local engineering; director authorizes push then PNT.
@@ -35507,7 +35545,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.2.2.2` | `active` | R1193 focused server-library lint passes; normal commit then fresh full clean checkpoint before authorized push/remote CI/PNT |
+| 1 | `PEER-COLLAB.4.4.13.2.2.2.2` | `active` | Fresh full clean checkpoint after R1194 server test lint repair; actual publication and remote CI13.3 then PNT |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -57036,3 +57074,58 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   pin remain unchanged. Full fresh clean verification, authorized push/remote CI
   precede PNT continuation per latest director instruction; earlier pause revoked.
 - Commit: REASONBRAID-REPAIR-1193 (leaf PEER-COLLAB.4.4.13.2.2.1).
+
+
+## Change record — PEER-COLLAB.4.4.13.2.2.2.1
+
+- Change record: 2026-11-02 | REASONBRAID-REPAIR-1194 | Repair strict server test-target lint blockers
+- Behavior: library tests load the unchanged stateless PG ownership support once
+  through a private cfg(test) root module, replacing four path inclusions with
+  imports. Twelve concrete connection-helper calls use automatic dereference;
+  one unused generic JSON borrow is removed. StoredBindingRow and
+  StoredDeliveryRow name the existing seven/eight-column query tuples without
+  changing SQL, types, column order or assertions. Generic SQL executor loans,
+  transaction ownership, guard modes, clock positions and fixture cleanup remain.
+- Limits: strict server all-target/all-feature type/lint check passes, plus one
+  existing metadata-only unsafe-target refusal test. That test starts no PG and
+  makes no database connection. Live PG/demo/runtime and full workspace results
+  remain pending under PEER-COLLAB.4.4.13.2.2.2.2 before push/remote CI13.3/PNT.
+  Full firmware-v2 mailbox native, feature9 and broader B3/operator qualification
+  remain separately owned; no schema/protocol/SDK/profile change.
+- Documentation: current
+- [x] **ROOT CAUSE (WHY + WHERE)** — actual
+  `python3 -B scripts/project_env.py python3 -B scripts/run_checkpoint.py`
+  on clean2cb2fb49, target/checkpoint/20261102T132948Z-2cb2fb49-xmjbagwr:
+  build0/107.6s, make check2/810.1s, native34573 consumed1, stopped02-check;
+  no03–08. Formatting passes. Full Clippy log after draining jobs reports16
+  test-target diagnostics: duplicate_mod for four copies of tests/support/mod.rs,
+  one needless_borrows_for_generic_args, twelve explicit_auto_deref and two
+  type_complexity. Reviewed complete support source and canonical disposable
+  pool ownership decision: no mutable global or cached pool, ownership is per
+  value and each connection verifies its actual directory/database/token.
+- [x] **ADDRESSED (verified)** —
+  `env -u DATABASE_URL python3 -B scripts/project_env.py cargo clippy -p reasonbraid-server --all-targets --all-features -- -D warnings`
+  actual controller receipt rc0/1657.070s, full output Finished dev profile in
+  27m36s, no warnings/errors; target/checkpoint_server_tests_lint_2026-11-02/
+  server-tests-clippy.log and focused-receipts.jsonl. Package rustfmt native61359
+  consumed0, fmt.log; git diff --check0. No allowance or suppressed/deleted test.
+- [x] **NO REGRESSION** —
+  `env -u DATABASE_URL python3 -B scripts/project_env.py cargo test -p reasonbraid-server --test pg_guard preflight_refuses_unsafe_targets_and_nonlive_receipts_before_connecting --locked -- --exact --nocapture`
+  actual receipt rc0/98.928s, full pg-guard-preflight.log: running1 test,
+  1passed/0failed/0ignored/7filtered, finished0.00s. Controller native41658
+  completed during output recovery; durable per-command receipts and full logs
+  establish both actual statuses, not a trailing tail status. Strict Clippy above
+  also checks all changed test interfaces/loans. Shared helper source diff0;
+  full diff review preserves all SQL literals, parameters, assertions, awaits,
+  regular-file/bounded receipt/PID/exact-loopback preflight and every physical
+  connection proof. Live database/runtime regression is deferred to full CI.
+- [x] **FIX** —17 server/test source files; one private test support inclusion,
+  four imports, equivalent reported borrows and exact local row-type aliases.
+  No production support export, state sharing, transaction reconstruction or
+  new capability. Existing helper implementation remains byte-for-byte.
+- [x] **LOCKSTEP** — third stopped checkpoint and focused repair recorded;
+  task/index/MEMORY/CI and derived book advance to new full checkpoint. Exact
+  changed-path membership check source-review.json finds zero selected guest
+  sources among17, so401 source hashes/eight qualification owners and the
+  reviewed Worker constructor pin remain unchanged. No full pass/push inferred.
+- Commit: REASONBRAID-REPAIR-1194 (leaf PEER-COLLAB.4.4.13.2.2.2.1).

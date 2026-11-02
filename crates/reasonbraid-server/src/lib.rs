@@ -48,6 +48,9 @@ pub mod health;
 pub mod lifecycle;
 mod matching;
 mod mcp_listen;
+#[cfg(test)]
+#[path = "../tests/support/mod.rs"]
+mod pg_test_support;
 /// The seam for the listen-state machinery and the reconnect ritual (the
 /// `.3.4` suite; the ritual added by `SIGNOFF-REPAIR.6.2.4`).
 pub mod mcp_listen_internal {

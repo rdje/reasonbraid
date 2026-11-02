@@ -207,8 +207,7 @@ impl<'scope, 'connection> Pending<'scope, 'connection> {
 }
 
 #[cfg(test)]
-#[path = "../../tests/support/mod.rs"]
-mod pg_test_support;
+use crate::pg_test_support;
 
 #[cfg(test)]
 mod tests;

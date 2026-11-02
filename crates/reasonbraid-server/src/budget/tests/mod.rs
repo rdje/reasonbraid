@@ -39,7 +39,7 @@ pub(crate) async fn thread_breaker_counts_mailbox(pool: &PgPool, tenant: TenantI
         .unwrap();
     sqlx::query("INSERT INTO spend_breakers (tenant_id,threshold) VALUES($1,$2)")
         .bind(&tenant)
-        .bind(serde_json::to_value(&threshold).unwrap())
+        .bind(serde_json::to_value(threshold).unwrap())
         .execute(&mut *fixture)
         .await
         .unwrap();

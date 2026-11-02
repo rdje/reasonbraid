@@ -9,6 +9,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import harness_guest_task_answer as answer
+import harness_cli_answer as grammar
 from harness_guest_result import GuestExecutionResult
 import harness_private_store as store
 
@@ -135,8 +136,8 @@ class TaskAnswerControls(unittest.TestCase):
         over_limit = at_limit.replace(b'0',b'[0]')
         with self.assertRaises(store.Refused):
             answer.project_answer(raw.replace(b'{"type": "turn.started"}',over_limit),b'')
-        with patch.object(answer,'strict_json') as decoder, self.assertRaises(store.Refused):
-            answer._event(replacements[-1])
+        with patch.object(grammar,'strict_json') as decoder, self.assertRaises(store.Refused):
+            grammar._event(replacements[-1])
         decoder.assert_not_called()
 
     def test_actual_result_projection_requires_complete_capture_but_grants_no_proof(self):

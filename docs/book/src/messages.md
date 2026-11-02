@@ -1995,10 +1995,71 @@ protected file loading, the serialized sixfold witness and UTF-8 classes. Loadin
 opens no referenced runtime/provider/certificate/artifact, child or credential.
 The returned cloneable data remains a snapshot if its file changes; fresh loading
 can refuse that change, but the snapshot grants no continuing source attestation,
-original owner, hold, current permission, execution or accounting credit. Actual
-held-source/entrypoint/image preparation and complete mailbox CLI projection are
-next, followed by actual startup/source/producer integration under the original
-mailbox host. Public8/7 and current worker/runtime selection remain unchanged.
+original owner, hold, current permission, execution or accounting credit. Complete mailbox CLI projection is implemented below. Actual
+held-source/entrypoint/image preparation and startup/source/producer integration
+under the original mailbox host remain next. Public8/7 and current worker/runtime selection remain unchanged.
+
+### Independent complete mailbox CLI projection
+
+`scripts/harness_mailbox_answer.py` projects supplied bounded CLI capture DATA:
+
+```python
+from harness_mailbox_answer import project_answer
+from harness_mailbox_answer_wire import answer_frames
+
+outcome_data = project_answer(complete_stdout, complete_stderr)
+records_data = answer_frames(scope_data, source_sequence_data, outcome_data)
+```
+
+The combined stdout/stderr ceiling is524288 bytes, checked before decoding.
+Require exactly one complete framed CLI JSON section, one ordered thread/turn,
+and successful turn completion with a completed agent message. The last completed
+agent message supplies the exact final UTF-8 text, including spaces and embedded
+CRLF; progress messages do not replace it. Transport CRLF between JSON events is
+accepted. Unknown/failed/unordered/duplicate/partial events or framing refuse.
+
+The mailbox wrapper shares strict event grammar with the task reader through
+`scripts/harness_cli_answer.py`. Duplicate keys, invalid UTF-8, escaped lone
+surrogates, nonfinite values even in ignored metadata and excessive container
+depth refuse. The per-event depth guard runs before that event's JSON decoder;
+earlier valid events may already have been parsed. Existing task limits remain
+32768 answer bytes and65536 combined capture, with unchanged task refusal text.
+The shared parser parameter selects only a DATA ceiling, never a worker/profile,
+original producer or execution route.
+
+| Complete successful final text DATA | Projection result |
+| --- | --- |
+| Nonempty storage-compatible UTF-8 through65536 bytes | Exact `answer` body bytes |
+| Actual empty final string | `nonpublishable`, reason `empty` |
+| More than65536 raw UTF-8 bytes within finite capture | `nonpublishable`, reason `too_large` |
+| In-bound final string containing NUL | `nonpublishable`, reason `contains_nul` |
+| Missing/malformed/failed/incomplete CLI or invalid capture encoding | Error; no known result |
+
+Size classification precedes the NUL check. Named results omit invalid content
+from their records; no trimming, truncation, replacement text or invented empty
+message occurs. Strict JSON final text cannot supply a known `invalid_utf8`
+success: invalid capture bytes or surrogates are errors. The separate raw-output
+codec can still represent that named DATA reason when complete raw bytes are
+supplied. Neither path proves that a physical producer completed.
+
+Focused Python controls exercise full escaped and Unicode answers, exact combined
+capture/one over, final text preservation, named successful results and refusals.
+The native control serializes actual Rust CLI-event DATA for full escaped and
+Unicode answers, empty, NUL and overlimit text. Five joined Python control children
+perform independent projection and encode mailbox records, which Rust decodes and
+compares. The first case reaches exactly524288 combined bytes; input/answer/
+capture/other-output capacities are calibrated across Rust and Python. Six
+existing task reader/result controls pass after the shared grammar extraction.
+These are DATA reader/codec checks; the control does not launch the CLI or a VM.
+
+The mailbox wrapper remains unselected by current worker roots. A real mailbox
+producer must separately retain actual bounded capture, held input/image/source,
+original mailbox host/Call, first cut/cancel, native/Child/thread joins and current
+admission. GuestExecutionResult/task publication remains unchanged; no copied
+projection, successful JSON turn, records, guest usage or named result creates
+private completion, accounting credit, input ACK or resource release. Dedicated
+fixed guest program/image/source preparation is next, before actual startup and
+execution integration.
 
 ### Conservative uncertain report delivery
 

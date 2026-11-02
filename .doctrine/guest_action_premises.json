@@ -187,7 +187,10 @@
       "sha256": "ca81046486fea3a87bf0bb83145acb9e49b4c39ba327af39c72f2efe5ebd480c"
     },
     "crates/reasonbraid-node/src/guest_mailbox/profile.rs": {
-      "sha256": "59f686c23ed5cdfe65b68f23bc0967d466ceb71593117069f965658d8029c769"
+      "sha256": "446389cf20b125e216a21e0050346573488aaab127d340a9a40252753d8dda38"
+    },
+    "crates/reasonbraid-node/src/guest_mailbox/profile/cli_tests.rs": {
+      "sha256": "e382940ddd4362025fa6324da90ff1c66603754e8fd25fe89e31e3066c11023a"
     },
     "crates/reasonbraid-node/src/guest_mailbox/profile/tests.rs": {
       "sha256": "3d71d419a0c709a4943affa8f72ff175f035012c8b93e6f5323494ae4084cd6b"
@@ -921,6 +924,9 @@
     "scripts/harness_apk_stream.py": {
       "sha256": "51d006f6c33c2ed810d8245e9766251cfe711b6e4c429fbd8c877e0549860609"
     },
+    "scripts/harness_cli_answer.py": {
+      "sha256": "0f9ed166cac4f9ef10880c4d9c0515a2b79fa5f4ff0c3c99c2d0d5547ca1b0b5"
+    },
     "scripts/harness_control_reader.py": {
       "sha256": "b976fd43dd2c3cbc3ca2f03a70d5585c787380745cbcef1e45b5814d2ece1840"
     },
@@ -1024,7 +1030,7 @@
       "sha256": "6c89d2207ecbdf714d55ae9184b906e986e261c6ac38c70d29a42c5a47f254af"
     },
     "scripts/harness_guest_task_answer.py": {
-      "sha256": "fceda17c268b9c9e17e2a370ba8fe3abcebbe9be0135365f4a9fd8f99c3aada8"
+      "sha256": "af7d4f5dd5a1990616b78ac90e762d20fb73ec08d2a935767ce3b12a382559f2"
     },
     "scripts/harness_guest_task_answer_wire.py": {
       "sha256": "c7a966b607ab0b77afc7c8a10f9c01ec657d8a52c2faa8f487657260cbbeb75b"

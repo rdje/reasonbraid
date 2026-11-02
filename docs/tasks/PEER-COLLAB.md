@@ -33589,7 +33589,7 @@ silently promoted.
                   source custody2 and startup2.3.3 consume actual host and full
                   capacity paths before opt-in. Document examples/limits now.
               - ID: `PEER-COLLAB.4.4.6.2.3.2.2`
-                Status: `pending`
+                Status: `active`
                 Goal: original dedicated mailbox held-source/entrypoint and guest
                   program/image preparation with full finite capture/input/answer
                   contract; attach only through actual mailbox host, never a task
@@ -33602,7 +33602,23 @@ silently promoted.
                   and capacity calibration first; then original held mailbox source/
                   program/image preparation. Actual startup stays2.3.3 and producer4.
                 - ID: `PEER-COLLAB.4.4.6.2.3.2.2.1`
-                  Status: `pending`
+                  Status: `done` — R1180 focused independent CLI/task/native record calibration pass
+                  Owner: REASONBRAID-REPAIR-1180 before source; evidence owned at
+                    target/mailbox_cli_projection_2026-11-02.
+                  Plan after clean88671324/R1179/26hooks191s/brief0: read task
+                    projection/result/publication/wire controls, independent mailbox
+                    answer classification/records, profile constants/book/canonical.
+                    Extract unchanged pure strict event grammar, task wrapper retains
+                    exact caps/errors; dedicated mailbox wrapper uses524288 and
+                    classifies complete successful text without trimming. Invalid
+                    UTF8/JSON/surrogates/failed/missing captures remain errors, never
+                    invented Empty or InvalidUtf8 successful data. Full valid output/
+                    empty/NUL/overlimit final text DATA calibrates native Rust JSON
+                    producer through actual Python projection/records back to Rust.
+                    Independent Python controls and affected task controls only;
+                    no actual capture/result/producer/permission or runtime change.
+                    Review reachable shared parser action premises; dedicated mailbox
+                    wrapper stays unselected until actual source/entrypoint integration.
                   Goal: independent bounded full mailbox CLI answer projection,
                     exact final text/named nonpublishable data, separate524288
                     combined capture; reuse strict event grammar preserving old
@@ -33620,6 +33636,29 @@ silently promoted.
                     code; actual startup2.3.3 and producer4 stay separate.
                   Acceptance: focused original held-source/input/image and actual
                     owner refusal controls, no qualified image from caller pins.
+                  Decompose after clean R1180: fixed full mailbox guest program
+                    first, then measured image/original protected preparation and
+                    dedicated source entrypoint against actual host/startup seam.
+                  - ID: `PEER-COLLAB.4.4.6.2.3.2.2.2.1`
+                    Status: `pending`
+                    Goal: dedicated fixed mailbox guest program variant consumes
+                      opt/reasonbraid/mailbox-v1 full413136 firmware file and exact
+                      CLI stdin as literal bytes, distinct from task image/program;
+                      bounded size/readback/opaque input, no text into shell.
+                    Acceptance: read complete owned builder/placement/public input/
+                      composite interfaces and book/canonical before source; focused
+                      generated program/source/metadata and compatibility controls.
+                      Actual image/native/full-capacity execution separately owned.
+                  - ID: `PEER-COLLAB.4.4.6.2.3.2.2.2.2`
+                    Status: `pending`
+                    Goal: measured dedicated mailbox image and original protected
+                      source/program/image/input preparation under actual host,
+                      finite full capture and immutable cut/cancel/FD identity.
+                      Dedicated host source entrypoint waits actual startup contract;
+                      decompose concrete interfaces before code or execution.
+                    Acceptance: focused actual image/source/private input and native
+                      refusal/cleanup proof; no qualified image from metadata/pins
+                      and no generic/task root substitution. Full9 stays separate.
             - ID: `PEER-COLLAB.4.4.6.2.3.3`
               Status: `pending`
               Goal: actual mailbox request-file/Call binding and fixed startup/
@@ -34844,7 +34883,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.2.3.2.2.1` | `pending` | Independent full mailbox CLI projection/capacity calibration, before actual held-source/entrypoint/image |
+| 1 | `PEER-COLLAB.4.4.6.2.3.2.2.2.1` | `pending` | Dedicated full mailbox fixed guest program, before measured image/held source and actual startup |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -35322,6 +35361,7 @@ silently promoted.
 - `REASONBRAID-REPAIR-1177` (`PEER-COLLAB.4.4.6.2.3.1`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1178` (`PEER-COLLAB.4.4.6.3.1`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1179` (`PEER-COLLAB.4.4.6.2.3.2.1`): see attached change record; exact revision via Git.
+- `REASONBRAID-REPAIR-1180` (`PEER-COLLAB.4.4.6.2.3.2.2.1`): see attached change record; exact revision via Git.
 
 - `REASONBRAID-REPAIR-1154` (`PEER-COLLAB.4.4.5.4.1`): see attached change record; exact revision via Git.
 
@@ -55309,3 +55349,76 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   unchanged. target/mailbox_profile_config_2026-11-02/premise-review.txt records
   exact reviewed paths. Derive book, normal hooks then brief0/clean before source.
 - Commit: REASONBRAID-REPAIR-1179 (leaf PEER-COLLAB.4.4.6.2.3.2.1).
+
+## Change record — PEER-COLLAB.4.4.6.2.3.2.2.1
+
+- Change record: 2026-11-02 | REASONBRAID-REPAIR-1180 | Project full mailbox CLI answer DATA under its dedicated finite capture allowance
+- Behavior: dedicated independent mailbox project_answer accepts combined524288
+  supplied stdout/stderr before decode, strict complete successful framed CLI turn,
+  exact final UTF8 or named empty/too_large/contains_nul result, no invalid body
+  in records. Shared unchanged event grammar retains old task32768/65536 limits/
+  refusal text; per-event predecode depth guard. Fixed capacity calibration and
+  Rust CLI JSON -> Python projection/records -> Rust whole outcome comparison.
+- Limits: DATA projection only, no actual CLI/VM/capture/result/producer/source/
+  current permission/completion/usage/accounting credit. Invalid capture UTF8/
+  surrogate/failed/missing/partial data stays error, never known Empty/InvalidUtf8.
+  Named raw-output InvalidUtf8 remains separate codec DATA. Mailbox wrapper stays
+  unselected; GuestExecutionResult/task publisher/current runtime/SDK/public8/7/
+  schema15 unchanged. Actual held-source/program/image/startup/calls/producer/
+  private accounting and selected/full feature qualification remain separately owned.
+- Documentation: current
+- First new Python depth assertion failed: mock expected no strict_json calls
+  while feeding a full event stream, so prior valid thread event legitimately
+  reached decoder (then unwrapped mock refused early). Correct test wraps actual
+  decoder, verifies earlier events run and the over-depth event never decodes.
+  No production guard relaxation. Initial module native1 is retained at
+  target/script-controls-failures/failure-3n8lecae/result.json/output.log and
+  target/mailbox_cli_projection_2026-11-02/python.log. Final explicit commands
+  below each returned native0. First combined shell did not separately expose
+  Python receipts; final separate invocations establish them, not log tails.
+
+- [x] **ROOT CAUSE / SCOPE** — clean88671324/R1179/26hooks191s/brief0 before
+  source; read scoped tree/canonical/Knowledge Map/book, full existing task event
+  grammar/result/publication/wire controls, mailbox data/answer classification/
+  records and new profile constants. A fixed65536 task capture cannot carry
+  393216 escaped content bytes; successful nonpublishable text must be distinct
+  from failed/missing CLI. No old task flag/root may substitute actual mailbox.
+- [x] **FIX** — extract shared strict bounded event grammar, task wrapper retains
+  limits/error, mailbox wrapper applies separate fixed capacity then complete
+  output classification. No actual result or publication changes. Tests/native
+  use full literal CLI DATA and exact outcome records, no semantic/host proof.
+- [x] **ADDRESSED (verified)** —
+  `python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_harness_mailbox_answer.py`
+  actual native0; `Ran 3 tests in 0.027s`, `OK` at
+  target/mailbox_cli_projection_2026-11-02/python-final.log. Full escaped/Unicode
+  answers, exact524288 combined/one over before decoder, CRLF/final text, named
+  successful empty/NUL/overlimit with omitted invalid content, malformed/failed/
+  duplicate/deep/nonfinite/surrogate/input type/invalid UTF8/missing/partial refuse.
+  `python3 -B scripts/project_env.py cargo test --locked -p reasonbraid-node --lib guest_mailbox::profile::cli_tests::full_mailbox_cli_projection_crosses_independent_reader_with_fixed_capacity_and_named_results -- --exact --nocapture --test-threads=1`
+  actual native0/build28.64s/no warnings;
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 169 filtered out; finished in 0.79s`.
+  target/mailbox_cli_projection_2026-11-02/native.log. Five control children
+  joined, full escaped/Unicode/empty/NUL/overlimit literal Rust CLI JSON through
+  actual Python independent projection/record production then Rust decoding.
+  First combined capture exactly524288, capacity413136/65536/524288/131072
+  agreement; all actual fixture files repository-local and pass cleanup consumed.
+  Test-only assertion correction does not alter native helper/cross-reader code.
+- [x] **NO REGRESSION / FOCUSED CHECK** — directly affected task reader/result
+  wrapper and same strict shared grammar:
+  `python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_harness_guest_task_answer.py`
+  actual native0; `Ran 6 tests in 0.004s`, `OK` at
+  target/mailbox_cli_projection_2026-11-02/task-compatibility-final.log. Existing
+  exact task answer/capture caps, malformed/duplicate/type/depth/nonfinite/
+  surrogate/order/final text and actual result gate behavior preserved. Private
+  depth test targets extracted shared helper; no changed public task API/error.
+  git diff --check0. No broad suite/matrix/native CLI/VM qualification inferred.
+- [x] **LOCKSTEP** — book API/full capture/strict event/final text/named DATA/
+  invalid UTF8 distinction/shared task limits/native scope/remaining actual
+  source proof, canonical note, tree/decomposition/frontier/log, MEMORY/index
+  align on fixed mailbox guest program next. Explicit source398->400/four
+  reachable paths plus three unselected wrapper/control paths reviewed, seven
+  total, eight qualification owners unchanged. Shared parser is now reachable
+  through existing task root; new mailbox wrapper/records remain unselected.
+  target/mailbox_cli_projection_2026-11-02/premise-review.txt. Derive book and
+  normal hooks, clear brief0/clean before next source; no status/push change.
+- Commit: REASONBRAID-REPAIR-1180 (leaf PEER-COLLAB.4.4.6.2.3.2.2.1).

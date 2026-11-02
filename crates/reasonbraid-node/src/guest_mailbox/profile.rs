@@ -137,4 +137,6 @@ impl GuestMailboxProfile {
 }
 
 #[cfg(test)]
+mod cli_tests;
+#[cfg(test)]
 mod tests;

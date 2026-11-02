@@ -2436,3 +2436,23 @@ body witnesses393216 escaped content bytes; existing task capture65536 remains
 unchanged. Actual held sources/entrypoint/image, independent CLI projection and
 original startup/producer/private accounting remain before opt-in. Evidence and
 limits are owned by the leaf; book includes the complete operator example.
+
+## Independent full mailbox CLI answer DATA projection — R1180
+
+PEER-COLLAB.4.4.6.2.3.2.2.1 adds independent project_answer under the dedicated
+524288 combined capture allowance. Shared strict CLI event grammar retains task
+32768/65536 limits and errors. Complete successful final text stays exact or
+becomes named empty/too_large/contains_nul DATA, size checked first. Missing,
+failed, malformed or invalid UTF8/surrogate CLI refuses; it cannot invent known
+Empty/InvalidUtf8 success. Per-event depth guard precedes its decoder, not prior
+valid events. Guest result/publication and actual capture remain unchanged.
+
+Actual Rust serialized full escaped/Unicode/empty/NUL/overlimit CLI DATA crosses
+five joined Python projection/record control children back to Rust; first case
+reaches524288 combined bytes and independent capacity constants agree. Python
+and directly affected task controls pass. This qualifies supplied DATA grammar/
+records only, no physical CLI/VM completion, actual source, current permission,
+usage or accounting proof. Shared parser is reachable from current task roots;
+new mailbox wrapper stays unselected. Fixed guest program/image/held source and
+actual startup/producer/accounting integration remain before opt-in. Exact
+commands/results and initial corrected test assertion are recorded in the leaf.

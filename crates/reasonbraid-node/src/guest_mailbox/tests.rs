@@ -216,3 +216,75 @@ fn full_mailbox_run_and_answer_bounds_preserve_data_and_refuse_selectors_without
     }
     println!("mailbox run DATA witness: command={} fixed-envelope={} full-run-allowance={} actual-max-reply={} (10-byte conservative gap); full64KiB escaped input/references and answers, exact Unicode/CRLF/expired cut, strict selector/version/deadline/duplicate refusal and raw/SDK preclone caps; named empty/large/NUL/invalid UTF8 output. No runtime/adapter/profile capacity/current admission/owner/provider/completion/usage/accounting proof",MAX_MAILBOX_COMMAND_JSON_BYTES,PREFIX.len()+1,MAX_MAILBOX_RUN_JSON_BYTES,run.encoded_payload().len());
 }
+
+// Actual Rust serializer -> independent Python reader -> actual private held file.
+// This starts no guest/profile/provider; the only child is the bounded data control.
+#[cfg(test)]
+#[test]
+fn original_rust_mailbox_bytes_cross_independent_python_reader_and_private_file() {
+    use chrono::Datelike;
+    use std::process::{Command, Stdio};
+    let root = reasonbraid_core::repository_root().unwrap();
+    let fixture =
+        reasonbraid_core::fixture::Fixture::create("mailbox-guest-input", "rust-to-python")
+            .unwrap();
+    assert_eq!(DateTime::<Utc>::MIN_UTC.year(), -262143);
+    assert_eq!(DateTime::<Utc>::MAX_UTC.year(), 262142);
+    for minimum in [false, true] {
+        let mut command = maximum_command();
+        if minimum {
+            let first = DateTime::<Utc>::MIN_UTC;
+            let mut value = serde_json::to_value(&command).unwrap();
+            for pointer in ["/input/created_at", "/root/limits/issued_at"] {
+                *value.pointer_mut(pointer).unwrap() = json!(first);
+            }
+            for pointer in ["/input/expires_at", "/root/limits/expires_at"] {
+                *value.pointer_mut(pointer).unwrap() = json!(first + TimeDelta::nanoseconds(3));
+            }
+            value["reservation"]["issued_at"] = json!(first + TimeDelta::nanoseconds(1));
+            value["reservation"]["expires_at"] = json!(first + TimeDelta::nanoseconds(2));
+            command = serde_json::from_value(value).unwrap();
+        }
+        let run =
+            GuestMailboxRun::from_command(&command, command.as_parts().reservation.expires_at)
+                .unwrap();
+        let path = fixture.join(if minimum {
+            "minimum.json"
+        } else {
+            "maximum.json"
+        });
+        std::fs::write(&path, run.encoded_payload()).unwrap();
+        let input = std::fs::File::open(path).unwrap();
+        let output = Command::new("python3")
+            .current_dir(&root)
+            .args([
+                "-B",
+                "-c",
+                r#"
+import sys
+sys.path.insert(0,'scripts')
+sys.path.insert(0,'scripts/tests')
+from test_harness_mailbox_input import check_original_input
+from harness_mailbox_input import MAX_MAILBOX_BYTES
+original = sys.stdin.buffer.read(MAX_MAILBOX_BYTES+1)
+check_original_input(original)
+print('independent mailbox reader and held private file PASS; bytes='+str(len(original)))
+"#,
+            ])
+            .stdin(Stdio::from(input))
+            .output()
+            .unwrap();
+        assert!(
+            output.status.success(),
+            "independent control failed: {}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        assert!(output.stderr.is_empty());
+        let witness = std::str::from_utf8(&output.stdout).unwrap();
+        assert!(
+            witness.starts_with("independent mailbox reader and held private file PASS; bytes=")
+        );
+        print!("{witness}");
+    }
+    println!("actual Rust/Python mailbox input witness: full escaped command through independent schema and original private readonly file/FD, exact bytes/cursor/close; public Chrono min/max UTC years and nanoseconds accepted. Only project-local fixtures and Python data-control child, no profile/VM/source/provider/admission/host completion/accounting qualification");
+}

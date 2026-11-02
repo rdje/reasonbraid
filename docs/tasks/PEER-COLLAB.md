@@ -33434,12 +33434,51 @@ silently promoted.
             counter. Native deep/wide rejection and existing worst valid value
             control must pass before closure; no new product/qualification scope.
         - ID: `PEER-COLLAB.4.4.6.2`
-          Status: `pending`
+          Status: `active`
           Goal: separate protected mailbox profile/input/answer/source codecs and
             held exact transport through public harness contracts, full bounds,
             duplicate/selector/extent refusal, no contribution reinterpretation.
           Acceptance: decompose after1; focused independent-reader/held-byte/source
             binding controls, no profile capacity assumed from parsed metadata.
+          Decompose after clean3456d9d8/R1173/26hooks202s/brief0: independent
+            full-command validator/actual private file first, separate full-bound
+            input/answer records next, then source association and protected
+            profile preparation. Any actual original launch depends on3/4 rather
+            than bolting mailbox onto contribution startup or accepting DTO proof.
+          - ID: `PEER-COLLAB.4.4.6.2.1`
+            Status: `done` — R1174 Python file controls and actual Rust/Python input proof pass
+            Owner: REASONBRAID-REPAIR-1174 before source; evidence owned at
+              target/mailbox_guest_input_2026-11-02.
+            Goal: independent Python closed mailbox input grammar/cross-part data
+              checks with finite predecode bound and exact full64KiB body, then
+              actual private read-only file/held descriptor under original cut/
+              cancel and borrowed same directory. No runtime/profile selection.
+            Acceptance: focused Python file/FD/full-bound/invalid/changed-name/
+              bytes/cancel controls plus actual Rust producer envelope through
+              independent Python reader/file owner; exact bytes preserved, no
+              alternate owner/adoption/reinitialization or broad native proof.
+            Plan: read core command/input/limits/time/reference contracts, new
+              run envelope, owned strict_json/private store/HeldBytes/public
+              protected TaskInput pattern, tests/book/canonical before source.
+              Support canonical UTC extended-year producer instants without
+              Python datetime year truncation; data chronology only, no clock/
+              authority. Validate before any file mutation; fixed new filename,
+              no contribution input reuse. Relevant source guards stay active.
+          - ID: `PEER-COLLAB.4.4.6.2.2`
+            Status: `pending`
+            Goal: distinct full-bound input/answer record codecs and independent
+              Rust/Python reader controls, finite frame/count bounds and exact
+              source/context/ordered extent. No actual read/launch from labels.
+            Acceptance: decompose after1; full64KiB/escaped input and complete
+              answer assembly, invalid output retained as named DATA, no clipping.
+          - ID: `PEER-COLLAB.4.4.6.2.3`
+            Status: `pending`
+            Goal: bind exact mailbox run to actual source request input and
+              protected mailbox profile/preparation/entrypoint, full finite
+              capacity independent of contribution; original cut/cancel/held bytes.
+            Acceptance: decompose concrete contracts after1/2; actual readiness
+              and fixed launcher composition wait for original host3/4 seam;
+              no default route/action/runtime qualification from codec checks.
         - ID: `PEER-COLLAB.4.4.6.3`
           Status: `pending`
           Goal: actual original mailbox host/root/call custody and private proof,
@@ -34611,7 +34650,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.2` | `pending` | Decompose independent protected mailbox profile/input/answer/source codecs and held transport after full-bound DATA |
+| 1 | `PEER-COLLAB.4.4.6.2.2` | `pending` | Distinct full-bound mailbox input/answer records and independent readers, no launch from context DATA |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -35083,6 +35122,7 @@ silently promoted.
 - `REASONBRAID-REPAIR-1171` (`PEER-COLLAB.4.4.5.5.2.3.1`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1172` (`PEER-COLLAB.4.4.5.5.2.3.2`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1173` (`PEER-COLLAB.4.4.6.1`): see attached change record; exact revision via Git.
+- `REASONBRAID-REPAIR-1174` (`PEER-COLLAB.4.4.6.2.1`): see attached change record; exact revision via Git.
 
 - `REASONBRAID-REPAIR-1154` (`PEER-COLLAB.4.4.5.4.1`): see attached change record; exact revision via Git.
 
@@ -54665,3 +54705,71 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   Derive/consume book, normal hooks then brief0/clean before source. No LIVE_STATUS/
   roadmap/new public activation/push or cross-repository write.
 - Commit: REASONBRAID-REPAIR-1173 (leaf PEER-COLLAB.4.4.6.1).
+
+
+## Change record — PEER-COLLAB.4.4.6.2.1
+
+- Change record: 2026-11-02 | REASONBRAID-REPAIR-1174 | Independently validate complete mailbox input and retain exact private read-only file
+- Behavior: independent Python closed canonical-producer input grammar/cross-part
+  finite data checks and predecode413136 cap, full64KiB text, extended UTC years/
+  nanoseconds. Actual private MailboxInput validates before mutation, creates fresh
+  fixed name, retains same read-only non-inheritable descriptor/name/bytes/extent/
+  metadata and original cut/cancel. Cursor-independent checks, close once and
+  no adopt/overwrite/delete/reinit/copy/serialization/subclass/mutation.
+- Limits: input and file custody only, no actual Node original/current admission,
+  profile selection/capacity, mailbox runtime/VM/source/provider/completion/usage/
+  accounting proof or credit. Canonical producer UTC/typed-ID vocabulary with
+  bounded alternate JSON spelling, not every noncanonical timestamp/UUID input
+  accepted by core's general serde parser.2.2 framing/2.3 source/profile and host3–5
+  remain. Public8/7/schema15/production unmounted and current worker/SDK unchanged.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** — Clean3456d9d8/R1173/26hooks202s/brief0 before
+  source; scoped canonical/book and core command/input/limits/text/UTC contracts,
+  new run, public SDK, strict_json/private store/HeldBytes and protected TaskInput
+  pattern/controls read. Contribution input32768 cannot carry full mailbox; a
+  copied path/check result does not preserve exact original file or Node custody.
+  Python datetime's narrow year range cannot represent all canonical UTC producer
+  values; independent integer/calendar checks preserve them as DATA chronology.
+- [x] **FIX** — separate unselected harness_mailbox_input.py with fixed closed
+  envelope/scalars/IDs/text/resources/root/depth/windows and full encoded cap,
+  duplicate refusal and redacted errors. MailboxInput uses actual private Directory
+  and fresh fixed file with existing HeldBytes public owner contract; same caller
+  retains directory through consumer, cut/cancel guards surround preparation,
+  post-cut cleanup inspection allowed, no renewal or native close retry. New
+  focused Python controls and actual Rust producer->Python reader/file proof;
+  fixed Python child is test-only, all temporary work repository-derived.
+- [x] **ADDRESSED (verified)** —
+  `python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_harness_mailbox_input.py`
+  native0: `Ran 4 tests in 0.058s` / `OK`;
+  target/mailbox_guest_input_2026-11-02/python.log. Actual private FD/file/full-bound/
+  alternate bytes/cursor/noninheritance/read-only/single close, invalid schema/
+  numeric/budget/depth/window/UTF8/NUL/duplicate refusal before file creation,
+  replacement/byte/extent/mode/symlink changes, existing-file preservation,
+  cancel/expiry and owner misuse all pass. No host metric mock needed for file I/O.
+  `python3 -B scripts/project_env.py cargo test --locked -p reasonbraid-node --lib guest_mailbox::tests::original_rust_mailbox_bytes_cross_independent_python_reader_and_private_file -- --exact --nocapture --test-threads=1`
+  native0/build26.52s/no warnings;
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 162 filtered out; finished in 0.20s`.
+  target/mailbox_guest_input_2026-11-02/native.log. Actual Rust serialization, not
+  hand-copied positive JSON: independent reader/held-file PASS bytes413126 and
+  413106, exact fd/name/contents and close; public Chrono MIN/MAX years asserted
+  -262143/+262142 with nanosecond windows. Both Python child outputs/statuses
+  consumed; native receipt0/source unchanged, fixtures removed normally.
+- [x] **NO REGRESSION / FOCUSED CHECK** — same selected native composes current
+  full validated command/run with independent reader actual protected file and
+  full UTF8 extent. Python bank validates strict refusal and file/cut/owner
+  boundaries, no current contribution/profile/worker runtime path changed. Rust
+  compiler-local cfg preserved, Python compile0/cargo fmt0/git diff --check0.
+  Only fixed Python data-control children, no VM/source/provider/Node admission
+  or native host/SDK capability claim. No broad suite or exhaustive time matrix.
+- [x] **LOCKSTEP** — book reader/file API/grammar/time/FD/cancel/existing-file/
+  exact-byte/cross-reader limits, canonical note, leaf/decomposition/frontier/log,
+  MEMORY/index current on framing2 next. Explicit reviewed three paths, static
+  388->388/one existing Rust test hash; new script/test unselected by current Python
+  roots (reference search only new test), eight qualification owners and current
+  SDK/worker/protected selection unchanged. Evidence
+  target/mailbox_guest_input_2026-11-02/premise-review.txt. Source closure must be
+  reviewed when actual profile2.3 selects it; no qualification carried by name.
+  Derive/consume book and normal hooks then brief0/clean before source. No
+  LIVE_STATUS/roadmap/push/cross-repository write or cleanup-policy change.
+- Commit: REASONBRAID-REPAIR-1174 (leaf PEER-COLLAB.4.4.6.2.1).

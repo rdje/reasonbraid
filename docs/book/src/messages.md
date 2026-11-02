@@ -1644,6 +1644,57 @@ mailbox input/answer transport, actual profile capacity, original host/Child/joi
 current final gates and private completion/accounting proof remain later steps
 before operator opt-in. The focused control qualifies the data contract only.
 
+### Independently validate and hold mailbox input bytes
+
+`scripts/harness_mailbox_input.py` supplies an independent closed reader for the
+canonical Rust mailbox run payload and `MailboxInput`, its private read-only file
+owner. The reader caps the complete bytes at 413136 before JSON decode, rejects
+duplicates/unknown fields and checks exact kinds/version, canonical typed IDs,
+nonempty UTF-8 body/reference bounds, finite integer counts and coherent
+input/root/reservation relationships. It checks data chronology without sampling
+current time or treating counts/references as actual authority or held resources.
+
+UTC producer dates support signed extended years and nanoseconds, including
+Chrono's minimum/maximum years. Calendar tuples avoid narrowing them to Python's
+datetime year range. This reader accepts the canonical producer value vocabulary;
+JSON whitespace/escape spellings can vary within the byte cap. Exact original
+bytes are retained, without re-serialization or participant text normalization.
+
+```python
+with MailboxInput(work, original_bytes,
+                  deadline=original_cut, cancel=original_cancel) as input_file:
+    input_file.check_preparation()
+    path_data = input_file.checked_path()
+    # Keep this same owner and its borrowed directory through any consumer.
+```
+
+Construction requires the actual private directory and validates the input
+before file creation. It creates only the fixed mailbox-input.json name, then
+holds the exact read-only, non-inheritable descriptor and original named-file
+metadata. Checks compare the still-named same file, complete extent, bytes and
+metadata; they are independent of the descriptor cursor. Changed bytes, extent,
+mode, replacement inode or symlink refuse. An existing file is never adopted,
+overwritten or deleted, even when its bytes happen to match.
+
+The owner retains its original cut and cancellation callback. Preparation checks
+surround integrity checks; an expired cut or cancellation refuses new use. Cleanup
+inspection can still check bytes after the work cut, without renewing it. Explicit
+close/context exit claims closure once, closes only its held descriptor and
+leaves the file in its caller-owned directory. No native close retry occurs.
+The owner cannot be reinitialized, copied, pickled, subclassed or mutated.
+Fixed validation errors and repr omit participant data; native file failures
+remain separately observable to the caller.
+
+Focused controls prove full-bound/alternate JSON preservation, validation before
+mutation, actual name/byte/extent/mode changes, expiry/cancel and one close. The
+cross-reader control feeds actual Rust-produced 413126- and 413106-byte envelopes
+through this independent reader and actual private file/descriptor, including
+maximum and minimum UTC years. All fixtures stay on the repository volume and
+the fixed Python control child is consumed. No mailbox runtime, VM, source,
+provider, original Node owner, current permission, completion or accounting proof
+follows. Input/answer framing, protected profile and actual host integration are
+still separately owned work before opt-in.
+
 ### Conservative uncertain report delivery
 
 Use `report_uncertain` for an immutable local `CompletionUncertain` report.

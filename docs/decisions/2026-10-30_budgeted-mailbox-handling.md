@@ -2333,3 +2333,21 @@ WorkItem reinterpretation or contribution limit change; no runtime/adapter/profi
 capacity/current permission/actual producer/source/join/completion/usage/credit.
 Actual protected transport/profile2, original host3/4, Node/accounting5 and selected
 complete path6 remain before opt-in; focused evidence and limits belong to leaf.
+
+
+## Independent mailbox input reader and held file — R1174
+
+PEER-COLLAB.4.4.6.2.1 adds a separate Python closed canonical-producer reader:
+413136 predecode cap, strict duplicates/scalars/fields, full input/reference and
+command/limits/reservation relationships, calendar tuple UTC chronology supporting
+extended years/nanoseconds without a live clock. Actual private MailboxInput
+validates before mutation, creates only a fresh fixed mailbox-input.json, holds
+same read-only non-inheritable FD/name/bytes/extent/metadata with cursor-independent
+checks and retains original cut/cancel through preparation. Existing files not
+adopted/rewritten/deleted; close once, no copy/reinit/serialization/subclass.
+Actual Rust full escaped max/min UTC envelopes cross this independent reader and
+file owner. Python controls cover refusal/mutation/cleanup; no runtime/profile/
+VM/source/provider/current Node ownership/permission/completion/credit claim.
+New script is unselected by existing protected runtime roots;2.2 framing and2.3
+source/profile plus host3–5 retain actual integration owners. Exact evidence and
+limits belong to leaf; no current SDK/profile/worker or public8/7/schema15 change.

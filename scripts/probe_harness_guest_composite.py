@@ -224,7 +224,8 @@ def probe(arguments, *, variant=program.DEFAULT_VARIANT):
         result['program_variant'] = variant
     worker_mode = {program.DEFAULT_VARIANT: '--worker', program.SERIAL_COMPLETION: '--serial-worker',
                    program.SERIAL_ACTIONS: '--actions-worker',
-                   program.TASK_INPUT_DIAGNOSTIC: '--task-input-worker'}[variant]
+                   program.TASK_INPUT_DIAGNOSTIC: '--task-input-worker',
+                   program.MAILBOX_INPUT_DIAGNOSTIC: '--mailbox-input-worker'}[variant]
     with store.Directory.root() as root, root.walk(relative, create=True, private=True) as work:
         stdout, stderr, child = monitor.monitored_command(
             [sys.executable, '-B', str(store.ROOT/'scripts/probe_harness_guest_composite.py'), worker_mode, *arguments, relative],
@@ -244,14 +245,18 @@ def probe(arguments, *, variant=program.DEFAULT_VARIANT):
 
 
 if __name__ == '__main__':
-    if len(sys.argv) == 12 and sys.argv[1] in ('--worker', '--serial-worker', '--actions-worker', '--task-input-worker'):
+    if len(sys.argv) == 12 and sys.argv[1] in ('--worker', '--serial-worker', '--actions-worker',
+                                            '--task-input-worker', '--mailbox-input-worker'):
         variant = {'--worker': program.DEFAULT_VARIANT, '--serial-worker': program.SERIAL_COMPLETION,
                    '--actions-worker': program.SERIAL_ACTIONS,
-                   '--task-input-worker': program.TASK_INPUT_DIAGNOSTIC}[sys.argv[1]]
+                   '--task-input-worker': program.TASK_INPUT_DIAGNOSTIC,
+                   '--mailbox-input-worker': program.MAILBOX_INPUT_DIAGNOSTIC}[sys.argv[1]]
         worker(sys.argv[2:-1], sys.argv[-1], variant=variant)
-    elif len(sys.argv) == 11 and sys.argv[1] in ('--serial-completion', '--serial-actions', '--task-input-diagnostic'):
+    elif len(sys.argv) == 11 and sys.argv[1] in ('--serial-completion', '--serial-actions',
+                                              '--task-input-diagnostic', '--mailbox-input-diagnostic'):
         variant = {'--serial-completion': program.SERIAL_COMPLETION, '--serial-actions': program.SERIAL_ACTIONS,
-                   '--task-input-diagnostic': program.TASK_INPUT_DIAGNOSTIC}[sys.argv[1]]
+                   '--task-input-diagnostic': program.TASK_INPUT_DIAGNOSTIC,
+                   '--mailbox-input-diagnostic': program.MAILBOX_INPUT_DIAGNOSTIC}[sys.argv[1]]
         result = probe(sys.argv[2:], variant=variant)
         print(json.dumps(result, indent=2))
         raise SystemExit(0 if result['artifacts_qualified'] else 1)

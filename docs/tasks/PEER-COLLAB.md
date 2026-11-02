@@ -33629,7 +33629,7 @@ silently promoted.
                     task compatibility; native producer/independent reader capacity
                     and record calibration. No runtime/image/source activation.
                 - ID: `PEER-COLLAB.4.4.6.2.3.2.2.2`
-                  Status: `pending`
+                  Status: `active`
                   Goal: dedicated actual held source/guest entrypoint/program/image
                     preparation through original mailbox owner, full capacity/cuts/
                     cancellation/FD identity. Decompose against projection1 before
@@ -33640,7 +33640,22 @@ silently promoted.
                     first, then measured image/original protected preparation and
                     dedicated source entrypoint against actual host/startup seam.
                   - ID: `PEER-COLLAB.4.4.6.2.3.2.2.2.1`
-                    Status: `pending`
+                    Status: `done` — R1181 focused program and controlled artifact readback/relabeling controls pass
+                    Owner: REASONBRAID-REPAIR-1181 before source; evidence owned at
+                      target/mailbox_guest_program_2026-11-02.
+                    Plan after clean4a27210e/R1180/26hooks195s/brief0: full owned
+                      Program/placement/composite/geometry and public artifact
+                      probe selection/reconstruction contracts plus scoped tests/
+                      book/canonical read. New fixed mailbox firmware literal
+                      program and explicit artifact-builder diagnostic/worker
+                      selectors; preserve every existing variant's bytes. Exact
+                      protected generation anchors must fail if they drift. No
+                      message bytes into shell/image, mailbox remains separate
+                      from probe canary bytes. New generated-body/placement/builder
+                      reconstruction/refusal controls, old task syntax/byte contract.
+                      No actual image build/pin/VM/native firmware/full source or
+                      capture qualification yet; later2 must check all carrier
+                      and source framing capacities/current original owner gates.
                     Goal: dedicated fixed mailbox guest program variant consumes
                       opt/reasonbraid/mailbox-v1 full413136 firmware file and exact
                       CLI stdin as literal bytes, distinct from task image/program;
@@ -34883,7 +34898,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.2.3.2.2.2.1` | `pending` | Dedicated full mailbox fixed guest program, before measured image/held source and actual startup |
+| 1 | `PEER-COLLAB.4.4.6.2.3.2.2.2.2` | `pending` | Dedicated measured mailbox image/readback and protected source preparation, before actual startup |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -35362,6 +35377,7 @@ silently promoted.
 - `REASONBRAID-REPAIR-1178` (`PEER-COLLAB.4.4.6.3.1`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1179` (`PEER-COLLAB.4.4.6.2.3.2.1`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1180` (`PEER-COLLAB.4.4.6.2.3.2.2.1`): see attached change record; exact revision via Git.
+- `REASONBRAID-REPAIR-1181` (`PEER-COLLAB.4.4.6.2.3.2.2.2.1`): see attached change record; exact revision via Git.
 
 - `REASONBRAID-REPAIR-1154` (`PEER-COLLAB.4.4.5.4.1`): see attached change record; exact revision via Git.
 
@@ -55422,3 +55438,69 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   target/mailbox_cli_projection_2026-11-02/premise-review.txt. Derive book and
   normal hooks, clear brief0/clean before next source; no status/push change.
 - Commit: REASONBRAID-REPAIR-1180 (leaf PEER-COLLAB.4.4.6.2.3.2.2.1).
+
+## Change record — PEER-COLLAB.4.4.6.2.3.2.2.2.1
+
+- Change record: 2026-11-02 | REASONBRAID-REPAIR-1181 | Generate distinct fixed full mailbox firmware and CLI stdin program
+- Behavior: mailbox-input-diagnostic fixed owned Program, own firmware name
+  opt/reasonbraid/mailbox-v1, one entry, positive decimal six-digit size<=413136,
+  bounded413137 read/exact length, literal guest file directly to CLI stdin.
+  Fixed generation anchors each once/missing-duplicate refuse. New explicit
+  artifact diagnostic/worker modes reconstruct same program/readbacks; existing
+  task/default/action variants unchanged. Probe canary bytes remain separate
+  from mailbox input. No participant content into shell or image.
+- Limits: generated source/shell syntax/controlled artifact DATA only; no actual
+  public-asset image build/pin, native firmware/CLI/VM/full input/source/capture
+  qualification or actual host/current permission/producer/private completion/
+  usage/accounting credit. Public asset identity/current image pins/SDK/selected
+  workers/public8/7/schema15 unchanged. Actual measured image/protected held
+  input/source/preparation/absolute cuts, startup and per-call/producer/accounting
+  integration remain. Existing bridge/source and actual capture capacities must
+  be checked at their new physical integration boundary, not inferred from source.
+- Documentation: current
+- Initial new program control native1 compared the mailbox canary payload with
+  default b'permitted input', so probe/input.txt correctly differed. Use the same
+  supplied canary in both programs, preserving the intended comparison of fixed
+  source bytes. No production change for that correction. Retained initial
+  target/mailbox_guest_program_2026-11-02/program-controls.log and
+  target/script-controls-failures/failure-90m3mt26 result/output; final below0.
+
+- [x] **ROOT CAUSE / SCOPE** — clean4a27210e/R1180/26hooks195s/brief0 before
+  source. Read complete owned Program plus relevant placement/composite geometry/
+  public artifact selection/reconstruction/readback contracts, existing firmware
+  measurement/current task and source/metadata controls, book/canonical/Knowledge
+  Map. Old task firmware accepts32768 and names task-v1; full mailbox413136
+  requires separate fixed source/image identity. Input must stay literal and
+  fixed assembly drift must refuse before metadata/artifact generation.
+- [x] **FIX** — fixed mailbox firmware consumer, exact checked generation seams,
+  explicit Program variant and private artifact worker/public diagnostic selector.
+  Existing paths produce same old fixed bodies; all variants retain protected
+  physical/action/CLI prerequisites and existing nine metadata entries. No root
+  config/ownership/permission flag added; artifact generation selects only source.
+- [x] **ADDRESSED (verified)** —
+  `python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_harness_guest_program.py`
+  actual native0; `Ran 13 tests in 0.080s`, `OK` at
+  target/mailbox_guest_program_2026-11-02/program-controls-final.log. New full
+  mailbox name/413136+one bound/exact readback/stdin/observations/order, no old
+  task namespace/default marker, literal binary canary outside generated scripts,
+  public /bin/sh -n syntax0, fixed source metadata and changed/duplicate generation
+  anchors refuse. Independent input constants calibrate generated bound/name.
+- [x] **NO REGRESSION / FOCUSED CHECK** — above module includes existing default
+  fixed hash/shared templates/serial/action/task source contracts and protected
+  placement/refusals; no actual execution inferred. Focused new composite judge:
+  `python3 -B scripts/project_env.py python3 -B -c 'import sys, unittest; sys.path.insert(0, "scripts/tests"); suite = unittest.defaultTestLoader.loadTestsFromName("test_harness_guest_composite.GuestCompositeControls.test_mailbox_variant_requires_distinct_complete_program_readbacks_without_relabeling"); result = unittest.TextTestRunner().run(suite); sys.exit(not result.wasSuccessful())'`
+  actual native0; `Ran 1 test in 0.030s`, `OK` at
+  target/mailbox_guest_program_2026-11-02/composite-focused.log. Controlled small
+  generated artifact fully read back/qualified under patched fixture pins only;
+  old default/serial/action/task relabeling, changed embedded program label and
+  mutated original Program variant refuse. No actual publisher asset/VM/native
+  image qualification. git diff --check0; broader feature verification stays9.
+- [x] **LOCKSTEP** — book fixed variant/API/separate canary/firmware/size/read/
+  stdin/checked assembly/public builder modes/observations/control scope/pending
+  actual image/owner gates, canonical note, leaf/frontier/log and MEMORY/index
+  point at measured image/protected preparation2 for R1182/decompose before action.
+  Source400 unchanged/two reachable Python source hashes reviewed plus two
+  unselected controls, eight qualification owners unchanged; no new imports or
+  current runtime selection/pin changes. target/mailbox_guest_program_2026-11-02/
+  premise-review.txt. Derive book/normal hooks/brief0/clean before next source.
+- Commit: REASONBRAID-REPAIR-1181 (leaf PEER-COLLAB.4.4.6.2.3.2.2.2.1).

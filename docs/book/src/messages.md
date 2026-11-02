@@ -2057,9 +2057,62 @@ producer must separately retain actual bounded capture, held input/image/source,
 original mailbox host/Call, first cut/cancel, native/Child/thread joins and current
 admission. GuestExecutionResult/task publication remains unchanged; no copied
 projection, successful JSON turn, records, guest usage or named result creates
-private completion, accounting credit, input ACK or resource release. Dedicated
-fixed guest program/image/source preparation is next, before actual startup and
-execution integration.
+private completion, accounting credit, input ACK or resource release. The dedicated
+fixed guest program is described below; measured image/held source preparation
+and actual startup/execution integration remain next.
+
+### Dedicated fixed mailbox guest program
+
+The owned synthetic image builder now has a distinct fixed program variant,
+`mailbox-input-diagnostic`. It uses the existing pinned public asset family and
+protected boot/action prerequisites, with its own firmware input consumer:
+
+```python
+import harness_guest_program as program
+
+# These are diagnostic canary bytes, not the mailbox envelope.
+generated = program.Program(
+    b"permitted synthetic probe input", "target/private/canary",
+    profile=program.PROFILE_ID,
+    variant=program.MAILBOX_INPUT_DIAGNOSTIC,
+)
+```
+
+The complete mailbox envelope is supplied separately through the named firmware
+file `opt/reasonbraid/mailbox-v1`. The generated script requires exactly one such
+entry, a positive decimal size of at most413136 bytes, and a readback matching
+that advertised size. It reads at most413137 bytes to detect overflow, retains
+literal file content at `/data/state/mailbox-input.json` inside the guest, and
+passes that file directly to the fixed CLI through stdin. It never inserts
+message content into shell templates, image bytes or a contribution objective.
+The existing task firmware consumer remains separate and unchanged.
+
+Readback emits `firmware_mailbox_read`, `RB_MAILBOX_INPUT_BYTES` and
+`RB_MAILBOX_INPUT_SHA256` diagnostic observations before the CLI call. They are
+untrusted observations, not current permission or original host proof. The
+fixed isolated CLI call and physical/runtime prerequisites remain; the script
+checks the synthetic `mailbox-evaluated` shell canary after the call. Exact
+fixed generation anchors must each occur once, so a changed/missing/duplicated
+assembly seam refuses instead of silently omitting the input binding.
+
+The artifact diagnostic accepts the explicit `--mailbox-input-diagnostic`
+selection on `scripts/probe_harness_guest_composite.py`, with its existing nine
+repository-relative input arguments. Its monitored private worker selects only
+`--mailbox-input-worker`. Both use the same dedicated program during generation
+and independent readback; relabeling old task/default/action image metadata as
+mailbox refuses. This builds artifacts only. It grants no Node/root/Call, VM or
+provider execution. Retain the normal protected inputs, fresh private output,
+full source pins and public readbacks defined by that artifact workflow.
+
+Focused controls check generated literal source, full firmware size constants,
+public shell syntax, exact assembly failures and the existing program contracts.
+The focused composite control constructs a small controlled artifact fixture,
+checks complete generated readbacks, and rejects variant relabeling/body drift.
+It establishes no actual public-asset image or native firmware/CLI execution.
+No mailbox image pin is asserted yet. Actual dedicated image build/readback,
+held source/input/image preparation, full capture enforcement and startup/producer
+integration under the original mailbox host remain next. All existing image
+variant bytes, current selected workers and public8/7 remain unchanged.
 
 ### Conservative uncertain report delivery
 

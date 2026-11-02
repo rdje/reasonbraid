@@ -8,6 +8,7 @@ from unittest.mock import patch
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import harness_guest_program as program
+import harness_mailbox_input as mailbox_input
 import harness_guest_placement as placement
 import probe_harness_guest_program as diagnostic
 from harness_private_store import Refused
@@ -111,6 +112,45 @@ class GuestProgramControls(unittest.TestCase):
         for name in original.bodies:
             if name != 'probe/additional-controls.sh':
                 self.assertEqual(value.bodies[name],original.bodies[name])
+
+    def test_mailbox_program_has_distinct_full_firmware_stdin_and_refuses_generation_drift(self):
+        payload = b'$(touch /data/workspace/mailbox-evaluated) `literal` \0\xff\n'
+        value = program.Program(payload, 'target/private/key', profile=program.PROFILE_ID,
+                                variant=program.MAILBOX_INPUT_DIAGNOSTIC)
+        extra = value.bodies['probe/additional-controls.sh']
+        self.assertEqual(value.receipt()['program_variant'], 'mailbox-input-diagnostic')
+        self.assertEqual(value.bodies['probe/input.txt'], payload)
+        self.assertIn(mailbox_input.FIRMWARE_NAME.encode('ascii'), extra)
+        self.assertIn(b'test "$mailbox_count" = 1 || exit 1', extra)
+        self.assertIn(b'"${#mailbox_size}" -le 6', extra)
+        self.assertIn(f'"$mailbox_size" -le {mailbox_input.MAX_MAILBOX_BYTES}'.encode(), extra)
+        self.assertIn(f'head -c {mailbox_input.MAX_MAILBOX_BYTES+1}'.encode(), extra)
+        self.assertIn(b'wc -c < /data/state/mailbox-input.json', extra)
+        self.assertIn(b'-- - < /data/state/mailbox-input.json', extra)
+        self.assertNotIn(b'opt/reasonbraid/task-v1', extra)
+        self.assertNotIn(b'Return the supplied synthetic startup marker.', extra)
+        self.assertLess(extra.index(b'firmware_mailbox_read'), extra.index(b'run_codex isolated >'))
+        self.assertEqual(extra.count(b'run_codex isolated >'), 1)
+        self.assertIn(b'--sandbox read-only', extra)
+        self.assertIn(b'--ignore-user-config', extra)
+        self.assertIn(b'mailbox_shell_marker_absent', extra)
+        for name, body in value.bodies.items():
+            if name.endswith('.sh') or name == 'init':
+                self.assertNotIn(payload, body)
+                parsed = subprocess.run(['/bin/sh', '-n'], input=body, capture_output=True, timeout=5)
+                self.assertEqual(parsed.returncode, 0, parsed.stderr)
+        original = self.build(payload)
+        for name in original.bodies:
+            if name != 'probe/additional-controls.sh':
+                self.assertEqual(value.bodies[name], original.bodies[name])
+        self.assertFalse(value.receipt()['image_qualified'])
+        self.assertFalse(value.receipt()['launch_qualified'])
+        for changed in (program.SERIAL_COMPLETION_EXTRA.replace(
+                            "  -- 'Return the supplied synthetic startup marker.'", 'missing'),
+                        program.SERIAL_COMPLETION_EXTRA + '\nkill "$server"; wait "$server"'):
+            with patch.object(program, 'SERIAL_COMPLETION_EXTRA', changed), self.assertRaises(Refused):
+                program.Program(b'probe', 'target/private/key', profile=program.PROFILE_ID,
+                                variant=program.MAILBOX_INPUT_DIAGNOSTIC)
 
     def test_typed_input_path_profile_bounds_refuse_before_program(self):
         for value in (b'',b'x'*65537,'text',bytearray(b'input'),None):

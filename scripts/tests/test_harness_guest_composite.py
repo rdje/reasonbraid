@@ -258,6 +258,21 @@ class GuestCompositeControls(unittest.TestCase):
             changed['program_variant'] = variant
             self.assertFalse(diagnostic.qualifies(changed))
 
+    def test_mailbox_variant_requires_distinct_complete_program_readbacks_without_relabeling(self):
+        original = self.qualified_fixture(variant=program.MAILBOX_INPUT_DIAGNOSTIC)
+        self.assertTrue(diagnostic.qualifies(original))
+        for variant in (program.DEFAULT_VARIANT, program.SERIAL_COMPLETION,
+                        program.SERIAL_ACTIONS, program.TASK_INPUT_DIAGNOSTIC):
+            changed = copy.deepcopy(original)
+            changed['program_variant'] = variant
+            self.assertFalse(diagnostic.qualifies(changed))
+        changed = copy.deepcopy(original)
+        changed['encoding']['program']['program_variant'] = program.TASK_INPUT_DIAGNOSTIC
+        self.assertFalse(diagnostic.qualifies(changed))
+        self.value.variant = program.TASK_INPUT_DIAGNOSTIC
+        with self.assertRaises(store.Refused):
+            composite.bound_program(self.value)
+
     def test_diagnostic_requires_complete_private_readback_and_consumed_pins(self):
         original = self.qualified_fixture()
         mutations = [(('parent_outputs_reverified',), False), (('stderr_empty',), False),

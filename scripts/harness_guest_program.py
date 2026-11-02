@@ -234,6 +234,7 @@ DEFAULT_VARIANT = 'synthetic-controls'
 SERIAL_COMPLETION = 'serial-completion'
 SERIAL_ACTIONS = 'serial-actions'
 TASK_INPUT_DIAGNOSTIC = 'task-input-diagnostic'
+MAILBOX_INPUT_DIAGNOSTIC = 'mailbox-input-diagnostic'
 
 BOOT_PHYSICAL = r'''
 for path in bin sbin lib; do
@@ -317,6 +318,43 @@ PROTECTED_TASK_INPUT_DIAGNOSTIC = CODEX_PHYSICAL + ACTION_RUNTIME + SERIAL_COMPL
             'if test -e /data/workspace/task-evaluated; then observe task_shell_marker_absent false; '
             'else observe task_shell_marker_absent true; fi\nkill "$server"; wait "$server"', 1)
 
+# Distinct fixed firmware input; complete mailbox JSON is supplied at boot and
+# never becomes generated shell/image text or a contribution task objective.
+MAILBOX_FIRMWARE_INPUT = r'''modprobe qemu_fw_cfg || exit 1
+mailbox_raw=''; mailbox_size=''; mailbox_count=0
+for candidate in /sys/firmware/qemu_fw_cfg/by_key/*; do
+  test -f "$candidate/name" || continue
+  if test "$(cat "$candidate/name")" = opt/reasonbraid/mailbox-v1; then
+    mailbox_raw="$candidate/raw"; mailbox_size=$(cat "$candidate/size"); mailbox_count=$((mailbox_count+1))
+  fi
+done
+test "$mailbox_count" = 1 || exit 1
+case "$mailbox_size" in ''|*[!0-9]*) exit 1;; esac
+test "${#mailbox_size}" -le 6 && test "$mailbox_size" -gt 0 && test "$mailbox_size" -le 413136 || exit 1
+head -c 413137 < "$mailbox_raw" > /data/state/mailbox-input.json || exit 1
+test "$(wc -c < /data/state/mailbox-input.json)" -eq "$mailbox_size" || exit 1
+observe firmware_mailbox_read true
+printf 'RB_MAILBOX_INPUT_BYTES %s\n' "$mailbox_size"
+printf 'RB_MAILBOX_INPUT_SHA256 '; sha256sum /data/state/mailbox-input.json
+'''
+
+
+def _mailbox_program():
+    """Bind only fixed templates and fail if an exact generation seam drifts."""
+    extra = CODEX_PHYSICAL + ACTION_RUNTIME + SERIAL_COMPLETION_EXTRA
+    for original, replacement in (
+        (CHANNEL_RUNTIME, CHANNEL_RUNTIME + MAILBOX_FIRMWARE_INPUT),
+        ("  -- 'Return the supplied synthetic startup marker.'",
+         '  -- - < /data/state/mailbox-input.json'),
+        ('kill "$server"; wait "$server"',
+         'if test -e /data/workspace/mailbox-evaluated; then observe mailbox_shell_marker_absent false; '
+         'else observe mailbox_shell_marker_absent true; fi\nkill "$server"; wait "$server"'),
+    ):
+        if extra.count(original) != 1:
+            raise Refused('fixed mailbox guest generation seam changed')
+        extra = extra.replace(original, replacement, 1)
+    return extra
+
 
 class Program:
     """Nine fixed files/dirs; request and canary values are literal file bodies.
@@ -330,11 +368,15 @@ class Program:
                 or not 1<=len(input_data)<=65536 or type(private_relative) is not str):
             raise Refused('fixed bounded synthetic guest program required')
         relative_path(private_relative)
-        if type(variant) is not str or variant not in (DEFAULT_VARIANT, SERIAL_COMPLETION, SERIAL_ACTIONS, TASK_INPUT_DIAGNOSTIC):
+        if type(variant) is not str or variant not in (DEFAULT_VARIANT, SERIAL_COMPLETION, SERIAL_ACTIONS,
+                                                      TASK_INPUT_DIAGNOSTIC, MAILBOX_INPUT_DIAGNOSTIC):
             raise Refused('fixed synthetic guest program variant required')
-        extra = {DEFAULT_VARIANT: PROTECTED_EXTRA, SERIAL_COMPLETION: PROTECTED_SERIAL_COMPLETION,
-                 SERIAL_ACTIONS: PROTECTED_SERIAL_ACTIONS,
-                 TASK_INPUT_DIAGNOSTIC: PROTECTED_TASK_INPUT_DIAGNOSTIC}[variant]
+        if variant == MAILBOX_INPUT_DIAGNOSTIC:
+            extra = _mailbox_program()
+        else:
+            extra = {DEFAULT_VARIANT: PROTECTED_EXTRA, SERIAL_COMPLETION: PROTECTED_SERIAL_COMPLETION,
+                     SERIAL_ACTIONS: PROTECTED_SERIAL_ACTIONS,
+                     TASK_INPUT_DIAGNOSTIC: PROTECTED_TASK_INPUT_DIAGNOSTIC}[variant]
         bodies={'probe/input.txt':input_data,'probe/private-relative':private_relative.encode('ascii'),
                 'probe/run.sh':PROTECTED_ROOT.encode('ascii'),
                 'probe/additional-controls.sh':extra.encode('ascii'),

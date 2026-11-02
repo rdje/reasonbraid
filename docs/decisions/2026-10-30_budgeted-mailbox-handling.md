@@ -2456,3 +2456,22 @@ usage or accounting proof. Shared parser is reachable from current task roots;
 new mailbox wrapper stays unselected. Fixed guest program/image/held source and
 actual startup/producer/accounting integration remain before opt-in. Exact
 commands/results and initial corrected test assertion are recorded in the leaf.
+
+## Fixed full mailbox firmware/CLI program — R1181
+
+PEER-COLLAB.4.4.6.2.3.2.2.2.1 adds a distinct fixed mailbox-input-diagnostic
+owned program and explicit artifact-builder/worker selections. It requires one
+opt/reasonbraid/mailbox-v1 entry, positive decimal size<=413136, bounded413137
+read and exact length; literal file goes directly to CLI stdin, never shell/
+image interpolation or a contribution objective. Fixed generation seams refuse
+missing/duplicate anchors. Existing program variants and image pins unchanged.
+
+Generated-source/syntax/full-bound and focused controlled composite readback/
+relabeling controls pass. Diagnostic canary bytes and mailbox firmware bytes
+remain separate. This builds no actual image in the slice and qualifies no VM,
+CLI, physical firmware transport, capture, current admission or private completion.
+Next actual image/readback/protected preparation must bind its own measured pin,
+full input/source/capture capacities and original host/cuts/cancel/FD identity;
+actual startup/source/producer/accounting remain before opt-in. Exact initial
+test fixture correction and final receipts are owned by the leaf; book explains
+public selectors, input observations and runtime limits.

@@ -295,6 +295,17 @@ class MonitoredWorkerControls(unittest.TestCase):
             self.assertEqual(len(causes),1);self.assertIs(causes[0],failure)
             self.assertNotIn('private-late-input-cause',json.dumps(row))
 
+    def test_private_spawn_and_capture_seams_refuse_before_child_without_clearing_data(self):
+        with fixture() as work,mock.patch.object(monitor.subprocess,'Popen') as launch:
+            prior=[('original prefix',)]
+            for kwargs in ({'_before_spawn':False},{'_capture':{}},{'_capture':prior},
+                           {'_before_spawn':lambda:False}):
+                with self.assertRaises(store.Refused):
+                    monitor._run(arguments('pass'),work,limits(),strength='monitored',
+                        accounting_scope='trusted-direct-process',cancel=None,**kwargs)
+            self.assertEqual(prior,[('original prefix',)])
+            launch.assert_not_called()
+
     def test_output_is_bounded_before_retention_and_denied_observed_bytes_are_preserved(self):
         with fixture() as work:
             code = "import os;os.write(1,b'x'*80);os.write(2,b'y'*80)"

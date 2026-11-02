@@ -3,6 +3,7 @@ from contextlib import ExitStack
 import fcntl
 import os
 import stat
+import threading
 
 import harness_guest_vm as vm
 from harness_mailbox_images import MailboxBootSources
@@ -21,15 +22,24 @@ class MailboxVmPreparation:
     VM result or permission follows from this file preparation or returned argv.
     """
     __slots__ = ('_boot', '_work', '_stack', '_closed', '_input', '_fifos',
-                 '_disk_fd', '_disk_read_fd', '_disk_stamp', '_qemu')
+                 '_disk_fd', '_disk_read_fd', '_disk_stamp', '_qemu',
+                 '_execution_lock', '_execution_done', '_execution_thread', '_used',
+                 '_running', '_body_started', '_vm_possible', '_stop', '_execution_errors', '_capture', '_result')
 
     def __init__(self, boot, work, data):
         if hasattr(self, '_stack'):
             raise TypeError('mailbox VM preparation cannot be reinitialized')
+        done = threading.Event()
+        done.set()
         for name, value in (('_boot', boot), ('_work', work), ('_stack', ExitStack()),
                             ('_closed', False), ('_input', None), ('_fifos', ()),
                             ('_disk_fd', -1), ('_disk_read_fd', -1),
-                            ('_disk_stamp', None), ('_qemu', None)):
+                            ('_disk_stamp', None), ('_qemu', None),
+                            ('_execution_lock', threading.RLock()), ('_execution_done', done),
+                            ('_execution_thread', None), ('_used', False), ('_running', False),
+                            ('_body_started', False),
+                            ('_vm_possible', False), ('_stop', threading.Event()),
+                            ('_execution_errors', []), ('_capture', None), ('_result', None)):
             object.__setattr__(self, name, value)
         try:
             if type(boot) is not MailboxBootSources or type(work) is not store.Directory or not work.private:
@@ -110,15 +120,19 @@ class MailboxVmPreparation:
                     or fcntl.fcntl(fd, fcntl.F_GETFL) & os.O_ACCMODE != mode):
                 raise store.Refused('original mailbox preparation descriptor flags changed')
         named = os.stat('vm-disk.raw', dir_fd=self._work.fd, follow_symlinks=False)
-        if not stat.S_ISREG(named.st_mode) or metadata_stamp(named) != self._disk_stamp:
+        identity = self._disk_stamp[:2]
+        if (not stat.S_ISREG(named.st_mode) or (named.st_dev, named.st_ino) != identity
+                or named.st_size != vm.composite.DISK_BYTES
+                or not self._vm_possible and metadata_stamp(named) != self._disk_stamp):
             raise store.Refused('original prepared mailbox disk name changed')
         for fd in (self._disk_fd, self._disk_read_fd):
             held = store.validate(fd, self._work.device, directory=False, private=True)
-            if metadata_stamp(held) != self._disk_stamp or held.st_size != vm.composite.DISK_BYTES:
+            if ((held.st_dev, held.st_ino) != identity or held.st_size != vm.composite.DISK_BYTES
+                    or not self._vm_possible and metadata_stamp(held) != self._disk_stamp):
                 raise store.Refused('original prepared mailbox disk changed')
 
     def check_preparation(self):
-        if self._closed:
+        if self._closed or self._stop.is_set():
             raise store.Refused('closed mailbox VM preparation')
         self._boot.check_preparation()
         self.check()
@@ -129,6 +143,9 @@ class MailboxVmPreparation:
         """Fixed argv DATA bound to actual held inputs; never a launch permit."""
         if type(port) is not int or not 1 <= port <= 65535 or type(start_paused) is not bool:
             raise store.Refused('bounded fixed mailbox VM arguments required')
+        with self._execution_lock:
+            if self._used and (not self._running or self._execution_thread is not threading.current_thread()):
+                raise store.Refused('mailbox VM execution is already claimed')
         self.check_preparation()
         result = vm._fixed_arguments(self._qemu.path, self._boot.artifact_directory.relative,
                                      self._work.relative, self.pass_fds, port)
@@ -146,10 +163,76 @@ class MailboxVmPreparation:
         return self._boot._sources['drivers.squashfs'].fd, self._disk_fd, self._disk_read_fd
 
     def close(self):
-        if self._closed:
-            return
-        object.__setattr__(self, '_closed', True)
-        self._stack.close()
+        errors = []
+        while True:
+            with self._execution_lock:
+                if self._closed:
+                    break
+                self._stop.set()
+                if not self._running:
+                    object.__setattr__(self, '_closed', True)
+                    # Serialize close through the actual final FD close. A second
+                    # caller must not release borrowed scopes while this runs.
+                    try:
+                        self._stack.close()
+                    except BaseException as error:
+                        errors.append(error)
+                    break
+                if self._execution_thread is threading.current_thread():
+                    raise store.Refused('active mailbox execution retains its preparation')
+            try:
+                self._execution_done.wait()
+            except BaseException as error:
+                errors.append(error)  # do not strand active native cleanup
+        if len(errors) == 1:
+            raise errors[0]
+        if errors:
+            raise BaseExceptionGroup('mailbox preparation close failures', errors) from None
+
+    @property
+    def private_causes(self):
+        return tuple(self._execution_errors)
+
+    @property
+    def result(self):
+        return self._result
+
+    def captured_data(self):
+        """Retained bounded capture DATA, including a failed first execution."""
+        if self._capture is None:
+            return None
+        stdout, stderr, receipt = self._capture
+        return stdout, stderr, dict(receipt)
+
+    def _remember_error(self, error):
+        if not any(prior is error for prior in self._execution_errors):
+            self._execution_errors.append(error)
+
+    def execute(self, port, *, start_paused=False):
+        """Claim once BEFORE any query/wait. Keep caller's scopes until return.
+
+        Actual pending native cleanup is consumed synchronously. A concurrent
+        close cancels and waits for this invocation; a duplicate cannot close it.
+        Result/capture is DATA, never Node/source/accounting or outer join proof.
+        """
+        with self._execution_lock:
+            if self._closed or self._used:
+                raise store.Refused('original mailbox VM execution already consumed')
+            object.__setattr__(self, '_used', True)
+            object.__setattr__(self, '_running', True)
+            object.__setattr__(self, '_execution_thread', threading.current_thread())
+            self._execution_done.clear()
+        try:
+            from harness_mailbox_execution import _execute_actual
+            return _execute_actual(self, port, start_paused=start_paused)
+        except BaseException as error:
+            self._remember_error(error)
+            raise
+        finally:
+            with self._execution_lock:
+                object.__setattr__(self, '_running', False)
+                object.__setattr__(self, '_execution_thread', None)
+                self._execution_done.set()
 
     def __enter__(self):
         try:

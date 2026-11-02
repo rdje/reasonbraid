@@ -166,3 +166,16 @@ work/accounting authority. Actual mailbox execution needs retained private first
 causes, not exception strings or guest receipt fields. Focused real-child controls
 and the precise narrow scope are recorded in the owning leaf; full qualification
 and actual mailbox runtime integration remain separate.
+
+
+## 2026-11-02 — Private final spawn boundary and frozen capture
+
+R1186 / PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.1 adds optional private final
+before-spawn and bounded capture seams. Original fixed mailbox checks run after
+metric/work preflight waits. The fresh capture list retains raw bounded prefix
+and first receipt even when pending or already-reaped cleanup raises. Public
+default receipts, cleanup ownership and signal/wait order remain unchanged.
+Neither callback/capture DATA nor an empty collector establishes once-use, outer
+join, permission or accounting authority. Actual mailbox ownership supplies its
+own claim, first cuts, original scopes and synchronous pending cleanup. Focused
+native-child controls pass; physical mailbox QEMU/CLI measurement remains next.

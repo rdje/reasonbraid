@@ -33820,7 +33820,7 @@ silently promoted.
                               No VM/capture/runtime activation. Collector is private
                               diagnostics, not a serialized root/result/proof.
                           - ID: `PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2`
-                            Status: `pending`
+                            Status: `active`
                             Goal: once-claimed actual mailbox runtime query/VM
                               execution/full524288 capture/original result and
                               retained child/native/thread cleanup/first causes,
@@ -33832,6 +33832,54 @@ silently promoted.
                               cleanup and native synthetic positive; no original
                               Node/current permission/private completion/usage or
                               accounting credit from diagnostic DATA/labels.
+                            Decompose after clean97d50087/R1185/26hooks247s/brief0:
+                              actual once-run/capture/result implementation with
+                              focused real-child controls first; then selected
+                              public native firmware/CLI full input/answer proof.
+                            - ID: `PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.1`
+                              Status: `done` — R1186 focused execution/cleanup controls pass
+                              Owner: REASONBRAID-REPAIR-1186 before source; evidence at
+                                target/mailbox_vm_execution_2026-11-02.
+                              Goal: actual once-claimed synchronous mailbox runtime
+                                query/VM/full524288 combined capture/result, immutable
+                                original cut/cancel/first causes and actual pending
+                                child cleanup before preparation scopes may close.
+                                Separate live disk identity after possible startup;
+                                no initial stamp reset or completion from DATA.
+                              Acceptance: focused real owned-child/full capture/
+                                final-boundary input/first claim/cancel/late fault/
+                                pending cleanup/cause/close-lifetime controls under
+                                controlled runtime/metrics, old monitor/task guards
+                                preserved. No actual QEMU/CLI/Node qualification.
+                              Plan: read monitor/query/owned Child/pending cleanup/
+                                session/result/thread contracts, new prep/boot/input/
+                                projection/book/canonical before source. Once claim
+                                before query/OS wait, freeze execution/query cuts;
+                                final original check after engine preflight waits
+                                immediately before spawn. Private active invocation
+                                barrier protects FD close; no detached reaper or
+                                command retry after uncertain startup/wait. Retain
+                                actual private monitor causes and partial capture;
+                                raw/result labels grant no host proof or usage.
+                              Owned defect before signoff: concurrent second close
+                                can observe _closed and return while first ExitStack
+                                still closes original FDs; prior wait interruption
+                                can also be dropped on that branch. Reproduce with
+                                blocked original stack close and second closer. Fix
+                                under this leaf before commit; all close callers must
+                                wait through descriptor cleanup and retain causes.
+                            - ID: `PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2`
+                              Status: `pending`
+                              Goal: selected actual fixed QEMU/mailbox firmware/
+                                CLI full413136 input and full answer/capture path,
+                                dedicated archive and synthetic source/provider,
+                                exact opaque data/current finite carrier capacities,
+                                all native Child/thread/FD cleanup consumed.
+                              Acceptance: scope one coherent native measurement
+                                after implementation1; public interfaces/pins only,
+                                actual receipts/cause/refusal and explicit limits.
+                                No Node/current permission/private accounting,
+                                semantic billing or full feature9 qualification.
             - ID: `PEER-COLLAB.4.4.6.2.3.3`
               Status: `pending`
               Goal: actual mailbox request-file/Call binding and fixed startup/
@@ -35056,7 +35104,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2` | `pending` | Once-claimed actual mailbox runtime/VM/full capture/result/retained cleanup before physical firmware/CLI |
+| 1 | `PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2` | `pending` | Actual fixed mailbox firmware/CLI full input/answer measurement after once-run execution implementation |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -35540,6 +35588,7 @@ silently promoted.
 - `REASONBRAID-REPAIR-1183` (`PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.1`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1184` (`PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.1`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1185` (`PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.1`): see attached change record; exact revision via Git.
+- `REASONBRAID-REPAIR-1186` (`PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.1`): see attached change record; exact revision via Git.
 
 - `REASONBRAID-REPAIR-1154` (`PEER-COLLAB.4.4.5.4.1`): see attached change record; exact revision via Git.
 
@@ -55944,3 +55993,76 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   review target/mailbox_monitor_causes_2026-11-02/source-review.txt. Derive book,
   normal hooks/brief0/clean before source; no LIVE_STATUS/push change.
 - Commit: REASONBRAID-REPAIR-1185 (leaf PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.1).
+
+
+## Change record — PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.1
+
+- Change record: 2026-11-02 | REASONBRAID-REPAIR-1186 | Claim actual mailbox execution once and retain full capture, causes and cleanup custody
+- Behavior: original preparation claims once before runtime query or OS waits,
+  freezes first query/VM cuts, rechecks original inputs after engine preflight
+  immediately before spawn, then consumes actual pending Child cleanup while all
+  original scopes remain held. Immutable result retains bounded raw capture,
+  private actual causes and observation DATA; answer projection requires complete
+  successful original observations and full input/boot readback. Live disk checks
+  preserve original identity without resetting the initial stamp. Concurrent close
+  cancels and waits for actual invocation and descriptor cleanup; duplicate/reentry
+  cannot launch again or close the first invocation.
+- Limits: controlled runtime query/argv and metrics, real local owned children.
+  No actual QEMU/firmware/CLI/provider measurement yet, no source/producer/outer
+  thread join proof, Node current permission, private completion/usage/accounting
+  credit or changed public8/7/schema15 qualification. Native full mailbox path is
+  next at sibling2; original host/startup/source/accounting and feature9 remain.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** — clean97d50087/R1185/26hooks247s/brief0 before
+  source. Read actual monitor/query/owned Child/pending cleanup, session/result,
+  diagnostic thread custody, original mailbox boot/input/prep/full projection and
+  book/canonical contracts. Existing prep lacked actual once-run/capture/result
+  ownership. Focused two-closer witness additionally exposed _closed returning
+  before first ExitStack completed: native1, `Ran 1 test in 0.019s`,
+  `FAILED (failures=1)` at concurrent-close-before.log. Reproduction blocks actual
+  stack close and starts second caller; early return could release borrowed
+  scopes, and a prior wait interruption could be dropped. Owned/fixed here.
+- [x] **FIX** — actual thread-bound first claim/body reentry guard, immutable
+  first work cut/cancel, fixed installed query and54-argument VM, three owned
+  inheritance FDs, fixed30CPU/3GiB/45s/524288 guards. Private before-spawn seam
+  runs after metric/work waits; private fresh capture collection preserves first
+  bounded stdout/stderr/receipt on normal and raised cleanup paths. Existing
+  default monitor receipts/raise/signal/wait unchanged. Pending Child is consumed
+  synchronously without command retry/post-reap signalling; original private
+  errors retained by identity. Active invocation barrier plus serialized final
+  stack close protects all closers; interrupted wait keeps its causes after cleanup.
+- [x] **ADDRESSED (verified)** —
+  `python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_harness_mailbox_execution.py`
+  native0; `Ran 10 tests in 0.846s`, `OK`, python-final-3.log. Actual owned children:
+  exact524288 combined capture including65536 escaped answer and private disk
+  write; named empty/NUL/too-large DATA versus output limit; first query/input
+  changed after query and metric preflight refuse before VM; actual handled and
+  late readback causes; consumed pending cleanup retains original live FDs/raw
+  capture/frozen first uncertainty; reaped error never retries signal; duplicate
+  query/body reentry refuse; close cancellation/interruption and two closers wait
+  through actual invocation/FD cleanup. All actual test threads joined.
+  Initial pending-cleanup assertion expected two patched calls but observed one
+  because runtime helper imports kill_and_reap by value; actual cleanup occurred.
+  Native1/6tests0.703s saved in python.log. Corrected fixture patches both public
+  call sites; no production relaxation. Later7/9 test logs pass; final10 has native
+  receipt0 and supersedes earlier output whose tool receipt was lost at compaction.
+- [x] **NO REGRESSION / FOCUSED CHECK** — selected monitor spawn/capture,
+  private cause and pending-child controls native0; `Ran 3 tests in 0.037s`, `OK`
+  at monitor-focused-final.log. Exact selected command retained in source-review.txt.
+  Original preparation compatibility:
+  `python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_harness_mailbox_vm.py`
+  native0; `Ran 4 tests in 0.223s`, `OK`, preparation-final.log. git diff --check0.
+  Real child/native cleanup controls needed sandbox escalation; all project
+  fixtures stayed local. Mandatory affected controls remain normal-hook work;
+  broad product verification stays feature9, no new qualification claim.
+- [x] **LOCKSTEP** — book includes execute/result/answer/capture usage, first
+  cut/cancel/once-use, live disk and actual cleanup lifetimes plus controlled-test
+  limits. Mailbox/shared monitor canonical notes, leaf/frontier/log/MEMORY/index
+  point at native dedicated full firmware/CLI measurement2, R1187. Source400
+  unchanged; one reachable monitor hash and four unselected module/control paths
+  reviewed, eight qualification owners unchanged. New mailbox modules remain
+  unselected; no runtime qualification from premise refresh. Evidence
+  target/mailbox_vm_execution_2026-11-02/source-review.txt. Derive book and consume
+  normal hooks/brief0/clean before next leaf; no LIVE_STATUS/push change.
+- Commit: REASONBRAID-REPAIR-1186 (leaf PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.1).

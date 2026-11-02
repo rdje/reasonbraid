@@ -2549,3 +2549,22 @@ first-cause requirement without changing R0912's established receipt contract.
 Actual once-execution/full capture/result and physical firmware/CLI measurement
 remain next. Exact evidence is in the leaf; the shared monitor decision/book
 explain the internal seam and unchanged limits.
+
+
+## Once-claimed actual mailbox execution and retained cleanup — R1186
+
+PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.1 owns synchronous original execution,
+first query/VM cuts, final checks after preflight waits, bounded524288 capture and
+immutable result DATA. Actual pending native Child cleanup is consumed before
+original scopes close; reaped errors never grant a retry. Live disk checks retain
+identity without repairing initial metadata. Private exact causes and frozen first
+capture survive failure. Concurrent close waits through invocation and actual FD
+cleanup, retaining interruptions; two-closer early-return defect was reproduced
+and fixed within this leaf. No outer thread join or usage proof from an Event.
+
+Ten real-child controls with controlled runtime query/metrics pass, plus three
+monitor and four preparation controls. Actual fixed QEMU/mailbox firmware/CLI
+full input/answer measurement remains sibling2 before original host/startup/source/
+Node/accounting integration. Exact commands, failed witnesses, final native
+statuses and limits are in the owning leaf; book includes execute/capture/result
+examples. Source premise refresh is not runtime qualification.

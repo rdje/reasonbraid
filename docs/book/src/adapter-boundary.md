@@ -2935,6 +2935,14 @@ no exception text to receipt JSON, changes no default public receipt/raise or
 signal/wait behavior, and supplies no producer/use-once/accounting authority.
 Mailbox execution will retain it alongside its own original physical custody.
 
+The private fixed engine also accepts an original before-spawn check after
+metric/work preflight waits, and a fresh bounded capture collector. Invalid or
+nonempty collectors refuse before a child. The collector retains the first raw
+stdout/stderr/receipt on normal and raised cleanup paths; no exception object is
+serialized. These internal seams let the actual mailbox owner keep its original
+final boundary and partial evidence. They grant no once-use, outer join or
+accounting proof. Public default callers keep their existing behavior.
+
 When direct reaping remains unconfirmed, `CleanupPending.errors` is a tuple of
 the actual observation, streamed-output and cleanup exception objects; the same
 pending object still owns its original child and receipt. These private causes

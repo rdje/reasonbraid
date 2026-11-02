@@ -2264,16 +2264,18 @@ it opens nothing and grants no current authority. The new mailbox preparation
 remains a separate type. `check()` observes original metadata/names/bytes after
 expiry, while `check_preparation()` and `arguments()` enforce the unchanged cut
 and cancellation for new use. Input/disk/channel/work replacement, mutation,
-changed permissions/flags or lost boot custody refuses. This is the initial disk
-state; actual execution and live mutable-disk observation are still pending.
+changed permissions/flags or lost boot custody refuses. Before possible VM start,
+the disk keeps its exact initial stamp. After possible start, checks permit guest
+writes while retaining original identity, size, private permissions and handles;
+they never reset the initial stamp or turn a disk observation into completion.
 
 Refusal closes every acquired handle while preserving files and borrowed
 owners. The object cannot be copied, serialized, reinitialized, subclassed or
 normally mutated. The caller must retain all scopes through any real consumer
-cleanup before closing preparation; this class starts no child and supplies no
-child-join/result proof. Actual execution must own its first claim and errors
-before awaits/queries and complete native/Child/thread cleanup before releasing
-these scopes.
+cleanup before closing preparation. Construction starts no child. The execution
+method below owns its first claim and errors before queries/waits and consumes
+actual pending native Child cleanup before these scopes may be released. Outer
+producer/source threads remain their actual caller’s responsibility.
 
 Four focused controls cover full input, private files/FDs, fixed arguments,
 collisions/refusals, cut/cancel/boot loss and cleanup with small fixture pins/disk
@@ -2283,9 +2285,9 @@ R1182 archive/pins, full413136 input, actual1GiB sparse disk and read-only QEMU
 metadata handle: exact input/firmware binding and first cut agree, six preparation
 FDs and four boot FDs close, and no process/VM/provider starts. Evidence is under
 `target/mailbox_vm_preparation_2026-11-02/`. These checks establish preparation
-facts only; the new library remains unselected by current workers. Full capture,
-once-only actual execution/result/joins and physical mailbox firmware/CLI
-measurement follow before actual Node/startup/source/accounting integration.
+facts only; the new library remains unselected by current workers. Once-only
+execution/full capture/result support follows below. Physical mailbox firmware/CLI
+measurement remains before actual Node/startup/source/accounting integration.
 
 ### Private handled monitor causes for mailbox execution
 
@@ -2319,11 +2321,70 @@ input/output. Existing ordinary missing-metric, CPU/footprint, positive and nonz
 completion behavior also passes. These are cause-retention/lifecycle controls,
 not actual sensor-error, VM, full capture or provider qualification.
 
-The next mailbox execution owner will use this internal seam to retain first
-causes alongside original input, capture and joins. Copying errors or a receipt
-cannot create that owner or release a mailbox hold. Once-only runtime query/VM
-execution, complete524288 capture/result and physical firmware/CLI measurement
-remain before actual original host/startup/source/accounting integration.
+The mailbox execution owner below uses this seam to retain first causes alongside
+original input, capture and cleanup custody. Copying errors or a receipt cannot
+create that owner or release a mailbox hold. Physical firmware/CLI measurement
+remains before actual original host/startup/source/accounting integration.
+
+### Once-only mailbox execution and bounded observations
+
+`MailboxVmPreparation.execute(port)` claims the original invocation before any
+runtime query or OS wait. Only that invocation may construct its launch arguments;
+a duplicate, callback reentry or later argv request refuses. The fixed read-only
+QEMU holder queries the required version under at most five seconds of the same
+first work cut. VM execution gets at most45 seconds and never renews that cut.
+Cancellation remains tied to the actual original input/boot owner and local close.
+
+The launcher checks the original input, boot sources, disk, channels, work and
+runtime again after query and metric/work preflight waits, immediately before
+spawn. Only the three original driver/disk descriptors are inherited. CPU30s,
+current footprint3GiB and combined retained output524288 bytes are monitored
+limits with the existing sampled-observation limits, not hard realtime promises.
+
+```python
+# All original borrowed scopes remain held until execute and close finish.
+with MailboxVmPreparation(boot, work, complete_mailbox_json) as prepared:
+    observed = prepared.execute(host_control_port)
+    receipt_data = observed.data()   # Copies of bounded observations, not authority.
+    answer_data = observed.answer_data()
+    # {"kind": "answer", "body": b"..."}, or named successful nonpublishable DATA.
+```
+
+`MailboxVmResult` retains exact bounded stdout/stderr bytes, a frozen first child
+receipt, original input length/hash and private actual causes. It cannot be
+constructed publicly, copied, serialized, extended or normally mutated. `data()`
+returns independent JSON-compatible copies and unknown provider usage/outer
+outcome; it does not expose private exception text. `answer_data()` additionally
+requires complete successful child observations, confirmed group/reap/output/final
+CPU facts, no retained causes and full original input/boot readback. It then uses
+the independent full65536-byte CLI projection described above. Empty, NUL and
+too-large successful answers remain named nonpublishable DATA; partial/failed
+capture cannot become a known answer.
+
+`prepared.captured_data()` retains bounded raw stdout/stderr and a copy of the
+first receipt even when execution raises. Later cleanup cannot rewrite that first
+uncertainty. Actual pending Child cleanup is consumed synchronously while all
+original files and borrowed scopes remain held. Already-reaped errors propagate
+without retrying a signal or command. Exact handled and propagated causes remain
+private in `prepared.private_causes`; uncertain labels never establish usage.
+
+A concurrent `close()` cancels and waits for the original invocation before
+closing owned descriptors. Multiple close callers wait through actual final FD
+cleanup. An interruption while waiting is retained and raised after cleanup;
+it cannot strand a child or make a second closer return early. Calling close from
+the active execution thread refuses and retains custody. This invocation barrier
+is not an outer thread join: the caller must still consume its actual producer,
+source and controller threads before closing their borrowed owners.
+
+Ten focused controls use actual local owned children and disk/output streams with
+controlled runtime query/argv/metrics. They cover the full524288 capture and65536
+escaped answer, final spawn checks, once-use, private causes, pending/reaped cleanup,
+late readback, concurrent close and interruption. Three directly affected monitor
+controls and four original preparation controls pass. These controls do not run
+actual QEMU or the mailbox firmware/CLI/provider path. That dedicated native
+measurement remains next; original Node/current permission, source/producer joins,
+private accounting and later feature qualification remain separate. The new
+mailbox library is still unselected by current workers.
 
 ### Conservative uncertain report delivery
 

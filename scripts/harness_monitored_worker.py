@@ -132,7 +132,7 @@ def monitored_file_command(arguments, work, limits, *, input_asset, output,
 
 def _run(arguments, work, limits, *, strength, accounting_scope, cancel,
          input_asset=None, stdout_file=None, _admission=None, _pass_fds=(), _stdin_source=None,
-         _errors=None):
+         _errors=None, _before_spawn=None, _capture=None):
     # Private engine seams for fixed VM and provider diagnostics. Public
     # preparation wrappers expose neither arbitrary inheritance nor secrets.
     # A fresh original caller may retain actual handled causes privately even
@@ -140,6 +140,10 @@ def _run(arguments, work, limits, *, strength, accounting_scope, cancel,
     # prior causes or serialize them as receipt/provenance/accounting DATA.
     if _errors is not None and (type(_errors) is not list or _errors):
         raise store.Refused("fresh private monitored cause collector required")
+    if _before_spawn is not None and not callable(_before_spawn):
+        raise store.Refused("fixed private spawn boundary check required")
+    if _capture is not None and (type(_capture) is not list or _capture):
+        raise store.Refused("fresh private monitored capture collector required")
     errors = [] if _errors is None else _errors
     admission = admit if _admission is None else _admission
     admission(arguments, limits, strength, accounting_scope, cancel)
@@ -167,6 +171,9 @@ def _run(arguments, work, limits, *, strength, accounting_scope, cancel,
     if _stdin_source is not None:
         _stdin_source.check()
     started = time.monotonic()
+    if _before_spawn is not None:
+        if _before_spawn() is not None or stop_reason(limits, cancel):
+            raise store.Refused("original fixed spawn boundary refused")
     try:
         child = subprocess.Popen(arguments, cwd=path, env=environment,
                                  stdin=(_stdin_source.fd if _stdin_source is not None else
@@ -304,22 +311,26 @@ def _run(arguments, work, limits, *, strength, accounting_scope, cancel,
             if stdout_file is not None:
                 receipt["stdout_known_written_bytes"] = stdout_file.entry["known_written_bytes"]
                 receipt["output_retained_bytes"] = receipt["stdout_known_written_bytes"] + receipt["stderr_retained_bytes"]
-    if not receipt["direct_child_reaped"]:
-        cause = interruption if interruption is not None else errors[0]
-        raise CleanupPending(child, receipt, errors=errors) from cause
-    if interruption is not None or receipt["outcome"] == "cleanup_unknown":
-        # A consumed child grants no cleanup retry. Preserve the actual causes
-        # instead of reducing a failed signal/wait/close to a receipt label.
-        if len(errors) == 1:
-            raise errors[0]
-        raise BaseExceptionGroup("monitored observation and cleanup failed", errors) from None
-    if receipt["outcome"] == "completed" and child.returncode != 0:
-        receipt["outcome"] = "child_failed"
-    if input_asset is not None:
-        try:
-            input_asset.check(); stdout_file.check()
-            receipt["input_identity_verified"] = True
-        except (store.Refused, OSError) as error:
-            errors.append(error)
-            receipt["outcome"] = "input_or_output_identity_unknown"
-    return bytes(output["stdout"]), bytes(output["stderr"]), receipt
+    try:
+        if not receipt["direct_child_reaped"]:
+            cause = interruption if interruption is not None else errors[0]
+            raise CleanupPending(child, receipt, errors=errors) from cause
+        if interruption is not None or receipt["outcome"] == "cleanup_unknown":
+            # A consumed child grants no cleanup retry. Preserve the actual causes
+            # instead of reducing a failed signal/wait/close to a receipt label.
+            if len(errors) == 1:
+                raise errors[0]
+            raise BaseExceptionGroup("monitored observation and cleanup failed", errors) from None
+        if receipt["outcome"] == "completed" and child.returncode != 0:
+            receipt["outcome"] = "child_failed"
+        if input_asset is not None:
+            try:
+                input_asset.check(); stdout_file.check()
+                receipt["input_identity_verified"] = True
+            except (store.Refused, OSError) as error:
+                errors.append(error)
+                receipt["outcome"] = "input_or_output_identity_unknown"
+        return bytes(output["stdout"]), bytes(output["stderr"]), receipt
+    finally:
+        if _capture is not None:
+            _capture.append((bytes(output['stdout']),bytes(output['stderr']),dict(receipt)))

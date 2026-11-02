@@ -1330,10 +1330,53 @@ family does not become part of the reopened Node's registry.
 Retention is custody only. An Offline Node can retain an expired original without
 being allowed to execute it. Registration writes no journal/receipt/ACK, reserves
 no budget, starts no producer and releases no slot. It pins no current permission
-or lease. Journal-before-receipt integration, current state/session/protected
-policy/full hold and server CheckStart gates, never-dispatched closure and original
+or lease. Journal-before-receipt integration is
+described below. Current state/session/protected policy/full hold and server
+CheckStart gates, never-dispatched closure and original
 host completion remain separately owned steps before automatic handling. There
 is no removal/release API on this retention surface.
+
+### Persist a retained original before transport receipt
+
+`Node::record_mailbox_delivery(&retained)` accepts only a sealed live original
+from that Node's actual registry. It serializes delivery consumers for the same
+original, requires the existing immutable claim intent, and commits the complete
+exact command before making a Receipt request. It does not synthesize an intent
+after the Claim response.
+
+```rust
+match node.record_mailbox_delivery(&retained).await? {
+    MailboxDeliveryProgress::Recorded(receipt) => {
+        // Exact immutable transport bookkeeping, including first server instants.
+    }
+    MailboxDeliveryProgress::Deferred => {
+        // Full body is saved; this Node is not schedulable for transport now.
+    }
+}
+```
+
+An Offline Node may persist its already received body and return Deferred. A
+verified receipt already in the journal is returned without another HTTP request.
+Otherwise a schedulable Node sends the original command ID through the actual
+strict exchange, then saves the returned exposure/receipt instants using the
+immutable journal writer. A late receipt does not renew the original dispatch
+window. It acknowledges command transport only; the input message stays distinct.
+
+Cancellation or an error releases the delivery lock and leaves the actual receive
+in Node's registry. Retrying through the same live original preserves command,
+request and first receipt facts. If a Receipt response is lost after the server
+recorded it, retry sends the same command; it does not request a new body or paid
+attempt. Failure to commit the full body sends no Receipt. Missing intent or a
+marked original whose body disappeared refuses without reconstructing history,
+even though a live handle still holds the actual body.
+
+Outer delivery diagnostics are fixed; local native storage causes and typed
+remote refusal DATA remain available separately for diagnosis. A handle from an
+independent Node runtime refuses before writes or transport. Recorded/Deferred
+are bookkeeping DATA, not producer admission. This method creates no attempt or
+budget hold, starts no provider, ACKs no input and releases no resources. Captured
+Claim orchestration remains separate, followed by fresh Node admission and
+original host completion before automation is enabled.
 
 ### Conservative uncertain report delivery
 

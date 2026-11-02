@@ -5,8 +5,12 @@ use reasonbraid_core::{MailboxCommandId, RequestId};
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
 
+mod delivery;
+pub use delivery::{MailboxDeliveryError, MailboxDeliveryProgress};
+
 struct Original {
     receive: MailboxOriginalReceive,
+    delivery: tokio::sync::Mutex<()>,
 }
 #[derive(Default)]
 struct Entries {
@@ -114,7 +118,10 @@ impl Node {
         if entries.requests.contains_key(&request) {
             return Err(refuse(MailboxRetainRefusal::DuplicateRequest, receive));
         }
-        let original = Arc::new(Original { receive });
+        let original = Arc::new(Original {
+            receive,
+            delivery: tokio::sync::Mutex::new(()),
+        });
         entries.commands.insert(command, original.clone());
         entries.requests.insert(request, command);
         Ok(RetainedMailboxOriginal {

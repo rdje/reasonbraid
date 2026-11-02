@@ -83,7 +83,10 @@ pub use node::{
     HostTurnResolutionError, HostTurnStartError, HostTurnUncertaintyError, Node, NodeError,
     NodeState, PendingHostCall, PreparedGuestTask, PreparedHostTurn, UncertainHostTurn,
 };
-pub use node::{MailboxRetainError, MailboxRetainRefusal, RetainedMailboxOriginal};
+pub use node::{
+    MailboxDeliveryError, MailboxDeliveryProgress, MailboxRetainError, MailboxRetainRefusal,
+    RetainedMailboxOriginal,
+};
 pub use supervisor::{
     execute_attempt, execute_attempt_emitting, execute_attempt_reporting, prepare_guest_fixture,
     prepare_guest_task, ExecutionReport, FailureEventBuilder, LocalBudget, ResultEventBuilder,

@@ -2240,3 +2240,16 @@ journal/receipt/ACK, current authority, actual receive before response or produc
 proof follows. Node journal/body/receipt driver6.5.1.2 remains next, then current
 admission/closure5.5.2.2/3 and host6. Focused native actual HTTP evidence belongs
 to leaf; public8/7/schema15 and production unmounted state remain unchanged.
+
+## Actual retained body before transport Receipt — R1167
+
+PEER-COLLAB.4.4.5.6.5.1.2.1 composes only Node's actual sealed live original:
+per-original async delivery lock, existing immutable claim intent, full exact
+body commit before actual Receipt exchange and immutable local receipt. Offline
+can persist body/defer transport; a verified old receipt needs no new RPC.
+Cancellation/SQL/HTTP failures leave actual receive in registry for same-ID retry.
+Missing intent/marked missing body refuse without synthetic intent or repair.
+No attempt/hold/input ACK/provider/credit/current paid gate follows. Captured
+Claim orchestration2 remains, then Node5.5.2.2/3 and host6. Controlled actual HTTP/
+SQLite focused evidence and limitations live in leaf; production unmounted,
+public8/7/schema15 unchanged, no signed issuer/actual server/full feature claim.

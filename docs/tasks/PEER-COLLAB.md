@@ -33227,7 +33227,7 @@ silently promoted.
                   or reusable permission. Pre-send check has no future lifetime
                   pin; server and final local checks still enforce later changes.
               - ID: `PEER-COLLAB.4.4.5.6.5.1.2`
-                Status: `pending`
+                Status: `active`
                 Goal: actual Node captured Claim intent before send, synchronous
                   actual receive retention, full command commit before Receipt,
                   immutable receipt and retry of same identifiers through live
@@ -33237,6 +33237,47 @@ silently promoted.
                   canceled/lost receipt/storage/refusal/fenced-context/replay;
                   no generic input ACK or producer. Node current admission5.5.2.2
                   and explicit never-dispatched closure3/host6 remain separate.
+                Decompose after clean71146f18/R1166/26hooks180s/brief0: first
+                  actual live retained command/body-before-Receipt pipeline,
+                  then captured Claim intent/original handoff orchestration.
+                  Never infer original custody from a journal insertion result.
+                - ID: `PEER-COLLAB.4.4.5.6.5.1.2.1`
+                  Status: `done` — R1167 selected actual HTTP/SQLite body-before-Receipt control passes
+                  Owner: REASONBRAID-REPAIR-1167 before source; evidence owned at
+                    target/mailbox_node_delivery_2026-11-02.
+                  Goal: actual Node delivery from its own sealed retained original:
+                    serialize live consumers, require existing immutable claim
+                    intent, commit full original before Receipt, preserve first
+                    local receipt. Offline may persist body and defer transport;
+                    canceled/storage/HTTP errors retain actual original for retry.
+                    No current paid permission, generic ACK, attempt/hold/start.
+                  Acceptance: focused native actual HTTP + file SQLite controller
+                    observes full committed body before receipt; canceled/lost
+                    receipt retries same command/first instants, storage failure
+                    emits no receipt and rolls body marker back, wrong runtime/
+                    missing marked body refuse without repair, no extra transport
+                    when local immutable receipt already exists. Controlled lease/
+                    Node state only, no issuer/server interoperability/producer.
+                  Plan: private per-original async delivery mutex; public typed
+                    Recorded receipt DATA/Deferred result and fixed outer errors
+                    retaining local native cause. Accept RetainedMailboxOriginal
+                    only, verify actual Node runtime family. Record exact command
+                    using existing Journal (missing intent refuses), check old
+                    receipt, then schedulable/current channel actual Receipt and
+                    existing immutable receipt writer. No synthetic claim intent
+                    after transport and no row/data/boolean owner constructor.
+                    Read actual registry/capture/state/journal receipt/claim and
+                    canonical opt-in/channel/book before source. Journal-before-
+                    Claim orchestration remains2, paid gates Node5.5.2.2/3/host6.
+                - ID: `PEER-COLLAB.4.4.5.6.5.1.2.2`
+                  Status: `pending`
+                  Goal: actual captured Claim/intent-before-send and synchronous
+                    original registry handoff before any next await, invoking1;
+                    local opt-in/scope/state, existing live requests and historical
+                    no-owner recovery boundaries. Decompose before source.
+                  Acceptance: focused native ordering/cancel/fenced context/
+                    historical metadata/policy/storage controls; no provider.
+
             - ID: `PEER-COLLAB.4.4.5.6.5.2`
               Status: `pending`
               Goal: immutable original report/disposition/event outbox delivery
@@ -34373,7 +34414,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.5.6.5.1.2` | `pending` | Actual Node captured Claim intent/full journal body before Receipt through retained original |
+| 1 | `PEER-COLLAB.4.4.5.6.5.1.2.2` | `pending` | Actual captured Claim/intent/original handoff invokes committed retained body/receipt pipeline |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -34838,6 +34879,7 @@ silently promoted.
 - `REASONBRAID-REPAIR-1164` (`PEER-COLLAB.4.4.5.6.4`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1165` (`PEER-COLLAB.4.4.5.5.2.1`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1166` (`PEER-COLLAB.4.4.5.6.5.1.1`): see attached change record; exact revision via Git.
+- `REASONBRAID-REPAIR-1167` (`PEER-COLLAB.4.4.5.6.5.1.2.1`): see attached change record; exact revision via Git.
 
 - `REASONBRAID-REPAIR-1154` (`PEER-COLLAB.4.4.5.4.1`): see attached change record; exact revision via Git.
 
@@ -53955,3 +53997,67 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   Derive/consume book and normal hooks/brief0/clean before next source. No
   LIVE_STATUS/reusable lesson/push change; no script/census/baseline input edit.
 - Commit: REASONBRAID-REPAIR-1166 (leaf PEER-COLLAB.4.4.5.6.5.1.1).
+
+## Change record — PEER-COLLAB.4.4.5.6.5.1.2.1
+
+- Change record: 2026-11-02 | REASONBRAID-REPAIR-1167 | Commit actual retained full command before transport Receipt
+- Behavior: record_mailbox_delivery accepts only Node's actual live retained
+  original, serializes delivery, requires existing immutable intent and commits
+  exact full command before Receipt. Verified saved receipt returns without RPC;
+  Offline saves body/defer. Actual strict Receipt response is saved immutably.
+  Cancel/storage/HTTP errors leave actual receive in Node for same-command retry.
+- Limits: transport bookkeeping only, no synthetic post-hoc intent/history repair,
+  attempt/hold/input ACK/producer/credit/current paid gate. Claim orchestration
+  6.5.1.2.2, Node5.5.2.2/3 admission/closure, reports/inspection and host6/full9
+  remain. Public8/7/schema15/production unmounted unchanged. Native controlled
+  lease/state HTTP is no signed issuer/TLS/actual server/provider/full feature
+  qualification. Local native causes retained separately; outer diagnostics fixed.
+- Documentation: current
+- Initial compile101: test T0/T1.parse() comparisons ambiguous among chrono
+  timezone FromStr implementations. Make both DateTime<Utc> explicit, preserve
+  target/mailbox_node_delivery_2026-11-02/compile-1.log and rerun same control.
+- First native0/build28.44s/1passed157filtered0.05s/no warnings before explicit
+  missing-intent assertion, retained native-1.log. Add that direct contract case
+  in the same owned corrupt fixture and rerun selected test; no scope expansion.
+
+- [x] **ROOT CAUSE / SCOPE** — Clean71146f18/R1166/26hooks180s/brief0 before
+  activation/source. Read actual registry/capture/state, immutable intent/body/
+  receipt/attempt, canonical authority/local opt-in/channel and book. Decompose
+  retained delivery before larger Claim orchestration. A live handle must remain
+  owner during every cancelable persistence/HTTP wait; journal DATA is not owner.
+- [x] **FIX** — per-original async delivery lock and actual runtime-family check;
+  existing Journal exact original writer before any Receipt. No new intent is
+  synthesized. Existing receipt is verified/returned; otherwise schedulable Node
+  sends same original command via strict channel and immutable receipt writer.
+  Live registry keeps original across cancellation/errors, no row/boolean
+  constructor. Recorded/Deferred are copyable bookkeeping DATA only. Fixed outer
+  errors retain typed local cause/refusal separately without printing raw values.
+- [x] **ADDRESSED (verified)** —
+  `python3 -B scripts/project_env.py cargo test --locked -p reasonbraid-node --lib node::mailbox::delivery::tests::actual_delivery_commits_body_before_receipt_and_retains_canceled_or_failed_original -- --exact --nocapture --test-threads=1`
+  final native0/build24.53s/no warnings;
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 157 filtered out; finished in 0.05s`.
+  Final source unchanged, native receipt consumed0; evidence
+  target/mailbox_node_delivery_2026-11-02/native.log. Independent readonly SQLite
+  connection sees full exact CRLF body BEFORE actual Receipt. Offline save/defer
+  emits0 receipt requests. Cancellation after first submitted receipt leaves
+  live original/local receipt absent; retry same command stores first server
+  instants (2 requests); subsequent saved receipt returns exact first data with
+  no RPC. Insert fault rolls provisional marker/body back and emits no receipt;
+  actual retained retry succeeds. Foreign runtime, missing marked body and missing
+  intent refuse with no repair/post-hoc insert or extra RPC. Test reaps server
+  outside assertion/panic scope; owned file fixture only.
+- [x] **NO REGRESSION / FOCUSED CHECK** — same selected control checks generic
+  thread counts unchanged, no local attempt creation, outer diagnostic redaction,
+  first receipt immutability, actual captured intent before Claim in fixture and
+  actual receive retention. Existing full body/receipt contracts reused, no SQL
+  schema change. Explicit local cfg(test) on test-owned router preserves source
+  census population. cargo fmt0 and git diff --check0; no broad suite/full CI.
+- [x] **LOCKSTEP** — book usage/ordering/cancel/fault/offline/first receipt/
+  missing history/native-cause and no-paid-gate limits, canonical note, leaf/
+  decomposition/frontier/log, index/MEMORY align on Claim orchestration next.
+  Explicit review of delivery/control plus slot mutex/module/Node/root exports:
+  static376->378/five owned paths, eight qualification owners and SDK/worker/
+  profile/protected selection unchanged; evidence
+  target/mailbox_node_delivery_2026-11-02/premise-review.txt. Derive/consume book,
+  normal hooks/brief0/clean before next source. No LIVE_STATUS/reusable lesson/push.
+- Commit: REASONBRAID-REPAIR-1167 (leaf PEER-COLLAB.4.4.5.6.5.1.2.1).

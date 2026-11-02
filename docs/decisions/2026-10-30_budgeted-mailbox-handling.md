@@ -2635,3 +2635,34 @@ by_key reconstruction/count/order/extents/whole hash and fresh archive pin. This
 preserves firmware transport and generic/task pins. Full native proof stays open
 until actual child3. Commands/results/controlled nature and exact follow-on
 ownership are in the leaf; book clearly says current full command returns nonzero.
+
+
+## Bounded original firmware carrier v2 — R1190
+
+PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.2.2.2 implements the owned carrier
+repair after the R1189 full-size CPU failure. Pure wire constants/splitter define
+small canonical RBMAILBOX2 whole-length/hash/count manifest and<=13 parts each
+<=32768, with firmware names under opt/reasonbraid/mailbox-v2. Logical payload1/
+outer input protocol5 and413136 capacity stay unchanged. Separate immutable
+MailboxFirmware retains actual original input/first cut/cancel, exact create-only
+private manifest/part names/bytes/read-only FDs through cleanup. Full prep owns20
+FDs; inheritance remains original3 driver/disk FDs. Fixed full argv80/paused81,
+finite dedicated string/count/total guard; generic/task behavior unchanged.
+
+Fixed guest authoritative by_key enumeration checks manifest canonical form,
+count/order/names/part extents and whole reconstructed length/hash before CLI.
+Focused real file/native-child lifecycle and controlled host-shell assembly
+controls pass. Host shell module/hash seams are controlled, not a guest-native
+claim. Actual new public archive/full readbacks plus independent hash measure
+165605681/ad9cf07492dc92804298bfc24c1fa8d69c36a1b803f5b4e847438eb1f3b68396,
+work target/harness-gateway-probes/guest-composite/f7fa13e6ec564b42b6b6b700e6268427.
+Only current mailbox pin is advanced after evidence; previous archives retained.
+Actual new boot-source read accepts/closes4 FDs; zero VM/provider starts here.
+Full guarded mailbox native repeat stays sibling3 before actual Node/source/
+accounting integration. Exact checks and limits are owned by the leaf.
+
+Director DBIQNP discussion is recorded/parked under proposed PEER-COLLAB.6.1–.3,
+not adopted or activated. Placement review also reproduced an older appended
+maintenance block with wrong physical parent; explicit repair4.4.12 is scheduled
+after current native repeat before Node integration, no dirty pivot. Neither
+changes the active firmware feature or broad verification schedule.

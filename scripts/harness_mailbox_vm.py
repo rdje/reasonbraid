@@ -7,7 +7,8 @@ import threading
 
 import harness_guest_vm as vm
 from harness_mailbox_images import MailboxBootSources
-from harness_mailbox_input import MailboxInput, FIRMWARE_NAME, validate_mailbox
+from harness_mailbox_input import MailboxInput, validate_mailbox
+from harness_mailbox_firmware import MailboxFirmware
 from harness_prepared_storage import PreparedFiles
 import harness_private_store as store
 from harness_runtime_dependencies import Executable
@@ -21,7 +22,7 @@ class MailboxVmPreparation:
     scopes through any actual consumer cleanup. No Node/root/spending authority,
     VM result or permission follows from this file preparation or returned argv.
     """
-    __slots__ = ('_boot', '_work', '_stack', '_closed', '_input', '_fifos',
+    __slots__ = ('_boot', '_work', '_stack', '_closed', '_input', '_firmware', '_fifos',
                  '_disk_fd', '_disk_read_fd', '_disk_stamp', '_qemu',
                  '_execution_lock', '_execution_done', '_execution_thread', '_used',
                  '_running', '_body_started', '_vm_possible', '_stop', '_execution_errors', '_capture', '_result')
@@ -32,7 +33,7 @@ class MailboxVmPreparation:
         done = threading.Event()
         done.set()
         for name, value in (('_boot', boot), ('_work', work), ('_stack', ExitStack()),
-                            ('_closed', False), ('_input', None), ('_fifos', ()),
+                            ('_closed', False), ('_input', None), ('_firmware', None), ('_fifos', ()),
                             ('_disk_fd', -1), ('_disk_read_fd', -1),
                             ('_disk_stamp', None), ('_qemu', None),
                             ('_execution_lock', threading.RLock()), ('_execution_done', done),
@@ -50,6 +51,7 @@ class MailboxVmPreparation:
             original = self._stack.enter_context(MailboxInput(
                 work, data, deadline=boot.deadline, cancel=boot.is_set))
             object.__setattr__(self, '_input', original)
+            object.__setattr__(self, '_firmware', self._stack.enter_context(MailboxFirmware(original)))
             fifos = []
             for name in ('inference.in', 'inference.out'):
                 original.check_preparation()
@@ -99,11 +101,12 @@ class MailboxVmPreparation:
 
     def check(self):
         """Original preparation metadata, usable after cut for inspection only."""
-        if self._closed or self._input is None or self._qemu is None or len(self._fifos) != 2:
+        if self._closed or self._input is None or self._firmware is None or self._qemu is None or len(self._fifos) != 2:
             raise store.Refused('closed or incomplete mailbox VM preparation')
         self._check_work()
         self._boot.check()
         self._input.check()
+        self._firmware.check()
         self._qemu.check()
         flags = [(self._input._held.fd, os.O_RDONLY), (self._qemu.fd, os.O_RDONLY),
                  (self._disk_fd, os.O_RDWR), (self._disk_read_fd, os.O_RDONLY)]
@@ -149,8 +152,7 @@ class MailboxVmPreparation:
         self.check_preparation()
         result = vm._fixed_arguments(self._qemu.path, self._boot.artifact_directory.relative,
                                      self._work.relative, self.pass_fds, port)
-        path = str(self._input.checked_path()).replace(',', ',,')
-        result.extend(['-fw_cfg', 'name='+FIRMWARE_NAME+',file='+path])
+        result.extend(self._firmware.arguments())
         if start_paused:
             result.append('-S')
         self.check_preparation()

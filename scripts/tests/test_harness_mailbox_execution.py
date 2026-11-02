@@ -13,6 +13,7 @@ from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import harness_mailbox_execution as execution
 import harness_mailbox_vm as mailbox
+import harness_mailbox_firmware_wire as wire
 import harness_monitored_worker as monitor
 import harness_private_store as store
 import harness_runtime_dependencies as runtime
@@ -72,7 +73,7 @@ class MailboxExecutionControls(unittest.TestCase):
             self.assertEqual(owner.private_causes,());self.assertIs(owner.result,result)
             self.assertEqual(os.pread(owner._disk_read_fd,16,0)[:16],b'guest disk write')
             self.assertEqual(query.call_count,1);self.assertEqual(len(children),1)
-            self.assertEqual(len(args[0]),54)
+            self.assertEqual(len(args[0]),52+2*(1+wire.MAX_PARTS))
             self.assertTrue(children[0].stdout.closed and children[0].stderr.closed)
             self.assertIsNotNone(children[0].returncode)
             owner.check() # Live mutable disk identity, never repaired initial stamp.
@@ -96,7 +97,7 @@ class MailboxExecutionControls(unittest.TestCase):
             self.assertIsNotNone(children[0].returncode)
 
     def test_query_failure_and_changed_input_before_final_spawn_never_retry(self):
-        for stage in ('query','after-query','after-metric-preflight'):
+        for stage in ('query','after-query','after-metric-preflight','part-after-metric-preflight'):
             with self.subTest(stage=stage),original() as (owner,query,children,_,_):
                 failure=OSError('original controlled query failure')
                 def replace_input():
@@ -108,6 +109,10 @@ class MailboxExecutionControls(unittest.TestCase):
                     query.side_effect=version
                 def api():
                     if stage=='after-metric-preflight':replace_input()
+                    if stage=='part-after-metric-preflight':
+                        name=wire.part_file(0)
+                        os.rename(name,'original-part',src_dir_fd=owner.work.fd,dst_dir_fd=owner.work.fd)
+                        owner.work.create_file(name,owner.input.data[:wire.PART_BYTES],maximum=wire.PART_BYTES)
                     return object()
                 with patch.object(monitor,'public_api',side_effect=api):
                     with self.assertRaises((store.Refused,OSError)) as caught:owner.execute(1234)

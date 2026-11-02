@@ -4,13 +4,12 @@ import re
 import uuid
 
 from harness_inference_broker import strict_json
+from harness_mailbox_firmware_wire import MAX_MAILBOX_BYTES, FIRMWARE_NAME
 import harness_private_store as store
 from harness_provider_fixture import HeldBytes
 from harness_runtime_profile import _preparation_guard
 
-MAX_MAILBOX_BYTES = 413136
 MAILBOX_NAME = 'mailbox-input.json'
-FIRMWARE_NAME = 'opt/reasonbraid/mailbox-v1'
 RESOURCES = frozenset({'calls','input_tokens','output_tokens','wall_clock_seconds'})
 INSTANT = re.compile(r'([0-9]{4}|-[0-9]{4,6}|\+[0-9]{5,6})-([0-9]{2})-([0-9]{2})T([0-9]{2}):([0-9]{2}):([0-9]{2})(?:\.([0-9]{1,9}))?Z\Z')
 

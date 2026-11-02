@@ -12,6 +12,7 @@ import uuid
 import harness_guest_program as program
 from harness_mailbox_answer import MAX_CAPTURE_BYTES
 from harness_mailbox_fixture import provider_fixture
+from harness_mailbox_firmware_wire import FIRMWARE_NAME, MAX_PARTS
 from harness_mailbox_images import MailboxBootSources, BOOT_PINS
 from harness_mailbox_input import MAX_MAILBOX_BYTES, validate_mailbox
 from harness_mailbox_provider import MailboxDiagnosticBroker, MODEL, MAX_RESPONSE_BYTES
@@ -91,6 +92,10 @@ def qualifies(report):
         return (report['scope']==SCOPE and report['program_variant']==program.MAILBOX_INPUT_DIAGNOSTIC
             and type(report['input_bytes']) is int and report['input_bytes']==MAX_MAILBOX_BYTES
             and report['input_sha256']==hashlib.sha256(sample_bytes()).hexdigest()
+            and report['firmware_carrier']==FIRMWARE_NAME
+            and type(report['firmware_parts_observed']) is int and report['firmware_parts_observed']==MAX_PARTS
+            and type(report['owned_preparation_descriptors']) is int and report['owned_preparation_descriptors']==6+1+MAX_PARTS
+            and report['inherited_descriptors']==3 and type(report['inherited_descriptors']) is int
             and report['guest_input_bytes']==report['input_bytes']
             and report['guest_input_sha256']==report['input_sha256']
             and report['provider_final_user_matches_input'] is True
@@ -106,7 +111,7 @@ def qualifies(report):
             and child['hard_caps'] is False and child['launch_qualified'] is False
             and report['immutable_input_pins']=={name:list(pin) for name,pin in BOOT_PINS.items()}
             and all(seen.get(name) is True for name in ('firmware_mailbox_read','codex_version','codex_help',
-                'bridge_ready','codex_completion','channel_binding','channel_character_device','mailbox_shell_marker_absent'))
+                'bridge_ready','codex_completion','channel_binding','channel_character_device','mailbox_shell_marker_absent','firmware_mailbox_manifest'))
             and seen.get('user_config_loaded') is False
             and 'additional_controls_failed' not in seen and 'bootstrap_failed' not in seen
             and len(rows)==1 and rows[0]['auth_matches'] is True and rows[0]['credential_in_body'] is False
@@ -127,7 +132,8 @@ def probe(artifact_relative):
     relative='target/harness-gateway-probes/mailbox-native/'+uuid.uuid4().hex
     cut=time.monotonic()+55
     report={'scope':SCOPE,'work':relative,'artifact_work':artifact_relative,
-        'program_variant':program.MAILBOX_INPUT_DIAGNOSTIC,
+        'program_variant':program.MAILBOX_INPUT_DIAGNOSTIC,'firmware_carrier':FIRMWARE_NAME,
+        'inherited_descriptors':3,
         'input_bytes':len(raw),'input_sha256':hashlib.sha256(raw).hexdigest(),
         'immutable_input_pins':{name:list(pin) for name,pin in BOOT_PINS.items()},
         'answer_projection_refused':False,'full_answer_matches':False,
@@ -139,7 +145,8 @@ def probe(artifact_relative):
             boot_fds=[boot._qualification.fd,*(source.fd for source in boot._sources.values())]
             with MailboxVmPreparation(boot,work,raw) as prepared:
                 prep_fds=[prepared.input._held.fd,prepared._qemu.fd,prepared._disk_fd,prepared._disk_read_fd,
-                          *(fd for _,fd,_ in prepared._fifos)]
+                          *(fd for _,fd,_ in prepared._fifos),*prepared._firmware.descriptor_data]
+                report['owned_preparation_descriptors']=len(prep_fds)
                 try:
                     credential='synthetic-'+uuid.uuid4().hex
                     with provider_fixture(work,credential,ANSWER,deadline=cut) as (endpoint,state):
@@ -162,6 +169,8 @@ def probe(artifact_relative):
                         prepared.input.check()
                         report['original_input_unchanged']=work.read_file('mailbox-input.json',maximum=MAX_MAILBOX_BYTES)==raw
                         text=result.stdout.decode('utf-8',errors='replace')
+                        parts=re.findall(r'^RB_MAILBOX_INPUT_PARTS ([0-9]+)\r?$',text,re.MULTILINE)
+                        report['firmware_parts_observed']=int(parts[0]) if len(parts)==1 else None
                         sizes=re.findall(r'^RB_MAILBOX_INPUT_BYTES ([0-9]+)\r?$',text,re.MULTILINE)
                         hashes=re.findall(r'^RB_MAILBOX_INPUT_SHA256 ([0-9a-f]{64})  /data/state/mailbox-input.json\r?$',text,re.MULTILINE)
                         report.update(observations=observations(text),guest_input_bytes=int(sizes[0]) if len(sizes)==1 else None,

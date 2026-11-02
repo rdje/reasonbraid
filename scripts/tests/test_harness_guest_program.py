@@ -9,6 +9,7 @@ from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import harness_guest_program as program
 import harness_mailbox_input as mailbox_input
+import harness_mailbox_firmware_wire as wire
 import harness_guest_placement as placement
 import probe_harness_guest_program as diagnostic
 from harness_private_store import Refused
@@ -121,10 +122,14 @@ class GuestProgramControls(unittest.TestCase):
         self.assertEqual(value.receipt()['program_variant'], 'mailbox-input-diagnostic')
         self.assertEqual(value.bodies['probe/input.txt'], payload)
         self.assertIn(mailbox_input.FIRMWARE_NAME.encode('ascii'), extra)
-        self.assertIn(b'test "$mailbox_count" = 1 || exit 1', extra)
+        self.assertIn(b'test "$mailbox_manifest_count" = 1 || exit 1', extra)
         self.assertIn(b'"${#mailbox_size}" -le 6', extra)
         self.assertIn(f'"$mailbox_size" -le {mailbox_input.MAX_MAILBOX_BYTES}'.encode(), extra)
-        self.assertIn(f'head -c {mailbox_input.MAX_MAILBOX_BYTES+1}'.encode(), extra)
+        self.assertIn(f'head -c {wire.MAX_MANIFEST_BYTES+1}'.encode(), extra)
+        self.assertIn(f'"$mailbox_part_size" -le {wire.PART_BYTES}'.encode(),extra)
+        self.assertIn(f'"$mailbox_parts" -le {wire.MAX_PARTS}'.encode(),extra)
+        self.assertIn(b'sha256sum /data/state/mailbox-input.json',extra)
+        self.assertIn(b'firmware_mailbox_manifest',extra)
         self.assertIn(b'wc -c < /data/state/mailbox-input.json', extra)
         self.assertIn(b'-- - < /data/state/mailbox-input.json', extra)
         self.assertNotIn(b'opt/reasonbraid/task-v1', extra)

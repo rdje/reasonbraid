@@ -51,7 +51,7 @@ silently promoted.
 - ID: `PEER-COLLAB`
   Status: `active`
   Goal: the director's peer-collaboration scenario, measured then closed
-  Children: `.1`, `.2`, `.3`, `.4`, `.5`
+  Children: `.1`, `.2`, `.3`, `.4`, `.5`, `.6`
 
   - ID: `PEER-COLLAB.1`
     Status: `done` — `REASONBRAID-REPAIR-0678`; taken and closed 2026-10-03.
@@ -34006,7 +34006,31 @@ silently promoted.
                                       full answer/capture delivered, all cleanup
                                       consumed, no full-path qualification claim.
                                   - ID: `PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.2.2.2`
-                                    Status: `pending`
+                                    Status: `done` — R1190 implemented/focused checks and actual archive pass; full native proof pending3
+                                    Owner: REASONBRAID-REPAIR-1190 before source;
+                                      evidence target/mailbox_firmware_parts_2026-11-02.
+                                    DBIQNP discussion-only activity, 2026-11-02:
+                                      user asked DeepSeek SuperAgent comparison.
+                                      Own durable public-doc research/parking note
+                                      under this current leaf, no implementation,
+                                      roadmap/frontier or priority pivot. Record
+                                      docs/tasks/artifacts/peer_collab/2026-11-02_deepseek-superagent.md
+                                      plus explicit revisit triggers in parking lot;
+                                      book notes discussion status in this commit.
+                                    Concrete interfaces: pure bounded wire constants/
+                                      splitter, separate immutable MailboxFirmware
+                                      owner borrowing exact original MailboxInput.
+                                      Firmware carrier name v2 prevents interpreting
+                                      old single-file v1 as manifest; payload version1
+                                      and outer input protocol5 unchanged. Guest
+                                      fixed by_key manifest/part grammar, host shell
+                                      fixture for focused controlled assembly faults,
+                                      actual held file/argv/cancel/collision/native
+                                      child cleanup controls. Fresh archive/current
+                                      pin after full readbacks. New pure wire module
+                                      becomes selected through program import: review
+                                      that exact closure/premise before commit, no
+                                      runtime qualification from source hashes.
                                     Priority: immediate owned repair, before any
                                       actual host/source/Node integration.
                                     Goal: bounded fixed firmware manifest/parts for
@@ -34266,6 +34290,49 @@ silently promoted.
             untouched, latest-only record/book/task/MEMORY and normal commit/brief0/
             clean, then resume4.4.4.6. No allocation-recovery claim without measure.
 
+      - ID: `PEER-COLLAB.4.4.12`
+        Status: `pending`
+        Priority: P1 after bounded firmware repair/native repeat completes,
+          before original Node/source integration resumes; no dirty pivot.
+        Owner: repo-local engineering; discovered during R1190 explicit
+          DBIQNP proposed-branch ownership placement review.
+        Goal: repair the older appended maintenance subtree's actual Markdown
+          parent placement without changing IDs, evidence, status or scope.
+        Reproduction: PEER-COLLAB.4.3.2.2.2.3.34 appears at deep indentation after
+          direct root child5; its actual preceding indentation parent is
+          PEER-COLLAB.5, but its ID requires PEER-COLLAB.4.3.2.2.2.3.
+          Inspect exact block boundaries/relevant introduction/extension history
+          before moving anything; R1170 only closed the separate client6.5 block.
+        Impact: task-tree/mdBook hierarchy can misrepresent maintenance ownership;
+          IDs remain unique and current active frontier is explicit. No runtime
+          authorization or data loss established by this scoped witness.
+        Acceptance: own concrete affected block/history first, preserve exact
+          content/IDs/evidence, move under actual expected parent; verify relevant
+          physical parents/adjacent siblings and book render, normal commit.
+          No broad code/verification campaign or status reclassification.
+
+      - ID: `PEER-COLLAB.4.4.13`
+        Status: `pending`
+        Priority: next safe clean boundary after R1190, before native repeat3,
+          per director's2026-11-02 request: push whenever possible.
+        Owner: repo-local engineering; push authorized, normal gates mandatory.
+        Director pause boundary: after push and required remote CI monitoring,
+          stop PNT with clean committed handoff/resume pointer. Do not activate
+          another feature slice until explicit resume. Failures remain owned;
+          no gate bypass or unconsumed native/background work at pause.
+        Goal: run complete required local pre-push checkpoint on a clean revision,
+          consume every native receipt/full log, push only after success and
+          consume actual remote CI. Keep feature/native qualification limits.
+        Plan: read exact current COMMIT/CI/checkpoint/push/receipt workflow and
+          decompose before activity. No --from/--allow-dirty, partial gate, hook
+          bypass, stale result or lost native session status. Any exposed defect
+          becomes owned/verified clean repair before push. Record tested/pushed
+          revisions honestly; explicit request changes earlier no-push cadence,
+          not the full pre-push or post-push CI requirements.
+        Acceptance: actual full clean local gate result, authorized successful
+          push and consumed remote CI or a concrete owned blocker. Remaining
+          full mailbox native/Node/feature9 qualification is not implied by CI.
+
     - ID: `PEER-COLLAB.4.5`
       Status: `pending`
       Goal: authorized context for a thread's next contribution or revision,
@@ -34282,6 +34349,50 @@ silently promoted.
       Acceptance: the test names exactly which scenario steps ran; repository
         repair and push remain actions of each repository's own authorized agent;
         no fake or stub is reported as a live agent or a repaired repository.
+
+  - ID: `PEER-COLLAB.6`
+    Status: `proposed` — DBIQNP discussion only; no active implementation
+    Owner: repo-local engineering; recorded under R1190 at director request.
+    Goal: evaluate parked SuperAgent operator/connector patterns only when each
+      explicit revisit trigger occurs. No roadmap/frontier/policy pivot or
+      dependency adoption follows from this proposed branch.
+    Evidence: docs/tasks/artifacts/peer_collab/2026-11-02_deepseek-superagent.md and
+      docs/parking-lot.md; public documentation review only, no code audit.
+    Children: `.6.1`, `.6.2`, `.6.3`.
+    - ID: `PEER-COLLAB.6.1`
+      Status: `proposed`
+      Owner: repo-local engineering.
+      Goal: evaluate action-first operator presentation against existing
+        approval-throughput requirements, with questions/reviews/blockers visible.
+      Revisit trigger: an operator trial measures a missed decision, unclear
+        blocker or excessive reviewer effort in the existing queue.
+      Acceptance if activated: reproduce measured presentation problem, compare
+        a bounded UX proposal, preserve existing authority/approval rules and
+        record evidence before adopting implementation.
+      Verification: not activated; discussion only.
+    - ID: `PEER-COLLAB.6.2`
+      Status: `proposed`
+      Owner: repo-local engineering.
+      Goal: evaluate a thin GitHub/CI event/reply adapter with observe-only
+        proactive candidate assessment under existing grants and budgets.
+      Revisit trigger: a concrete repository workflow requests integration
+        after the relevant mailbox/runtime path has qualified.
+      Acceptance if activated: define authenticated source/principal bindings,
+        stable event/conversation ids, idempotent delivery and real-history
+        false-accept/missed-work/reviewer-effort measurements; observe mode
+        creates no unauthorized execution, publication or merge permission.
+      Verification: not activated; no connector compatibility claim.
+    - ID: `PEER-COLLAB.6.3`
+      Status: `proposed`
+      Owner: repo-local engineering.
+      Goal: evaluate bounded scheduling priority for human continuations.
+      Revisit trigger: a saturation trial shows human follow-ups miss the
+        operator's response target.
+      Acceptance if activated: compare priority/reservation policies within
+        configured total capacity and spending limits, preserve original
+        authorization/cancellation/accounting and measure starvation/fairness.
+        No unmetered extra slot or inferred authority from a human-looking event.
+      Verification: not activated; no observed starvation defect claimed.
 
   - ID: `PEER-COLLAB.5`
     Status: `proposed` — opens when an agent first needs to re-read an exchange it acknowledged.
@@ -35262,7 +35373,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.2.2.2` | `pending` | Bounded firmware delivery repair after actual full-size CPU guard failure, then repeat native measurement |
+| 1 | `PEER-COLLAB.4.4.13` | `pending` | Director-authorized full clean pre-push checkpoint, push and remote CI, then pause; native repeat remains next on resume |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -35750,6 +35861,7 @@ silently promoted.
 - `REASONBRAID-REPAIR-1187` (`PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.1`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1188` (`PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.2.1`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1189` (`PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.2.2.1`): see attached change record; exact revision via Git.
+- `REASONBRAID-REPAIR-1190` (`PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.2.2.2`): see attached change record; exact revision via Git.
 
 - `REASONBRAID-REPAIR-1154` (`PEER-COLLAB.4.4.5.4.1`): see attached change record; exact revision via Git.
 
@@ -56470,3 +56582,134 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   qualification. Evidence target/mailbox_native_2026-11-02/source-review.txt.
   Derive/consume book/normal commit/brief0/clean before repair, no LIVE_STATUS/push.
 - Commit: REASONBRAID-REPAIR-1189 (leaf PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.2.2.1).
+
+
+## Change record — PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.2.2.2
+
+- Change record: 2026-11-02 | REASONBRAID-REPAIR-1190 | Implement bounded original firmware-v2 manifest and parts under unchanged mailbox guards
+- Behavior: exact original full413136 input is split into<=13 private parts each
+  <=32768 and a small canonical RBMAILBOX2 whole length/hash/count manifest.
+  Explicit firmware-v2 namespace prevents old single-file v1 interpretation;
+  logical payload1 and outer input-record protocol5 unchanged. Actual immutable
+  original-input firmware owner retains held/named bytes/FDs/first cut/cancel
+  through execution/cleanup. Guest verifies exact names/count/order/extents and
+  whole reconstructed length/hash before CLI. New complete archive/pin is actual,
+  with a still-pending full native delivery repeat.
+- Limits: implemented with focused file/shell/native-child controls and actual
+  archive/boot readbacks, not fully physically verified. Original CPU30/wall45/
+  3GiB/524288 guards and three driver/disk inherited FDs stay. Shell module/hash/
+  metric seams are controlled, real shell/group cleanup consumed; no actual
+  firmware-v2 VM/provider run yet. No Node/current permission/source/Call/private
+  completion/usage/accounting/feature9 qualification or public8/7/schema15 change.
+  Generic/task/action bodies and image pins unchanged; prior archives retained.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** — cleane696ed9c/R1189/26hooks291s/oneaffectedbank/
+  brief0 before source. Actual full single-file firmware input previously hit
+  CPU30.006322708 before readback/provider, while same-runtime19940 input and
+  full escaped65536 answer completed3.866242s. That concrete selected carrier
+  cost is owned at parent, with successful physical acceptance still pending3.
+  Read original prep/Input/HeldBytes/argv/capture/once-run/source/native custody,
+  published fw_cfg contract, guest program/archive judge and book/canonical.
+  Bounded entries preserve transport and guards without assuming private kernel/
+  QEMU internals or raising limits.
+- [x] **FIX** — pure wire constants/hash splitter; separate immutable actual
+  MailboxFirmware owner borrows original MailboxInput, no replacement cut/cancel/
+  external FD/path/data. Exclusively create and hold canonical manifest/parts,
+  check original exact names/bytes/private stamps/read-only/noninheritability
+  before use and after waits; failed preparation closes all acquired handles.
+  Preparation owns20 full-input FDs, same3 inherited driver/disk FDs. Fixed argv80
+  (paused81), individual2048/total32768 character and finite count guard. Guest
+  authoritative by_key enumeration rejects missing/duplicate/unknown/overextent/
+  noncanonical parts, checks whole hash/length before stdin; bounded manifest129
+  and each expected part+1 reads. Full capture/actual pending cleanup/once claim/
+  live disk distinction unchanged. Native probe now counts all20 FDs and checks
+  guest manifest/part count; no metadata label becomes actual host proof.
+- [x] **ADDRESSED (verified focused implementation)** —
+  `python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_harness_mailbox_firmware.py`
+  actual native0; `Ran 4 tests in 0.982s`, `OK`, firmware-final.log. Full413136
+  exact13parts/manifest,14 actual read-only/private/noninherited FDs and close
+  once; changed identical-byte name/manifest/flags/original cancel/close refuse;
+  partial constructor collision preserves old file and closes every own FD.
+  Controlled public shell reconstructs exact full bytes and rejects missing,
+  duplicate, corrupt and unknown parts. Real shell/hash children run through
+  owned process-group monitor, controlled metrics/module/hash seams, actual
+  reaping/group cleanup and pending cleanup consumption before fixture exit.
+  Initial direct shell run also passed4tests1.281s; signoff uses retained owned
+  runner, no orphan or actual native timeout claimed from that initial run.
+- [x] **NO REGRESSION / FOCUSED CHECK** —
+  `python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_harness_mailbox_vm.py`
+  native0; `Ran 4 tests in 0.736s`, `OK`, preparation.log. All20 FDs/80args/3
+  inheritance/collision/cut/cancel/partial cleanup and old guards.
+  `python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_harness_mailbox_execution.py`
+  native0; `Ran 10 tests in 2.461s`, `OK`, execution.log. Actual real owned child,
+  bounded full capture/disk/answer and concurrent/pending/reaped cleanup retains
+  all20 original handles; changed part after metric preflight refuses before VM.
+  `python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_harness_guest_program.py`
+  native0; `Ran 13 tests in 0.084s`, `OK`, program.log. Fixed guest shell syntax,
+  trusted generation anchors and unchanged old variants/bridges.
+  Input compatibility `--run test_harness_mailbox_input.py` native0/4tests0.072s,
+  input-compatibility.log; fixed probe `--run test_probe_harness_mailbox_input.py`
+  native0/2tests0.002s, probe-controls.log. Selected
+  `test_harness_guest_composite.GuestCompositeControls.test_mailbox_variant_requires_distinct_complete_program_readbacks_without_relabeling`
+  via project-env Python unittest native0; `Ran 1 test in 0.031s`, `OK`,
+  composite.log. Actual native child/group controls used required native access,
+  all project fixtures stayed local. git diff --check0; broad product proof is
+  separate. Full pre-push CI is next only because director now requested push.
+- [x] **ACTUAL NEW ARCHIVE / PIN** —
+  `python3 -B scripts/project_env.py python3 -B scripts/probe_harness_guest_composite.py --mailbox-input-diagnostic target/harness-gateway-probes/initramfs-contract/4ea1f34306714bf48e1606755232d40b target/harness-gateway-probes/tar-stream/973f6068f384474eac0b82663a7e4d76 target/harness-gateway-probes/apk-stream/a51947241df640549ab57790cb5fe183 target/harness-gateway-probes/iso-stream/4fc3ccd558bc4c7fb52a31f4c4885bba target/harness-gateway-probes/tar-to-newc/f93d58d261fb4596bdd2d17ed2df731d target/harness-gateway-probes/apk-to-newc/4bda362cfa47486e925165312711e063 target/harness-gateway-probes/guest-sources/0322f839b0d84225aaaa060835e86b34 target/harness-gateway-probes/codex-prefix/722524de7d5b428db4188a1b14d5cde7 target/harness-gateway-probes/program-fixture/private-canary`
+  native0; complete archive/full parent generated-newc/gzip/extents/kernel/
+  drivers/zero-disk readbacks, consumed actual builder child0/reap/groups/output/
+  finalCPU/elapsed12.434831999707967s, artifact.log. Work
+  target/harness-gateway-probes/guest-composite/f7fa13e6ec564b42b6b6b700e6268427,
+  measured initramfs165605681/SHA256
+  ad9cf07492dc92804298bfc24c1fa8d69c36a1b803f5b4e847438eb1f3b68396.
+  Independent full hashlib.file_digest and stable metadata match native0,
+  measurement.json; fresh create-only current-qualification.json saved afterward.
+  Static mailbox pin advanced only from actual evidence. New actual boot read:
+  `python3 -B scripts/project_env.py python3 -B scripts/harness_mailbox_images.py target/harness-gateway-probes/guest-composite/f7fa13e6ec564b42b6b6b700e6268427`
+  native0; actual-boot.log full pin and4 actual readonly FD closes, VM/provider0.
+  No old archive overwrite/relabel or generic/task/action pin change.
+- [x] **DBIQNP / EXPLICIT FUTURE OWNERSHIP** — director's SuperAgent question
+  researched only via public docs and comparison with README/ROADMAP/LIVE_STATUS;
+  no other-repo write/code audit or feature pivot. Durable
+  docs/tasks/artifacts/peer_collab/2026-11-02_deepseek-superagent.md and parking triggers now map
+  to proposed PEER-COLLAB.6.1 operator UX,6.2 observe-only GitHub/CI,6.3 bounded
+  human-continuation priority, each with owner/trigger/acceptance. No adoption.
+  Placement inspection additionally reproduces older .4.3.2.2.2.3.34 actual
+  parent5 versus required .4.3.2.2.2.3; task-tree-parent-witness.log native0.
+  Distinct owned repair4.4.12 scheduled after full native repeat before Node
+  integration; preserve IDs/evidence and audit relevant history before moving.
+- [x] **LOCKSTEP / DIRECTOR PUSH-THEN-PAUSE** — current book covers bounded
+  firmware-v2 grammar, actual owner/first cut/files/20FD/80argv/3 inheritance,
+  new archive/pin and still-pending full physical acceptance; R1189 bulk failure
+  remains explicitly historical. Canonical note/leaf/frontier/log/MEMORY/index
+  point to4.4.13 complete clean pre-push checkpoint/authorized push/remote CI,
+  then pause at director request. Do not activate another feature until resume;
+  later native sibling3 then placement12 before Node integration. Source400->401,
+  one new pure wire closure and reachable program hash reviewed, ten other
+  changed code/control paths remain unselected, eight qualification owners
+  unchanged. Source review at target/mailbox_firmware_parts_2026-11-02/
+  source-review.txt; source hashes grant no runtime qualification. Derive/consume
+  book/normal commit/brief0/clean before checkpoint; no LIVE_STATUS table upgrade.
+- Commit: REASONBRAID-REPAIR-1190 (leaf PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.2.2.2).
+
+- R1190 first normal commit native1/three documentation breaches retained at
+  target/mailbox_firmware_parts_2026-11-02/commit.log: parking table blank line
+  ended its rows; standalone discussions path had no governed README route;
+  active_work_unit used a full leaf where imported live-pointer grammar needs
+  tree and frontier separately (normal check silent, self-test positive refused).
+  Correct current records only: remove table gap, preserve/move exact comparison
+  bytes to existing governed task-artifact collection and update all current
+  references, use canonical tree/frontier/status pointer syntax. No scanner,
+  instrument, route allowance, cap or product source change. Re-derive and stage
+  exact current bytes before unchanged focused controls/normal commit retry.
+
+- R1190 documentation correction checks consumed native0: unchanged
+  check_readme_stability.sh accepts existing docs/tasks/ governance route
+  (routes-final.log), unchanged check_pointer_currency.py --self-test passes
+  (pointer-final.log), and census_broken_tables.scan of docs/parking-lot.md returns
+  [] (table-final.log). Comparison content preserved byte-for-byte, old path
+  absent, move receipt discussion-move.json. No instrument/routing policy
+  weakened. Updated tree/frontier pointer parses actual index bytes. Normal
+  commit retry still required; source/focused product evidence unchanged.

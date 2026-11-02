@@ -11,6 +11,7 @@ from types import MappingProxyType
 
 from harness_guest_assets import PROFILE_ID
 import harness_guest_placement as policy
+import harness_mailbox_firmware_wire as mailbox_wire
 from harness_private_store import Refused
 from harness_runtime_profile import relative_path
 from harness_tar_stream import Entry
@@ -321,22 +322,76 @@ PROTECTED_TASK_INPUT_DIAGNOSTIC = CODEX_PHYSICAL + ACTION_RUNTIME + SERIAL_COMPL
 # Distinct fixed firmware input; complete mailbox JSON is supplied at boot and
 # never becomes generated shell/image text or a contribution task objective.
 MAILBOX_FIRMWARE_INPUT = r'''modprobe qemu_fw_cfg || exit 1
-mailbox_raw=''; mailbox_size=''; mailbox_count=0
+mailbox_manifest_raw=''; mailbox_manifest_size=''; mailbox_manifest_count=0; mailbox_parts=0
+: > /data/state/mailbox-parts
 for candidate in /sys/firmware/qemu_fw_cfg/by_key/*; do
   test -f "$candidate/name" || continue
-  if test "$(cat "$candidate/name")" = opt/reasonbraid/mailbox-v1; then
-    mailbox_raw="$candidate/raw"; mailbox_size=$(cat "$candidate/size"); mailbox_count=$((mailbox_count+1))
-  fi
+  mailbox_name=$(cat "$candidate/name") || exit 1
+  case "$mailbox_name" in
+    @FIRMWARE_NAME@)
+      mailbox_manifest_raw="$candidate/raw"; mailbox_manifest_size=$(cat "$candidate/size") || exit 1
+      mailbox_manifest_count=$((mailbox_manifest_count+1));;
+    @FIRMWARE_NAME@/[0-9][0-9])
+      mailbox_part_size=$(cat "$candidate/size") || exit 1
+      case "$mailbox_part_size" in ''|0*|*[!0-9]*) exit 1;; esac
+      test "${#mailbox_part_size}" -le 5 && test "$mailbox_part_size" -le @PART_BYTES@ || exit 1
+      mailbox_parts=$((mailbox_parts+1)); test "$mailbox_parts" -le @MAX_PARTS@ || exit 1
+      printf '%s %s %s\n' "$mailbox_name" "$candidate/raw" "$mailbox_part_size" >> /data/state/mailbox-parts;;
+    @FIRMWARE_NAME@/*) exit 1;;
+  esac
 done
-test "$mailbox_count" = 1 || exit 1
-case "$mailbox_size" in ''|*[!0-9]*) exit 1;; esac
-test "${#mailbox_size}" -le 6 && test "$mailbox_size" -gt 0 && test "$mailbox_size" -le 413136 || exit 1
-head -c 413137 < "$mailbox_raw" > /data/state/mailbox-input.json || exit 1
+test "$mailbox_manifest_count" = 1 || exit 1
+case "$mailbox_manifest_size" in ''|0*|*[!0-9]*) exit 1;; esac
+test "${#mailbox_manifest_size}" -le 3 && test "$mailbox_manifest_size" -le @MANIFEST_BYTES@ || exit 1
+head -c @MANIFEST_READ@ < "$mailbox_manifest_raw" > /data/state/mailbox-manifest || exit 1
+test "$(wc -c < /data/state/mailbox-manifest)" -eq "$mailbox_manifest_size" || exit 1
+IFS=' ' read -r mailbox_tag mailbox_size mailbox_hash mailbox_count mailbox_extra < /data/state/mailbox-manifest || exit 1
+test "$mailbox_tag" = @MANIFEST_TAG@ && test -z "$mailbox_extra" || exit 1
+case "$mailbox_size" in ''|0*|*[!0-9]*) exit 1;; esac
+case "$mailbox_count" in ''|0*|*[!0-9]*) exit 1;; esac
+case "$mailbox_hash" in ''|*[!0-9a-f]*) exit 1;; esac
+test "${#mailbox_size}" -le 6 && test "$mailbox_size" -le @MAX_BYTES@ || exit 1
+test "${#mailbox_count}" -le 2 && test "$mailbox_count" -le @MAX_PARTS@ || exit 1
+test "${#mailbox_hash}" = 64 || exit 1
+test "$mailbox_count" -eq "$(((mailbox_size+@PART_BYTES@-1)/@PART_BYTES@))" || exit 1
+test "$mailbox_parts" -eq "$mailbox_count" || exit 1
+printf '%s %s %s %s\n' "$mailbox_tag" "$mailbox_size" "$mailbox_hash" "$mailbox_count" > /data/state/mailbox-manifest-canonical
+cmp -s /data/state/mailbox-manifest /data/state/mailbox-manifest-canonical || exit 1
+observe firmware_mailbox_manifest true
+: > /data/state/mailbox-input.json
+mailbox_index=0
+while test "$mailbox_index" -lt "$mailbox_count"; do
+  mailbox_expected_name=$(printf '@FIRMWARE_NAME@/%02d' "$mailbox_index")
+  mailbox_expected_size=$((mailbox_size-mailbox_index*@PART_BYTES@))
+  if test "$mailbox_expected_size" -gt @PART_BYTES@; then mailbox_expected_size=@PART_BYTES@; fi
+  mailbox_found=0
+  while IFS=' ' read -r mailbox_part_name mailbox_part_raw mailbox_part_size; do
+    if test "$mailbox_part_name" = "$mailbox_expected_name"; then
+      mailbox_found=$((mailbox_found+1)); test "$mailbox_found" = 1 || exit 1
+      test "$mailbox_part_size" -eq "$mailbox_expected_size" || exit 1
+      mailbox_before=$(wc -c < /data/state/mailbox-input.json)
+      head -c "$((mailbox_expected_size+1))" < "$mailbox_part_raw" >> /data/state/mailbox-input.json || exit 1
+      test "$(wc -c < /data/state/mailbox-input.json)" -eq "$((mailbox_before+mailbox_expected_size))" || exit 1
+    fi
+  done < /data/state/mailbox-parts
+  test "$mailbox_found" = 1 || exit 1
+  printf 'RB_MAILBOX_INPUT_PART %s %s\n' "$mailbox_index" "$mailbox_expected_size"
+  mailbox_index=$((mailbox_index+1))
+done
 test "$(wc -c < /data/state/mailbox-input.json)" -eq "$mailbox_size" || exit 1
+test "$(sha256sum /data/state/mailbox-input.json)" = "$mailbox_hash  /data/state/mailbox-input.json" || exit 1
 observe firmware_mailbox_read true
+printf 'RB_MAILBOX_INPUT_PARTS %s\n' "$mailbox_count"
 printf 'RB_MAILBOX_INPUT_BYTES %s\n' "$mailbox_size"
 printf 'RB_MAILBOX_INPUT_SHA256 '; sha256sum /data/state/mailbox-input.json
 '''
+for _key,_value in {
+    'FIRMWARE_NAME':mailbox_wire.FIRMWARE_NAME, 'MANIFEST_TAG':mailbox_wire.MANIFEST_TAG,
+    'MAX_BYTES':mailbox_wire.MAX_MAILBOX_BYTES, 'PART_BYTES':mailbox_wire.PART_BYTES,
+    'MAX_PARTS':mailbox_wire.MAX_PARTS, 'MANIFEST_BYTES':mailbox_wire.MAX_MANIFEST_BYTES,
+    'MANIFEST_READ':mailbox_wire.MAX_MANIFEST_BYTES+1,
+}.items():
+    MAILBOX_FIRMWARE_INPUT = MAILBOX_FIRMWARE_INPUT.replace('@'+_key+'@',str(_value))
 
 
 MAILBOX_RESPONSE_BYTES = 2 * 1024 * 1024

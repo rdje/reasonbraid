@@ -6,6 +6,7 @@ import time
 from types import MappingProxyType
 
 import harness_guest_vm as vm
+from harness_mailbox_firmware_wire import MAX_PARTS
 from harness_mailbox_answer import MAX_CAPTURE_BYTES, project_answer
 import harness_monitored_worker as monitor
 import harness_private_store as store
@@ -121,7 +122,10 @@ def _execute_actual(owner, port, *, start_paused):
         pass_fds = owner.pass_fds
 
         def admission(arguments, limits, strength, accounting_scope, cancel):
-            if (arguments != args or type(limits) is not monitor.Limits
+            if (arguments != args or type(arguments) is not list
+                    or not 1 <= len(arguments) <= 52+2*(1+MAX_PARTS)+1
+                    or any(type(arg) is not str or not arg or '\0' in arg or len(arg)>2048 for arg in arguments)
+                    or sum(len(arg) for arg in arguments)>32768 or type(limits) is not monitor.Limits
                     or strength != 'monitored' or accounting_scope != 'trusted-direct-process'
                     or cancel is not signal or limits.cpu_seconds != vm.CPU_SECONDS
                     or type(limits.cpu_seconds) not in (int,float)

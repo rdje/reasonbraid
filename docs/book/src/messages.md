@@ -2078,14 +2078,21 @@ generated = program.Program(
 )
 ```
 
-The complete mailbox envelope is supplied separately through the named firmware
-file `opt/reasonbraid/mailbox-v1`. The generated script requires exactly one such
-entry, a positive decimal size of at most413136 bytes, and a readback matching
-that advertised size. It reads at most413137 bytes to detect overflow, retains
-literal file content at `/data/state/mailbox-input.json` inside the guest, and
-passes that file directly to the fixed CLI through stdin. It never inserts
-message content into shell templates, image bytes or a contribution objective.
-The existing task firmware consumer remains separate and unchanged.
+The complete mailbox envelope is supplied through firmware carrier version2.
+`opt/reasonbraid/mailbox-v2` contains a small canonical manifest, with whole input
+length, SHA-256 and part count. At most13 entries named with `/00` through `/12`
+carry at most32768 bytes each. Logical input still has the same413136-byte bound;
+mailbox payload version1 and outer input-record protocol5 are unchanged.
+
+The guest enumerates the authoritative firmware `by_key` entries, requires one
+manifest and the exact part count, checks fixed names and every advertised extent,
+then reconstructs parts in logical order. Manifest reads are bounded to129 bytes;
+each part read is bounded to its expected length plus one. Missing/duplicate/
+unknown parts, wrong extents, noncanonical metadata or a wrong whole hash refuse
+before CLI use. It retains exact bytes at `/data/state/mailbox-input.json` and
+passes that file directly to the fixed CLI through stdin. Message content never
+enters shell templates, image bytes or a contribution objective. The task
+firmware consumer remains unchanged; old single-file mailbox v1 is distinct.
 
 Readback emits `firmware_mailbox_read`, `RB_MAILBOX_INPUT_BYTES` and
 `RB_MAILBOX_INPUT_SHA256` diagnostic observations before the CLI call. They are
@@ -2116,8 +2123,8 @@ generic/task/action variant bytes, current selected workers and public8/7 remain
 
 ### Verified dedicated mailbox archive
 
-R1188 builds a fresh `mailbox-input-diagnostic` archive with its dedicated2MiB
-response bridge. It uses the retained published pinned inputs and owned public
+R1190 builds a fresh `mailbox-input-diagnostic` archive with bounded firmware-v2
+parts and its dedicated2MiB response bridge. It uses the retained published pinned inputs and owned public
 artifact workflow, never relabels a task archive, and preserves the earlier
 R1182 mailbox archive as historical evidence. Complete parent readbacks verify
 generated newc, one gzip member and every archive extent, kernel/drivers copies
@@ -2125,9 +2132,9 @@ and the sparse disk’s zero contents.
 
 | Current measured mailbox initramfs fact | Value |
 | --- | --- |
-| Encoded file bytes | 165605095 |
-| SHA-256 | b4c29e336d7926f0e205aecf9e1bbf0556ba19afb20db48d3a6e808f924edd45 |
-| Retained private artifact directory | `target/harness-gateway-probes/guest-composite/a44ed5eaff13453b9143ab478a44ce05` |
+| Encoded file bytes | 165605681 |
+| SHA-256 | ad9cf07492dc92804298bfc24c1fa8d69c36a1b803f5b4e847438eb1f3b68396 |
+| Retained private artifact directory | `target/harness-gateway-probes/guest-composite/f7fa13e6ec564b42b6b6b700e6268427` |
 
 Independent complete file hashing derives the same size/digest with unchanged
 metadata before/after. The fresh protected `current-qualification.json` stores
@@ -2135,14 +2142,14 @@ checked archive DATA; consumers must still open and verify their actual original
 descriptors/names/pins under their own cuts. The actual boot-source diagnostic
 accepts this new pin and consumes all four read-only descriptors.
 
-The builder’s direct child completed with exit0 and12.4049621662125 monitored
+The builder’s direct child completed with exit0 and12.434831999707967 monitored
 elapsed seconds; direct reap, groups, output and final CPU observations were
 consumed. Zero VM or provider calls occurred. `artifacts_qualified` applies only
 to the complete archive workflow; image/launch qualification remains false.
 Archive bytes do not prove physical firmware/CLI delivery, current admission,
 producer completion, usage or accounting. Generic/task/action pins stay unchanged.
 
-The owning leaf and `target/mailbox_response_carrier_2026-11-02/` retain the exact
+The owning leaf and `target/mailbox_firmware_parts_2026-11-02/` retain the exact
 nine-input build command, full output, actual native status, independent hash and
 boot-source result. The earlier165605097-byte R1182 archive under
 `target/harness-gateway-probes/guest-composite/dd50a8e0a0604f8da57e7f67b1289c0a`
@@ -2157,7 +2164,7 @@ separately scheduled.
 exact private artifact `Directory` and retains four actual read-only descriptors:
 the qualification file plus kernel, initramfs and drivers. Construction verifies
 the complete archive judge, dedicated mailbox variant, exact directory association
-and the current measured R1188 initramfs pin. Each boot file is opened and fully hashed through
+and the current measured R1190 initramfs pin. Each boot file is opened and fully hashed through
 the protected pin reader. No caller-supplied pin, FD, script or task-image selector
 can replace these inputs.
 
@@ -2196,13 +2203,13 @@ preparation and verifies descriptor closure:
 
 ```bash
 python3 -B scripts/project_env.py python3 -B scripts/harness_mailbox_images.py \
-  target/harness-gateway-probes/guest-composite/a44ed5eaff13453b9143ab478a44ce05
+  target/harness-gateway-probes/guest-composite/f7fa13e6ec564b42b6b6b700e6268427
 ```
 
 Four focused controls use small patched fixture pins solely to test file/FD
 custody, replacement/mutation/mode/inheritance, first cut/cancel, immutability and
 partial-construction cleanup. The separate diagnostic uses the actual current
-R1188 archive and fixed pins: three boot files plus qualification file open,
+R1190 archive and fixed pins: three boot files plus qualification file open,
 all four descriptor closes are observed, and no child, disk, VM or provider starts.
 The returned scope is `original-protected-mailbox-boot-source-data`, with
 image/launch qualification false.
@@ -2236,8 +2243,9 @@ with MailboxVmPreparation(boot, work, complete_mailbox_json) as prepared:
 
 Validate complete input before creating anything. Boot artifacts and private
 work must be separate, with neither inside the other. The constructor exclusively
-creates `mailbox-input.json`, `inference.in`, `inference.out` and `vm-disk.raw`;
-existing names refuse without adoption or deletion. The disk has1GiB logical
+creates `mailbox-input.json`, `mailbox-manifest.txt`, the required
+`mailbox-part-00.bin` through at most `mailbox-part-12.bin`, `inference.in`,
+`inference.out` and `vm-disk.raw`; existing names refuse without adoption or deletion. The disk has1GiB logical
 size, initially verified against the complete zero-file pin. Writable/read-only
 disk access descriptors bind the same original private file. Channels are
 original private600 FIFOs. Input, channels, disk and runtime handles remain
@@ -2252,12 +2260,25 @@ start. It does not qualify the installed runtime or create a local root budget.
 
 `arguments(port)` requires current original preparation checks and emits the
 fixed no-NIC/no-share QEMU argument DATA with the dedicated
-`opt/reasonbraid/mailbox-v1` file item. Mailbox bytes stay in the held input file;
-they never enter argument strings or shell source. Commas in derived file paths
-are escaped for QEMU, and only the three original driver/disk access descriptors
-appear in the declared inheritance set. The actual input FD and directory FDs
-are not in that set. The optional diagnostic pause flag is a bool, and ports
+`opt/reasonbraid/mailbox-v2` manifest and bounded part entries. Mailbox bytes
+stay in the original held input and private part files; they never enter argument
+strings or shell source. Commas in derived paths are escaped for QEMU. Only the
+three original driver/disk descriptors appear in the inheritance set. Original
+input, manifest, parts and directory FDs remain noninherited. A full input has80
+fixed arguments, or81 with the diagnostic pause flag; the dedicated admission
+bounds count, individual strings and total characters without changing generic/
+task argument guards. The optional diagnostic pause flag is a bool, and ports
 are exact positive u16 values. No extra command/argument selector is accepted.
+
+`MailboxFirmware` borrows the exact original `MailboxInput` and owns the private
+manifest and parts through their actual read-only FDs. It accepts no independent
+cut/cancel, supplied FD, alternate input bytes or external file name. Before new
+use it checks the original input’s first cut/cancel and every held/named file,
+exact bytes, extent, private permissions and noninheritability; inspection after
+expiry grants no new use. Refusal closes all acquired handles and preserves
+files/borrowed owners. Copying, serialization, reinitialization and normal
+mutation refuse. A full preparation now owns20 descriptors, including14 firmware
+files, and retains the same three inherited driver/disk descriptors.
 
 Generic/task preparation keeps its original guards and argument values. A
 shared private helper now constructs only the unchanged fixed argument vector;
@@ -2285,7 +2306,7 @@ focused generic argument control pass. A separate preparation uses the real
 R1182 archive/pins, full413136 input, actual1GiB sparse disk and read-only QEMU
 metadata handle: exact input/firmware binding and first cut agree, six preparation
 FDs and four boot FDs close, and no process/VM/provider starts. Evidence is under
-`target/mailbox_vm_preparation_2026-11-02/`. These checks establish preparation
+`target/mailbox_vm_preparation_2026-11-02/`. These historical R1184 checks establish preparation
 facts only; the new library remains unselected by current workers. Once-only
 execution/full capture/result support follows below. Physical mailbox firmware/CLI
 measurement remains before actual Node/startup/source/accounting integration.
@@ -2476,18 +2497,20 @@ integration and later feature qualification.
 
 ### Actual full mailbox diagnostic and owned delivery defect
 
-The new fixed diagnostic uses actual original boot/preparation/execution and the
+The fixed diagnostic uses actual original boot/preparation/execution and the
 synthetic full-response fixture. It keeps one first55-second preparation cut,
 CPU30s/wall45s/3GiB/524288 capture guards, original input/boot readback and all
 actual source/fixture/Child cleanup. Its final JSON report is observations DATA,
 never Node admission, confinement, private completion or usage proof.
+
+Historical R1189 invocation, using the then-current single-file archive:
 
 ```bash
 python3 -B scripts/project_env.py python3 -B scripts/probe_harness_mailbox_input.py \
   target/harness-gateway-probes/guest-composite/a44ed5eaff13453b9143ab478a44ce05
 ```
 
-This full boundary currently returns nonzero. The actual413136-byte opaque input
+At R1189 revisione696ed9c, this full boundary returned nonzero. The actual413136-byte opaque input
 run reaches the existing CPU guard at30.006322708 observed seconds and34.799564
 elapsed seconds, before `firmware_mailbox_read`; no provider request occurs. It
 retains2376 stdout bytes/stderr0. The original input and boot pins reverify, and
@@ -2510,16 +2533,32 @@ or throughput guarantee. The diagnosis uses published interfaces and actual
 observations; it does not infer private kernel/QEMU implementation details or
 classify an upstream defect. The project owns its chosen full-size carrier.
 
-The immediate repair task is a small fixed manifest plus at most13 firmware
-parts of at most32768 bytes, retaining the complete original input and private
-held part files through cleanup. The guest must verify exact count/order/extents
-and whole input length/hash before CLI use. This keeps the original guards and
-logical input capacity; it requires new focused custody/grammar checks, a newly
-measured archive/pin, then actual full native delivery. That acceptance remains
-open. Evidence and the original guarded failure are retained under
+R1190 implements a small fixed manifest plus at most13 firmware parts of at
+most32768 bytes, retaining the complete original input and private held files
+through cleanup. Focused actual file/custody/once-run controls and a controlled
+public-shell reconstruction pass, including missing/duplicate/corrupt/unknown
+part refusals. New complete archive/readbacks and its static pin are recorded
+above. CPU/wall/output guards and logical input capacity are unchanged.
+
+The displayed R1189 command and failure refer to the historical single-file
+archive. Current preparation requires the firmware-v2 archive above; the native
+probe now checks all20 preparation descriptors and guest manifest/part count.
+Repeating the actual full413136 input/full escaped answer path on that archive
+remains the next task, and full physical acceptance remains open. Evidence and the original guarded failure are retained under
 `target/mailbox_native_2026-11-02/`; two fixed-data/path controls pass. Original
 Node/source/Call/accounting integration and later full feature verification stay
 separate.
+
+### Parked operator-workflow comparison
+
+The director’s2026-11-02 DBIQNP discussion reviewed DeepSeek SuperAgent’s public
+design: a single-repository coding agent, complementary to ReasonBraid’s wider
+model-neutral governance/deliberation scope. Operator presentation, observe-only
+GitHub/CI intake and bounded priority for human follow-ups are proposed under
+`PEER-COLLAB.6.1`, `.6.2` and `.6.3`, with explicit revisit triggers and acceptance
+criteria. No connector, dependency or policy adoption is implemented. The durable
+comparison is `docs/tasks/artifacts/peer_collab/2026-11-02_deepseek-superagent.md`, and
+`docs/parking-lot.md` records the triggers. The firmware work remains active.
 
 ### Conservative uncertain report delivery
 

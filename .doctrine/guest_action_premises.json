@@ -1003,7 +1003,7 @@
       "sha256": "06da18524e0e07c45c880bb0c1469c73748a92cc430ab5d4082dc523b8e7b778"
     },
     "scripts/harness_guest_program.py": {
-      "sha256": "4b2df76cf4ebcbc0f7b3fb2ade68e3dbd273928182b925b41f23f715bd81750b"
+      "sha256": "3e1bd0ef8b966bb09055dffd9cacb142e03888421402c31a35efca9014b1b6bb"
     },
     "scripts/harness_guest_reply_pipe.py": {
       "sha256": "dead633e02f40c2fb4e3b04e53fbce1ec89f6e60914f2f9d0173e8733aeae8eb"
@@ -1055,6 +1055,9 @@
     },
     "scripts/harness_inference_broker.py": {
       "sha256": "42c61fb0df5fc390fe4c507a95ebeac909b97958242e7a7ab7d69cdc0705a8bd"
+    },
+    "scripts/harness_mailbox_firmware_wire.py": {
+      "sha256": "7bff8ff79e23da81102283125fb1b1797a97d6824934ab5987d4ccf27b9cc966"
     },
     "scripts/harness_monitored_worker.py": {
       "sha256": "80e893791b7d0567a76bcc241c8d4b13d4106f16533beddbae809ac43ccfb9ce"

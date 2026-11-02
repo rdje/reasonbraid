@@ -13,6 +13,7 @@ from unittest.mock import patch
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import harness_mailbox_vm as mailbox
+import harness_mailbox_firmware_wire as wire
 import harness_private_store as store
 from harness_runtime_profile import metadata_stamp
 from test_harness_mailbox_images import archive
@@ -52,7 +53,7 @@ def inputs():
 
 def descriptors(owner):
     return [owner.input._held.fd,owner._disk_fd,owner._disk_read_fd,owner._qemu.fd,
-            *(fd for _,fd,_ in owner._fifos)]
+            *(fd for _,fd,_ in owner._fifos),*owner._firmware.descriptor_data]
 
 
 class MailboxVmPreparationControls(unittest.TestCase):
@@ -67,15 +68,15 @@ class MailboxVmPreparationControls(unittest.TestCase):
             self.assertEqual(os.pread(owner._disk_read_fd,8193,0),b'\0'*8192)
             self.assertEqual(owner.pass_fds,(boot._sources['drivers.squashfs'].fd,owner._disk_fd,owner._disk_read_fd))
             args=owner.arguments(1234)
-            self.assertEqual(len(args),54)
-            self.assertEqual(args[-2:],['-fw_cfg','name=opt/reasonbraid/mailbox-v1,file='+str(owner.input.checked_path())])
+            self.assertEqual(len(args),52+2*(1+wire.MAX_PARTS))
+            self.assertEqual(len(held),6+1+wire.MAX_PARTS)
+            self.assertEqual(args[52:],owner._firmware.arguments())
+            self.assertIn('name='+wire.FIRMWARE_NAME+',file='+str(store.ROOT/work.relative/wire.MANIFEST_FILE),args)
             self.assertNotIn('task-v1',' '.join(args));self.assertNotIn('$(touch',' '.join(args))
             self.assertEqual(owner.arguments(1234,start_paused=True)[-1],'-S')
             for port in (0,65536,True,'1234'):
                 with self.assertRaises(store.Refused):owner.arguments(port)
             with self.assertRaises(store.Refused):owner.arguments(1234,start_paused='yes')
-            with patch.object(mailbox.MailboxInput,'checked_path',return_value=store.ROOT/'target/repo,comma/mailbox-input.json'):
-                self.assertIn('repo,,comma/mailbox-input.json',owner.arguments(1234)[-1])
             for operation in (lambda:copy.copy(owner),lambda:copy.deepcopy(owner),lambda:pickle.dumps(owner),
                               lambda:owner.__init__(boot,work,data)):
                 with self.assertRaises(TypeError):operation()
@@ -85,17 +86,20 @@ class MailboxVmPreparationControls(unittest.TestCase):
             for fd in held:
                 with self.assertRaises(OSError):os.fstat(fd)
             boot.check_preparation();work.check()
-            self.assertEqual(set(os.listdir(work.fd)),{'mailbox-input.json','inference.in','inference.out','vm-disk.raw'})
+            self.assertEqual(set(os.listdir(work.fd)),{'mailbox-input.json','inference.in','inference.out','vm-disk.raw',
+                wire.MANIFEST_FILE,*(wire.part_file(i) for i in range(wire.MAX_PARTS))})
 
     def test_invalid_input_borrowed_work_collisions_and_original_cancel_refuse_without_disk(self):
-        for case in ('data','work','cancel','input-collision','fifo-collision'):
+        for case in ('data','work','cancel','input-collision','fifo-collision','manifest-collision','part-collision'):
             with self.subTest(case=case),inputs() as (boot,work,data,cancelled,_):
                 chosen=work
                 if case=='data':data=b'{}'
                 elif case=='work':chosen=boot.artifact_directory
                 elif case=='cancel':cancelled.set()
                 elif case=='input-collision':work.create_file('mailbox-input.json',data,maximum=413136)
-                else:os.mkfifo('inference.in',0o600,dir_fd=work.fd)
+                elif case=='fifo-collision':os.mkfifo('inference.in',0o600,dir_fd=work.fd)
+                elif case=='manifest-collision':work.create_file(wire.MANIFEST_FILE,b'original manifest')
+                else:work.create_file(wire.part_file(0),b'original part')
                 expected=(store.Refused,FileExistsError)
                 with self.assertRaises(expected):mailbox.MailboxVmPreparation(boot,chosen,data)
                 self.assertNotIn('vm-disk.raw',os.listdir(work.fd))

@@ -2417,3 +2417,22 @@ Dedicated protected profile/source2.3.2/3 now has a concrete attachment interfac
 actual per-call/source3.2 and known-unused/completion/accounting3.3 still remain
 before execution4/5. Existing public8/7/schema15/current SDK/worker/profile unchanged.
 Exact focused evidence/limits in leaf; no VM/host execution qualification here.
+
+## Dedicated mailbox operator profile and required capacities — R1179
+
+PEER-COLLAB.4.4.6.2.3.2.1 adds separate closed GuestMailboxProfile operator
+DATA and a protected8192-byte snapshot loader. Canonical disjoint relative paths,
+fixed family, distinct ports and bounded requested durations do not create a
+second root budget or select the generic/task worker. No referenced runtime,
+provider, certificate or artifact opens, and no live attestation survives from
+the copied snapshot. Current local policy/actual hold/current gates remain separate.
+
+Required mailbox capacities are full413136 input,65536 answer,2MiB source request
+and524288 combined capture. The latter is sixfold escaped answer plus131072 for
+all other CLI/console output, including JSON quotes/metadata/framing. This is a
+finite design allowance, not a guarantee for unbounded diagnostics or actual
+installed/native capture qualification. The actual serialized full valid U+0001
+body witnesses393216 escaped content bytes; existing task capture65536 remains
+unchanged. Actual held sources/entrypoint/image, independent CLI projection and
+original startup/producer/private accounting remain before opt-in. Evidence and
+limits are owned by the leaf; book includes the complete operator example.

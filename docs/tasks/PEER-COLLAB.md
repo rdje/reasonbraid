@@ -33552,7 +33552,7 @@ silently promoted.
                 Same2MiB data ceiling, actual held policy/Call extent still checked
                 later. Whole source request metadata/roles grant no permission.
             - ID: `PEER-COLLAB.4.4.6.2.3.2`
-              Status: `pending`
+              Status: `active`
               Goal: dedicated protected mailbox profile/entrypoint/source data
                 and exact held input/output/capture capacities, independent of
                 contribution. No generic/task root boolean selects mailbox work.
@@ -33561,6 +33561,65 @@ silently promoted.
               Acceptance: decompose after1 and concrete owner interfaces; finite
                 full-input/answer/capture contracts and held-source controls,
                 relevant action/source review before any actual selection.
+              Decompose after clean03a2424b/R1178/26hooks198s/brief0: dedicated
+                closed protected operator DATA and full finite capacities first;
+                then original held sources/entrypoint/program/image preparation.
+                Read actual HostGuestConfig/task config/policy/source protection,
+                GuestSession/Images/result/task CLI projection/guest program/public
+                firmware contracts, canonical/Knowledge Map/book before source.
+              - ID: `PEER-COLLAB.4.4.6.2.3.2.1`
+                Status: `done` — R1179 focused profile/capacity/protected snapshot controls pass
+                Owner: REASONBRAID-REPAIR-1179 before source; evidence owned at
+                  target/mailbox_profile_config_2026-11-02.
+                Goal: separate GuestMailboxProfile closed version1 protected
+                  operator DATA, no generic/task config conversion or root budget.
+                  Fix full input413136/answer65536/source2MiB/capture524288 bytes;
+                  capture derives sixfold escaped answer plus131072 other output.
+                  Parsing opens no referenced file; load uses original protected
+                  repository-local reader. Ports/paths/lifetimes closed/bounded;
+                  profile/runtime/provider names remain data, not permissions.
+                Acceptance: focused native strict JSON/unknown/duplicate/type/
+                  extent/path/lifetime/refusal and actual protected-file controls;
+                  full worst-case escaped answer and finite overhead falsifiers.
+                  No runtime/VM/capture/CLI completion qualification from constants.
+                Plan: immutable cloneable config private data, fixed capabilities,
+                  same-volume protected read; no configurable capacity override,
+                  second reserve, participant selector, launch or budget issuance.
+                  Existing hold still owns all resource limits/current cuts; later
+                  source custody2 and startup2.3.3 consume actual host and full
+                  capacity paths before opt-in. Document examples/limits now.
+              - ID: `PEER-COLLAB.4.4.6.2.3.2.2`
+                Status: `pending`
+                Goal: original dedicated mailbox held-source/entrypoint and guest
+                  program/image preparation with full finite capture/input/answer
+                  contract; attach only through actual mailbox host, never a task
+                  flag or second generic root. Independent reader/CLI projection
+                  before actual startup and producer; decompose concrete seams.
+                Acceptance: focused held source/input/image/capture and owner
+                  refusal controls, preserving original cuts/cancel/FD custody.
+                  No image qualification or original authority from config pins.
+                Decompose after profile1: independent full mailbox CLI projection
+                  and capacity calibration first; then original held mailbox source/
+                  program/image preparation. Actual startup stays2.3.3 and producer4.
+                - ID: `PEER-COLLAB.4.4.6.2.3.2.2.1`
+                  Status: `pending`
+                  Goal: independent bounded full mailbox CLI answer projection,
+                    exact final text/named nonpublishable data, separate524288
+                    combined capture; reuse strict event grammar preserving old
+                    task32768/65536 behavior. Calibrate against Rust capacities
+                    and answer records, no result/completion/usage permission.
+                  Acceptance: focused independent Python projection/full escaped
+                    body/invalid-success/refusal controls and directly affected
+                    task compatibility; native producer/independent reader capacity
+                    and record calibration. No runtime/image/source activation.
+                - ID: `PEER-COLLAB.4.4.6.2.3.2.2.2`
+                  Status: `pending`
+                  Goal: dedicated actual held source/guest entrypoint/program/image
+                    preparation through original mailbox owner, full capacity/cuts/
+                    cancellation/FD identity. Decompose against projection1 before
+                    code; actual startup2.3.3 and producer4 stay separate.
+                  Acceptance: focused original held-source/input/image and actual
+                    owner refusal controls, no qualified image from caller pins.
             - ID: `PEER-COLLAB.4.4.6.2.3.3`
               Status: `pending`
               Goal: actual mailbox request-file/Call binding and fixed startup/
@@ -34785,7 +34844,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.2.3.2` | `pending` | Dedicated protected mailbox profile/entrypoint/full capacities against actual attachment, before source/producer |
+| 1 | `PEER-COLLAB.4.4.6.2.3.2.2.1` | `pending` | Independent full mailbox CLI projection/capacity calibration, before actual held-source/entrypoint/image |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -35262,6 +35321,7 @@ silently promoted.
 - `REASONBRAID-REPAIR-1176` (`PEER-COLLAB.4.4.6.2.2.2`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1177` (`PEER-COLLAB.4.4.6.2.3.1`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1178` (`PEER-COLLAB.4.4.6.3.1`): see attached change record; exact revision via Git.
+- `REASONBRAID-REPAIR-1179` (`PEER-COLLAB.4.4.6.2.3.2.1`): see attached change record; exact revision via Git.
 
 - `REASONBRAID-REPAIR-1154` (`PEER-COLLAB.4.4.5.4.1`): see attached change record; exact revision via Git.
 
@@ -55190,3 +55250,62 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   target/mailbox_host_attachment_2026-11-02/premise-review.txt. Derive/consume
   book, normal hooks then brief0/clean before source. No LIVE_STATUS/roadmap/push.
 - Commit: REASONBRAID-REPAIR-1178 (leaf PEER-COLLAB.4.4.6.3.1).
+
+## Change record — PEER-COLLAB.4.4.6.2.3.2.1
+
+- Change record: 2026-11-02 | REASONBRAID-REPAIR-1179 | Define protected mailbox operator profile and full finite capacity requirements
+- Behavior: dedicated closed GuestMailboxProfile version1 operator DATA, private
+  cloneable fields and protected8192-byte repository-local snapshot loader. Fixed
+  mailbox family, canonical disjoint paths, distinct nonzero ports and requested
+  startup/call lifetimes1..30000ms/call<=startup; no capacity override or generic/
+  contribution config conversion. Required full413136 input/65536 answer/2MiB
+  source and524288 capture: sixfold answer plus131072 other CLI/console bytes.
+- Limits: design capacities and as-of configuration snapshot only; referenced
+  files unopened/unheld, no runtime/image/actual capture/CLI/VM qualification,
+  original host/hold/admission/producer/usage/accounting authority or resource
+  issuance. Actual original hold/current gates still apply; arbitrary excess
+  CLI output must refuse, not truncate. Existing task bounds/current worker
+  selection/SDK/public8/7/schema15 unchanged. Source/entrypoint/image2.2.2/actual
+  startup2.3.3/calls3.2/accounting3.3/producer4/Node5/selected6/full9 remain.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** — clean03a2424b/R1178/26hooks198s/brief0 before
+  source. Read scoped task/canonical/book/Knowledge Map, actual HostGuestConfig/
+  task config/call policy/WorkerSource and shared configuration path/file reader,
+  GuestSession/Images/result/task CLI projection/program/public firmware contracts.
+  Existing contribution caps32768 answer/65536 capture and request131072 cannot
+  establish full mailbox capacity. Operator DATA cannot create another root or
+  select mailbox through an old task flag. Capacity implementation/qualification
+  must remain distinct from constants and snapshots.
+- [x] **FIX** — exclusive closed profile and protected snapshot API with no
+  launch/conversion/budget fields. Shared enum fixes exact family, fixed limits
+  cannot be overridden; disjoint path/port and finite duration checks. Design
+  capture derives full sixfold answer and separate bounded other output. Existing
+  protected reader reused unchanged, no copied source provenance or held proof.
+- [x] **ADDRESSED (verified)** —
+  `python3 -B scripts/project_env.py cargo test --locked -p reasonbraid-node --lib guest_mailbox::profile::tests:: -- --nocapture --test-threads=1`
+  native0/build32.15s/no compiler warnings;
+  `test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 166 filtered out; finished in 0.01s`.
+  target/mailbox_profile_config_2026-11-02/native.log; actual receipt consumed0.
+  Full valid U+0001 body serializes393216 escaped content bytes, exceeding old
+  capture; full event plus remaining finite other allowance fits524288. Scalar
+  UTF-8/quote/control classes satisfy sixfold premise. Constants calibrated to
+  current full run/source/body caps. This tests capacity requirements, not an
+  actual capture reader/producer or success of a VM.
+- [x] **NO REGRESSION / FOCUSED CHECK** — same selected three tests above cover
+  exact cap8192/one over, every missing field, escaped duplicate key, unknown
+  selector/budget/capture override, wrong task family/coerced/nonfinite/overflow/
+  trailing JSON, path size/depth/noncanonical/overlap, port and lifetime bounds.
+  Actual owned Fixture loads only config, no referenced files; symlink/writable/
+  hardlink/empty/oversize/malformed refuse. Reload refuses changed bytes while
+  copied snapshot remains data. Native0/3passed0.01s, cargo fmt0/git diff --check0.
+  Unchanged shared protected reader/task/runtime/worker behavior, no broad suite
+  or verification matrix; actual source/CLI/VM/runtime checks separately owned.
+- [x] **LOCKSTEP** — book operator JSON/API/strict fields/time/required capacity
+  table/arithmetic/witness/snapshot/qualification limits, canonical note, owned
+  tree decomposition/frontier/log, MEMORY/index advance to independent full CLI
+  projection/capacity calibration2.2.1. Source396->398/four Rust paths reviewed;
+  eight qualification owners and current selected Python/source/runtime behavior
+  unchanged. target/mailbox_profile_config_2026-11-02/premise-review.txt records
+  exact reviewed paths. Derive book, normal hooks then brief0/clean before source.
+- Commit: REASONBRAID-REPAIR-1179 (leaf PEER-COLLAB.4.4.6.2.3.2.1).

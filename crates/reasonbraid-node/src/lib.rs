@@ -34,9 +34,11 @@ mod worker;
 
 pub use guest_mailbox::{
     decode_mailbox_answer_frames, decode_mailbox_input_frames, encode_mailbox_input_frames,
-    GuestMailboxAnswer, GuestMailboxDataError, GuestMailboxRun, GUEST_MAILBOX_PROFILE,
-    MAILBOX_ANSWER_MAX_FRAMES, MAILBOX_ANSWER_MAX_STREAM_BYTES, MAILBOX_INPUT_MAX_FRAMES,
-    MAILBOX_INPUT_MAX_STREAM_BYTES, MAX_MAILBOX_RUN_JSON_BYTES, MAX_MAILBOX_SOURCE_REQUEST_BYTES,
+    GuestMailboxAnswer, GuestMailboxDataError, GuestMailboxProfile, GuestMailboxRun,
+    GUEST_MAILBOX_PROFILE, MAILBOX_ANSWER_MAX_FRAMES, MAILBOX_ANSWER_MAX_STREAM_BYTES,
+    MAILBOX_CLI_OTHER_BYTES, MAILBOX_INPUT_MAX_FRAMES, MAILBOX_INPUT_MAX_STREAM_BYTES,
+    MAX_MAILBOX_CLI_CAPTURE_BYTES, MAX_MAILBOX_PROFILE_JSON_BYTES, MAX_MAILBOX_RUN_JSON_BYTES,
+    MAX_MAILBOX_SOURCE_REQUEST_BYTES,
 };
 
 pub use mailbox_policy::{MailboxPolicy, MailboxPolicyError, MAX_MAILBOX_POLICY_JSON_BYTES};

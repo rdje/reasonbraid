@@ -11,6 +11,11 @@ use std::io::{self, Write};
 mod answer;
 mod source;
 pub use source::MAX_MAILBOX_SOURCE_REQUEST_BYTES;
+mod profile;
+pub use profile::{
+    GuestMailboxProfile, MAILBOX_CLI_OTHER_BYTES, MAX_MAILBOX_CLI_CAPTURE_BYTES,
+    MAX_MAILBOX_PROFILE_JSON_BYTES,
+};
 mod input;
 pub use answer::{
     decode_mailbox_answer_frames, MAILBOX_ANSWER_MAX_FRAMES, MAILBOX_ANSWER_MAX_STREAM_BYTES,
@@ -33,7 +38,7 @@ pub const MAX_MAILBOX_RUN_JSON_BYTES: usize = MAX_MAILBOX_COMMAND_JSON_BYTES + P
 enum Kind {
     GuestMailbox,
 }
-#[derive(Serialize, Deserialize)]
+#[derive(Clone, Serialize, Deserialize)]
 enum Profile {
     #[serde(rename = "darwin_arm64_serial_mailbox")]
     Mailbox,

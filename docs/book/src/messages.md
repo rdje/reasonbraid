@@ -1929,6 +1929,77 @@ and source/join/private completion/accounting gates remain independently require
 Protected mailbox profile/startup/held-source integration waits for that concrete
 host seam. A boolean data match cannot substitute for it or release resources.
 
+### Dedicated mailbox operator profile data
+
+`GuestMailboxProfile::parse(bytes)` accepts closed version1 operator JSON for
+`darwin_arm64_serial_mailbox`. `load_file(relative)` reads only that protected
+repository-local configuration file, capped at8192 bytes before parsing. It
+reuses the same-volume, owner/mode/ACL, no-symlink, no-extra-hardlink and
+no-nested-repository checks used by other protected operator configuration.
+
+```json
+{
+  "version": 1,
+  "profile": "darwin_arm64_serial_mailbox",
+  "runtime_profile": "target/mailbox-operator/runtime.json",
+  "artifacts": "target/mailbox-operator/artifacts",
+  "provider_profile": "target/mailbox-operator/provider.json",
+  "certificate": "target/mailbox-operator/certificate.pem",
+  "host_control_port": 4312,
+  "fixture_port": 4313,
+  "startup_lifetime_ms": 25000,
+  "call_lifetime_ms": 5000
+}
+```
+
+```rust
+let profile_data = GuestMailboxProfile::load_file(
+    "target/mailbox-operator/mailbox-profile.json",
+)?;
+let requested_startup = profile_data.startup_lifetime();
+// Configuration snapshot only; actual source/host preparation is still required.
+```
+
+Every field is required; unknown/duplicate fields, scalar coercions and other
+profile names refuse. All four paths are canonical repository-relative names,
+mutually distinct and outside one another. Ports are distinct nonzero u16
+values. Requested startup and call durations are1..=30000ms, with call no longer
+than startup. They cannot renew the original mailbox hold or its first cut.
+Actual preparation/execution must apply remaining original wall time and current
+admission independently after waits. The file contains no replacement resource
+budget, source command, task flag or capacity override, and there is no conversion
+to generic/contribution worker configuration.
+
+The mailbox integration has these fixed **required design capacities**:
+
+| Component | Byte allowance |
+| --- | --- |
+| Complete run/input JSON | 413136 |
+| Complete raw valid answer | 65536 |
+| Complete source-request JSON | 2097152 |
+| Combined stdout/stderr capture, `MAX_MAILBOX_CLI_CAPTURE_BYTES` | 524288 |
+| Other CLI/console output within that capture, `MAILBOX_CLI_OTHER_BYTES` | 131072 |
+
+A raw UTF-8 byte needs at most six compact JSON string bytes. A full valid body
+of U+0001 witnesses393216 escaped content bytes; quotes, event metadata, framing,
+progress, boot observations and stderr all consume the separate131072 allowance.
+Thus `6 × 65536 + 131072 = 524288`. This accommodates the full answer within the
+finite other-output allowance. Arbitrarily padded events, unbounded progress or
+diagnostics are not promised space; actual capture/projection must refuse excess
+or incomplete output without truncation. The existing task capture65536 remains
+unchanged and cannot carry that witness.
+
+These constants establish no installed image, actual capture behavior or native
+CLI/VM qualification. The focused profile controls check strict data/refusals,
+protected file loading, the serialized sixfold witness and UTF-8 classes. Loading
+opens no referenced runtime/provider/certificate/artifact, child or credential.
+The returned cloneable data remains a snapshot if its file changes; fresh loading
+can refuse that change, but the snapshot grants no continuing source attestation,
+original owner, hold, current permission, execution or accounting credit. Actual
+held-source/entrypoint/image preparation and complete mailbox CLI projection are
+next, followed by actual startup/source/producer integration under the original
+mailbox host. Public8/7 and current worker/runtime selection remain unchanged.
+
 ### Conservative uncertain report delivery
 
 Use `report_uncertain` for an immutable local `CompletionUncertain` report.

@@ -2553,11 +2553,13 @@ separate.
 
 R1190's bounded carrier implementation and actual archive/boot readbacks pass
 their focused checks and normal commit hooks. The director requests full pre-push
-CI, publication and remote CI monitoring, then a pause. `PEER-COLLAB.4.4.13` owns
-that boundary. Full mailbox firmware-v2/native/Node/accounting qualification
-remains pending; ordinary CI cannot establish those unrun behaviors. The next
-feature work on explicit resume is the actual full native repeat, then the owned
-task-tree placement repair before Node integration continues.
+CI, publication and remote CI monitoring. The latest instruction revokes the
+earlier pause: continue PNT after that checkpoint, stopping only for a real
+blocker or a needed clean session exit. `PEER-COLLAB.4.4.13` owns that boundary.
+Full mailbox firmware-v2/native/Node/accounting qualification remains pending;
+ordinary CI cannot establish those unrun behaviors. The next feature work is the
+actual full native repeat, then the owned task-tree placement repair before Node
+integration continues.
 
 ### Parked operator-workflow comparison
 

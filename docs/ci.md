@@ -182,6 +182,17 @@ all-feature Clippy and one metadata-only ownership preflight test. No live PG
 pass is implied. A new full clean checkpoint is required under
 PEER-COLLAB.4.4.13.2.2.2.2 before publication and actual remote CI13.3.
 
+The fourth clean run on9693010f passes workspace format/strict all-target lint
+(28m34s) and compiles every test (27m56s), but the drained no-fail-fast test/
+doctest run finds one failed host_budget target: its newly seeded generic event
+has current context8 while an R0794 assertion still expects7. Build0/105.3s,
+make2/5007.0s/native1; no03–08. Evidence:
+target/checkpoint/20261102T144052Z-9693010f-_1ahz12t. R1195 under
+PEER-COLLAB.4.4.13.2.2.2.2.1 follows current writer context and checks the entire
+saved event after refused terminal collision; exact existing control1passed/
+0failed/0ignored. New full clean checkpoint13.2.2.2.2.2 remains required. The
+messages book's superseded pause paragraph is corrected to existing PNT override. One tracked test premise hash is reviewed/refreshed after its exact positive; product hashes and qualification scope remain unchanged.
+
 ### What the checkpoint costs, and why
 
 `02-check` took 3,922 s at source `165cb3a` while cargo's own summaries accounted

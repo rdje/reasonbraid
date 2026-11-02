@@ -84,6 +84,11 @@ async fn host_terminal_v8_freezes_one_bound_receipt_or_retains_unresolved_work()
         .record_outgoing_event("collision", &operation, &original, now)
         .await
         .unwrap();
+    let original_event = journal.outgoing_event("collision").await.unwrap();
+    assert_eq!(
+        original_event.channel_version,
+        Some(reasonbraid_node::CHANNEL_VERSION)
+    );
     let before = journal.attempt_summary(&scope.attempt_id).await.unwrap();
     let history = journal.attempt_history(&scope.attempt_id).await.unwrap();
     assert!(journal
@@ -104,12 +109,8 @@ async fn host_terminal_v8_freezes_one_bound_receipt_or_retains_unresolved_work()
         .unwrap()
         .is_none());
     assert_eq!(
-        journal
-            .outgoing_event("collision")
-            .await
-            .unwrap()
-            .channel_version,
-        Some(7)
+        journal.outgoing_event("collision").await.unwrap(),
+        original_event
     );
 
     let other = Journal::open(&path).await.unwrap();

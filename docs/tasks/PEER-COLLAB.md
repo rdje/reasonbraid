@@ -34486,7 +34486,7 @@ silently promoted.
                 Completion: R1194; exact focused receipts and limits in attached
                   change record. No test/helper assertion or SQL change.
               - ID: `PEER-COLLAB.4.4.13.2.2.2.2`
-                Status: `active`
+                Status: `active` — clean9693010f run stopped; repair1 then fresh run2
                 Owner: repo-local engineering after committed R1194 repair.
                 Goal: NEW full eight-step checkpoint on clean frozen revision;
                   no --from/--allow-dirty, consume every real receipt/full log.
@@ -34494,6 +34494,52 @@ silently promoted.
                   matching rc0 commands. Own newly exposed failures before a
                   fresh complete run. Publication/actual remote CI13.3 then PNT;
                   previous three stopped runs establish no full pass.
+                Actual run: target/checkpoint/20261102T144052Z-9693010f-_1ahz12t,
+                  native56870 consumed1; build0/105.3s, make check2/5007.0s.
+                  Formatting and all-target/all-feature strict workspace Clippy
+                  pass (28m34s); all tests compile (27m56s). No-fail-fast tests/
+                  doctests drain: one host_budget target fails,1940 passed and
+                  112 intentionally ignored across131 summaries. No03–08.
+                - ID: `PEER-COLLAB.4.4.13.2.2.2.2.1`
+                  Status: `done` — R1195 exact terminal control passes
+                  Owner: REASONBRAID-REPAIR-1195 before code/book changes.
+                  Priority: P1 mandatory checkpoint blocker.
+                  Defect: terminal_cases test creates a new generic outgoing
+                    event via current writer8 but still asserts7 at line112.
+                    Reproduction: full checkpoint above, host_budget terminal
+                    test, actual Some(8) versus Some(7). Assertion introduced
+                    by4749530e/R0794; dbaf20c3/R0795 advanced CHANNEL_VERSION
+                    to8. Canonical node-journal chapter and writer agree8.
+                    Impact: stale test blocks full CI and push; no production
+                    accounting defect established by this mismatch.
+                  Goal: assert seeded generic context matches declared current
+                    writer and compare entire original EventSummary after refused
+                    terminal collision. Preserve fixed counted8 checks, all
+                    accounting/state/history/refusal/replay/late/overflow cases.
+                    No runtime/schema/protocol or supported7 replay change.
+                  Premise review: guard's broad tracked node-Rust prefix includes
+                    this test. Review only its exact assertion diff and native
+                    positive, then update its single source hash; preserve401
+                    inputs/eight qualification owners/profile/roots/guard logic.
+                    Static drift acceptance grants no runtime qualification.
+                  Documentation defect: messages book publication paragraph near
+                    line2554 still says pause/explicit resume, conflicting with
+                    latest director override already tracked in13.3. Correct in
+                    this normal book/live synchronization before publication.
+                    Witness: target/push_checkpoint_2026-11-02/book-pnt-drift.json.
+                  Acceptance: exact existing failed test positive after repair,
+                    ordinary formatting/book/hooks/commit/brief0/clean; fresh
+                    complete clean checkpoint under sibling2 before push.
+                  Completion: R1195, selected exact existing test1passed/0failed/
+                    0ignored, native53354 consumed0; book pause text corrected.
+                    Full evidence/limits in attached single change record.
+                - ID: `PEER-COLLAB.4.4.13.2.2.2.2.2`
+                  Status: `active`
+                  Owner: repo-local engineering after committed repair1.
+                  Goal: NEW complete clean eight-step checkpoint, actual receipts
+                    and full logs; no skips/resume/dirty shortcuts. All four
+                    earlier stopped runs stay historical failures. Actual remote
+                    CI13.3 then PNT; full fw-v2 native remains separate.
         - ID: `PEER-COLLAB.4.4.13.3`
           Status: `pending`
           Owner: repo-local engineering; director authorizes push then PNT.
@@ -35545,7 +35591,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.2.2.2.2` | `active` | Fresh full clean checkpoint after R1194 server test lint repair; actual publication and remote CI13.3 then PNT |
+| 1 | `PEER-COLLAB.4.4.13.2.2.2.2.2` | `active` | Fresh complete clean checkpoint after R1195 terminal oracle repair; publication/actual remote CI13.3 then PNT |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -57129,3 +57175,79 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   sources among17, so401 source hashes/eight qualification owners and the
   reviewed Worker constructor pin remain unchanged. No full pass/push inferred.
 - Commit: REASONBRAID-REPAIR-1194 (leaf PEER-COLLAB.4.4.13.2.2.2.1).
+
+
+## Change record — PEER-COLLAB.4.4.13.2.2.2.2.1
+
+- Change record: 2026-11-02 | REASONBRAID-REPAIR-1195 | Preserve complete original event in the host-terminal collision control
+- Behavior: the existing terminal storage control snapshots the generic event
+  it actually created, checks its context against the exported current writer
+  version, then compares the entire EventSummary after refused terminal collision.
+  This checks original payload, operation, time, id and context together. Explicit
+  fixed counted8 terminal assertions and all other accounting/refusal/race/late/
+  replay/overflow/restart cases remain. Production behavior is unchanged.
+  The messages book now reflects the director's later PNT continuation instruction
+  instead of its superseded pause/explicit-resume paragraph.
+- Limits: one exact existing terminal test passes. Full workspace/PG/demo/CI
+  still requires new complete clean checkpoint PEER-COLLAB.4.4.13.2.2.2.2.2;
+  the fourth stopped run is not a partial pass. Authorized push/actual remote
+  CI13.3 precede PNT. No new native/Node/source/usage/accounting feature
+  qualification, schema change, public8/7 or SDK change is claimed.
+- Documentation: current
+- [x] **ROOT CAUSE (WHY + WHERE)** —
+  `python3 -B scripts/project_env.py python3 -B scripts/run_checkpoint.py`
+  on clean9693010f, target/checkpoint/20261102T144052Z-9693010f-_1ahz12t,
+  native56870 consumed1: build0/105.3s, make check2/5007.0s, no03–08.
+  Workspace formatting/strict all-target/all-feature Clippy pass28m34s; tests
+  compile27m56s. No-fail-fast test/doctest collection finishes with exactly one
+  failed target, host_budget. Actual terminal_cases.rs:106–112 assertion:
+  "left: Some(8), right: Some(7)". `git blame -L 103,115` identifies4749530e/
+  R0794; `git log -G 'CHANNEL_VERSION.*8'` and `git show dbaf20c3` establish
+  next R0795 advanced current writer7to8. record_outgoing_event binds that current
+  constant and node-journal chapter documents8 for new rows. The fixture creates
+  a fresh generic event, not a saved historical7 receipt. The old assertion
+  accidentally pinned that generic fixture to the preceding version. Separate
+  book read also found obsolete pause prose near messages.md:2554, conflicting
+  with director override already owned by13.3; corrected in this normal sync.
+- [x] **ADDRESSED (verified)** —
+  `env -u DATABASE_URL python3 -B scripts/project_env.py cargo test -p reasonbraid-node --test host_budget terminal_cases::host_terminal_v8_freezes_one_bound_receipt_or_retains_unresolved_work --locked -- --exact --nocapture`
+  native53354 consumed0, actual receipt0/73.783s, Finished test profile1m13s;
+  running1 test, 1passed/0failed/0ignored/5filtered,0.04s. Full evidence:
+  target/checkpoint_host_terminal_oracle_2026-11-02/terminal-positive.log and
+  focused-receipts.jsonl. First focused attempt stopped at rustfmt layout1 before
+  any test; applied formatter and final formatting0/0.414s, fmt-final.log.
+- [x] **NO REGRESSION** —
+  `env -u DATABASE_URL python3 -B scripts/project_env.py cargo test -p reasonbraid-node --test host_budget terminal_cases::host_terminal_v8_freezes_one_bound_receipt_or_retains_unresolved_work --locked -- --exact --nocapture`
+  native53354 consumed0, actual terminal-positive.log output:
+  "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out".
+  It now reaches all later assertions: concurrent first/replay receipt identity,
+  fixed8 event, independent measured/unknown charge, NUL normalization, changed
+  replay refusal, unresolved holds and late facts, known failure, output/signed
+  range refusal and reopen recovery. Collision still leaves attempt/history and
+  absent finalization unchanged, now also full original EventSummary equality.
+  No assertion is deleted without its stronger replacement; no runtime/storage
+  source changes. Other tests and full PG/CI remain for the fresh checkpoint.
+- [x] **FIX** — only the host_budget terminal test and workflow prose change;
+  original generic version follows declared current writer, explicit terminal8
+  remains fixed. No fallback/downgrade, version rewrite, accounting adjustment,
+  pool change, tolerance or ignored control added.
+- [x] **LOCKSTEP** — task/frontier/index/MEMORY/CI and derived book distinguish
+  fourth failed full checkpoint, selected repair and still-required fresh full
+  run. Historical qualifications/failed fixture remain preserved. Canonical
+  current writer decision and book event-context contract already agree and
+  require no change. The book's publication paragraph now agrees with existing
+  director PNT override; its earlier drift witness stays in
+  target/push_checkpoint_2026-11-02/book-pnt-drift.json. An initial membership
+  assumption was caught before staging: the guard includes all tracked node
+  Rust sources, including this test. Exact reviewed test diff and its actual
+  selected positive justify only that test's source hash update, from
+  c64b261c84867418113e14d6af92b42b16174bf64bcfee6803e4852ca1b3c5a9 to
+  367a2f09f0514cb570eef9d42dca5c251634ae7d24c9ebff3c40c388b9c7416c.
+  Source count401/eight qualification owners/profile/roots and all product
+  hashes stay. Evidence: source-review.json in the focused directory. This is
+  static reviewed input drift only, not new action/native qualification or a
+  permit. `python3 -B scripts/project_env.py python3 -B scripts/check_guest_action_premises.py`
+  returns0: "GUEST-ACTION-PREMISES: OK — 401 reviewed source inputs; static drift
+  check only", premises.log. Normal hooks retain all mandatory metadata/
+  instrument controls.
+- Commit: REASONBRAID-REPAIR-1195 (leaf PEER-COLLAB.4.4.13.2.2.2.2.1).

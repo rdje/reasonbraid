@@ -70,6 +70,7 @@ impl std::fmt::Debug for ClosedMailboxOriginal {
 
 pub enum MailboxCloseError {
     ForeignOriginal,
+    HostOwned,
     ReasonChanged,
     History,
     Journal(Box<MailboxJournalError>),
@@ -89,6 +90,7 @@ impl std::fmt::Display for MailboxCloseError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str(match self {
             Self::ForeignOriginal => "mailbox original belongs to another Node runtime",
+            Self::HostOwned => "mailbox original is retained by its actual host owner",
             Self::ReasonChanged => "mailbox original closure reason is already fixed",
             Self::History => "mailbox original closure history is incomplete or conflicts",
             Self::Journal(_) => "mailbox original closure journal did not complete",
@@ -129,6 +131,9 @@ impl Node {
         // There is no producer-start API yet. Host integration must claim its
         // once-only phase under this same lock before a dispatch/start await.
         let mut state = original.original.preparation.lock().await;
+        if state.host.is_some() {
+            return Err(MailboxCloseError::HostOwned);
+        }
         let attempt = match state.binding {
             Binding::Unchosen => {
                 let id = ProviderAttemptId::new();

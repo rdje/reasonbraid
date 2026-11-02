@@ -13,13 +13,15 @@ mod preparation;
 pub use preparation::{MailboxPreparationError, PreparedMailboxOriginal};
 mod closure;
 pub use closure::{ClosedMailboxOriginal, MailboxBeforeDispatchReason, MailboxCloseError};
+mod host;
 mod inspection;
+pub use host::{MailboxHostAttachError, MailboxHostAttachment, MailboxHostError};
 pub use inspection::{
     MailboxInspectionError, MailboxLiveStage, MailboxOriginalHistory, MailboxOriginalObservation,
 };
 
 struct Original {
-    receive: MailboxOriginalReceive,
+    receive: Arc<MailboxOriginalReceive>,
     delivery: tokio::sync::Mutex<()>,
     preparation: tokio::sync::Mutex<preparation::State>,
 }
@@ -130,7 +132,7 @@ impl Node {
             return Err(refuse(MailboxRetainRefusal::DuplicateRequest, receive));
         }
         let original = Arc::new(Original {
-            receive,
+            receive: Arc::new(receive),
             delivery: tokio::sync::Mutex::new(()),
             preparation: tokio::sync::Mutex::new(preparation::State::default()),
         });

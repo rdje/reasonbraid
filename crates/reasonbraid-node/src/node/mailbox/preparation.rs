@@ -20,6 +20,7 @@ pub(super) struct State {
     pub(super) binding: Binding,
     pub(super) hold: Option<MailboxLocalHold>,
     pub(super) closure: Option<super::closure::Intent>,
+    pub(super) host: Option<std::sync::Arc<super::host::Host>>,
 }
 /// Sealed live alias of one actual preparation, never another execution owner.
 /// Read-only hold/check facts are as-of preparation, not a launch permission.
@@ -49,6 +50,7 @@ impl std::fmt::Debug for PreparedMailboxOriginal {
 pub enum MailboxPreparationError {
     ForeignOriginal,
     Closing,
+    HostAttached,
     NotSchedulable,
     ReceiptPending,
     ContextChanged,
@@ -84,6 +86,7 @@ impl std::fmt::Display for MailboxPreparationError {
         f.write_str(match self {
             Self::ForeignOriginal => "mailbox original belongs to another Node runtime",
             Self::Closing => "mailbox original is closing or already closed",
+            Self::HostAttached => "mailbox original already has actual host custody",
             Self::NotSchedulable => "mailbox Node is not schedulable",
             Self::ReceiptPending => "mailbox original transport receipt remains pending",
             Self::ContextChanged => "mailbox preparation context changed",
@@ -130,6 +133,9 @@ impl Node {
         let mut state = original.original.preparation.lock().await;
         if state.closure.is_some() {
             return Err(MailboxPreparationError::Closing);
+        }
+        if state.host.is_some() {
+            return Err(MailboxPreparationError::HostAttached);
         }
         if !matches!(
             self.record_mailbox_delivery(original).await?,

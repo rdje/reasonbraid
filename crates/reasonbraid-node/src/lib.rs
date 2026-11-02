@@ -98,6 +98,7 @@ pub use node::{
     MailboxDeliveryError, MailboxDeliveryProgress, MailboxRetainError, MailboxRetainRefusal,
     RetainedMailboxOriginal,
 };
+pub use node::{MailboxHostAttachError, MailboxHostAttachment, MailboxHostError};
 pub use node::{
     MailboxInspectionError, MailboxLiveStage, MailboxOriginalHistory, MailboxOriginalObservation,
 };

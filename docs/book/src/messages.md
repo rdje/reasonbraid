@@ -1472,6 +1472,74 @@ with no continuing authority or lease lifetime pin. The actual original host
 boundary must independently enforce qualified source/profile capacity, fresh
 current gates, once-only start, deadline, cancellation and original completion.
 
+### Retain one actual mailbox host attachment
+
+`Node::attach_mailbox_host(prepared, policy_file)` consumes that Node's sealed
+`PreparedMailboxOriginal` and attaches one actual host context to its live
+original. The policy path is trusted repository-relative operator input. The
+context retains the same actual receive, privately chosen attempt and full local
+hold; it creates no second reservation, dispatch marker or producer.
+
+```rust
+let prepared = node.prepare_mailbox_original(&retained, "mailbox-policy.json").await?;
+let host = node.attach_mailbox_host(prepared, "mailbox-policy.json").await?;
+let local_hold_data = host.local_hold();
+let source_run_data = host.run();
+let same_live_host = node.pending_mailbox_host(retained.command_id()).await;
+```
+
+Attachment checks actual runtime provenance, the private recorded attempt/hold,
+full stored command/request equality and fresh local Prepared budget/policy.
+It requires schedulability before and after those waits. Foreign, Offline,
+closing/closed, duplicate or incomplete history refuses and returns the same
+preparation in `MailboxHostAttachError`; outer diagnostics remain fixed, with
+native causes separately available. Cancellation before assignment leaves the
+original/attempt/hold retained and creates no replacement host. Assignment and
+return have no intervening await; later handle loss leaves the actual context
+on Node's original slot.
+
+`MailboxHostAttachment` has private fields, no Clone, serde or public constructor.
+A lookup can alias only the actual existing host; reopening the journal supplies
+no host even when command/attempt/full hold DATA exists. `is_same_host` checks
+actual object identity, and `is_retained_by` observes the original runtime/channel
+family. These provenance observations grant no current lease or source permission.
+Old preparation aliases cannot attach a second host. Once attached, ordinary
+preparation returns HostAttached and the earlier Node pre-dispatch closure
+returns HostOwned; resolution belongs to that actual host's later lifecycle.
+
+The context keeps the actual receive through a private Arc and holds a weak
+registry reference, without a strong Node/original-slot backreference. Retaining
+a host therefore does not create a registry/controller/Node ownership cycle.
+When the original runtime is gone, local preparation checks refuse RuntimeGone;
+the actual context and read-only data remain available to its retained handle.
+This slice starts no native producer and adds no join operation.
+
+The clocks stay explicit:
+
+| Host observation | Clock meaning |
+| --- | --- |
+| local_deadline / held deadline | Original immutable local-journal UTC cut. |
+| run().deadline() | That cut expressed in the original command's server clock domain using the frozen measured offset. |
+| monotonic_deadline | First attachment's fixed Instant cut, derived from remaining local deadline. |
+
+The run cut cannot renew the original reservation. Lookup, policy-check retry or
+new handle never rederives the monotonic cut. `check_preparation()` checks live
+runtime, schedulability, that cut and fresh local Prepared budget/policy. It is
+an as-of local observation: no server CheckStart, source/profile/credential or
+producer gate runs, and success cannot become a reusable start permission.
+Unknown clock correction is never defaulted to zero; the measured offset is an
+estimate, not secure time.
+
+The selected actual HTTP/SQLite control covers canceled attachment wait,
+foreign/Offline/duplicate/old-alias/history refusal, one host/attempt/full hold,
+actual lookup identity, +5000ms clock-domain conversion and stable first cut.
+Policy revocation refuses without credit; reopened rows produce no host and the
+weak registry releases while a host handle remains. The directly affected closure
+control also refuses host attachment after actual local closure. No current
+server/issuer/VM/source/host execution or full feature qualification follows.
+Per-call budgets, producer/source/Child/join, actual known-unused/completion proof
+and accounting remain separate work before opt-in; all current holds stay full.
+
 ### Close an actual original before dispatch
 
 `Node::close_mailbox_original_before_dispatch` freezes a local named refusal on
@@ -1559,6 +1627,7 @@ match observed.live {
 | AttemptRecorded | That same live slot confirmed its attempt; historical state remains separate. |
 | Closing | The live slot fixed a closing intent; it remains unconfirmed, even if a matching row is already visible. |
 | ClosedLocally | The original writer confirmed local closure and the stored first report matches its retained intent. |
+| HostAttached | The actual original slot retains its one host context; this grants no producer permission. |
 
 `history` is Unrecorded or Command with the original request ID and optional
 checked `MailboxAttemptSnapshot`. It includes boundary/history facts and any

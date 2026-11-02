@@ -1,5 +1,8 @@
 use super::*;
-use crate::{Journal, MailboxClaimProgress, MailboxWireRequest, NodeState};
+use crate::{
+    Journal, MailboxBeforeDispatchReason, MailboxClaimProgress, MailboxCloseError,
+    MailboxHostError, MailboxLiveStage, MailboxWireRequest, NodeState,
+};
 use axum::{body::to_bytes, extract::Request, routing::post, Json, Router};
 use chrono::TimeDelta;
 use reasonbraid_core::{
@@ -13,6 +16,10 @@ use std::sync::{
 use std::time::Duration;
 
 const TOKEN: &str = "controlled-private-preparation-token";
+const OFFSET_MS: i64 = 5000;
+fn server_now() -> DateTime<Utc> {
+    Utc::now() + TimeDelta::milliseconds(OFFSET_MS)
+}
 fn resources() -> Value {
     json!({"calls":1,"input_tokens":10,"output_tokens":10,"wall_clock_seconds":60})
 }
@@ -37,7 +44,7 @@ async fn open(path: &std::path::Path, url: &str, id: NodeId) -> Node {
     *node.state.write().await = NodeState::Schedulable;
     let now = Utc::now();
     node.journal()
-        .record_server_time(now, now, now)
+        .record_server_time(now + TimeDelta::milliseconds(OFFSET_MS), now, now)
         .await
         .unwrap();
     node
@@ -46,7 +53,7 @@ async fn open(path: &std::path::Path, url: &str, id: NodeId) -> Node {
 // Compiler-enforced local test scope is also visible to the per-file census.
 #[cfg(test)]
 #[tokio::test]
-async fn preparation_retains_attempt_and_full_hold_across_cancel_and_rechecks_policy_and_server() {
+async fn preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reconstructing_rows() {
     let fixture =
         reasonbraid_core::fixture::Fixture::create("mailbox-node-preparation", "retained-attempt")
             .unwrap();
@@ -68,8 +75,8 @@ async fn preparation_retains_attempt_and_full_hold_across_cancel_and_rechecks_po
     );
     let data = policy(tenant, role, sender);
     std::fs::write(&policy_path, serde_json::to_vec(&data).unwrap()).unwrap();
-    let issued = Utc::now() - TimeDelta::milliseconds(500);
-    let expiry = Utc::now() + TimeDelta::minutes(10);
+    let issued = server_now() - TimeDelta::milliseconds(500);
+    let expiry = server_now() + TimeDelta::minutes(10);
     let frame = json!({"channel_version":9,"result":{"kind":"original","request_id":key,"command":{
         "command_id":command,"input":{"tenant_id":tenant,"message_id":"input","sender_role":sender,"recipient_role":role,
             "kind":"question","body":"preparation exact\r\nbody","created_at":issued-TimeDelta::seconds(1),"expires_at":expiry},
@@ -77,6 +84,14 @@ async fn preparation_retains_attempt_and_full_hold_across_cancel_and_rechecks_po
             "max_reply_depth":1,"max_concurrent":1,"issued_at":issued-TimeDelta::seconds(1),"expires_at":expiry}},
         "reservation":{"reservation_id":reasonbraid_core::MailboxReservationId::new(),"held":resources(),"issued_at":issued,"expires_at":expiry},
         "policy_version":1,"authorization_id":AuthorizationRecordId::new(),"lease_epoch":7}}});
+    let (key2, command2) = (RequestId::new(), MailboxCommandId::new());
+    let mut frame2 = frame.clone();
+    frame2["result"]["request_id"] = json!(key2);
+    frame2["result"]["command"]["command_id"] = json!(command2);
+    frame2["result"]["command"]["input"]["message_id"] = json!("input2");
+    frame2["result"]["command"]["root"]["root_message_id"] = json!("input2");
+    frame2["result"]["command"]["reservation"]["reservation_id"] =
+        json!(reasonbraid_core::MailboxReservationId::new());
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let url = format!("http://{}", listener.local_addr().unwrap());
     let node = open(&path, &url, id).await;
@@ -95,25 +110,25 @@ async fn preparation_retains_attempt_and_full_hold_across_cancel_and_rechecks_po
         data.clone(),
     );
     let router=Router::new().route("/v1/nodes/mailbox",post(move |request:Request| {
-        let (select,count,signal,resume,controller,frame,config_path,config)=(select.clone(),count.clone(),signal.clone(),resume.clone(),controller.clone(),frame.clone(),config_path.clone(),config.clone());
+        let (select,count,signal,resume,controller,frame,frame2,config_path,config)=(select.clone(),count.clone(),signal.clone(),resume.clone(),controller.clone(),frame.clone(),frame2.clone(),config_path.clone(),config.clone());
         async move {
             let bytes=to_bytes(request.into_body(),crate::MAX_MAILBOX_WIRE_REQUEST_JSON_BYTES).await.unwrap();let request=MailboxWireRequest::from_json_slice(&bytes).unwrap();
             assert_eq!(request.as_parts().fencing_token,TOKEN);assert_eq!(request.as_parts().lease_epoch,7);
             let value=match request.as_parts().operation {
-                MailboxWireOperation::Claim {request_id}=>{assert_eq!(request_id,key);assert!(controller.mailbox_claim(key).await.unwrap().is_some());frame}
-                MailboxWireOperation::Receipt {command_id}=>{assert_eq!(command_id,command);assert!(controller.mailbox_command(command).await.unwrap().is_some());json!({"channel_version":9,"result":{"kind":"received","command_id":command,"exposed_at":issued,"received_at":Utc::now(),"replayed":false}})}
+                MailboxWireOperation::Claim {request_id}=>{assert!(request_id==key || request_id==key2);assert!(controller.mailbox_claim(request_id).await.unwrap().is_some());if request_id==key {frame} else {frame2}}
+                MailboxWireOperation::Receipt {command_id}=>{assert!(command_id==command || command_id==command2);assert!(controller.mailbox_command(command_id).await.unwrap().is_some());json!({"channel_version":9,"result":{"kind":"received","command_id":command_id,"exposed_at":issued,"received_at":server_now(),"replayed":false}})}
                 MailboxWireOperation::CheckStart {command_id}=>{
-                    assert_eq!(command_id,command);count.fetch_add(1,Ordering::SeqCst);
-                    let attempt=controller.mailbox_attempt(command).await.unwrap().unwrap();assert_eq!(attempt.status,ProviderAttemptState::Prepared);
-                    assert!(controller.mailbox_local_hold(command).await.unwrap().is_some());
+                    assert!(command_id==command || command_id==command2);count.fetch_add(1,Ordering::SeqCst);
+                    let attempt=controller.mailbox_attempt(command_id).await.unwrap().unwrap();assert_eq!(attempt.status,ProviderAttemptState::Prepared);
+                    assert!(controller.mailbox_local_hold(command_id).await.unwrap().is_some());
                     match select.load(Ordering::SeqCst) {
                         1=>{signal.notify_one();resume.notified().await;}
                         2=>return Json(json!({"channel_version":9,"result":{"kind":"denied","authorization_id":AuthorizationRecordId::new()}})),
                         3=>{let mut revoked=config;revoked["enabled"]=json!(false);std::fs::write(&config_path,serde_json::to_vec(&revoked).unwrap()).unwrap();}
                         _=>{}
                     }
-                    json!({"channel_version":9,"result":{"kind":"start_checked","command_id":command,"tenant_id":tenant,"recipient_role":role,"node_id":id,"lease_epoch":7,
-                        "checked_at":Utc::now(),"handle_authorization_id":AuthorizationRecordId::new(),"send_authorization_id":AuthorizationRecordId::new()}})
+                    json!({"channel_version":9,"result":{"kind":"start_checked","command_id":command_id,"tenant_id":tenant,"recipient_role":role,"node_id":id,"lease_epoch":7,
+                        "checked_at":server_now(),"handle_authorization_id":AuthorizationRecordId::new(),"send_authorization_id":AuthorizationRecordId::new()}})
                 }
                 _=>panic!("unexpected operation"),
             };Json(value)
@@ -208,6 +223,174 @@ async fn preparation_retains_attempt_and_full_hold_across_cancel_and_rechecks_po
         assert_eq!(node.journal().counts().await.unwrap(), counts);
         assert_eq!(checks.load(Ordering::SeqCst), 5);
         assert!(!format!("{prepared:?}").contains(TOKEN));
+        *node.state.write().await = NodeState::Schedulable;
+        let third = node
+            .prepare_mailbox_original(&original, &policy_name)
+            .await
+            .unwrap();
+        let foreign = other
+            .attach_mailbox_host(third, &policy_name)
+            .await
+            .unwrap_err();
+        assert!(matches!(foreign.error(), MailboxHostError::ForeignOriginal));
+        let (_, third) = foreign.into_parts();
+        *node.state.write().await = NodeState::Offline;
+        let offline = node
+            .attach_mailbox_host(third, &policy_name)
+            .await
+            .unwrap_err();
+        assert!(matches!(offline.error(), MailboxHostError::NotSchedulable));
+        let (_, third) = offline.into_parts();
+        *node.state.write().await = NodeState::Schedulable;
+        let writer = sqlx::sqlite::SqlitePoolOptions::new()
+            .max_connections(1)
+            .connect_with(sqlx::sqlite::SqliteConnectOptions::new().filename(&path))
+            .await
+            .unwrap();
+        let block = writer.begin_with("BEGIN IMMEDIATE").await.unwrap();
+        let attaching = node.clone();
+        let name = policy_name.clone();
+        let pending =
+            tokio::spawn(async move { attaching.attach_mailbox_host(repeated, &name).await });
+        tokio::time::timeout(Duration::from_secs(5), async {
+            loop {
+                if original.original.preparation.try_lock().is_err() {
+                    break;
+                }
+                tokio::task::yield_now().await;
+            }
+        })
+        .await
+        .unwrap();
+        pending.abort();
+        assert!(pending.await.unwrap_err().is_cancelled());
+        block.rollback().await.unwrap();
+        assert!(node.pending_mailbox_host(command).await.is_none());
+        let host = node
+            .attach_mailbox_host(prepared, &policy_name)
+            .await
+            .unwrap();
+        let first_cut = host.monotonic_deadline();
+        assert!(host.is_retained_by(&node));
+        assert!(!host.is_retained_by(&other));
+        assert_eq!(host.local_hold(), &hold);
+        assert_eq!(hold.clock_offset_ms, OFFSET_MS);
+        assert_eq!(host.local_deadline(), hold.deadline);
+        assert_eq!(
+            host.run().deadline(),
+            hold.deadline + TimeDelta::milliseconds(OFFSET_MS)
+        );
+        assert!(std::ptr::eq(host.original_data(), original.data()));
+        let alias = node.pending_mailbox_host(command).await.unwrap();
+        assert!(alias.is_same_host(&host));
+        assert_eq!(alias.monotonic_deadline(), first_cut);
+        assert_eq!(
+            node.inspect_mailbox_original(command).await.unwrap().live,
+            Some(MailboxLiveStage::HostAttached)
+        );
+        let duplicate = node
+            .attach_mailbox_host(third, &policy_name)
+            .await
+            .unwrap_err();
+        assert!(matches!(
+            duplicate.error(),
+            MailboxHostError::AlreadyAttached
+        ));
+        let (_, third) = duplicate.into_parts();
+        assert!(matches!(
+            node.prepare_mailbox_original(&original, &policy_name).await,
+            Err(MailboxPreparationError::HostAttached)
+        ));
+        assert!(matches!(
+            node.close_mailbox_original_before_dispatch(
+                &original,
+                MailboxBeforeDispatchReason::LocalAdmissionRefused
+            )
+            .await,
+            Err(MailboxCloseError::HostOwned)
+        ));
+        host.check_preparation().await.unwrap();
+        let mut disabled = data.clone();
+        disabled["enabled"] = json!(false);
+        std::fs::write(&policy_path, serde_json::to_vec(&disabled).unwrap()).unwrap();
+        assert!(matches!(
+            host.check_preparation().await,
+            Err(MailboxHostError::Budget(_))
+        ));
+        std::fs::write(&policy_path, serde_json::to_vec(&data).unwrap()).unwrap();
+        host.check_preparation().await.unwrap();
+        *node.state.write().await = NodeState::Offline;
+        assert!(matches!(
+            host.check_preparation().await,
+            Err(MailboxHostError::NotSchedulable)
+        ));
+        *node.state.write().await = NodeState::Schedulable;
+        assert_eq!(host.monotonic_deadline(), first_cut);
+        assert_eq!(
+            reader.mailbox_local_hold(command).await.unwrap().unwrap(),
+            hold
+        );
+        assert_eq!(
+            reader.mailbox_attempt(command).await.unwrap().unwrap(),
+            after
+        );
+        // A second actual original's confirmed hold loss is refused, not repaired.
+        let MailboxClaimProgress::Original {
+            original: missing, ..
+        } = node
+            .claim_mailbox_delivery(key2, &policy_name)
+            .await
+            .unwrap()
+        else {
+            panic!("expected second actual original")
+        };
+        let missing_prepared = node
+            .prepare_mailbox_original(&missing, &policy_name)
+            .await
+            .unwrap();
+        sqlx::query("DELETE FROM mailbox_local_holds WHERE command_id=?")
+            .bind(command2.to_string())
+            .execute(&writer)
+            .await
+            .unwrap();
+        let refused = node
+            .attach_mailbox_host(missing_prepared, &policy_name)
+            .await
+            .unwrap_err();
+        assert!(matches!(refused.error(), MailboxHostError::Budget(_)));
+        assert!(node.pending_mailbox_host(command2).await.is_none());
+        let missing_count: i64 =
+            sqlx::query_scalar("SELECT COUNT(*) FROM mailbox_local_holds WHERE command_id=?")
+                .bind(command2.to_string())
+                .fetch_one(&writer)
+                .await
+                .unwrap();
+        assert_eq!(missing_count, 0);
+        drop(refused);
+        drop(missing);
+        let reopened = open(&path, &url, id).await;
+        assert!(reopened.pending_mailbox_original(command).is_none());
+        assert!(reopened.pending_mailbox_host(command).await.is_none());
+        assert_eq!(node.journal().counts().await.unwrap(), counts);
+        assert_eq!(checks.load(Ordering::SeqCst), 7);
+        assert!(!format!("{host:?}").contains(TOKEN));
+        let weak = Arc::downgrade(&node.mailbox);
+        drop(third);
+        drop(original);
+        drop(node);
+        assert!(
+            weak.upgrade().is_none(),
+            "actual host context must not keep registry in an ownership cycle"
+        );
+        assert!(matches!(
+            host.check_preparation().await,
+            Err(MailboxHostError::RuntimeGone)
+        ));
+        assert_eq!(host.monotonic_deadline(), first_cut);
+        drop(alias);
+        drop(host);
+        writer.close().await;
+        println!("actual mailbox host attachment witness: one actual receive/private attempt/full hold, foreign/Offline/duplicate/old-alias/marked-loss refuse, canceled SQL wait creates no lost or replacement host, actual live aliases preserve first local/server(+5000ms)/monotonic cuts and full ledger; local policy revoke refuses without credit, rows on reopen create no host, weak registry releases despite retained host. No producer/marker/new reservation/source/current server permit/completion/accounting proof; controlled lease/state/HTTP+SQLite, no issuer/VM/host execution/full feature qualification");
         println!("Node preparation witness: actual original/receipt, one private attempt/full hold retained through canceled server check; current denial and policy revoked during RPC refuse without credit; retry/repeat keeps same attempt/hold/one admission and Prepared-only history, foreign runtime/Offline refuse. No dispatch/producer/continuing permission, controlled current lease/state/clock/controller+SQLite, no issuer/TLS/actual server/host/full feature qualification");
     });
     let result = exercise.await;

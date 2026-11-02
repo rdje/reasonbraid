@@ -12,6 +12,7 @@ pub enum MailboxLiveStage {
     AttemptRecorded,
     Closing,
     ClosedLocally,
+    HostAttached,
 }
 
 /// Checked body-free historical DATA, including expiry and possible dispatch.
@@ -136,6 +137,8 @@ impl Node {
                     // closing intent before the original writer confirms it.
                     MailboxLiveStage::Closing
                 }
+            } else if state.host.is_some() {
+                MailboxLiveStage::HostAttached
             } else {
                 stage
             })

@@ -330,6 +330,15 @@ async fn closure_and_inspection_keep_live_intent_and_historical_uncertainty_sepa
                 .await,
             Err(MailboxPreparationError::Closing)
         ));
+        let closed_attach = node
+            .attach_mailbox_host(prepared, &policy_name)
+            .await
+            .unwrap_err();
+        assert!(matches!(
+            closed_attach.error(),
+            crate::MailboxHostError::Closing
+        ));
+        assert!(node.pending_mailbox_host(commands[0]).await.is_none());
         assert_eq!(checks.load(Ordering::SeqCst), 2);
         assert_eq!(requests.load(Ordering::SeqCst), 8);
         // A caller's earlier Prepared read cannot authorize a later write after

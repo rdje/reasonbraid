@@ -1,0 +1,306 @@
+//! Actual retained mailbox host attachment. No producer or accounting authority.
+use super::{preparation::Binding, Node, PreparedMailboxOriginal, Runtime};
+use crate::{
+    GuestMailboxDataError, GuestMailboxRun, Journal, JournalError, MailboxBudgetError,
+    MailboxJournalError, MailboxLocalHold, MailboxOriginalReceive, MailboxWireOriginalData,
+    NodeState,
+};
+use chrono::{DateTime, Utc};
+use reasonbraid_core::MailboxCommandId;
+use std::sync::{Arc, Weak};
+use std::time::Instant;
+use tokio::sync::RwLock;
+
+// The context deliberately owns no Node/Original-slot strong backreference.
+// A future retained join controller can own this context on its execution stack
+// without forming registry -> controller -> Node/registry ownership cycles.
+struct Context {
+    receive: Arc<MailboxOriginalReceive>,
+    runtime: Weak<Runtime>,
+    journal: Journal,
+    state: Arc<RwLock<NodeState>>,
+    hold: MailboxLocalHold,
+    policy_file: String,
+    run: GuestMailboxRun,
+    cut: Instant,
+    scope: String,
+}
+pub(super) struct Host {
+    context: Context,
+}
+
+/// Live alias of the one actual attached host, not another physical owner.
+/// Private fields, no Clone/serde/public constructor. No start/dispatch/release
+/// is provided; current local checks are as-of observations, never permissions.
+#[must_use = "retain actual mailbox host custody until resolved or handed off"]
+pub struct MailboxHostAttachment {
+    host: Arc<Host>,
+}
+impl std::fmt::Debug for MailboxHostAttachment {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("MailboxHostAttachment { actual original; no producer permit }")
+    }
+}
+impl MailboxHostAttachment {
+    pub fn original_data(&self) -> &MailboxWireOriginalData {
+        self.host.context.receive.data()
+    }
+    pub fn local_hold(&self) -> &MailboxLocalHold {
+        &self.host.context.hold
+    }
+    pub fn run(&self) -> &GuestMailboxRun {
+        &self.host.context.run
+    }
+    pub fn scope_id(&self) -> &str {
+        &self.host.context.scope
+    }
+    pub fn local_deadline(&self) -> DateTime<Utc> {
+        self.host.context.hold.deadline
+    }
+    pub fn monotonic_deadline(&self) -> Instant {
+        self.host.context.cut
+    }
+    /// Actual live provenance only; no current lease/permission follows.
+    pub fn is_retained_by(&self, node: &Node) -> bool {
+        self.host
+            .context
+            .runtime
+            .ptr_eq(&Arc::downgrade(&node.mailbox))
+            && self.host.context.receive.was_received_by(&node.channel)
+    }
+    /// Existing live aliases share the same actual object. No row/label query.
+    pub fn is_same_host(&self, other: &Self) -> bool {
+        Arc::ptr_eq(&self.host, &other.host)
+    }
+
+    /// Local as-of observation only. No server CheckStart, source/profile or
+    /// producer admission is performed. First cut is never rederived on retry.
+    pub async fn check_preparation(&self) -> Result<(), MailboxHostError> {
+        let c = &self.host.context;
+        if c.runtime.upgrade().is_none() {
+            return Err(MailboxHostError::RuntimeGone);
+        }
+        if *c.state.read().await != NodeState::Schedulable {
+            return Err(MailboxHostError::NotSchedulable);
+        }
+        if Instant::now() >= c.cut {
+            return Err(MailboxHostError::Expired);
+        }
+        c.journal
+            .check_mailbox_budget_preparation(&c.hold, &c.policy_file)
+            .await?;
+        if Instant::now() >= c.cut {
+            return Err(MailboxHostError::Expired);
+        }
+        if c.runtime.upgrade().is_none() {
+            return Err(MailboxHostError::RuntimeGone);
+        }
+        if *c.state.read().await != NodeState::Schedulable {
+            return Err(MailboxHostError::NotSchedulable);
+        }
+        Ok(())
+    }
+}
+
+pub enum MailboxHostError {
+    ForeignOriginal,
+    AlreadyAttached,
+    Closing,
+    History,
+    NotSchedulable,
+    Expired,
+    RuntimeGone,
+    Journal(Box<MailboxJournalError>),
+    Budget(Box<MailboxBudgetError>),
+    Clock(Box<JournalError>),
+    Run(GuestMailboxDataError),
+}
+impl From<MailboxJournalError> for MailboxHostError {
+    fn from(e: MailboxJournalError) -> Self {
+        Self::Journal(Box::new(e))
+    }
+}
+impl From<MailboxBudgetError> for MailboxHostError {
+    fn from(e: MailboxBudgetError) -> Self {
+        Self::Budget(Box::new(e))
+    }
+}
+impl From<JournalError> for MailboxHostError {
+    fn from(e: JournalError) -> Self {
+        Self::Clock(Box::new(e))
+    }
+}
+impl From<GuestMailboxDataError> for MailboxHostError {
+    fn from(e: GuestMailboxDataError) -> Self {
+        Self::Run(e)
+    }
+}
+impl std::fmt::Display for MailboxHostError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(match self {
+            Self::ForeignOriginal => "mailbox preparation belongs to another Node runtime",
+            Self::AlreadyAttached => "mailbox original already has actual host custody",
+            Self::Closing => "mailbox original is closing or closed",
+            Self::History => "mailbox host original history is incomplete or conflicts",
+            Self::NotSchedulable => "mailbox host Node is not schedulable",
+            Self::Expired => "mailbox host original cut is expired or unrepresentable",
+            Self::RuntimeGone => "mailbox host original runtime is no longer retained",
+            Self::Journal(_) => "mailbox host original journal did not verify",
+            Self::Budget(_) => "mailbox host local preparation refused",
+            Self::Clock(_) => "mailbox host original clock conversion refused",
+            Self::Run(_) => "mailbox host original run data refused",
+        })
+    }
+}
+impl std::fmt::Debug for MailboxHostError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        std::fmt::Display::fmt(self, f)
+    }
+}
+impl std::error::Error for MailboxHostError {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        match self {
+            Self::Journal(e) => Some(&**e),
+            Self::Budget(e) => Some(&**e),
+            Self::Clock(e) => Some(&**e),
+            Self::Run(e) => Some(e),
+            _ => None,
+        }
+    }
+}
+
+/// Refusal returns the same actual preparation, never replacement custody.
+pub struct MailboxHostAttachError {
+    error: MailboxHostError,
+    prepared: Box<PreparedMailboxOriginal>,
+}
+impl MailboxHostAttachError {
+    pub fn error(&self) -> &MailboxHostError {
+        &self.error
+    }
+    pub fn into_parts(self) -> (MailboxHostError, PreparedMailboxOriginal) {
+        (self.error, *self.prepared)
+    }
+}
+impl std::fmt::Display for MailboxHostAttachError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        std::fmt::Display::fmt(&self.error, f)
+    }
+}
+impl std::fmt::Debug for MailboxHostAttachError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        std::fmt::Display::fmt(self, f)
+    }
+}
+impl std::error::Error for MailboxHostAttachError {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        Some(&self.error)
+    }
+}
+
+impl Node {
+    /// Attach once from this Node's ACTUAL prepared original. Protected policy
+    /// name is trusted repository-relative operator input, never mailbox text.
+    /// Cancellation before assignment leaves the actual original/attempt/hold
+    /// retained; assignment/return has no further await. No second reservation,
+    /// dispatch/producer/current server permit or resource release is created.
+    pub async fn attach_mailbox_host(
+        &self,
+        prepared: PreparedMailboxOriginal,
+        policy_file: &str,
+    ) -> Result<MailboxHostAttachment, MailboxHostAttachError> {
+        self.attach_actual_mailbox_host(&prepared, policy_file)
+            .await
+            .map_err(|error| MailboxHostAttachError {
+                error,
+                prepared: Box::new(prepared),
+            })
+    }
+
+    async fn attach_actual_mailbox_host(
+        &self,
+        prepared: &PreparedMailboxOriginal,
+        policy_file: &str,
+    ) -> Result<MailboxHostAttachment, MailboxHostError> {
+        let original = prepared.original();
+        let hold = prepared.local_hold();
+        if !original.is_retained_by(self) {
+            return Err(MailboxHostError::ForeignOriginal);
+        }
+        let mut state = original.original.preparation.lock().await;
+        if state.closure.is_some() {
+            return Err(MailboxHostError::Closing);
+        }
+        if state.host.is_some() {
+            return Err(MailboxHostError::AlreadyAttached);
+        }
+        if !matches!(state.binding,Binding::Recorded(id) if id==hold.attempt_id)
+            || state.hold.as_ref() != Some(hold)
+        {
+            return Err(MailboxHostError::History);
+        }
+        if !self.is_schedulable().await {
+            return Err(MailboxHostError::NotSchedulable);
+        }
+        let stored = self
+            .journal
+            .mailbox_command(original.command_id())
+            .await?
+            .ok_or(MailboxHostError::History)?;
+        if stored.command != *original.data().command()
+            || stored.claim.request_id != original.request_id()
+        {
+            return Err(MailboxHostError::History);
+        }
+        self.journal
+            .check_mailbox_budget_preparation(hold, policy_file)
+            .await?;
+        if !self.is_schedulable().await {
+            return Err(MailboxHostError::NotSchedulable);
+        }
+        let correction = crate::journal::ClockCorrection::from_offset_ms(hold.clock_offset_ms)?;
+        // Stored hold deadline is local journal UTC. Run/SDK DATA cut is in the
+        // command's server clock domain; neither may renew the original window.
+        let server_cut = correction.server_time_at(hold.deadline)?;
+        let run = GuestMailboxRun::from_command(original.data().command(), server_cut)?;
+        let started = Instant::now();
+        let local = Utc::now();
+        let remaining = hold
+            .deadline
+            .signed_duration_since(local)
+            .to_std()
+            .map_err(|_| MailboxHostError::Expired)?;
+        if remaining.is_zero() {
+            return Err(MailboxHostError::Expired);
+        }
+        let cut = started
+            .checked_add(remaining)
+            .ok_or(MailboxHostError::Expired)?;
+        let host = Arc::new(Host {
+            context: Context {
+                receive: original.original.receive.clone(),
+                runtime: Arc::downgrade(&self.mailbox),
+                journal: self.journal.clone(),
+                state: self.state.clone(),
+                hold: hold.clone(),
+                policy_file: policy_file.into(),
+                run,
+                cut,
+                scope: hold.attempt_id.to_string(),
+            },
+        });
+        state.host = Some(host.clone());
+        Ok(MailboxHostAttachment { host })
+    }
+
+    /// Alias only the actual host already retained in this runtime. Rows or
+    /// command IDs cannot create an absent host; reopening a journal stays empty.
+    pub async fn pending_mailbox_host(
+        &self,
+        command: MailboxCommandId,
+    ) -> Option<MailboxHostAttachment> {
+        let original = self.pending_mailbox_original(command)?;
+        let host = original.original.preparation.lock().await.host.clone()?;
+        Some(MailboxHostAttachment { host })
+    }
+}

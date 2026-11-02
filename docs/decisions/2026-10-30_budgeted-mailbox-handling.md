@@ -2399,3 +2399,21 @@ Current task capture65536 does not guarantee escaped full64KiB mailbox answer,
 so dedicated profile must derive full finite capture/input/answer capacities.
 No current SDK/worker/profile selection/public8/7/schema15 change. Evidence/limits
 in leaf; source matching alone carries no authority or runtime qualification.
+
+
+## Actual retained mailbox host attachment — R1178
+
+PEER-COLLAB.4.4.6.3.1 attaches one sealed actual context from Node's own prepared
+original/private attempt/full hold, with complete history and fresh local checks.
+Private receive Arc and weak registry keep actual origin without Node/slot strong
+backreference cycles; lookup aliases only existing context, no restart-row owner.
+Old preparation/closure cannot bypass attached host custody. Refusal returns
+actual preparation, canceled preassignment wait creates no context or replacement.
+Freeze local deadline, corrected server-domain run cut and first monotonic cut;
+retries do not renew them. Local check remains as-of with no server/source/
+producer permit. Actual +5000ms controlled clock/native identity/cancel/history/
+policy/weak-lifecycle proof passes; no new root reservation/marker/producer/credit.
+Dedicated protected profile/source2.3.2/3 now has a concrete attachment interface;
+actual per-call/source3.2 and known-unused/completion/accounting3.3 still remain
+before execution4/5. Existing public8/7/schema15/current SDK/worker/profile unchanged.
+Exact focused evidence/limits in leaf; no VM/host execution qualification here.

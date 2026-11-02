@@ -33571,12 +33571,56 @@ silently promoted.
                 SQL wait/cancel/readiness refusal controls, no root from metadata;
                 complete execution/host proof remains4/5.
         - ID: `PEER-COLLAB.4.4.6.3`
-          Status: `pending`
+          Status: `active`
           Goal: actual original mailbox host/root/call custody and private proof,
             full finite per-root budgets, no second generic supervisor reservation.
             Known unused/usage accounting must consume actual retained proof.
           Acceptance: decompose against concrete1/2 and existing owned host seams;
             focused actual ownership/cancel/fault/full-held controls, no row permit.
+          Decompose after clean7614237b/R1177/26hooks200s/brief0: actual
+            retained host attachment first, then original per-call budget/source
+            lifecycle, then known-unused/known completion accounting proof. Existing
+            generic host root/second reservation cannot be substituted for mailbox.
+            Keep actual owner objects across waits; no scope/row/flag constructor.
+          - ID: `PEER-COLLAB.4.4.6.3.1`
+            Status: `done` — R1178 selected actual attachment/cancel/clock/lifecycle plus closure controls pass
+            Owner: REASONBRAID-REPAIR-1178 before source; evidence owned at
+              target/mailbox_host_attachment_2026-11-02.
+            Goal: once-only sealed actual host attachment from Node's prepared
+              original, same privately chosen attempt/full hold and immutable
+              original receive; retain actual context on live slot across caller
+              handle loss. No producer/marker/new reservation/credit. Close and
+              preparation cannot bypass an attached host owner through old alias.
+            Acceptance: selected actual Node/HTTP/SQLite/private-policy control:
+              foreign/Offline/duplicate/closed/history refusal and cancellation
+              retain original; one root/hold/first cut, actual live lookup only,
+              reopened rows create no host; actual weak-registry lifecycle proves
+              no ownership cycle when Node/aliases drop. Nonzero measured offset
+              keeps server DATA cut versus local/monotonic cut correct.
+            Plan: actual registry/preparation/closing/inspection, budget boundary/
+              hold/clock, existing original host/start/SDK lifetime and book/canonical
+              read before edits. Private receive Arc (no public Clone constructor),
+              host context keeps receive plus Journal/state and weak runtime only,
+              no Node/original-slot strong backreference. Operator policy path is
+              protected relative input retained once. Fresh local/history as-of
+              check and private slot assignment; no continuing source permission.
+              Actor phases/start/producer/joins and per-call accounting remain2/3/4.
+          - ID: `PEER-COLLAB.4.4.6.3.2`
+            Status: `pending`
+            Goal: actual original mailbox per-call/root budget and source custody,
+              once-start/possible-dispatch phases before awaits, first clocks and
+              uncertainty, no generic supervisor reserve or data-only producer.
+            Acceptance: decompose concrete attachment/profile interfaces before
+              source; focused actual ownership/current-gate/cancel/fault/known-
+              source/full-held controls. Source setup/profile2.3 coordinates here.
+          - ID: `PEER-COLLAB.4.4.6.3.3`
+            Status: `pending`
+            Goal: original retained proof for known unused/actual joined source
+              completion, conservative dimensional local charge and slot release,
+              atomic terminal/report/accounting with frozen first uncertainty.
+            Acceptance: decompose actual2/host4 interfaces, no public saved report/
+              receipt/terminal flag or copied usage proof; focused actual fault/
+              cancel/replay/unknown holds then complete path6, broad9 later.
         - ID: `PEER-COLLAB.4.4.6.4`
           Status: `pending`
           Goal: once-only actual mailbox producer/SDK/guest/source execution with
@@ -34741,7 +34785,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.3` | `pending` | Decompose actual original mailbox host/root/call custody before profile/startup attachment and private accounting proof |
+| 1 | `PEER-COLLAB.4.4.6.2.3.2` | `pending` | Dedicated protected mailbox profile/entrypoint/full capacities against actual attachment, before source/producer |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -35217,6 +35261,7 @@ silently promoted.
 - `REASONBRAID-REPAIR-1175` (`PEER-COLLAB.4.4.6.2.2.1`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1176` (`PEER-COLLAB.4.4.6.2.2.2`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1177` (`PEER-COLLAB.4.4.6.2.3.1`): see attached change record; exact revision via Git.
+- `REASONBRAID-REPAIR-1178` (`PEER-COLLAB.4.4.6.3.1`): see attached change record; exact revision via Git.
 
 - `REASONBRAID-REPAIR-1154` (`PEER-COLLAB.4.4.5.4.1`): see attached change record; exact revision via Git.
 
@@ -55068,3 +55113,80 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   target/mailbox_source_match_2026-11-02/premise-review.txt. Derive/consume book,
   normal hooks then brief0/clean before source. No LIVE_STATUS/roadmap/push.
 - Commit: REASONBRAID-REPAIR-1177 (leaf PEER-COLLAB.4.4.6.2.3.1).
+
+
+## Change record — PEER-COLLAB.4.4.6.3.1
+
+- Change record: 2026-11-02 | REASONBRAID-REPAIR-1178 | Retain one actual mailbox host attachment with original hold and immutable cuts
+- Behavior: consume Node's own sealed prepared original into one actual live
+  host context, same receive/private attempt/full hold and exact history. Capture
+  protected operator policy name, server/local domain conversion and first fixed
+  monotonic cut. Private receive Arc plus weak registry avoid Node/slot ownership
+  cycles. Lookup only actual host; old prepare/close paths refuse attached owner.
+- Limits: custody/as-of local checks only, no second reserve/dispatch/producer/
+  server CheckStart/source/profile/join/completion/usage/accounting credit. All
+  holds remain full. Actual per-call3.2/unused-completion-accounting3.3/producer4/5
+  and protected profile/source2.3.2/3 remain before opt-in. Public8/7/schema15/
+  current SDK/worker/runtime choice unchanged. Controlled lease/state/clock/HTTP/
+  SQLite establishes no issuer/VM/actual host execution/full feature qualification.
+- Documentation: current
+- First compile101: test used value equality on MailboxWireOriginalData, which
+  intentionally has no PartialEq. Replace with pointer identity, proving the
+  same actual receive; no production trait broadening. compile-1.log retained.
+  Final actual native results below consumed.
+
+- [x] **ROOT CAUSE / SCOPE** — Clean7614237b/R1177/26hooks200s/brief0 before
+  source. Scoped roadmap/canonical/book, actual registry/preparation/closure/
+  inspection, hold/root/boundary/clock/policy and original host/start/SDK lifetime
+  contracts read. Prepared aliases/as-of metadata cannot mint multiple original
+  roots; old closure must not bypass actual host custody. A retained controller
+  must not form a strong registry->Node/original-slot ownership cycle. Hold cut
+  is local journal time while command/run window is server-domain DATA.
+- [x] **FIX** — sealed MailboxHostAttachment, private actual context on original
+  slot, verify own registry/private attempt/hold, full stored body/request and
+  fresh Prepared local budget/policy, Node state before/after waits. Protected
+  policy path trusted operator input retained once. Context keeps receive Arc,
+  Journal/state and weak runtime; no Node/Original-slot strong backreference.
+  Correct frozen offset maps run cut, remaining local deadline maps first Instant
+  once. No await after assignment/return. Refusal returns actual preparation;
+  canceled preassignment leaves original/hold. HostAttached/HostOwned old-path
+  guards and read-only HostAttached observation; live alias identity/provenance
+  only. No public constructor/Clone/serde/start/release or actor from rows.
+- [x] **ADDRESSED (verified)** —
+  `python3 -B scripts/project_env.py cargo test --locked -p reasonbraid-node --lib node::mailbox::preparation::tests::preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reconstructing_rows -- --exact --nocapture --test-threads=1`
+  native0/build1m16s/no compiler warnings;
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 165 filtered out; finished in 0.12s`.
+  target/mailbox_host_attachment_2026-11-02/native.log; actual receipt consumed0/
+  source unchanged. Controlled +5000ms correction intentionally prints drift
+  diagnostic (not an observed real clock defect). Actual Claim/body/receipt/full
+  hold/preparation, canceled CheckStart/denial/policy revoke still pass. Actual
+  attach foreign/Offline errors return preparation; external SQL-lock wait cancel
+  stores no host, retry attaches one same receive by pointer/private attempt/hold.
+  Actual lookup aliases same host/first cut, duplicate/old prepare/close refuse;
+  local revocation/Offline refuse with full unchanged hold/attempt/root counts.
+  Server run cut=local cut+5000ms; monotonic cut never renews. Second actual
+  original's marked hold deletion refuses without repair; reopened rows create
+  no original/host. Drop all originating aliases/Node: weak registry releases
+  despite retained host, whose local check returns RuntimeGone. No producer/
+  marker/new reserve/credit, all owned fixture server/pool cleanup consumed.
+- [x] **NO REGRESSION / FOCUSED CHECK** — directly affected original closure/
+  inspection contract including actual closed preparation cannot attach:
+  `python3 -B scripts/project_env.py cargo test --locked -p reasonbraid-node --lib node::mailbox::closure::tests::closure_and_inspection_keep_live_intent_and_historical_uncertainty_separate -- --exact --nocapture --test-threads=1`
+  native0/build0.25s/no warnings;
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 165 filtered out; finished in 0.08s`.
+  target/mailbox_host_attachment_2026-11-02/closure-compatibility.log; actual
+  native receipt consumed0. Existing first intent/cancel/report fault/replay/unknown/
+  full-held/no owner from reopened rows and marked report no-repair pass; new
+  Closing attachment refusal stores no host. Primary check also covers changed
+  receipt Arc/live state, HostAttached observation, generic counts unchanged.
+  Compiler-local cfg preserved, cargo fmt0/git diff --check0. No broad suite/
+  matrix or actual source/SDK/VM/producer qualification inferred.
+- [x] **LOCKSTEP** — book actual attachment API/provenance/error/old aliases/
+  weak lifecycle/time-domain table/as-of checks/remaining source-proof limits,
+  canonical note, decomposition/leaf/frontier/log, MEMORY/index align on dedicated
+  profile2.3.2 against concrete host interface next; actual calls3.2 follows its
+  source interfaces. Explicit source395->396/nine Rust paths, eight qualification
+  owners and current SDK/worker/protected/profile/channel behavior unchanged;
+  target/mailbox_host_attachment_2026-11-02/premise-review.txt. Derive/consume
+  book, normal hooks then brief0/clean before source. No LIVE_STATUS/roadmap/push.
+- Commit: REASONBRAID-REPAIR-1178 (leaf PEER-COLLAB.4.4.6.3.1).

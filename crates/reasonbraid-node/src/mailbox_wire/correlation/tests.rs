@@ -313,11 +313,7 @@ fn correlation_binds_only_actual_echoes_and_preserves_first_historical_acceptanc
             json!({"kind":"not_admitted","scanned":0}),
             index == 0,
         );
-        f.check(
-            request,
-            json!({"kind":"not_found"}),
-            matches!(index, 4 | 5 | 6),
-        );
+        f.check(request, json!({"kind":"not_found"}), matches!(index, 4..=6));
         f.check(
             request,
             json!({"kind":"incomplete"}),

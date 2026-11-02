@@ -136,7 +136,7 @@ pub fn decode_mailbox_input_frames(scope: &str, stream: &[u8]) -> io::Result<Vec
         if buffer.len() != row.offset {
             return Err(refused());
         }
-        for pair in row.data_hex.as_bytes().chunks_exact(2) {
+        for pair in row.data_hex.as_bytes().as_chunks::<2>().0 {
             fn nibble(byte: u8) -> io::Result<u8> {
                 match byte {
                     b'0'..=b'9' => Ok(byte - b'0'),

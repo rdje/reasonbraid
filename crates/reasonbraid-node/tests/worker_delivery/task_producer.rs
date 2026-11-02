@@ -55,7 +55,7 @@ async fn original_task_is_checked_inside_actual_hold_and_dispatch_transactions()
         .unwrap();
     assert_eq!(count, 0);
 
-    replace(&mut *db.acquire().await.unwrap(), command, &raw).await;
+    replace(&mut db.acquire().await.unwrap(), command, &raw).await;
     let pending = turn.reserve_call(host_calls::one()).await.unwrap();
     let hold = pending.hold().clone();
     let mut writer = db.begin_with("BEGIN IMMEDIATE").await.unwrap();
@@ -112,7 +112,7 @@ async fn discarding_task_wrapper_keeps_original_gates_and_generic_calls_stay_gen
     let mut changed: Value = serde_json::from_str(&raw).unwrap();
     changed["objective"] = json!("edited after dropping typed task wrapper");
     replace(
-        &mut *db.acquire().await.unwrap(),
+        &mut db.acquire().await.unwrap(),
         scope.binding["command_id"].as_str().unwrap(),
         &changed.to_string(),
     )
@@ -132,7 +132,7 @@ async fn discarding_task_wrapper_keeps_original_gates_and_generic_calls_stay_gen
     let mut changed: Value = serde_json::from_str(&raw).unwrap();
     changed["objective"] = json!("generic host work has no task input binding");
     replace(
-        &mut *db.acquire().await.unwrap(),
+        &mut db.acquire().await.unwrap(),
         command,
         &changed.to_string(),
     )

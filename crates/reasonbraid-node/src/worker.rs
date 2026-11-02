@@ -52,7 +52,7 @@ mod task;
 enum ExecutionMode<A> {
     Adapter(A),
     #[cfg(unix)]
-    GuestTask(task::TaskRuntime),
+    GuestTask(Box<task::TaskRuntime>),
 }
 
 fn measured_usage(report: &ExecutionReport) -> Option<reasonbraid_core::WorkUsageV8> {
@@ -228,7 +228,7 @@ impl Worker<crate::GuestTaskAdapter> {
         }
         Ok(Self {
             node,
-            mode: ExecutionMode::GuestTask(task::TaskRuntime::new(config)),
+            mode: ExecutionMode::GuestTask(Box::new(task::TaskRuntime::new(config))),
             local,
             poll_interval,
         })

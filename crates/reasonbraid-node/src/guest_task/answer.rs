@@ -156,10 +156,9 @@ impl GuestTaskAnswer {
                 _ => Err(refused()),
             }
         }
-        let bytes = row
-            .data_hex
-            .as_bytes()
-            .chunks_exact(2)
+        let (pairs, _) = row.data_hex.as_bytes().as_chunks::<2>();
+        let bytes = pairs
+            .iter()
             .map(|pair| Ok(nibble(pair[0])? * 16 + nibble(pair[1])?))
             .collect::<io::Result<Vec<u8>>>()?;
         Ok((bytes, row.total_bytes))

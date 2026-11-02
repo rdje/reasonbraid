@@ -52,7 +52,9 @@ async fn original_task_control_retains_input_and_refuses_legacy_worker_fallback(
         .as_str()
         .unwrap()
         .as_bytes()
-        .chunks_exact(2)
+        .as_chunks::<2>()
+        .0
+        .iter()
         .map(|pair| u8::from_str_radix(std::str::from_utf8(pair).unwrap(), 16).unwrap())
         .collect();
     assert_eq!(decoded, run.encoded_payload());

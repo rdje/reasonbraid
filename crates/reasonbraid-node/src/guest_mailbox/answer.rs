@@ -163,7 +163,7 @@ pub fn decode_mailbox_answer_frames(
                 if buffer.len() != offset {
                     return Err(refused());
                 }
-                for pair in data_hex.as_bytes().chunks_exact(2) {
+                for pair in data_hex.as_bytes().as_chunks::<2>().0 {
                     fn nibble(byte: u8) -> io::Result<u8> {
                         match byte {
                             b'0'..=b'9' => Ok(byte - b'0'),

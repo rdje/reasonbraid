@@ -141,17 +141,28 @@ venue distinction. Its older cheap-local-only procedure is superseded by the
 current full-local-CI requirement; cheap focused checks are not a substitute.
 Full local CI is a push/milestone instrument, not an every-commit requirement.
 
-### Director-requested push and pause boundary — 2026-11-02
+### Director-requested push checkpoint and PNT continuation — 2026-11-02
 
-The director now requests a push at the next safe opportunity and a pause after
-publication and required remote monitoring. The R1190 firmware-v2 slice is
+The director requests a push at the next safe opportunity. The later instruction
+at10:27Z revokes the pause-after-push request: finish this checkpoint and required
+remote monitoring, then continue PNT. Stop for a real blocker or a needed clean
+exit. The R1190 firmware-v2 slice is
 committed with focused checks; full physical mailbox delivery remains pending.
 PEER-COLLAB.4.4.13 owns a new complete clean checkpoint and publication boundary.
 The earlier interrupted8e201395 run above is historical, not a current full pass.
 No skipped/resumed/dirty run qualifies this push. Local command receipts, tested
 revision and actual remote results must be named, with any later documentation-only
-handoff delta distinguished. No additional feature slice starts after push/CI
-until the director resumes work.
+handoff delta distinguished. The first clean run on f4545690 stops at02-check:
+workspace build passes2036.1s, formatting passes, strict node Clippy reports three
+constant-chunk errors and one large enum variant; make returns2 after5663.5s and
+the native driver returns1. Steps03–08 do not run. Complete receipts/logs are in
+target/checkpoint/20261102T090829Z-f4545690-bmngf_pa. Immediate repair owner is
+PEER-COLLAB.4.4.13.2.1; R1192 strict node lint,11 small controls and one scoped
+native retained-Worker constructor control pass. Its reviewed constructor pin
+is refreshed only after exact source comparison and that native requalification;
+unchanged action-boundary production/negative controls pass.
+The fresh complete clean run is owned by PEER-COLLAB.4.4.13.2.2 and is required
+before publication; the stopped run and focused repair supply no full-CI pass.
 
 ### What the checkpoint costs, and why
 

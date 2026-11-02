@@ -34316,10 +34316,10 @@ silently promoted.
         Priority: next safe clean boundary after R1190, before native repeat3,
           per director's2026-11-02 request: push whenever possible.
         Owner: repo-local engineering; push authorized, normal gates mandatory.
-        Director pause boundary: after push and required remote CI monitoring,
-          stop PNT with clean committed handoff/resume pointer. Do not activate
-          another feature slice until explicit resume. Failures remain owned;
-          no gate bypass or unconsumed native/background work at pause.
+        Director continuation2026-11-02T10:27Z: earlier pause-after-push request
+          revoked. Complete authorized push/remote CI and clean checkpoint, then
+          continue PNT. Stop only for a real blocker or a needed clean /exit.
+          Failures remain owned; no bypass or unconsumed native/background work.
         Goal: run complete required local pre-push checkpoint on a clean revision,
           consume every native receipt/full log, push only after success and
           consume actual remote CI. Keep feature/native qualification limits.
@@ -34345,18 +34345,92 @@ silently promoted.
             normal book/docs/commit checks, clean revision before actual CI.
           Scope: documentation/ownership only, no claimed gate/push result.
         - ID: `PEER-COLLAB.4.4.13.2`
-          Status: `active` — actual checkpoint starts only after clean boundary commit
+          Status: `active` — repair1/scoped constructor controls pass; full run2 after commit
           Owner: repo-local engineering; run after clean boundary1.
           Goal: complete all eight required local checkpoint steps on one clean
             frozen revision, consuming full logs and actual native receipts.
           Acceptance: summary result passed, clean_tree true, skipped empty,
             eight real command rc0 receipts; stopped/resumed/dirty is not a pass.
             Own/fix any exposed defect in clean slices before a fresh full run.
+          Actual first run: clean f4545690, no skipped steps; native driver1,
+            result stopped at02-check/make2 (Clippy101). Build0/2036.1s;
+            check2/5663.5s; formatting passed, lint failed before tests. Receipts
+            and complete logs: target/checkpoint/20261102T090829Z-f4545690-bmngf_pa.
+            No Python/PG/gate/deny/history/book step ran; no full pass or push.
+          - ID: `PEER-COLLAB.4.4.13.2.1`
+            Status: `done` — R1192 strict lint/11 tests, scoped native owner and guard pass
+            Owner: REASONBRAID-REPAIR-1192 before source or premise edits.
+            Priority: immediate P1 checkpoint blocker before publication.
+            Goal: fix strict Rust1.98 Clippy failures without relaxing lints,
+              changing wire bytes or replacing original task custody.
+            Reproduce: full clean checkpoint above;02-check.log lines294–342:
+              chunks_exact_to_as_chunks at guest_mailbox answer166/input139 and
+              guest_task answer162; large_enum_variant at worker52–56, original
+              TaskRuntime variant at least272 bytes. Same constant pair idiom also exists in
+              worker_delivery/task_control55; correct it in this same slice.
+            Focused all-target follow-up: first node Clippy reaches lib tests
+              and reports manual_range_patterns at mailbox_wire/correlation/
+              tests319, matches!(index, 4 | 5 | 6). Own equivalent inclusive
+              range repair here before changing that test; preserve its exact
+              three selected cases and rerun that existing correlation control.
+              First focused logs/receipts remain at target/
+              checkpoint_node_lint_2026-11-02; no focused/full pass inferred.
+              Native15177 consumed101: fmt0/1.567s; node Clippy101/1362.773s,
+              no subsequent codec/worker control ran. Original four library
+              errors are absent; preserve this distinct lib-test failure.
+              Second focused run uses exclusive round-2; no log overwrite.
+              Round-2 native79590 consumed1: fmt1/1.628s, only rustfmt's
+              single-line f.check layout after the equivalent range change;
+              no Clippy/tests ran. Apply normal package rustfmt and review/
+              refresh the same sixth source hash, then exclusive round-3.
+            Round-3 native39534 consumed101: fmt0/1.620s; node Clippy101/
+              111.301s reaches worker_delivery integration tests and reports
+              explicit_auto_deref at task_producer.rs58/115/135. Library and
+              lib-test prior errors absent. Own removal of only those redundant
+              SQLx connection dereferences here before edits; preserve the same
+              acquired connection/transaction and run both producer controls.
+              Exact seven selected source hashes now require scoped review;
+              runtime qualification owners remain unchanged. Round-3 logs kept.
+            Scope: fixed two-byte array slices after existing exact hex extents;
+              Box the owned TaskRuntime variant/construction only. Review and
+              refresh exactly these seven selected premise hashes; qualification
+              owners and authority remain unchanged. Update current PNT steering,
+              live pointers/book/CI record. No new feature or lint allowance.
+            Acceptance: affected node strict all-target/all-feature Clippy and
+              existing mailbox/task codec controls plus original worker custody
+              control, changed correlation and producer tests; normal commit/brief0/clean.
+              Then fresh full clean eight-
+              step checkpoint under13.2, never --from or --allow-dirty.
+            Completion: REASONBRAID-REPAIR-1192; single change record below
+              retains actual failures, final focused evidence and limits.
+              Derive book/normal commit/brief0/clean before activating run2.
+            Normal commit native48067 consumed1: SELF-TEST and PROJECT-SPECIFIC
+              both reject the reviewed worker constructor fingerprint changed
+              by Box::new; all ordinary source checks remain enabled. Exact
+              production output names pinned_task_worker_ctor, not a broken
+              detector. Own scoped constructor review/requalification here
+              before any pin edit. Prove original/new constructor differ only
+              by sole owning Box; run existing native canceled-delivery Worker
+              control through original VM/source/TLS/result/once settlement.
+              Then update only reviewed ctor hash and run unchanged normal
+              action-boundary production check and all negative self-controls.
+              No guard logic/allowance, profile, ordinary dispatch or runtime
+              permission change. Full mailbox native/other B3 owners stay due.
+          - ID: `PEER-COLLAB.4.4.13.2.2`
+            Status: `active` — actual command waits for clean R1192 commit
+            Owner: repo-local engineering; fresh complete checkpoint after repair1.
+            Goal: all eight required local steps on the new clean frozen revision,
+              no skipped/resumed/dirty run. Preserve first failed checkpoint and
+              all focused repair evidence; consume every actual receipt/full log.
+            Acceptance: native0, result passed/clean_tree true/skipped[], eight
+              matching real command rc0 receipts; own any newly exposed defect
+              before another clean full run. Then publication/remote CI13.3.
         - ID: `PEER-COLLAB.4.4.13.3`
           Status: `pending`
-          Owner: repo-local engineering; director authorizes push then pause.
+          Owner: repo-local engineering; director authorizes push then PNT.
           Goal: publish qualified committed work, consume actual remote CI and
-            leave clean committed handoff with no further feature activity.
+            leave clean committed checkpoint, then resume PNT per latest director
+            instruction. Earlier pause request is historical and superseded.
           Acceptance: verified destination/current Git state, successful push,
             consumed remote check results and actual handoff/background check.
             Test/push revisions and any documentation-only delta named honestly;
@@ -35402,7 +35476,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.2` | `active` | Full clean local checkpoint before authorized push/remote CI and director-requested pause |
+| 1 | `PEER-COLLAB.4.4.13.2.2` | `active` | R1192 scoped repair/constructor review pass; finish normal commit, then fresh full clean checkpoint and authorized push/remote CI before continuing PNT |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -56785,3 +56859,92 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   commit and clear brief/clean before invoking actual full CI; remaining native
   repeat3 and placement12 stay on resume, no new feature now.
 - Commit: REASONBRAID-REPAIR-1191 (leaf PEER-COLLAB.4.4.13.1).
+
+
+## Change record — PEER-COLLAB.4.4.13.2.1
+
+- Change record: 2026-11-02 | REASONBRAID-REPAIR-1192 | Repair strict node lint blockers before the requested publication checkpoint
+- Behavior: the bounded mailbox input/answer and contribution-task answer readers
+  use fixed two-byte array slices after their existing exact lower-hex extent
+  checks. The private Worker variant boxes its original TaskRuntime; construction,
+  registry, borrowing and original Drop/join ownership remain with that runtime.
+  Matching task-control data uses fixed pairs; correlation expectation uses the
+  equivalent4..=6 range; producer controls let Rust dereference their acquired
+  SQLx connection into the existing concrete connection parameter.
+- Limits: strict node lint plus11 small controls and one selected existing native
+  fixed-task Worker control pass. The full clean checkpoint
+  on f4545690 stopped at02-check; a NEW complete clean eight-step run remains
+  required under13.2 before push/actual remote CI13.3. The additional native
+  control requalifies this constructor in its existing Darwin arm64 task-image/
+  synthetic loopback TLS path only. No full-CI, Linux, full physical mailbox VM,
+  general provider/operator/current admission/terminal/accounting, feature9 or
+  release qualification follows. Broader B3/real-provider gates remain due.
+- Documentation: current
+- [x] **ROOT CAUSE (WHY + WHERE)** — actual
+  `python3 -B scripts/project_env.py python3 -B scripts/run_checkpoint.py`
+  on clean f4545690, target/checkpoint/20261102T090829Z-f4545690-bmngf_pa:
+  build0/2036.1s; formatting passes, then make check2/5663.5s, Clippy101,
+  driver native15453 consumed1 and summary result stopped/02-check/skipped[].
+  Pinned Rust1.98 with warnings denied rejects constant chunks_exact(2) at
+  guest_mailbox answer166/input139 and guest_task answer162, and private
+  ExecutionMode's TaskRuntime variant reported at least272 bytes. No later checkpoint step ran.
+  Scoped node lint then exposes lib-test manual_range_patterns at correlation
+  tests319 (first focused native15177 consumed101/1362.773s), and integration
+  explicit_auto_deref at task_producer58/115/135 (round-3 native39534 consumed101/
+  111.301s). These are strict lint blockers, not inferred wire/runtime failures.
+- [x] **ADDRESSED (verified)** — final exclusive round-4 under
+  target/checkpoint_node_lint_2026-11-02: `cargo fmt --all -- --check` native0/
+  1.646s and `cargo clippy -p reasonbraid-node --all-targets --all-features -- -D warnings`
+  native0/43.311s, full log ends Finished dev profile in43.20s. All previously
+  observed node lint classes are absent through library, lib tests and integration
+  targets; no lint allowance or toolchain change. All nine command receipts0;
+  native1869 consumed0. Earlier logs/receipts are preserved, never overwritten.
+- [x] **NO REGRESSION** — same unchanged-source round-4 existing
+  `cargo test -p reasonbraid-node --lib` selected commands: exact mailbox input
+  `test result: ok. 1 passed; 0 failed` and answer1, task-answer4, correlation1.
+  Full413136 input/276records and65536 answer/44records cross actual independent
+  Python readers and exact reconstruction; malformed/partial/odd-hex/extra and
+  invalid complete records still refuse. Existing `--test worker_delivery`
+  task-control1, task_producer2 and selected central/unsupported worker-refusal1
+  with --include-ignored also pass. Actual outputs sum11 passes,0failed/0ignored,
+  confirmed by receipt/log reader native0; seven Rust commands each have their
+  own positive test count. No VM/provider starts are needed by these controls.
+- [x] **SCOPED CONSTRUCTOR REVIEW** — first normal commit native48067 consumed1
+  at SELF-TEST/PROJECT-SPECIFIC: unchanged guard correctly rejects the moved
+  pinned_task_worker_ctor hash. Source comparison native0 proves old pin matches
+  HEAD's original constructor, and the new body differs only by Box::new around
+  the same original TaskRuntime::new(config); all other constructor bytes equal.
+  Review: target/checkpoint_node_lint_2026-11-02/action-constructor-review.json.
+  Initial native command101 omitted the required explicit artifact selector and
+  failed setup before VM; failed fixture retained, worker-cancel-positive.log.
+  Exact owned fixture Drop waits its child; actual background census native77465
+  consumed0/handoff OK, failed-native-handoff.log. Correct published selection
+  REASONBRAID_NATIVE_GUEST_ARTIFACTS=target/harness-gateway-probes/guest-composite/5aff2e1dd7604c499dded9e7a0894a53,
+  `cargo test -p reasonbraid-node --test worker_delivery guest_native::task_worker_lifecycle::canceled_delivery_retains_original_owner_event_and_once_settlement --locked -- --exact --ignored --nocapture`
+  native46471 consumed0: test result ok1passed/0failed/0ignored/4.56s,
+  worker-cancel-qualified.log. Actual original task VM/source/TLS completes once;
+  canceled delivery retains original event/registry, two HTTP deliveries carry
+  the same event/payload, one TLS request, unchanged captured charge/one attempt,
+  actual Worker Drop and fixture threads consumed. This is the existing fixed
+  task family, not the new full mailbox firmware diagnostic.
+  Only reviewed constructor pin refreshed from0b9f6435 to e83b4bd0; other source
+  pins and guard logic/allowances unchanged. Production action-boundary native0
+  and unchanged --self-test native87628 consumed0:20 audit cases/3 real parses/
+  2 struct cases/5 census negatives/33 scope negatives plus node capability
+  mutation pass. Logs action-boundary-final.log/action-boundary-self-test.log.
+- [x] **FIX** — four exact pair sites, original runtime Box and equivalent
+  test-only range/connection-borrow syntax; no framing, byte allowance, original transaction,
+  original claim/cut/cancel, protocol or public constructor contract change.
+  Round-2 formatting1/1.628s was only rustfmt's requested single-line f.check
+  layout after the range repair; normal rustfmt applied before final run.
+- [x] **LOCKSTEP** — current leaf/frontier/index/MEMORY/CI and derived book
+  describe failed first checkpoint, focused repair and required fresh full run.
+  Director's2026-11-02T10:27Z instruction revokes the earlier pause: complete
+  push/remote CI/clean checkpoint, then continue PNT; stop for a real blocker or
+  needed clean /exit. On continuation, full firmware-v2 native sibling3 then
+  owned placement4.4.12 precede Node/source integration. Source review covers
+  exactly seven changed selected paths and hashes,401 total inputs and the same
+  eight qualification owners, target/checkpoint_node_lint_2026-11-02/
+  source-review-seven.json. Source drift acceptance is not runtime qualification;
+  LIVE_STATUS snapshot and all selected native/profile limitations remain.
+- Commit: REASONBRAID-REPAIR-1192 (leaf PEER-COLLAB.4.4.13.2.1).

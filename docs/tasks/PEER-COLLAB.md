@@ -33699,7 +33699,7 @@ silently promoted.
                         No image qualification inferred beyond complete archive
                         facts; physical input/capture/source/startup stays later.
                     - ID: `PEER-COLLAB.4.4.6.2.3.2.2.2.2.2`
-                      Status: `pending`
+                      Status: `active`
                       Goal: dedicated original protected mailbox image/input/source
                         and finite capture preparation/diagnostic runtime support,
                         own measured archive pin, no task/generic selector/root.
@@ -33709,6 +33709,46 @@ silently promoted.
                         refusal/cleanup controls, then separately focused native
                         full mailbox firmware/CLI input/answer measurement. Actual
                         Node/startup/source permission/accounting remain3/4/5.
+                      Decompose after cleance1dd160/R1182/26hooks84s/brief0:
+                        original pinned boot-source/receipt custody first, then
+                        dedicated input/image/finite VM capture/result support and
+                        focused full mailbox firmware/CLI physical measurement.
+                      - ID: `PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.1`
+                        Status: `done` — R1183 focused file/FD and actual archive preparation/cleanup controls pass
+                        Owner: REASONBRAID-REPAIR-1183 before source; evidence at
+                          target/mailbox_boot_sources_2026-11-02.
+                        Goal: dedicated MailboxBootSources read-only original
+                          qualification receipt and three pinned boot-file FDs,
+                          actual borrowed private artifact Directory, own R1182
+                          fixed pin and exact variant/work/current receipt bytes.
+                          First cut/cancel preserved, names/identity/mode/volume/
+                          bytes checked; no external FD/pin/child/task flag accepted.
+                        Acceptance: focused Python actual file/name/FD/readonly/
+                          inheritance/cancel/expiry/immutability/refusal/cleanup
+                          controls; actual unpatched R1182 archive preparation
+                          diagnostic consumes four descriptor closes, starts no
+                          process/VM/provider. Read-only inspection after cut is
+                          separate from fresh preparation permission, never credit.
+                        Plan: complete MailboxInput/HeldBytes/PreparedSource/
+                          Directory and current Images/Session/Executable/monitor/
+                          result contracts plus book/canonical read before source.
+                          Reuse actual protected open/full pin helper, hold original
+                          receipt and check held/named stamps independently of
+                          cursor. Init pin c32a90a5dfc344a31fbc63fad20c6356c8884155bd5105196659bb9751c6ce2e/
+                          165605097 from R1182. Initial file-prep cut within existing
+                          sixty-second helper ceiling, never recomputed. No actual
+                          image use, Node/root/producer or permission from snapshot.
+                      - ID: `PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2`
+                        Status: `pending`
+                        Goal: dedicated original mailbox input/image/VM finite
+                          capture/result diagnostic support, no generic/task flag;
+                          actual Child/native/thread joins, first cut/cancel and
+                          retained errors through cleanup. Decompose concrete1
+                          and current owner APIs before source; then focused actual
+                          full firmware/CLI measurement before host/startup integration.
+                        Acceptance: focused FD/child/capture/input/cancel/fault/
+                          cleanup and actual synthetic positive without claiming
+                          Node/current permission/usage/private completion credit.
             - ID: `PEER-COLLAB.4.4.6.2.3.3`
               Status: `pending`
               Goal: actual mailbox request-file/Call binding and fixed startup/
@@ -34933,7 +34973,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.2.3.2.2.2.2.2` | `pending` | Dedicated protected original image/input/source and full capture preparation, then actual firmware/CLI measurement |
+| 1 | `PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2` | `pending` | Dedicated original mailbox input/image/VM/capture/result support, then actual firmware/CLI measurement |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -35414,6 +35454,7 @@ silently promoted.
 - `REASONBRAID-REPAIR-1180` (`PEER-COLLAB.4.4.6.2.3.2.2.1`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1181` (`PEER-COLLAB.4.4.6.2.3.2.2.2.1`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1182` (`PEER-COLLAB.4.4.6.2.3.2.2.2.2.1`): see attached change record; exact revision via Git.
+- `REASONBRAID-REPAIR-1183` (`PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.1`): see attached change record; exact revision via Git.
 
 - `REASONBRAID-REPAIR-1154` (`PEER-COLLAB.4.4.5.4.1`): see attached change record; exact revision via Git.
 
@@ -55606,3 +55647,65 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   under24h, all cited inputs/artifacts retained; no other-repository/submodule
   implementation reads/writes or live provider operation.
 - Commit: REASONBRAID-REPAIR-1182 (leaf PEER-COLLAB.4.4.6.2.3.2.2.2.2.1).
+
+## Change record — PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.1
+
+- Change record: 2026-11-02 | REASONBRAID-REPAIR-1183 | Retain original protected mailbox qualification and pinned boot descriptors
+- Behavior: separate MailboxBootSources holds actual qualification plus three
+  read-only boot FDs from exact borrowed private Directory, complete archive
+  judge/variant/work and fixed R1182 pin/full initial file hashes. Original receipt
+  bytes and held/named metadata/extent/volume/mode/ACL/link/access/inheritance
+  checked. Immutable first cut/cancel/sixty-second helper ceiling; independent
+  metadata inspection after cut, no source-read cursor reset. No supplied pin/FD/
+  task flag. Single cleanup on refusal/close, preserved files/borrowed directory.
+- Limits: actual file/FD custody and as-of observations only, no physical consumer
+  read/Node/root/hold/current source permission/producer/private completion/usage/
+  accounting credit. No child/disk/VM/provider/runtime/profile/key opens or starts.
+  New library/diagnostic unselected by current worker roots; current task/generic
+  configuration/pins/SDK/public8/7/schema15 unchanged. Input/image/VM/capture/
+  result/physical firmware/CLI and actual host/startup/source integration remain.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** — cleance1dd160/R1182/26hooks84s/brief0 before
+  source. Read MailboxInput/HeldBytes/PreparedSource/Directory and relevant
+  current Images/Session/runtime/result/monitor ownership plus book/canonical.
+  Saved archive data/pin cannot retain an original file or detect identical-byte
+  name replacement. Old task flag/root cannot select mailbox. Work expiry and
+  cleanup inspection must stay separate, no copied labels for current authority.
+- [x] **FIX** — actual four-FD immutable read-only owner, protected receipt/full
+  pinned source construction, exact family/path/static pin and no external handle
+  constructor. Original directory/names/stamps/access/noninherit checks, first
+  cut/cancel never recomputed, failure ExitStack closes all acquired descriptors.
+  Explicit no-copy/reinit/serde/subclass/field changes, fixed redacted repr and
+  read-only actual archive diagnostic. No existing source/helper change.
+- [x] **ADDRESSED (verified)** —
+  `python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_harness_mailbox_images.py`
+  actual native0; `Ran 4 tests in 0.085s`, `OK` at
+  target/mailbox_boot_sources_2026-11-02/python.log. Actual small protected files
+  under controlled fixture pins/judge only: FDs read-only/noninherit/original
+  content/cursor independence, copy/reinit/serialization/mutation refusal, no
+  extra files or deletes, actual single close, first cut/cancel and post-expiry
+  inspection, name replacement/bytes/extent/mode/symlink/inherit for receipt/image,
+  malformed duplicate JSON/wrong family/work/pin refuse. Real second source pin
+  failure closes its own and all earlier recorded FDs; borrowed directory remains.
+- [x] **NO REGRESSION / FOCUSED CHECK** — actual unchanged public archive with
+  unpatched pin and complete judge:
+  `python3 -B scripts/project_env.py python3 -B scripts/harness_mailbox_images.py target/harness-gateway-probes/guest-composite/dd50a8e0a0604f8da57e7f67b1289c0a`
+  actual native0 at target/mailbox_boot_sources_2026-11-02/actual-archive.log:
+  held_boot_files=3/held_qualification_file=true/owned_descriptors_closed=4,
+  actual measured initramfs165605097/
+  c32a90a5dfc344a31fbc63fad20c6356c8884155bd5105196659bb9751c6ce2e,
+  kernel/drivers full pins pass. vm_starts=0/provider_calls=0/image_qualified=false/
+  launch_qualified=false. No OS child/runtime/VM or physical firmware/CLI image
+  use; no completion/accounting proof. Shared helpers unchanged, small focused
+  checks only, git diff --check0; no full/broad suite or qualification matrix.
+- [x] **LOCKSTEP** — book API/borrowed actual owner lifetimes/pin/receipt/original
+  FD checks/first cut/inspection/cleanup/native diagnostic/scope/remaining runtime
+  gates, canonical note, leaf/frontier/log, MEMORY/index point at dedicated
+  original input/image/VM/capture/result support2 for R1184/decompose before code.
+  Two new Python sources reviewed, remain outside current selected root closure;
+  source400/eight qualification owners unchanged, no premise refresh implies
+  actual mailbox runtime qualification. target/mailbox_boot_sources_2026-11-02/
+  source-review.txt; future actual selection must review newly reachable closure.
+  Derive book/normal hooks/brief0/clean before source; no LIVE_STATUS/push change.
+- Commit: REASONBRAID-REPAIR-1183 (leaf PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.1).

@@ -2150,6 +2150,69 @@ are next, followed by focused actual mailbox firmware/CLI measurement and the
 original host/startup/source integration. Full feature verification stays
 separately scheduled.
 
+### Original protected mailbox boot sources
+
+`scripts/harness_mailbox_images.py` provides `MailboxBootSources`. It borrows the
+exact private artifact `Directory` and retains four actual read-only descriptors:
+the qualification file plus kernel, initramfs and drivers. Construction verifies
+the complete archive judge, dedicated mailbox variant, exact directory association
+and fixed R1182 initramfs pin. Each boot file is opened and fully hashed through
+the protected pin reader. No caller-supplied pin, FD, script or task-image selector
+can replace these inputs.
+
+```python
+import time
+import harness_private_store as store
+from harness_mailbox_images import MailboxBootSources
+
+with store.Directory.root() as root, root.walk(artifact_relative, private=True) as artifacts:
+    # Use the actual original owner's remaining cut/cancel in integration.
+    with MailboxBootSources(artifacts, deadline=original_cut, cancel=original_cancel) as boot:
+        boot.check_preparation()
+        snapshot_data = boot.receipt()
+        # Retain boot and artifacts until any actual consumer cleanup finishes.
+```
+
+The cut is supplied once and must fit the existing pin helper's sixty-second
+preparation ceiling. Cancellation/expiry is checked before/around preparation;
+no retry rederives a deadline. `check_preparation()` applies that original cut and
+signal to fresh held/named inspection. `check()` and `receipt()` remain available
+after expiry for bounded inspection, granting no new use or release.
+
+Inspection rechecks the exact qualification bytes, directory name, every held/
+named boot-file stamp and extent, private same-volume ownership/mode/ACL/single
+link, read-only access and noninheritability. File cursors do not reset or supply
+authority. Replacement with identical bytes still refuses because original file
+identity changed. The image hashes are initially verified pins; this metadata
+inspection does not claim physical consumer reads or hostile-host isolation.
+
+The owner cannot be copied, serialized, reinitialized, subclassed or normally
+mutated. Construction failure closes all already acquired descriptors. Close
+consumes them once, preserves files and leaves the borrowed directory owned by
+its caller. Keep explicit context/consumer lifetimes; a receipt cannot reconstruct
+these original handles. The fixed diagnostic below exercises actual archive
+preparation and verifies descriptor closure:
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/harness_mailbox_images.py \
+  target/harness-gateway-probes/guest-composite/dd50a8e0a0604f8da57e7f67b1289c0a
+```
+
+Four focused controls use small patched fixture pins solely to test file/FD
+custody, replacement/mutation/mode/inheritance, first cut/cancel, immutability and
+partial-construction cleanup. The separate diagnostic uses the actual R1182
+archive and unchanged fixed pins: three boot files plus qualification file open,
+all four descriptor closes are observed, and no child, disk, VM or provider starts.
+The returned scope is `original-protected-mailbox-boot-source-data`, with
+image/launch qualification false.
+
+This library and diagnostic remain unselected by current worker roots. They
+open no runtime/provider profile or key, create no mailbox root/hold, and grant
+no current Node/source/producer, physical completion, usage or accounting credit.
+Original private input/image/VM/capture/result support and actual firmware/CLI
+measurement follow, before actual host/startup/source integration. Existing task/
+generic configuration, image pins and public8/7 remain unchanged.
+
 ### Conservative uncertain report delivery
 
 Use `report_uncertain` for an immutable local `CompletionUncertain` report.

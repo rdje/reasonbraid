@@ -2494,3 +2494,23 @@ unchanged. Protected original source/input/image/capture support and focused
 native mailbox firmware/CLI measurement remain before actual Node/startup/source/
 producer/private accounting integration. The fresh current-qualification snapshot
 is DATA; future actual consumers must verify original held files/cuts/current gates.
+
+## Original read-only mailbox boot-source custody — R1183
+
+PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.1 adds dedicated MailboxBootSources, retaining
+the exact current qualification file plus three actual fully pinned boot FDs
+under the R1182 fixed mailbox digest. Borrowed private directory, complete judge/
+variant/work/pin, original receipt bytes and held/named identity/mode/ACL/volume/
+link/extent/access/inheritance checks; no supplied pin/FD/task selector. First
+cut/cancel controls preparation within existing sixty-second pin-helper ceiling,
+metadata/receipt inspection and cleanup remain available after expiry, no renewal.
+
+Four controlled Python file/FD tests pass. Separate actual archive diagnostic
+uses unpatched R1182 pins and observes all four descriptor closes, no process/
+disk/VM/provider starts. Refusal retains no half-prepared descriptor; files and
+borrowed directory remain. Snapshot/boot pins do not prove actual consumer reads,
+current permission, original Node root or private completion/usage/accounting.
+New module remains unselected; existing runtime/SDK/public8/7 unchanged. Dedicated
+input/image/VM/capture/result support and focused native firmware/CLI measurement
+remain before actual original host/startup/source integration. Exact evidence
+and limits are owned by the leaf; book includes context lifetime/diagnostic usage.

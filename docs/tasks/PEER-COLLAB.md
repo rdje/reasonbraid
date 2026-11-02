@@ -34215,7 +34215,7 @@ silently promoted.
           body-limit behavior preserved, relevant book and focused commit.
 
       - ID: `PEER-COLLAB.4.4.11`
-        Status: `done` — CLEANUP-0006 exact guarded daily review qualified
+        Status: `done` — CLEANUP-0007 daily guarded review, zero removals
         Goal: director-requested safe generated-artifact maintenance at clean
           feature boundaries, preserving current mailbox evidence and resuming
           the committed feature frontier after each maintenance commit.
@@ -34289,6 +34289,40 @@ silently promoted.
             agree (including zero if all protected); original current evidence
             untouched, latest-only record/book/task/MEMORY and normal commit/brief0/
             clean, then resume4.4.4.6. No allocation-recovery claim without measure.
+
+        - ID: `PEER-COLLAB.4.4.11.3`
+          Status: `done` — CLEANUP-0007 read-only review0/retirable0/kept375
+          Owner: REASONBRAID-CLEANUP-0007 after clean03df4e56/R1195,
+            native63769 consumed0/26hooks98s/brief0/untracked, all jobs consumed.
+          Trigger: last cleanup2026-11-01T16:21Z is over24h old. Fresh custody
+            target/cleanup_2026-11-02, owned before any review output/change.
+          Goal: published read-only PG census plus required Rust release/
+            incremental/deps bin/log and top-level artifact review. Retain every
+            cited failure, current firmware archive/input, compiler component
+            and log without a separately proven safe disposition. No deletion
+            by age/extension or manual PG/cache removal; no foreign repo writes.
+          Safety: if no eligible guarded cluster, record inspected zero and keep
+            all. Any proposed retirement requires independent exact citation/
+            receipt/identity/process review and frozen selection before public
+            --retire --confirm; never infer that the dry list authorizes deletion.
+            Public PG scan covers registered own worktrees. Rust cache listing
+            is scoped explicitly to this main checkout's required directories.
+            Native OS process visibility is the necessary read-only dependency.
+          Documentation: update latest-only cleanup record and current book
+            summary; qualify October31's compiler-retirement wording as history.
+            Before exit, commit normal book/live/task changes, brief0/untracked/
+            clean and actual handoff: OK. Record session-health fresh-start need;
+            no new full checkpoint/background job starts before the handoff.
+          Resume: director PNT override remains valid. New complete clean full
+            checkpoint PEER-COLLAB.4.4.13.2.2.2.2.2 is next after fresh session,
+            then authorized push/actual remote CI13.3/PNT, not a director pause.
+          Acceptance: consume native receipts/full dry/cache logs, actual safe
+            disposition including zero if all protected; no unproven disk-space
+            claim. Committed state alone must give exact next command and limits.
+          Completion: actual PG/cache/top-level native0, zero deletion commands;
+            precommit handoff86494=0/handoff: OK, source diff against03df4e56=0.
+            Single attached record and dated procedure own commands/results.
+            Normal book/commit/brief0/clean and final handoff precede health exit.
 
       - ID: `PEER-COLLAB.4.4.12`
         Status: `pending`
@@ -34534,7 +34568,7 @@ silently promoted.
                     0ignored, native53354 consumed0; book pause text corrected.
                     Full evidence/limits in attached single change record.
                 - ID: `PEER-COLLAB.4.4.13.2.2.2.2.2`
-                  Status: `active`
+                  Status: `active` — owned next command after clean health handoff, unstarted
                   Owner: repo-local engineering after committed repair1.
                   Goal: NEW complete clean eight-step checkpoint, actual receipts
                     and full logs; no skips/resume/dirty shortcuts. All four
@@ -35591,7 +35625,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.2.2.2.2.2` | `active` | Fresh complete clean checkpoint after R1195 terminal oracle repair; publication/actual remote CI13.3 then PNT |
+| 1 | `PEER-COLLAB.4.4.13.2.2.2.2.2` | `active` | Owned, unstarted fresh full clean checkpoint after committed R1195/cleanup0007 health handoff; actual push/remote CI13.3 then PNT |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -57251,3 +57285,64 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   check only", premises.log. Normal hooks retain all mandatory metadata/
   instrument controls.
 - Commit: REASONBRAID-REPAIR-1195 (leaf PEER-COLLAB.4.4.13.2.2.2.2.1).
+
+
+## Change record — PEER-COLLAB.4.4.11.3
+
+- Change record: 2026-11-02 | REASONBRAID-CLEANUP-0007 | Daily artifact review retains protected evidence and compiler data
+- Behavior: the published PG guard reports zero retirable clusters and375 kept.
+  Its depth2 stray scan reports none within the printed main/own-worktree bases.
+  Main-checkout required Rust roots list11,558 incremental bin entries; top-level
+  listings contain2,609 logs and1 bin entry. Every listed artifact stays retained.
+  Zero paths/bytes removed; no retirement/deletion command is run. Latest-only
+  cleanup record and book summary advance, and October31's compiler retirement
+  is clearly labeled as that historical operation.
+- Limits: scoped read-only review; cache listing is main-checkout release/
+  incremental/deps and root/target top levels. PG census covers its stated main/
+  registered-worktree populations. No full-volume/cache-obsolescence/content-
+  integrity or physical-space recovery claim. No feature/runtime/CI qualification.
+  R1195 source03df4e56 has its focused exact test pass, not a full clean checkpoint
+  pass; all four stopped runs remain failures,03–08 still unrun and no push.
+- Documentation: current
+- [x] **ROOT CAUSE (WHY + WHERE)** — read docs/ARTIFACT_CLEANUP.md, previous
+  timestamp2026-11-01T16:21:23.849441Z; native UTC clock2026-11-02T16:33:19Z
+  establishes more than24h elapsed. Prior dated procedure and public
+  `python3 -B scripts/project_env.py python3 -B scripts/census_pg_test_clusters.py --help`
+  reviewed; help0 documents exact receipt/citation/process/volume/age guards and
+  no automatic stray disposal. Cleanup owned after actual clean03df4e56,
+  brief0/untracked and all commit/test controllers consumed.
+- [x] **ADDRESSED (verified)** —
+  `python3 -B scripts/project_env.py python3 -B scripts/census_pg_test_clusters.py`
+  native66333 consumed0, full clusters-dry.log: "retirable: 0; kept: 375";
+  "STRAY: none — within depth 2 of target, target/mutants-wt/target". No deletion
+  is justified or attempted. Actual required-root rg listing native92038 consumed0
+  and top-level rg0; cache-paths.nul contains11,558 distinct incremental bin paths,
+  top-level-paths.nul2,610 distinct entries (2,609logs/1bin). Real directory/same-
+  volume root checks0. Complete commands/scopes and native statuses in
+  docs/tasks/artifacts/peer-collab/cleanup_2026_11_02/README.md and
+  target/cleanup_2026-11-02/review-receipts.json. All listed data stays retained.
+- [x] **NO REGRESSION** —
+  `git diff --exit-code 03df4e56 -- crates scripts .doctrine` returns0: no runtime,
+  test, guard or selected source-premise changes during maintenance. Actual
+  `bash scripts/check_no_background_jobs.sh`, native86494 consumed0, full
+  handoff-before-book.log says "handoff: OK — no project-owned background job
+  is running"; five inherited-cwd session processes have zero repo handles and
+  are advisory, not jobs. New full CI is not launched for this docs/inspection
+  unit; final post-commit native handoff and Git postconditions remain mandatory.
+- [x] **FIX** — latest-only cleanup record, scoped native evidence and dated
+  durable procedure, task/live/index/book synchronization. No compiler/PG/data
+  deletion, Cargo clean, source alteration, submodule or other-repository write.
+- [x] **LOCKSTEP / HEALTH HANDOFF** — source R1195/03df4e56 is committed with
+  focused terminal1passed/0failed/0ignored and normal final26hooks98s. Its original
+  conservative instrument bank passed190s, evidence-only amendment76s; final
+  book index is included. Session bookkeeping errors justify a clean health
+  exit before another long gate. This is no director pause: latest instruction
+  remains PNT after publication. Fresh session can resume from committed state
+  alone at PEER-COLLAB.4.4.13.2.2.2.2.2 with
+  `python3 -B scripts/project_env.py python3 -B scripts/run_checkpoint.py`
+  on frozen clean HEAD, without --from/--allow-dirty. Consume all eight actual
+  commands/logs; own/fix any failure before a new complete run. Then authorized
+  push/actual remote CI13.3/PNT, full firmware-v2 native then placement4.4.12
+  before Node/source integration. No source archive/log cleanup or new job is
+  outstanding when the final clean handoff is reported.
+- Commit: REASONBRAID-CLEANUP-0007 (leaf PEER-COLLAB.4.4.11.3).

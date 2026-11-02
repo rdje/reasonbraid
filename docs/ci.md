@@ -141,6 +141,18 @@ venue distinction. Its older cheap-local-only procedure is superseded by the
 current full-local-CI requirement; cheap focused checks are not a substitute.
 Full local CI is a push/milestone instrument, not an every-commit requirement.
 
+### Director-requested push and pause boundary — 2026-11-02
+
+The director now requests a push at the next safe opportunity and a pause after
+publication and required remote monitoring. The R1190 firmware-v2 slice is
+committed with focused checks; full physical mailbox delivery remains pending.
+PEER-COLLAB.4.4.13 owns a new complete clean checkpoint and publication boundary.
+The earlier interrupted8e201395 run above is historical, not a current full pass.
+No skipped/resumed/dirty run qualifies this push. Local command receipts, tested
+revision and actual remote results must be named, with any later documentation-only
+handoff delta distinguished. No additional feature slice starts after push/CI
+until the director resumes work.
+
 ### What the checkpoint costs, and why
 
 `02-check` took 3,922 s at source `165cb3a` while cargo's own summaries accounted

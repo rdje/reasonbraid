@@ -34312,7 +34312,7 @@ silently promoted.
           No broad code/verification campaign or status reclassification.
 
       - ID: `PEER-COLLAB.4.4.13`
-        Status: `pending`
+        Status: `active`
         Priority: next safe clean boundary after R1190, before native repeat3,
           per director's2026-11-02 request: push whenever possible.
         Owner: repo-local engineering; push authorized, normal gates mandatory.
@@ -34332,6 +34332,35 @@ silently promoted.
         Acceptance: actual full clean local gate result, authorized successful
           push and consumed remote CI or a concrete owned blocker. Remaining
           full mailbox native/Node/feature9 qualification is not implied by CI.
+
+        Decompose after cleana3db82d4/R1190/26hooks220s/12affectedbanks/brief0:
+          exact current COMMIT/CI/pre-push/checkpoint interfaces read; full local
+          eight-step clean run before publication, actual remote CI afterward.
+        - ID: `PEER-COLLAB.4.4.13.1`
+          Status: `done` — R1191 documentation/ownership boundary verified
+          Owner: REASONBRAID-REPAIR-1191 before documentation changes.
+          Goal: commit an explicit clean checkpoint/publication/pause boundary,
+            preserve feature qualification limits and concrete resume ownership.
+          Acceptance: public checkpoint command list/current workflow inspected,
+            normal book/docs/commit checks, clean revision before actual CI.
+          Scope: documentation/ownership only, no claimed gate/push result.
+        - ID: `PEER-COLLAB.4.4.13.2`
+          Status: `active` — actual checkpoint starts only after clean boundary commit
+          Owner: repo-local engineering; run after clean boundary1.
+          Goal: complete all eight required local checkpoint steps on one clean
+            frozen revision, consuming full logs and actual native receipts.
+          Acceptance: summary result passed, clean_tree true, skipped empty,
+            eight real command rc0 receipts; stopped/resumed/dirty is not a pass.
+            Own/fix any exposed defect in clean slices before a fresh full run.
+        - ID: `PEER-COLLAB.4.4.13.3`
+          Status: `pending`
+          Owner: repo-local engineering; director authorizes push then pause.
+          Goal: publish qualified committed work, consume actual remote CI and
+            leave clean committed handoff with no further feature activity.
+          Acceptance: verified destination/current Git state, successful push,
+            consumed remote check results and actual handoff/background check.
+            Test/push revisions and any documentation-only delta named honestly;
+            no force push, skipped required gate or unexplained partial result.
 
     - ID: `PEER-COLLAB.4.5`
       Status: `pending`
@@ -35373,7 +35402,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13` | `pending` | Director-authorized full clean pre-push checkpoint, push and remote CI, then pause; native repeat remains next on resume |
+| 1 | `PEER-COLLAB.4.4.13.2` | `active` | Full clean local checkpoint before authorized push/remote CI and director-requested pause |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -35862,6 +35891,7 @@ silently promoted.
 - `REASONBRAID-REPAIR-1188` (`PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.2.1`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1189` (`PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.2.2.1`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1190` (`PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.2.2.2`): see attached change record; exact revision via Git.
+- `REASONBRAID-REPAIR-1191` (`PEER-COLLAB.4.4.13.1`): see attached change record; exact revision via Git.
 
 - `REASONBRAID-REPAIR-1154` (`PEER-COLLAB.4.4.5.4.1`): see attached change record; exact revision via Git.
 
@@ -56713,3 +56743,45 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   absent, move receipt discussion-move.json. No instrument/routing policy
   weakened. Updated tree/frontier pointer parses actual index bytes. Normal
   commit retry still required; source/focused product evidence unchanged.
+
+
+## Change record — PEER-COLLAB.4.4.13.1
+
+- Change record: 2026-11-02 | REASONBRAID-REPAIR-1191 | Establish the clean full-checkpoint, publication and pause boundary
+- Behavior: director explicitly requests push whenever possible, then pause after
+  push. Current feature slice is committed/clean; separate owned local checkpoint2
+  and publication/remote monitoring3 precede pause. No further feature slice starts
+  after that boundary until resume. Full mailbox native/Node/accounting and later
+  feature qualification remain separate from ordinary CI.
+- Limits: documentation/ownership preparation only. No full local checkpoint,
+  push or remote CI success is claimed here. Full CI must run from a clean
+  frozen revision without skipped/dirty flags; actual command receipts and full
+  logs are authoritative, never a trailing shell command or driver status alone.
+- Documentation: current
+
+- Read complete current COMMIT.md, docs/ci.md, scripts/run_checkpoint.py and
+  .githooks/pre-push. The hook checks dependency advisories only; the required
+  checkpoint separately builds workers, runs strict workspace/browser checks,
+  all Python controls, owned full PG/demo, full doctrines, dependency/history
+  scans and complete linked book/API docs. Remote CI must be consumed afterward.
+- Actual prior state: a3db82d4/R1190 normal26hooks220s/12affectedbanks pass;
+  brief0/untracked and git status --short empty. Original R1190 commit attempt
+  exposed three documentation breaches; corrected records passed unchanged
+  route/table/pointer controls and the complete normal retry. No product gate
+  was bypassed. Full firmware-v2 physical acceptance remains owned/pending.
+- [x] **FOCUSED CHECK / PLAN ONLY** — public plan inspection:
+  `python3 -B scripts/project_env.py python3 -B scripts/run_checkpoint.py --list`
+  native0; target/push_checkpoint_2026-11-02/plan.log lists exactly01-build,
+  02-check,03-python,04-pg-demo,05-gate,06-deny,07-secret-scan,08-book. Listing
+  proves command selection only. Actual clean run is next under13.2.
+- Sanity-check destination observed read-only: origin host/path
+  github.com/rdje/reasonbraid, with any URL userinfo omitted from output. Verify
+  current branch/remote state before publishing; no forced push or other-repo
+  write. Existing OS/toolchain/Git authentication are necessary read-only inputs;
+  project outputs/stores/logs/temp remain repository-derived and same-volume.
+- Lockstep: CI documentation and book explain the newly requested push boundary,
+  preserving the interrupted historical checkpoint and all current feature
+  limits. Tree/frontier/MEMORY/index point at active13.2. Derive book, normal
+  commit and clear brief/clean before invoking actual full CI; remaining native
+  repeat3 and placement12 stay on resume, no new feature now.
+- Commit: REASONBRAID-REPAIR-1191 (leaf PEER-COLLAB.4.4.13.1).

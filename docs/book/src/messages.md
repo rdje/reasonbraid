@@ -2474,6 +2474,53 @@ preparation pass as described above. No mailbox VM or physical firmware/CLI path
 has run yet. That measurement is next, before original Node/source/accounting
 integration and later feature qualification.
 
+### Actual full mailbox diagnostic and owned delivery defect
+
+The new fixed diagnostic uses actual original boot/preparation/execution and the
+synthetic full-response fixture. It keeps one first55-second preparation cut,
+CPU30s/wall45s/3GiB/524288 capture guards, original input/boot readback and all
+actual source/fixture/Child cleanup. Its final JSON report is observations DATA,
+never Node admission, confinement, private completion or usage proof.
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/probe_harness_mailbox_input.py \
+  target/harness-gateway-probes/guest-composite/a44ed5eaff13453b9143ab478a44ce05
+```
+
+This full boundary currently returns nonzero. The actual413136-byte opaque input
+run reaches the existing CPU guard at30.006322708 observed seconds and34.799564
+elapsed seconds, before `firmware_mailbox_read`; no provider request occurs. It
+retains2376 stdout bytes/stderr0. The original input and boot pins reverify, and
+all actual child/group, source/fixture threads, socket, six preparation/four boot
+FDs and three directory handles close. A child exit code of0 cannot override
+`cpu_guard`, incomplete output or missing final CPU/completion observations.
+
+A single controlled comparison changes only input DATA to19940 bytes while
+keeping the same archive/runtime/guards and full escaped65536-byte answer. It
+completes with3.638784166 observed CPU seconds and3.866242042 elapsed seconds,
+exact firmware hash/input and provider final-user association, full independent
+answer projection and397313 combined capture bytes. Actual lifecycle cleanup is
+consumed. This localizes the size-sensitive failure to the selected firmware
+input-delivery path; it does not qualify the complete input boundary. The full
+response/CLI path works in that smaller-input diagnosis.
+
+The [Linux fw_cfg ABI](https://www.kernel.org/doc/Documentation/ABI/testing/sysfs-firmware-qemu_fw_cfg)
+describes raw blobs delivered through the firmware registers. It gives no timing
+or throughput guarantee. The diagnosis uses published interfaces and actual
+observations; it does not infer private kernel/QEMU implementation details or
+classify an upstream defect. The project owns its chosen full-size carrier.
+
+The immediate repair task is a small fixed manifest plus at most13 firmware
+parts of at most32768 bytes, retaining the complete original input and private
+held part files through cleanup. The guest must verify exact count/order/extents
+and whole input length/hash before CLI use. This keeps the original guards and
+logical input capacity; it requires new focused custody/grammar checks, a newly
+measured archive/pin, then actual full native delivery. That acceptance remains
+open. Evidence and the original guarded failure are retained under
+`target/mailbox_native_2026-11-02/`; two fixed-data/path controls pass. Original
+Node/source/Call/accounting integration and later full feature verification stay
+separate.
+
 ### Conservative uncertain report delivery
 
 Use `report_uncertain` for an immutable local `CompletionUncertain` report.

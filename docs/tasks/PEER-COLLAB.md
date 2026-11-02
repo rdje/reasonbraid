@@ -33952,13 +33952,92 @@ silently promoted.
                                     focused controls, before actual native launch.
                                   Priority: next before native measurement2.
                                 - ID: `PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.2.2`
-                                  Status: `pending`
+                                  Status: `active`
+                                  Owner: REASONBRAID-REPAIR-1189 before source;
+                                    evidence target/mailbox_native_2026-11-02.
+                                  Plan: fixed diagnostic uses original boot/prep/
+                                    execute/first cut/cancel, full opaque413136 input
+                                    and escaped65536 answer, dedicated synthetic
+                                    provider/actual borrowed FIFO source thread.
+                                    Save original capture/first receipts even on
+                                    failure; join source and fixture before scopes
+                                    close, verify actual6prep+4boot+borrowed-dir
+                                    FD closes. Compare firmware hash/length, exact
+                                    provider final user and independent full CLI
+                                    answer; stdout final report only DATA. No Node
+                                    current permission/confinement/accounting/full9
+                                    qualification, no detached retries or new root.
+                                  Actual first native result: native1, work
+                                    target/harness-gateway-probes/mailbox-native/45795ec1642446af9e4602fe6c5a6895.
+                                    CPU guard30.006322708/elapsed34.79956404166296s,
+                                    capture2376/stderr0; firmware read marker absent,
+                                    provider calls0. Actual input/boot readback and
+                                    all Child/thread/socket/6prep+4boot+directory
+                                    cleanup confirmed; no physical input/CLI proof.
+                                  Owned defect: full firmware delivery stalls or
+                                    costs beyond existing CPU guard before readback.
+                                    Reproduce fixed full diagnostic/native.log.
+                                    Impact blocks complete mailbox path. Priority
+                                    immediate: inspect retained raw stage and one
+                                    controlled smaller-input diagnostic under SAME
+                                    unchanged public program/runtime/guards to
+                                    localize, never qualify full path from small DATA.
                                   Goal: actual fixed runtime/full opaque mailbox
                                     input/full escaped answer native measurement
                                     after coherent response carrier repair1.
                                   Acceptance: original input/hash/full answer,
                                     actual receipts and all Child/thread/FD cleanup
                                     consumed, no Node/accounting/full9 claim.
+                                  Decompose concrete native failure before any
+                                    repair: original parent was R1189 leaf and owned
+                                    diagnostic source before edits; promote current
+                                    diagnostic/reproduction unit to child1, leave
+                                    complete physical acceptance open at parent.
+                                  - ID: `PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.2.2.1`
+                                    Status: `done` — R1189 fixed diagnostic and
+                                      actual failed-full/controlled-small diagnosis
+                                    Owner: original R1189 parent ownership preserved;
+                                      this child closes only diagnostic/reproduction.
+                                    Goal: preserve original full capture/cleanup,
+                                      reproduce guarded failure and localize with
+                                      same-runtime smaller-input comparison.
+                                    Acceptance: native full1, guarded pre-firmware
+                                      failure/no provider; controlled small native0,
+                                      full answer/capture delivered, all cleanup
+                                      consumed, no full-path qualification claim.
+                                  - ID: `PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.2.2.2`
+                                    Status: `pending`
+                                    Priority: immediate owned repair, before any
+                                      actual host/source/Node integration.
+                                    Goal: bounded fixed firmware manifest/parts for
+                                      complete413136 input, original held private
+                                      preparation/cut/cancel/identity/argv bindings,
+                                      fixed guest assembly and newly measured
+                                      archive/pin. Retain CPU30/wall45/output524288
+                                      guards, generic/task code and pins unchanged.
+                                    Plan: <=32768-byte parts, <=13, small canonical
+                                      manifest with whole length/hash/count. Hold
+                                      original input and all create-only private
+                                      manifest/part FDs/names through actual cleanup,
+                                      final preflight and full post-readback checks.
+                                      Fixed firmware names only; guest authoritative
+                                      by_key enumeration checks duplicates/extents,
+                                      ordered exact reconstruction/hash before CLI.
+                                      No root renewal, raised guard, arbitrary argv
+                                      or dependence on kernel/QEMU implementation.
+                                    Acceptance: focused custody/argv/guest grammar
+                                      and complete new archive/readback pin; no
+                                      physical delivery claim until actual child3.
+                                  - ID: `PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.2.2.3`
+                                    Status: `pending`
+                                    Goal: repeat fixed full opaque mailbox native
+                                      measurement with repaired bounded firmware
+                                      parts, full escaped answer and all actual
+                                      Child/thread/FD cleanup consumed.
+                                    Acceptance: original full exact input/hash,
+                                      provider final-user association, independent
+                                      full answer/capture and original guards pass;
+                                      no Node/current permission/accounting/full9.
             - ID: `PEER-COLLAB.4.4.6.2.3.3`
               Status: `pending`
               Goal: actual mailbox request-file/Call binding and fixed startup/
@@ -35183,7 +35262,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.2.2` | `pending` | Actual full mailbox firmware/CLI input and escaped-answer native measurement with new archive |
+| 1 | `PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.2.2.2` | `pending` | Bounded firmware delivery repair after actual full-size CPU guard failure, then repeat native measurement |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -35670,6 +35749,7 @@ silently promoted.
 - `REASONBRAID-REPAIR-1186` (`PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.1`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1187` (`PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.1`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1188` (`PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.2.1`): see attached change record; exact revision via Git.
+- `REASONBRAID-REPAIR-1189` (`PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.2.2.1`): see attached change record; exact revision via Git.
 
 - `REASONBRAID-REPAIR-1154` (`PEER-COLLAB.4.4.5.4.1`): see attached change record; exact revision via Git.
 
@@ -56308,3 +56388,85 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   target/mailbox_response_carrier_2026-11-02/source-review.txt. Derive/consume book,
   normal commit/brief0/clean before native leaf; no LIVE_STATUS/push change.
 - Commit: REASONBRAID-REPAIR-1188 (leaf PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.2.1).
+
+
+## Change record — PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.2.2.1
+
+- Change record: 2026-11-02 | REASONBRAID-REPAIR-1189 | Preserve actual mailbox diagnostic evidence and own the reproduced full-size firmware delivery defect
+- Behavior: fixed full opaque input/escaped-answer diagnostic retains actual
+  original boot/preparation/execution/cut/cancel/capture/result and source/native
+  thread/socket/FD cleanup. Independent firmware/provider/answer comparisons and
+  final observations DATA cannot grant original Node/source/accounting authority.
+  Actual full attempt refuses safely at CPU guard; one smaller-input comparison
+  localizes the size-sensitive firmware carrier problem. Full acceptance stays
+  open at parent, with immediate repair2 then actual full native measurement3.
+- Limits: full413136 native path FAILED, not qualified. Smaller19940 input only
+  diagnoses the same runtime/archive/guards and demonstrates full65536 escaped
+  response/CLI/capture capacity there; full-case judge remains false. No arbitrary
+  selectors, raised guard, detached retry, real provider, current permission,
+  confinement, original host completion, usage/accounting or full9 qualification.
+  Existing generic/task/public8/7/schema15/pins unchanged.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** — cleane14794cb/R1188/26hooks278s/5affectedbanks/
+  brief0 before source. Read actual mailbox/public task probes, pinned program/
+  fw_cfg delivery, source/fixture/capture/result and actual thread custody plus
+  book/canonical. Original R1189 parent was leaf and owned source before edits;
+  concrete native failure required decomposition: current diagnostic/reproduction
+  moves to child1 without losing original ownership, physical acceptance remains
+  active at parent. Full native command below exposes reproducible selected
+  carrier failure; not misclassified as completion from child exit0.
+- [x] **FIX / DIAGNOSTIC IMPLEMENTATION** — full fixed opaque sample contains
+  Unicode, CRLF, literal shell syntax, maximum body/reference widths and exact
+ 413136 bytes. Same original55s preparation cut, CPU30/wall45/3GiB/524288 VM
+  guards, actual original input and dedicated2MiB response policy. Source thread
+  borrows actual preparation FIFOs; actual source/fixture joins happen before
+  preparation/boot/directory close, unexpected causes retained. Save full raw
+  capture and first VM observations on failure, independent DATA-only answer
+  projection. Final report verifies6prep+4boot+3directory closes, no private
+  exception strings in report, strict full-case acceptance and no fallback run.
+- [x] **ADDRESSED (verified diagnostic)** —
+  `python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_probe_harness_mailbox_input.py`
+  actual native0; `Ran 2 tests in 0.003s`, `OK`, controls-final.log. Fixed opaque
+  sample byte/shape/shell literals and invalid artifact paths refuse before any
+  work/runtime. git diff --check0. Actual native execution provides the focused
+  lifecycle/transport diagnosis below, not successful full delivery.
+- [x] **ACTUAL FULL FAILURE / OWNED DEFECT** —
+  `python3 -B scripts/project_env.py python3 -B scripts/probe_harness_mailbox_input.py target/harness-gateway-probes/guest-composite/a44ed5eaff13453b9143ab478a44ce05`
+  actual native1, native.log. Work
+  target/harness-gateway-probes/mailbox-native/45795ec1642446af9e4602fe6c5a6895,
+  input413136/SHA2563cf84c6eb973499b8c1f44d725dbea251810f9f21fff90c47ba51aaffa401e3b.
+  Actual CPU30.006322708/elapsed34.79956404166296s => cpu_guard, output incomplete,
+  no final CPU; child exit0 does not refine that outcome. Raw2376/stdout,0/stderr
+  ends after Codex version/help and before firmware read marker. No provider
+  call. Input/boot full readback and all actual Child/group/source/fixture/native
+  FD cleanup confirmed; original first receipt retained, no known answer/use.
+  Reproduction/impact/priority and concrete repair2/native3 are owned immediately.
+- [x] **NO REGRESSION / CONTROLLED LOCALIZATION** —
+  `python3 -B scripts/project_env.py python3 -B target/mailbox_native_2026-11-02/controlled-small.py`
+  actual native0 for its firmware-read localization criterion, controlled-small.log.
+  Retained script changes ONLY pure input DATA to19940 bytes, keeps exact same
+  archive/runtime/cuts/CPU/output/footprint guards and full escaped65536 answer.
+  Actual work target/harness-gateway-probes/mailbox-native/f2d2a6af5f414e628c530eccad7e103e;
+  complete VM exit0/reap/groups/output/finalCPU, CPU3.638784166/elapsed3.866242041811347s,
+  capture397313/stderr0. Firmware input length/hash, provider exact final user,
+  one synthetic call/auth, full independent answer and all actual cleanup agree.
+  Full-case diagnostic_qualified remains false. This localizes required-size
+  delivery cost to chosen firmware input path; no guessed private kernel/QEMU
+  internals, no universal upstream defect or inference of full-input success.
+  Published [Linux fw_cfg ABI](https://www.kernel.org/doc/Documentation/ABI/testing/sysfs-firmware-qemu_fw_cfg)
+  and [QEMU fw_cfg interface](https://www.qemu.org/docs/master/specs/fw_cfg.html)
+  checked read-only for public file/register contract; no throughput guarantee
+  inferred. No submodule implementation/pin or other repository changed. Mandatory
+  normal hooks still run; no broad product qualification matrix.
+- [x] **LOCKSTEP / NEXT OWNED REPAIR** — book fixed command/current failure/
+  actual guarded outcome/controlled comparison/cleanup/limits, canonical note and
+  leaf/frontier/log/MEMORY/index point at immediate bounded firmware delivery2,
+  R1190. <=13 parts of<=32768, small canonical length/hash/count manifest; retain
+  all actual original input/part FD/name/cut/cancel scopes and exact guest count/
+  order/extent/whole hash, unchanged guards. Fresh complete archive/pin then actual
+  full native3 required. Source400/eight qualification owners unchanged; two new
+  unselected diagnostic/control paths reviewed, no premise refresh or runtime
+  qualification. Evidence target/mailbox_native_2026-11-02/source-review.txt.
+  Derive/consume book/normal commit/brief0/clean before repair, no LIVE_STATUS/push.
+- Commit: REASONBRAID-REPAIR-1189 (leaf PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.2.2.1).

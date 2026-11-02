@@ -2610,3 +2610,28 @@ qualification, zero VMs/live provider calls; native full mailbox firmware/CLI
 measurement remains sibling2 before actual host/Node/source/accounting/full9.
 Exact commands/results and initial selected-test-name typo are in owning leaf;
 book reflects current pin/bridge/fixture API and physical qualification limits.
+
+
+## Actual mailbox diagnostic localizes full firmware delivery failure — R1189
+
+Original R1189 parent was a leaf and owned source before edits. After concrete
+native failure it is decomposed: diagnostic/reproduction child1 closes here;
+bounded firmware repair2 and full native acceptance3 remain owned/immediate.
+New fixed diagnostic preserves full raw capture/first receipts and actual scope/
+Child/thread/FD cleanup, never claims Node/source/accounting authority.
+
+Full413136 input actual native1 hits existing CPU guard30.006322708/34.799564s
+before firmware read marker, provider0; all actual cleanup and original pin/input
+readback confirmed. One controlled input-only19940 comparison with identical
+runtime/archive/guards/full escaped65536 answer completes exit0/3.638784166CPU/
+3.866242042s, exact input/provider/answer and397313 capture bytes. Size-sensitive
+firmware delivery is the project-owned carrier defect, no private implementation
+or universal upstream claim. Published Linux fw_cfg ABI and QEMU interface docs
+were consulted read-only; neither substitutes for actual current measurement.
+
+Immediate next repair uses small canonical manifest/<=13 parts each<=32768 under
+unchanged guards, actual original file/cut/cancel/part FD/name custody, fixed
+by_key reconstruction/count/order/extents/whole hash and fresh archive pin. This
+preserves firmware transport and generic/task pins. Full native proof stays open
+until actual child3. Commands/results/controlled nature and exact follow-on
+ownership are in the leaf; book clearly says current full command returns nonzero.

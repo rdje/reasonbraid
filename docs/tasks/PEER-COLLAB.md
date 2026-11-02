@@ -33190,47 +33190,13 @@ silently promoted.
               Add native controls now, then Node5.5.2 must consume actual receive
               and check its own family. Track until this leaf's verified closure.
           - ID: `PEER-COLLAB.4.4.5.6.5`
-            Status: `pending`
+            Status: `active` — client1 complete focused; report2/inspection3 pending
             Goal: journal before transport receipt, fixed report/disposition/event
               delivery/outbox acceptance, historical inspection/read-only CLI DATA.
               Compose actual creating receive with original Node5 retention first;
               no restarting unknown, repairing marked history or generic thread ACK.
             Acceptance: decompose before source; focused native persistence/lost-
               response/replay/metadata/CLI controls; full9 and rollout7 separate.
-      - ID: `PEER-COLLAB.4.4.6`
-        Status: `pending`
-        Goal: original mailbox producer/SDK/public profile integration, full input/
-          answer bounds and finite per-root local budgets; actual custody/join/
-          private host proof/frozen terminal, no fake fallback or thread wrapper.
-          Known local charge/unused release consumes actual original host/custody
-          proof; public saved report/receipt/terminal-row DATA never credits4 holds.
-          Integrate atomic local terminal/accounting/report with retained unknown
-          full holds and slots before the complete-loop8 proof.
-        Acceptance: decompose before code; relevant source/action boundary and
-          selected synthetic native controls before operator opt-in. No submodule
-          internals/pins or real-provider authority inferred from contribution proof.
-      - ID: `PEER-COLLAB.4.4.7`
-        Status: `pending`
-        Goal: independent node8 preparation/drain old receipts, freeze8 and
-          coherent channel9/8 server/Rust-node/operator integration, no new fields
-          or mailbox commands to8, old-node messages stay waiting.
-        Acceptance: no activation before preceding dependencies; strict schemas,
-          current examples and focused version/independent-reader controls; full
-          actual rollout/rollback remains .9. No historic G8 promotion.
-      - ID: `PEER-COLLAB.4.4.8`
-        Status: `pending`
-        Goal: selected actual authenticated server/node synthetic mailbox
-          conversation, two distinct input/replies and once accounting/atomic
-          reply/quota/settlement/ACK, all original owners consumed.
-        Acceptance: focused complete-loop positive plus directly relevant
-          refusal/replay control; no real-provider/semantic/repository repair claim.
-      - ID: `PEER-COLLAB.4.4.9`
-        Status: `pending`
-        Goal: post-feature native/window/old-journal/recovery/rollback/fault
-          qualification after agreed mailbox feature implementation, not between
-          its slices. Broad CI/API/source38.3, remote38.4 and live4.3.4/4.6 separate.
-        Acceptance: full actual receipts/logs, root-cause/fix any failure in bounded
-          owned committed slices; no focused-only implementation promoted to full.
             - ID: `PEER-COLLAB.4.4.5.6.5.1`
               Status: `done` — R1166–R1168 captured Claim/journal/body/receipt focused implementation complete
               Goal: actual retained original journal-before-transport-receipt
@@ -33357,6 +33323,51 @@ silently promoted.
               Acceptance: focused native reader/CLI controls after contracts read;
                 full qualification stays9.
 
+            - ID: `PEER-COLLAB.4.4.5.6.5.4`
+              Status: `done` — R1170 exact subtree and physical parent checks pass
+              Owner: REASONBRAID-REPAIR-1170 before edits; immediate P1 repair
+                recorded during R1169, after clean999593d3/26hooks203s/brief0.
+              Goal: restore physical client subtree placement under6.5 and set
+                that parent active; preserve all child IDs/status/evidence and
+                dependencies byte-for-byte. No runtime or qualification change.
+              Acceptance: targeted R1165–68 history, before/after structural
+                parent proof, exact moved-block hash/bytes and unique scoped
+                headers, host6/7/8/9 order and9.1 nesting preserved; book and
+                pointers current, normal commit hooks/brief0/clean.
+      - ID: `PEER-COLLAB.4.4.6`
+        Status: `pending`
+        Goal: original mailbox producer/SDK/public profile integration, full input/
+          answer bounds and finite per-root local budgets; actual custody/join/
+          private host proof/frozen terminal, no fake fallback or thread wrapper.
+          Known local charge/unused release consumes actual original host/custody
+          proof; public saved report/receipt/terminal-row DATA never credits4 holds.
+          Integrate atomic local terminal/accounting/report with retained unknown
+          full holds and slots before the complete-loop8 proof.
+        Acceptance: decompose before code; relevant source/action boundary and
+          selected synthetic native controls before operator opt-in. No submodule
+          internals/pins or real-provider authority inferred from contribution proof.
+      - ID: `PEER-COLLAB.4.4.7`
+        Status: `pending`
+        Goal: independent node8 preparation/drain old receipts, freeze8 and
+          coherent channel9/8 server/Rust-node/operator integration, no new fields
+          or mailbox commands to8, old-node messages stay waiting.
+        Acceptance: no activation before preceding dependencies; strict schemas,
+          current examples and focused version/independent-reader controls; full
+          actual rollout/rollback remains .9. No historic G8 promotion.
+      - ID: `PEER-COLLAB.4.4.8`
+        Status: `pending`
+        Goal: selected actual authenticated server/node synthetic mailbox
+          conversation, two distinct input/replies and once accounting/atomic
+          reply/quota/settlement/ACK, all original owners consumed.
+        Acceptance: focused complete-loop positive plus directly relevant
+          refusal/replay control; no real-provider/semantic/repository repair claim.
+      - ID: `PEER-COLLAB.4.4.9`
+        Status: `pending`
+        Goal: post-feature native/window/old-journal/recovery/rollback/fault
+          qualification after agreed mailbox feature implementation, not between
+          its slices. Broad CI/API/source38.3, remote38.4 and live4.3.4/4.6 separate.
+        Acceptance: full actual receipts/logs, root-cause/fix any failure in bounded
+          owned committed slices; no focused-only implementation promoted to full.
         - ID: `PEER-COLLAB.4.4.9.1`
           Status: `pending`
           Priority: P1 within post-feature verification, after agreed implementation
@@ -34947,6 +34958,7 @@ silently promoted.
 - `REASONBRAID-REPAIR-1167` (`PEER-COLLAB.4.4.5.6.5.1.2.1`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1168` (`PEER-COLLAB.4.4.5.6.5.1.2.2`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1169` (`PEER-COLLAB.4.4.5.5.2.2.1`): see attached change record; exact revision via Git.
+- `REASONBRAID-REPAIR-1170` (`PEER-COLLAB.4.4.5.6.5.4`): see attached change record; exact revision via Git.
 
 - `REASONBRAID-REPAIR-1154` (`PEER-COLLAB.4.4.5.4.1`): see attached change record; exact revision via Git.
 
@@ -54275,3 +54287,50 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   further source. Move intact subtree into actual6.5 parent, preserve every ID/
   status/evidence/dependency, add owning repair leaf and focused structural
   placement proof plus book/pointer sync. Do not mask it by recounting IDs.
+
+
+## Change record — PEER-COLLAB.4.4.5.6.5.4
+
+- Change record: 2026-11-02 | REASONBRAID-REPAIR-1170 | Restore client subtree physical nesting without changing child facts
+- Behavior: move the existing seven-header client6.5.1–3 subtree intact from
+  after verification4.4.9 to its actual client6.5 parent, before host4.4.6.
+  Correct client6.5 from pending to active because child1 is implemented with
+  focused checks and report2/inspection3 remain pending. Close the immediate
+  follow-up recorded in R1169; no runtime/code/interface behavior changes.
+- Limits: scoped structural repair and targeted relevant history only, not a
+  repository-wide hierarchy audit or stronger product/full-feature qualification.
+  Existing native evidence and deferred verification owners remain unchanged.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** — Before repair, actual lower-indent preceding
+  parent for client6.5.1 was PEER-COLLAB.4.4.9. Targeted git show4800c69c proves
+  R1165 appended1–3 after9's Acceptance and before9.1; the insertion searched an
+  eight-space sibling while host6 uses six. git show71146f18/0b457211/56df2f39
+  confirms R1166–68 extended that same misplaced subtree and preserved its IDs.
+  The prefix-only ID checks did not establish physical Markdown nesting. This
+  error was introduced here and is owned/resolved immediately before new source.
+- [x] **FIX** — use exact established header IDs as movement boundaries;
+  retain the full subtree byte-for-byte and insert it before the actual host6
+  header, then add this separate owning repair leaf. Correct only parent6.5's
+  pending status to active; preserve all moved child statuses/dependencies and
+  prior evidence. No script/instrument/guard/baseline or source-map edit.
+- [x] **ADDRESSED (verified)** — focused Python structural check PASS:
+  before client6.5.1 physical parent=PEER-COLLAB.4.4.9; after all7 moved headers'
+  actual parent equals exact ID prefix. Moved block9642bytes/sha256
+  2bed5617ef6f8e1870bf7181d1c9de89e44c5f233a4b2ffd4b269df896db7926
+  unchanged, every scoped header unique; all1–3 before new4 and host6.
+  Evidence target/mailbox_task_placement_2026-11-02/subtree-before.txt,
+  before.json and after.json; actual assertions and native Python receipt0
+  consumed. No runtime test required for this reversible documentation move.
+- [x] **NO REGRESSION / FOCUSED CHECK** — same structural check verifies host
+  4.4.6/7/8/9 order unchanged and9.1's physical parent remains9. Existing child
+  records unchanged byte-for-byte, native source/tests untouched. git diff --check
+  and book derivation plus normal commit hooks remain required; no broad audit.
+- [x] **LOCKSTEP** — task tree now shows actual client ownership, relevant
+  history/root cause and closed immediate P1 note; MEMORY/latest/next sourceR1171
+  and index frontier remain aligned on actual closure5.5.2.3. Derived book recent
+  changes expose this repair; product prose needs no runtime claim change.
+  R1169 committed999593d3/26hooks203s; brief0/untracked/clean before repair.
+  No LIVE_STATUS/roadmap/qualification/cleanup/push change. Normal commit then
+  brief0/clean before further source.
+- Commit: REASONBRAID-REPAIR-1170 (leaf PEER-COLLAB.4.4.5.6.5.4).

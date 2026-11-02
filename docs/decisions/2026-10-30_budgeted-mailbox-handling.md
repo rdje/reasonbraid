@@ -2535,3 +2535,17 @@ before actual original Node/startup/source/accounting integration. Initial file
 preparation/argv/as-of checks cannot mint permission or completion/unused credit.
 Exact commands/results and retained actual stdin diagnostic source are owned by
 the leaf; book includes interface, external read-only tool dependency and limits.
+
+## Private monitor cause retention before actual execution — R1185
+
+PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.1 exposes a private empty-list cause sink
+on the fixed engine, preserving actual handled exceptions after ordinary uncertain
+receipt return as well as existing cleanup failure paths. Default monitor/public
+receipt/raise/wait behavior unchanged. Six focused real-child controlled-fault/
+streamed-file/compatibility controls pass, no cause text in JSON and no prior
+cause reset. Collections are diagnostics only, no original producer, once-use,
+permission or known accounting proof. This fulfills the future mailbox owner's
+first-cause requirement without changing R0912's established receipt contract.
+Actual once-execution/full capture/result and physical firmware/CLI measurement
+remain next. Exact evidence is in the leaf; the shared monitor decision/book
+explain the internal seam and unchanged limits.

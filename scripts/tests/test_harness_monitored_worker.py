@@ -1,6 +1,8 @@
 import copy
 from contextlib import contextmanager
 from dataclasses import replace
+import json
+import hashlib
 from pathlib import Path
 import signal
 import subprocess
@@ -217,6 +219,81 @@ class MonitoredWorkerControls(unittest.TestCase):
             self.assertIsNone(row["cpu_observed_seconds"])
             self.assertIsNone(row["footprint_max_observed_bytes"])
             self.assertTrue(row["direct_child_reaped"])
+
+    def test_private_collector_keeps_actual_handled_sensor_cause_after_consumed_cleanup(self):
+        with fixture() as work:
+            failure=store.Refused('private-sensor-cause')
+            causes=[]
+            with mock.patch.object(FixtureMetric,'sample',side_effect=failure):
+                stdout,stderr,row=monitor._run(arguments('import time; time.sleep(3)'),work,limits(),
+                    strength='monitored',accounting_scope='trusted-direct-process',cancel=None,_errors=causes)
+            self.assertEqual(row['outcome'],'observation_unknown')
+            self.assertTrue(row['direct_child_reaped'] and row['group_signals_confirmed'])
+            self.assertFalse(row['final_cpu_observed'] or row['output_complete'])
+            self.assertEqual(len(causes),1);self.assertIs(causes[0],failure)
+            self.assertNotIn('private-sensor-cause',json.dumps(row))
+            self.assertIsNone(row['cpu_observed_seconds'])
+            self.assertIsNone(row['footprint_max_observed_bytes'])
+            self.assertEqual((stdout,stderr),(b'',b''))
+            # A previous cause cannot silently become a fresh attempt or vanish.
+            with mock.patch.object(monitor.subprocess,'Popen') as launch,self.assertRaises(store.Refused):
+                monitor._run(arguments('pass'),work,limits(),strength='monitored',
+                    accounting_scope='trusted-direct-process',cancel=None,_errors=causes)
+            launch.assert_not_called();self.assertIs(causes[0],failure)
+
+    def test_invalid_private_collectors_refuse_before_child_without_altering_old_contract(self):
+        with fixture() as work,mock.patch.object(monitor.subprocess,'Popen') as launch:
+            prior=RuntimeError('original cause')
+            for collector in ({},(),False,'collector',[prior]):
+                with self.assertRaises(store.Refused):
+                    monitor._run(arguments('pass'),work,limits(),strength='monitored',
+                        accounting_scope='trusted-direct-process',cancel=None,_errors=collector)
+            launch.assert_not_called()
+
+    def test_private_collector_preserves_ordered_observation_and_reaped_cleanup_causes(self):
+        with fixture() as work:
+            observation=OSError('private-observation-cause')
+            cleanup=RuntimeError('private-cleanup-cause')
+            causes=[];children=[];original=monitor.owned.kill_and_reap
+            def consumed_then_failed(child):
+                original(child);children.append(child);raise cleanup
+            with mock.patch.object(FixtureMetric,'sample',side_effect=observation), \
+                    mock.patch.object(monitor.owned,'kill_and_reap',side_effect=consumed_then_failed):
+                with self.assertRaises(BaseExceptionGroup) as caught:
+                    monitor._run(arguments('import time; time.sleep(3)'),work,limits(),
+                        strength='monitored',accounting_scope='trusted-direct-process',cancel=None,_errors=causes)
+            self.assertEqual(causes,[observation,cleanup])
+            self.assertIs(causes[0],observation);self.assertIs(causes[1],cleanup)
+            self.assertEqual(caught.exception.exceptions,(observation,cleanup))
+            self.assertEqual(len(children),1);self.assertIsNotNone(children[0].returncode)
+            self.assertTrue(children[0].stdout.closed and children[0].stderr.closed)
+
+    def test_private_collector_retains_late_input_identity_error_without_serializing_it(self):
+        from harness_runtime_profile import PinnedAsset
+        from harness_prepared_storage import PreparedFiles
+        with fixture() as work:
+            data=b'original controlled input';work.create_file('input',data)
+            failure=store.Refused('private-late-input-cause');causes=[]
+            with PinnedAsset(work,'input',(len(data),hashlib.sha256(data).hexdigest()),
+                             deadline=time.monotonic()+3,cancel=None) as asset:
+                files=PreparedFiles(work,maximum_logical_bytes=1024,maximum_files=1)
+                with files.file('output',maximum=1024) as output:
+                    original=asset.check;calls=0
+                    def check():
+                        nonlocal calls
+                        calls+=1
+                        if calls==2:raise failure
+                        original()
+                    with mock.patch.object(asset,'check',side_effect=check):
+                        _,stderr,row=monitor._run(arguments('import sys; sys.stdout.buffer.write(sys.stdin.buffer.read())'),
+                            work,limits(),strength='monitored',accounting_scope='trusted-direct-process',
+                            cancel=None,input_asset=asset,stdout_file=output,_errors=causes)
+            self.assertEqual(row['outcome'],'input_or_output_identity_unknown')
+            self.assertTrue(row['direct_child_reaped'] and row['group_signals_confirmed'])
+            self.assertFalse(row['input_identity_verified'])
+            self.assertEqual(work.read_file('output'),data);self.assertEqual(stderr,b'')
+            self.assertEqual(len(causes),1);self.assertIs(causes[0],failure)
+            self.assertNotIn('private-late-input-cause',json.dumps(row))
 
     def test_output_is_bounded_before_retention_and_denied_observed_bytes_are_preserved(self):
         with fixture() as work:

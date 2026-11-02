@@ -1057,7 +1057,7 @@
       "sha256": "672d283abd5a15c4a65cddd02386f392fcf12dba577e35bc3fcf82608e98da73"
     },
     "scripts/harness_monitored_worker.py": {
-      "sha256": "54e385a8e30f074b3a9e393fb0ce0e0eabdfd9cfc25b5c658c3ee82d0d6704ea"
+      "sha256": "4ef6467731422a72f48d1a1d4c2ad9134cb988f34a75d7a514e2ba61ad374d09"
     },
     "scripts/harness_newc_stream.py": {
       "sha256": "6aa2da284b4560b5fa268881b37b07158851b15afa02607c40946c146ebcc2b6"

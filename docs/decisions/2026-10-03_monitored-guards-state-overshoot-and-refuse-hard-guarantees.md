@@ -152,3 +152,17 @@ there is no new pending handle or post-reap retry. Ordinary receipts with
 confirmed cleanup keep their existing contract. This repairs lost causes without
 changing signal/wait order or monitored strength. Focused evidence and remaining
 coupled native owner: docs/tasks/PEER-COLLAB.md,5.5.1–.3 under4.3.2.2.2.4.4.
+
+## 2026-11-02 — Private handled causes may outlive ordinary receipt return
+
+R1185 / PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.1 adds an internal optional empty
+_errors list to the fixed engine, retaining actual handled observation/output/
+cleanup/late identity exceptions for the original caller. Invalid/nonempty
+collections refuse before launch and no prior causes are cleared. Default public
+receipt/exception/signal/wait behavior from R0912 remains unchanged, including
+ordinary uncertain receipts after confirmed cleanup. Raised preflight errors
+still propagate directly; copied collections create no original once-use or
+work/accounting authority. Actual mailbox execution needs retained private first
+causes, not exception strings or guest receipt fields. Focused real-child controls
+and the precise narrow scope are recorded in the owning leaf; full qualification
+and actual mailbox runtime integration remain separate.

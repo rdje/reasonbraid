@@ -33778,7 +33778,7 @@ silently promoted.
                             no renewed now+lifetime, no VM or completion permission.
                             Actual producer owns every scope through joins later2.
                         - ID: `PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2`
-                          Status: `pending`
+                          Status: `active`
                           Goal: actual once-only mailbox VM diagnostic execution,
                             fixed public runtime query, full524288 combined capture/
                             original result and retained native Child/first errors/
@@ -33789,6 +33789,49 @@ silently promoted.
                             cleanup controls and selected synthetic native positive;
                             no Node/current source permission/private completion/
                             usage/accounting authority from diagnostic DATA.
+                          Decompose after cleanf31c3acd/R1184/26hooks195s/brief0:
+                            original private monitor cause collection first, then
+                            once-only runtime query/execution/full capture/result
+                            and retained cleanup; physical full firmware/CLI after.
+                            Existing R0912 ordinary unknown-observation receipts
+                            intentionally retain old contract; do not replace them
+                            with a new exception or copy causes into receipt DATA.
+                          - ID: `PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.1`
+                            Status: `done` — R1185 focused actual child/cause/streamed identity/compatibility controls pass
+                            Owner: REASONBRAID-REPAIR-1185 before source; evidence at
+                              target/mailbox_monitor_causes_2026-11-02.
+                            Goal: private fixed-engine collector retains actual
+                              observation/output/post-read/cleanup exceptions for
+                              the original caller even on confirmed reaping and
+                              ordinary uncertain receipt return. Existing public
+                              receipt/raise/signal/wait order untouched, no spending
+                              or completion authority from copied errors/data.
+                            Acceptance: focused actual owned-child controlled
+                              sensor failure preserves exact exception identity,
+                              ordered cause collection and consumed cleanup; invalid
+                              collector refuses before child, old metric/positive
+                              and pending/cleanup causes still behave correctly.
+                            Plan: read complete monitor engine/control/public query/
+                              owned-child/pending error and R0912 canonical contract,
+                              mailbox prep/result/full CLI requirements/book before
+                              source. Private optional fresh empty list, no clearing
+                              prior causes or error callbacks, engine appends actual
+                              handled causes; direct raised errors still propagate.
+                              No VM/capture/runtime activation. Collector is private
+                              diagnostics, not a serialized root/result/proof.
+                          - ID: `PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2`
+                            Status: `pending`
+                            Goal: once-claimed actual mailbox runtime query/VM
+                              execution/full524288 capture/original result and
+                              retained child/native/thread cleanup/first causes,
+                              current prepared/live disk distinction and immutable
+                              cut/cancel, before scopes close. Decompose concrete
+                              collector/prep interfaces before source; then focused
+                              actual full firmware/CLI/answer measurement.
+                            Acceptance: scoped real child/stream/cut/cancel/fault/
+                              cleanup and native synthetic positive; no original
+                              Node/current permission/private completion/usage or
+                              accounting credit from diagnostic DATA/labels.
             - ID: `PEER-COLLAB.4.4.6.2.3.3`
               Status: `pending`
               Goal: actual mailbox request-file/Call binding and fixed startup/
@@ -35013,7 +35056,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2` | `pending` | Once-only actual mailbox VM execution/full capture/result/retained cleanup before physical firmware/CLI measurement |
+| 1 | `PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2` | `pending` | Once-claimed actual mailbox runtime/VM/full capture/result/retained cleanup before physical firmware/CLI |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -35496,6 +35539,7 @@ silently promoted.
 - `REASONBRAID-REPAIR-1182` (`PEER-COLLAB.4.4.6.2.3.2.2.2.2.1`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1183` (`PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.1`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1184` (`PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.1`): see attached change record; exact revision via Git.
+- `REASONBRAID-REPAIR-1185` (`PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.1`): see attached change record; exact revision via Git.
 
 - `REASONBRAID-REPAIR-1154` (`PEER-COLLAB.4.4.5.4.1`): see attached change record; exact revision via Git.
 
@@ -55827,3 +55871,76 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   qualification from updated premise hash. target/mailbox_vm_preparation_2026-11-02/source-review.txt.
   Derive book/normal hooks/brief0/clean before source; no LIVE_STATUS/push change.
 - Commit: REASONBRAID-REPAIR-1184 (leaf PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.1).
+
+## Change record — PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.1
+
+- Change record: 2026-11-02 | REASONBRAID-REPAIR-1185 | Retain actual handled monitor causes privately after ordinary uncertain receipt return
+- Behavior: internal optional empty-list _errors collection retains exact handled
+  observation/output/cleanup/late input-output identity exceptions in order for
+  original caller. Invalid/nonempty values refuse before child, no prior cause
+  clearing. Existing default public receipt/raise/signal/wait behavior unchanged;
+  no exception object/message added to receipt DATA. First private causes can
+  survive confirmed child cleanup for future mailbox execution ownership.
+- Limits: private diagnostics only. They grant no producer custody, execution
+  claim, current permission, completion, known usage or accounting credit.
+  Collection does not track
+  empty-list reuse or suppress directly raised preflight/command errors; actual
+  caller separately owns once-claim/first errors/scopes/joins. No mailbox VM,
+  capture, runtime version/firmware/CLI/provider activation or actual sensor-error
+  qualification. Controlled metric/fault inputs, real owned children. Current
+  task/SDK/pins/public8/7/schema15 behavior unchanged; actual mailbox execution,
+  private accounting/source/Node integration and selected/full gates remain next.
+- Documentation: current
+- Initial normal commit refused at SECRET-SCAN: generic-api-key matched the
+  slash-separated limitation prose following the word token, both in this
+  record and its derived recent-change view. Verbose redacted scan identifies
+  exactly those two documentation lines; no credential/code value is involved.
+  Rewrite that limitation in plain prose, regenerate/restage the derived book
+  and recheck the unchanged scanner. No allowlist/threshold/guard change or
+  history entry; product/tests/premise unchanged. Redacted evidence retained at
+  target/mailbox_monitor_causes_2026-11-02/secret-scan-verbose-redacted.log.
+
+- [x] **ROOT CAUSE / SCOPE** — cleanf31c3acd/R1184/26hooks195s/brief0 before
+  source. Read full monitor engine/controls/public query/pending child/thread
+  contracts and R0912 canonical decision plus mailbox prep/result/book. Existing
+  ordinary observation-unknown receipts intentionally retain their established
+  confirmed-cleanup contract. Future actual mailbox execution must retain its
+  handled native causes rather than infer them from labels; optional private
+  collection satisfies that without replacing public receipt behavior. Relevant
+  deeply nested subtree parent placement inspected before adding this child and
+  matches ID prefixes; no structural repair or history/whole-repo audit needed.
+- [x] **FIX** — private _errors=None or empty exact list, validate before admission/
+  child, reuse that actual list for handled engine causes, never clear nonempty
+  state. Append late identity exception too. All existing raise/receipt/cleanup
+  control flow preserved. No error strings or constructed ownership/credit data.
+- [x] **ADDRESSED (verified)** — selected command:
+  `python3 -B scripts/project_env.py python3 -B -c 'import sys, unittest; sys.path.insert(0, "scripts/tests"); names = ["test_harness_monitored_worker.MonitoredWorkerControls." + name for name in ("test_private_collector_keeps_actual_handled_sensor_cause_after_consumed_cleanup", "test_invalid_private_collectors_refuse_before_child_without_altering_old_contract", "test_private_collector_preserves_ordered_observation_and_reaped_cleanup_causes", "test_private_collector_retains_late_input_identity_error_without_serializing_it", "test_cpu_footprint_and_unknown_metric_deny_and_consume_actual_child", "test_positive_and_nonzero_completion_keep_unknown_dimensions_and_final_cpu")]; result = unittest.TextTestRunner().run(unittest.defaultTestLoader.loadTestsFromNames(names)); sys.exit(not result.wasSuccessful())'`
+  actual native0; `Ran 6 tests in 0.152s`, `OK` at
+  target/mailbox_monitor_causes_2026-11-02/focused-final.log. Escalated only for
+  actual owned child/native cleanup access, fixtures all repository-local. Exact
+  handled sensor exception identity after confirmed reaping/groups/pipes, no
+  private text in receipt JSON; nonempty retry/invalid type refuses before Popen,
+  original cause retained. Ordered actual observation and injected post-reap
+  cleanup error identities match raised group and private list, no retry signal.
+  Real PinnedAsset stdin and PreparedFiles stdout pass bytes through actual child;
+  late controlled identity error retained exact object, ordinary unknown receipt
+  and completed cleanup unchanged. Initial selected5tests0.130s/native0 also pass;
+  final adds the changed late-identity branch, no production change after final.
+- [x] **NO REGRESSION / FOCUSED CHECK** — same selected command explicitly runs
+  old CPU/footprint/ordinary missing-metric and positive/nonzero completion controls.
+  They preserve existing outcome/unknown dimensions/final CPU/output/direct reap
+  and default no-collector contracts; final6tests0.152s/native0. Actual children/
+  pipes/group cleanup consumed while original private work held. No actual
+  platform sensor error, VM/provider/capture/native action/confinement or broader
+  feature qualification inferred. git diff --check0. Mandatory affected module
+  controls still run in normal hooks; broad product verification stays9.
+- [x] **LOCKSTEP** — mailbox book and shared adapter book describe private exact
+  causes/ordinary default contract/once-use distinction/remaining actual execution;
+  shared monitor and mailbox canonical notes, leaf/frontier/log/MEMORY/index
+  point at once-claimed mailbox runtime/VM/full capture/result/retained cleanup2
+  for R1186/decompose before source. Source400 unchanged/one reachable monitor
+  hash and one unselected control path reviewed, eight qualification owners
+  unchanged; no runtime qualification from premise refresh. Evidence source
+  review target/mailbox_monitor_causes_2026-11-02/source-review.txt. Derive book,
+  normal hooks/brief0/clean before source; no LIVE_STATUS/push change.
+- Commit: REASONBRAID-REPAIR-1185 (leaf PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.1).

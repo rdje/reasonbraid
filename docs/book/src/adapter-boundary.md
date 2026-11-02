@@ -2926,6 +2926,15 @@ group observations; the coupled original VM/source fault proof remains separate
 at `.4.4.5.5.3.2`. Evidence: `docs/tasks/PEER-COLLAB.md`, R0914.
 
 Monitored cleanup now preserves its original exceptions alongside ownership.
+The private fixed engine also accepts an optional empty `_errors` list for its
+actual owning caller. Handled observation/output/cleanup/late identity exceptions
+remain available by exact object identity and order even when confirmed cleanup
+returns an ordinary uncertain receipt. Invalid/nonempty collections refuse before
+a child; prior causes are not cleared. This is private diagnostics only: it adds
+no exception text to receipt JSON, changes no default public receipt/raise or
+signal/wait behavior, and supplies no producer/use-once/accounting authority.
+Mailbox execution will retain it alongside its own original physical custody.
+
 When direct reaping remains unconfirmed, `CleanupPending.errors` is a tuple of
 the actual observation, streamed-output and cleanup exception objects; the same
 pending object still owns its original child and receipt. These private causes

@@ -131,9 +131,16 @@ def monitored_file_command(arguments, work, limits, *, input_asset, output,
 
 
 def _run(arguments, work, limits, *, strength, accounting_scope, cancel,
-         input_asset=None, stdout_file=None, _admission=None, _pass_fds=(), _stdin_source=None):
+         input_asset=None, stdout_file=None, _admission=None, _pass_fds=(), _stdin_source=None,
+         _errors=None):
     # Private engine seams for fixed VM and provider diagnostics. Public
     # preparation wrappers expose neither arbitrary inheritance nor secrets.
+    # A fresh original caller may retain actual handled causes privately even
+    # when confirmed cleanup returns an ordinary uncertain receipt. Never clear
+    # prior causes or serialize them as receipt/provenance/accounting DATA.
+    if _errors is not None and (type(_errors) is not list or _errors):
+        raise store.Refused("fresh private monitored cause collector required")
+    errors = [] if _errors is None else _errors
     admission = admit if _admission is None else _admission
     admission(arguments, limits, strength, accounting_scope, cancel)
     if (type(_pass_fds) is not tuple or len(_pass_fds) > 5
@@ -187,7 +194,6 @@ def _run(arguments, work, limits, *, strength, accounting_scope, cancel,
                        input_identity_verified=False, artifact_qualified=False, image_qualified=False)
     output, previous, next_sample = {"stdout": bytearray(), "stderr": bytearray()}, None, started
     interruption = None
-    errors = []
     try:
         metric = OwnedMetrics(child, _api=api)
         with selectors.DefaultSelector() as selector:
@@ -313,6 +319,7 @@ def _run(arguments, work, limits, *, strength, accounting_scope, cancel,
         try:
             input_asset.check(); stdout_file.check()
             receipt["input_identity_verified"] = True
-        except (store.Refused, OSError):
+        except (store.Refused, OSError) as error:
+            errors.append(error)
             receipt["outcome"] = "input_or_output_identity_unknown"
     return bytes(output["stdout"]), bytes(output["stderr"]), receipt

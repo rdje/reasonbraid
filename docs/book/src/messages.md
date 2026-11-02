@@ -2287,6 +2287,44 @@ facts only; the new library remains unselected by current workers. Full capture,
 once-only actual execution/result/joins and physical mailbox firmware/CLI
 measurement follow before actual Node/startup/source/accounting integration.
 
+### Private handled monitor causes for mailbox execution
+
+The fixed monitor engine now has an internal `_errors` collection seam for the
+original owning caller. It accepts an empty list or the existing default `None`;
+non-list or nonempty values refuse before child creation. It never clears earlier
+causes. This is a private diagnostic collection, not a once-use token, original
+producer, current permission or accounting proof. Actual execution still needs
+its separate original once-claim and resource/child custody.
+
+During the same monitored call, the engine appends the actual handled observation,
+output, cleanup and late input/output identity exceptions in order. The caller
+can retain those exact private objects after confirmed child cleanup even if the
+ordinary return is an uncertain receipt. Directly raised preflight/command errors
+continue to propagate normally; the collection does not suppress them or promise
+to record failures outside that monitored call.
+
+Default public callers keep their existing behavior. An observation failure with
+confirmed cleanup still returns `observation_unknown`; late input/output identity
+failure still returns its fixed unknown outcome. Unconfirmed cleanup retains the
+same actual `CleanupPending` child and private errors. Reaped cleanup uncertainty
+still raises its actual error or group. Receipt JSON gains no exception objects,
+messages, permission, known usage or refined outcome. Signal/wait order and
+monitored strength remain unchanged.
+
+Six focused controls use real owned children with controlled metric/fault inputs.
+They check exact sensor exception identity after joined cleanup, no cause text in
+receipt JSON, refusal of invalid/nonempty collections before a child, ordered
+observation/cleanup errors, and a late identity error after actual streamed file
+input/output. Existing ordinary missing-metric, CPU/footprint, positive and nonzero
+completion behavior also passes. These are cause-retention/lifecycle controls,
+not actual sensor-error, VM, full capture or provider qualification.
+
+The next mailbox execution owner will use this internal seam to retain first
+causes alongside original input, capture and joins. Copying errors or a receipt
+cannot create that owner or release a mailbox hold. Once-only runtime query/VM
+execution, complete524288 capture/result and physical firmware/CLI measurement
+remain before actual original host/startup/source/accounting integration.
+
 ### Conservative uncertain report delivery
 
 Use `report_uncertain` for an immutable local `CompletionUncertain` report.

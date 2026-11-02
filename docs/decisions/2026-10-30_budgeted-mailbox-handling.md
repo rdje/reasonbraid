@@ -2475,3 +2475,22 @@ full input/source/capture capacities and original host/cuts/cancel/FD identity;
 actual startup/source/producer/accounting remain before opt-in. Exact initial
 test fixture correction and final receipts are owned by the leaf; book explains
 public selectors, input observations and runtime limits.
+
+## Actual dedicated mailbox archive bytes — R1182
+
+PEER-COLLAB.4.4.6.2.3.2.2.2.2.1 runs the public owned mailbox artifact builder
+on fresh private output, retaining all original source pins and complete parent
+readbacks. Initramfs165605097 bytes/SHA-256
+c32a90a5dfc344a31fbc63fad20c6356c8884155bd5105196659bb9751c6ce2e, work
+target/harness-gateway-probes/guest-composite/dd50a8e0a0604f8da57e7f67b1289c0a.
+Independent complete file hashing agrees; task/default relabeling, incomplete
+parent readback and missing consumed source verification refuse. Exact command,
+native0/14.37s output, judge and durability facts are owned by the leaf/evidence.
+
+This establishes complete archive facts only: one joined monitored builder,
+zero VM/provider calls, artifacts_qualified=true while image_qualified and
+launch_qualified stay false. Existing task/action pins and runtime selection
+unchanged. Protected original source/input/image/capture support and focused
+native mailbox firmware/CLI measurement remain before actual Node/startup/source/
+producer/private accounting integration. The fresh current-qualification snapshot
+is DATA; future actual consumers must verify original held files/cuts/current gates.

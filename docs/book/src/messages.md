@@ -2109,10 +2109,46 @@ public shell syntax, exact assembly failures and the existing program contracts.
 The focused composite control constructs a small controlled artifact fixture,
 checks complete generated readbacks, and rejects variant relabeling/body drift.
 It establishes no actual public-asset image or native firmware/CLI execution.
-No mailbox image pin is asserted yet. Actual dedicated image build/readback,
-held source/input/image preparation, full capture enforcement and startup/producer
+The actual archive build/readback and pin follow below. Protected held
+source/input/image preparation, full capture enforcement and startup/producer
 integration under the original mailbox host remain next. All existing image
 variant bytes, current selected workers and public8/7 remain unchanged.
+
+### Verified dedicated mailbox archive
+
+R1182 builds a fresh `mailbox-input-diagnostic` archive from the retained,
+published pinned inputs through the owned public artifact workflow. It does not
+reuse or relabel the task archive. The monitored builder completed with exit0,
+and complete parent readbacks verified generated newc, one gzip member and all
+archive extents, kernel/drivers copies and the sparse disk's zero contents.
+
+| Measured mailbox initramfs fact | Value |
+| --- | --- |
+| Encoded file bytes | 165605097 |
+| SHA-256 | c32a90a5dfc344a31fbc63fad20c6356c8884155bd5105196659bb9751c6ce2e |
+| Retained private artifact directory | `target/harness-gateway-probes/guest-composite/dd50a8e0a0604f8da57e7f67b1289c0a` |
+
+A separate complete file read independently derives the same size/digest with
+unchanged file metadata before/after. The archive judge rejects task/default
+variant relabeling, missing complete parent readback and missing consumed-source
+pin verification. The new directory holds the fresh `current-qualification.json`
+DATA snapshot for later protected preparation; future consumers must still open
+and verify their original actual descriptors/names/pins under their own cuts.
+
+The native builder's direct child was reaped, group cleanup/output/final CPU
+observations were consumed, and the run started zero VMs and zero provider calls.
+`artifacts_qualified` is true only for the complete archive workflow.
+`image_qualified` and `launch_qualified` remain false: archive bytes do not prove
+physical boot, full firmware delivery, CLI/answer capacity, confinement, current
+mailbox admission or original producer/completion/accounting authority. Existing
+task/action pins and selected runtime behavior remain unchanged.
+
+The owning leaf and `target/mailbox_image_2026-11-02/` retain the exact nine-input
+build command, native receipt, full output, independent hash and falsifiers.
+Dedicated original protected image/input/source and finite capture preparation
+are next, followed by focused actual mailbox firmware/CLI measurement and the
+original host/startup/source integration. Full feature verification stays
+separately scheduled.
 
 ### Conservative uncertain report delivery
 

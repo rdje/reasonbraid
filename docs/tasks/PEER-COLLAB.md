@@ -33665,7 +33665,7 @@ silently promoted.
                       generated program/source/metadata and compatibility controls.
                       Actual image/native/full-capacity execution separately owned.
                   - ID: `PEER-COLLAB.4.4.6.2.3.2.2.2.2`
-                    Status: `pending`
+                    Status: `active`
                     Goal: measured dedicated mailbox image and original protected
                       source/program/image/input preparation under actual host,
                       finite full capture and immutable cut/cancel/FD identity.
@@ -33674,6 +33674,41 @@ silently promoted.
                     Acceptance: focused actual image/source/private input and native
                       refusal/cleanup proof; no qualified image from metadata/pins
                       and no generic/task root substitution. Full9 stays separate.
+                    Decompose after cleanad58a397/R1181/26hooks200s/brief0:
+                      actual fresh dedicated archive build/readback first; then
+                      original protected image/input/source/capture support and
+                      focused native firmware delivery before actual host startup.
+                    - ID: `PEER-COLLAB.4.4.6.2.3.2.2.2.2.1`
+                      Status: `done` — R1182 actual archive/readbacks and independent pin/refusal controls pass
+                      Owner: REASONBRAID-REPAIR-1182 before generated writes;
+                        evidence owned at target/mailbox_image_2026-11-02.
+                      Goal: actual fresh mailbox-input-diagnostic public owned
+                        artifact build from original retained/published pinned
+                        sources, full generated/newc/gzip/kernel/drivers/zero-disk
+                        readbacks; derive exact new initramfs size/digest and
+                        reject old task variant/partial readback claims.
+                      Acceptance: consume actual native build receipt and every
+                        qualifier output, original monitored child cleanup; cheap
+                        independent full-file size/hash rederive and narrow metadata
+                        falsifiers; durable canonical/book/leaf actual scope/pin.
+                        No source mutation/VM/provider/native firmware permission.
+                      Plan: reuse public input contracts, not task archive bytes.
+                        Nine relative inputs from R1020 retained artifact receipt;
+                        current builder validates source metadata/pins afresh into
+                        new private output. No existing outputs adopted/rewritten.
+                        No image qualification inferred beyond complete archive
+                        facts; physical input/capture/source/startup stays later.
+                    - ID: `PEER-COLLAB.4.4.6.2.3.2.2.2.2.2`
+                      Status: `pending`
+                      Goal: dedicated original protected mailbox image/input/source
+                        and finite capture preparation/diagnostic runtime support,
+                        own measured archive pin, no task/generic selector/root.
+                        Decompose concrete interfaces before code; actual physical
+                        Child/native/thread joins/first cuts/cancel retained.
+                      Acceptance: focused original FD/name/pin/input/capture and
+                        refusal/cleanup controls, then separately focused native
+                        full mailbox firmware/CLI input/answer measurement. Actual
+                        Node/startup/source permission/accounting remain3/4/5.
             - ID: `PEER-COLLAB.4.4.6.2.3.3`
               Status: `pending`
               Goal: actual mailbox request-file/Call binding and fixed startup/
@@ -34898,7 +34933,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.2.3.2.2.2.2` | `pending` | Dedicated measured mailbox image/readback and protected source preparation, before actual startup |
+| 1 | `PEER-COLLAB.4.4.6.2.3.2.2.2.2.2` | `pending` | Dedicated protected original image/input/source and full capture preparation, then actual firmware/CLI measurement |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -35378,6 +35413,7 @@ silently promoted.
 - `REASONBRAID-REPAIR-1179` (`PEER-COLLAB.4.4.6.2.3.2.1`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1180` (`PEER-COLLAB.4.4.6.2.3.2.2.1`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1181` (`PEER-COLLAB.4.4.6.2.3.2.2.2.1`): see attached change record; exact revision via Git.
+- `REASONBRAID-REPAIR-1182` (`PEER-COLLAB.4.4.6.2.3.2.2.2.2.1`): see attached change record; exact revision via Git.
 
 - `REASONBRAID-REPAIR-1154` (`PEER-COLLAB.4.4.5.4.1`): see attached change record; exact revision via Git.
 
@@ -55504,3 +55540,69 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   current runtime selection/pin changes. target/mailbox_guest_program_2026-11-02/
   premise-review.txt. Derive book/normal hooks/brief0/clean before next source.
 - Commit: REASONBRAID-REPAIR-1181 (leaf PEER-COLLAB.4.4.6.2.3.2.2.2.1).
+
+## Change record — PEER-COLLAB.4.4.6.2.3.2.2.2.2.1
+
+- Change record: 2026-11-02 | REASONBRAID-REPAIR-1182 | Build and completely verify the dedicated mailbox archive
+- Behavior: actual fresh mailbox-input-diagnostic public artifact build from
+  original pinned sources and full independent generated/newc/gzip/copy/zero-disk
+  parent readbacks. Own initramfs165605097 bytes/SHA-256
+  c32a90a5dfc344a31fbc63fad20c6356c8884155bd5105196659bb9751c6ce2e. Work
+  target/harness-gateway-probes/guest-composite/dd50a8e0a0604f8da57e7f67b1289c0a;
+  independent full-file hashing agrees, narrow false qualification claims refuse.
+  Fresh protected create-only current-qualification.json stores actual checked
+  archive DATA; existing archives/pins remain untouched.
+- Limits: archive-only facts, no product source/interface change, no actual VM/
+  firmware/CLI/full input/source/capture/host/current permission/producer/private
+  completion/usage/accounting qualification. Actual artifact judge true while
+  image_qualified/launch_qualified false, zero VM/provider calls. Protected held
+  source/input/image/capture and focused physical mailbox measurement then actual
+  Node/startup/source integration remain; full feature verification stays9.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** — cleanad58a397/R1181/26hooks200s/brief0 before
+  generated writes. Read actual owned artifact input/geometry/pin/readback/
+  qualifier/private output workflow and canonical/task R1020 source records.
+  Generated mailbox script/metadata cannot establish actual archive bytes; old
+  task artifact receipt supplies nine input names only, not mailbox qualification.
+  All source files remain repository-local and verified by the public builder.
+- [x] **FIX / ACTUAL ACTIVITY** — own/decompose measurement before output, run
+  public fixed mailbox diagnostic into fresh private UUID directory. Complete
+  source/consumed pins and independent parent readbacks required, no adopted or
+  overwritten output. Save native receipt/full log, derive whole file size/hash,
+  falsify metadata shortcuts and durably publish actual scope/pin.
+- [x] **ADDRESSED (verified)** — actual public command:
+  `python3 -B scripts/project_env.py python3 -B scripts/probe_harness_guest_composite.py --mailbox-input-diagnostic target/harness-gateway-probes/initramfs-contract/4ea1f34306714bf48e1606755232d40b target/harness-gateway-probes/tar-stream/973f6068f384474eac0b82663a7e4d76 target/harness-gateway-probes/apk-stream/a51947241df640549ab57790cb5fe183 target/harness-gateway-probes/iso-stream/4fc3ccd558bc4c7fb52a31f4c4885bba target/harness-gateway-probes/tar-to-newc/f93d58d261fb4596bdd2d17ed2df731d target/harness-gateway-probes/apk-to-newc/4bda362cfa47486e925165312711e063 target/harness-gateway-probes/guest-sources/0322f839b0d84225aaaa060835e86b34 target/harness-gateway-probes/codex-prefix/722524de7d5b428db4188a1b14d5cde7 target/harness-gateway-probes/program-fixture/private-canary`
+  Native0, elapsed14.370605791918933s from actual subprocess receipt at
+  target/mailbox_image_2026-11-02/artifact-result.json; full untruncated JSON
+  target/mailbox_image_2026-11-02/artifact.log. Complete artifact judge true,
+  parent_outputs_reverified=true, monitored direct child completed/exit0/reaped/
+  groups/output/final CPU all consumed. Public zlib one member/full440099940
+  decoded bytes/all extent pins; generated newc independent readbacks, kernel/
+  driver copies and full sparse disk zero readback all pass. No VM/provider starts.
+- [x] **NO REGRESSION / CLAIM VERIFICATION** — separate project-env Python
+  read-only diagnostic reads every encoded byte with hashlib.sha256/65536 chunks,
+  compares stable before/after identity/size/timestamps, exact known-written
+  size/digest and current qualifier. Actual native0; measurement.json reports
+  independent_full_file_hash_matches=true, complete_artifact_judge=true and four
+  falsifiers true: task/default relabel, missing parent readback and missing
+  consumed Codex source pin refused. Observed size165605097, exact digest above;
+  no claim from filename, copied receipt or source metadata alone. Protected
+  current snapshot created exclusively only after checks; no existing task image
+  reused/rewritten. target/mailbox_image_2026-11-02/measurement.json. Repeatable
+  read-only pin recipe, also actually run/native0:
+  `python3 -B scripts/project_env.py python3 -B -c 'from pathlib import Path; import hashlib; path = Path("target/harness-gateway-probes/guest-composite/dd50a8e0a0604f8da57e7f67b1289c0a/initramfs.gz"); source = path.open("rb"); print(path.stat().st_size); print(hashlib.file_digest(source, "sha256").hexdigest()); source.close()'`
+  pin-rederive.log prints165605097 and
+  c32a90a5dfc344a31fbc63fad20c6356c8884155bd5105196659bb9751c6ce2e.
+  This cheap read supplies the durable exact recipe, no product check widened.
+  No broad suite/matrix; existing generated-source/composite contracts unchanged since
+  R1181 focused checks and mandatory hooks. git diff --check0 before book.
+- [x] **LOCKSTEP / DURABILITY** — canonical/book actual archive facts/pin/work/
+  current snapshot DATA/zero runtime starts/remaining physical gates; owning
+  leaf/frontier/log and MEMORY/index point at original protected preparation2
+  for R1183/decompose before source. No source/premise/qualification-owner/SDK/
+  current worker/public8/7/schema15 change, no LIVE_STATUS table fact changed.
+  Derive book/normal commit then clear brief0/clean before source. Cleanup still
+  under24h, all cited inputs/artifacts retained; no other-repository/submodule
+  implementation reads/writes or live provider operation.
+- Commit: REASONBRAID-REPAIR-1182 (leaf PEER-COLLAB.4.4.6.2.3.2.2.2.2.1).

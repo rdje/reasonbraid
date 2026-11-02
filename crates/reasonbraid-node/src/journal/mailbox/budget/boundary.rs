@@ -75,6 +75,26 @@ async fn checked(
 }
 
 impl Journal {
+    /// Fresh Prepared-state budget/policy DATA check without recording possible
+    /// dispatch. Actual retained Node/host custody and current authority remain
+    /// independent; success is no reusable producer permission.
+    pub async fn check_mailbox_budget_preparation(
+        &self,
+        expected: &MailboxLocalHold,
+        policy_file: &str,
+    ) -> Result<(), MailboxBudgetError> {
+        let mut tx = self.pool.begin_with("BEGIN IMMEDIATE").await?;
+        checked(
+            &mut tx,
+            expected,
+            policy_file,
+            ProviderAttemptState::Prepared,
+        )
+        .await?;
+        tx.commit().await?;
+        Ok(())
+    }
+
     /// Record the first budget-checked possible-dispatch intent as DATA. Strict
     /// Prepared CAS: repeated dispatched/unknown calls never succeed as Existing.
     /// Caller must separately retain actual original Node/session/producer

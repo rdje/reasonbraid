@@ -2267,3 +2267,17 @@ policy removal while paid gates still require fresh policy. Node5.5.2.2/3 and
 host6/report/inspection/rollout/full qualification remain separate. Focused native
 controlled HTTP/file SQLite evidence and limits live in leaf; public8/7/schema15
 and production unmounted state stay unchanged.
+
+## Actual retained Node preparation — R1169
+
+PEER-COLLAB.4.4.5.5.2.2.1 binds one privately chosen/confirmed attempt and full
+local envelope to actual live original, retaining both through canceled checks.
+Never select owner/attempt from rows; refuse loss of confirmed history without
+repair. Actual scoped CheckStart follows reservation/history waits, then fresh
+Prepared budget/policy check reuses boundary invariants without dispatch and
+Node/context is rechecked. Sealed live preparation aliases actual slot only;
+no Clone/serde/generic constructor or continuing launch permission. Host6 actual
+source/profile/start/Child/join boundary must independently recheck fresh gates;
+Node5.5.2.2.2 owns that integration,3 explicit nondispatch closure remains. No
+provider/dispatch/known charge/credit/production activation here; exact focused
+native controlled HTTP/SQLite evidence and limits belong to leaf.

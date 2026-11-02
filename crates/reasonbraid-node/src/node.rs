@@ -123,7 +123,8 @@ pub use host_admission::{
 };
 pub use mailbox::{
     MailboxClaimError, MailboxClaimProgress, MailboxDeliveryError, MailboxDeliveryProgress,
-    MailboxRetainError, MailboxRetainRefusal, RetainedMailboxOriginal,
+    MailboxPreparationError, MailboxRetainError, MailboxRetainRefusal, PreparedMailboxOriginal,
+    RetainedMailboxOriginal,
 };
 
 /// What became of a journaled event handed to [`Node::deliver_journaled_event`].

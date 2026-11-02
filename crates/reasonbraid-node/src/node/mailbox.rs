@@ -9,10 +9,13 @@ mod delivery;
 pub use delivery::{MailboxDeliveryError, MailboxDeliveryProgress};
 mod claim;
 pub use claim::{MailboxClaimError, MailboxClaimProgress};
+mod preparation;
+pub use preparation::{MailboxPreparationError, PreparedMailboxOriginal};
 
 struct Original {
     receive: MailboxOriginalReceive,
     delivery: tokio::sync::Mutex<()>,
+    preparation: tokio::sync::Mutex<preparation::State>,
 }
 #[derive(Default)]
 struct Entries {
@@ -123,6 +126,7 @@ impl Node {
         let original = Arc::new(Original {
             receive,
             delivery: tokio::sync::Mutex::new(()),
+            preparation: tokio::sync::Mutex::new(preparation::State::default()),
         });
         entries.commands.insert(command, original.clone());
         entries.requests.insert(request, command);

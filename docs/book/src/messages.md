@@ -1428,6 +1428,49 @@ Selected controls use controlled lease/state and a loopback controller; signed
 issuance, TLS, actual server interoperability and full mailbox qualification are
 separately owned work.
 
+### Prepare an actual retained original
+
+`Node::prepare_mailbox_original(&retained, policy_file)` requires that Node's
+actual live original and a recorded transport receipt. It keeps one privately
+chosen attempt ID and the full local hold in the live slot across canceled
+futures. The ID is chosen before its first attempt-journal write; retries use it
+rather than adopting an ID read from a row. A confirmed attempt or hold whose
+history disappears refuses without reconstruction.
+
+```rust
+let prepared = node.prepare_mailbox_original(&retained, "mailbox-policy.json").await?;
+let original = prepared.original();
+let hold_data = prepared.local_hold();
+let server_check_time = prepared.server_checked_at();
+// As-of preparation facts, not a producer-start permission.
+```
+
+Preparation serializes consumers for the same original, requires a schedulable
+Node, verifies the exact Prepared attempt and reserves the full original local
+envelope. It captures the actual scoped CheckStart request before local waits;
+the server check is sent after reservation/history waits and cannot silently use
+a replacement captured pair. Current server refusal produces no prepared alias.
+After the response, a new Prepared-state budget check reopens protected local
+policy and validates full history/hold/root/window/clock/profile-name restrictions
+without recording dispatch. Node state and captured context are checked again.
+
+`Journal::check_mailbox_budget_preparation` is that read-only boundary check.
+It samples actual local time after its write lock/history/policy reads, requires
+Prepared, and writes no dispatch marker. Like other journal checks, its success
+is DATA; only the actual Node flow can create `PreparedMailboxOriginal` from a
+live retained slot. The preparation type has private fields and no Clone, serde
+or generic data constructor. Repeated successful preparation aliases the same
+actual attempt and full hold; it adds no admission, attempt or resource amount.
+
+Cancellation or denial retains the private chosen/recorded binding and full hold
+in Node. Current local policy changes can refuse a retry without releasing its
+resources. Profile names remain unopened restrictions here. Preparation starts
+no process/provider, marks no possible dispatch, charges no measured usage and
+releases no resources. The server check time and copied hold are as-of facts,
+with no continuing authority or lease lifetime pin. The actual original host
+boundary must independently enforce qualified source/profile capacity, fresh
+current gates, once-only start, deadline, cancellation and original completion.
+
 ### Conservative uncertain report delivery
 
 Use `report_uncertain` for an immutable local `CompletionUncertain` report.

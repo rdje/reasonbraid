@@ -32923,7 +32923,7 @@ silently promoted.
                 Read Node open/clone/state, actual receive provenance, journal
                 claim/full command/attempt/local budget, policy and book first.
             - ID: `PEER-COLLAB.4.4.5.5.2.2`
-              Status: `pending`
+              Status: `active`
               Goal: compose retained actual original with current Node/session,
                 immutable journal/transport receipt/attempt/full local hold,
                 fresh protected policy and actual server CheckStart after waits.
@@ -32932,6 +32932,47 @@ silently promoted.
                 host6 owns paid original producer/source/absolute cut proof.
               Acceptance: native gate/refusal/cancellation retries cannot create
                 a second original or make a durable row a reusable start permit.
+              Decompose after clean56df2f39/R1168/26hooks192s/brief0: actual
+                retained preparation first, actual dispatch/start boundary when
+                host6 supplies exact original producer/source interfaces. Existing
+                PreparedHostTurn similarly grants as-of preparation, not permit.
+              - ID: `PEER-COLLAB.4.4.5.5.2.2.1`
+                Status: `done` — R1169 selected actual retained preparation/cancel/current-check control passes
+                Owner: REASONBRAID-REPAIR-1169 before source; evidence owned at
+                  target/mailbox_node_preparation_2026-11-02.
+                Goal: actual own retained original/receipt preparation keeps one
+                  private attempt ID chosen before its first attempt-journal await, recorded
+                  binding and full local hold in live slot across cancel/errors.
+                  Current Node/scope, actual captured scoped CheckStart after
+                  local reservation waits and fresh prepared local budget/policy
+                  check compose before returning sealed live preparation alias.
+                  No provider, dispatch marker or continuing permission.
+                Acceptance: focused native controlled HTTP/file SQLite current
+                  windows/clock/policy: canceled CheckStart keeps same private ID/
+                  full hold/one admission; retry exact origin succeeds; current
+                  denial/revoked policy/wrong runtime refuse without budget credit,
+                  repeat preparation never adds attempt/hold, no dispatch.
+                Plan: read actual Node registry/capture/receipt/clock, journal
+                  attempt/root/hold and boundary, actual preproducer metadata and
+                  existing prepared-host as-of contracts. Private Chosen/Recorded
+                  attempt fact stored before awaits; never adopt a row-selected
+                  attempt. Require existing matching recorded history, refuse
+                  marked loss without repair. Add read-only Prepared budget check
+                  reusing boundary::checked with no dispatch. Preparation alias
+                  requires actual retained slot and fresh check flow, no data/
+                  boolean/generic constructor/Clone/serde; actual host6 rechecks
+                  exact producer/current final boundary before any paid start.
+              - ID: `PEER-COLLAB.4.4.5.5.2.2.2`
+                Status: `pending`
+                Goal: actual once-only dispatched/start handoff with current
+                  final Node/session/local policy/full hold/server conjunction
+                  gates and retained first uncertainty, no reusable metadata
+                  permit. Original producer/profile/source and actual Child/join
+                  interfaces must come from host6, not simulated flags.
+                Dependency: preparation1 and host6 actual mailbox producer seam;
+                  decompose after those concrete interfaces exist.
+                Acceptance: focused actual original startup/cancel/fence/deadline
+                  controls with no extra paid attempt; full qualification9 later.
             - ID: `PEER-COLLAB.4.4.5.5.2.3`
               Status: `pending`
               Goal: explicit proven never-dispatched closure and conservative
@@ -34438,7 +34479,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.5.5.2.2` | `pending` | Actual retained original current Node admission/full hold/fresh policy/server CheckStart gates before host6 |
+| 1 | `PEER-COLLAB.4.4.5.5.2.3` | `pending` | Explicit actual never-dispatched closure and retained uncertainty; read host6 ownership contracts before decomposition |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -34905,6 +34946,7 @@ silently promoted.
 - `REASONBRAID-REPAIR-1166` (`PEER-COLLAB.4.4.5.6.5.1.1`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1167` (`PEER-COLLAB.4.4.5.6.5.1.2.1`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1168` (`PEER-COLLAB.4.4.5.6.5.1.2.2`): see attached change record; exact revision via Git.
+- `REASONBRAID-REPAIR-1169` (`PEER-COLLAB.4.4.5.5.2.2.1`): see attached change record; exact revision via Git.
 
 - `REASONBRAID-REPAIR-1154` (`PEER-COLLAB.4.4.5.4.1`): see attached change record; exact revision via Git.
 
@@ -54149,3 +54191,87 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   target/mailbox_node_claim_2026-11-02/premise-review.txt. Derive/consume book,
   normal hooks/brief0/clean before next source. No LIVE_STATUS/reusable lesson/push.
 - Commit: REASONBRAID-REPAIR-1168 (leaf PEER-COLLAB.4.4.5.6.5.1.2.2).
+
+## Change record — PEER-COLLAB.4.4.5.5.2.2.1
+
+- Change record: 2026-11-02 | REASONBRAID-REPAIR-1169 | Actual retained original preparation with one attempt/full local hold and current checks
+- Behavior: prepare_mailbox_original accepts own actual live original/receipt,
+  serializes preparation and keeps privately Chosen/Recorded attempt identity
+  before attempt-journal awaits plus confirmed full hold across cancellation.
+  Confirmed history loss refuses without repair. Actual captured scoped CheckStart
+  follows reservation/history waits, then fresh Prepared-state local policy/budget
+  check without dispatch; Node/context rechecked. Private-field non-Clone/non-Serde
+  preparation aliases same actual slot/attempt/hold and exposes read-only facts.
+- Limits: as-of preparation only, no dispatch/producer/current continuing permit,
+  measured usage/credit/release. Profiles remain unopened names. Actual exact
+  host source/start/Child/join/final freshness belongs to host6 and Node5.5.2.2.2;
+  explicit never-dispatched closure3 remains. Public8/7/schema15/production
+  unmounted unchanged. Controlled lease/state/clock/HTTP+SQLite is no issuer/TLS/
+  actual server authority/provider/full feature qualification.
+- Documentation: current
+- Edit tooling: an empty draft patch was rejected before any file mutation;
+  actual patch uses repository-relative paths. No other repository was modified.
+
+- [x] **ROOT CAUSE / SCOPE** — Clean56df2f39/R1168/26hooks192s/brief0 before
+  source. Read Node registry/capture/receipt/state, journal attempt/hold/root/
+  boundary/clock/policy, canonical opt-in and actual existing PreparedHostTurn/
+  task-start as-of versus physical boundary contracts. Budget rows/checks alone
+  cannot supply actual preparation; cancellation must retain chosen identity and
+  hold without inventing another original. Startup requires concrete host6 seam.
+- [x] **FIX** — private per-original async preparation state and Chosen/Recorded
+  attempt fact, exact Prepared history requirement and no adoption of row-selected
+  attempt. Full hold confirmed/retained privately; old confirmed hold read/compared,
+  never recreated if missing. Actual same-family scoped CheckStart after local
+  waits, fresh prepared policy/root/clock/full-hold check and Node/context recheck.
+  New check_mailbox_budget_preparation reuses boundary::checked with Prepared and
+  writes no dispatch. Opaque sealed live alias requires actual original plus this
+  flow, no data/boolean/Clone/serde constructor. Fixed outer error diagnostics
+  retain native causes/refusal DATA separately, no raw values printed.
+- [x] **ADDRESSED (verified)** —
+  `python3 -B scripts/project_env.py cargo test --locked -p reasonbraid-node --lib node::mailbox::preparation::tests::preparation_retains_attempt_and_full_hold_across_cancel_and_rechecks_policy_and_server -- --exact --nocapture --test-threads=1`
+  native0/build31.73s/no warnings;
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 159 filtered out; finished in 0.07s`.
+  Source unchanged, receipt consumed0; evidence
+  target/mailbox_node_preparation_2026-11-02/native.log. Actual controlled original/
+  transport receipt, clock0 and protected current policy reserve complete hold.
+  Canceled CheckStart keeps same attempt/full hold; current denial and policy
+  revoked during RPC refuse without credit. Restore/repeat prepares same hold/
+  deadline/attempt, root admissions1/slots1/full held amounts. Attempt remains
+  Prepared with one creation transition, no dispatch. Foreign runtime/Offline
+  refuse without another RPC. Actual server listener reaped outside assertion/
+  panic scope; only owned file fixture, no provider/profile opened.
+- [x] **NO REGRESSION / FOCUSED CHECK** — same native control composes actual
+  Claim/delivery/registry/attempt/budget and scoped metadata, verifies generic
+  thread counts unchanged and diagnostics omit fixture token. Existing dispatched
+  startup/marker APIs untouched; new Prepared check writes no state. Local cfg(test)
+  source scope, cargo fmt0 and git diff --check0. No broad suite or real authority/
+  producer/full feature qualification inferred from private controlled fixture.
+- [x] **LOCKSTEP** — book API/retained identity/full hold/cancel/denial/as-of/no
+  launch/profile/native-cause limits, canonical note, leaf/decomposition/frontier/
+  log, MEMORY/index align. Node parent5.5.2.2 remains active with actual startup2
+  dependent on host6; closure3 pending. Explicit source review of prep/control,
+  slot module/init/Node/root exports and budget boundary reuse: static380->382/
+  six paths, eight qualification owners and SDK/worker/profile/protected selection
+  unchanged; evidence target/mailbox_node_preparation_2026-11-02/premise-review.txt.
+  Derive/consume book and normal hooks/brief0/clean before next source. No
+  LIVE_STATUS/reusable lesson/full CI/push change.
+- Commit workflow: first normal hook refused because the newly recorded immediate
+  follow-up note differed from the staged task tree (CHANGE-VIEWS). Stage the note
+  and corrected resume pointer together, regenerate the book, and retry the normal
+  hook; no source/test inputs changed and no check was bypassed.
+- Commit: REASONBRAID-REPAIR-1169 (leaf PEER-COLLAB.4.4.5.5.2.2.1).
+
+### Owned immediate follow-up — R1170 task-tree placement repair
+
+- Discovered during R1169 pre-closure review: client6.5.1–3 children were
+  physically appended after verification4.4.9 instead of inside client6.5.
+  IDs/dependencies are correct; visual hierarchy misleads continuity/review.
+- Root cause confirmed by targeted Git show4800c69c (R1165): insertion searched
+  the next eight-space sibling while the actual next4.4.6 sibling has six,
+  so the insertion skipped host/rollout/loop/verification branches. R1166–68
+  extended that already misplaced client subtree. No runtime/source behavior.
+- Owner/priority: REASONBRAID-REPAIR-1170, immediate P1 documentation follow-up
+  under PEER-COLLAB.4.4.5.6.5.4 after running R1169 commit completes; before any
+  further source. Move intact subtree into actual6.5 parent, preserve every ID/
+  status/evidence/dependency, add owning repair leaf and focused structural
+  placement proof plus book/pointer sync. Do not mask it by recounting IDs.

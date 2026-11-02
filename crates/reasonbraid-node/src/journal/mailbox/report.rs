@@ -211,6 +211,37 @@ impl Journal {
         disposition: MailboxReportDisposition,
         at: DateTime<Utc>,
     ) -> Result<MailboxRecorded, MailboxJournalError> {
+        self.record_report(event, report, disposition, at, false)
+            .await
+    }
+
+    /// Freeze only a named pre-dispatch failure and its complete event/report
+    /// chain. The state restriction shares the write transaction, including on
+    /// replay; a racing Dispatch cannot become a known-zero completion here.
+    /// This is DATA, not proof of nondispatch, resource credit or live custody.
+    pub async fn record_mailbox_before_dispatch_report(
+        &self,
+        event: EventId,
+        report: &MailboxReport,
+        at: DateTime<Utc>,
+    ) -> Result<MailboxRecorded, MailboxJournalError> {
+        if !matches!(report.outcome, MailboxOutcome::KnownFailure { reason }
+            if reason != MailboxFailureReason::ExecutionFailed)
+        {
+            return Err(MailboxJournalError::InvalidContext);
+        }
+        self.record_report(event, report, MailboxReportDisposition::Ordinary, at, true)
+            .await
+    }
+
+    async fn record_report(
+        &self,
+        event: EventId,
+        report: &MailboxReport,
+        disposition: MailboxReportDisposition,
+        at: DateTime<Utc>,
+        before_dispatch: bool,
+    ) -> Result<MailboxRecorded, MailboxJournalError> {
         let bytes = serde_json::to_vec(report).map_err(|_| MailboxJournalError::Incomplete)?;
         if bytes.len() > MAX_MAILBOX_REPORT_JSON_BYTES {
             return Err(MailboxJournalError::InvalidContext);
@@ -220,6 +251,14 @@ impl Journal {
             .await?
             .ok_or(MailboxJournalError::Incomplete)?;
         if original.attempt_id != report.attempt_id {
+            return Err(MailboxJournalError::Conflict);
+        }
+        if before_dispatch
+            && !matches!(
+                original.status,
+                ProviderAttemptState::Prepared | ProviderAttemptState::FailedBeforeDispatch
+            )
+        {
             return Err(MailboxJournalError::Conflict);
         }
         if let Some(saved) = load(&mut tx, &original).await? {

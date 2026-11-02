@@ -2281,3 +2281,22 @@ source/profile/start/Child/join boundary must independently recheck fresh gates;
 Node5.5.2.2.2 owns that integration,3 explicit nondispatch closure remains. No
 provider/dispatch/known charge/credit/production activation here; exact focused
 native controlled HTTP/SQLite evidence and limits belong to leaf.
+
+
+## Actual retained pre-dispatch closure — R1171
+
+PEER-COLLAB.4.4.5.5.2.3.1 freezes first attempt/event/reason/full zero report and
+instant on the actual Node slot before writes; preparation shares its lock and
+refuses once closing. Existing immutable intent/body required, Offline local
+closure needs no receipt/current authority, and no new hold is reserved merely
+to refuse. Atomic strict pre-dispatch report writer checks state inside its
+write transaction, so an earlier Prepared read cannot bypass a winning Dispatch.
+Generic report DATA behavior remains unchanged. Cancellation/fault retains the
+first intent; confirmed missing history is not repaired. Actual closed alias is
+sealed/noncopy and its report getter supplies DATA only. Existing full holds,
+slots and admissions stay unchanged; no report RPC/input ACK/refund/producer.
+Host6 actual startup must claim once under this same live lock before boundary
+awaits; original producer/Child/join/current final gates and accounting remain
+separate, as does conservative pending/recovery classification2 and outbox6.5.2.
+Focused controlled loopback/SQLite evidence and limits belong to leaf; no actual
+issuer/TLS/server/provider/full feature or activation qualification.

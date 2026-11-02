@@ -9,7 +9,7 @@ use chrono::{DateTime, Utc};
 use reasonbraid_core::{ProviderAttemptId, ProviderAttemptState};
 
 #[derive(Clone, Copy, Default)]
-enum Binding {
+pub(super) enum Binding {
     #[default]
     Unchosen,
     Chosen(ProviderAttemptId),
@@ -17,8 +17,9 @@ enum Binding {
 }
 #[derive(Default)]
 pub(super) struct State {
-    binding: Binding,
-    hold: Option<MailboxLocalHold>,
+    pub(super) binding: Binding,
+    pub(super) hold: Option<MailboxLocalHold>,
+    pub(super) closure: Option<super::closure::Intent>,
 }
 /// Sealed live alias of one actual preparation, never another execution owner.
 /// Read-only hold/check facts are as-of preparation, not a launch permission.
@@ -47,6 +48,7 @@ impl std::fmt::Debug for PreparedMailboxOriginal {
 }
 pub enum MailboxPreparationError {
     ForeignOriginal,
+    Closing,
     NotSchedulable,
     ReceiptPending,
     ContextChanged,
@@ -81,6 +83,7 @@ impl std::fmt::Display for MailboxPreparationError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str(match self {
             Self::ForeignOriginal => "mailbox original belongs to another Node runtime",
+            Self::Closing => "mailbox original is closing or already closed",
             Self::NotSchedulable => "mailbox Node is not schedulable",
             Self::ReceiptPending => "mailbox original transport receipt remains pending",
             Self::ContextChanged => "mailbox preparation context changed",
@@ -124,13 +127,16 @@ impl Node {
         if !original.is_retained_by(self) {
             return Err(MailboxPreparationError::ForeignOriginal);
         }
+        let mut state = original.original.preparation.lock().await;
+        if state.closure.is_some() {
+            return Err(MailboxPreparationError::Closing);
+        }
         if !matches!(
             self.record_mailbox_delivery(original).await?,
             MailboxDeliveryProgress::Recorded(_)
         ) {
             return Err(MailboxPreparationError::ReceiptPending);
         }
-        let mut state = original.original.preparation.lock().await;
         if !self.is_schedulable().await {
             return Err(MailboxPreparationError::NotSchedulable);
         }

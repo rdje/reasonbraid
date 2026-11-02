@@ -1332,8 +1332,9 @@ being allowed to execute it. Registration writes no journal/receipt/ACK, reserve
 no budget, starts no producer and releases no slot. It pins no current permission
 or lease. Journal-before-receipt integration is
 described below. Current state/session/protected policy/full hold and server
-CheckStart gates, never-dispatched closure and original
-host completion remain separately owned steps before automatic handling. There
+CheckStart gates and original host completion remain separately owned steps
+before automatic handling. Explicit local never-dispatched closure is described
+below. There
 is no removal/release API on this retention surface.
 
 ### Persist a retained original before transport receipt
@@ -1470,6 +1471,61 @@ releases no resources. The server check time and copied hold are as-of facts,
 with no continuing authority or lease lifetime pin. The actual original host
 boundary must independently enforce qualified source/profile capacity, fresh
 current gates, once-only start, deadline, cancellation and original completion.
+
+### Close an actual original before dispatch
+
+`Node::close_mailbox_original_before_dispatch` freezes a local named refusal on
+that Node's actual retained original. It accepts `MailboxBeforeDispatchReason`
+with LocalAdmissionRefused, InputUnsupported or RuntimeUnavailable; an execution
+failure is not a pre-dispatch reason.
+
+```rust
+let closed = node.close_mailbox_original_before_dispatch(
+    &retained,
+    MailboxBeforeDispatchReason::InputUnsupported,
+).await?;
+let saved_data = closed.saved_report();
+// Local version9 report DATA; no report RPC, input ACK or budget credit.
+```
+
+The actual live slot fixes one attempt ID, event ID, reason, report and first
+recording instant before its first closure write. The report uses Ordinary
+disposition and explicit zero counts in every dimension because no producer has
+started through this slot. Closure shares preparation's lock and blocks further
+preparation as soon as that intent is chosen, including while storage is pending.
+An earlier prepared alias cannot bypass that live closing state.
+
+The full original still requires its existing immutable claim intent. An Offline
+Node can persist local closure without a receipt RPC, fresh local policy or a
+server CheckStart. A new unprepared original needs no budget reservation merely
+to be refused; an already reserved original retains its same full hold, deadline,
+root admission and slot. Closure grants no execution or authority.
+
+The journal freezes terminal transition, event binding and full report in one
+write transaction. `Journal::record_mailbox_before_dispatch_report` checks
+Prepared or FailedBeforeDispatch inside that transaction, including on replay.
+A caller's earlier Prepared read cannot bypass a Dispatch that wins before the
+write. The general `record_mailbox_report` DATA API still supports known
+post-dispatch outcomes; using it alone supplies no original completion proof.
+
+Cancellation or an SQL failure leaves the first closing intent on Node's actual
+slot. Retrying the same reason persists that same intent; a changed reason
+refuses. A report-insert fault rolls back terminal, binding and report together.
+Once confirmed, missing marked history refuses without recreating it from the
+live report copy. Possible dispatch or recovery unknown refuses pre-dispatch
+closure and retains full applicable holds. Opening the same journal in a new
+Node creates no live original or closure owner.
+
+`ClosedMailboxOriginal` has private fields, no Clone/serde/public constructor,
+and exposes only its actual live original and saved report DATA. Outer errors
+have fixed diagnostics and separately retained native causes. This entry sends
+no report, ACKs no input and releases no local or central resources. Actual host
+startup/completion, current final gates, local accounting and report delivery
+remain separately owned integration steps. The host startup must claim its
+once-only phase under the same live slot lock before its first boundary await;
+this implementation has no producer-start API. Selected loopback/SQLite controls
+establish these local behaviors, not issuer/TLS/actual server/provider or full
+mailbox qualification.
 
 ### Conservative uncertain report delivery
 

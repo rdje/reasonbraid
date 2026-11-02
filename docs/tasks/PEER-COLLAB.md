@@ -32974,13 +32974,50 @@ silently promoted.
                 Acceptance: focused actual original startup/cancel/fence/deadline
                   controls with no extra paid attempt; full qualification9 later.
             - ID: `PEER-COLLAB.4.4.5.5.2.3`
-              Status: `pending`
+              Status: `active`
               Goal: explicit proven never-dispatched closure and conservative
                 pending/recovery classification across errors/cancel/lease loss;
                 actual dispatched host owner still belongs to6. No saved flags
                 release unknown resources or construct replacement execution.
               Acceptance: selected native history/full-held/no retry and actual
                 original lifetime checks after2; decompose before source.
+              Decomposition after clean2af7d872/R1170/26hooks80s/brief0:
+                closure from actual retained never-start slot first, then explicit
+                pending/recovery observations. Actual startup2.2 waits for host6;
+                preparation2.1 exists and starts no producer. No fake boolean/
+                DTO or terminal row can supply actual nondispatch authority.
+              - ID: `PEER-COLLAB.4.4.5.5.2.3.1`
+                Status: `done` — R1171 selected actual closure/cancel/fault/dispatch control passes
+                Owner: REASONBRAID-REPAIR-1171 before source; evidence owned at
+                  target/mailbox_node_closure_2026-11-02.
+                Goal: freeze first closure event/reason/exact zero report in
+                  Node's own actual live slot before any write; serialize with
+                  preparation, keep one private attempt/full hold and block
+                  future preparation once closing. Cancel/storage failure keeps
+                  original intent; Offline can freeze local closure, no transport
+                  prerequisite, provider/ACK/refund or row reconstruction.
+                Acceptance: selected actual HTTP/file SQLite original control,
+                  blocked-write cancellation, report fault rolls terminal/event/
+                  payload back, same first intent on retry, changed reason/foreign
+                  runtime refuse; strict same-transaction Prepared-only report
+                  refuses a racing possible-dispatch marker. Full holds unchanged.
+                Plan: read actual registry/preparation/receipt, journal attempt/
+                  report immutable chain/budget hold, core failure/usage and
+                  canonical/book plus host6/once-start interfaces before source.
+                  Add separate strict report DATA writer that checks Prepared or
+                  exact FailedBeforeDispatch replay under BEGIN IMMEDIATE; keep
+                  generic known postdispatch report API unchanged. Private live
+                  closing intent/confirmation shared with preparation; chosen
+                  attempt before writes, confirmed history not repaired. Closed
+                  sealed alias exposes saved DATA only; actual host6 completion/
+                  accounting proof and pending classification2 remain separate.
+              - ID: `PEER-COLLAB.4.4.5.5.2.3.2`
+                Status: `pending`
+                Goal: explicit conservative live pending/closure and historical
+                  recovery classification without reconstructing original,
+                  retrying provider or releasing full-held uncertainty.
+                Acceptance: decompose after closure1 concrete interfaces; focused
+                  native canceled/closed/reopen/unknown/missing history controls.
         - ID: `PEER-COLLAB.4.4.5.6`
           Status: `active`
           Goal: strict private prepared9 client and journal-before-transport ACK,
@@ -34490,7 +34527,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.5.5.2.3` | `pending` | Explicit actual never-dispatched closure and retained uncertainty; read host6 ownership contracts before decomposition |
+| 1 | `PEER-COLLAB.4.4.5.5.2.3.2` | `pending` | Explicit live pending/closure and historical recovery classification, without reconstructing owners or credit |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -34959,6 +34996,7 @@ silently promoted.
 - `REASONBRAID-REPAIR-1168` (`PEER-COLLAB.4.4.5.6.5.1.2.2`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1169` (`PEER-COLLAB.4.4.5.5.2.2.1`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1170` (`PEER-COLLAB.4.4.5.6.5.4`): see attached change record; exact revision via Git.
+- `REASONBRAID-REPAIR-1171` (`PEER-COLLAB.4.4.5.5.2.3.1`): see attached change record; exact revision via Git.
 
 - `REASONBRAID-REPAIR-1154` (`PEER-COLLAB.4.4.5.4.1`): see attached change record; exact revision via Git.
 
@@ -54334,3 +54372,76 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   No LIVE_STATUS/roadmap/qualification/cleanup/push change. Normal commit then
   brief0/clean before further source.
 - Commit: REASONBRAID-REPAIR-1170 (leaf PEER-COLLAB.4.4.5.6.5.4).
+
+
+## Change record — PEER-COLLAB.4.4.5.5.2.3.1
+
+- Change record: 2026-11-02 | REASONBRAID-REPAIR-1171 | Freeze actual never-dispatched closure through canceled or failed local writes
+- Behavior: own actual retained Node slot fixes one attempt/event/reason/zero
+  report/instant before writes; preparation shares its lock and refuses once
+  closing. Existing original intent/body required; local Offline closure needs
+  no RPC/current authority or new budget. Strict atomic journal report requires
+  pre-dispatch state under its write lock. Same-reason retry preserves first
+  intent; changed reason/foreign runtime/confirmed missing history refuse.
+- Limits: no producer/start/report RPC/input ACK/local or central release/credit.
+  Existing full hold/deadline/admissions/slots stay full even for known zero DATA.
+  Actual host6 must claim start phase under same live slot before boundary await;
+  producer/source/Child/join/private completion and accounting still separate.
+  Pending/recovery2, outbox6.5.2 and public rollout7/full9 remain. Schema15/public8/7/
+  production unmounted unchanged; controlled current lease/state/clock/loopback/
+  SQLite is no issuer/TLS/actual server/provider/full feature qualification.
+- Documentation: current
+- First compile101: test cleanup reached private Journal.pool at three sites;
+  remove those calls, preserve visibility; drop ordinary Journal/Node handles and
+  explicitly close only test-owned writer pool. compile-1.log retained. Next
+  native compiled30.29s but sandbox denied loopback bind before exercise; preserve
+  sandbox-listen-1.log and rerun exact source/command with required access. Actual
+  rerun native0 passes. Exact failed pre-listener fixture contained only generated
+  policy.json; removed that owned directory alone and confirmed absent.
+
+- [x] **ROOT CAUSE / SCOPE** — Clean2af7d872/R1170/26hooks80s/brief0 before
+  source; scoped roadmap/canonical/book plus actual registry/preparation/receipt,
+  attempt/report/failure/usage/full hold and once-start host contracts read.
+  Generic record_mailbox_report intentionally accepts known postdispatch failure;
+  an external Prepared read cannot restrict its later write. Node needs actual
+  retained closing intent before any awaited write, with no second event/attempt
+  after cancel and no inference of a live owner from terminal/report/zero DATA.
+- [x] **FIX** — private per-slot closure intent/confirmation and same lifecycle
+  lock as preparation; choose attempt/report/event/instant before first closure
+  await, retain confirmed attempt/hold and require exact unchanged history.
+  Separate record_mailbox_before_dispatch_report enforces Prepared or exact
+  FailedBeforeDispatch inside same BEGIN IMMEDIATE as terminal/binding/payload;
+  existing generic API delegates to same implementation without that restriction.
+  Named pre-dispatch reason type excludes ExecutionFailed. Actual sealed closed
+  alias has no Clone/serde/public constructor and exposes read-only report DATA.
+  Fixed outer errors retain native causes separately. No provider/hold creation
+  merely to refuse, no closing from a journal row or arbitrary boolean.
+- [x] **ADDRESSED (verified)** —
+  `python3 -B scripts/project_env.py cargo test --locked -p reasonbraid-node --lib node::mailbox::closure::tests::closure_keeps_first_live_intent_across_cancel_and_fault_and_refuses_possible_dispatch -- --exact --nocapture --test-threads=1`
+  native0/build0.47s/no warnings;
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 160 filtered out; finished in 0.08s`.
+  Actual native receipt consumed0; source unchanged; evidence
+  target/mailbox_node_closure_2026-11-02/native.log. Real loopback actual original/
+  journal/receipt and full local holds. Owned external SQLite write lock blocks
+  first closure write; canceled future keeps actual private intent/attempt.
+  Report-insert fault leaves Prepared/no event binding/no report. Offline retry/
+  repeat preserves exact first event/payload/recording/terminal instant, two-row
+  history, root admissions1/slots1/full held/deadline. Prepare(old alias) and changed
+  reason refuse; no more transport. Strict writer refuses Dispatch after earlier
+  Prepared read; actual recovery unknown keeps full hold and refuses closure.
+- [x] **NO REGRESSION / FOCUSED CHECK** — same selected control also exercises
+  positive preparation through the changed shared lock, general report DATA can
+  still record known postdispatch failure without credit, unprepared actual third
+  original refuses locally/no new hold, reopened Node has no owner/foreign handle
+  refuses, missing confirmed report never repaired. Generic thread counts stable;
+  explicit test-local cfg and fixed diagnostics. Server reaped outside assertion/
+  panic scope, external pool closed; owned sandbox fixture removed. cargo fmt0/
+  git diff --check0. No adjacent/broad suite/full CI or qualification promotion.
+- [x] **LOCKSTEP** — book API/reasons/usage/cancel/fault/replay/Offline/history/
+  Prepared atomic guard/full-held/no-credit/host-start limits, canonical note,
+  leaf/decomposition/frontier/log, MEMORY/index current on classification2 next.
+  Explicit reviewed source382->384/seven paths, eight qualification owners and
+  SDK/worker/profile/protected selection unchanged; evidence
+  target/mailbox_node_closure_2026-11-02/premise-review.txt. Derive/consume book,
+  normal hooks then brief0/clean before next source. No LIVE_STATUS/roadmap/push.
+- Commit: REASONBRAID-REPAIR-1171 (leaf PEER-COLLAB.4.4.5.5.2.3.1).

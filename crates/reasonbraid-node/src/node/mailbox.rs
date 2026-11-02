@@ -11,6 +11,8 @@ mod claim;
 pub use claim::{MailboxClaimError, MailboxClaimProgress};
 mod preparation;
 pub use preparation::{MailboxPreparationError, PreparedMailboxOriginal};
+mod closure;
+pub use closure::{ClosedMailboxOriginal, MailboxBeforeDispatchReason, MailboxCloseError};
 
 struct Original {
     receive: MailboxOriginalReceive,

@@ -7816,6 +7816,13 @@ on the selected native runtime; shutdown alone did not remove the failure.
 The fixed test keeps its byte, EOF, capacity, once-only and deadline assertions.
 This corrects test-peer custody and establishes no new product or VM qualification.
 
+The next complete checkpoint reproduced the same premature EOF with retained
+sources. Retention is therefore not an established complete remedy. The earlier
+focused passes remain scoped evidence; independent root diagnosis is open, and
+publication remains blocked. A bounded independent Python transfer also
+reproduces EOF while the original write-shutdown socket stays held. No kernel
+defect or current product qualification is inferred from these observations.
+
 Missing-input startup controls allow their fixture the same five-second window
 as the existing startup caller. A one-second fixture lifetime caused actual
 timeout refusals under the complete integration target's concurrency, despite

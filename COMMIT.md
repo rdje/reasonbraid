@@ -103,8 +103,12 @@ Commit per completed leaf; **push in batches of about 300 commits**. A push is
 not a per-commit operation: the remote is public and each push spends a CI run.
 The director's 2026-10-25 instruction prioritizes feature implementation. Finish
 coherent feature work before scheduling the later full verification/push batch;
-passing the approximate cadence is not a reason to interrupt each feature with
-broad checks. The current broad checkpoint was deferred at the director's request.
+passing the approximate cadence is not a reason to add broad checks to each
+implementation slice. The earlier director-requested checkpoint deferral is
+historical. The 2026-11-03 correction prioritizes the current qualified push and
+actual remote CI before further feature work. Return to the approximately
+300-commit cadence afterward; own a red publication gate before accumulating
+another feature batch unless the director explicitly changes that priority.
 
 
 **Complete local CI is required before every push.** The director's current

@@ -34606,7 +34606,7 @@ silently promoted.
                     troubleshooting page states2GiB per push; this dated estimate
                     is below that limit. Normal complete CI remains mandatory.
                   - ID: `PEER-COLLAB.4.4.13.2.2.2.2.2.1`
-                    Status: `done` — R1196 five focused controls and two actual rebuilt repeats pass
+                    Status: `active` — R1196 focused passes; full0abc2912 falsifies complete repair, child1
                     Owner: REASONBRAID-REPAIR-1196 before diagnostic/source edits.
                     Priority: P1 immediate push-checkpoint blocker.
                     Defect: serial_bootstrap_transfers_original_control_and_slots_once_to_quiescent_probe
@@ -34621,6 +34621,27 @@ silently promoted.
                       and directly affected focused checks; no weakened controls
                       or unjustified deadline increase. Normal docs/book/commit/
                       brief0/clean before next repair. Full new checkpoint remains3.
+                    Reopened: the new full clean0abc2912 run again sees premature
+                      EOF with retained sources. Actual new full-feature binary
+                      26c6fecc3837f55f exact repeat101/0.252s reproduces it. Native
+                      retained Python exchange also fails in bounded repetitions,
+                      so retention is not the established complete root/fix.
+                      Historical scoped passes remain true; withdraw complete
+                      attribution. Root owner below precedes any diagnostic edit.
+                    - ID: `PEER-COLLAB.4.4.13.2.2.2.2.2.1.1`
+                      Status: `active`
+                      Owner: REASONBRAID-REPAIR-1198; P1 before any publication.
+                      Goal: independently isolate persistent actual transferred-
+                        socket EOF, diagnose why retained original bytes vanish,
+                        repair the actual cause without weaker assertions/cuts.
+                      Plan: distinguish Python/native I/O/selector/transfer roles
+                        using bounded independent public-interface probes. No
+                        submodule internals, speculative kernel classification,
+                        blanket retries or passing-only sampling as qualification.
+                      Acceptance: actual root shown with separating evidence,
+                        exact original control red/green and directly affected
+                        checks, truthful corrected book/records and normal clean
+                        commit; fresh full checkpoint remains mandatory.
                   - ID: `PEER-COLLAB.4.4.13.2.2.2.2.2.2`
                     Status: `done` — R1197 original target65passed/0failed/99ignored
                     Owner: REASONBRAID-REPAIR-1197 before diagnostic/source edits;
@@ -34655,7 +34676,7 @@ silently promoted.
                       production clock/startup/root limits and explicit1s codec/
                       golden fixtures unchanged; prove original target afterward.
                   - ID: `PEER-COLLAB.4.4.13.2.2.2.2.2.3`
-                    Status: `pending`
+                    Status: `active` — clean0abc2912 reports serial EOF; native43788 still draining
                     Owner: repo-local engineering after both committed repairs.
                     Goal: new complete clean frozen eight-step checkpoint, no
                       skips/resume/dirty override; consume all native receipts/full
@@ -34665,6 +34686,12 @@ silently promoted.
         - ID: `PEER-COLLAB.4.4.13.3`
           Status: `pending`
           Owner: repo-local engineering; director authorizes push then PNT.
+          Director2026-11-03 cadence correction:756commits ahead exceeds the
+            approximately300 cadence. Current publication and its blockers take
+            priority over further features through actual push/remote CI. Return
+            to normal cadence afterward; own red publication gates before another
+            feature batch absent a new explicit director priority. COMMIT.md's
+            old current-deferral sentence is corrected as historical.
           Goal: publish qualified committed work, consume actual remote CI and
             leave clean committed checkpoint, then resume PNT per latest director
             instruction. Earlier pause request is historical and superseded.
@@ -34672,6 +34699,15 @@ silently promoted.
             consumed remote check results and actual handoff/background check.
             Test/push revisions and any documentation-only delta named honestly;
             no force push, skipped required gate or unexplained partial result.
+          - ID: `PEER-COLLAB.4.4.13.3.1`
+            Status: `done` — PUSH-0001 exact complete pack validated below limit
+            Owner: REASONBRAID-PUSH-0001 before durable size-research records.
+            Goal: resolve director's2.2GB rejection concern against live remote
+              and actual outgoing pack; review staged/temporary-branch options
+              and record the director's restored publication/cadence priority.
+            Acceptance: exact pinned range/raw versus packed sizes, independent
+              coverage/validation, primary-source solution review and durable
+              evidence; no upload/remote acceptance or full-CI claim.
 
     - ID: `PEER-COLLAB.4.5`
       Status: `pending`
@@ -35713,7 +35749,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.2.2.2.2.2.3` | `pending` | Fresh complete clean checkpoint after R1196/R1197 focused repairs; immediate authorized push/remote CI13.3 before further PNT features |
+| 1 | `PEER-COLLAB.4.4.13.2.2.2.2.2.1.1` | `active` | Persistent transferred-source EOF falsifies complete R1196 repair; independent root diagnosis before fresh full checkpoint and immediate authorized push/remote CI13.3 |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -57579,3 +57615,51 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   repairs passed/full verification pending/immediate push priority. Derive book
   views and run normal hooks before clean checkpoint3. No status snapshot change.
 - Commit: REASONBRAID-REPAIR-1197 (leaf PEER-COLLAB.4.4.13.2.2.2.2.2.2).
+
+## Change record — PEER-COLLAB.4.4.13.3.1
+
+- Change record: 2026-11-03 | REASONBRAID-PUSH-0001 | Complete pending main pack is below the push limit; staged-branch workaround is unnecessary
+- Behavior: reconciles the director's2.2GB observation with actual transfer
+  representation. Pinned main0abc2912 beyond native-confirmed remotead1c5b97
+  has756commits/19,207objects/2,334,702,449 uncompressed bytes; complete non-thin
+  pack17,295,179bytes/16.49MiB. Strict independent pack validation and exact
+  object-ID set comparison show zero missing/extra. No branch/ref/upload change.
+- Limits: dated main-only pinned-range measurement; actual server acceptance is
+  unperformed, and publication still requires full local CI and remote monitoring.
+  Sixth clean run still drains native43788 after serial EOF; retention is now
+  falsified as a complete repair and R1198 owns independent root diagnosis.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — director reports roughly2.2GB pending objects and
+  asks about staged uploads/temporary branches. Native git ls-remote returns
+  ad1c5b97; local main0abc2912 is756ahead, clean. No configured push.default/
+  followTags/origin.push/origin.mirror override is found. Size inspection is
+  read-only of Git objects; output stays in owned target/push_size_2026-11-03.
+- [x] **ROOT CAUSE (WHY + WHERE)** — `git rev-list --objects` on exact pending
+  range plus cat-file objectsize derives2,334,702,449 uncompressed bytes. Git's
+  public pack contract compresses objects/stores deltas; summing expanded blob
+  versions counts a different quantity from the pack transferred by push.
+  Primary Git/GitHub documentation and optional staged-ancestor/temp-ref
+  methods are reviewed and linked in the tracked push_size.md procedure.
+- [x] **ADDRESSED (verified)** — native12387 consumed0; actual
+  `git pack-objects --revs --stdout` with exact two revision lines writes a
+  17,295,179-byte non-thin pack. Native27473 consumed0; `git index-pack --strict`
+  validates it, `git verify-pack -v` enumerates the exact19,207 expected IDs,
+  bidirectional comparison missing[]/extra[]. Header count agrees. Actual
+  commands/revision inputs/native results/hash/coverage in review.json and
+  pack-validation.json. This independently falsifies an omitted-object estimate.
+- [x] **NO REGRESSION** — no source, guard, Git ref or remote mutation. Git's
+  object census reports52.32MiB loose and41.62MiB packed, not a2.2GB upload.
+  The current new full checkpoint source0abc2912 remains distinct from this
+  docs-only delta. Actual serial recurrence is owned, not hidden by size review.
+- [x] **FIX / LOCKSTEP** — tracked dated push-size procedure/research, owning
+  size leaf/serial reopening/frontier, MEMORY.md, task index and current book
+  qualifications agree. COMMIT.md now treats the older deferral as historical
+  and records the director's cadence correction: publication/blockers first,
+  return to approximately300commits afterward, own red publication gates before
+  another feature batch absent explicit reprioritization. The756-commit backlog
+  remains open under13.3 until actual qualified push/remote CI; it is not closed
+  by this research. Normal book generation/render/hooks/commit follow.
+  Prefer explicit ordinary main push after required checks; no unnecessary
+  temporary branch, force, history rewrite/deletion or mirror. R1196's earlier
+  complete root attribution is withdrawn; focused positives remain historical.
+- Commit: REASONBRAID-PUSH-0001 (leaf PEER-COLLAB.4.4.13.3.1).

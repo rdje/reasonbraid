@@ -2557,6 +2557,10 @@ CI, publication and remote CI monitoring. The latest instruction revokes the
 earlier pause: continue PNT after that checkpoint, stopping only for a real
 blocker or a needed clean session exit. `PEER-COLLAB.4.4.13` owns that boundary.
 The director repeats immediate push priority before further feature work.
+Size review generated and independently validated the entire pending main pack:
+16.49MiB for the pinned756-commit range, with no omitted objects. The roughly
+2.2GB uncompressed object sum is a different quantity. Ordinary main-only push
+remains selected; actual server acceptance and all required checks remain open.
 Full mailbox firmware-v2/native/Node/accounting qualification remains pending;
 ordinary CI cannot establish those unrun behaviors. The next feature work is the
 actual full native repeat, then the owned task-tree placement repair before Node

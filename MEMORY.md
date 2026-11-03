@@ -2,8 +2,8 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-REPAIR-1197` (resolve exact with git log -1).
-- active_work_unit: `PEER-COLLAB` → frontier leaf: `.4.4.13.2.2.2.2.2.3` (`pending`).
-- next_action: Run `python3 -B scripts/project_env.py python3 -B scripts/run_checkpoint.py` on clean frozen HEAD, without --from/--allow-dirty; consume all eight actual receipts/full logs and own failures before any fresh full run. After a full pass, push immediately and consume actual remote CI13.3 before further PNT features. Then full firmware-v2 native repeat, placement4.4.12 and original Node/source integration; qualification limits remain in the book/owning leaves.
-- in_flight_uncommitted: none after this commit; fifth clean checkpoint227144d3 stopped at02-check; R1196/R1197 focused repairs pass, no full pass or push.
-- blockers: none for the new clean checkpoint; native process/loopback/network access remains required.
+- latest_commit: `REASONBRAID-PUSH-0001` (resolve exact with git log -1).
+- active_work_unit: `PEER-COLLAB` → frontier leaf: `.4.4.13.2.2.2.2.2.1.1` (`active`).
+- next_action: Consume native43788 sixth checkpoint on0abc2912 (target/checkpoint/20261103T223806Z-0abc2912-kfoy05v_) and complete full-log/receipt review. It already reports serial EOF despite retention; R1198 owns independent root diagnosis, preserving all cuts/byte/EOF assertions. Correct original cause before new full clean checkpoint and immediate ordinary main push/actual remote CI13.3; no further features first.
+- in_flight_uncommitted: none after this commit; native43788 still drains workspace targets. New test/production source is frozen. Twenty retained independent Python exchanges also reproduce EOF; evidence target/checkpoint_serial_bootstrap_2026-11-03/retained-repeat-observations.jsonl. No full pass or push.
+- blockers: actual serial EOF; size concern resolved by independently complete16.49MiB pinned pack, not2.2GB uncompressed sum (13.3.1).

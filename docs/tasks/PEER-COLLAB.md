@@ -34622,16 +34622,38 @@ silently promoted.
                       or unjustified deadline increase. Normal docs/book/commit/
                       brief0/clean before next repair. Full new checkpoint remains3.
                   - ID: `PEER-COLLAB.4.4.13.2.2.2.2.2.2`
-                    Status: `pending`
-                    Owner: repo-local engineering; P1 before new clean CI/push.
+                    Status: `done` — R1197 original target65passed/0failed/99ignored
+                    Owner: REASONBRAID-REPAIR-1197 before diagnostic/source edits;
+                      P1 before new clean CI/push.
                     Defect: worker_delivery guest_control startup case legacy
                       expected started=true but observed false at line866.
                       Retained fixture legacy-01a1a36b-b245-70f3-a2a4-b071a6a80acc
-                      under target/worker-delivery-tests. Actual cause unclassified.
+                      under target/worker-delivery-tests. Its discarded original
+                      error is unrecoverable; shared fixture timeouts reproduced below.
                     Goal: preserve actual launch refusal diagnostics, reproduce,
                       repair cause without relaxing startup/authority/custody.
                     Acceptance: exact original control red/green, actual causal
                       evidence, focused check and normal docs/book/commit/clean.
+                    Baseline: exact unchanged full-feature binary repeat native
+                      37749 consumed0/62.823s; baseline.log retains1passed/0failed/
+                      0ignored. Full checkpoint failure remains real; no fix yet.
+                      Preserve launch io::Error and actual started state in
+                      failure diagnostics before concurrency-focused reproduction.
+                    Scoped reproduction: diagnostic group2 passes15/0/0 in0.91s;
+                      original worker_delivery target native93394 consumed101,
+                      62passed/3failed/99ignored in5.84s. Same missing_guest_config
+                      fixture gives only1000ms work lifetime within caller5s
+                      startup; source-controller, producer-reserve and serial-
+                      launch controls fail with actual HostGuestProcessError
+                      Kind(TimedOut), while legacy passes in this observation.
+                      Own this shared startup-fixture race here before edits.
+                      Original legacy error was discarded, so historical exact
+                      attribution remains unavailable; do not invent it.
+                    Repair scope: five-second original fixture lifetime matches
+                      existing unchanged caller startup bound for non-timing
+                      ownership/refusal cases. Keep dedicated expired/cut controls,
+                      production clock/startup/root limits and explicit1s codec/
+                      golden fixtures unchanged; prove original target afterward.
                   - ID: `PEER-COLLAB.4.4.13.2.2.2.2.2.3`
                     Status: `pending`
                     Owner: repo-local engineering after both committed repairs.
@@ -35691,7 +35713,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.2.2.2.2.2.2` | `pending` | Diagnose retained legacy-startup refusal after committed serial lifetime repair R1196; new complete clean checkpoint3 then immediate authorized push/remote CI13.3 before PNT |
+| 1 | `PEER-COLLAB.4.4.13.2.2.2.2.2.3` | `pending` | Fresh complete clean checkpoint after R1196/R1197 focused repairs; immediate authorized push/remote CI13.3 before further PNT features |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -57505,3 +57527,55 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   repeats push priority; dated estimated pack17,276,582bytes against native-
   confirmed remote mainad1c5b97 is recorded in the checkpoint custody/parent.
 - Commit: REASONBRAID-REPAIR-1196 (leaf PEER-COLLAB.4.4.13.2.2.2.2.2.1).
+
+## Change record — PEER-COLLAB.4.4.13.2.2.2.2.2.2
+
+- Change record: 2026-11-03 | REASONBRAID-REPAIR-1197 | Missing-input startup fixture uses the existing startup window and retains refusal causes
+- Behavior: the shared non-timing missing-input fixture uses5000ms rather than
+  1000ms, matching its callers' unchanged5s startup window. Startup assertions
+  retain actual launch io::Error and physical started state. Original ownership,
+  missing-input/closed/expired/refusal/accounting assertions remain unchanged.
+- Limits: test-only setup/observability repair. Production clock/startup/work/root
+  cuts and explicit1s codec/golden fixtures are unchanged. The first checkpoint's
+  legacy launch cause was discarded and cannot be reconstructed; later shared
+  fixture timeouts were reproduced directly. Full clean CI/remote/push remain open.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — fifth full clean227144d3 checkpoint fails legacy
+  startup assertion (false versus true), preserving its fixture. Exact unchanged
+  prebuilt repeat native37749 consumed0/62.823s:1passed/0failed/0ignored, so no
+  fix is inferred. Diagnostic group2 native30713 consumed0/28.771s:15/0/0 in0.91s.
+  Original target concurrency native93394 consumed101/5.846s:62/3/99 in5.84s;
+  source-controller, producer-reserve and original serial-launch cases unwrap
+  HostGuestProcessError Kind(TimedOut). Full output/native receipts retained.
+- [x] **ROOT CAUSE (WHY + WHERE)** — all three reproduced launch failures use
+  missing_guest_config's1000ms lifetime. HostGuestWorker::start calls original
+  GuestControlClock::begin before spawn; readiness_deadline is min(original
+  caller startup, configured work cut). Thus the fixture's1s bound includes
+  actual interpreter/module/bootstrap work and can expire under full-target
+  concurrency even though callers explicitly allow5s. These cases test custody
+  and missing-input refusal; dedicated expiry controls own timing semantics.
+  Original legacy cause remains unavailable, not asserted from these new cases.
+- [x] **FIX** — only this helper's lifetime becomes5000ms, within existing5s
+  caller and30s original fixture root. Preserve production cuts and all explicit
+  timing cases. The original startup case now retains io::Error rather than
+  discarding it and includes actual started state on assertion failure. Initial
+  diagnostic edit matched a sibling block and failed compilation (101/33.852s);
+  exact function-scoped correction was reviewed before subsequent native runs.
+- [x] **ADDRESSED (verified) / FOCUSED CHECK** —
+  `python3 -B scripts/project_env.py cargo test --locked -p reasonbraid-node --test worker_delivery -- --nocapture`
+  native21526 consumed0/78.056s; fixed-original-target.log reports65passed/
+  0failed/99ignored/0filtered,4.40s execution, build1m13s, no warning. Includes
+  exact original legacy control and all three reproduced TimedOut cases.
+  Evidence: target/checkpoint_legacy_startup_2026-11-03/fixed-original-target.json.
+- [x] **NO REGRESSION** — same target's closed/expired startup, original root/
+  child/source custody, reservation/refusal/uncertainty and task controls pass.
+  No ignored native/provider case enabled. cargo fmt --all -- --check0 and
+  git diff --check0. Review refreshes only this changed test's premise hash
+  028fe767→ecdbdd8f after actual positive;401 inputs/eight qualification owners/
+  product fingerprints/guard unchanged. check_guest_action_premises.py0 is static
+  drift evidence only. No broader workspace/PG/VM/remote qualification inferred.
+- [x] **LOCKSTEP** — leaf/next full checkpoint frontier, MEMORY.md, task index,
+  docs/ci.md, adapter-boundary.md, messages.md and dated diagnosis align on focused
+  repairs passed/full verification pending/immediate push priority. Derive book
+  views and run normal hooks before clean checkpoint3. No status snapshot change.
+- Commit: REASONBRAID-REPAIR-1197 (leaf PEER-COLLAB.4.4.13.2.2.2.2.2.2).

@@ -746,7 +746,10 @@ fn missing_guest_config(fixture: &Fixture) -> HostGuestConfig {
             .to_str()
             .unwrap(),
         1,
-        1000,
+        // Ownership/refusal cases allow the same five-second startup window as
+        // their caller. One second raced interpreter startup under concurrency;
+        // explicit expiry controls and production cuts remain independent.
+        5000,
     )
     .unwrap()
 }
@@ -850,9 +853,12 @@ async fn bound_guest_broker_startup_retains_original_custody_and_refuses_foreign
             prepared.launch_broker(policy, certificate, deadline).await
         };
         let expected_start = matches!(case, "broker" | "legacy");
-        let (launched, owner) = match result {
-            Ok(owner) => (true, owner),
-            Err(error) => (false, error.into_parts().1),
+        let (launched, owner, launch_error) = match result {
+            Ok(owner) => (true, owner, None),
+            Err(error) => {
+                let (cause, owner) = error.into_parts();
+                (false, owner, Some(cause))
+            }
         };
         let original_scope = owner.turn().scope().clone();
         let original_parent = owner.turn().parent().clone();
@@ -863,7 +869,12 @@ async fn bound_guest_broker_startup_retains_original_custody_and_refuses_foreign
             assert!(owner.receive_ready().is_err());
         }
         let stopped = owner.finish().unwrap();
-        assert_eq!(launched, expected_start, "{case}");
+        assert_eq!(
+            launched,
+            expected_start,
+            "{case}; launch error: {launch_error:?}; actual started: {}",
+            stopped.was_started()
+        );
         assert_eq!(stopped.was_started(), expected_start, "{case}");
         assert_eq!(original_scope.scope_id, original.scope_id);
         assert_eq!(original_scope.attempt_id, original.attempt_id);

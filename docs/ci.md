@@ -201,8 +201,12 @@ strict workspace lint pass;131 result summaries report1939passed/2failed/
 112ignored. Serial-bootstrap peer EOF and legacy guest startup are separately
 owned under PEER-COLLAB.4.4.13.2.2.2.2.2.1–.2. R1196 fixes the serial test's
 early socket release; five focused controls and two actual rebuilt-binary
-repetitions pass. The legacy refusal remains pending before the new full clean
-run3. Steps03–08 did not run; no full pass or push. Evidence:
+repetitions pass. R1197 retains startup refusal diagnostics and fixes the shared
+missing-input fixture's one-second startup race within the existing caller5s
+bound. The original target passes65/0/99 after reproducing three TimedOut cases;
+the first legacy error had been discarded, so exact historical attribution is
+unavailable. Production/explicit expiry limits are unchanged. New full clean
+run3 remains required. Steps03–08 did not run; no full pass or push. Evidence:
 target/checkpoint/20261103T214644Z-227144d3-_46kbclp and
 target/checkpoint_serial_bootstrap_2026-11-03. The director repeats immediate
 push priority before further features. The dated outgoing-pack estimate is

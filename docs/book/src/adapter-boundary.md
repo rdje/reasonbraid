@@ -7816,6 +7816,15 @@ on the selected native runtime; shutdown alone did not remove the failure.
 The fixed test keeps its byte, EOF, capacity, once-only and deadline assertions.
 This corrects test-peer custody and establishes no new product or VM qualification.
 
+Missing-input startup controls allow their fixture the same five-second window
+as the existing startup caller. A one-second fixture lifetime caused actual
+timeout refusals under the complete integration target's concurrency, despite
+the related cases passing alone. Original ownership, missing-input refusal and
+expired-startup checks remain; production startup, work and root cuts are
+unchanged. Startup assertion failures now include the actual launch error and
+whether the original child started. The original legacy failure discarded its
+error, so its exact historical attribution cannot be recovered.
+
 R0943 implements an unselected product receiver library. Its only factory,
 `SerialStartup.from_stdio()`, takes no descriptor, role, command or capacity
 arguments. Before any thread/query/exec it claims slot0 once, sharing that claim

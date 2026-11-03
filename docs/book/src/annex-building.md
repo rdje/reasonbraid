@@ -1233,14 +1233,14 @@ Commands, exact custody and limits are in
 Review generated artifacts about once per day. The latest sweep and its retained
 evidence are recorded in `docs/ARTIFACT_CLEANUP.md`.
 
-The November 2, 2026 daily review found zero retirable PostgreSQL clusters and
+The November 3, 2026 daily review found zero retirable PostgreSQL clusters and
 kept375 across the main checkout and its registered worktree population. The
 public stray scan found none within its printed depth2 bases. Required Rust
 release/incremental/deps bin/log listings and top-level artifacts were reviewed
 and retained; zero paths or bytes were removed. This is a scoped read-only
 maintenance result, not a full-volume or payload-integrity audit. The latest
-record and exact commands are owned by `PEER-COLLAB.4.4.11.3` and
-`docs/tasks/artifacts/peer-collab/cleanup_2026_11_02/README.md`.
+record and exact commands are owned by `PEER-COLLAB.4.4.11.4` and
+`docs/tasks/artifacts/peer-collab/cleanup_2026_11_03/README.md`.
 
 Latest compiler-output retirement (2026-10-31), requested by the director: guarded deps-only
 retirement removed 10,830 single-link compiler files, totaling 14,224,731,881

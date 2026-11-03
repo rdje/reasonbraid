@@ -34324,6 +34324,23 @@ silently promoted.
             Single attached record and dated procedure own commands/results.
             Normal book/commit/brief0/clean and final handoff precede health exit.
 
+        - ID: `PEER-COLLAB.4.4.11.4`
+          Status: `done` — CLEANUP-0008 read-only review0/retirable0/kept375
+          Owner: REASONBRAID-CLEANUP-0008 after clean2e3da508.
+          Trigger: last review2026-11-02T16:35Z is over24h old at native
+            UTC2026-11-03T21:41Z. Fresh custody target/cleanup_2026-11-03.
+          Goal: read-only published PG census, main-checkout required Rust
+            bin/log listings and top-level artifact review before clean CI.
+            Retain evidence, firmware inputs, compiler data and all ambiguous
+            artifacts. No deletion is authorized by extension, age or count.
+          Safety: no retirement command without independently proven exact
+            ownership/citation/receipt/process eligibility. Native OS process
+            visibility is a necessary read-only external dependency; project
+            output stays on the repository volume. No foreign-repository writes.
+          Acceptance: actual native receipts/full logs and scoped disposition,
+            latest-only cleanup record, book/task/pointer synchronization,
+            normal commit/brief0/untracked/clean before full checkpoint.
+
       - ID: `PEER-COLLAB.4.4.12`
         Status: `pending`
         Priority: P1 after bounded firmware repair/native repeat completes,
@@ -57346,3 +57363,42 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   before Node/source integration. No source archive/log cleanup or new job is
   outstanding when the final clean handoff is reported.
 - Commit: REASONBRAID-CLEANUP-0007 (leaf PEER-COLLAB.4.4.11.3).
+
+## Change record — PEER-COLLAB.4.4.11.4
+
+- Change record: 2026-11-03 | REASONBRAID-CLEANUP-0008 | Daily artifact review retains protected outputs before clean CI
+- Behavior: published PG census returns retirable0/kept375; printed depth2 stray
+  scopes report none. Main required Rust roots list11,558 incremental bin paths;
+  top-level listings contain2,609 logs/1 bin. All retained; zero paths/bytes
+  removed, no retirement command. Latest-only cleanup record and book advance.
+- Limits: scoped read-only name/guard review, no cache-obsolescence, whole-volume,
+  payload-integrity or disk-recovery claim. No feature/full-CI/push qualification.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — previous latest cleanup timestamp2026-11-02T16:35Z
+  compared with native UTC2026-11-03T21:41:23Z establishes over24h elapsed.
+- [x] **ROOT CAUSE (WHY + WHERE)** — startup directive requires this daily review;
+  dated prior procedure/public PG guard and current cleanup record reviewed.
+  Startup Git was clean2e3da508, hooks.githooks, brief0/untracked. Initial sandbox
+  handoff check returns3/process census126; native read-only rerun returns0 and
+  handoff: OK, five inherited-cwd advisories. This is access scope, not a product
+  defect; no guard is changed.
+- [x] **FIX** — new owned read-only review/custody, latest-only record and scoped
+  book update; retain all artifacts, compiler outputs, failed evidence, archives.
+- [x] **ADDRESSED (verified)** — public
+  `python3 -B scripts/project_env.py python3 -B scripts/census_pg_test_clusters.py`
+  native58955 consumed0; full output retained at target/cleanup_2026-11-03/
+  clusters-dry.log: retirable0/kept375, depth2 strays none. Required-root and
+  top-level `rg --files --hidden --no-ignore` listings native49095 consumed0;
+  exact commands/counts/native statuses in listing-receipts.json and dated
+  procedure. Root/ancestor directory/same-volume assertions pass. No deletions.
+- [x] **NO REGRESSION** — documentation/inspection only; source/guard/premise
+  unchanged. README policy neutral body matches read-only donor; claim policy
+  SHA256 matches donor9f99df25209c43afb74d77e348dd2d0cdb68ce96cf17a4f272ede8328f6046bd;
+  containment guide8f77fa39c9bcb9cfc43166259a627a6ced64682030088400b727dccc5d674a53
+  matches its adopted decision. No policy update needed. Normal book/commit
+  integrity checks remain required; full checkpoint follows the clean commit.
+- [x] **LOCKSTEP** — docs/ARTIFACT_CLEANUP.md, MEMORY.md, owning leaf, dated
+  procedure and annex-building.md updated; generated book views derived in the
+  normal workflow. Pointer now gives only the next action; previous firmware/
+  checkpoint evidence stays in owning leaves/canonical book. Frontier unchanged.
+- Commit: REASONBRAID-CLEANUP-0008 (leaf PEER-COLLAB.4.4.11.4).

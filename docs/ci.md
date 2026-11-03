@@ -195,6 +195,20 @@ messages book's superseded pause paragraph is corrected to existing PNT override
 
 ### What the checkpoint costs, and why
 
+The fifth clean run on227144d3 stops at02-check after draining all workspace
+tests and doctests: build0/1.2s, make2/1524.0s, native driver1. Formatting and
+strict workspace lint pass;131 result summaries report1939passed/2failed/
+112ignored. Serial-bootstrap peer EOF and legacy guest startup are separately
+owned under PEER-COLLAB.4.4.13.2.2.2.2.2.1–.2. R1196 fixes the serial test's
+early socket release; five focused controls and two actual rebuilt-binary
+repetitions pass. The legacy refusal remains pending before the new full clean
+run3. Steps03–08 did not run; no full pass or push. Evidence:
+target/checkpoint/20261103T214644Z-227144d3-_46kbclp and
+target/checkpoint_serial_bootstrap_2026-11-03. The director repeats immediate
+push priority before further features. The dated outgoing-pack estimate is
+17,276,582bytes against remote mainad1c5b97, confirmed with native ls-remote;
+actual push negotiation remains separate.
+
 `02-check` took 3,922 s at source `165cb3a` while cargo's own summaries accounted
 for 813 s of compilation and 127 s of test execution. The remaining 2,982 s is
 now measured rather than inferred: it is **macOS first-execution validation of

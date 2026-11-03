@@ -83,17 +83,24 @@ fn serial_bootstrap_transfers_original_control_and_slots_once_to_quiescent_probe
             "local publication must not stand in for actual receiver adoption"
         );
         original.write_all_until(b"CONTROL", cut).unwrap();
+        let mut inputs = Vec::with_capacity(capacity);
         for sequence in 1..=capacity {
             let mut producer = original.producers.take_producer(sequence as u64).unwrap();
             producer.input.write_all(&[73, sequence as u8]).unwrap();
             producer.reply.write_all(&[82, sequence as u8]).unwrap();
-            drop(producer); // Only this original slot reaches socket/pipe EOF.
+            producer.input.shutdown(std::net::Shutdown::Write).unwrap();
+            // Only this original reply reaches pipe EOF.
+            drop(producer.reply);
+            // Retain the actual socket through the peer's byte/EOF report and
+            // child consumption; close alone is not an exchange receipt.
+            inputs.push(producer.input);
         }
         assert_eq!(
             read_report(&original, cut),
             [80, 79, 79, 76, capacity as u8]
         );
         assert!(probe.wait().unwrap().success());
+        drop(inputs);
         assert!(original.producers.take_producer(1).is_err());
     }
 }

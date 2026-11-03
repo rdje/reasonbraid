@@ -2,8 +2,8 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-CLEANUP-0008` (resolve exact with git log -1).
-- active_work_unit: `PEER-COLLAB` → frontier leaf: `.4.4.13.2.2.2.2.2` (`active`).
-- next_action: Run `python3 -B scripts/project_env.py python3 -B scripts/run_checkpoint.py` on clean frozen HEAD, without --from/--allow-dirty; consume all eight actual receipts/full logs and own failures before a fresh full run. Only after a full pass, authorized push/actual remote CI13.3, then PNT: full firmware-v2 native repeat, placement4.4.12, original Node/source integration. Current feature limits remain in the owning leaves and book.
-- in_flight_uncommitted: none after this commit; no full-CI pass or push yet.
-- blockers: none; native process visibility is required for PG/CI and handoff checks.
+- latest_commit: `REASONBRAID-REPAIR-1196` (resolve exact with git log -1).
+- active_work_unit: `PEER-COLLAB` → frontier leaf: `.4.4.13.2.2.2.2.2.2` (`pending`).
+- next_action: Diagnose and repair the exact legacy-startup refusal owned by this leaf, preserving original launch diagnostics and custody. Commit that slice, then run fresh full clean checkpoint sibling3 with no --from/--allow-dirty. After all eight steps pass, push immediately and consume actual remote CI13.3 before further PNT features. Full mailbox/native qualification remains separate in owning leaves/book.
+- in_flight_uncommitted: none after this commit; fifth clean checkpoint227144d3 stopped at02-check; no full pass or push.
+- blockers: owned legacy-startup failure; source evidence/retained fixture and exact next checks are in the active leaf.

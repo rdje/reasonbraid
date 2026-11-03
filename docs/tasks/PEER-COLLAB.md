@@ -34585,12 +34585,61 @@ silently promoted.
                     0ignored, native53354 consumed0; book pause text corrected.
                     Full evidence/limits in attached single change record.
                 - ID: `PEER-COLLAB.4.4.13.2.2.2.2.2`
-                  Status: `active` — owned next command after clean health handoff, unstarted
+                  Status: `active` — clean227144d3 stopped; two owned repairs then fresh run3
                   Owner: repo-local engineering after committed repair1.
                   Goal: NEW complete clean eight-step checkpoint, actual receipts
                     and full logs; no skips/resume/dirty shortcuts. All four
                     earlier stopped runs stay historical failures. Actual remote
                     CI13.3 then PNT; full fw-v2 native remains separate.
+                  Actual run: target/checkpoint/20261103T214644Z-227144d3-_46kbclp,
+                    build0/1.2s, strict workspace lint passes;02-check reports
+                    serial-bootstrap EOF and legacy guest startup failures.
+                    Native68909 consumed1; make2/1524.0s, all131 summaries drained:
+                    1939passed/2failed/112ignored. No03–08 ran. Full log220485bytes,
+                    checksum/review in02-check-review.json. No full pass or push.
+                  Director2026-11-03: push as soon as possible, ahead of further
+                    feature work, with concern for GitHub push-size rejection.
+                    Local outgoing pack17,276,582bytes against cached ad1c5b97;
+                    native git ls-remote confirms same remote main. Exact
+                    read-only producer/receipt outgoing-pack-review.json in run
+                    custody; actual negotiation can differ. GitHub official
+                    troubleshooting page states2GiB per push; this dated estimate
+                    is below that limit. Normal complete CI remains mandatory.
+                  - ID: `PEER-COLLAB.4.4.13.2.2.2.2.2.1`
+                    Status: `done` — R1196 five focused controls and two actual rebuilt repeats pass
+                    Owner: REASONBRAID-REPAIR-1196 before diagnostic/source edits.
+                    Priority: P1 immediate push-checkpoint blocker.
+                    Defect: serial_bootstrap_transfers_original_control_and_slots_once_to_quiescent_probe
+                      fails with receiver EOF at serial_pool_bootstrap_probe.py
+                      exact read, Rust UnexpectedEof at read_report. Unchanged
+                      prebuilt exact repeat native101/0.162s also fails, Rust
+                      BrokenPipe on reply write after receiver EOF. Preserve both.
+                    Goal: tools-first isolate actual endpoint exchange and fix
+                      root cause at lowest-risk level, preserving original slots,
+                      once-only transfer, exact bytes, EOF and cut checks.
+                    Acceptance: demonstrated root cause, original exact red/green
+                      and directly affected focused checks; no weakened controls
+                      or unjustified deadline increase. Normal docs/book/commit/
+                      brief0/clean before next repair. Full new checkpoint remains3.
+                  - ID: `PEER-COLLAB.4.4.13.2.2.2.2.2.2`
+                    Status: `pending`
+                    Owner: repo-local engineering; P1 before new clean CI/push.
+                    Defect: worker_delivery guest_control startup case legacy
+                      expected started=true but observed false at line866.
+                      Retained fixture legacy-01a1a36b-b245-70f3-a2a4-b071a6a80acc
+                      under target/worker-delivery-tests. Actual cause unclassified.
+                    Goal: preserve actual launch refusal diagnostics, reproduce,
+                      repair cause without relaxing startup/authority/custody.
+                    Acceptance: exact original control red/green, actual causal
+                      evidence, focused check and normal docs/book/commit/clean.
+                  - ID: `PEER-COLLAB.4.4.13.2.2.2.2.2.3`
+                    Status: `pending`
+                    Owner: repo-local engineering after both committed repairs.
+                    Goal: new complete clean frozen eight-step checkpoint, no
+                      skips/resume/dirty override; consume all native receipts/full
+                      logs. Then authorized push/actual remote CI13.3 before PNT.
+                    Acceptance: passed/clean true/skipped[], eight rc0 receipts;
+                      own any failure before a fresh full run. No feature proof.
         - ID: `PEER-COLLAB.4.4.13.3`
           Status: `pending`
           Owner: repo-local engineering; director authorizes push then PNT.
@@ -35642,7 +35691,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.2.2.2.2.2` | `active` | Owned, unstarted fresh full clean checkpoint after committed R1195/cleanup0007 health handoff; actual push/remote CI13.3 then PNT |
+| 1 | `PEER-COLLAB.4.4.13.2.2.2.2.2.2` | `pending` | Diagnose retained legacy-startup refusal after committed serial lifetime repair R1196; new complete clean checkpoint3 then immediate authorized push/remote CI13.3 before PNT |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -57402,3 +57451,57 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   normal workflow. Pointer now gives only the next action; previous firmware/
   checkpoint evidence stays in owning leaves/canonical book. Frontier unchanged.
 - Commit: REASONBRAID-CLEANUP-0008 (leaf PEER-COLLAB.4.4.11.4).
+
+## Change record — PEER-COLLAB.4.4.13.2.2.2.2.2.1
+
+- Change record: 2026-11-03 | REASONBRAID-REPAIR-1196 | Serial startup test retains source sockets until actual receiver completion
+- Behavior: the test ends each original socket write direction, closes its
+  original reply writer, and keeps the original socket through complete peer
+  byte/EOF acknowledgment and actual probe-child exit. All capacity1/8, ordered
+  transfer, byte, EOF, once-only and unchanged4s/5s cut assertions remain.
+- Limits: test-peer lifetime repair, no production/schema/wire/profile/VM change.
+  Native lower-level cause of early-release data loss is not classified as an
+  upstream defect. Shutdown alone was falsified as a remedy. Five focused
+  controls and two exact repaired repetitions pass; full CI/push remain pending.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — clean227144d3 complete checkpoint native68909
+  consumed1, build0/1.2s and make2/1524.0s. Full02 log consumed/reviewed:
+  131summaries/1939passed/2failed/112ignored. Serial case Rust UnexpectedEof at
+  tests.rs read_report, Python exact receives EOF before expected slot bytes.
+  Legacy-startup failure is separately owned by sibling2;03–08 unrun. Exact
+  unchanged prebuilt repeat native101/0.162s reproduces EOF/BrokenPipe.
+- [x] **ROOT CAUSE (WHY + WHERE)** — serial_bootstrap/tests.rs released every
+  producer immediately after writes, ahead of the peer's byte/EOF report and
+  child consumption. Native serial_exchange.py reproduces the complete ordered
+  transfer with the unchanged Python receiver. Early close fails intermittently;
+  first shutdown-only hypothesis is refuted by native-exchange-final.log. Native
+  trace observes original socket identity/flags and empty recv; ordinary socket
+  pairs retain queued bytes, so no generic socket-close claim is made. Holding
+  each actual write-shutdown source through peer report yields6/6 selected
+  capacity1/8 attempts in retention-contrast.log. Existing serial contract says
+  Drop is no receipt; this repair enforces that lifetime in the test producer.
+- [x] **FIX** — only the test's original socket retention and explicit direction
+  end; no extra resource, cloned endpoint, retry, sleep, capacity or deadline.
+  Diagnostic producer/trace and reproducible scopes are tracked in the dated
+  checkpoint artifact directory. First contrast reversal and accidental old-
+  binary repeat are retained explicitly; neither supplies repaired evidence.
+- [x] **ADDRESSED (verified) / FOCUSED CHECK** —
+  `python3 -B scripts/project_env.py cargo test --locked -p reasonbraid-node --lib serial_bootstrap::tests -- --nocapture --test-threads=1`
+  native13671 consumed0/64.576s; fixed-focused.log reports5passed/0failed/0ignored,
+  165filtered/0.55s. Cargo prints actual rebuilt binary9512dccc364d69f2.
+  Two exact original-case repetitions from that actual binary each pass1/0/0,
+  native0/0.158s and0/0.139s. Complete logs/native receipts:
+  target/checkpoint_serial_bootstrap_2026-11-03/actual-fixed-repeats.json.
+- [x] **NO REGRESSION** — all five directly affected startup publication,
+  role/cut/once-only/refusal/cancel controls pass. cargo fmt --all -- --check
+  final0 after moving an inline comment; initial format-only refusal retained
+  in tool output. Selected source diff reviewed; only its single test premise
+  hash cf7441d7→cc37e885 updated after actual positive, existing401 inputs/eight
+  qualifications/guard logic preserved. check_guest_action_premises.py returns0,
+  static drift only. Full broader verification remains sibling3 after sibling2.
+- [x] **LOCKSTEP** — owning decomposition/record/frontier, MEMORY.md, task index,
+  docs/ci.md, adapter-boundary.md and tracked native diagnostic agree. Derive book
+  views and run normal commit hooks; no qualification snapshot change. Director
+  repeats push priority; dated estimated pack17,276,582bytes against native-
+  confirmed remote mainad1c5b97 is recorded in the checkpoint custody/parent.
+- Commit: REASONBRAID-REPAIR-1196 (leaf PEER-COLLAB.4.4.13.2.2.2.2.2.1).

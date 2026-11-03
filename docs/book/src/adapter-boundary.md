@@ -7808,6 +7808,14 @@ product receiver. Actual adoption precedes source-byte I/O in this check. Local
 publication is not Ready, actual child custody or work permission. The fixed
 main and active serial integration remain pending.
 
+The startup control now retains each original source socket after ending its
+write direction until the receiver confirms every slot's bytes and EOF and the
+actual probe child exits. Each original reply writer closes to expose pipe EOF.
+Releasing sockets before that confirmation produced intermittent premature EOF
+on the selected native runtime; shutdown alone did not remove the failure.
+The fixed test keeps its byte, EOF, capacity, once-only and deadline assertions.
+This corrects test-peer custody and establishes no new product or VM qualification.
+
 R0943 implements an unselected product receiver library. Its only factory,
 `SerialStartup.from_stdio()`, takes no descriptor, role, command or capacity
 arguments. Before any thread/query/exec it claims slot0 once, sharing that claim

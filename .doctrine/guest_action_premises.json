@@ -571,7 +571,7 @@
       "sha256": "37e6836958b3305f0d988e4d88f6d3d88d65aae7fb1018e391287c3e86724a4b"
     },
     "crates/reasonbraid-node/src/node/host_admission/guest_control/process/source_bridge/serial_bootstrap/tests.rs": {
-      "sha256": "cf7441d7c782727544c1a57d91f991fed40909e53fa953643f709a6239fe0115"
+      "sha256": "cc37e885d0e0bf3d0820f2ee4592f9bda48aacac71421a51cad31c23e7e954eb"
     },
     "crates/reasonbraid-node/src/node/host_admission/guest_control/process/source_bridge/serial_bootstrap/transport.rs": {
       "sha256": "d1063565fbb2ec341e7089713964697efa51dcb31382ca5ddbd03c05a65e824e"

@@ -340,6 +340,17 @@ Use a new fixed bootstrap, separate from `RB-CONTROL-PIPES-1`:
   the imported pool. Existing source producers still receive their selected
   original slot at stdout1/stderr2 and keep their qualified one-shot behavior.
 
+R1198 corrects the original sender's publisher-copy handoff. Local sendmsg
+completion releases the startup control copies but retains the original slot
+publisher bundle. Its first positive original child-control read releases that
+bundle once; the fixed main emits clock bytes only after complete quiescent
+adoption. No-byte/refused/expired reads keep the same original owners through
+cleanup. This adds no descriptors, packet, time or source permission, and the
+redundant aliases are gone before active source exchange. Producer retention
+alone had not fixed the observed native EOF. The project-level release boundary
+is repaired; underlying native implementation behavior is not classified. Focused
+evidence and remaining full-checkpoint limits belong to the R1198 task record.
+
 The receiver's original start precedes bootstrap I/O. Its bounded startup cut
 and fixed causal guest-clock preface remain within the original Node root/start
 cut. Pool setup, source preparation and later calls consume original lifetime;

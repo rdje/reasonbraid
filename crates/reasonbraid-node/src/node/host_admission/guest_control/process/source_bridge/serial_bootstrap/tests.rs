@@ -75,13 +75,14 @@ fn serial_bootstrap_transfers_original_control_and_slots_once_to_quiescent_probe
         original.publish(cut).unwrap();
         assert!(original.bootstrap.published);
         assert!(original.bootstrap.input.is_none() && original.bootstrap.output.is_none());
-        assert!(original.bootstrap.publishers.is_none());
+        assert!(original.bootstrap.publishers.lock().unwrap().is_some());
         assert!(original.publish(cut).is_err());
         assert_eq!(
             read_report(&original, cut),
             [65, 68, 79, 80, capacity as u8],
             "local publication must not stand in for actual receiver adoption"
         );
+        assert!(original.bootstrap.publishers.lock().unwrap().is_none());
         original.write_all_until(b"CONTROL", cut).unwrap();
         let mut inputs = Vec::with_capacity(capacity);
         for sequence in 1..=capacity {
@@ -112,14 +113,14 @@ fn serial_bootstrap_failed_publication_retains_actual_owners_and_never_replays()
         .publish(Instant::now() + Duration::from_secs(1))
         .is_err());
     assert!(original.bootstrap.child.is_some());
-    assert!(original.bootstrap.publishers.is_some());
+    assert!(original.bootstrap.publishers.lock().unwrap().is_some());
     assert!(original.bootstrap.input.is_some() && original.bootstrap.output.is_some());
     assert!(original.take_stdin().is_err());
 
     let mut expired = SerialChannels::create(Some(1)).unwrap();
     let stdin = expired.take_stdin().unwrap();
     assert!(expired.publish(Instant::now()).is_err());
-    assert!(expired.bootstrap.publishers.is_some());
+    assert!(expired.bootstrap.publishers.lock().unwrap().is_some());
     assert!(!expired.bootstrap.published);
     assert!(expired
         .publish(Instant::now() + Duration::from_secs(1))
@@ -134,7 +135,9 @@ fn serial_bootstrap_failed_publication_retains_actual_owners_and_never_replays()
     assert!(changed
         .publish(Instant::now() + Duration::from_secs(1))
         .is_err());
-    assert!(changed.bootstrap.input.is_some() && changed.bootstrap.publishers.is_some());
+    assert!(
+        changed.bootstrap.input.is_some() && changed.bootstrap.publishers.lock().unwrap().is_some()
+    );
     fcntl_setfd(
         &changed.bootstrap.input.as_ref().unwrap().fd,
         original_flags,
@@ -256,6 +259,7 @@ fn serial_transport_bounded_expired_and_changed_flag_io_refuses_without_replacem
     assert!(original.write_all_until(b"x", cut).is_err());
     let stdin = original.take_stdin().unwrap();
     original.publish(cut).unwrap();
+    assert!(original.bootstrap.publishers.lock().unwrap().is_some());
     for size in [
         0,
         crate::node::host_admission::control::HOST_CONTROL_FRAME_BYTES + 6,
@@ -270,6 +274,7 @@ fn serial_transport_bounded_expired_and_changed_flag_io_refuses_without_replacem
             .kind(),
         io::ErrorKind::TimedOut
     );
+    assert!(original.bootstrap.publishers.lock().unwrap().is_some());
     assert_eq!(
         original
             .write_all_until(b"x", Instant::now())

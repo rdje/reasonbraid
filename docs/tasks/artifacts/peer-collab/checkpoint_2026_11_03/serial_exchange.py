@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import selectors
+import signal
 import socket
 import subprocess
 import sys
@@ -13,9 +14,14 @@ import time
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / 'CLAUDE.md').is_file())
 
 
-def exchange(capacity, shutdown, traced=False, retain=False):
+def exchange(capacity, shutdown, traced=False, retain=False, variant=None, publisher_hold='none',
+             stop_before_publish=False):
+    assert variant in (None, 'recv', 'osread', 'libc', 'poll')
+    assert publisher_hold in ('none', 'adopt', 'exchange')
     sockets, descriptors, producers = [], set(), []
-    record = {'capacity': capacity, 'shutdown': shutdown, 'traced': traced, 'retain': retain}
+    record = {'capacity': capacity, 'shutdown': shutdown, 'traced': traced,
+              'retain': retain, 'variant': variant, 'publisher_hold': publisher_hold,
+              'stop_before_publish': stop_before_publish}
 
     def pipe():
         read, write = os.pipe()
@@ -34,6 +40,7 @@ def exchange(capacity, shutdown, traced=False, retain=False):
         return left, right
 
     child = None
+    child_stopped = False
     try:
         source_read, source_write = pipe()
         report_read, report_write = pipe()
@@ -49,11 +56,25 @@ def exchange(capacity, shutdown, traced=False, retain=False):
         startup.setblocking(False)
         receiver_path = (str(Path(__file__).relative_to(ROOT).with_name('traced_receiver.py'))
                          if traced else 'scripts/tests/serial_pool_bootstrap_probe.py')
+        command = ['python3', '-I', '-B', '-S', receiver_path]
+        if variant is not None:
+            command = ['python3', '-I', '-B', '-S',
+                       str(Path(__file__).relative_to(ROOT).with_name('io_receiver.py')), variant]
         child = subprocess.Popen(
-            ['python3', '-I', '-B', '-S', receiver_path],
+            command,
             cwd=ROOT, stdin=receiver, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
         receiver.close()
         cut = time.monotonic() + 4
+        if stop_before_publish:
+            child.send_signal(signal.SIGSTOP)
+            if child.returncode is not None:
+                raise ChildProcessError('receiver exited before controlled stop')
+            observed, status = os.waitpid(child.pid, os.WUNTRACED)
+            assert observed == child.pid
+            if not os.WIFSTOPPED(status):
+                child.returncode = os.waitstatus_to_exitcode(status)
+                raise ChildProcessError('receiver ended instead of stopping')
+            child_stopped = True
         data = b'RB-SERIAL-PIPES-1\n' + bytes((capacity,))
         sent = startup.sendmsg([data], [(socket.SOL_SOCKET, socket.SCM_RIGHTS,
                                          array.array('i', rights))])
@@ -61,9 +82,16 @@ def exchange(capacity, shutdown, traced=False, retain=False):
         startup.shutdown(socket.SHUT_WR)
         close(source_read)
         close(report_write)
-        for publisher, _, reply_read, _ in producers:
-            publisher.close()
-            close(reply_read)
+        def close_publishers():
+            for publisher, _, reply_read, _ in producers:
+                publisher.close()
+                close(reply_read)
+
+        if publisher_hold == 'none':
+            close_publishers()
+        if child_stopped:
+            child.send_signal(signal.SIGCONT)
+            child_stopped = False
 
         def report():
             result = b''
@@ -81,6 +109,8 @@ def exchange(capacity, shutdown, traced=False, retain=False):
             return result
 
         assert report() == b'ADOP' + bytes((capacity,))
+        if publisher_hold == 'adopt':
+            close_publishers()
         assert os.write(source_write, b'CONTROL') == 7
         for index, (_, producer, _, reply_write) in enumerate(producers, 1):
             if traced:
@@ -103,6 +133,8 @@ def exchange(capacity, shutdown, traced=False, retain=False):
         for fd in tuple(descriptors):
             close(fd)
         if child is not None:
+            if child_stopped:
+                child.send_signal(signal.SIGCONT)
             try:
                 _, stderr = child.communicate(timeout=6)
             except subprocess.TimeoutExpired:
@@ -114,7 +146,7 @@ def exchange(capacity, shutdown, traced=False, retain=False):
     return record
 
 
-def ordinary_pair(shutdown):
+def ordinary_pair(shutdown, selector=None):
     writer, reader = socket.socketpair()
     with writer, reader:
         writer.setblocking(False)
@@ -122,9 +154,18 @@ def ordinary_pair(shutdown):
         sent = writer.send(b'I\x01')
         if shutdown:
             writer.shutdown(socket.SHUT_WR)
-        writer.close()
+        if selector is None:
+            writer.close()
+        else:
+            assert selector in ('default', 'poll')
+            factory = (selectors.DefaultSelector if selector == 'default'
+                       else selectors.PollSelector)
+            with factory() as ready:
+                ready.register(reader, selectors.EVENT_READ)
+                assert ready.select(.5)
         return {'ordinary_pair': True, 'shutdown': shutdown, 'sent': sent,
-                'first_recv': reader.recv(2).hex(), 'next_recv': reader.recv(1).hex()}
+                'selector': selector, 'first_recv': reader.recv(2).hex(),
+                'next_recv': reader.recv(1).hex()}
 
 
 if __name__ == '__main__':

@@ -7816,12 +7816,19 @@ on the selected native runtime; shutdown alone did not remove the failure.
 The fixed test keeps its byte, EOF, capacity, once-only and deadline assertions.
 This corrects test-peer custody and establishes no new product or VM qualification.
 
-The next complete checkpoint reproduced the same premature EOF with retained
-sources. Retention is therefore not an established complete remedy. The earlier
-focused passes remain scoped evidence; independent root diagnosis is open, and
-publication remains blocked. A bounded independent Python transfer also
-reproduces EOF while the original write-shutdown socket stays held. No kernel
-defect or current product qualification is inferred from these observations.
+The next complete checkpoint reproduced premature EOF despite retained producer
+sockets. The original sender had already released the opposite publisher-side
+copies after local publication, before the receiver adopted them. Independent
+native I/O and transfer-lifetime contrasts separated these two owners.
+
+The sender now retains its original slot publisher copies until actual child
+control bytes arrive. The fixed serial/task/action main emits its first clock
+bytes after complete quiescent slot adoption. Redundant publisher copies then
+release once, before source work. Publication, expired/no-byte reads and failed
+setup cannot release them by themselves. No descriptor, wire field, time window,
+readiness permission, call allowance or usage receipt is added. The low-level
+native behavior is not classified as an upstream kernel defect. Focused original
+target/caller checks pass; a new complete checkpoint remains before publication.
 
 Missing-input startup controls allow their fixture the same five-second window
 as the existing startup caller. A one-second fixture lifetime caused actual

@@ -29,7 +29,7 @@ struct SerialBootstrap {
     child: Option<UnixStream>,
     input: Option<PipeEnd<PipeReader>>,
     output: Option<PipeEnd<PipeWriter>>,
-    publishers: Option<SerialPublishers>,
+    publishers: Mutex<Option<SerialPublishers>>,
     capacity: usize,
     attempted: bool,
     write_stop_attempted: AtomicBool,
@@ -76,7 +76,7 @@ impl SerialChannels {
                 child: Some(child),
                 input: Some(PipeEnd::new(child_read, OFlags::RDONLY)?),
                 output: Some(PipeEnd::new(child_write, OFlags::WRONLY)?),
-                publishers: Some(publishers),
+                publishers: Mutex::new(Some(publishers)),
                 capacity,
                 attempted: false,
                 write_stop_attempted: AtomicBool::new(false),
@@ -128,11 +128,11 @@ impl SerialChannels {
         if let Err(primary) = result {
             return Err(with_cleanup(primary, self.bootstrap.stop_write().err()));
         }
-        // Actual child installation is the original caller's obligation, never
-        // inferred from this data flag. Only now release parent-side copies.
+        // Local publication is not receiver adoption. Keep original socket
+        // publisher copies until actual child control bytes arrive; the fixed
+        // main sends its clock only after importing the complete source pool.
         self.bootstrap.input.take();
         self.bootstrap.output.take();
-        self.bootstrap.publishers.take();
         self.bootstrap.published = true;
         Ok(())
     }
@@ -152,7 +152,8 @@ impl SerialChannels {
         {
             let input = self.bootstrap.input.as_ref().ok_or_else(refused)?;
             let output = self.bootstrap.output.as_ref().ok_or_else(refused)?;
-            let publishers = self.bootstrap.publishers.as_ref().ok_or_else(refused)?;
+            let held_publishers = self.bootstrap.publishers.lock().map_err(|_| refused())?;
+            let publishers = held_publishers.as_ref().ok_or_else(refused)?;
             input.check()?;
             output.check()?;
             publishers.check()?;

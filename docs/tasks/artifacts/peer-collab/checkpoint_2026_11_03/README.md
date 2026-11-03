@@ -33,3 +33,45 @@ The accidental `fixed-repeat-1.log` uses the OLD unchanged full-feature binary
 26c6fecc3837f55f and is another baseline failure, never a repaired result.
 `actual-fixed-repeat-{1,2}.log` names the new focused binary9512dccc364d69f2
 printed by Cargo in `fixed-focused.log`. Native command receipts distinguish them.
+
+## Publisher handoff correction — R1198
+
+Owner: `PEER-COLLAB.4.4.13.2.2.2.2.2.1.1`. The next full checkpoint
+falsified R1196 as a complete remedy. Producer socket retention and publisher
+copy retention concern opposite ends of the transferred socket pairs. Native
+contrasts now distinguish them; the owning leaf records every actual result.
+
+The fixed diagnostic receiver accepts only `recv`, `osread`, `libc` and `poll`
+contrasts. It delegates to the unchanged test receiver, keeps its exact byte/EOF
+assertions, and records pending bytes around each read. These observations do not
+qualify a selector backend or identify a kernel defect. Ordinary held socket
+pairs remain a separate control.
+
+For example, run a bounded contrast from the repository root:
+
+```bash
+python3 -B scripts/project_env.py python3 -B - <<'PY'
+import importlib.util
+from pathlib import Path
+path = Path('docs/tasks/artifacts/peer-collab/checkpoint_2026_11_03/serial_exchange.py')
+spec = importlib.util.spec_from_file_location('serial_exchange', path)
+driver = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(driver)
+for capacity in (1, 8):
+    print(driver.exchange(capacity, True, retain=True, publisher_hold='adopt',
+                          stop_before_publish=True), flush=True)
+PY
+```
+
+`publisher_hold` selects `none`, `adopt` or `exchange`: release original slot
+publisher copies before adoption, after the actual ADOP report, or after the
+exchange. `stop_before_publish` stops and observes the owned child before
+publication, then resumes it, exposing the pre-adoption interval without changing
+the original parent/child deadlines. It consumes the actual child status even on
+failure. Read the returned child status and exchange verdict, not driver exit0.
+
+R1198 retains publisher copies after local publication until actual child control
+bytes arrive, then drops them once before source work. The fixed production main
+emits its clock only after complete slot adoption. No rights, wire fields,
+deadlines, work permissions or qualification receipts are added. Focused checks
+pass; the owning frontier still requires a fresh complete clean checkpoint.

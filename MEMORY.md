@@ -2,8 +2,8 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-PUSH-0001` (resolve exact with git log -1).
-- active_work_unit: `PEER-COLLAB` → frontier leaf: `.4.4.13.2.2.2.2.2.1.1` (`active`).
-- next_action: Consume native43788 sixth checkpoint on0abc2912 (target/checkpoint/20261103T223806Z-0abc2912-kfoy05v_) and complete full-log/receipt review. It already reports serial EOF despite retention; R1198 owns independent root diagnosis, preserving all cuts/byte/EOF assertions. Correct original cause before new full clean checkpoint and immediate ordinary main push/actual remote CI13.3; no further features first.
-- in_flight_uncommitted: none after this commit; native43788 still drains workspace targets. New test/production source is frozen. Twenty retained independent Python exchanges also reproduce EOF; evidence target/checkpoint_serial_bootstrap_2026-11-03/retained-repeat-observations.jsonl. No full pass or push.
-- blockers: actual serial EOF; size concern resolved by independently complete16.49MiB pinned pack, not2.2GB uncompressed sum (13.3.1).
+- latest_commit: `REASONBRAID-REPAIR-1198` (resolve exact with git log -1).
+- active_work_unit: `PEER-COLLAB` → frontier leaf: `.4.4.13.2.2.2.2.2.3.1` (`pending`).
+- next_action: Run `python3 -B scripts/project_env.py python3 -B scripts/run_checkpoint.py` on clean frozen HEAD, without --from/--allow-dirty; consume all eight native receipts/full logs, own any failure before a fresh full run. Then immediately push ordinary main and consume actual remote CI13.3 before further features. Refresh exact pack/range at publication; pinned size review shows16.49MiB, not the2.2GB uncompressed sum.
+- in_flight_uncommitted: none after this commit; sixth0abc2912 checkpoint stopped02-check, actual native43788 consumed1. R1198 publisher handoff passes scoped workspace startup5/0/0, ten exact repetitions, original node library167/0/3 and actual Node caller1/0/0; no full pass or push.
+- blockers: none for next clean checkpoint; preserve historical failed checkpoints/native contrasts and current firmware archives. Return to approximately300-commit cadence after qualified publication.

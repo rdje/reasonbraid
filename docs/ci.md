@@ -213,6 +213,17 @@ push priority before further features. The dated outgoing-pack estimate is
 17,276,582bytes against remote mainad1c5b97, confirmed with native ls-remote;
 actual push negotiation remains separate.
 
+The sixth clean run on0abc2912 stops at02-check: build0/1.2s, make2/1840.3s,
+native driver1. All131 summaries drain1940passed/1failed/112ignored; sole
+failure is serial EOF despite R1196 producer retention. R1197's original
+worker_delivery target passes65/0/99. No03–08 runs. R1198 instead retains the
+original slot publisher copies through actual receiver control I/O; scoped
+workspace-graph startup controls, ten exact repetitions, the original node
+library target167/0/3 and original Node startup caller1/0/0 pass. Full clean
+checkpoint PEER-COLLAB.4.4.13.2.2.2.2.2.3.1 remains mandatory before push.
+Evidence: target/checkpoint/20261103T223806Z-0abc2912-kfoy05v_ and
+target/checkpoint_serial_bootstrap_2026-11-03. No full-CI/remote/VM pass inferred.
+
 `02-check` took 3,922 s at source `165cb3a` while cargo's own summaries accounted
 for 813 s of compilation and 127 s of test execution. The remaining 2,982 s is
 now measured rather than inferred: it is **macOS first-execution validation of

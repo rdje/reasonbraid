@@ -53,7 +53,19 @@ impl SerialChannels {
             self.check_live()?;
             match result {
                 Ok(0) => return Err(io::Error::from(io::ErrorKind::UnexpectedEof)),
-                Ok(count) => bytes = &mut bytes[count..],
+                Ok(count) => {
+                    // The fixed receiver emits control bytes only after its
+                    // original slot adoption. Release redundant publisher copies
+                    // once, before source work; this grants no call or usage.
+                    let publishers = self
+                        .bootstrap
+                        .publishers
+                        .lock()
+                        .map_err(|_| refused())?
+                        .take();
+                    drop(publishers);
+                    bytes = &mut bytes[count..];
+                }
                 Err(rustix::io::Errno::INTR) => continue,
                 Err(rustix::io::Errno::AGAIN) => wait_piece(cut)?,
                 Err(error) => return Err(error.into()),

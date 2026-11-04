@@ -91,11 +91,13 @@ executable block without depending on the following gate's explanatory comment.
 This tests scheduling and refusal behavior; the real history scan remains a
 separate required checkpoint stage.
 
-The current control selector misses script basenames containing an extra dot:
-`check_doctrines.project.sh` is read as `project.sh`, so changing the former does
-not select its workflow control. This reproduced gap is owned by R1200 before
-the next full checkpoint and publication. Complete Python discovery still ran
-the control and exposed the stale delimiter.
+The control selector preserves complete script basenames with embedded dots.
+For example, changing `scripts/check_doctrines.project.sh` selects both its
+workflow and failure-custody controls; a file named `project.sh` does not stand
+in for that name. Shell, Python and native C filenames share this rule. R1200
+repairs the earlier suffix-only selection that let the stale delimiter reach
+the full Python collection. Actual module selection and focused controls pass;
+the complete clean publication checkpoint remains required.
 
 Run a focused Python control once with the evidence-aware entry point:
 

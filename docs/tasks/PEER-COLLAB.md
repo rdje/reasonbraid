@@ -34742,7 +34742,7 @@ silently promoted.
                         Acceptance: passed/clean true/skipped[], eight rc0
                           commands. Earlier stopped runs are never full passes.
                       - ID: `PEER-COLLAB.4.4.13.2.2.2.2.2.3.1.3`
-                        Status: `pending`
+                        Status: `done` — R1200 selector13cases/actual two modules10tests pass
                         Owner: REASONBRAID-REPAIR-1200 after committed R1199.
                         Issue: SCRIPT-CONTROLS filename tokens exclude embedded
                           dots. Actual test_workflow_gate.py subjects contain
@@ -35837,7 +35837,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.2.2.2.2.2.3.1.3` | `pending` | R1200 repairs reproduced dotted-basename control-selection gap after R1199 commit; then fresh full child2 and immediate ordinary main publication13.3 |
+| 1 | `PEER-COLLAB.4.4.13.2.2.2.2.2.3.1.2` | `pending` | Fresh complete clean checkpoint after R1199/R1200 control repairs; immediate ordinary main push/actual remote CI13.3 before feature work |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -57867,3 +57867,50 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   owns that distinct defect before full child2. No qualification promotion or
   feature pivot.
 - Commit: REASONBRAID-REPAIR-1199 (leaf PEER-COLLAB.4.4.13.2.2.2.2.2.3.1.1).
+
+## Change record — PEER-COLLAB.4.4.13.2.2.2.2.2.3.1.3
+
+- Change record: 2026-11-04 | REASONBRAID-REPAIR-1200 | Script-control selection preserves complete dotted basenames
+- Behavior: FILE_TOKEN retains embedded dots in shell, Python and native C
+  basenames. Changing check_doctrines.project.sh selects both actual workflow
+  and first-failure-custody modules, instead of asking no control or matching a
+  suffix-only project.sh. Existing imports, paths and module-self selection stay.
+- Limits: focused selector/control repair, not a new full-CI/history/PG/browser/
+  remote/VM pass. Fresh complete clean child2 remains required before immediate
+  main publication13.3; no feature pivot, scanner waiver or cache widening.
+- Documentation: current
+- [x] **ROOT CAUSE (WHY + WHERE)** — direct actual subjects/asked reproduction
+  against test_workflow_gate.py gives project.sh and asked[] for staging the
+  actual scripts/check_doctrines.project.sh. FILE_TOKEN's basename class omits
+  dots before the final extension. Relevant full token history: R0668/7b21f961
+  introduces that class; R0973/9aac55c8 adds C extension/control but preserves
+  the exclusion. R1004's neighboring-comment change then evades the module
+  selector and reaches the later clean checkpoint's Python error. No unbounded
+  audit or dependency/submodule implementation inspection.
+- [x] **FIX** — include embedded dots in the existing filename class; keep
+  extension allowlist, import matching, module self-selection, staged path scope,
+  execution/failure custody and receipt eligibility unchanged. Runner code is
+  already fingerprinted by control_receipts.RUNNER_INPUTS, so changed checker
+  inputs cannot reuse old eligible receipts. No new cache policy or runtime pin.
+- [x] **ADDRESSED (verified)** — native self-test with original token plus new
+  cases returns1/0.058s: three dotted shell/Python/C positives ask[] and the
+  suffix-only negative wrongly asks test_dotted.py. Same actual self-test after
+  repair returns0/0.053s, self-test:13cases pass. Old nine cases stay present;
+  new four are independently literal expectations, not derived from the regex.
+  Actual commands/output/receipts at target/checkpoint_selector_2026-11-04/
+  red.log/red.json and fixed.log/fixed.json. All red evidence retained.
+- [x] **NO REGRESSION / FOCUSED CHECK** — actual index_modules/script_names
+  plus the real project-script staged-path input now select exactly
+  test_script_controls_failure.py and test_workflow_gate.py; actual workflow
+  subjects contain the complete check_doctrines.project.sh. Native74956
+  consumed0 runs both selected modules fresh, not a printed map alone:
+  Ran7tests/0.068s OK, Ran3tests/1.600s OK. Their real subprocess commands and
+  full outputs are retained in actual-selection.json and module logs under
+  the same target directory. First-native-failure/status retention and actual
+  full/fast/staged branch checks remain passing. git diff --check0.
+- [x] **LOCKSTEP** — active repair/next full frontier, MEMORY/task index,
+  doctrine/tool descriptions, book selection example/limits and docs/ci.md
+  agree. Derive/render book, normal mandatory instrument/hook checks and commit,
+  brief0/clean, then full child2 with no resume/dirty override. Publication and
+  its access/size/cadence facts remain owned13.3; no qualification promotion.
+- Commit: REASONBRAID-REPAIR-1200 (leaf PEER-COLLAB.4.4.13.2.2.2.2.2.3.1.3).

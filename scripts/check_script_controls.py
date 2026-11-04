@@ -8,6 +8,7 @@ That commit staged the checker, and `test_task_acceptance.py` names it.
 
 - **Which modules a commit asks** is derived from the modules, never kept by
   hand: a module's subjects are the `name.sh`, `name.py` and native `name.c` tokens in its source,
+  including complete basenames with embedded dots,
   and the scripts it imports (`import run_pg_tests` where `scripts/run_pg_tests.py`
   exists). A commit asks every module one of whose subjects it stages under
   `scripts/`, and every module it stages itself.
@@ -42,7 +43,7 @@ import control_receipts
 
 ROOT = Path(__file__).resolve().parents[1]
 TESTS = "scripts/tests"
-FILE_TOKEN = re.compile(r"\b([A-Za-z0-9_-]+\.(?:sh|py|c))\b")
+FILE_TOKEN = re.compile(r"\b([A-Za-z0-9_.-]+\.(?:sh|py|c))\b")
 IMPORT = re.compile(r"^\s*(?:import|from)\s+([A-Za-z_][A-Za-z0-9_]*)", re.MULTILINE)
 TIMEOUT_S = 600
 
@@ -193,13 +194,15 @@ def check(*, fresh: bool = False) -> int:
 
 def self_test() -> int:
     failures = []
-    names = {"check_x.sh", "run_y.py", "helper.py", "native_probe.c"}
+    names = {"check_x.sh", "run_y.py", "helper.py", "native_probe.c",
+             "check_x.project.sh", "run_y.tool.py", "native.probe.c"}
     modules = {
         "test_x.py": 'CHECKER = ROOT / "scripts/check_x.sh"\n',
         "test_y.py": "import json\nimport run_y as runner\n",
         "test_z.py": 'for name in ("helper.py",):\n    pass\n',
         "test_none.py": "import os\nimport json\n",
         "test_native.py": 'Subjects: native_probe.c.\n',
+        "test_dotted.py": 'Paths: scripts/check_x.project.sh, run_y.tool.py, native.probe.c.\n',
     }
 
     def expect(case: str, staged: list[str], want: list[str]) -> None:
@@ -213,6 +216,11 @@ def self_test() -> int:
            ["test_z.py"])
     expect("a staged native C input asks its control", ["scripts/tests/native_probe.c"],
            ["test_native.py"])
+    for path in ("check_x.project.sh", "run_y.tool.py", "native.probe.c"):
+        expect(f"a complete dotted basename {path} asks its control", [f"scripts/{path}"],
+               ["test_dotted.py"])
+    expect("a dotted basename does not ask a script matching only its suffix",
+           ["scripts/project.sh"], [])
     expect("a staged module asks itself", [f"{TESTS}/test_none.py"], ["test_none.py"])
     expect("a docs-only commit asks nothing", ["docs/book/src/cli.md"], [])
     expect("an unrelated script asks nothing", ["scripts/other.sh"], [])
@@ -223,8 +231,9 @@ def self_test() -> int:
         for failure in failures:
             print(f"SELF-TEST FAILED: {failure}", file=sys.stderr)
         return 1
-    print("self-test: 9 cases pass (a path, an import, a bare file name, the module itself, "
-          "docs only, an unrelated script, a same-named file elsewhere, a native C input, a stdlib import)")
+    print("self-test: 13 cases pass (a path, an import, a bare file name, the module itself, "
+          "docs only, an unrelated script, a same-named file elsewhere, a native C input, "
+          "a stdlib import, three dotted basenames, and suffix exclusion)")
     return 0
 
 

@@ -237,8 +237,11 @@ focused repair: target/checkpoint_workflow_gate_2026-11-04.
 Direct selector readback also exposes why the normal script-change hook missed
 that drift: its filename token drops dotted prefixes. Actual workflow subjects
 contain project.sh, and staging check_doctrines.project.sh asks no module.
-R1200/PEER-COLLAB.4.4.13.2.2.2.2.2.3.1.3 owns this separate gate defect before
-the new full child2; it is not deferred past publication.
+R1200/PEER-COLLAB.4.4.13.2.2.2.2.2.3.1.3 preserves complete dotted basenames.
+Its13 selector cases pass, including the four cases that fail with the old
+token; actual project-script selection now runs both real modules,7plus3 tests
+passing. This is focused gate evidence, not a full checkpoint pass. The new
+complete clean child2 remains before publication.
 
 `02-check` took 3,922 s at source `165cb3a` while cargo's own summaries accounted
 for 813 s of compilation and 127 s of test execution. The remaining 2,982 s is

@@ -34733,7 +34733,7 @@ silently promoted.
                           scanner waiver or guard/qualification change. Then
                           fresh full clean child2 before immediate publication.
                       - ID: `PEER-COLLAB.4.4.13.2.2.2.2.2.3.1.2`
-                        Status: `pending`
+                        Status: `active` — cb56a25d stopped02; R1201 child1 repair
                         Owner: repo-local engineering after committed R1199/R1200.
                         Goal: complete clean frozen eight-step checkpoint with
                           no skips/resume/dirty override; consume full actual
@@ -34741,6 +34741,37 @@ silently promoted.
                           and actual remote CI13.3 before any feature work.
                         Acceptance: passed/clean true/skipped[], eight rc0
                           commands. Earlier stopped runs are never full passes.
+                        Actual: clean cb56a25d build0/1.4s; node library167/0/3,
+                          but worker_delivery64/1/99. Producer-input refusal
+                          panics at crates/reasonbraid-node/tests/worker_delivery/guest_control.rs:467 reserving original call:
+                          Refused(host turn deadline is closed). Original20s
+                          root is spent while unrelated foreign setup runs.
+                          Native3429 consumed1: build0/1.4s make2/2037.0s,
+                          all131 summaries1940passed/1failed/112ignored. No03–08.
+                          Precompiled tests drained after the known failure;
+                          fixture-only source edits do not turn it into a pass.
+                        - ID: `PEER-COLLAB.4.4.13.2.2.2.2.2.3.1.2.1`
+                          Status: `done` — R1201 original concurrent target65/0/99 passes
+                          Owner: REASONBRAID-REPAIR-1201 before source edits.
+                          Issue: input-custody test constructs foreign Node/root
+                            after the original worker starts, then unwraps a
+                            new original call reservation after its20s cut.
+                          Goal: prepare unrelated ownership before the original
+                            running root; retain an actually reserved foreign
+                            pending before later setup. Preserve all original
+                            cuts, production refusals, identity/custody checks
+                            and local/foreign budget/fact/event assertions.
+                          Acceptance: actual failed case and original concurrent
+                            worker_delivery target pass without deadline changes;
+                            reviewed source premise/doc/commit then fresh child2.
+                        - ID: `PEER-COLLAB.4.4.13.2.2.2.2.2.3.1.2.2`
+                          Status: `pending`
+                          Owner: repo-local engineering after committed R1201.
+                          Goal: new complete clean frozen eight-step checkpoint,
+                            consume all actual receipts/full logs, own failures;
+                            immediate ordinary main push/remote CI13.3 follows.
+                          Acceptance: passed/clean true/skipped[], eight rc0;
+                            no skipped/resumed/dirty or old red run substitution.
                       - ID: `PEER-COLLAB.4.4.13.2.2.2.2.2.3.1.3`
                         Status: `done` — R1200 selector13cases/actual two modules10tests pass
                         Owner: REASONBRAID-REPAIR-1200 after committed R1199.
@@ -35837,7 +35868,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.2.2.2.2.2.3.1.2` | `pending` | Fresh complete clean checkpoint after R1199/R1200 control repairs; immediate ordinary main push/actual remote CI13.3 before feature work |
+| 1 | `PEER-COLLAB.4.4.13.2.2.2.2.2.3.1.2.2` | `pending` | Fresh full clean checkpoint after R1201 fixture ordering repair; original concurrent target65/0/99 passes, then immediate main publication/actual remote CI13.3 before features |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -57680,7 +57711,8 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   and missing-input refusal; dedicated expiry controls own timing semantics.
   Original legacy cause remains unavailable, not asserted from these new cases.
 - [x] **FIX** — only this helper's lifetime becomes5000ms, within existing5s
-  caller and30s original fixture root. Preserve production cuts and all explicit
+  caller and20s original fixture cut (R1201 corrects the former30s description;
+  30s is the scope wall-clock budget). Preserve production cuts and all explicit
   timing cases. The original startup case now retains io::Error rather than
   discarding it and includes actual started state on assertion failure. Initial
   diagnostic edit matched a sibling block and failed compilation (101/33.852s);
@@ -57914,3 +57946,71 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   brief0/clean, then full child2 with no resume/dirty override. Publication and
   its access/size/cadence facts remain owned13.3; no qualification promotion.
 - Commit: REASONBRAID-REPAIR-1200 (leaf PEER-COLLAB.4.4.13.2.2.2.2.2.3.1.3).
+
+## Change record — PEER-COLLAB.4.4.13.2.2.2.2.2.3.1.2.1
+
+- Change record: 2026-11-04 | REASONBRAID-REPAIR-1201 | Producer-input custody control prepares unrelated ownership before live cuts
+- Behavior: construct the foreign Node/root before the original running turn;
+  reserve the actual foreign pending call before later setup. Reserve the
+  original pending directly after its worker starts. Keep exact original/foreign
+  loan/custody, repeated refusal, root return, budget/fact/event assertions and
+  every original deadline. Production deadline refusal remains correct.
+- Limits: fixture ordering repair only. Original20s cut,30s scope wall-clock
+  budget,5s guest startup and1s call policy are distinct and unchanged. Focused
+  positives are not full-CI/PG/browser/VM/remote qualification. New complete
+  clean child2 remains required before immediate ordinary main publication13.3.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — clean-at-start cb56a25d checkpoint native3429
+  consumed1; build0/1.4s, make2/2037.0s, all131 summaries1940passed/1failed/
+  112ignored. Node167/0/3, worker_delivery64/1/99. Sole failure is original
+  reservation at crates/reasonbraid-node/tests/worker_delivery/guest_control.rs:467: Refused(host turn deadline is closed).
+  No03–08. Full actual log221523bytes/SHA256
+  c26a6d615b274927d4b08fef12c99e9103a6216edf7ad04f212d75b7003028b0,
+  complete review/receipts at target/checkpoint/20261104T005625Z-cb56a25d-uj80s8cx.
+  Fixture-only source edits followed that known failure while precompiled old
+  tests drained; none of that run is represented as a new full pass.
+- [x] **ROOT CAUSE (WHY + WHERE)** — test creates unrelated foreign fixture
+  after original worker startup but before its call reservation. host_calls
+  prepares a20s absolute root cut; read-only retained node.db scopes show original
+  deadline01:08:59.436465Z and foreign scope created01:09:09.736851Z, already
+  10.300386s beyond it. Both databases have0call holds/0facts. Exact relative
+  paths, hashes, scope rows and immutable read-only method in
+  target/checkpoint_producer_input_2026-11-04/failed-fixtures.json. This proves
+  the setup ordering, not an unspecified kernel/load defect. Exact relevant
+  git history identifies R0863/a543f8fa introducing the post-start foreign setup;
+  R0867 later extends the refusal assertions. Canonical source-family/pending
+  loan contract, actual Node open/reconcile/root helpers and book were reviewed.
+- [x] **FIX** — arrange unrelated actual ownership first; use an Option only
+  to retain an actually reserved foreign pending through subsequent setup, never
+  copy/reconstruct a pending or renew its cut. Local/foreign cases still reserve
+  real holds, exercise the original shared worker loan, and finish the actual
+  child. No helper/production timeout or timing-specific control changes.
+  R1197's old prose30s root is corrected explicitly to20s:30s is budget, not cut.
+- [x] **ADDRESSED (verified)** — initial exact native35055 consumed0/1187.627s,
+  1passed/0failed/0ignored/163filtered in120.84s. Its workspace --test selection
+  builds different364eb2e3 graph, so this alone does not qualify the failed a3
+  target. All output/command retained in fixed-exact.log/json, not relabelled.
+  Original `cargo test --all --locked --no-run` native39632 consumed0/72.108s
+  reports the actual original worker_delivery-a3b25d658330f906. Source91c0f9e8
+  stable before/after; binary SHA changes57467ac4→83b8af81. No broad test replay
+  during graph preparation. original-graph-build.log/json retain full evidence.
+- [x] **NO REGRESSION / FOCUSED CHECK** — actual rebuilt original a3 binary
+  with --nocapture/default concurrency native91454 consumed0/136.746s;
+  test result: ok.65passed/0failed/99ignored/0filtered in136.73s. Exact failed
+  input-refusal case passes; original startup/serial preparation/reservation/
+  refusal and adjacent ownership checks pass. Source/binary hashes stay equal
+  before/after. Full commands/output/receipts at original-target.log/json under
+  the same target directory. cargo fmt --all -- --check native25565 consumed0;
+  git diff --check0. No ignored VM/provider case enabled or standalone retry
+  substituted for the original concurrent target.
+- [x] **LOCKSTEP** — one reviewed test premise hash ecdbdd8f→91c0f9e8 after
+  actual original-graph positive;401 inputs/eight qualification owners/guard/
+  profile unchanged. check_guest_action_premises.py0 is static drift evidence,
+  never a permit. source-premise-review.json retains review. Owning stopped
+  parent/repair/new full frontier, MEMORY/index, docs/ci.md, producer-input book
+  contract and corrected historical root/budget description agree. Derive/render
+  book, normal hooks/commit, brief0/clean, then complete clean child2 with no
+  skips/resume/dirty override. First normal hook refuses ambiguous bare source
+  citations; complete repository-relative test paths correct them before commit.
+  Rust/check evidence is unchanged. All native outcomes consumed; no full pass/push.
+- Commit: REASONBRAID-REPAIR-1201 (leaf PEER-COLLAB.4.4.13.2.2.2.2.2.3.1.2.1).

@@ -8440,6 +8440,14 @@ The endpoint is never duplicated and no public raw-FD/command selector is offere
 The input owner retains the exact original stored offer and validates its actual
 endpoint; consumed-slot markers alone prove no origin, cleanup or usage.
 
+The refusal control builds the unrelated foreign Node fixture before starting
+the original turn's clock. It reserves a foreign pending call before later setup
+and retains that actual owner through refusal; the original call is reserved
+directly after its worker starts. This avoids spending a live root on unrelated
+fixture construction. The fixture's root cut remains twenty seconds, distinct
+from its thirty-second wall-clock budget. Retaining an expired pending owner
+does not authorize a fresh reservation or extend either turn's deadline.
+
 R0956 places that offer and its receive/producer/notice once state in a private
 original Call context. The reservation claim borrows the exact context before
 await; the input and later source binding retain the same reference. Binding

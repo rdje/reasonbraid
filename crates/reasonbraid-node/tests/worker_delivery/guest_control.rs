@@ -433,6 +433,16 @@ async fn guest_producer_input_reservation_refuses_before_original_call_without_a
 async fn guest_producer_input_refusal_retains_exact_pending_under_original_worker_loan() {
     for foreign in [false, true] {
         let stub = StubControlPlane::start().await;
+        // Build unrelated ownership before starting the original running cut.
+        // A foreign pending call must likewise be reserved before later setup;
+        // retaining that actual owner never renews either turn's deadline.
+        let (_other_fixture, other_node, other_local, other) =
+            host_calls::active(&stub, "producer-input-foreign").await;
+        let foreign_pending = if foreign {
+            Some(other.reserve_call(host_calls::one()).await.unwrap())
+        } else {
+            None
+        };
         let (fixture, node, local, active) = host_calls::active(&stub, "producer-input").await;
         let original = active.scope().clone();
         let sources = missing_guest_config(&fixture)
@@ -459,12 +469,9 @@ async fn guest_producer_input_refusal_retains_exact_pending_under_original_worke
             )
             .await
             .unwrap();
-        let (_other_fixture, other_node, other_local, other) =
-            host_calls::active(&stub, "producer-input-foreign").await;
-        let pending = if foreign {
-            other.reserve_call(host_calls::one()).await.unwrap()
-        } else {
-            worker.turn().reserve_call(host_calls::one()).await.unwrap()
+        let pending = match foreign_pending {
+            Some(pending) => pending,
+            None => worker.turn().reserve_call(host_calls::one()).await.unwrap(),
         };
         let held = pending.hold().clone();
         // The real source broker is preparation-only. No original ready/call

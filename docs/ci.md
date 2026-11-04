@@ -243,6 +243,19 @@ token; actual project-script selection now runs both real modules,7plus3 tests
 passing. This is focused gate evidence, not a full checkpoint pass. The new
 complete clean child2 remains before publication.
 
+The clean-at-start cb56a25d run stops02-check: build0/1.4s, make2/2037.0s,
+native driver1. All131 Rust summaries finish1940passed/1failed/112ignored.
+The producer-input custody fixture reserves an original call after unrelated
+foreign Node setup has spent its20s root cut. Retained read-only scope rows show
+foreign admission10.300386s beyond the original deadline; production refusal is
+correct. R1201 moves that unrelated setup earlier, retaining an actually reserved
+foreign pending through later setup without extending either cut. Its actual
+rebuilt original concurrent target passes65/0/99; the isolated364eb2e3 graph is
+recorded separately from the original a3 graph. No03–08 ran. Next complete clean
+checkpoint: PEER-COLLAB.4.4.13.2.2.2.2.2.3.1.2.2 before immediate publication.
+Full evidence: target/checkpoint/20261104T005625Z-cb56a25d-uj80s8cx and
+target/checkpoint_producer_input_2026-11-04. No full/remote/VM pass inferred.
+
 `02-check` took 3,922 s at source `165cb3a` while cargo's own summaries accounted
 for 813 s of compilation and 127 s of test execution. The remaining 2,982 s is
 now measured rather than inferred: it is **macOS first-execution validation of

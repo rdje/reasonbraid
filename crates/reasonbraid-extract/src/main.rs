@@ -357,7 +357,15 @@ fn extract_zip(
         let entry = archive.by_index(index).map_err(|e| {
             Refusal::new("archive_unreadable", format!("the zip entry failed: {e}"))
         })?;
-        let name = entry.name().to_owned();
+        let name = entry
+            .name()
+            .map_err(|e| {
+                Refusal::new(
+                    "archive_unreadable",
+                    format!("the zip entry name failed: {e}"),
+                )
+            })?
+            .into_owned();
         entry_name_safe(&name)?;
         if entry.is_dir() {
             continue;
@@ -1034,6 +1042,7 @@ mod tests {
     fn the_zip_extracts_text_entries_and_excludes_binaries() {
         let bytes = zip_bytes(&[
             ("a.txt", b"hello zip"),
+            ("é.txt", b"unicode filename"),
             ("data.bin", &[0u8, 1, 2, 3, 255]),
             ("dir/nested.txt", b"nested"),
         ]);
@@ -1042,6 +1051,7 @@ mod tests {
             extract(&request_for(path.path(), "application/zip")).expect("the zip extracts");
         let texts: Vec<&str> = response.chunks.iter().map(|c| c.text.as_str()).collect();
         assert!(texts.contains(&"hello zip"));
+        assert!(texts.contains(&"unicode filename"));
         assert!(texts.contains(&"nested"));
         assert_eq!(response.excluded, vec!["data.bin".to_owned()]);
     }

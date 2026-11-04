@@ -34901,6 +34901,12 @@ silently promoted.
                                 Blocker: requires external connectivity recovery
                                   or an explicit director change to the pre-push
                                   full-CI requirement. No exception assumed.
+                                Later directive: the director authorizes one
+                                  publication exception under13.3, then requests
+                                  pause at the dependency-repair handoff. This
+                                  does not close or pass this full-verification
+                                  task; complete it after browser repair13.4 and
+                                  before any subsequent non-exempt push.
                       - ID: `PEER-COLLAB.4.4.13.2.2.2.2.2.3.1.3`
                         Status: `done` — R1200 selector13cases/actual two modules10tests pass
                         Owner: REASONBRAID-REPAIR-1200 after committed R1199.
@@ -34919,7 +34925,7 @@ silently promoted.
                           workflow module; normal names/imports/unrelated files
                           and conservative gate behavior remain checked.
         - ID: `PEER-COLLAB.4.4.13.3`
-          Status: `pending`
+          Status: `active` — director authorizes one push before complete local CI
           Owner: repo-local engineering; director authorizes push then PNT.
           Director2026-11-03 cadence correction:756commits ahead exceeds the
             approximately300 cadence. Current publication and its blockers take
@@ -34927,7 +34933,8 @@ silently promoted.
             to normal cadence afterward; own red publication gates before another
             feature batch absent a new explicit director priority. COMMIT.md's
             old current-deferral sentence is corrected as historical.
-          Goal: publish qualified committed work, consume actual remote CI and
+          Goal: publish committed work under its explicitly recorded verification
+            scope, consume actual remote CI and
             leave clean committed checkpoint, then resume PNT per latest director
             instruction. Earlier pause request is historical and superseded.
           Acceptance: verified destination/current Git state, successful push,
@@ -34944,8 +34951,9 @@ silently promoted.
             do not retry or extract credentials indirectly. Continue through
             public check results; authenticated log access, if actually needed
             to resolve a remote failure, requires the director's explicit access
-            approval. This publication owner retains that dependency; current
-            blocker is the owned local Python control. Evidence:
+            approval. This publication owner retains that dependency. The
+            then-current blocker was the owned local Python control; subsequent
+            checkpoint failures/director directives below supersede that status. Evidence:
             target/push_size_2026-11-03/publication-preflight-efa6e75c.json.
           - ID: `PEER-COLLAB.4.4.13.3.1`
             Status: `done` — PUSH-0001 exact complete pack validated below limit
@@ -34956,6 +34964,154 @@ silently promoted.
             Acceptance: exact pinned range/raw versus packed sizes, independent
               coverage/validation, primary-source solution review and durable
               evidence; no upload/remote acceptance or full-CI claim.
+          - ID: `PEER-COLLAB.4.4.13.3.2`
+            Status: `active`
+            Owner: repo-local engineering before publication.
+            Director2026-11-04: "ok I authorize the one-time exception push, but
+              then please, once the push is done, address this browser-download
+              failures you mentioned". This explicitly permits one ordinary
+              main push without a complete local checkpoint; it does not waive
+              normal pre-push hooks, remote CI or subsequent pre-push full CI.
+            Goal: initially publish committed5c1931b4 to origin/main immediately,
+              retaining native result/full output and exact remote confirmation.
+              On that first attempt the only working-tree edit was this ownership/
+              authorization record, with no code or selected revision change.
+              Its security-hook refusal requires committed child1 repairs before
+              child2 selects the new candidate. The later pause directive leaves
+              child2 pending until resumption; no accepted push has occurred.
+            Acceptance: exact verified main range/pack, ordinary explicit
+              refspec, normal dependency hook and actual successful upload;
+              record consumed exception/book/pointer/commit before long waits.
+            Actual first attempt: native44940 consumed1/2.016s; normal pre-push
+              hook rejects10 advisories before upload. Exception is not consumed
+              by an accepted publication; no hook waiver or remote mutation.
+              Complete output/receipt: target/publication_2026-11-04/push.log/json.
+            - ID: `PEER-COLLAB.4.4.13.3.2.1`
+              Status: `done` — R1203 advisory/ZIP2/mTLS1/premise/ledger checks pass
+              Owner: REASONBRAID-REPAIR-1203 before dependency changes.
+              Issue: locked rustls0.23.45 (RUSTSEC-2026-0346/0347/0348/0349),
+                rustls-webpki0.103.15 (0382), tokio1.53.1 (0386), zip8.6.0
+                (0367/0368/0369/0429) fail the actual pre-push advisory gate.
+                This is10 findings, not proof every vulnerable API is reachable
+                through this application. First short update named only zip;
+                full log review establishes all four package owners.
+              Reproduce: actual main push above returns1; cargo deny reports
+                advisories FAILED, bans/licenses/sources ok. RustSec/upstream
+                primary sources corroborate patched version floors.
+              Goal: minimal patched lock updates rustls0.23.46/webpki0.103.16/
+                tokio1.53.3 and zip9.3.0 (reviewed stable9.x), preserving
+                feature/provider policies. No advisory ignore or hook skip.
+              Version review2026-11-04: initial9.0.0 choice minimized the
+                advisory-floor change. Director asks why9.3.0 was rejected;
+                no defect in9.3.0 had been identified. Official intervening
+                release notes show9.0.1 declared-size read fixes and9.1.0
+                central-directory scan/allocation fixes relevant to untrusted
+                archive reading. Choose current stable9.3.0 rather than omit
+                known fixes solely to reduce dependencies. Retain deflate-only
+                features, review added nix/typed-path dependencies through the
+                normal gate. Source: official zip-rs/zip2 releases, saved at
+                target/publication_dependency_repair_2026-11-04/zip9-release-review.json.
+                Initial9.0 focused runner95942 must drain unchanged and be
+                recorded as an earlier candidate, then check the final9.3 graph;
+                no candidate or native outcome is silently relabeled.
+              Initial candidate outcome: native95942 consumed101; deny0/1.325s,
+                ZIP compile101/632.863s, no mTLS starts. ZIP9 name() returns a
+                `Result<Cow<str>>` rather than &str; old .to_owned() call cannot
+                compile. Adapt only that public API boundary, map name decode
+                errors to existing archive_unreadable, and test a malformed
+                UTF-8 entry name alongside the existing ZIP controls. Final
+                selected9.3 runner owns new evidence, not the failed9.0 build.
+              Source-comment correction owned: public feature metadata for8.6
+                and9.3 both map deflate to zopfli plus flate2/zlib-rs. The old
+                manifest's miniz_oxide explanation is stale; correct that comment
+                without changing features after native95001 drains. Evidence:
+                target/publication_dependency_repair_2026-11-04/zip-feature-contracts.json.
+              Director2026-11-04 requests pause at the next handoff-ready
+                checkpoint. Complete this in-flight repair/checks/normal commit,
+                brief0/clean and native handoff check, then pause before selecting
+                publication child2. The one-time accepted-push authorization is
+                retained/unconsumed; browser13.4 follows that future push.
+              Corrected test premise: final runner95001 consumed101; deny0/1.022s,
+                ZIP2pass/1fail after395.509s, no mTLS. Retained input
+                target/extract-tests/input-34189-0 has UTF8 flags2048 in both
+                headers and invalid raw name ffa92e747874, yet public extraction
+                succeeds. ZIP9.3 name() falls back to CP437; Result does not
+                promise strict declared-UTF8 validation. Remove the invented
+                rejection expectation/book claim, extend the existing positive
+                ZIP control with a valid Unicode name, retain fallible API error
+                mapping. Separate declared-encoding review is scheduled13.5/P2;
+                no stricter runtime policy is added to this security repair.
+              Acceptance: actual cargo deny green plus focused archive/TLS
+                compatibility and affected compilation; book/live docs/normal
+                hooks/commit, then immediate publication child2. Full clean
+                checkpoint still incomplete under the one-push exception.
+              Commit review owner: normal commit98903 returns1 after all other
+                checks pass; GUEST-ACTION-PREMISES identifies only Cargo.lock as
+                changed. Review actual lock graph/security patches and owned
+                source closure, then update only that fingerprint. Preserve
+                profile/program labels,401 source rows and8 historical scoped
+                owners; this is static drift acknowledgement, no new runtime
+                qualification or permit. Run the unchanged static checker and
+                record review scope before retrying normal hooks.
+              Ledger review owner: normal commit60582 returns1; self-test22/23
+                and project check both correctly identify the same live ledger
+                citation rustls0.23.45 versus lock0.23.46. Update only that pin
+                citation/attribution under the row's existing patch policy;
+                preserve checked_at2026-09-07 and historical spike/latency
+                results. Current product mTLS/deny evidence is separate. Run
+                the unchanged ledger --check/--self-test before normal retry;
+                no relaxed marker/control or new conformance claim.
+            - ID: `PEER-COLLAB.4.4.13.3.2.2`
+              Status: `pending`
+              Owner: repo-local engineering after committed dependency repair.
+              Goal: refresh exact main candidate/pack and execute the authorized
+                one-time ordinary push with normal hooks; confirm remote hash.
+              Acceptance: actual successful native upload, exception consumed
+                once, durable record/book/commit before remote-CI waits; then
+                browser reliability13.4 and exact remote monitoring13.3.3.
+          - ID: `PEER-COLLAB.4.4.13.3.3`
+            Status: `pending`
+            Owner: repo-local engineering after accepted publication.
+            Goal: consume the exact pushed revision's actual remote workflows;
+              own every failure, retain evidence and distinguish local limits.
+            Acceptance: all expected run/job outcomes consumed; no old-head or
+              public metadata result promoted to unobserved test/log evidence.
+        - ID: `PEER-COLLAB.4.4.13.4`
+          Status: `pending`
+          Owner: repo-local engineering; director orders this after the push.
+          Issue: required pinned-browser downloads intermittently time out or
+            reset; one standalone setup success did not prevent the next full
+            checkpoint failing. Existing failure/recovery evidence is retained.
+          Goal: diagnose and repair download reliability under the pinned-byte,
+            bounded-transfer, safe-extraction and consumed-child contracts;
+            meaningful fault controls, book/live docs and per-slice commits.
+            Run a new complete clean checkpoint after feature completion and
+            before a subsequent push; the one-time exception is not recurring.
+          Acceptance: demonstrated root mechanism and bounded recovery without
+            accepting corrupt/partial bytes, unbounded retries or hidden skips;
+            focused controls pass, deferred full/remote qualification explicit.
+        - ID: `PEER-COLLAB.4.4.13.5`
+          Status: `pending`
+          Owner: repo-local engineering; P2 after publication/browser repair.
+          Finding: strict declared filename-encoding validation is not currently
+            established. A retained public ZIP fixture declares UTF8 in both
+            headers but contains invalid name bytes; ZIP9.3's public name API
+            accepts them using CP437 fallback. R2 validates decoded paths and
+            reads bounded entry data without filesystem extraction, so this is
+            not evidence of an archive-path write or a reachable listed exploit.
+          Reproduce: retained target/extract-tests/input-34189-0, flags2048 in
+            local/central headers, raw name ffa92e747874; actual extractor output
+            succeeds in final/02-zip.log under the R1203 evidence directory.
+          Durable input: 116bytes, SHA25673c105c1682be6a4e3046ddea67832c1c6222ce8644f8bd8c6bc26c8ce81e156;
+            base64 `UEsDBBQAAAgIAAAAIQDHp4s7BgAAAAQAAAAGAAAA/6kudHh0K0mtKAEAUEsBAhQDFAAACAgAAAAhAMenizsGAAAABAAAAAYAAAAAAAAAAAAAAKSBAAAAAP+pLnR4dFBLBQYAAAAAAQABADQAAAAqAAAAAAA=`. Materialize only beneath
+            an owned repository-relative target directory. This exact input is
+            enough to reproduce through the public extraction request interface;
+            no private dependency implementation is required for future work.
+          Goal: review the public ZIP encoding contract and R2 metadata fidelity,
+            choose/document the declared-encoding policy, implement any necessary
+            validation through public APIs, and verify UTF8/legacy name controls.
+            Do not depend on an upstream private implementation or open external
+            issues/messages without authorization. Own through verified closure.
 
     - ID: `PEER-COLLAB.4.5`
       Status: `pending`
@@ -35997,7 +36153,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.2.2.2.2.2.3.1.2.2.2.2.2` | `pending` | Recurring pinned-browser download failures block complete local CI; awaiting connectivity recovery or explicit director policy decision. Verified main-only pack16.55MiB at be672a81; no push yet; publication/remote CI13.3 before features |
+| 1 | `PEER-COLLAB.4.4.13.3.2.2` | `pending` | Paused by director after clean R1203 repair: advisory gate/ZIP2/mTLS1 pass. On explicit resume refresh candidate/remote/pack, execute the still-authorized one-time main push with normal hooks, then remote CI13.3.3/browser reliability13.4 |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -58307,3 +58463,98 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   brief0/clean and native handoff check precede the targeted director question.
   No full/remote/firmware/provider/release qualification promoted.
 - Commit: REASONBRAID-PUSH-0003 (leaf PEER-COLLAB.4.4.13.2.2.2.2.2.3.1.2.2.2.2.1).
+
+
+## Change record — PEER-COLLAB.4.4.13.3.2.1
+
+- Change record: 2026-11-04 | REASONBRAID-REPAIR-1203 | Patch the dependencies blocking publication and adapt ZIP9's fallible name API
+- Behavior: select rustls0.23.46, rustls-webpki0.103.16, tokio1.53.3 and ZIP9.3.0;
+  preserve ring/default-feature choices and explicit ZIP deflate configuration.
+  Propagate a reported entry-name error as archive_unreadable, then own the
+  decoded name before existing path/entry/ratio checks. Extend the positive ZIP
+  control with a valid Unicode filename. Correct the old miniz_oxide manifest
+  comment using both releases' published feature contracts: zopfli/flate2 zlib-rs.
+- Limits: focused dependency/API compatibility only, no complete local checkpoint,
+  accepted upload, remote or browser reliability qualification. Prior full
+  Rust/Python and ownedPG passes predate this dependency graph. ZIP's UTF8/CP437
+  fallback is preserved; no new strict declared-encoding policy is claimed.
+  P2 review13.5 owns that confirmed limit. Director requests pause after this
+  clean committed repair; one accepted-push exception remains unconsumed.
+- Documentation: current
+- [x] **ROOT CAUSE (WHY + WHERE)** — actual normal-hook push native44940 returns1
+  in2.016s before upload: advisories FAILED, bans ok, licenses ok, sources ok.
+  Locked rustls0.23.45 is affected by RUSTSEC-2026-0346/0347/0348/0349;
+  webpki0.103.15 by0382, tokio1.53.1 by0386, zip8.6.0 by0367/0368/0369/0429.
+  Ten findings across four packages; this identifies affected dependencies, not
+  reachability of every advisory API in this application. Full native command/
+  output/receipt: target/publication_2026-11-04/push.log and push.json. Primary
+  RustSec advisories and official upstream Tokio/ZIP release notes corroborate
+  patched floors. ZIP9.0 initial check95942 returns101/632.863s: name() now
+  returns `Result<Cow<str>>`, so the old .to_owned() use cannot compile; no mTLS ran.
+- [x] **FIX** — patch the locked packages; Cargo resolves typed-path0.13.0 and
+  adds nix0.31.3 for reviewed ZIP9.3, plus its generated dependency-edge updates.
+  No advisory ignore, duplicate waiver, provider change or hook skip. Initial
+  advisory-floor9.0 choice was reconsidered after the director's question:
+  later9.x releases include declared-size read fixes and reader scan/allocation
+  fixes relevant to untrusted input. Review all intervening stable releases via
+  the official API; saved zip9-release-review.json documents that decision.
+  Initial broader9.3 resolution and explicit9.0 trial are preserved, not labeled
+  as final verification. Final dependency hashes and logs live under final2/.
+- [x] **ADDRESSED (verified)** — final2 native81494 cargo deny check returns0 in
+  1.009s: `advisories ok, bans ok, licenses ok, sources ok`. Existing ZIP command
+  `cargo test --locked -p reasonbraid-extract the_zip -- --nocapture` returns0
+  in53.099s: `test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.02s`.
+  Actual normal-worker integration target has0 selected/2filtered, not two extra
+  passes. The final public API adaptation compiles and both archive controls
+  pass, including Unicode text, binary exclusion, nesting/traversal/ratio limits.
+- [x] **NO REGRESSION** — actual native81494 final2 command
+  `cargo test --locked -p reasonbraid-server --test mtls -- --nocapture`
+  returns0/978.104s; package target mtls-4851e79fa37dd5e5:
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s`.
+  The product's trusted-client/byte exchange and certless refusal both pass.
+  Same runner's ZIP controls2/0/0 pass. All3 checks return0 with unchanged
+  before/after inputs: lock35fb25e4, manifest513472a5, sourcee910c8c9. Complete
+  logs/receipts/review at target/publication_dependency_repair_2026-11-04/final2.
+  Earlier failed candidates remain separate. Cargo fmt for extract and git diff
+  --check return0; no broad suite, browser, Linux or remote result inferred.
+- [x] **TEST PREMISE CORRECTION** — first9.3 runner95001 returns101: deny0/1.022s,
+  ZIP2passed/1failed after395.509s, no mTLS. New test incorrectly expected UTF8
+  rejection from a fallible name API. Header inspection proves both flags2048
+  and invalid raw bytes, yet extraction succeeds through the library's CP437
+  fallback. Remove the invented stricter requirement and correct the book,
+  rather than claim name errors were demonstrated by that input. Exact public
+  input/flags/base64/digest and policy-review owner live at13.5. All earlier
+  failed logs/receipts/input remain retained; no result is silently relabeled.
+- [x] **PREMISE REVIEW** — normal commit98903 returns1 solely because
+  GUEST-ACTION-PREMISES detects changed Cargo.lock. Review its exact graph:
+  five package-version replacements plus nix0.31.3 and six generated unchanged-
+  package dependency-edge updates. Owned Node/adapter/core/scripts diff is empty.
+  Only the lock fingerprint changes in the premise record, from35461287 to
+  35fb25e4; all401 source rows,8 historical qualification owners and profile/
+  program labels stay unchanged. The unchanged checker returns0:
+  `GUEST-ACTION-PREMISES: OK — 401 reviewed source inputs; static drift check only`.
+  Full review: target/publication_dependency_repair_2026-11-04/premise-review.json.
+  This acknowledges static drift only, with no protected/native/runtime permit
+  or qualification promotion. Existing full/protected validation remains pending;
+  rerun normal hooks with the reviewed record rather than weaken the checker.
+- [x] **LEDGER RECONCILIATION** — normal commit60582 returns1: self-test22/23
+  and project check both correctly reject the live rustls0.23.45 lock citation.
+  Read the workload-identity ledger row and its upgrade policy: patch updates
+  do not require the issuance spike to repeat. Update only the cited pin to
+  0.23.46 and its attribution; preserve checked_at2026-09-07 and all historical
+  spike/latency claims. Current product mTLS/deny results stay separate.
+  Unchanged census --check returns0/0.079s; --self-test returns0/0.303s:
+  `census_external_ledger --self-test: 23/23 controls pass`. No marker/control
+  removed, checker weakened or old conformance date renewed. Actual logs and
+  receipts: target/publication_dependency_repair_2026-11-04/ledger-review.json,
+  ledger-check.log and ledger-self-test.log. Retry the normal hooks.
+- [x] **LOCKSTEP** — COMMIT.md records the explicit one-time publication exception,
+  normal hook retention, actual rejected first attempt and later pause request.
+  The book's archive/name semantics and focused-check examples agree with the
+  code. Task/frontier/index/MEMORY retain actual incomplete scopes and next
+  publication/browser owners. All native outcomes are consumed; derive/render
+  book, normal hooks/commit, brief0/clean and native handoff check precede the
+  director-requested pause. Do not select another leaf before resumption.
+  Initial book render flagged the unquoted Rust type as an unclosed HTML tag;
+  quote that type as inline code before final derivation/render.
+- Commit: REASONBRAID-REPAIR-1203 (leaf PEER-COLLAB.4.4.13.3.2.1).

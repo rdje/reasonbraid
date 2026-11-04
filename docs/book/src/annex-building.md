@@ -671,6 +671,22 @@ value and fully redacted it from report and output. The initial alphabet example
 was excluded by the scanner's example filter; its result was investigated before
 correcting the fixture. No repository-wide secret-free claim follows.
 
+The normal Git pre-push hook also runs `cargo deny check` against the lockfile.
+The current security update selects `rustls 0.23.46`, `rustls-webpki 0.103.16`,
+`tokio 1.53.3` and `zip 9.3.0`. ZIP still disables default features and explicitly
+enables deflate. The archive reader preserves named refusals when ZIP entry-name
+decoding fails. Focused compatibility checks can be run with:
+
+```bash
+python3 -B scripts/project_env.py cargo deny check
+python3 -B scripts/project_env.py cargo test --locked -p reasonbraid-extract the_zip
+python3 -B scripts/project_env.py cargo test --locked -p reasonbraid-server --test mtls
+```
+
+These checks do not replace a complete checkpoint. The director's November 4, 2026
+one-time pre-push CI exception retains the normal dependency hook and remote-CI
+obligation; subsequent pushes require complete local CI again.
+
 Three YAML workflows, six shell command blocks, five deliberate omission controls
 and fifty Python tests pass locally, including actual PostgreSQL ownership checks.
 GitHub's managed checkout/artifact transport and installed OS tools are explicit

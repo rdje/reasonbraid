@@ -127,6 +127,18 @@ browser, doctrines, dependency/history checks and the complete linked book/API
 reference. A stopped, resumed or dirty run is not a full clean checkpoint pass.
 See `docs/ci.md` for the commands and qualification limits.
 
+**One-time director exception — 2026-11-04.** The director explicitly authorizes
+one ordinary main publication before complete local CI, after recurring pinned
+browser download failures. Normal pre-push hooks remain active; the first
+attempt was rejected by the advisory gate before upload. Required dependency
+repairs precede the retry. The exception is consumed by one accepted publication,
+not made recurring by a rejected attempt. Consume actual remote CI and address
+browser-download reliability immediately afterward under PEER-COLLAB.4.4.13.4.
+Subsequent pushes again require complete local CI. The publication record names
+the actual pushed revision and incomplete verification; no full pass is implied.
+The later director request pauses at the dependency-repair handoff before an
+accepted publication. The authorization remains unconsumed for resumption.
+
 **Remote CI must also be consumed after pushing.** Local success does not qualify
 Linux setup, remote artifact upload or the other remote-only behavior. The
 historical `docs/decisions/2026-09-12_checkpoint-gate-authority.md` explains why

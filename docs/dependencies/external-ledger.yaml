@@ -218,7 +218,7 @@ entries:
     checked_at: "2026-09-07"   # NOT bumped: only the pinned versions were re-read (SIGNOFF-REPAIR.6.8.2.1)
     tested_versions:
       - "rcgen 0.14.10 (Cargo.lock)"
-      - "rustls 0.23.45 (Cargo.lock)"   # SIGNOFF-REPAIR.6.8.2.1 — was 0.23.43; the lock this row cites had moved. A PATCH bump, so `upgrade_policy` below does not require the spike to re-run; both versions are vendored and carry the same licence
+      - "rustls 0.23.46 (Cargo.lock)"   # R1203 — patch pin refreshed; product mTLS/deny pass. Historical spike/date unchanged under upgrade_policy below.
       - "rustls-pki-types 1.15.1 (Cargo.lock)"
       - "sha2 0.10.9, time 0.3.55 (spike auxiliaries)"
     protocol_versions:

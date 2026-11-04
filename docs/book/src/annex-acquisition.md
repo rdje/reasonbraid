@@ -498,6 +498,10 @@ written. Each is now defined from what the code does:
   archive by its CONTENT as well as its file name: the zip, gzip, tar, bzip2, xz
   and 7z signatures are recognised, so one renamed `notes.bin` is refused, not
   skipped as binary (`SIGNOFF-REPAIR.11.54`; until then only the name counted).
+  Reported ZIP entry-name read errors become `archive_unreadable` refusals.
+  Filename decoding uses the library's UTF-8/CP437 policy; strict validation of
+  the header's declared encoding is not established. ZIP entries are read through
+  bounded buffers, and their names do not authorize filesystem extraction.
   Both feed types it advertises are read: Atom through its own parser, and
   RSS 2.0 (the channel's title and description, then each item's) through a
   reader of its own. Until `.11.54` every RSS feed went to the Atom parser and

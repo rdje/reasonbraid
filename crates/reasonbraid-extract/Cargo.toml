@@ -25,10 +25,10 @@ workspace = true
 # The PDF text extractor (the `.4.1` census: lopdf chosen over the
 # lower-level pdf crate).
 lopdf = "0.44"
-# The archives: zip (deflate only — flate2's miniz_oxide stays the
-# workspace's compression family), tar (plain; the gzip of a tar is outside
+# The archives: zip (deflate through zopfli and flate2's Rust zlib-rs backend),
+# tar (plain; the gzip of a tar is outside
 # the initial set — named unsupported).
-zip = { version = "8.6", default-features = false, features = ["deflate"] }
+zip = { version = "9.3", default-features = false, features = ["deflate"] }
 tar = "0.4"
 # The structured feeds. Atom through its own crate; RSS 2.0 read directly with
 # quick-xml, which atom_syndication already brings in, so no new crate enters

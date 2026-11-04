@@ -22,7 +22,7 @@
   ],
   "sources": {
     "Cargo.lock": {
-      "sha256": "35461287452a2befd3a93789e783cccb2618ab41b2edf88adf72cb8491e70269"
+      "sha256": "35fb25e4b168bbb42096d3bdbd351977cdd037a06835d5bd2e37598c4e58ab78"
     },
     "Cargo.toml": {
       "sha256": "ba4fb11fa331c7f3d8d787b8e4693900deb12e7e2f69e606431c2562bec0d870"

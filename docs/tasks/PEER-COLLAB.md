@@ -34861,12 +34861,46 @@ silently promoted.
                                 checkpoint qualification inferred. Commit this
                                 diagnostic record then immediate full child2.
                             - ID: `PEER-COLLAB.4.4.13.2.2.2.2.2.3.1.2.2.2.2`
-                              Status: `pending`
+                              Status: `active` — clean be672a81 stops02 on recurring download reset
                               Owner: repo-local engineering after recovery child1.
                               Goal: complete new clean eight-step checkpoint,
                                 then immediate main publication/remote CI13.3.
                               Acceptance: all eight actual rc0, clean/skipped[];
                                 no resumed or setup-only pass substituted.
+                              Actual: native85204 consumed1; build0/1.0s,
+                                make2/139.9s. Format/lint/test compilation pass,
+                                then browser download child52724 is reaped56
+                                after136670ms. No version/test or03–08 starts.
+                                Failed checkpoint and partial archive retained.
+                              Blocker: repeated external download failures
+                                prevent a complete local checkpoint despite one
+                                unchanged setup success. No production failure
+                                inferred and no local-CI waiver in force.
+                              - ID: `PEER-COLLAB.4.4.13.2.2.2.2.2.3.1.2.2.2.2.1`
+                                Status: `done` — recurring blocker and independently verified main-only preview
+                                Owner: REASONBRAID-PUSH-0003 before preview writes.
+                                Goal: consume complete stopped run; prepare exact
+                                  live main range/full-pack/refspec review; commit
+                                  book/pointer and leave no native job before a
+                                  targeted director decision on the CI blocker.
+                                Acceptance: complete native failure evidence and
+                                  independently verified pack coverage, no push
+                                  or policy change; normal commit/brief0/clean.
+                                Actual: native21136 consumed0; live main ad1c5b97,
+                                  measured be672a81/763commits/19344objects;
+                                  complete non-thin pack17352224bytes, strict
+                                  index/independent object-set equality pass.
+                                  No remote refs or Git objects changed. This
+                                  closing commit changes documentation only.
+                              - ID: `PEER-COLLAB.4.4.13.2.2.2.2.2.3.1.2.2.2.2.2`
+                                Status: `pending`
+                                Owner: repo-local engineering after preview child1.
+                                Goal: recover a complete clean eight-step run
+                                  when external download availability permits,
+                                  then immediate main push/actual remote CI13.3.
+                                Blocker: requires external connectivity recovery
+                                  or an explicit director change to the pre-push
+                                  full-CI requirement. No exception assumed.
                       - ID: `PEER-COLLAB.4.4.13.2.2.2.2.2.3.1.3`
                         Status: `done` — R1200 selector13cases/actual two modules10tests pass
                         Owner: REASONBRAID-REPAIR-1200 after committed R1199.
@@ -35963,7 +35997,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.2.2.2.2.2.3.1.2.2.2.2` | `pending` | Fresh complete clean checkpoint after unchanged browser setup retry passes; ec2dc390 Rust/Python pass but download stops04 before PG/demo; immediate main push/remote CI13.3 remains first priority |
+| 1 | `PEER-COLLAB.4.4.13.2.2.2.2.2.3.1.2.2.2.2.2` | `pending` | Recurring pinned-browser download failures block complete local CI; awaiting connectivity recovery or explicit director policy decision. Verified main-only pack16.55MiB at be672a81; no push yet; publication/remote CI13.3 before features |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -58221,3 +58255,55 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   complete clean eight-step child2 before main push/remote CI13.3. All native
   outcomes consumed. No full checkpoint/push claimed; R1202 focused62/0/0 valid.
 - Commit: REASONBRAID-PUSH-0002 (leaf PEER-COLLAB.4.4.13.2.2.2.2.2.3.1.2.2.2.1).
+
+
+## Change record — PEER-COLLAB.4.4.13.2.2.2.2.2.3.1.2.2.2.2.1
+
+- Change record: 2026-11-04 | REASONBRAID-PUSH-0003 | Record recurring download blocker and verify the complete main-only push preview
+- Behavior: distinguish a recurring external browser-download failure from the
+  earlier passing Rust/Python and focused capacity repair. Prepare the exact
+  ordinary main-only publication scope and verified complete pack for a director
+  decision; immediate publication/remote CI remains ahead of feature work.
+- Limits: no upload, temporary ref, force, history rewrite, runtime/pin/timeout/
+  cache/skip or CI-waiver change. No complete local checkpoint has passed.
+  Metadata/range/setup success does not qualify PostgreSQL/demo. Transport reset
+  is observed; underlying network/CDN cause remains unestablished. Child2 owns
+  recovery/full verification, pending connectivity or explicit director decision.
+- Documentation: current
+- [x] **FAILURE REVIEW** — clean be672a8129ce8c17f1d14967e9025ecc79bd85fe,
+  native85204 consumed1/stopped02; build0/1.0s, make2/139.9s. Actual formatting,
+  strict lint and test compilation finish; no test summary or03–08 starts.
+  Download child52724 reaped56/136670ms, no version phase. Full02 log12138bytes/
+  SHA256540ba7615236742573ffeba27e3a25b7c329b7ab79a5823993ef6028e0af5d97;
+  all136lines classified in02-check-review.json. Complete evidence:
+  target/checkpoint/20261104T035915Z-be672a81-107avspx and
+  target/ci-browser/mac-arm64-ay7m0cac/browser.json. Previous native26579
+  Rust1941/0/112/Python1147 OK stopped04 on timeout; the intervening unchanged
+  setup71079 success did not make the next full run pass. Prior repair's named
+  owned node_channel62/0/0 remains valid. Git diff ec2dc390..be672a81 names only
+  MEMORY.md and five docs paths; source/config/dependency inputs are unchanged.
+- [x] **SIZE REVIEW** — native21136 consumed0; live origin/main remains
+  ad1c5b97c4817d272e1e7fbf5988660e7dd03238 and is an ancestor of measured be672a81.
+  Range763commits/19344objects (763commit/7989tree/10592blob), expanded2371478728
+  bytes; complete non-thin pack17352224bytes (16.55MiB), SHA256
+  004864d1767e2901027f2c743b57ceed21f5614a1f6db37d501c0a5f31c107e7.
+  Actual strict index-pack returns0, identity626670778c88c4d196e418592e19313778e43479;
+  PACKv2 count19344, independent verify-pack set equals every required object,
+  missing0/extra0. Largest required blob5848192bytes. Full commands/native
+  statuses/stdin scope/report at target/push_size_2026-11-04/commands.json,
+  review.json and verify-pack.log. No object/ref written outside owned target.
+  Reproduction and primary-source limit/staging references remain at
+  docs/tasks/artifacts/peer-collab/checkpoint_2026_11_03/push_size.md; the pinned
+  measurement proves no2GiB size blocker for this main range. Refresh the final
+  documentation-only candidate and live remote at execution.
+- [x] **PUBLICATION PREVIEW** — proposed ordinary command:
+  `python3 -B scripts/project_env.py git -c push.followTags=false -c remote.origin.mirror=false push origin HEAD:refs/heads/main`.
+  It retains normal pre-push hooks and scopes publication to main. No command
+  was executed to upload; actual server/auth/policy acceptance and remote CI are
+  unperformed. The director must change the full-local-CI requirement explicitly
+  for an exception; urgency and earlier push authorization are not a waiver.
+- [x] **LOCKSTEP** — record/index/MEMORY/book/CI notes retain the same blocker,
+  passed scopes and pending owner. Derive/render book, normal hooks/commit,
+  brief0/clean and native handoff check precede the targeted director question.
+  No full/remote/firmware/provider/release qualification promoted.
+- Commit: REASONBRAID-PUSH-0003 (leaf PEER-COLLAB.4.4.13.2.2.2.2.2.3.1.2.2.2.2.1).

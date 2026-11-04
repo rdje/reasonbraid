@@ -285,6 +285,17 @@ changing timeout/pin/checksum/cache/skip policy; child2 owns the next complete
 clean run before publication. Evidence: target/checkpoint/20261104T030759Z-ec2dc390-kx2tgss9
 and target/checkpoint_browser_network_2026-11-04. No full checkpoint/push pass.
 
+The new clean be672a81 run also stops on a browser download reset, now at02:
+build0/1.0s, make2/139.9s; formatting/strict lint/test compilation pass, but no
+Rust test or03–08 starts. Download child52724 is reaped56 after136670ms; no
+version runs. One prior setup success did not establish reliable connectivity.
+Complete evidence: target/checkpoint/20261104T035915Z-be672a81-107avspx and
+target/ci-browser/mac-arm64-ay7m0cac. Current recovery/full-checkpoint owner is
+PEER-COLLAB.4.4.13.2.2.2.2.2.3.1.2.2.2.2.2; publication remains blocked on
+connectivity recovery or an explicit director change to the full-CI requirement.
+No exception, full checkpoint, push or remote pass is assumed. The main-only
+size preview is16.55MiB at be672a81; transfer size does not explain this blocker.
+
 `02-check` took 3,922 s at source `165cb3a` while cargo's own summaries accounted
 for 813 s of compilation and 127 s of test execution. The remaining 2,982 s is
 now measured rather than inferred: it is **macOS first-execution validation of

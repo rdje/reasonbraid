@@ -2925,6 +2925,18 @@ async fn a_declared_capacity_bounds_what_the_replay_hands_the_node() {
     let all = state.replay(&role_id, 0).await.expect("the replay");
     assert_eq!(all.len(), 3, "an undeclared capacity is no limit");
 
+    // The uncapped arm offered every row. Start the independent bounded arm
+    // with unoffered synthetic rows; none has been acknowledged by a node.
+    let reset = sqlx::query(
+        "UPDATE node_inbox SET offered_at = NULL \
+         WHERE node_id = $1 AND acknowledged_at IS NULL",
+    )
+    .bind(&role_id)
+    .execute(&pool)
+    .await
+    .expect("reset only this fixture's unacknowledged offer marks");
+    assert_eq!(reset.rows_affected(), 3);
+
     // ── Capacity 2, holding nothing: at most two rows, in cursor order.
     set_availability(json!({ "concurrency": 2 })).await;
     let first = state.replay(&role_id, 0).await.expect("the replay");
@@ -2951,18 +2963,36 @@ async fn a_declared_capacity_bounds_what_the_replay_hands_the_node() {
         "at capacity the node is handed nothing — the third row waits: {none:?}"
     );
 
-    // ── One finishes: in flight 1, so exactly one more row is handed over.
+    // ── A raw result alone leaves both held slots occupied.
     // A node's operation id is its own (`op_…`), never the command id; the
     // result names its command in the payload (`SIGNOFF-REPAIR.4.4.9`).
     sqlx::query(
         "INSERT INTO node_events (event_id, node_id, operation_id, payload) \
          VALUES ('evt_cap_1', $1, 'op_cap_1', \
-                 '{\"kind\":\"work_result\",\"command_id\":\"cmd_cap_1\"}'::jsonb)",
+                 '{\"kind\":\"work_result\",\"command_id\":\"cmd_cap_1\",\"content\":\"synthetic completion\"}'::jsonb)",
     )
     .bind(&role_id)
     .execute(&pool)
     .await
-    .expect("the first work result lands");
+    .expect("the first raw work result lands");
+    assert_eq!(in_flight().await, 2, "a raw event is not a final result");
+    assert!(state
+        .replay(&role_id, handed)
+        .await
+        .expect("the replay before finalization")
+        .is_empty());
+    let third_offered: bool = sqlx::query_scalar(
+        "SELECT offered_at IS NOT NULL FROM node_inbox \
+         WHERE node_id = $1 AND command_id = 'cmd_cap_3'",
+    )
+    .bind(&role_id)
+    .fetch_one(&pool)
+    .await
+    .expect("the third row's offer mark before finalization");
+    assert!(!third_offered, "no slot has been freed for the third row");
+
+    // ── A matching finalized physical result frees exactly one slot.
+    seed_final_work_result(&pool, tenant, &role_id, "cmd_cap_1").await;
     assert_eq!(in_flight().await, 1);
     let third = state.replay(&role_id, handed).await.expect("the replay");
     assert_eq!(

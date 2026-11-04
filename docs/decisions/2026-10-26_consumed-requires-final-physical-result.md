@@ -67,7 +67,17 @@ no product/gate was changed to obtain its result.
 The existing unreadable-report HTTP control now acknowledges real offered work
 and checks held state/capacity/no physical claim before a frozen6 correction
 checks consumed/capacity/settlement. Three synthetic ladder/capacity/node-scope
-fixtures now explicitly seed finalized physical outcomes, so raw malformed
-fixtures cannot stand in for completed work. Their current native execution,
-RLS/public capacity effects and affected collections remain6.2.3.2.3.1.2/38.3.
-No broad suite, strict lint, provider, release or macro qualification is promoted.
+fixtures explicitly seed finalized physical outcomes, so raw malformed fixtures
+cannot stand in for completed work. Their native execution and affected
+collections were deferred at R0777.
+
+R1202 repairs the remaining positive replay-capacity fixture that omitted that
+final outcome. It first observes raw-event capacity retained and the third row
+unoffered, then supplies the explicit synthetic final-outcome fixture before
+observing the freed slot. The bounded arm starts with independent unacknowledged
+offer state, since the preceding uncapped arm already offered every row. The
+named owned `node_channel` suite now passes; its actual evidence and limits live
+in PEER-COLLAB.4.4.13.2.2.2.2.2.3.1.2.2.1. This is a synthetic ladder/capacity
+control, not an actual producer result. Broader PG/demo/full checkpoint and
+remote qualification remain under the publication owner; no provider, release
+or macro qualification is promoted.

@@ -34765,13 +34765,55 @@ silently promoted.
                             worker_delivery target pass without deadline changes;
                             reviewed source premise/doc/commit then fresh child2.
                         - ID: `PEER-COLLAB.4.4.13.2.2.2.2.2.3.1.2.2`
-                          Status: `pending`
+                          Status: `active` — clean65e4be89 stopped04; repair child1 then fresh child2
                           Owner: repo-local engineering after committed R1201.
                           Goal: new complete clean frozen eight-step checkpoint,
                             consume all actual receipts/full logs, own failures;
                             immediate ordinary main push/remote CI13.3 follows.
                           Acceptance: passed/clean true/skipped[], eight rc0;
                             no skipped/resumed/dirty or old red run substitution.
+                          Actual: native21202 consumed1; build0/1.3s,
+                            make0/1753.1s (Rust1941/0/112), Python0/318.5s
+                            (1147tests OK), PG101/523.4s. Guard8/atomic6/outbox7
+                            pass; node_channel61/1, raw-only capacity fixture
+                            expects in_flight1 but actual2 under finalized-result
+                            contract. No demo/05–08. Owned failed cluster stopped,
+                            data/logs retained target/pg-tests/run-pqgz9mgb.
+                            Auxiliary same-revision package test prebuild82517
+                            consumed0/850.653s, matching the runner's known package
+                            graph; no tests replayed. Rust edits followed completion.
+                          - ID: `PEER-COLLAB.4.4.13.2.2.2.2.2.3.1.2.2.1`
+                            Status: `done` — R1202 named owned node_channel62/0/0 passes
+                            Owner: REASONBRAID-REPAIR-1202 before source edits.
+                            Issue: positive replay-capacity fixture inserts only
+                              raw evt_cap_1, then expects a slot freed. R0777's
+                              migration0130 correctly requires matching own-node
+                              event plus finalized tenant-bound physical outcome;
+                              sibling fixtures were updated but this one was not.
+                            Reproduce: owned full PG node_channel case
+                              a_declared_capacity_bounds_what_the_replay_hands_the_node,
+                              source65e4be89 test file line2966, in_flight2 versus1.
+                            Goal: retain raw-event held-capacity negative, seed
+                              the existing explicit synthetic final-outcome
+                              fixture, then verify one freed slot/third command.
+                              Preserve production contract/migrations/limits.
+                            Additional owned premise defect: the uncapped arm
+                              already offers all three fixture rows, so the old
+                              final offered-mark claim cannot prove the third
+                              was withheld. Isolate the bounded arm's synthetic
+                              unacknowledged offer state and observe third
+                              unoffered before the finalized result frees a slot.
+                            Acceptance: named owned node_channel suite passes;
+                              focused book/canonical scope and commit, then new
+                              complete clean child2 before immediate main push.
+                          - ID: `PEER-COLLAB.4.4.13.2.2.2.2.2.3.1.2.2.2`
+                            Status: `pending`
+                            Owner: repo-local engineering after committed R1202.
+                            Goal: new complete clean frozen eight-step checkpoint,
+                              consume actual logs/receipts and own failures;
+                              immediate main push/actual remote CI13.3 follows.
+                            Acceptance: passed/clean true/skipped[], eight rc0;
+                              source/pack/push/remote scopes remain distinct.
                       - ID: `PEER-COLLAB.4.4.13.2.2.2.2.2.3.1.3`
                         Status: `done` — R1200 selector13cases/actual two modules10tests pass
                         Owner: REASONBRAID-REPAIR-1200 after committed R1199.
@@ -35868,7 +35910,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.2.2.2.2.2.3.1.2.2` | `pending` | Fresh full clean checkpoint after R1201 fixture ordering repair; original concurrent target65/0/99 passes, then immediate main publication/actual remote CI13.3 before features |
+| 1 | `PEER-COLLAB.4.4.13.2.2.2.2.2.3.1.2.2.2` | `pending` | Fresh complete clean checkpoint after R1202 capacity-fixture repair; named owned node_channel62/0/0 passes, then immediate main push/actual remote CI13.3 before feature work |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -58014,3 +58056,68 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   citations; complete repository-relative test paths correct them before commit.
   Rust/check evidence is unchanged. All native outcomes consumed; no full pass/push.
 - Commit: REASONBRAID-REPAIR-1201 (leaf PEER-COLLAB.4.4.13.2.2.2.2.2.3.1.2.1).
+
+## Change record — PEER-COLLAB.4.4.13.2.2.2.2.2.3.1.2.2.1
+
+- Change record: 2026-11-04 | REASONBRAID-REPAIR-1202 | Capacity fixture requires a finalized result and measures previously unoffered work
+- Behavior: raw work_result event retains both occupied slots and cannot offer
+  the third command. An explicit matching synthetic final physical outcome then
+  frees one slot and admits exactly the third. The bounded arm resets only its
+  own unacknowledged synthetic offer state after the uncapped arm; three rows
+  are required, and the third is observed unoffered before finalization.
+- Limits: synthetic ladder/capacity fixture, not a real producer outcome or a
+  changed production consumption policy. Production replay/view/migration/
+  limits/SDK/wire/guard unchanged. Named owned suite passes; a fresh complete
+  clean checkpoint child2 remains before immediate main push/remote CI13.3.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — clean65e4be89 native21202 consumed1/stopped04.
+  Build0/1.3s, make0/1753.1s with131summaries1941passed/0failed/112ignored;
+  Python0/318.5s,1147tests/317.650s OK. PG101/523.4s: guard8/atomic6/outbox7
+  pass, node_channel61passed/1failed/0ignored in225.01s. Actual assertion at
+  crates/reasonbraid-server/tests/node_channel.rs:2966 expects in_flight1 but
+  gets2. No demo/05–08. Full04 log10690bytes/SHA256
+  7fc9037ee55777171481c0a1f67cdd9c7e2fd47c3a55bacf7338c5991155c182;
+  complete receipts/reviews at target/checkpoint/20261104T015322Z-65e4be89-o27bzexv.
+  Failed cluster actual shutdown is logged; data remains target/pg-tests/run-pqgz9mgb.
+- [x] **ROOT CAUSE (WHY + WHERE)** — current migrations/0130 requires an own
+  work_result event plus exact tenant/node/command physical idempotency outcome
+  excluding JSON null. This control inserts only evt_cap_1, so retaining2 is
+  correct. git show 364d621c/R0777 adds that predicate and seed_final_work_result
+  to three sibling synthetic fixtures, omitting this one. Read full canonical
+  consumed-result record, replay budget/mark SQL, pool cleanup and presence/book
+  contracts. Initial uncapped replay also marks all3 offered, so the old final
+  claim that the third had not been offered was vacuous. Exact marker history
+  identifies R0420/5d35b72b introducing that coupled fixture and assertion.
+- [x] **FIX** — use existing explicit synthetic finalized-result helper only
+  after checking raw-only held count2 and empty replay. Isolate the bounded arm
+  from the preceding uncapped arm's offer marks, requiring3 unacknowledged
+  fixture rows; observe cmd_cap_3 unoffered before finalization. Keep original
+  unbounded/capacity2/held2/remaining1/order/all-offered assertions. Add no
+  production receipt shortcut, migration, reset API or live work permission.
+- [x] **ADDRESSED (verified)** —
+  `python3 -B scripts/project_env.py bash scripts/run_pg_tests.sh node_channel`
+  native14604 consumed0/241.827s; actual original package target
+  node_channel-8b06666ee6f11514:
+  `test result: ok. 62 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 170.92s`.
+  The failed capacity case now passes all added negatives
+  and final release assertions. Stable source SHA256ab6018c0 before/after;
+  full native command/output/receipt at
+  target/checkpoint_node_capacity_2026-11-04/focused.log and focused.json.
+  Owned run-z6tp6ioj stopped and removed; full stdout retained outside it.
+- [x] **NO REGRESSION** — the same actual native14604 named PG check returns0:
+  62 passed,0 failed,0 ignored. It passes actual delivery/cursor/fencing/lease/
+  proof/presence/result controls, including
+  existing synthetic final-result sibling fixtures. Public runner's smallest
+  selectable unit is the named suite; no broad project matrix replay. Cargo
+  fmt --all -- --check native98005 consumed0, git diff --check0. All4 original
+  failed-run PG suite logs and complete stopped main output remain retained;
+  no false full-PG or cold-cache qualification. Auxiliary same-clean-revision
+  package --tests --no-run native82517 consumed0/850.653s matches known runner
+  graph and runs no tests; source edits waited until it completed.
+- [x] **LOCKSTEP** — stopped full parent/repair/next full frontier, MEMORY/index,
+  docs/ci.md, book capacity example and canonical consumption scope agree.
+  No live qualification snapshot or selected-source guard promotion. Derive/
+  render book, normal hooks/commit, brief0/clean, then full child2 with no
+  skips/resume/dirty override before immediate ordinary main publication13.3.
+  All native outcomes consumed; no completed full checkpoint or push yet.
+- Commit: REASONBRAID-REPAIR-1202 (leaf PEER-COLLAB.4.4.13.2.2.2.2.2.3.1.2.2.1).

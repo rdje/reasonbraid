@@ -256,6 +256,19 @@ checkpoint: PEER-COLLAB.4.4.13.2.2.2.2.2.3.1.2.2 before immediate publication.
 Full evidence: target/checkpoint/20261104T005625Z-cb56a25d-uj80s8cx and
 target/checkpoint_producer_input_2026-11-04. No full/remote/VM pass inferred.
 
+The next clean run on65e4be89 passes build0/1.3s, make0/1753.1s
+(Rust1941/0/112 across131summaries) and Python0/318.5s (1147tests OK).
+Owned PG stops101/523.4s: guard8/atomic6/outbox7 pass, node_channel61/1.
+The capacity fixture omitted R0777's required finalized physical outcome; its
+uncapped arm had also pre-offered the third row. R1202 retains raw-only capacity,
+isolates the bounded fixture arm, then verifies finalization frees one slot.
+The named owned node_channel suite passes62/0/0; its successful cluster is
+stopped/removed and full output retained. Auxiliary package-test compilation
+warms the same graph and runs no tests. No demo/05–08 ran. New full clean owner:
+PEER-COLLAB.4.4.13.2.2.2.2.2.3.1.2.2.2 before immediate publication.
+Evidence: target/checkpoint/20261104T015322Z-65e4be89-o27bzexv and
+target/checkpoint_node_capacity_2026-11-04. No complete checkpoint/remote pass.
+
 `02-check` took 3,922 s at source `165cb3a` while cargo's own summaries accounted
 for 813 s of compilation and 127 s of test execution. The remaining 2,982 s is
 now measured rather than inferred: it is **macOS first-execution validation of

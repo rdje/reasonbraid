@@ -1163,6 +1163,11 @@ that makes presence read `busy` below — so `busy` and *handed nothing* are one
 fact rather than two opinions. Until this repair the number decided presence
 only, and a node that declared two was handed a third row.
 
+A raw `work_result` event does not free a slot. With two slots occupied, the
+next replay still hands over nothing until a matching own-node event has its
+tenant-bound finalized physical outcome. Only then does the held count fall to
+one and admit the third command. An unfinished JSON-null claim remains held.
+
 | the node declares | it holds | the next poll hands it |
 | --- | --- | --- |
 | nothing | anything | the whole tail |

@@ -224,6 +224,22 @@ checkpoint PEER-COLLAB.4.4.13.2.2.2.2.2.3.1 remains mandatory before push.
 Evidence: target/checkpoint/20261103T223806Z-0abc2912-kfoy05v_ and
 target/checkpoint_serial_bootstrap_2026-11-03. No full-CI/remote/VM pass inferred.
 
+The next clean run on efa6e75c passes build0/74.0s and make0/3457.9s:
+131 Rust summaries contain1941passed/0failed/112ignored. Both original serial
+and startup failures pass. Python discovery then stops the checkpoint with
+one error among1147tests: a workflow control slices the secret-scanner block
+using a removed B3 comment. R1199 selects the actual top-level shell block;
+the original three-control module passes. Production scan behavior is unchanged.
+No04–08 runs, and a fresh complete clean checkpoint remains required under
+PEER-COLLAB.4.4.13.2.2.2.2.2.3.1.2 before immediate main publication. Full
+actual logs/reviews: target/checkpoint/20261103T233750Z-efa6e75c-euxxeajq;
+focused repair: target/checkpoint_workflow_gate_2026-11-04.
+Direct selector readback also exposes why the normal script-change hook missed
+that drift: its filename token drops dotted prefixes. Actual workflow subjects
+contain project.sh, and staging check_doctrines.project.sh asks no module.
+R1200/PEER-COLLAB.4.4.13.2.2.2.2.2.3.1.3 owns this separate gate defect before
+the new full child2; it is not deferred past publication.
+
 `02-check` took 3,922 s at source `165cb3a` while cargo's own summaries accounted
 for 813 s of compilation and 127 s of test execution. The remaining 2,982 s is
 now measured rather than inferred: it is **macOS first-execution validation of

@@ -34703,7 +34703,7 @@ silently promoted.
                       all131 summaries drained1940passed/1failed/112ignored.
                       Sole serial EOF; worker_delivery65/0/99 passes. No03–08.
                     - ID: `PEER-COLLAB.4.4.13.2.2.2.2.2.3.1`
-                      Status: `pending`
+                      Status: `active` — efa6e75c stopped03; repair child1 then fresh child2
                       Owner: repo-local engineering after committed R1198.
                       Goal: new complete eight-step checkpoint on clean frozen
                         HEAD, no skip/resume/dirty override; consume actual native
@@ -34711,6 +34711,53 @@ silently promoted.
                         main push/actual remote CI13.3 follows a complete pass.
                       Acceptance: result passed/clean true/skipped[], eight real
                         matching rc0 commands; all prior stopped runs preserved.
+                      Actual: native37072 consumed1; build0/74.0s, make0/3457.9s,
+                        Rust1941/0/112 across131summaries. Python1/230.2s,
+                        1147tests with one stale comment-marker extraction error.
+                        No04–08. Full logs/reviews retained under
+                        target/checkpoint/20261103T233750Z-efa6e75c-euxxeajq.
+                      - ID: `PEER-COLLAB.4.4.13.2.2.2.2.2.3.1.1`
+                        Status: `done` — R1199 original three-control module passes
+                        Owner: REASONBRAID-REPAIR-1199 before source edits.
+                        Issue: workflow gate control uses removed B3 prose as
+                          the secret-slot end marker; Python discovery errors
+                          before checking actual fast/full/staged safety.
+                        Reproduce: full clean efa6e75c checkpoint03-python,
+                          test_actual_secret_slot_keeps_staged_scan_and_defers_only_history
+                          raises ValueError at test_workflow_gate.py:108.
+                        Goal: select the actual self-contained gitleaks shell
+                          block without unrelated prose; preserve executable
+                          staged/full/history/failure assertions and production
+                          secret-scan behavior. Focused module, book, commit.
+                        Acceptance: original three-control module passes; no
+                          scanner waiver or guard/qualification change. Then
+                          fresh full clean child2 before immediate publication.
+                      - ID: `PEER-COLLAB.4.4.13.2.2.2.2.2.3.1.2`
+                        Status: `pending`
+                        Owner: repo-local engineering after committed R1199/R1200.
+                        Goal: complete clean frozen eight-step checkpoint with
+                          no skips/resume/dirty override; consume full actual
+                          logs/receipts, own failures, then immediate main push
+                          and actual remote CI13.3 before any feature work.
+                        Acceptance: passed/clean true/skipped[], eight rc0
+                          commands. Earlier stopped runs are never full passes.
+                      - ID: `PEER-COLLAB.4.4.13.2.2.2.2.2.3.1.3`
+                        Status: `pending`
+                        Owner: REASONBRAID-REPAIR-1200 after committed R1199.
+                        Issue: SCRIPT-CONTROLS filename tokens exclude embedded
+                          dots. Actual test_workflow_gate.py subjects contain
+                          project.sh, so staging check_doctrines.project.sh asks
+                          no workflow control. This explains the missed R1004
+                          drift; directly reproduced with public subjects/asked.
+                        Impact: a dotted script basename can evade its declared
+                          control at commit time; full Python discovery catches
+                          the error only at the later publication checkpoint.
+                        Goal: preserve complete dotted basenames in subject
+                          selection, calibrate actual positive/negative controls,
+                          focused check/book/commit, then fresh full child2.
+                        Acceptance: actual project-script change selects the
+                          workflow module; normal names/imports/unrelated files
+                          and conservative gate behavior remain checked.
         - ID: `PEER-COLLAB.4.4.13.3`
           Status: `pending`
           Owner: repo-local engineering; director authorizes push then PNT.
@@ -34727,6 +34774,19 @@ silently promoted.
             consumed remote check results and actual handoff/background check.
             Test/push revisions and any documentation-only delta named honestly;
             no force push, skipped required gate or unexplained partial result.
+          Access preflight2026-11-04: native ls-remote confirms ad1c5b97;
+            project-local gh repo GET returns4/auth unavailable. Public API
+            Actions run/job results are readable; historical tip's three runs
+            succeed, never evidence for the unpushed revision. Unauthenticated
+            log download returns403. Automatic approval review rejects reading
+            an existing CLI token: routine push/CI authorization does not
+            authorize credential probing. The attempted token read never runs;
+            do not retry or extract credentials indirectly. Continue through
+            public check results; authenticated log access, if actually needed
+            to resolve a remote failure, requires the director's explicit access
+            approval. This publication owner retains that dependency; current
+            blocker is the owned local Python control. Evidence:
+            target/push_size_2026-11-03/publication-preflight-efa6e75c.json.
           - ID: `PEER-COLLAB.4.4.13.3.1`
             Status: `done` — PUSH-0001 exact complete pack validated below limit
             Owner: REASONBRAID-PUSH-0001 before durable size-research records.
@@ -35777,7 +35837,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.2.2.2.2.2.3.1` | `pending` | Fresh complete clean checkpoint after R1198 original publisher handoff repair; immediate ordinary main push/actual remote CI13.3 before any further features |
+| 1 | `PEER-COLLAB.4.4.13.2.2.2.2.2.3.1.3` | `pending` | R1200 repairs reproduced dotted-basename control-selection gap after R1199 commit; then fresh full child2 and immediate ordinary main publication13.3 |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -57753,3 +57813,57 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   hooks before full checkpoint; publication/cadence priority and size evidence
   remain in PUSH-0001. No live status qualification promotion or feature pivot.
 - Commit: REASONBRAID-REPAIR-1198 (leaf PEER-COLLAB.4.4.13.2.2.2.2.2.1.1).
+
+## Change record — PEER-COLLAB.4.4.13.2.2.2.2.2.3.1.1
+
+- Change record: 2026-11-04 | REASONBRAID-REPAIR-1199 | Workflow secret-scan control selects its executable shell block
+- Behavior: the existing control selects one complete top-level gitleaks if/fi
+  block instead of slicing at unrelated B3 prose. It still executes the actual
+  production branch with an owned scanner stub, proving fast staged scan, full
+  staged plus history scan, and staged-finding refusal. Production unchanged.
+- Limits: test seam repair only, not a real secret/history/PG/browser/remote/VM
+  pass. Clean efa6e75c checkpoint stops03; fresh full clean child2 is mandatory
+  before immediate main publication13.3. No resumed/partial pass or waiver.
+- Documentation: current
+- [x] **ROOT CAUSE (WHY + WHERE)** — native37072 consumed1; full clean
+  efa6e75c build0/74.0s, make0/3457.9s, all131 Rust summaries1941/0/112;
+  actual node167/0/3 and worker_delivery65/0/99 include both earlier failures.
+  Python discovery1/230.2s, Ran1147tests/229.500s, FAILED(errors=1).
+  test_workflow_gate.py:108 raises ValueError before scanner assertions because
+  `# Blocker B3's` no longer exists. Full03 log258220bytes/SHA256
+  c91cd392d2d4e8cd0a8aa0bfa448b7d10af8ac8a5c94225b8990ce5a3fdbcb80;
+  full02 log220000bytes/SHA256
+  e0475da48c4f1fa0b8dc69716997dbccd9228d93dd8d66b0f77cc12357cd7116.
+  Receipts/full reviews at target/checkpoint/20261103T233750Z-efa6e75c-euxxeajq.
+- [x] **RELEVANT HISTORY** — git log/show of actual test and shell source:
+  FLOW-0002/25766d52 introduces the prose delimiter and fast/full control;
+  R1004/90fc8d3c replaces that neighboring comment while leaving the scanner
+  block intact. Exact marker history identifies its introduction79c71f6b and
+  removal90fc8d3c. This is control drift, not a production scanner defect;
+  no unrelated history or submodule implementation was inspected.
+- [x] **FIX** — match the current top-level executable if/fi block with an
+  explicit single-block assertion; keep the original three-control module,
+  actual shell execution and scanner call/failure checks. No hook, scanner,
+  allowlist, history, qualification guard or runtime source is changed.
+- [x] **ADDRESSED (verified)** —
+  `python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_workflow_gate.py`
+  actual native75228 consumed0; Ran3tests/3.116s, OK; command0/3.364s.
+  Focused native command/output/receipt at
+  target/checkpoint_workflow_gate_2026-11-04/focused.log and focused.json.
+  The original secret-slot case now reaches its executable assertions and passes.
+- [x] **NO REGRESSION** — the same directly affected three-test module passes
+  actual driver default/full/fast calls and first failure/invalid-mode refusal,
+  conservative affected self-test scheduling/fallback, staged/full scanner
+  counts and staged finding refusal. git diff --check0. No extra regression
+  campaign; normal hooks run before selector repair child3 and fresh full checkpoint child2.
+- [x] **LOCKSTEP** — owning stopped parent/new repair/new full frontier,
+  MEMORY/task index, docs/ci.md and book hook/control scope agree; derive/render
+  book then normal commit/brief0/clean. Publication owner13.3 also retains
+  actual public API versus unavailable authenticated-log access and automatic
+  approval rejection; no credential read executed or indirect retry attempted.
+  Public CI results remain readable; specific access approval only if needed
+  to resolve an actual remote failure. Direct actual selector readback also proves project.sh token instead of
+  check_doctrines.project.sh and asked[] for the actual script; pending child3
+  owns that distinct defect before full child2. No qualification promotion or
+  feature pivot.
+- Commit: REASONBRAID-REPAIR-1199 (leaf PEER-COLLAB.4.4.13.2.2.2.2.2.3.1.1).

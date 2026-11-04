@@ -105,7 +105,9 @@ class WorkflowGateControls(unittest.TestCase):
 
     def test_actual_secret_slot_keeps_staged_scan_and_defers_only_history(self):
         source = (ROOT / "scripts/check_doctrines.project.sh").read_text()
-        slot = source[source.index("if command -v gitleaks"):source.index("# Blocker B3's")]
+        slots = re.findall(r"^if command -v gitleaks\b[^\n]*\n.*?^fi$", source, re.M | re.S)
+        self.assertEqual(len(slots), 1, "one complete top-level gitleaks gate is required")
+        slot = slots[0]
         self.write("bin/gitleaks", "#!/usr/bin/env bash\nprintf '%s\\n' \"$*\" >> scans\nexit \"${SCAN_STATUS:-0}\"\n")
         self.env["PATH"] = str(self.root / "bin") + os.pathsep + self.env["PATH"]
         for mode, count in (("fast", 1), ("full", 2)):

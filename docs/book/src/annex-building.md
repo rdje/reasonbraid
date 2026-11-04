@@ -84,6 +84,19 @@ for every harness edit. The driver
 prints its mode, deferred work and seconds per check group. Default mode and
 `make gate` remain full, including prose completion before qualification or push.
 
+The workflow control executes the complete top-level gitleaks `if`/`fi` block
+with an owned scanner stub. It checks that fast mode scans staged changes, full
+mode also scans history, and a staged finding fails. The control selects the
+executable block without depending on the following gate's explanatory comment.
+This tests scheduling and refusal behavior; the real history scan remains a
+separate required checkpoint stage.
+
+The current control selector misses script basenames containing an extra dot:
+`check_doctrines.project.sh` is read as `project.sh`, so changing the former does
+not select its workflow control. This reproduced gap is owned by R1200 before
+the next full checkpoint and publication. Complete Python discovery still ran
+the control and exposed the stale delimiter.
+
 Run a focused Python control once with the evidence-aware entry point:
 
 ```bash

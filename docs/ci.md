@@ -269,6 +269,22 @@ PEER-COLLAB.4.4.13.2.2.2.2.2.3.1.2.2.2 before immediate publication.
 Evidence: target/checkpoint/20261104T015322Z-65e4be89-o27bzexv and
 target/checkpoint_node_capacity_2026-11-04. No complete checkpoint/remote pass.
 
+Clean ec2dc390 passes build0/1.1s, make0/1772.2s (Rust1941/0/112,
+131summaries) and Python0/243.4s (1147tests/242.586s OK). Step04 stops2/300.3s
+before PostgreSQL starts: the pinned browser download receives131380806 of
+191016009bytes, then curl returns28 at its existing300s limit. The child is
+reaped; no browser version, PG/demo or05–08 ran. A setup-only retry returns2
+after9.419s/curl56 connection reset. Bounded public HEAD/range responses confirm
+the expected archive and identical prefix under HTTP/2 and HTTP/1.1; those
+partial reads do not qualify an archive or identify a protocol remedy.
+The final unchanged setup retry passes0/226.859s: complete pinned bytes/hash,
+layout and exact version verified, both children reaped and payload retired.
+This is one setup success, not a permanent network remedy or test qualification.
+PEER-COLLAB.4.4.13.2.2.2.2.2.3.1.2.2.2.1 records the recovery diagnosis without
+changing timeout/pin/checksum/cache/skip policy; child2 owns the next complete
+clean run before publication. Evidence: target/checkpoint/20261104T030759Z-ec2dc390-kx2tgss9
+and target/checkpoint_browser_network_2026-11-04. No full checkpoint/push pass.
+
 `02-check` took 3,922 s at source `165cb3a` while cargo's own summaries accounted
 for 813 s of compilation and 127 s of test execution. The remaining 2,982 s is
 now measured rather than inferred: it is **macOS first-execution validation of

@@ -34807,13 +34807,66 @@ silently promoted.
                               focused book/canonical scope and commit, then new
                               complete clean child2 before immediate main push.
                           - ID: `PEER-COLLAB.4.4.13.2.2.2.2.2.3.1.2.2.2`
-                            Status: `pending`
+                            Status: `active` — clean ec2dc390 stopped04 before PG; browser download timeout
                             Owner: repo-local engineering after committed R1202.
                             Goal: new complete clean frozen eight-step checkpoint,
                               consume actual logs/receipts and own failures;
                               immediate main push/actual remote CI13.3 follows.
                             Acceptance: passed/clean true/skipped[], eight rc0;
                               source/pack/push/remote scopes remain distinct.
+                            Actual: native26579 consumed1; build0/1.1s,
+                              make0/1772.2s (Rust1941/0/112,131summaries),
+                              Python0/243.4s (1147tests OK). Step04 returns2
+                              after300.3s: pinned browser curl28 receives
+                              131380806/191016009bytes before300s. Its download
+                              child is reaped; no version/PG/demo/05–08 ran.
+                              Retain complete failed checkpoint/runtime evidence.
+                            - ID: `PEER-COLLAB.4.4.13.2.2.2.2.2.3.1.2.2.2.1`
+                              Status: `done` — unchanged setup retry passes; full child2 still required
+                              Owner: repo-local engineering before recovery checks.
+                              Issue: external pinned-browser download did not
+                                complete inside the existing300s bound. Native
+                                process inspection confirms download-only state;
+                                exact transport timeout is observed, underlying
+                                network/CDN throughput cause is not established.
+                              Reproduce: clean ec2dc390 full checkpoint04,
+                                target/ci-browser/mac-arm64-ncimpwsi/browser.json,
+                                curl28/300119ms and partial131380806bytes.
+                              Goal: check the same public pinned download with
+                                launcher --verify-only before another full run;
+                                no timeout/pin/checksum/skip/cache policy change.
+                              Acceptance: consume actual native output/receipt;
+                                setup-only success is not PG/test qualification.
+                                Commit recovery record/book/pointer, then child2.
+                              Actual recovery1: native65840 consumed2/9.419s;
+                                curl56 connection reset, download child reaped,
+                                target/ci-browser/mac-arm64-obvn4aj6. No version
+                                or test starts. Retain verify.log/verify.json in
+                                target/checkpoint_browser_network_2026-11-04.
+                              Next diagnostic: bounded public HEAD/range reads
+                                distinguish endpoint availability from complete
+                                archive transfer; no credential/config changes.
+                              Endpoint diagnosis: native57580 consumed0; HEAD200
+                                expected191016009bytes in0.487s, 1MiB range206
+                                in10.7s. HTTP/1.1 control native10854 consumed0,
+                                same prefix/hash in8.834s; no supported protocol
+                                remedy or missing-object/pin-drift diagnosis.
+                                One further unchanged launcher attempt owns
+                                verify2.log/verify2.json; no full pass inferred.
+                              Final retry: native71079 consumed0/226.859s;
+                                pinned191016009bytes/SHA2561f701ef6 verified,
+                                download225707ms and version148ms, both reaped0.
+                                Exact153.0.8010.36 verified; owned payload retired.
+                                No permanent network remedy, PG/demo or full
+                                checkpoint qualification inferred. Commit this
+                                diagnostic record then immediate full child2.
+                            - ID: `PEER-COLLAB.4.4.13.2.2.2.2.2.3.1.2.2.2.2`
+                              Status: `pending`
+                              Owner: repo-local engineering after recovery child1.
+                              Goal: complete new clean eight-step checkpoint,
+                                then immediate main publication/remote CI13.3.
+                              Acceptance: all eight actual rc0, clean/skipped[];
+                                no resumed or setup-only pass substituted.
                       - ID: `PEER-COLLAB.4.4.13.2.2.2.2.2.3.1.3`
                         Status: `done` — R1200 selector13cases/actual two modules10tests pass
                         Owner: REASONBRAID-REPAIR-1200 after committed R1199.
@@ -35910,7 +35963,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.2.2.2.2.2.3.1.2.2.2` | `pending` | Fresh complete clean checkpoint after R1202 capacity-fixture repair; named owned node_channel62/0/0 passes, then immediate main push/actual remote CI13.3 before feature work |
+| 1 | `PEER-COLLAB.4.4.13.2.2.2.2.2.3.1.2.2.2.2` | `pending` | Fresh complete clean checkpoint after unchanged browser setup retry passes; ec2dc390 Rust/Python pass but download stops04 before PG/demo; immediate main push/remote CI13.3 remains first priority |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -58121,3 +58174,50 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   skips/resume/dirty override before immediate ordinary main publication13.3.
   All native outcomes consumed; no completed full checkpoint or push yet.
 - Commit: REASONBRAID-REPAIR-1202 (leaf PEER-COLLAB.4.4.13.2.2.2.2.2.3.1.2.2.1).
+
+
+## Change record — PEER-COLLAB.4.4.13.2.2.2.2.2.3.1.2.2.2.1
+
+- Change record: 2026-11-04 | REASONBRAID-PUSH-0002 | Own the pre-push browser download failure without substituting partial verification
+- Behavior: record the exact stopped clean checkpoint and isolate its external
+  download failure from Rust/Python success and the earlier capacity-fixture
+  repair. Keep ordinary main publication/actual remote CI ahead of features.
+- Limits: no browser/runtime/product/timeout/pin/checksum/cache/skip change.
+  Endpoint metadata and partial reads do not verify the complete pinned archive;
+  setup-only success does not qualify PostgreSQL/demo or a complete checkpoint.
+  Underlying network/CDN throughput cause remains unestablished.
+- Documentation: current
+- [x] **CHECKPOINT REVIEW** — clean ec2dc390 native26579 consumed1/stopped04; actual build0/1.1s,
+  make0/1772.2s, Rust1941passed/0failed/112ignored across131summaries; node167/0/3
+  and worker_delivery65/0/99. Python0/243.4s,1147tests/242.586s OK. Full Rust log
+  219044bytes/SHA256753d014e5e55d1881bc436de0cf5e60ef64f19f672f3624477ab6a7b38d1ffb6;
+  full Python log257460bytes/SHA2569d379b58868d675305bed995c47402c5dd3c8e491056c119d54b834d075f020d.
+  Every line consumed by saved reviews; deliberate negative diagnostics remain
+  labeled controls, with no unexpected diagnostic or tracebacks.
+- [x] **OBSERVED FAILURE** — step04 returns2/300.3s; curl28 after300002ms receives131380806 of
+  191016009bytes. Browser receipt records download PID68780 reaped/exit28/300119ms;
+  no version/PG/demo/05–08 starts. Full3-line log647bytes/SHA256
+  e9db703ee0ec90069fefa747c288b9c772d5f157c6efbb51349f6e1c4c526731.
+  Evidence: target/checkpoint/20261104T030759Z-ec2dc390-kx2tgss9 and
+  target/ci-browser/mac-arm64-ncimpwsi/browser.json; partial archive retained.
+- [x] **DIAGNOSIS** — native65840 setup-only --verify-only consumed2/9.419s/curl56,
+  connection reset; download child reaped in mac-arm64-obvn4aj6. Native57580
+  consumed0: HEAD200/0.487s has expected191016009bytes, 1MiB range206/10.7s.
+  Native10854 consumed0: HTTP/1.1 same1MiB prefix/SHA256d1f1856c in8.834s.
+  Both protocols reach the same object; neither proves a protocol-specific
+  remedy. Full diagnostic logs/actual receipts are retained under
+  target/checkpoint_browser_network_2026-11-04; no credentials read or changed.
+- [x] **RECOVERY CHECK** — final unchanged launcher native71079 consumed0/226.859s;
+  download225707ms and version148ms, both reaped0. Complete191016009bytes with
+  pinned SHA2561f701ef60757c63c6ccf98afaf28291dd0c8d1457d3d738e81fd62201c230ad0
+  verified; layout675entries/5links/375683518expandedbytes. Exact Chrome
+  153.0.8010.36 version verified; owned archive/runtime retired. Actual receipt:
+  target/ci-browser/mac-arm64-4jwckujs/browser.json and version.log; caller
+  verify2.log/verify2.json preserve the native outcome. This establishes one
+  successful setup under unchanged policy, not a permanent network repair.
+- Record repair: first book derivation refused unmarked verification bullets;
+  correct them to completed actual-check bullets before deriving the view.
+- Remaining: derive/render book, normal commit/brief0/clean, then immediate
+  complete clean eight-step child2 before main push/remote CI13.3. All native
+  outcomes consumed. No full checkpoint/push claimed; R1202 focused62/0/0 valid.
+- Commit: REASONBRAID-PUSH-0002 (leaf PEER-COLLAB.4.4.13.2.2.2.2.2.3.1.2.2.2.1).

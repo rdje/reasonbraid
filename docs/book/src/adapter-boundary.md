@@ -8395,6 +8395,12 @@ qualifies the selected composition separately from these preparation controls. A
 alone supplies no Node/peer origin. Details:
 `docs/decisions/2026-10-27_fixed-source-bridge-broker-bootstrap.md`.
 
+The synthetic preparation/cleanup control now displays the isolated reader’s
+bounded status and error records if it fails, while retaining the original
+exception and failing honestly. The observed Linux failure remains unresolved
+until those actual records are consumed; native macOS success is not a Linux
+repair or remote qualification.
+
 ### Node-created source bridge and explicit launch family
 
 Node can now explicitly hold and launch the fixed source-broker entrypoint:

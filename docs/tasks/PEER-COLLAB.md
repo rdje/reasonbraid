@@ -35237,7 +35237,29 @@ silently promoted.
                   docs: https://docs.python.org/3.12/library/sys.html#sys.settrace.
 
               - ID: `PEER-COLLAB.4.4.13.3.3.4.3`
-                Status: `pending`
+                Status: `active`
+                Work unit: diagnostic child1 owns REASONBRAID-REPAIR-1209.
+                Children:13.3.3.4.3.1 diagnostic visibility;
+                  13.3.3.4.3.2 actual Linux cause/repair.
+                - ID: `PEER-COLLAB.4.4.13.3.3.4.3.1`
+                  Status: `done`
+                  Owner: REASONBRAID-REPAIR-1209 before diagnostic test edits.
+                  Goal: expose bounded actual raw helper status/error records in
+                    the failing synthetic bridge test without accepting failure.
+                  Acceptance: injected diagnostic failure remains red and retains
+                    actual records; unchanged native original bridge suite passes.
+                - ID: `PEER-COLLAB.4.4.13.3.3.4.3.2`
+                  Status: `pending`
+                  Owner: repo-local engineering; P1 next actual remote run.
+                  Goal: consume actual Linux helper error records and fix the
+                    demonstrated source-bridge cause, preserving custody checks.
+                  Acceptance: exact remote cause retained; discriminating focused
+                    reproduction/fix and actual remote pass, no guessed waiver.
+                  Measurement: local3.14 original passes; macOS3.12 lacks required
+                    waitid API and stops before the remote boundary. No Linux
+                    container runtime is installed; current remote traceback
+                    omits private helper records. Child1 adds their test display;
+                    actual rerun follows rollback repairs/full local checkpoint.
                 Owner: repo-local engineering; P1.
                 Goal: diagnose source-bridge preparation control RawReadFailure
                   on Linux, reproduce exact isolated reader cause and repair.
@@ -36374,7 +36396,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.3.3.4.3` | `pending` | Original opcode/signal controls pass both runtimes; diagnose source-bridge RawReadFailure, repair rollback, then complete clean checkpoint before push |
+| 1 | `PEER-COLLAB.4.4.13.3.3.1.1` | `pending` | Bridge diagnostic now preserves helper causes; actual Linux repair remains13.3.3.4.3.2 pending next remote measurement. Repair rollback cache order/receipts, then full clean checkpoint before push |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -59146,3 +59168,47 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   scope. No reviewed runtime source premise changes. MEMORY/index/frontier
   select source bridge; derive/render and normal commit before moving on.
 - Commit: REASONBRAID-REPAIR-1208 (leaf PEER-COLLAB.4.4.13.3.3.4.2).
+
+
+## Change record — PEER-COLLAB.4.4.13.3.3.4.3.1
+
+- Change record: 2026-11-05 | REASONBRAID-REPAIR-1209 | Preserve actual helper diagnostics in the synthetic source-bridge control
+- Behavior: the original failing synthetic bridge test reports bounded
+  RawReadFailure status, completeness and ordered actual error records, retaining
+  the original exception as its cause. It still fails; no helper failure is
+  accepted, suppressed or converted to EOF. Product reader/custody code is unchanged.
+- Limits: this closes diagnostic visibility only. Original bridge case passes
+  locally on macOS3.14;3.12 on this Mac lacks waitid and refuses before helper
+  launch, so neither is a reproduction of the Linux cause. Actual Linux repair
+  remains P1 under13.3.3.4.3.2 after next remote measurement. No guessed reset fix.
+- Documentation: current
+- [x] **ROOT CAUSE (WHY + WHERE)** — exact remote pg-tests-clean.log shows
+  RawReadFailure: isolated raw read refused through watcher.close; that generic
+  string omits the exception's existing status/records fields. Original current
+  native test exits0: Ran1test/OK. Native3.12 exits1 before this boundary:
+  exclusive unreaped child observation unavailable. Source check available()
+  requires waitid/P_PID/WEXITED/WNOHANG/WNOWAIT; installed3.12 lacks those APIs.
+  Logs target/ci-repair_2026-11-05/bridge-current-original.log,
+  bridge-py312-original.log and bridge-py312-diagnosis.log retain these distinct
+  observations. No installed Docker/Podman/Lima/Multipass Linux runtime is found.
+- [x] **FIX / ADDRESSED (verified)** — wrap only original run_preparation call
+  in this synthetic control; RawReadFailure raises an AssertionError containing
+  its existing private diagnostic fields, chained from the original exception.
+  Inject actual RawReadFailure(RawReadResult(ERROR,b'',((builtins.ConnectionResetError,
+  104,synthetic peer reset),))) through unittest.mock.patch.object on
+  broker.run_preparation. Diagnostic unittest remains FAILED(failures=1), with
+  status=3 complete=True and every original tuple retained. The enclosing
+  check asserts exactly one failure/no errors and the complete tuple, exits0:
+  DIAGNOSTIC-CONTROL: OK. This is injected diagnostic evidence, not the Linux cause.
+  Full log: target/ci-repair_2026-11-05/bridge-diagnostic-control.log.
+- [x] **NO REGRESSION** —
+  `PYTHONPATH=scripts/tests python3 -B scripts/project_env.py python3 -B -m unittest test_harness_guest_source_bridge -v`
+  native exit0: Ran5tests in0.512s, OK. Startup inventory/alias/thread refusal,
+  original bridge ordering/cleanup and earliest-clock refusal remain intact.
+  Full output: target/ci-repair_2026-11-05/bridge-current-focused.log.
+- [x] **LOCKSTEP / OWNERSHIP** — original parent remains active; new P1 child2
+  owns actual Linux root/repair, with next remote run as the required measurement.
+  Book distinguishes diagnostic completion from unresolved repair. Rollback
+  cache/receipt repairs can proceed within the same red-publication activity,
+  then complete clean local checkpoint and consume actual remote outcomes.
+- Commit: REASONBRAID-REPAIR-1209 (leaf PEER-COLLAB.4.4.13.3.3.4.3.1).

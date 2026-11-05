@@ -14,6 +14,21 @@ must already be accurate. Product qualification is reported separately in
 Twenty recent dated records and every pending documentation record are
 shown. Earlier records remain in their named task trees and Git history.
 
+## 2026-11-05 — Preserve actual helper diagnostics in the synthetic source-bridge control
+
+`REASONBRAID-REPAIR-1209` · `PEER-COLLAB.4.4.13.3.3.4.3.1` · source: `docs/tasks/PEER-COLLAB.md`
+
+the original failing synthetic bridge test reports bounded RawReadFailure status, completeness and ordered actual error records, retaining the original exception as its cause. It still fails; no helper failure is accepted, suppressed or converted to EOF. Product reader/custody code is unchanged.
+
+**Limits:** this closes diagnostic visibility only. Original bridge case passes locally on macOS3.14;3.12 on this Mac lacks waitid and refuses before helper launch, so neither is a reproduction of the Linux cause. Actual Linux repair remains P1 under13.3.3.4.3.2 after next remote measurement. No guessed reset fix.
+
+**Documentation:** current
+
+- [x] **ROOT CAUSE (WHY + WHERE)** — exact remote pg-tests-clean.log shows RawReadFailure: isolated raw read refused through watcher.close; that generic string omits the exception's existing status/records fields. Original current native test exits0: Ran1test/OK. Native3.12 exits1 before this boundary: exclusive unreaped child observation unavailable. Source check available() requires waitid/P_PID/WEXITED/WNOHANG/WNOWAIT; installed3.12 lacks those APIs. Logs target/ci-repair_2026-11-05/bridge-current-original.log, bridge-py312-original.log and bridge-py312-diagnosis.log retain these distinct observations. No installed Docker/Podman/Lima/Multipass Linux runtime is found.
+- [x] **FIX / ADDRESSED (verified)** — wrap only original run_preparation call in this synthetic control; RawReadFailure raises an AssertionError containing its existing private diagnostic fields, chained from the original exception. Inject actual RawReadFailure(RawReadResult(ERROR,b'',((builtins.ConnectionResetError, 104,synthetic peer reset),))) through unittest.mock.patch.object on broker.run_preparation. Diagnostic unittest remains FAILED(failures=1), with status=3 complete=True and every original tuple retained. The enclosing check asserts exactly one failure/no errors and the complete tuple, exits0: DIAGNOSTIC-CONTROL: OK. This is injected diagnostic evidence, not the Linux cause. Full log: target/ci-repair_2026-11-05/bridge-diagnostic-control.log.
+- [x] **NO REGRESSION** — `PYTHONPATH=scripts/tests python3 -B scripts/project_env.py python3 -B -m unittest test_harness_guest_source_bridge -v` native exit0: Ran5tests in0.512s, OK. Startup inventory/alias/thread refusal, original bridge ordering/cleanup and earliest-clock refusal remain intact. Full output: target/ci-repair_2026-11-05/bridge-current-focused.log.
+- [x] **LOCKSTEP / OWNERSHIP** — original parent remains active; new P1 child2 owns actual Linux root/repair, with next remote run as the required measurement. Book distinguishes diagnostic completion from unresolved repair. Rollback cache/receipt repairs can proceed within the same red-publication activity, then complete clean local checkpoint and consume actual remote outcomes.
+
 ## 2026-11-05 — Prime Python3.12 opcode tracing before actual FIFO interrupts
 
 `REASONBRAID-REPAIR-1208` · `PEER-COLLAB.4.4.13.3.3.4.2` · source: `docs/tasks/PEER-COLLAB.md`
@@ -320,20 +335,3 @@ reconciles the director's2.2GB observation with actual transfer representation. 
 - [x] **ADDRESSED (verified)** — native12387 consumed0; actual `git pack-objects --revs --stdout` with exact two revision lines writes a 17,295,179-byte non-thin pack. Native27473 consumed0; `git index-pack --strict` validates it, `git verify-pack -v` enumerates the exact19,207 expected IDs, bidirectional comparison missing[]/extra[]. Header count agrees. Actual commands/revision inputs/native results/hash/coverage in review.json and pack-validation.json. This independently falsifies an omitted-object estimate.
 - [x] **NO REGRESSION** — no source, guard, Git ref or remote mutation. Git's object census reports52.32MiB loose and41.62MiB packed, not a2.2GB upload. The current new full checkpoint source0abc2912 remains distinct from this docs-only delta. Actual serial recurrence is owned, not hidden by size review.
 - [x] **FIX / LOCKSTEP** — tracked dated push-size procedure/research, owning size leaf/serial reopening/frontier, MEMORY.md, task index and current book qualifications agree. COMMIT.md now treats the older deferral as historical and records the director's cadence correction: publication/blockers first, return to approximately300commits afterward, own red publication gates before another feature batch absent explicit reprioritization. The756-commit backlog remains open under13.3 until actual qualified push/remote CI; it is not closed by this research. Normal book generation/render/hooks/commit follow. Prefer explicit ordinary main push after required checks; no unnecessary temporary branch, force, history rewrite/deletion or mirror. R1196's earlier complete root attribution is withdrawn; focused positives remain historical.
-
-## 2026-11-03 — Daily artifact review retains protected outputs before clean CI
-
-`REASONBRAID-CLEANUP-0008` · `PEER-COLLAB.4.4.11.4` · source: `docs/tasks/PEER-COLLAB.md`
-
-published PG census returns retirable0/kept375; printed depth2 stray scopes report none. Main required Rust roots list11,558 incremental bin paths; top-level listings contain2,609 logs/1 bin. All retained; zero paths/bytes removed, no retirement command. Latest-only cleanup record and book advance.
-
-**Limits:** scoped read-only name/guard review, no cache-obsolescence, whole-volume, payload-integrity or disk-recovery claim. No feature/full-CI/push qualification.
-
-**Documentation:** current
-
-- [x] **REPRODUCE / ISSUE** — previous latest cleanup timestamp2026-11-02T16:35Z compared with native UTC2026-11-03T21:41:23Z establishes over24h elapsed.
-- [x] **ROOT CAUSE (WHY + WHERE)** — startup directive requires this daily review; dated prior procedure/public PG guard and current cleanup record reviewed. Startup Git was clean2e3da508, hooks.githooks, brief0/untracked. Initial sandbox handoff check returns3/process census126; native read-only rerun returns0 and handoff: OK, five inherited-cwd advisories. This is access scope, not a product defect; no guard is changed.
-- [x] **FIX** — new owned read-only review/custody, latest-only record and scoped book update; retain all artifacts, compiler outputs, failed evidence, archives.
-- [x] **ADDRESSED (verified)** — public `python3 -B scripts/project_env.py python3 -B scripts/census_pg_test_clusters.py` native58955 consumed0; full output retained at target/cleanup_2026-11-03/ clusters-dry.log: retirable0/kept375, depth2 strays none. Required-root and top-level `rg --files --hidden --no-ignore` listings native49095 consumed0; exact commands/counts/native statuses in listing-receipts.json and dated procedure. Root/ancestor directory/same-volume assertions pass. No deletions.
-- [x] **NO REGRESSION** — documentation/inspection only; source/guard/premise unchanged. README policy neutral body matches read-only donor; claim policy SHA256 matches donor9f99df25209c43afb74d77e348dd2d0cdb68ce96cf17a4f272ede8328f6046bd; containment guide8f77fa39c9bcb9cfc43166259a627a6ced64682030088400b727dccc5d674a53 matches its adopted decision. No policy update needed. Normal book/commit integrity checks remain required; full checkpoint follows the clean commit.
-- [x] **LOCKSTEP** — docs/ARTIFACT_CLEANUP.md, MEMORY.md, owning leaf, dated procedure and annex-building.md updated; generated book views derived in the normal workflow. Pointer now gives only the next action; previous firmware/ checkpoint evidence stays in owning leaves/canonical book. Frontier unchanged.

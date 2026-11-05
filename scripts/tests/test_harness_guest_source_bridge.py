@@ -14,6 +14,7 @@ import harness_guest_broker_worker as broker
 import harness_guest_broker as codec
 from harness_guest_source_bridge import prepare_bridge, require_fixed_stdio
 import harness_private_store as store
+from harness_raw_read_attempt import RawReadFailure
 from test_harness_guest_broker import offer
 from test_harness_guest_broker_inputs import sources
 from test_harness_guest_input_capsule import pair
@@ -86,7 +87,15 @@ print('stdio-only')
                 parent.close()  # actual EOF after ready, without a prelude thread
             with patch.object(broker, 'GuestBrokerInputs', Inputs), \
                     patch.object(broker, '_announce', side_effect=announce):
-                self.assertEqual(broker.run_preparation(control, source_bridge=bridge), 'parent_closed')
+                try:
+                    outcome = broker.run_preparation(control, source_bridge=bridge)
+                except RawReadFailure as error:
+                    # Synthetic fixture only: preserve bounded private helper
+                    # causes in CI instead of only the generic refusal text.
+                    raise AssertionError(
+                        f'raw helper status={error.status} complete={error.complete} '
+                        f'records={error.records!r}') from error
+                self.assertEqual(outcome, 'parent_closed')
             self.assertEqual(observations, [('constructed', False), ('before_cleanup', False),
                                              ('after_cleanup', False)])
             self.assertEqual(control.fileno(), -1)

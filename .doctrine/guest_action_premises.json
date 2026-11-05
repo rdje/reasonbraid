@@ -712,7 +712,7 @@
       "sha256": "bed30efff8021f5a5550bc130c16b9e60ec6e56972eb1f7d227550a652c09cfb"
     },
     "crates/reasonbraid-node/tests/worker_dead_letter.rs": {
-      "sha256": "882d0bd3ba93bf031372a79e5749e4091a2e5ff07c1a986bfeb2eb55a5faaa5b"
+      "sha256": "9f254b149c27bbb528e0d9bc3c278552ee1930c3ee8ddb675bbfa6cf3467dbf4"
     },
     "crates/reasonbraid-node/tests/worker_delivery.rs": {
       "sha256": "0dd8613edd08e5cce9a2077d0d026a61b540edcb161c1879182212b51693ea25"

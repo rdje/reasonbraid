@@ -75,6 +75,18 @@ fn reserved_payload() -> Value {
     })
 }
 
+/// Synthetic decision time consistent with this fixture's configured clock;
+/// not an independent oracle for clock-estimation error.
+async fn fixture_server_now(journal: &Journal) -> chrono::DateTime<Utc> {
+    journal
+        .clock_correction()
+        .await
+        .expect("the fixture's server clock")
+        .server_time_at(Utc::now())
+        .expect("the fixture instant fits the server clock")
+}
+
+/// `decided_at` is expressed in the server's clock domain.
 async fn seed_command(
     journal: &Journal,
     tag: &str,
@@ -119,7 +131,8 @@ async fn seed_command(
 #[tokio::test]
 async fn a_terminal_refusal_reports_the_dead_letter_once() {
     let (stub, _fixture, node) = schedulable_node("dead-letter-once").await;
-    let (_command_id, operation_id) = seed_command(node.journal(), "x", Utc::now(), 7).await;
+    let decided_at = fixture_server_now(node.journal()).await;
+    let (_command_id, operation_id) = seed_command(node.journal(), "x", decided_at, 7).await;
 
     let worker = Worker::new(
         node.clone(),
@@ -188,7 +201,18 @@ async fn a_terminal_refusal_reports_the_dead_letter_once() {
 #[tokio::test]
 async fn a_replayed_delivery_refreshes_the_decision_and_redispatches() {
     let (_stub, _fixture, node) = schedulable_node("dead-letter-replay").await;
-    let decided_at = Utc::now() - chrono::Duration::seconds(600);
+    // Use an explicit positive simulated offset for this clock-domain control.
+    // Estimation error against an independent server clock needs its own case.
+    let local_now = Utc::now();
+    node.journal()
+        .record_server_time(
+            local_now + chrono::Duration::seconds(30),
+            local_now,
+            local_now,
+        )
+        .await
+        .expect("record the controlled server clock");
+    let decided_at = fixture_server_now(node.journal()).await - chrono::Duration::seconds(600);
     let (command_id, operation_id) = seed_command(node.journal(), "y", decided_at, 7).await;
 
     let worker = Worker::new(
@@ -223,7 +247,7 @@ async fn a_replayed_delivery_refreshes_the_decision_and_redispatches() {
     // (decided_at now, the current epoch). The journal refreshes the cached
     // decision (record_command's upsert) — and the old refusals no longer
     // count toward the retry bound.
-    let fresh = Utc::now();
+    let fresh = fixture_server_now(node.journal()).await;
     let fresh_s = fresh.to_rfc3339();
     let payload = reserved_payload();
     node.journal()

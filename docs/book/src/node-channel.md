@@ -1488,6 +1488,15 @@ the cached decision against the declared rules:
   available. The focused native scope and limits are recorded in
   `docs/decisions/2026-10-26_checked-node-clock-snapshots.md`.
 
+  A later same-host replay test observes a4ms measured offset even though both
+  stub and fixture use UTC. The estimated conversion moves the retry cutoff
+  across three old attempts and the node dead-letters instead of redispatching.
+  Checked date arithmetic does not prove their exact causal order. Separate
+  controlled-clock fixtures now use an explicit simulated offset and pass three
+  focused controls, but that does not repair this estimate-boundary defect.
+  It remains P1 under PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.5.2, before
+  complete clean verification. No increased spending or RAM cause is established.
+
   A disagreement of 5 s or more is **reported** by the node, naming both clocks
   and the offset. Before this, nothing anywhere reported that a node's clock
   disagreed with the server's.

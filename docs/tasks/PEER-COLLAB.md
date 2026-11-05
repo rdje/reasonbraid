@@ -36083,8 +36083,9 @@ silently promoted.
                                   profile, qualification owners and runtime
                                   authority remain unchanged.
                               - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.5`
-                                Status: `pending`
-                                Owner: repo-local engineering; P1 before retry.
+                                Status: `active`
+                                Owner: REASONBRAID-REPAIR-1237 before changes;
+                                  P1 before retry.
                                 Reproduce: same clean checkpoint fails
                                   crates/reasonbraid-node/tests/worker_dead_letter.rs:253:
                                   replay expects4 attempts but gets3 after expired
@@ -36099,6 +36100,48 @@ silently promoted.
                                 Acceptance: causal reproduction and focused
                                   before/after, retry/refusal controls, book sync
                                   and normal per-leaf commit.
+                                Finding: immutable retained SQLite read shows
+                                  measured offset4ms moves the retry cutoff across
+                                  all three old attempts. The same-host stub also
+                                  uses UTC: original failure may reflect estimate
+                                  error, not mislabeled input. Controlled simulated
+                                  clock fixtures alone do not close this defect.
+                                Children: `.3.5.1`, `.3.5.2`; initial code changes
+                                  were owned here before this scope refinement.
+                                - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.5.1`
+                                  Status: `done`
+                                  Owner: REASONBRAID-REPAIR-1237; controlled
+                                    fixture part of the original parent slice.
+                                  Goal: make replay/terminal fixture decisions
+                                    consistent with their configured clock and
+                                    retain explicit positive-skew before/after;
+                                    keep independent estimate-error repair open.
+                                  Acceptance: focused replay RED/three controls
+                                    GREEN, explicit test-source premise review,
+                                    truthful book/limits and normal commit. This
+                                    is not a causal fix of the original failure.
+                                - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.5.2`
+                                  Status: `pending`
+                                  Owner: repo-local engineering; P1 before3.6.
+                                  Reproduce: same-host UTC stub yields measured
+                                    offset4ms; original fresh UTC decision
+                                    22:26:09.191673 is converted to.187673,
+                                    counting old attempts at.188143/.189670/
+                                    .190820 and dead-lettering instead of retry.
+                                  Impact: fresh replay liveness/qualification
+                                    fails near clock-estimation uncertainty;
+                                    no unsafe dispatch or RAM cause established.
+                                  Goal: independently reproduce valid same-clock
+                                    history with an imperfect RTT estimate; then
+                                    repair retry-window attribution with explicit
+                                    admission/attempt contracts and atomicity.
+                                    Do not mask it with client-derived fixture
+                                    clocks, sleeps or disabled clock correction.
+                                  Acceptance: attributable independent RED/GREEN;
+                                    preserve retry/admission/epoch/unknown-outcome
+                                    safety, replay/legacy/history controls, source
+                                    review/book sync and normal per-slice commits.
+                                    Decompose if journal changes need safe slices.
                               - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6`
                                 Status: `pending`
                                 Owner: repo-local engineering after3.3–3.5.
@@ -37171,7 +37214,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.5` | `pending` | Identity single-thread readiness fixed and six boundaries pass; diagnose replay three-versus-four attempt failure, then full clean verification3.6. Original P1 causes stay open |
+| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.5.2` | `pending` | Controlled replay clock fixtures pass; independently reproduce/fix retry membership across clock-estimation error. Original replay defect remains open before3.6; original P1 causes stay open |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; retry does not close it |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.2` | `blocked` | Original malformed-flags timeout still lacks a stalled-child stack; retry does not close it |
 | 4 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
@@ -61449,3 +61492,55 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   derives generated book views. No new feature, architecture or publication
   qualification is inferred from this repaired oracle.
 - Commit: REASONBRAID-REPAIR-1236 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.4).
+
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.5.1
+
+- Change record: 2026-11-06 | REASONBRAID-REPAIR-1237 | Make synthetic replay clocks explicit while retaining the original estimate-boundary defect
+- Behavior: construct synthetic replay/terminal decision timestamps in their
+  configured server domain and force a positive30-second replay fixture offset.
+  Retain an independent P1 owner for clock-estimation error at retry membership.
+  Refine the initially owned parent3.5 into controlled fixture1 and causal
+  repair2 before further changes; parent stays active.
+- Limits: original replay failure is NOT closed. The same-host stub uses UTC
+  and a measured4ms offset can itself reclassify old attempts. Earlier claims
+  of a fixture-only root cause are withdrawn. Client-derived fixture clocks
+  cannot independently qualify estimation error. Production gates, host clock
+  and timestamps/history are unchanged. Three P1 causes/full CI remain open.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — original immutable node.db review records
+  decision22:26:09.191673, offset4ms, cutoff.187673 and old attempt updates
+  .188143/.189670/.190820: count3, versus0 at the intended local instant.
+  Hash stays identical, retained-review.json under target/replay-repair_
+  2026-11-05/clock-domain-u3msffm_/. Stub handshake/poll source both use
+  Utc::now; this is also evidence against the overstrong fixture-only diagnosis.
+- [x] **ROOT CAUSE (controlled model only)** — forcing simulated+30seconds
+  while stamping synthetic decision input in local terms creates a reproducible
+  model mismatch: native selected replay exits101, left3/right4,0.03s. Original
+  worker correctly subtracts its configured offset for retry history; exact
+  source/read-only timestamps show why it counts those controlled old attempts.
+  This does not attribute or repair the same-host estimate-error defect, which
+  remains owned by3.5.2. Source blame places the old Utc::now fixture stamp at
+  aa0b1de1c/2026-09-07; clock-snapshot contract is reviewed separately.
+- [x] **FIX / ADDRESSED (fixture scope)** — fixture_server_now explicitly
+  models the configured clock through checked conversion and states that it
+  is not an independent estimation oracle. It dates initial/renewed synthetic
+  decisions consistently, including the terminal-refusal fixture. Actual final
+  native cargo test -p reasonbraid-node --test worker_dead_letter --locked
+  -- --test-threads=1 exits0:3passed/0failed/0filtered,0.07s,2.94s compilation.
+  Selected RED and final GREEN receipts are completed/101 and completed/0,
+  with actual logs under red/ and green-final/; no RAM interruption inferred.
+- [x] **NO REGRESSION / FOCUSED CHECK** — three directly affected controls
+  verify controlled-clock replay, dedup-once and a behind-server retry bound.
+  No production file changes. Explicit premise review updates only this owned
+  integration-test hash after focused checks;401 other inputs/profile/scoped
+  qualification owners are unchanged. Actual premise check exits0,402 reviewed
+  inputs/static drift check only/no runtime permit. source-premise-review.json
+  records limits. All native waits/children consumed; normal hooks/final census
+  follow. Independent original-defect verification is explicitly still due.
+- [x] **LOCKSTEP** — MEMORY/index/frontier advance3.5.2, keeping parent3.5 and
+  full verification3.6 open. Checked-clock canonical record, node-channel book,
+  building chapter, CI notes and artifact guide distinguish configured-clock
+  tests from the unresolved measured-clock boundary. This single record derives
+  generated review surfaces; no successful fixture is promoted to causal repair.
+- Commit: REASONBRAID-REPAIR-1237 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.5.1).

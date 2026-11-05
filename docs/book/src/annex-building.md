@@ -226,6 +226,17 @@ restart boundaries in0.68s. Replay redispatch and the two original P1 causes
 remain open, and complete clean verification is still due. Evidence:
 `target/identity-repair_2026-11-05/readiness-r4ic4gte/`.
 
+R1237 makes the replay/terminal test fixtures consistent with their configured
+clock and adds an explicit positive30-second simulated offset. A targeted old-
+model control fails with attempts3 versus4; the corrected three-test collection
+passes. This is focused fixture qualification, not a fix of the original replay
+failure: the same-host UTC stub's measured4ms offset can itself move the retry
+cutoff across old attempts. The earlier fixture-only diagnosis is withdrawn.
+Independent estimate-error reproduction and retry-window repair remain P1 under
+PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.5.2; parent3.5 and full clean3.6
+remain open. Raw controls and immutable original-database review:
+`target/replay-repair_2026-11-05/clock-domain-u3msffm_/`.
+
 
 
 R2 extraction and R3 browsing keep `R2_WORKER_BIN`/`R3_WORKER_BIN` overrides.

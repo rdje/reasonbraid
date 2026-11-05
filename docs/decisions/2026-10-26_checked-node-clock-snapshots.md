@@ -62,3 +62,20 @@ Scoped follow-through also corrects a residual Supervisor comment that claimed
 automatic release at expiry. Only dispatch-window closure follows from expiry;
 potentially consumed allowance may still be held, as R0780's diagnostic already
 states. Finite host scope/call records3.3.2 follow the clean commit.
+
+
+## Observed retry-boundary uncertainty — 2026-11-06
+
+The same-host control-plane stub and replay fixture both use UTC, yet an
+observed4ms RTT-derived offset moves a new decision's local retry cutoff across
+three old attempts. The node dead-letters instead of making expected attempt4.
+Checked arithmetic does not establish exact temporal order across an estimated
+clock. No unsafe dispatch or RAM cause follows from this fail-closed result.
+
+R1237 makes separate synthetic-clock fixtures explicit and consistent with
+their configured offset. Their three controls pass; deriving a fixture clock
+from the conversion under test is not an independent oracle for estimation
+error and does not fix the original boundary defect. Its P1 reproduction and
+retry-history/admission attribution repair remain owned by
+PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.5.2, before complete clean verification.
+The owning task records exact retained timestamps and native receipts.

@@ -791,3 +791,39 @@ marker/comment replacement; only this file's reviewed fingerprint changes.
 The other401 source inputs and profile/qualification owners stay identical.
 The402-input static premise check passes; source-premise-review.json retains
 the review. This is no runtime/action permit or full checkpoint qualification.
+
+
+## Controlled replay clocks; original estimate-boundary defect remains open
+
+R1237 makes the replay/terminal test fixtures consistent with their configured
+clock and adds an explicit positive30-second simulated offset. A targeted old-
+model control fails with attempts3 versus4; the corrected three-test collection
+passes. This is focused fixture qualification, not a fix of the original replay
+failure: the same-host UTC stub's measured4ms offset can itself move the retry
+cutoff across old attempts. The earlier fixture-only diagnosis is withdrawn.
+Independent estimate-error reproduction and retry-window repair remain P1 under
+PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.5.2; parent3.5 and full clean3.6
+remain open. Raw controls and immutable original-database review:
+`target/replay-repair_2026-11-05/clock-domain-u3msffm_/`.
+
+retained-review.json opens the original node.db immutable/read-only and verifies
+its source hash unchanged. The original decision22:26:09.191673 and offset4ms
+produce cutoff.187673; old attempt updates.188143/.189670/.190820 are all counted.
+The stub source also emits actual Utc::now, so the original failure cannot be
+closed as an incorrectly stamped fixture alone. An independently controlled
+same-clock/RTT-error case and robust retry-history repair remain the next owner.
+
+The separate explicit+30-second-clock fixture first fails the selected native
+replay control (red/receipt.json completed/101; left3/right4,0.03s). Its corrected
+fixture helper uses checked server-domain conversion for synthetic decision
+inputs and explicitly disclaims being an estimation-error oracle. Final native
+three-test run reports3passed/0failed/0filtered in0.07s after2.94s compilation;
+green-final/ retains actual completed/exit0 receipt, full log and RAM observations.
+Dedup-once and clock-behind retry-bound controls pass in that focused scope.
+No production clock/gate behavior, host clock or timeout is changed.
+
+Explicit source review updates only worker_dead_letter.rs's integration-test
+fingerprint;401 other inputs and profile/qualification owners stay unchanged.
+The402-input static premise check passes; source-premise-review.json retains
+its exact limits. These green controls do not close the original replay defect
+or either original Python cause and do not authorize publication.

@@ -68,6 +68,15 @@ before its intended foreign-key check. R1219 isolates those structural sources
 before parent lineage and passes all32 focused messages cases. No production
 constraint or inheritance changes; complete checkpoint qualification remains due.
 
+The clean d2074a87 attempt passes Rust (1,952/0/112) but stops in Python with one
+five-second malformed-flags child timeout among1,158 tests. No database or later
+gates run. Direct child and selected-module repetitions pass, leaving the cause
+unresolved. A controlled native sample/timeout/reap diagnostic passes; selected
+full-context observation is next. Instrumented success cannot close this failure
+or qualify a push. Reproduction and exact limits:
+`docs/tasks/artifacts/peer-collab/checkpoint_2026_11_05/README.md`.
+
+
 R2 extraction and R3 browsing keep `R2_WORKER_BIN`/`R3_WORKER_BIN` overrides.
 With launcher-provided Cargo roots, their common path helper maps a test
 executable's profile and optional target triple from the intermediate root to

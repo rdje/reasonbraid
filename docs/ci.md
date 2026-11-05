@@ -395,6 +395,18 @@ clean run remains due. Evidence:
 target/checkpoint/20261105T071032Z-0ffa85dd-ntcimni_ and
 target/ci-repair_2026-11-05/checkpoint-0ffa85dd-review.json.
 
+Clean d2074a87 then passes build0/1.0s and strict/Rust0/429.4s (1,952/0/112),
+but stops03-python1/360.1s:1,158 tests, one error. The original serial-worker
+malformed-flags `python -B` child exceeds its five-second communication timeout.
+Twelve direct invocations and the original three-test module pass afterward;
+these do not establish a cause or fix. R1220 retains the failed trace and a
+native owned-child sample/timeout/reap probe with two passing controlled cases.
+Original full-context capture/repair remains P1; no04–08 or full pass. Actual
+receipts/review: target/checkpoint/20261105T074401Z-d2074a87-t8cha4x9 and
+target/ci-repair_2026-11-05/checkpoint-d2074a87-review.json. Probe commands and
+limits: docs/tasks/artifacts/peer-collab/checkpoint_2026_11_05/README.md.
+
+
 Measure it again with the tracked instrument, which times each phase separately
 and splits the doc/non-doc phases `cargo test --all` hides:
 

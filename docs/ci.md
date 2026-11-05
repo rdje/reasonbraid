@@ -349,6 +349,15 @@ retain target/debug and target/release locations. Focused native Cargo/locality
 and shared worker-path controls pass. A new complete clean checkpoint remains
 required before push; the stopped run is not a partial pass. Detailed evidence,
 source review and qualification limits belong to PEER-COLLAB.4.4.13.4.2.2.1.
+The new complete clean c1d46220 attempt builds binaries in 136.4 s, passes
+strict lint and Rust tests (1,950 passed, 0 failed, 112 ignored) in 612.1 s, and
+passes all 1,158 Python tests in 224.5 s. It then stops at 04-pg-demo with exit
+101 after 267.7 s: eleven PG targets pass before node_work reports 25 passed and
+4 failed. Those fixtures retain retired version 6, legacy-field and older
+known-failure expectations. The owned cluster is stopped and retained; browser children are
+reaped. No demo or steps 05–08 run. R1214 owns current-contract fixture repair and a
+fresh complete clean child run; native rehearsal, push and remote CI still follow.
+Evidence: target/checkpoint/20261105T043856Z-c1d46220-bn74ir25.
 
 Measure it again with the tracked instrument, which times each phase separately
 and splits the doc/non-doc phases `cargo test --all` hides:

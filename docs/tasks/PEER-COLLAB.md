@@ -35389,12 +35389,51 @@ silently promoted.
                   search-directory mitigation; locality/link guards remain.
                   No archive deletion, submodule change or full pass promotion.
               - ID: `PEER-COLLAB.4.4.13.4.2.2.2`
-                Status: `pending`
+                Status: `active`
                 Owner: repo-local engineering after build-directory repair.
                 Goal: complete a new clean eight-step checkpoint with no skipped
                   or resumed steps, then actual native rehearsal and remote CI.
                 Acceptance: actual full logs/receipts pass or own concrete
                   repair children; interrupted old run is never reused as pass.
+                Actual run: clean c1d46220, native75572 exits1; build0/136.4s,
+                  Rust0/612.1s with1950passed/0failed/112ignored, Python0/224.5s
+                  with1158tests OK. PG101/267.7s stops at node_work25/4/0 after
+                  eleven preceding passing suites. No05–08 or demo. Evidence:
+                  target/checkpoint/20261105T043856Z-c1d46220-bn74ir25.
+                Custody: PG runner run-h5g28uau state stopped; browser itill7be
+                  download/version/command reaped, command101. Failed inputs stay.
+                Children: .1 current-contract fixture repairs; .2 fresh full run.
+                - ID: `PEER-COLLAB.4.4.13.4.2.2.2.1`
+                  Status: `done`
+                  Owner: REASONBRAID-REPAIR-1214 before source edits; P1 before push.
+                  Issue: node_work retains channel6 compatibility-field and
+                    pre-known-failure assumptions after supported window7–8.
+                  Reproduce: same actual owned --demo checkpoint; foreign-hold
+                    and malformed-correction controls receive protocol400 for6;
+                    delayed old receipt's reservation_id refuses strict decoding,
+                    then usage NULL; ordinary known failure emits work_failed,
+                    contrary to old empty-events/dead-letter expectation.
+                  Additional defect: channel_7_known_failure's retired6 probe
+                    inspects only absent refused, so a protocol400 falsely passes.
+                    Require its real HTTP status/code and unchanged ledger.
+                    Its named channel7 positives also inherit current8 via the
+                    helper; pin its actual requests to7, while real Worker uses8.
+                  Impact: four failing live regression controls block checkpoint;
+                    preserve hold ownership, malformed-receipt capacity, physical
+                    replay accounting and no allowance reuse after expiry.
+                  Goal: root-cause against canonical current contracts/history,
+                    repair stale fixtures without broadening production decoders
+                    or accepting retired versions; retain explicit refusal cases.
+                  Acceptance: original real failures retained; exact affected
+                    node_work live controls pass under owned PG, book agrees,
+                    normal hooks/commit. No full/remote qualification promotion.
+                - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2`
+                  Status: `pending`
+                  Owner: repo-local engineering after verified fixture repair.
+                  Goal: run new complete clean eight-step checkpoint without
+                    skips/resume/dirty override; then native rehearsal and push.
+                  Acceptance: consume every actual log/receipt, own any failure;
+                    stopped c1d46220 run remains a failed checkpoint.
         - ID: `PEER-COLLAB.4.4.13.5`
           Status: `pending`
           Owner: repo-local engineering; P2 after publication/browser repair.
@@ -36458,7 +36497,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.4.2.2.2` | `pending` | Separate Cargo intermediates and worker lookup pass focused controls; restart complete clean checkpoint after the measured legacy-directory scan interrupted01-build, then native rehearsal and actual remote bridge diagnosis |
+| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2` | `pending` | Current-contract node_work target passes29 live tests with explicit7 and actual Worker8; run a new complete clean checkpoint, then native rehearsal and exact remote diagnosis |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -59489,3 +59528,69 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   native release rehearsal and exact remote bridge/action results still follow.
   Derive/render, normal hooks/commit, brief0 and clean before that run.
 - Commit: REASONBRAID-REPAIR-1213 (leaf PEER-COLLAB.4.4.13.4.2.2.1).
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.2.1
+
+- Change record: 2026-11-05 | REASONBRAID-REPAIR-1214 | Align live work regression controls with served channels and known-failure receipts
+- Behavior: node_work refuses forged reservation fields before accepting a valid
+  command-bound correction; tests each legacy root/usage field independently on
+  channels7/8 without releasing the hold or delivery capacity. Delayed original
+  replay receipts use valid strict bodies and still prove both arrival orders,
+  distinct physical holds and exactly one logical answer. Known failure checks
+  one original work_failed receipt, no second provider invocation/dead letter,
+  conservative token settlement and no allowance reuse before/after expiry.
+  The named channel7 failure control now sends7 explicitly; retired6 checks real
+  HTTP400/protocol_incompatible instead of passing on an absent refused field.
+- Limits: test-only repair; production decoders, version window, accounting and
+  worker behavior are unchanged. Native29-target pass is focused qualification,
+  not a complete clean checkpoint, Linux result, release rehearsal or real bill.
+  New full child13.4.2.2.2.2 precedes native rehearsal and publication.
+- Documentation: current
+- [x] **ROOT CAUSE (WHY + WHERE)** — actual clean c1d46220 checkpoint native75572
+  exits1, stopped04-pg-demo receipt101/267.7s. node_work reports test result:
+  FAILED.25passed/4failed/0ignored. Two channel6 requests return400 with served
+  window7–8; delayed original reservation_id refuses strict decoding then causes
+  UnexpectedNullError at old usage assertion; known failure emits work_failed
+  before obsolete empty-events assertion. All688 PG log lines/59571bytes consumed,
+  SHA256 f1fc6f3754a3ac494cb45f8f1761fd85590ee1465945d77a8a28dbd161cf380f.
+  Exact run target/checkpoint/20261105T043856Z-c1d46220-bn74ir25 and bound review
+  target/ci-repair_2026-11-05/checkpoint-c1d46220-review.json retain actual output.
+- [x] **CONTRACT / RELEVANT HISTORY** — ROADMAP14.3/14.6 and17.4, source Knowledge
+  Map, core strict7 types, server work_report/work_failure and Worker reporting/
+  recovery, book channel/journal and canonical atomic-failure decision reviewed.
+  Git history identifies R0720/7c42c8ad's pre-receipt expiry control, R0772/
+  6cad3ccf's strict7/legacy6 fixture split, R0774/d77a6710's worker emission,
+  R0776/ce18cf04's recovery and R0786/6abd87cb's served8/7 window. Existing test
+  helper changed to current8 while these assumptions/nominal7 calls stayed.
+  Additional real false-positive source predicate old[refused].is_null() accepts
+  a protocol error body with no refused member. It now requires actual400/code.
+- [x] **ADDRESSED (verified)** — actual
+  `CARGO_INCREMENTAL=0 CARGO_BUILD_JOBS=2 python3 -B scripts/project_env.py bash scripts/run_pg_tests.sh node_work`
+  native45343 exits0: test result: ok.29passed/0failed/0ignored in10.73s;
+  owned run-45mmx9b1 stopped and removed. Review then finds nominal7 calls still
+  inherited current8. Pin all seven requests in that named case to7 (retired
+  negative remains6). Final native42331 exits0: test result: ok.29passed/0failed/
+  0ignored in11.09s; owned run-qdb1tki7 stopped and removed. Final full log
+  target/ci-repair_2026-11-05/node-work-version7-final.log has15403bytes/98lines,
+  SHA2564cfb9dd09bf73c252c4a4094de406b1b20c204fbcdd39e425ee40a1f12cbd89e.
+  The bounded public target includes all directly affected controls and both
+  replay orders; no extra integration collection or repeated broad CI is run.
+- [x] **NO REGRESSION** — same final live29 retain the preceding25 passing cases
+  plus all four former failures. Explicit7 exercises failure provenance/refusal,
+  settlement/redelivery/contradictory-success; actual Worker8 exercises once-only
+  failure reporting, conservative unknown token charges and expiry. Both readers'
+  eight field refusals preserve capacity/hold until a valid correction. Unknown
+  outcomes, revocation, foreign holds, replay and malformed report controls pass.
+  Final `cargo fmt --all -- --check` exits0 and git diff --check exits0.
+- [x] **CHECKPOINT LIMIT / CUSTODY** — c1d46220 build0/136.4s, make check0/612.1s
+  with131 summaries1950passed/0failed/112ignored, Python0/224.5s with1158tests OK.
+  Twelve PG targets total240passed/4failed; eleven pass before node_work stops.
+  No demo or05–08. PG run-h5g28uau records stopped and has no postmaster.pid;
+  failed data retained. Both browser acquisitions pass first attempt and exact
+  version, with all command children reaped (Rust0; PG101). No partial pass.
+- [x] **LOCKSTEP** — book states actual Cargo timing and failed checkpoint scope,
+  current7/8 strict fields, known-failure behavior and retired6 refusal. CI notes,
+  MEMORY/frontier/index point to new complete clean run without skips/resume/
+  dirty override. Macro LIVE_STATUS qualification remains unchanged. Derive book,
+  normal commit/hooks, brief0/clean before next run. All native jobs consumed.
+- Commit: REASONBRAID-REPAIR-1214 (leaf PEER-COLLAB.4.4.13.4.2.2.2.1).

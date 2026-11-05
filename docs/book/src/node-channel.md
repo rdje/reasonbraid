@@ -724,18 +724,25 @@ physical result claim or quarantine from that report. Previously finalized
 physical receipts still replay through the same request-hash check. Old in-place
 retry reconciliation must establish missing bindings independently; no backfill
 is guessed from the latest reservation JSON. Upgrade the server before recovering
-historical node journals. The migration and HTTP controls are authored and await
-the later native batch.
+historical node journals. The focused live node-work target covers these
+provenance refusals and their synthetic recovery; complete checkpoint and remote
+qualification remain due.
 
 It claims no logical-answer slot, so a delayed failure cannot preempt another
 already-authorized attempt's answer. Physical redelivery does not settle twice;
 a contradictory success for the same physical command conflicts.
 
-In channel6, this new kind is still an ordinary event with no failure-settlement
-effect. Its existing result/dead-letter reads are unchanged. Type/schema
-publication and syntax checks are small local checks; the new public HTTP,
-frozen-window and actual worker controls remain unexecuted in the later batch.
-No provider bill, live charge or completed migration is inferred. See
+In the frozen historical channel 6 vocabulary this kind had no failure-settlement
+effect. The current live server serves 7–8 and refuses 6 with HTTP 400 and
+`protocol_incompatible` before accepting an event. Versions 7 and 8 both reject
+all four legacy fields. A rejected report preserves its hold and in-flight
+capacity; a valid correction can then complete the same physical command.
+R1214's focused native node-work target passes all 29 tests, including explicit
+channel 7 failure accounting and the actual version 8 worker's failure receipt and
+conservative charge across expiry. A delayed original answer and authorized
+retry retain their separate holds in both arrival orders. The complete clean
+checkpoint and remote CI remain separate requirements. No provider bill or
+operational release is inferred. See
 `docs/decisions/2026-10-26_channel-7-work-report-types.md` and the server record
 linked above.
 

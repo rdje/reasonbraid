@@ -3054,10 +3054,9 @@ async fn retry_results_keep_their_own_holds(old_result_first: bool) {
             .expect("the original reservation");
     assert_eq!(held, "active", "the lost attempt's reservation stays held");
 
-    // A delayed old receipt even names the NEW reservation in the ignored
-    // compatibility field. Only its physical command's server-owned hold counts.
-    let mut old_result = work_result(&command_id, "delayed original answer", "old-attempt");
-    old_result["reservation_id"] = json!(fresh);
+    // A delayed valid receipt names only its original physical command. The
+    // server must select that command's hold, regardless of which answer arrives first.
+    let old_result = work_result(&command_id, "delayed original answer", "old-attempt");
     let old_operation = node
         .journal()
         .ensure_operation(&command_id, Utc::now())
@@ -3303,13 +3302,11 @@ async fn an_unknown_outcome_keeps_its_hold_past_its_window() {
 /// `SIGNOFF-REPAIR.4.5.4` — a node cannot settle a reservation that is not its
 /// work item's, even by naming it.
 ///
-/// The node's result carries a `reservation_id`, and since REPAIR-0460 the fold
-/// settles the reservation the SERVER stored on the inbox row instead, so the
-/// field is never read. Nothing proved it: a fold that trusted the field would
-/// let one tenant's node spend (or free) another tenant's ceiling. Here node A
-/// reports its result naming tenant B's reservation, with a usage far above
-/// the hold: B's hold must stay exactly as it was, and A's own must settle
-/// with that usage.
+/// Current readers refuse a node-supplied `reservation_id`; retired channel6
+/// cannot bypass that rule. A corrected result selects the SERVER's inbox hold.
+/// Here node A first names tenant B's reservation, then corrects its report with
+/// usage far above the hold. B's hold must stay unchanged throughout, and only
+/// the corrected report may settle A's own hold with its reported usage.
 #[tokio::test]
 async fn a_node_cannot_settle_a_foreign_reservation_by_naming_it() {
     let _g = guard().await;
@@ -3369,19 +3366,6 @@ async fn a_node_cannot_settle_a_foreign_reservation_by_naming_it() {
     .await;
     assert_eq!(status, 200);
     assert_eq!(refused["refused"]["code"], "invalid_command");
-    let (status, receipt) = submit_event_at_version(
-        &client,
-        &server.base(),
-        &role_a,
-        &token,
-        epoch,
-        "evt_00000000-0000-7000-8000-000000000454",
-        "op_00000000-0000-7000-8000-000000000454",
-        &result,
-        6,
-    )
-    .await;
-    assert_eq!(status, 200, "the result is received: {receipt}");
 
     let settled = |id: String| {
         let pool = pool.clone();
@@ -3395,6 +3379,44 @@ async fn a_node_cannot_settle_a_foreign_reservation_by_naming_it() {
             .expect("the reservation")
         }
     };
+    assert_eq!(settled(own.clone()).await, ("active".into(), None));
+    assert_eq!(settled(foreign.clone()).await, ("active".into(), None));
+
+    let (status, retired) = submit_event_at_version(
+        &client,
+        &server.base(),
+        &role_a,
+        &token,
+        epoch,
+        "evt_00000000-0000-7000-8000-000000000454",
+        "op_00000000-0000-7000-8000-000000000454",
+        &result,
+        6,
+    )
+    .await;
+    assert_eq!(
+        status, 400,
+        "retired versions cannot restore legacy reads: {retired}"
+    );
+    assert_eq!(retired["code"], "protocol_incompatible");
+    assert_eq!(settled(own.clone()).await, ("active".into(), None));
+    assert_eq!(settled(foreign.clone()).await, ("active".into(), None));
+
+    result.as_object_mut().unwrap().remove("reservation_id");
+    let (status, receipt) = submit_event_at_version(
+        &client,
+        &server.base(),
+        &role_a,
+        &token,
+        epoch,
+        "evt_00000000-0000-7000-8000-000000000455",
+        "op_00000000-0000-7000-8000-000000000455",
+        &result,
+        7,
+    )
+    .await;
+    assert_eq!(status, 200, "the corrected result is received: {receipt}");
+    assert!(receipt["refused"].is_null(), "{receipt}");
     let (foreign_status, foreign_usage) = settled(foreign).await;
     assert_eq!(
         (foreign_status.as_str(), foreign_usage),
@@ -3836,18 +3858,48 @@ async fn an_unreadable_report_is_refused_in_its_receipt_and_changes_nothing() {
         "a dead letter without a reason quarantines nothing"
     );
 
-    // The correction, as an older node would send it: the four ignored fields
-    // ride along and are accepted.
-    let mut corrected = work_result(
+    // Both served readers refuse every legacy ignored field. Refusal must keep
+    // the actual delivery/hold open so a valid correction can still finish it.
+    let corrected = work_result(
         &command_id,
         "an answer",
         "att_00000000-0000-7000-8000-0000000000a3",
     );
-    corrected["work_kind"] = json!("contribute");
-    corrected["reservation_id"] = json!(reservation_id);
-    corrected["usage"]["cost"] = json!(null);
-    corrected["usage"]["confidence"] = json!("exact");
-    let (_, receipt) = submit_event_at_version(
+    for version in [7, 8] {
+        for (field, in_usage, value) in [
+            ("work_kind", false, json!("contribute")),
+            ("reservation_id", false, json!(reservation_id)),
+            ("cost", true, json!(null)),
+            ("confidence", true, json!("exact")),
+        ] {
+            let mut forged = corrected.clone();
+            if in_usage {
+                forged["usage"][field] = value;
+            } else {
+                forged[field] = value;
+            }
+            let (status, receipt) = submit_event_at_version(
+                &client,
+                &server.base(),
+                &role,
+                &token,
+                epoch,
+                &format!("evt_legacy_{version}_{field}"),
+                "op_legacy_fields",
+                &forged,
+                version,
+            )
+            .await;
+            assert_eq!(status, 200, "{receipt}");
+            assert_eq!(receipt["accepted"], true, "{receipt}");
+            assert_eq!(receipt["refused"]["code"], "invalid_command", "{receipt}");
+            assert_eq!(contributions().await, 0);
+            assert_eq!(reservation_status().await, "active");
+            assert_eq!(delivery_state(&pool, &role).await, "transport_received");
+            assert_eq!(in_flight().await, 1);
+        }
+    }
+    let (status, receipt) = submit_event(
         &client,
         &server.base(),
         &role,
@@ -3856,9 +3908,9 @@ async fn an_unreadable_report_is_refused_in_its_receipt_and_changes_nothing() {
         "evt_00000000-0000-7000-8000-0000000000a3",
         "op_00000000-0000-7000-8000-0000000000a3",
         &corrected,
-        6,
     )
     .await;
+    assert_eq!(status, 200, "{receipt}");
     assert_eq!(receipt["accepted"], json!(true), "{receipt}");
     assert!(
         receipt["refused"].is_null(),
@@ -3950,7 +4002,12 @@ async fn ordinary_failure_does_not_lend_its_hold_again_after_expiry() {
         .tick()
         .await
         .expect("dispatch and fail the actual work");
-    assert!(node.journal().emitted_events().await.unwrap().is_empty());
+    let original = node.journal().emitted_events().await.unwrap();
+    assert_eq!(
+        original.len(),
+        1,
+        "known failure and its receipt commit together"
+    );
     worker
         .tick()
         .await
@@ -3977,11 +4034,21 @@ async fn ordinary_failure_does_not_lend_its_hold_again_after_expiry() {
     assert_eq!(
         emitted.len(),
         1,
-        "the retry gate reports one terminal dead letter"
+        "reprocessing a reported failure creates no extra receipt or dead letter"
     );
-    let dead_letter: Value = serde_json::from_str(&emitted[0].payload).unwrap();
-    assert_eq!(dead_letter["kind"], "work_dead_lettered");
-    assert_eq!(dead_letter["reason"], "the attempt is terminal");
+    assert_eq!(emitted[0].event_id, original[0].event_id);
+    assert_eq!(emitted[0].payload, original[0].payload);
+    let failure: Value = serde_json::from_str(&emitted[0].payload).unwrap();
+    assert_eq!(failure["kind"], "work_failed");
+    assert_eq!(failure["command_id"], item.command_id);
+    assert_eq!(failure["attempt_id"], attempts[0].attempt_id);
+    assert_eq!(
+        failure["reason"],
+        "the result failed; token usage is unmeasured"
+    );
+    assert!(failure.get("content").is_none(), "failure is not an answer");
+    assert!(failure["usage"].get("input_tokens").is_none());
+    assert!(failure["usage"].get("output_tokens").is_none());
     let events = thread_events(&client, &server.base(), &thread, &tenant, &human).await;
     assert!(!events
         .iter()
@@ -4002,8 +4069,16 @@ async fn ordinary_failure_does_not_lend_its_hold_again_after_expiry() {
     .fetch_one(&pool)
     .await
     .expect("inspect the server-owned reservation");
-    assert_eq!(status, "active");
-    assert!(usage.is_none());
+    assert_eq!(status, "settled");
+    let usage = usage.expect("the accepted known failure settles conservatively");
+    let held = &payload["reservation"]["dimensions"];
+    assert_eq!(usage["calls"], 1);
+    assert_eq!(usage["input_tokens"], held["input_tokens"]);
+    assert_eq!(usage["output_tokens"], held["output_tokens"]);
+    assert_eq!(
+        usage["wall_clock_seconds"],
+        failure["usage"]["wall_clock_seconds"]
+    );
     assert!(unknown.is_none());
     assert!(
         exposed.is_some(),
@@ -4231,7 +4306,7 @@ async fn channel_7_known_failure_settles_only_its_physical_work_without_an_answe
         .unwrap()
     };
     let mut failed = json!({"kind":"work_failed","command_id":command,"reason":"definitive failure after output","usage":{"wall_clock_seconds":3}});
-    let (_, missing) = submit_event(
+    let (_, missing) = submit_event_at_version(
         &client,
         &server.base(),
         &role,
@@ -4240,13 +4315,14 @@ async fn channel_7_known_failure_settles_only_its_physical_work_without_an_answe
         "evt_failed_missing",
         "op_failed",
         &failed,
+        7,
     )
     .await;
     assert_eq!(missing["refused"]["code"], "invalid_command");
     assert_eq!(ledger().await, ("active".into(), None));
     let mut no_command = failed.clone();
     no_command.as_object_mut().unwrap().remove("command_id");
-    let (_, no_target) = submit_event(
+    let (_, no_target) = submit_event_at_version(
         &client,
         &server.base(),
         &role,
@@ -4255,13 +4331,14 @@ async fn channel_7_known_failure_settles_only_its_physical_work_without_an_answe
         "evt_failed_no_command",
         "op_failed",
         &no_command,
+        7,
     )
     .await;
     assert_eq!(no_target["refused"]["code"], "invalid_command");
     assert_eq!(ledger().await, ("active".into(), None));
     failed["attempt_id"] = json!("patt_failed");
-    // The new kind has no accounting meaning to a frozen6 event reader.
-    let (_, old) = submit_event_at_version(
+    // The live server refuses retired6 before it can interpret a failure body.
+    let (status, old) = submit_event_at_version(
         &client,
         &server.base(),
         &role,
@@ -4273,10 +4350,11 @@ async fn channel_7_known_failure_settles_only_its_physical_work_without_an_answe
         6,
     )
     .await;
-    assert!(old["refused"].is_null());
+    assert_eq!(status, 400, "{old}");
+    assert_eq!(old["code"], "protocol_incompatible");
     assert_eq!(ledger().await, ("active".into(), None));
     failed["reservation_id"] = json!("a-client-cannot-choose-this");
-    let (_, forged) = submit_event(
+    let (_, forged) = submit_event_at_version(
         &client,
         &server.base(),
         &role,
@@ -4285,6 +4363,7 @@ async fn channel_7_known_failure_settles_only_its_physical_work_without_an_answe
         "evt_failed_forged",
         "op_failed",
         &failed,
+        7,
     )
     .await;
     assert_eq!(forged["refused"]["code"], "invalid_command");
@@ -4312,7 +4391,7 @@ async fn channel_7_known_failure_settles_only_its_physical_work_without_an_answe
     .execute(&pool)
     .await
     .unwrap();
-    let (_, unproved) = submit_event(
+    let (_, unproved) = submit_event_at_version(
         &client,
         &server.base(),
         &role,
@@ -4321,6 +4400,7 @@ async fn channel_7_known_failure_settles_only_its_physical_work_without_an_answe
         "evt_failed_legacy_unproved",
         "op_failed",
         &failed,
+        7,
     )
     .await;
     assert_eq!(unproved["refused"]["code"], "invalid_transition");
@@ -4352,7 +4432,7 @@ async fn channel_7_known_failure_settles_only_its_physical_work_without_an_answe
     .execute(&pool)
     .await
     .unwrap();
-    let (status, receipt) = submit_event(
+    let (status, receipt) = submit_event_at_version(
         &client,
         &server.base(),
         &role,
@@ -4361,6 +4441,7 @@ async fn channel_7_known_failure_settles_only_its_physical_work_without_an_answe
         "evt_failed_valid",
         "op_failed",
         &failed,
+        7,
     )
     .await;
     assert_eq!(status, 200, "{receipt}");
@@ -4394,7 +4475,7 @@ async fn channel_7_known_failure_settles_only_its_physical_work_without_an_answe
     .execute(&pool)
     .await
     .unwrap();
-    let (_, again) = submit_event(
+    let (_, again) = submit_event_at_version(
         &client,
         &server.base(),
         &role,
@@ -4403,6 +4484,7 @@ async fn channel_7_known_failure_settles_only_its_physical_work_without_an_answe
         "evt_failed_again",
         "op_failed",
         &failed,
+        7,
     )
     .await;
     assert!(again["refused"].is_null());
@@ -4411,7 +4493,7 @@ async fn channel_7_known_failure_settles_only_its_physical_work_without_an_answe
         settled,
         "physical redelivery cannot change the charge"
     );
-    let (_, contradiction) = submit_event(
+    let (_, contradiction) = submit_event_at_version(
         &client,
         &server.base(),
         &role,
@@ -4420,6 +4502,7 @@ async fn channel_7_known_failure_settles_only_its_physical_work_without_an_answe
         "evt_failed_contradiction",
         "op_failed",
         &work_result(command, "a contradictory success", "patt_failed"),
+        7,
     )
     .await;
     assert_eq!(contradiction["refused"]["code"], "idempotency_mismatch");

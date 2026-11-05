@@ -39,7 +39,10 @@ The retained legacy pool has about 3.16 million object entries. A November 5
 compiler stack sample locates dependency-search directory enumeration there;
 the new root keeps current compilation separate while preserving old artifacts.
 The native Cargo control builds/runs a final binary and locates its test
-executable in the intermediate root. Whole-workspace timing remains pending.
+executable in the intermediate root. On the clean November 5 c1d46220 run,
+workspace binaries build in 136.4 s; strict lint and Rust tests finish in 612.1 s.
+That run later stops in PostgreSQL at four stale node-work test expectations,
+so these measured stages do not establish a complete checkpoint pass.
 
 R2 extraction and R3 browsing keep `R2_WORKER_BIN`/`R3_WORKER_BIN` overrides.
 With launcher-provided Cargo roots, their common path helper maps a test
@@ -49,8 +52,9 @@ selects workers in `target/debug/`. The published `rb-server` keeps adjacent
 workers, including when installed in a directory named `deps`; the `.exe`
 spelling has the same path rule. Legacy test lookup without both Cargo roots
 keeps its existing parent-directory fallback. Seven native locality/Cargo
-controls and nine pure path controls pass; integrated server/full-checkpoint
-qualification remains pending under PEER-COLLAB.4.4.13.4.2.2.2.
+controls and nine pure path controls pass. The clean c1d46220 workspace run
+also compiles the server and passes its active library tests. Complete PG and
+full-checkpoint qualification remains pending under PEER-COLLAB.4.4.13.4.2.2.2.
 
 To resume repository work, read `MEMORY.md` and follow the named task-tree's
 frontier. `docs/TASK_TREE.md` indexes the owners; `docs/tasks/PROGRAM.md` maps the

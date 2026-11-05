@@ -71,16 +71,18 @@ constraint or inheritance changes; complete checkpoint qualification remains due
 The clean d2074a87 attempt passes Rust (1,952/0/112) but stops in Python with one
 five-second malformed-flags child timeout among1,158 tests. No database or later
 gates run. Direct child and selected-module repetitions pass, leaving the cause
-unresolved. A controlled native sample/timeout/reap diagnostic passes; selected
-full-context observation is next. Instrumented success cannot close this failure
-or qualify a push. Reproduction and exact limits:
+unresolved. A controlled native sample/timeout/reap diagnostic passes. The later
+full discovery diagnostic passes all1,158 tests;200 exact malformed-flags children
+also return the required refusal without a stall. These negative observations
+leave the original cause unknown. The next diagnostic restores the original
+build/Rust prefix before the observed Python bank. Instrumented success cannot
+close this failure or qualify a push. Reproduction and exact limits:
 `docs/tasks/artifacts/peer-collab/checkpoint_2026_11_05/README.md`.
 
-The director requests a pause at the next clean handoff. Diagnostic work is
-committed; an obsolete session UI runtime is retired through its supported
-reset and the required native census reports `handoff: OK`. The timeout remains
-unresolved and its full-context capture is queued in `MEMORY.md` for explicit
-resume. This session cleanup is not a complete checkpoint or publication.
+The director's November5 full-PNT startup resumes the committed pause. The
+prior UI-runtime cleanup and successful handoff census remain historical session
+cleanup, with no complete-checkpoint or publication claim. Current diagnostic
+ownership and its next action are in `MEMORY.md`.
 
 
 

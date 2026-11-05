@@ -14,6 +14,22 @@ must already be accurate. Product qualification is reported separately in
 Twenty recent dated records and every pending documentation record are
 shown. Earlier records remain in their named task trees and Git history.
 
+## 2026-11-05 — Consume full-context startup diagnostics without waiving the original timeout
+
+`REASONBRAID-REPAIR-1222` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.1` · source: `docs/tasks/PEER-COLLAB.md`
+
+resume director-authorized PNT, run the original full Python discovery through the committed parent observer, and then200 exact original Python-B children with original input/stdio/assertions and5s cut. No product changes.
+
+**Limits:** the original d2074a87 timeout remains unattributed and unrepaired. Instrumented success is diagnostic only. Child2 owns replay of the original build/Rust prefix before full-context capture; child3 owns measured-cause repair. No new complete checkpoint, native rehearsal, publication or remote claim.
+
+**Documentation:** current
+
+- [x] **REPRODUCE / ISSUE** — failed original full checkpoint retained as R1220 records. Native53131 full-context observer exits0: Ran1158 tests in218.364s, OK; selected original children2/2/1 in0.1427–0.1465s, no sample or timeout. capture-pqhcpf99 bank.json/children.json and full-context-1222.log are beneath target/ci-repair_2026-11-05/serial-startup-timeout. This does not reproduce the prior ERROR and is not attributed to scheduling, imports or host policy.
+- [x] **ROOT CAUSE (observation limit)** — no stalled child exists to sample in this run. The full discovery alone does not reproduce the checkpoint's prior build/Rust workload. The next diagnostic restores that known preceding sequence using the existing receipt driver, without changing child source or qualification.
+- [x] **ADDRESSED (diagnostic scope only)** — native36197 consumes200/200 original malformed-flags children, each exit2/empty stdout/stderr; no sample/timeout, 0.1377–0.1528s each,28.3404s total. capture-a61s6uoj holds all children and repetition.json. review-1222.json retains actual counts/outcomes/log identity. These results close this observation slice only, not the timeout defect.
+- [x] **NO REGRESSION** — no product/test/guard changes; the observed original bank retains every assertion and all1158 pass. Both native sessions complete; every selected child is reaped. No longer timeout, retry or ignored failure.
+- [x] **LOCKSTEP** — MEMORY.md and task index now select the executable prefix diagnostic; the building chapter and docs/ci.md state the negative observation and revoke stale pause prose. Existing artifact README preserves commands and scope. Today's cleanup remains current; claim donor hash matches, README neutral policy body matches (only local adoption notes differ), containment guide hash matches the previous adoption. No external repository or submodule writes.
+
 ## 2026-11-05 — Retire the session UI runtime and leave the requested clean pause
 
 `REASONBRAID-REPAIR-1221` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.3` · source: `docs/tasks/PEER-COLLAB.md`
@@ -314,16 +330,3 @@ director full-PNT startup resumes the recorded pause. Ordinary main-only push pu
 - [x] **PACK CHECK** — native9337 consumed0. Re-run tracked reproduction commands in docs/tasks/artifacts/peer-collab/checkpoint_2026_11_03/push_size.md for candidate7e64a44f1b2db9d6aa1b828bae340afd95b5ee7a and live remote ad1c5b97c4817d272e1e7fbf5988660e7dd03238. Complete non-thin pack17377257bytes, SHA25668de0506e8740599447856707814f54dbfec049950e9d6a49cac72130ca8303c; strict index-pack returns0; independent verify-pack IDs equal every19380 rev-list required object, missing0/extra0; PACKv2 header count agrees. Commands/stdin/native statuses/reports and full pack remain in target/publication_2026-11-05; no ignored producer substitutes for Git.
 - [x] **REMOTE OWNERSHIP** — public exact-head Actions API reports supply-chain run41937854237 queued, doctrines41937854363 and rust41937854391 in_progress. Initial API payload retained in runs-initial.json. Pending13.3.3 consumes every expected run/job outcome and owns failures. Browser13.4 follows this commit immediately; due cleanup stays owned by the same tree's cleanup lane.
 - [x] **STARTUP / LOCKSTEP** — README/bootstrap/pointer/active leaf and affected book/publication contracts reviewed; clean main765 ahead at startup. Donor claim policy equals adopted copy; README normative body matches (only local adoption notes differ); containment guide hash8f77fa39 matches prior adoption. External sources read-only. MEMORY/index/COMMIT/book/CI publication status updated and generated book view derived in this commit. Local DNS under sandbox failed; approved native network call succeeds. No credential read.
-
-## 2026-11-05 — Close the retained browser and console payload review
-
-`REASONBRAID-CLEANUP-0010` · `PEER-COLLAB.4.4.11.6` · source: `docs/tasks/PEER-COLLAB.md`
-
-the published browser/console guard finds no further reproducible payload eligible for reduction; every existing fixture remains intact.
-
-**Limits:** this is a read-only disposition, not a new deletion or product CI qualification. It does not authorize removing logs, crash evidence, shared compiler data, managed worktree or pinned guest inputs. CLEANUP0009's exact compiler recovery/protection remains the separately qualified operation.
-
-**Documentation:** current
-
-- [x] **FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B scripts/census_retained_fixtures.py --population browser --population console` native0/0.099s with native process visibility. Browser22 fixtures/2139616bytes, console18/59508bytes; total2199124bytes, payload0/reducible0/recovery0. All are already reduced or hold none; no --retire/--confirm or process signal is invoked. Full output/actual command/receipt: target/cleanup_2026-11-05/browser-console-census.log and browser-console-census-native.json. Earlier PG census0/376kept remains valid.
-- [x] **LOCKSTEP** — latest-only cleanup entry records actual final review time and points to owning records instead of duplicating their proof. Book/index/ MEMORY close cleanup and resume exact remote CI repair, starting13.3.3.3. All cleanup jobs/results are consumed; source changes are documentation only. Derive/render book, normal hooks/commit and brief0/untracked/clean precede the next code slice. Full clean local CI still precedes any further push.

@@ -405,6 +405,10 @@ Original full-context capture/repair remains P1; no04–08 or full pass. Actual
 receipts/review: target/checkpoint/20261105T074401Z-d2074a87-t8cha4x9 and
 target/ci-repair_2026-11-05/checkpoint-d2074a87-review.json. Probe commands and
 limits: docs/tasks/artifacts/peer-collab/checkpoint_2026_11_05/README.md.
+R1222's full-context diagnostic then passes all1,158 tests;200 exact original
+malformed-flags children also pass without triggering the sampler. Cause and fix
+remain unknown. The next owned diagnostic replays original build/Rust commands
+before the observed Python bank; it is not a complete checkpoint or push authority.
 
 
 Measure it again with the tracked instrument, which times each phase separately

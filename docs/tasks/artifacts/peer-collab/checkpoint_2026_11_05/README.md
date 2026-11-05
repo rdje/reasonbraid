@@ -135,3 +135,60 @@ serial-worker module:3 tests pass in1.232s, observed children2/2/1 with empty
 streams and no sampler/timeout. Evidence `capture-4dtm7xnb` has `tests: 3`;
 it is explicitly not a full discovery run. The director requests a pause at
 this committed handoff, before activating the full-context capture leaf.
+
+## Resumed negative capture and original-prefix follow-up
+
+R1222 resumes PNT and closes only observation child1 under
+PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2. Native full discovery53131 exits0:
+all1,158 tests pass in218.364s; original selected children return2/2/1 with
+empty streams in0.1427–0.1465s. No sample/timeout occurs. A bounded native36197
+repetition consumes200 exact original Python-B children, all exit2/empty streams,
+0.1377–0.1528s each. Evidence beneath the serial-startup-timeout root above:
+`capture-pqhcpf99`, `capture-a61s6uoj`, `full-context-1222.log`,
+`repeated-original-1222.log` and `review-1222.json`. These are diagnostic successes;
+the original five-second failure remains unattributed and no fix is claimed.
+The previously requested pause is explicitly resumed by the director.
+
+The repetition uses the committed Probe with the original failing command:
+
+```python
+probe = Probe()
+for number in range(200):
+    result = probe.run(
+        [sys.executable, '-B', str(ROOT/'scripts/harness_serial_broker_worker.py')],
+        cwd=ROOT, input=b'not bootstrap', capture_output=True, timeout=5)
+    assert result.returncode == 2 and result.stdout == result.stderr == b''
+```
+
+The next owned diagnostic restores the known original preceding build/Rust
+sequence before the parent-observed bank. Use a clean committed revision and
+one owned run at a time. The existing driver retains each native status/full log,
+stops at a failure and keeps the original unset-DATABASE_URL rule for02-check.
+Its three-step success means only this diagnostic prefix completed; **it is never
+the complete eight-step checkpoint**, and cannot authorize push. The observer
+still changes timing. No cache deletion or wider host intervention is authorized.
+
+```bash
+python3 -B scripts/project_env.py python3 -B - <<'PY'
+import json
+from pathlib import Path
+import sys
+import tempfile
+sys.path.insert(0, str(Path('scripts').resolve()))
+from run_checkpoint import ROOT, STEPS, Step, run
+base = ROOT/'target/ci-repair_2026-11-05/serial-startup-timeout'
+base.mkdir(parents=True, exist_ok=True)
+owned = Path(tempfile.mkdtemp(dir=base, prefix='diagnostic-prefix-'))
+(owned/'scope.json').write_text(json.dumps({
+    'scope': 'diagnostic original build/Rust prefix plus observed Python bank',
+    'full_checkpoint': False, 'fix_or_push_authority': False,
+}, indent=2)+'\n')
+steps = (*STEPS[:2], Step('03-python-diagnostic', (
+    'python3', '-B', 'scripts/project_env.py', 'python3', '-B',
+    'docs/tasks/artifacts/peer-collab/checkpoint_2026_11_05/startup_refusal_probe.py',
+    '--bank')))
+result = run(steps, cwd=ROOT, runs=owned, start=None, allow_dirty=False)
+print('DIAGNOSTIC ONLY: original prefix; no full checkpoint or fix claim', flush=True)
+raise SystemExit(result)
+PY
+```

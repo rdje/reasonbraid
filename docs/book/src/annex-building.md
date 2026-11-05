@@ -931,8 +931,11 @@ archive at its exact length after1s/2s waits. Nonretryable errors and refused
 ranges abort. A completed transfer still needs the exact pinned size and SHA256;
 corrupted resumed bytes never reach extraction or execution. The receipt records
 each attempt's offset, limit and exit status, and each child group is consumed
-before retry. These recovery paths pass focused fault controls; fresh native
-acquisition and full checkpoint qualification remain pending.
+before retry. These recovery paths pass22 focused fault controls. A fresh official mac-arm64
+setup also passes on the first attempt, verifying the unchanged archive/layout/
+version and consuming both children. This version-only acquisition does not
+exercise native retries or qualify rendering/PG/demo. Full checkpoint
+qualification remains pending.
 
 Version waits stay bounded to30 seconds; the command default is one hour. For a shorter selected run, insert `--timeout 120` before `--` for a two-minute
 command deadline. Shutdown is consumed afterward. The receipt and version log

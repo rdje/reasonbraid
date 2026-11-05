@@ -314,7 +314,11 @@ Rust check exits101, PG exits1 and rollback exits2. Their public annotations lac
 root diagnostics;13.3.3.1/.3/.4 own diagnosis and repair through authorized logs.
 Browser13.4.1 implements at most three300s transfer attempts, resuming a bounded
 private partial file on curl18/28/56 with all pinned-byte/extraction checks still
-required. Its22 focused child controls pass, with native/full13.4.2 pending.
+required. Its22 focused child controls pass. Native13.4.2.1 official mac-arm64 setup
+passes on its first attempt with the unchanged pin; rendering/PG/demo and full
+clean13.4.2.2 remain pending. Authorized existing-CLI logs now name the remote
+Rust import, empty rollback cache and Python3.12 tar option failures; separate
+FIFO interrupt and source-bridge raw-read errors remain under diagnosis.
 Subsequent pushes require complete local CI. No full local or remote pass is
 claimed. Evidence: target/publication_2026-11-05; COMMIT.md records authority.
 

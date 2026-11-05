@@ -34215,7 +34215,7 @@ silently promoted.
           body-limit behavior preserved, relevant book and focused commit.
 
       - ID: `PEER-COLLAB.4.4.11`
-        Status: `done` — CLEANUP-0007 daily guarded review, zero removals
+        Status: `active` — director requests safe disk recovery; prior sweeps done
         Goal: director-requested safe generated-artifact maintenance at clean
           feature boundaries, preserving current mailbox evidence and resuming
           the committed feature frontier after each maintenance commit.
@@ -34340,6 +34340,22 @@ silently promoted.
           Acceptance: actual native receipts/full logs and scoped disposition,
             latest-only cleanup record, book/task/pointer synchronization,
             normal commit/brief0/untracked/clean before full checkpoint.
+
+        - ID: `PEER-COLLAB.4.4.11.5`
+          Status: `pending`
+          Owner: repo-local engineering before cleanup measurements/removals.
+          Director2026-11-05 reports repository229.3GB, target265.9GB/mixed,
+            project-data2.8GB and requests all safe cleanup. These reported
+            quantities need independent on-volume measurement, not subtraction.
+          Goal: reconcile actual storage and recover only proven disposable
+            compiler/cache/temporary outputs under the approved procedures;
+            preserve referenced evidence, active inputs and all other repos.
+          Acceptance: exact scoped preflight/qualified candidate identity and
+            reference/process guard, removal/residue and measured disk recovery;
+            latest cleanup record, book/task/pointer and normal per-leaf commit.
+          Safety: no cargo clean, blanket target deletion, guessed global cache
+            disposal or other-repository/submodule write. Split if safe deletion
+            cannot be qualified as one coherent slice; own every finding.
 
       - ID: `PEER-COLLAB.4.4.12`
         Status: `pending`
@@ -35086,9 +35102,23 @@ silently promoted.
               rollback126950780517 fails2. All job outcomes consumed through
               public API; annotations expose exit codes without exact stderr.
               Full metadata retained under target/publication_2026-11-05.
-              Failure repair children own missing diagnosis; browser13.4 proceeds.
-              No browser session is available. Explicit existing-CLI log access
-              requested asynchronously; no credential probing or extraction.
+              Director2026-11-05 explicitly authorizes existing GitHub CLI
+                authentication for failed logs. Normal gh api with the existing
+                external read-only config succeeds; all writable output/stores
+                stay project-local. No credential extraction/output or new login.
+              Native39482 consumes0 for all3 log fetches (14272/66686/348839bytes);
+                raw/terminal-sanitized copies and receipts retained. First fetch
+                is refused only by gh terminal-escape guard; second explicitly
+                saves formatting bytes to files and strips escapes for review.
+              Rust error is unguarded Value import in macOS-only test helper;
+                rollback seeds before current build populates sparse cache;
+                Python1147 cases report16 errors/7 skips before any PG/browser.
+                Fourteen involve tarfile stream keyword unsupported on3.12;
+                FIFO interrupt/duplicate cleanup and source-bridge RawReadFailure
+                have separate executable children below. No guessed repair.
+              Rollback artifact step succeeds but uploads0 files: setup error
+                occurs before any JSON receipt is written. Own that evidence
+                retention defect separately from the cache-order repair.
             - ID: `PEER-COLLAB.4.4.13.3.3.1`
               Status: `pending`
               Owner: repo-local engineering; P1 before another publication.
@@ -35102,6 +35132,24 @@ silently promoted.
               Acceptance: named failing predicate reproduced and fixed; original
                 failure and new focused evidence retained, book updated; later
                 full local CI and actual remote rerun before green claim.
+              Children:13.3.3.1.1 cache-order repair;13.3.3.1.2 failure receipt.
+              - ID: `PEER-COLLAB.4.4.13.3.3.1.1`
+                Status: `pending`
+                Owner: repo-local engineering; P1.
+                Goal: fix observed cold-cache seeding order through public
+                  build/seed interfaces, preserving strict sparse-cache checks.
+                Reproduce: actual rollback log says expected one crates.io sparse
+                  index before current build; CI env creates an empty Cargo home.
+                Acceptance: cold empty-store control RED/GREEN plus existing
+                  rehearsal custody controls; no live rollback claim from spies.
+              - ID: `PEER-COLLAB.4.4.13.3.3.1.2`
+                Status: `pending`
+                Owner: repo-local engineering; P2 before next publication.
+                Goal: retain a unique failure JSON receipt when rehearsal setup
+                  fails before normal final receipt creation; preserve stdout/
+                  stderr/native stage/status without deleting failed worktree.
+                Acceptance: actual failed-setup entrypoint emits artifact-matched
+                  evidence and fails honestly; existing custody controls pass.
             - ID: `PEER-COLLAB.4.4.13.3.3.3`
               Status: `pending`
               Owner: repo-local engineering; P1 before another publication.
@@ -35122,6 +35170,34 @@ silently promoted.
                 failure with focused controls and retained owned-cluster evidence.
               Acceptance: demonstrated cause and focused verified repair; complete
                 local CI and remote rerun before any PG/remote success claim.
+              Children:13.3.3.4.1 Python tar compatibility;13.3.3.4.2 FIFO
+                signal fault;13.3.3.4.3 source-bridge raw-read failure.
+              - ID: `PEER-COLLAB.4.4.13.3.3.4.1`
+                Status: `pending`
+                Owner: repo-local engineering; P1.
+                Goal: preserve bounded tar/APK census on supported Python3.11+
+                  without passing the3.13-only stream option to3.12.
+                Reproduce:14 remote errors end with unexpected keyword stream.
+                Acceptance: affected public census controls pass on available
+                  Python3.12 and current runtime with bounds/pins preserved.
+              - ID: `PEER-COLLAB.4.4.13.3.3.4.2`
+                Status: `pending`
+                Owner: repo-local engineering; P1.
+                Goal: diagnose actual opcode SIGINT control missing interrupt
+                  and duplicate FIFO EBADF cleanup on Linux/Python3.12.
+                Reproduce: test_harness_guest_channel_signal original _file arm
+                  has KeyboardInterrupt not raised then two cleanup EBADF errors.
+                Acceptance: root mechanism demonstrated through actual boundary;
+                  repair and all four original roles consumed without leaked FD.
+              - ID: `PEER-COLLAB.4.4.13.3.3.4.3`
+                Status: `pending`
+                Owner: repo-local engineering; P1.
+                Goal: diagnose source-bridge preparation control RawReadFailure
+                  on Linux, reproduce exact isolated reader cause and repair.
+                Reproduce: test_harness_guest_source_bridge original bridge
+                  cleanup arm fails through ParentWatcher/ReadAttempt.run.
+                Acceptance: exact original cause retained and focused public
+                  bridge/control custody passes; no failure suppressed or waived.
             - ID: `PEER-COLLAB.4.4.13.3.3.2`
               Status: `pending`
               Owner: repo-local engineering; P3 workflow maintenance after P1.
@@ -35165,13 +35241,29 @@ silently promoted.
               retained per-attempt offset/status and consumed group evidence,
               updated book and normal hooks/per-leaf commit. Native/full13.4.2.
           - ID: `PEER-COLLAB.4.4.13.4.2`
-            Status: `pending`
+            Status: `active`
             Owner: repo-local engineering after13.4.1 implementation.
             Goal: actual pinned setup then complete clean local checkpoint;
               consume all logs/receipts and own failures before another push.
             Acceptance: native setup admits exact pin; complete clean eight-step
               checkpoint passes without skip/dirty/resume override, or concrete
               failure owns a repair child. No focused-to-full promotion.
+            Children:13.4.2.1 native setup;13.4.2.2 full clean checkpoint
+              after the independently owned remote defects are repaired.
+            - ID: `PEER-COLLAB.4.4.13.4.2.1`
+              Status: `done` — R1205 actual pinned native setup passes
+              Owner: REASONBRAID-REPAIR-1205 before native setup output.
+              Goal: acquire the actual official pinned browser through repaired
+                launcher, consume exact bytes/layout/version/child results.
+              Acceptance: native --verify-only admits the unchanged pin and
+                retires own payload, or exact failure gains repair ownership;
+                record per-attempt results and scope, then normal commit.
+            - ID: `PEER-COLLAB.4.4.13.4.2.2`
+              Status: `pending`
+              Owner: repo-local engineering after native setup/CI repairs.
+              Goal: complete clean eight-step local checkpoint before any push.
+              Acceptance: all actual receipts/full logs pass without skips,
+                dirty/resume override; own failures as children until resolved.
         - ID: `PEER-COLLAB.4.4.13.5`
           Status: `pending`
           Owner: repo-local engineering; P2 after publication/browser repair.
@@ -36235,7 +36327,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.4.2` | `pending` | R1204 bounded browser resume passes22 focused controls; actual pinned setup and complete clean checkpoint remain. Consume/repair remote CI13.3.3 failures and run due guarded cleanup before full verification; no further push exception |
+| 1 | `PEER-COLLAB.4.4.11.5` | `pending` | Director prioritizes safe disk recovery after committed native browser setup. Measure actual usage; apply qualified cleanup, preserve evidence. Then repair exact remote CI failures and run complete clean checkpoint |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -58735,3 +58827,50 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   bounded recovery. Derive book views and commit through normal hooks before
   native/full verification. No remote rerun or subsequent push yet.
 - Commit: REASONBRAID-REPAIR-1204 (leaf PEER-COLLAB.4.4.13.4.1).
+
+
+## Change record — PEER-COLLAB.4.4.13.4.2.1
+
+- Change record: 2026-11-05 | REASONBRAID-REPAIR-1205 | Qualify official pinned browser setup and retain exact remote failure diagnostics
+- Behavior: repaired launcher acquires unchanged official mac-arm64 Chrome
+ 153.0.8010.36, verifies pinned bytes/layout/version and consumes both child
+ groups before retiring its private payload. Explicit director authorization
+ allows existing GitHub CLI authentication for failed-job logs; all three exact
+ remote logs are retained without credential extraction or a new login.
+- Limits: native setup is version-only and succeeds on the first attempt; it
+ does not exercise native retry, real rendering, PG/demo or complete local CI.
+ Fault recovery retains R1204's22 focused controls. Rust/PG/rollback remote
+ failures remain open with independent owners; no subsequent push is allowed
+ without complete clean local CI. No permanent CDN reliability claim.
+- Documentation: current
+- [x] **NATIVE CHECK** —
+  `python3 -B scripts/project_env.py python3 -B scripts/ci_browser.py --verify-only`
+  native2632 consumed0/46.633s on a9c9f5af. Receipt
+  target/ci-browser/mac-arm64-56ni59lz/browser.json: download69919 reaped0/
+  45532ms, version89199 reaped0/237ms. One attempt/offset0/300s. Exact
+  191016009bytes/SHA2561f701ef60757c63c6ccf98afaf28291dd0c8d1457d3d738e81fd62201c230ad0;
+  layout675entries/5links/375683518expandedbytes; version_verified true,
+  payload_retired true, completed0. Full native log/command/receipt:
+  target/publication_2026-11-05/browser-native.log and browser-native.json.
+- [x] **REMOTE DIAGNOSIS** — explicit existing-CLI authentication authorized by
+  director reply2026-11-05. Native39482 fetches all3 logs0: rollback14272,
+  Rust66686, PG348839bytes. Commands/actual receipts/raw and stripped copies at
+  target/publication_2026-11-05/authenticated-log-fetch-final.json and named logs.
+  Normal gh api reads its existing external config; project-local stores/logs
+  remain on-volume. Initial terminal-escape refusal is retained; second fetch
+  writes raw bytes only to files and sanitizes display. No credential bytes
+  copied, printed, probed or indirectly extracted.
+- [x] **FAILURE OWNERSHIP** — Rust unused Value import is named in
+  rb_node_cli/task_mode.rs and13.3.3.3. Rollback log identifies empty sparse
+  Cargo cache before current build (13.3.3.1.1), and successful upload step
+  actually finds0 receipts (13.3.3.1.2). PG stops before PG/browser:1147 Python
+  tests/16errors/7skips.14 stream keyword errors on3.12 route to13.3.3.4.1;
+  original FIFO opcode/signal cleanup and source bridge RawReadFailure have
+  distinct13.3.3.4.2/.3 owners. No root explanation is guessed for those two.
+- [x] **LOCKSTEP / NEXT** — native browser scope and remote diagnosis/authority
+  are current in task tree, MEMORY/index/book/CI notes. Director then explicitly
+  prioritizes safe disk recovery from reported229.3GB overall/265.9GB target/
+  2.8GB project-data; those are user reports, not verified additive quantities.
+  Pending11.5 owns measurement and qualified deletion before CI repairs resume.
+  Derive/render book and commit normally, brief0/clean before cleanup starts.
+- Commit: REASONBRAID-REPAIR-1205 (leaf PEER-COLLAB.4.4.13.4.2.1).

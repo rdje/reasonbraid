@@ -2568,7 +2568,8 @@ exact-revision remote workflows have finished: supply-chain, doctrines and book
 pass; Rust checks, PostgreSQL tests and rollback rehearsal fail. Each failure
 has a repair owner; public annotations alone do not expose its cause. Browser
 downloads now have bounded resume recovery with focused controls passing;
-official acquisition and complete local verification remain pending.
+official mac-arm64 setup now passes on the first attempt; complete local
+verification and remote failure repairs remain pending.
 Full mailbox firmware-v2/native/Node/accounting qualification remains pending;
 ordinary CI cannot establish those unrun behaviors. The next feature work is the
 actual full native repeat, then the owned task-tree placement repair before Node

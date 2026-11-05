@@ -35943,7 +35943,7 @@ silently promoted.
                               pass; native preflight refuses95.85% use, no launch.
                             Commit: REASONBRAID-REPAIR-1230.
                           - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2`
-                            Status: `pending`
+                            Status: `blocked`
                             Owner: repo-local engineering; after R1230 commits.
                             Goal: run one NEW complete clean eight-step checkpoint
                               through existing RAM guard, CARGO_BUILD_JOBS=1 and
@@ -35963,8 +35963,10 @@ silently promoted.
                               including cache; historical actual RAM use is not
                               established. R1231 repairs the metric, observes
                               current41.5–42.8% and normal pressure, and withdraws
-                              the premature quiet-window request. No checkpoint
-                              has started; commit the repair before fresh launch.
+                              the premature quiet-window request. The subsequent
+                              clean965589a9 retry starts safely, then is stopped
+                              at corrected86.4%; R1232 consumes it. Another run
+                              requires the confirmed quiet window in child3.
                             Measurement challenge: director observes no95.9% rise;
                               child1 repairs the proved diagnostic metric defect.
                             - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.1`
@@ -35985,6 +35987,31 @@ silently promoted.
                                 owned-group controls pass; truthful book/resume/
                                 source/claim correction and normal commit. No
                                 original timeout cause or checkpoint pass inferred.
+                            - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.2`
+                              Status: `done`
+                              Owner: REASONBRAID-REPAIR-1232 before result changes.
+                              Goal: consume the authorized clean965589a9 run's
+                                corrected RAM stop, full command receipts/logs
+                                and native child census; retain actual limits.
+                              Acceptance: original statuses and full logs reviewed,
+                                no partial checkpoint pass, all jobs consumed;
+                                true resource blocker and next quiet-window retry
+                                owned, book/resume sync and normal commit.
+                            - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3`
+                              Status: `blocked`
+                              Owner: repo-local engineering; after R1232 commits.
+                              Goal: one NEW complete clean eight-step checkpoint
+                                after a confirmed quiet window, with the corrected
+                                guard and original one-worker/one-thread limits.
+                              Blocker: actual corrected use reaches86.4% during
+                                the run and89.85% after all own jobs are consumed.
+                                Quiet-window confirmation is requested; fresh
+                                stable<=80%/normal-pressure preflight is required.
+                              Acceptance: all actual receipts/logs reviewed, no
+                                skip/resume/dirty override; own any failure and
+                                consume all children, normal per-leaf commit.
+                              Limits: both original P1 causes and publication
+                                requirements remain open; no blind bank or waiver.
         - ID: `PEER-COLLAB.4.4.13.5`
           Status: `pending`
           Owner: repo-local engineering; P2 after publication/browser repair.
@@ -37048,7 +37075,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2` | `pending` | Retry authorized; repaired macOS metric observes safe headroom and normal pressure, so run one complete clean checkpoint after repair commit and fresh preflight |
+| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3` | `blocked` | Corrected guard stops the clean retry at86.4%; after own jobs end host use89.85%. Confirm a quiet window and fresh stable<=80%/normal pressure before a new full checkpoint |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; retry does not close it |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.2` | `blocked` | Original malformed-flags timeout still lacks a stalled-child stack; retry does not close it |
 | 4 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
@@ -61072,3 +61099,55 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   fresh-preflight next action. The new canonical decision and its index keep
   the cross-cutting rule discoverable; generated book views derive this record.
 - Commit: REASONBRAID-REPAIR-1231 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.1).
+
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.2
+
+- Change record: 2026-11-05 | REASONBRAID-REPAIR-1232 | Consume the clean checkpoint's corrected RAM stop and retain the resource blocker
+- Behavior: on clean 965589a9 execute the unchanged complete checkpoint entrypoint
+  under the corrected guard with one Cargo worker and one Rust test thread.
+  Safe preflight permits launch. The guard interrupts at86.400%/normal pressure;
+  consume every actual status, both full logs and native job census. Request
+  a quiet window before another complete attempt, keeping both original test
+  causes and publication requirements open.
+- Limits: complete CI does not pass. Build passes; formatting/strict lint/test
+  compilation finish, but Rust test execution is interrupted. Python/PG/demo/
+  doctrine/dependency/history/book steps 03–08 do not run. No product failure,
+  original test cause, causal fix, rehearsal, push or publication waiver is
+  established. RAM growth is not attributed to an individual job. No own
+  background job remains; no other project's process is signalled.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — native execution 55090 exits 1. Guard receipt
+  reason ram_limit/child_exit1, no cleanup error. Actual checkpoint receipts:
+  01-build rc=0/1.0s;02-check rc=-2/405.2s. Summary is clean_tree true, revision
+  965589a973c3b684214cc3bacd5bce53bf350e87, skipped[], passed[01-build],
+  stopped_at 02-check/result stopped. Roots: target/checkpoint-retry_2026-11-05/
+  retry-ln5yz6nq and target/checkpoint/20261105T195730Z-965589a9-i_kf9vz7.
+- [x] **ROOT CAUSE (stop only)** — review.json joins all 401 original memory
+  observations with actual command receipts and full-log identities. Initial
+  corrected readings 70.2765%/67.6541% are safe; final 86.4000% at 20:04:16Z
+  crosses the 86% stop line, pressure 1. This explains the driver's interruption,
+  not a test defect or an unobserved instantaneous peak. A fresh post-stop
+  read reports 89.85% with normal pressure and no own intensive job left to stop.
+  The historical95.85% non-free claim remains withdrawn, not revived by this run.
+- [x] **ADDRESSED (consumption)** — receipt validator exits 0 after checking
+  revision/clean/skipped/step statuses, first/final pressure and thresholds,
+  all full log bytes, and absent 03–08 log files. Both original logs decode
+  completely and their byte/hash identities are retained in review.json.
+  Whole 02-check log classification leaves no unmatched lines: only command/
+  build/target headers, ordinary per-test outcomes, complete result summaries
+  and the interrupted final identity-publication test. It is not a full Rust
+  pass. All guard and command original waits are consumed; execution.json is
+  overwritten stopped_consumed. Native census 69503 exits 0, handoff: OK.
+- [x] **NO REGRESSION / FOCUSED CHECK** — actual corrected native launch and
+  stop preserve statuses rather than promoting interruption to success. The
+  committed memory repair's 13 focused controls and full normal hook remain
+  the source qualification; no test rerun is added to this result-only slice.
+  Source tree stays clean throughout the actual checkpoint. Further heavy
+  work is deferred under the RAM policy; quiet-window answer pending.
+- [x] **LOCKSTEP** — MEMORY.md, task index/frontier, CI notes, building chapter
+  and artifact guide retain the actual incomplete run and confirmed cleanup.
+  CI notes also qualify the old top-based 90% statement with R1231's correction.
+  Generated book views derive this record. Normal commit/brief/clean and final
+  native census precede stopping; original cause owners are unchanged.
+- Commit: REASONBRAID-REPAIR-1232 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.2).

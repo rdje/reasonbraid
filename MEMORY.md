@@ -2,8 +2,8 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-REPAIR-1231` (resolve exact with git log -1).
-- active_work_unit: `PEER-COLLAB` → frontier leaf: `.4.4.13.4.2.2.2.2.2.2.2.2.2` (`pending`).
-- next_action: Run the authorized complete clean checkpoint once after the RAM repair commit, using the command in docs/tasks/artifacts/peer-collab/checkpoint_2026_11_05/README.md and fresh corrected safe preflight. Consume every command receipt/log and child cleanup; retain both original P1 causes open.
-- in_flight_uncommitted: none after this commit; no checkpoint running. Normal commit/brief/clean postconditions precede launch.
-- blockers: none to a freshly safe diagnostic launch; the premature quiet-window request is withdrawn. Original failure causes and publication requirements remain open. RAM measurement correction: docs/decisions/2026-11-05_macos-memory-usage-excludes-reclaimable-cache.md.
+- latest_commit: `REASONBRAID-REPAIR-1232` (resolve exact with git log -1).
+- active_work_unit: `PEER-COLLAB` → frontier leaf: `.4.4.13.4.2.2.2.2.2.2.2.2.2.3` (`blocked`).
+- next_action: After quiet-window confirmation and fresh stable at or below 80%/normal-pressure preflight, run one NEW complete clean checkpoint with the corrected guard and one-worker/one-thread command in docs/tasks/artifacts/peer-collab/checkpoint_2026_11_05/README.md. Retain both original P1 causes open.
+- in_flight_uncommitted: none after this commit; checkpoint/children consumed and native census handoff: OK. Quiet-window answer pending; normal commit/brief/clean/final census postconditions follow.
+- blockers: corrected RAM guard stops clean 965589a9 at 86.4%; post-stop host reading 89.85% with no own intensive jobs left. This is incomplete CI, with no publication waiver. Evidence review: target/checkpoint-retry_2026-11-05/retry-ln5yz6nq/review.json. The old 95.85% non-free claim remains withdrawn.

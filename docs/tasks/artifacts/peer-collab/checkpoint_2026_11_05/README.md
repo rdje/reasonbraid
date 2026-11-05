@@ -618,3 +618,37 @@ complete checkpoint may proceed after the repair commit and a fresh safe
 preflight. Neither original cause is closed, and publication remains subject
 to its existing requirements. The canonical measurement decision is
 `docs/decisions/2026-11-05_macos-memory-usage-excludes-reclaimable-cache.md`.
+
+
+## Clean retry stopped at the corrected RAM threshold
+
+R1232 consumes the authorized attempt on clean 965589a9. Both corrected
+preflight readings are safe (70.2765% and 67.6541%, normal pressure). Original
+01-build exits 0 in 1.0s. Formatting, strict lint and test compilation complete;
+Rust test execution is interrupted when the guard observes 86.4000% at 20:04:16Z,
+with normal pressure 1. Original 02-check records rc-2/405.2s and the checkpoint
+returns 1. The guard records ram_limit/child_exit1 without a cleanup error.
+There are no 03–08 commands or logs, and no complete checkpoint pass.
+
+The native job census exits 0 with handoff: OK. No project-owned child remains.
+A fresh corrected post-stop sample reports 89.85% with normal pressure; there
+is no own intensive job left to stop, and no other project's job is signalled.
+A new quiet window is requested for up to 90 minutes from confirmation, with at
+least 5 GiB available and stable at or below 80% use. This new resource hold uses the repaired
+metric; it does not reinstate the old 95.85% non-free claim. Both original test
+causes and publication requirements remain open.
+
+Raw roots:
+`target/checkpoint-retry_2026-11-05/retry-ln5yz6nq/` and
+`target/checkpoint/20261105T195730Z-965589a9-i_kf9vz7/`.
+The guard root retains scope, all 401 observations, original receipt/outer log,
+post-stop memory and review.json binding both full command logs' bytes/hashes.
+The checkpoint root retains original command receipts and stopped summary.
+The runtime execution pointer now says stopped_consumed. Complete 02-check log
+classification leaves no unmatched text outside its command/build/target/per-
+test/result protocol and interrupted final identity-publication test. That is
+not a full Rust pass or proof about the methods not reached.
+
+Next owner: PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3. No new run starts before
+confirmed quiet context and fresh safe readings. Keep source unchanged during
+that full clean run; consume every actual native receipt and child afterward.

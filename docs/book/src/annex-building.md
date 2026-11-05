@@ -148,9 +148,16 @@ Thirteen focused controls pass, including a cache-heavy host that the old guard
 wrongly blocked and the original stop/reap controls. Fresh repaired readings
 are about 43%, with normal pressure; Activity Monitor independently shows
 10.29 GB of 24 GB, about 42.9%. The premature quiet-window request is withdrawn.
-The authorized checkpoint still requires fresh safe readings after the repair
-commit. The artifact README above records exact commands and evidence; no new
-checkpoint result or repair of either original test cause is yet claimed.
+
+The subsequent complete clean attempt on 965589a9 passes build in 1.0s, then
+stops during Rust tests after 405.2s when the corrected guard reaches 86.4%.
+Formatting, strict lint and test compilation complete; the Rust collection is
+interrupted, and steps 03–08 do not run. The native process census confirms no
+project-owned jobs remain. A fresh corrected post-stop reading is 89.85%, so
+another complete attempt requires a confirmed quiet window and fresh stable
+readings at or below 80% with normal pressure. All actual command logs/statuses
+are retained. This is incomplete CI; neither original test cause nor publication
+requirements are discharged. The artifact README above records exact evidence.
 
 
 

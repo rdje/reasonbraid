@@ -423,8 +423,10 @@ All receipts, execution prerequisites and commands are in the probe README
 above; no complete checkpoint, causal repair or publication is claimed.
 
 R1225 accepts the director's report that most other projects stopped as window
-confirmation. Stable initial native samples show 18 GiB used. The first bank on
-clean b3c9a0e3 is stopped immediately when host usage crosses 90%; its receipt is
+confirmation. Stable initial top samples show 18 GiB in its used display. The
+first bank on clean b3c9a0e3 is stopped when that reading is interpreted as
+crossing 90%; R1231 later establishes that this cache-inclusive metric does not
+prove a macOS RAM-ceiling breach. Its actual receipt is
 rc=-2/155.0s, and no later bank starts. The window is released and native census
 reports handoff: OK. Before interruption, the runtime timeout/cancel/reaping
 control reports ERROR, but its deferred traceback is not printed. That exact
@@ -433,7 +435,7 @@ R1226 now persists failures/errors/failed subtests and unexpected successes in
 flushed, fsynced JSONL before their original result is reported. Three portable
 controls pass after failing on the old recorder; the separate native sampler
 control still passes. This repairs evidence loss, not the original error.
-R1227's automatic RAM guard now passes nine focused controls with synthetic
+At R1227, the automatic RAM guard passes nine focused controls with synthetic
 readings and tiny real children. It requires two safe preflight readings,
 stops only the held owned process group at policy thresholds, and preserves
 actual statuses and observation/cleanup errors. One native shadow input is
@@ -454,6 +456,29 @@ P1 blockers pending attributable recurrence or distinguishing context evidence;
 no further blind repetition or guessed timeout change is selected. Full logs,
 per-bank receipts/memory observations and reviews are in ram-guarded-uk7jstht
 and ram-guarded-vqw4s4du beneath the serial-startup-timeout evidence root above.
+
+The director then authorizes one new complete clean checkpoint with both causes
+open. R1231 repairs the RAM guard after the 95.9% claim is challenged: top unused
+was subtracted from physical capacity, counting reclaimable file cache as used.
+That historical usage/ceiling claim is withdrawn; its correct value cannot be
+recovered from the old inputs alone. The guard now reads Apple's meminfo CSV
+byte counters, excludes free/file-cache/purgeable-anonymous memory from use,
+and separately checks native pressure. Reserved/compressed physical memory
+remain used; logical uncompressed size and disk swap are not extra RAM. The
+13 focused controls and normal hook pass, with independent native/Activity
+Monitor observations around 43%. The canonical decision is
+`docs/decisions/2026-11-05_macos-memory-usage-excludes-reclaimable-cache.md`.
+
+The actual clean 965589a9 retry passes 01-build (rc=0, 1.0s), then receives SIGINT at
+02-check (rc=-2, 405.2s) when the corrected guard observes 86.400% with normal pressure.
+Formatting/strict lint/test compilation finish, but Rust testing is interrupted;
+03–08 do not run. No own project job remains (native census handoff: OK).
+A corrected post-stop reading is 89.85%, with no own intensive job to reduce.
+Another full clean attempt waits for a confirmed quiet window and fresh stable
+<=80%/normal-pressure preflight. No complete CI pass, original cause/repair or
+publication waiver is claimed. Raw checkpoint and RAM review:
+`target/checkpoint/20261105T195730Z-965589a9-i_kf9vz7` and
+`target/checkpoint-retry_2026-11-05/retry-ln5yz6nq/review.json`.
 
 
 Measure it again with the tracked instrument, which times each phase separately

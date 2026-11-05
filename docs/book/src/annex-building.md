@@ -44,6 +44,14 @@ workspace binaries build in 136.4 s; strict lint and Rust tests finish in 612.1 
 That run later stops in PostgreSQL at four stale node-work test expectations,
 so these measured stages do not establish a complete checkpoint pass.
 
+The subsequent clean d6057598 checkpoint stops in Rust tests on a broker launch
+EOF. An unmodified concurrent repetition reproduces it. Diagnostic capture
+identifies an unrelated read-only macOS system trust-settings file inherited
+without close-on-exec; the fixed startup inventory refuses that handle. The
+launch repair is P1 and the complete checkpoint remains due. Diagnostic
+interpreter substitution does not qualify the production launch. Reproduction
+and exact limits: `docs/tasks/artifacts/peer-collab/checkpoint_2026_11_05/README.md`.
+
 R2 extraction and R3 browsing keep `R2_WORKER_BIN`/`R3_WORKER_BIN` overrides.
 With launcher-provided Cargo roots, their common path helper maps a test
 executable's profile and optional target triple from the intermediate root to

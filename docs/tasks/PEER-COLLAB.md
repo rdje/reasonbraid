@@ -35428,12 +35428,104 @@ silently promoted.
                     node_work live controls pass under owned PG, book agrees,
                     normal hooks/commit. No full/remote qualification promotion.
                 - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2`
-                  Status: `pending`
+                  Status: `active`
                   Owner: repo-local engineering after verified fixture repair.
                   Goal: run new complete clean eight-step checkpoint without
                     skips/resume/dirty override; then native rehearsal and push.
                   Acceptance: consume every actual log/receipt, own any failure;
                     stopped c1d46220 run remains a failed checkpoint.
+                  Actual run: clean d6057598, native46571 exits1; build0/0.7s,
+                    check2/370.6s, all131 summaries1949passed/1failed/112ignored.
+                    worker_delivery64/1/99: guest_control_remains_usable_during_
+                    original_pending_call_loan unwrap at guest_control.rs665
+                    gets HostGuestProcessError UnexpectedEof during readiness.
+                    No03–08. Evidence run20261105T051022Z-d6057598-dk0omako;
+                    retained guest-control-loan-01a1aa22-2882-7ef3-88ec-0b2d862558f5.
+                  Children: .1 actual readiness diagnosis/repair; .2 new full run.
+                  - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.1`
+                    Status: `active`
+                    Owner: REASONBRAID-REPAIR-1215 before diagnostic/source changes;
+                      P1 before next checkpoint/publication.
+                    Issue: original guest-control pending-call-loan fixture loses
+                      readiness with UnexpectedEof in the real clean full bank.
+                    Goal: inspect retained child diagnostics and original cuts/
+                      producer ordering, reproduce root cause, repair with focused
+                      actual controls; no guessed flaky/timeout classification.
+                    Acceptance: original actual failure retained, cause measured,
+                      focused case passes with original custody/loan assertions;
+                      current book and normal per-leaf commit before new full run.
+                    Children: .1 reproducible diagnosis; .2 guarded native launch
+                      repair and focused qualification before full checkpoint.
+                    - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.1.1`
+                      Status: `done`
+                      Owner: REASONBRAID-REPAIR-1215 before durable probe sources.
+                      Goal: retain original/concurrent failures and diagnostic
+                        instrumentation, identify actual inherited descriptor and
+                        fail-closed mechanism without changing production behavior.
+                      Acceptance: real logs/receipts and native descriptor metadata
+                        consumed, guarded diagnostic sources reproducible; no fix
+                        or full qualification claimed. Schedule repair in child2.
+                    - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.1.2`
+                      Status: `pending`
+                      Owner: repo-local engineering; P1 before new full checkpoint.
+                      Goal: prevent unrelated parent descriptor inheritance at
+                        fixed host/source/raw helper exec, retaining fixed stdio,
+                        child/custody/error ownership and fail-closed Python guards.
+                      Plan: verify public native spawn/pre-exec contracts and
+                        async-signal-safe mark-only close-on-exec handling. No
+                        parent descriptor closure, receive sweep, ignored startup
+                        error, timeout extension, source replay or TLS-root waiver.
+                        Native provenance/refusal controls and current profiles
+                        need explicit requalification; never promote old evidence.
+                      Acceptance: deterministic real inherited-file RED/GREEN,
+                        stdio and exec-failure custody controls, original affected
+                        concurrent target passes; book/accepted contract reconcile,
+                        normal commit before next complete clean checkpoint.
+                    Diagnostics: retained original fixture contains node.db only,
+                      no child stderr. Broker launch fails reading its clock preface
+                      before pending-call reservation; actual first cause unproved.
+                      Exact isolated package case native61172 exits0/1passed/0failed/
+                      163filtered in0.34s after48.20s variant compilation. This is
+                      not closure or a full-bank pass. Native kernel queued-rights
+                      hypothesis refuted: before/after descriptor adoption both
+                      EAGAIN35; payload43 then EOF, child0, no stderr. Evidence:
+                      target/ci-repair_2026-11-05/queued-writer-k1s4saf4/result.json
+                      and pipe-queued-rights-probe.py; kernel-only diagnostic,
+                      no production qualification or attribution. Next reproduce
+                      the original concurrent worker_delivery target and capture
+                      actual startup refusal cause; do not increase cuts on guess.
+                    Actual concurrent reproduction: unmodified exact full-bank
+                      binary round1 native0/65passed/0failed/99ignored; round2
+                      native101/64passed/1failed/99ignored, same broker launch EOF
+                      now at source-controller guest_control.rs44. All outcomes
+                      consumed, not closure. Diagnostic PATH shim (production
+                      sources unchanged) then captures original require_fixed_stdio
+                      refusal: unexpected inherited regular file, read-only, no
+                      CLOEXEC, dev16777234/inode1152921500312220812, fd138/165/166
+                      in source-broker/raw-helper children. FD trace round2 fails
+                      producer-reserve launch379 with same EOF. Capture native
+                      file path/creator next; do not assume a pipe leak or waive
+                      refusal. Shim is diagnostic-only, never qualification.
+                      Artifacts: guest-control-loan-original-bank-results.json,
+                      guest-control-startup-trace-bank-results.json,
+                      guest-control-fd-trace-bank-results.json and
+                      broker-startup-trace.jsonl under target/ci-repair_2026-11-05.
+                    Native path: next diagnostic round3 fails at host_offer142;
+                      actual inherited fd137 is read-only regular/flags0, same
+                      dev/inode, F_GETPATH identifies the OS system trust-settings
+                      plist. This metadata-only external OS observation is
+                      necessary to identify the failure, read-only, not project
+                      data or a new dependency. No file contents were read.
+                      Source-broker/raw-helper refusals share that descriptor.
+                      Check parent TLS-client construction/creator and public
+                      native spawn contracts next; no pipe-race attribution or
+                      policy weakening. All native jobs consumed at this point.
+                  - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2`
+                    Status: `pending`
+                    Owner: repo-local engineering after readiness repair.
+                    Goal: new complete clean eight-step checkpoint without skips,
+                      resume or dirty override, then native rehearsal/publication.
+                    Acceptance: actual full receipts/logs pass; own each failure.
         - ID: `PEER-COLLAB.4.4.13.5`
           Status: `pending`
           Owner: repo-local engineering; P2 after publication/browser repair.
@@ -36497,7 +36589,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2` | `pending` | Current-contract node_work target passes29 live tests with explicit7 and actual Worker8; run a new complete clean checkpoint, then native rehearsal and exact remote diagnosis |
+| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.1.2` | `pending` | Prevent actual unrelated OS-file inheritance at fixed exec while preserving stdio, custody and fail-closed guards; focused native repair before fresh full checkpoint |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -59594,3 +59686,69 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   dirty override. Macro LIVE_STATUS qualification remains unchanged. Derive book,
   normal commit/hooks, brief0/clean before next run. All native jobs consumed.
 - Commit: REASONBRAID-REPAIR-1214 (leaf PEER-COLLAB.4.4.13.4.2.2.2.1).
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.2.2.1.1
+
+- Change record: 2026-11-05 | REASONBRAID-REPAIR-1215 | Identify actual inherited OS-file refusal behind intermittent broker startup EOF
+- Behavior: retain reproducible diagnostic-only host-PATH instrumentation and a
+  refuted kernel pipe probe. The original fixed-stdio predicate captures an
+  inherited read-only OS trust-settings file without CLOEXEC. Preserve every
+  actual bank result and bind the frozen exception/descriptor evidence. Production
+  sources and the fixed refusal policy are unchanged; sibling1.2 owns repair.
+- Limits: instrumented Python/timing is diagnostic, never native qualification.
+  The specific native opener is not stack-attributed. Public Cargo trees confirm
+  package-json versus workspace-native-root features; TLS-client construction is
+  a candidate, not an observed opening stack. No startup error is ignored, cut
+  increased, TLS root waived, source replayed or adapter opt-in promoted.
+- Documentation: current
+- [x] **ROOT CAUSE (WHY + WHERE)** — clean d6057598 full native46571 exits1:
+  build0/0.7s, check2/370.6s,131 Rust summaries1949passed/1failed/112ignored.
+  Sole failure guest_control_remains_usable_during_original_pending_call_loan
+  at launch unwrap guest_control.rs665, HostGuestProcessError UnexpectedEof.
+  No03–08. Full3003line log221337bytes consumed; SHA256
+  4714440e3762301de407fbca0672cf13783a718d8c156e798f8c751d97f822b3.
+  Actual receipts/log/summary: target/checkpoint/20261105T051022Z-d6057598-dk0omako;
+  complete classification bound in checkpoint-d6057598-review.json under
+  target/ci-repair_2026-11-05. Browser download/version/command reaped; command101.
+- [x] **REPRODUCTION / CAUSE** — exact isolated package native61172 passes1/0/
+  163filtered in0.34s, not closure. Original full-graph binary concurrent bank
+  native39274 records round1 exit0/65/0/99, round2 exit101/64/1/99; the same
+  launch EOF now fails source-controller44. Diagnostic interpreter shim banks
+  retain0/0/0/101, then0/101, then0/0/101. Original require_fixed_stdio records
+  read-only regular inherited fd138/165/166/137, flags0, same dev16777234 and
+  inode1152921500312220812. F_GETPATH on fd137 names the OS SystemTrustSettings
+  plist. Its inherited presence causes the fixed fail-closed refusal; source
+  broker closes before clock preface, while raw helper preserves the original
+  refusal. No OS file content is read. The necessary read-only external OS
+  metadata observation is documented, not a project data/build dependency.
+- [x] **ADDRESSED (verified observation gap)** — copied-location instrument native
+  command exits0: test result: ok.1passed/0failed/0ignored/163filtered in0.65s.
+  It runs the original selected case with diagnostic interpreter substitution,
+  not a production qualification claim. Actual frozen trace verification exits0:
+  STARTUP-DIAG: PASS — frozen335events,4original inherited-file refusals,1native-
+  path binding; read-only regular flags0; no production fix claimed. Frozen
+  broker-startup-trace-frozen.jsonl has40572bytes/SHA256
+  237f5071f438b97724c8c3a18d112f5e5ba84febc900d3899aa7408fb26f643d.
+  Probe sources, exact commands/limits and receipt paths are durable at
+  docs/tasks/artifacts/peer-collab/checkpoint_2026_11_05/README.md.
+- [x] **NO REGRESSION / HYPOTHESIS CONTROL** — actual native queued-rights probe
+  exits0: EAGAIN35 before/after descriptor adoption, delivered43 then EOF, child0
+  and empty diagnostics. This refutes a temporary pipe-EOF hypothesis on this
+  host; no pipe-allocation repair is inferred. Both Python probes parse, wrapper
+  bash -n exits0, AST-equivalent readable formatting preserves executed semantics.
+  git diff --name-only HEAD -- crates scripts Cargo.toml Cargo.lock is empty:
+  no production input changed. Actual public cargo tree package/workspace calls
+  both exit0, showing json-only versus native-root features respectively. No
+  dependency/submodule private implementation or other repository was amended.
+- [x] **REPORT CORRECTION** — one interim no-failures progress update missed the
+  earlier target failure while --no-fail-fast continued. Corrected explicitly
+  before diagnosis; all131 summaries and every log line are now consumed. This
+  stopped run is failed, not a partial pass. Future progress checks must inspect
+  failure markers as well as completed summaries.
+- [x] **LOCKSTEP / NEXT** — book/CI notes state actual failed run and diagnosed
+  fail-closed boundary; source diagnostics, task/frontier/MEMORY are durable.
+  Keep parent active; implementation1.2 is P1 before another full checkpoint.
+  Reconcile accepted launch contracts and requalify changed native behavior;
+  no inherited-descriptor waiver or old-profile promotion. All native jobs
+  consumed before commit; normal hooks/brief0/clean precede implementation.
+- Commit: REASONBRAID-REPAIR-1215 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.1.1).

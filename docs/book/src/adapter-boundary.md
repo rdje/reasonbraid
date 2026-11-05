@@ -6717,6 +6717,16 @@ qualify legacy internal socket families or enable the trusted adapter.
 | Reply pipe2 | Original source writer and broker reader, no socket receive; same original Call/source binding and cleanup order | Native response reaches original FIFO/VM; local role and lifecycle controls remain distinct |
 | Cancellation and finish | Stop new I/O, close original writer once, retain read FD through reader join; exclusive original child wait and explicit source facts | Local shared-reader/error controls plus original native direct waits/facts; no descriptor Drop or EOF is treated as global cleanup or accounting authority |
 
+The November 5 full checkpoint exposes a startup liveness limit: the fixed
+inventory can also refuse an unrelated OS file inherited from the Rust parent.
+Diagnostic-only capture identifies macOS's system trust-settings plist, read-only
+and lacking close-on-exec, in source-broker and raw-helper children. The resulting
+broker EOF is a failed launch, not readiness or execution evidence. The guard
+remains fail-closed. R1215 preserves the observation and owns a separate native
+launch repair before new full verification; older native evidence is not promoted
+to a changed launch path. See the reproducible diagnostic scope in
+`docs/tasks/artifacts/peer-collab/checkpoint_2026_11_05/README.md`.
+
 The source and bootstrap receive windows require the actual fixed quiescent
 prelude. Main-thread/thread-count checks alone do not make arbitrary callers or
 native background actors quiescent. The mechanism must not be reused as an

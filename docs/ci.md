@@ -359,6 +359,16 @@ reaped. No demo or steps 05–08 run. R1214 owns current-contract fixture repair
 fresh complete clean child run; native rehearsal, push and remote CI still follow.
 Evidence: target/checkpoint/20261105T043856Z-c1d46220-bn74ir25.
 
+The next clean d6057598 run stops at 02-check: build passes in 0.7 s, then
+Rust reports 1,949 passed, 1 failed and 112 ignored; check exits 2 in 370.6 s.
+No Python, database or later gates run. An unmodified concurrent worker-delivery
+repetition reproduces the broker launch EOF. Diagnostic-only capture identifies
+an inherited read-only macOS system trust-settings file without close-on-exec;
+the fixed startup inventory correctly refuses it. Instrumented success is not
+qualification. R1215 records the diagnosis; native launch repair remains P1
+before a new full clean checkpoint. Sources and reproduction:
+docs/tasks/artifacts/peer-collab/checkpoint_2026_11_05/README.md.
+
 Measure it again with the tracked instrument, which times each phase separately
 and splits the doc/non-doc phases `cargo test --all` hides:
 

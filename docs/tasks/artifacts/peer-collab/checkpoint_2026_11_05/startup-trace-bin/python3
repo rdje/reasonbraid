@@ -1,0 +1,6 @@
+#!/bin/sh
+probe_tool_path=${PATH#*:}
+PATH=$probe_tool_path
+export PATH
+probe_tool_dir=${0%/*}
+exec python3 -I -B -S "$probe_tool_dir/../startup_trace.py" "$@"

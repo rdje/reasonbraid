@@ -407,8 +407,10 @@ target/ci-repair_2026-11-05/checkpoint-d2074a87-review.json. Probe commands and
 limits: docs/tasks/artifacts/peer-collab/checkpoint_2026_11_05/README.md.
 R1222's full-context diagnostic then passes all1,158 tests;200 exact original
 malformed-flags children also pass without triggering the sampler. Cause and fix
-remain unknown. The next owned diagnostic replays original build/Rust commands
-before the observed Python bank; it is not a complete checkpoint or push authority.
+remain unknown. R1223 replays the original build/Rust commands before the
+observed Python bank on clean 19002366; all three diagnostic steps pass without
+a stalled child. The original timeout repair remains an owned P1 blocker pending
+an attributable recurrence. This is not a complete checkpoint or push authority.
 
 
 Measure it again with the tracked instrument, which times each phase separately

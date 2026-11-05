@@ -14,6 +14,22 @@ must already be accurate. Product qualification is reported separately in
 Twenty recent dated records and every pending documentation record are
 shown. Earlier records remain in their named task trees and Git history.
 
+## 2026-11-05 — Replay the original checkpoint prefix and retain the unresolved timeout blocker
+
+`REASONBRAID-REPAIR-1223` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.2` · source: `docs/tasks/PEER-COLLAB.md`
+
+on clean 19002366, replay original workspace build and make check, then full Python discovery with only the committed selected-child parent observer. The existing driver retains each actual status and complete log; a scope receipt explicitly refuses full-checkpoint/fix/publication authority. Cargo build concurrency is capped at two for the 24 GB shared host.
+
+**Limits:** all three diagnostic steps pass without a recurrence. This cannot identify or repair the original d2074a87 five-second timeout. The P1 repair stays owned by sibling 3, blocked on an attributable original-child stall; the committed sampler is its next capture instrument. No scheduling/import/ OS-policy explanation is established. No new product source or timeout change, complete eight-step checkpoint, native release rehearsal, push or remote pass.
+
+**Documentation:** current
+
+- [x] **REPRODUCE / ISSUE** — native job 7474 exits 0; actual driver receipts report 01-build: 0 / 46.0 s, 02-check: 0 / 602.1 s and 03-python-diagnostic: 0 / 249.1 s on clean 19002366. Strict lint and Rust tests pass: 1,952 passed, 0 failed, 112 ignored. Python reports 1,158 tests in 248.391 s, OK. Three selected original child statuses 2/2/1 have empty streams and 0.1570–0.1630 s durations; sample null, timeout false for each. The original failure remains retained, not overwritten.
+- [x] **ROOT CAUSE (blocked)** — original retained exception names only the five-second communication expiry. No original child stack was captured, and none of the bounded original-command diagnostics creates a stalled child. These observations cannot distinguish an import/OS/scheduling/other cause. No causal code repair or timeout extension is justified by this evidence. Repair and publication remain blocked; this leaf closes only prefix observation.
+- [x] **ADDRESSED (diagnostic context only)** — original 01/02 commands and 02's unset-DATABASE_URL rule are reused from scripts/run_checkpoint.py; modified 03 remains labelled diagnostic. Complete logs/receipts/summary/scope live under target/ci-repair_2026-11-05/serial-startup-timeout/diagnostic-prefix-cen6flrc/ 20261105T143034Z-19002366-yzzx2bpi. capture-v5_wqcpt has original children and bank result; review-1223.json binds each full log's identity and actual outcomes. A three-step driver success is not the required eight-step checkpoint.
+- [x] **NO REGRESSION** — no product/test assertion/guard changes. Every original Rust test and Python assertion runs at the existing scope; existing 112 Rust ignores are explicit, not qualified. Selected children and native job 7474 complete. Host headroom is checked with memory_pressure before and during the owned two-worker run; no concurrent intensive job is started by this session. Final normal hooks and native handoff census/brief/clean-tree postconditions follow this record.
+- [x] **LOCKSTEP** — MEMORY.md, task index, building chapter and docs/ci.md expose the same blocked root cause and exact diagnostic scope. The artifact README points to current receipts and keeps the reusable capture/prefix commands. PNT stops at this real failing-test blocker, not at exhausted feature work; no pending work is labelled finished and no exception is reused for push.
+
 ## 2026-11-05 — Consume full-context startup diagnostics without waiving the original timeout
 
 `REASONBRAID-REPAIR-1222` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.1` · source: `docs/tasks/PEER-COLLAB.md`
@@ -315,18 +331,3 @@ at most three consumed curl attempts, each limited to300s, resume the private re
 - [x] **ADDRESSED (verified)** — `python3 -B scripts/project_env.py python3 -B -m unittest scripts.tests.test_ci_browser -v` native52732 consumed0: Ran22tests in13.768s, OK. The original reset now resumes from exact half-file offset, records56 then0, verifies the runtime, executes the real command and retires its own payload. Repeated28/18/56 ends at exactly three consumed children without extraction/execution. RED2 -> GREEN22.
 - [x] **NO REGRESSION** — same named unittest module22/0 passes corruption on resumed bytes, range error33, oversized partial refusal, nonretryable22, existing integrity/path/link/expansion checks, version/command timeouts, consumed child groups, local storage and unchanged exact invocation. Full output: target/publication_2026-11-05/browser-final.log. Earlier GREEN20 before two new boundary cases is retained separately in browser-green.log.
 - [x] **REMOTE FOLLOW-UP / LOCKSTEP** — consumed public7e64a44f job outcomes: supply-chain2/2, doctrines and book success; Rust check101, PG1, rollback2. Each failure has its own P1 repair owner under13.3.3; annotations do not expose root diagnostics. Existing-CLI log access question pending; no browser is available and no credentials are probed. Current qualification snapshot, MEMORY/index, CI notes and book describe actual red/incomplete scopes and new bounded recovery. Derive book views and commit through normal hooks before native/full verification. No remote rerun or subsequent push yet.
-
-## 2026-11-05 — Publish the repaired main revision and consume the one-time exception
-
-`REASONBRAID-PUSH-0004` · `PEER-COLLAB.4.4.13.3.2.2` · source: `docs/tasks/PEER-COLLAB.md`
-
-director full-PNT startup resumes the recorded pause. Ordinary main-only push publishes7e64a44f with all normal hooks. Exact remote main confirms7e64a44f1b2db9d6aa1b828bae340afd95b5ee7a. One-time exception consumed.
-
-**Limits:** complete local checkpoint remains incomplete. No remote workflow, browser reliability, firmware-v2, live-provider or release qualification is promoted. Later pushes require full local CI; no credential probing performed.
-
-**Documentation:** current
-
-- [x] **PUBLICATION CHECK** — native59482 consumed0 in22.290s. Command: `python3 -B scripts/project_env.py git -c push.followTags=false -c remote.origin.mirror=false push origin HEAD:refs/heads/main`. Actual normal hook reports advisories/bans/licenses/sources all ok; server reports ad1c5b97..7e64a44f HEAD -> main. Completed at 2026-11-04T23:58:43.363336Z (November5 locally). Native ls-remote confirms exact candidate; no force, temporary branch, history rewrite or skipped hook.
-- [x] **PACK CHECK** — native9337 consumed0. Re-run tracked reproduction commands in docs/tasks/artifacts/peer-collab/checkpoint_2026_11_03/push_size.md for candidate7e64a44f1b2db9d6aa1b828bae340afd95b5ee7a and live remote ad1c5b97c4817d272e1e7fbf5988660e7dd03238. Complete non-thin pack17377257bytes, SHA25668de0506e8740599447856707814f54dbfec049950e9d6a49cac72130ca8303c; strict index-pack returns0; independent verify-pack IDs equal every19380 rev-list required object, missing0/extra0; PACKv2 header count agrees. Commands/stdin/native statuses/reports and full pack remain in target/publication_2026-11-05; no ignored producer substitutes for Git.
-- [x] **REMOTE OWNERSHIP** — public exact-head Actions API reports supply-chain run41937854237 queued, doctrines41937854363 and rust41937854391 in_progress. Initial API payload retained in runs-initial.json. Pending13.3.3 consumes every expected run/job outcome and owns failures. Browser13.4 follows this commit immediately; due cleanup stays owned by the same tree's cleanup lane.
-- [x] **STARTUP / LOCKSTEP** — README/bootstrap/pointer/active leaf and affected book/publication contracts reviewed; clean main765 ahead at startup. Donor claim policy equals adopted copy; README normative body matches (only local adoption notes differ); containment guide hash8f77fa39 matches prior adoption. External sources read-only. MEMORY/index/COMMIT/book/CI publication status updated and generated book view derived in this commit. Local DNS under sandbox failed; approved native network call succeeds. No credential read.

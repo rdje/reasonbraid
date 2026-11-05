@@ -192,3 +192,16 @@ print('DIAGNOSTIC ONLY: original prefix; no full checkpoint or fix claim', flush
 raise SystemExit(result)
 PY
 ```
+
+
+R1223 consumes that original-prefix diagnostic on clean 19002366. All three
+steps complete without a stalled child; no sample is triggered. Exact native
+outcomes and limits are in its owning task leaf. Receipts/full logs/scope:
+`target/ci-repair_2026-11-05/serial-startup-timeout/diagnostic-prefix-cen6flrc/20261105T143034Z-19002366-yzzx2bpi`;
+child/bank receipts: `capture-v5_wqcpt` beneath the same serial-startup-timeout
+root, with `review-1223.json` alongside it. The original timeout cause is still
+unknown. PNT stops at that owned P1 blocker; a recurrence and its attributable
+stack are needed before selecting a causal repair. No product fix or complete
+checkpoint/publication is claimed. The prefix used CARGO_BUILD_JOBS=2; native
+parent ancestry and unrecorded host state are not reconstructed from the prior
+failed run.

@@ -35623,7 +35623,7 @@ silently promoted.
                         Children: .1 actual fixed-entrypoint timeout diagnosis/
                           repair; .2 new full run after focused closure.
                         - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1`
-                          Status: `active`
+                          Status: `blocked`
                           Owner: REASONBRAID-REPAIR-1220 before diagnostic/source
                             changes; P1 before checkpoint/publication.
                           Issue: original malformed-flags child fails to return
@@ -35654,7 +35654,7 @@ silently promoted.
                               quick refusal pass; diagnostic command/limits durable,
                               normal commit before full-context diagnosis.
                           - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2`
-                            Status: `active`
+                            Status: `blocked`
                             Owner: REASONBRAID-REPAIR-1222; resumed by the director's
                               2026-11-05 full-PNT startup; P1 before checkpoint.
                             Goal: run original full discovery context with only
@@ -35680,8 +35680,9 @@ silently promoted.
                                 no lost child, documented negative result and
                                 next executable diagnostic before normal commit.
                             - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.2`
-                              Status: `pending`
-                              Owner: repo-local engineering; P1 before repair.
+                              Status: `done`
+                              Owner: REASONBRAID-REPAIR-1223 before diagnostic
+                                execution; P1 before repair.
                               Goal: reproduce original clean checkpoint prefix
                                 01-build/02-check, then observed full Python bank;
                                 retain actual original stalled stack if it recurs.
@@ -35689,9 +35690,16 @@ silently promoted.
                                 clean revision; every failure owned, no full
                                 checkpoint/fix claim from diagnostic success.
                             - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3`
-                              Status: `pending`
-                              Owner: repo-local engineering; after attributable
-                                original-timeout capture, before full checkpoint.
+                              Status: `blocked`
+                              Owner: repo-local engineering; P1 before checkpoint
+                                and publication, never unowned or waived.
+                              Blocker: no attributable stalled child. Retained
+                                original TimeoutExpired has no child stack;
+                                full bank,200 exact children and original build/
+                                Rust-prefix replay do not reproduce it. No safe
+                                causal fix is established. Trigger: capture a
+                                recurrence with the committed owned-child probe;
+                                consume its native sample before selecting repair.
                               Goal: repair the measured cause, preserving original
                                 isolation/argv/stdio guards and5s control.
                               Acceptance: root cause pinned, focused before/after
@@ -36781,7 +36789,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.2` | `pending` | Original full-bank and200-child diagnostics pass without reproducing timeout; replay original build/Rust prefix before observed bank, then attributable repair before full checkpoint/push |
+| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3` | `blocked` | Original build/Rust-prefix and full Python diagnostic also pass without a stalled child; capture an attributable recurrence before causal repair, fresh full checkpoint or publication |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -60321,3 +60329,53 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   policy body matches (only local adoption notes differ), containment guide hash
   matches the previous adoption. No external repository or submodule writes.
 - Commit: REASONBRAID-REPAIR-1222 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.1).
+
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.2
+
+- Change record: 2026-11-05 | REASONBRAID-REPAIR-1223 | Replay the original checkpoint prefix and retain the unresolved timeout blocker
+- Behavior: on clean 19002366, replay original workspace build and make check,
+  then full Python discovery with only the committed selected-child parent
+  observer. The existing driver retains each actual status and complete log;
+  a scope receipt explicitly refuses full-checkpoint/fix/publication authority.
+  Cargo build concurrency is capped at two for the 24 GB shared host.
+- Limits: all three diagnostic steps pass without a recurrence. This cannot
+  identify or repair the original d2074a87 five-second timeout. The P1 repair
+  stays owned by sibling 3, blocked on an attributable original-child stall;
+  the committed sampler is its next capture instrument. No scheduling/import/
+  OS-policy explanation is established. No new product source or timeout change,
+  complete eight-step checkpoint, native release rehearsal, push or remote pass.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — native job 7474 exits 0; actual driver receipts report
+  01-build: 0 / 46.0 s, 02-check: 0 / 602.1 s and
+  03-python-diagnostic: 0 / 249.1 s on clean
+  19002366. Strict lint and Rust tests pass: 1,952 passed, 0 failed, 112 ignored.
+  Python reports 1,158 tests in 248.391 s, OK. Three selected original child
+  statuses 2/2/1 have empty streams and 0.1570–0.1630 s durations; sample null,
+  timeout false for each. The original failure remains retained, not overwritten.
+- [x] **ROOT CAUSE (blocked)** — original retained exception names only the
+  five-second communication expiry. No original child stack was captured, and
+  none of the bounded original-command diagnostics creates a stalled child.
+  These observations cannot distinguish an import/OS/scheduling/other cause.
+  No causal code repair or timeout extension is justified by this evidence.
+  Repair and publication remain blocked; this leaf closes only prefix observation.
+- [x] **ADDRESSED (diagnostic context only)** — original 01/02 commands and 02's
+  unset-DATABASE_URL rule are reused from scripts/run_checkpoint.py; modified 03
+  remains labelled diagnostic. Complete logs/receipts/summary/scope live under
+  target/ci-repair_2026-11-05/serial-startup-timeout/diagnostic-prefix-cen6flrc/
+  20261105T143034Z-19002366-yzzx2bpi. capture-v5_wqcpt has original children and
+  bank result; review-1223.json binds each full log's identity and actual outcomes.
+  A three-step driver success is not the required eight-step checkpoint.
+- [x] **NO REGRESSION** — no product/test assertion/guard changes. Every original
+  Rust test and Python assertion runs at the existing scope; existing 112 Rust
+  ignores are explicit, not qualified. Selected children and native job 7474 complete.
+  Host headroom is checked with memory_pressure before and during the owned
+  two-worker run; no concurrent intensive job is started by this session. Final
+  normal hooks and native handoff census/brief/clean-tree postconditions follow
+  this record.
+- [x] **LOCKSTEP** — MEMORY.md, task index, building chapter and docs/ci.md expose
+  the same blocked root cause and exact diagnostic scope. The artifact README
+  points to current receipts and keeps the reusable capture/prefix commands.
+  PNT stops at this real failing-test blocker, not at exhausted feature work;
+  no pending work is labelled finished and no exception is reused for push.
+- Commit: REASONBRAID-REPAIR-1223 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.2).

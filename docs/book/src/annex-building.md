@@ -74,9 +74,11 @@ gates run. Direct child and selected-module repetitions pass, leaving the cause
 unresolved. A controlled native sample/timeout/reap diagnostic passes. The later
 full discovery diagnostic passes all1,158 tests;200 exact malformed-flags children
 also return the required refusal without a stall. These negative observations
-leave the original cause unknown. The next diagnostic restores the original
-build/Rust prefix before the observed Python bank. Instrumented success cannot
-close this failure or qualify a push. Reproduction and exact limits:
+leave the original cause unknown. The original build/Rust prefix followed by
+the observed Python bank also passes on clean 19002366, without a stalled child.
+The P1 repair is now blocked on an attributable recurrence; its sampler and
+ownership remain committed. A passing diagnostic cannot establish a causal fix
+or qualify a push. Reproduction and exact limits:
 `docs/tasks/artifacts/peer-collab/checkpoint_2026_11_05/README.md`.
 
 The director's November5 full-PNT startup resumes the committed pause. The

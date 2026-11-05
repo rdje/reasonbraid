@@ -7,6 +7,7 @@ descendant confinement or bound on OS process creation/cleanup.
 """
 
 import argparse
+from collections import deque
 import csv
 from dataclasses import dataclass
 import io
@@ -27,6 +28,7 @@ from run_checkpoint import git, now
 
 ROOT = Path(__file__).resolve().parents[1]
 METRIC = "macos_cache_excluding_physical_v1"
+RAM_POLICY = "above90_three_increasing_v1"
 
 
 @dataclass(frozen=True)
@@ -53,8 +55,17 @@ class Memory:
     def below(self, percent):
         return 100 * self.used_bytes < percent * self.total_bytes
 
-    def safe_to_start(self):
-        return self.pressure_level == 1 and 100 * self.used_bytes <= 80 * self.total_bytes
+
+def rising_above_90(readings):
+    """Three consecutive above-90% observations, each higher than the last.
+
+    Pressure flags are retained separately; neither a flag nor an isolated
+    percentage is a trend. Compare exact fractions, without display rounding.
+    """
+    return (len(readings) == 3
+            and all(100 * value.used_bytes > 90 * value.total_bytes for value in readings)
+            and all(right.used_bytes * left.total_bytes > left.used_bytes * right.total_bytes
+                    for left, right in zip(readings, list(readings)[1:])))
 
 
 def parse_memory(total, output, pressure):
@@ -157,24 +168,28 @@ def run_guarded(command, output, *, read_memory=native_memory, interval=1):
     output.mkdir(parents=True, exist_ok=True)
     receipt = {"scope": "diagnostic only; no qualification", "started_at": now(),
                "command": [str(Path(x).relative_to(ROOT)) if str(x).startswith(str(ROOT) + "/") else x
-                           for x in command], "reason": None, "child_exit": None}
+                           for x in command], "reason": None, "child_exit": None,
+               "ram_policy": RAM_POLICY, "interval_seconds": interval}
     child = first_error = None
     urgent = False
+    readings = deque(maxlen=3)
 
     def observe():
         memory = read_memory()
         if not isinstance(memory, Memory):
             raise ValueError("typed memory observation required")
         event(output, "memory", **memory.__dict__)
+        readings.append(memory)
         return memory
 
     try:
         available()
-        for sample in range(2):
-            if not observe().safe_to_start():
+        for sample in range(3):
+            observe()
+            if rising_above_90(readings):
                 receipt["reason"] = "unsafe_before_start"
                 break
-            if sample == 0:
+            if sample < 2:
                 time.sleep(interval)
         if receipt["reason"] is None:
             with (output / "bank.log").open("wb") as log:
@@ -182,14 +197,10 @@ def run_guarded(command, output, *, read_memory=native_memory, interval=1):
                                          stderr=subprocess.STDOUT, start_new_session=True)
                 receipt["pid"] = child.pid
                 while not exited_unreaped(child):
-                    memory = observe()
-                    # A warning is retained in events, not evidence of sustained
-                    # Activity Monitor pressure or another numeric RAM ceiling.
-                    # Keep already-serial work running below the policy limit;
-                    # critical pressure still stops immediately at any usage.
-                    if not memory.below(86) or memory.pressure_level == 4:
-                        receipt["reason"] = "memory_pressure" if memory.pressure_level == 4 else "ram_limit"
-                        urgent = not memory.below(90) or memory.pressure_level == 4
+                    observe()
+                    if rising_above_90(readings):
+                        receipt["reason"] = "ram_rising_above_90"
+                        urgent = True
                         break
                     time.sleep(interval)
                 if receipt["reason"] is None:

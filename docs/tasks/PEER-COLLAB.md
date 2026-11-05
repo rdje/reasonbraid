@@ -36043,14 +36043,17 @@ silently promoted.
                                   no skip/resume/dirty option or cause closure
                                   from passing alone; normal commit and book sync.
                               - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.3`
-                                Status: `pending`
-                                Owner: repo-local engineering after R1234 commits.
+                                Status: `done`
+                                Owner: REASONBRAID-REPAIR-1235 before changes.
                                 Priority: P1 before another guarded run.
                                 Goal: implement director's superseding RAM policy:
                                   observe trends and intervene above90% only when
                                   still increasing; isolated samples are not a
                                   situation. Remove premature fixed86% intervention
                                   and pressure-only stops from the running policy.
+                                  Observe three consecutive samples strictly
+                                  above90%, each increasing; use the same rule
+                                  before launch, not a single-sample80% hold.
                                 Acceptance: meaningful rising/spike/falling/flat
                                   controls and retained read-only observations;
                                   fail-closed observation/owned cleanup unchanged;
@@ -37161,7 +37164,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.3` | `pending` | Apply director's above90-and-still-increasing RAM rule, then fix newly owned identity/replay Rust failures under siblings3.4/3.5 before full clean retry3.6; original P1 causes stay open |
+| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.4` | `pending` | Trend rule implemented with focused controls; diagnose/fix identity publication Timeout, then replay3.5 and complete clean verification3.6. Original P1 causes stay open |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; retry does not close it |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.2` | `blocked` | Original malformed-flags timeout still lacks a stalled-child stack; retry does not close it |
 | 4 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
@@ -61335,3 +61338,51 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   director RAM rule, without claiming the guard already implements it.
   Generated views derive this single record; original P1 causes remain open.
 - Commit: REASONBRAID-REPAIR-1234 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.2).
+
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.3
+
+- Change record: 2026-11-05 | REASONBRAID-REPAIR-1235 | Apply director's above90-and-increasing RAM trend policy
+- Behavior: replace the fixed80% preflight/86% runtime/critical-flag stops with
+  three consecutive observations strictly above90%, each increasing. Use three
+  preflight observations and a rolling window during running work. Retain
+  exact cache-excluding byte fractions and separate raw pressure evidence.
+  Receipt names above90_three_increasing_v1 and actual interval.
+- Limits: isolated spikes, flat/falling readings and pressure flags alone do
+  not stop or hold launch. This implements the latest director instruction;
+  earlier thresholds are superseded. Nominal one-second sampling and bounded
+  OS queries do not guarantee an instantaneous RAM ceiling. No Rust failure,
+  original P1 cause or full checkpoint is qualified by this guard slice.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — against the former guard, actual native focused
+  unittest exits1: two named non-rising/preflight controls fail five subcases
+  with ram_limit/memory_pressure or unsafe_before_start instead of completed.
+  trend-red.log retains original output. Old source still uses snapshot80%,
+  runtime86% and critical flag, which differ from the new director trend rule.
+- [x] **ROOT CAUSE (WHY + WHERE)** — source inspection of Memory.safe_to_start
+  and run_guarded shows the former independent snapshot/flag predicates and
+  no trend history. Replace those predicates with rising_above_90 over three
+  consecutive observations; integer cross-products compare fractions without
+  display rounding. This is a policy change, not a claim the prior guard
+  violated the earlier directive or that pressure equals percent usage.
+- [x] **FIX / ADDRESSED** — native check_script_controls.py --run
+  test_guard_startup_diagnostic.py exits0, Ran16tests in2.257s, OK, retained
+  in trend-green.log. New cases cover rising91/92/93, strict90 boundary,
+  fewer observations, spikes, flat/falling readings and all pressure flags;
+  real tiny children continue or are killed/reaped according to that trend.
+- [x] **NO REGRESSION / FOCUSED CHECK** — the same16 controls retain exact
+  cache/physical-compression/swap accounting, invalid observations/query errors,
+  original nonzero child status, user interruption and interrupted cleanup.
+  Tiny native run_guarded child exits0/completed with policy identity and raw
+  pressure2 at81.725%,83.933%,85.272%,85.341%; no premature hold or stop.
+  Original raw observations and receipt are retained under
+  target/checkpoint-retry_2026-11-05/retry-kef4r_4f/native-trend/.
+  No stress allocation, cache flush, pressure simulation or unrelated signal.
+  All direct waits are consumed; normal hooks/final native census follow.
+- [x] **LOCKSTEP** — canonical decision, live building contract, CI notes and
+  executable artifact guide now state the current three-sample rule and mark
+  older threshold passages historical. Task frontier/index and MEMORY advance
+  identity repair3.4, then replay3.5 and complete clean verification3.6.
+  Generated review surfaces derive this single record; all four P1 causes
+  remain owned and publication stays unqualified.
+- Commit: REASONBRAID-REPAIR-1235 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.3).

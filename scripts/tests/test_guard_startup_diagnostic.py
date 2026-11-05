@@ -67,17 +67,14 @@ class MemoryControls(unittest.TestCase):
         with patch.object(guard.sys, "platform", "darwin"), \
                 patch.object(guard.subprocess, "run", side_effect=query):
             value = guard.native_memory()
-        self.assertTrue(value.safe_to_start(), "reclaimable cache must not create a false RAM hold")
+        self.assertTrue(value.below(90), "reclaimable cache must not create a false RAM hold")
         self.assertEqual(value.available_bytes, 11 * gib)
 
-    def test_exact_byte_counters_and_policy_boundaries(self):
+    def test_exact_byte_counters_and_percentage_comparisons(self):
         value = guard.parse_memory(100, snapshot(), "1\n")
         self.assertEqual(value.available_bytes, 20)
         self.assertEqual(value.used_bytes, 80)
         self.assertEqual(value.metric, guard.METRIC)
-        self.assertTrue(value.safe_to_start())
-        self.assertTrue(memory(80).safe_to_start())
-        self.assertFalse(memory(81).safe_to_start())
         self.assertTrue(memory(85).below(86))
         self.assertFalse(memory(86).below(86))
         self.assertTrue(memory(89).below(90))
@@ -113,12 +110,22 @@ class MemoryControls(unittest.TestCase):
         with self.assertRaises(ValueError):
             guard.parse_memory(True, snapshot(), "1")
 
-    def test_pressure_warning_and_critical_refuse_start_even_below_percentage_limit(self):
+    def test_pressure_is_preserved_separately_from_usage(self):
         for level in (2, 4):
             with self.subTest(level=level):
                 value = guard.parse_memory(100, snapshot(free=30), str(level))
                 self.assertTrue(value.below(80))
-                self.assertFalse(value.safe_to_start())
+                self.assertEqual(value.pressure_level, level)
+
+    def test_only_three_above_90_increasing_readings_form_a_stop_trend(self):
+        cases = (((), False), ((93,), False), ((91, 92), False),
+                 ((89, 90, 91), False), ((90, 91, 92), False),
+                 ((91, 92, 93), True), ((93, 92, 91), False),
+                 ((92, 92, 92), False), ((91, 93, 92), False),
+                 ((89, 95, 89), False), ((96, 97, 98), True))
+        for used, expected in cases:
+            with self.subTest(used=used):
+                self.assertEqual(guard.rising_above_90([memory(x) for x in used]), expected)
 
     def test_native_query_failures_retain_actual_output_and_timeout(self):
         commands = (["/usr/sbin/sysctl", "-n", "hw.memsize"],
@@ -178,8 +185,8 @@ class OwnedBankControls(unittest.TestCase):
             self.assertEqual(json.loads((path / "receipt.json").read_text())["child_exit"], 7)
             self.assertIn("controlled completion", (path / "bank.log").read_text())
 
-    def test_unsafe_first_or_second_sample_starts_no_child(self):
-        for values in ((81,), (80, 81)):
+    def test_rising_above_90_preflight_starts_no_child(self):
+        for values in ((91, 92, 93), (96, 97, 98)):
             with fixture() as path, self.subTest(values=values):
                 readings = iter(values)
                 with patch.object(guard.subprocess, "Popen") as launch:
@@ -188,6 +195,13 @@ class OwnedBankControls(unittest.TestCase):
                     launch.assert_not_called()
                 self.assertEqual(result["reason"], "unsafe_before_start")
                 self.assertIsNone(result["child_exit"])
+
+    def test_flat_high_preflight_is_observed_without_an_isolated_reading_hold(self):
+        with fixture() as path:
+            value = guard.Memory(100, 8, "controlled flat preflight", pressure_level=4)
+            result = self.run_owned([sys.executable, "-I", "-B", "-S", "-c", "pass"],
+                                    path, lambda: value)
+            self.assertEqual((result["reason"], result["child_exit"]), ("completed", 0))
 
     def test_unavailable_preflight_starts_no_child_and_keeps_error(self):
         with fixture() as path, patch.object(guard.subprocess, "Popen") as launch:
@@ -218,17 +232,27 @@ class OwnedBankControls(unittest.TestCase):
             return memory(outcome)
         return reading
 
-    def test_86_stops_term_ignoring_child_and_90_skips_grace(self):
-        for used, level in ((86, 1), (90, 1), (86, 2), (90, 2)):
-            with fixture() as path, self.subTest(used=used, level=level):
+    def test_rising_above_90_stops_and_reaps_term_ignoring_child_without_grace(self):
+        for level in (1, 2, 4):
+            with fixture() as path, self.subTest(level=level):
                 ready = path / "ready"
-                original = guard.interrupt_owned
-                value = guard.Memory(100, 100 - used, "controlled RAM limit", pressure_level=level)
-                with patch.object(guard, "interrupt_owned", wraps=original) as interrupt:
+                trend = iter((91, 92, 93))
+                deadline = time.monotonic() + 3
+
+                def reading():
+                    if time.monotonic() >= deadline:
+                        raise AssertionError("controlled trend child never became ready")
+                    used = next(trend) if ready.exists() else 75
+                    return guard.Memory(100, 100 - used, "controlled rising trend", pressure_level=level)
+
+                with patch.object(guard, "interrupt_owned", wraps=guard.interrupt_owned) as interrupt:
                     result = self.run_owned(self.waiting_command(ready), path,
-                                            self.after_ready(ready, value))
-                self.assertEqual((result["reason"], result["child_exit"]), ("ram_limit", -signal.SIGKILL))
-                self.assertEqual(interrupt.call_count, int(used == 86))
+                                            reading)
+                self.assertEqual((result["reason"], result["child_exit"]),
+                                 ("ram_rising_above_90", -signal.SIGKILL))
+                interrupt.assert_not_called()
+                events = [json.loads(line) for line in (path / "events.jsonl").read_text().splitlines()]
+                self.assertEqual([100 - row["available_bytes"] for row in events[-3:]], [91, 92, 93])
 
     def test_warning_below_86_is_recorded_without_aborting_owned_work(self):
         for count in (1, 3):
@@ -257,17 +281,33 @@ class OwnedBankControls(unittest.TestCase):
                 events = [json.loads(line) for line in (path / "events.jsonl").read_text().splitlines()]
                 self.assertEqual(sum(row.get("pressure_level") == 2 for row in events), count)
 
-    def test_critical_pressure_stops_owned_child_without_grace(self):
-        for used in (75, 90):
-            with fixture() as path, self.subTest(used=used):
-                ready = path / "ready"
-                value = guard.Memory(100, 100 - used, "controlled critical pressure", pressure_level=4)
-                with patch.object(guard, "interrupt_owned", wraps=guard.interrupt_owned) as interrupt:
-                    result = self.run_owned(self.waiting_command(ready), path,
-                                            self.after_ready(ready, value))
-                self.assertEqual((result["reason"], result["child_exit"]),
-                                 ("memory_pressure", -signal.SIGKILL))
-                interrupt.assert_not_called()
+    def test_spike_flat_and_falling_readings_do_not_abort_even_with_pressure_flags(self):
+        for values, level in (((95, 94, 94), 1), ((92, 92, 92), 2),
+                              ((93, 92, 91), 4), ((85, 86, 89), 4)):
+            with fixture() as path, self.subTest(used=values, pressure=level):
+                ready, release = path / "ready", path / "release"
+                code = ("from pathlib import Path; import time; "
+                        f"Path({str(ready)!r}).write_text('ready'); "
+                        f"release=Path({str(release)!r}); deadline=time.monotonic()+3\n"
+                        "while not release.exists() and time.monotonic()<deadline: time.sleep(.005)\n"
+                        "raise SystemExit(0 if release.exists() else 9)")
+                observed = []
+                deadline = time.monotonic() + 3
+
+                def reading():
+                    if time.monotonic() >= deadline:
+                        raise AssertionError("controlled non-rising child did not finish")
+                    if ready.exists() and len(observed) < len(values):
+                        used = values[len(observed)]
+                        observed.append(used)
+                        if len(observed) == len(values):
+                            release.write_text("release")
+                        return guard.Memory(100, 100 - used, "controlled non-rising usage", pressure_level=level)
+                    return memory(75)
+
+                result = self.run_owned([sys.executable, "-I", "-B", "-S", "-c", code], path, reading)
+                self.assertEqual((result["reason"], result["child_exit"]), ("completed", 0))
+                self.assertEqual(observed, list(values))
 
     def test_missing_reading_and_interrupt_consume_child_then_propagate(self):
         for error in (ValueError("lost observation"), KeyboardInterrupt("controlled interrupt")):

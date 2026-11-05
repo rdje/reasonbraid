@@ -513,6 +513,25 @@ trend rule is the next implementation task, not a feature of that run's guard.
 Repair owners are PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.3–3.5, followed
 by complete clean verification3.6. The two original P1 causes remain open.
 
+R1235 implements the current RAM policy. Three consecutive observations must
+all be strictly above90%, each higher than the previous one, before launch is
+refused or running work is stopped. The guard uses three preflight samples and
+a rolling three-sample window during execution, nominally one second apart.
+For example,91%,92%,93% triggers intervention;95%,94%,94% or92%,92%,92% does not.
+A lone spike and pressure flags alone are retained without stopping or holding
+launch. The previous80% start/86% stop/critical-flag stop no longer apply.
+Usage still excludes reclaimable cache; pressure remains separate evidence.
+
+The receipt names policy above90_three_increasing_v1 and the sampling interval.
+A qualifying rise stops/reaps the held owned group promptly. Missing/invalid
+observations, user interruption and uncertain cleanup still fail without a
+false success; sampled monitoring does not promise an instantaneous RAM cap.
+Sixteen focused controls pass after the former rule fails five non-rising
+subcases. A tiny native child also completes with actual readings81.7–85.3%
+and raw warning2, demonstrating that these observations alone cause no hold.
+No host stress allocation or pressure simulation is used. Identity/replay
+repairs3.4/3.5 and full clean verification3.6 remain due.
+
 Measure it again with the tracked instrument, which times each phase separately
 and splits the doc/non-doc phases `cargo test --all` hides:
 

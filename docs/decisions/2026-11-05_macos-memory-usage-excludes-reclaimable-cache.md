@@ -50,10 +50,20 @@ The guard separately reads the native memory-pressure state. Apple's
 [kernel query](https://github.com/apple-oss-distributions/xnu/blob/main/bsd/kern/kern_memorystatus_notify.c)
 converts it to dispatch levels, whose constants the installed public dispatch
 header defines:1 normal, 2 warning, 4 critical. Unknown/unavailable levels refuse.
-R1233 amends the warning response: warning is retained as evidence while
-already running serial work continues below86%; critical stops urgently at
-any percentage. New work still requires normal pressure. Percentage thresholds
-remain80% for start,86% for stopping and90% for urgent stopping.
+R1235 applies the director's superseding trend policy. The guard records three
+preflight observations, then keeps a rolling window of three during execution.
+Only three consecutive samples strictly above90%, each higher than its
+predecessor, refuse launch or stop running owned work. Exact byte fractions
+are compared without display rounding. The nominal interval is one second;
+OS queries retain their own timeouts. The receipt names policy
+`above90_three_increasing_v1` and the interval.
+
+An isolated spike, flat or falling readings, and pressure flags alone are
+recorded without intervention. The former80% preflight/86% stop and critical-
+flag stop no longer apply. A rising above90% stop promptly uses the existing
+held-group kill/reap path. Unavailable/invalid observation and user interruption
+still consume owned work and retain actual errors. This is sampled trend
+intervention, not a guarantee of an instantaneous physical-memory ceiling.
 
 This metric is not a byte-exact API for Activity Monitor's asynchronous display,
 nor a guarantee that every cached page can be reclaimed without I/O. Pressure
@@ -105,13 +115,14 @@ native samples. Both original P1 causes and full publication verification
 remain open. No pressure stress allocation, simulation or unrelated-job signal
 is used to investigate this correction.
 
-## Superseding director trend directive (implementation pending)
+## Superseding director trend directive (implemented by R1235)
 
 During the clean72f7eed0 attempt, the director says to observe the trend and
 raise a situation when use crosses90% and keeps increasing, with no reaction
 to an isolated spike. This supersedes the earlier fixed runtime86/90 response.
 The current run's source stays unchanged, and its guard does not interrupt.
-PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.3 owns implementing and checking
-the precise sampling rule at the next clean boundary. This is not an already
-implemented claim or an inference that usage equals pressure. Raw counters,
+PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.3 implements and checks
+the precise rule above at the next clean boundary. The16 focused controls
+pass after the former guard fails the non-rising cases. This does not equate
+usage with pressure. Raw counters,
 separate pressure evidence, same-volume data and owned-child cleanup persist.

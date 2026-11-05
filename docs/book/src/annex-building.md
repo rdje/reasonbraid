@@ -104,8 +104,8 @@ passes alone, leaving the bank exception unknown. The diagnostic now persists
 each failure, error, failed subtest and unexpected success before reporting the
 original verdict. Three portable controls prove classification, persistence
 before a later interruption, and refusal when receipt writing fails. The native
-sampler control still passes. An automatic RAM guard now passes nine focused
-controls using synthetic readings and tiny real child processes. It requires
+sampler control still passes. At R1227, the automatic RAM guard passes nine
+focused controls using synthetic readings and tiny real child processes. It requires
 two safe preflight observations, monitors memory during the bank, stops only
 its held owned process group and preserves actual statuses. Its native shadow
 input is unsafe, so no bank starts in that check. The next clean native capture
@@ -140,10 +140,9 @@ uncompressed size and disk swap are not added to RAM. This conservative metric
 is compared with Activity Monitor, but does not claim byte-exact agreement with
 its asynchronous display. The normal/warning/critical native pressure state is
 checked separately. Missing tools, unknown pressure or invalid counters refuse;
-there is no top-only fallback. The thresholds remain 80% for launch, 86% for
-stopping and 90% for urgent stopping. New work requires normal pressure. For
-already running serial work, warning samples are recorded without aborting
-below 86%; critical pressure stops immediately without cooperative grace.
+there is no top-only fallback. R1231/R1233 originally require80% for launch,
+86% for stopping and90% or critical pressure for urgent stopping; the later
+director trend directive and R1235 implementation below supersede those rules.
 
 Thirteen focused controls pass, including a cache-heavy host that the old guard
 wrongly blocked and the original stop/reap controls. Fresh repaired readings
@@ -170,10 +169,10 @@ query to dispatch levels, but it is a masked implementation query rather than
 a versioned Activity Monitor API; that source is not proof of this exact OS
 build's internals. The current UI tool cannot supply a fresh visual observation.
 
-R1233 corrects the extra warning-only abort. For example, a warning at 82% now
-stays in the evidence while serial work continues; 86% still stops, 90% stops
-urgently, and critical pressure stops urgently at any percentage. Normal pressure
-and two readings at or below 80% remain required before launch. The original
+R1233 corrects the extra warning-only abort: at that revision a warning at82%
+stays in the evidence while serial work continues;86% stops,90% or critical
+pressure stops urgently, and normal pressure/two<=80% readings gate launch.
+The later R1235 trend rule replaces these earlier thresholds. The original
 rule fails the controlled warning case; all fourteen focused controls pass
 after repair, including numeric limits, critical stops and child cleanup.
 Five fresh native samples report normal pressure and 63.7–69.0% use. These
@@ -197,6 +196,25 @@ is not a situation. Source stays unchanged during the live checkpoint, so this
 trend rule is the next implementation task, not a feature of that run's guard.
 Repair owners are PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.3–3.5, followed
 by complete clean verification3.6. The two original P1 causes remain open.
+
+R1235 implements the current RAM policy. Three consecutive observations must
+all be strictly above90%, each higher than the previous one, before launch is
+refused or running work is stopped. The guard uses three preflight samples and
+a rolling three-sample window during execution, nominally one second apart.
+For example,91%,92%,93% triggers intervention;95%,94%,94% or92%,92%,92% does not.
+A lone spike and pressure flags alone are retained without stopping or holding
+launch. The previous80% start/86% stop/critical-flag stop no longer apply.
+Usage still excludes reclaimable cache; pressure remains separate evidence.
+
+The receipt names policy above90_three_increasing_v1 and the sampling interval.
+A qualifying rise stops/reaps the held owned group promptly. Missing/invalid
+observations, user interruption and uncertain cleanup still fail without a
+false success; sampled monitoring does not promise an instantaneous RAM cap.
+Sixteen focused controls pass after the former rule fails five non-rising
+subcases. A tiny native child also completes with actual readings81.7–85.3%
+and raw warning2, demonstrating that these observations alone cause no hold.
+No host stress allocation or pressure simulation is used. Identity/replay
+repairs3.4/3.5 and full clean verification3.6 remain due.
 
 
 

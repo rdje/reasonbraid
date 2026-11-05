@@ -354,17 +354,19 @@ Use a native host context on a clean revision:
 python3 -B scripts/project_env.py python3 -B scripts/guard_startup_diagnostic.py --banks 3
 ```
 
-Choose one to three banks. Each bank requires two initial observations at or
-below 80% use. The original R1227 version read `sysctl hw.memsize` and top's
+Choose one to three banks. R1235 uses three preflight observations and the
+above90-and-increasing rule documented below; the earlier80% hold is superseded. The original R1227 version read `sysctl hw.memsize` and top's
 unused-memory display, subtracting a rounding step. R1231 supersedes that
 cache-inclusive definition; the current meminfo/pressure contract and correction
 are below. Missing, malformed or impossible readings still refuse. Query failures
 retain actual output/status, and a query timeout consumes its own subprocess.
 
 During a bank, one-second pauses separate observations; each OS query has its
-own two-second communication timeout. At 86% the guard interrupts only its held,
-unreaped session leader's group, allows at most 0.5s of cooperative cleanup,
-then uses the existing owned-group kill/reap API. At 90% it skips that grace.
+own two-second communication timeout. Three consecutive above90% and increasing
+readings stop only the held, unreaped session leader's group through the existing
+owned-group kill/reap API, without a cooperative grace. There is no fixed86% or
+pressure-flag-only stop. Observation failure/interruption retains the existing
+cooperative grace of at most0.5s before final kill/reap.
 Unavailable measurements and user interruption also stop the owned group.
 Cleanup uncertainty never becomes success, even after later consumption. No
 other project's PID or group is selected. This does not confine escaped hostile
@@ -497,12 +499,12 @@ window is requested from confirmation for up to 90 minutes, with at least 5 GiB
 unused and stable use at or below 80%; elapsed time is not confirmation.
 Release the window when the run completes or stops. Cleanup is still current.
 
-After the preparation and measurement-repair commits, use the existing guard
-with the unchanged checkpoint entrypoint. R1231 withdraws the premature quiet-
-window request when real headroom is sufficient; a real resource constraint
-still requires a quiet window. The guard performs its own fresh two-sample
-preflight, continuously observes RAM and stops the held checkpoint process
-group at the existing 86%/90% thresholds. It does not confine independent nested
+After the preparation and guard-repair commits, use the existing guard with
+the unchanged checkpoint entrypoint. The director authorizes immediate start
+and supersedes earlier RAM holds. R1235 performs three preflight observations,
+then monitors a rolling three-sample window. Three consecutive readings strictly
+above90%, each increasing, refuse launch or promptly stop the held checkpoint
+group; spikes, flat/falling readings and pressure flags alone do not. It does not confine independent nested
 sessions or escaped descendants. Review the native process census and consume
 any newly owned retained PostgreSQL/browser/test cleanup before handoff; a
 stopped/uncertain run is not a checkpoint pass. No other project's jobs change.
@@ -586,10 +588,9 @@ impossible samples refuse, without a top-only fallback.
 
 The separate read-only `kern.memorystatus_vm_pressure_level` query returns
 Apple's dispatch levels 1/2/4 (normal/warning/critical). Unknown/unavailable levels
-refuse. Normal pressure and <=80% use are required for launch. R1233 amends
-the original warning response: warnings below86% remain in events while
-running serial work continues; >=86% stops the owned group, and >=90% or
-critical pressure skips cooperative grace. Original cleanup ownership and status preservation are unchanged.
+refuse. R1235 supersedes the earlier80/86/90 and pressure-flag rules: only
+three consecutive readings strictly above90%, each increasing, hold launch or
+stop the owned group. Pressure remains evidence; exact current rule is below. Original cleanup ownership and status preservation are unchanged.
 This is conservative cache-excluding physical use, not a byte-exact API for
 Activity Monitor or a guarantee of instantaneous cache reclaim. The free
 percentage from `memory_pressure -Q` is not inverted into a usage percentage.
@@ -717,3 +718,32 @@ two failure sections. execution.json is completed_failed_consumed. Identity
 fixture: target/identity-recovery/kill-01a1add0-2992-7373-a97f-e7f317a968cf.
 Replay fixture: target/dead-letter-tests/dead-letter-replay-01a1add1-c748-7062-8ad2-b50606c0f999.
 These are failure evidence, not disposable compiler outputs or a full CI pass.
+
+
+## Current trend policy — R1235
+
+R1235 implements the current RAM policy. Three consecutive observations must
+all be strictly above90%, each higher than the previous one, before launch is
+refused or running work is stopped. The guard uses three preflight samples and
+a rolling three-sample window during execution, nominally one second apart.
+For example,91%,92%,93% triggers intervention;95%,94%,94% or92%,92%,92% does not.
+A lone spike and pressure flags alone are retained without stopping or holding
+launch. The previous80% start/86% stop/critical-flag stop no longer apply.
+Usage still excludes reclaimable cache; pressure remains separate evidence.
+
+The receipt names policy above90_three_increasing_v1 and the sampling interval.
+A qualifying rise stops/reaps the held owned group promptly. Missing/invalid
+observations, user interruption and uncertain cleanup still fail without a
+false success; sampled monitoring does not promise an instantaneous RAM cap.
+Sixteen focused controls pass after the former rule fails five non-rising
+subcases. A tiny native child also completes with actual readings81.7–85.3%
+and raw warning2, demonstrating that these observations alone cause no hold.
+No host stress allocation or pressure simulation is used. Identity/replay
+repairs3.4/3.5 and full clean verification3.6 remain due.
+
+Evidence under retry-kef4r_4f above: trend-red.log records the former rule's
+five failures in two focused controls; trend-green.log records16 passing tests
+in2.257s. native-trend/ retains all raw samples and the actual completed/exit0
+receipt with policy identity. Its readings81.725%,83.933%,85.272%,85.341% all
+carry pressure2 and cause no hold/abort. All direct child waits are consumed.
+The canonical decision states the exact comparison and sampling limits.

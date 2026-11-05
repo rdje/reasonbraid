@@ -827,3 +827,50 @@ fingerprint;401 other inputs and profile/qualification owners stay unchanged.
 The402-input static premise check passes; source-premise-review.json retains
 its exact limits. These green controls do not close the original replay defect
 or either original Python cause and do not authorize publication.
+
+
+## Independent retry estimate counterexamples — R1238
+
+R1238 independently confirms both directions with valid same-clock histories:
+a+4ms estimate blocks a new replay, while a later-4ms estimate permits a fourth
+attempt under the unchanged admission. The same histories pass with symmetric
+zero-offset samples. These fake-adapter controls establish retry counting;
+paid provider spending is not measured. Their applicable regression patch is
+archived for Worker integration, and runtime source is restored exactly.
+
+The selected repair records ordered admission observations and retires only
+prior completed pre-dispatch refusals in the same journal transaction. Original
+history stays intact; stale/duplicate delivery and clock changes cannot renew
+the retry bound. Clock correction remains for TTL/reservation checks. Schema16/
+API2.2 precedes Worker2.3; neither is implemented by this diagnostic slice.
+The full contract and legacy/atomicity rules are in
+`docs/decisions/2026-11-06_retry-window-uses-admission-receipts.md`.
+Full clean3.6 and the original Python causes remain open.
+
+The source patch is
+`docs/tasks/artifacts/peer-collab/checkpoint_2026_11_05/retry_clock_estimation_regression.patch`.
+SHA256ef530e1835709ea97e30cbab183a68d83eed521d31d3af089c341ec2909e7ba4.
+It adds two regular regression tests through public journal/worker APIs and
+dates all command receipts, decisions and attempts independently of the
+conversion under test. It is retained as an applicable patch until Worker2.3;
+there are no newly ignored tests or disabled existing assertions.
+
+Final asymmetric run: independent-final-red/receipt.json completed/101;
+0passed/2failed/3filtered,0.17s. Positive history requires4 but gets3; unchanged
+admission requires3 but gets4 after the later opposite sample. Both original
+full logs and retained failed fixtures remain local.
+
+Falsification control: identical histories, replacing only the two RTT emission
+instants with their symmetric midpoint and the expected observed offsets with0.
+independent-symmetric-control/receipt.json is completed/0;2passed/0failed/
+3filtered,0.14s after4.43s compile. symmetric-variant-review.json records the
+four exact replacements and restoration. No host clock or production source
+is changed by the experiment. The original asymmetric prototype is retained
+under independent-prototype.rs; regression-artifact-review.json binds the
+patch hash, exact restored source and successful git apply --check.
+
+The source-variant restore flag is false and every diagnostic is consumed. Runtime Rust source is byte-
+identical to committed60cf730d; Cargo will rebuild source when next needed.
+The selected design is accepted for implementation, not a repair receipt.
+Journal2.2 then Worker2.3 must complete before full clean3.6; both original
+Python causes and publication requirements remain open.

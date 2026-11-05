@@ -79,3 +79,11 @@ error and does not fix the original boundary defect. Its P1 reproduction and
 retry-history/admission attribution repair remain owned by
 PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.5.2, before complete clean verification.
 The owning task records exact retained timestamps and native receipts.
+
+
+Independent same-clock histories now confirm both directions. A later-4ms
+estimate incorrectly renews the same admission's logical retry bound; a+4ms
+estimate blocks fresh replay. Both histories pass under symmetric zero-offset
+samples. No paid-spend claim follows from the fake adapter. The selected
+causal receipt design and pending delivery owners are in
+`docs/decisions/2026-11-06_retry-window-uses-admission-receipts.md`.

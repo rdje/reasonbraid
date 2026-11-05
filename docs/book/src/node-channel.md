@@ -1497,6 +1497,15 @@ the cached decision against the declared rules:
   It remains P1 under PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.5.2, before
   complete clean verification. No increased spending or RAM cause is established.
 
+  Independent same-clock controls now reproduce both directions: fresh replay
+  is blocked by+4ms, and a later-4ms estimate permits a fourth attempt under
+  unchanged admission. Symmetric zero-offset samples pass both histories.
+  The repair is planned as causal admission-observation/refusal-retirement
+  storage, then Worker consumption; it preserves original history and all
+  dispatch/unknown-outcome gates. Implementation remains pending under2.2/2.3.
+  The accepted design and exact legacy/atomicity rules are in
+  `docs/decisions/2026-11-06_retry-window-uses-admission-receipts.md`.
+
   A disagreement of 5 s or more is **reported** by the node, naming both clocks
   and the offset. Before this, nothing anywhere reported that a node's clock
   disagreed with the server's.

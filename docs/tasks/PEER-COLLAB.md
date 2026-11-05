@@ -36121,8 +36121,9 @@ silently promoted.
                                     truthful book/limits and normal commit. This
                                     is not a causal fix of the original failure.
                                 - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.5.2`
-                                  Status: `pending`
-                                  Owner: repo-local engineering; P1 before3.6.
+                                  Status: `active`
+                                  Owner: REASONBRAID-REPAIR-1238 before changes;
+                                    P1 before3.6.
                                   Reproduce: same-host UTC stub yields measured
                                     offset4ms; original fresh UTC decision
                                     22:26:09.191673 is converted to.187673,
@@ -36137,6 +36138,59 @@ silently promoted.
                                     admission/attempt contracts and atomicity.
                                     Do not mask it with client-derived fixture
                                     clocks, sleeps or disabled clock correction.
+                                  Plan: first independent same-clock/RTT-error
+                                    control, then review causal admission receipt
+                                    and retry-history storage. Fresh, duplicate,
+                                    stale, legacy and atomic rollback semantics
+                                    must be explicit before any production edit.
+                                  Related diagnostic: a later offset estimate
+                                    may move the same admission's cutoff past
+                                    already-consumed attempts. Reproduce the
+                                    opposite direction before classifying impact;
+                                    preserve the per-admission retry bound.
+                                  Confirmed: valid same-clock later -4ms sample
+                                    yields4 attempts where bound expects3; a
+                                    +4ms fresh replay yields3 where4 expected.
+                                    Both are independent dated-history controls;
+                                    fake adapter only, no paid-spend claim.
+                                  Children: `.3.5.2.1`–`.3.5.2.3`; split before
+                                    production edits for a safe schema/API seam.
+                                  - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.5.2.1`
+                                    Status: `done`
+                                    Owner: REASONBRAID-REPAIR-1238; initial
+                                      independent controls owned by parent2.
+                                    Goal: retain both independent counterexamples
+                                      as an applicable regression patch and
+                                      choose the causal-receipt repair contract.
+                                    Acceptance: actual two-direction RED logs,
+                                      same-history symmetric-RTT positive control,
+                                      source restored exactly after patch capture,
+                                      apply-check, plan/book/resume and commit;
+                                      no production fix or full pass implied.
+                                  - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.5.2.2`
+                                    Status: `pending`
+                                    Owner: repo-local engineering before2.3.
+                                    Goal: schema16 and atomic admission-observation/
+                                      refusal-retirement journal API; preserve
+                                      original history and partial/unknown states.
+                                      Explicit cursor/legacy/duplicate/stale rules
+                                      follow the accepted repair design.
+                                    Acceptance: smallest migration/receipt/count/
+                                      rollback controls, source-premise review,
+                                      accurate schema/book and normal commit.
+                                      Worker consumption remains pending2.3.
+                                  - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.5.2.3`
+                                    Status: `pending`
+                                    Owner: repo-local engineering after2.2.
+                                    Goal: consume journal retry context in Worker,
+                                      activate both archived regressions and
+                                      remove cross-clock retry membership.
+                                      Retain corrected TTL/epoch checks and all
+                                      unknown-outcome/duplicate-risk gates.
+                                    Acceptance: both independent GREEN controls,
+                                      directly affected bounded-retry/receipt
+                                      controls, source review/book/resume/commit;
+                                      full native CI remains separately3.6.
                                   Acceptance: attributable independent RED/GREEN;
                                     preserve retry/admission/epoch/unknown-outcome
                                     safety, replay/legacy/history controls, source
@@ -37214,7 +37268,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.5.2` | `pending` | Controlled replay clock fixtures pass; independently reproduce/fix retry membership across clock-estimation error. Original replay defect remains open before3.6; original P1 causes stay open |
+| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.5.2.2` | `pending` | Independent two-direction clock counterexamples and symmetric positive controls confirm root. Implement atomic schema16 admission-observation/refusal-retirement API, then Worker2.3 and full clean3.6; original P1 causes stay open |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; retry does not close it |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.2` | `blocked` | Original malformed-flags timeout still lacks a stalled-child stack; retry does not close it |
 | 4 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
@@ -61544,3 +61598,52 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   tests from the unresolved measured-clock boundary. This single record derives
   generated review surfaces; no successful fixture is promoted to causal repair.
 - Commit: REASONBRAID-REPAIR-1237 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.5.1).
+
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.5.2.1
+
+- Change record: 2026-11-06 | REASONBRAID-REPAIR-1238 | Prove both retry-window clock-estimation defects and select causal receipt repair
+- Behavior: retain two independent dated-history regressions as an applicable
+  patch and select additive schema/API then Worker delivery slices. Symmetric
+  RTT controls distinguish the clock estimate from the histories. Restore
+  runtime Rust source byte-exact after diagnostics; no production edit here.
+- Limits: confirmed retry defect remains P1, not fixed by the controlled fixture
+  or this plan. Fake-adapter attempt counting is not paid provider spending.
+  No full CI, original Python cause, publication or action-profile permission
+  follows. Schema16/API2.2 and Worker2.3 are pending before full clean3.6.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — selected native positive control exits101:
+  a_fresh_replay_rearms_refusals_inside_clock_estimation_error gets3 rather
+  than4 with a valid+4ms midpoint estimate. Selected negative control exits101:
+  a_later_clock_estimate_cannot_renew_the_same_admissions_retry_bound gets4
+  rather than3 after a later valid-4ms sample. Each failed fixture is retained.
+  Final combined source run completed/101,0passed/2failed/3filtered,0.17s;
+  actual output under target/replay-repair_2026-11-05/clock-domain-u3msffm_/
+  independent-final-red/. All child/process statuses are consumed.
+- [x] **ROOT CAUSE (WHY + WHERE)** — Worker::process recomputes local retry
+  membership from correction.local_time_at(cached.decided_at), then filters
+  attempt.updated_at. Nine/one versus one/nine legs of a10ms same-clock RTT
+  give+4/-4ms by the actual journal midpoint algorithm. Independently ordered
+  receipts and attempts lie on opposite sides of that moving cutoff. Neither
+  case derives its dates from ClockCorrection or changes the host clock.
+- [x] **ADDRESSED (diagnostic/design only)** — keep histories identical and
+  replace only emission samples with their symmetric midpoint/expected0:
+  actual final control completed/0,2passed/0failed/3filtered,0.14s after4.43s
+  compile. This discriminates estimate coupling from invalid histories or a
+  general Worker failure. symmetric-variant-review.json records exact four
+  replacements and verified restoration. The accepted causal-receipt design
+  separates retry membership from TTL/reservation clock evaluation.
+- [x] **NO REGRESSION / FOCUSED CHECK** — patch capture/hash and source restore
+  tool exits0: runtime source exact HEAD, archived asymmetric patch unchanged,
+  git apply --check passes. SHA256ef530e1835709ea97e30cbab183a68d83eed521d31d3af089c341ec2909e7ba4;
+  regression-artifact-review.json retains the binding. No existing assertion is
+  relaxed or new test ignored. No production Rust/source-premise input changes;
+  existing source qualification is not promoted by the diagnostic. All waits
+  consumed; normal book/hooks/final census follow. Future2.3 activates the
+  regular regressions as part of its implementation.
+- [x] **LOCKSTEP** — new canonical accepted design/INDEX, checked-clock record,
+  node-channel/building chapters, CI notes, artifact guide, task frontier/index
+  and MEMORY state both defects, actual positive controls and pending repair.
+  The parent is decomposed into safe journal/API and consumer slices, with
+  full verification separately3.6. This single record derives book review views.
+- Commit: REASONBRAID-REPAIR-1238 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.5.2.1).

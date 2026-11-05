@@ -237,6 +237,22 @@ PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.5.2; parent3.5 and full clean3.6
 remain open. Raw controls and immutable original-database review:
 `target/replay-repair_2026-11-05/clock-domain-u3msffm_/`.
 
+R1238 independently confirms both directions with valid same-clock histories:
+a+4ms estimate blocks a new replay, while a later-4ms estimate permits a fourth
+attempt under the unchanged admission. The same histories pass with symmetric
+zero-offset samples. These fake-adapter controls establish retry counting;
+paid provider spending is not measured. Their applicable regression patch is
+archived for Worker integration, and runtime source is restored exactly.
+
+The selected repair records ordered admission observations and retires only
+prior completed pre-dispatch refusals in the same journal transaction. Original
+history stays intact; stale/duplicate delivery and clock changes cannot renew
+the retry bound. Clock correction remains for TTL/reservation checks. Schema16/
+API2.2 precedes Worker2.3; neither is implemented by this diagnostic slice.
+The full contract and legacy/atomicity rules are in
+`docs/decisions/2026-11-06_retry-window-uses-admission-receipts.md`.
+Full clean3.6 and the original Python causes remain open.
+
 
 
 R2 extraction and R3 browsing keep `R2_WORKER_BIN`/`R3_WORKER_BIN` overrides.

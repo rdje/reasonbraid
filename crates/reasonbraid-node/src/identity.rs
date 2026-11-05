@@ -628,7 +628,9 @@ mod tests {
         let point = std::env::var("RB_TEST_IDENTITY_POINT").unwrap();
         persist_with_hook(&dir, &cert, &key, |at| {
             if format!("{at:?}") == point {
-                println!("IDENTITY_BOUNDARY_READY");
+                // With one test thread, libtest leaves its status prefix on
+                // this line. Frame readiness independently of that prefix.
+                println!("\nIDENTITY_BOUNDARY_READY");
                 std::io::stdout().flush().unwrap();
                 loop {
                     std::thread::park();

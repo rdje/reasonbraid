@@ -220,7 +220,7 @@
       "sha256": "4a48da2502cef579c6f018908533200b805eb521dd31b817656bdab95db0bffd"
     },
     "crates/reasonbraid-node/src/identity.rs": {
-      "sha256": "82ffa0615e0489aed2a431d918eac31a9eacea7e4e42e942699009e06548b341"
+      "sha256": "6f1ad00b0e6a4e9f04080d9cc7a0ccc391cb911dc55f59bbbdb59983c817f6f0"
     },
     "crates/reasonbraid-node/src/journal.rs": {
       "sha256": "b4836ca8d50ecc9b165b5d3ab7722356ad6ceb5a7c81aa7d4a25627a0130ce6d"

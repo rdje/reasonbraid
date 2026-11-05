@@ -36059,8 +36059,9 @@ silently promoted.
                                   fail-closed observation/owned cleanup unchanged;
                                   book/decision/resume sync and normal commit.
                               - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.4`
-                                Status: `pending`
-                                Owner: repo-local engineering; P1 before retry.
+                                Status: `done`
+                                Owner: REASONBRAID-REPAIR-1236 before changes;
+                                  P1 before retry.
                                 Reproduce: clean72f7eed0 complete make check fails
                                   identity killed-publication recovery at
                                   crates/reasonbraid-node/src/identity.rs:696:
@@ -36075,6 +36076,12 @@ silently promoted.
                                 Acceptance: attributable causal evidence, meaningful
                                   focused before/after and child cleanup; truthful
                                   book, normal per-leaf commit.
+                                Source review: normal hook correctly flags the
+                                  whole-file identity premise. Own explicit
+                                  test-only diff/production-prefix review and
+                                  single-entry fingerprint update in this leaf;
+                                  profile, qualification owners and runtime
+                                  authority remain unchanged.
                               - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.5`
                                 Status: `pending`
                                 Owner: repo-local engineering; P1 before retry.
@@ -37164,7 +37171,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.4` | `pending` | Trend rule implemented with focused controls; diagnose/fix identity publication Timeout, then replay3.5 and complete clean verification3.6. Original P1 causes stay open |
+| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.5` | `pending` | Identity single-thread readiness fixed and six boundaries pass; diagnose replay three-versus-four attempt failure, then full clean verification3.6. Original P1 causes stay open |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; retry does not close it |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.2` | `blocked` | Original malformed-flags timeout still lacks a stalled-child stack; retry does not close it |
 | 4 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
@@ -61386,3 +61393,59 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   Generated review surfaces derive this single record; all four P1 causes
   remain owned and publication stays unqualified.
 - Commit: REASONBRAID-REPAIR-1235 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.3).
+
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.4
+
+- Change record: 2026-11-05 | REASONBRAID-REPAIR-1236 | Frame identity crash-test readiness independently of the single-thread test runner
+- Behavior: put the ignored child's readiness marker on its own line so the
+  controlling test's exact-line reader observes the actual publication boundary
+  with one test thread. Keep the production publication/recovery contract,
+  exact marker matching and original kill/wait-before-assert custody.
+- Limits: this fixes the test oracle, not an attributed identity runtime defect
+  or RAM problem. One focused test covers six kill/restart boundaries; no full
+  library/checkpoint pass, power-loss qualification or original P1 cause follows.
+  Replay and the two original causes remain owned before publication.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — clean72f7eed0 checkpoint fails this method with
+  Err Timeout at identity.rs:696. Native public ignored-child diagnostic uses
+  --test-threads=1/IntentStaged and a verified five-file copy of the retained
+  failure fixture. child.stdout is 'test identity::tests::identity_publication_
+  child ... IDENTITY_BOUNDARY_READY' on one line. Tool reports marker present
+  True/standalone False; waiting child is consumed rc-15. The original fixture's
+  hashes remain identical. Evidence: target/identity-repair_2026-11-05/
+  readiness-r4ic4gte/review.json and child.stdout/child.stderr.
+- [x] **ROOT CAUSE (WHY + WHERE)** — original child's println appends the
+  marker to libtest's unterminated status prefix. The parent's BufRead.lines
+  equality predicate therefore cannot send ready while the child parks at
+  the boundary. Raw diagnostic output proves that boundary was reached; source
+  blame attributes the unframed marker to2e04f9bcd/2026-10-03 (R0680's owned
+  experiment), not macOS27 or the recent RAM guard. Earlier passing parallel
+  evidence did not qualify this one-thread output shape.
+- [x] **FIX / ADDRESSED** — add a leading newline before the existing marker
+  in the test-only hook. Actual native cargo test -p reasonbraid-node --lib
+  --locked identity::tests::killed_publications_restart_with_one_coherent_
+  identity_at_every_boundary -- --exact --test-threads=1 exits0:1passed,
+  0failed,171filtered,0.68s after23.57s compilation. The unchanged method
+  terminates and reaps a publisher at all six production boundaries and verifies
+  coherent old/new identity plus idempotent recovery. Focused guard receipt is
+  completed/child_exit0 with current RAM policy; original waits consumed.
+- [x] **NO REGRESSION / FOCUSED CHECK** — that existing six-boundary regression
+  is the smallest meaningful check for this test-only line-framing change.
+  No assertion/timeout or production source behavior is relaxed. Native RAM
+  monitoring records normal pressure near56% at completion. Output and guard
+  observations are retained under the diagnostic root's focused/ directory.
+  First normal hook correctly refuses the changed whole-file identity source
+  premise. Explicit review against HEAD proves the entire production prefix
+  byte-identical and only the stated test hook replacement changed;401 other
+  source inputs plus profile/qualification owners remain unchanged. Update only
+  identity.rs's fingerprint after focused verification. Actual source-premise
+  check exits0:402 reviewed inputs, static drift check only/no runtime permit.
+  source-premise-review.json retains that review. Normal hook retry and final
+  native census/clean postconditions follow; full verification remains3.6.
+- [x] **LOCKSTEP** — node-channel chapter, building chapter, CI notes and
+  artifact guide explain serial readiness and current focused qualification.
+  MEMORY and task index/frontier advance replay3.5; the single change record
+  derives generated book views. No new feature, architecture or publication
+  qualification is inferred from this repaired oracle.
+- Commit: REASONBRAID-REPAIR-1236 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.4).

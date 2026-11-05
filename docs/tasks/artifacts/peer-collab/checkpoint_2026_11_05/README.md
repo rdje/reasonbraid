@@ -747,3 +747,47 @@ in2.257s. native-trend/ retains all raw samples and the actual completed/exit0
 receipt with policy identity. Its readings81.725%,83.933%,85.272%,85.341% all
 carry pressure2 and cause no hold/abort. All direct child waits are consumed.
 The canonical decision states the exact comparison and sampling limits.
+
+
+## Identity readiness repair — R1236
+
+R1236 attributes the identity Timeout to test output framing: the one-thread
+libtest prefix precedes IDENTITY_BOUNDARY_READY, so the parent never receives
+an exact marker line. A verified copy of the retained fixture and original
+public child helper reproduce that raw output; the source evidence remains
+unchanged. A leading newline isolates the marker while preserving exact-line
+matching. The focused one-thread test now passes all six publication kill/
+restart boundaries in0.68s. Replay redispatch and the two original P1 causes
+remain open, and complete clean verification is still due. Evidence:
+`target/identity-repair_2026-11-05/readiness-r4ic4gte/`.
+
+The diagnostic's review.json binds the five-file source/copy manifests,
+original executable hash, explicit one-thread/IntentStaged invocation and
+consumed child status. child.stdout contains:
+
+```text
+test identity::tests::identity_publication_child ... IDENTITY_BOUNDARY_READY
+```
+
+The marker is present but not a standalone line. The diagnostic deliberately
+terminates/reaps that waiting child (rc-15) and never edits the retained source
+fixture. The repaired focused test command is:
+
+```bash
+CARGO_BUILD_JOBS=1 RUST_TEST_THREADS=1 \
+python3 -B scripts/project_env.py cargo test -p reasonbraid-node --lib --locked \
+  identity::tests::killed_publications_restart_with_one_coherent_identity_at_every_boundary \
+  -- --exact --test-threads=1
+```
+
+Actual execution uses the current trend guard; focused/bank.log and
+focused/receipt.json retain test output and completed/exit0. It reports one
+selected test passed,171 filtered, covering all six boundaries. No timeout
+extension or weakened marker match is used. Full clean verification remains3.6.
+
+The normal source-premise gate flags this whole Rust file, including its tests.
+Explicit review proves the production prefix byte-identical and exactly the
+marker/comment replacement; only this file's reviewed fingerprint changes.
+The other401 source inputs and profile/qualification owners stay identical.
+The402-input static premise check passes; source-premise-review.json retains
+the review. This is no runtime/action permit or full checkpoint qualification.

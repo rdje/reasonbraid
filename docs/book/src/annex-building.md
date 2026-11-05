@@ -216,6 +216,16 @@ and raw warning2, demonstrating that these observations alone cause no hold.
 No host stress allocation or pressure simulation is used. Identity/replay
 repairs3.4/3.5 and full clean verification3.6 remain due.
 
+R1236 attributes the identity Timeout to test output framing: the one-thread
+libtest prefix precedes IDENTITY_BOUNDARY_READY, so the parent never receives
+an exact marker line. A verified copy of the retained fixture and original
+public child helper reproduce that raw output; the source evidence remains
+unchanged. A leading newline isolates the marker while preserving exact-line
+matching. The focused one-thread test now passes all six publication kill/
+restart boundaries in0.68s. Replay redispatch and the two original P1 causes
+remain open, and complete clean verification is still due. Evidence:
+`target/identity-repair_2026-11-05/readiness-r4ic4gte/`.
+
 
 
 R2 extraction and R3 browsing keep `R2_WORKER_BIN`/`R3_WORKER_BIN` overrides.

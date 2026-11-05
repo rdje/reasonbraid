@@ -282,6 +282,15 @@ the channel identity is the certificate.
    controls skipped and one child helper invoked by its controlling test.
    Power-loss and network-filesystem qualification are not claimed.
 
+   A later checkpoint with one test thread exposed a readiness-protocol defect
+   in that crash test: libtest placed its status prefix on the same line as
+   the child's marker, so exact-line detection timed out although publication
+   reached the boundary. R1236 frames the marker on its own line and retains
+   exact matching. The focused one-thread test passes all six kill/restart
+   boundaries in0.68s. This repairs the test oracle; broader clean checkpoint
+   verification remains due with the replay repair, and the earlier suite
+   counts above are historical evidence.
+
    The previous-binary rollback procedure is: stop all processes
    using the node directory, use the newer binary's offline recovery command
    to finish and validate the pair, then start the previous binary with the

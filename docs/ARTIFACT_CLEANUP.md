@@ -12,4 +12,4 @@ by hand, and `cargo clean` is prohibited because it would take cited evidence un
 Qualified compiler-output retirement additionally follows the current owned
 procedure at `docs/tasks/artifacts/peer-collab/cleanup_2026_11_05/README.md`.
 
-Last cleanup: 2026-11-05T01:21:24.818908+00:00 — qualified selective compiler retirement:32,168 files/3,797 empty dirs,102746692070 logical bytes; observed repository allocation268.837→173.223GiB (95.614GiB decrease). All3,439,493 retained entries and264,386 protected identities/252,606 hashes match. PG retirable0/kept376; logs/unknown/shared/cited data retained. Evidence: `target/cleanup_2026-11-05/`; procedure above; owner `PEER-COLLAB.4.4.11.5`. Remaining browser review: `PEER-COLLAB.4.4.11.6`.
+Last cleanup: 2026-11-05T01:45:10.412968+00:00 — final guarded browser/console review:40 retained fixtures,2199124bytes, reproducible payload0/reducible0; removed0 additional paths. Compiler recovery and exact protection qualify separately in `PEER-COLLAB.4.4.11.5` (CLEANUP0009; observed95.614GiB allocation decrease); PG kept376/eligible0. All raw receipts: `target/cleanup_2026-11-05/`; final review owner: `PEER-COLLAB.4.4.11.6`.

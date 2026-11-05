@@ -34215,7 +34215,7 @@ silently promoted.
           body-limit behavior preserved, relevant book and focused commit.
 
       - ID: `PEER-COLLAB.4.4.11`
-        Status: `active` — director requests safe disk recovery; prior sweeps done
+        Status: `done` — CLEANUP0009 recovery/CLEANUP0010 remaining fixture review qualified
         Goal: director-requested safe generated-artifact maintenance at clean
           feature boundaries, preserving current mailbox evidence and resuming
           the committed feature frontier after each maintenance commit.
@@ -34382,7 +34382,7 @@ silently promoted.
 
 
         - ID: `PEER-COLLAB.4.4.11.6`
-          Status: `pending`
+          Status: `done` — CLEANUP0010 browser/console payload0, no reduction eligible
           Owner: repo-local engineering; remaining director-requested cleanup.
           Goal: review retained browser payloads through the published fixture
             census after the compiler-cache commit. Retire only exact eligible
@@ -36371,7 +36371,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.11.6` | `pending` | CLEANUP0009 qualifies32,168 compiler removals/95.614GiB observed allocation decrease. Review remaining browser payloads through their published guard, then repair exact remote CI and complete clean checkpoint |
+| 1 | `PEER-COLLAB.4.4.13.3.3.3` | `pending` | Requested cleanup qualified:95.614GiB observed compiler recovery, browser/console/PG no eligible payload. Repair exact Linux unused Value import, then remaining Python/rollback failures and complete clean local checkpoint before push |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -59004,3 +59004,30 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   brief0/untracked/clean precede further cleanup or CI repair. Full clean local
   checkpoint remains required before another push; one-time exception consumed.
 - Commit: REASONBRAID-CLEANUP-0009 (leaf PEER-COLLAB.4.4.11.5).
+
+
+## Change record — PEER-COLLAB.4.4.11.6
+
+- Change record: 2026-11-05 | REASONBRAID-CLEANUP-0010 | Close the retained browser and console payload review
+- Behavior: the published browser/console guard finds no further reproducible
+  payload eligible for reduction; every existing fixture remains intact.
+- Limits: this is a read-only disposition, not a new deletion or product CI
+  qualification. It does not authorize removing logs, crash evidence, shared
+  compiler data, managed worktree or pinned guest inputs. CLEANUP0009's exact
+  compiler recovery/protection remains the separately qualified operation.
+- Documentation: current
+- [x] **FOCUSED CHECK** —
+  `python3 -B scripts/project_env.py python3 -B scripts/census_retained_fixtures.py --population browser --population console`
+  native0/0.099s with native process visibility. Browser22 fixtures/2139616bytes,
+  console18/59508bytes; total2199124bytes, payload0/reducible0/recovery0.
+  All are already reduced or hold none; no --retire/--confirm or process signal
+  is invoked. Full output/actual command/receipt:
+  target/cleanup_2026-11-05/browser-console-census.log and
+  browser-console-census-native.json. Earlier PG census0/376kept remains valid.
+- [x] **LOCKSTEP** — latest-only cleanup entry records actual final review time
+  and points to owning records instead of duplicating their proof. Book/index/
+  MEMORY close cleanup and resume exact remote CI repair, starting13.3.3.3.
+  All cleanup jobs/results are consumed; source changes are documentation only.
+  Derive/render book, normal hooks/commit and brief0/untracked/clean precede
+  the next code slice. Full clean local CI still precedes any further push.
+- Commit: REASONBRAID-CLEANUP-0010 (leaf PEER-COLLAB.4.4.11.6).

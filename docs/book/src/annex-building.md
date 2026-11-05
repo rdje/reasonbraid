@@ -808,8 +808,9 @@ prevent claiming exclusive physical recovery. The exact retained entries and
 protected hashes match, and retained server/node help commands still load.
 Future builds can regenerate the discarded cache. Source, pinned inputs,
 managed worktree and fixture evidence remain. PostgreSQL's guard finds no
-eligible cluster; browser payloads have a separate published review owner.
-This maintenance does not qualify full local or remote product CI.
+eligible cluster. The browser/console census also finds no remaining reproducible
+payload: all 40 fixtures contain retained evidence only. This maintenance does
+not qualify full local or remote product CI.
 
 ## Publisher verification owns its directories
 

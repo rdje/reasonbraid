@@ -688,7 +688,8 @@ one-time pre-push CI exception retains the normal dependency hook and remote-CI
 obligation. It is consumed by the accepted ordinary main push of `7e64a44f` at
 2026-11-04T23:58:43Z (November 5 locally), with the dependency hook passing and
 the exact remote hash confirmed. All three workflows start for that revision;
-their results and browser-download reliability remain pending. Subsequent
+supply-chain/doctrines/book pass while Rust/PG/rollback fail. Diagnosis and
+browser-download native qualification remain pending. Subsequent
 pushes require complete local CI again. This publication establishes no full
 local checkpoint pass.
 
@@ -924,8 +925,16 @@ always run.
 The production worker's own discovery is unchanged: a deployment runs the browser
 its host provides. Only the test harness refuses to guess.
 
-Download/version waits are bounded to 300/30 seconds; the command default is one
-hour. For a shorter selected run, insert `--timeout 120` before `--` for a two-minute
+Downloads use at most three attempts of300 seconds each. Incomplete transfers,
+timeouts and receive failures (curl18/28/56) resume the private regular partial
+archive at its exact length after1s/2s waits. Nonretryable errors and refused
+ranges abort. A completed transfer still needs the exact pinned size and SHA256;
+corrupted resumed bytes never reach extraction or execution. The receipt records
+each attempt's offset, limit and exit status, and each child group is consumed
+before retry. These recovery paths pass focused fault controls; fresh native
+acquisition and full checkpoint qualification remain pending.
+
+Version waits stay bounded to30 seconds; the command default is one hour. For a shorter selected run, insert `--timeout 120` before `--` for a two-minute
 command deadline. Shutdown is consumed afterward. The receipt and version log
 remain; successful invocations retire their own archive/runtime, while failed
 invocations preserve them. Inspect `browser.json` for the selected executable's

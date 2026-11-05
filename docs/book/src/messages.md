@@ -2564,8 +2564,11 @@ is accepted for `7e64a44f` at 2026-11-04T23:58:43Z (November 5 locally), after
 refreshing the complete pack and passing the normal dependency hook. The exact
 remote main hash matches. This consumes the director's one-time local-CI
 exception; complete local CI is required for subsequent pushes. The three
-exact-revision remote workflows have started, with outcomes pending while the
-browser-download reliability repair begins.
+exact-revision remote workflows have finished: supply-chain, doctrines and book
+pass; Rust checks, PostgreSQL tests and rollback rehearsal fail. Each failure
+has a repair owner; public annotations alone do not expose its cause. Browser
+downloads now have bounded resume recovery with focused controls passing;
+official acquisition and complete local verification remain pending.
 Full mailbox firmware-v2/native/Node/accounting qualification remains pending;
 ordinary CI cannot establish those unrun behaviors. The next feature work is the
 actual full native repeat, then the owned task-tree placement repair before Node

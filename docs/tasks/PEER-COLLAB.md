@@ -35081,8 +35081,60 @@ silently promoted.
               own every failure, retain evidence and distinguish local limits.
             Acceptance: all expected run/job outcomes consumed; no old-head or
               public metadata result promoted to unobserved test/log evidence.
+            Actual7e64a44f: supply-chain jobs, doctrines and book pass.
+              Rust check126950780482 fails101, PG126950780130 fails1 and
+              rollback126950780517 fails2. All job outcomes consumed through
+              public API; annotations expose exit codes without exact stderr.
+              Full metadata retained under target/publication_2026-11-05.
+              Failure repair children own missing diagnosis; browser13.4 proceeds.
+              No browser session is available. Explicit existing-CLI log access
+              requested asynchronously; no credential probing or extraction.
+            - ID: `PEER-COLLAB.4.4.13.3.3.1`
+              Status: `pending`
+              Owner: repo-local engineering; P1 before another publication.
+              Issue: exact7e64a44f rollback-rehearsal fails exit2 on Linux;
+                public annotations establish failure, not its root mechanism.
+              Reproduce: rust run41937854391/job126950780517, rehearsal step
+                fails23s after job start; retained artifact step succeeds.
+              Goal: acquire exact stderr/receipt through authorized GitHub
+                access, reproduce through public rehearsal interface and repair
+                the demonstrated cause with a focused control. No guessed fix.
+              Acceptance: named failing predicate reproduced and fixed; original
+                failure and new focused evidence retained, book updated; later
+                full local CI and actual remote rerun before green claim.
+            - ID: `PEER-COLLAB.4.4.13.3.3.3`
+              Status: `pending`
+              Owner: repo-local engineering; P1 before another publication.
+              Issue: actual7e64a44f Rust check job126950780482 fails101.
+              Reproduce: rust run41937854391/check; public annotation reports
+                exit101 but no compiler/test diagnostic. Full job log needed.
+              Goal: obtain exact failed output, reproduce and repair the named
+                Rust/tool/setup defect with focused controls, without guessing.
+              Acceptance: retained actual failure, demonstrated cause and focused
+                verified repair; complete local CI and remote rerun before green.
+            - ID: `PEER-COLLAB.4.4.13.3.3.4`
+              Status: `pending`
+              Owner: repo-local engineering; P1 before another publication.
+              Issue: actual7e64a44f PG job126950780130 fails1.
+              Reproduce: rust run41937854391/pg-tests; public annotation reports
+                exit1 but no failing Python/PG/setup case. Full job log needed.
+              Goal: obtain exact failed output, reproduce and repair the named
+                failure with focused controls and retained owned-cluster evidence.
+              Acceptance: demonstrated cause and focused verified repair; complete
+                local CI and remote rerun before any PG/remote success claim.
+            - ID: `PEER-COLLAB.4.4.13.3.3.2`
+              Status: `pending`
+              Owner: repo-local engineering; P3 workflow maintenance after P1.
+              Finding: GitHub warns checkout@v4/upload-artifact@v4 target the
+                deprecated Node20 runtime and are forced onto Node24. The
+                observed checkout/upload succeed; no causation of rehearsal
+                failure is established. Do not conflate warning with exit2.
+              Goal: review supported official action versions/runtime contracts,
+                adopt necessary updates with workflow controls and remote proof.
+              Acceptance: deprecation resolved without credential/store/artifact
+                regression; supported-version primary sources and checks named.
         - ID: `PEER-COLLAB.4.4.13.4`
-          Status: `pending`
+          Status: `active`
           Owner: repo-local engineering; director orders this after the push.
           Issue: required pinned-browser downloads intermittently time out or
             reset; one standalone setup success did not prevent the next full
@@ -35095,6 +35147,31 @@ silently promoted.
           Acceptance: demonstrated root mechanism and bounded recovery without
             accepting corrupt/partial bytes, unbounded retries or hidden skips;
             focused controls pass, deferred full/remote qualification explicit.
+          Children:13.4.1 bounded transport recovery;13.4.2 native setup/full
+            clean checkpoint after implementation. Full verification stays
+            separate from focused implementation controls.
+          - ID: `PEER-COLLAB.4.4.13.4.1`
+            Status: `done` — R1204 RED2/GREEN22; bounded resume implemented
+            Owner: REASONBRAID-REPAIR-1204 before browser/test edits.
+            Goal: recover curl18/28/56 with at most3 consumed attempts of300s
+              each, resuming only the private regular partial file at its exact
+              size. Preserve full pinned size/hash and safe extraction gate;
+              refuse nonretryable errors, bad ranges, oversized/corrupt bytes.
+            Evidence: prior native65840 curl56 and26579 curl28 after131380806
+              of191016009bytes; execute currently calls check_returncode once,
+              so no recovery exists within that invocation. No CDN cause claim.
+            Acceptance: real child fault controls RED on current one-attempt
+              launcher then GREEN for recovery/exhaustion/corruption/refusal;
+              retained per-attempt offset/status and consumed group evidence,
+              updated book and normal hooks/per-leaf commit. Native/full13.4.2.
+          - ID: `PEER-COLLAB.4.4.13.4.2`
+            Status: `pending`
+            Owner: repo-local engineering after13.4.1 implementation.
+            Goal: actual pinned setup then complete clean local checkpoint;
+              consume all logs/receipts and own failures before another push.
+            Acceptance: native setup admits exact pin; complete clean eight-step
+              checkpoint passes without skip/dirty/resume override, or concrete
+              failure owns a repair child. No focused-to-full promotion.
         - ID: `PEER-COLLAB.4.4.13.5`
           Status: `pending`
           Owner: repo-local engineering; P2 after publication/browser repair.
@@ -36158,7 +36235,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.4` | `pending` | PUSH0004 publishes7e64a44f with normal hooks; exception consumed. Repair browser download reliability immediately, consume exact remote CI13.3.3; complete local CI required before another push |
+| 1 | `PEER-COLLAB.4.4.13.4.2` | `pending` | R1204 bounded browser resume passes22 focused controls; actual pinned setup and complete clean checkpoint remain. Consume/repair remote CI13.3.3 failures and run due guarded cleanup before full verification; no further push exception |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -58603,3 +58680,58 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   updated and generated book view derived in this commit. Local DNS under
   sandbox failed; approved native network call succeeds. No credential read.
 - Commit: REASONBRAID-PUSH-0004 (leaf PEER-COLLAB.4.4.13.3.2.2).
+
+
+## Change record — PEER-COLLAB.4.4.13.4.1
+
+- Change record: 2026-11-05 | REASONBRAID-REPAIR-1204 | Resume bounded pinned-browser downloads after transient transfer failures
+- Behavior: at most three consumed curl attempts, each limited to300s, resume
+  the private regular partial archive at its exact length after curl18/28/56.
+  Wait1s/2s between retries. Persist each attempt/offset/limit/native exit along
+  with existing child lifetime records. Nonretryable errors and range refusals
+  abort; every successful transfer still passes exact pinned size/SHA256 and
+  complete safe-layout validation before extraction/version/command execution.
+- Limits: fault controls use real subprocesses and synthetic archive/curl tools;
+  no fresh official archive acquisition, Linux transport or complete checkpoint
+  pass yet. Native/full owner13.4.2 remains pending. Network/CDN root cause is
+  unestablished. No runtime cache, pin, URL, HTTPS or checksum override added.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — retained native65840 curl56 reset and26579 curl28
+  deadline after131380806/191016009bytes abort the one-attempt launcher. New
+  child controls against unchanged implementation return1: recovery expects0
+  but gets2 on56; exhaustion observes only[28] instead of[28,18,56]. Full RED
+  output: target/publication_2026-11-05/browser-red.log. Both fail at their named
+  assertions, not compilation, discovery or an unrelated case.
+- [x] **ROOT CAUSE (WHY + WHERE)** — scripts/ci_browser.py execute calls one
+  download phase followed immediately by check_returncode; a recoverable curl
+  status prevents version/command regardless of retained prefix bytes. Real
+  child RED proves this behavior. Official curl manual continue-at contract
+  supports explicit byte-offset continuation; review source:
+  https://curl.se/docs/manpage.html#-C. This repairs missing bounded transport
+  recovery, not an inferred CDN/protocol cause.
+- [x] **FIX** — bound attempt count3 and per-transfer deadline300, recover only
+  incomplete transfer18/deadline28/receive56; resume only a regular partial file
+  shorter than the expected archive. All previous phase publication/reaping and
+  checksum/layout/version gates remain in the execution path. No retry occurs
+  after checksum or layout failure; partial excess and HTTP range refusal stop.
+- [x] **ADDRESSED (verified)** —
+  `python3 -B scripts/project_env.py python3 -B -m unittest scripts.tests.test_ci_browser -v`
+  native52732 consumed0: Ran22tests in13.768s, OK. The original reset now resumes
+  from exact half-file offset, records56 then0, verifies the runtime, executes
+  the real command and retires its own payload. Repeated28/18/56 ends at exactly
+  three consumed children without extraction/execution. RED2 -> GREEN22.
+- [x] **NO REGRESSION** — same named unittest module22/0 passes corruption on
+  resumed bytes, range error33, oversized partial refusal, nonretryable22,
+  existing integrity/path/link/expansion checks, version/command timeouts,
+  consumed child groups, local storage and unchanged exact invocation. Full
+  output: target/publication_2026-11-05/browser-final.log. Earlier GREEN20 before
+  two new boundary cases is retained separately in browser-green.log.
+- [x] **REMOTE FOLLOW-UP / LOCKSTEP** — consumed public7e64a44f job outcomes:
+  supply-chain2/2, doctrines and book success; Rust check101, PG1, rollback2.
+  Each failure has its own P1 repair owner under13.3.3; annotations do not expose
+  root diagnostics. Existing-CLI log access question pending; no browser is
+  available and no credentials are probed. Current qualification snapshot,
+  MEMORY/index, CI notes and book describe actual red/incomplete scopes and new
+  bounded recovery. Derive book views and commit through normal hooks before
+  native/full verification. No remote rerun or subsequent push yet.
+- Commit: REASONBRAID-REPAIR-1204 (leaf PEER-COLLAB.4.4.13.4.1).

@@ -274,6 +274,80 @@ class BrowserSetupTests(unittest.TestCase):
         self.assertTrue((workspace / "archive.zip").exists())
         self.success = True
 
+    def retry_fixture(self, exits, *, corrupt_resume=False, oversized_partial=False):
+        script = self.child_fixture()
+        self.env["CURL_HISTORY"] = str(self.base / "curl-history.json")
+        curl = self.base / "tools/curl"
+        curl.write_text(
+            "#!" + sys.executable + "\nimport json,os,sys\nfrom pathlib import Path\n"
+            "history=Path(os.environ['CURL_HISTORY'])\n"
+            "events=json.loads(history.read_text()) if history.exists() else []\n"
+            "args=sys.argv[1:]; target=Path(args[args.index('--output')+1])\n"
+            "offset=int(args[args.index('--continue-at')+1]) if '--continue-at' in args else 0\n"
+            "assert offset==(target.stat().st_size if target.exists() else 0)\n"
+            "events.append({'pid':os.getpid(),'offset':offset,'argv':args})\n"
+            "history.write_text(json.dumps(events))\n"
+            f"code={exits!r}[len(events)-1]\n"
+            "data=Path(os.environ['SOURCE_ARCHIVE']).read_bytes()\n"
+            "end=len(data) if code==0 else max(offset,(len(data)+offset)//2)\n"
+            "chunk=data[offset:end]\n"
+            + ("if offset and chunk: chunk=bytes([chunk[0]^1])+chunk[1:]\n" if corrupt_resume else "")
+            + ("if code: chunk=data+b'excess'\n" if oversized_partial else "")
+            + "with target.open('ab' if offset else 'wb') as output: output.write(chunk)\n"
+            "raise SystemExit(code)\n"
+        )
+        return script
+
+    def test_transient_partial_download_resumes_before_verified_execution(self):
+        result, workspace, receipt = self.run_child(self.retry_fixture([56, 0]), "--", *self.command())
+        self.assertEqual(result.returncode, 0, result.stderr)
+        events = json.loads((self.base / "curl-history.json").read_text())
+        self.assertEqual([e["offset"] for e in events], [0, self.release.size // 2])
+        self.assertEqual([c["exit_code"] for c in receipt["children"] if c["phase"] == "download"], [56, 0])
+        self.assertEqual([a["offset"] for a in receipt["download_attempts"]],
+                         [0, self.release.size // 2])
+        self.assertTrue(all(a["max_seconds"] == 300 for a in receipt["download_attempts"]))
+        self.assertTrue(receipt["version_verified"])
+        self.assertTrue(receipt["payload_retired"])
+        self.assertTrue((self.base / "command.json").exists())
+        self.success = True
+
+    def test_range_refusal_after_partial_download_stops_without_execution(self):
+        result, workspace, receipt = self.run_child(self.retry_fixture([56, 33]), "--", *self.command())
+        self.assertEqual(result.returncode, 2, result.stderr)
+        self.assertEqual([c["exit_code"] for c in receipt["children"]], [56, 33])
+        self.assertFalse((workspace / "runtime").exists())
+        self.assertFalse((self.base / "command.json").exists())
+        self.success = True
+
+    def test_oversized_partial_download_is_not_resumed_or_executed(self):
+        result, workspace, receipt = self.run_child(
+            self.retry_fixture([56], oversized_partial=True), "--", *self.command())
+        self.assertEqual(result.returncode, 2, result.stderr)
+        self.assertIn("bounded regular file", result.stderr)
+        self.assertEqual([c["exit_code"] for c in receipt["children"]], [56])
+        self.assertFalse((workspace / "runtime").exists())
+        self.assertFalse((self.base / "command.json").exists())
+        self.success = True
+
+    def test_repeated_transient_download_failures_stop_at_three_without_execution(self):
+        result, workspace, receipt = self.run_child(self.retry_fixture([28, 18, 56]), "--", *self.command())
+        self.assertEqual(result.returncode, 2, result.stderr)
+        self.assertEqual([c["exit_code"] for c in receipt["children"]], [28, 18, 56])
+        self.assertFalse((workspace / "runtime").exists())
+        self.assertFalse((self.base / "command.json").exists())
+        self.assertTrue((workspace / "archive.zip").exists())
+        self.success = True
+
+    def test_corrupt_resumed_download_is_rejected_without_a_fresh_retry(self):
+        result, workspace, receipt = self.run_child(self.retry_fixture([56, 0], corrupt_resume=True), "--", *self.command())
+        self.assertEqual(result.returncode, 2, result.stderr)
+        self.assertIn("checksum", result.stderr)
+        self.assertEqual([c["exit_code"] for c in receipt["children"]], [56, 0])
+        self.assertFalse((workspace / "runtime").exists())
+        self.assertFalse((self.base / "command.json").exists())
+        self.success = True
+
     def test_failed_download_never_executes_payload(self):
         result, workspace, receipt = self.run_child(self.child_fixture(curl_exit=22), "--", *self.command())
         self.assertEqual(result.returncode, 2, result.stderr)

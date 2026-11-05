@@ -309,8 +309,12 @@ The November 5 full-PNT startup resumes that repair checkpoint. Publication
 PEER-COLLAB.4.4.13.3.2.2 validates the complete candidate pack and pushes
 `7e64a44f` with normal hooks; actual remote main confirms the exact hash.
 Acceptance at 2026-11-04T23:58:43Z (November 5 locally) consumes the one-time
-exception. All three exact-revision workflows start; their outcomes remain
-pending under13.3.3 while browser reliability13.4 follows immediately.
+exception. The exact-revision workflows finish: supply-chain, doctrines and book pass;
+Rust check exits101, PG exits1 and rollback exits2. Their public annotations lack
+root diagnostics;13.3.3.1/.3/.4 own diagnosis and repair through authorized logs.
+Browser13.4.1 implements at most three300s transfer attempts, resuming a bounded
+private partial file on curl18/28/56 with all pinned-byte/extraction checks still
+required. Its22 focused child controls pass, with native/full13.4.2 pending.
 Subsequent pushes require complete local CI. No full local or remote pass is
 claimed. Evidence: target/publication_2026-11-05; COMMIT.md records authority.
 

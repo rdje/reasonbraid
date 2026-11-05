@@ -2,8 +2,8 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-PUSH-0004` (resolve exact with git log -1).
-- active_work_unit: `PEER-COLLAB` → frontier leaf: `.4.4.13.4` (`pending`).
-- next_action: Repair pinned-browser download reliability immediately; consume exact7e64a44f remote CI under13.3.3 and own any failures. Run due guarded artifact cleanup this session. Then complete clean local CI before any further push; the one-time exception was consumed by accepted7e64a44f publication.
-- in_flight_uncommitted: none after this commit. Remote workflows are in progress; retained run IDs and native push/pack evidence are in the owning13.3.2.2 record and target/publication_2026-11-05.
-- blockers: none to browser repair. Remote results and complete local checkpoint remain unqualified; do not repeat the one-time exception.
+- latest_commit: `REASONBRAID-REPAIR-1204` (resolve exact with git log -1).
+- active_work_unit: `PEER-COLLAB` → frontier leaf: `.4.4.13.4.2` (`pending`).
+- next_action: Run native pinned-browser setup and due guarded artifact cleanup, then complete clean local checkpoint. Diagnose/repair exact7e64a44f remote Rust101/PG1/rollback2 under13.3.3.3/.4/.1 when authorized logs are available; consume every result before another push.
+- in_flight_uncommitted: none after this commit. Browser resume implementation passes22 focused controls; actual official acquisition/full CI remain unqualified. All7e64a44f remote jobs complete: supply-chain/doctrines/book pass; Rust/PG/rollback fail.
+- blockers: failed-job public annotations provide only exit codes; existing GitHub CLI authentication permission requested asynchronously. No browser session; no credential probing/extraction. One-time push exception consumed; subsequent pushes require full local CI.

@@ -34,6 +34,10 @@ from run_pg_tests import TERMINAL_SIGNALS, interrupted, run_command, uninterrupt
 
 VERSION = "153.0.8010.36"
 DOWNLOAD_SECONDS = 300
+DOWNLOAD_ATTEMPTS = 3
+# Only incomplete transfers, deadlines and receive failures are recoverable.
+# HTTP refusals, certificate failures and checksum/layout failures stay fatal.
+DOWNLOAD_RETRY_CODES = frozenset((18, 28, 56))
 VERSION_SECONDS = 30
 COMMAND_SECONDS = 60 * 60
 MAX_ARCHIVE_BYTES = 300 * 1024**2
@@ -249,12 +253,32 @@ def execute(release: Release, workspace: Path, environment: dict[str, str],
     archive = workspace / "archive.zip"
     if archive.exists() or archive.is_symlink():
         raise ValueError("browser archive destination already exists")
-    phase("download", [
-        "curl", "--disable", "--fail", "--silent", "--show-error", "--location",
-        "--proto", "=https", "--proto-redir", "=https", "--connect-timeout", "10",
-        "--max-time", str(DOWNLOAD_SECONDS), "--max-filesize", str(release.size),
-        "--output", str(archive), release.url,
-    ], DOWNLOAD_SECONDS + 5).check_returncode()
+    for attempt in range(1, DOWNLOAD_ATTEMPTS + 1):
+        offset = 0
+        if archive.exists() or archive.is_symlink():
+            metadata = archive.lstat()
+            if (not stat.S_ISREG(metadata.st_mode)
+                    or not 0 <= metadata.st_size < release.size):
+                raise ValueError("browser partial archive is not a bounded regular file")
+            offset = metadata.st_size
+        transfer = {"attempt": attempt, "offset": offset, "max_seconds": DOWNLOAD_SECONDS}
+        receipt.setdefault("download_attempts", []).append(transfer)
+        resume = ["--continue-at", str(offset)] if offset else []
+        result = phase("download", [
+            "curl", "--disable", "--fail", "--silent", "--show-error", "--location",
+            "--proto", "=https", "--proto-redir", "=https", "--connect-timeout", "10",
+            "--max-time", str(DOWNLOAD_SECONDS), "--max-filesize", str(release.size),
+            *resume, "--output", str(archive), release.url,
+        ], DOWNLOAD_SECONDS + 5)
+        transfer["exit_code"] = result.returncode
+        save_receipt(workspace, receipt)
+        if result.returncode == 0:
+            break
+        if result.returncode not in DOWNLOAD_RETRY_CODES or attempt == DOWNLOAD_ATTEMPTS:
+            result.check_returncode()
+        # The previous process group is consumed before any retry or backoff.
+        # Never retry extraction/checksum failures or accept an HTTP range error.
+        time.sleep(attempt)
     runtime = workspace / "runtime"
     receipt["layout"] = extract(release, archive, runtime)
     binary = runtime / release.member

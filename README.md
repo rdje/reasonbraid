@@ -28,7 +28,7 @@ make docs     # mdBook with the complete linked Rust API reference
 make dev      # one-command dev environment (ephemeral PG + rb-server)
 ```
 
-Cargo xtasks and local storage: `docs/book/src/annex-building.md`.
+Build layout, Cargo xtasks and local storage: `docs/book/src/annex-building.md`.
 
 ## Where to read more
 

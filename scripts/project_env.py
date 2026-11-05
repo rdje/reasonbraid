@@ -27,7 +27,7 @@ STORES = {
     "CARGO_INSTALL_ROOT": ".project-data/cargo",
     "CARGO_TARGET_DIR": "target",
     "CARGO_BUILD_TARGET_DIR": "target",
-    "CARGO_BUILD_BUILD_DIR": "target",
+    "CARGO_BUILD_BUILD_DIR": "target/cargo-build",
     "RUSTUP_HOME": ".project-data/rustup",
     "TMPDIR": ".project-data/tmp",
     "TMP": ".project-data/tmp",

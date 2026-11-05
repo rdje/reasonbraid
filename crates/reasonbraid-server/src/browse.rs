@@ -120,25 +120,14 @@ impl fmt::Display for BrowseError {
 
 impl std::error::Error for BrowseError {}
 
-/// The browser worker's binary: the `R3_BROWSER_BIN` override, or the
+/// The browser worker's binary: the `R3_WORKER_BIN` override, or the
 /// server-binary-adjacent default (the same derivation the R2 spawner
 /// uses).
 pub fn browse_worker_path() -> PathBuf {
     if let Ok(path) = std::env::var("R3_WORKER_BIN") {
         return PathBuf::from(path);
     }
-    std::env::current_exe()
-        .ok()
-        .and_then(|exe| exe.parent().map(|p| p.to_path_buf()))
-        .and_then(|dir| {
-            if dir.ends_with("deps") {
-                dir.parent().map(|p| p.to_path_buf())
-            } else {
-                Some(dir)
-            }
-        })
-        .map(|dir| dir.join("reasonbraid-browse"))
-        .unwrap_or_else(|| PathBuf::from("reasonbraid-browse"))
+    crate::worker_paths::sibling_binary("reasonbraid-browse")
 }
 
 /// Run one render: the already-classified URL + the steps + the budgets

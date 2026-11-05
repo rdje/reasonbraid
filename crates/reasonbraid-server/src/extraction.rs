@@ -177,26 +177,13 @@ pub struct ExtractionRun {
 }
 
 /// The worker binary's path: the `R2_WORKER_BIN` override, or the default —
-/// next to the server's own binary (the deployment ships them together; in
-/// the dev target dir the worker sits beside the server bin's PARENT dir).
+/// next to the server's own binary. Cargo test executables use the configured
+/// final artifact directory when intermediates have a separate build directory.
 pub fn worker_path() -> PathBuf {
     if let Ok(path) = std::env::var("R2_WORKER_BIN") {
         return PathBuf::from(path);
     }
-    std::env::current_exe()
-        .ok()
-        .and_then(|exe| exe.parent().map(|p| p.to_path_buf()))
-        .and_then(|dir| {
-            // target/debug/deps/<bin> -> target/debug — the worker lives
-            // beside the server binary.
-            if dir.ends_with("deps") {
-                dir.parent().map(|p| p.to_path_buf())
-            } else {
-                Some(dir)
-            }
-        })
-        .map(|dir| dir.join("reasonbraid-extract"))
-        .unwrap_or_else(|| PathBuf::from("reasonbraid-extract"))
+    crate::worker_paths::sibling_binary("reasonbraid-extract")
 }
 
 /// Run one extraction: the temp file + the media type + the ceilings in,

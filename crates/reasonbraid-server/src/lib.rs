@@ -177,6 +177,7 @@ mod tx;
 /// routes, no write path — the page reads the existing GET surfaces).
 pub mod ui;
 mod wake;
+mod worker_paths;
 pub mod workflows;
 
 pub use api::{

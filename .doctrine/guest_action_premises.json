@@ -1219,7 +1219,7 @@
       "sha256": "06f60015c97e4f672272886cd6e34a53aa47c893e550602f2666660436463a58"
     },
     "scripts/project_env.py": {
-      "sha256": "996ce9df5f4352400ed80c1d5b495d36b21cf86d1310fe3481fd10945f30164e"
+      "sha256": "72c6e17ceca03526a053d1ec62aee0a51842a4a5d954c598548001555df946a8"
     },
     "scripts/tests/host_turn_tls_fixture.py": {
       "sha256": "1b50773aed6d8bb6b983bdd12ea5b6031c496d1d5fe4ca6a109f2c47c34f4225"

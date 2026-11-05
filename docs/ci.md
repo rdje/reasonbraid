@@ -332,22 +332,23 @@ FIFO interrupt and source-bridge raw-read errors remain under diagnosis.
 Subsequent pushes require complete local CI. No full local or remote pass is
 claimed. Evidence: target/publication_2026-11-05; COMMIT.md records authority.
 
-`02-check` took 3,922 s at source `165cb3a` while cargo's own summaries accounted
-for 813 s of compilation and 127 s of test execution. The remaining 2,982 s is
-now measured rather than inferred: it is **macOS first-execution validation of
-each newly written executable on the repository volume, ~21.9 s apiece**, paid
-once per file identity and cached afterwards. The same bytes cost ~0.15 s on the
-boot volume, the cost is fixed rather than size-proportional, and the process is
-blocked throughout (`user 0.00 sys 0.00`).
+At historical source `165cb3a`, `02-check` took 3,922 s while Cargo summaries
+accounted for 813 s compilation and 127 s test execution. That controlled profile
+measured approximately 21.9 s first-execution validation per newly written
+executable on the repository volume, with zero process CPU while blocked.
+The same historical comparison measured approximately 0.15 s on the boot volume;
+Linux's corresponding cold run took 444 s. These are observations of that source
+and environment, not a permanent per-binary cost for future checkpoints.
 
-It is not inherent to the gate. The `check` job on the Linux runner executes the
-same four commands from a COLD checkout in **444 s with 18.7 s (4.2 %)
-unaccounted**, compiling 514 crates in less time than this machine compiles 12
-warm. A slow local checkpoint is therefore a statement about the machine, not a
-reason to shrink the gate.
-
-Plan with this number: **one more integration-test file costs about 22 seconds of
-every future checkpoint**, whatever it tests.
+A separate November 5 clean a08c9be9 checkpoint is deliberately interrupted in
+01-build after 3,669.1 s, with no completed steps. Actual rustc stack/descriptor
+inspection locates dependency-search enumeration in target/debug/deps, which
+contains about 3.16 million object entries. The launcher now selects Cargo's
+public separate intermediate root target/cargo-build while final artifacts
+retain target/debug and target/release locations. Focused native Cargo/locality
+and shared worker-path controls pass. A new complete clean checkpoint remains
+required before push; the stopped run is not a partial pass. Detailed evidence,
+source review and qualification limits belong to PEER-COLLAB.4.4.13.4.2.2.1.
 
 Measure it again with the tracked instrument, which times each phase separately
 and splits the doc/non-doc phases `cargo test --all` hides:

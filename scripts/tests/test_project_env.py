@@ -5,6 +5,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
 
@@ -101,6 +102,51 @@ class ProjectEnvironmentTests(unittest.TestCase):
             project_env.seed_cargo_cache(self.root, home)
         self.assertFalse((self.root / ".project-data").exists())
         self.assertEqual(target.read_bytes(), b"not registry data")
+
+    def test_public_cargo_build_keeps_final_binaries_separate_from_intermediates(self):
+        toolchain = project_env.toolchain_directory(REPO, dict(os.environ))
+        env = project_env.project_environment(self.root, dict(os.environ), toolchain)
+        target = Path(env['CARGO_TARGET_DIR'])
+        build = Path(env['CARGO_BUILD_BUILD_DIR'])
+        self.assertNotEqual(target, build)
+        self.assertTrue(build.is_relative_to(self.root))
+        (self.root / 'Cargo.toml').write_text(
+            '[workspace]\n[package]\nname="build-dir-probe"\nversion="0.0.0"\nedition="2021"\n')
+        (self.root / 'Cargo.lock').write_text(
+            'version=4\n[[package]]\nname="build-dir-probe"\nversion="0.0.0"\n')
+        (self.root / 'src').mkdir()
+        (self.root / 'src/main.rs').write_text('fn main() { println!("local-build-dir-probe"); }\n')
+        cargo = str(toolchain / 'bin/cargo')
+        for mode in (['build'], ['test', '--no-run']):
+            result = subprocess.run(
+                [cargo, *mode, '--offline', '--locked', '--message-format=json'],
+                cwd=self.root, env=env, capture_output=True, text=True, timeout=60)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            if mode[0] == 'test':
+                executables = [Path(row['executable']) for line in result.stdout.splitlines()
+                               if (row := json.loads(line)).get('reason') == 'compiler-artifact'
+                               and row.get('executable') and row['profile']['test']]
+                self.assertEqual(len(executables), 1)
+                self.assertTrue(executables[0].is_relative_to(build), executables)
+        executable = target / 'debug/build-dir-probe'
+        self.assertTrue(executable.is_file())
+        result = subprocess.run([str(executable)], cwd=self.root, env=env,
+                                capture_output=True, text=True, timeout=30)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, 'local-build-dir-probe\n')
+        self.assertTrue(any(build.iterdir()))
+
+    def test_linked_intermediate_store_refuses_before_external_write(self):
+        outside = self.base / 'unrelated-fixture'
+        outside.mkdir()
+        marker = outside / 'preserved.txt'
+        marker.write_text('preserved')
+        (self.root / 'target').mkdir()
+        (self.root / 'target/cargo-build').symlink_to(outside, target_is_directory=True)
+        with self.assertRaisesRegex(ValueError, 'symlink'):
+            project_env.project_environment(self.root, {}, self.base / 'compiler')
+        self.assertEqual(list(outside.iterdir()), [marker])
+        self.assertEqual(marker.read_text(), 'preserved')
 
 
 if __name__ == "__main__":

@@ -23,6 +23,35 @@ Build output stays in `target/`; Cargo packages, temporary files, XDG data and C
 state live under ignored `.project-data/`. A symlink or volume escape in those
 store paths is refused. Moving the checkout does not require editing saved paths.
 
+Cargo's final artifacts and intermediates use separate repository-local roots:
+
+| Output | Location |
+| --- | --- |
+| Development binaries | `target/debug/` |
+| Release binaries | `target/release/` |
+| Compiler intermediates | `target/cargo-build/` |
+| Preserved legacy compiler pool | `target/debug/deps/` |
+
+The launcher sets `CARGO_TARGET_DIR` and `CARGO_BUILD_BUILD_DIR` through the same
+volume/link guards. This uses Cargo's public build-directory configuration;
+see the [configuration contract](https://doc.rust-lang.org/cargo/reference/config.html#buildbuild-dir).
+The retained legacy pool has about 3.16 million object entries. A November 5
+compiler stack sample locates dependency-search directory enumeration there;
+the new root keeps current compilation separate while preserving old artifacts.
+The native Cargo control builds/runs a final binary and locates its test
+executable in the intermediate root. Whole-workspace timing remains pending.
+
+R2 extraction and R3 browsing keep `R2_WORKER_BIN`/`R3_WORKER_BIN` overrides.
+With launcher-provided Cargo roots, their common path helper maps a test
+executable's profile and optional target triple from the intermediate root to
+its final artifact root. For example, `target/cargo-build/debug/deps/<test>`
+selects workers in `target/debug/`. The published `rb-server` keeps adjacent
+workers, including when installed in a directory named `deps`; the `.exe`
+spelling has the same path rule. Legacy test lookup without both Cargo roots
+keeps its existing parent-directory fallback. Seven native locality/Cargo
+controls and nine pure path controls pass; integrated server/full-checkpoint
+qualification remains pending under PEER-COLLAB.4.4.13.4.2.2.2.
+
 To resume repository work, read `MEMORY.md` and follow the named task-tree's
 frontier. `docs/TASK_TREE.md` indexes the owners; `docs/tasks/PROGRAM.md` maps the
 frozen roadmap. Current qualification and remaining limits are in `LIVE_STATUS.md`.

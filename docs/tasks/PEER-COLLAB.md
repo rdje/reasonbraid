@@ -35350,7 +35350,8 @@ silently promoted.
               checkpoint passes without skip/dirty/resume override, or concrete
               failure owns a repair child. No focused-to-full promotion.
             Children:13.4.2.1 native setup;13.4.2.2 full clean checkpoint
-              after the independently owned remote defects are repaired.
+              after locally implementable repairs/diagnostics; remaining actual
+              remote-only causes are consumed after the gated diagnostic push.
             - ID: `PEER-COLLAB.4.4.13.4.2.1`
               Status: `done` — R1205 actual pinned native setup passes
               Owner: REASONBRAID-REPAIR-1205 before native setup output.
@@ -35360,11 +35361,40 @@ silently promoted.
                 retires own payload, or exact failure gains repair ownership;
                 record per-attempt results and scope, then normal commit.
             - ID: `PEER-COLLAB.4.4.13.4.2.2`
-              Status: `pending`
-              Owner: repo-local engineering after native setup/CI repairs.
-              Goal: complete clean eight-step local checkpoint before any push.
+              Status: `active`
+              Owner: repo-local engineering after locally implementable CI repairs.
+              Goal: complete clean eight-step local checkpoint before diagnostic
+                publication, then consume actual remaining remote-only causes.
               Acceptance: all actual receipts/full logs pass without skips,
                 dirty/resume override; own failures as children until resolved.
+              Actual attempt: clean a08c9be9 run20261105T023915Z-a08c9be9-ojgza0w9
+                interrupted during01-build after3669.1s, native driver1/receipt-2,
+                no completed steps. Native group2090 positively identified,
+                SIGINT consumed and all members absent. No full pass is claimed.
+              Finding: rustc99549 atomic_waker sample has660/670 main samples in
+                getdirentries64 under SearchPath::new. Native lsof identifies
+                target/debug/deps; names-only census3161887 entries,3161117 .o,
+                34.359s. Earlier frozen cleanup retains3160985 deps paths under
+                its shared-file/unknown guard. No loader/OS cause is inferred.
+              Children:13.4.2.2.1 build-directory repair;13.4.2.2.2 new full run.
+              - ID: `PEER-COLLAB.4.4.13.4.2.2.1`
+                Status: `done`
+                Owner: REASONBRAID-REPAIR-1213 before any probe/source edits.
+                Goal: use Cargo's public separate intermediate build directory
+                  on the repository volume, preserving retained old artifacts
+                  and final binary locations. Verify required worker discovery
+                  with relocated Cargo test executables before adoption.
+                Acceptance: native public Cargo probe and focused controls show
+                  intermediate isolation/final output compatibility, measured
+                  search-directory mitigation; locality/link guards remain.
+                  No archive deletion, submodule change or full pass promotion.
+              - ID: `PEER-COLLAB.4.4.13.4.2.2.2`
+                Status: `pending`
+                Owner: repo-local engineering after build-directory repair.
+                Goal: complete a new clean eight-step checkpoint with no skipped
+                  or resumed steps, then actual native rehearsal and remote CI.
+                Acceptance: actual full logs/receipts pass or own concrete
+                  repair children; interrupted old run is never reused as pass.
         - ID: `PEER-COLLAB.4.4.13.5`
           Status: `pending`
           Owner: repo-local engineering; P2 after publication/browser repair.
@@ -36428,7 +36458,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.4.2.2` | `pending` | Local CI repairs/diagnostics implemented with focused checks; complete clean checkpoint, actual native rehearsal, then publish and consume exact remote results/bridge helper cause |
+| 1 | `PEER-COLLAB.4.4.13.4.2.2.2` | `pending` | Separate Cargo intermediates and worker lookup pass focused controls; restart complete clean checkpoint after the measured legacy-directory scan interrupted01-build, then native rehearsal and actual remote bridge diagnosis |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -59377,3 +59407,85 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   normal publication with exact remote outcome/bridge cause consumption.
   Normal derive/render/hooks/commit; brief0 and clean before verification.
 - Commit: REASONBRAID-REPAIR-1212 (leaf PEER-COLLAB.4.4.13.3.3.2.1).
+
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.1
+
+- Change record: 2026-11-05 | REASONBRAID-REPAIR-1213 | Isolate current Cargo intermediates from the retained legacy object pool
+- Behavior: project_env sets CARGO_BUILD_BUILD_DIR to guarded target/cargo-build
+  while final Cargo artifacts retain target/debug and target/release. Existing
+  retained artifacts stay in place. Shared server worker discovery maps Cargo
+  test profiles/target triples to final artifact roots; explicit R2/R3 overrides
+  and deployed adjacency remain. Published rb-server/rb-server.exe in a folder
+  named deps also keeps adjacent workers. Correct the old R3 override doc name.
+- Limits: focused native public Cargo build/test-path/executable checks and
+  exact std-only path module compilation/tests. Whole-server wiring, workspace
+  timing and complete local/remote qualification remain new child13.4.2.2.2.
+  No archive purge, cache-size bound, submodule/pin change or runtime permission
+  is introduced. Historical execution-latency measurements remain historical.
+- Documentation: current
+- [x] **ROOT CAUSE (WHY + WHERE)** — clean a08c9be9 checkpoint actual native34533
+  exits1 after controlled SIGINT:01-build receipt rc=-2/3669.1s, no completed
+  steps. Full log/receipt/summary retained at
+  target/checkpoint/20261105T023915Z-a08c9be9-ojgza0w9. Rustc99549 atomic_waker
+  sample0 shows660/670 main-thread samples at getdirentries64, under
+  rustc_session::search_paths::SearchPath::new; native lsof0 identifies
+  target/debug/deps. Names-only native95487 exits0:3161887entries/3161117.o,
+  elapsed34.359s. Earlier frozen cleanup manifest retains3160985deps paths.
+  These locate search-directory pressure; they do not infer loader/OS causation
+  or assign all elapsed time to one sample. Native diagnostics live at
+  target/ci-repair_2026-11-05/compiler-sample-99549.txt and compiler-lsof-4673.txt.
+- [x] **CUSTODY / STOPPED RUN** — positively identify original shell2090,
+  driver2092, Cargo2101 and their actual group; SIGINT only group2090. Driver
+  records stopped01-build, and native process-group census exits0 with remaining[]
+  before edits. checkpoint-interrupt-intent.json and console log retain intent/
+  actual outcome. Complete initial log consumed, no02–08 and no pass promotion.
+- [x] **FIX / ADDRESSED (verified)** — two focused new locality predicates on
+  old mapping exit1, FAILED(failures=2): intermediate equals final root and the
+  new store's link is not checked. Set the one guarded store mapping. Actual
+  `PYTHONPATH=scripts/tests python3 -B scripts/project_env.py python3 -B -m unittest test_project_env -v`
+  native exits0: Ran7tests in0.642s, OK. The native public Cargo build and test
+  --no-run run offline/locked in an owned fixture, execute the final binary,
+  and locate the test executable inside the distinct intermediate root. This
+  demonstrates configuration/output compatibility, not main-workspace speed.
+  Full outputs: build-dir-red.log and build-dir-final.log under the same root.
+- [x] **WORKER COMPATIBILITY** — extracted legacy directory derivation gives
+  test result: FAILED.5passed/3failed for separate/custom/triple paths. New
+  mapping preserves profile/triple and legacy fallback. A further pure control
+  reproduces deployed rb-server in a deps directory selecting the parent:
+  FAILED.8passed/1failed. Recognize the published server stem for adjacency.
+  Final actual `rustc --edition=2021 --test -D warnings crates/reasonbraid-server/src/worker_paths.rs -o target/ci-repair_2026-11-05/worker-paths-final-2021`
+  exits0; compiled binary --nocapture exits0: test result: ok.9passed/0failed/
+  0ignored. Exact actual module, no copied positive oracle or broad crate claim.
+  Logs worker-paths-red.log, worker-paths-deployed-red.log and
+  worker-paths-final-2021.log.
+- [x] **NO REGRESSION** — same7 native controls retain source-cache verification,
+  corruption/link refusals, relocated stores and same-volume bounds. Same9 Rust
+  controls check deployed/legacy/partial-root behavior, complete-component prefix
+  matching, custom profiles and target triples. A separate actual source-prefix
+  check exits0: OVERRIDE-BRANCHES: unchanged source predicates; runtime integration
+  pending. It compares both public spawners' original explicit override branches;
+  it is not a runtime override test. `cargo fmt --all -- --check` actual exits0, Rust2021.
+  Unchanged premise checker first exits1 naming only scripts/project_env.py;
+  reviewed one hash996ce9df→72c6e17c, then exits0 with401 rows/eight owners/
+  profile unchanged. Static drift check only; no action-profile permit.
+- [x] **EDITING RECOVERY** — a misplaced old test assertion caused one initial
+  NameError after the real Cargo probe passed; restored to its original test,
+  then accepted7-control run passes. Initial helper draft assumed Rust2024;
+  workspace is2021. Forced formatter call also changed unrelated server files.
+  Correct edition/syntax, verify84 remaining unintended files exactly equal
+  HEAD formatted2024 then2021 with child traversal disabled, restore HEAD, and
+  reapply only intended wrapper changes. formatting-recovery.json and saved
+  patch retain that recovery. Scoped diff is clean of unrelated changes;
+  282 tracked server Rust paths stay within this project's Git boundary.
+  First normal hook native55630 exits1 only at README:61lines/2402bytes exceed
+  60/2400 caps, and direct target paths lack governed routes. All40 demanded
+  Python control modules pass. Keep layout detail in the book and update only
+  the existing governed README navigation label, then retry normal hooks.
+- [x] **LOCKSTEP / NEXT** — README, source Knowledge Map, book, cleanup review
+  locations and CI notes describe current roots and actual limits. Correct the
+  old universal future startup-cost claim to its historical measurement scope.
+  MEMORY/index select new clean checkpoint13.4.2.2.2, no resume/dirty/skip;
+  native release rehearsal and exact remote bridge/action results still follow.
+  Derive/render, normal hooks/commit, brief0 and clean before that run.
+- Commit: REASONBRAID-REPAIR-1213 (leaf PEER-COLLAB.4.4.13.4.2.2.1).

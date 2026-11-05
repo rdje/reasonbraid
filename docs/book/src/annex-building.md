@@ -775,6 +775,42 @@ it exists, because a numeric id from an old receipt may since have been recycled
 by an unrelated process. An id that is in use therefore keeps a fixture rather
 than removing one: being wrong costs disk, never evidence.
 
+## Compiler caches retire through an exact file plan
+
+Compiler maintenance can retire unshared, uncited build outputs while preserving
+working binaries, referenced artifacts and every shared file. The owned procedure
+is `docs/tasks/artifacts/peer-collab/cleanup_2026_11_05/README.md`. It freezes exact
+files beneath `target/debug/deps` and `target/debug/incremental`, retains cited
+files/subtrees, all hardlinks and their ancestors, logs and unknown types, and
+binds source/HEAD/citation premises. Full identity validation and native process/
+handle checks precede removal. No-follow directory handles recheck each removal;
+exact residue and protected byte hashes must qualify afterward. This is a
+quiescent maintenance operation, not a Cargo lock or automatic cleaner.
+
+Use a fresh owned operation and output namespace for each cleanup. Completed
+historical actions and receipts must never be rerun or overwritten. No blanket
+Cargo clean, global-cache deletion or other-repository/submodule write is used.
+The original conservative controls remain, and selective controls prove cited/
+shared/log/unknown preservation, including a deliberately failing pin omission.
+
+On November 5, 2026 this removed 32,168 compiler files and 3,797 empty directories,
+102746692070 logical bytes. The two single-pass allocated measurements observe:
+
+| Surface | Before (GiB) | After (GiB) |
+| --- | ---: | ---: |
+| Repository | 268.837 | 173.223 |
+| target | 265.865 | 170.252 |
+| Local dependency/data stores | 2.791 | 2.791 |
+
+These are dated observations. Logical lengths, allocated blocks and global
+volume availability are different quantities; APFS sharing and other activity
+prevent claiming exclusive physical recovery. The exact retained entries and
+protected hashes match, and retained server/node help commands still load.
+Future builds can regenerate the discarded cache. Source, pinned inputs,
+managed worktree and fixture evidence remain. PostgreSQL's guard finds no
+eligible cluster; browser payloads have a separate published review owner.
+This maintenance does not qualify full local or remote product CI.
+
 ## Publisher verification owns its directories
 
 The offline publisher tests create private, exclusive directories under

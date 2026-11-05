@@ -34342,7 +34342,7 @@ silently promoted.
             normal commit/brief0/untracked/clean before full checkpoint.
 
         - ID: `PEER-COLLAB.4.4.11.5`
-          Status: `pending`
+          Status: `done` — CLEANUP0009 selective compiler retirement qualified
           Owner: repo-local engineering before cleanup measurements/removals.
           Director2026-11-05 reports repository229.3GB, target265.9GB/mixed,
             project-data2.8GB and requests all safe cleanup. These reported
@@ -34356,6 +34356,42 @@ silently promoted.
           Safety: no cargo clean, blanket target deletion, guessed global cache
             disposal or other-repository/submodule write. Split if safe deletion
             cannot be qualified as one coherent slice; own every finding.
+          Owner: REASONBRAID-CLEANUP-0009. Reviewed existing October31 deps-only
+            wrapper and parameterized October25 cache/protection/19 controls.
+            Initial deps-only plan retains all incremental data; exact cited
+            dependency refusal and measured large incremental storage require
+            the separately qualified selective planner described below. Reuse
+            the validated filesystem primitives; preserve all hardlinked/cited
+            outputs, live evidence and worktree.
+            First measure all roots in one allocated traversal; qualify
+            references/native handles/identity before unlink. Initial exact
+            binding finds existing cited libasn1_rs_derive dylib, so the old
+            all-or-nothing wrapper cannot proceed. No retirement is attempted.
+            Own a selective planner in the fresh wrapper: preserve every cited
+            path/subtree/ancestor and every hardlink, including incremental;
+            delete only unreferenced single-link regular compiler cache files.
+            Keep original conservative19 controls unchanged; add real-filesystem
+            selection controls before any act. Historical whole-incremental
+            refusal is replaced only for this newly qualified per-file selection,
+            not waived for a blanket removal. Freeze/validate/residue still
+            enumerate every selected and retained entry. Native handle/source
+            guards stay mandatory and unchanged. Failed/new inputs refuse.
+
+            Public PG census determines any separate eligible cluster retirement.
+            No Cargo/build or tracked edit between frozen selection and proof.
+
+
+        - ID: `PEER-COLLAB.4.4.11.6`
+          Status: `pending`
+          Owner: repo-local engineering; remaining director-requested cleanup.
+          Goal: review retained browser payloads through the published fixture
+            census after the compiler-cache commit. Retire only exact eligible
+            stopped/aged/unreferenced payloads while preserving receipts/logs;
+            do not reuse the compiler selector for fixture directories.
+          Acceptance: consume public browser census/native safety results;
+            qualified guarded reduction if eligible, or explicit kept verdict;
+            update cleanup record/book/task/pointer and commit before CI repair.
+            No manual deletion, process signaling or other-repository write.
 
       - ID: `PEER-COLLAB.4.4.12`
         Status: `pending`
@@ -35189,6 +35225,14 @@ silently promoted.
                   has KeyboardInterrupt not raised then two cleanup EBADF errors.
                 Acceptance: root mechanism demonstrated through actual boundary;
                   repair and all four original roles consumed without leaked FD.
+                Read-only preparation during cleanup: official Python3.12 sys
+                  docs require a frame opcode flag before settrace (reverted3.13).
+                  Available3.12.15 isolated API probe sees0 opcode events without
+                  priming versus4 with priming. This supports a test-driver
+                  hypothesis, not a completed original FIFO reproduction/fix.
+                  Evidence: target/cleanup_2026-11-05/pending-ci-opcode-probe.json;
+                  docs: https://docs.python.org/3.12/library/sys.html#sys.settrace.
+
               - ID: `PEER-COLLAB.4.4.13.3.3.4.3`
                 Status: `pending`
                 Owner: repo-local engineering; P1.
@@ -36327,7 +36371,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.11.5` | `pending` | Director prioritizes safe disk recovery after committed native browser setup. Measure actual usage; apply qualified cleanup, preserve evidence. Then repair exact remote CI failures and run complete clean checkpoint |
+| 1 | `PEER-COLLAB.4.4.11.6` | `pending` | CLEANUP0009 qualifies32,168 compiler removals/95.614GiB observed allocation decrease. Review remaining browser payloads through their published guard, then repair exact remote CI and complete clean checkpoint |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -58874,3 +58918,89 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   Pending11.5 owns measurement and qualified deletion before CI repairs resume.
   Derive/render book and commit normally, brief0/clean before cleanup starts.
 - Commit: REASONBRAID-REPAIR-1205 (leaf PEER-COLLAB.4.4.13.4.2.1).
+
+
+## Change record — PEER-COLLAB.4.4.11.5
+
+- Change record: 2026-11-05 | REASONBRAID-CLEANUP-0009 | Retire unshared compiler caches while preserving cited and shared data
+- Behavior: director-requested cleanup removes32,168 single-link unreferenced
+  compiler files and3,797 empty cache directories through a frozen no-follow
+  plan, retaining every hardlink/cited path/subtree/ancestor, logs and unknown
+  types. No source, pinned input, managed worktree, fixture evidence, global
+  store, submodule or other repository is removed. Code/runtime owners stay
+  unchanged; later Cargo builds may regenerate the discarded caches.
+- Limits: 102746692070 logical bytes removed is distinct from allocated du and
+  global volume availability. Observed repository allocation decreases95.614GiB;
+  no exclusive APFS physical recovery claim. Native visibility is one quiescent
+  observation, not a Cargo lock or daemon. Original frozen inputs/receipts remain
+  local under target/cleanup_2026-11-05; tracked producers reproduce the method,
+  not the now-deleted historical filesystem state. No complete product/remote
+  CI qualification; known remote failures remain independently owned.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — director reports229.3GB overall/265.9GB target/
+  2.8GB project-data; independent single-pass du native10855 returns0/909.082s:
+  overall281895628KiB (268.837GiB), target278780036KiB (265.865GiB),
+  project-data2926128KiB (2.791GiB). Native BSD du90476 also returns0/1028.684s,
+  overall281899620KiB while proof output grows. Current parent/child totals are
+  consistent; the reporting tool/time behind229.3GB is unknown, not attributed.
+- [x] **ROOT CAUSE / SCOPE** — reviewed October31 wrapper and October25 public
+  filesystem primitives/controls. Initial controls19/0; exact citation binding
+  finds live target/debug/deps/libasn1_rs_derive-5b39009ea2780f94.dylib, so the
+  old all-or-nothing policy cannot authorize cleanup. Its whole-incremental
+  hardlink refusal also cannot select safe single-link bins. Fresh dated wrapper
+  owns an explicitly different per-file selection, retaining those references
+  and all hardlinks instead of waiving their protection. Cargo's public cache
+  contract confirms deps/intermediate and incremental cache roles; layout may
+  change, so this operation binds actual current files:
+  https://doc.rust-lang.org/cargo/reference/build-cache.html.
+- [x] **FIX / FOCUSED CHECK** — final `python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/cleanup_2026_11_05/operation.py controls --attempt 4`
+  returns0:22 top-level controls including unchanged19, plus13 applicable
+  baseline controls through the new planner. Actual fixture deletion preserves
+  cited files/subtrees, hardlinks in both roots, logs/unknowns and outside alias
+  bytes; new citations, changed identities/ancestors, symlinks/special files,
+  corrupt/truncated/extra manifests and live guards refuse. Pin suppression
+  deliberately makes the preservation assertion RED before any fixture removal;
+  selective-red.log retains the exact failing assertion. Attempts1/2/3 retain
+  baseline/intermediate bindings, authorize no real deletion and are not reused.
+- [x] **SELECTION CHECK** — native84525 freeze0/1207.268s on bf8e1fa2; full
+  3475458-row manifest SHA256b2c4c429ff9845ab8a1e094cfc4c1bb6cdef50d9c33a44bd8bd1913edd6fe6c0.
+  Source/citation/HEAD binding and both roots' repository/device/owner checks
+  pass. Independent review native88378 returns0/7.104s:32168 files/3797 dirs,
+  102746692070 logical bytes,3439493 retained entries. Selected kinds are bin,
+  lock, d, o, rmeta, rlib, dylib and223 complete hashed executable names. Actual
+  file utility0 identifies all223 executables/69 dylibs as arm64 Mach-O.
+  Complete names/classification/native results are retained, not just samples.
+- [x] **ADDRESSED (verified)** — native44739 `operation.py retire --attempt 4 --confirm`
+  returns0/785.057s after unchanged protected snapshot, full3475458 identity
+  validation and native visibility positive/compilers0/debug-handles0. Intent
+  2026-11-05T01:06:04.737032Z; finished01:07:03.467975Z. Exact32,168 files and
+  3,797 empty directories removed, no repeated retirement. No source edits or
+  project builds occur between freeze and qualification. Slow scans are sampled
+  in native fstatat/readdir; no unsupported host/security root cause is claimed.
+- [x] **NO REGRESSION** — native80008 consumes residue0/553.087s: every selected
+  entry absent,3439493 exact retained entries. Protect-after0/46.123s matches
+  264386 identities/252606 byte hashes, cited hash, stable roots and clean
+  managed worktree. Qualifier0/10.573s completes2026-11-05T01:21:24.818908Z.
+  Retained rb-node/rb-server --help both return0 (~0.025s each); load/CLI only,
+  no fresh database or full product-suite claim. Actual source/proof/result logs
+  and retained-binary-help.json remain under current custody.
+- [x] **ALLOCATION / DISPOSITION** — native71035 after du0/482.089s records
+  overall181637432KiB (173.223GiB), target178521840KiB (170.252GiB), decrease
+  100258196KiB/95.614GiB each. Debug deps76338508→49011752KiB and incremental
+  104071684→30998468KiB. Raw du records current cleanup custody304→142080KiB,
+  exactly the141776KiB offset between debug and whole-project decreases.
+  Named retained roots keep
+  identical allocation totals. Volume availability2628000000→2708000000KiB is
+  an observation without exclusive attribution. PG census native59242 returns0:
+  retirable0/kept376, scoped stray none. Required Rust roots list12223 bin/log
+  paths; top-level2610 paths retained. No retirement is licensed by extension,
+  age or count alone. Public browser-payload review remains owned by11.6.
+- [x] **LOCKSTEP** — current task/frontier/index/MEMORY and latest-only cleanup
+  record identify completed compiler recovery and remaining browser/CI owners.
+  Book/procedure explain selective preservation, fresh namespaces, actual checks
+  and measured quantities. Official Python docs/isolated0-vs4 opcode probe add
+  a specific unconfirmed test-driver hypothesis to existing CI owner13.3.3.4.2;
+  no production/FIFO code changes. Derive/render book, normal hooks/commit and
+  brief0/untracked/clean precede further cleanup or CI repair. Full clean local
+  checkpoint remains required before another push; one-time exception consumed.
+- Commit: REASONBRAID-CLEANUP-0009 (leaf PEER-COLLAB.4.4.11.5).

@@ -10,6 +10,6 @@ clusters are retired only through `scripts/census_pg_test_clusters.py --retire -
 by hand, and `cargo clean` is prohibited because it would take cited evidence under `target/`.
 
 Qualified compiler-output retirement additionally follows the current owned
-procedure at `docs/tasks/artifacts/peer-collab/cleanup_2026_10_31/README.md`.
+procedure at `docs/tasks/artifacts/peer-collab/cleanup_2026_11_05/README.md`.
 
-Last cleanup: 2026-11-03T21:44:07.882328+00:00 — read-only guarded review: removed0 paths/0bytes, PG retirable0/kept375, scoped stray verdict none. Required main-checkout Rust roots list11,558 incremental .bin entries; top-level2,609 logs/1.bin; all retained. Evidence: `target/cleanup_2026-11-03/`; procedure: `docs/tasks/artifacts/peer-collab/cleanup_2026_11_03/README.md`; owner `PEER-COLLAB.4.4.11.4`.
+Last cleanup: 2026-11-05T01:21:24.818908+00:00 — qualified selective compiler retirement:32,168 files/3,797 empty dirs,102746692070 logical bytes; observed repository allocation268.837→173.223GiB (95.614GiB decrease). All3,439,493 retained entries and264,386 protected identities/252,606 hashes match. PG retirable0/kept376; logs/unknown/shared/cited data retained. Evidence: `target/cleanup_2026-11-05/`; procedure above; owner `PEER-COLLAB.4.4.11.5`. Remaining browser review: `PEER-COLLAB.4.4.11.6`.

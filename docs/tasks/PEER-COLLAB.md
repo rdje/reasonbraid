@@ -35663,6 +35663,21 @@ silently promoted.
                             Acceptance: measured original cause and verified fix,
                               all sampling/test children consumed, then new full
                               clean checkpoint; never waive unreproduced failure.
+                          - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.3`
+                            Status: `done`
+                            Owner: REASONBRAID-REPAIR-1221 before tool-session
+                              retirement; director-requested pause/handoff only.
+                            Issue: required post1086ef37 handoff census exits1,
+                              finding four CUA session processes13171/13172/
+                              13180/13181 whose command lines name this checkout.
+                              Other native checks/jobs complete; tree clean.
+                            Goal: retire only this session's obsolete UI-tool
+                              runtime through its supported reset, then rerun
+                              required native census without excluding/bypassing
+                              the reported processes or touching other repos.
+                            Acceptance: actual handoff: OK, clean committed state,
+                              brief0/untracked; preserve paused root-timeout
+                              capture leaf pending until explicit resume.
                         - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2`
                           Status: `pending`
                           Owner: repo-local engineering after timeout repair.
@@ -36732,7 +36747,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2` | `pending` | Capture the unresolved serial malformed-flags timeout in full discovery context using the controlled owned-child diagnostic; no guessed fix or push |
+| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2` | `pending` | PAUSED at director request; on resume capture the unresolved serial malformed-flags timeout with the controlled owned-child diagnostic, then repair before full checkpoint/push |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -60202,3 +60217,35 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   diagnostic leaf's normal commit, clear the brief and verify clean; keep the
   capture/repair leaf pending until explicit resume. No diagnostic bank in flight.
 - Commit: REASONBRAID-REPAIR-1220 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.1).
+
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.3
+
+- Change record: 2026-11-05 | REASONBRAID-REPAIR-1221 | Retire the session UI runtime and leave the requested clean pause
+- Behavior: retire this session's obsolete CUA kernel through the supported
+  tool reset, then re-run the mandatory native handoff census. Preserve its
+  existing process/handle rules; no exclusions or gate changes. Queue original
+  full-context timeout capture until the director explicitly resumes PNT.
+- Limits: session cleanup/documentation only. The malformed-flags timeout is
+  unresolved/P1; no full-context diagnostic bank, new full checkpoint or push.
+- Documentation: current
+- [x] **ROOT CAUSE (WHY + WHERE)** — after1086ef37 normal commit/brief0/clean, required
+  python3 -B scripts/project_env.py bash scripts/check_no_background_jobs.sh
+  native89604 exits1. Four reported CUA session processes13171/13172/13180/13181
+  name this checkout in their command lines. Census log:
+  target/ci-repair_2026-11-05/handoff-1086ef37.log. No arbitrary kill, new allowlist,
+  unrelated editor change, or other-repository write is used.
+- [x] **ADDRESSED (verified)** — supported mcp__cua_repl.js_reset returns js kernel reset;
+  same required census native69011 exits0: handoff: OK — no project-owned
+  background job is running. Six inherited-cwd/zero-repo-handle session processes
+  are advisories only under the unchanged instrument. Actual log:
+  target/ci-repair_2026-11-05/handoff-ui-reset.log. All native jobs consumed.
+- [x] **NO REGRESSION / SCOPE** — actual git diff --name-only HEAD -- crates
+  scripts Cargo.toml Cargo.lock .doctrine is empty: production source diff empty,
+  session/documentation cleanup only. Required census exits0/handoff: OK under
+  unchanged process/handle rules; no new full suite or qualification claimed.
+- [x] **LOCKSTEP / CONTINUITY** — MEMORY preserves paused next action and pending capture leaf;
+  book/task records distinguish diagnostic checks from an actual product fix.
+  Finish this normal commit, clear/untrack brief and re-run final census/Git
+  postconditions before stopping. No subsequent work until explicit resume.
+- Commit: REASONBRAID-REPAIR-1221 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.3).

@@ -181,6 +181,23 @@ changing samples do not reconstruct the earlier Activity Monitor graph. All
 stopped-attempt waits are consumed; the authorized full clean retry follows
 the repair commit and fresh preflight. Both original P1 causes stay open.
 
+The director authorizes immediate start, and the complete clean72f7eed0 attempt
+passes build (1.1s), then finishes make check with two failing Rust targets
+(rc2/591.5s). Identity publication recovery times out at identity.rs:696;
+replayed dead-letter delivery records three attempts where four are expected
+at worker_dead_letter.rs:253. Both causes remain unknown and are owned as P1
+repairs before another full checkpoint. Steps03–08 do not run. The guard does
+not interrupt: all583 pressure samples are normal, maximum usage85.4273% and
+final82.9835%. These observations do not attribute either failure to RAM.
+All native waits and children are consumed, with census handoff: OK.
+
+During that run the director supersedes the earlier RAM policy: observe the
+trend and intervene when use crosses90% and keeps increasing; a single spike
+is not a situation. Source stays unchanged during the live checkpoint, so this
+trend rule is the next implementation task, not a feature of that run's guard.
+Repair owners are PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.3–3.5, followed
+by complete clean verification3.6. The two original P1 causes remain open.
+
 
 
 R2 extraction and R3 browsing keep `R2_WORKER_BIN`/`R3_WORKER_BIN` overrides.

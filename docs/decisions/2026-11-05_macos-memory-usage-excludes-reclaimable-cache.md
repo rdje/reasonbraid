@@ -104,3 +104,14 @@ critical/cleanup controls, actual stopped checkpoint receipts and five fresh
 native samples. Both original P1 causes and full publication verification
 remain open. No pressure stress allocation, simulation or unrelated-job signal
 is used to investigate this correction.
+
+## Superseding director trend directive (implementation pending)
+
+During the clean72f7eed0 attempt, the director says to observe the trend and
+raise a situation when use crosses90% and keeps increasing, with no reaction
+to an isolated spike. This supersedes the earlier fixed runtime86/90 response.
+The current run's source stays unchanged, and its guard does not interrupt.
+PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.3 owns implementing and checking
+the precise sampling rule at the next clean boundary. This is not an already
+implemented claim or an inference that usage equals pressure. Raw counters,
+separate pressure evidence, same-volume data and owned-child cleanup persist.

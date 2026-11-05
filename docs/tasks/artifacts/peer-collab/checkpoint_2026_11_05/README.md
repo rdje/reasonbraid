@@ -687,3 +687,33 @@ The director's retry authorization persists; no new quiet-window confirmation is
 needed solely because of that warning. Commit this repair, recheck actual safe
 headroom, then launch the unchanged complete command above under leaf
 PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.2. Keep both original causes open.
+
+
+## Clean retry reaches actual Rust failures
+
+The director authorizes immediate start, and the complete clean72f7eed0 attempt
+passes build (1.1s), then finishes make check with two failing Rust targets
+(rc2/591.5s). Identity publication recovery times out at identity.rs:696;
+replayed dead-letter delivery records three attempts where four are expected
+at worker_dead_letter.rs:253. Both causes remain unknown and are owned as P1
+repairs before another full checkpoint. Steps03–08 do not run. The guard does
+not interrupt: all583 pressure samples are normal, maximum usage85.4273% and
+final82.9835%. These observations do not attribute either failure to RAM.
+All native waits and children are consumed, with census handoff: OK.
+
+During that run the director supersedes the earlier RAM policy: observe the
+trend and intervene when use crosses90% and keeps increasing; a single spike
+is not a situation. Source stays unchanged during the live checkpoint, so this
+trend rule is the next implementation task, not a feature of that run's guard.
+Repair owners are PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.3–3.5, followed
+by complete clean verification3.6. The two original P1 causes remain open.
+
+Raw roots:
+`target/checkpoint-retry_2026-11-05/retry-kef4r_4f/` and
+`target/checkpoint/20261105T221801Z-72f7eed0-e7z32d05/`.
+The original two command logs/receipts and stopped summary are retained;
+review.json checks actual statuses, identities, all583 observations and exactly
+two failure sections. execution.json is completed_failed_consumed. Identity
+fixture: target/identity-recovery/kill-01a1add0-2992-7373-a97f-e7f317a968cf.
+Replay fixture: target/dead-letter-tests/dead-letter-replay-01a1add1-c748-7062-8ad2-b50606c0f999.
+These are failure evidence, not disposable compiler outputs or a full CI pass.

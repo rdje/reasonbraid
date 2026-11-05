@@ -36013,7 +36013,7 @@ silently promoted.
                                 consume all children, normal per-leaf commit.
                               Limits: both original P1 causes and publication
                                 requirements remain open; no blind bank or waiver.
-                              Children: `.3.1`, `.3.2`.
+                              Children: `.3.1`–`.3.6`.
                               - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.1`
                                 Status: `done`
                                 Owner: REASONBRAID-REPAIR-1233 before changes.
@@ -36034,7 +36034,7 @@ silently promoted.
                                   and census consumed; book/decision/resume sync
                                   and normal commit. Original causes stay open.
                               - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.2`
-                                Status: `pending`
+                                Status: `done`
                                 Owner: repo-local engineering after R1233 commits.
                                 Goal: one new complete clean checkpoint under
                                   repaired warning policy and fresh safe headroom;
@@ -36042,6 +36042,62 @@ silently promoted.
                                 Acceptance: consume all outcomes and children;
                                   no skip/resume/dirty option or cause closure
                                   from passing alone; normal commit and book sync.
+                              - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.3`
+                                Status: `pending`
+                                Owner: repo-local engineering after R1234 commits.
+                                Priority: P1 before another guarded run.
+                                Goal: implement director's superseding RAM policy:
+                                  observe trends and intervene above90% only when
+                                  still increasing; isolated samples are not a
+                                  situation. Remove premature fixed86% intervention
+                                  and pressure-only stops from the running policy.
+                                Acceptance: meaningful rising/spike/falling/flat
+                                  controls and retained read-only observations;
+                                  fail-closed observation/owned cleanup unchanged;
+                                  book/decision/resume sync and normal commit.
+                              - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.4`
+                                Status: `pending`
+                                Owner: repo-local engineering; P1 before retry.
+                                Reproduce: clean72f7eed0 complete make check fails
+                                  identity killed-publication recovery at
+                                  crates/reasonbraid-node/src/identity.rs:696:
+                                  unwrap Err Timeout. Fixture retained under
+                                  target/identity-recovery/kill-01a1add0-2992-7373-a97f-e7f317a968cf.
+                                Impact: crash-recovery qualification and CI fail;
+                                  product versus test-oracle cause not established.
+                                Goal: diagnose native publication/pipe lifecycle
+                                  from retained fixture and focused public test;
+                                  fix actual cause and verify regression, without
+                                  guessed timeout changes or RAM attribution.
+                                Acceptance: attributable causal evidence, meaningful
+                                  focused before/after and child cleanup; truthful
+                                  book, normal per-leaf commit.
+                              - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.5`
+                                Status: `pending`
+                                Owner: repo-local engineering; P1 before retry.
+                                Reproduce: same clean checkpoint fails
+                                  crates/reasonbraid-node/tests/worker_dead_letter.rs:253:
+                                  replay expects4 attempts but gets3 after expired
+                                  cached decisions and retry-budget dead letter.
+                                  Fixture retained under target/dead-letter-tests/
+                                  dead-letter-replay-01a1add1-c748-7062-8ad2-b50606c0f999.
+                                Impact: replay redispatch contract/CI fail;
+                                  actual product versus test-fixture cause unknown.
+                                Goal: attribute fresh-decision replay failure,
+                                  repair cause and verify bounded retry/refusal
+                                  controls without weakening stale-decision safety.
+                                Acceptance: causal reproduction and focused
+                                  before/after, retry/refusal controls, book sync
+                                  and normal per-leaf commit.
+                              - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6`
+                                Status: `pending`
+                                Owner: repo-local engineering after3.3–3.5.
+                                Goal: one complete clean eight-step checkpoint
+                                  after the owned repairs, with trend monitoring
+                                  and one-worker/one-thread limits; consume all
+                                  actual statuses and children, then commit result.
+                                Limits: original runtime ERROR/malformed-flags
+                                  causes and publication qualification stay open.
         - ID: `PEER-COLLAB.4.4.13.5`
           Status: `pending`
           Owner: repo-local engineering; P2 after publication/browser repair.
@@ -37105,7 +37161,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.2` | `pending` | Director retry authorized; macOS27 warning-only abort repaired and previous attempt consumed. Commit R1233, then fresh normal-pressure/<=80% preflight and one new full clean checkpoint; original causes stay open |
+| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.3` | `pending` | Apply director's above90-and-still-increasing RAM rule, then fix newly owned identity/replay Rust failures under siblings3.4/3.5 before full clean retry3.6; original P1 causes stay open |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; retry does not close it |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.2` | `blocked` | Original malformed-flags timeout still lacks a stalled-child stack; retry does not close it |
 | 4 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
@@ -61232,3 +61288,50 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   generated book views. Commit repair before the authorized fresh clean retry
   under child3.2; original P1 cause owners remain unchanged.
 - Commit: REASONBRAID-REPAIR-1233 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.1).
+
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.2
+
+- Change record: 2026-11-05 | REASONBRAID-REPAIR-1234 | Consume the uninterrupted checkpoint's two Rust failures and own their repairs
+- Behavior: after normal R1233 hooks pass, the director authorizes immediate
+  start. Run the unchanged complete checkpoint on clean72f7eed0 with one Cargo
+  worker/thread. Consume the actual failing make check result, every full log
+  and all children; own identity-publication and dead-letter-replay failures
+  as immediate P1 repairs. Retain the later director RAM trend policy for3.3.
+- Limits: full CI has not passed;03–08 do not run. The guard does not interrupt
+  this run; no RAM cause, product/test attribution, original-cause repair or
+  publication waiver is established. The above90-and-still-increasing policy
+  supersedes earlier fixed thresholds but is pending implementation in3.3.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — native27422 exits1. Original checkpoint receipts
+  build rc0/1.1s;check rc2/591.5s. Guard reason completed/child_exit1/no error;
+  summary clean true/skipped[]/passed[01-build]/stopped_at02-check. Two actual
+  failed targets: reasonbraid-node lib and worker_dead_letter integration.
+  The identity method unwraps Err Timeout at identity.rs:696; replay receives
+  three rather than four attempts at worker_dead_letter.rs:253 after stale
+  decisions and a retry-budget dead letter. Retained fixtures named in3.4/3.5.
+- [x] **ROOT CAUSE (checkpoint result only)** — full original02-check.log
+  decoding finds exactly two failure sections and final error101 for those
+  targets; make translates this to2. Original guard receipt is completed,
+  not ram_limit/memory_pressure. All583 samples are normal1; initial54.744/
+  54.629%, maximum85.4273%, final82.9835%. No pressure or usage stop explains
+  either test failure. Actual test causes stay unknown and explicitly owned.
+- [x] **ADDRESSED (result consumption)** — review validator exits0, REVIEW: OK,
+  validates actual clean revision and both command statuses, decodes full logs
+  and records byte/hash identities, exactly two failure sections and all
+  observations in review.json. execution.json now completed_failed_consumed.
+  Both original waits are consumed; native census1736 exits0 handoff: OK,
+  no project-owned background job. No other project's job is changed.
+- [x] **NO REGRESSION / FOCUSED CHECK** — actual unchanged checkpoint is the
+  verification, not a pass: Rust collection completes with two failures and
+  steps03–08 absent. No redundant bank is added to this result-only slice.
+  Source stays clean throughout native execution. Runtime inputs, all command
+  receipts/full logs and review are retained under target/checkpoint-retry_
+  2026-11-05/retry-kef4r_4f/ and target/checkpoint/
+  20261105T221801Z-72f7eed0-e7z32d05/. Normal hooks/final census follow.
+- [x] **LOCKSTEP** — task frontier/index and MEMORY advance3.3;3.4/3.5 own
+  attributable repairs before3.6 full verification. Book/CI/artifact guide
+  state actual two-test failure, normal-pressure observations and superseding
+  director RAM rule, without claiming the guard already implements it.
+  Generated views derive this single record; original P1 causes remain open.
+- Commit: REASONBRAID-REPAIR-1234 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.2).

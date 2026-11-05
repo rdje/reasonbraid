@@ -307,3 +307,40 @@ runner checks. Its sibling2 owns original runtime cause/repair. Full native
 bank follow-up stays separately owned and needs stable safe headroom; the
 original malformed-flags cause is still unproved. No bank/checkpoint pass,
 production repair, release rehearsal or publication is claimed.
+
+## Immediate failure receipts
+
+R1226's parent-only result recorder writes `failures.jsonl` before reporting
+each original failure, error, failed/errored subtest or unexpected success.
+Every entry carries its kind, full test identity and original formatted
+traceback; unexpected success has no exception and records a null traceback.
+Each append is flushed and fsynced before the original unittest result method
+returns. A receipt-write error propagates with the original exception context.
+Expected failures, skips and passing subtests keep their original verdicts.
+
+The completed `bank.json` also reports actual unexpected-success,
+expected-failure and skip counts. An interrupted bank still has no final
+`bank.json`; earlier failure receipts remain readable. Do not classify a
+partial journal or isolated control as a complete native bank or causal repair.
+The added parent I/O changes diagnostic timing; production children, five-second
+cut, assertions and cleanup are unchanged.
+
+Portable controls use the actual diagnostic bank with a controlled unittest
+suite, without native sampling or production calls. They check original verdict
+classification per named case, persistence before a later KeyboardInterrupt,
+and failed receipt writes preserving the original error and refusing a final
+result. Run them through the normal Python control-bank entry point:
+
+```bash
+python3 -B scripts/project_env.py python3 -B -m unittest discover \
+  -s scripts/tests -p test_startup_refusal_probe.py -v
+```
+
+The old recorder fails all three controls (missing receipt, evidence absent
+before interruption, no write failure). The final result passes all three;
+`result-controls-1226-red.log` and `result-controls-1226-bank-final.log` under the
+serial-startup-timeout root retain those actual outputs. `sampler-1226.log` and
+`capture-s1x6f1ub` retain the separately passing native two-probe sampler control.
+Those controls do not reproduce either original native error. Next ownership
+is the automatic RAM-stop leaf before more full-bank capture; exact frontier
+and cause/repair leaves are in `MEMORY.md` and the task tree.

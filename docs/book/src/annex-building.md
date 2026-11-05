@@ -99,9 +99,13 @@ subsequently crosses 90%, so the first bank is stopped immediately via SIGINT
 after 155.0s. No later bank starts; all owned children are consumed and the
 quiet window is released. A runtime timeout/cancel/reaping control reports ERROR
 before interruption, but its traceback has not yet printed. That original test
-passes alone, leaving the bank exception unknown. The next small diagnostic
-change will persist failures immediately, before another interruption can lose
-them. Further full-bank work needs stable headroom; no native bank pass, original
+passes alone, leaving the bank exception unknown. The diagnostic now persists
+each failure, error, failed subtest and unexpected success before reporting the
+original verdict. Three portable controls prove classification, persistence
+before a later interruption, and refusal when receipt writing fails. The native
+sampler control still passes. Automatic owned-bank RAM stopping is the next
+small diagnostic slice. Further full-bank work needs that guard and stable
+headroom; no native bank pass, original
 timeout cause or product repair is claimed. Commands and exact evidence remain
 in the README above.
 

@@ -429,8 +429,12 @@ rc=-2/155.0s, and no later bank starts. The window is released and native census
 reports handoff: OK. Before interruption, the runtime timeout/cancel/reaping
 control reports ERROR, but its deferred traceback is not printed. That exact
 test passes alone (1 test, 0.722s), leaving the original exception unknown.
-Immediate failure persistence is the next small diagnostic slice; native
-full-bank execution remains deferred until stable headroom. No bank pass or
+R1226 now persists failures/errors/failed subtests and unexpected successes in
+flushed, fsynced JSONL before their original result is reported. Three portable
+controls pass after failing on the old recorder; the separate native sampler
+control still passes. This repairs evidence loss, not the original error.
+Automatic owned-bank RAM stopping is the next small tool slice; native
+full-bank execution remains deferred until that guard and stable headroom. No bank pass or
 cause/repair is inferred from the interruption or isolated success.
 
 

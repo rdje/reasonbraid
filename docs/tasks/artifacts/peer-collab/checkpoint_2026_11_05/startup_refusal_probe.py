@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """Diagnostic parent observation only; never qualification or a timeout waiver."""
 
+from functools import partial
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import time
+import traceback
 import unittest
 from unittest.mock import patch
 
@@ -87,6 +90,46 @@ class ObservedSubprocess:
         return getattr(subprocess, name)
 
 
+class RecordedResult(unittest.TextTestResult):
+    """Persist unexpected outcomes before reporting the original verdict.
+
+    A later KeyboardInterrupt may prevent unittest's final traceback report and
+    bank.json, but it cannot discard an already returned, flushed receipt.
+    Receipt failures propagate; this diagnostic must never claim a bank pass
+    after losing evidence. Original exception context remains on that failure.
+    """
+
+    def __init__(self, *args, output, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.output = output
+
+    def record(self, kind, test, error):
+        entry = {"kind": kind, "test": test.id(),
+                 "traceback": "".join(traceback.format_exception(*error)) if error else None}
+        with (self.output / "failures.jsonl").open("a", encoding="utf-8") as stream:
+            stream.write(json.dumps(entry) + "\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+
+    def addError(self, test, err):
+        self.record("error", test, err)
+        super().addError(test, err)
+
+    def addFailure(self, test, err):
+        self.record("failure", test, err)
+        super().addFailure(test, err)
+
+    def addSubTest(self, test, subtest, err):
+        if err is not None:
+            kind = "subtest_failure" if issubclass(err[0], test.failureException) else "subtest_error"
+            self.record(kind, subtest, err)
+        super().addSubTest(test, subtest, err)
+
+    def addUnexpectedSuccess(self, test):
+        self.record("unexpected_success", test, None)
+        super().addUnexpectedSuccess(test)
+
+
 def self_control(probe):
     try:
         probe.run([sys.executable, "-I", "-B", "-S", "-c", "import time; time.sleep(30)"],
@@ -119,9 +162,12 @@ def bank(probe):
 
     with patch.object(subject.SerialBrokerWorkerControls,
                       "test_fixed_flags_args_and_wrong_null_roles_refuse", observed):
-        result = unittest.TextTestRunner(verbosity=2).run(suite)
+        result = unittest.TextTestRunner(
+            verbosity=2, resultclass=partial(RecordedResult, output=probe.output)).run(suite)
     (probe.output / "bank.json").write_text(json.dumps({
         "tests": result.testsRun, "failures": len(result.failures), "errors": len(result.errors),
+        "unexpected_successes": len(result.unexpectedSuccesses),
+        "expected_failures": len(result.expectedFailures), "skipped": len(result.skipped),
         "successful": result.wasSuccessful(), "scope": "diagnostic parent observation; no qualification",
     }, indent=2) + "\n")
     return int(not result.wasSuccessful())

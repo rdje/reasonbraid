@@ -14,6 +14,22 @@ must already be accurate. Product qualification is reported separately in
 Twenty recent dated records and every pending documentation record are
 shown. Earlier records remain in their named task trees and Git history.
 
+## 2026-11-05 — Persist diagnostic bank failures before later interruption
+
+`REASONBRAID-REPAIR-1226` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.1` · source: `docs/tasks/PEER-COLLAB.md`
+
+the diagnostic parent's RecordedResult appends and flushes/fsyncs original failure/error/subtest/unexpected-success identity and traceback before reporting its original unittest verdict. Final bank metadata includes actual unexpected-success, expected-failure and skip counts. Original child source, flags/input/stdio, five-second cut, assertions and waits are unchanged. Portable result controls are discoverable in the normal Python control bank.
+
+**Limits:** diagnostic parent I/O changes timing. This fixes lost evidence, not either original native runtime/startup cause. No fresh full native bank, complete checkpoint, product repair, Linux result or publication is claimed. Automatic owned-bank RAM stopping is the next small leaf; full capture remains separately owned after that guard and stable headroom. Receipt-write failures abort, and interrupted banks still have no final bank.json.
+
+**Documentation:** current
+
+- [x] **REPRODUCE / ISSUE** — actual R1225 native bank prints runtime ERROR then stops at RAM SIGINT before its deferred traceback; capture-t_vx47oo is empty. New controls against unchanged R1225 probe exit1: Ran3 tests in0.125s, failures2/errors1. Failures name evidence absent before next test's actual KeyboardInterrupt and missing write-error propagation; error is missing failures.jsonl after original verdicts. Full RED output retained as target/ci-repair_2026-11-05/serial-startup-timeout/result-controls-1226-red.log.
+- [x] **ROOT CAUSE (WHY + WHERE)** — startup_refusal_probe.py bank() uses plain TextTestRunner and writes bank.json only after run returns. A fixture error followed by a distinct test's actual KeyboardInterrupt leaves no earlier receipt. The same actual bank is exercised by the controls with fixture-only discovery; no native product bank or private dependency implementation is substituted as evidence. Original failure/error/subtest/expected-failure/ skip/unexpected-success verdicts supply the independent per-case oracle.
+- [x] **FIX / ADDRESSED (diagnostic only)** — replace the parent result class through unittest's resultclass interface. Each unexpected outcome writes an owned JSONL record before delegating its original result. Original native exception context is preserved if receipt writing raises; no final result is written after an interrupt/write failure. Normal test_startup_refusal_probe discovery exits0: Ran3 tests in0.115s, OK. Named error/failure/subtest markers and full test identities match their own kinds; expected/skip/pass cases are excluded. The next fixture observes its predecessor's receipt before raising KeyboardInterrupt; a directory at the journal path propagates OSError and original assertion context. Actual final output: result-controls-1226-bank-final.log; controlled records are result-control-sedtgzn9/qkmpo4tu/iifvcz8j beneath the same serial-startup-timeout root. These are controlled fixtures, not native qualification. Three RED controls become three passing controls.
+- [x] **NO REGRESSION** — separate native original --self-control, tool83043, exits0: probes:2 pass/0 fail. Actual controlled sample returns0, child timeout remains5.0042s/-9; original malformed-flags child returns2/empty streams in 0.1493s. Full sampler-1226.log and capture-s1x6f1ub retain outputs/stack/children. No real provider, production child or full bank is invoked by result controls. Mandatory normal hooks and focused script controls follow; this record does not claim deferred native/whole-project verification has passed.
+- [x] **LOCKSTEP** — MEMORY.md, task index/frontier, CI notes, building chapter and artifact README describe immediate receipts, exact controls, timing limits and pending automatic RAM guard. Generated review views follow this record. Every current diagnostic/control job is consumed; normal commit workflow and final brief/clean-tree/process postconditions precede any handoff.
+
 ## 2026-11-05 — Consume the RAM-stopped native capture and own its untraced runtime error
 
 `REASONBRAID-REPAIR-1225` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.1` · source: `docs/tasks/PEER-COLLAB.md`
@@ -316,18 +332,3 @@ tar and APK public logical census retain r| streaming on every supported runtime
 - [x] **FIX / ADDRESSED (verified)** — pass the optional stream keyword only when sys.version_info >=(3,13) in scripts/probe_harness_tar_contract.py and scripts/probe_harness_apk_contract.py. `PYTHONPATH=scripts/tests python3 -B scripts/project_env.py python3.12 -B -m unittest test_probe_harness_tar_contract test_probe_harness_apk_contract test_probe_harness_apk_framing test_probe_harness_apk_stream test_harness_guest_paths -v` exits0: Ran27tests in0.020s, OK. Same actual case set, baseline14 errors→0.
 - [x] **NO REGRESSION** — same five affected modules on current python3 exits0: Ran27tests in0.017s, OK. Existing controls retain malformed framing, bounded metadata/entry count, guest-root links, duplicate/hardlink refusals, inert APK sections and exact raw/public datasets. Full accepted output: target/ci-repair_2026-11-05/tar-python3.12-focused.log and target/ci-repair_2026-11-05/tar-python3-focused.log.
 - [x] **LOCKSTEP** — unchanged premise checker first exits1 naming exactly two sources; after reviewed version dispatch changes, refresh only their hashes9dc49be6→0c46db10 and f7a7ee9b→bc973b44. Checker exits0,401 rows/eight owners/profile unchanged; no runtime permit or historical qualification added. Book explains streaming/cache compatibility, MEMORY/index/frontier next FIFO. Derive/render book, normal hooks/commit, brief0 and clean before next leaf.
-
-## 2026-11-05 — Scope the synthetic enrollment test import to its supported host
-
-`REASONBRAID-REPAIR-1206` · `PEER-COLLAB.4.4.13.3.3.3` · source: `docs/tasks/PEER-COLLAB.md`
-
-serde_json::Value is imported inside the Darwin arm64-only enrollment test, where every use lives. Linux test compilation no longer receives the unused module import that strict remote lint rejects. Product task configuration, enrollment declarations and runtime selection do not change.
-
-**Limits:** implementation with focused format/static checks only. Type checking, test execution, complete local checkpoint and Linux remote rerun remain owned by13.4.2.2/13.3.3; no complete CI or new runtime qualification claim.
-
-**Documentation:** current
-
-- [x] **ROOT CAUSE (WHY + WHERE)** — retained exact remote log target/publication_2026-11-05/rust-check-clean.log lines969–970 reports error: unused import: Value at crates/reasonbraid-node/tests/rb_node_cli/task_mode.rs:3:24, exit101. Source review places every Value use inside cfg macos/aarch64; the module itself also compiles on Linux. This is a conditional import mismatch.
-- [x] **FIX / ADDRESSED (verified)** — reviewed diff moves only the Value import to the existing gated test. `cargo fmt --all -- --check` exits0. This verifies syntax/format only; compiler/runtime repair confirmation remains pending the named later clean checkpoint and remote run, after all CI repairs.
-- [x] **NO REGRESSION** — unchanged check_guest_action_premises.py first exits1 and names exactly the changed test source. After scoped import review, update only its sha256 efd31847→54e0e8d8; unchanged checker exits0: GUEST-ACTION-PREMISES: OK —401 reviewed source inputs; static drift check only. All401 rows/eight historical owners/profile/variant remain unchanged. No protected selection, runtime permit or qualification is promoted.
-- [x] **LOCKSTEP** — book explains host scope and pending verification; frontier/MEMORY/index select Python compatibility next. Derive review pages, normal hooks and commit, clear brief and confirm clean before next leaf.

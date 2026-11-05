@@ -35285,7 +35285,7 @@ silently promoted.
                 Acceptance: exact original cause retained and focused public
                   bridge/control custody passes; no failure suppressed or waived.
             - ID: `PEER-COLLAB.4.4.13.3.3.2`
-              Status: `pending`
+              Status: `active`
               Owner: repo-local engineering; P3 workflow maintenance after P1.
               Finding: GitHub warns checkout@v4/upload-artifact@v4 target the
                 deprecated Node20 runtime and are forced onto Node24. The
@@ -35295,6 +35295,21 @@ silently promoted.
                 adopt necessary updates with workflow controls and remote proof.
               Acceptance: deprecation resolved without credential/store/artifact
                 regression; supported-version primary sources and checks named.
+              Children:13.3.3.2.1 version update;13.3.3.2.2 remote measurement.
+              - ID: `PEER-COLLAB.4.4.13.3.3.2.1`
+                Status: `done`
+                Owner: REASONBRAID-REPAIR-1212 before workflow edits.
+                Goal: adopt published Node24 checkout/upload action versions,
+                  preserving every command/permission/input/artifact predicate.
+                Acceptance: official runtime/runner contracts and observed runner
+                  compatibility, parsed workflow version-only check; remote pending.
+              - ID: `PEER-COLLAB.4.4.13.3.3.2.2`
+                Status: `pending`
+                Owner: repo-local engineering; next actual remote run.
+                Goal: consume checkout/upload outcomes and deprecation annotations
+                  after version update, including actual retained artifacts.
+                Acceptance: no targeted Node20 warnings and successful expected
+                  action executions/uploads, exact revision/runner recorded.
         - ID: `PEER-COLLAB.4.4.13.4`
           Status: `active`
           Owner: repo-local engineering; director orders this after the push.
@@ -36413,7 +36428,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.3.3.2` | `pending` | Rollback cache/receipt implementation passes focused checks; update deprecated action runtimes before clean full checkpoint and actual remote qualification, including bridge cause |
+| 1 | `PEER-COLLAB.4.4.13.4.2.2` | `pending` | Local CI repairs/diagnostics implemented with focused checks; complete clean checkpoint, actual native rehearsal, then publish and consume exact remote results/bridge helper cause |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -59315,3 +59330,50 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   qualification. MEMORY/index/frontier select action-runtime maintenance, then
   full clean checkpoint before push. Normal derive/render/hooks/commit.
 - Commit: REASONBRAID-REPAIR-1211 (leaf PEER-COLLAB.4.4.13.3.3.1.2).
+
+
+## Change record — PEER-COLLAB.4.4.13.3.3.2.1
+
+- Change record: 2026-11-05 | REASONBRAID-REPAIR-1212 | Use published Node24 checkout and artifact actions
+- Behavior: all three workflows select actions/checkout@v5 and
+  actions/upload-artifact@v6. Seven checkout uses retain persist-credentials:false;
+  eight uploads retain their complete artifact predicates and inputs. Workflow
+  jobs, commands, permissions, stores and timeout settings are unchanged.
+- Limits: focused parsed/static workflow contract check and compatibility with
+  the actually observed runner. No new remote execution, annotation removal or
+  artifact-upload success is claimed. Parent remains active; child2 owns actual
+  next-run outcomes. Full clean local checkpoint remains required before push.
+- Documentation: current
+- [x] **ROOT CAUSE (WHY + WHERE)** — retained actual rollback-annotations.json
+  reports checkout@v4 and upload-artifact@v4 target deprecated Node20 and are
+  forced onto Node24. Both observed actions succeed; no causation of the failed
+  rehearsal is assigned. Actual rollback-clean.log reports runner2.338.2.
+  Official checkout v5.0.0 and upload-artifact v6.0.0 release contracts specify
+  Node24 and minimum runner2.327.1; their published inputs retain the controls
+  used here. Primary sources:
+  https://github.com/actions/checkout/releases/tag/v5.0.0 and
+  https://github.com/actions/upload-artifact/releases/tag/v6.0.0.
+  Input contracts checked at https://github.com/actions/checkout/tree/v5 and
+  https://github.com/actions/upload-artifact/tree/v6, including history depth,
+  persist-credentials, hidden files and missing-file behavior.
+- [x] **FIX / ADDRESSED (verified)** — update only the action version strings
+  across rust.yml/doctrines.yml/supply-chain.yml. Native Ruby YAML parse exits0
+  for all three through project_env. Actual Python comparison parses HEAD via
+  Ruby and current workflow documents, substitutes only the two expected uses
+  values, and requires full object equality plus exact original bytes with only
+  those version replacements. Exit0: WORKFLOW-VERSIONS: OK, checkout7/upload8,
+  observed_runner2.338.2 >= required_runner2.327.1, remote_execution:pending.
+- [x] **NO REGRESSION** — same actual check exits0; every other workflow byte
+  is unchanged. Parsed permissions, shell heredocs, local-store environment,
+  timeout, false credential persistence, history depth, hidden-file flags,
+  artifact globs/names and missing-file behavior match. Evidence:
+  target/ci-repair_2026-11-05/workflows-parsed.jsonl and
+  target/ci-repair_2026-11-05/workflow-version-check.json. Initial comparison
+  invocation had an extra Ruby parenthesis and failed before any assertion;
+  corrected actual invocation supplies this evidence, not that failed command.
+- [x] **LOCKSTEP / NEXT** — CI notes/book describe selected versions, minimum
+  runner and pending actual measurement. MEMORY/index/frontier select complete
+  clean local checkpoint13.4.2.2, then native release rehearsal13.3.3.1.3 and
+  normal publication with exact remote outcome/bridge cause consumption.
+  Normal derive/render/hooks/commit; brief0 and clean before verification.
+- Commit: REASONBRAID-REPAIR-1212 (leaf PEER-COLLAB.4.4.13.3.3.2.1).

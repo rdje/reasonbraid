@@ -19,6 +19,12 @@ Three GitHub Actions workflows fire on every push and pull request:
 
 The first two are the discipline spine; `supply-chain` is what `.0.7` added.
 
+The workflows select checkout v5 and upload-artifact v6 on Node24. Their
+minimum runner is2.327.1; the first publication used2.338.2. Parsed contract
+checks preserve all commands, permissions, credential settings and artifact
+inputs. The next remote run must still establish actual execution/upload and
+removal of the old Node20 deprecation annotations.
+
 Release rehearsal reruns reserve exclusive output/worktree namespaces and write
 unique sibling receipts matching the existing `target/rehearse-release/*.json`
 artifact glob. Prior output and the legacy fixed worktree are untouched. Failed

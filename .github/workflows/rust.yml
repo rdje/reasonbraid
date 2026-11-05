@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
       - name: Check workspace with local compiler and stores
@@ -31,7 +31,7 @@ jobs:
           CHECKS
       - name: Retain browser setup receipts
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: browser-setup
           path: |
@@ -47,7 +47,7 @@ jobs:
       # and no bytes. The fixtures are a few hundred bytes each.
       - name: Retain browser worker evidence on failure
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: browser-worker-evidence
           path: |
@@ -63,7 +63,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
       - name: Check Python controls and full owned PostgreSQL collection
@@ -79,14 +79,14 @@ jobs:
           CHECKS
       - name: Retain mailbox transaction control evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: mailbox-transaction-control
           path: target/mailbox-transaction-controls/**
           if-no-files-found: ignore
       - name: Retain console browser evidence on failure
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: console-browser-evidence
           path: |
@@ -104,7 +104,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
           fetch-depth: 0
@@ -116,7 +116,7 @@ jobs:
           REHEARSE
       - name: Retain the rehearsal receipt
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: rollback-rehearsal
           path: target/rehearse-release/*.json
@@ -126,7 +126,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
       - name: Build linked book and API reference with a pinned local renderer
@@ -138,7 +138,7 @@ jobs:
           cargo xtask docs
           CHECKS
       - name: Retain complete linked documentation
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: reasonbraid-documentation
           path: docs/book/book/

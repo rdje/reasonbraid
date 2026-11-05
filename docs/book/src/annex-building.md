@@ -10,6 +10,12 @@ ReasonBraid; it is for someone changing it. The operator's view is
 
 ## Repository-local development and verification
 
+The hosted workflows use checkout v5 and upload-artifact v6 on Node24, requiring
+Actions runner2.327.1+. Their version update preserves all existing workflow
+commands, permissions, credential settings and artifact inputs in a parsed
+contract check. Actual new-run execution and warning removal remain pending;
+the observed first-publication runner was2.338.2.
+
 Development now requires Python 3.11+ and an installed toolchain matching
 `rust-toolchain.toml`. Makefile build/check/dev/book commands use
 `scripts/project_env.py` to derive writable stores from the current repository.

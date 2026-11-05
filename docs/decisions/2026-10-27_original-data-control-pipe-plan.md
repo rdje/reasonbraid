@@ -93,6 +93,11 @@ ownership mechanism instead. This is a design choice, not a claim of a measured
 standard-library launch defect. Bootstrap receipt and retirement still require
 their own focused/native controls before integration.
 
+R1216 adds macOS mark-only close-on-exec hygiene at the shared fixed spawn. It
+adds no remapping or role and leaves this receive boundary unchanged. The native
+launch proof and historical-canary requalification are separately owned in
+`docs/decisions/2026-11-05_macos-fixed-exec-descriptor-hygiene.md`.
+
 Use nonblocking bounded I/O under original cuts and cancellation. A pipe cannot
 use socket shutdown to wake a borrowed reader. Closing control must stop new
 operations and release only the original write owner once, so the peer sees

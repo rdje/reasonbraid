@@ -6356,6 +6356,24 @@ An unreadable table or unsupported host refuses. This check runs before the
 entrypoint makes its reply-pipe duplicate or receives the eight authorized
 source handles. It is not a concurrent descriptor-closing sweep.
 
+The R0899/R0906 native observations below describe the earlier launcher. R1216
+now prevents ambient inheritance at the shared fixed macOS exec boundary: a
+parent-side descriptor-name census bounds existing slots, and an async-signal-safe
+post-fork callback marks only the child's descriptors above stdio close-on-exec.
+No parent descriptor is closed or modified. The child's fixed Python inventory
+still refuses an actually inherited unexpected file. Linux retains its existing
+launch path.
+
+A real inherited-file RED/GREEN control confirms exclusion, all three original
+stdio streams, unchanged parent flags and unchanged file bytes. Four bound/error-
+custody controls and the affected concurrent target (65 passed, 99 ignored) also
+pass. This is focused native launch evidence, not VM/profile or full-checkpoint
+qualification. Original broker/source canary exclusion and positive
+Node/VM/source/TLS requalification are pending under
+PEER-COLLAB.4.4.13.4.2.2.2.2.1.3; the older refusal receipts below do not establish
+the changed launch behavior. The reviewed source map remains a static alarm,
+not a runtime permit. Design: `docs/decisions/2026-11-05_macos-fixed-exec-descriptor-hygiene.md`.
+
 Native baselines reproduced inherited-canary acceptance in both the original
 Node-launched broker and its original source producer. `lsof` saw the held
 parent canary and exactly one direct unreaped child holding the same file;
@@ -6645,8 +6663,9 @@ default opt-in is enabled. Evidence: `docs/tasks/PEER-COLLAB.md`, R0905.
 
 ### Post-routing native inheritance and source-clock qualification
 
-The original inherited-canary broker and producer controls pass through the
-committed pipe routing. The broker refuses before readiness with no execution
+R0906 historically passed the original inherited-canary broker and producer
+controls through the committed pipe routing. R1216 changes their launch premise;
+current requalification is owned by PEER-COLLAB.4.4.13.4.2.2.2.2.1.3. The broker refuses before readiness with no execution
 grant or key. The producer has the original VM/Call already running, then returns
 an owned source launch refusal while Node waits for the source-clock preface.
 Its retained original owner still consumes direct waits and an explicit Unused

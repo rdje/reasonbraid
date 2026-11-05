@@ -67,6 +67,11 @@ uuid = { version = "1", features = ["v7"] }
 # ancillary data on that retained bootstrap socket.
 rustix = { version = "1.1.4", features = ["fs", "process", "net"] }
 
+[target.'cfg(target_os = "macos")'.dependencies]
+# Async-signal-safe descriptor flags at the fixed exec boundary. This is the
+# same libc release already resolved by the workspace; no native TLS policy changes.
+libc = "0.2"
+
 [dev-dependencies]
 # The fixture guard (`SIGNOFF-REPAIR.11.2.1.3.2.2`): a generated fixture that
 # removes itself when its test passes and retains itself, with everything in

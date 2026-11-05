@@ -413,10 +413,12 @@ pub(in crate::node::host_admission) fn spawn_command(
     if child.is_some() {
         return Err(refused("original child already present"));
     }
-    let spawned = command
+    let builder = command
         .as_mut()
-        .ok_or_else(|| refused("owned launch builder missing"))?
-        .spawn()?;
+        .ok_or_else(|| refused("owned launch builder missing"))?;
+    #[cfg(target_os = "macos")]
+    super::exec_hygiene::configure(builder)?;
+    let spawned = builder.spawn()?;
     *child = Some(spawned);
     command.take();
     Ok(())

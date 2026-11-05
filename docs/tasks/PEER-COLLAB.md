@@ -35455,7 +35455,8 @@ silently promoted.
                       focused case passes with original custody/loan assertions;
                       current book and normal per-leaf commit before new full run.
                     Children: .1 reproducible diagnosis; .2 guarded native launch
-                      repair and focused qualification before full checkpoint.
+                      repair; .3 original native contract requalification, all
+                      before the next full clean checkpoint.
                     - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.1.1`
                       Status: `done`
                       Owner: REASONBRAID-REPAIR-1215 before durable probe sources.
@@ -35466,8 +35467,9 @@ silently promoted.
                         consumed, guarded diagnostic sources reproducible; no fix
                         or full qualification claimed. Schedule repair in child2.
                     - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.1.2`
-                      Status: `pending`
-                      Owner: repo-local engineering; P1 before new full checkpoint.
+                      Status: `done`
+                      Owner: REASONBRAID-REPAIR-1216 before native control/source
+                        edits; P1 before new full checkpoint.
                       Goal: prevent unrelated parent descriptor inheritance at
                         fixed host/source/raw helper exec, retaining fixed stdio,
                         child/custody/error ownership and fail-closed Python guards.
@@ -35477,10 +35479,25 @@ silently promoted.
                         error, timeout extension, source replay or TLS-root waiver.
                         Native provenance/refusal controls and current profiles
                         need explicit requalification; never promote old evidence.
+                      Initial control command used a short filter with --exact:
+                        actual15194 exits0 but runs0tests/171filtered. This is
+                        zero-match, not RED or qualification; corrected full name
+                        command is required before implementation.
                       Acceptance: deterministic real inherited-file RED/GREEN,
                         stdio and exec-failure custody controls, original affected
                         concurrent target passes; book/accepted contract reconcile,
                         normal commit before next complete clean checkpoint.
+                    - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.1.3`
+                      Status: `pending`
+                      Owner: repo-local engineering; P1 after R1216 before the
+                        next full checkpoint/publication or profile promotion.
+                      Goal: reconcile original native broker/source canary controls
+                        with ambient exclusion, preserve raw entrypoint refusal,
+                        and rerun the positive original Node/VM/source/TLS path.
+                      Acceptance: actual original custody/direct waits, unchanged
+                        parent flags/bytes, no canary in fixed children, current
+                        protected profile and concrete native receipts; no old
+                        R0899/R0906 receipt relabeled as changed-launch proof.
                     Diagnostics: retained original fixture contains node.db only,
                       no child stderr. Broker launch fails reading its clock preface
                       before pending-call reservation; actual first cause unproved.
@@ -36589,7 +36606,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.1.2` | `pending` | Prevent actual unrelated OS-file inheritance at fixed exec while preserving stdio, custody and fail-closed guards; focused native repair before fresh full checkpoint |
+| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.1.3` | `pending` | Requalify changed native broker/source inheritance and original VM/source/TLS path before the fresh full checkpoint |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -59752,3 +59769,68 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   no inherited-descriptor waiver or old-profile promotion. All native jobs
   consumed before commit; normal hooks/brief0/clean precede implementation.
 - Commit: REASONBRAID-REPAIR-1215 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.1.1).
+
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.2.2.1.2
+
+- Change record: 2026-11-05 | REASONBRAID-REPAIR-1216 | Exclude unrelated parent files at fixed macOS exec without weakening child guards
+- Behavior: shared fixed host/source/raw-helper spawn adds macOS child-only
+  close-on-exec marking above stdio. Parent read-only descriptor-name census and
+  child current limit bound the work; invalid or greater-than1048576 bounds
+  refuse. Post-fork callback uses only integer operations, raw sysconf/fcntl and
+  allocation-free OS errors. Existing child inventory, source-rights transfer,
+  pipes, stdio roles, original Child and failed-builder custody remain intact.
+  Add target-specific already-resolved libc dependency; no TLS policy change.
+- Limits: focused native launch repair, not full/remote/profile qualification.
+  Existing inherited-canary controls expect the earlier launch behavior; sibling
+  1.3 owns original broker/source exclusion and positive Node/VM/source/TLS
+  requalification before the new complete clean checkpoint. No old native receipt
+  is promoted. Linux launch remains unchanged. Actual OS opener stack is unknown.
+- Documentation: current
+- [x] **ROOT CAUSE (WHY + WHERE)** — corrected full-name cargo test --locked
+  --offline -p reasonbraid-node --lib
+  node::host_admission::control::process::tests::fixed_exec_excludes_parent_file_without_changing_parent_or_stdio
+  -- --exact --nocapture exits101: test result: FAILED.0passed/1failed/0ignored/
+  170filtered in0.10s; unchanged Python require_fixed_stdio raises Refused:
+  unexpected inherited descriptor at fixed startup. It uses a held read-only
+  test-owned file with CLOEXEC deliberately cleared. The initial short exact
+  filter runs0tests and is explicitly excluded from this evidence.
+- [x] **ADDRESSED (verified)** — same full-name cargo test after guard exits0:
+  test result: ok.1passed/0failed/0ignored/171filtered in0.08s. It verifies all
+  three original stdio byte streams, unchanged parent's cleared descriptor flag,
+  unchanged file contents and actual child wait. Logs exec-inheritance-red-exact.log
+  and exec-inheritance-green.log under target/ci-repair_2026-11-05.
+- [x] **NO REGRESSION** — four separate full-name cargo test --locked --offline
+  -p reasonbraid-node --lib controls each exit0/1passed/0failed/0ignored; none
+  accepts a zero match. Actual bound control covers lowered/invalid/oversized
+  limits; original source and guest spawn errors retain their stdio/readers;
+  control-pipe failed builder retains its moved original bootstrap endpoint.
+  Actual receipts/logs exec-inheritance-custody-results.json and custody1–4 logs
+  under the same evidence root. Native37500 completed; all four results consumed.
+- [x] **AFFECTED CONCURRENCY** — cargo test --workspace --locked --test
+  worker_delivery --no-run --message-format=json exits0/30.39s, actual build
+  artifacts confirm workspace native-root TLS features. Actual selected binary
+  worker_delivery-129e23b4064926a2 --nocapture exits0/15.595s:
+  test result: ok.65passed/0failed/99ignored in15.58s. All177 log lines consumed;
+  expected eight worker diagnostics classified. No diagnostic interpreter shim.
+  Receipts exec-inheritance-workspace-test.json and
+  exec-inheritance-concurrent-final.json; actual native13985 complete/consumed.
+- [x] **SOURCE REVIEW** — original premise checker exits1 naming five moved
+  tracked inputs. After explicit launch/unsafe-path review and tracking the new
+  module, update exactly six fingerprints and add one input (401→402). Profile,
+  variant, Python roots and eight qualification owners remain unchanged. Public
+  check_guest_action_premises.py exits0: GUEST-ACTION-PREMISES: OK —402 reviewed
+  source inputs; static drift check only, no runtime permit. No automatic bless,
+  checker bypass or skipped native obligation. cargo fmt --all -- --check exits0.
+- [x] **LOCKSTEP / NEXT** — book and accepted pipe-plan follow-through explain
+  child-only hygiene and historical canary scope; new cross-cutting decision
+  binds public async-signal-safe contracts and explicit sibling1.3 qualification.
+  LIVE_STATUS states changed launch requalification pending. Task/index/MEMORY
+  advance to1.3; every actual native job is consumed before normal commit.
+- [x] **COMMIT INTEGRITY** — first normal hook attempt exits1 with two
+  documentation breaches: new decision missing from its INDEX; LIVE_STATUS
+  standing table directly names a task leaf. Add the required index entry and
+  keep the standing table's qualification limit without a leaf address. Other
+  checks, including126s conservative full instrument bank, pass. No hook bypass;
+  corrected normal workflow is required before completion.
+- Commit: REASONBRAID-REPAIR-1216 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.1.2).

@@ -17,6 +17,8 @@ pub(in crate::node::host_admission) use transport::{ControlChannel, ControlIo};
 mod completion;
 pub use completion::HostFixtureCompletion;
 mod custody;
+#[cfg(target_os = "macos")]
+mod exec_hygiene;
 mod offer;
 pub(super) use offer::relative as relative_path;
 pub(super) use offer::write_until;

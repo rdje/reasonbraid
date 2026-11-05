@@ -86,6 +86,17 @@ prior UI-runtime cleanup and successful handoff census remain historical session
 cleanup, with no complete-checkpoint or publication claim. Current diagnostic
 ownership and its next action are in `MEMORY.md`.
 
+A subsequent bounded capture stops at its first sandbox bank, with 1,155 tests,
+126 failures and 135 errors. The sandbox denies existing localhost, held-descriptor and
+Git operations; this does not establish a native product result. Selected
+original refusal children pass without a timeout. Small native sampler and
+worker controls pass, but the original cause remains unknown. A native full-bank
+recheck must consume the failed outcomes after a confirmed 15-minute quiet RAM
+window: host inspection reports 23 GiB used on 24 GiB, so further intensive work
+is deferred under the RAM policy. Confirm the window and verify stable memory
+usage at or below 80% before starting. Commands and exact evidence remain in
+the README above.
+
 
 
 R2 extraction and R3 browsing keep `R2_WORKER_BIN`/`R3_WORKER_BIN` overrides.

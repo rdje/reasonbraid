@@ -412,6 +412,17 @@ observed Python bank on clean 19002366; all three diagnostic steps pass without
 a stalled child. The original timeout repair remains an owned P1 blocker pending
 an attributable recurrence. This is not a complete checkpoint or push authority.
 
+R1224's next bounded capture stops after its first sandbox bank: 1,155 tests,
+126 failures and 135 errors. Localhost, held-descriptor and Git writes are
+denied; secondary failure outcomes remain due in a native full-bank recheck.
+The selected original children pass 2/2/1 without a stall. Small native sampler,
+loopback/held-FD and three-test worker controls pass, without establishing the
+original timeout cause. Native host memory then reports 23 GiB used on 24 GiB;
+the requested 15-minute quiet window is pending confirmation under the RAM
+policy. Verify stable memory usage at or below 80% before the next native capture.
+All receipts, execution prerequisites and commands are in the probe README
+above; no complete checkpoint, causal repair or publication is claimed.
+
 
 Measure it again with the tracked instrument, which times each phase separately
 and splits the doc/non-doc phases `cargo test --all` hides:

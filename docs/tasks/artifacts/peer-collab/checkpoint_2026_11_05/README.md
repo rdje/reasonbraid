@@ -205,3 +205,68 @@ stack are needed before selecting a causal repair. No product fix or complete
 checkpoint/publication is claimed. The prefix used CARGO_BUILD_JOBS=2; native
 parent ancestry and unrecorded host state are not reconstructed from the prior
 failed run.
+
+## Native capture prerequisites and RAM hold
+
+R1224 attempts a bounded three-bank capture, stopping after the first actual
+failure. Its first bank runs inside the execution sandbox and exits1:
+1,155 tests, 126 failures, 135 errors. This is a failed diagnostic environment,
+not a native product result. Tracebacks show denied localhost binds, held
+`/dev/fd` opens and Git object writes. Secondary child exit120/early-EOF and
+cleanup failures remain included in the failed log; their native full-bank
+outcomes are still due. Do not clear those outcomes from small positive controls.
+The selected original refusal method passes, with children 2/2/1, empty streams,
+0.1443–0.1515 s and no sample/timeout. Evidence beneath the serial-startup-timeout
+root: `bounded-banks-1224-iry7uzmb/scope.json`, its complete `bank-1.log`,
+`capture-8jan1vyv/{bank,children}.json` and `review-1224-sandbox.json`.
+
+Use a native host context that can perform the bank's existing localhost,
+owned-process inspection, held-descriptor and project Git operations. Do not
+change production guards or skip controls to make the sandbox pass. The native
+small original worker module passes 3 tests in 1.455 s. Native loopback bind and
+held-FD reopen controls pass. The native sampler self-control exits 0 with two
+passing probes: controlled 5.0045 s/-9 timeout and sampler 0, followed by original
+exit 2/empty streams in 0.1839 s. Its actual stack and child receipt are retained
+in `capture-rokeee6s`. These establish diagnostic visibility at that scope,
+not a full native bank, original timeout cause or product repair.
+
+Before another full bank, obtain the requested 15-minute quiet window and verify
+stable host headroom with native `top -l 1 -n 0`. At 2026-11-05T15:01:10Z it
+reports 23 GiB used/88 MiB unused on this 24 GiB host. The bank is finished; no
+further memory-intensive job starts. The director's RAM policy requires quiet
+window confirmation and a fresh check at or below 80% before this resumed diagnostic.
+Monitor during the run and reduce/stop only owned work at the stated 86%/90%
+thresholds. Confirmation is still pending; elapsed time is not consent.
+
+After those prerequisites, the following uses the existing receipt driver to
+bound capture to three serial banks and stop at its first failure. A clean
+revision is required by this invocation. Its scope file explicitly refuses
+full-checkpoint/fix/publication authority; the driver's generic success banner
+does not change that. Read every native status, full log and child receipt.
+
+```bash
+python3 -B scripts/project_env.py python3 -B - <<'PY'
+import json
+from pathlib import Path
+import sys
+import tempfile
+sys.path.insert(0, str(Path('scripts').resolve()))
+from run_checkpoint import ROOT, Step, run
+base = ROOT/'target/ci-repair_2026-11-05/serial-startup-timeout'
+base.mkdir(parents=True, exist_ok=True)
+owned = Path(tempfile.mkdtemp(dir=base, prefix='native-bounded-banks-'))
+(owned/'scope.json').write_text(json.dumps({
+    'scope': 'at most three serial native observed original Python banks',
+    'full_checkpoint': False, 'fix_or_push_authority': False,
+}, indent=2)+'\n')
+command = ('python3', '-B', 'scripts/project_env.py', 'python3', '-B',
+    'docs/tasks/artifacts/peer-collab/checkpoint_2026_11_05/startup_refusal_probe.py',
+    '--bank')
+steps = tuple(Step(f'{n:02}-python-diagnostic', command) for n in range(1, 4))
+raise SystemExit(run(steps, cwd=ROOT, runs=owned, start=None, allow_dirty=False))
+PY
+```
+
+Owner `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3` consumes that native
+capture and every actual new failure. Sibling3.2 retains original causal repair;
+neither a sandbox refusal nor instrumented success qualifies that repair.

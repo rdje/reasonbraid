@@ -35705,6 +35705,58 @@ silently promoted.
                               Acceptance: root cause pinned, focused before/after
                                 controls pass, all children consumed, book/current
                                 records and normal commit; no guessed timeout cut.
+                              Children: .1 bounded original-bank recurrence capture;
+                                .2 causal repair after attributable evidence;
+                                .3 native capture after a confirmed quiet window.
+                              - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.1`
+                                Status: `done`
+                                Owner: REASONBRAID-REPAIR-1224 before execution;
+                                  director's November 5 full-PNT startup resumes.
+                                Goal: run at most three original full-discovery
+                                  banks serially through the committed parent
+                                  probe, stopping at the first actual failure;
+                                  capture/consume any original stalled child.
+                                Acceptance: each actual status/full log and
+                                  selected-child receipt reviewed, all children
+                                  consumed; no diagnostic pass used as repair
+                                  or checkpoint/publication authority. Normal
+                                  commit of result and exact next blocker/action.
+                                Result: first bank fails in the execution sandbox;
+                                  selected original children2/2/1 pass. Native
+                                  full-bank recheck is owned by sibling3; no
+                                  product cause/repair or qualification is claimed.
+                              - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.2`
+                                Status: `blocked`
+                                Owner: repo-local engineering; P1 before a fresh
+                                  complete checkpoint/native rehearsal/push.
+                                Blocker: original attributable stalled child and
+                                  its cause have not been captured.
+                                Goal: repair that measured cause, retaining the
+                                  original isolation/argv/stdio guards and5s cut.
+                                Acceptance: original cause demonstrated, focused
+                                  before/after assertions pass, children consumed,
+                                  docs and normal commit before qualification.
+                              - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3`
+                                Status: `blocked`
+                                Owner: repo-local engineering; P1 before causal
+                                  repair, complete checkpoint or publication.
+                                Blocker: native top at2026-11-05T15:01:10Z reports
+                                  23GiB used/88MiB unused on24GiB host. Director's
+                                  RAM policy requires confirmed quiet window;
+                                  request pending for15minutes after confirmation,
+                                  host<=80% before starting. No full bank running.
+                                Goal: after confirmation, verify stable headroom;
+                                  use native loopback/process/held-FD/Git access
+                                  and the committed owned-child sampler for at
+                                  most3 serial original banks, stop first failure.
+                                  Consume all actual failures, including secondary
+                                  sandbox failures whose native outcomes are due.
+                                Acceptance: native statuses/full logs/children
+                                  reviewed, RAM monitored, all owned jobs consumed;
+                                  measured original cause goes to sibling2, or
+                                  explicit unresolved blocker. Notify director
+                                  when quiet window is no longer needed. No
+                                  diagnostic success becomes repair/qualification.
                           - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.3`
                             Status: `done`
                             Owner: REASONBRAID-REPAIR-1221 before tool-session
@@ -36789,7 +36841,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3` | `blocked` | Original build/Rust-prefix and full Python diagnostic also pass without a stalled child; capture an attributable recurrence before causal repair, fresh full checkpoint or publication |
+| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3` | `blocked` | Confirm quiet RAM window and verify headroom before bounded native bank capture; sandbox run fails prerequisites and original startup timeout remains unattributed |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -60379,3 +60431,63 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   PNT stops at this real failing-test blocker, not at exhausted feature work;
   no pending work is labelled finished and no exception is reused for push.
 - Commit: REASONBRAID-REPAIR-1223 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.2).
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.1
+
+- Change record: 2026-11-05 | REASONBRAID-REPAIR-1224 | Preserve sandbox capture failure and native RAM prerequisites
+- Behavior: resume the owned timeout investigation with a bounded serial bank
+  capture. Stop after its first failed bank; preserve full output and selected
+  original-child receipts. Distinguish sandbox access refusals from native
+  product evidence, verify small native diagnostic controls, and schedule native
+  full-bank capture after a confirmed quiet RAM window. No product code changes.
+- Limits: original d2074a87 timeout remains unattributed and unrepaired. The
+  sandbox run is not a native full-bank result. Secondary exit120/early-EOF/
+  cleanup failures are retained, not individually cleared by focused positives;
+  sibling3.3 owns consuming native full-bank outcomes and every real new failure.
+  Sibling3.2 owns original causal repair before checkpoint/rehearsal/publication.
+  Quiet-window confirmation is pending; no broad native bank is in flight.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — tool session3182's sandboxed command exits1
+  after first bank (161.8482s wall); captured unittest result:1,155 tests in
+  161.220s,126 failures/135 errors. No second bank starts. Full bank-1.log and
+  scope.json are in target/ci-repair_2026-11-05/serial-startup-timeout/
+  bounded-banks-1224-iry7uzmb; original probe receipts are capture-8jan1vyv.
+  review-1224-sandbox.json binds the complete log's identity and result. The
+  run names aff54c31 with the task-tree ownership edit dirty, never a clean
+  checkpoint. Original selected children2/2/1 pass in0.1443–0.1515s, empty
+  streams, sample null/timeout false. Original five-second failure is retained.
+- [x] **ROOT CAUSE (diagnostic environment only)** — original full tracebacks
+  show explicit permission refusals in socketserver.bind, held-descriptor
+  io.FileIO and Git object writes. review-1224-sandbox.json enumerates every
+  failure block; secondary Git exits128, handoff cleanup, broker response
+  exits120 and broker/source EOF remain due under native-capture sibling3.3.
+  These observations are not individually asserted product defects. Native small
+  localhost-bind and held-FD reopen controls both return OK; native ps inspection
+  works where the sandbox reports Operation not permitted. Native full-bank
+  recheck remains due; no original timeout/import/OS-policy cause is inferred.
+- [x] **ADDRESSED (capture safety only)** — existing native probe --self-control,
+  tool session88417, exits0: probes:2 pass/0 fail. Controlled child samples0,
+  expires at5.0045s, kills/reaps to-9; original malformed-flags child exits2/
+  empty streams in0.1839s. Actual stack/receipts: capture-rokeee6s beneath the
+  same root. Guard/cut/assertions remain unchanged. README now documents native
+  access prerequisites and an existing-driver three-bank command that stops on
+  first failure, requires a clean tree and declares no qualification authority.
+- [x] **NO REGRESSION** — small native original test_harness_serial_broker_worker
+  module, tool session91979, exits0: Ran3 tests in1.455s, OK. Actual typed
+  valid/extra/pending cleanup, flags/args/stdio assertions all pass. This does
+  not clear the failed full bank. Native top -l 1 -n 0 at15:01:10Z reports23GiB
+  used/88MiB unused on24GiB host; intensive work is deferred, with no intervention
+  in other projects. Requested15-minute quiet window requires confirmation,
+  stable<=80% before restart and monitoring/owned-job intervention at86%/90%.
+  Bounded-capture recipe passes ast.parse; scripts/build_book_pages.py reports
+  CHANGE-VIEWS: OK. All started diagnostic/small-check
+  sessions are consumed; native pre-commit handoff census prints handoff: OK.
+  Normal hooks and final native handoff census follow this record.
+- [x] **LOCKSTEP** — MEMORY.md, task index/frontier, docs/ci.md, building chapter
+  and probe README retain the actual failure, native scope and pending quiet
+  window. Generated review surfaces are derived from this record. Today's
+  cleanup remains current; claim source hash matches local copy, README neutral
+  body matches its source, containment guide hash matches its adoption. No
+  external repository/submodule writes or push exception. PNT stops at real
+  RAM/confirmation and original failing-test blockers; other work remains owned.
+- Commit: REASONBRAID-REPAIR-1224 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.1).

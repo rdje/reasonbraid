@@ -1,6 +1,8 @@
 """Subjects: guard_startup_diagnostic.py. Synthetic RAM, actual tiny children."""
 
 from contextlib import contextmanager
+import csv
+import io
 import json
 import os
 from pathlib import Path
@@ -21,6 +23,17 @@ def memory(used):
     return guard.Memory(100, 100 - used, "synthetic control reading")
 
 
+def snapshot(**changes):
+    values = {"datetime": "2026-11-05T00:00:00Z", "abstime": "1.000",
+              "anonymous": 50, "anonymous_purgeable": 0, "cached_files": 10, "free": 10}
+    values.update(changes)
+    output = io.StringIO()
+    writer = csv.writer(output)
+    writer.writerow(values)
+    writer.writerow(values.values())
+    return output.getvalue()
+
+
 @contextmanager
 def fixture():
     base = ROOT / "target/ci-repair_2026-11-05/serial-startup-timeout"
@@ -30,12 +43,38 @@ def fixture():
 
 
 class MemoryControls(unittest.TestCase):
-    def test_native_snapshot_uses_unused_bytes_and_exact_policy_boundaries(self):
-        raw = "header\nPhysMem: 18G used (4237M wired, 2419M compressor), 5732M unused.\n"
-        value = guard.parse_memory(24 * 1024**3, raw)
-        self.assertEqual(value.unused_bytes, 5731 * 1024**2)
-        fractional = guard.parse_memory(24 * 1024**3, raw.replace("5732M", "1.5G"))
-        self.assertEqual(fractional.unused_bytes, int(1.4 * 1024**3))
+    def test_file_cache_is_available_even_when_top_is_nearly_full(self):
+        gib = 1024**3
+        total = 24 * gib
+        # One GiB free, nine cached, and one purgeable leaves thirteen used.
+        # The old top-only calculation calls the same host over 96% used.
+        csv = ("datetime,abstime,anonymous,anonymous_purgeable,cached_files,free\n"
+               f"2026-11-05T00:00:00Z,1,{10*gib},{gib},{9*gib},{gib}\n")
+
+        def query(command, **kwargs):
+            if command == ["/usr/sbin/sysctl", "-n", "hw.memsize"]:
+                output = str(total)
+            elif command == ["/usr/bin/top", "-l", "1", "-n", "0"]:
+                output = "PhysMem: 23G used (4G wired, 2G compressor), 1G unused.\n"
+            elif command == ["/usr/bin/meminfo", "--csv", "/dev/stdout", "--quiet"]:
+                output = csv
+            elif command == ["/usr/sbin/sysctl", "-n", "kern.memorystatus_vm_pressure_level"]:
+                output = "1\n"
+            else:
+                raise AssertionError(command)
+            return subprocess.CompletedProcess(command, 0, output, "")
+
+        with patch.object(guard.sys, "platform", "darwin"), \
+                patch.object(guard.subprocess, "run", side_effect=query):
+            value = guard.native_memory()
+        self.assertTrue(value.safe_to_start(), "reclaimable cache must not create a false RAM hold")
+        self.assertEqual(value.available_bytes, 11 * gib)
+
+    def test_exact_byte_counters_and_policy_boundaries(self):
+        value = guard.parse_memory(100, snapshot(), "1\n")
+        self.assertEqual(value.available_bytes, 20)
+        self.assertEqual(value.used_bytes, 80)
+        self.assertEqual(value.metric, guard.METRIC)
         self.assertTrue(value.safe_to_start())
         self.assertTrue(memory(80).safe_to_start())
         self.assertFalse(memory(81).safe_to_start())
@@ -44,27 +83,60 @@ class MemoryControls(unittest.TestCase):
         self.assertTrue(memory(89).below(90))
         self.assertFalse(memory(90).below(90))
 
-    def test_missing_multiple_malformed_and_impossible_readings_refuse(self):
-        line = "PhysMem: 18G used (4G wired, 2G compressor), 5G unused."
-        for raw in ("", line + "\n" + line, line.replace("5G", "5Z"),
-                    line.replace("5G", "NaNG"), line.replace("5G", "1..2G"),
-                    line.replace("5G", "25G")):
+    def test_anonymous_inactive_compression_swap_and_reserved_are_not_free_cache(self):
+        # These are disjoint physical categories except purgeable, a subset of
+        # anonymous. Logical uncompressed data and disk swap are not extra RAM.
+        raw = snapshot(anonymous=40, anonymous_purgeable=5, free=10, cached_files=15,
+                       anonymous_inactive=35, wired=20, compressor=10,
+                       static_carveouts=5, uncompressed_data=80, swap=200)
+        value = guard.parse_memory(100, raw, "1")
+        self.assertEqual(value.used_bytes, 70)
+        other = raw.replace(",80,200", ",800,2000")
+        self.assertNotEqual(raw, other)
+        self.assertEqual(guard.parse_memory(100, other, "1").used_bytes, 70)
+
+    def test_missing_duplicate_malformed_and_impossible_readings_refuse(self):
+        raw = snapshot()
+        cases = ("", raw + raw, raw + "\n", raw.replace("free", "missing"),
+                 raw.replace("free", "anonymous"), raw.replace("50", "-1"),
+                 raw.replace("50", "NaN"), raw.replace("50", "1.5"),
+                 raw.replace("50", "101"), snapshot(anonymous_purgeable=51),
+                 snapshot(free=91), raw + '"unterminated')
+        for raw in cases:
             with self.subTest(raw=raw), self.assertRaises(ValueError):
-                guard.parse_memory(24 * 1024**3, raw)
+                guard.parse_memory(100, raw, "1")
+        for pressure in ("", "0", "3", "8", "1.0", True):
+            with self.subTest(pressure=pressure), self.assertRaises(ValueError):
+                guard.parse_memory(100, snapshot(), pressure)
         with self.assertRaises(ValueError):
             guard.Memory(True, 0, "invalid total")
+        with self.assertRaises(ValueError):
+            guard.parse_memory(True, snapshot(), "1")
+
+    def test_pressure_warning_and_critical_refuse_start_even_below_percentage_limit(self):
+        for level in (2, 4):
+            with self.subTest(level=level):
+                value = guard.parse_memory(100, snapshot(free=30), str(level))
+                self.assertTrue(value.below(80))
+                self.assertFalse(value.safe_to_start())
 
     def test_native_query_failures_retain_actual_output_and_timeout(self):
-        command = ["/usr/sbin/sysctl", "-n", "hw.memsize"]
-        errors = (subprocess.CalledProcessError(3, command, output="actual output", stderr="actual error"),
-                  subprocess.TimeoutExpired(command, 2, output=b"partial output", stderr=b"partial error"))
+        commands = (["/usr/sbin/sysctl", "-n", "hw.memsize"],
+                    ["/usr/bin/meminfo", "--csv", "/dev/stdout", "--quiet"],
+                    ["/usr/sbin/sysctl", "-n", "kern.memorystatus_vm_pressure_level"])
+        values = ("100", snapshot(), "1")
         with patch.object(guard.sys, "platform", "darwin"):
-            for error in errors:
-                with self.subTest(error=type(error).__name__):
-                    with patch.object(guard.subprocess, "run", side_effect=error):
+            for index, command in enumerate(commands):
+                errors = (subprocess.CalledProcessError(3, command, output="actual output", stderr="actual error"),
+                          subprocess.TimeoutExpired(command, 2, output=b"partial output", stderr=b"partial error"))
+                for error in errors:
+                    prior = [subprocess.CompletedProcess(cmd, 0, value, "")
+                             for cmd, value in zip(commands[:index], values[:index])]
+                    with self.subTest(command=command, error=type(error).__name__), \
+                            patch.object(guard.subprocess, "run", side_effect=[*prior, error]):
                         with self.assertRaisesRegex(RuntimeError, "output.*error") as caught:
                             guard.native_memory()
-                    self.assertIs(caught.exception.__cause__, error)
+                        self.assertIs(caught.exception.__cause__, error)
 
 
 class OwnedBankControls(unittest.TestCase):
@@ -141,6 +213,8 @@ class OwnedBankControls(unittest.TestCase):
                 return memory(75)
             if isinstance(outcome, BaseException):
                 raise outcome
+            if isinstance(outcome, guard.Memory):
+                return outcome
             return memory(outcome)
         return reading
 
@@ -154,6 +228,18 @@ class OwnedBankControls(unittest.TestCase):
                                             self.after_ready(ready, used))
                 self.assertEqual((result["reason"], result["child_exit"]), ("ram_limit", -signal.SIGKILL))
                 self.assertEqual(interrupt.call_count, int(used == 86))
+
+    def test_pressure_stops_owned_child_and_critical_skips_grace(self):
+        for level in (2, 4):
+            with fixture() as path, self.subTest(level=level):
+                ready = path / "ready"
+                value = guard.Memory(100, 25, "controlled pressure", pressure_level=level)
+                with patch.object(guard, "interrupt_owned", wraps=guard.interrupt_owned) as interrupt:
+                    result = self.run_owned(self.waiting_command(ready), path,
+                                            self.after_ready(ready, value))
+                self.assertEqual((result["reason"], result["child_exit"]),
+                                 ("memory_pressure", -signal.SIGKILL))
+                self.assertEqual(interrupt.call_count, int(level == 2))
 
     def test_missing_reading_and_interrupt_consume_child_then_propagate(self):
         for error in (ValueError("lost observation"), KeyboardInterrupt("controlled interrupt")):

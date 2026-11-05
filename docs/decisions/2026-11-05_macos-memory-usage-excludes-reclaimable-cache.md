@@ -1,0 +1,80 @@
+answers: how is macOS RAM usage measured; why was the 95.9 percent memory claim withdrawn; what memory metric controls checkpoint launch
+
+# macOS RAM usage excludes reclaimable cache
+
+- **Date:** 2026-11-05
+- **Owner:** PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.1 (REASONBRAID-REPAIR-1231).
+- **Status:** accepted; measurement defect repaired, original test causes remain open.
+
+## Context
+
+The first diagnostic guard subtracted `top`'s rounded unused-memory display
+from installed physical RAM. That measures non-free memory, including cache
+that macOS can reclaim. It does not establish Activity Monitor's Memory Used
+or prove that the director's RAM ceiling was crossed. Checking the display's
+binary units did not check this semantic distinction.
+
+The director challenged the reported 95.9% rise. Retained original input proves
+only the old calculation's 95.85%, not the correct usage at that historical
+instant: cache categories and an Activity Monitor observation were not captured.
+The earlier ceiling-breach claim is withdrawn. Neither original native test
+failure is attributed to RAM by this correction.
+
+## Decision
+
+The guard uses the installed Apple `meminfo` tool's CSV byte counters, with
+physical capacity from `sysctl hw.memsize`:
+
+```text
+available = free + cached_files + anonymous_purgeable
+used = physical_capacity - available
+used_percent = 100 * used / physical_capacity
+```
+
+This is a conservative cache-excluding physical-use metric. Reserved/carved-out
+and unaccounted physical RAM remain used. Anonymous inactive pages are not
+subtracted. The physical compressor remains used; logical uncompressed size
+and on-disk swap are not added to RAM. Purgeable pages are a subset of anonymous
+memory, rather than an extra physical category. `meminfo`'s aggregate CSV
+`total` is not substituted for installed capacity.
+
+The current host's `meminfo(1)` manual defines these categories and CSV byte
+units; `vm_stat(1)` recommends `meminfo` for physical-memory inspection. These
+are necessary read-only installed OS inputs, not project data or a foreign
+repository dependency. The CSV output uses the child's standard-output device;
+all retained evidence stays under the repository's `target/` directory.
+Missing tools, malformed/ambiguous samples or impossible counters refuse;
+there is no fallback to the old `top` calculation.
+
+The guard separately reads the native memory-pressure state. Apple's
+[kernel query](https://github.com/apple-oss-distributions/xnu/blob/main/bsd/kern/kern_memorystatus_notify.c)
+converts it to dispatch levels, whose constants the installed public dispatch
+header defines:1 normal, 2 warning, 4 critical. Unknown/unavailable levels refuse.
+Warning stops owned work; critical skips the cooperative grace. Percentage
+thresholds remain 80% for start, 86% for stopping and 90% for urgent stopping.
+
+This metric is not a byte-exact API for Activity Monitor's asynchronous display,
+nor a guarantee that every cached page can be reclaimed without I/O. Pressure
+is a separate signal; the percentage printed by `memory_pressure -Q` is not
+inverted into RAM usage. Apple's [Activity Monitor guide](https://support.apple.com/en-sa/guide/activity-monitor/actmntr1004/10.14/mac/15.0)
+distinguishes cached files from memory used and explains pressure's broader inputs.
+
+## Evidence and consequences
+
+The owning leaf retains the before/after control and native/UI observations.
+The cache-heavy regression fails the original guard's launch decision and
+passes the repair; the owned-child stop/reap controls remain active. Fresh
+native readings after host load changes are about 43%, with normal pressure;
+Activity Monitor independently displays 10.29 GB/24 GB, about 42.9%. These are
+nearby observations of a changing host, not identical atomic snapshots.
+
+The premature quiet-window request is withdrawn when real headroom is adequate.
+The already authorized complete checkpoint still gets a fresh safe preflight,
+continuous monitoring and original command receipts. A real future headroom
+constraint requires a new quiet-window request. No original failure is closed
+and no publication permission is created by a corrected memory reading.
+
+Raw evidence and controlled outputs:
+`target/checkpoint-retry_2026-11-05/memory-review-t5zwy45f/`.
+Reproduction and exact limits:
+`docs/tasks/artifacts/peer-collab/checkpoint_2026_11_05/README.md`.

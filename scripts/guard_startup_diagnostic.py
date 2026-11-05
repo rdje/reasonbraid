@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """RAM-guarded original startup-bank diagnosis; never product qualification.
 
-macOS top/sysctl are necessary read-only OS inputs. Only the direct, unreaped
+macOS meminfo/sysctl are necessary read-only OS inputs. Only the direct, unreaped
 session leader and its owned process group are signalled. This is no hostile
 descendant confinement or bound on OS process creation/cleanup.
 """
 
 import argparse
+import csv
 from dataclasses import dataclass
-from decimal import Decimal
+import io
 import json
 import math
 import os
@@ -25,45 +26,66 @@ from harness_owned_child import available, exited_unreaped, kill_and_reap, signa
 from run_checkpoint import git, now
 
 ROOT = Path(__file__).resolve().parents[1]
-UNITS = {unit: 1024**index for index, unit in enumerate("BKMGT")}
+METRIC = "macos_cache_excluding_physical_v1"
 
 
 @dataclass(frozen=True)
 class Memory:
     total_bytes: int
-    unused_bytes: int
+    available_bytes: int
     source: str
+    pressure_level: int = 1
+    metric: str = METRIC
 
     def __post_init__(self):
         if (type(self.total_bytes) is not int or self.total_bytes <= 0
-                or type(self.unused_bytes) is not int
-                or not 0 <= self.unused_bytes <= self.total_bytes
-                or not isinstance(self.source, str)):
+                or type(self.available_bytes) is not int
+                or not 0 <= self.available_bytes <= self.total_bytes
+                or not isinstance(self.source, str)
+                or type(self.pressure_level) is not int or self.pressure_level not in (1, 2, 4)
+                or self.metric != METRIC):
             raise ValueError("valid physical-memory observation required")
 
+    @property
+    def used_bytes(self):
+        return self.total_bytes - self.available_bytes
+
     def below(self, percent):
-        return 100 * (self.total_bytes - self.unused_bytes) < percent * self.total_bytes
+        return 100 * self.used_bytes < percent * self.total_bytes
 
     def safe_to_start(self):
-        return 100 * (self.total_bytes - self.unused_bytes) <= 80 * self.total_bytes
+        return self.pressure_level == 1 and 100 * self.used_bytes <= 80 * self.total_bytes
 
 
-def parse_memory(total, output):
-    lines = [line for line in output.splitlines() if line.startswith("PhysMem:")]
-    if len(lines) != 1:
-        raise ValueError("one native physical-memory line required")
-    number = r"[0-9]+(?:\.[0-9]+)?"
-    match = re.fullmatch(rf"PhysMem: {number}[BKMGT] used \(.+\), ({number})([BKMGT]) unused\.", lines[0])
-    if match is None:
-        raise ValueError("unrecognized native physical-memory format")
-    # Allow one displayed step for rounding uncertainty, then floor to bytes.
-    # Policy uses this conservative unused bound, not the rounded 'used' field.
-    amount = Decimal(match[1])
-    if amount * UNITS[match[2]] > total:
-        raise ValueError("reported unused memory exceeds physical total")
-    step = Decimal(1).scaleb(amount.as_tuple().exponent)
-    unused = int(max(Decimal(0), amount - step) * UNITS[match[2]])
-    return Memory(total, unused, output)
+def parse_memory(total, output, pressure):
+    """Exact byte counters, excluding reclaimable cache rather than all inactive pages.
+
+    meminfo(1) defines the CSV categories/units. Purgeable is a subset of
+    anonymous, not an additional physical category. Reserved/unaccounted RAM
+    stays used; compressed physical storage stays used; on-disk swap is not RAM.
+    This conservative headroom metric is not a byte-exact Activity Monitor API.
+    """
+    if (type(total) is not int or total <= 0 or not isinstance(output, str)
+            or not isinstance(pressure, str) or pressure.strip() not in ("1", "2", "4")):
+        raise ValueError("valid physical total and native pressure level required")
+    try:
+        rows = list(csv.reader(io.StringIO(output), strict=True))
+    except csv.Error as error:
+        raise ValueError("invalid native memory CSV") from error
+    if (len(rows) != 2 or len(rows[0]) != len(rows[1])
+            or len(set(rows[0])) != len(rows[0])):
+        raise ValueError("one unambiguous native memory CSV sample required")
+    values = dict(zip(rows[0], rows[1]))
+    required = ("free", "cached_files", "anonymous_purgeable", "anonymous")
+    if any(re.fullmatch(r"[0-9]+", values.get(name, "")) is None for name in required):
+        raise ValueError("native memory byte counters required")
+    counts = {name: int(values[name]) for name in required}
+    if (any(value > total for value in counts.values())
+            or counts["anonymous_purgeable"] > counts["anonymous"]):
+        raise ValueError("impossible native memory byte counters")
+    available = sum(counts[name] for name in required[:3])
+    source = json.dumps({"meminfo_csv": output, "pressure": pressure})
+    return Memory(total, available, source, pressure_level=int(pressure))
 
 
 def native_memory():
@@ -80,8 +102,11 @@ def native_memory():
                        "status": getattr(error, "returncode", "timeout")}
             raise RuntimeError("native memory query failed: " + json.dumps(details)) from error
     total = query(["/usr/sbin/sysctl", "-n", "hw.memsize"]).strip()
-    output = query(["/usr/bin/top", "-l", "1", "-n", "0"])
-    return parse_memory(int(total), output)
+    # /dev/stdout is the child's output stream, not an off-volume data store.
+    # No rounded display values, cache flush, allocation or pressure simulation.
+    output = query(["/usr/bin/meminfo", "--csv", "/dev/stdout", "--quiet"])
+    pressure = query(["/usr/sbin/sysctl", "-n", "kern.memorystatus_vm_pressure_level"])
+    return parse_memory(int(total), output, pressure)
 
 
 def event(output, kind, **fields):
@@ -158,9 +183,9 @@ def run_guarded(command, output, *, read_memory=native_memory, interval=1):
                 receipt["pid"] = child.pid
                 while not exited_unreaped(child):
                     memory = observe()
-                    if not memory.below(86):
-                        receipt["reason"] = "ram_limit"
-                        urgent = not memory.below(90)
+                    if not memory.below(86) or memory.pressure_level != 1:
+                        receipt["reason"] = "memory_pressure" if memory.pressure_level != 1 else "ram_limit"
+                        urgent = not memory.below(90) or memory.pressure_level == 4
                         break
                     time.sleep(interval)
                 if receipt["reason"] is None:

@@ -579,6 +579,7 @@
 - [`2026-10-29_scoped-action-source-premises.md`](docs/decisions/2026-10-29_scoped-action-source-premises.md) — What causes scoped guest action qualification to require source review?; Do matching source fingerprints authorize an operator or prove confinement?; Which runtime and corpus sources does the premise check inspect?
 - [`2026-10-30_budgeted-mailbox-handling.md`](docs/decisions/2026-10-30_budgeted-mailbox-handling.md) — How will an authenticated node handle its role mailbox without borrowing thread authority?; When does an automatic reply acknowledge its input message?; How will mailbox handling bound spending, replay and automatic reply chains?; Which channel version and compatibility steps does mailbox automation require?
 - [`2026-11-05_macos-fixed-exec-descriptor-hygiene.md`](docs/decisions/2026-11-05_macos-fixed-exec-descriptor-hygiene.md) — How do fixed macOS children avoid unrelated parent file descriptors?; Does fixed exec hygiene weaken Python startup descriptor checks?; Which native inheritance observations require requalification?
+- [`2026-11-05_macos-memory-usage-excludes-reclaimable-cache.md`](docs/decisions/2026-11-05_macos-memory-usage-excludes-reclaimable-cache.md) — how is macOS RAM usage measured; why was the 95.9 percent memory claim withdrawn; what memory metric controls checkpoint launch
 
 ## Promoted lessons
 

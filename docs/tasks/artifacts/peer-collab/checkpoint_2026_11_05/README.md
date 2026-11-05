@@ -355,11 +355,11 @@ python3 -B scripts/project_env.py python3 -B scripts/guard_startup_diagnostic.py
 ```
 
 Choose one to three banks. Each bank requires two initial observations at or
-below 80% use. The guard reads installed macOS `sysctl hw.memsize` and the single
-`top` physical-memory line. It subtracts one displayed step from unused memory
-to allow for rounding, then compares integer byte counts against the policy.
-Missing, malformed or impossible readings refuse. Query failures retain their
-actual output/status, and a query timeout still consumes its own subprocess.
+below 80% use. The original R1227 version read `sysctl hw.memsize` and top's
+unused-memory display, subtracting a rounding step. R1231 supersedes that
+cache-inclusive definition; the current meminfo/pressure contract and correction
+are below. Missing, malformed or impossible readings still refuse. Query failures
+retain actual output/status, and a query timeout consumes its own subprocess.
 
 During a bank, one-second pauses separate observations; each OS query has its
 own two-second communication timeout. At 86% the guard interrupts only its held,
@@ -380,7 +380,7 @@ The original probe still owns its `capture-*` failure/sample/child receipts.
 Guarded diagnosis changes timing/session ancestry and is never a complete
 checkpoint, original-cause repair or publication authority.
 
-Nine focused controls pass in 1.830s, using synthetic readings and real tiny
+At R1227, nine focused controls passed in 1.830s, using synthetic readings and real tiny
 children. They cover raw/rounded/impossible metrics, thresholds, native-query
 failure details, no launch on unsafe/unknown preflight, actual nonzero status,
 SIGINT/TERM-ignoring children at 86%/90%, missing readings/interruption and
@@ -395,8 +395,8 @@ python3 -B scripts/project_env.py python3 -B -m unittest discover \
 
 Actual output: `ram-controls-1227-final.log`. The native shadow input is
 `ram-native-1227.json`, with conservative re-derivation in
-`ram-native-1227-reviewed.json`. That input is classified above 90% use, with
-`safe_to_start` false. The metadata-only shadow invokes no bank and makes no
+`ram-native-1227-reviewed.json`. The old non-free metric classified that input
+above90%, with `safe_to_start` false; it does not prove cache-excluding RAM use. The metadata-only shadow invokes no bank and makes no
 native bank-pass claim. Fresh
 guarded capture is separately owned by the current frontier.
 
@@ -497,8 +497,10 @@ window is requested from confirmation for up to 90 minutes, with at least 5 GiB
 unused and stable use at or below 80%; elapsed time is not confirmation.
 Release the window when the run completes or stops. Cleanup is still current.
 
-After confirmation and the preparation commit, use the existing guard with the
-unchanged checkpoint entrypoint. The guard performs its own fresh two-sample
+After the preparation and measurement-repair commits, use the existing guard
+with the unchanged checkpoint entrypoint. R1231 withdraws the premature quiet-
+window request when real headroom is sufficient; a real resource constraint
+still requires a quiet window. The guard performs its own fresh two-sample
 preflight, continuously observes RAM and stops the held checkpoint process
 group at the existing 86%/90% thresholds. It does not confine independent nested
 sessions or escaped descendants. Review the native process census and consume
@@ -549,3 +551,70 @@ No checkpoint/build/test has started, and no owned such job is driving this
 increase or available to stop. Defer memory-intensive work; leave other
 projects untouched. Quiet-window confirmation is still pending. The documented
 retry block passes shell/Python syntax checks; this is not execution evidence.
+
+
+## Corrected macOS RAM accounting
+
+R1231 owns the director's measurement challenge. The old 95.85% is the result
+of subtracting rounded unused RAM from physical capacity, including file cache.
+It is not an established Activity Monitor Memory Used value. Cache counters
+were not captured at that original instant, so the historical correct value
+cannot be reconstructed. Earlier native stops and raw receipts stay retained;
+their claimed proof of a 90% RAM-ceiling breach is withdrawn. No cause is
+assigned to either original test failure by this correction.
+
+Current metric: `macos_cache_excluding_physical_v1` in
+`scripts/guard_startup_diagnostic.py`. The installed Apple meminfo manual
+specifies CSV byte units and distinguishes free, cached files, anonymous,
+purgeable anonymous, compressor, wired, static carveouts and disk swap. Its
+purgeable total overlaps anonymous; the tool's overlapping subtotals are not
+summed. Physical capacity is independently read from sysctl, rather than using
+the CSV aggregate total as installed capacity.
+
+```text
+available_bytes = free + cached_files + anonymous_purgeable
+used_bytes = physical_capacity - available_bytes
+```
+
+Reserved/unaccounted physical memory and actual compressor storage remain
+used. Anonymous inactive pages are not treated as reclaimable file cache.
+Logical uncompressed size and disk swap are not extra physical RAM. The native
+query uses `meminfo --csv /dev/stdout --quiet`: the device is its standard-output
+pipe, not a persisted off-volume store. It never flushes caches, allocates test
+memory, or simulates pressure. Missing meminfo or malformed/duplicate/multiple/
+impossible samples refuse, without a top-only fallback.
+
+The separate read-only `kern.memorystatus_vm_pressure_level` query returns
+Apple's dispatch levels 1/2/4 (normal/warning/critical). Unknown/unavailable levels
+refuse. Normal pressure and <=80% use are required for launch; >=86% or warning
+pressure stops the owned group; >=90% or critical pressure skips cooperative
+grace. Original cleanup ownership and status preservation are unchanged.
+This is conservative cache-excluding physical use, not a byte-exact API for
+Activity Monitor or a guarantee of instantaneous cache reclaim. The free
+percentage from `memory_pressure -Q` is not inverted into a usage percentage.
+
+The controlled host with 24 GiB physical, 1 GiB free, 9 GiB file cache and 1 GiB
+purgeable leaves 13 GiB used. Its actual launch-decision control fails the old
+guard and passes the repair. The final thirteen controls pass, including
+malformed/ambiguous counters, logical-versus-physical compression and swap,
+pressure states and the original real owned-child stop/reap behavior.
+
+Independent native/UI observations are retained under
+`target/checkpoint-retry_2026-11-05/memory-review-t5zwy45f/`:
+
+- `native.jsonl`: original vm_stat snapshots, byte derivations and timestamps.
+- `meminfo-native.jsonl`: original CSV/summary/native pressure command receipts.
+- `meminfo-bracket.jsonl` and `ui-summaries.json`: overlapping native samples and
+  independently observed Activity Monitor summaries, with separate timestamps.
+- `metric-red.log`, `metric-green.log`, `metric-controls.log`: controlled before/
+  after and the focused native control bank. Final script-control output follows.
+- `repaired-native.jsonl`: fresh actual readings from the repaired guard, full
+  source and its decision. Observations 41.489%, 41.745% and 42.786% report normal
+  pressure and safe_to_start true. Activity Monitor's nearby 10.29 GB/24 GB is
+  about 42.9%; readings of a changing host are not simultaneous atomic snapshots.
+
+The earlier quiet-window request is withdrawn as premature. The authorized
+complete checkpoint may proceed after the repair commit and a fresh safe
+preflight. Neither original cause is closed, and publication remains subject
+to its existing requirements. The canonical measurement decision is
+`docs/decisions/2026-11-05_macos-memory-usage-excludes-reclaimable-cache.md`.

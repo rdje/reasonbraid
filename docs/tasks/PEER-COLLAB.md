@@ -35943,13 +35943,14 @@ silently promoted.
                               pass; native preflight refuses95.85% use, no launch.
                             Commit: REASONBRAID-REPAIR-1230.
                           - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2`
-                            Status: `blocked`
+                            Status: `pending`
                             Owner: repo-local engineering; after R1230 commits.
                             Goal: run one NEW complete clean eight-step checkpoint
                               through existing RAM guard, CARGO_BUILD_JOBS=1 and
                               RUST_TEST_THREADS=1. Keep both original P1 causes open.
-                            Activation: quiet window confirmed and fresh two-sample
-                              native preflight at or below80%; no unsafe launch.
+                            Activation: fresh two-sample corrected native preflight
+                              at or below80% with normal pressure; request a quiet
+                              window only if actual headroom requires it.
                             Acceptance: actual summary and every command receipt/
                               full log consumed, no skip/resume/dirty override;
                               own every failure, no unattended children, normal
@@ -35958,11 +35959,32 @@ silently promoted.
                               independent sessions or escaped descendants. Consume
                               native census and any retained owned service cleanup
                               before handoff; no checkpoint pass after RAM stop.
-                            Blocker: quiet-window confirmation pending; native
-                              19:27:55Z memory use95.85%, above90% hard ceiling.
-                              No checkpoint/build/test starts. Raw preflight is
-                              target/checkpoint-retry_2026-11-05/
-                              preparation-fpgod2ep/preflight.json.
+                            R1230 hold superseded: its95.85% was non-free memory,
+                              including cache; historical actual RAM use is not
+                              established. R1231 repairs the metric, observes
+                              current41.5–42.8% and normal pressure, and withdraws
+                              the premature quiet-window request. No checkpoint
+                              has started; commit the repair before fresh launch.
+                            Measurement challenge: director observes no95.9% rise;
+                              child1 repairs the proved diagnostic metric defect.
+                            - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.1`
+                              Status: `done`
+                              Owner: REASONBRAID-REPAIR-1231; P1 before retry.
+                              Issue: guard treats physical bytes minus top unused
+                                as RAM used, counting reclaimable file cache.
+                                Native VM counters/pressure and Activity Monitor
+                                distinguish that population from Memory Used.
+                              Goal: establish the actual macOS accounting against
+                                Apple contracts and independent native/UI readings,
+                                fix the measured guard defect and false blocker,
+                                preserving86%/90% policy and owned child cleanup.
+                              Acceptance: retained original/fresh input evidence,
+                                independently checked app/wired/compressed/cache
+                                semantics and units, meaningful false-high/cache/
+                                compressed/pressure/malformed controls, original
+                                owned-group controls pass; truthful book/resume/
+                                source/claim correction and normal commit. No
+                                original timeout cause or checkpoint pass inferred.
         - ID: `PEER-COLLAB.4.4.13.5`
           Status: `pending`
           Owner: repo-local engineering; P2 after publication/browser repair.
@@ -37026,7 +37048,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2` | `blocked` | Retry authorized; quiet-window confirmation pending and native host use95.85% exceeds90% hard ceiling, so no checkpoint starts |
+| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2` | `pending` | Retry authorized; repaired macOS metric observes safe headroom and normal pressure, so run one complete clean checkpoint after repair commit and fresh preflight |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; retry does not close it |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.2` | `blocked` | Original malformed-flags timeout still lacks a stalled-child stack; retry does not close it |
 | 4 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
@@ -60990,3 +61012,63 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   leaf record drives generated book views; both original cause leaves remain
   blocked and the publication requirement is unchanged.
 - Commit: REASONBRAID-REPAIR-1230 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.1).
+
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.1
+
+- Change record: 2026-11-05 | REASONBRAID-REPAIR-1231 | Correct macOS RAM accounting and withdraw the unproved ceiling-breach claim
+- Behavior: use installed Apple meminfo CSV byte counters with physical capacity
+  from sysctl. Available is free plus cached files plus purgeable anonymous;
+  used is the remaining physical capacity. Retain reserved/compressed RAM as
+  used and check native normal/warning/critical pressure separately. Keep
+  80/86/90 thresholds, original owned-group custody and consumed waits. Current
+  safe headroom withdraws the premature quiet-window hold before the already
+  authorized complete checkpoint.
+- Limits: this is conservative cache-excluding physical use, not byte-exact
+  Activity Monitor or guaranteed instantaneous cache reclaim. Missing meminfo,
+  unknown pressure or invalid samples refuse, with no top-only fallback.
+  The historical correct usage at the old 95.85% observation is unknowable from
+  its retained inputs; the claimed RAM-ceiling breach is withdrawn. No cause
+  for either original native test failure, full checkpoint, provider result
+  or publication waiver follows. Heavy work has not started.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — actual original guard plus the new cache-heavy
+  native-query control exits1: test_file_cache_is_available_even_when_top_is_
+  nearly_full fails AssertionError False is not true at its launch decision.
+  Its controlled 24 GiB host has 1 GiB free, 9 GiB file cache and 1 GiB purgeable,
+  leaving 13 GiB used; the old non-free/rounding metric reports over 96% instead.
+  metric-red.log retains the original failure. The same control exits0 after
+  repair,1test OK in metric-green.log. Raw proof is under
+  target/checkpoint-retry_2026-11-05/memory-review-t5zwy45f/.
+- [x] **ROOT CAUSE (WHY + WHERE)** — guard_startup_diagnostic.parse_memory
+  subtracted only top's rounded unused display from capacity, counting file
+  cache as unavailable. Apple's installed meminfo(1) defines separate free,
+  cached files and purgeable-anonymous byte categories; vm_stat(1) recommends
+  it for physical accounting. Independent Activity Monitor observations and
+  native VM/meminfo/pressure receipts distinguish those quantities. The old
+  binary-unit check was correct but did not verify this definition. Canonical
+  record: docs/decisions/2026-11-05_macos-memory-usage-excludes-reclaimable-cache.md.
+- [x] **FIX / ADDRESSED** — replace the top parser with strict one-row meminfo
+  CSV accounting and separately validated pressure levels 1/2/4. Event evidence
+  names metric macos_cache_excluding_physical_v1 and available bytes. Warning
+  stops the held group, critical skips grace; OS queries remain read-only and
+  bounded. The old cache-control failure becomes a pass. Actual repaired native
+  readings 41.489/41.745/42.786% report pressure 1 and safe_to_start true; nearby
+  independent Activity Monitor 10.29 GB/24 GB is 42.875%. Sources/timestamps are in
+  repaired-native.jsonl and ui-summaries.json; this is nearby cross-checking,
+  not identical atomic sampling or retrospective proof of the earlier peak.
+- [x] **NO REGRESSION / FOCUSED CHECK** — native project-environment
+  check_script_controls.py --run test_guard_startup_diagnostic.py exits0:
+  Ran 13 tests in 2.364s, OK, in metric-controls-final.log. Controls cover exact
+  thresholds, cache exclusion, inactive-anonymous/physical-compressor/reserved/
+  disk-swap distinctions, malformed/ambiguous/impossible data, query failures
+  at all three stages, pressure holds/stops and original real child status,
+  SIGINT/TERM-ignoring cleanup and interrupted cleanup. Only tiny owned children
+  and read-only OS queries run; no stress allocation or cache flush. All direct
+  waits are consumed. CUA observation session reset finishes before native
+  handoff; normal hooks and clean commit precede checkpoint launch.
+- [x] **LOCKSTEP** — MEMORY.md, task index/frontier, building chapter and
+  artifact guide state the corrected metric, withdrawn historical claim and
+  fresh-preflight next action. The new canonical decision and its index keep
+  the cross-cutting rule discoverable; generated book views derive this record.
+- Commit: REASONBRAID-REPAIR-1231 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.1).

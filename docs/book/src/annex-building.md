@@ -94,9 +94,10 @@ worker controls pass, but the original cause remains unknown. Native host
 inspection reports 23 GiB used on 24 GiB, prompting a quiet-window request.
 
 The director then reports most other projects stopped. Stable initial memory
-checks show 18 GiB used, and native capture starts on clean b3c9a0e3. Host usage
-subsequently crosses 90%, so the first bank is stopped immediately via SIGINT
-after 155.0s. No later bank starts; all owned children are consumed and the
+checks show 18 GiB in top's used display, and native capture starts on clean
+b3c9a0e3. A later top reading is interpreted as crossing 90%, so the first bank
+is stopped via SIGINT after 155.0s. The later measurement repair establishes
+that this cache-inclusive reading does not prove an actual RAM-ceiling breach. No later bank starts; all owned children are consumed and the
 quiet window is released. A runtime timeout/cancel/reaping control reports ERROR
 before interruption, but its traceback has not yet printed. That original test
 passes alone, leaving the bank exception unknown. The diagnostic now persists
@@ -125,12 +126,31 @@ authorizes one fresh complete clean checkpoint while keeping both original
 defects open. This changes diagnostic order only; it does not waive either
 repair or the existing publication requirement. The retry uses one Cargo worker
 and one Rust test thread, unchanged checkpoint commands, complete original
-receipts and a separate RAM guard. Its initial native memory readings are
-83–84%, above the guard's 80% start limit, so launch waits for a confirmed quiet
-window and fresh safe readings. The next retained observation reaches 95.85%,
-above the 90% hard ceiling. No checkpoint, build or test is started; the quiet
-window answer is still pending. The artifact README above records the command,
-monitoring and cleanup limits. No new checkpoint result is yet claimed.
+receipts and a separate RAM guard. Its original guard reports 83–84% and
+95.85% and holds launch. The director challenges that measurement: it counts
+reclaimable file cache as used RAM. Those percentages do not establish the
+claimed macOS RAM usage or a hard-ceiling breach; the historical correct usage
+cannot be reconstructed from those inputs alone.
+
+The repaired guard reads Apple's installed meminfo CSV counters in bytes.
+Available memory is free plus cached files plus purgeable anonymous memory;
+used memory is installed physical capacity minus that amount. Anonymous inactive
+pages, physical compressor storage and reserved memory remain used. Logical
+uncompressed size and disk swap are not added to RAM. This conservative metric
+is compared with Activity Monitor, but does not claim byte-exact agreement with
+its asynchronous display. The normal/warning/critical native pressure state is
+checked separately. Missing tools, unknown pressure or invalid counters refuse;
+there is no top-only fallback. The thresholds remain 80% for launch, 86% for
+stopping and 90% for urgent stopping. Warning pressure stops owned work, and
+critical pressure skips cooperative grace.
+
+Thirteen focused controls pass, including a cache-heavy host that the old guard
+wrongly blocked and the original stop/reap controls. Fresh repaired readings
+are about 43%, with normal pressure; Activity Monitor independently shows
+10.29 GB of 24 GB, about 42.9%. The premature quiet-window request is withdrawn.
+The authorized checkpoint still requires fresh safe readings after the repair
+commit. The artifact README above records exact commands and evidence; no new
+checkpoint result or repair of either original test cause is yet claimed.
 
 
 

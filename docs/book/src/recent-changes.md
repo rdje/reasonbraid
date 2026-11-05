@@ -14,6 +14,21 @@ must already be accurate. Product qualification is reported separately in
 Twenty recent dated records and every pending documentation record are
 shown. Earlier records remain in their named task trees and Git history.
 
+## 2026-11-05 — Scope the synthetic enrollment test import to its supported host
+
+`REASONBRAID-REPAIR-1206` · `PEER-COLLAB.4.4.13.3.3.3` · source: `docs/tasks/PEER-COLLAB.md`
+
+serde_json::Value is imported inside the Darwin arm64-only enrollment test, where every use lives. Linux test compilation no longer receives the unused module import that strict remote lint rejects. Product task configuration, enrollment declarations and runtime selection do not change.
+
+**Limits:** implementation with focused format/static checks only. Type checking, test execution, complete local checkpoint and Linux remote rerun remain owned by13.4.2.2/13.3.3; no complete CI or new runtime qualification claim.
+
+**Documentation:** current
+
+- [x] **ROOT CAUSE (WHY + WHERE)** — retained exact remote log target/publication_2026-11-05/rust-check-clean.log lines969–970 reports error: unused import: Value at crates/reasonbraid-node/tests/rb_node_cli/task_mode.rs:3:24, exit101. Source review places every Value use inside cfg macos/aarch64; the module itself also compiles on Linux. This is a conditional import mismatch.
+- [x] **FIX / ADDRESSED (verified)** — reviewed diff moves only the Value import to the existing gated test. `cargo fmt --all -- --check` exits0. This verifies syntax/format only; compiler/runtime repair confirmation remains pending the named later clean checkpoint and remote run, after all CI repairs.
+- [x] **NO REGRESSION** — unchanged check_guest_action_premises.py first exits1 and names exactly the changed test source. After scoped import review, update only its sha256 efd31847→54e0e8d8; unchanged checker exits0: GUEST-ACTION-PREMISES: OK —401 reviewed source inputs; static drift check only. All401 rows/eight historical owners/profile/variant remain unchanged. No protected selection, runtime permit or qualification is promoted.
+- [x] **LOCKSTEP** — book explains host scope and pending verification; frontier/MEMORY/index select Python compatibility next. Derive review pages, normal hooks and commit, clear brief and confirm clean before next leaf.
+
 ## 2026-11-05 — Qualify official pinned browser setup and retain exact remote failure diagnostics
 
 `REASONBRAID-REPAIR-1205` · `PEER-COLLAB.4.4.13.4.2.1` · source: `docs/tasks/PEER-COLLAB.md`
@@ -324,19 +339,3 @@ library tests load the unchanged stateless PG ownership support once through a p
 - [x] **NO REGRESSION** — `env -u DATABASE_URL python3 -B scripts/project_env.py cargo test -p reasonbraid-server --test pg_guard preflight_refuses_unsafe_targets_and_nonlive_receipts_before_connecting --locked -- --exact --nocapture` actual receipt rc0/98.928s, full pg-guard-preflight.log: running1 test, 1passed/0failed/0ignored/7filtered, finished0.00s. Controller native41658 completed during output recovery; durable per-command receipts and full logs establish both actual statuses, not a trailing tail status. Strict Clippy above also checks all changed test interfaces/loans. Shared helper source diff0; full diff review preserves all SQL literals, parameters, assertions, awaits, regular-file/bounded receipt/PID/exact-loopback preflight and every physical connection proof. Live database/runtime regression is deferred to full CI.
 - [x] **FIX** —17 server/test source files; one private test support inclusion, four imports, equivalent reported borrows and exact local row-type aliases. No production support export, state sharing, transaction reconstruction or new capability. Existing helper implementation remains byte-for-byte.
 - [x] **LOCKSTEP** — third stopped checkpoint and focused repair recorded; task/index/MEMORY/CI and derived book advance to new full checkpoint. Exact changed-path membership check source-review.json finds zero selected guest sources among17, so401 source hashes/eight qualification owners and the reviewed Worker constructor pin remain unchanged. No full pass/push inferred.
-
-## 2026-11-02 — Repair server library reference and row-type lint blockers
-
-`REASONBRAID-REPAIR-1193` · `PEER-COLLAB.4.4.13.2.2.1` · source: `docs/tasks/PEER-COLLAB.md`
-
-eighteen reported calls into concrete PgConnection helpers now use Rust's automatic mutable dereference of the existing transaction loan. SelectedPolicyRow names the existing bool/allocation/policy/latest SQL tuple. SQL executor calls retain their necessary explicit connection dereferences; SQL text, tuple column order, original loans, guard acquisition, row locks, fresh database-clock positions, refusal handling and commit ownership remain.
-
-**Limits:** focused strict server-library compiler/lint check passes. No runtime, database, PG/demo, other targets or full-workspace pass is claimed. The complete clean checkpoint remains required under PEER-COLLAB.4.4.13.2.2.2 before push and actual remote CI13.3. Feature9/full mailbox native and broader B3/operator qualification remain separately owned. No protocol/schema/SDK/profile change.
-
-**Documentation:** current
-
-- [x] **ROOT CAUSE (WHY + WHERE)** — actual `python3 -B scripts/project_env.py python3 -B scripts/run_checkpoint.py` full clean checkpoint on aaed2cfe, target/checkpoint/20261102T123014Z-aaed2cfe-5u25vs6m: build0/126.8s; formatting passes, make check2/813.9s, underlying Clippy101 and native23625 consumed1, result stopped02-check/clean true/skipped[]. Server library reports eighteen explicit_auto_deref sites in mailbox ancestry/receipt/reservation/ settlement/report-adjudication and messages, plus type_complexity for the existing four-column mailbox policy row at crates/reasonbraid-server/src/mailbox/policy.rs:94. Actual diagnostics include "error: deref which would be done by auto-deref" and "error: very complex type used". This stops before tests and steps03–08. Caller/actual helper signatures and original guarded-transaction/clock/tenant contracts reviewed; only concrete-parameter dereferences identified by Clippy are eligible, not generic SQL executor calls.
-- [x] **ADDRESSED (verified)** — `env -u DATABASE_URL python3 -B scripts/project_env.py cargo clippy -p reasonbraid-server --lib --all-features -- -D warnings` native30866 consumed0, full log ends Finished dev profile in21m58s; target/checkpoint_server_lint_2026-11-02/server-clippy.log. All nineteen reported library errors absent. Package rustfmt native7775 consumed0, fmt.log; git diff --check native0. No lint suppression or dependency/toolchain change.
-- [x] **NO REGRESSION** — compiler/type scope only: `env -u DATABASE_URL python3 -B scripts/project_env.py cargo clippy -p reasonbraid-server --lib --all-features -- -D warnings` native0, actual "Finished dev profile [unoptimized + debuginfo] target(s) in 21m58s", with no warnings or type/borrow errors across the affected library and its current interfaces. Full diff review confirms only the18 named helper arguments, the exact existing row-type alias and normal Rust formatting change; every SQL literal/parameter/await position remains. Runtime and PG regression is deferred explicitly to the fresh full checkpoint under13.2.2.2; no existing test is represented as having run in this slice.
-- [x] **FIX** — seven server files, automatic connection coercions and private SelectedPolicyRow alias. No transaction reconstruction, additional guard, authority grant, pool operation, new data decoder or boundary waiver.
-- [x] **LOCKSTEP** — failed second checkpoint, focused repair, current frontier, index/MEMORY/CI and derived book agree. Seven changed server paths are outside the selected guest source map, confirmed by exact map membership inspection; source inputs401/eight qualification owners and reviewed Worker constructor pin remain unchanged. Full fresh clean verification, authorized push/remote CI precede PNT continuation per latest director instruction; earlier pause revoked.

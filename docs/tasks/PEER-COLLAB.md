@@ -35187,7 +35187,8 @@ silently promoted.
                 Acceptance: actual failed-setup entrypoint emits artifact-matched
                   evidence and fails honestly; existing custody controls pass.
             - ID: `PEER-COLLAB.4.4.13.3.3.3`
-              Status: `pending`
+              Status: `done`
+              Work unit: REASONBRAID-REPAIR-1206; import scope only, before edits.
               Owner: repo-local engineering; P1 before another publication.
               Issue: actual7e64a44f Rust check job126950780482 fails101.
               Reproduce: rust run41937854391/check; public annotation reports
@@ -36371,7 +36372,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.3.3.3` | `pending` | Requested cleanup qualified:95.614GiB observed compiler recovery, browser/console/PG no eligible payload. Repair exact Linux unused Value import, then remaining Python/rollback failures and complete clean local checkpoint before push |
+| 1 | `PEER-COLLAB.4.4.13.3.3.4.1` | `pending` | Rust import scope repaired with formatting/static checks; repair Python tar compatibility, remaining signal/bridge and rollback failures, then complete clean local checkpoint before push |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -59031,3 +59032,36 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   Derive/render book, normal hooks/commit and brief0/untracked/clean precede
   the next code slice. Full clean local CI still precedes any further push.
 - Commit: REASONBRAID-CLEANUP-0010 (leaf PEER-COLLAB.4.4.11.6).
+
+
+## Change record — PEER-COLLAB.4.4.13.3.3.3
+
+- Change record: 2026-11-05 | REASONBRAID-REPAIR-1206 | Scope the synthetic enrollment test import to its supported host
+- Behavior: serde_json::Value is imported inside the Darwin arm64-only
+  enrollment test, where every use lives. Linux test compilation no longer
+  receives the unused module import that strict remote lint rejects. Product
+  task configuration, enrollment declarations and runtime selection do not change.
+- Limits: implementation with focused format/static checks only. Type checking,
+  test execution, complete local checkpoint and Linux remote rerun remain owned
+  by13.4.2.2/13.3.3; no complete CI or new runtime qualification claim.
+- Documentation: current
+- [x] **ROOT CAUSE (WHY + WHERE)** — retained exact remote log
+  target/publication_2026-11-05/rust-check-clean.log lines969–970 reports
+  error: unused import: Value at
+  crates/reasonbraid-node/tests/rb_node_cli/task_mode.rs:3:24, exit101.
+  Source review places every Value use inside cfg macos/aarch64; the module
+  itself also compiles on Linux. This is a conditional import mismatch.
+- [x] **FIX / ADDRESSED (verified)** — reviewed diff moves only the Value
+  import to the existing gated test. `cargo fmt --all -- --check` exits0.
+  This verifies syntax/format only; compiler/runtime repair confirmation remains
+  pending the named later clean checkpoint and remote run, after all CI repairs.
+- [x] **NO REGRESSION** — unchanged check_guest_action_premises.py first
+  exits1 and names exactly the changed test source. After scoped import review,
+  update only its sha256 efd31847→54e0e8d8; unchanged checker exits0:
+  GUEST-ACTION-PREMISES: OK —401 reviewed source inputs; static drift check only.
+  All401 rows/eight historical owners/profile/variant remain unchanged.
+  No protected selection, runtime permit or qualification is promoted.
+- [x] **LOCKSTEP** — book explains host scope and pending verification;
+  frontier/MEMORY/index select Python compatibility next. Derive review pages,
+  normal hooks and commit, clear brief and confirm clean before next leaf.
+- Commit: REASONBRAID-REPAIR-1206 (leaf PEER-COLLAB.4.4.13.3.3.3).

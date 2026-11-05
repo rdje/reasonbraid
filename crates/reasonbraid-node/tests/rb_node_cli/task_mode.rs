@@ -1,6 +1,6 @@
 //! Startup controls only: no native task, provider or actual server fold.
 use super::*;
-use serde_json::{json, Value};
+use serde_json::json;
 use std::fs;
 use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
@@ -174,6 +174,7 @@ fn guest_task_unsupported_host_refuses_before_enrollment() {
 #[tokio::test]
 async fn guest_task_enrollment_declares_only_fixed_synthetic_configuration() {
     use axum::{extract::State, http::StatusCode, routing::post, Json, Router};
+    use serde_json::Value;
     use std::sync::{Arc, Mutex};
 
     let fixture = Fixture::create("journal-tests", "task-lineage").unwrap();

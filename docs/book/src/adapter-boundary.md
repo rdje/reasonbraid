@@ -1455,6 +1455,10 @@ Focused startup controls pass for flag conflicts, required enrollment, invalid
 config/finite-ceiling refusal and the actual synthetic enrollment request, plus
 fake default/help/offline compatibility. Static scope controls pin the explicit
 selection, declarations, original Worker route and teardown.
+The synthetic enrollment recorder is Darwin arm64-only; its JSON Value import
+shares that test scope so Linux lint does not receive an unused import. This
+import repair has formatting/static checks; compilation and remote verification
+remain part of the pending complete CI repair checkpoint.
 
 R1056 also runs the actual CLI against a synthetic enrollment/channel peer and
 consumes its process exit. Central and local budget refusals leave no attempt,

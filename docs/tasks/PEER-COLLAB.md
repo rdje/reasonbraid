@@ -35170,10 +35170,16 @@ silently promoted.
                 full local CI and actual remote rerun before green claim.
               Children:13.3.3.1.1 cache-order repair;13.3.3.1.2 failure receipt.
               - ID: `PEER-COLLAB.4.4.13.3.3.1.1`
-                Status: `pending`
+                Status: `done`
+                Work unit: REASONBRAID-REPAIR-1210 before cache-path edits.
                 Owner: repo-local engineering; P1.
-                Goal: fix observed cold-cache seeding order through public
-                  build/seed interfaces, preserving strict sparse-cache checks.
+                Goal: give each revision its normal local build/cache path,
+                  preserving strict explicit cache-seed checks.
+                Scoped review: seed_cargo_cache requires every package archive
+                  in the previous lockfile. Building current first cannot ensure
+                  prior-only versions exist. Remove automatic seeding as a hard
+                  prerequisite; each revision already has offline→online build.
+                  Explicit operator seeding retains its full integrity contract.
                 Reproduce: actual rollback log says expected one crates.io sparse
                   index before current build; CI env creates an empty Cargo home.
                 Acceptance: cold empty-store control RED/GREEN plus existing
@@ -36396,7 +36402,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.3.3.1.1` | `pending` | Bridge diagnostic now preserves helper causes; actual Linux repair remains13.3.3.4.3.2 pending next remote measurement. Repair rollback cache order/receipts, then full clean checkpoint before push |
+| 1 | `PEER-COLLAB.4.4.13.3.3.1.2` | `pending` | Independent release cache paths pass14 rehearsal and5 cache controls; retain failed setup receipts next, then clean checkpoint/remote bridge diagnosis |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -59212,3 +59218,44 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   cache/receipt repairs can proceed within the same red-publication activity,
   then complete clean local checkpoint and consume actual remote outcomes.
 - Commit: REASONBRAID-REPAIR-1209 (leaf PEER-COLLAB.4.4.13.3.3.4.3.1).
+
+
+## Change record — PEER-COLLAB.4.4.13.3.3.1.1
+
+- Change record: 2026-11-05 | REASONBRAID-REPAIR-1210 | Build both release revisions through their independent project caches
+- Behavior: release rehearsal uses each revision's normal repository-local
+  build path, retaining the existing offline attempt and online fallback. It
+  removes automatic mandatory copying from the current cache into the previous
+  worktree. Explicit operator cache seeding keeps its unchanged strict public API.
+- Limits: focused public orchestration/cache-preflight controls use Git/compiler/
+  rehearsal spies. No real compilation, database rollback, full local checkpoint
+  or remote success is established. Missing failed-setup receipt remains child2;
+  actual Linux bridge cause remains13.3.3.4.3.2.
+- Documentation: current
+- [x] **ROOT CAUSE (WHY + WHERE)** — actual rollback-clean.log exits2 with
+  expected one crates.io sparse index before any build. ci_env creates the
+  empty current Cargo store; rehearse_release then requires seeding it first.
+  Source review of seed_cargo_cache shows every previous locked archive must
+  also exist: moving seeding after current build would still fail on prior-only
+  versions. Two new focused controls exercise the real strict seed preflight
+  from the published rehearsal entrypoint with local build/Git spies. Original
+  code exits1: Ran2tests/FAILED(errors=2), exact sparse-index error and missing
+  cache input: previous-only-1.0.0.crate. Full output:
+  target/ci-repair_2026-11-05/release-cache-red.log.
+- [x] **FIX / ADDRESSED (verified)** — remove the four-line automatic seed
+  prerequisite. `PYTHONPATH=scripts/tests python3 -B scripts/project_env.py python3 -B -m unittest test_rehearse_release -v`
+  exits0: Ran14tests in0.127s, OK. Both new original conditions now reach both
+  revision builds and all three rehearsals, without altering source caches.
+  Actual build destinations remain main checkout and its own private worktree.
+- [x] **NO REGRESSION** — same14 controls preserve old binaries/worktrees,
+  unique receipts, private same-volume output guards, required failure statuses
+  and cleanup custody. `PYTHONPATH=scripts/tests python3 -B scripts/project_env.py python3 -B -m unittest test_project_env -v`
+  exits0: Ran5tests in0.023s, OK, retaining checksum preflight, linked-input
+  refusal, verified copies, source preservation and relocated local stores.
+  Logs: target/ci-repair_2026-11-05/test_rehearse_release-cache-green.log and
+  target/ci-repair_2026-11-05/test_project_env-cache-green.log.
+- [x] **LOCKSTEP** — book explains independent caches and online fallback;
+  owning leaf records why order alone is insufficient. MEMORY/index/frontier
+  select failure receipts next. Derive/render book, normal hooks and commit,
+  clear brief/confirm clean before child2. No runtime premise hash changes.
+- Commit: REASONBRAID-REPAIR-1210 (leaf PEER-COLLAB.4.4.13.3.3.1.1).

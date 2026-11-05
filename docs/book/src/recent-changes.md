@@ -14,6 +14,21 @@ must already be accurate. Product qualification is reported separately in
 Twenty recent dated records and every pending documentation record are
 shown. Earlier records remain in their named task trees and Git history.
 
+## 2026-11-05 — Build both release revisions through their independent project caches
+
+`REASONBRAID-REPAIR-1210` · `PEER-COLLAB.4.4.13.3.3.1.1` · source: `docs/tasks/PEER-COLLAB.md`
+
+release rehearsal uses each revision's normal repository-local build path, retaining the existing offline attempt and online fallback. It removes automatic mandatory copying from the current cache into the previous worktree. Explicit operator cache seeding keeps its unchanged strict public API.
+
+**Limits:** focused public orchestration/cache-preflight controls use Git/compiler/ rehearsal spies. No real compilation, database rollback, full local checkpoint or remote success is established. Missing failed-setup receipt remains child2; actual Linux bridge cause remains13.3.3.4.3.2.
+
+**Documentation:** current
+
+- [x] **ROOT CAUSE (WHY + WHERE)** — actual rollback-clean.log exits2 with expected one crates.io sparse index before any build. ci_env creates the empty current Cargo store; rehearse_release then requires seeding it first. Source review of seed_cargo_cache shows every previous locked archive must also exist: moving seeding after current build would still fail on prior-only versions. Two new focused controls exercise the real strict seed preflight from the published rehearsal entrypoint with local build/Git spies. Original code exits1: Ran2tests/FAILED(errors=2), exact sparse-index error and missing cache input: previous-only-1.0.0.crate. Full output: target/ci-repair_2026-11-05/release-cache-red.log.
+- [x] **FIX / ADDRESSED (verified)** — remove the four-line automatic seed prerequisite. `PYTHONPATH=scripts/tests python3 -B scripts/project_env.py python3 -B -m unittest test_rehearse_release -v` exits0: Ran14tests in0.127s, OK. Both new original conditions now reach both revision builds and all three rehearsals, without altering source caches. Actual build destinations remain main checkout and its own private worktree.
+- [x] **NO REGRESSION** — same14 controls preserve old binaries/worktrees, unique receipts, private same-volume output guards, required failure statuses and cleanup custody. `PYTHONPATH=scripts/tests python3 -B scripts/project_env.py python3 -B -m unittest test_project_env -v` exits0: Ran5tests in0.023s, OK, retaining checksum preflight, linked-input refusal, verified copies, source preservation and relocated local stores. Logs: target/ci-repair_2026-11-05/test_rehearse_release-cache-green.log and target/ci-repair_2026-11-05/test_project_env-cache-green.log.
+- [x] **LOCKSTEP** — book explains independent caches and online fallback; owning leaf records why order alone is insufficient. MEMORY/index/frontier select failure receipts next. Derive/render book, normal hooks and commit, clear brief/confirm clean before child2. No runtime premise hash changes.
+
 ## 2026-11-05 — Preserve actual helper diagnostics in the synthetic source-bridge control
 
 `REASONBRAID-REPAIR-1209` · `PEER-COLLAB.4.4.13.3.3.4.3.1` · source: `docs/tasks/PEER-COLLAB.md`
@@ -319,19 +334,3 @@ the test ends each original socket write direction, closes its original reply wr
 - [x] **ADDRESSED (verified) / FOCUSED CHECK** — `python3 -B scripts/project_env.py cargo test --locked -p reasonbraid-node --lib serial_bootstrap::tests -- --nocapture --test-threads=1` native13671 consumed0/64.576s; fixed-focused.log reports5passed/0failed/0ignored, 165filtered/0.55s. Cargo prints actual rebuilt binary9512dccc364d69f2. Two exact original-case repetitions from that actual binary each pass1/0/0, native0/0.158s and0/0.139s. Complete logs/native receipts: target/checkpoint_serial_bootstrap_2026-11-03/actual-fixed-repeats.json.
 - [x] **NO REGRESSION** — all five directly affected startup publication, role/cut/once-only/refusal/cancel controls pass. cargo fmt --all -- --check final0 after moving an inline comment; initial format-only refusal retained in tool output. Selected source diff reviewed; only its single test premise hash cf7441d7→cc37e885 updated after actual positive, existing401 inputs/eight qualifications/guard logic preserved. check_guest_action_premises.py returns0, static drift only. Full broader verification remains sibling3 after sibling2.
 - [x] **LOCKSTEP** — owning decomposition/record/frontier, MEMORY.md, task index, docs/ci.md, adapter-boundary.md and tracked native diagnostic agree. Derive book views and run normal commit hooks; no qualification snapshot change. Director repeats push priority; dated estimated pack17,276,582bytes against native- confirmed remote mainad1c5b97 is recorded in the checkpoint custody/parent.
-
-## 2026-11-03 — Complete pending main pack is below the push limit; staged-branch workaround is unnecessary
-
-`REASONBRAID-PUSH-0001` · `PEER-COLLAB.4.4.13.3.1` · source: `docs/tasks/PEER-COLLAB.md`
-
-reconciles the director's2.2GB observation with actual transfer representation. Pinned main0abc2912 beyond native-confirmed remotead1c5b97 has756commits/19,207objects/2,334,702,449 uncompressed bytes; complete non-thin pack17,295,179bytes/16.49MiB. Strict independent pack validation and exact object-ID set comparison show zero missing/extra. No branch/ref/upload change.
-
-**Limits:** dated main-only pinned-range measurement; actual server acceptance is unperformed, and publication still requires full local CI and remote monitoring. Sixth clean run still drains native43788 after serial EOF; retention is now falsified as a complete repair and R1198 owns independent root diagnosis.
-
-**Documentation:** current
-
-- [x] **REPRODUCE / ISSUE** — director reports roughly2.2GB pending objects and asks about staged uploads/temporary branches. Native git ls-remote returns ad1c5b97; local main0abc2912 is756ahead, clean. No configured push.default/ followTags/origin.push/origin.mirror override is found. Size inspection is read-only of Git objects; output stays in owned target/push_size_2026-11-03.
-- [x] **ROOT CAUSE (WHY + WHERE)** — `git rev-list --objects` on exact pending range plus cat-file objectsize derives2,334,702,449 uncompressed bytes. Git's public pack contract compresses objects/stores deltas; summing expanded blob versions counts a different quantity from the pack transferred by push. Primary Git/GitHub documentation and optional staged-ancestor/temp-ref methods are reviewed and linked in the tracked push_size.md procedure.
-- [x] **ADDRESSED (verified)** — native12387 consumed0; actual `git pack-objects --revs --stdout` with exact two revision lines writes a 17,295,179-byte non-thin pack. Native27473 consumed0; `git index-pack --strict` validates it, `git verify-pack -v` enumerates the exact19,207 expected IDs, bidirectional comparison missing[]/extra[]. Header count agrees. Actual commands/revision inputs/native results/hash/coverage in review.json and pack-validation.json. This independently falsifies an omitted-object estimate.
-- [x] **NO REGRESSION** — no source, guard, Git ref or remote mutation. Git's object census reports52.32MiB loose and41.62MiB packed, not a2.2GB upload. The current new full checkpoint source0abc2912 remains distinct from this docs-only delta. Actual serial recurrence is owned, not hidden by size review.
-- [x] **FIX / LOCKSTEP** — tracked dated push-size procedure/research, owning size leaf/serial reopening/frontier, MEMORY.md, task index and current book qualifications agree. COMMIT.md now treats the older deferral as historical and records the director's cadence correction: publication/blockers first, return to approximately300commits afterward, own red publication gates before another feature batch absent explicit reprioritization. The756-commit backlog remains open under13.3 until actual qualified push/remote CI; it is not closed by this research. Normal book generation/render/hooks/commit follow. Prefer explicit ordinary main push after required checks; no unnecessary temporary branch, force, history rewrite/deletion or mirror. R1196's earlier complete root attribution is withdrawn; focused positives remain historical.

@@ -363,6 +363,15 @@ To build both releases and apply the restore/server/node requirements together:
 python3 -B scripts/project_env.py python3 -B scripts/rehearse_release.py --previous origin/main
 ```
 
+Each revision builds with its own project-local Cargo store. The existing
+offline attempt falls back to the normal online build when required inputs are
+missing. A cold or incomplete current cache therefore does not prevent the
+previous release from obtaining its own locked dependencies. Strict cache
+seeding remains an explicit operator action through the project launcher; the
+rehearsal does not require the current store to contain prior-only versions.
+Focused local orchestration/cache controls pass; actual compile and rollback
+qualification remain separate.
+
 Each invocation reserves a private, exclusive directory such as
 `target/rehearse-release/<previous-prefix>-<current-prefix>-<unique>/` for its
 previous-release worktree and held binaries. Its sibling receipt uses the full

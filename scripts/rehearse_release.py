@@ -133,10 +133,6 @@ def main(argv: list[str]) -> int:
         git("worktree", "add", "--relative-paths", "--detach", str(worktree), previous)
         has_window = (worktree / WINDOW).exists()
         need = requirements(has_window, contracted)
-        cache = ROOT / ".project-data" / "cargo"
-        if cache.exists() and not (worktree / ".project-data" / "cargo").exists():
-            subprocess.run(["python3", "-B", "scripts/project_env.py", "--seed-cargo-cache", str(cache)],
-                           cwd=worktree, check=True, capture_output=True)
         packages = [("reasonbraid-server", "rb-server"), ("reasonbraid-node", "rb-node")]
         build(ROOT, packages)
         build(worktree, packages)

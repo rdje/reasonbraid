@@ -17,6 +17,7 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'scripts'))
 import rehearse_release as release
+import project_env
 
 PREVIOUS = 'a' * 40
 CURRENT = 'b' * 40
@@ -140,6 +141,60 @@ class ReleaseCustody(unittest.TestCase):
         self.assertEqual(run_dir.parent, Path('target/rehearse-release'))
         self.assertTrue((self.root / run_dir / 'binaries/rb-server-previous').is_file())
         self.assertTrue(all(row['exit'] == 0 for row in receipt['rehearsals'].values()))
+        self.success = True
+
+    def independent_cache_builds(self):
+        builds = []
+        original_build, original_command = self.build, self.command
+
+        def build(cwd, packages):
+            builds.append(cwd)
+            original_build(cwd, packages)
+
+        def command(args, **kwargs):
+            if args[:4] == ['python3', '-B', 'scripts/project_env.py', '--seed-cargo-cache']:
+                # Exercise the real strict seed preflight on the failing baseline.
+                try:
+                    project_env.seed_cargo_cache(Path(kwargs['cwd']), Path(args[-1]))
+                except (OSError, ValueError) as error:
+                    raise subprocess.CalledProcessError(2, args, stderr=str(error)) from error
+                return subprocess.CompletedProcess(args, 0)
+            return original_command(args, **kwargs)
+
+        with mock.patch.object(self, 'build', side_effect=build), \
+                mock.patch.object(self, 'command', side_effect=command):
+            self.assertEqual(self.invoke(), 0)
+        self.assertEqual(len(builds), 2)
+        self.assertEqual(builds[0], self.root)
+        self.assertEqual(builds[1].name, 'previous-release')
+        self.assertTrue(builds[1].is_relative_to(self.home))
+        self.assertEqual(len([kind for kind, _ in self.calls if kind == 'rehearse']), 3)
+
+    def test_empty_current_cache_allows_both_revision_builds(self):
+        cache = self.root / '.project-data/cargo'
+        cache.mkdir(parents=True)
+        self.independent_cache_builds()
+        self.assertEqual(list(cache.iterdir()), [])
+        self.success = True
+
+    def test_current_cache_need_not_contain_previous_only_package(self):
+        index = self.root / '.project-data/cargo/registry/index/index.crates.io-fixture'
+        (index / '.cache').mkdir(parents=True)
+        (index / 'config.json').write_text('{}')
+        original_git = self.git
+
+        def git(*args, **kwargs):
+            result = original_git(*args, **kwargs)
+            if args[:2] == ('worktree', 'add'):
+                (Path(args[-2]) / 'Cargo.lock').write_text(
+                    'version = 4\n[[package]]\nname = "previous-only"\nversion = "1.0.0"\n'
+                    f'source = "{project_env.CRATES_IO}"\nchecksum = "' + 'a' * 64 + '"\n')
+            return result
+
+        with mock.patch.object(self, 'git', side_effect=git):
+            self.independent_cache_builds()
+        self.assertEqual((index / 'config.json').read_text(), '{}')
+        self.assertEqual(list((index / '.cache').iterdir()), [])
         self.success = True
 
     def test_same_second_runs_keep_distinct_receipts(self):

@@ -417,11 +417,21 @@ R1224's next bounded capture stops after its first sandbox bank: 1,155 tests,
 denied; secondary failure outcomes remain due in a native full-bank recheck.
 The selected original children pass 2/2/1 without a stall. Small native sampler,
 loopback/held-FD and three-test worker controls pass, without establishing the
-original timeout cause. Native host memory then reports 23 GiB used on 24 GiB;
-the requested 15-minute quiet window is pending confirmation under the RAM
-policy. Verify stable memory usage at or below 80% before the next native capture.
+original timeout cause. Native host memory then reports 23 GiB used on 24 GiB,
+prompting a quiet-window request under the RAM policy.
 All receipts, execution prerequisites and commands are in the probe README
 above; no complete checkpoint, causal repair or publication is claimed.
+
+R1225 accepts the director's report that most other projects stopped as window
+confirmation. Stable initial native samples show 18 GiB used. The first bank on
+clean b3c9a0e3 is stopped immediately when host usage crosses 90%; its receipt is
+rc=-2/155.0s, and no later bank starts. The window is released and native census
+reports handoff: OK. Before interruption, the runtime timeout/cancel/reaping
+control reports ERROR, but its deferred traceback is not printed. That exact
+test passes alone (1 test, 0.722s), leaving the original exception unknown.
+Immediate failure persistence is the next small diagnostic slice; native
+full-bank execution remains deferred until stable headroom. No bank pass or
+cause/repair is inferred from the interruption or isolated success.
 
 
 Measure it again with the tracked instrument, which times each phase separately

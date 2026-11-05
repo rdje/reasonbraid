@@ -236,7 +236,8 @@ reports 23 GiB used/88 MiB unused on this 24 GiB host. The bank is finished; no
 further memory-intensive job starts. The director's RAM policy requires quiet
 window confirmation and a fresh check at or below 80% before this resumed diagnostic.
 Monitor during the run and reduce/stop only owned work at the stated 86%/90%
-thresholds. Confirmation is still pending; elapsed time is not consent.
+thresholds. At the R1224 handoff confirmation is still pending; elapsed time
+is not consent. R1225's resumed outcome below supersedes that pending state.
 
 After those prerequisites, the following uses the existing receipt driver to
 bound capture to three serial banks and stop at its first failure. A clean
@@ -270,3 +271,39 @@ PY
 Owner `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3` consumes that native
 capture and every actual new failure. Sibling3.2 retains original causal repair;
 neither a sandbox refusal nor instrumented success qualifies that repair.
+
+## Confirmed window, native RAM stop and untraced runtime error
+
+R1225 accepts the director's report that most other projects stopped as quiet
+window confirmation. Initial native samples show 18 GiB used, with 5475 MiB and
+5732 MiB unused. The existing sampler self-control passes both probes; actual
+controlled stack and child receipts are in `capture-ou1_n8ln`.
+
+The bounded native driver starts on clean b3c9a0e3. During its first bank,
+memory rises through 19 GiB/4946 MiB unused, 20 GiB/3942 MiB unused, then
+22 GiB/1368 MiB unused at 2026-11-05T17:18:34Z, above the RAM policy hard ceiling.
+The owned driver is stopped immediately after that measurement is consumed.
+Its native receipt is rc=-2/155.0s; outer driver exits1 and starts no second
+bank. Native process census reports `handoff: OK`. The director is told the
+quiet window is no longer needed. No other project's process is stopped.
+The cause of total host memory growth is not established.
+
+Before interruption the actual bank reports ERROR in
+`RuntimeDependencyControls.test_timeout_and_midflight_cancel_kill_and_reap_term_ignoring_child`.
+Its deferred traceback has not printed before SIGINT; the probe's final
+`bank.json` is not written. The selected malformed-flags method is not reached.
+One isolated native execution of that exact runtime test passes in 0.722s,
+which neither explains nor clears the original ERROR. Preserve both outcomes.
+
+Evidence beneath the serial-startup-timeout root:
+`native-bounded-banks-u_a1rhqo/20261105T171612Z-b3c9a0e3-lukkgg6a/` has complete
+bank output, native receipts and stopped summary. Its parent has `scope.json`,
+`review-1225.json`, memory snapshots and `runtime-focused-1225.log`.
+Interrupted probe directory `capture-t_vx47oo` is empty, not a success receipt.
+
+The next small leaf, `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.1`,
+owns immediate failure/error/subtest trace persistence and controlled interrupted
+runner checks. Its sibling2 owns original runtime cause/repair. Full native
+bank follow-up stays separately owned and needs stable safe headroom; the
+original malformed-flags cause is still unproved. No bank/checkpoint pass,
+production repair, release rehearsal or publication is claimed.

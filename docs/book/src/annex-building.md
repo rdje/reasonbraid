@@ -90,12 +90,20 @@ A subsequent bounded capture stops at its first sandbox bank, with 1,155 tests,
 126 failures and 135 errors. The sandbox denies existing localhost, held-descriptor and
 Git operations; this does not establish a native product result. Selected
 original refusal children pass without a timeout. Small native sampler and
-worker controls pass, but the original cause remains unknown. A native full-bank
-recheck must consume the failed outcomes after a confirmed 15-minute quiet RAM
-window: host inspection reports 23 GiB used on 24 GiB, so further intensive work
-is deferred under the RAM policy. Confirm the window and verify stable memory
-usage at or below 80% before starting. Commands and exact evidence remain in
-the README above.
+worker controls pass, but the original cause remains unknown. Native host
+inspection reports 23 GiB used on 24 GiB, prompting a quiet-window request.
+
+The director then reports most other projects stopped. Stable initial memory
+checks show 18 GiB used, and native capture starts on clean b3c9a0e3. Host usage
+subsequently crosses 90%, so the first bank is stopped immediately via SIGINT
+after 155.0s. No later bank starts; all owned children are consumed and the
+quiet window is released. A runtime timeout/cancel/reaping control reports ERROR
+before interruption, but its traceback has not yet printed. That original test
+passes alone, leaving the bank exception unknown. The next small diagnostic
+change will persist failures immediately, before another interruption can lose
+them. Further full-bank work needs stable headroom; no native bank pass, original
+timeout cause or product repair is claimed. Commands and exact evidence remain
+in the README above.
 
 
 

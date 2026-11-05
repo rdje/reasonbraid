@@ -35737,14 +35737,16 @@ silently promoted.
                                   before/after assertions pass, children consumed,
                                   docs and normal commit before qualification.
                               - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3`
-                                Status: `blocked`
+                                Status: `active`
                                 Owner: repo-local engineering; P1 before causal
                                   repair, complete checkpoint or publication.
-                                Blocker: native top at2026-11-05T15:01:10Z reports
-                                  23GiB used/88MiB unused on24GiB host. Director's
-                                  RAM policy requires confirmed quiet window;
-                                  request pending for15minutes after confirmation,
-                                  host<=80% before starting. No full bank running.
+                                Activation: director reports most other projects
+                                  stopped on2026-11-05; quiet window confirmed.
+                                  Native samples17:15:14Z/17:15:19Z show18G used,
+                                  5475M/5732M unused. Clean b3c9a0e3 capture
+                                  starts, then stops via SIGINT at RAM hard ceiling
+                                  (22G used/1368M unused at17:18:34Z). Native
+                                  process census confirms no owned jobs remain.
                                 Goal: after confirmation, verify stable headroom;
                                   use native loopback/process/held-FD/Git access
                                   and the committed owned-child sampler for at
@@ -35757,6 +35759,81 @@ silently promoted.
                                   explicit unresolved blocker. Notify director
                                   when quiet window is no longer needed. No
                                   diagnostic success becomes repair/qualification.
+                                Children: .1 interrupted-run receipts and focused
+                                  observed-error capture; .2 measured runtime
+                                  control repair if needed; .3 fresh native bank.
+                                - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.1`
+                                  Status: `done`
+                                  Owner: REASONBRAID-REPAIR-1225 before further
+                                    diagnostics/documentation changes.
+                                  Goal: consume memory-stopped native bank and
+                                    all children; capture the pre-interruption
+                                    RuntimeDependencyControls timeout/cancel ERROR
+                                    through one small original native control.
+                                  Acceptance: full receipts/log and RAM outcomes
+                                    retained, actual focused result/trace captured,
+                                    unresolved failures owned, docs and normal
+                                    commit before another leaf; no bank pass.
+                                - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2`
+                                  Status: `pending`
+                                  Owner: repo-local engineering; P1 before bank.
+                                  Issue: original native bank reports ERROR in
+                                    test_timeout_and_midflight_cancel_kill_and_
+                                    reap_term_ignoring_child before RAM SIGINT;
+                                    deferred unittest traceback is not yet printed.
+                                  Goal: capture attributable cause and repair
+                                    the measured runtime/control defect, preserving
+                                    cancellation, deadline and reaping contracts.
+                                  Acceptance: native failure/root cause retained,
+                                    focused before/after controls pass, all jobs
+                                    consumed, book/task and normal commit.
+                                  Observed: exact isolated original native method
+                                    passes1 test in0.722s. Original bank exception
+                                    remains unknown; no scheduling/RAM cause is
+                                    assigned. Preserve immediate failures before
+                                    another interrupted run can lose its traceback.
+                                  Children: .1 durable immediate bank failure
+                                    capture; .2 original native error/cause repair.
+                                  - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.1`
+                                    Status: `pending`
+                                    Owner: repo-local engineering; next small
+                                      diagnostic-tool slice after R1225 commit.
+                                    Issue: original TextTestRunner reports ERROR
+                                      before printing its traceback only at bank
+                                      end; hard RAM SIGINT loses that exception.
+                                    Goal: keep actual failure/error/subtest trace
+                                      immediately in owned durable capture output,
+                                      preserving original assertions/verdicts and
+                                      interrupt propagation. No product change.
+                                    Acceptance: controlled fail/error/subtest plus
+                                      later interruption proves prior traces remain;
+                                      original sampler controls pass, exact scope/
+                                      limits/book and normal commit. No full bank.
+                                  - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2`
+                                    Status: `blocked`
+                                    Owner: repo-local engineering; P1 before bank.
+                                    Blocker: no retained original RuntimeDependency
+                                      error traceback; isolated native method passes.
+                                    Goal: capture attributable original error with
+                                      immediate failure logging, repair its actual
+                                      cause and verify original native controls.
+                                    Acceptance: measured cause and focused repair,
+                                      original deadlines/cancel/reap assertions
+                                      retained; docs and normal commit before bank.
+                                - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.3`
+                                  Status: `blocked`
+                                  Owner: repo-local engineering; native bank
+                                    follow-up after measured error closure.
+                                  Blocker: observed runtime ERROR unresolved;
+                                    full-bank RAM headroom became unstable. Quiet
+                                    window released immediately after owned stop.
+                                  Goal: after preceding repair and stable safe
+                                    headroom/quiet context, complete bounded native
+                                    capture with all actual original assertions.
+                                  Acceptance: original native statuses/full logs/
+                                    children reviewed; own every failure. Original
+                                    malformed-flags cause remains sibling3.2;
+                                    diagnostic pass is no checkpoint/push authority.
                           - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.3`
                             Status: `done`
                             Owner: REASONBRAID-REPAIR-1221 before tool-session
@@ -36841,7 +36918,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3` | `blocked` | Confirm quiet RAM window and verify headroom before bounded native bank capture; sandbox run fails prerequisites and original startup timeout remains unattributed |
+| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.1` | `pending` | Preserve actual bank failures immediately before another RAM interruption can lose their traceback; native runtime ERROR and original startup timeout remain owned |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -60491,3 +60568,56 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   external repository/submodule writes or push exception. PNT stops at real
   RAM/confirmation and original failing-test blockers; other work remains owned.
 - Commit: REASONBRAID-REPAIR-1224 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.1).
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.1
+
+- Change record: 2026-11-05 | REASONBRAID-REPAIR-1225 | Consume the RAM-stopped native capture and own its untraced runtime error
+- Behavior: accept the director's report that most other projects stopped as
+  quiet-window confirmation. Verify stable native headroom, run the existing
+  sampler positive control, then begin the bounded native bank on clean
+  b3c9a0e3. Stop immediately at the host RAM hard ceiling, consume the driver
+  and children, release the quiet window, and retain the actual failed receipt.
+- Limits: no native bank completes, no original malformed-flags method is
+  reached, and no checkpoint/publication is qualified. A runtime lifecycle ERROR
+  occurs before the RAM interruption; its original traceback is not retained.
+  The isolated original test passes, which does not explain or clear that ERROR.
+  Immediate failure capture and original causal repair have separate live owners.
+  No RAM/scheduling/import cause is assigned to either original failure.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — native tool session45003 exits1. Existing driver
+  receipts record first bank rc=-2/155.0s,17:16:12Z–17:18:47Z, clean b3c9a0e3;
+  no second bank starts and summary.passed is empty. Full log at
+  target/ci-repair_2026-11-05/serial-startup-timeout/native-bounded-banks-u_a1rhqo/
+  20261105T171612Z-b3c9a0e3-lukkgg6a/01-python-diagnostic.log reports ERROR in
+  test_timeout_and_midflight_cancel_kill_and_reap_term_ignoring_child before
+  interruption. review-1225.json binds its identity, receipts and memory logs.
+- [x] **ROOT CAUSE (observation gap only)** — original bank TextTestRunner reports
+  the runtime ERROR but has not printed its deferred traceback when native SIGINT
+  stops the bank. Capture directory capture-t_vx47oo is empty: selected refusal
+  method not reached, final bank.json not written. No actual exception type/frame
+  is available to attribute. Next owned leaf adds immediate original failure/
+  error/subtest trace persistence before another interrupted run; following leaf
+  retains measured runtime cause/repair. Neither problem is waived or guessed.
+- [x] **ADDRESSED (safe stop and diagnostics only)** — native top snapshots verify
+  18G used/5475M and5732M unused before launch; later19G/4946M,20G/3942M,
+  then22G/1368M at17:18:34Z on24GiB. Send SIGINT immediately after consuming
+  that native hard-ceiling observation; driver records rc=-2 and exits1.
+  Native census tool75490 prints handoff: OK. Only owned work is stopped;
+  read-only process observation does not identify the cause of host growth.
+  Director is told that the quiet window is no longer needed. Full bank remains
+  deferred; after-stop memory is21G/2805M, later18G/5157M, not a native pass.
+- [x] **NO REGRESSION / FOCUSED DIAGNOSTIC** — original native sampler self-control,
+  tool81439, exits0: probes:2 pass/0 fail; controlled5.004s/-9 child, sampler0,
+  then original exit2/empty streams in0.1792s. Actual stack/receipts retained in
+  capture-ou1_n8ln. Exact original runtime method is run once natively through
+  python3 -B scripts/project_env.py python3 -B -m unittest
+  scripts.tests.test_harness_runtime_dependencies.RuntimeDependencyControls.test_timeout_and_midflight_cancel_kill_and_reap_term_ignoring_child -v;
+  exits0, Ran1 test in0.722s, OK. runtime-focused-1225.log preserves full output.
+  This small negative reproduction does not clear the original bank ERROR;
+  no product source, assertion, timeout, skip or guard changes.
+- [x] **LOCKSTEP** — MEMORY.md, task index/frontier, docs/ci.md, building chapter
+  and artifact README replace stale pending-confirmation prose with the actual
+  stopped native scope and next small diagnostic leaf. Generated review views
+  follow this record. All owned diagnostic jobs/children are consumed; normal
+  commit hooks, brief/clean-tree postconditions and final native census follow.
+- Commit: REASONBRAID-REPAIR-1225 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.1).

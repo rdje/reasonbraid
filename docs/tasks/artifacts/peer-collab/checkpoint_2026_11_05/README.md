@@ -480,3 +480,72 @@ director answers, no additional bank/checkpoint starts. Original causal repair
 owners and their attributable-evidence triggers remain unchanged. The native
 handoff census succeeds; the normal commit and final census must also finish
 before the decision handoff.
+
+
+## Authorized complete checkpoint retry
+
+The director's subsequent November 5 "Try again" accepts the preceding R1229
+proposal for one NEW complete clean eight-step checkpoint with both original
+cause leaves open. It changes diagnostic order only, with no causal fix,
+defect closure or publication waiver. R1230 owns preparation; execution is
+PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.
+
+Native headroom reads at 19:23:40Z and 19:23:42Z show conservative used memory
+82.97% and 83.75%, using the existing `native_memory` parser (4187M and 3994M
+native unused, less its rounding allowance). No checkpoint starts. A quiet
+window is requested from confirmation for up to 90 minutes, with at least 5 GiB
+unused and stable use at or below 80%; elapsed time is not confirmation.
+Release the window when the run completes or stops. Cleanup is still current.
+
+After confirmation and the preparation commit, use the existing guard with the
+unchanged checkpoint entrypoint. The guard performs its own fresh two-sample
+preflight, continuously observes RAM and stops the held checkpoint process
+group at the existing 86%/90% thresholds. It does not confine independent nested
+sessions or escaped descendants. Review the native process census and consume
+any newly owned retained PostgreSQL/browser/test cleanup before handoff; a
+stopped/uncertain run is not a checkpoint pass. No other project's jobs change.
+The guard's outer `diagnostic only` receipt does not replace or promote the
+checkpoint's own eight command receipts and full logs.
+
+```bash
+CARGO_BUILD_JOBS=1 RUST_TEST_THREADS=1 \
+python3 -B scripts/project_env.py python3 -B - <<'PY'
+import json
+from pathlib import Path
+import sys
+import tempfile
+sys.path.insert(0, 'scripts')
+from guard_startup_diagnostic import ROOT, git, run_guarded
+revision = git('rev-parse', 'HEAD', cwd=ROOT)
+assert not git('status', '--porcelain', cwd=ROOT), 'clean revision required'
+base = ROOT/'target/checkpoint-retry_2026-11-05'
+base.mkdir(parents=True, exist_ok=True)
+owned = Path(tempfile.mkdtemp(dir=base, prefix='retry-'))
+(owned/'scope.json').write_text(json.dumps({
+    'revision': revision, 'clean_tree': True,
+    'scope': 'one authorized complete checkpoint; both original causes open',
+    'publication_authority': False,
+    'cargo_build_jobs': 1, 'rust_test_threads': 1,
+}, indent=2)+'\n')
+print('Checkpoint guard evidence:', owned.relative_to(ROOT), flush=True)
+receipt = run_guarded([sys.executable, '-B', 'scripts/run_checkpoint.py'], owned)
+print(json.dumps(receipt), flush=True)
+raise SystemExit(0 if receipt['reason'] == 'completed'
+                 and receipt['child_exit'] == 0 else 1)
+PY
+```
+
+No `--from`, skipped commands, dirty override, changed test assertions or
+startup-probe/PATH shim is selected. A new failure stops the command sequence,
+stays owned and precedes another repair slice. Passing this attempt does not
+establish the causes of the two earlier intermittent failures.
+
+
+A retained native follow-up at 19:27:55Z reports 95.85% conservative use and
+safe_to_start false (native 1020M unused; 1019 MiB after rounding allowance).
+Its full source and byte counts are in
+`target/checkpoint-retry_2026-11-05/preparation-fpgod2ep/preflight.json`.
+No checkpoint/build/test has started, and no owned such job is driving this
+increase or available to stop. Defer memory-intensive work; leave other
+projects untouched. Quiet-window confirmation is still pending. The documented
+retry block passes shell/Python syntax checks; this is not execution evidence.

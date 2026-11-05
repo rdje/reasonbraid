@@ -14,6 +14,22 @@ must already be accurate. Product qualification is reported separately in
 Twenty recent dated records and every pending documentation record are
 shown. Earlier records remain in their named task trees and Git history.
 
+## 2026-11-05 — Prepare the authorized clean checkpoint retry and defer unsafe launch
+
+`REASONBRAID-REPAIR-1230` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.1` · source: `docs/tasks/PEER-COLLAB.md`
+
+the director's "Try again" accepts R1229's one complete clean checkpoint with both original P1 causes open. Record the unchanged checkpoint entrypoint under the existing RAM guard, one Cargo worker and one Rust test thread. Commit setup before execution; require quiet-window confirmation and fresh safe preflight. Current headroom refuses launch.
+
+**Limits:** no checkpoint/build/test starts; no new full-CI result, causal fix, defect closure, rehearsal, push or publication waiver. Guard cleanup owns its direct checkpoint group, not independent nested sessions; native census and any newly owned service cleanup remain required before handoff. No other project's process is signalled. Both original repairs stay open.
+
+**Documentation:** current
+
+- [x] **REPRODUCE / ISSUE** — native memory observations at 19:23:40Z/42Z report 82.97%/83.75% used. A retained fresh native observation at 19:27:55Z reports 95.85% conservative use, safe_to_start false, native 1020M unused. Producer: native_memory in scripts/guard_startup_diagnostic.py, via the repository environment. Raw source/bytes/time/result are retained in target/checkpoint-retry_2026-11-05/preparation-fpgod2ep/preflight.json.
+- [x] **ROOT CAUSE (launch refusal only)** — the existing guard subtracts the unused-display rounding step before its integer 80% start comparison. At total25769803776 bytes and 1019 MiB conservative unused, start is refused. This attributes the current resource precondition, not host memory growth or either original test failure. The quiet window is requested for up to 90 minutes from confirmation, at least 5 GiB unused and stable at or below 80%; answer pending.
+- [x] **ADDRESSED** — preserve authorization and the exact command with no --from/dirty override/probe shim. Do not launch into unsafe headroom or take elapsed time as quiet-window confirmation. Child execution/receipt review is owned by sibling2, blocked until confirmed window and fresh safe samples.
+- [x] **NO REGRESSION / FOCUSED CHECK** — bash -n and ast.parse over the actual new documented retry block exit0; its checkpoint argument list is unchanged and has no resume/dirty options. bash scripts/check_book_links.sh exits0. No executable source changes or broad runtime verification in this preparation slice; normal hooks and final handoff postconditions follow.
+- [x] **LOCKSTEP** — MEMORY.md, the task index/frontier, building chapter and artifact README record the authorized retry and actual RAM hold. The single leaf record drives generated book views; both original cause leaves remain blocked and the publication requirement is unchanged.
+
 ## 2026-11-05 — Preserve the native evidence blocker and a concrete diagnostic-order decision
 
 `REASONBRAID-REPAIR-1229` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2.1` · source: `docs/tasks/PEER-COLLAB.md`
@@ -320,18 +336,3 @@ after reserving a run, setup/build/rehearsal exceptions retain a unique sibling 
 - [x] **FIX / ADDRESSED (verified)** — publish failure metadata from the original exception path before rethrowing; record active create/inspect/build/ holding/rehearsal stage and native causes. Factor the unchanged CLI error mapping into entrypoint so its actual handler is exercised with spies. `PYTHONPATH=scripts/tests python3 -B scripts/project_env.py python3 -B -m unittest test_rehearse_release -v` exits0: Ran16tests in0.187s, OK. Controlled child29 remains29 in both unique receipts while entrypoint returns2; raw stderr bytes including ff round-trip through base64. Earlier receipt bytes and failed worktree remain unchanged.
 - [x] **NO REGRESSION** — same16 controls pass ordinary three-mode dispatch, old output custody, unique successful receipts, same-volume/link refusal, empty/incomplete cache behavior, cleanup failure and required-rehearsal failure statuses. Injected receipt OSError28 retains the exact original CalledProcessError object and reports failure receipt unavailable. Native unresolved-ref CLI still returns2 without creating a run. Full output: target/ci-repair_2026-11-05/release-receipt-green.log.
 - [x] **LOCKSTEP** — book defines failed receipt fields/encoding, stage and reservation limits. CI notes retain current artifact glob and correct stale introductory unrun claims: first7e64a44f rollback failed setup, book job passed; actual repair rerun remains pending. Parent stays active for native/remote qualification. MEMORY/index/frontier select action-runtime maintenance, then full clean checkpoint before push. Normal derive/render/hooks/commit.
-
-## 2026-11-05 — Build both release revisions through their independent project caches
-
-`REASONBRAID-REPAIR-1210` · `PEER-COLLAB.4.4.13.3.3.1.1` · source: `docs/tasks/PEER-COLLAB.md`
-
-release rehearsal uses each revision's normal repository-local build path, retaining the existing offline attempt and online fallback. It removes automatic mandatory copying from the current cache into the previous worktree. Explicit operator cache seeding keeps its unchanged strict public API.
-
-**Limits:** focused public orchestration/cache-preflight controls use Git/compiler/ rehearsal spies. No real compilation, database rollback, full local checkpoint or remote success is established. Missing failed-setup receipt remains child2; actual Linux bridge cause remains13.3.3.4.3.2.
-
-**Documentation:** current
-
-- [x] **ROOT CAUSE (WHY + WHERE)** — actual rollback-clean.log exits2 with expected one crates.io sparse index before any build. ci_env creates the empty current Cargo store; rehearse_release then requires seeding it first. Source review of seed_cargo_cache shows every previous locked archive must also exist: moving seeding after current build would still fail on prior-only versions. Two new focused controls exercise the real strict seed preflight from the published rehearsal entrypoint with local build/Git spies. Original code exits1: Ran2tests/FAILED(errors=2), exact sparse-index error and missing cache input: previous-only-1.0.0.crate. Full output: target/ci-repair_2026-11-05/release-cache-red.log.
-- [x] **FIX / ADDRESSED (verified)** — remove the four-line automatic seed prerequisite. `PYTHONPATH=scripts/tests python3 -B scripts/project_env.py python3 -B -m unittest test_rehearse_release -v` exits0: Ran14tests in0.127s, OK. Both new original conditions now reach both revision builds and all three rehearsals, without altering source caches. Actual build destinations remain main checkout and its own private worktree.
-- [x] **NO REGRESSION** — same14 controls preserve old binaries/worktrees, unique receipts, private same-volume output guards, required failure statuses and cleanup custody. `PYTHONPATH=scripts/tests python3 -B scripts/project_env.py python3 -B -m unittest test_project_env -v` exits0: Ran5tests in0.023s, OK, retaining checksum preflight, linked-input refusal, verified copies, source preservation and relocated local stores. Logs: target/ci-repair_2026-11-05/test_rehearse_release-cache-green.log and target/ci-repair_2026-11-05/test_project_env-cache-green.log.
-- [x] **LOCKSTEP** — book explains independent caches and online fallback; owning leaf records why order alone is insufficient. MEMORY/index/frontier select failure receipts next. Derive/render book, normal hooks and commit, clear brief/confirm clean before child2. No runtime premise hash changes.

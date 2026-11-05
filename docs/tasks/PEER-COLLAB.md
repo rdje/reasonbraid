@@ -35832,11 +35832,11 @@ silently promoted.
                                     Acceptance: measured cause and focused repair,
                                       original deadlines/cancel/reap assertions
                                       retained; docs and normal commit before bank.
-                                    Decision pending: R1229 requests whether a NEW
-                                      complete clean checkpoint may run while both
-                                      original cause leaves remain open. Current
-                                      cause-before-checkpoint/publication order
-                                      stays binding until the director changes it.
+                                    Decision: director's 2026-11-05 "Try again"
+                                      accepts R1229's one NEW complete clean
+                                      checkpoint with both cause leaves open.
+                                      Cause-before-publication remains binding;
+                                      this changes diagnostic order only.
                                     - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2.1`
                                       Status: `done`
                                       Owner: REASONBRAID-REPAIR-1229; startup review
@@ -35920,11 +35920,49 @@ silently promoted.
                               brief0/untracked; preserve paused root-timeout
                               capture leaf pending until explicit resume.
                         - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2`
-                          Status: `pending`
-                          Owner: repo-local engineering after timeout repair.
+                          Status: `active`
+                          Owner: repo-local engineering; director-authorized
+                            2026-11-05 retry while both original causes stay open.
                           Goal: NEW complete clean eight-step checkpoint; all
                             actual receipts/logs then native rehearsal/publication.
                           Acceptance: all eight pass; own any failure.
+                          Limits: retry success is no causal fix or publication
+                            waiver. Preserve original cause owners and assertions.
+                          Children: .1 retry preparation; .2 one actual clean run.
+                          - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.1`
+                            Status: `done`
+                            Owner: REASONBRAID-REPAIR-1230 before retry setup.
+                            Goal: record the director's diagnostic-order decision,
+                              review existing checkpoint/RAM supervision contracts,
+                              choose conservative workers and commit clean setup.
+                            Acceptance: exact unchanged eight-step command/receipt
+                              scope, native headroom evidence, RAM/child cleanup
+                              limits and quiet-window prerequisite explicit;
+                              book/resume/task sync and normal clean commit.
+                            Verification: bash/Python snippet syntax and book links
+                              pass; native preflight refuses95.85% use, no launch.
+                            Commit: REASONBRAID-REPAIR-1230.
+                          - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2`
+                            Status: `blocked`
+                            Owner: repo-local engineering; after R1230 commits.
+                            Goal: run one NEW complete clean eight-step checkpoint
+                              through existing RAM guard, CARGO_BUILD_JOBS=1 and
+                              RUST_TEST_THREADS=1. Keep both original P1 causes open.
+                            Activation: quiet window confirmed and fresh two-sample
+                              native preflight at or below80%; no unsafe launch.
+                            Acceptance: actual summary and every command receipt/
+                              full log consumed, no skip/resume/dirty override;
+                              own every failure, no unattended children, normal
+                              per-leaf result commit and truthful book/resume.
+                            Limits: guard owns checkpoint process group, not nested
+                              independent sessions or escaped descendants. Consume
+                              native census and any retained owned service cleanup
+                              before handoff; no checkpoint pass after RAM stop.
+                            Blocker: quiet-window confirmation pending; native
+                              19:27:55Z memory use95.85%, above90% hard ceiling.
+                              No checkpoint/build/test starts. Raw preflight is
+                              target/checkpoint-retry_2026-11-05/
+                              preparation-fpgod2ep/preflight.json.
         - ID: `PEER-COLLAB.4.4.13.5`
           Status: `pending`
           Owner: repo-local engineering; P2 after publication/browser repair.
@@ -36988,12 +37026,13 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Three guarded native banks pass without reproducing the untraced runtime ERROR; attributable recurrence/context evidence is required before causal repair |
-| 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.2` | `blocked` | Original malformed-flags five-second timeout still lacks an attributable stalled-child sample; diagnostic success does not close its cause |
-| 3 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
-| 4 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
-| 5 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
-| 6 | `PEER-COLLAB.1` | `done` | ✅ REPAIR-0678 — the census: the channel carries the conversation inside one tenant; no real agent can use it yet |
+| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2` | `blocked` | Retry authorized; quiet-window confirmation pending and native host use95.85% exceeds90% hard ceiling, so no checkpoint starts |
+| 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; retry does not close it |
+| 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.2` | `blocked` | Original malformed-flags timeout still lacks a stalled-child stack; retry does not close it |
+| 4 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
+| 5 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
+| 6 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
+| 7 | `PEER-COLLAB.1` | `done` | ✅ REPAIR-0678 — the census: the channel carries the conversation inside one tenant; no real agent can use it yet |
 
 ## Decisions
 
@@ -60909,3 +60948,45 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   artifact README state unchanged qualification and the proposal's limits.
   The leaf is the single change record and generated book views derive it.
 - Commit: REASONBRAID-REPAIR-1229 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2.1).
+
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.1
+
+- Change record: 2026-11-05 | REASONBRAID-REPAIR-1230 | Prepare the authorized clean checkpoint retry and defer unsafe launch
+- Behavior: the director's "Try again" accepts R1229's one complete clean
+  checkpoint with both original P1 causes open. Record the unchanged checkpoint
+  entrypoint under the existing RAM guard, one Cargo worker and one Rust test
+  thread. Commit setup before execution; require quiet-window confirmation
+  and fresh safe preflight. Current headroom refuses launch.
+- Limits: no checkpoint/build/test starts; no new full-CI result, causal fix,
+  defect closure, rehearsal, push or publication waiver. Guard cleanup owns
+  its direct checkpoint group, not independent nested sessions; native census
+  and any newly owned service cleanup remain required before handoff. No
+  other project's process is signalled. Both original repairs stay open.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — native memory observations at 19:23:40Z/42Z
+  report 82.97%/83.75% used. A retained fresh native observation at 19:27:55Z
+  reports 95.85% conservative use, safe_to_start false, native 1020M unused.
+  Producer: native_memory in scripts/guard_startup_diagnostic.py, via the
+  repository environment. Raw source/bytes/time/result are retained in
+  target/checkpoint-retry_2026-11-05/preparation-fpgod2ep/preflight.json.
+- [x] **ROOT CAUSE (launch refusal only)** — the existing guard subtracts
+  the unused-display rounding step before its integer 80% start comparison.
+  At total25769803776 bytes and 1019 MiB conservative unused, start is refused.
+  This attributes the current resource precondition, not host memory growth
+  or either original test failure. The quiet window is requested for up to
+  90 minutes from confirmation, at least 5 GiB unused and stable at or below 80%; answer pending.
+- [x] **ADDRESSED** — preserve authorization and the exact command with no
+  --from/dirty override/probe shim. Do not launch into unsafe headroom or take
+  elapsed time as quiet-window confirmation. Child execution/receipt review is
+  owned by sibling2, blocked until confirmed window and fresh safe samples.
+- [x] **NO REGRESSION / FOCUSED CHECK** — bash -n and ast.parse over the
+  actual new documented retry block exit0; its checkpoint argument list is
+  unchanged and has no resume/dirty options. bash scripts/check_book_links.sh
+  exits0. No executable source changes or broad runtime verification in this
+  preparation slice; normal hooks and final handoff postconditions follow.
+- [x] **LOCKSTEP** — MEMORY.md, the task index/frontier, building chapter and
+  artifact README record the authorized retry and actual RAM hold. The single
+  leaf record drives generated book views; both original cause leaves remain
+  blocked and the publication requirement is unchanged.
+- Commit: REASONBRAID-REPAIR-1230 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.1).

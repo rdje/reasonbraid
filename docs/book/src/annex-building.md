@@ -116,17 +116,21 @@ Three subsequent guarded native banks on clean c7f2152e each pass all 1,170
 tests, with no failures, errors or skips. Both original methods pass in every
 run, with no stalled refusal child to sample. Observed memory stays below 86%,
 and the final process census reports no project-owned background jobs. These
-bounded diagnostic successes leave both original causes unknown. Their measured
-repairs remain P1 blockers before another complete checkpoint or publication;
-no guessed fix or waiver follows from the passing runs.
+bounded diagnostic successes leave both original causes unknown. They do not
+constitute a causal repair or waive either defect or the publication requirement.
 
 The evidence review confirms that neither original output retains a child
-stack or runtime traceback sufficient for causal repair. A director decision
-is pending on allowing one fresh complete clean checkpoint while keeping both
-original defects open. That proposal changes diagnostic order only; it does
-not waive either repair or the existing publication requirement. Until then,
-no further bank or checkpoint is selected. The artifact README above records
-the concrete proposed scope and limits.
+stack or runtime traceback sufficient for causal repair. The director then
+authorizes one fresh complete clean checkpoint while keeping both original
+defects open. This changes diagnostic order only; it does not waive either
+repair or the existing publication requirement. The retry uses one Cargo worker
+and one Rust test thread, unchanged checkpoint commands, complete original
+receipts and a separate RAM guard. Its initial native memory readings are
+83–84%, above the guard's 80% start limit, so launch waits for a confirmed quiet
+window and fresh safe readings. The next retained observation reaches 95.85%,
+above the 90% hard ceiling. No checkpoint, build or test is started; the quiet
+window answer is still pending. The artifact README above records the command,
+monitoring and cleanup limits. No new checkpoint result is yet claimed.
 
 
 

@@ -33,11 +33,13 @@ new worktree for diagnosis; completed rehearsals remove only their own worktree.
 from __future__ import annotations
 
 import argparse
+import base64
 import json
 import shutil
 import tempfile
 import subprocess
 import sys
+import traceback
 from pathlib import Path
 
 from project_env import local_directory
@@ -87,6 +89,38 @@ def rehearse(mode: list[str], new: Path, old: Path) -> dict:
     return {"exit": done.returncode, "verdict": report.get("verdict"), "report": report}
 
 
+def failure_receipt(error: BaseException, *, previous: str, current: str,
+                    run_dir: Path, stage: str) -> dict:
+    def relative(value: object) -> str:
+        return str(value).replace(str(ROOT) + "/", "").replace(str(ROOT), ".")
+
+    def output(value: str | bytes | None) -> dict | None:
+        if value is None:
+            return None
+        if isinstance(value, bytes):
+            return {"encoding": "base64", "data": base64.b64encode(value).decode("ascii")}
+        return {"encoding": "text", "data": value}
+
+    native = isinstance(error, subprocess.CalledProcessError)
+    command = error.cmd if native else None
+    if isinstance(command, (list, tuple)):
+        command = [relative(argument) for argument in command]
+    elif command is not None:
+        command = relative(command)
+    return {
+        "previous": previous, "current": current,
+        "run_directory": str(run_dir.relative_to(ROOT)),
+        "state": "setup_failed", "stage": stage, "held": False,
+        "error": {
+            "type": type(error).__name__, "message": relative(error),
+            "traceback": relative("".join(traceback.format_exception(error))),
+            "command": command, "exit": error.returncode if native else None,
+            "stdout": output(error.stdout) if native else None,
+            "stderr": output(error.stderr) if native else None,
+        },
+    }
+
+
 def self_test() -> int:
     failed = 0
 
@@ -128,27 +162,42 @@ def main(argv: list[str]) -> int:
     # Repeating a previous revision must not replace its earlier evidence.
     run_dir = Path(tempfile.mkdtemp(prefix=f"{previous[:8]}-{current[:8]}-", dir=home))
     worktree = run_dir / "previous-release"
+    out = home / f"{run_dir.name}.json"
     print(f"rehearse-release: run {run_dir.relative_to(ROOT)}", flush=True)
+    stage = "create_previous_worktree"
     try:
         git("worktree", "add", "--relative-paths", "--detach", str(worktree), previous)
+        stage = "inspect_previous_release"
         has_window = (worktree / WINDOW).exists()
         need = requirements(has_window, contracted)
         packages = [("reasonbraid-server", "rb-server"), ("reasonbraid-node", "rb-node")]
+        stage = "build_current"
         build(ROOT, packages)
+        stage = "build_previous"
         build(worktree, packages)
+        stage = "hold_previous_binaries"
         holding = run_dir / "binaries"
         holding.mkdir()
         for name in ("rb-server", "rb-node"):
             shutil.copy2(worktree / "target" / "debug" / name, holding / f"{name}-previous")
         new_server, new_node = ROOT / "target/debug/rb-server", ROOT / "target/debug/rb-node"
         old_server, old_node = holding / "rb-server-previous", holding / "rb-node-previous"
-        results = {
-            "restore": rehearse(["--via-restore"], new_server, old_server),
-            "server": rehearse([], new_server, old_server),
-            "node": rehearse(["--node"], new_node, old_node),
-        }
-    except BaseException:
+        results = {}
+        for half, mode, new, old in (
+                ("restore", ["--via-restore"], new_server, old_server),
+                ("server", [], new_server, old_server),
+                ("node", ["--node"], new_node, old_node)):
+            stage = "rehearse_" + half
+            results[half] = rehearse(mode, new, old)
+    except BaseException as error:
         # No cleanup of incomplete work: retain the exact inputs and diagnostics.
+        try:
+            with out.open("x") as stream:
+                json.dump(failure_receipt(error, previous=previous, current=current,
+                                         run_dir=run_dir, stage=stage), stream, indent=1)
+            print(f"rehearse-release: failure receipt {out.relative_to(ROOT)}", file=sys.stderr)
+        except OSError as receipt_error:
+            print(f"rehearse-release: failure receipt unavailable: {receipt_error}", file=sys.stderr)
         print(f"rehearse-release: incomplete run retained at {run_dir.relative_to(ROOT)}",
               file=sys.stderr)
         raise
@@ -164,7 +213,6 @@ def main(argv: list[str]) -> int:
         "held": not failures and cleanup.returncode == 0,
         "worktree_cleanup_exit": cleanup.returncode,
     }
-    out = home / f"{run_dir.name}.json"
     with out.open("x") as stream:
         stream.write(json.dumps({**receipt, "run_directory": str(run_dir.relative_to(ROOT)),
                                  "reports": {h: r["report"] for h, r in results.items()}}, indent=1))
@@ -181,9 +229,9 @@ def main(argv: list[str]) -> int:
     return 0
 
 
-if __name__ == "__main__":
+def entrypoint(argv: list[str]) -> int:
     try:
-        status = main(sys.argv[1:])
+        return main(argv)
     except (OSError, ValueError, subprocess.CalledProcessError) as error:
         if isinstance(error, subprocess.CalledProcessError):
             for output in (error.stdout, error.stderr):
@@ -191,5 +239,8 @@ if __name__ == "__main__":
                     print(output.decode(errors="replace") if isinstance(output, bytes) else output,
                           file=sys.stderr)
         print(f"rehearse-release: harness error: {error}", file=sys.stderr)
-        status = 2
-    sys.exit(status)
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(entrypoint(sys.argv[1:]))

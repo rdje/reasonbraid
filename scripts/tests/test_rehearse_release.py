@@ -3,7 +3,8 @@
 No compiler, database or real Git worktree operation executes. Failed fixtures
 are retained on the repository volume. Historical output must survive a rerun.
 """
-from contextlib import redirect_stdout
+import base64
+from contextlib import redirect_stderr, redirect_stdout
 import io
 import json
 from pathlib import Path
@@ -83,7 +84,7 @@ class ReleaseCustody(unittest.TestCase):
         self.calls.append(('rehearse', mode))
         return dict(exit=0, verdict='controlled rehearsal', report=dict(controlled=True))
 
-    def invoke(self):
+    def invoke(self, *, entrypoint=False):
         with mock.patch.object(release, 'ROOT', self.root), \
                 mock.patch.object(release, 'WORKTREE', self.legacy_worktree, create=True), \
                 mock.patch.object(release, 'git', side_effect=self.git), \
@@ -92,7 +93,7 @@ class ReleaseCustody(unittest.TestCase):
                 mock.patch.object(release.subprocess, 'run', side_effect=self.command), \
                 mock.patch('time.strftime', return_value='20000101T000000'), \
                 redirect_stdout(self.output):
-            return release.main([])
+            return (release.entrypoint if entrypoint else release.main)([])
 
     def test_same_previous_preserves_historical_binaries(self):
         old = self.home / (PREVIOUS[:8] + '-binaries')
@@ -260,7 +261,59 @@ class ReleaseCustody(unittest.TestCase):
                         if kind == 'git' and args[:2] == ('worktree', 'add'))[-2]
         self.assertTrue((Path(worktree) / release.WINDOW).is_file())
         self.assertEqual(self.removed, [])
-        self.assertEqual(list(self.home.glob('*.json')), [])
+        receipts = list(self.home.glob('*.json'))
+        self.assertEqual(len(receipts), 1)
+        receipt = json.loads(receipts[0].read_text())
+        self.assertEqual(receipt['state'], 'setup_failed')
+        self.assertEqual(receipt['stage'], 'build_current')
+        self.assertFalse(receipt['held'])
+        self.assertEqual(receipt['error']['exit'], 29)
+        self.assertEqual(receipt['error']['stdout'], {'encoding': 'text', 'data': 'original output'})
+        self.success = True
+
+    def test_failed_setup_entrypoint_keeps_native_bytes_and_unique_receipts(self):
+        native_stderr = b'original stderr\xff\n'
+        failure = subprocess.CalledProcessError(29, ['controlled-build'],
+                                              output='original output', stderr=native_stderr)
+        diagnostics = io.StringIO()
+        with mock.patch.object(self, 'build', side_effect=failure), redirect_stderr(diagnostics):
+            self.assertEqual(self.invoke(entrypoint=True), 2)
+            first_path = next(self.home.glob('*.json'))
+            first_bytes = first_path.read_bytes()
+            self.assertEqual(self.invoke(entrypoint=True), 2)
+        self.assertEqual(first_path.read_bytes(), first_bytes)
+        receipts = [json.loads(p.read_text()) for p in self.home.glob('*.json')]
+        self.assertEqual(len(receipts), 2)
+        for receipt in receipts:
+            self.assertEqual((receipt['previous'], receipt['current']), (PREVIOUS, CURRENT))
+            self.assertFalse(Path(receipt['run_directory']).is_absolute())
+            self.assertTrue((self.root / receipt['run_directory'] / 'previous-release' / release.WINDOW).is_file())
+            self.assertEqual(receipt['error']['command'], ['controlled-build'])
+            self.assertEqual(receipt['error']['exit'], 29)
+            self.assertEqual(receipt['error']['stderr']['encoding'], 'base64')
+            self.assertEqual(base64.b64decode(receipt['error']['stderr']['data']), native_stderr)
+        self.assertEqual(self.removed, [])
+        self.assertIn('original output', diagnostics.getvalue())
+        self.assertIn('harness error:', diagnostics.getvalue())
+        self.success = True
+
+    def test_receipt_write_failure_keeps_original_build_exception(self):
+        failure = subprocess.CalledProcessError(29, ['controlled-build'], stderr='native cause')
+        original_open = Path.open
+        diagnostics = io.StringIO()
+
+        def open_file(path, *args, **kwargs):
+            if path.parent == self.home and path.suffix == '.json' and args == ('x',):
+                raise OSError(28, 'controlled receipt storage full')
+            return original_open(path, *args, **kwargs)
+
+        with mock.patch.object(self, 'build', side_effect=failure), \
+                mock.patch.object(Path, 'open', open_file), redirect_stderr(diagnostics):
+            with self.assertRaises(subprocess.CalledProcessError) as raised:
+                self.invoke()
+        self.assertIs(raised.exception, failure)
+        self.assertEqual(self.removed, [])
+        self.assertIn('failure receipt unavailable', diagnostics.getvalue())
         self.success = True
 
     def test_cleanup_failure_retains_worktree_and_fails_with_receipt(self):

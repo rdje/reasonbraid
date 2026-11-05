@@ -35156,7 +35156,7 @@ silently promoted.
                 occurs before any JSON receipt is written. Own that evidence
                 retention defect separately from the cache-order repair.
             - ID: `PEER-COLLAB.4.4.13.3.3.1`
-              Status: `pending`
+              Status: `active`
               Owner: repo-local engineering; P1 before another publication.
               Issue: exact7e64a44f rollback-rehearsal fails exit2 on Linux;
                 public annotations establish failure, not its root mechanism.
@@ -35168,7 +35168,8 @@ silently promoted.
               Acceptance: named failing predicate reproduced and fixed; original
                 failure and new focused evidence retained, book updated; later
                 full local CI and actual remote rerun before green claim.
-              Children:13.3.3.1.1 cache-order repair;13.3.3.1.2 failure receipt.
+              Children:13.3.3.1.1 cache-path repair;13.3.3.1.2 failure receipt;
+                13.3.3.1.3 actual native/remote qualification.
               - ID: `PEER-COLLAB.4.4.13.3.3.1.1`
                 Status: `done`
                 Work unit: REASONBRAID-REPAIR-1210 before cache-path edits.
@@ -35185,13 +35186,23 @@ silently promoted.
                 Acceptance: cold empty-store control RED/GREEN plus existing
                   rehearsal custody controls; no live rollback claim from spies.
               - ID: `PEER-COLLAB.4.4.13.3.3.1.2`
-                Status: `pending`
+                Status: `done`
+                Work unit: REASONBRAID-REPAIR-1211 before receipt edits.
                 Owner: repo-local engineering; P2 before next publication.
                 Goal: retain a unique failure JSON receipt when rehearsal setup
                   fails before normal final receipt creation; preserve stdout/
                   stderr/native stage/status without deleting failed worktree.
                 Acceptance: actual failed-setup entrypoint emits artifact-matched
                   evidence and fails honestly; existing custody controls pass.
+              - ID: `PEER-COLLAB.4.4.13.3.3.1.3`
+                Status: `pending`
+                Owner: repo-local engineering; after CI implementation repairs.
+                Goal: run actual public release rehearsal after clean checkpoint,
+                  consume all required native rollback outcomes/worktree cleanup,
+                  then actual remote rehearsal/artifact result after publication.
+                Acceptance: required rehearsals held, actual native statuses and
+                  cleanup consumed, remote artifact/log inspected; spies are not
+                  substituted for live rollback or remote qualification.
             - ID: `PEER-COLLAB.4.4.13.3.3.3`
               Status: `done`
               Work unit: REASONBRAID-REPAIR-1206; import scope only, before edits.
@@ -36402,7 +36413,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.3.3.1.2` | `pending` | Independent release cache paths pass14 rehearsal and5 cache controls; retain failed setup receipts next, then clean checkpoint/remote bridge diagnosis |
+| 1 | `PEER-COLLAB.4.4.13.3.3.2` | `pending` | Rollback cache/receipt implementation passes focused checks; update deprecated action runtimes before clean full checkpoint and actual remote qualification, including bridge cause |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -59259,3 +59270,48 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   select failure receipts next. Derive/render book, normal hooks and commit,
   clear brief/confirm clean before child2. No runtime premise hash changes.
 - Commit: REASONBRAID-REPAIR-1210 (leaf PEER-COLLAB.4.4.13.3.3.1.1).
+
+
+## Change record — PEER-COLLAB.4.4.13.3.3.1.2
+
+- Change record: 2026-11-05 | REASONBRAID-REPAIR-1211 | Retain failed release setup as a unique CI artifact receipt
+- Behavior: after reserving a run, setup/build/rehearsal exceptions retain a
+  unique sibling JSON receipt matching the existing artifact glob. It records
+  setup_failed/held:false, exact stage, revisions, relative run/command paths,
+  exception traceback, child exit and complete captured stdout/stderr. Text
+  stays text; byte output is lossless base64. Failed worktrees remain held.
+  CLI still reports harness exit2 separately from the failed child's status.
+- Limits: focused local orchestration/Git/compiler spies, plus existing native
+  missing-ref CLI control. No live compilation, PG rollback or remote receipt
+  upload qualification. Failure before revision/run reservation has no run
+  receipt. Receipt-storage failure prints its own error and preserves the
+  original exception; no complete artifact is claimed in that condition.
+- Documentation: current
+- [x] **ROOT CAUSE (WHY + WHERE)** — original exact remote rollback exits2
+  before final JSON creation; upload step finds0 matching files. The existing
+  failed-build control historically required no JSON output. Change that
+  predicate to require one failure receipt: original source exits1,
+  Ran1test/FAILED(failures=1), AssertionError:0 !=1. Full output:
+  target/ci-repair_2026-11-05/release-receipt-red.log.
+- [x] **FIX / ADDRESSED (verified)** — publish failure metadata from the
+  original exception path before rethrowing; record active create/inspect/build/
+  holding/rehearsal stage and native causes. Factor the unchanged CLI error
+  mapping into entrypoint so its actual handler is exercised with spies.
+  `PYTHONPATH=scripts/tests python3 -B scripts/project_env.py python3 -B -m unittest test_rehearse_release -v`
+  exits0: Ran16tests in0.187s, OK. Controlled child29 remains29 in both unique
+  receipts while entrypoint returns2; raw stderr bytes including ff round-trip
+  through base64. Earlier receipt bytes and failed worktree remain unchanged.
+- [x] **NO REGRESSION** — same16 controls pass ordinary three-mode dispatch,
+  old output custody, unique successful receipts, same-volume/link refusal,
+  empty/incomplete cache behavior, cleanup failure and required-rehearsal
+  failure statuses. Injected receipt OSError28 retains the exact original
+  CalledProcessError object and reports failure receipt unavailable. Native
+  unresolved-ref CLI still returns2 without creating a run. Full output:
+  target/ci-repair_2026-11-05/release-receipt-green.log.
+- [x] **LOCKSTEP** — book defines failed receipt fields/encoding, stage and
+  reservation limits. CI notes retain current artifact glob and correct stale
+  introductory unrun claims: first7e64a44f rollback failed setup, book job passed;
+  actual repair rerun remains pending. Parent stays active for native/remote
+  qualification. MEMORY/index/frontier select action-runtime maintenance, then
+  full clean checkpoint before push. Normal derive/render/hooks/commit.
+- Commit: REASONBRAID-REPAIR-1211 (leaf PEER-COLLAB.4.4.13.3.3.1.2).

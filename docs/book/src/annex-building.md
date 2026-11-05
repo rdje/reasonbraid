@@ -386,6 +386,17 @@ creating a worktree or building. Git must support `worktree add --relative-paths
 so its worktree links survive moving the repository. Incomplete setup/builds
 retain their run and worktree for diagnosis. After all three rehearsals return,
 only that invocation's worktree is removed; held binaries and receipts remain.
+Setup/build failures after run reservation also write a sibling receipt.
+It has `state: setup_failed`, `held: false` and the current stage, for example
+`build_previous`. `error.exit` is the failed child status; the CLI separately
+returns2 for a harness error. The receipt retains complete captured stdout and
+stderr as objects with `encoding` and `data`: text uses `text`, raw bytes use
+lossless `base64`. Conditional rehearsal results may be absent because setup
+did not reach them. Repeated failures preserve their distinct receipts and
+worktrees. Failures before revisions/run reservation have no run receipt. If
+receipt writing itself fails, that diagnostic is printed and the original
+setup exception remains the reported cause.
+
 Cleanup refusal is recorded as `worktree_cleanup_exit`, leaves `held: false` and
 returns2. Required rehearsal failure returns1; success returns0. Native command
 failures print their original diagnostic and return2 rather than claim success.

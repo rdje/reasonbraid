@@ -6367,12 +6367,16 @@ launch path.
 A real inherited-file RED/GREEN control confirms exclusion, all three original
 stdio streams, unchanged parent flags and unchanged file bytes. Four bound/error-
 custody controls and the affected concurrent target (65 passed, 99 ignored) also
-pass. This is focused native launch evidence, not VM/profile or full-checkpoint
-qualification. Original broker/source canary exclusion and positive
-Node/VM/source/TLS requalification are pending under
-PEER-COLLAB.4.4.13.4.2.2.2.2.1.3; the older refusal receipts below do not establish
-the changed launch behavior. The reviewed source map remains a static alarm,
-not a runtime permit. Design: `docs/decisions/2026-11-05_macos-fixed-exec-descriptor-hygiene.md`.
+pass. R1217 separately passes actual original broker/source canary exclusion,
+all three managed preparation families and two cancellation arms, and the
+positive original Node/VM/source/TLS exchange on the selected protected synthetic
+profile. Each ready fixed child excludes the held file; the parent keeps its
+original bytes and flags. Original direct waits, full outer charge and no-grant
+assertions remain. Direct Python stdio-only/actually-inherited-file controls pass
+acceptance/refusal respectively. This does not run the remaining native corpus,
+qualify other hosts or complete a clean checkpoint. The older refusal receipts
+below are historical; the reviewed source map remains a static alarm, not a
+runtime permit. Design: `docs/decisions/2026-11-05_macos-fixed-exec-descriptor-hygiene.md`.
 
 Native baselines reproduced inherited-canary acceptance in both the original
 Node-launched broker and its original source producer. `lsof` saw the held
@@ -6385,25 +6389,25 @@ grant or TLS POST. Its original Unused fact is explicit, and the full outer
 charge remains held. The unchanged positive original Node/VM/source/TLS exchange
 also passes.
 
-Run either explicitly selected native control with the protected artifact input:
+Run either current exclusion control with the protected artifact input:
 
 ```bash
 python3 -B scripts/project_env.py env \
   REASONBRAID_NATIVE_GUEST_ARTIFACTS=target/harness-gateway-probes/guest-composite/QUALIFIED_ID \
   cargo test -p reasonbraid-node --test worker_delivery -- --exact \
-  guest_native::bound_guest_native_original_inherited_descriptor_refusal --ignored --nocapture
+  guest_native::bound_guest_native_original_descriptor_exclusion --ignored --nocapture
 ```
 
 For the producer boundary, use
-`guest_native::bound_guest_native_original_source_inherited_descriptor_refusal`
+`guest_native::bound_guest_native_original_source_descriptor_exclusion`
 as the exact test name. Each canary control re-executes only itself in an
 isolated test process before clearing close-on-exec on its own held file, so
 parallel tests cannot inherit that temporary canary. The parent's flag is
 restored after the original spawn; the original file bytes remain unchanged.
 
-This qualifies initial inheritance for these fixed source families on the
-selected macOS/arm64 profile. Other internal worker families are unchanged and
-not qualified by this result. Startup ancillary-rights adoption is qualified
+R1217 qualifies ambient exclusion for these fixed source families on the
+selected macOS/arm64 profile. R0899's earlier refusal evidence remains historical.
+The managed families have their separate current controls below. Startup ancillary-rights adoption is qualified
 separately above; active source-family control now uses original pipes. The
 boundary reconciliation below states the exact scopes. The reply uses its
 separate original anonymous pipe; neither stdio
@@ -6665,7 +6669,7 @@ default opt-in is enabled. Evidence: `docs/tasks/PEER-COLLAB.md`, R0905.
 
 R0906 historically passed the original inherited-canary broker and producer
 controls through the committed pipe routing. R1216 changes their launch premise;
-current requalification is owned by PEER-COLLAB.4.4.13.4.2.2.2.2.1.3. The broker refuses before readiness with no execution
+R1217 passes the current exclusion and original positive exchange controls above. The broker refuses before readiness with no execution
 grant or key. The producer has the original VM/Call already running, then returns
 an owned source launch refusal while Node waits for the source-clock preface.
 Its retained original owner still consumes direct waits and an explicit Unused
@@ -7695,15 +7699,18 @@ actual data-pipe writer and gets `ENOTSOCK`, no bytes, with original pins/flags
 unchanged. This separates original managed observations from kernel mechanism
 proof; neither turns data labels into an authority or cleanup receipt.
 
-An inherited canary reaches only Node and its exact unreaped direct child.
-All three original managed launches then refuse before Ready, retain their
-failed owner and consume exact direct-child cleanup. The fixture's original
-stopped resolver records Unused; parent charge stays full. Two further arms
-cancel prepared guest/broker workers twice, observe original child exit before
-finish, consume exact waits and return the same turn without a Call, VM/provider
-grant, observation, terminal event or refund. The test-only startup delay uses
-the same original PID; the diagnostic found and removed an extra inheriting
-shell `sleep` child while preserving the strict canary assertion.
+R1217 requalifies all three original managed launches after fixed macOS exec
+hygiene. Each reaches Ready while the held canary remains in the parent alone;
+the parent's flags and file bytes are unchanged. Exact original direct waits
+are consumed, the fixture's stopped resolver records Unused, and parent charge
+stays full. Two further arms cancel prepared guest/broker workers twice, observe
+original child exit before finish, consume exact waits and return the same turn
+without a Call, VM/provider grant, observation, terminal event or refund.
+
+The earlier R0928 inherited-canary refusal observations describe the previous
+launcher. The test-only startup delay still uses the same original PID; the
+current exclusion observation happens after Ready and parent flag restoration,
+while original child ownership is retained.
 
 ```bash
 python3 -B scripts/project_env.py cargo test -p reasonbraid-node --test worker_delivery -- \

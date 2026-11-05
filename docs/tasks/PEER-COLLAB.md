@@ -35443,7 +35443,7 @@ silently promoted.
                     retained guest-control-loan-01a1aa22-2882-7ef3-88ec-0b2d862558f5.
                   Children: .1 actual readiness diagnosis/repair; .2 new full run.
                   - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.1`
-                    Status: `active`
+                    Status: `done`
                     Owner: REASONBRAID-REPAIR-1215 before diagnostic/source changes;
                       P1 before next checkpoint/publication.
                     Issue: original guest-control pending-call-loan fixture loses
@@ -35488,9 +35488,14 @@ silently promoted.
                         concurrent target passes; book/accepted contract reconcile,
                         normal commit before next complete clean checkpoint.
                     - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.1.3`
-                      Status: `pending`
-                      Owner: repo-local engineering; P1 after R1216 before the
-                        next full checkpoint/publication or profile promotion.
+                      Status: `done`
+                      Owner: REASONBRAID-REPAIR-1217 before native controls/docs
+                        change; P1 before checkpoint/publication/profile promotion.
+                      Affected contracts: shared spawn also serves the three
+                        managed legacy preparation families; their old canary
+                        refusal assumptions require the same exclusion controls.
+                        Preserve their no-grant/cancellation/direct-wait assertions.
+                        Direct Python actual-inheritance refusal stays unchanged.
                       Goal: reconcile original native broker/source canary controls
                         with ambient exclusion, preserve raw entrypoint refusal,
                         and rerun the positive original Node/VM/source/TLS path.
@@ -36606,7 +36611,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.1.3` | `pending` | Requalify changed native broker/source inheritance and original VM/source/TLS path before the fresh full checkpoint |
+| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2` | `pending` | Changed fixed exec passes selected original native requalification; run a new complete clean eight-step checkpoint before native rehearsal/publication |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -59834,3 +59839,71 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   checks, including126s conservative full instrument bank, pass. No hook bypass;
   corrected normal workflow is required before completion.
 - Commit: REASONBRAID-REPAIR-1216 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.1.2).
+
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.2.2.1.3
+
+- Change record: 2026-11-05 | REASONBRAID-REPAIR-1217 | Requalify original native launches after ambient descriptor exclusion
+- Behavior: original broker/source and three managed preparation canary controls
+  now require Ready and parent-only file custody after fixed exec. Assert the
+  original cleared parent flags remain unchanged before restoring them; verify
+  restored flags and original bytes after cleanup. Restore before invoking the
+  independent file observer. Keep no-grant, original stopped resolver/Unused,
+  full charge, original direct waits and two cancellation arms. Rename the two
+  original source-family tests from inherited refusal to descriptor exclusion.
+  No production source, Python guard or protected artifact changes in this leaf.
+- Limits: selected supported macOS/arm64 synthetic profile and original custody,
+  not every native control, other hosts, real providers, trusted/default adapter
+  opt-in, full local checkpoint or remote CI. Historical R0899/R0906/R0928
+  refusal evidence stays historical. Sibling2 owns the new complete clean run;
+  native release rehearsal and exact Linux/remote outcomes remain afterward.
+- Documentation: current
+- [x] **ROOT CAUSE (WHY + WHERE)** — original old exact broker canary command
+  cargo test --locked --offline -p reasonbraid-node --test worker_delivery --
+  --exact guest_native::bound_guest_native_original_inherited_descriptor_refusal
+  --ignored --nocapture exits101/26.193s including build. Actual Ready succeeds,
+  independent lsof sees parent only, then old assertion fails left0/right1 at
+  guest_native.rs168: unique canary must reach only the exact original child.
+  Both isolated/outer native statuses101 consumed; this is a stale expectation
+  after R1216, not a new inherited-file failure. Full log/receipt:
+  target/ci-repair_2026-11-05/native-inheritance-old-expectation.{log,json}.
+- [x] **ADDRESSED (verified)** — workspace actual target, normal interpreter:
+  bound_guest_native_original_descriptor_exclusion exits0/1.958s and
+  bound_guest_native_original_source_descriptor_exclusion exits0/4.815s.
+  Both exact selected cases and isolated children each report1passed/0failed/
+  0ignored/163filtered. Original ready broker/source excludes canary; parent-only
+  lsof observations, unchanged flags/bytes and original direct waits pass. Broker
+  has no key/execution grant; source original VM/Call exists but no source grant
+  or POST, original Unused/full charge and consumed TLS threads remain.
+- [x] **NO REGRESSION** — actual workspace-built native target exact
+  legacy::bound_legacy_native_inheritance_and_cancellation exits0/14.205s:
+  fixture/guest/broker three canary arms each reach Ready with parent-only file;
+  both guest/broker cancellation arms consume actual exit/waits. Outer exact
+  result1passed/0failed/0ignored/163filtered; each of five isolated arms also
+  passes1/0/0. Actual positive original_vm_source_exchange_and_stopped_fact
+  exits0/5.024s,1passed/0failed/0ignored/163filtered: original Node/VM/Call/eight-
+  rights source/TLS/body/FIFO/observations/direct waits/source fact consumed;
+  synthetic only, full outer charge retained. All four full logs consumed and
+  native78486 finished0; native-exec-requalification-results.json retains every
+  actual command/status/log under target/ci-repair_2026-11-05.
+- [x] **UNCHANGED REFUSAL** — selected Python
+  GuestSourceBridgeControls.test_fixed_startup_inventory_refuses_actual_inherited_descriptor
+  exits0: Ran1test in0.142s, OK. Its real isolated children independently accept
+  stdio-only and refuse an actually passed extra read-only file, preserving the
+  parent's original noninheritable flag. No Python source or refusal rule changed.
+- [x] **BUILD / SOURCE REVIEW** — cargo test --workspace --locked --offline
+  --test worker_delivery --no-run --message-format=json exits0/14.994s, actual
+  binary worker_delivery-129e23b4064926a2. All339 messages classified:
+  309compiler-artifacts/29build-scripts/1build-finished true, no diagnostics;
+  reqwest workspace native-root TLS features observed. Review exactly two native
+  corpus fingerprints, map stays402 inputs, profile/variant/eight qualification
+  owners unchanged. Public premise checker exits0: static drift check only,
+  no runtime permit. cargo fmt --all -- --check exits0.
+- [x] **LOCKSTEP / NEXT** — current book commands select exclusion tests and
+  distinguish historical refusal observations. Both launch/legacy decisions and
+  decision index carry selected current scope. LIVE_STATUS records selected
+  launch requalification without claiming full corpus/other hosts/full CI.
+  Parent diagnosis/repair closes; frontier/index/MEMORY select NEW full clean
+  checkpoint sibling2 without skips/resume/dirty override. All native jobs
+  consumed; normal hooks/brief0/clean precede the next run.
+- Commit: REASONBRAID-REPAIR-1217 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.1.3).

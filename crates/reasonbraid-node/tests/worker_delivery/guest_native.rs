@@ -125,66 +125,42 @@ fn ambient_canary(fixture: &Fixture) -> (std::fs::File, rustix::io::FdFlags) {
     (file, flags)
 }
 
-fn observe_inherited_canary(fixture: &Fixture) {
-    observe_inherited_canary_path(&fixture.join("inherited-canary"));
+fn restore_canary_flags(file: &std::fs::File, original: rustix::io::FdFlags) {
+    assert_eq!(
+        rustix::io::fcntl_getfd(file).unwrap(),
+        original & !rustix::io::FdFlags::CLOEXEC,
+        "fixed exec must not change the parent's descriptor flags"
+    );
+    rustix::io::fcntl_setfd(file, original).unwrap();
 }
 
-fn observe_inherited_canary_path(path: &Path) {
+fn observe_excluded_canary(fixture: &Fixture) {
+    observe_excluded_canary_path(&fixture.join("inherited-canary"));
+}
+
+fn observe_excluded_canary_path(path: &Path) {
     let observed = std::process::Command::new("lsof")
         .args(["-n", "-P", "-t", "--"])
         .arg(path)
         .output()
         .unwrap();
     assert!(observed.status.success(), "owned-file observer must run");
+    assert!(
+        observed.stderr.is_empty(),
+        "owned-file observer diagnostics"
+    );
     let holders: std::collections::BTreeSet<u32> = String::from_utf8(observed.stdout)
         .unwrap()
         .split_whitespace()
         .map(|pid| pid.parse().unwrap())
         .collect();
-    assert!(
-        holders.contains(&std::process::id()),
-        "observer must see original held canary"
-    );
-    let children: Vec<_> = holders
-        .iter()
-        .filter(|pid| **pid != std::process::id())
-        .collect();
-    if children.len() != 1 {
-        let ids = holders
-            .iter()
-            .map(u32::to_string)
-            .collect::<Vec<_>>()
-            .join(",");
-        let diagnostic = std::process::Command::new("ps")
-            .args(["-o", "pid=,ppid=,comm=", "-p", &ids])
-            .output()
-            .unwrap();
-        assert!(diagnostic.status.success());
-        println!(
-            "actual known canary holder identities: {}",
-            String::from_utf8(diagnostic.stdout).unwrap()
-        );
-    }
     assert_eq!(
-        children.len(),
-        1,
-        "unique canary must reach only the exact original child"
-    );
-    let parent = std::process::Command::new("ps")
-        .args(["-o", "ppid=", "-p", &children[0].to_string()])
-        .output()
-        .unwrap();
-    assert!(parent.status.success());
-    assert_eq!(
-        String::from_utf8(parent.stdout)
-            .unwrap()
-            .trim()
-            .parse::<u32>()
-            .unwrap(),
-        std::process::id()
+        holders,
+        std::collections::BTreeSet::from([std::process::id()]),
+        "only the original parent may hold its canary after fixed child readiness"
     );
     println!(
-        "actual canary holders: original parent and its one unreaped direct fixed-source child"
+        "actual canary holders: original parent only; ready fixed child excludes the held file"
     );
 }
 
@@ -221,12 +197,9 @@ async fn bound_guest_native_original_source_preparation_and_pregrant_stop() {
 }
 
 #[tokio::test]
-#[ignore = "selected actual Node/native startup with a test-owned inherited canary; no VM/provider grant"]
-async fn bound_guest_native_original_inherited_descriptor_refusal() {
-    if native_canary_child(
-        "bound_guest_native_original_inherited_descriptor_refusal",
-        "broker",
-    ) {
+#[ignore = "selected actual Node/native ambient descriptor exclusion; no VM/provider grant"]
+async fn bound_guest_native_original_descriptor_exclusion() {
+    if native_canary_child("bound_guest_native_original_descriptor_exclusion", "broker") {
         native_preparation(true).await;
     }
 }
@@ -406,7 +379,7 @@ async fn native_preparation_custody(
         observed
     });
     if let Some((file, flags)) = &canary {
-        rustix::io::fcntl_setfd(file, *flags).unwrap();
+        restore_canary_flags(file, *flags);
     }
     let (worker, readiness, launch_succeeded) = match launched {
         Ok(worker) => {
@@ -477,7 +450,7 @@ async fn native_preparation_custody(
     assert!(worker.received_broker_call().is_none());
     assert!(worker.received_execution_observation().is_none());
     if inherit_canary && ready {
-        observe_inherited_canary(&fixture);
+        observe_excluded_canary(&fixture);
     }
     worker.cancel_guest();
     let stopped = worker.finish().unwrap();
@@ -500,7 +473,7 @@ async fn native_preparation_custody(
             "actual direct-child status required"
         );
         println!("original Ready timeout retained through actual finish: {readiness:?}, after={readiness_observed_after:?}, child={status}");
-    } else if !inherit_canary && guest_clock.is_none() {
+    } else if guest_clock.is_none() {
         assert!(ready, "normal original readiness required");
         assert!(status.success(), "original pre-grant source exit: {status}");
         assert_eq!(stopped.readiness().unwrap().scope_id(), original.scope_id);
@@ -527,9 +500,11 @@ async fn native_preparation_custody(
             b"owned native descriptor canary\n"
         );
         assert!(
-            !ready,
-            "unexpected inherited descriptor must refuse before original readiness"
+            ready,
+            "excluded ambient descriptor must allow original readiness"
         );
+        let (file, flags) = canary.as_ref().unwrap();
+        assert_eq!(rustix::io::fcntl_getfd(file).unwrap(), *flags);
     }
     if let Some(arm) = guest_clock {
         for pid in &observed_vm {
@@ -577,10 +552,10 @@ async fn bound_guest_native_original_vm_source_exchange_and_stopped_fact() {
 }
 
 #[tokio::test]
-#[ignore = "actual Node/VM/Call/source startup with one ambient inherited canary; synthetic TLS and no provider grant"]
-async fn bound_guest_native_original_source_inherited_descriptor_refusal() {
+#[ignore = "actual Node/VM/Call/source ambient descriptor exclusion; synthetic TLS and no provider grant"]
+async fn bound_guest_native_original_source_descriptor_exclusion() {
     if native_canary_child(
-        "bound_guest_native_original_source_inherited_descriptor_refusal",
+        "bound_guest_native_original_source_descriptor_exclusion",
         "source",
     ) {
         native_exchange(Some("inherit-source")).await;
@@ -1619,7 +1594,7 @@ async fn native_exchange(clock: Option<&str>) {
     let source_canary = inherit_source.then(|| ambient_canary(&fixture));
     let launched = source.launch();
     if let Some((file, flags)) = &source_canary {
-        rustix::io::fcntl_setfd(file, *flags).unwrap();
+        restore_canary_flags(file, *flags);
     }
     let ready = if launched == GuestSourceCallPhase::Running {
         source.receive_ready()
@@ -1631,9 +1606,14 @@ async fn native_exchange(clock: Option<&str>) {
             "actual inherited source launch={launched:?}, ready={ready:?}: {:?}",
             source.custody()
         );
-        if ready == GuestSourceCallPhase::Ready {
-            observe_inherited_canary(&fixture);
-        }
+        assert_eq!(
+            launched,
+            GuestSourceCallPhase::Running,
+            "{:?}",
+            source.custody()
+        );
+        assert_eq!(ready, GuestSourceCallPhase::Ready, "{:?}", source.custody());
+        observe_excluded_canary(&fixture);
     } else if input_denied {
         assert_eq!(
             launched,
@@ -2077,11 +2057,13 @@ async fn native_exchange(clock: Option<&str>) {
                 std::fs::read(fixture.join("inherited-canary")).unwrap(),
                 b"owned native descriptor canary\n"
             );
-            assert_ne!(
+            assert_eq!(
                 ready,
                 GuestSourceCallPhase::Ready,
-                "unexpected source descriptor must refuse before readiness"
+                "excluded ambient descriptor must allow original source readiness"
             );
+            let (file, flags) = source_canary.as_ref().unwrap();
+            assert_eq!(rustix::io::fcntl_getfd(file).unwrap(), *flags);
         }
         return;
     }

@@ -44,10 +44,14 @@ inventory remain unchanged. Linux keeps its existing launch path; this is no
 Linux qualification or TLS-policy change.
 
 The old R0899/R0906 inherited-canary observations are historical evidence for the
-earlier launcher. Requalification belongs to sibling `.1.3`: demonstrate native
-exclusion through original broker/source custody, unchanged parent canaries,
-and the positive original Node/VM/source/TLS exchange. Raw fixed entrypoints must
-still refuse an actually inherited unexpected handle. The scoped source-premise
+earlier launcher. R1217 under sibling `.1.3` passes original broker/source
+exclusion, three managed preparations and two cancellation arms, unchanged parent
+canaries, and the positive original Node/VM/source/TLS exchange. The selected
+native checks retain original custody, direct waits and full outer charges.
+Direct Python stdio-only/actual inherited-file controls also pass acceptance and
+refusal. These selected synthetic observations do not qualify the remaining
+native corpus or other hosts. Raw fixed entrypoints still refuse an actually
+inherited unexpected handle. The scoped source-premise
 map remains a static review alarm, never a new native profile receipt or permit.
 Full clean checkpoint, remote Linux outcomes and trusted adapter opt-in retain
 their separate owners. Actual RED/GREEN and focused results live in the task leaf.

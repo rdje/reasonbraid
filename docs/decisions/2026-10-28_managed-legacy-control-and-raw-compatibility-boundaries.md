@@ -101,3 +101,13 @@ Native legacy/raw qualification closes in this supported scope; R0937–R0938
 add selected outer fixture proof. Successful serial integration, central/broad/
 full and opt-in remain pending. Standalone CLI data constructors
 and test-driver exits supply no managed origin, work or refund authority.
+
+
+R1216 adds child-only macOS close-on-exec hygiene at shared fixed spawn. R1217
+requalifies the three original managed preparations with ambient canary exclusion
+and unchanged parent flags/bytes, plus both original cancellation arms. Their
+former inherited-canary refusal expectations are historical; actual inherited
+handles still refuse at the unchanged Python boundary. Original source/broker
+exclusion and the positive Node/VM/source/TLS exchange also pass. This selected
+native scope does not promote broad, other-host or opt-in qualification. Design:
+`docs/decisions/2026-11-05_macos-fixed-exec-descriptor-hygiene.md`.

@@ -103,9 +103,12 @@ passes alone, leaving the bank exception unknown. The diagnostic now persists
 each failure, error, failed subtest and unexpected success before reporting the
 original verdict. Three portable controls prove classification, persistence
 before a later interruption, and refusal when receipt writing fails. The native
-sampler control still passes. Automatic owned-bank RAM stopping is the next
-small diagnostic slice. Further full-bank work needs that guard and stable
-headroom; no native bank pass, original
+sampler control still passes. An automatic RAM guard now passes nine focused
+controls using synthetic readings and tiny real child processes. It requires
+two safe preflight observations, monitors memory during the bank, stops only
+its held owned process group and preserves actual statuses. Its native shadow
+input is unsafe, so no bank starts in that check. The next clean native capture
+uses this guard and still needs stable headroom; no native bank pass, original
 timeout cause or product repair is claimed. Commands and exact evidence remain
 in the README above.
 

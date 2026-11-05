@@ -433,8 +433,14 @@ R1226 now persists failures/errors/failed subtests and unexpected successes in
 flushed, fsynced JSONL before their original result is reported. Three portable
 controls pass after failing on the old recorder; the separate native sampler
 control still passes. This repairs evidence loss, not the original error.
-Automatic owned-bank RAM stopping is the next small tool slice; native
-full-bank execution remains deferred until that guard and stable headroom. No bank pass or
+R1227's automatic RAM guard now passes nine focused controls with synthetic
+readings and tiny real children. It requires two safe preflight readings,
+stops only the held owned process group at policy thresholds, and preserves
+actual statuses and observation/cleanup errors. One native shadow input is
+unsafe and starts no bank. The next clean native attempt uses
+scripts/guard_startup_diagnostic.py with fresh headroom checks; it refuses before
+launch if those remain unsafe. Commands, output layout and latency/containment
+limits are in the artifact README. No bank pass or
 cause/repair is inferred from the interruption or isolated success.
 
 

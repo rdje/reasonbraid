@@ -35838,9 +35838,9 @@ silently promoted.
                                   Children: .1 automatic RAM stop diagnostic;
                                     .2 bounded native capture with immediate traces.
                                   - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.3.1`
-                                    Status: `pending`
-                                    Owner: repo-local engineering; next small
-                                      tool slice after R1226's normal commit.
+                                    Status: `done`
+                                    Owner: REASONBRAID-REPAIR-1227 before tool/
+                                      control changes; R1226 committed98948707.
                                     Issue: manual RAM samples move from20G/3942M
                                       unused to22G/1368M unused in42s; the next
                                       observation is already above hard ceiling.
@@ -35856,11 +35856,13 @@ silently promoted.
                                       consumed, scope/book and normal commit. No
                                       full native bank or product cause claim.
                                   - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.3.2`
-                                    Status: `blocked`
+                                    Status: `pending`
                                     Owner: repo-local engineering after RAM guard.
-                                    Blocker: safe owned RAM supervisor not yet
-                                      verified; original runtime/startup causes
-                                      remain unmeasured, never waived for a push.
+                                    Activation: automatic guard passes focused
+                                      controls; next clean native invocation must
+                                      obtain fresh safe preflight readings. Original
+                                      runtime/startup causes remain unmeasured,
+                                      never waived for qualification/publication.
                                     Goal: at most3 serial original native banks
                                       through immediate failure receipts and safe
                                       RAM guard; stop first failure/unsafe reading.
@@ -36951,7 +36953,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.3.1` | `pending` | Add controlled automatic owned RAM stopping before another native capture; immediate failure receipts now survive later interruptions |
+| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.3.2` | `pending` | Consume bounded native capture through the verified RAM guard and immediate failure receipts; fresh safe headroom is required before any child starts |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -60711,3 +60713,60 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   Every current diagnostic/control job is consumed; normal commit workflow and
   final brief/clean-tree/process postconditions precede any handoff.
 - Commit: REASONBRAID-REPAIR-1226 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.1).
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.3.1
+
+- Change record: 2026-11-05 | REASONBRAID-REPAIR-1227 | Guard native startup diagnosis with automatic owned RAM stopping
+- Behavior: add a clean-revision, native macOS startup-bank driver with two
+  <=80% preflight readings, automatic memory observations, policy-threshold
+  stopping and exact child/status receipts. Read installed OS metadata only;
+  derive all output from the repository root. Use the existing public unreaped
+  owned-child/group APIs and preserve the first cleanup failure after recovery.
+- Limits: synthetic readings and tiny real children qualify these controls,
+  not a complete original native bank or either original cause/repair. The live
+  shadow memory input is unsafe and launches no bank. One-second pauses and
+  per-query communication timeouts do not bound OS process creation/cleanup or
+  confine escaped hostile descendants. Diagnostic timing/session ancestry differ;
+  no product admission, complete checkpoint, Linux runtime or publication claim.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — retained R1225 native snapshots move from 20G used/
+  3942M unused at17:17:52Z to22G/1368M at17:18:34Z. Manual observation sees the
+  hard ceiling already exceeded. Original run_checkpoint.run waits for each
+  whole command; this chosen workflow has no in-command memory observation.
+  Native source/receipts and exact stop are retained by the preceding leaf.
+- [x] **ROOT CAUSE (WHY + WHERE)** — the owned original bank's lifetime is inside
+  a blocking subprocess.run in run_checkpoint.py, outside the manual samples.
+  Add a diagnostic-only owner that holds the actual session leader unreaped
+  through its final group signals/wait, with observations during that lifetime.
+  It consumes native hw.memsize and the observed top physical-memory line;
+  unrecognized or impossible data refuses. Integer comparisons use an unused
+  lower bound allowing one displayed step of rounding uncertainty.
+- [x] **FIX / ADDRESSED (controlled scope)** — guard_startup_diagnostic.py refuses
+  unsafe/unknown preflight before Popen. At86% it requests owned-group SIGINT,
+  permits0.5s cooperative cleanup then uses public kill_and_reap; at90% skips
+  grace. Missing readings/interrupts also consume the owned child before raising.
+  Nine focused controls exit0: Ran9 tests in1.830s, OK. Synthetic exact86/90
+  readings kill/reap actual SIGINT/TERM-ignoring tiny children to-9, with90
+  skipping interruption grace. Native exit7 is retained after unreaped cleanup;
+  first/second unsafe preflight starts no child; unknown query output/timeouts
+  retain their actual details. Intermediate rounding control rejects acceptance
+  of25G raw unused on24GiB only after adding a pre-allowance raw bound check;
+  the permanent fixture now guards that defect. Final full control output:
+  target/ci-repair_2026-11-05/serial-startup-timeout/ram-controls-1227-final.log.
+- [x] **NO REGRESSION** — the same nine controls check actual consumed direct
+  children with OS waitid/ChildProcessError, propagated missing-reading and
+  KeyboardInterrupt causes, and cleanup interruption that recovers reaping but
+  remains failed. No synthetic memory load or original bank is started. A native
+  metadata-only shadow input reports total25769803776 bytes and1537M unused;
+  its conservative re-derivation is unsafe at80/86/90. Actual native input and
+  review: ram-native-1227.json and ram-native-1227-reviewed.json beneath the
+  same root. It starts no bank and cannot qualify one. Normal hooks and focused
+  script controls follow; full native/whole-project verification remains pending.
+- [x] **LOCKSTEP** — MEMORY.md, task index/frontier, CI notes, building chapter
+  and artifact README describe the current command, owned lifecycle, actual
+  controls, native unsafe shadow and qualification limits. Generated review
+  views follow this record. Next leaf consumes a fresh guarded native attempt;
+  unsafe headroom stops before launch. Every current tiny control/query is
+  consumed; normal commit/brief/clean-tree and native handoff postconditions
+  precede any stopping point.
+- Commit: REASONBRAID-REPAIR-1227 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.3.1).

@@ -344,3 +344,58 @@ serial-startup-timeout root retain those actual outputs. `sampler-1226.log` and
 Those controls do not reproduce either original native error. Next ownership
 is the automatic RAM-stop leaf before more full-bank capture; exact frontier
 and cause/repair leaves are in `MEMORY.md` and the task tree.
+
+## Automatic RAM stopping before more native capture
+
+R1227 adds `scripts/guard_startup_diagnostic.py` for this diagnostic bank only.
+Use a native host context on a clean revision:
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/guard_startup_diagnostic.py --banks 3
+```
+
+Choose one to three banks. Each bank requires two initial observations at or
+below 80% use. The guard reads installed macOS `sysctl hw.memsize` and the single
+`top` physical-memory line. It subtracts one displayed step from unused memory
+to allow for rounding, then compares integer byte counts against the policy.
+Missing, malformed or impossible readings refuse. Query failures retain their
+actual output/status, and a query timeout still consumes its own subprocess.
+
+During a bank, one-second pauses separate observations; each OS query has its
+own two-second communication timeout. At 86% the guard interrupts only its held,
+unreaped session leader's group, allows at most 0.5s of cooperative cleanup,
+then uses the existing owned-group kill/reap API. At 90% it skips that grace.
+Unavailable measurements and user interruption also stop the owned group.
+Cleanup uncertainty never becomes success, even after later consumption. No
+other project's PID or group is selected. This does not confine escaped hostile
+descendants or bound OS process creation/cleanup latency; the native handoff
+census remains required.
+
+Unique `ram-guarded-*` directories under the serial-startup-timeout root hold
+the revision/scope, per-bank `events.jsonl` with actual memory observations,
+`bank.log`, and `receipt.json` with the original child status and stop reason.
+Unsafe preflight records `unsafe_before_start` with no PID and null child exit.
+Every nonzero bank, unsafe observation or unconfirmed outcome stops the batch.
+The original probe still owns its `capture-*` failure/sample/child receipts.
+Guarded diagnosis changes timing/session ancestry and is never a complete
+checkpoint, original-cause repair or publication authority.
+
+Nine focused controls pass in 1.830s, using synthetic readings and real tiny
+children. They cover raw/rounded/impossible metrics, thresholds, native-query
+failure details, no launch on unsafe/unknown preflight, actual nonzero status,
+SIGINT/TERM-ignoring children at 86%/90%, missing readings/interruption and
+cleanup interruption without a false success. An intermediate rounding control
+caught acceptance of raw unused memory above physical capacity; raw bounds are
+now checked before the rounding allowance. Run these controls with:
+
+```bash
+python3 -B scripts/project_env.py python3 -B -m unittest discover \
+  -s scripts/tests -p test_guard_startup_diagnostic.py -v
+```
+
+Actual output: `ram-controls-1227-final.log`. The native shadow input is
+`ram-native-1227.json`, with conservative re-derivation in
+`ram-native-1227-reviewed.json`. That input is classified above 90% use, with
+`safe_to_start` false. The metadata-only shadow invokes no bank and makes no
+native bank-pass claim. Fresh
+guarded capture is separately owned by the current frontier.

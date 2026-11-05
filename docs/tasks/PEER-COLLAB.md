@@ -35998,20 +35998,50 @@ silently promoted.
                                 true resource blocker and next quiet-window retry
                                 owned, book/resume sync and normal commit.
                             - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3`
-                              Status: `blocked`
+                              Status: `active`
                               Owner: repo-local engineering; after R1232 commits.
                               Goal: one NEW complete clean eight-step checkpoint
                                 after a confirmed quiet window, with the corrected
                                 guard and original one-worker/one-thread limits.
-                              Blocker: actual corrected use reaches86.4% during
-                                the run and89.85% after all own jobs are consumed.
-                                Quiet-window confirmation is requested; fresh
-                                stable<=80%/normal-pressure preflight is required.
+                              Finding: director authorizes retry; clean457d5c09
+                                stops at82.1166% solely on one raw pressure2.
+                                Director reports no visible pressure on macOS27.
+                                Consume this attempt and repair the extra warning
+                                abort before the next complete clean retry.
                               Acceptance: all actual receipts/logs reviewed, no
                                 skip/resume/dirty override; own any failure and
                                 consume all children, normal per-leaf commit.
                               Limits: both original P1 causes and publication
                                 requirements remain open; no blind bank or waiver.
+                              Children: `.3.1`, `.3.2`.
+                              - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.1`
+                                Status: `done`
+                                Owner: REASONBRAID-REPAIR-1233 before changes.
+                                Priority: P1, current checkpoint blocker.
+                                Reproduce: raw pressure2 at82.1166% interrupts
+                                  clean457d5c09 below the director's86% RAM line;
+                                  no simultaneous Activity Monitor pressure
+                                  observation establishes visible/sustained load.
+                                Impact: one warning sample discards a safe-under-
+                                  threshold run and overstates pressure evidence.
+                                Goal: verify installed macOS27 native semantics,
+                                  separate usage from pressure and correct the
+                                  extra warning abort without weakening86/90.
+                                  Consume the stopped attempt and retain logs.
+                                Acceptance: meaningful old-rule RED/new-rule
+                                  GREEN plus real owned-child controls; critical
+                                  still urgent, warning recorded, native receipt
+                                  and census consumed; book/decision/resume sync
+                                  and normal commit. Original causes stay open.
+                              - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.2`
+                                Status: `pending`
+                                Owner: repo-local engineering after R1233 commits.
+                                Goal: one new complete clean checkpoint under
+                                  repaired warning policy and fresh safe headroom;
+                                  preserve all actual receipts and source state.
+                                Acceptance: consume all outcomes and children;
+                                  no skip/resume/dirty option or cause closure
+                                  from passing alone; normal commit and book sync.
         - ID: `PEER-COLLAB.4.4.13.5`
           Status: `pending`
           Owner: repo-local engineering; P2 after publication/browser repair.
@@ -37075,7 +37105,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3` | `blocked` | Corrected guard stops the clean retry at86.4%; after own jobs end host use89.85%. Confirm a quiet window and fresh stable<=80%/normal pressure before a new full checkpoint |
+| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.2` | `pending` | Director retry authorized; macOS27 warning-only abort repaired and previous attempt consumed. Commit R1233, then fresh normal-pressure/<=80% preflight and one new full clean checkpoint; original causes stay open |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; retry does not close it |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.2` | `blocked` | Original malformed-flags timeout still lacks a stalled-child stack; retry does not close it |
 | 4 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
@@ -61151,3 +61181,54 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   Generated book views derive this record. Normal commit/brief/clean and final
   native census precede stopping; original cause owners are unchanged.
 - Commit: REASONBRAID-REPAIR-1232 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.2).
+
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.1
+
+- Change record: 2026-11-05 | REASONBRAID-REPAIR-1233 | Record macOS27 pressure separately and remove the warning-only checkpoint abort
+- Behavior: verify installed macOS27.0.1/build26A434 and consume clean457d5c09's
+  stopped attempt. Record warning2 below86% without interrupting already running
+  serial work. Keep normal/<=80% launch,86% stop,90% urgent stop, critical4 urgent
+  stop, raw byte/pressure evidence and original owned-child cleanup.
+- Limits: raw warning2 is not sustained or visible Activity Monitor pressure.
+  Apple's published mapping is not verified source for this exact OS build;
+  the masked query is not a versioned GUI API. Fresh CUA native pipe startup
+  fails, so no fresh UI cross-check is claimed. Usage metric is unchanged.
+  Full CI is incomplete; original runtime ERROR and malformed-flags causes,
+  repairs and publication requirements remain open. No other project changes.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — actual native58747 exit1, guard reason
+  memory_pressure/child_exit1/no error; actual checkpoint build rc0/1.1s and
+  check rc-2/330.6s. All326 retained samples stay below86%; final82.1166% has
+  raw2, every earlier sample raw1. review.json validates stopped clean summary,
+  decodes both full logs and retains their hashes; no FAILED/error line is
+  found. The final mailbox test is interrupted; steps03–08 are not run.
+  Evidence: target/checkpoint-retry_2026-11-05/retry-4wk1qywg/ and
+  target/checkpoint/20261105T215729Z-457d5c09-qaa6l_26/.
+- [x] **ROOT CAUSE (WHY + WHERE)** — source read identifies run_guarded's
+  pressure_level !=1 condition as an additional abort below86%. Installed
+  sw_vers reports27.0.1/build26A434; public dispatch/source.h defines1/2/4,
+  and Apple kern_memorystatus_notify.c converts its masked query to dispatch
+  levels. Neither source establishes graph duration/color on exact27 build.
+  This explains interruption only, not either original product/test failure.
+- [x] **FIX / ADDRESSED** — actual old-rule focused unittest exits1:
+  test_warning_below_86_is_recorded_without_aborting_owned_work fails both
+  one/three-warning subcases, ('memory_pressure',-2) versus ('completed',0).
+  warning-red.log retains output. With the condition changed to critical4,
+  native check_script_controls.py --run test_guard_startup_diagnostic.py
+  exits0, Ran14tests in2.684s, OK, in warning-green.log. Warnings stay in events;
+  no debounce, arbitrary percentage conversion or unobserved pressure claim.
+- [x] **NO REGRESSION / FOCUSED CHECK** — the same14 controls cover82% warning
+  continuation,86/90 stops with normal and warning pressure, critical at75/90
+  without grace, normal-only preflight, exact cache-excluding bytes, malformed
+  data/query failures, real statuses and interrupt/TERM-ignoring child reaping.
+  Native five-sample read records63.728–68.980%/normal1/safe_to_start true in
+  macos27-native.jsonl with platform.json. No stress allocation/simulation or
+  unrelated job signal. All waits consumed, execution.json stopped_consumed;
+  native census73094 exits0, handoff: OK. Normal hooks and final census follow.
+- [x] **LOCKSTEP** — canonical measurement decision, building chapter, CI
+  notes, artifact command guide, MEMORY and task index/frontier describe the
+  amended warning policy and actual incomplete run. This single record drives
+  generated book views. Commit repair before the authorized fresh clean retry
+  under child3.2; original P1 cause owners remain unchanged.
+- Commit: REASONBRAID-REPAIR-1233 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.1).

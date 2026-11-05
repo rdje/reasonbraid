@@ -474,12 +474,27 @@ The actual clean 965589a9 retry passes 01-build (rc=0, 1.0s), then receives SIGI
 Formatting/strict lint/test compilation finish, but Rust testing is interrupted;
 03–08 do not run. No own project job remains (native census handoff: OK).
 A corrected post-stop reading is 89.85%, with no own intensive job to reduce.
-Another full clean attempt waits for a confirmed quiet window and fresh stable
+That resource hold is followed by director-authorized retry with fresh stable
 <=80%/normal-pressure preflight. No complete CI pass, original cause/repair or
 publication waiver is claimed. Raw checkpoint and RAM review:
 `target/checkpoint/20261105T195730Z-965589a9-i_kf9vz7` and
 `target/checkpoint-retry_2026-11-05/retry-ln5yz6nq/review.json`.
 
+
+The next clean457d5c09 attempt passes build (rc0/1.1s) and is interrupted during
+Rust tests (rc-2/330.6s), solely on one raw kernel warning2 at82.1166%. All 326
+usage samples stay below86%; no simultaneous Activity Monitor observation or
+sustained-pressure evidence is retained. Exact installed OS: macOS27.0.1,
+build26A434. Steps03–08 do not run; all statuses/children are consumed, native
+census handoff: OK. R1233 fixes the overly aggressive warning-only abort:
+record warning below86% while already running serial work continues; retain
+normal/<=80% preflight,86% stop,90% urgent stop and critical4 urgent stop.
+The 14 focused controls pass after the original rule fails the warning case.
+The masked kernel query's published dispatch mapping does not establish exact
+Activity Monitor equivalence on this build. Evidence and raw platform samples:
+`target/checkpoint-retry_2026-11-05/retry-4wk1qywg/` and
+`target/checkpoint/20261105T215729Z-457d5c09-qaa6l_26/`.
+The authorized full clean checkpoint remains due after repair and fresh preflight.
 
 Measure it again with the tracked instrument, which times each phase separately
 and splits the doc/non-doc phases `cargo test --all` hides:

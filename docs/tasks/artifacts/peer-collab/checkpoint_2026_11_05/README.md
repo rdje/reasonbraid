@@ -586,9 +586,10 @@ impossible samples refuse, without a top-only fallback.
 
 The separate read-only `kern.memorystatus_vm_pressure_level` query returns
 Apple's dispatch levels 1/2/4 (normal/warning/critical). Unknown/unavailable levels
-refuse. Normal pressure and <=80% use are required for launch; >=86% or warning
-pressure stops the owned group; >=90% or critical pressure skips cooperative
-grace. Original cleanup ownership and status preservation are unchanged.
+refuse. Normal pressure and <=80% use are required for launch. R1233 amends
+the original warning response: warnings below86% remain in events while
+running serial work continues; >=86% stops the owned group, and >=90% or
+critical pressure skips cooperative grace. Original cleanup ownership and status preservation are unchanged.
 This is conservative cache-excluding physical use, not a byte-exact API for
 Activity Monitor or a guarantee of instantaneous cache reclaim. The free
 percentage from `memory_pressure -Q` is not inverted into a usage percentage.
@@ -652,3 +653,37 @@ not a full Rust pass or proof about the methods not reached.
 Next owner: PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3. No new run starts before
 confirmed quiet context and fresh safe readings. Keep source unchanged during
 that full clean run; consume every actual native receipt and child afterward.
+
+
+## macOS 27 warning-only stop and correction
+
+The director's next "try again" authorizes the fresh clean457d5c09 checkpoint.
+Actual host tools identify macOS27.0.1/build26A434, Darwin27.0.0,24 GiB RAM.
+Build passes rc0/1.1s;02-check is interrupted rc-2/330.6s during Rust testing;
+03–08 do not run. The guard returns memory_pressure/child_exit1 with no error.
+All326 usage samples stay below86%; the final one is82.1166% and raw pressure
+"2\n", preceded only by normal1 samples. This establishes the guard's warning-
+only abort, not sustained or user-visible Activity Monitor pressure. Both full
+logs decode completely; their identities and actual receipts are in review.json.
+Execution is stopped_consumed and the native census reports handoff: OK.
+
+Raw roots:
+`target/checkpoint-retry_2026-11-05/retry-4wk1qywg/` and
+`target/checkpoint/20261105T215729Z-457d5c09-qaa6l_26/`.
+Platform and five fresh raw samples are in platform.json/macos27-native.jsonl.
+They show normal1 and63.728–68.980% use, not a reconstruction of the earlier peak.
+The CUA native pipe fails to start for a fresh Activity Monitor observation;
+there is no new independent visual reading. The published Apple kernel mapping
+and installed dispatch constants support the normal/warn/critical interpretation,
+but the masked sysctl is not a versioned GUI API or proof about exact27 internals.
+
+R1233 fixes the extra warning-only abort: retain warnings below86% without
+interrupting already running serial work. Normal/<=80% start,86% stop,90%
+urgent stop and critical4 urgent stop remain. The controlled82% warning cases
+fail the original rule (one test/two subcases); all14 focused controls pass
+after repair, including warnings at the numeric limits and critical below86%.
+warning-red.log/warning-green.log retain original focused output.
+The director's retry authorization persists; no new quiet-window confirmation is
+needed solely because of that warning. Commit this repair, recheck actual safe
+headroom, then launch the unchanged complete command above under leaf
+PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.2. Keep both original causes open.

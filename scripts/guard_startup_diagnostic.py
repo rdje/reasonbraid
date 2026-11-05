@@ -183,8 +183,12 @@ def run_guarded(command, output, *, read_memory=native_memory, interval=1):
                 receipt["pid"] = child.pid
                 while not exited_unreaped(child):
                     memory = observe()
-                    if not memory.below(86) or memory.pressure_level != 1:
-                        receipt["reason"] = "memory_pressure" if memory.pressure_level != 1 else "ram_limit"
+                    # A warning is retained in events, not evidence of sustained
+                    # Activity Monitor pressure or another numeric RAM ceiling.
+                    # Keep already-serial work running below the policy limit;
+                    # critical pressure still stops immediately at any usage.
+                    if not memory.below(86) or memory.pressure_level == 4:
+                        receipt["reason"] = "memory_pressure" if memory.pressure_level == 4 else "ram_limit"
                         urgent = not memory.below(90) or memory.pressure_level == 4
                         break
                     time.sleep(interval)

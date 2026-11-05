@@ -141,8 +141,9 @@ is compared with Activity Monitor, but does not claim byte-exact agreement with
 its asynchronous display. The normal/warning/critical native pressure state is
 checked separately. Missing tools, unknown pressure or invalid counters refuse;
 there is no top-only fallback. The thresholds remain 80% for launch, 86% for
-stopping and 90% for urgent stopping. Warning pressure stops owned work, and
-critical pressure skips cooperative grace.
+stopping and 90% for urgent stopping. New work requires normal pressure. For
+already running serial work, warning samples are recorded without aborting
+below 86%; critical pressure stops immediately without cooperative grace.
 
 Thirteen focused controls pass, including a cache-heavy host that the old guard
 wrongly blocked and the original stop/reap controls. Fresh repaired readings
@@ -154,10 +155,31 @@ stops during Rust tests after 405.2s when the corrected guard reaches 86.4%.
 Formatting, strict lint and test compilation complete; the Rust collection is
 interrupted, and steps 03–08 do not run. The native process census confirms no
 project-owned jobs remain. A fresh corrected post-stop reading is 89.85%, so
-another complete attempt requires a confirmed quiet window and fresh stable
-readings at or below 80% with normal pressure. All actual command logs/statuses
+another complete attempt required quiet context and fresh stable readings at
+or below 80% with normal pressure. The director subsequently authorizes retry. All actual command logs/statuses
 are retained. This is incomplete CI; neither original test cause nor publication
 requirements are discharged. The artifact README above records exact evidence.
+
+The next attempt, on clean 457d5c09, stops at 82.1166% solely because of one
+raw kernel warning value of 2. Build passes; Rust testing is interrupted and
+steps 03–08 do not run. The director observes no visible pressure and identifies
+macOS 27. Installed tools confirm macOS 27.0.1, build 26A434. RAM usage and
+pressure are separate observations: a warning sample does not establish its
+duration or Activity Monitor's graph. Apple's published kernel source maps this
+query to dispatch levels, but it is a masked implementation query rather than
+a versioned Activity Monitor API; that source is not proof of this exact OS
+build's internals. The current UI tool cannot supply a fresh visual observation.
+
+R1233 corrects the extra warning-only abort. For example, a warning at 82% now
+stays in the evidence while serial work continues; 86% still stops, 90% stops
+urgently, and critical pressure stops urgently at any percentage. Normal pressure
+and two readings at or below 80% remain required before launch. The original
+rule fails the controlled warning case; all fourteen focused controls pass
+after repair, including numeric limits, critical stops and child cleanup.
+Five fresh native samples report normal pressure and 63.7–69.0% use. These
+changing samples do not reconstruct the earlier Activity Monitor graph. All
+stopped-attempt waits are consumed; the authorized full clean retry follows
+the repair commit and fresh preflight. Both original P1 causes stay open.
 
 
 

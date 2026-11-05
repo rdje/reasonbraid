@@ -50,8 +50,10 @@ The guard separately reads the native memory-pressure state. Apple's
 [kernel query](https://github.com/apple-oss-distributions/xnu/blob/main/bsd/kern/kern_memorystatus_notify.c)
 converts it to dispatch levels, whose constants the installed public dispatch
 header defines:1 normal, 2 warning, 4 critical. Unknown/unavailable levels refuse.
-Warning stops owned work; critical skips the cooperative grace. Percentage
-thresholds remain 80% for start, 86% for stopping and 90% for urgent stopping.
+R1233 amends the warning response: warning is retained as evidence while
+already running serial work continues below86%; critical stops urgently at
+any percentage. New work still requires normal pressure. Percentage thresholds
+remain80% for start,86% for stopping and90% for urgent stopping.
 
 This metric is not a byte-exact API for Activity Monitor's asynchronous display,
 nor a guarantee that every cached page can be reclaimed without I/O. Pressure
@@ -78,3 +80,27 @@ Raw evidence and controlled outputs:
 `target/checkpoint-retry_2026-11-05/memory-review-t5zwy45f/`.
 Reproduction and exact limits:
 `docs/tasks/artifacts/peer-collab/checkpoint_2026_11_05/README.md`.
+
+## macOS 27 warning interpretation amendment
+
+Owner: PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.1 (R1233).
+Installed read-only tools identify macOS27.0.1/build26A434, Darwin27.0.0.
+The clean457d5c09 run ends solely on one raw warning2 at82.1166%, below86%.
+The earlier rule added an abort beyond the director's numeric RAM policy;
+that policy decision is corrected without changing the cache-excluding metric.
+
+The installed public dispatch header defines normal1/warn2/critical4. Apple's
+published kernel source converts this masked sysctl to those levels, but is
+not a verified source match for this exact OS build or a public Activity
+Monitor API. A raw warning does not establish duration, visible graph color,
+or sustained host pressure. No contemporaneous graph is retained and the fresh
+UI observation tool fails to start; no current visual cross-check is claimed.
+Apple's [Activity Monitor pressure guide](https://support.apple.com/en-ca/guide/activity-monitor/actmntr34865/mac)
+explains the distinction between usage and pressure. We do not infer graph
+smoothing or the cause of a transient signal from the missing observation.
+
+The owning leaf retains the old-rule RED/new-rule GREEN, unchanged numeric/
+critical/cleanup controls, actual stopped checkpoint receipts and five fresh
+native samples. Both original P1 causes and full publication verification
+remain open. No pressure stress allocation, simulation or unrelated-job signal
+is used to investigate this correction.

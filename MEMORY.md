@@ -2,8 +2,8 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-REPAIR-1232` (resolve exact with git log -1).
-- active_work_unit: `PEER-COLLAB` → frontier leaf: `.4.4.13.4.2.2.2.2.2.2.2.2.2.3` (`blocked`).
-- next_action: After quiet-window confirmation and fresh stable at or below 80%/normal-pressure preflight, run one NEW complete clean checkpoint with the corrected guard and one-worker/one-thread command in docs/tasks/artifacts/peer-collab/checkpoint_2026_11_05/README.md. Retain both original P1 causes open.
-- in_flight_uncommitted: none after this commit; checkpoint/children consumed and native census handoff: OK. Quiet-window answer pending; normal commit/brief/clean/final census postconditions follow.
-- blockers: corrected RAM guard stops clean 965589a9 at 86.4%; post-stop host reading 89.85% with no own intensive jobs left. This is incomplete CI, with no publication waiver. Evidence review: target/checkpoint-retry_2026-11-05/retry-ln5yz6nq/review.json. The old 95.85% non-free claim remains withdrawn.
+- latest_commit: `REASONBRAID-REPAIR-1233` (resolve exact with git log -1).
+- active_work_unit: `PEER-COLLAB` → frontier leaf: `.4.4.13.4.2.2.2.2.2.2.2.2.2.3.2` (`pending`).
+- next_action: After this repair commits, take fresh stable <=80%/normal-pressure samples and run the already authorized NEW complete clean eight-step checkpoint with the one-worker/one-thread command in docs/tasks/artifacts/peer-collab/checkpoint_2026_11_05/README.md. Keep source unchanged throughout; consume every actual receipt, log and child.
+- in_flight_uncommitted: none after this commit; stopped checkpoint and focused controls consumed. Normal commit/brief/clean/final census postconditions follow.
+- blockers: both original P1 causes and publication requirements remain open. Clean457d5c09 stopped solely at82.1166%/one raw warning2; no sustained or Activity Monitor pressure was established. Warning below86% is now recorded without aborting running serial work; critical4 remains urgent. Full CI has not passed. Exact host: macOS27.0.1 build26A434. Evidence: target/checkpoint-retry_2026-11-05/retry-4wk1qywg/review.json.

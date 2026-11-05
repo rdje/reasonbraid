@@ -219,27 +219,55 @@ class OwnedBankControls(unittest.TestCase):
         return reading
 
     def test_86_stops_term_ignoring_child_and_90_skips_grace(self):
-        for used in (86, 90):
-            with fixture() as path, self.subTest(used=used):
+        for used, level in ((86, 1), (90, 1), (86, 2), (90, 2)):
+            with fixture() as path, self.subTest(used=used, level=level):
                 ready = path / "ready"
                 original = guard.interrupt_owned
+                value = guard.Memory(100, 100 - used, "controlled RAM limit", pressure_level=level)
                 with patch.object(guard, "interrupt_owned", wraps=original) as interrupt:
                     result = self.run_owned(self.waiting_command(ready), path,
-                                            self.after_ready(ready, used))
+                                            self.after_ready(ready, value))
                 self.assertEqual((result["reason"], result["child_exit"]), ("ram_limit", -signal.SIGKILL))
                 self.assertEqual(interrupt.call_count, int(used == 86))
 
-    def test_pressure_stops_owned_child_and_critical_skips_grace(self):
-        for level in (2, 4):
-            with fixture() as path, self.subTest(level=level):
+    def test_warning_below_86_is_recorded_without_aborting_owned_work(self):
+        for count in (1, 3):
+            with fixture() as path, self.subTest(warnings=count):
+                ready, release = path / "ready", path / "release"
+                code = ("from pathlib import Path; import time; "
+                        f"Path({str(ready)!r}).write_text('ready'); "
+                        f"release=Path({str(release)!r}); deadline=time.monotonic()+3\n"
+                        "while not release.exists() and time.monotonic()<deadline: time.sleep(.005)\n"
+                        "raise SystemExit(0 if release.exists() else 9)")
+                warnings = []
+                deadline = time.monotonic() + 3
+
+                def reading():
+                    if time.monotonic() >= deadline:
+                        raise AssertionError("controlled warning child did not finish")
+                    if ready.exists() and len(warnings) < count:
+                        warnings.append(2)
+                        if len(warnings) == count:
+                            release.write_text("release")
+                        return guard.Memory(100, 18, "controlled warning", pressure_level=2)
+                    return memory(75)
+
+                result = self.run_owned([sys.executable, "-I", "-B", "-S", "-c", code], path, reading)
+                self.assertEqual((result["reason"], result["child_exit"]), ("completed", 0))
+                events = [json.loads(line) for line in (path / "events.jsonl").read_text().splitlines()]
+                self.assertEqual(sum(row.get("pressure_level") == 2 for row in events), count)
+
+    def test_critical_pressure_stops_owned_child_without_grace(self):
+        for used in (75, 90):
+            with fixture() as path, self.subTest(used=used):
                 ready = path / "ready"
-                value = guard.Memory(100, 25, "controlled pressure", pressure_level=level)
+                value = guard.Memory(100, 100 - used, "controlled critical pressure", pressure_level=4)
                 with patch.object(guard, "interrupt_owned", wraps=guard.interrupt_owned) as interrupt:
                     result = self.run_owned(self.waiting_command(ready), path,
                                             self.after_ready(ready, value))
                 self.assertEqual((result["reason"], result["child_exit"]),
                                  ("memory_pressure", -signal.SIGKILL))
-                self.assertEqual(interrupt.call_count, int(level == 2))
+                interrupt.assert_not_called()
 
     def test_missing_reading_and_interrupt_consume_child_then_propagate(self):
         for error in (ValueError("lost observation"), KeyboardInterrupt("controlled interrupt")):

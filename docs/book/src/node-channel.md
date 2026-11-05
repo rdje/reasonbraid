@@ -66,7 +66,10 @@ historical publications outside the served window.
 - Enrollment at7 or8 carries an explicit version and no `key_secret`. A secret
   is refused `422 invalid_command`. Unversioned enrollment still refers to
   retired5 and receives the range refusal before its token is consumed.
-  A supported replacement removes the lost machine's stored legacy secret.
+  A supported replacement removes the lost machine's stored legacy secret. The live
+  enrollment control exercises both7 and8, rejects retired6 and future9 without
+  consuming its token, then enrolls and replaces the node with no legacy key.
+  Both responses remain within version7's frozen enrollment vocabulary.
 
 Before moving an existing7 server to8, advance any remaining6 nodes to7 during
 that existing window. Then upgrade the server before8 nodes. The Rust worker now speaks8; the
@@ -193,7 +196,7 @@ the channel identity is the certificate.
 
 1. **Enrollment** registers the node with a one-time token
    (`rb node issue-token` + `rb-node --enroll-token … --enroll-nonce …`).
-   `rb-node` enrolls at version 7 and sends no secret. The retired
+   `rb-node` enrolls at version 8 and sends no legacy secret. The retired
    `--node-secret` argument is removed; an old script must drop it before
    upgrading. The enrollment body is:
 

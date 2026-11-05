@@ -48,9 +48,18 @@ The subsequent clean d6057598 checkpoint stops in Rust tests on a broker launch
 EOF. An unmodified concurrent repetition reproduces it. Diagnostic capture
 identifies an unrelated read-only macOS system trust-settings file inherited
 without close-on-exec; the fixed startup inventory refuses that handle. The
-launch repair is P1 and the complete checkpoint remains due. Diagnostic
-interpreter substitution does not qualify the production launch. Reproduction
-and exact limits: `docs/tasks/artifacts/peer-collab/checkpoint_2026_11_05/README.md`.
+R1216 launch repair now marks only the forked child's extra descriptors
+close-on-exec, leaving parent flags/bytes and fixed Python refusal intact.
+R1217 passes selected original native exclusion and positive VM/source/TLS
+controls. Diagnostic interpreter substitution does not qualify production.
+Reproduction and exact limits:
+`docs/tasks/artifacts/peer-collab/checkpoint_2026_11_05/README.md`.
+
+The next clean d21eccd0 run passes strict lint, Rust (1,952 passed,0 failed,112 ignored)
+and all1,158 Python controls. It stops in the live database bank at the stale
+enrollment-version fixture, after node_work passes29/0/0. R1218 repairs that
+fixture to current7/8 and passes all26 focused live enrollment cases. No demo
+or later gate ran in that checkpoint; a new complete clean run remains due.
 
 R2 extraction and R3 browsing keep `R2_WORKER_BIN`/`R3_WORKER_BIN` overrides.
 With launcher-provided Cargo roots, their common path helper maps a test

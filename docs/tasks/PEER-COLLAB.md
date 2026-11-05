@@ -35543,11 +35543,44 @@ silently promoted.
                       native spawn contracts next; no pipe-race attribution or
                       policy weakening. All native jobs consumed at this point.
                   - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2`
-                    Status: `pending`
+                    Status: `active`
                     Owner: repo-local engineering after readiness repair.
                     Goal: new complete clean eight-step checkpoint without skips,
                       resume or dirty override, then native rehearsal/publication.
                     Acceptance: actual full receipts/logs pass; own each failure.
+                    Actual clean d21eccd0 native55255 exits1: build0/12.3s;
+                      check0/537.7s with1952passed/0failed/112ignored; Python0/
+                      316.7s,1158OK. PG101/325.2s, node_work29/0/0 passes then
+                      node_enrollment25/1/0 fails one-version-back assertion:
+                      actual400/protocol_incompatible vs expected422/invalid_command
+                      at node_enrollment.rs359. Fixture still selects6/7, refuses8;
+                      current documented window7/8. No demo/05–08 or full pass.
+                    Children: .1 enrollment window fixture repair; .2 new full run.
+                    - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.1`
+                      Status: `done`
+                      Owner: REASONBRAID-REPAIR-1218 before enrollment test/docs
+                        changes; P1 before next full checkpoint/publication.
+                      Issue/reproduce: real full PG node_enrollment target above
+                        fails the_enrolment_serves_one_version_back against retired6;
+                        it also expects current8 incompatible. This blocks CI and
+                        misstates supported negotiation/key cleanup evidence.
+                      Goal: bind actual current7/8 enrollment/schema/refusal/token
+                        and legacy-key replacement controls to published contracts;
+                        correct stale fixture/client labels, keep protocol strict.
+                      Related book defect: running-node instructions say the
+                        current client enrolls at7 while its request uses8 and
+                        the adjacent example already says8; correct within slice.
+                      Acceptance: focused owned live node_enrollment target passes,
+                        both supported versions and retired/future refusals real,
+                        same-token success/legacy-key cleanup retained. Book/current
+                        full-run failure and receipts documented, normal commit.
+                    - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2`
+                      Status: `pending`
+                      Owner: repo-local engineering after enrollment fixture repair.
+                      Goal: NEW full clean eight-step checkpoint without skips,
+                        resume or dirty override; actual full logs/receipts then
+                        native release rehearsal/publication/remote results.
+                      Acceptance: all eight actual steps pass; own any failure.
         - ID: `PEER-COLLAB.4.4.13.5`
           Status: `pending`
           Owner: repo-local engineering; P2 after publication/browser repair.
@@ -36611,7 +36644,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2` | `pending` | Changed fixed exec passes selected original native requalification; run a new complete clean eight-step checkpoint before native rehearsal/publication |
+| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2` | `pending` | Focused live enrollment26/0/0 repairs the failed full run; NEW complete clean eight-step checkpoint before native rehearsal/publication |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -59907,3 +59940,57 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   checkpoint sibling2 without skips/resume/dirty override. All native jobs
   consumed; normal hooks/brief0/clean precede the next run.
 - Commit: REASONBRAID-REPAIR-1217 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.1.3).
+
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.2.2.2.1
+
+- Change record: 2026-11-05 | REASONBRAID-REPAIR-1218 | Verify live enrollment against the current7/8 window
+- Behavior: one-version-back enrollment fixture now sends7 and8, freezes the
+  previous7 response vocabulary, refuses retired6/future9 plus missing/legacy
+  versions, and retains supported key_secret422 refusal before same-token
+  success. Both supported replacements remove a stored legacy key. Correct
+  obsolete test/client labels and the book's current-client7 sentence to8.
+  No production protocol, schema, key policy or request/response field changes.
+- Limits: focused live enrollment repair, not full checkpoint qualification.
+  Clean d21eccd0 run is failed; no demo or05–08. New sibling2 owns a complete
+  clean run without skips/resume/dirty override before native rehearsal/push.
+- Documentation: current
+- [x] **ROOT CAUSE (WHY + WHERE)** — actual clean checkpoint native55255 exits1;
+  04-pg-demo command exits101/325.2s. Node_enrollment25passed/1failed/0ignored,
+  the_enrolment_serves_one_version_back panics at node_enrollment.rs359:
+  actual(400,protocol_incompatible), expected(422,invalid_command). Source sends
+  retired6 in a6/7 window and expects current8 incompatible. Server constants
+  are8/7; check_enrolment_version checks range before secret vocabulary or token.
+  Book current-window7/8 is correct, but a later client sentence still says7
+  beside its actual8 example. Own/fix both stale fixtures and current book text.
+- [x] **ADDRESSED (verified)** — CARGO_INCREMENTAL=0 CARGO_BUILD_JOBS=2
+  python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py
+  node_enrollment exits0. Actual target: test result: ok.26passed/0failed/
+  0ignored/0filtered in12.68s after8.19s compilation. Both supported versions,
+  all six refusals per version, same-token success, frozen response keys/required
+  fields and legacy-key replacement pass. Current NodeChannel public enrollment
+  test passes with no stored legacy key. Full focused log consumed:
+  target/ci-repair_2026-11-05/node-enrollment-current-window.log.
+- [x] **NO REGRESSION / CUSTODY** — same live26-case target preserves actual
+  cross-tenant/single-use/expiry/revocation/evidence-rollback/CA/incarnation
+  controls; no zero/skip accepted. Owned run-nlrwaknu stopped and removed after
+  success. cargo fmt --all -- --check exits0. No changed Node input or premise
+  map; production version checks stay strict. All native jobs consumed.
+- [x] **FAILED FULL RUN CONSUMED** — clean d21eccd0 actual receipts:01-build0/
+  12.3s;02-check0/537.7s,131 summaries1952passed/0failed/112ignored;03-python0/
+  316.7s,1158tests OK. Complete logs classified, all340 Python nonroutine lines
+  consumed as expected help/refusal/injected/native-only diagnostics and fixture
+  cleanup. PG has15summaries277passed/1failed/0ignored, fourteen targets pass
+  before enrollment fails; node_work29/0/0 in23.99s. Full626-line PG log61730B,
+  SHA2567f90f4eefd4f38eba59c3963ee0dc3f0946ccf29707bccb63a1d1c8136c306de.
+  Summary/logs/receipts target/checkpoint/20261105T063951Z-d21eccd0-vm404_8y;
+  all-step review target/ci-repair_2026-11-05/checkpoint-d21eccd0-review.json.
+  No demo/05–08 or partial pass. Failed PG run-uvbb7zoi state stopped with
+  postmaster.pid absent, data retained. Both pinned-browser downloads pass first
+  attempt/exact version and all children reaped. Rust command0/payload retired;
+  PG command101/failure evidence retained. Actual statuses remain distinct.
+- [x] **LOCKSTEP / NEXT** — current node-channel enrollment examples and source
+  comments match actual7/8/legacy-key policy. CI/building book surfaces state
+  guarded native repair and exact failed full-run limits. Task/frontier/index/
+  MEMORY select new full clean sibling2; normal commit/brief0/clean before run.
+- Commit: REASONBRAID-REPAIR-1218 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.1).

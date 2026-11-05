@@ -365,9 +365,22 @@ No Python, database or later gates run. An unmodified concurrent worker-delivery
 repetition reproduces the broker launch EOF. Diagnostic-only capture identifies
 an inherited read-only macOS system trust-settings file without close-on-exec;
 the fixed startup inventory correctly refuses it. Instrumented success is not
-qualification. R1215 records the diagnosis; native launch repair remains P1
-before a new full clean checkpoint. Sources and reproduction:
-docs/tasks/artifacts/peer-collab/checkpoint_2026_11_05/README.md.
+qualification. R1215 records the diagnosis; R1216 repairs shared fixed macOS
+exec with child-only close-on-exec marking, and R1217 passes selected original
+broker/source/managed exclusion and positive VM/source/TLS controls. Sources and
+reproduction: docs/tasks/artifacts/peer-collab/checkpoint_2026_11_05/README.md.
+
+Clean d21eccd0 then passes build (12.3 s), strict lint/Rust (537.7 s;
+1,952 passed, 0 failed, 112 ignored) and Python (316.7 s; all1,158 tests).
+It stops in04-pg-demo after325.2s: node_work29/0/0 passes, then
+node_enrollment25/1/0 finds the stale6/7 enrollment window. Fourteen PG targets
+pass before that failure. No demo or05–08 runs. Browser children are reaped;
+the stopped failed cluster and browser evidence are retained. R1218 aligns the
+enrollment fixture with current7/8, preserves refusal/token/key checks and passes
+all26 focused live cases. A NEW complete clean checkpoint remains mandatory;
+this stopped run is failed. Evidence:
+target/checkpoint/20261105T063951Z-d21eccd0-vm404_8y and
+target/ci-repair_2026-11-05/checkpoint-d21eccd0-review.json.
 
 Measure it again with the tracked instrument, which times each phase separately
 and splits the doc/non-doc phases `cargo test --all` hides:

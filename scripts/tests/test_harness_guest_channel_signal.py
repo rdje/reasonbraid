@@ -63,6 +63,8 @@ class ChannelSignalControls(unittest.TestCase):
                 before.add(fd)
             reached = []
             saved_trace = sys.gettrace()
+            trace_frame = sys._getframe()
+            saved_opcodes = trace_frame.f_trace_opcodes
             saved_handler = signal.signal(signal.SIGINT, signal.default_int_handler)
 
             def trace(frame, event, _):
@@ -83,6 +85,8 @@ class ChannelSignalControls(unittest.TestCase):
 
             leaked = []
             try:
+                # Python3.12 requires an opcode-enabled frame before settrace.
+                trace_frame.f_trace_opcodes = True
                 sys.settrace(trace)
                 with warnings.catch_warnings(record=True) as diagnostics:
                     warnings.simplefilter('always', ResourceWarning)
@@ -95,6 +99,8 @@ class ChannelSignalControls(unittest.TestCase):
                 self.assertEqual(leaked, [], 'untracked original FIFO duplicate after SIGINT')
             finally:
                 sys.settrace(saved_trace)
+                trace_frame.f_trace_opcodes = saved_opcodes
+                del trace_frame
                 signal.signal(signal.SIGINT, saved_handler)
                 # Drain only new descriptors matching this still-held original
                 # FIFO pair, even on the failing baseline. No foreign FD is closed.

@@ -5904,6 +5904,11 @@ write and body data prove neither guest consumption nor provider usage, cleanup,
 reaping, Node acceptance, VM outcome or goal completion. Actual FIFO/pipe controls
 cover exact framing, foreign refusal, partial/transient writes, cancellation,
 backpressure, original deadlines, replacement, concurrent reading and close.
+The opcode signal control primes tracing before installing the callback, as
+Python3.12 requires, and restores the original tracing settings afterward. All
+four roles pass under both delivery modes on native macOS/Python3.12 and3.14;
+the Linux rerun remains pending with the complete CI repair checkpoint.
+
 Native SIGINT at each duplicate assignment and actual descriptor reuse exercise
 custody. Runtime/image inputs remain simulated; no actual Node/provider/VM
 qualification is claimed. Evidence and ownership: `docs/tasks/PEER-COLLAB.md`,

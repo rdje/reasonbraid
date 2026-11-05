@@ -35219,7 +35219,8 @@ silently promoted.
                 Acceptance: affected public census controls pass on available
                   Python3.12 and current runtime with bounds/pins preserved.
               - ID: `PEER-COLLAB.4.4.13.3.3.4.2`
-                Status: `pending`
+                Status: `done`
+                Work unit: REASONBRAID-REPAIR-1208; original signal reproduction.
                 Owner: repo-local engineering; P1.
                 Goal: diagnose actual opcode SIGINT control missing interrupt
                   and duplicate FIFO EBADF cleanup on Linux/Python3.12.
@@ -36373,7 +36374,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.3.3.4.2` | `pending` | Python archive compatibility passes27 affected controls on3.12/3.14; diagnose original FIFO opcode/signal failure, then bridge/rollback and complete clean checkpoint before push |
+| 1 | `PEER-COLLAB.4.4.13.3.3.4.3` | `pending` | Original opcode/signal controls pass both runtimes; diagnose source-bridge RawReadFailure, repair rollback, then complete clean checkpoint before push |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -59107,3 +59108,41 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   Book explains streaming/cache compatibility, MEMORY/index/frontier next FIFO.
   Derive/render book, normal hooks/commit, brief0 and clean before next leaf.
 - Commit: REASONBRAID-REPAIR-1207 (leaf PEER-COLLAB.4.4.13.3.3.4.1).
+
+
+## Change record — PEER-COLLAB.4.4.13.3.3.4.2
+
+- Change record: 2026-11-05 | REASONBRAID-REPAIR-1208 | Prime Python3.12 opcode tracing before actual FIFO interrupts
+- Behavior: the existing actual SIGINT control enables an existing frame's
+  opcode flag before installing its trace callback, then restores both original
+  tracing settings. All four duplicate assignments remain actual bytecode
+  interrupt boundaries for main-thread and alternate-thread signal delivery.
+  No product FIFO ownership, signal mask, close or cleanup behavior changes.
+- Limits: focused actual macOS FIFO controls on installed Python3.12/3.14;
+  Linux rerun/full local checkpoint remain pending. No VM/provider/PG claim.
+- Documentation: current
+- [x] **ROOT CAUSE (WHY + WHERE)** — original test_harness_guest_channel_signal
+  native Python3.12 exits1: first _file arm reports KeyboardInterrupt not raised,
+  followed by guest FIFO cleanup failures containing two EBADF. Exact remote
+  symptom reproduced. Its trace callback enables opcode events only after
+  settrace; Python3.12 requires an enabled frame beforehand, as the official
+  sys.settrace version note states. Retained isolated API probe shows0 opcode
+  events unprimed versus4 primed; original native full log:
+  target/ci-repair_2026-11-05/signal-py312-native-red.log.
+  Initial sandbox run is separately retained; /dev/fd access denied before the
+  target boundary, so it is not represented as the CI reproduction.
+- [x] **FIX / ADDRESSED (verified)** — prime current frame before settrace,
+  restore saved f_trace_opcodes and trace in finally, drop the frame reference.
+  `PYTHONPATH=scripts/tests python3 -B scripts/project_env.py python3.12 -B -m unittest test_harness_guest_channel_signal -v`
+  native exit0: Ran2tests in0.541s, OK. Both tests exercise all four original
+  roles; exact reached assertion, ResourceWarning counts and no leaked matching
+  FIFO descriptor assertions remain intact. Original failure1→0.
+- [x] **NO REGRESSION** — same actual module on current python3 native exit0:
+  Ran2tests in0.624s, OK. Both delivery modes/all four roles pass without EBADF;
+  no filtering/skipping/replacing native signals. Full accepted logs:
+  target/ci-repair_2026-11-05/signal-python3.12-native-green.log and
+  target/ci-repair_2026-11-05/signal-python3-native-green.log.
+- [x] **LOCKSTEP** — book states the version-specific tracing setup and native
+  scope. No reviewed runtime source premise changes. MEMORY/index/frontier
+  select source bridge; derive/render and normal commit before moving on.
+- Commit: REASONBRAID-REPAIR-1208 (leaf PEER-COLLAB.4.4.13.3.3.4.2).

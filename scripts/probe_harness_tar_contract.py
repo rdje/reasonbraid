@@ -146,8 +146,10 @@ def logical_census(reader):
     types, pax, seen, symlink_paths = Counter(), set(), {}, set()
     count, max_name, max_link, total_body, max_body, absolute_links, parent_links, hardlinks = (0,) * 8
     examples = []
+    # Python3.13 adds the option to disable member caching; r| streams on3.11+.
+    options = {"stream": True} if sys.version_info >= (3, 13) else {}
     with tarfile.open(fileobj=source, mode="r|", bufsize=gzip_stream.CHUNK,
-                      stream=True, encoding="utf-8", errors="strict") as archive:
+                      encoding="utf-8", errors="strict", **options) as archive:
         for member in archive:
             count += 1
             if count > MAX_ENTRIES:

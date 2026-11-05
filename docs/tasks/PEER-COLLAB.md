@@ -35210,7 +35210,8 @@ silently promoted.
               Children:13.3.3.4.1 Python tar compatibility;13.3.3.4.2 FIFO
                 signal fault;13.3.3.4.3 source-bridge raw-read failure.
               - ID: `PEER-COLLAB.4.4.13.3.3.4.1`
-                Status: `pending`
+                Status: `done`
+                Work unit: REASONBRAID-REPAIR-1207; public census compatibility.
                 Owner: repo-local engineering; P1.
                 Goal: preserve bounded tar/APK census on supported Python3.11+
                   without passing the3.13-only stream option to3.12.
@@ -36372,7 +36373,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.3.3.4.1` | `pending` | Rust import scope repaired with formatting/static checks; repair Python tar compatibility, remaining signal/bridge and rollback failures, then complete clean local checkpoint before push |
+| 1 | `PEER-COLLAB.4.4.13.3.3.4.2` | `pending` | Python archive compatibility passes27 affected controls on3.12/3.14; diagnose original FIFO opcode/signal failure, then bridge/rollback and complete clean checkpoint before push |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -59065,3 +59066,44 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   frontier/MEMORY/index select Python compatibility next. Derive review pages,
   normal hooks and commit, clear brief and confirm clean before next leaf.
 - Commit: REASONBRAID-REPAIR-1206 (leaf PEER-COLLAB.4.4.13.3.3.3).
+
+
+## Change record — PEER-COLLAB.4.4.13.3.3.4.1
+
+- Change record: 2026-11-05 | REASONBRAID-REPAIR-1207 | Preserve bounded public archive census on Python3.11+
+- Behavior: tar and APK public logical census retain r| streaming on every
+  supported runtime. Only Python3.13+ receives stream=True to suppress tarfile's
+  metadata cache. Earlier Python versions use their supported streaming API;
+  entry, metadata, decoded-byte, path/link and inert-payload bounds stay intact.
+- Limits: focused synthetic public census controls on installed3.12.15 and
+  3.14.7. No fresh native pinned-archive, VM, PG, full checkpoint or Linux remote
+  qualification; those owners remain open. No Python minimum version increase.
+- Documentation: current
+- [x] **ROOT CAUSE (WHY + WHERE)** — original HEAD versions of the two census
+  sources, through the same actual27-control command on Python3.12, exit1:
+  Ran27tests/FAILED(errors=14), all14 unexpected keyword argument stream.
+  Official tarfile docs mark this cache option added3.13:
+  https://docs.python.org/3/library/tarfile.html#tarfile.TarFile.
+  Full source-restoration command/receipt and log are retained at
+  target/ci-repair_2026-11-05/tar-py312-original.json and matching .log.
+  Initial module-qualified invocation lacked the test helper import path and
+  produced two import errors; retained red/green-named exploratory logs are not
+  the accepted baseline. Corrected PYTHONPATH=scripts/tests yields the14 actual
+  keyword errors on27 original controls, with no import errors.
+- [x] **FIX / ADDRESSED (verified)** — pass the optional stream keyword only
+  when sys.version_info >=(3,13) in scripts/probe_harness_tar_contract.py and
+  scripts/probe_harness_apk_contract.py. `PYTHONPATH=scripts/tests python3 -B scripts/project_env.py python3.12 -B -m unittest test_probe_harness_tar_contract test_probe_harness_apk_contract test_probe_harness_apk_framing test_probe_harness_apk_stream test_harness_guest_paths -v`
+  exits0: Ran27tests in0.020s, OK. Same actual case set, baseline14 errors→0.
+- [x] **NO REGRESSION** — same five affected modules on current python3
+  exits0: Ran27tests in0.017s, OK. Existing controls retain malformed framing,
+  bounded metadata/entry count, guest-root links, duplicate/hardlink refusals,
+  inert APK sections and exact raw/public datasets. Full accepted output:
+  target/ci-repair_2026-11-05/tar-python3.12-focused.log and
+  target/ci-repair_2026-11-05/tar-python3-focused.log.
+- [x] **LOCKSTEP** — unchanged premise checker first exits1 naming exactly
+  two sources; after reviewed version dispatch changes, refresh only their
+  hashes9dc49be6→0c46db10 and f7a7ee9b→bc973b44. Checker exits0,401 rows/eight
+  owners/profile unchanged; no runtime permit or historical qualification added.
+  Book explains streaming/cache compatibility, MEMORY/index/frontier next FIFO.
+  Derive/render book, normal hooks/commit, brief0 and clean before next leaf.
+- Commit: REASONBRAID-REPAIR-1207 (leaf PEER-COLLAB.4.4.13.3.3.4.1).

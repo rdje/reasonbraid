@@ -1165,7 +1165,7 @@
       "sha256": "2430e8c5f17007375bb0b28b7ed15a62408edc8ad327eb9bdef93429c2b78aa3"
     },
     "scripts/probe_harness_apk_contract.py": {
-      "sha256": "f7a7ee9b248aefe25e6636f45d84582a4de3f87b58590c564aa447da9de2bc4d"
+      "sha256": "bc973b44848ff9e48d532761fea637c89825032a0e19d4e41f666d757211bae4"
     },
     "scripts/probe_harness_apk_stream.py": {
       "sha256": "bcc66db7c6d019c1e7025f113bb23368c88a6f9238344a471d38f9566980c778"
@@ -1210,7 +1210,7 @@
       "sha256": "3e2aced8eaf2679686994bc52c1eebfc9432b24eaa93affaace52c90f40d38d9"
     },
     "scripts/probe_harness_tar_contract.py": {
-      "sha256": "9dc49be6fbaf248a8a1ffebe39653bebb5d0f1ffd2d5c6ef11f8d6b8b7e00192"
+      "sha256": "0c46db10b88f48ef56aa92c1c3f004190394932a83290aaa509b4196706ae13e"
     },
     "scripts/probe_harness_tar_stream.py": {
       "sha256": "6d90c61e25f1b8a498d4295ba22490c431d14976bc3b1fe7fa143a9e9a804b26"

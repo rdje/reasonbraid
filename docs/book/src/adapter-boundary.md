@@ -3023,6 +3023,11 @@ Codex has54 logical entries in POSIX headers plus54 short local PAX mtime
 records. Two native monitored raw/public streaming passes reconcile decoded
 counts/hashes and file-body sums. Eight new/41 focused controls pass; all children
 are consumed. This qualifies the census; the strict parser remains due.
+The tar and APK public census use r| streaming on supported Python3.11+.
+Python3.13+ additionally disables tarfile member caching with stream=True;
+3.11/3.12 omit that newer option and retain the existing finite entry, metadata
+and decoded-byte limits. The27 affected synthetic controls pass on3.12/3.14;
+this compatibility repair does not add fresh native or remote qualification.
 
 Guest links require guest-root semantics. For example, usr/bin/yes points to
 /bin/busybox inside the guest;306 Alpine links use absolute targets and26 contain

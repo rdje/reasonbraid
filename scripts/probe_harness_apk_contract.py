@@ -134,7 +134,10 @@ def raw_census(framing, output):
 def logical_census(framing, output):
     source, dataset, count, body_total, seen = Observed(framing), hashlib.sha256(), 0, 0, set()
     keys, info, kinds = set(), None, Counter()
-    with tarfile.open(fileobj=source, mode="r|", bufsize=65536, stream=True, encoding="ascii", errors="strict") as archive:
+    # Earlier supported runtimes stream via r| without the3.13 cache option.
+    options = {"stream": True} if sys.version_info >= (3, 13) else {}
+    with tarfile.open(fileobj=source, mode="r|", bufsize=65536,
+                      encoding="ascii", errors="strict", **options) as archive:
         for member in archive:
             count += 1
             if count > MAX_ENTRIES or not integer(member.size, 0, MAX_EXPANDED) or len(member.pax_headers) > 32:

@@ -2981,7 +2981,12 @@ preserves original messages and roots.
 
 The selected native control checks structural bindings, finite windows, depth
 and kind refusals, stopped descendants, unique logical admission, immutable
-updates, carried selection/order and cleanup. It does not qualify guarded
+updates, carried selection/order and cleanup. R1219 keeps its structural fixture
+separate from public reply inheritance: real reply source messages are published
+before parent lineage, and an explicit zero-row check precedes the schema
+inserts. This lets a foreign-key control measure the intended binding rather
+than collide with the lineage that public send correctly stores for a known
+parent. No production inheritance or constraint is weakened. It does not qualify guarded
 inheritance, actual dispatch, accounting or complete relocation. Portable
 lineage/admission/accounting history will remain separate from site-local
 original dispatch bindings: importing history must not create a delivery permit,

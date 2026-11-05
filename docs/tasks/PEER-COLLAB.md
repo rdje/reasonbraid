@@ -35575,12 +35575,44 @@ silently promoted.
                         same-token success/legacy-key cleanup retained. Book/current
                         full-run failure and receipts documented, normal commit.
                     - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2`
-                      Status: `pending`
+                      Status: `active`
                       Owner: repo-local engineering after enrollment fixture repair.
                       Goal: NEW full clean eight-step checkpoint without skips,
                         resume or dirty override; actual full logs/receipts then
                         native release rehearsal/publication/remote results.
                       Acceptance: all eight actual steps pass; own any failure.
+                      Actual clean0ffa85dd native56536 exits1: build0/1.0s,
+                        check0/368.5s(1952/0/112), Python0/312.6s(1158OK),
+                        PG101/387.2s. node_work29/0/0 and enrollment26/0/0 pass;
+                        messages31/1/0 fails lineage_and_logical_admission_keep_
+                        one_original_identity at messages.rs2079: expected FK
+                        code23503 but actual duplicate mailbox_message_lineage
+                        primary key23505. Cause to inspect, not a waived order
+                        assumption. Stopped owned PG run-1vb3mn84 retained;
+                        browser children reaped; no demo or05–08/full pass.
+                      Children: .1 original lineage/admission constraint repair;
+                        .2 new full clean run after focused repair.
+                      - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.1`
+                        Status: `done`
+                        Owner: REASONBRAID-REPAIR-1219 before source/docs changes;
+                          P1 before next checkpoint/publication.
+                        Issue: actual messages lineage storage control gets23505
+                          where it requires23503; reproduce retained full failure,
+                          inspect exact invalid row/schema and constraint custody.
+                        Goal: find root cause, isolate each actual constraint
+                          control or repair production if needed; preserve original
+                          lineage/logical identity/foreign tenant/root guards.
+                        Acceptance: focused owned live messages passes all cases;
+                          actual primary/FK/cross-scope assertions retain meaning,
+                          failed full-run receipts and book limits current, normal
+                          commit before new full checkpoint.
+                      - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2`
+                        Status: `pending`
+                        Owner: repo-local engineering after lineage repair.
+                        Goal: NEW full clean eight-step checkpoint without skips,
+                          resume/dirty overrides; then native release rehearsal,
+                          publication and actual remote outcomes.
+                        Acceptance: every actual step passes; own all failures.
         - ID: `PEER-COLLAB.4.4.13.5`
           Status: `pending`
           Owner: repo-local engineering; P2 after publication/browser repair.
@@ -36644,7 +36676,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2` | `pending` | Focused live enrollment26/0/0 repairs the failed full run; NEW complete clean eight-step checkpoint before native rehearsal/publication |
+| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2` | `pending` | Focused messages32/0/0 isolates structural lineage from public inheritance; NEW full clean eight-step checkpoint before native rehearsal/publication |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -59994,3 +60026,65 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   guarded native repair and exact failed full-run limits. Task/frontier/index/
   MEMORY select new full clean sibling2; normal commit/brief0/clean before run.
 - Commit: REASONBRAID-REPAIR-1218 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.1).
+
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.1
+
+- Change record: 2026-11-05 | REASONBRAID-REPAIR-1219 | Isolate lineage schema fixtures from public reply inheritance
+- Behavior: create the three real reply source messages before parent lineage,
+  assert the tenant's lineage table is empty, then retain the original explicit
+  structural inserts/constraint checks. Public send still derives known manual
+  reply lineage. No deletion of derived rows, relaxed error codes, production
+  schema or inheritance change. The test's chosen stopped/capped depths remain
+  storage fixtures, never claimed actual ancestry/dispatch qualification.
+- Limits: focused live messages repair, not full checkpoint qualification.
+  Clean0ffa85dd full run stops04; no demo/05–08. New sibling2 owns a complete
+  clean run without skips/resume/dirty override before native rehearsal/push.
+- Documentation: current
+- [x] **ROOT CAUSE (WHY + WHERE)** — clean0ffa85dd checkpoint native56536 exits1;
+  messages31passed/1failed/0ignored, lineage_and_logical_admission_keep_one_
+  original_identity fails at helper messages.rs2079: actual duplicate
+  mailbox_message_lineage_pkey23505, expected foreign-key23503. Production
+  messages/send.rs captures a known parent's immutable lineage and inserts the
+  actual reply's row. Old fixture publishes after parent lineage then attempts
+  another INSERT for the same message. Owned diagnostic run_pg_tests.py messages
+  native23257 exits101,31/1/0 in17.65s after6.92s compilation; actual pre-insert
+  SELECT prints one reply/root row with Some(1), then the same23505/23503 failure.
+  No production source changed. Diagnostic-only log:
+  target/ci-repair_2026-11-05/messages-lineage-before-repair.log; temporary query
+  removed from final source. Failed run-xd_kinwx stopped/retained.
+- [x] **ADDRESSED (verified)** — CARGO_INCREMENTAL=0 CARGO_BUILD_JOBS=2
+  python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py messages
+  native38985 exits0: test result: ok.32passed/0failed/0ignored/0filtered in22.73s
+  after7.95s compilation. Explicit zero-row precondition and all unchanged FK
+  23503, duplicate23505, depth/window/kind/immutable23514, carried4lineages/
+  2handlings, import-order and cleanup assertions pass. Full focused log consumed:
+  target/ci-repair_2026-11-05/messages-lineage-storage-final.log.
+- [x] **NO REGRESSION / CUSTODY** — same live32-case target retains body/NUL,
+  tenant/role isolation, real grant/ACK-expiry waits, quota/refusal coordination,
+  replay, original root/accounting/report-history and public message flow checks.
+  Successful owned run-mb9bblqw stopped and removed; no zero/skip qualified.
+  cargo fmt --all -- --check exits0. All native jobs consumed; production Node
+  inputs and402-source premise map unchanged.
+- [x] **FAILED FULL RUN CONSUMED** — actual clean0ffa85dd receipts: build0/1.0s;
+  check0/368.5s,131 summaries1952/0/112; Python0/312.6s,1158OK. All340 Python
+  nonroutine rows reread against previous reviewed diagnostics with numeric
+  outcomes retained; only volatile scratch/native identities differ. PG101/387.2s,
+  18summaries339passed/1failed/0ignored; seventeen targets pass first, including
+  node_work29/0/0 and enrollment26/0/0. Full725-line PG log231489bytes SHA256
+  bdcdfa2b3f66343a42777e9cfcae1f6998e7a56eaeb27218d7f5c6f10d537438.
+  Large prune snapshots compare every table structurally: allowed audit/effect/
+  inbox changes only; eight initial responses/healthy recoveries and BC codec
+  match their actual control assertions. No raw synthetic key bytes recopied.
+  First review assertion omitted successful administrative effects; corrected
+  after checking the existing contract, not a product failure or waiver.
+  All actual receipts/full review: target/checkpoint/20261105T071032Z-0ffa85dd-ntcimni_
+  and target/ci-repair_2026-11-05/checkpoint-0ffa85dd-review.json. No demo/05–08 or
+  partial pass. PG run-1vb3mn84 stopped/postmaster.pid absent, data retained.
+  Both browser acquisitions pass first attempt/exact version; all children
+  reaped, Rust command0/payload retired, PG101/failure evidence retained.
+- [x] **LOCKSTEP / NEXT** — messages book separates structural fixture ordering
+  from live inheritance. Building/CI surfaces state the actual next failed full
+  run and focused repair. Task/frontier/index/MEMORY select new full clean
+  sibling2; normal commit/brief0/clean before execution.
+- Commit: REASONBRAID-REPAIR-1219 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.1).

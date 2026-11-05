@@ -2708,6 +2708,49 @@ mod mailbox_policy_storage {
             created: source_created.to_rfc3339(),
         };
         root.insert(&pool).await.unwrap();
+        // Public send derives a known parent's reply lineage. Prepare these
+        // real source messages before publishing parent lineage, so each later
+        // schema INSERT tests its intended constraint rather than a duplicate.
+        // Their manually selected depths are storage fixtures, not ancestry proof.
+        let mut replies = Vec::new();
+        for (key, depth, can_admit) in [
+            ("lineage-reply", Some(1), true),
+            ("lineage-stopped", None, false),
+            ("lineage-at-cap", Some(2), false),
+        ] {
+            let (status, reply) = send(
+                &client,
+                &server.base(),
+                &recipient,
+                json!({
+                    "recipient_role":sender,"kind":"reply","body":"manual reply",
+                    "reply_to":message,"idempotency_key":key,
+                }),
+            )
+            .await;
+            assert_eq!(status, 201, "{reply}");
+            let reply_id = reply["message_id"].as_str().unwrap().to_owned();
+            let created: DateTime<Utc> =
+                sqlx::query_scalar("SELECT created_at FROM role_messages WHERE message_id=$1")
+                    .bind(&reply_id)
+                    .fetch_one(&pool)
+                    .await
+                    .unwrap();
+            let lineage = LineageRow {
+                tenant: tenant.clone(),
+                message: reply_id,
+                recipient: sender.clone(),
+                root: message.clone(),
+                depth,
+                created: created.to_rfc3339(),
+            };
+            replies.push((lineage, can_admit));
+        }
+        assert_eq!(
+            count(&pool, "SELECT count(*) FROM mailbox_message_lineage WHERE tenant_id=$1", &tenant).await,
+            0,
+            "storage fixtures must precede parent lineage so public send does not derive their rows"
+        );
         let base = LineageRow {
             tenant: tenant.clone(),
             message: message.clone(),
@@ -2772,39 +2815,7 @@ mod mailbox_policy_storage {
         nonreply.message = ordinary["message_id"].as_str().unwrap().into();
         nonreply.depth = Some(1);
         refused(nonreply.insert(&pool).await, "23514");
-        // Only guarded services can derive actual ancestry/depth. These are
-        // structural fixtures, including a conservative stopped descendant.
-        for (key, depth, can_admit) in [
-            ("lineage-reply", Some(1), true),
-            ("lineage-stopped", None, false),
-            ("lineage-at-cap", Some(2), false),
-        ] {
-            let (status, reply) = send(
-                &client,
-                &server.base(),
-                &recipient,
-                json!({
-                    "recipient_role":sender,"kind":"reply","body":"manual reply",
-                    "reply_to":message,"idempotency_key":key,
-                }),
-            )
-            .await;
-            assert_eq!(status, 201, "{reply}");
-            let reply_id = reply["message_id"].as_str().unwrap().to_owned();
-            let created: DateTime<Utc> =
-                sqlx::query_scalar("SELECT created_at FROM role_messages WHERE message_id=$1")
-                    .bind(&reply_id)
-                    .fetch_one(&pool)
-                    .await
-                    .unwrap();
-            let lineage = LineageRow {
-                tenant: tenant.clone(),
-                message: reply_id,
-                recipient: sender.clone(),
-                root: message.clone(),
-                depth,
-                created: created.to_rfc3339(),
-            };
+        for (lineage, can_admit) in replies {
             if can_admit {
                 let mut bad = lineage.clone();
                 bad.root = "msg_missing_root".into();

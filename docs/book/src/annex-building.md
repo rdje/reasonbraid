@@ -61,6 +61,13 @@ enrollment-version fixture, after node_work passes29/0/0. R1218 repairs that
 fixture to current7/8 and passes all26 focused live enrollment cases. No demo
 or later gate ran in that checkpoint; a new complete clean run remains due.
 
+Clean0ffa85dd next passes Rust/Python and both repaired database targets, then
+stops at a lineage schema fixture in messages (31 passed,1 failed). Public reply
+publication already stores known lineage; the fixture's second insert collides
+before its intended foreign-key check. R1219 isolates those structural sources
+before parent lineage and passes all32 focused messages cases. No production
+constraint or inheritance changes; complete checkpoint qualification remains due.
+
 R2 extraction and R3 browsing keep `R2_WORKER_BIN`/`R3_WORKER_BIN` overrides.
 With launcher-provided Cargo roots, their common path helper maps a test
 executable's profile and optional target triple from the intermediate root to

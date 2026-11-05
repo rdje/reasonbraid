@@ -382,6 +382,19 @@ this stopped run is failed. Evidence:
 target/checkpoint/20261105T063951Z-d21eccd0-vm404_8y and
 target/ci-repair_2026-11-05/checkpoint-d21eccd0-review.json.
 
+Clean0ffa85dd passes build0/1.0s, strict/Rust0/368.5s (1,952/0/112), and
+Python0/312.6s (all1,158). PG stops101/387.2s at messages31/1/0, after
+node_work29/0/0 and enrollment26/0/0 pass. The lineage schema fixture inserts an
+identity already stored by public reply inheritance, getting duplicate-key23505
+instead of its intended foreign-key23503. R1219 measures the existing depth1
+row, prepares the structural reply sources before parent lineage, and passes
+all32 focused live messages cases without changing production constraints.
+Seventeen PG targets pass before the failure; no demo/05–08 or full pass.
+Owned cluster is stopped/retained and browser children reaped. NEW complete
+clean run remains due. Evidence:
+target/checkpoint/20261105T071032Z-0ffa85dd-ntcimni_ and
+target/ci-repair_2026-11-05/checkpoint-0ffa85dd-review.json.
+
 Measure it again with the tracked instrument, which times each phase separately
 and splits the doc/non-doc phases `cargo test --all` hides:
 

@@ -399,3 +399,57 @@ Actual output: `ram-controls-1227-final.log`. The native shadow input is
 `safe_to_start` false. The metadata-only shadow invokes no bank and makes no
 native bank-pass claim. Fresh
 guarded capture is separately owned by the current frontier.
+
+## Three guarded native banks, no attributable recurrence
+
+R1228 runs one bank, then the remaining two, on clean c7f2152e. Each completes
+with original child exit0 and all 1,170 tests passing: no failures, errors,
+unexpected successes, expected failures or skips. The two original named
+methods each report `ok` in every log. Refusal children return 2/2/1 with empty
+streams and 0.1325–0.1393s durations, with no timeout or sample. No failure
+journal is created in these successful banks.
+
+The first log reports 208.312s of tests; the next two report 210.290s and
+210.219s. Observed conservative host-memory use ranges from 65.96% to 80.96%
+across the three runs. No RAM stop is needed, all direct child/group cleanup
+returns confirmed, and native process census reports `handoff: OK`.
+These are diagnostic repetitions on the current graph, which now includes
+the new result/RAM controls. They do not establish either original failure's
+cause or a complete eight-step checkpoint. Both P1 causes remain owned; no
+guessed repair, timeout change or publication waiver follows from success.
+
+Evidence beneath the serial-startup-timeout root:
+
+- `ram-guarded-uk7jstht/`: first scope, bank-1 log/events/receipt and review.json.
+- `ram-guarded-vqw4s4du/`: next scope, bank-1/bank-2 logs/events/receipts and review.json.
+- `capture-lj2_opd6`, `capture-51txchnr`, `capture-lpn1pbbn`: original child/bank receipts.
+
+The byte-unit interpretation is also checked against the installed OS's public
+formatter using the flags in Apple's published
+[top formatter](https://github.com/apple-oss-distributions/top/blob/main/uinteger.c).
+Actual outputs are 1,000,000 bytes→977K, 1,048,576→1024K and
+1,073,741,824→1024M, consistent with binary scaling. The necessary read-only
+OS-library metadata check is reproducible below; no external repository is
+written and no project build depends on its source. Its dated receipt is
+`native-top-units-1228.json` under the same evidence root.
+
+```bash
+python3 -B scripts/project_env.py python3 -B - <<'PY'
+import ctypes
+function = ctypes.CDLL('/usr/lib/libutil.dylib').humanize_number
+function.argtypes = [ctypes.c_char_p, ctypes.c_size_t, ctypes.c_int64,
+                     ctypes.c_char_p, ctypes.c_int, ctypes.c_int]
+function.restype = ctypes.c_int
+for amount in (1000000, 1048576, 1073741824):
+    output = ctypes.create_string_buffer(6)
+    status = function(output, len(output), amount, b'', 32, 2 | 4)
+    print(amount, status, output.value.decode())
+PY
+```
+
+Original runtime ERROR repair remains
+`PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2`; malformed-flags cause/repair
+remains `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.2`. Their trigger is an
+attributable original failure or distinguishing new context, not another blind
+passing repetition. All capture tools remain committed and ready; PNT stops
+at those real failing-test blockers, with other work not exhausted.

@@ -112,6 +112,14 @@ uses this guard and still needs stable headroom; no native bank pass, original
 timeout cause or product repair is claimed. Commands and exact evidence remain
 in the README above.
 
+Three subsequent guarded native banks on clean c7f2152e each pass all 1,170
+tests, with no failures, errors or skips. Both original methods pass in every
+run, with no stalled refusal child to sample. Observed memory stays below 86%,
+and the final process census reports no project-owned background jobs. These
+bounded diagnostic successes leave both original causes unknown. Their measured
+repairs remain P1 blockers before another complete checkpoint or publication;
+no guessed fix or waiver follows from the passing runs.
+
 
 
 R2 extraction and R3 browsing keep `R2_WORKER_BIN`/`R3_WORKER_BIN` overrides.

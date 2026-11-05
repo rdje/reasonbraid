@@ -443,6 +443,18 @@ launch if those remain unsafe. Commands, output layout and latency/containment
 limits are in the artifact README. No bank pass or
 cause/repair is inferred from the interruption or isolated success.
 
+R1228 then completes three bounded guarded native banks on clean c7f2152e:
+1,170 tests each, no failures/errors/skips, child exit0 for each. Both named
+original methods pass in every bank; selected refusal children return2/2/1
+without a sample or timeout. All observed memory readings stay below86%; final
+native process census reports handoff: OK. These are successful diagnostic
+repetitions, not a complete eight-step checkpoint or an explanation of either
+original failure. Runtime ERROR and malformed-flags cause/repair remain owned
+P1 blockers pending attributable recurrence or distinguishing context evidence;
+no further blind repetition or guessed timeout change is selected. Full logs,
+per-bank receipts/memory observations and reviews are in ram-guarded-uk7jstht
+and ram-guarded-vqw4s4du beneath the serial-startup-timeout evidence root above.
+
 
 Measure it again with the tracked instrument, which times each phase separately
 and splits the doc/non-doc phases `cargo test --all` hides:

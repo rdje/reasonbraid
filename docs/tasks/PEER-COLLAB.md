@@ -35737,7 +35737,7 @@ silently promoted.
                                   before/after assertions pass, children consumed,
                                   docs and normal commit before qualification.
                               - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3`
-                                Status: `active`
+                                Status: `blocked`
                                 Owner: repo-local engineering; P1 before causal
                                   repair, complete checkpoint or publication.
                                 Activation: director reports most other projects
@@ -35762,6 +35762,10 @@ silently promoted.
                                 Children: .1 interrupted-run receipts and focused
                                   observed-error capture; .2 measured runtime
                                   control repair if needed; .3 fresh native bank.
+                                Blocker: three guarded native banks on c7f2152e
+                                  pass all1170 tests each, without either original
+                                  failure. Original runtime/startup causes remain
+                                  unproved; no causal repair or publication waiver.
                                 - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.1`
                                   Status: `done`
                                   Owner: REASONBRAID-REPAIR-1225 before further
@@ -35775,8 +35779,9 @@ silently promoted.
                                     unresolved failures owned, docs and normal
                                     commit before another leaf; no bank pass.
                                 - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2`
-                                  Status: `pending`
-                                  Owner: repo-local engineering; P1 before bank.
+                                  Status: `blocked`
+                                  Owner: repo-local engineering; P1 before
+                                    qualification, never waived by diagnostic pass.
                                   Issue: original native bank reports ERROR in
                                     test_timeout_and_midflight_cancel_kill_and_
                                     reap_term_ignoring_child before RAM SIGINT;
@@ -35811,9 +35816,16 @@ silently promoted.
                                       limits/book and normal commit. No full bank.
                                   - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2`
                                     Status: `blocked`
-                                    Owner: repo-local engineering; P1 before bank.
+                                    Owner: repo-local engineering; P1 before
+                                      checkpoint/native rehearsal/publication.
                                     Blocker: no retained original RuntimeDependency
-                                      error traceback; isolated native method passes.
+                                      error traceback; isolated native method and
+                                      three guarded full banks pass. Immediate
+                                      recorder/RAM guard are now available, but no
+                                      attributable recurrence is captured. Trigger:
+                                      new original error receipt or distinguishing
+                                      context evidence, then causal repair. Further
+                                      blind repetitions are not selected as a fix.
                                     Goal: capture attributable original error with
                                       immediate failure logging, repair its actual
                                       cause and verify original native controls.
@@ -35821,12 +35833,13 @@ silently promoted.
                                       original deadlines/cancel/reap assertions
                                       retained; docs and normal commit before bank.
                                 - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.3`
-                                  Status: `pending`
-                                  Owner: repo-local engineering; native bank
-                                    follow-up after measured error closure.
-                                  Blocker: observed runtime ERROR unresolved;
-                                    full-bank RAM headroom became unstable. Quiet
-                                    window released immediately after owned stop.
+                                  Status: `done`
+                                  Owner: repo-local engineering; guarded native
+                                    diagnostic capture, not causal qualification.
+                                  Result: controlled RAM guard plus three guarded
+                                    native banks pass; observation lane only.
+                                    Original runtime ERROR remains sibling3.3.2.2;
+                                    malformed-flags cause remains sibling3.2.
                                   Goal: use automatic owned-process RAM stopping
                                     and stable headroom/quiet context for bounded
                                     native diagnostic capture. Route failures to
@@ -35856,8 +35869,10 @@ silently promoted.
                                       consumed, scope/book and normal commit. No
                                       full native bank or product cause claim.
                                   - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.3.2`
-                                    Status: `pending`
-                                    Owner: repo-local engineering after RAM guard.
+                                    Status: `done`
+                                    Owner: REASONBRAID-REPAIR-1228; capture leaf
+                                      committed before execution on clean
+                                      c7f2152e; max3 banks total.
                                     Activation: automatic guard passes focused
                                       controls; next clean native invocation must
                                       obtain fresh safe preflight readings. Original
@@ -36953,11 +36968,12 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.3.2` | `pending` | Consume bounded native capture through the verified RAM guard and immediate failure receipts; fresh safe headroom is required before any child starts |
-| 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
-| 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
-| 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
-| 5 | `PEER-COLLAB.1` | `done` | ✅ REPAIR-0678 — the census: the channel carries the conversation inside one tenant; no real agent can use it yet |
+| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Three guarded native banks pass without reproducing the untraced runtime ERROR; attributable recurrence/context evidence is required before causal repair |
+| 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.2` | `blocked` | Original malformed-flags five-second timeout still lacks an attributable stalled-child sample; diagnostic success does not close its cause |
+| 3 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
+| 4 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
+| 5 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
+| 6 | `PEER-COLLAB.1` | `done` | ✅ REPAIR-0678 — the census: the channel carries the conversation inside one tenant; no real agent can use it yet |
 
 ## Decisions
 
@@ -60770,3 +60786,59 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   consumed; normal commit/brief/clean-tree and native handoff postconditions
   precede any stopping point.
 - Commit: REASONBRAID-REPAIR-1227 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.3.1).
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.3.2
+
+- Change record: 2026-11-05 | REASONBRAID-REPAIR-1228 | Consume three guarded native banks and retain both original cause blockers
+- Behavior: on clean c7f2152e run one guarded native bank, then the remaining
+  two, with fresh <=80% preflight and continuous owned-group RAM monitoring.
+  Consume every actual bank/child status and complete output. All three banks
+  pass without an attributable recurrence; retain both original P1 repairs
+  rather than interpreting diagnostic success as a cause, fix or waiver.
+- Limits: current diagnostic graph includes the twelve new result/RAM controls.
+  Instrumentation, timing and session ancestry differ from the original failed
+  runs. No original runtime ERROR trace or stalled malformed-flags child is
+  captured. No causal product repair, complete eight-step checkpoint, native
+  release rehearsal, push or new remote outcome is claimed. Further blind
+  repetitions are not selected as repair. Other work is not exhausted.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — native tool14582 exits0 for --banks1; tool4114
+  exits0 for --banks2. Each guard receipt has reason completed/child_exit0;
+  all three bank.json files report1170 tests, failures0/errors0/skips0,
+  expected_failures0/unexpected_successes0, successful true. Actual test
+  summaries are208.312s/210.290s/210.219s. Full logs/events/receipts/scope and
+  identity-bound reviews are under target/ci-repair_2026-11-05/
+  serial-startup-timeout/ram-guarded-uk7jstht and ram-guarded-vqw4s4du.
+- [x] **ROOT CAUSE (blocked, not inferred)** — per-member log census with
+  rg -n 'test_timeout_and_midflight_cancel_kill_and_reap_term_ignoring_child|test_fixed_flags_args_and_wrong_null_roles_refuse'
+  over those three bank.log files finds both named original methods ok in every
+  bank. No failures.jsonl exists because no unexpected outcome occurs; final
+  original summaries independently report OK and guard children exit0. Neither
+  exception is reproduced. No scheduling, RAM, import or OS-policy cause is
+  inferred from this observation. Original runtime repair remains3.3.2.2 and
+  malformed-flags repair3.2, both blocked on attributable original evidence.
+- [x] **ADDRESSED (bounded capture only)** — original child receipts in
+  capture-lj2_opd6/51txchnr/lpn1pbbn report2/2/1 each, empty streams via original
+  assertions, no sample/timeout,0.1325–0.1393s. Native owned group waits finish
+  confirmed. All recorded conservative memory observations span65.96–80.96%;
+  initial preflight is enforced separately for each bank, and no86% stop occurs.
+  These are observed readings, not a claim about unobserved instantaneous peaks.
+  The guard controls, not these passing banks, prove its high-memory stop paths.
+- [x] **NO REGRESSION / QUALIFICATION LIMIT** — every original assertion and
+  current Python control runs without skips in each diagnostic bank; actual
+  full outputs and native statuses are retained, not replaced by a trailing
+  command's exit status. Native census tool83843 exits0 with handoff: OK.
+  No original worker source/flag/cut changes or provider call. Read-only OS
+  formatter verification returns1000000→977K,1048576→1024K,1073741824→1024M
+  with the published top formatter flags, supporting binary unit interpretation;
+  native-top-units-1228.json and the artifact README retain output/reproducer.
+  Installed OS inputs only; no other repository/submodule writes. Full local
+  checkpoint and actual remote qualification remain separately due after repair.
+- [x] **LOCKSTEP** — MEMORY.md, task index/frontier, CI notes, building chapter
+  and artifact README state the actual three-bank success, negative capture
+  and both blocked causes. Generated review views follow this record. PNT
+  stops at owned unresolved failing-test blockers; no clean-capture success
+  promotes publication or labels other activities exhausted. All native jobs
+  and children are consumed; normal commit/brief/clean-tree and final native
+  handoff postconditions follow.
+- Commit: REASONBRAID-REPAIR-1228 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.3.2).

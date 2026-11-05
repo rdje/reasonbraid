@@ -14,6 +14,22 @@ must already be accurate. Product qualification is reported separately in
 Twenty recent dated records and every pending documentation record are
 shown. Earlier records remain in their named task trees and Git history.
 
+## 2026-11-05 — Preserve the native evidence blocker and a concrete diagnostic-order decision
+
+`REASONBRAID-REPAIR-1229` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2.1` · source: `docs/tasks/PEER-COLLAB.md`
+
+recover clean 4b6ee78d/main, ahead28 of the local origin reference, with hooks enabled. Review the retained original errors, current cause owners and published checkpoint contract. Preserve a director request for one NEW complete clean eight-step checkpoint while both original P1 causes stay open. Existing ordering remains binding until that request is answered.
+
+**Limits:** no causal fix, defect closure, additional test bank, checkpoint, rehearsal, push or publication waiver. The request changes diagnostic order only, not the cause-before-publication requirement. No new failure is found. Other work remains; this is the existing failing-test blocker, not exhaustion.
+
+**Documentation:** current
+
+- [x] **REPRODUCE / ISSUE** — rg over the retained original d2074a87 03-python.log identifies the original malformed-flags TimeoutExpired and 1158-test failed summary. The native-bounded-banks-u_a1rhqo log retains the runtime method ERROR at line829, without its deferred traceback. Exact source and evidence paths are in the checkpoint artifact README. Later passing logs cannot recover either original missing observation; no root cause is inferred.
+- [x] **ROOT CAUSE (still blocked)** — compare the retained traceback at target/checkpoint/20261105T074401Z-d2074a87-t8cha4x9/03-python.log with the interrupted bank log: only the former contains the communication-timeout traceback, and neither contains the failed child's native stack. Read the original test methods and bounded_command/owned-child contracts; source hypotheses do not establish which exception occurred in the interrupted bank.
+- [x] **ADDRESSED (decision handoff only)** — retain the concrete proposal and limits in the existing artifact README, under the existing causal owner. The director may allow one full clean checkpoint with both defects open; absent that direction, the attributable-evidence triggers remain unchanged. No guessed timeout extension, disabled assertion or repeated bank is made.
+- [x] **NO REGRESSION / FOCUSED CHECK** — source comparisons report README neutral bodies equal and claim-policy copies equal; the containment guide SHA256 remains8f77fa39c9bcb9cfc43166259a627a6ced64682030088400b727dccc5d674a53, matching the canonical adoption record. UTC19:05 confirms cleanup is current. Native handoff census exits0 with handoff: OK and eight inherited-cwd/zero- handle advisories. python3 -B scripts/project_env.py python3 -B scripts/build_book_pages.py --check exits0 with BOOK-PAGES: OK; bash scripts/check_book_links.sh exits0. Derived views are refreshed after closing this review leaf; normal hooks check the staged final result. Final clean/native handoff postconditions precede stopping.
+- [x] **LOCKSTEP** — MEMORY.md and the task index retain the same blocked cause owner, with the concrete pending decision; the building chapter and artifact README state unchanged qualification and the proposal's limits. The leaf is the single change record and generated book views derive it.
+
 ## 2026-11-05 — Consume three guarded native banks and retain both original cause blockers
 
 `REASONBRAID-REPAIR-1228` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.3.2` · source: `docs/tasks/PEER-COLLAB.md`
@@ -319,18 +335,3 @@ release rehearsal uses each revision's normal repository-local build path, retai
 - [x] **FIX / ADDRESSED (verified)** — remove the four-line automatic seed prerequisite. `PYTHONPATH=scripts/tests python3 -B scripts/project_env.py python3 -B -m unittest test_rehearse_release -v` exits0: Ran14tests in0.127s, OK. Both new original conditions now reach both revision builds and all three rehearsals, without altering source caches. Actual build destinations remain main checkout and its own private worktree.
 - [x] **NO REGRESSION** — same14 controls preserve old binaries/worktrees, unique receipts, private same-volume output guards, required failure statuses and cleanup custody. `PYTHONPATH=scripts/tests python3 -B scripts/project_env.py python3 -B -m unittest test_project_env -v` exits0: Ran5tests in0.023s, OK, retaining checksum preflight, linked-input refusal, verified copies, source preservation and relocated local stores. Logs: target/ci-repair_2026-11-05/test_rehearse_release-cache-green.log and target/ci-repair_2026-11-05/test_project_env-cache-green.log.
 - [x] **LOCKSTEP** — book explains independent caches and online fallback; owning leaf records why order alone is insufficient. MEMORY/index/frontier select failure receipts next. Derive/render book, normal hooks and commit, clear brief/confirm clean before child2. No runtime premise hash changes.
-
-## 2026-11-05 — Preserve actual helper diagnostics in the synthetic source-bridge control
-
-`REASONBRAID-REPAIR-1209` · `PEER-COLLAB.4.4.13.3.3.4.3.1` · source: `docs/tasks/PEER-COLLAB.md`
-
-the original failing synthetic bridge test reports bounded RawReadFailure status, completeness and ordered actual error records, retaining the original exception as its cause. It still fails; no helper failure is accepted, suppressed or converted to EOF. Product reader/custody code is unchanged.
-
-**Limits:** this closes diagnostic visibility only. Original bridge case passes locally on macOS3.14;3.12 on this Mac lacks waitid and refuses before helper launch, so neither is a reproduction of the Linux cause. Actual Linux repair remains P1 under13.3.3.4.3.2 after next remote measurement. No guessed reset fix.
-
-**Documentation:** current
-
-- [x] **ROOT CAUSE (WHY + WHERE)** — exact remote pg-tests-clean.log shows RawReadFailure: isolated raw read refused through watcher.close; that generic string omits the exception's existing status/records fields. Original current native test exits0: Ran1test/OK. Native3.12 exits1 before this boundary: exclusive unreaped child observation unavailable. Source check available() requires waitid/P_PID/WEXITED/WNOHANG/WNOWAIT; installed3.12 lacks those APIs. Logs target/ci-repair_2026-11-05/bridge-current-original.log, bridge-py312-original.log and bridge-py312-diagnosis.log retain these distinct observations. No installed Docker/Podman/Lima/Multipass Linux runtime is found.
-- [x] **FIX / ADDRESSED (verified)** — wrap only original run_preparation call in this synthetic control; RawReadFailure raises an AssertionError containing its existing private diagnostic fields, chained from the original exception. Inject actual RawReadFailure(RawReadResult(ERROR,b'',((builtins.ConnectionResetError, 104,synthetic peer reset),))) through unittest.mock.patch.object on broker.run_preparation. Diagnostic unittest remains FAILED(failures=1), with status=3 complete=True and every original tuple retained. The enclosing check asserts exactly one failure/no errors and the complete tuple, exits0: DIAGNOSTIC-CONTROL: OK. This is injected diagnostic evidence, not the Linux cause. Full log: target/ci-repair_2026-11-05/bridge-diagnostic-control.log.
-- [x] **NO REGRESSION** — `PYTHONPATH=scripts/tests python3 -B scripts/project_env.py python3 -B -m unittest test_harness_guest_source_bridge -v` native exit0: Ran5tests in0.512s, OK. Startup inventory/alias/thread refusal, original bridge ordering/cleanup and earliest-clock refusal remain intact. Full output: target/ci-repair_2026-11-05/bridge-current-focused.log.
-- [x] **LOCKSTEP / OWNERSHIP** — original parent remains active; new P1 child2 owns actual Linux root/repair, with next remote run as the required measurement. Book distinguishes diagnostic completion from unresolved repair. Rollback cache/receipt repairs can proceed within the same red-publication activity, then complete clean local checkpoint and consume actual remote outcomes.

@@ -453,3 +453,30 @@ remains `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.2`. Their trigger is an
 attributable original failure or distinguishing new context, not another blind
 passing repetition. All capture tools remain committed and ready; PNT stops
 at those real failing-test blockers, with other work not exhausted.
+
+
+## Evidence boundary and checkpoint-order decision
+
+R1229 reviews the original retained outputs at clean `4b6ee78d`. The
+malformed-flags checkpoint log retains the original `TimeoutExpired` from
+`subprocess.communicate`, but no child stack. The interrupted native bank
+retains the runtime method's `ERROR` marker, but no exception traceback.
+The later successful banks cannot recover either missing observation. The
+README and claim-policy source comparisons match their adopted bodies, and
+the containment guide matches the adoption record's SHA-256. Cleanup is
+still within its daily interval. No new bank or product change is made.
+
+The current cause-before-checkpoint order remains binding. The concrete
+request to the director is permission to run one NEW complete clean eight-step
+checkpoint while retaining both original P1 cause leaves as open. Use the
+normal checkpoint commands, no skips/resume/dirty override, consume every
+native status and full log, enforce the host RAM thresholds on owned work,
+and own any new failure. A successful run would establish only that run's
+result; it would not establish a causal fix, close either original defect,
+waive the cause-before-publication requirement or authorize publication.
+
+This is a proposed diagnostic-order change, not an adopted policy. Until the
+director answers, no additional bank/checkpoint starts. Original causal repair
+owners and their attributable-evidence triggers remain unchanged. The native
+handoff census succeeds; the normal commit and final census must also finish
+before the decision handoff.

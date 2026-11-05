@@ -35832,6 +35832,26 @@ silently promoted.
                                     Acceptance: measured cause and focused repair,
                                       original deadlines/cancel/reap assertions
                                       retained; docs and normal commit before bank.
+                                    Decision pending: R1229 requests whether a NEW
+                                      complete clean checkpoint may run while both
+                                      original cause leaves remain open. Current
+                                      cause-before-checkpoint/publication order
+                                      stays binding until the director changes it.
+                                    - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2.1`
+                                      Status: `done`
+                                      Owner: REASONBRAID-REPAIR-1229; startup review
+                                        under the existing P1 owner, no feature pivot.
+                                      Goal: review original retained failure detail,
+                                        confirm policy/source and clean handoff,
+                                        and preserve the exact decision needed if
+                                        diagnosis cannot advance from current proof.
+                                      Acceptance: original evidence limits explicit,
+                                        no inferred cause or repeated passing bank;
+                                        concrete checkpoint-order request durable,
+                                        book/resume sync and normal commit.
+                                      Verification: retained logs/policy comparisons and native
+                                        handoff pass; focused book checks exit0.
+                                      Commit: REASONBRAID-REPAIR-1229.
                                 - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.3`
                                   Status: `done`
                                   Owner: repo-local engineering; guarded native
@@ -60842,3 +60862,50 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   and children are consumed; normal commit/brief/clean-tree and final native
   handoff postconditions follow.
 - Commit: REASONBRAID-REPAIR-1228 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.3.2).
+
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2.1
+
+- Change record: 2026-11-05 | REASONBRAID-REPAIR-1229 | Preserve the native evidence blocker and a concrete diagnostic-order decision
+- Behavior: recover clean 4b6ee78d/main, ahead28 of the local origin reference,
+  with hooks enabled. Review the retained original errors, current cause owners
+  and published checkpoint contract. Preserve a director request for one NEW
+  complete clean eight-step checkpoint while both original P1 causes stay open.
+  Existing ordering remains binding until that request is answered.
+- Limits: no causal fix, defect closure, additional test bank, checkpoint,
+  rehearsal, push or publication waiver. The request changes diagnostic order
+  only, not the cause-before-publication requirement. No new failure is found.
+  Other work remains; this is the existing failing-test blocker, not exhaustion.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — rg over the retained original d2074a87
+  03-python.log identifies the original malformed-flags TimeoutExpired and
+  1158-test failed summary. The native-bounded-banks-u_a1rhqo log retains the
+  runtime method ERROR at line829, without its deferred traceback. Exact source
+  and evidence paths are in the checkpoint artifact README. Later passing logs
+  cannot recover either original missing observation; no root cause is inferred.
+- [x] **ROOT CAUSE (still blocked)** — compare the retained traceback at
+  target/checkpoint/20261105T074401Z-d2074a87-t8cha4x9/03-python.log with the
+  interrupted bank log: only the former contains the communication-timeout
+  traceback, and neither contains the failed child's native stack. Read the
+  original test methods and bounded_command/owned-child contracts; source
+  hypotheses do not establish which exception occurred in the interrupted bank.
+- [x] **ADDRESSED (decision handoff only)** — retain the concrete proposal and
+  limits in the existing artifact README, under the existing causal owner.
+  The director may allow one full clean checkpoint with both defects open;
+  absent that direction, the attributable-evidence triggers remain unchanged.
+  No guessed timeout extension, disabled assertion or repeated bank is made.
+- [x] **NO REGRESSION / FOCUSED CHECK** — source comparisons report README
+  neutral bodies equal and claim-policy copies equal; the containment guide
+  SHA256 remains8f77fa39c9bcb9cfc43166259a627a6ced64682030088400b727dccc5d674a53,
+  matching the canonical adoption record. UTC19:05 confirms cleanup is current.
+  Native handoff census exits0 with handoff: OK and eight inherited-cwd/zero-
+  handle advisories. python3 -B scripts/project_env.py python3 -B
+  scripts/build_book_pages.py --check exits0 with BOOK-PAGES: OK;
+  bash scripts/check_book_links.sh exits0. Derived views are refreshed after
+  closing this review leaf; normal hooks check the staged final result.
+  Final clean/native handoff postconditions precede stopping.
+- [x] **LOCKSTEP** — MEMORY.md and the task index retain the same blocked
+  cause owner, with the concrete pending decision; the building chapter and
+  artifact README state unchanged qualification and the proposal's limits.
+  The leaf is the single change record and generated book views derive it.
+- Commit: REASONBRAID-REPAIR-1229 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2.1).

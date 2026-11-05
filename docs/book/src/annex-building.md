@@ -120,6 +120,14 @@ bounded diagnostic successes leave both original causes unknown. Their measured
 repairs remain P1 blockers before another complete checkpoint or publication;
 no guessed fix or waiver follows from the passing runs.
 
+The evidence review confirms that neither original output retains a child
+stack or runtime traceback sufficient for causal repair. A director decision
+is pending on allowing one fresh complete clean checkpoint while keeping both
+original defects open. That proposal changes diagnostic order only; it does
+not waive either repair or the existing publication requirement. Until then,
+no further bank or checkpoint is selected. The artifact README above records
+the concrete proposed scope and limits.
+
 
 
 R2 extraction and R3 browsing keep `R2_WORKER_BIN`/`R3_WORKER_BIN` overrides.

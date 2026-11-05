@@ -685,7 +685,12 @@ python3 -B scripts/project_env.py cargo test --locked -p reasonbraid-server --te
 
 These checks do not replace a complete checkpoint. The director's November 4, 2026
 one-time pre-push CI exception retains the normal dependency hook and remote-CI
-obligation; subsequent pushes require complete local CI again.
+obligation. It is consumed by the accepted ordinary main push of `7e64a44f` at
+2026-11-04T23:58:43Z (November 5 locally), with the dependency hook passing and
+the exact remote hash confirmed. All three workflows start for that revision;
+their results and browser-download reliability remain pending. Subsequent
+pushes require complete local CI again. This publication establishes no full
+local checkpoint pass.
 
 Three YAML workflows, six shell command blocks, five deliberate omission controls
 and fifty Python tests pass locally, including actual PostgreSQL ownership checks.

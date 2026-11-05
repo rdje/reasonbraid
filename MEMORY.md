@@ -2,8 +2,8 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-REPAIR-1203` (resolve exact with git log -1).
-- active_work_unit: `PEER-COLLAB` → frontier leaf: `.4.4.13.3.2.2` (`pending`; PAUSED by director).
-- next_action: Wait for explicit resume. Then refresh candidate/live remote/full pack and execute the still-authorized one-time ordinary main push with normal hooks. Confirm remote hash; consume exact remote CI13.3.3 and address browser-download reliability13.4 immediately after publication. Exception permits one accepted publication without complete local CI and remains unconsumed; subsequent pushes require complete local CI. No feature pivot first.
-- in_flight_uncommitted: none after this commit; all native outcomes consumed. First push44940 rejected before upload on10 advisories. R1203 patches rustls0.23.46/webpki0.103.16/tokio1.53.3/ZIP9.3.0, adapts fallible names and Unicode positive control. Final2 native81494 passes deny0/1.009s, ZIP2/0/0 in53.099s, product mTLS1/0/0 in978.104s; all3 inputs stable. First commit required scoped lock-premise review (only1hash,401rows/8owners/labels unchanged, static checker0); next caught ledger's old Rustls pin. Corrected citation under existing patch policy; original spike/date unchanged, ledger check0/self-test23/23. Full evidence: target/publication_dependency_repair_2026-11-04 and owning record.
-- blockers: director-requested pause; no accepted push/full checkpoint/browser fix. Prior broad passes predate new dependencies. Normal advisory hook not waived. Declared-UTF8/CP437 limit has durable public fixture/P2 owner13.5; no stricter policy invented. Last pack proof is for5c1931b4 (16.54MiB), not new candidate; remeasure on resume. Public GitHub metadata available; earlier token probing rejected before execution, no indirect retry. Retain failed/native/firmware evidence; other repositories/submodules stay read-only.
+- latest_commit: `REASONBRAID-PUSH-0004` (resolve exact with git log -1).
+- active_work_unit: `PEER-COLLAB` → frontier leaf: `.4.4.13.4` (`pending`).
+- next_action: Repair pinned-browser download reliability immediately; consume exact7e64a44f remote CI under13.3.3 and own any failures. Run due guarded artifact cleanup this session. Then complete clean local CI before any further push; the one-time exception was consumed by accepted7e64a44f publication.
+- in_flight_uncommitted: none after this commit. Remote workflows are in progress; retained run IDs and native push/pack evidence are in the owning13.3.2.2 record and target/publication_2026-11-05.
+- blockers: none to browser repair. Remote results and complete local checkpoint remain unqualified; do not repeat the one-time exception.

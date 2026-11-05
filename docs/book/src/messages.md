@@ -2560,7 +2560,12 @@ The director repeats immediate push priority before further feature work.
 Size review generated and independently validated the entire pending main pack:
 16.49MiB for the pinned756-commit range, with no omitted objects. The roughly
 2.2GB uncompressed object sum is a different quantity. Ordinary main-only push
-remains selected; actual server acceptance and all required checks remain open.
+is accepted for `7e64a44f` at 2026-11-04T23:58:43Z (November 5 locally), after
+refreshing the complete pack and passing the normal dependency hook. The exact
+remote main hash matches. This consumes the director's one-time local-CI
+exception; complete local CI is required for subsequent pushes. The three
+exact-revision remote workflows have started, with outcomes pending while the
+browser-download reliability repair begins.
 Full mailbox firmware-v2/native/Node/accounting qualification remains pending;
 ordinary CI cannot establish those unrun behaviors. The next feature work is the
 actual full native repeat, then the owned task-tree placement repair before Node

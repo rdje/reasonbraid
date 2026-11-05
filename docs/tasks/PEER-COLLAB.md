@@ -35062,8 +35062,13 @@ silently promoted.
                 the unchanged ledger --check/--self-test before normal retry;
                 no relaxed marker/control or new conformance claim.
             - ID: `PEER-COLLAB.4.4.13.3.2.2`
-              Status: `pending`
+              Status: `done` — PUSH0004 accepted7e64a44f; exception consumed
               Owner: repo-local engineering after committed dependency repair.
+              Director2026-11-05 full-PNT startup explicitly resumes the pause;
+                immediate publication remains first. Select clean7e64a44f,
+                refresh live main/complete pack, retain normal pre-push hooks
+                and native receipt, then confirm remote before recording the
+                consumed exception. No credential probing or hook bypass.
               Goal: refresh exact main candidate/pack and execute the authorized
                 one-time ordinary push with normal hooks; confirm remote hash.
               Acceptance: actual successful native upload, exception consumed
@@ -36153,7 +36158,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.3.2.2` | `pending` | Paused by director after clean R1203 repair: advisory gate/ZIP2/mTLS1 pass. On explicit resume refresh candidate/remote/pack, execute the still-authorized one-time main push with normal hooks, then remote CI13.3.3/browser reliability13.4 |
+| 1 | `PEER-COLLAB.4.4.13.4` | `pending` | PUSH0004 publishes7e64a44f with normal hooks; exception consumed. Repair browser download reliability immediately, consume exact remote CI13.3.3; complete local CI required before another push |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -58558,3 +58563,43 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   Initial book render flagged the unquoted Rust type as an unclosed HTML tag;
   quote that type as inline code before final derivation/render.
 - Commit: REASONBRAID-REPAIR-1203 (leaf PEER-COLLAB.4.4.13.3.2.1).
+
+
+## Change record — PEER-COLLAB.4.4.13.3.2.2
+
+- Change record: 2026-11-05 | REASONBRAID-PUSH-0004 | Publish the repaired main revision and consume the one-time exception
+- Behavior: director full-PNT startup resumes the recorded pause. Ordinary
+  main-only push publishes7e64a44f with all normal hooks. Exact remote main
+  confirms7e64a44f1b2db9d6aa1b828bae340afd95b5ee7a. One-time exception consumed.
+- Limits: complete local checkpoint remains incomplete. No remote workflow,
+  browser reliability, firmware-v2, live-provider or release qualification is
+  promoted. Later pushes require full local CI; no credential probing performed.
+- Documentation: current
+- [x] **PUBLICATION CHECK** — native59482 consumed0 in22.290s. Command:
+  `python3 -B scripts/project_env.py git -c push.followTags=false -c remote.origin.mirror=false push origin HEAD:refs/heads/main`.
+  Actual normal hook reports advisories/bans/licenses/sources all ok; server
+  reports ad1c5b97..7e64a44f HEAD -> main. Completed at
+  2026-11-04T23:58:43.363336Z (November5 locally). Native ls-remote confirms
+  exact candidate; no force, temporary branch, history rewrite or skipped hook.
+- [x] **PACK CHECK** — native9337 consumed0. Re-run tracked reproduction commands
+  in docs/tasks/artifacts/peer-collab/checkpoint_2026_11_03/push_size.md for
+  candidate7e64a44f1b2db9d6aa1b828bae340afd95b5ee7a and live remote
+  ad1c5b97c4817d272e1e7fbf5988660e7dd03238. Complete non-thin pack17377257bytes,
+  SHA25668de0506e8740599447856707814f54dbfec049950e9d6a49cac72130ca8303c;
+  strict index-pack returns0; independent verify-pack IDs equal every19380
+  rev-list required object, missing0/extra0; PACKv2 header count agrees.
+  Commands/stdin/native statuses/reports and full pack remain in
+  target/publication_2026-11-05; no ignored producer substitutes for Git.
+- [x] **REMOTE OWNERSHIP** — public exact-head Actions API reports supply-chain
+  run41937854237 queued, doctrines41937854363 and rust41937854391 in_progress.
+  Initial API payload retained in runs-initial.json. Pending13.3.3 consumes
+  every expected run/job outcome and owns failures. Browser13.4 follows this
+  commit immediately; due cleanup stays owned by the same tree's cleanup lane.
+- [x] **STARTUP / LOCKSTEP** — README/bootstrap/pointer/active leaf and affected
+  book/publication contracts reviewed; clean main765 ahead at startup. Donor
+  claim policy equals adopted copy; README normative body matches (only local
+  adoption notes differ); containment guide hash8f77fa39 matches prior adoption.
+  External sources read-only. MEMORY/index/COMMIT/book/CI publication status
+  updated and generated book view derived in this commit. Local DNS under
+  sandbox failed; approved native network call succeeds. No credential read.
+- Commit: REASONBRAID-PUSH-0004 (leaf PEER-COLLAB.4.4.13.3.2.2).

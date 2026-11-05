@@ -305,12 +305,14 @@ inventing stricter filename-encoding validation. Focused native81494 passes
 deny0/1.009s, ZIP2/0/0 in53.099s and product mTLS1/0/0 in978.104s, with stable
 source inputs. Earlier failed candidates and a corrected test premise remain
 recorded. These are focused checks, not complete local/Linux/remote qualification.
-The later director request pauses at this clean committed repair checkpoint;
-no accepted push has consumed the exception. On explicit resume, publication
-PEER-COLLAB.4.4.13.3.2.2 refreshes the actual candidate/range/pack and retains the
-normal hook; remote CI13.3.3 and browser reliability13.4 follow. Subsequent pushes
-again require complete local CI. Evidence: target/publication_2026-11-04 and
-target/publication_dependency_repair_2026-11-04/final2; COMMIT.md records authority.
+The November 5 full-PNT startup resumes that repair checkpoint. Publication
+PEER-COLLAB.4.4.13.3.2.2 validates the complete candidate pack and pushes
+`7e64a44f` with normal hooks; actual remote main confirms the exact hash.
+Acceptance at 2026-11-04T23:58:43Z (November 5 locally) consumes the one-time
+exception. All three exact-revision workflows start; their outcomes remain
+pending under13.3.3 while browser reliability13.4 follows immediately.
+Subsequent pushes require complete local CI. No full local or remote pass is
+claimed. Evidence: target/publication_2026-11-05; COMMIT.md records authority.
 
 `02-check` took 3,922 s at source `165cb3a` while cargo's own summaries accounted
 for 813 s of compilation and 127 s of test execution. The remaining 2,982 s is

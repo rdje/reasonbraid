@@ -136,8 +136,11 @@ not made recurring by a rejected attempt. Consume actual remote CI and address
 browser-download reliability immediately afterward under PEER-COLLAB.4.4.13.4.
 Subsequent pushes again require complete local CI. The publication record names
 the actual pushed revision and incomplete verification; no full pass is implied.
-The later director request pauses at the dependency-repair handoff before an
-accepted publication. The authorization remains unconsumed for resumption.
+The November 5 full-PNT startup resumes the dependency-repair pause. The ordinary
+push of `7e64a44f` is accepted at 2026-11-04T23:58:43Z (November 5 locally),
+consuming this exception. The normal advisory hook passes and the remote hash is
+confirmed. Exact remote CI and browser repair remain owned; no complete local
+checkpoint pass is implied. This exception cannot authorize another push.
 
 **Remote CI must also be consumed after pushing.** Local success does not qualify
 Linux setup, remote artifact upload or the other remote-only behavior. The

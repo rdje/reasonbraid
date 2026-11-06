@@ -167,6 +167,14 @@ controls,7 live CLI tests and all demo acceptance pass; native cleanup passes.
 Full3.6.3.8 is next after fresh headroom.05–08 remain unrun and all causal/
 publication limits stay open.
 
+That complete cleanfead0ded attempt passes Rust and stops03/Python1187/errors1.
+The mailbox execution trace retains TERM EPERM before exit visibility and final
+KILL's exact held-zombie census. A latched earlier TERM false still forces
+refusal; repair3.15 owns fresh strict final confirmation before PID release.
+No PG/04–08 starts. Native cleanup passes, and all historical causal/publication
+limits remain open; the new attributed case is not their retrospective cause.
+
+
 A subsequent bounded capture stops at its first sandbox bank, with 1,155 tests,
 126 failures and 135 errors. The sandbox denies existing localhost, held-descriptor and
 Git operations; this does not establish a native product result. Selected

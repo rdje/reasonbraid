@@ -678,6 +678,13 @@ all local demo acceptance pass; new workspaces are0700/same-volume and printed
 paths root-relative. All fixtures stay in this project. Full3.6.3.8 remains next
 after commit/fresh headroom, with every old causal/publication limit preserved.
 
+Complete cleanfead0ded passes01–02 (Rust1961/0/113), then03 returns1 after
+1,187 Python tests/one error. The mailbox execution failure preserves actual
+TERM EPERM/unseen exit and final KILL EPERM/confirmed exact held-zombie census.
+The earlier false flag stays latched. Repair3.15 requires fresh strict final
+census before releasing the PID, with no broad KILL-success or timeout waiver.
+No04–08 launches; native handoff is OK. Historical causes/publication stay open.
+
 Measure it again with the tracked instrument, which times each phase separately
 and splits the doc/non-doc phases `cargo test --all` hides:
 

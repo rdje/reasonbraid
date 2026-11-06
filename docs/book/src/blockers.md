@@ -12,7 +12,18 @@ to anyone else.
 
 ## Current local verification blocker
 
-The latest clean6721d792 checkpoint passes Rust, all1,178 Python tests and all
+The latest cleanfead0ded checkpoint passes Rust and stops03 with one Python
+error among1,187 tests. The new diagnostics capture the actual cleanup states:
+TERM returns EPERM before exit is visible; final KILL then confirms exactly the
+held exited leader with a successful bounded census. The earlier false TERM
+result remains latched, so cleanup still refuses. Causal owner
+`PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.15` requires fresh strict group
+confirmation before releasing the PID, preserving initial observations and all
+unknown-group refusals. No PG or04–08 ran; native cleanup afterward passes.
+This distinct mailbox control does not retrospectively identify historical
+partial-output cause12.3 or the three older causes; publication remains blocked.
+
+The preceding clean6721d792 checkpoint passes Rust, all1,178 Python tests and all
 PostgreSQL tests (864 passed, none failed or ignored). The two-host demo then
 fails three checks: its manual duplicate frame uses retired channel6, and its
 restart poll helper uses retired5. The captured server refusal explicitly says

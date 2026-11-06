@@ -2925,6 +2925,13 @@ passing. Boolean success/refusal rules, grace/reap budgets and final signal
 before wait stay unchanged. Original native cause12.3 remains open; the complete
 checkpoint still needs another clean run.
 
+That next run captures a distinct mailbox cleanup failure with actual evidence:
+TERM EPERM while the exit observation is false, followed by KILL EPERM and an
+exact sole-held-zombie census. The earlier TERM failure remains latched. Repair
+3.15 owns a fresh strict group confirmation after final KILL and before PID
+release; it must preserve the original observations and all unknown-group
+refusals. This attributed case does not retroactively explain the older traces.
+
 The recorded trusted-worker monitored runner qualification covers Darwin 27.0/arm64,
 with an explicit caller-selected `monitored` strength and `trusted-direct-process`
 scope. On 2026-10-26 the current macOS27.0.1 host initially refused the

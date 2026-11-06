@@ -1348,3 +1348,20 @@ target/demo-workspace-repair_2026-11-06/focused-4m2k9o1c/; evidence bundle is
 target/demo/20261106-185840/evidence/. Native handoff is OK and the successful PG
 workspace is removed by its runner. Normal commit precedes the next authorized
 complete clean3.6.3.8 after fresh RAM headroom; all causal/publication limits stay open.
+
+
+## Actual TERM visibility transition captured — R1261
+
+Run target/checkpoint/20261106T181430Z-fead0ded-4mz6ma9l/ passes01–02 and
+stops03 with Python1187/errors1. The original mailbox execution control retains
+TERM errno1/confirmedFalse/census leader_exitedFalse, then KILL errno1/
+confirmedTrue/census count1, errno0, leader_exitedTrue, PIDs73550+0. The earlier
+TERM false stays latched. Task3.15 owns narrow fresh strict confirmation before
+PID release, preserving initial evidence and all refusal/time-budget rules.
+
+All three complete logs/actual receipts and exact signal evidence are consumed
+under target/checkpoint-retry_2026-11-06/cycle-77qw63nk/consumed-review.json.
+No PG/04–08 launches; native handoff is OK. Initial low-headroom preflight starts
+no child; one settle and three fresh65%/8.3GiB observations permit the attempt.
+No RAM stop occurs. Historical partial-output12.3 and three older causes remain
+open; this new control's witness is not a retrospective attribution or publication waiver.

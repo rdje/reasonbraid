@@ -37181,7 +37181,7 @@ silently promoted.
                                     of real unreturned children. Old ERROR stays
                                     root-cause-unknown; disposition16.2 next.
                                 - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.5`
-                                  Status: `pending`
+                                  Status: `done`
                                   Owner: repo-local engineering; P2 before source push.
                                   Finding: DOCTRINE_ENFORCEMENT E4 still asserts
                                     backstop never run/blockerC1, contradicted by
@@ -37193,6 +37193,10 @@ silently promoted.
                                     published workflow, retain actual original
                                     local supply-chain findings with proper scope,
                                     no invented remote counts; docs/book/normal commit.
+                                  Outcome: remaining enforcement-guide premise
+                                    explicitly withdrawn with canonical C1 link;
+                                    local findings retained, current remote proof
+                                    stays revision-bound. No executable gate change.
                                 - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.6`
                                   Status: `done`
                                   Owner: repo-local engineering; P1 before retry.
@@ -38297,7 +38301,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.5` | `pending` | Correct remaining false C1 premise with canonical evidence; guard fix is focused-GREEN. Then fresh full retry16.3.2 only with stable headroom |
+| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.2` | `pending` | Fresh complete clean checkpoint after focused-GREEN repairs, only with stable <=80% host use and conservative headroom; request a quiet window if needed |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -64074,3 +64078,38 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   Derive review, normal hook/commit/brief cleanup before next slice. Old RAM
   and four historical incident receipts remain unchanged; no unknown cause closed.
 - Commit: REASONBRAID-REPAIR-1268 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.6).
+
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.5
+
+- Change record: 2026-11-06 | REASONBRAID-REPAIR-1269 | Withdraw the enforcement guide's surviving false C1 premise
+- Behavior: the enforcement guide retains the actual historical local
+  dependency/secret findings, withdraws its surviving never-run remote-CI
+  premise and links the canonical C1 adjudication. Current remote evidence
+  remains bound to the actual pushed revision and workflows under COMMIT.
+- Limits: documentation-only correction. No gate, runtime, qualification result,
+  historical task record or source-publication requirement changes. Initial
+  complete attempt is still interrupted; fresh full verification remains due.
+- Documentation: current
+- [x] **REPRODUCE / ROOT CAUSE** — rg for never run/blocker C1 in
+  DOCTRINE_ENFORCEMENT.md locates its live E4 assertion. Canonical blockers.md
+  section C1 was wrong records the earlier 2026-09-17 adjudication with actual
+  remote evidence. Current public Actions metadata independently returns
+  doctrines run41937854363 completed/success on7e64a44f. The old mirror missed
+  the already-adjudicated correction; local failing scans prove no universal
+  absence of CI. No new historical remote census is invented.
+- [x] **ADDRESSED / FOCUSED REVIEW** — replace that unsupported universal
+  assertion with explicit withdrawal and the canonical C1 link. Retain the
+  original local inspection's named findings as historical observations.
+  The book's adjudication makes the corrected mirror visible to the director.
+- [x] **NO REGRESSION / SCOPE** — executable scripts, workflows, hooks,
+  isolation and cleanup are byte-unchanged in this leaf. Gate scheduling and
+  complete-local/actual-remote requirements remain. Earlier C1 historical task
+  records are preserved. Derive the book/review and run normal doc integrity
+  hooks, without a redundant product regression campaign.
+- [x] **LOCKSTEP** — owning leaf/frontier/index, MEMORY, enforcement guide and
+  book correction agree. Current frontier is fresh native headroom followed by
+  a full clean checkpoint under16.3.2; no new heavy run is started here. Guard
+  repair1268 normal hooks passed, including fresh18-control guard module. Commit
+  this completed correction and clear the brief before that next action.
+- Commit: REASONBRAID-REPAIR-1269 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.5).

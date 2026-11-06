@@ -23,12 +23,14 @@ every human, identically.
   (`SIGNOFF-REPAIR.11.4.7.2.3`).
 - **E4 — CI.** The same enforcer runs in CI (`.github/workflows/doctrines.yml`), so a
   locally `--no-verify`'d hook still fails the build. This is the "no matter what" backstop.
-  ⚠️ **Stated plainly because it was the cause of a real failure:** this backstop has
-  never run (blocker C1). Two supply-chain gates lived ONLY here and were therefore
-  executed by nothing at all — `cargo deny` was red on RUSTSEC-2026-0285 and `gitleaks`
-  on a `generic-api-key` finding, both unreported, until `SIGNOFF-REPAIR.11.4.7.2` ran
-  them by hand. E3/E3b now run both locally, so E4 is a backstop again rather than the
-  only stop.
+  The local inspection at `SIGNOFF-REPAIR.11.4.7.2` found `cargo deny` red on
+  RUSTSEC-2026-0285 and `gitleaks` red on a `generic-api-key` fixture finding.
+  E3/E3b now run both locally; E4 supplies additional remote evidence. The earlier
+  C1 premise that remote CI had never run was withdrawn by the
+  [C1 adjudication](docs/book/src/blockers.md#c1-was-wrong-and-how-it-was-wrong-is-the-useful-part).
+  Those local failures do not establish absence of remote execution. Current
+  remote qualification names the actual pushed revision and workflow results
+  under `COMMIT.md`; it is never inferred from local success or push cadence.
 
 ## The enforcer registry
 

@@ -263,6 +263,11 @@ So the remote gate is **green**, and the honest limit is narrower: 167 local
 commits sit beyond the last remotely-gated commit, which the ~300-commit cadence
 explicitly permits.
 
+The enforcement guide now also withdraws its surviving copy of that premise.
+The original local dependency and secret-scan failures remain historical
+findings; they do not establish that remote CI never executed. Current remote
+qualification requires the actual pushed revision's workflow results.
+
 ⭐ **The row was written from `COMMIT.md`'s cadence note rather than from the
 remote — and that same page contradicted it four lines further down**, where its
 provenance reads *"director instruction 2026-09-11, during the first remote-CI

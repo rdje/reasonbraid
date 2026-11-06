@@ -232,7 +232,7 @@ class OwnedBankControls(unittest.TestCase):
             return memory(outcome)
         return reading
 
-    def test_rising_above_90_stops_and_reaps_term_ignoring_child_without_grace(self):
+    def test_rising_above_90_requests_stop_then_forces_and_reaps_noncooperation(self):
         for level in (1, 2, 4):
             with fixture() as path, self.subTest(level=level):
                 ready = path / "ready"
@@ -250,9 +250,72 @@ class OwnedBankControls(unittest.TestCase):
                                             reading)
                 self.assertEqual((result["reason"], result["child_exit"]),
                                  ("ram_rising_above_90", -signal.SIGKILL))
-                interrupt.assert_not_called()
+                interrupt.assert_called_once()
                 events = [json.loads(line) for line in (path / "events.jsonl").read_text().splitlines()]
                 self.assertEqual([100 - row["available_bytes"] for row in events[-3:]], [91, 92, 93])
+
+    def test_rising_ram_requests_cooperation_before_stopping_the_root_group(self):
+        with fixture() as path:
+            ready, root_ready, stop = path / "leaf-ready", path / "root-ready", path / "stop"
+            leaf_code = ("from pathlib import Path; import time; "
+                         f"stop=Path({str(stop)!r}); Path({str(ready)!r}).write_text('ready'); "
+                         "cut=time.monotonic()+10\n"
+                         "while not stop.exists() and time.monotonic()<cut: time.sleep(.005)\n"
+                         "raise SystemExit(0 if stop.exists() else 9)")
+            # Hold this independent session's actual Child ourselves, so even
+            # the old broken guard cannot strand a RED-control process.
+            leaf = subprocess.Popen([sys.executable, "-I", "-B", "-S", "-c", leaf_code],
+                                    cwd=ROOT, start_new_session=True)
+            try:
+                root_code = ("from pathlib import Path; import os,signal,time\n"
+                             "def interrupted(_signum,_frame):\n"
+                             f" Path({str(stop)!r}).write_text('stop')\n"
+                             " raise SystemExit(0)\n"
+                             "signal.signal(signal.SIGINT,interrupted)\n"
+                             f"ready=Path({str(root_ready)!r})\n"
+                             "pending=ready.with_suffix('.pending')\n"
+                             "pending.write_text(str(os.getpgrp())); pending.replace(ready)\n"
+                             "time.sleep(30)\n")
+                trend = iter((91, 92, 93))
+                cut = time.monotonic() + 3
+
+                def reading():
+                    if time.monotonic() >= cut:
+                        raise AssertionError("cooperating sessions did not become ready")
+                    if ready.exists() and root_ready.exists():
+                        self.assertNotEqual(int(root_ready.read_text()), os.getpgid(leaf.pid))
+                        return memory(next(trend))
+                    return memory(75)
+
+                result = self.run_owned([sys.executable, "-I", "-B", "-S", "-c", root_code],
+                                        path, reading)
+                self.assertTrue(stop.exists(), "root was killed before forwarding its stop request")
+                self.assertEqual((result["reason"], result["child_exit"]),
+                                 ("ram_rising_above_90", 0), "cooperation is still a stopped run")
+                self.assertTrue(result["cooperative_stop_attempted"])
+                self.assertEqual(leaf.wait(timeout=3), 0)
+            finally:
+                if leaf.poll() is None:
+                    leaf.kill()
+                leaf.wait(timeout=3)
+
+    def test_refused_ram_stop_request_still_forces_reaping_and_preserves_error(self):
+        with fixture() as path:
+            ready = path / "ready"
+            trend = iter((91, 92, 93))
+            cut = time.monotonic() + 3
+
+            def reading():
+                if time.monotonic() >= cut:
+                    raise AssertionError("controlled stop-refusal child did not become ready")
+                return memory(next(trend)) if ready.exists() else memory(75)
+
+            with patch.object(guard, "interrupt_owned", side_effect=RuntimeError("stop request refused")):
+                with self.assertRaisesRegex(RuntimeError, "stop request refused"):
+                    self.run_owned(self.waiting_command(ready), path, reading)
+            receipt = json.loads((path / "receipt.json").read_text())
+            self.assertEqual(receipt["child_exit"], -signal.SIGKILL)
+            self.assertIn("stop request refused", receipt["error"])
 
     def test_warning_below_86_is_recorded_without_aborting_owned_work(self):
         for count in (1, 3):

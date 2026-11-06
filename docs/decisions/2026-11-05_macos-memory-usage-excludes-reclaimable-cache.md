@@ -65,6 +65,28 @@ held-group kill/reap path. Unavailable/invalid observation and user interruption
 still consume owned work and retain actual errors. This is sampled trend
 intervention, not a guarantee of an instantaneous physical-memory ceiling.
 
+### Cooperative shutdown refinement — 2026-11-06
+
+The clean e3d83370 checkpoint's RAM stop reaped its root but left the PG driver
+running in its own session. The urgent path bypassed cooperative interruption
+and immediately terminated the root group, which can kill a wrapper before it
+forwards stop to its owned command. The exact driver was subsequently
+interrupted, its cluster stopped/retained and native handoff verified.
+
+R1268 now uses the existing bounded SIGINT path for RAM stops too, before final
+held-PID TERM/KILL/reaping. The cooperation bound remains0.5s; non-cooperation or
+a refused interrupt still reaches forceful cleanup, with the original error
+retained. `cooperative_stop_attempted` records an attempt, not descendant
+completion. The RAM trend, observation interval and thresholds are unchanged.
+
+This is trusted-wrapper cooperation, not hostile whole-tree containment. A
+native no-background census remains required at handoff, and unexpected
+remaining owned processes require actual cleanup. Restart after a memory stop
+aims for stable80% or less and sufficient headroom under the director's RAM
+policy; that restart decision is distinct from the generic trend detector.
+Evidence and focused separate-session/refusal controls:
+`PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.6`.
+
 This metric is not a byte-exact API for Activity Monitor's asynchronous display,
 nor a guarantee that every cached page can be reclaimed without I/O. Pressure
 is a separate signal; the percentage printed by `memory_pressure -Q` is not

@@ -54,8 +54,9 @@ no completed04 receipt and no05–08 results; its summary remains unfinished.
 This is not a full pass. Cleanup reveals a separate-session PG driver still
 running after the checkpoint wrapper is killed. Engineering interrupts that
 exact driver; it stops its children/cluster, retains failure evidence, and the
-native handoff census passes. The guard's cooperative wrapper-stop repair is
-the next P1 task. A fresh full retry requires stable host headroom; the director
+native handoff census passes. The guard now requests bounded cooperative SIGINT
+before final group cleanup; separate-session cooperation and refusal/forced-
+reaping controls pass. A fresh full retry still requires stable host headroom; the director
 is only needed for a quiet window if shared host activity prevents that.
 
 The earlier stopped attempts, actual causes, focused repairs and their limits

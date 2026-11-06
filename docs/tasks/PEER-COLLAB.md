@@ -37194,7 +37194,7 @@ silently promoted.
                                     local supply-chain findings with proper scope,
                                     no invented remote counts; docs/book/normal commit.
                                 - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.6`
-                                  Status: `pending`
+                                  Status: `done`
                                   Owner: repo-local engineering; P1 before retry.
                                   Finding: guard urgent RAM path skips interrupt_owned
                                     and immediately TERM/KILLs checkpoint group.
@@ -37218,6 +37218,22 @@ silently promoted.
                                     preserved forced reaping for noncooperation,
                                     focused guard/public-runner controls, book/
                                     normal commit before any memory-intensive retry.
+                                  Plan before edits: use the existing bounded
+                                    SIGINT cooperation path on RAM stops too,
+                                    before held-PID final TERM/KILL/reaping. Keep
+                                    its existing0.5s bound and all RAM thresholds;
+                                    record attempted cooperation without claiming
+                                    descendant completion. Native two-session
+                                    control keeps an independent direct Child
+                                    under the test's own custody; root SIGINT
+                                    sends its bound stop command, with both
+                                    original direct handles consumed on RED/GREEN.
+                                  Outcome: original controlled stop-command
+                                    loss RED; existing bounded cooperation path
+                                    GREEN with distinct-session completion.
+                                    Guard18 controls and native public-runner39
+                                    controls pass. Full retry/headroom remains
+                                    separate; no hard-tree containment claimed.
         - ID: `PEER-COLLAB.4.4.13.5`
           Status: `pending`
           Owner: repo-local engineering; P2 after publication/browser repair.
@@ -38281,7 +38297,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.6` | `pending` | RAM stop exposed orphaned separate-session PG runner; fix cooperative wrapper shutdown before retry16.3.2 with stable headroom. Initial attempt consumed/no full pass |
+| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.5` | `pending` | Correct remaining false C1 premise with canonical evidence; guard fix is focused-GREEN. Then fresh full retry16.3.2 only with stable headroom |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -64011,3 +64027,50 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   commit the completed result before guard repair. No new heavy run until
   repair and stable <=80% host headroom; quiet window only if actually needed.
 - Commit: REASONBRAID-REPAIR-1267 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.1).
+
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.6
+
+- Change record: 2026-11-06 | REASONBRAID-REPAIR-1268 | Request cooperative wrapper shutdown before forcing a RAM stop
+- Behavior: all running-command aborts, including rising90 RAM stops, use the
+  existing bounded SIGINT path before final held-PID TERM/KILL/reaping. This
+  permits trusted wrappers to forward stop to commands in separate sessions.
+  Receipt cooperative_stop_attempted records an attempt; reason stays RAM-stop
+  even when the cooperating root exits0. First errors and forced reaping remain.
+- Limits: unchanged RAM trend, thresholds, interval and existing0.5s cooperation
+  budget. This is trusted-wrapper cooperation, not hostile whole-tree/session
+  containment or an instantaneous RAM cap. Native no-background verification
+  remains required. No full checkpoint/native production qualification follows;
+  current complete retry remains separately owned with stable headroom.
+- Documentation: current
+- [x] **REPRODUCE / ROOT CAUSE (WHY + WHERE)** — actual e3d83370 guard receipt
+  reaps root76767 while original PG driver48384 continues independent tests;
+  native census/PG log/browser receipt retain this original state under16.3.1.
+  Source run_guarded marks urgent and skips interrupt_owned, then immediately
+  TERM/KILLs the root group; ci_browser's public run_command uses a new session.
+  Native two-session control on the unchanged guard exits1/Ran1/FAIL in0.082s:
+  root is killed before forwarding its stop message. Its independent actual
+  Child remains under the test's own held handle and is consumed on RED too.
+- [x] **FIX / ADDRESSED (verified)** — actual project_env.py
+  check_script_controls.py --run test_guard_startup_diagnostic.py exits0,
+  Ran18tests in3.827s/OK. The same control now forwards stop, observes distinct
+  original groups, consumes both direct results and keeps reason RAM-stop
+  with root exit0. Readiness metadata publishes atomically after installing the
+  handler. A refused cooperative request still forces SIGKILL/direct reaping
+  and propagates its original error. Non-cooperation still forces reaping.
+- [x] **NO REGRESSION / FOCUSED CHECK** — the18 guard controls preserve safe
+  completion, no-child preflight refusals, exact native counter parsing,
+  unknown observations, spike/flat/falling/warning continuation, three-rising
+  stop, original first errors and interrupted cleanup. Native project_env.py
+  check_script_controls.py --run test_pg_runner.py exits0, Ran39/12.183s/OK;
+  these are public-runner unit controls with tiny controlled children/spies,
+  not the full PG bank. Initial sandbox run errors solely at loopback bind
+  PermissionError; its retained failure-r1ea9k0w is not called a source defect.
+  Native repeat supplies the required loopback access, without changing tests.
+- [x] **LOCKSTEP** — canonical RAM decision adds a dated protocol refinement,
+  building/book blockers and CI describe attempted cooperation, forceful
+  fallback and remaining native census obligation. Leaf/frontier/index/MEMORY
+  advance to small current C1 correction16.5, then stable-headroom full retry.
+  Derive review, normal hook/commit/brief cleanup before next slice. Old RAM
+  and four historical incident receipts remain unchanged; no unknown cause closed.
+- Commit: REASONBRAID-REPAIR-1268 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.6).

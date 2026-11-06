@@ -14,6 +14,21 @@ must already be accurate. Product qualification is reported separately in
 Twenty recent dated records and every pending documentation record are
 shown. Earlier records remain in their named task trees and Git history.
 
+## 2026-11-06 — Request cooperative wrapper shutdown before forcing a RAM stop
+
+`REASONBRAID-REPAIR-1268` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.6` · source: `docs/tasks/PEER-COLLAB.md`
+
+all running-command aborts, including rising90 RAM stops, use the existing bounded SIGINT path before final held-PID TERM/KILL/reaping. This permits trusted wrappers to forward stop to commands in separate sessions. Receipt cooperative_stop_attempted records an attempt; reason stays RAM-stop even when the cooperating root exits0. First errors and forced reaping remain.
+
+**Limits:** unchanged RAM trend, thresholds, interval and existing0.5s cooperation budget. This is trusted-wrapper cooperation, not hostile whole-tree/session containment or an instantaneous RAM cap. Native no-background verification remains required. No full checkpoint/native production qualification follows; current complete retry remains separately owned with stable headroom.
+
+**Documentation:** current
+
+- [x] **REPRODUCE / ROOT CAUSE (WHY + WHERE)** — actual e3d83370 guard receipt reaps root76767 while original PG driver48384 continues independent tests; native census/PG log/browser receipt retain this original state under16.3.1. Source run_guarded marks urgent and skips interrupt_owned, then immediately TERM/KILLs the root group; ci_browser's public run_command uses a new session. Native two-session control on the unchanged guard exits1/Ran1/FAIL in0.082s: root is killed before forwarding its stop message. Its independent actual Child remains under the test's own held handle and is consumed on RED too.
+- [x] **FIX / ADDRESSED (verified)** — actual project_env.py check_script_controls.py --run test_guard_startup_diagnostic.py exits0, Ran18tests in3.827s/OK. The same control now forwards stop, observes distinct original groups, consumes both direct results and keeps reason RAM-stop with root exit0. Readiness metadata publishes atomically after installing the handler. A refused cooperative request still forces SIGKILL/direct reaping and propagates its original error. Non-cooperation still forces reaping.
+- [x] **NO REGRESSION / FOCUSED CHECK** — the18 guard controls preserve safe completion, no-child preflight refusals, exact native counter parsing, unknown observations, spike/flat/falling/warning continuation, three-rising stop, original first errors and interrupted cleanup. Native project_env.py check_script_controls.py --run test_pg_runner.py exits0, Ran39/12.183s/OK; these are public-runner unit controls with tiny controlled children/spies, not the full PG bank. Initial sandbox run errors solely at loopback bind PermissionError; its retained failure-r1ea9k0w is not called a source defect. Native repeat supplies the required loopback access, without changing tests.
+- [x] **LOCKSTEP** — canonical RAM decision adds a dated protocol refinement, building/book blockers and CI describe attempted cooperation, forceful fallback and remaining native census obligation. Leaf/frontier/index/MEMORY advance to small current C1 correction16.5, then stable-headroom full retry. Derive review, normal hook/commit/brief cleanup before next slice. Old RAM and four historical incident receipts remain unchanged; no unknown cause closed.
+
 ## 2026-11-06 — Consume RAM-interrupted checkpoint and stop the escaped owned PG runner
 
 `REASONBRAID-REPAIR-1267` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.1` · source: `docs/tasks/PEER-COLLAB.md`
@@ -310,18 +325,3 @@ execute the clean c092ae23 checkpoint in the confirmed quiet window. Build, stri
 - [x] **EVIDENCE CONSUMPTION** — tracked consume_pg_cycle.py exits0 after reading all four complete logs/receipts and twelve PG logs. The per-command summary sequence equals combined04 output; every raw log length/SHA256 is saved in consumed-review.json. Native memory1105 samples range45.7763671875– 81.3608169555664%, no RAM interruption. Evidence roots: target/checkpoint/20261106T140245Z-c092ae23-x6_wj66z/ and target/checkpoint-retry_2026-11-06/cycle-3pmmwfzy/consumed-review.json.
 - [x] **NO REGRESSION / CLEANUP** — source remains fixed throughout the run. Both browser receipts verify the pinned version/hash and reap every recorded child;02 command0,04 command101. PG receipt says stopped; native census exits0/handoff: OK, five inherited-cwd/zero-handle advisories only. All tool waits consumed. Keep stopped run-eajwek0g and largest-01a1b13c-81d0-7490-b727- 646fb49abdec evidence. Window release announced14:22UTC after14:21:36 stop; future memory-intensive commands need fresh headroom, no other jobs changed.
 - [x] **LOCKSTEP** — tree/frontier/index, MEMORY.md, blockers/building and adapter-boundary book, CI/artifact notes expose the actual failed scope and positive-control gap. The task's single record derives the review view. Normal commit/brief0/clean precede3.9 source changes; authorized cycles continue after focused repair without another diagnostic-order question.
-
-## 2026-11-06 — Reopen the confirmed quiet window with verified native headroom
-
-`REASONBRAID-REPAIR-1248` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.3.1` · source: `docs/tasks/PEER-COLLAB.md`
-
-consume the director's try-now go-ahead at13:55UTC and verify restart headroom. Activate the next complete clean cycle under3.3.2, retaining unchanged native guard/entrypoint, one build worker/test thread, original causes and publication limits. Record window13:55:08–15:25:08UTC, ending earlier on completion/stop, before launching the clean committed attempt.
-
-**Limits:** readiness only, no new checkpoint, causal fix or full qualification. Three preflight readings establish observed current headroom, not a guarantee about future load or unobserved peaks. Monitor the existing guard and release the window on completion/stop; extension requires an explicit director answer.
-
-**Documentation:** current
-
-- [x] **AUTHORITY / GIT STATE** — director says try now after the deferred window hold. Initial Git is clean2bdd826a/main ahead48; no user changes or unresolved owned job from the previous run. Current cleanup05:33UTC remains less than24hours old. Existing checkpoint/repair cycle authority persists.
-- [x] **NATIVE PREFLIGHT** — project_env.py Python calls native_memory three times two seconds apart; actual native command exits0/HEADROOM_READY True. At13:55:12–16UTC total25769803776bytes, available9823387648/9446768640/ 9726377984bytes, exact used61.88023885091146/63.341712951660156/ 62.25668589274088%, pressure1 throughout. All meet≤80% and≥5GiB. Guard takes fresh launch observations and retains its raw ongoing samples.
-- [x] **PLAN / NO REGRESSION** — no code, test, guard, profile or dependency change. Use the existing eight-step checkpoint on a new clean revision, without --from/--allow-dirty/source shim. Prior RAM-interrupted evidence is untouched; no old cause or partial result is promoted by readiness.
-- [x] **LOCKSTEP** — resource/cycle owner, frontier/index, MEMORY.md, blockers book and CI/artifact instructions reflect the explicit window and active next attempt. This record derives review views; normal commit/brief0/clean and fresh launch headroom precede the memory-intensive job.

@@ -25,8 +25,8 @@ defect are now repaired with focused checks; a new full checkpoint remains due.
 The first new clean attempt on `e3d83370` passes build/Rust and1,199 Python tests,
 then the rising90% RAM guard interrupts PostgreSQL. An escaped separate-session
 PG driver needs a direct owned interruption before cleanup completes. The
-guard's cooperative shutdown path is under repair; this attempt has no completed
-04 receipt or05–08 results. A complete fresh retry waits for that repair and
+guard's cooperative shutdown path is repaired with focused controls; this attempt
+has no completed04 receipt or05–08 results. A complete fresh retry still needs
 stable host headroom. No other project's job is stopped.
 The following earlier stopped-run descriptions are historical, with their
 causal owners retained. Current resume action is in `MEMORY.md`.
@@ -320,7 +320,14 @@ launch. The previous80% start/86% stop/critical-flag stop no longer apply.
 Usage still excludes reclaimable cache; pressure remains separate evidence.
 
 The receipt names policy above90_three_increasing_v1 and the sampling interval.
-A qualifying rise stops/reaps the held owned group promptly. Missing/invalid
+A qualifying rise first requests cooperative SIGINT shutdown through trusted
+wrappers, using the existing bounded0.5s path, then performs the original
+held-PID TERM/KILL/reaping. This gives wrappers an opportunity to forward stop
+to their commands in separate sessions. Non-cooperation still forces cleanup;
+an interrupt error is retained. The receipt's cooperative_stop_attempted field
+means an attempt, not proof that every descendant has ended. Native handoff
+census remains mandatory. A RAM-stopped run remains stopped even if its root
+cooperates and exits0. Missing/invalid
 observations, user interruption and uncertain cleanup still fail without a
 false success; sampled monitoring does not promise an instantaneous RAM cap.
 Sixteen focused controls pass after the former rule fails five non-rising

@@ -136,10 +136,10 @@ clean e3d83370 attempt passes build/Rust and all1,199 Python controls, then
 the rising90% RAM guard interrupts04. Its checkpoint summary is unfinished,
 with no04 exit receipt/05–08. The separate-session PG driver continues after
 the wrapper is killed; a direct owned SIGINT consumes its children and stops/
-retains the cluster. Guard cooperative-stop repair16.6 precedes a new complete
-clean run with stable headroom. All original cause/activation limits remain.
-Earlier stopped
-attempts described below retain historical scope; current resume is MEMORY.md.
+retains the cluster. Guard cooperative-stop repair16.6 has focused checks
+passing; a new complete clean run still requires stable headroom. All original
+cause/activation limits remain. Earlier stopped attempts described below retain
+historical scope; current resume is MEMORY.md.
 
 ### Required local and remote evidence
 
@@ -542,7 +542,13 @@ launch. The previous80% start/86% stop/critical-flag stop no longer apply.
 Usage still excludes reclaimable cache; pressure remains separate evidence.
 
 The receipt names policy above90_three_increasing_v1 and the sampling interval.
-A qualifying rise stops/reaps the held owned group promptly. Missing/invalid
+A qualifying rise requests cooperative SIGINT through trusted wrappers using
+the existing bounded0.5s path, before final held-PID TERM/KILL/reaping. An
+independent-session command is not stopped merely by killing its wrapper.
+The receipt's cooperative_stop_attempted field records only the attempt;
+forced cleanup and original errors remain, and native handoff must still be
+verified. A root exit0 after cooperation does not turn a RAM stop into a pass.
+Missing/invalid
 observations, user interruption and uncertain cleanup still fail without a
 false success; sampled monitoring does not promise an instantaneous RAM cap.
 Sixteen focused controls pass after the former rule fails five non-rising

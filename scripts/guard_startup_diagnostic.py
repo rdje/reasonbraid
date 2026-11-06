@@ -169,9 +169,9 @@ def run_guarded(command, output, *, read_memory=native_memory, interval=1):
     receipt = {"scope": "diagnostic only; no qualification", "started_at": now(),
                "command": [str(Path(x).relative_to(ROOT)) if str(x).startswith(str(ROOT) + "/") else x
                            for x in command], "reason": None, "child_exit": None,
-               "ram_policy": RAM_POLICY, "interval_seconds": interval}
+               "ram_policy": RAM_POLICY, "interval_seconds": interval,
+               "cooperative_stop_attempted": False}
     child = first_error = None
-    urgent = False
     readings = deque(maxlen=3)
 
     def observe():
@@ -200,7 +200,6 @@ def run_guarded(command, output, *, read_memory=native_memory, interval=1):
                     observe()
                     if rising_above_90(readings):
                         receipt["reason"] = "ram_rising_above_90"
-                        urgent = True
                         break
                     time.sleep(interval)
                 if receipt["reason"] is None:
@@ -210,7 +209,12 @@ def run_guarded(command, output, *, read_memory=native_memory, interval=1):
         receipt["reason"] = "interrupted" if isinstance(error, KeyboardInterrupt) else "observation_or_run_failed"
     finally:
         if child is not None:
-            if receipt["reason"] != "completed" and not urgent:
+            if receipt["reason"] != "completed":
+                # Trusted wrappers supervise commands in separate sessions.
+                # Give their existing bounded SIGINT path a chance to forward
+                # stop before final group cleanup kills the wrapper itself.
+                # This is cooperation, not whole-tree containment evidence.
+                receipt["cooperative_stop_attempted"] = True
                 try:
                     interrupt_owned(child)
                 except BaseException as error:

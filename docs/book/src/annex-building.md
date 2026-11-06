@@ -86,6 +86,16 @@ prior UI-runtime cleanup and successful handoff census remain historical session
 cleanup, with no complete-checkpoint or publication claim. Current diagnostic
 ownership and its next action are in `MEMORY.md`.
 
+The November6 director-granted clean checkpoint on65419997 passes the workspace
+build and strict lint, then stops in Rust tests on two stale fixture cursors.
+Cached-decision replay and frozen host-budget setup both refresh authorization
+under cursor1; the causal journal correctly refuses that conflicting delivery.
+The actual server administrative replay advances the cursor. Repair3.8 owns
+fixture alignment, while all three original intermittent causes stay open.
+No Python, database or later checkpoint stage runs. Actual receipts and a tracked
+consumer are in the checkpoint artifact README above; the native guard and
+post-run process census confirm cleanup without a memory interruption.
+
 A subsequent bounded capture stops at its first sandbox bank, with 1,155 tests,
 126 failures and 135 errors. The sandbox denies existing localhost, held-descriptor and
 Git operations; this does not establish a native product result. Selected

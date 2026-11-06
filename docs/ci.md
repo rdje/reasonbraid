@@ -585,6 +585,13 @@ current RAM trend guard. All three original causes remain open; the grant
 changes diagnostic order only. Exact command and ownership3.6.2 are in the
 artifact README above. Actual receipts, not this authorization, establish results.
 
+That single authorized run on clean65419997 stops02: build passes, formatting
+and strict lint finish, then Rust reports1959passed/2failed/113ignored. Both
+failures are same-cursor authorization conflicts in cached-decision and frozen
+host-budget fixtures, owned by3.8. Native guard completes with child_exit1;
+there is no RAM interruption. Steps03–08 do not start. All three original
+causes and publication remain open; no full pass follows from earlier stages.
+
 Measure it again with the tracked instrument, which times each phase separately
 and splits the doc/non-doc phases `cargo test --all` hides:
 

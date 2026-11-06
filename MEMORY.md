@@ -2,8 +2,8 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-REPAIR-1243` (resolve exact with git log -1).
-- active_work_unit: `PEER-COLLAB` → frontier leaf: `.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.2` (`active`).
-- next_action: Execute the director-granted single complete clean checkpoint through the existing RAM guard with one worker/thread. Exact command: docs/tasks/artifacts/peer-collab/checkpoint_2026_11_05/README.md, November6 authorized section. Consume every actual receipt/full log and owned child, then commit result before further work. All three original defects remain open; no causal or publication waiver.
-- in_flight_uncommitted: None after R1243 preparation commit; no checkpoint launched yet. Fresh guard custody will be target/checkpoint-retry_2026-11-06/retry-*; inner checkpoint custody is printed in its bank.log.
-- blockers: Original native success failure remains untraced; the original typed failure context was not captured and its in-memory custody is gone. Historical fixture explicit-task-worker-01a1ae53-4ab2-7621-a4e5-97e86592154c retained. Both earlier Python causes also remain open. Bank: target/replay-repair_2026-11-05/clock-domain-u3msffm_/task-cause-bank-5f1yzvip/{execution.json,review.json,native-census.log}. RAM above90_three_increasing_v1; no RAM/paid-spend inference.
+- latest_commit: `REASONBRAID-REPAIR-1244` (resolve exact with git log -1).
+- active_work_unit: `PEER-COLLAB` → frontier leaf: `.4.4.13.4.2.2.2.2.2.2.2.2.2.3.8` (`pending`).
+- next_action: Repair the two same-cursor authorization refresh fixtures (worker_cached_decision and host_budget), preserve production admission/frozen-scope gates, run only focused affected controls, review their premise hashes and commit. Correct stale node-channel integration prose in the same leaf. One granted full diagnostic attempt is consumed; all three original causes and publication remain open.
+- in_flight_uncommitted: None after R1244 result commit. Clean65419997 checkpoint stopped02; all native jobs/children consumed and handoff OK. Exact review: target/checkpoint-retry_2026-11-06/retry-eeghl58u/consumed-review.json; checkpoint: target/checkpoint/20261106T054433Z-65419997-xvemgjqi/.
+- blockers: Full CI is still unqualified; steps03–08 did not run. Both actual failures reject refreshed authorization under cursor1, with retained fixtures named in leaf3.8. Original native Worker cause7.2.2 and both Python causes remain open and distinct; no causal/RAM/publication waiver.

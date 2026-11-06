@@ -12,6 +12,13 @@ to anyone else.
 
 ## Current local verification blocker
 
+The November6 authorized clean checkpoint stops in Rust tests on two fixture
+cursor conflicts: cached-decision replay and frozen host-budget setup refresh
+authorization under the original cursor. The server's administrative replay
+allocates a new cursor. Repair owner
+`PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.8` must align those fixtures before
+further verification. No Python, database or later checkpoint stage ran.
+
 The causal replay repair passes focused journal and Worker controls. During its
 required source-scope review, an exact native task Worker success control once
 returns unverified completion with an empty top-level error list. Later exact

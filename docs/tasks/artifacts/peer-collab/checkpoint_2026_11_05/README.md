@@ -1009,3 +1009,28 @@ raise SystemExit(0 if receipt['reason'] == 'completed'
                  and receipt['child_exit'] == 0 else 1)
 PY
 ```
+
+## November 6 granted attempt consumed — R1244
+
+The exact authorized run is
+target/checkpoint/20261106T054433Z-65419997-xvemgjqi/ on clean65419997.
+Its guard is target/checkpoint-retry_2026-11-06/retry-eeghl58u/.
+The run stops02 after two same-cursor fixture conflicts; steps03–08 do not run.
+The guard completes/reaps with child_exit1 and no RAM interruption. Browser
+setup and version verification succeed, and its test child is reaped101;
+the retained browser receipt is target/ci-browser/mac-arm64-j_p5jqdd/browser.json.
+Native census reports handoff: OK. This attempt consumes the single grant,
+establishes no complete checkpoint pass and explains none of the original
+three failures. The actual new fixture defects are owned by3.8.
+
+Consume the frozen complete logs and receipts without relaunching anything:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/checkpoint_2026_11_05/consume_november6.py
+```
+
+The tracked reader binds log lengths/hashes, native receipts, Rust summaries,
+both exact failure names, all raw RAM samples and the browser/process outcomes
+into consumed-review.json beneath the guard custody. Actual results are recorded
+once in the task6.2 change record. Keep both original failing fixtures intact;
+their full names and repair acceptance are in3.8.

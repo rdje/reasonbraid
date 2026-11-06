@@ -59,6 +59,15 @@ before final group cleanup; separate-session cooperation and refusal/forced-
 reaping controls pass. A fresh full retry still requires stable host headroom; the director
 is only needed for a quiet window if shared host activity prevents that.
 
+After the repairs are committed, five fresh native samples show78.75–81.71%
+use and4.39–5.10GiB available. Restart headroom has not stabilized. Engineering
+requests a60-minute quiet window beginning on explicit confirmation, with a
+fresh target of at least6GiB available before one build/test worker starts.
+No window is reserved until confirmed. The director need only pause other
+memory-heavy work; engineering performs the measurements and verification
+and announces when the window is released. No diagnostic evidence is requested
+from the director.
+
 The earlier stopped attempts, actual causes, focused repairs and their limits
 remain in the owning task records and
 `docs/tasks/artifacts/peer-collab/checkpoint_2026_11_05/README.md`.

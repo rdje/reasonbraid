@@ -28,6 +28,11 @@ PG driver needs a direct owned interruption before cleanup completes. The
 guard's cooperative shutdown path is repaired with focused controls; this attempt
 has no completed04 receipt or05–08 results. A complete fresh retry still needs
 stable host headroom. No other project's job is stopped.
+Fresh post-repair observations at22:00Z show4.39–5.10GiB available with use
+crossing80%, so the complete retry awaits a confirmed60-minute quiet window.
+Engineering will recheck a target of6GiB available before starting one worker
+and release the reservation when the run ends. The request concerns resources;
+engineering owns all diagnosis and technical choices.
 The following earlier stopped-run descriptions are historical, with their
 causal owners retained. Current resume action is in `MEMORY.md`.
 

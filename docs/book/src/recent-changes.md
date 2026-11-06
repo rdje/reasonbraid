@@ -14,6 +14,21 @@ must already be accurate. Product qualification is reported separately in
 Twenty recent dated records and every pending documentation record are
 shown. Earlier records remain in their named task trees and Git history.
 
+## 2026-11-06 — Preserve the restart headroom blocker and request a concrete quiet window
+
+`REASONBRAID-REPAIR-1270` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.2.1` · source: `docs/tasks/PEER-COLLAB.md`
+
+after committed repairs and clean Git state, consume five fresh native RAM observations. Restart headroom is not stable, so start no full checkpoint. Request only a60-minute resource window, beginning on explicit confirmation, with target >=6GiB available before one build/test worker starts. Engineering owns measurements/diagnosis and releases the window when done.
+
+**Limits:** no window is confirmed/reserved yet, no new full run, no source push, no completed current CI or production qualification. Other projects' work is untouched. This is a resource prerequisite under director policy23; no lost log, process stack or technical decision is requested from the director.
+
+**Documentation:** current
+
+- [x] **ACTUAL HEADROOM / REPRODUCE** — native project_env.py calls the tracked guard_startup_diagnostic.native_memory five times two seconds apart at 2026-11-06T22:00:12–22:00:20Z. Used percentages78.75041961669922, 81.71132405598958,81.34950002034505,80.7058334350586,80.91882069905598; available5.0998992919921875,4.3892822265625,4.4761199951171875, 4.6305999755859375,4.5794830322265625GiB. Raw pressure1 throughout. Original CSV/counter source and summary retained under target/checkpoint-publication_2026-11-06/headroom-paufggnh/.
+- [x] **ADDRESSED / RESOURCE DECISION** — actual summary records all_below_80_and_at_least_5gib false. The already-owned restart condition after a RAM stop is stable <=80% with conservative headroom. Request a60-minute quiet window, start on confirmation, and a6GiB target for additional margin; remeasure before launch. This changes no generic RAM trend threshold and makes no source attribution for the earlier host memory growth.
+- [x] **NO REGRESSION / SCOPE** — no executable, test, workflow or product contract changes in this leaf. All repair commits are complete with normal hooks passing, the brief was cleared and Git clean before observation. The observer starts no heavy workload, writes only its fresh repository-local directory and leaves no background child. Initial stopped-run and incomplete browser receipts remain unchanged; four old causal owners remain open.
+- [x] **LOCKSTEP** — split already-owned16.3.2 into consumed headroom/request1 and pending actual full-run2, with parent blocked on explicit window/fresh headroom. MEMORY, task frontier/index and blocker/building book preserve the concrete resource request and engineering ownership. Native handoff check, generated review, normal commit/brief0/clean complete before waiting. The pending question is capacity coordination, not a diagnostic handoff.
+
 ## 2026-11-06 — Withdraw the enforcement guide's surviving false C1 premise
 
 `REASONBRAID-REPAIR-1269` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.5` · source: `docs/tasks/PEER-COLLAB.md`
@@ -307,20 +322,3 @@ complete clean2647bb38 checkpoint passes build, strict lint/Rust and Python;04 b
 - [x] **PINPOINT / OWNERSHIP** — full04 log reports two Resolving timed out after10003/10002ms and one Connection timed out after10002ms. Browser receipt mac-arm64-hss8iutp records three completed/reaped download children, exit28, offsets0, no version or test-command child. Small bounded readiness3.10 owns current external availability evidence; no arbitrary timeout increase/retry expansion or product assertion weakening is inferred from network refusal.
 - [x] **RESOURCE / NO REGRESSION** — source remains frozen during the entire run; native memory912 samples39.84107971191406–88.02693684895833%, unchanged trend guard. Initial three readings72.15/72.64/69.51% have6.56–7.32GiB available. Successful02 browser mac-arm64-cdxd84cw verifies the pin/version, reaps every child0 and retires its payload. Failed04 evidence retained; no PG cluster launched. Native census rc0/handoff: OK, all tool waits consumed.
 - [x] **LOCKSTEP / NEXT** — frontier/index, MEMORY.md, blockers/building book and CI/artifact notes record the newest stopped scope and readiness owner. Normal result commit/brief0/clean precede3.10 probes. Existing cycle grant remains; prior quiet window is released and future jobs need fresh headroom.
-
-## 2026-11-06 — Prove maximum-result domain acceptance and observe the actual oversized HTTP refusal
-
-`REASONBRAID-REPAIR-1250` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.9` · source: `docs/tasks/PEER-COLLAB.md`
-
-current-wire maximum-output report must produce one stored contribution containing every bounded output byte. A concurrent bounded raw HTTP reader requires an actual422 for a small malformed frame and413 for an oversized body; a write error cannot pass. Remove obsolete work_kind from this positive and adjacent NUL-refusal fixture; retain intentional unknown-field negative corpus.
-
-**Limits:** focused live node_work verification only; full clean checkpoint pending under3.6.3.4. Production body/auth/budget/output limits, transports, dependencies and profiles unchanged. All three original causes and publication remain open.
-
-**Documentation:** current
-
-- [x] **ROOT CAUSE (WHY + WHERE)** — run_pg_tests.py node_work on native host, one worker/thread under unchanged RAM guard, first retains stale work_kind while adding the domain assertion: rc=101, test result: FAILED. 28 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in33.28s. Strong assertion sees0contributions instead of1, matching server unknown-field refusal. Evidence target/result-boundary-repair_2026-11-06/red-ywlug0ef/; retained stopped PG run-xw_0whdr and original full-checkpoint run-eajwek0g.
-- [x] **FIX** — EventReceipt.accepted proves transport recording, not domain acceptance. Valid current reports omit work_kind. Assert one thread.contribution_submitted with exactly MAX_OUTPUT_BYTES and every byte1. The oversized request can be refused while reqwest is still writing its body, so observe the HTTP response independently using concurrent bounded read/write. Small malformed422 distinguishes JSON validation from the overlarge413 path.
-- [x] **HELPER DEFECT OWNED / RESOLVED** — first raw-reader probe28/1/0, 45.25s, child101 observes EOF before headers after a completed write. Its async move owns/drops OwnedWriteHalf too early. Tokio's public contract says dropping it shuts down the write direction; retain it outside the borrowed outgoing future until the response is read. No leaked task or forgotten half. API reference: https://docs.rs/tokio/latest/tokio/net/tcp/struct.OwnedWriteHalf.html. Evidence green-m751ye3m/ and stopped run-75ytsjd8 remain intact.
-- [x] **ADDRESSED (verified)** — final identical live run_pg_tests.py node_work rc=0, 29passed/0failed/0ignored/0filtered in35.30s, including full contribution, actual422/413, NUL refusal and intentional work_kind negative. Evidence target/result-boundary-repair_2026-11-06/green-final-a89x1ngs/; entire raw logs and actual receipts consumed, length/hash summaries in consumed-review.json. Successful PG runner stops/removes only its run-7zz2zwb1 workspace. No production or Cargo change; formatting and normal mandatory hooks retained.
-- [x] **NO REGRESSION** — same final run_pg_tests.py node_work reports test result: ok. 29 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in35.30s. Existing neighboring live controls and explicit invalid-field corpus remain green; full broader verification is separately owned by3.6.3.4.
-- [x] **LOCKSTEP / NEXT** — tree/frontier/index, MEMORY.md, boundary/blockers/ building book and CI/artifact notes state focused acceptance and pending full verification. Derive book review pages; normal commit/brief0/clean precede authorized full cycle3.6.3.4 after fresh headroom. Prior quiet window released; request another only if resource conditions require it. No old-cause closure.

@@ -37131,7 +37131,7 @@ silently promoted.
                                       separately interrupted, cluster stopped/
                                       retained, native census handoffOK.
                                   - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.2`
-                                    Status: `pending`
+                                    Status: `blocked`
                                     Owner: repo-local engineering after16.6.
                                     Goal: fresh complete clean local checkpoint
                                       after actual cooperative-stop repair, only
@@ -37142,6 +37142,43 @@ silently promoted.
                                     Acceptance: all eight actual receipts/logs,
                                       no resume/skip/dirty allowance; native
                                       child/PG/browser custody and result commit.
+                                    Current blocker: after committed repairs,
+                                      five native samples22:00:12–22:00:20Z show
+                                      78.75–81.71% use/4.39–5.10GiB available;
+                                      stable <=80%/>=5GiB restart headroom is not
+                                      established. A60-minute quiet window is
+                                      requested under director RAM policy23.
+                                      No confirmation/reservation is active yet.
+                                      Engineering verifies >=6GiB target before
+                                      starting, one worker/test thread, and
+                                      notifies the director when released. No
+                                      diagnostic logs or technical choice needed
+                                      from the director; other jobs are untouched.
+                                    - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.2.1`
+                                      Status: `done`
+                                      Owner: R1270; extracted from already-owned
+                                        headroom/window check under16.3.2.
+                                      Goal: consume exact native observations,
+                                        preserve the resource-only blocker and
+                                        concrete quiet-window request, clean
+                                        handoff/normal result commit.
+                                      Acceptance: raw samples/threshold result
+                                        consumed; no heavy launch, code/old
+                                        receipts unchanged, book/pointer and
+                                        native no-background handoff verified.
+                                    - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.2.2`
+                                      Status: `pending`
+                                      Owner: repo-local engineering after confirmed
+                                        quiet window and fresh sufficient headroom.
+                                      Goal: complete the clean eight-step local
+                                        checkpoint with current repaired guard,
+                                        one Cargo worker/test thread; retain all
+                                        actual outcomes and release the window.
+                                      Acceptance: clean/no-skip/no-resume actual
+                                        receipts/full logs, native child/cluster/
+                                        browser custody, result commit before
+                                        publication/remote16.3.3. No old cause
+                                        closure or runtime activation implied.
                                   - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3`
                                     Status: `pending`
                                     Owner: repo-local engineering after16.3.2
@@ -38301,7 +38338,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.2` | `pending` | Fresh complete clean checkpoint after focused-GREEN repairs, only with stable <=80% host use and conservative headroom; request a quiet window if needed |
+| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.2` | `blocked` | Code/docs repairs committed; restart headroom not stable (4.39–5.10GiB). Await requested60-minute quiet window, then fresh >=6GiB target and complete clean checkpoint under child2 |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -64113,3 +64150,45 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   repair1268 normal hooks passed, including fresh18-control guard module. Commit
   this completed correction and clear the brief before that next action.
 - Commit: REASONBRAID-REPAIR-1269 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.5).
+
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.2.1
+
+- Change record: 2026-11-06 | REASONBRAID-REPAIR-1270 | Preserve the restart headroom blocker and request a concrete quiet window
+- Behavior: after committed repairs and clean Git state, consume five fresh
+  native RAM observations. Restart headroom is not stable, so start no full
+  checkpoint. Request only a60-minute resource window, beginning on explicit
+  confirmation, with target >=6GiB available before one build/test worker starts.
+  Engineering owns measurements/diagnosis and releases the window when done.
+- Limits: no window is confirmed/reserved yet, no new full run, no source push,
+  no completed current CI or production qualification. Other projects' work is
+  untouched. This is a resource prerequisite under director policy23; no lost
+  log, process stack or technical decision is requested from the director.
+- Documentation: current
+- [x] **ACTUAL HEADROOM / REPRODUCE** — native project_env.py calls the tracked
+  guard_startup_diagnostic.native_memory five times two seconds apart at
+  2026-11-06T22:00:12–22:00:20Z. Used percentages78.75041961669922,
+  81.71132405598958,81.34950002034505,80.7058334350586,80.91882069905598;
+  available5.0998992919921875,4.3892822265625,4.4761199951171875,
+  4.6305999755859375,4.5794830322265625GiB. Raw pressure1 throughout.
+  Original CSV/counter source and summary retained under
+  target/checkpoint-publication_2026-11-06/headroom-paufggnh/.
+- [x] **ADDRESSED / RESOURCE DECISION** — actual summary records
+  all_below_80_and_at_least_5gib false. The already-owned restart condition after
+  a RAM stop is stable <=80% with conservative headroom. Request a60-minute
+  quiet window, start on confirmation, and a6GiB target for additional margin;
+  remeasure before launch. This changes no generic RAM trend threshold and
+  makes no source attribution for the earlier host memory growth.
+- [x] **NO REGRESSION / SCOPE** — no executable, test, workflow or product
+  contract changes in this leaf. All repair commits are complete with normal
+  hooks passing, the brief was cleared and Git clean before observation. The
+  observer starts no heavy workload, writes only its fresh repository-local
+  directory and leaves no background child. Initial stopped-run and incomplete
+  browser receipts remain unchanged; four old causal owners remain open.
+- [x] **LOCKSTEP** — split already-owned16.3.2 into consumed headroom/request1
+  and pending actual full-run2, with parent blocked on explicit window/fresh
+  headroom. MEMORY, task frontier/index and blocker/building book preserve the
+  concrete resource request and engineering ownership. Native handoff check,
+  generated review, normal commit/brief0/clean complete before waiting. The
+  pending question is capacity coordination, not a diagnostic handoff.
+- Commit: REASONBRAID-REPAIR-1270 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.2.1).

@@ -36311,8 +36311,9 @@ silently promoted.
                                     book/normal commit. No retrospective cause
                                     assigned to native failure; parent7 stays open.
                                 - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2`
-                                  Status: `pending`
-                                  Owner: repo-local engineering after7.1.
+                                  Status: `blocked`
+                                  Owner: REASONBRAID-REPAIR-1242; initial diagnostic
+                                    bank owned by this parent plan before execution.
                                   Goal: reproduce original exact native failure
                                     with attributable retained preparation/child
                                     cause, repair and verify its causal mechanism.
@@ -36330,6 +36331,39 @@ silently promoted.
                                     original owner/cut/joins/unknown safety; no
                                     timeout increase, silent skip, untraced-pass
                                     promotion or source-pin waiver. Then full3.6.
+                                  - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.1`
+                                    Status: `done`
+                                    Owner: REASONBRAID-REPAIR-1242; extracted from
+                                      the parent's already-owned bounded bank after
+                                      consuming actual results, not a new activity.
+                                    Goal: consume all20 exact native diagnostic
+                                      attempts and preserve a truthful source/
+                                      receipt/cleanup result without pass-based
+                                      causal closure or publication authority.
+                                    Acceptance: full logs/actual exits reviewed,
+                                      unchanged source/revision/clean tree and
+                                      native no-background census; book/pointer/
+                                      normal commit. Parent cause remains blocked.
+                                  - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2`
+                                    Status: `blocked`
+                                    Priority: P1, before full3.6/publication.
+                                    Owner: repo-local engineering; actual native
+                                      failure cause remains required, not waived.
+                                    Blocker: original typed failure context was not
+                                      captured before its custody was dropped.
+                                      Committed diagnostics preserve known nested
+                                      preparation causes,
+                                      but20 frozen-source exact cases all pass.
+                                      There is no failing original process/result
+                                      left to inspect or current causal witness.
+                                    Resume: on recurrence with a retained cause,
+                                      capture actual preparation/custody/child
+                                      metadata before Drop, reproduce its causal
+                                      mechanism and repair/verify under this leaf.
+                                      Do not repeat an unchanged passing bank as
+                                      if it could reconstruct discarded history.
+                                      A source or relevant external-state change
+                                      warrants a newly owned diagnostic plan.
         - ID: `PEER-COLLAB.4.4.13.5`
           Status: `pending`
           Owner: repo-local engineering; P2 after publication/browser repair.
@@ -37393,7 +37427,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2` | `pending` | Nested preparation cause propagation now has deterministic RED/GREEN; reproduce/attribute the original native success failure with that diagnostic before full clean3.6. Original Python causes/publication stay open |
+| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Twenty exact native cases pass without reproducing the original failure; discarded original cause cannot be reconstructed. Await attributable recurrence/new relevant state, then causal repair before full clean3.6/publication; no waiver |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; retry does not close it |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.2` | `blocked` | Original malformed-flags timeout still lacks a stalled-child stack; retry does not close it |
 | 4 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
@@ -61955,3 +61989,49 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   Python obligations. Existing canonical operator task contract is clarified;
   this single record derives review views. No qualification status is promoted.
 - Commit: REASONBRAID-REPAIR-1241 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.1).
+
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.1
+
+- Change record: 2026-11-06 | REASONBRAID-REPAIR-1242 | Consume bounded native cause capture and preserve the unresolved blocker
+- Behavior: execute the parent7.2's previously committed at-most20-case
+  stop-on-first-failure plan on clean b2e41e8a. Each exact original native Worker
+  success control runs sequentially with the qualified task image5aff2e1d,
+  one build worker/test thread and the above90_three_increasing_v1 guard.
+  All20 pass; the original failure remains unreproduced and unclassified.
+- Limits: diagnostic observations, not a fix, statistical reliability claim,
+  complete CI or publication permission. No source/cut/load changes during the
+  run. A controlled policy refusal verifies the preceding diagnostic fix but
+  is not retrospectively assigned to the native failure. Original native cause
+  and both original Python causes remain P1; full3.6/publication are blocked.
+- Documentation: current
+- [x] **REPRODUCE / ROOT CAUSE LIMIT** — exact native bank on committed
+  b2e41e8a returns0/completed_unreproduced:20 actual attempts/20passes/0failures.
+  Each full log identifies exactly the original
+  task_worker_original_goal_has_one_attempt_terminal_and_delivery case,
+  1passed/0failed/0ignored/164filtered. The historical failing native fixture
+  retains one dispatched attempt/no event but not its discarded original cause;
+  successful repetitions cannot recover that lost custody or prove its root.
+- [x] **ADDRESSED (diagnostic ownership only)** — consume all20 actual
+  guard receipts and complete UTF-8 logs, compare each command/receipt with
+  execution.json, require the actual one-test positive result and retain each
+  byte count/SHA256 in review.json. Result reader exits0: CONSUMED20 exact
+  logs/receipts,20passes,0failures; source/revision/clean tree unchanged.
+  Raw root: target/replay-repair_2026-11-05/clock-domain-u3msffm_/
+  task-cause-bank-5f1yzvip/. execution.json is now
+  completed_unreproduced_consumed; no runtime cause or RAM attribution inferred.
+- [x] **NO REGRESSION / SOURCE AND CLEANUP** — driver confirms same_revision,
+  same_source and clean_after all true; every child reason completed/exit0,
+  no RAM guard interruption. Exact source/cuts/image choice remain unchanged.
+  Independent native bash scripts/check_no_background_jobs.sh exits0:
+  handoff: OK — no project-owned background job is running,6 inherited-cwd
+  sessions with0 repo handles are advisory only. Native census log retained
+  in the bank root. All native tool waits consumed; no source variant, native
+  fixture job or checkpoint remains in flight. No production change in this unit.
+- [x] **LOCKSTEP** — split the already-owned parent plan into consumed
+  diagnostic child7.2.1 and blocked causal-repair child7.2.2. MEMORY/frontier/
+  index, blockers/adapter book, CI/building/artifact notes preserve the actual
+  missing evidence and exact resume trigger. No historical error is closed
+  by a later pass; no qualification status or publication waiver is promoted.
+  This single record derives review views; normal hooks/final census follow.
+- Commit: REASONBRAID-REPAIR-1242 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.1).

@@ -14,6 +14,21 @@ must already be accurate. Product qualification is reported separately in
 Twenty recent dated records and every pending documentation record are
 shown. Earlier records remain in their named task trees and Git history.
 
+## 2026-11-06 — Consume bounded native cause capture and preserve the unresolved blocker
+
+`REASONBRAID-REPAIR-1242` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.1` · source: `docs/tasks/PEER-COLLAB.md`
+
+execute the parent7.2's previously committed at-most20-case stop-on-first-failure plan on clean b2e41e8a. Each exact original native Worker success control runs sequentially with the qualified task image5aff2e1d, one build worker/test thread and the above90_three_increasing_v1 guard. All20 pass; the original failure remains unreproduced and unclassified.
+
+**Limits:** diagnostic observations, not a fix, statistical reliability claim, complete CI or publication permission. No source/cut/load changes during the run. A controlled policy refusal verifies the preceding diagnostic fix but is not retrospectively assigned to the native failure. Original native cause and both original Python causes remain P1; full3.6/publication are blocked.
+
+**Documentation:** current
+
+- [x] **REPRODUCE / ROOT CAUSE LIMIT** — exact native bank on committed b2e41e8a returns0/completed_unreproduced:20 actual attempts/20passes/0failures. Each full log identifies exactly the original task_worker_original_goal_has_one_attempt_terminal_and_delivery case, 1passed/0failed/0ignored/164filtered. The historical failing native fixture retains one dispatched attempt/no event but not its discarded original cause; successful repetitions cannot recover that lost custody or prove its root.
+- [x] **ADDRESSED (diagnostic ownership only)** — consume all20 actual guard receipts and complete UTF-8 logs, compare each command/receipt with execution.json, require the actual one-test positive result and retain each byte count/SHA256 in review.json. Result reader exits0: CONSUMED20 exact logs/receipts,20passes,0failures; source/revision/clean tree unchanged. Raw root: target/replay-repair_2026-11-05/clock-domain-u3msffm_/ task-cause-bank-5f1yzvip/. execution.json is now completed_unreproduced_consumed; no runtime cause or RAM attribution inferred.
+- [x] **NO REGRESSION / SOURCE AND CLEANUP** — driver confirms same_revision, same_source and clean_after all true; every child reason completed/exit0, no RAM guard interruption. Exact source/cuts/image choice remain unchanged. Independent native bash scripts/check_no_background_jobs.sh exits0: handoff: OK — no project-owned background job is running,6 inherited-cwd sessions with0 repo handles are advisory only. Native census log retained in the bank root. All native tool waits consumed; no source variant, native fixture job or checkpoint remains in flight. No production change in this unit.
+- [x] **LOCKSTEP** — split the already-owned parent plan into consumed diagnostic child7.2.1 and blocked causal-repair child7.2.2. MEMORY/frontier/ index, blockers/adapter book, CI/building/artifact notes preserve the actual missing evidence and exact resume trigger. No historical error is closed by a later pass; no qualification status or publication waiver is promoted. This single record derives review views; normal hooks/final census follow.
+
 ## 2026-11-06 — Preserve nested task preparation causes in Worker diagnostics
 
 `REASONBRAID-REPAIR-1241` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.1` · source: `docs/tasks/PEER-COLLAB.md`
@@ -317,19 +332,3 @@ on clean 19002366, replay original workspace build and make check, then full Pyt
 - [x] **ADDRESSED (diagnostic context only)** — original 01/02 commands and 02's unset-DATABASE_URL rule are reused from scripts/run_checkpoint.py; modified 03 remains labelled diagnostic. Complete logs/receipts/summary/scope live under target/ci-repair_2026-11-05/serial-startup-timeout/diagnostic-prefix-cen6flrc/ 20261105T143034Z-19002366-yzzx2bpi. capture-v5_wqcpt has original children and bank result; review-1223.json binds each full log's identity and actual outcomes. A three-step driver success is not the required eight-step checkpoint.
 - [x] **NO REGRESSION** — no product/test assertion/guard changes. Every original Rust test and Python assertion runs at the existing scope; existing 112 Rust ignores are explicit, not qualified. Selected children and native job 7474 complete. Host headroom is checked with memory_pressure before and during the owned two-worker run; no concurrent intensive job is started by this session. Final normal hooks and native handoff census/brief/clean-tree postconditions follow this record.
 - [x] **LOCKSTEP** — MEMORY.md, task index, building chapter and docs/ci.md expose the same blocked root cause and exact diagnostic scope. The artifact README points to current receipts and keeps the reusable capture/prefix commands. PNT stops at this real failing-test blocker, not at exhausted feature work; no pending work is labelled finished and no exception is reused for push.
-
-## 2026-11-05 — Consume full-context startup diagnostics without waiving the original timeout
-
-`REASONBRAID-REPAIR-1222` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.1` · source: `docs/tasks/PEER-COLLAB.md`
-
-resume director-authorized PNT, run the original full Python discovery through the committed parent observer, and then200 exact original Python-B children with original input/stdio/assertions and5s cut. No product changes.
-
-**Limits:** the original d2074a87 timeout remains unattributed and unrepaired. Instrumented success is diagnostic only. Child2 owns replay of the original build/Rust prefix before full-context capture; child3 owns measured-cause repair. No new complete checkpoint, native rehearsal, publication or remote claim.
-
-**Documentation:** current
-
-- [x] **REPRODUCE / ISSUE** — failed original full checkpoint retained as R1220 records. Native53131 full-context observer exits0: Ran1158 tests in218.364s, OK; selected original children2/2/1 in0.1427–0.1465s, no sample or timeout. capture-pqhcpf99 bank.json/children.json and full-context-1222.log are beneath target/ci-repair_2026-11-05/serial-startup-timeout. This does not reproduce the prior ERROR and is not attributed to scheduling, imports or host policy.
-- [x] **ROOT CAUSE (observation limit)** — no stalled child exists to sample in this run. The full discovery alone does not reproduce the checkpoint's prior build/Rust workload. The next diagnostic restores that known preceding sequence using the existing receipt driver, without changing child source or qualification.
-- [x] **ADDRESSED (diagnostic scope only)** — native36197 consumes200/200 original malformed-flags children, each exit2/empty stdout/stderr; no sample/timeout, 0.1377–0.1528s each,28.3404s total. capture-a61s6uoj holds all children and repetition.json. review-1222.json retains actual counts/outcomes/log identity. These results close this observation slice only, not the timeout defect.
-- [x] **NO REGRESSION** — no product/test/guard changes; the observed original bank retains every assertion and all1158 pass. Both native sessions complete; every selected child is reaped. No longer timeout, retry or ignored failure.
-- [x] **LOCKSTEP** — MEMORY.md and task index now select the executable prefix diagnostic; the building chapter and docs/ci.md state the negative observation and revoke stale pause prose. Existing artifact README preserves commands and scope. Today's cleanup remains current; claim donor hash matches, README neutral policy body matches (only local adoption notes differ), containment guide hash matches the previous adoption. No external repository or submodule writes.

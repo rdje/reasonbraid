@@ -935,3 +935,23 @@ reported serial EOF. It is removed and that existing case is byte-exact HEAD;
 those failed exploratory runs are not the valid cause-loss RED. No native success
 cause is inferred from the controlled alias. Original P1 diagnosis7.2 precedes
 full3.6 and publication; every pending original cause remains owned.
+
+
+## Bounded original native cause capture — R1242
+
+On clean b2e41e8a, the previously owned at-most20-case bank runs20 exact original
+native Worker success controls sequentially. All20 have actual completed/0
+receipts and1passed/0failed/0ignored/164filtered full logs. Source/revision/clean
+state stay unchanged, every wait is consumed and native census reports handoff:
+OK. Each log's bytes/SHA256 and actual result is retained in review.json under
+`target/replay-repair_2026-11-05/clock-domain-u3msffm_/task-cause-bank-5f1yzvip/`.
+execution.json is completed_unreproduced_consumed. No source/cut/load change,
+RAM guard interruption, actual root cause, statistical reliability, complete
+checkpoint or publication authority is inferred.
+
+The original typed failure context was not captured before its in-memory
+custody was dropped. New diagnostics preserve future preparation causes, but passing histories
+cannot reconstruct the discarded state. Task3.7.2.1 closes only bank consumption;
+P1 causal owner3.7.2.2 remains blocked pending attributable recurrence/new relevant
+state. Both earlier Python causes also stay open. Capture the original retained
+cause before Drop on recurrence, then repair/verify before full3.6/publication.

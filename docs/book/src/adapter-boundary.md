@@ -1453,7 +1453,10 @@ verification. Worker now includes the original retained preparation first cause 
 serial error vector is empty. A controlled protected-policy refusal demonstrates
 the diagnostic fix while preserving one original attempt/full charge/no report
 and conservative recovery. Existing serial errors keep their presentation.
-That controlled cause is not assigned to the earlier native failure.
+That controlled cause is not assigned to the earlier native failure. Twenty exact original native
+cases on a clean frozen revision then pass without reproducing it. Its discarded
+original cause cannot be reconstructed from those passes; causal repair remains
+blocked pending attributable recurrence under task3.7.2.2, before full verification.
 
 Reviewed tick/process fingerprints are static source premises;
 they grant no runtime permission or general task reliability claim.

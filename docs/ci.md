@@ -574,7 +574,11 @@ Full clean3.6 and the original Python causes remain open. Required scoped
 Worker review also exposes one untraced native task success failure with
 unverified completion and no top-level cause. Later exact original success
 passes, but that does not explain the failure. Immediate diagnosis3.7 now
-precedes full3.6; no RAM cause or broader qualification is inferred.
+precedes full3.6; no RAM cause or broader qualification is inferred. The subsequent
+bounded20-case exact native bank on clean b2e41e8a passes every case without
+reproducing the failure. Source/revision/clean tree stay unchanged and native
+census reports handoff: OK. This leaves cause7.2.2 blocked on attributable
+recurrence; no complete checkpoint or publication permission follows.
 
 Measure it again with the tracked instrument, which times each phase separately
 and splits the doc/non-doc phases `cargo test --all` hides:

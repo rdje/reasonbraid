@@ -1034,3 +1034,43 @@ both exact failure names, all raw RAM samples and the browser/process outcomes
 into consumed-review.json beneath the guard custody. Actual results are recorded
 once in the task6.2 change record. Keep both original failing fixtures intact;
 their full names and repair acceptance are in3.8.
+
+## Fixture cursor alignment — R1245
+
+Task3.8 changes only the two fixture builders/call sites: initial deliveries
+retain cursor1, and refreshed replay/frozen-parent admission uses cursor2.
+The independent server producer authority/node_admin.rs advances the cursor for
+plain administrative replay. The production journal's same-cursor conflict gate,
+all cached TTL/epoch/refusal checks and frozen host-scope assertions stay fixed.
+The stale node-channel claim that Worker integration is pending is corrected.
+
+Focused actual command, through the existing native RAM guard:
+
+```bash
+cargo test -p reasonbraid-node --locked --test worker_cached_decision --test host_budget -- --test-threads=1
+```
+
+Both directly affected targets pass (14+6), zero failures/ignored. Actual
+completed/child_exit0 receipt, full log and scoped source review are under
+target/fixture-cursor-repair_2026-11-06/focused-8ef6x78a/. The two input hashes
+are updated only after GREEN and exact diff review;405 other input hashes,
+profile and qualification owners agree. The public premise checker reports
+407 inputs/static drift only/no runtime permit. This is a focused package
+graph check, not a complete workspace-feature, Python, database or native-task
+qualification. No additional full checkpoint or publication occurs.
+
+## Further verification decision
+
+The original single November6 checkpoint grant is consumed. After the committed
+fixture repairs, the concrete proposed next scope is checkpoint/repair cycles
+until one complete clean checkpoint passes, keeping all three original causes
+open. Task3.6.3 is blocked pending the director's grant for that broader order.
+
+If granted, use the same eight-step entrypoint and native RAM guard shown above,
+one worker/thread, current trend policy and a fresh exclusive custody directory
+for every attempt. Consume each actual failure, own its narrow repair, run only
+focused checks and commit before starting another complete clean checkpoint.
+Do not repeat unchanged passing banks or bypass failures with resume/dirty/skip/
+timeout changes. A passing checkpoint still does not establish any discarded
+original cause or waive publication requirements. No new run starts while the
+decision is pending.

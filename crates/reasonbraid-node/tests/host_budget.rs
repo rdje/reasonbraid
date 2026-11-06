@@ -25,6 +25,15 @@ fn limits(amounts: [u64; 6]) -> HostBudgetLimits {
 }
 
 async fn command(journal: &Journal, tag: &str, now: DateTime<Utc>) -> String {
+    command_at_cursor(journal, tag, now, "1").await
+}
+
+async fn command_at_cursor(
+    journal: &Journal,
+    tag: &str,
+    now: DateTime<Utc>,
+    server_cursor: &str,
+) -> String {
     let payload = json!({
         "kind": "contribute",
         "reservation": ReservationReference {
@@ -48,7 +57,7 @@ async fn command(journal: &Journal, tag: &str, now: DateTime<Utc>) -> String {
                 policy_digest: Some("original-policy"),
                 decided_at: Some(&decided_at),
                 revocation_epoch: Some(7),
-                server_cursor: "1",
+                server_cursor,
             },
             now,
         )
@@ -1412,7 +1421,9 @@ async fn host_budget_holds_are_finite_atomic_frozen_and_restart_conservative() {
         .unwrap();
     let original_binding = scope.binding.clone();
     let original_deadline = scope.deadline;
-    command(&journal, "frozen", now + Duration::seconds(1)).await;
+    // A refreshed admission has a new delivery cursor. The existing host scope
+    // must retain its original binding and limits despite the new parent data.
+    command_at_cursor(&journal, "frozen", now + Duration::seconds(1), "2").await;
     assert!(
         journal
             .record_host_budget_scope("frozen", limits([10; 6]), now + Duration::seconds(6), now,)

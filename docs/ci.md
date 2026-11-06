@@ -591,6 +591,10 @@ failures are same-cursor authorization conflicts in cached-decision and frozen
 host-budget fixtures, owned by3.8. Native guard completes with child_exit1;
 there is no RAM interruption. Steps03–08 do not start. All three original
 causes and publication remain open; no full pass follows from earlier stages.
+R1245 changes only those fixtures to use a new cursor when refreshing admission;
+both directly affected test targets pass20/0/0. Their two source fingerprints
+are explicitly reviewed afterward; production inputs and assertions are unchanged.
+This focused repair does not replace a new complete clean checkpoint.
 
 Measure it again with the tracked instrument, which times each phase separately
 and splits the doc/non-doc phases `cargo test --all` hides:

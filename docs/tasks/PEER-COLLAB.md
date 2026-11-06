@@ -36316,6 +36316,29 @@ silently promoted.
                                     native process/fixture cleanup, truthful
                                     book/pointer and normal commit. A later pass
                                     does not establish any missing original cause.
+                                - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3`
+                                  Status: `blocked`
+                                  Owner: repo-local engineering after3.8.
+                                  Goal: obtain the director's diagnostic-order
+                                    decision for checkpoint/repair cycles until
+                                    one complete clean checkpoint passes, while
+                                    all three original causes remain open.
+                                  Blocker: November6 explicitly granted a single
+                                    attempt, now consumed by stopped6.2. Native
+                                    cause7.2.2 otherwise precedes full verification.
+                                  Concrete plan if granted: unchanged existing
+                                    native guard and eight-step entrypoint on
+                                    each new clean commit, one worker/thread,
+                                    above90_three_increasing_v1, fresh exclusive
+                                    custody. Own each new failure, perform only
+                                    its focused repair/checks and normal commit
+                                    before another complete run. No unchanged
+                                    passing banks, resumes, skips, timeout raises,
+                                    historical-cause closure or publication waiver.
+                                  Acceptance: actual complete receipts/full logs
+                                    and children consumed; each repair/result
+                                    committed, original causes remain separately
+                                    owned. No execution before the grant arrives.
                                 Blocker: authorized clean65419997 run stops02 on
                                   two same-cursor fixture conflicts; repair3.8
                                   owns both before any further verification.
@@ -36426,7 +36449,7 @@ silently promoted.
                                       A source or relevant external-state change
                                       warrants a newly owned diagnostic plan.
                               - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.8`
-                                Status: `pending`
+                                Status: `done`
                                 Priority: P1 immediately after checkpoint6.2 record.
                                 Owner: repo-local engineering before fixture edits.
                                 Finding: clean65419997 full Rust bank fails cached
@@ -37519,7 +37542,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.8` | `pending` | Authorized checkpoint stops02 on two same-cursor fixture conflicts; repair cached-decision and frozen host-budget fixtures without changing production admission gates |
+| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3` | `blocked` | Both fixture repairs pass20 focused controls; the single authorized attempt stopped02. Director decision needed for complete checkpoint/repair cycles with all original causes open |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Discarded native failure cause remains unreproduced; one diagnostic checkpoint is granted, while attributable causal repair still precedes publication |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; retry does not close it |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.2` | `blocked` | Original malformed-flags timeout still lacks a stalled-child stack; retry does not close it |
@@ -62256,3 +62279,55 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   fixture owner. Derived book and normal commit/brief0/clean precede3.8 edits.
   No original defect, full verification or publication is promoted by this record.
 - Commit: REASONBRAID-REPAIR-1244 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.2).
+
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.8
+
+- Change record: 2026-11-06 | REASONBRAID-REPAIR-1245 | Model fresh fixture admissions with new delivery cursors
+- Behavior: cached-decision replay and frozen host-budget fixtures now accept
+  an explicit delivery cursor; their changed admissions advance1→2 as the
+  actual server does. Initial fixture deliveries retain1. Existing replay
+  completion, epoch/TTL/refusal and frozen-binding/deadline/limit assertions are
+  preserved. Correct node-channel's stale Worker-integration-pending paragraph.
+- Limits: test/doc repair with focused package-graph controls, not production
+  behavior changes, a new complete checkpoint, original-cause closure or
+  publication authority. All three original failures remain open; the single
+  full-run grant was consumed by6.2. Broader diagnostic-order decision is6.3.
+- Documentation: current
+- [x] **REPRODUCE / ROOT CAUSE** — exact clean65419997 full02 log captures
+  both CorruptState retry-admission/conflicting-authorization failures before
+  their intended assertions. Fixture helpers hardcode cursor1 while changing
+  decision/reservation. Journal retry_admission::record compares same-cursor
+  Snapshot facts and refuses that conflict. Owned server authority/node_admin.rs
+  independently calls next_cursor_in_tx when plain replay refreshes the decision.
+  Thus the fixtures, not the journal's gate, disagree with the real producer.
+  Original two retained fixtures and immutable failure log remain named in6.2.
+- [x] **FIX / ADDRESSED (verified)** — seed_command_at accepts server_cursor;
+  replay alone uses2, initial/skew cases explicitly use1. Host command_at_cursor
+  keeps ordinary helper1 and uses2 only for the fresh frozen-parent admission.
+  Actual native guarded cargo test -p reasonbraid-node --locked --test
+  worker_cached_decision --test host_budget -- --test-threads=1 exits0:
+  host_budget6passed/0failed/0ignored and cached_decision14passed/0failed/0ignored,
+  11.48s compile then0.34/0.40s tests. Guard completed/child_exit0; full2099byte
+  log/SHA256994e2b09c774292034b61abfe4b6863ed8a6524dbe9a2ce1ceb1cde0fbd0e0ff
+  and receipt under target/fixture-cursor-repair_2026-11-06/focused-8ef6x78a/.
+- [x] **NO REGRESSION / FOCUSED CHECK** — both directly affected targets cover
+  existing expiration/epoch/skew/budget/refusal/frozen/atomic/race/restart cases
+  without assertion or timeout changes. git diff --name-only HEAD -- crates/
+  names exactly these two fixture files; production and journal controls stay
+  byte-identical. The preceding complete Rust log already passes
+  duplicate_stale_conflicting_and_incomplete_deliveries_grant_no_credit; its
+  unchanged inputs need no extra regression bank. cargo fmt -p reasonbraid-node
+  exits0. No full-workspace or ignored native-task runtime claim is inferred.
+- [x] **STATIC SOURCE REVIEW** — after GREEN, enumerate hashes across the
+  reviewed407-input record: exactly these two test files moved,405 unchanged.
+  Persist full diff and old/new hashes in source-premise-review.json beside the
+  focused receipt; assert JSON changes only those two digest values. Actual
+  check_guest_action_premises.py exits0/GUEST-ACTION-PREMISES: OK/407 inputs,
+  static drift only/no runtime permit. Profile and qualification owners unchanged.
+- [x] **LOCKSTEP** — node-channel, blockers/building book, CI/artifact notes,
+  task/frontier/index and MEMORY.md distinguish focused repairs from pending
+  complete verification. Further diagnostic-order proposal is durable under6.3;
+  no extra full run starts under the consumed grant. Derived book/render and
+  normal commit/brief0/clean/native handoff finish this leaf before the decision.
+- Commit: REASONBRAID-REPAIR-1245 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.8).

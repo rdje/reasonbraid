@@ -1504,9 +1504,12 @@ the cached decision against the declared rules:
   unchanged admission. Symmetric zero-offset samples pass both histories.
   Schema16 now provides causal admission-observation/refusal-retirement
   storage and a coherent retry-context API. The
-  repair preserves original history and all
-  dispatch/unknown-outcome gates. Worker and ingress integration remain pending
-  under2.3; storage controls do not close the original Worker defect.
+  repair preserves original history and all dispatch/unknown-outcome gates.
+  Worker and ingress integration are implemented under2.3 with focused
+  regressions and legacy-bootstrap controls. Complete checkpoint qualification
+  remains separate under3.6. A fresh administrative replay advances the cursor;
+  a retransmission under the same cursor cannot replace its admission facts or
+  renew the retry bound. These are admission identities, not clock estimates.
   The accepted design and exact legacy/atomicity rules are in
   `docs/decisions/2026-11-06_retry-window-uses-admission-receipts.md`.
 

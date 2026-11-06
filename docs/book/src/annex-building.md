@@ -92,6 +92,9 @@ Cached-decision replay and frozen host-budget setup both refresh authorization
 under cursor1; the causal journal correctly refuses that conflicting delivery.
 The actual server administrative replay advances the cursor. Repair3.8 owns
 fixture alignment, while all three original intermittent causes stay open.
+The fixture repair now passes both directly affected targets, preserving their
+cached-decision and frozen-budget assertions. Production admission gates are
+unchanged, and the complete checkpoint is still pending.
 No Python, database or later checkpoint stage runs. Actual receipts and a tracked
 consumer are in the checkpoint artifact README above; the native guard and
 post-run process census confirm cleanup without a memory interruption.

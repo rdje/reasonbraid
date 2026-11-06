@@ -89,7 +89,7 @@ async fn seed_command(
     decided_at: Option<chrono::DateTime<Utc>>,
     revocation_epoch: Option<i64>,
 ) -> String {
-    seed_command_at(journal, tag, decided_at, revocation_epoch, Utc::now()).await
+    seed_command_at(journal, tag, decided_at, revocation_epoch, Utc::now(), "1").await
 }
 
 /// Journal one command with an explicit RECEIPT instant (`.3.4.3`). The receipt
@@ -101,6 +101,7 @@ async fn seed_command_at(
     decided_at: Option<chrono::DateTime<Utc>>,
     revocation_epoch: Option<i64>,
     received_at: chrono::DateTime<Utc>,
+    server_cursor: &str,
 ) -> String {
     let command_id = format!("cmd_{tag}");
     let server_now = journal
@@ -130,7 +131,7 @@ async fn seed_command_at(
                 policy_digest: Some("digest-a"),
                 decided_at: decided_at_s.as_deref(),
                 revocation_epoch,
-                server_cursor: "1",
+                server_cursor,
             },
             received_at,
         )
@@ -462,12 +463,22 @@ async fn a_replayed_decision_dispatches_however_old_the_first_delivery_was() {
         Some(long_ago),
         Some(7),
         long_ago,
+        "1",
     )
     .await;
 
-    // THE replay (`.2.4`): the same command id, a FRESH admission decision.
+    // THE replay (`.2.4`): the same command id, a FRESH admission decision and
+    // the higher cursor assigned by the server's administrative replay.
     let fresh = Utc::now();
-    seed_command_at(node.journal(), "replay-anchor", Some(fresh), Some(7), fresh).await;
+    seed_command_at(
+        node.journal(),
+        "replay-anchor",
+        Some(fresh),
+        Some(7),
+        fresh,
+        "2",
+    )
+    .await;
 
     let worker = worker_with_ample_budget(&node);
     let items = node.journal().work_items().await.expect("work items");
@@ -523,6 +534,7 @@ async fn a_node_clock_ahead_of_the_server_still_dispatches() {
         Some(server_time),
         Some(7),
         local,
+        "1",
     )
     .await;
 
@@ -568,6 +580,7 @@ async fn a_node_clock_behind_the_server_gets_exactly_one_window() {
         Some(server_time - ChronoDuration::seconds(CACHED_ALLOW_TTL_SECONDS + 10)),
         Some(7),
         local,
+        "1",
     )
     .await;
 
@@ -609,6 +622,7 @@ async fn a_node_clock_behind_the_server_still_dispatches_a_fresh_decision() {
         Some(server_time),
         Some(7),
         local,
+        "1",
     )
     .await;
 

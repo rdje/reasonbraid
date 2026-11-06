@@ -22,6 +22,12 @@ after a fresh complete clean checkpoint and normal pre-push gates, followed by
 actual remote CI consumption; it grants no runtime activation or causal closure.
 Normal-run traceback retention and a demonstrated runtime fixture readiness
 defect are now repaired with focused checks; a new full checkpoint remains due.
+The first new clean attempt on `e3d83370` passes build/Rust and1,199 Python tests,
+then the rising90% RAM guard interrupts PostgreSQL. An escaped separate-session
+PG driver needs a direct owned interruption before cleanup completes. The
+guard's cooperative shutdown path is under repair; this attempt has no completed
+04 receipt or05–08 results. A complete fresh retry waits for that repair and
+stable host headroom. No other project's job is stopped.
 The following earlier stopped-run descriptions are historical, with their
 causal owners retained. Current resume action is in `MEMORY.md`.
 

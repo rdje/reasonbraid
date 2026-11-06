@@ -132,6 +132,13 @@ engineering disposition separates that hold from source publication, which
 still requires a fresh complete clean checkpoint, normal pre-push gates and
 actual remote CI consumption. Subsequent diagnostics/fixture repairs have
 focused checks only until that new checkpoint runs. The stopped
+clean e3d83370 attempt passes build/Rust and all1,199 Python controls, then
+the rising90% RAM guard interrupts04. Its checkpoint summary is unfinished,
+with no04 exit receipt/05–08. The separate-session PG driver continues after
+the wrapper is killed; a direct owned SIGINT consumes its children and stops/
+retains the cluster. Guard cooperative-stop repair16.6 precedes a new complete
+clean run with stable headroom. All original cause/activation limits remain.
+Earlier stopped
 attempts described below retain historical scope; current resume is MEMORY.md.
 
 ### Required local and remote evidence

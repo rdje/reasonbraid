@@ -37106,7 +37106,7 @@ silently promoted.
                                     clean local and actual remote gates. No old
                                     cause, production activation or release waived.
                                 - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3`
-                                  Status: `pending`
+                                  Status: `active`
                                   Owner: repo-local engineering after16.2.
                                   Goal: execute the resulting publication boundary
                                     with fresh headroom, complete clean eight-step
@@ -37114,6 +37114,44 @@ silently promoted.
                                   Acceptance: all actual receipts/logs consumed;
                                     own any new failure before retry, normal commit
                                     and native handoff. No gate skip or activation.
+                                  - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.1`
+                                    Status: `done`
+                                    Owner: R1267; initial attempt pre-owned by16.3.
+                                    Goal: consume RAM-stopped clean e3d83370 run,
+                                      shut down actual remaining owned PG driver,
+                                      preserve exact incomplete receipts and own
+                                      cooperative-stop defect16.6 before retry.
+                                    Acceptance: every completed receipt/full log
+                                      read, absent04 receipt not fabricated,
+                                      actual child/cluster cleanup and native
+                                      handoff, book/pointer/normal result commit.
+                                    Outcome: build0/Rust1961-0-113/Python1199OK;
+                                      guard stops at rising90+ trend. No completed
+                                      checkpoint04 receipt or05–08; PG driver
+                                      separately interrupted, cluster stopped/
+                                      retained, native census handoffOK.
+                                  - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.2`
+                                    Status: `pending`
+                                    Owner: repo-local engineering after16.6.
+                                    Goal: fresh complete clean local checkpoint
+                                      after actual cooperative-stop repair, only
+                                      with stable <=80% host use and conservative
+                                      headroom; one Cargo worker/test thread and
+                                      unchanged rising90 trend policy. Request a
+                                      quiet window if host headroom requires it.
+                                    Acceptance: all eight actual receipts/logs,
+                                      no resume/skip/dirty allowance; native
+                                      child/PG/browser custody and result commit.
+                                  - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3`
+                                    Status: `pending`
+                                    Owner: repo-local engineering after16.3.2
+                                      and doc correction16.5.
+                                    Goal: qualified source push and consume actual
+                                      remote CI, repairing remote failures before
+                                      returning to the engine frontier/cadence.
+                                    Acceptance: full local/pre-push evidence,
+                                      actual pushed revision and remote results,
+                                      no runtime activation/unknown-cause closure.
                                 - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.4`
                                   Status: `done`
                                   Owner: REASONBRAID-REPAIR-1265 before test edits.
@@ -37142,6 +37180,44 @@ silently promoted.
                                     pass, including wrong/missing readiness cleanup
                                     of real unreturned children. Old ERROR stays
                                     root-cause-unknown; disposition16.2 next.
+                                - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.5`
+                                  Status: `pending`
+                                  Owner: repo-local engineering; P2 before source push.
+                                  Finding: DOCTRINE_ENFORCEMENT E4 still asserts
+                                    backstop never run/blockerC1, contradicted by
+                                    the book's already-adjudicated C1 correction
+                                    (2026-09-17) and actual public Actions success.
+                                  Goal: correct this remaining live false claim
+                                    without changing gates or rewriting history.
+                                  Acceptance: compare canonical C1 adjudication/
+                                    published workflow, retain actual original
+                                    local supply-chain findings with proper scope,
+                                    no invented remote counts; docs/book/normal commit.
+                                - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.6`
+                                  Status: `pending`
+                                  Owner: repo-local engineering; P1 before retry.
+                                  Finding: guard urgent RAM path skips interrupt_owned
+                                    and immediately TERM/KILLs checkpoint group.
+                                    ci_browser's owned PG command has a separate
+                                    session; native handoff census sees driver48384,
+                                    its active Cargo child and PG cluster still
+                                    running after guard parent76767 is reaped.
+                                  Evidence: cycle-biie39ri guard/consumed review,
+                                    browser d6zzsysh raw receipt remains running;
+                                    explicit original PG-driver SIGINT then its
+                                    own log confirms stop/retained cluster and
+                                    native handoff becomes OK.
+                                  Goal: request cooperative stop through the
+                                    trusted wrapper chain before forceful group
+                                    cleanup on the RAM path. Preserve rising90
+                                    policy, original held PID/reaping and first
+                                    errors; bound cooperation, never claim hostile
+                                    descendant/session containment.
+                                  Acceptance: actual original orphan diagnosis,
+                                    controlled RED/GREEN separate-session stop,
+                                    preserved forced reaping for noncooperation,
+                                    focused guard/public-runner controls, book/
+                                    normal commit before any memory-intensive retry.
         - ID: `PEER-COLLAB.4.4.13.5`
           Status: `pending`
           Owner: repo-local engineering; P2 after publication/browser repair.
@@ -38205,7 +38281,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3` | `pending` | Current source/fixture changes require fresh complete clean local checkpoint, then source publication and actual remote CI; affected production runtime qualification remains held |
+| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.6` | `pending` | RAM stop exposed orphaned separate-session PG runner; fix cooperative wrapper shutdown before retry16.3.2 with stable headroom. Initial attempt consumed/no full pass |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -63883,3 +63959,55 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   runtime limits. Historical change records remain intact. Derive review/book
   checks and normal commit before16.3's memory preflight and full clean run.
 - Commit: REASONBRAID-REPAIR-1266 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.2).
+
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.1
+
+- Change record: 2026-11-06 | REASONBRAID-REPAIR-1267 | Consume RAM-interrupted checkpoint and stop the escaped owned PG runner
+- Behavior: run the complete entrypoint from clean e3d83370 with one Cargo
+  worker/test thread after conservative native headroom. Build, Rust and Python
+  pass. The guard stops on its original three-above90/increasing rule during
+  PG; separately interrupt the surviving actual PG driver so it stops its own
+  test child and cluster. Own the demonstrated cooperative-stop defect16.6.
+- Limits: no completed checkpoint04 receipt or05–08 execution; original summary
+  result/stopped_at remain null because the root dies on SIGTERM. This is an
+  interrupted incomplete checkpoint, not a full pass or a product-test failure.
+  No source of host memory growth or historical cause is inferred. No push.
+- Documentation: current
+- [x] **ACTUAL RECEIPTS / REPRODUCE** — guard cycle-biie39ri under
+  target/checkpoint-publication_2026-11-06/ and original checkpoint
+  target/checkpoint/20261106T210643Z-e3d83370-pj0vyrjg/. Actual completed
+  receipts:01 rc0/36.9s;02 rc0/787.4s;03 rc0/310.7s. Every full01–04 log is
+  read/decoded, length/hash retained in consumed-review.json. Rust131 summaries
+  total1961passed/0failed/113ignored; Python Ran1199tests/309.539s/OK. Actual
+  04 has no exit receipt;05–08 absent. Guard reason ram_rising_above_90 with
+  root child exit-15; all actual tool waits consumed.
+- [x] **RAM / STOP** — native preflight samples57.66–62.40% use/9.02–10.16GiB
+  available, then immediate prelaunch satisfies <=80% and >=5GiB. Guard keeps
+  1421 actual samples,47.93059–91.35418%; last three90.67630767822266,
+  90.777587890625,90.96654256184895 strictly increase. Stop is the configured
+  trend, not the raw warning2 flag or a guessed memory cause. No quiet window
+  was reserved and no other project's job is signaled.
+- [x] **ROOT CAUSE / CUSTODY** — first native handoff census names the original
+  separate-session PG driver48384, its active Cargo/rustc child and PostgreSQL
+  run-lr48ljb8 after checkpoint root76767 is reaped. Browser d6zzsysh's actual
+  raw receipt still has command child48384 started/running. Source links
+  guard urgent=True to skipped interrupt_owned and immediate group TERM/KILL;
+  run_command launches the supervised PG command with start_new_session=True.
+  Own16.6 before code edits; no whole-tree stop is inferred from parent death.
+- [x] **ADDRESSED / CLEANUP** — validate the exact actual48384 command then send
+  it SIGINT. Its actual04 log prints interrupted; stopping owned processes,
+  then stopped; failure evidence retained in target/pg-tests/run-lr48ljb8.
+  postmaster.pid is absent. Native final census exits0/handoff: OK (only
+  inherited-cwd/zero-handle advisories). Browser04 receipt/payload retained
+  incomplete; it is not rewritten into a fabricated successful exit. Browser02
+  1_38jn9h has all download/version/command children reaped0 and payload retired.
+- [x] **LOCKSTEP / NEXT** — tree splits already-owned16.3 into consumed first
+  attempt1, fresh clean retry2 and publication/remote3. MEMORY/frontier/index,
+  LIVE_STATUS snapshot, blocker/building book and CI current paragraph record
+  current incomplete verification and stop repair16.6. Also own P2 doc16.5:
+  doctrine E4's live never-run C1 premise contradicts the already-adjudicated
+  canonical C1 correction and actual public workflow success. Derive book and
+  commit the completed result before guard repair. No new heavy run until
+  repair and stable <=80% host headroom; quiet window only if actually needed.
+- Commit: REASONBRAID-REPAIR-1267 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.1).

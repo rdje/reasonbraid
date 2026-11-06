@@ -47,6 +47,17 @@ handoff passes, browser children are reaped and the successful PG workspace is
 removed. That result qualifies exactly88a80d70 locally; remote CI, other hosts,
 paid providers and two physical hosts remain separate.
 
+The new clean checkpoint on `e3d83370` passes build, Rust1,961/0failed/113ignored
+and all1,199 Python controls, but the RAM guard interrupts the database stage
+after host usage rises across three observations above90%. The checkpoint has
+no completed04 receipt and no05–08 results; its summary remains unfinished.
+This is not a full pass. Cleanup reveals a separate-session PG driver still
+running after the checkpoint wrapper is killed. Engineering interrupts that
+exact driver; it stops its children/cluster, retains failure evidence, and the
+native handoff census passes. The guard's cooperative wrapper-stop repair is
+the next P1 task. A fresh full retry requires stable host headroom; the director
+is only needed for a quiet window if shared host activity prevents that.
+
 The earlier stopped attempts, actual causes, focused repairs and their limits
 remain in the owning task records and
 `docs/tasks/artifacts/peer-collab/checkpoint_2026_11_05/README.md`.

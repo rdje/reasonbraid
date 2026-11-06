@@ -1233,3 +1233,18 @@ Task3.10 owns bounded acquisition readiness through the existing --verify-only
 interface before another complete clean cycle. No browser pin, timeout, retry,
 profile or source change is proposed from this network failure. All three old
 causes/publication stay open and the cycle grant remains valid.
+
+
+## Official acquisition readiness recovered — R1252
+
+The unchanged public --verify-only interface passes on its first download
+attempt, validating the191016009B pinned archive checksum/layout and exact
+153.0.8010.36 version. Browser receipt target/ci-browser/mac-arm64-lgjvq86n/
+browser.json records both children reaped0 and payload retired. Full native
+probe log/guard receipt, raw memory and consumed review live in target/browser-
+readiness_2026-11-06/probe-3v5ce9s1/. Native handoff is OK.
+
+This is current acquisition readiness, not a repair attribution for historical
+DNS/connect failures or a rendering/PG/full-checkpoint pass. Task3.6.3.5 owns the
+next complete clean cycle after fresh headroom; all previous causal and
+publication limits remain unchanged.

@@ -14,6 +14,20 @@ must already be accurate. Product qualification is reported separately in
 Twenty recent dated records and every pending documentation record are
 shown. Earlier records remain in their named task trees and Git history.
 
+## 2026-11-06 — Confirm current pinned-browser acquisition readiness without changing its contract
+
+`REASONBRAID-REPAIR-1252` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.10` · source: `docs/tasks/PEER-COLLAB.md`
+
+existing ci_browser.py --verify-only acquires the official pinned archive on its first attempt, validates checksum/layout and executable version, reaps both children and retires its own payload. Next authorized complete clean cycle3.6.3.5 is active after normal commit and fresh native headroom.
+
+**Limits:** version-only acquisition readiness, no rendering/PG/demo/full checkpoint qualification. The earlier DNS/connect timeouts are not causally explained or repaired by a later success. No code/pin/timeout/retry/cache/profile/host change. All three original causes/publication remain open; cycle authority persists.
+
+**Documentation:** current
+
+- [x] **ACTUAL READINESS** — native project-env ci_browser.py --verify-only rc=0; guard completed/child_exit0. Evidence target/browser-readiness_2026-11-06/ probe-3v5ce9s1/consumed-review.json and full bank.log. Actual browser receipt target/ci-browser/mac-arm64-lgjvq86n/browser.json records download0/73539ms on attempt1/offset0 and version0/80ms; all children reaped. Archive191016009B, SHA2561f701ef60757c63c6ccf98afaf28291dd0c8d1457d3d738e81fd62201c230ad0; layout675entries/5links/375683518expandedB, exact153.0.8010.36 version verified.
+- [x] **NO REGRESSION / CLEANUP** — existing pins and bounded3-attempt/300s download/10s connect contract unchanged; no cache reuse or alternate runtime. Successful payload retirement recorded by runner. Native census rc0/handoff: OK; all waits consumed. This is fresh external availability evidence, not a product repair or substitute for the stopped checkpoint's missing stages.
+- [x] **LOCKSTEP / NEXT** — tree/frontier/index, MEMORY.md, blockers/building book and CI/artifact notes distinguish current readiness from full verification and unknown historical cause. Normal commit/brief0/clean precede3.6.3.5; fresh RAM headroom and unchanged guard/one-worker limits still apply at launch.
+
 ## 2026-11-06 — Preserve clean checkpoint stopped before PostgreSQL by browser acquisition timeouts
 
 `REASONBRAID-REPAIR-1251` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.4` · source: `docs/tasks/PEER-COLLAB.md`
@@ -312,19 +326,3 @@ after normal R1233 hooks pass, the director authorizes immediate start. Run the 
 - [x] **ADDRESSED (result consumption)** — review validator exits0, REVIEW: OK, validates actual clean revision and both command statuses, decodes full logs and records byte/hash identities, exactly two failure sections and all observations in review.json. execution.json now completed_failed_consumed. Both original waits are consumed; native census1736 exits0 handoff: OK, no project-owned background job. No other project's job is changed.
 - [x] **NO REGRESSION / FOCUSED CHECK** — actual unchanged checkpoint is the verification, not a pass: Rust collection completes with two failures and steps03–08 absent. No redundant bank is added to this result-only slice. Source stays clean throughout native execution. Runtime inputs, all command receipts/full logs and review are retained under target/checkpoint-retry_ 2026-11-05/retry-kef4r_4f/ and target/checkpoint/ 20261105T221801Z-72f7eed0-e7z32d05/. Normal hooks/final census follow.
 - [x] **LOCKSTEP** — task frontier/index and MEMORY advance3.3;3.4/3.5 own attributable repairs before3.6 full verification. Book/CI/artifact guide state actual two-test failure, normal-pressure observations and superseding director RAM rule, without claiming the guard already implements it. Generated views derive this single record; original P1 causes remain open.
-
-## 2026-11-05 — Record macOS27 pressure separately and remove the warning-only checkpoint abort
-
-`REASONBRAID-REPAIR-1233` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.1` · source: `docs/tasks/PEER-COLLAB.md`
-
-verify installed macOS27.0.1/build26A434 and consume clean457d5c09's stopped attempt. Record warning2 below86% without interrupting already running serial work. Keep normal/<=80% launch,86% stop,90% urgent stop, critical4 urgent stop, raw byte/pressure evidence and original owned-child cleanup.
-
-**Limits:** raw warning2 is not sustained or visible Activity Monitor pressure. Apple's published mapping is not verified source for this exact OS build; the masked query is not a versioned GUI API. Fresh CUA native pipe startup fails, so no fresh UI cross-check is claimed. Usage metric is unchanged. Full CI is incomplete; original runtime ERROR and malformed-flags causes, repairs and publication requirements remain open. No other project changes.
-
-**Documentation:** current
-
-- [x] **REPRODUCE / ISSUE** — actual native58747 exit1, guard reason memory_pressure/child_exit1/no error; actual checkpoint build rc0/1.1s and check rc-2/330.6s. All326 retained samples stay below86%; final82.1166% has raw2, every earlier sample raw1. review.json validates stopped clean summary, decodes both full logs and retains their hashes; no FAILED/error line is found. The final mailbox test is interrupted; steps03–08 are not run. Evidence: target/checkpoint-retry_2026-11-05/retry-4wk1qywg/ and target/checkpoint/20261105T215729Z-457d5c09-qaa6l_26/.
-- [x] **ROOT CAUSE (WHY + WHERE)** — source read identifies run_guarded's pressure_level !=1 condition as an additional abort below86%. Installed sw_vers reports27.0.1/build26A434; public dispatch/source.h defines1/2/4, and Apple kern_memorystatus_notify.c converts its masked query to dispatch levels. Neither source establishes graph duration/color on exact27 build. This explains interruption only, not either original product/test failure.
-- [x] **FIX / ADDRESSED** — actual old-rule focused unittest exits1: test_warning_below_86_is_recorded_without_aborting_owned_work fails both one/three-warning subcases, ('memory_pressure',-2) versus ('completed',0). warning-red.log retains output. With the condition changed to critical4, native check_script_controls.py --run test_guard_startup_diagnostic.py exits0, Ran14tests in2.684s, OK, in warning-green.log. Warnings stay in events; no debounce, arbitrary percentage conversion or unobserved pressure claim.
-- [x] **NO REGRESSION / FOCUSED CHECK** — the same14 controls cover82% warning continuation,86/90 stops with normal and warning pressure, critical at75/90 without grace, normal-only preflight, exact cache-excluding bytes, malformed data/query failures, real statuses and interrupt/TERM-ignoring child reaping. Native five-sample read records63.728–68.980%/normal1/safe_to_start true in macos27-native.jsonl with platform.json. No stress allocation/simulation or unrelated job signal. All waits consumed, execution.json stopped_consumed; native census73094 exits0, handoff: OK. Normal hooks and final census follow.
-- [x] **LOCKSTEP** — canonical measurement decision, building chapter, CI notes, artifact command guide, MEMORY and task index/frontier describe the amended warning policy and actual incomplete run. This single record drives generated book views. Commit repair before the authorized fresh clean retry under child3.2; original P1 cause owners remain unchanged.

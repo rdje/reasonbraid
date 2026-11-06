@@ -628,6 +628,10 @@ three curl28 DNS/connect timeouts. No PG cluster or test-command child starts,
 and05–08 remain unrun. Actual logs/receipts and reaped browser children are
 consumed; native cleanup passes. Readiness3.10 precedes another full attempt.
 This external acquisition failure is not attributed to the three older causes.
+The existing --verify-only readiness probe then passes on attempt1 with the
+exact pinned checksum/layout/version and reaped children. No inputs or retry
+limits change. Current access permits another authorized clean cycle3.6.3.5,
+without qualifying the missing stages or explaining the earlier network cause.
 
 Measure it again with the tracked instrument, which times each phase separately
 and splits the doc/non-doc phases `cargo test --all` hides:

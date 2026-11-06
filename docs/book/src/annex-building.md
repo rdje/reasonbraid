@@ -127,6 +127,10 @@ exhausts three DNS/connect timeout attempts. No test-command child starts in04.
 All download children are reaped and native cleanup is confirmed. Readiness3.10
 checks the existing acquisition interface before another authorized full run;
 production, browser pins, timeouts and retry limits remain unchanged.
+The readiness probe passes first-attempt acquisition, checksum/layout and exact
+version verification; all children are reaped and its payload retired. This is
+current access evidence only. A new complete clean run remains pending under
+3.6.3.5 after fresh headroom, with all historical causal limits preserved.
 
 A subsequent bounded capture stops at its first sandbox bank, with 1,155 tests,
 126 failures and 135 errors. The sandbox denies existing localhost, held-descriptor and

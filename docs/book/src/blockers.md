@@ -16,8 +16,11 @@ The newest clean checkpoint on2647bb38 passes build, strict lint/Rust and all
 1,177 Python tests, then stops before PostgreSQL tests begin. The pinned browser
 acquisition exhausts three attempts with DNS/connection timeouts. Readiness owner
 `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.10` checks the existing official
-acquisition path before another complete run. No PostgreSQL/demo or later gate
-ran; native cleanup is confirmed. The full checkpoint and all three older causal
+acquisition path before another complete run. That readiness probe now passes
+on its first attempt with verified checksum, layout and executable version.
+This proves current access, without explaining the historical timeouts. The next
+complete clean run is owned by3.6.3.5 after fresh headroom. No PostgreSQL/demo or
+later gate ran in the stopped checkpoint; native cleanup is confirmed. The full checkpoint and all three older causal
 issues remain open. The existing cycle grant remains valid.
 
 The preceding clean c092ae23 checkpoint passes Rust and Python, then stops in the

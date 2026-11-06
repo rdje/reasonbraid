@@ -36451,11 +36451,25 @@ silently promoted.
                                       after three native curl28 DNS/connect
                                       timeouts. No RAM stop; native cleanup OK.
                                       Readiness3.10 precedes another full cycle.
-                                Current state: prior clean65419997 run stopped02;
-                                  its two fixture conflicts are fixed by3.8 with
-                                  focused GREEN. Renewed cycle authority remains;
-                                  director try-now confirmation and fresh
-                                  headroom reopen execution in the named window.
+                                  - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.5`
+                                    Status: `active`
+                                    Owner: repo-local engineering after3.10.
+                                    Goal: next authorized complete clean cycle
+                                      after official acquisition readiness passes.
+                                      Verify fresh native headroom at launch;
+                                      no reserved quiet window is active.
+                                    Acceptance: unchanged eight-step entrypoint,
+                                      guard/one-worker limits, no resume/dirty/
+                                      skip/timeout changes; consume every actual
+                                      receipt/full log and native cleanup, own
+                                      new failures and normal result/book/commit.
+                                      Original causes/publication remain open.
+                                Current state: clean2647bb38 passes Rust/Python
+                                  and stops before04 PG launch on browser DNS/
+                                  connect timeouts. Existing official acquisition
+                                  then passes first-attempt readiness3.10.
+                                  Authorized full cycle3.6.3.5 follows fresh
+                                  headroom; prior quiet window is released.
                               - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7`
                                 Status: `active`
                                 Priority: P1 immediately after R1240; November6
@@ -36638,7 +36652,7 @@ silently promoted.
                                   write-half lifetime until response observed.
                                   Production unchanged; next full cycle3.6.3.4.
                               - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.10`
-                                Status: `pending`
+                                Status: `done`
                                 Priority: P1 immediately after R1251.
                                 Owner: repo-local engineering before probes.
                                 Finding: full clean2647bb38 stops04 before any
@@ -36662,6 +36676,10 @@ silently promoted.
                                   own another complete clean cycle under3.6.3.5;
                                   if still unavailable, own the specific external
                                   access blocker and stop expensive full reruns.
+                                Outcome: current pinned acquisition passes on
+                                  first attempt with verified checksum/layout/
+                                  version and reaped children. No network-cause
+                                  repair claimed; next full cycle3.6.3.5.
         - ID: `PEER-COLLAB.4.4.13.5`
           Status: `pending`
           Owner: repo-local engineering; P2 after publication/browser repair.
@@ -37725,7 +37743,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.10` | `pending` | Clean2647bb38 passes Rust/Python; official browser download times out3 times before PG. Establish actual acquisition readiness before another authorized clean cycle |
+| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.5` | `active` | Current official pinned-browser acquisition passes unchanged; next authorized complete clean checkpoint after fresh native headroom. Historical network cause and three original causes remain open |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Discarded native failure cause remains unreproduced; diagnostic checkpoint/repair cycles are granted, while attributable causal repair still precedes publication |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; retry does not close it |
 | 4 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.2` | `blocked` | Original malformed-flags timeout still lacks a stalled-child stack; retry does not close it |
@@ -62766,3 +62784,34 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   Normal result commit/brief0/clean precede3.10 probes. Existing cycle grant
   remains; prior quiet window is released and future jobs need fresh headroom.
 - Commit: REASONBRAID-REPAIR-1251 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.4).
+
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.10
+
+- Change record: 2026-11-06 | REASONBRAID-REPAIR-1252 | Confirm current pinned-browser acquisition readiness without changing its contract
+- Behavior: existing ci_browser.py --verify-only acquires the official pinned
+  archive on its first attempt, validates checksum/layout and executable version,
+  reaps both children and retires its own payload. Next authorized complete clean
+  cycle3.6.3.5 is active after normal commit and fresh native headroom.
+- Limits: version-only acquisition readiness, no rendering/PG/demo/full checkpoint
+  qualification. The earlier DNS/connect timeouts are not causally explained or
+  repaired by a later success. No code/pin/timeout/retry/cache/profile/host change.
+  All three original causes/publication remain open; cycle authority persists.
+- Documentation: current
+- [x] **ACTUAL READINESS** — native project-env ci_browser.py --verify-only
+  rc=0; guard completed/child_exit0. Evidence target/browser-readiness_2026-11-06/
+  probe-3v5ce9s1/consumed-review.json and full bank.log. Actual browser receipt
+  target/ci-browser/mac-arm64-lgjvq86n/browser.json records download0/73539ms
+  on attempt1/offset0 and version0/80ms; all children reaped. Archive191016009B,
+  SHA2561f701ef60757c63c6ccf98afaf28291dd0c8d1457d3d738e81fd62201c230ad0;
+  layout675entries/5links/375683518expandedB, exact153.0.8010.36 version verified.
+- [x] **NO REGRESSION / CLEANUP** — existing pins and bounded3-attempt/300s
+  download/10s connect contract unchanged; no cache reuse or alternate runtime.
+  Successful payload retirement recorded by runner. Native census rc0/handoff:
+  OK; all waits consumed. This is fresh external availability evidence, not a
+  product repair or substitute for the stopped checkpoint's missing stages.
+- [x] **LOCKSTEP / NEXT** — tree/frontier/index, MEMORY.md, blockers/building
+  book and CI/artifact notes distinguish current readiness from full verification
+  and unknown historical cause. Normal commit/brief0/clean precede3.6.3.5; fresh
+  RAM headroom and unchanged guard/one-worker limits still apply at launch.
+- Commit: REASONBRAID-REPAIR-1252 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.10).

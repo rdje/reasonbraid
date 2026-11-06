@@ -535,3 +535,14 @@ Fatal errors return through actual Worker Drop; the owned heartbeat is aborted
 and awaited. Static CLI mode/facts/routing/teardown pins and selected startup
 controls pass; actual CLI task/teardown end-to-end6.5/7 and broad/restart/live gates
 remain separate. See the owning leaf and current book for checks/examples/limits.
+
+
+## Nested preparation diagnostics — 2026-11-06
+
+Worker diagnostics borrow the original nested preparation/control/process cause
+when an unverified result has no serial error entries. A preparation first IO
+cause takes precedence over later cleanup refusals; existing serial error
+presentation and bounded/NUL-sanitized output are retained. This changes no
+custody, grant, cut, journal transition, charge or terminal evidence. A controlled
+pre-child policy refusal verifies propagation; it does not retrospectively
+explain the earlier untraced native success failure owned by task3.7.2.

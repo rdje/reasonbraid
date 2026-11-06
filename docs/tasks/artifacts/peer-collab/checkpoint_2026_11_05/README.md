@@ -917,3 +917,21 @@ Immediate P1 task3.7 preserves nested cause diagnostics then attributes and
 repairs that failure before full3.6/publication. Evidence is in the existing
 replay root under task-worker-scope/, task-worker-qualified/,
 task-owning-custody-diagnostic/, task-retained-cause/ and task-worker-restored/.
+
+
+## Nested original preparation diagnostics — R1241
+
+A controlled policy/certificate alias is accepted as parser data and refused by
+protected broker preparation before any child, VM or provider. With ba771342's
+formatter it reports unverified: []; repaired formatting includes the actual
+retained original refusal. Original charge/attempt/no-event and conservative
+recovery remain asserted. Valid RED/GREEN artifacts are task-preparation-cause-
+red/ and task-preparation-cause-green/ under the replay root; the baseline source
+variant is restored exactly with restore_required false. The adjacent original
+canceled-tick control passes in task-existing-first-cause-control/.
+
+The earlier exploratory ENOENT assertion was incorrect for a case that already
+reported serial EOF. It is removed and that existing case is byte-exact HEAD;
+those failed exploratory runs are not the valid cause-loss RED. No native success
+cause is inferred from the controlled alias. Original P1 diagnosis7.2 precedes
+full3.6 and publication; every pending original cause remains owned.

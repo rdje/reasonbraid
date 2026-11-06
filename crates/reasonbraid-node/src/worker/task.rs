@@ -34,6 +34,41 @@ fn work_error(error: &GuestTaskWorkError) -> String {
     }
 }
 
+fn unverified_reason(original: &crate::GuestTaskSerialResult) -> String {
+    if !original.errors().is_empty() {
+        return format!(
+            "original task completion unverified: {:?}",
+            original.errors()
+        );
+    }
+    let cause = match original.custody() {
+        crate::GuestTaskSerialCustody::Preparation(preparation) => {
+            // A preparation IO cause precedes any later cleanup refusal.
+            // Borrow the retained owner; formatting grants no retry right.
+            if let Some(error) = preparation.first_error() {
+                Some(error.to_string())
+            } else {
+                match preparation.custody() {
+                    crate::GuestTaskPreparationCustody::Control(error) => Some(error.to_string()),
+                    crate::GuestTaskPreparationCustody::Preparation(error) => {
+                        Some(error.to_string())
+                    }
+                    crate::GuestTaskPreparationCustody::Process(error) => Some(error.to_string()),
+                    _ => None,
+                }
+            }
+        }
+        crate::GuestTaskSerialCustody::Process(error) => Some(error.to_string()),
+        _ => None,
+    };
+    format!(
+        "original task completion unverified: {}",
+        cause
+            .as_deref()
+            .unwrap_or("original custody retained without a verified terminal")
+    )
+}
+
 fn retained_reason(result: &GuestTaskWorkResult) -> String {
     let reason = if let Some(error) = result.errors().first() {
         work_error(error)
@@ -41,10 +76,7 @@ fn retained_reason(result: &GuestTaskWorkResult) -> String {
         match result.custody() {
             GuestTaskWorkCustody::Binding(error) => error.to_string(),
             GuestTaskWorkCustody::Completion(error) => match &**error {
-                GuestTaskFinishError::Unverified(original) => format!(
-                    "original task completion unverified: {:?}",
-                    original.errors()
-                ),
+                GuestTaskFinishError::Unverified(original) => unverified_reason(original),
                 GuestTaskFinishError::Finisher { error, .. } => error.to_string(),
             },
             GuestTaskWorkCustody::Prepared(_) => {

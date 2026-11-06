@@ -36291,12 +36291,20 @@ silently promoted.
                                   then attribute and repair the actual failure.
                                   Do not close from isolated passing repetitions.
                                 - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.1`
-                                  Status: `pending`
-                                  Owner: repo-local engineering after cleanR1240.
+                                  Status: `done`
+                                  Owner: REASONBRAID-REPAIR-1241 before edits;
+                                    cleanba771342/brief0/native handoff OK confirmed.
                                   Goal: fix task Worker diagnostic loss for nested
                                     unverified preparation custody. Review typed
-                                    first-error APIs; controlled original missing-
-                                    runtime refusal must preserve its known cause.
+                                    first-error APIs; controlled original pre-child
+                                    policy/certificate alias refusal must preserve
+                                    its known cause. The canceled-tick missing-
+                                    runtime control already reports serial EOF,
+                                    so the initial ENOENT assertion was invalid
+                                    and is restored; it is not empty-cause RED.
+                                    Add a separate focused diagnostic case; never
+                                    assign this controlled cause retrospectively
+                                    to the untraced native success failure.
                                   Acceptance: attributable RED/GREEN original
                                     first-cause control, preserved unknown state/
                                     charge/no terminal, static premise review,
@@ -36308,6 +36316,16 @@ silently promoted.
                                   Goal: reproduce original exact native failure
                                     with attributable retained preparation/child
                                     cause, repair and verify its causal mechanism.
+                                  Initial diagnostic plan: after clean R1241,
+                                    bounded bank of at most20 exact original
+                                    success controls, one at a time with explicit
+                                    image5aff2e1d and trend guard; stop at first
+                                    failure. Freeze source identity and retain
+                                    every actual exit/full log. No added load,
+                                    cut change or pass-based closure. If not
+                                    reproduced, name the missing original cause
+                                    honestly rather than inventing a repair.
+
                                   Acceptance: actual causal evidence and preserved
                                     original owner/cut/joins/unknown safety; no
                                     timeout increase, silent skip, untraced-pass
@@ -37375,7 +37393,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.1` | `pending` | Causal replay integration passes focused checks; required scoped native review exposes an untraced task success failure. Preserve nested first cause, diagnose7.2 before full clean3.6; original Python causes/publication stay open |
+| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2` | `pending` | Nested preparation cause propagation now has deterministic RED/GREEN; reproduce/attribute the original native success failure with that diagnostic before full clean3.6. Original Python causes/publication stay open |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; retry does not close it |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.2` | `blocked` | Original malformed-flags timeout still lacks a stalled-child stack; retry does not close it |
 | 4 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
@@ -61883,3 +61901,57 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   First native setup cleanup census reports handoff: OK; final native census
   remains required after commit. No diagnostic source variant remains active.
 - Commit: REASONBRAID-REPAIR-1240 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.5.2.3).
+
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.1
+
+- Change record: 2026-11-06 | REASONBRAID-REPAIR-1241 | Preserve nested task preparation causes in Worker diagnostics
+- Behavior: when task completion is unverified, Worker borrows the original
+  serial/preparation/control/process cause rather than displaying only an empty
+  serial error vector. A retained preparation first_error precedes later cleanup
+  errors. Existing serial error presentation and bounded1024-character/NUL
+  sanitation remain intact. Unknown custody, grants, cuts and accounting do not
+  change; no new operation or report is created by formatting an error.
+- Limits: diagnostic propagation only. The controlled policy/certificate alias
+  is not assigned retrospectively to the original native success failure.
+  Parent7/original native cause7.2 remains P1 before full3.6; both original Python
+  causes/publication obligations stay open. No actual VM/provider work is started
+  by the controlled pre-child refusal, no refund or runtime permit is inferred.
+- Documentation: current
+- [x] **REPRODUCE / ROOT CAUSE (WHY + WHERE)** — actual baseline ba771342
+  formatter with the new pre-child policy alias control exits101:0pass/1fail/
+  164filtered,0.09s after26.35s compile. Message is original task completion
+  unverified: []. Protected broker preparation rejects provider/certificate
+  alias with its existing InvalidInput cause. task_serial/run.rs retains it
+  under Preparation while task_work returns empty outer errors; Worker previously
+  inspected only the empty serial vector. Exact baseline variant is consumed
+  and proposed source restored by finally, hash/restore_required false verified.
+  Evidence: task-preparation-cause-red/{variant.json,run/bank.log} beneath
+  target/replay-repair_2026-11-05/clock-domain-u3msffm_/.
+- [x] **ADDRESSED (verified)** — actual native cargo test -p reasonbraid-node
+  --test worker_delivery guest_native::task_worker_diagnostics::
+  task_worker_preserves_nested_preparation_cause_and_original_custody --locked
+  -- --exact --ignored --test-threads=1 --nocapture exits0:1passed/0failed/
+  164filtered,0.09s after16.76s compile. The original fixed guest broker
+  preparation refused cause survives; repeated polls return the same message.
+  One original dispatched attempt, full parent charge, no event/VM output and
+  recovery to one outcome_unknown remain asserted. Full log/receipt completed/0
+  under task-preparation-cause-green/. No successful completion is manufactured.
+- [x] **NO REGRESSION / FOCUSED CHECK** — existing original canceled-tick
+  control exits0:1passed/0failed/164filtered,0.41s, completed/0 in
+  task-existing-first-cause-control/. Its source is byte-exact HEAD. Initial
+  ENOENT assertion on that control was invalid: original output already retained
+  serial Io(UnexpectedEof), not empty preparation cause. Two failed exploratory
+  logs task-first-cause-red/ and task-first-cause-green/ are retained, the bad
+  assertion fully removed, and neither is promoted to the valid RED evidence.
+  cargo fmt -p reasonbraid-node --check exits0; actual premise checker exits0,
+  407 reviewed inputs,3changed/new/404unchanged, fixed profile/owners retained.
+  ACTION-BOUNDARY production check exits0, all function fingerprints unchanged.
+  task-diagnostic-source-review.json records scope/limits; no runtime permit.
+  All native waits consumed and no temporary variant remains active.
+- [x] **LOCKSTEP** — adapter-boundary and blockers book plus task artifact guide
+  distinguish the fixed diagnostic loss from the unresolved native cause. The
+  task frontier/index and MEMORY advance7.2, preserving full3.6 and original
+  Python obligations. Existing canonical operator task contract is clarified;
+  this single record derives review views. No qualification status is promoted.
+- Commit: REASONBRAID-REPAIR-1241 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.1).

@@ -1449,7 +1449,13 @@ A November6 scoped recheck finds one native task Worker success failure whose
 reported unverified completion omits the nested original cause. Later selected
 native controls pass, including exact restored source, but do not explain that
 failure. Diagnosis under PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7 precedes full
-verification. Reviewed tick/process fingerprints are static source premises;
+verification. Worker now includes the original retained preparation first cause when the
+serial error vector is empty. A controlled protected-policy refusal demonstrates
+the diagnostic fix while preserving one original attempt/full charge/no report
+and conservative recovery. Existing serial errors keep their presentation.
+That controlled cause is not assigned to the earlier native failure.
+
+Reviewed tick/process fingerprints are static source premises;
 they grant no runtime permission or general task reliability claim.
 
 Fatal worker errors now return through owning Worker teardown. The process owns,

@@ -14,6 +14,21 @@ must already be accurate. Product qualification is reported separately in
 Twenty recent dated records and every pending documentation record are
 shown. Earlier records remain in their named task trees and Git history.
 
+## 2026-11-06 — Preserve nested task preparation causes in Worker diagnostics
+
+`REASONBRAID-REPAIR-1241` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.1` · source: `docs/tasks/PEER-COLLAB.md`
+
+when task completion is unverified, Worker borrows the original serial/preparation/control/process cause rather than displaying only an empty serial error vector. A retained preparation first_error precedes later cleanup errors. Existing serial error presentation and bounded1024-character/NUL sanitation remain intact. Unknown custody, grants, cuts and accounting do not change; no new operation or report is created by formatting an error.
+
+**Limits:** diagnostic propagation only. The controlled policy/certificate alias is not assigned retrospectively to the original native success failure. Parent7/original native cause7.2 remains P1 before full3.6; both original Python causes/publication obligations stay open. No actual VM/provider work is started by the controlled pre-child refusal, no refund or runtime permit is inferred.
+
+**Documentation:** current
+
+- [x] **REPRODUCE / ROOT CAUSE (WHY + WHERE)** — actual baseline ba771342 formatter with the new pre-child policy alias control exits101:0pass/1fail/ 164filtered,0.09s after26.35s compile. Message is original task completion unverified: []. Protected broker preparation rejects provider/certificate alias with its existing InvalidInput cause. task_serial/run.rs retains it under Preparation while task_work returns empty outer errors; Worker previously inspected only the empty serial vector. Exact baseline variant is consumed and proposed source restored by finally, hash/restore_required false verified. Evidence: task-preparation-cause-red/{variant.json,run/bank.log} beneath target/replay-repair_2026-11-05/clock-domain-u3msffm_/.
+- [x] **ADDRESSED (verified)** — actual native cargo test -p reasonbraid-node --test worker_delivery guest_native::task_worker_diagnostics:: task_worker_preserves_nested_preparation_cause_and_original_custody --locked -- --exact --ignored --test-threads=1 --nocapture exits0:1passed/0failed/ 164filtered,0.09s after16.76s compile. The original fixed guest broker preparation refused cause survives; repeated polls return the same message. One original dispatched attempt, full parent charge, no event/VM output and recovery to one outcome_unknown remain asserted. Full log/receipt completed/0 under task-preparation-cause-green/. No successful completion is manufactured.
+- [x] **NO REGRESSION / FOCUSED CHECK** — existing original canceled-tick control exits0:1passed/0failed/164filtered,0.41s, completed/0 in task-existing-first-cause-control/. Its source is byte-exact HEAD. Initial ENOENT assertion on that control was invalid: original output already retained serial Io(UnexpectedEof), not empty preparation cause. Two failed exploratory logs task-first-cause-red/ and task-first-cause-green/ are retained, the bad assertion fully removed, and neither is promoted to the valid RED evidence. cargo fmt -p reasonbraid-node --check exits0; actual premise checker exits0, 407 reviewed inputs,3changed/new/404unchanged, fixed profile/owners retained. ACTION-BOUNDARY production check exits0, all function fingerprints unchanged. task-diagnostic-source-review.json records scope/limits; no runtime permit. All native waits consumed and no temporary variant remains active.
+- [x] **LOCKSTEP** — adapter-boundary and blockers book plus task artifact guide distinguish the fixed diagnostic loss from the unresolved native cause. The task frontier/index and MEMORY advance7.2, preserving full3.6 and original Python obligations. Existing canonical operator task contract is clarified; this single record derives review views. No qualification status is promoted.
+
 ## 2026-11-06 — Use causal admission observations for Worker retry membership
 
 `REASONBRAID-REPAIR-1240` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.5.2.3` · source: `docs/tasks/PEER-COLLAB.md`
@@ -318,18 +333,3 @@ resume director-authorized PNT, run the original full Python discovery through t
 - [x] **ADDRESSED (diagnostic scope only)** — native36197 consumes200/200 original malformed-flags children, each exit2/empty stdout/stderr; no sample/timeout, 0.1377–0.1528s each,28.3404s total. capture-a61s6uoj holds all children and repetition.json. review-1222.json retains actual counts/outcomes/log identity. These results close this observation slice only, not the timeout defect.
 - [x] **NO REGRESSION** — no product/test/guard changes; the observed original bank retains every assertion and all1158 pass. Both native sessions complete; every selected child is reaped. No longer timeout, retry or ignored failure.
 - [x] **LOCKSTEP** — MEMORY.md and task index now select the executable prefix diagnostic; the building chapter and docs/ci.md state the negative observation and revoke stale pause prose. Existing artifact README preserves commands and scope. Today's cleanup remains current; claim donor hash matches, README neutral policy body matches (only local adoption notes differ), containment guide hash matches the previous adoption. No external repository or submodule writes.
-
-## 2026-11-05 — Retire the session UI runtime and leave the requested clean pause
-
-`REASONBRAID-REPAIR-1221` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.3` · source: `docs/tasks/PEER-COLLAB.md`
-
-retire this session's obsolete CUA kernel through the supported tool reset, then re-run the mandatory native handoff census. Preserve its existing process/handle rules; no exclusions or gate changes. Queue original full-context timeout capture until the director explicitly resumes PNT.
-
-**Limits:** session cleanup/documentation only. The malformed-flags timeout is unresolved/P1; no full-context diagnostic bank, new full checkpoint or push.
-
-**Documentation:** current
-
-- [x] **ROOT CAUSE (WHY + WHERE)** — after1086ef37 normal commit/brief0/clean, required python3 -B scripts/project_env.py bash scripts/check_no_background_jobs.sh native89604 exits1. Four reported CUA session processes13171/13172/13180/13181 name this checkout in their command lines. Census log: target/ci-repair_2026-11-05/handoff-1086ef37.log. No arbitrary kill, new allowlist, unrelated editor change, or other-repository write is used.
-- [x] **ADDRESSED (verified)** — supported mcp__cua_repl.js_reset returns js kernel reset; same required census native69011 exits0: handoff: OK — no project-owned background job is running. Six inherited-cwd/zero-repo-handle session processes are advisories only under the unchanged instrument. Actual log: target/ci-repair_2026-11-05/handoff-ui-reset.log. All native jobs consumed.
-- [x] **NO REGRESSION / SCOPE** — actual git diff --name-only HEAD -- crates scripts Cargo.toml Cargo.lock .doctrine is empty: production source diff empty, session/documentation cleanup only. Required census exits0/handoff: OK under unchanged process/handle rules; no new full suite or qualification claimed.
-- [x] **LOCKSTEP / CONTINUITY** — MEMORY preserves paused next action and pending capture leaf; book/task records distinguish diagnostic checks from an actual product fix. Finish this normal commit, clear/untrack brief and re-run final census/Git postconditions before stopping. No subsequent work until explicit resume.

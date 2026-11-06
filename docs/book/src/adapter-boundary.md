@@ -2934,8 +2934,10 @@ PID; unknown, extra, missing or wrong PIDs still refuse. The original TERM
 observation stays false, with the later proof in term.final_confirmation.
 Another signal error cannot use this path. Both signals and existing time
 budgets stay unchanged. Controlled RED/GREEN,51 affected Python and four native
-task-worker controls pass. Full clean3.6.3.9 remains pending; this attributed
-case does not retroactively explain the older traces.
+task-worker controls pass. The subsequent complete clean checkpoint on88a80d70
+passes all eight steps, including1,190 Python controls and the full PG/demo bank.
+This attributed case and that pass do not retroactively explain the four older
+traces; causal owners and publication restrictions remain open.
 
 The recorded trusted-worker monitored runner qualification covers Darwin 27.0/arm64,
 with an explicit caller-selected `monitored` strength and `trusted-direct-process`

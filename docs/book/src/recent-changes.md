@@ -14,6 +14,22 @@ must already be accurate. Product qualification is reported separately in
 Twenty recent dated records and every pending documentation record are
 shown. Earlier records remain in their named task trees and Git history.
 
+## 2026-11-06 — Complete the clean eight-step local checkpoint while retaining historical causal blockers
+
+`REASONBRAID-REPAIR-1263` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.9` · source: `docs/tasks/PEER-COLLAB.md`
+
+unchanged complete entrypoint on clean88a80d70 passes all eight commands with no skips/resume/dirty allowance. Diagnostic cycle3.6/3.6.3 objective is complete. Full local pass is established for that revision; publication, remote CI and four historical causes remain unqualified/open.
+
+**Limits:** Darwin host and recorded local/synthetic scope,113 declared Rust ignores, local-node demo rather than two physical hosts or paid providers. No later documentation commit inherits an unrun full checkpoint. A later pass does not reconstruct discarded historical traces or grant publication.
+
+**Documentation:** current
+
+- [x] **ACTUAL RECEIPTS / REPRODUCE** — clean_treeTrue/skipped[]/resultpassed at88a80d70:01 rc0/1.0s;02 rc0/537.5s;03 rc0/263.2s;04 rc0/674.7s; 05 rc0/247.3s;06 rc0/1.1s;07 rc0/8.0s;08 rc0/103.1s. Full logs and actual per-command receipts consumed from target/checkpoint/20261106T190543Z- 88a80d70-0olou902/. Lengths/hashes/counts and native guard receipt retained in target/checkpoint-retry_2026-11-06/cycle-wy75v92l/consumed-review.json.
+- [x] **ADDRESSED** — run_checkpoint reports CHECKPOINT PASSED and actual eight receipts independently return rc=0. Rust131 summaries1961passed/ 0failed/113ignored; Python Ran1190tests/262.523s/OK; PostgreSQL60 summaries 864passed/0failed/0ignored across57 successful test/control commands; demo command58 returns0 with34 explicit PASS/0FAIL and ALL acceptance checks passed. Full26-doctrine gate green; deny advisories/bans/licenses/sources all OK; gitleaks1875commits/~68.38MB/no leaks; complete linked book/API artifact builds.
+- [x] **NO REGRESSION / CUSTODY** — same unchanged guard above90_three_ increasing_v1, one worker/test thread. Fresh preflight69.82/69.73/69.83% and 7.24–7.27GiB, immediate launch70.11%/7.17GiB. Native1794 guard samples span 53.699747721354164–77.81289418538411%; no RAM stop. Browser b2837d6n/a123j4bd each verifies exact archive/layout/version on first acquisition, all download/ version/command children reaped0 and payload retired. PG run-odqg8pf_ is stopped/removed by runner; demo20261106-203007 evidence remains. Native census rc0/handoff: OK, tool waits consumed and Git still clean before result edits.
+- [x] **HISTORICAL CAUSES / NEXT BLOCKER** — new3.15's attributable mailbox cleanup repair is verified; original partial-output12.3 still lacks its own failing signal/census witness and now records blocked status. Native Worker 7.2.2 lacks discarded typed cause; malformed-flags2 lacks stalled-child stack; runtime3.2.2 lacks original traceback. Retain all four P1 owners before publication. Current pass/new scoped native4 cannot attribute their originals. Resume on retained recurrence/distinguishing evidence; unchanged passing banks cannot recover lost history. No push, waiver or automatic next full run.
+- [x] **LOCKSTEP** — tree/frontier/index, MEMORY, LIVE_STATUS qualification facts, blocker/building/adapter book, CI and artifact notes distinguish the clean88a80d70 full local pass from causal/publication/remote limits. Derive review pages, normal result commit/brief0/clean/native handoff. Fresh session resumes from the committed causal blocker, with no job or hidden in-flight work.
+
 ## 2026-11-06 — Confirm the attributed cleanup exit transition with a fresh held-PID census
 
 `REASONBRAID-REPAIR-1262` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.15` · source: `docs/tasks/PEER-COLLAB.md`
@@ -310,18 +326,3 @@ execute the single director-granted clean checkpoint on65419997, through unchang
 - [x] **ADDRESSED / EVIDENCE CONSUMPTION** — tracked consume_november6.py exits0, reads both complete logs/receipts/summary and all928 raw native memory samples, validates exact two failure names, child exits, clean revision and unchanged log identities. Logs:01-build178bytes/SHA2566b287f70be21c5dc309e8a0cbcc07a15d0a8864a55ffb55f44591c5c4d6ac109; 02-check223715bytes/SHA2567941b1624bc89fb4587da25555902cdabd175a21fce94614ed7701afdfcd055d. Observed used-memory range57.68–83.30%; no claim about unobserved peaks or RAM causality. Evidence: target/checkpoint/20261106T054433Z-65419997-xvemgjqi/ and target/checkpoint-retry_2026-11-06/retry-eeghl58u/consumed-review.json.
 - [x] **NO REGRESSION / CLEANUP** — no source changes during the run; clean revision remains65419997 until result recording. Browser download/version children reaped0, command reaped101; pinned version/hash verified in target/ci-browser/mac-arm64-j_p5jqdd/browser.json. Failed browser and test evidence retained, no manual deletion. Native census exits0/handoff: OK, five inherited-cwd/zero-handle advisory sessions only; every tool wait and held child consumed. Original failure fixtures are named in repair3.8.
 - [x] **LOCKSTEP** — tree/frontier/index, MEMORY.md, blockers/building book, CI notes and artifact instructions preserve the actual failed scope and new fixture owner. Derived book and normal commit/brief0/clean precede3.8 edits. No original defect, full verification or publication is promoted by this record.
-
-## 2026-11-06 — Record the granted single clean checkpoint and preserve unresolved causes
-
-`REASONBRAID-REPAIR-1243` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.1` · source: `docs/tasks/PEER-COLLAB.md`
-
-the director answers Granted to CLEANUP0011's concrete proposal. Activate one native guarded complete clean checkpoint under6.2 before native cause7.2.2 is resolved. Preserve all three original defects and publication requirements; only diagnostic order changes. Save the exact fresh-custody launch command with one Cargo worker and one test thread before execution.
-
-**Limits:** preparation and authorization only; no checkpoint started or passed, causal repair, defect closure or publication waiver. The existing guard's outer diagnostic receipt cannot replace the checkpoint's eight receipts.
-
-**Documentation:** current
-
-- [x] **REPRODUCE / AUTHORITY** — consume the director's explicit Granted response to the proposed single guarded clean checkpoint with all three failures open. Git initially reports cleanfcf42197/main ahead43; no conflicting user changes. Record the permission before creating checkpoint evidence.
-- [x] **ROOT CAUSE / PLAN** — read existing run_checkpoint.py eight-step, clean-revision/stop-on-first-failure contract and run_guarded native-memory/ held-child cleanup contract. Retain above90_three_increasing_v1 unchanged, original command/flags/assertions and fresh exclusive same-volume custody. Native native_memory preflight exits0 with valid byte counters/pressure1 and sufficient headroom for the single-worker run; launch takes its own three fresh observations and retains every sample. No other project's job changes.
-- [x] **ADDRESSED / NO REGRESSION** — changes are execution ownership and documentation only. No production/test/dependency/guard input is modified. The exact command has no --from, --allow-dirty, skip or source shim. An actual stopped result remains a failed checkpoint, with new failures owned before further work. Native Worker and both Python causes remain explicitly open.
-- [x] **LOCKSTEP** — owning tree/frontier/index, MEMORY.md, blockers book and CI/artifact instructions now reflect the granted diagnostic order. This record derives the book's review view. Normal hooks/commit and empty untracked brief/clean tree precede execution; no repeated permission request is needed.

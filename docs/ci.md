@@ -122,6 +122,14 @@ refuses before fixture writes. See
 
 ## Scheduled pre-push checkpoint
 
+The complete clean checkpoint on88a80d70 passes all eight commands with no
+skips/resume/dirty allowance: Rust1961/0/113ignored, Python1190/OK, PG864/0/0,
+all34 local demo acceptance checks, full doctrines, deny, secret history and
+linked book/API build. Actual command receipts/full logs and native cleanup
+are consumed under task3.6.3.9. Four historical causal blockers remain open;
+local success does not waive them or qualify remote CI/publication. The stopped
+attempts described below retain historical scope; current resume is MEMORY.md.
+
 ### Required local and remote evidence
 
 The director's 2026-10-25 feature-first instruction sets the execution order:

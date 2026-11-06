@@ -10,6 +10,16 @@ ReasonBraid; it is for someone changing it. The operator's view is
 
 ## Repository-local development and verification
 
+The complete clean checkpoint on `88a80d70` passes all eight commands without
+skips: Rust1,961 passed/0failed/113ignored, Python1,190 passed, PostgreSQL864
+passed/0failed/0ignored, and all34 local demo acceptance checks. Full doctrines,
+dependency/advisory checks, secret history and linked book/API build pass.
+Actual receipts and full logs were consumed; native handoff passes. This is
+local evidence for exactly that revision. Four historical causes still lack
+attributable original evidence and block publication; remote CI remains due.
+The following earlier stopped-run descriptions are historical, with their
+causal owners retained. Current resume action is in `MEMORY.md`.
+
 The hosted workflows use checkout v5 and upload-artifact v6 on Node24, requiring
 Actions runner2.327.1+. Their version update preserves all existing workflow
 commands, permissions, credential settings and artifact inputs in a parsed

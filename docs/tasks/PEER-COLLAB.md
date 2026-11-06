@@ -36276,7 +36276,7 @@ silently promoted.
                                     review/book sync and normal per-slice commits.
                                     Decompose if journal changes need safe slices.
                               - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6`
-                                Status: `active`
+                                Status: `done`
                                 Owner: repo-local engineering after3.3–3.5.
                                 Goal: one complete clean eight-step checkpoint
                                   after the owned repairs, with trend monitoring
@@ -36319,7 +36319,7 @@ silently promoted.
                                     book/pointer and normal commit. A later pass
                                     does not establish any missing original cause.
                                 - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3`
-                                  Status: `active`
+                                  Status: `done`
                                   Owner: repo-local engineering after3.8.
                                   Goal: execute the director-granted complete
                                     checkpoint/repair cycles until
@@ -36526,7 +36526,7 @@ silently promoted.
                                       confirmation, earlier false flag latched.
                                       Causal repair3.15 next; no04–08 launch.
                                   - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.9`
-                                    Status: `active`
+                                    Status: `done`
                                     Owner: repo-local engineering after3.15.
                                     Goal: next authorized complete clean cycle
                                       after narrow fresh-census cleanup repair.
@@ -36537,12 +36537,18 @@ silently promoted.
                                       native cleanup and normal result commit.
                                       Historical partial12.3 and three older
                                       causes/publication remain open even on pass.
-                                Current state: attributed cleanup transition
-                                  repaired with controlled RED/GREEN,51 affected
-                                  Python and four native task Worker passes.
-                                  Next complete clean3.6.3.9 after commit/fresh
-                                  headroom. Historical partial12.3 and three
-                                  older causes/publication remain open.
+                                    Outcome: clean88a80d70 passes all eight steps
+                                      with no skips: Rust1961/0/113ignored,
+                                      Python1190/OK, PG864/0/0 and demo34PASS.
+                                      All actual logs/receipts consumed; native
+                                      handoff OK. Diagnostic cycle objective met.
+                                Current state: complete clean local checkpoint
+                                  passes on88a80d70. Cycle3.6/3.6.3 complete;
+                                  no further unchanged full cycles selected.
+                                  Historical partial12.3 and three older causes
+                                  remain blocked without attributable recurrence/
+                                  context. Publication still requires their
+                                  causal repair; no retroactive cause assigned.
                               - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7`
                                 Status: `active`
                                 Priority: P1 immediately after R1240; November6
@@ -36885,7 +36891,7 @@ silently promoted.
                                     negative controls pass with one reviewed pin.
                                     Original cleanup cause12.3 stays pending.
                                 - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3`
-                                  Status: `pending`
+                                  Status: `blocked`
                                   Priority: P1 causal owner before publication.
                                   Owner: repo-local engineering after12.2.
                                   Goal: capture an attributed recurrence of the
@@ -36894,6 +36900,14 @@ silently promoted.
                                     close from passing controls. Full cycle may
                                     provide original-prefix capture after12.2;
                                     keep this cause and three older causes open.
+                                  Blocker after complete clean88a80d70 pass:
+                                    original partial-output signal/census states
+                                    were discarded; later controls/prefixes pass.
+                                    Distinct attributed mailbox transition3.15
+                                    is repaired but does not establish this cause.
+                                    Resume on retained original recurrence or
+                                    distinguishing evidence; do not run unchanged
+                                    banks merely to seek pass-based closure.
                               - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.13`
                                 Status: `done`
                                 Priority: P1 immediately after R1258 result.
@@ -38082,10 +38096,10 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.9` | `active` | Next authorized complete clean checkpoint after fresh-census repair3.15; fresh native headroom and actual receipts required, all historical causes remain open |
-| 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Discarded native failure cause remains unreproduced; diagnostic checkpoint/repair cycles are granted, while attributable causal repair still precedes publication |
-| 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; retry does not close it |
-| 4 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.2` | `blocked` | Original malformed-flags timeout still lacks a stalled-child stack; retry does not close it |
+| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Complete clean88a80d70 checkpoint now passes. Native Worker original cause was discarded and remains unreproduced; capture attributable recurrence/context before causal repair and publication |
+| 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
+| 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
+| 4 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.2` | `blocked` | Original malformed-flags timeout still lacks a stalled-child stack; full pass does not close it |
 | 5 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 6 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 7 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -63576,3 +63590,52 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   Derive review pages; normal commit/brief0/clean precede already-authorized
   full3.6.3.9 after fresh headroom. No old-cause closure or publication waiver.
 - Commit: REASONBRAID-REPAIR-1262 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.15).
+
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.9
+
+- Change record: 2026-11-06 | REASONBRAID-REPAIR-1263 | Complete the clean eight-step local checkpoint while retaining historical causal blockers
+- Behavior: unchanged complete entrypoint on clean88a80d70 passes all eight
+  commands with no skips/resume/dirty allowance. Diagnostic cycle3.6/3.6.3
+  objective is complete. Full local pass is established for that revision;
+  publication, remote CI and four historical causes remain unqualified/open.
+- Limits: Darwin host and recorded local/synthetic scope,113 declared Rust
+  ignores, local-node demo rather than two physical hosts or paid providers.
+  No later documentation commit inherits an unrun full checkpoint. A later pass
+  does not reconstruct discarded historical traces or grant publication.
+- Documentation: current
+- [x] **ACTUAL RECEIPTS / REPRODUCE** — clean_treeTrue/skipped[]/resultpassed
+  at88a80d70:01 rc0/1.0s;02 rc0/537.5s;03 rc0/263.2s;04 rc0/674.7s;
+  05 rc0/247.3s;06 rc0/1.1s;07 rc0/8.0s;08 rc0/103.1s. Full logs and actual
+  per-command receipts consumed from target/checkpoint/20261106T190543Z-
+  88a80d70-0olou902/. Lengths/hashes/counts and native guard receipt retained in
+  target/checkpoint-retry_2026-11-06/cycle-wy75v92l/consumed-review.json.
+- [x] **ADDRESSED** — run_checkpoint reports CHECKPOINT PASSED and actual
+  eight receipts independently return rc=0. Rust131 summaries1961passed/
+  0failed/113ignored; Python Ran1190tests/262.523s/OK; PostgreSQL60 summaries
+  864passed/0failed/0ignored across57 successful test/control commands; demo
+  command58 returns0 with34 explicit PASS/0FAIL and ALL acceptance checks passed.
+  Full26-doctrine gate green; deny advisories/bans/licenses/sources all OK;
+  gitleaks1875commits/~68.38MB/no leaks; complete linked book/API artifact builds.
+- [x] **NO REGRESSION / CUSTODY** — same unchanged guard above90_three_
+  increasing_v1, one worker/test thread. Fresh preflight69.82/69.73/69.83% and
+  7.24–7.27GiB, immediate launch70.11%/7.17GiB. Native1794 guard samples span
+  53.699747721354164–77.81289418538411%; no RAM stop. Browser b2837d6n/a123j4bd
+  each verifies exact archive/layout/version on first acquisition, all download/
+  version/command children reaped0 and payload retired. PG run-odqg8pf_ is
+  stopped/removed by runner; demo20261106-203007 evidence remains. Native census
+  rc0/handoff: OK, tool waits consumed and Git still clean before result edits.
+- [x] **HISTORICAL CAUSES / NEXT BLOCKER** — new3.15's attributable mailbox
+  cleanup repair is verified; original partial-output12.3 still lacks its own
+  failing signal/census witness and now records blocked status. Native Worker
+  7.2.2 lacks discarded typed cause; malformed-flags2 lacks stalled-child stack;
+  runtime3.2.2 lacks original traceback. Retain all four P1 owners before
+  publication. Current pass/new scoped native4 cannot attribute their originals.
+  Resume on retained recurrence/distinguishing evidence; unchanged passing banks
+  cannot recover lost history. No push, waiver or automatic next full run.
+- [x] **LOCKSTEP** — tree/frontier/index, MEMORY, LIVE_STATUS qualification
+  facts, blocker/building/adapter book, CI and artifact notes distinguish the
+  clean88a80d70 full local pass from causal/publication/remote limits. Derive
+  review pages, normal result commit/brief0/clean/native handoff. Fresh session
+  resumes from the committed causal blocker, with no job or hidden in-flight work.
+- Commit: REASONBRAID-REPAIR-1263 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.9).

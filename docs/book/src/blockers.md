@@ -12,115 +12,35 @@ to anyone else.
 
 ## Current local verification blocker
 
-The latest cleanfead0ded checkpoint passes Rust and stops03 with one Python
-error among1,187 tests. The new diagnostics capture the actual cleanup states:
-TERM returns EPERM before exit is visible; final KILL then confirms exactly the
-held exited leader with a successful bounded census. The earlier false TERM
-result remains latched, so cleanup still refuses. Causal owner
-`PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.15` requires fresh strict group
-confirmation before releasing the PID, preserving initial observations and all
-unknown-group refusals. That repair now passes controlled RED/GREEN,51 affected
-Python controls and four native task-worker cases. Only the reviewed helper
-fingerprint changes;407 premises and negative controls pass. Next complete clean
-3.6.3.9 follows commit and fresh headroom. No PG or04–08 ran in the stopped
-checkpoint; native cleanup afterward passes.
-This distinct mailbox control does not retrospectively identify historical
-partial-output cause12.3 or the three older causes; publication remains blocked.
+The complete clean local checkpoint passes on `88a80d70`: all eight commands,
+with no skipped or resumed step. Rust records1,961 passed,0 failed and113
+explicit ignores; Python1,190 passed; PostgreSQL864 passed with none failed or
+ignored; all34 local demo acceptance checks pass. Full doctrines, dependency/
+advisory checks, secret history and the linked book/API build also pass.
 
-The preceding clean6721d792 checkpoint passes Rust, all1,178 Python tests and all
-PostgreSQL tests (864 passed, none failed or ignored). The two-host demo then
-fails three checks: its manual duplicate frame uses retired channel6, and its
-restart poll helper uses retired5. The captured server refusal explicitly says
-it supports7–8. Repair owner
-`PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.13` aligns the demo's current8 wire
-frames and evidence labels while retaining its acceptance assertions. That
-repair passes62 node-channel tests and all34 local-demo acceptance points;
-current8 labels and repository-relative local paths are verified. Newly owned
-3.14 now fixes unchecked run-id traversal/collision custody:9 focused controls,
-7 live CLI tests and all demo acceptance checks pass, with private same-volume
-workspace and relative outputs verified. Full3.6.3.8 follows fresh headroom.
-Native cleanup passes; prior demo/cluster evidence stays retained. Full CI
-remains unqualified,05–08 unrun. Cleanup cause12.3 and the three older causes/publication remain open.
+Publication remains blocked by four historical causes whose original evidence
+was lost. Their P1 owners remain responsible:
 
-The preceding clean97db26ce checkpoint passes Rust, then stops in Python with one
-error among1,177 tests. The monitored-file partial-output control retains its
-intentional write error together with a second cleanup failure: owned group
-signals are unconfirmed. Native cleanup afterward finds no owned job, but that
-does not replace confirmation at the original custody boundary. Diagnosis owner
-`PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12` captures actual TERM/KILL,
-held-child and group-census states before selecting a causal repair. Both
-20-case native diagnostic banks pass, including confirmed TERM/KILL EPERM
-cases, so the original cause remains open under12.3. Source review exposes a
-separate diagnostic loss: generic refusal discarded which signal/census failed.
-Child12.2 now preserves actual per-signal errno, exit and census facts in a
-structured exception attribute and printed note. Controlled RED/GREEN and38
-focused controls pass with strict refusal criteria intact. Next complete clean
-cycle3.6.3.7 may capture the original-prefix failure with those facts retained;
-a later pass alone cannot close cause12.3.
-No PG or later stage ran. This is a different control from the older untraced runtime
-error; all three original causes and publication remain open.
+- Native task Worker completion: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2`
+  lacks the original typed preparation/custody cause. Later exact controls pass.
+- Partial-output cleanup: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3`
+  lacks the original failed signal/census states. The different mailbox cleanup
+  transition3.15 has an attributable fresh-census repair; it does not identify
+  this earlier cause.
+- The malformed-flags child timeout lacks an attributable stalled-child stack.
+- The original runtime cancellation ERROR lacks its original traceback.
 
-The preceding clean checkpoint on425b540b passes Rust, all1,177 Python tests and
-23 PostgreSQL targets, including all29 repaired node_work controls. It stops in
-profiles with two failures: an origin-bound result fixture sends an obsolete
-report field and finds no stored fold outcome; a hidden-caller close fixture
-expects403 despite the current404 non-disclosure contract. Repair owner
-`PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.11` compares and aligns those controls
-before another authorized complete clean cycle. Both fixtures are now aligned:
-all188 live profiles tests pass, retaining stored imported-author success,
-post-revocation refusal and exact hidden404/no-effects assertions. Production
-is unchanged. The stopped cluster is retained and native cleanup confirmed.
-Full3.6.3.6 is next after fresh headroom; the stopped checkpoint ran no demo,
-later PG or05–08. The three original causes and publication remain open.
+Resume causal work on retained recurrence or distinguishing evidence. Another
+unchanged passing bank cannot reconstruct those traces. The authorized full
+checkpoint/repair cycle objective is complete; it grants no cause closure or
+publication waiver. All command logs/actual receipts were consumed, native
+handoff passes, browser children are reaped and the successful PG workspace is
+removed. This result qualifies exactly88a80d70 locally; remote CI, other hosts,
+paid providers and two physical hosts remain separate.
 
-The preceding clean checkpoint on2647bb38 passes build, strict lint/Rust and all
-1,177 Python tests, then stops before PostgreSQL tests begin. The pinned browser
-acquisition exhausts three attempts with DNS/connection timeouts. Readiness owner
-`PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.10` checks the existing official
-acquisition path before another complete run. That readiness probe now passes
-on its first attempt with verified checksum, layout and executable version.
-This proves current access, without explaining the historical timeouts. The next
-complete clean run is owned by3.6.3.5 after fresh headroom. No PostgreSQL/demo or
-later gate ran in the stopped checkpoint; native cleanup is confirmed. The full checkpoint and all three older causal
-issues remain open. The existing cycle grant remains valid.
-
-The preceding clean c092ae23 checkpoint passes Rust and Python, then stops in the
-live node_work largest-result boundary control. Its oversized request reports
-client BrokenPipe instead of an observed HTTP413. The positive fixture also
-contains obsolete work_kind, which the server rejects semantically despite
-transport receipt acceptance. Repair
-`PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.9` now proves one stored contribution
-with all256KiB unchanged and independently observes small-request422 and
-oversized-request413; all29 node_work controls pass. Production limits are
-unchanged. The existing grant covers another complete clean cycle under3.6.3.4
-after fresh headroom. The prior quiet window is released. All three older
-causes remain open; focused checks do not qualify the full checkpoint or publication.
-
-The November6 authorized clean checkpoint stops in Rust tests on two fixture
-cursor conflicts. Repair3.8 now aligns cached-decision replay and frozen
-host-budget setup with the server's new administrative-replay cursor; all20
-affected controls pass. The full checkpoint remains unqualified, and no Python,
-database or later stage ran. The single authorized attempt is consumed.
-The renewed diagnostic order, owned by
-`PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3`, is explicitly granted by
-the director: rerun the complete clean checkpoint after each focused repair
-until it passes, with the original causes still open.
-
-The causal replay repair passes focused journal and Worker controls. During its
-required source-scope review, an exact native task Worker success control once
-returns unverified completion with an empty top-level error list. Later exact
-success and diagnostic repetitions do not establish its cause. P1 owner
-`PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7` must preserve the retained original
-cause and resolve this failure before publication. The director's November6
-renewed grant permits guarded complete clean checkpoint/repair cycles before
-causal closure; all three original defects remain open. Nested
-preparation cause formatting now has a deterministic refusal regression; that
-does not attribute the earlier native failure. Twenty exact original native
-cases on a clean frozen revision then pass without reproducing it. Its discarded
-original cause cannot be reconstructed from those passes; causal repair remains
-blocked pending attributable recurrence under task3.7.2.2. The two
-earlier Python causes and publication obligations also remain open. No RAM
-cause, paid provider spending or full B3 qualification follows from this result.
+The earlier stopped attempts, actual causes, focused repairs and their limits
+remain in the owning task records and
+`docs/tasks/artifacts/peer-collab/checkpoint_2026_11_05/README.md`.
 
 ## How this register is kept
 

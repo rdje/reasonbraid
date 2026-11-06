@@ -1377,3 +1377,17 @@ Actual full logs/receipts and reviewed source identity are consumed under
 Only the helper premise changes;406 others/labels/roots stay fixed and407
 premise/negative checks pass. Native handoff is OK. Full clean3.6.3.9 remains
 next after commit/fresh headroom; no historical-cause closure or profile permit.
+
+
+## Complete clean local checkpoint passes — R1263
+
+Clean88a80d70 runs all eight unchanged commands with no skips/resume/dirty flags.
+Actual receipts/full logs: target/checkpoint/20261106T190543Z-88a80d70-0olou902/.
+Consumed lengths/hashes/counts, browser custody and guard result:
+ target/checkpoint-retry_2026-11-06/cycle-wy75v92l/consumed-review.json.
+The authoritative change record is task3.6.3.9, including exact step statuses,
+observed RAM range and retained historical blockers. Every command returns0;
+Rust1961/0/113ignored, Python1190/OK, PG864/0/0 and demo34PASS. The local result
+qualifies exactly88a80d70. Native handoff OK; successful owned PG cluster removed,
+browser children reaped/payloads retired. Four old causal owners remain blocked
+on attributable original evidence; no unchanged blind bank or push is selected.

@@ -16,12 +16,13 @@ The latest clean c092ae23 checkpoint passes Rust and Python, then stops in the
 live node_work largest-result boundary control. Its oversized request reports
 client BrokenPipe instead of an observed HTTP413. The positive fixture also
 contains obsolete work_kind, which the server rejects semantically despite
-transport receipt acceptance. Repair owner
-`PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.9` must prove valid maximum-output
-domain acceptance and actual oversized HTTP413 independently. The quiet window
-is released after the stop, native cleanup is confirmed, and the existing grant
-covers focused repair and another complete clean cycle. All three older causes
-remain open; no complete checkpoint or publication is qualified.
+transport receipt acceptance. Repair
+`PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.9` now proves one stored contribution
+with all256KiB unchanged and independently observes small-request422 and
+oversized-request413; all29 node_work controls pass. Production limits are
+unchanged. The existing grant covers another complete clean cycle under3.6.3.4
+after fresh headroom. The prior quiet window is released. All three older
+causes remain open; focused checks do not qualify the full checkpoint or publication.
 
 The November6 authorized clean checkpoint stops in Rust tests on two fixture
 cursor conflicts. Repair3.8 now aligns cached-decision replay and frozen

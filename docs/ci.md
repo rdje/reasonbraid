@@ -615,7 +615,10 @@ Clean c092ae23 then passes Rust1961/0/113 and Python1177.04 stops at
 node_work: the_largest_result_a_node_can_produce_is_accepted gets client
 BrokenPipe on its oversized request;12 target summaries total243passed/
 1failed/0ignored. The positive fixture also sends obsolete work_kind and does
-not prove a semantic contribution. Repair3.9 owns both boundary-control gaps.
+not prove a semantic contribution. Repair3.9 now proves the unchanged full
+maximum-output contribution and independently observes small422/oversized413;
+focused node_work29/0/0 passes. Production behavior is unchanged. Another complete
+clean checkpoint remains pending under3.6.3.4 with fresh native headroom.
 No demo, later PG targets or05–08 runs; native cleanup is confirmed and the
 quiet window released. Existing checkpoint/repair-cycle authority continues.
 

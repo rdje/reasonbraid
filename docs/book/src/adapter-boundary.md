@@ -696,12 +696,14 @@ one byte of content (a `\u0000` escape), so 256 KiB fits even at the worst.
 A larger result could never be delivered, and the node would keep offering
 it.
 
-The current live boundary control needs repair under
-`PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.9`: its positive frame carries an
-obsolete field and checks only transport acknowledgment, while the server
-records a semantic refusal. Its oversized negative can lose the response to a
-body-write transport error. The production bounds are unchanged; current-wire
-domain acceptance and an independent HTTP413 oracle remain to be requalified.
+The live boundary control now sends the current report shape and checks the
+stored contribution: one contribution contains all256KiB of the worst escaped
+output unchanged. A separate bounded HTTP reader observes422 for a small
+malformed request and413 for the oversized body, even when the server refuses
+the request before its write finishes. A transport write error cannot satisfy
+the status assertion. All29 node_work controls pass under
+`PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.9`; production bounds are unchanged.
+This focused check does not qualify the deferred complete checkpoint.
 
 Before this repair the deadline was computed, documented as the caller's to
 enforce, and enforced by no one. A provider that never answered held the

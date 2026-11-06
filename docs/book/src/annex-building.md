@@ -114,8 +114,10 @@ headroom. Clean c092ae23 then passes the Rust and Python stages and stops in
 live node_work at its largest-result control. The oversized request reports
 BrokenPipe before the client observes HTTP413. The positive fixture also uses
 an obsolete field, so its transport acknowledgment does not prove domain
-acceptance. Repair3.9 owns both checks; the supervisor's production output/body
-limits stay fixed. Native cleanup is confirmed and the quiet window released
+acceptance. Repair3.9 now proves the complete stored maximum-output contribution
+and independently observes small422/oversized413; node_work29/0/0 passes.
+The supervisor's production output/body limits stay fixed. The full checkpoint
+still needs another complete clean run. Native cleanup is confirmed and the quiet window released
 after the stop. The existing grant covers focused repair and a new complete
 clean cycle; all three original intermittent causes remain separately open.
 

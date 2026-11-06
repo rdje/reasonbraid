@@ -36434,7 +36434,7 @@ silently promoted.
                                       Quiet window released after14:21:36UTC
                                       stop, announced14:22UTC. Native cleanup OK.
                                   - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.4`
-                                    Status: `pending`
+                                    Status: `active`
                                     Owner: repo-local engineering after3.9 repair.
                                     Goal: next complete clean checkpoint in the
                                       already-authorized cycles. Verify fresh
@@ -36588,7 +36588,7 @@ silently promoted.
                                   No grant/timeout/duplicate-risk weakening, broad
                                   regression campaign, new full run or push waiver.
                               - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.9`
-                                Status: `pending`
+                                Status: `done`
                                 Priority: P1 immediately after cycle3.3.2 result.
                                 Owner: repo-local engineering before test/code edits.
                                 Finding: clean c092ae23 stops04/node_work at
@@ -36618,6 +36618,20 @@ silently promoted.
                                   appropriate source review and normal book/
                                   commit before the next full cycle. Split if a
                                   genuine production-boundary defect is exposed.
+                                Focused plan: add domain-effect assertion first
+                                  while preserving the old work_kind field; run
+                                  owned node_work target to observe semantic RED.
+                                  Then remove stale frame fields and require
+                                  a bounded duplex raw-HTTP status reader to
+                                  distinguish under-limit422/oversized413 without
+                                  making client write errors successful. No new
+                                  dependency or production transport change.
+                                Outcome: actual semantic RED0contributions with
+                                  obsolete field; valid frame plus domain proof
+                                  and independent422/413 oracle GREEN29/0/0.
+                                  Intermediate helper EOF fixed by retaining
+                                  write-half lifetime until response observed.
+                                  Production unchanged; next full cycle3.6.3.4.
         - ID: `PEER-COLLAB.4.4.13.5`
           Status: `pending`
           Owner: repo-local engineering; P2 after publication/browser repair.
@@ -37681,7 +37695,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.9` | `pending` | Clean checkpoint passes Rust/Python, stops04 on node_work largest-result control. Repair valid positive/domain proof and independent oversized HTTP413 oracle before next authorized cycle |
+| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.4` | `active` | Focused boundary repair29/0/0 committed; next authorized complete clean checkpoint with fresh headroom. Three original causes/publication stay open |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Discarded native failure cause remains unreproduced; diagnostic checkpoint/repair cycles are granted, while attributable causal repair still precedes publication |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; retry does not close it |
 | 4 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.2` | `blocked` | Original malformed-flags timeout still lacks a stalled-child stack; retry does not close it |
@@ -62634,3 +62648,54 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   Normal commit/brief0/clean precede3.9 source changes; authorized cycles
   continue after focused repair without another diagnostic-order question.
 - Commit: REASONBRAID-REPAIR-1249 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.3.2).
+
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.9
+
+- Change record: 2026-11-06 | REASONBRAID-REPAIR-1250 | Prove maximum-result domain acceptance and observe the actual oversized HTTP refusal
+- Behavior: current-wire maximum-output report must produce one stored contribution
+  containing every bounded output byte. A concurrent bounded raw HTTP reader
+  requires an actual422 for a small malformed frame and413 for an oversized body;
+  a write error cannot pass. Remove obsolete work_kind from this positive and
+  adjacent NUL-refusal fixture; retain intentional unknown-field negative corpus.
+- Limits: focused live node_work verification only; full clean checkpoint pending
+  under3.6.3.4. Production body/auth/budget/output limits, transports, dependencies
+  and profiles unchanged. All three original causes and publication remain open.
+- Documentation: current
+- [x] **ROOT CAUSE (WHY + WHERE)** — run_pg_tests.py node_work on native host,
+  one worker/thread under unchanged RAM guard, first retains stale work_kind
+  while adding the domain assertion: rc=101, test result: FAILED. 28 passed;
+  1 failed; 0 ignored; 0 measured; 0 filtered out; finished in33.28s.
+  Strong assertion sees0contributions instead of1, matching server unknown-field
+  refusal. Evidence target/result-boundary-repair_2026-11-06/red-ywlug0ef/;
+  retained stopped PG run-xw_0whdr and original full-checkpoint run-eajwek0g.
+- [x] **FIX** — EventReceipt.accepted proves transport recording,
+  not domain acceptance. Valid current reports omit work_kind. Assert one
+  thread.contribution_submitted with exactly MAX_OUTPUT_BYTES and every byte1.
+  The oversized request can be refused while reqwest is still writing its body,
+  so observe the HTTP response independently using concurrent bounded read/write.
+  Small malformed422 distinguishes JSON validation from the overlarge413 path.
+- [x] **HELPER DEFECT OWNED / RESOLVED** — first raw-reader probe28/1/0,
+ 45.25s, child101 observes EOF before headers after a completed write. Its
+  async move owns/drops OwnedWriteHalf too early. Tokio's public contract says
+  dropping it shuts down the write direction; retain it outside the borrowed
+  outgoing future until the response is read. No leaked task or forgotten half.
+  API reference: https://docs.rs/tokio/latest/tokio/net/tcp/struct.OwnedWriteHalf.html.
+  Evidence green-m751ye3m/ and stopped run-75ytsjd8 remain intact.
+- [x] **ADDRESSED (verified)** — final identical live run_pg_tests.py node_work rc=0,
+ 29passed/0failed/0ignored/0filtered in35.30s, including full contribution,
+  actual422/413, NUL refusal and intentional work_kind negative. Evidence
+  target/result-boundary-repair_2026-11-06/green-final-a89x1ngs/; entire raw logs
+  and actual receipts consumed, length/hash summaries in consumed-review.json.
+  Successful PG runner stops/removes only its run-7zz2zwb1 workspace. No
+  production or Cargo change; formatting and normal mandatory hooks retained.
+- [x] **NO REGRESSION** — same final run_pg_tests.py node_work reports
+  test result: ok. 29 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+  finished in35.30s. Existing neighboring live controls and explicit invalid-field
+  corpus remain green; full broader verification is separately owned by3.6.3.4.
+- [x] **LOCKSTEP / NEXT** — tree/frontier/index, MEMORY.md, boundary/blockers/
+  building book and CI/artifact notes state focused acceptance and pending full
+  verification. Derive book review pages; normal commit/brief0/clean precede
+  authorized full cycle3.6.3.4 after fresh headroom. Prior quiet window released;
+  request another only if resource conditions require it. No old-cause closure.
+- Commit: REASONBRAID-REPAIR-1250 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.9).

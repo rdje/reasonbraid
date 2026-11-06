@@ -1201,3 +1201,20 @@ python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/ch
 The reader validates all four completed step receipts,12 complete PG logs and
 their agreement with the combined output, browser/cluster/census status and
 all memory samples. Actual totals and limits live in task3.3.2's single record.
+
+
+## Focused maximum-result control repair — R1250
+
+The single durable change record is task3.9. Three complete native focused logs
+and receipts live under target/result-boundary-repair_2026-11-06/: red-ywlug0ef
+proves the original false positive (transport receipt but zero contributions);
+green-m751ye3m records an intermediate test-helper EOF; green-final-a89x1ngs
+passes all29 node_work tests, including full maximum-output domain acceptance
+and independently observed422/413. Each consumed-review.json records full log
+length/hash and actual results. The failed PG workspaces remain retained; the
+successful runner stopped/removed its own workspace.
+
+Production bounds and dependencies are unchanged. Full clean verification still
+belongs to3.6.3.4; this focused GREEN does not qualify an entire checkpoint.
+All three original causes/publication remain open. The existing cycle grant
+continues with fresh native headroom; the earlier quiet window remains released.

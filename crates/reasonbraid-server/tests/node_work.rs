@@ -2532,6 +2532,70 @@ async fn a_completed_item_is_never_dead_lettered() {
     );
 }
 
+/// Read the HTTP response independently of a body write the server may cut short.
+/// A send error alone is never evidence of a particular refusal status.
+async fn post_json_status(addr: SocketAddr, body: Vec<u8>) -> u16 {
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+
+    let stream = tokio::net::TcpStream::connect(addr).await.expect("connect");
+    let (mut reader, mut writer) = stream.into_split();
+    let header = format!(
+        "POST /v1/nodes/events HTTP/1.1\r\nHost: {addr}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+        body.len()
+    );
+    // Keep the write half outside this future: completing the write must not
+    // shut down the connection before the response has been read.
+    let outgoing = async {
+        writer.write_all(header.as_bytes()).await?;
+        writer.write_all(&body).await
+    };
+    let incoming = async move {
+        let mut header = Vec::new();
+        let mut buffer = [0; 256];
+        while !header.windows(4).any(|bytes| bytes == b"\r\n\r\n") {
+            let count = reader.read(&mut buffer).await?;
+            if count == 0 {
+                return Err(std::io::Error::new(
+                    std::io::ErrorKind::UnexpectedEof,
+                    "response ended before its HTTP headers",
+                ));
+            }
+            header.extend_from_slice(&buffer[..count]);
+            if header.len() > 8192 {
+                return Err(std::io::Error::new(
+                    std::io::ErrorKind::InvalidData,
+                    "response header exceeds the test bound",
+                ));
+            }
+        }
+        Ok(header)
+    };
+    tokio::pin!(outgoing, incoming);
+    let (response, sent) = tokio::time::timeout(std::time::Duration::from_secs(10), async {
+        tokio::select! {
+            response = &mut incoming => (response, None),
+            sent = &mut outgoing => ((&mut incoming).await, Some(sent)),
+        }
+    })
+    .await
+    .expect("the server answers within the outer test bound");
+    let response = response.unwrap_or_else(|error| {
+        panic!("HTTP response was not observed: {error}; write outcome: {sent:?}")
+    });
+    let header = std::str::from_utf8(&response).expect("HTTP response is text");
+    let mut status = header
+        .lines()
+        .next()
+        .expect("status line")
+        .split_whitespace();
+    assert_eq!(status.next(), Some("HTTP/1.1"), "{header}");
+    status
+        .next()
+        .expect("status code")
+        .parse()
+        .expect("numeric HTTP status")
+}
+
 /// `SIGNOFF-REPAIR.4.4.10` — the largest result a node can produce is one the
 /// control plane accepts, MEASURED rather than derived.
 ///
@@ -2554,7 +2618,7 @@ async fn the_largest_result_a_node_can_produce_is_accepted() {
     let Some(pool) = pool().await else { return };
     let server = TestServer::start(&pool).await;
     let client = reqwest::Client::new();
-    let (_tenant, _human, role, _thread, cert_hex, key_hex) =
+    let (tenant, human, role, thread, cert_hex, key_hex) =
         dispatch_one_work_item(&client, &server.base(), "key-largest").await;
     let key_der = from_hex(&key_hex).expect("key hex");
     let der = rustls_pki_types::PrivateKeyDer::try_from(key_der).expect("key DER");
@@ -2583,7 +2647,6 @@ async fn the_largest_result_a_node_can_produce_is_accepted() {
     let result_of = |content: String| {
         json!({
             "kind": "work_result",
-            "work_kind": "contribute",
             "command_id": item.command_id,
             "attempt_id": "patt_largest",
             "content": content,
@@ -2598,28 +2661,44 @@ async fn the_largest_result_a_node_can_produce_is_accepted() {
         .send_event(
             &reasonbraid_core::EventId::new().to_string(),
             &operation_id,
-            &result_of(worst),
+            &result_of(worst.clone()),
         )
         .await
         .expect("the largest result a node can produce is received");
     assert!(receipt.accepted, "and recorded: {receipt:?}");
 
-    // Past the limit, the control plane refuses the body itself.
+    let events = thread_events(&client, &server.base(), &thread, &tenant, &human).await;
+    let contributions: Vec<_> = events
+        .iter()
+        .filter(|event| event["event_type"] == "thread.contribution_submitted")
+        .collect();
+    assert_eq!(
+        contributions.len(),
+        1,
+        "transport acknowledgment must produce the actual contribution"
+    );
+    let content = contributions[0]["body"]["content"]
+        .as_str()
+        .expect("contribution content");
+    assert_eq!(content.len(), worst.len(), "the whole bounded output lands");
+    assert!(
+        content.bytes().all(|byte| byte == 1),
+        "content is unchanged"
+    );
+
+    // A small malformed frame reaches JSON validation instead of the body cap.
+    assert_eq!(post_json_status(server.addr, b"{}".to_vec()).await, 422);
+
+    // Past the limit, observe the real HTTP response while writing. The server
+    // may close before the oversized write finishes; that write error alone
+    // cannot prove the body limit or replace the expected 413 response.
     let past = "\u{1}".repeat(2 * reasonbraid_node::MAX_OUTPUT_BYTES);
-    match node
-        .channel()
-        .send_event(
-            &reasonbraid_core::EventId::new().to_string(),
-            &operation_id,
-            &result_of(past),
-        )
-        .await
-    {
-        Err(reasonbraid_node::ChannelError::Server { status, .. }) => {
-            assert_eq!(status, 413, "the body limit the bound was derived from")
-        }
-        other => panic!("expected the body limit's refusal, got {other:?}"),
-    }
+    let oversized = serde_json::to_vec(&json!({ "payload": result_of(past) })).unwrap();
+    assert_eq!(
+        post_json_status(server.addr, oversized).await,
+        413,
+        "the body limit the output bound was derived from"
+    );
 }
 
 /// `SIGNOFF-REPAIR.4.4.10.1` — input the store cannot hold is refused as the
@@ -2670,7 +2749,6 @@ async fn input_the_store_cannot_hold_is_refused_as_the_callers() {
             item.operation_id.as_deref().expect("an operation"),
             &json!({
                 "kind": "work_result",
-                "work_kind": "contribute",
                 "command_id": item.command_id,
                 "attempt_id": "patt_nul",
                 "content": "before\u{0}after",

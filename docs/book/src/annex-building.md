@@ -15,8 +15,13 @@ skips: Rust1,961 passed/0failed/113ignored, Python1,190 passed, PostgreSQL864
 passed/0failed/0ignored, and all34 local demo acceptance checks. Full doctrines,
 dependency/advisory checks, secret history and linked book/API build pass.
 Actual receipts and full logs were consumed; native handoff passes. This is
-local evidence for exactly that revision. Four historical causes still lack
-attributable original evidence and block publication; remote CI remains due.
+local evidence for exactly that revision. Four historical causes remain open/P1
+before affected experimental runtime production qualification. Engineering owns
+their diagnostic capture. The incident disposition permits source publication
+after a fresh complete clean checkpoint and normal pre-push gates, followed by
+actual remote CI consumption; it grants no runtime activation or causal closure.
+Normal-run traceback retention and a demonstrated runtime fixture readiness
+defect are now repaired with focused checks; a new full checkpoint remains due.
 The following earlier stopped-run descriptions are historical, with their
 causal owners retained. Current resume action is in `MEMORY.md`.
 

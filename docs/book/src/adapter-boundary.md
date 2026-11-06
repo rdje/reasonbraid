@@ -1457,15 +1457,17 @@ status-lookup arguments contain invalid data.
 A November6 scoped recheck finds one native task Worker success failure whose
 reported unverified completion omits the nested original cause. Later selected
 native controls pass, including exact restored source, but do not explain that
-failure. Diagnosis under PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7 precedes full
-verification. Worker now includes the original retained preparation first cause when the
+failure. Diagnosis remains owned under PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.
+Worker now includes the original retained preparation first cause when the
 serial error vector is empty. A controlled protected-policy refusal demonstrates
 the diagnostic fix while preserving one original attempt/full charge/no report
 and conservative recovery. Existing serial errors keep their presentation.
 That controlled cause is not assigned to the earlier native failure. Twenty exact original native
 cases on a clean frozen revision then pass without reproducing it. Its discarded
 original cause cannot be reconstructed from those passes; causal repair remains
-blocked pending attributable recurrence under task3.7.2.2, before full verification.
+blocked pending attributable recurrence under task3.7.2.2, before production
+qualification of the affected task runtime. Engineering owns that capture;
+the November6 incident disposition separately permits verified source publication.
 
 Reviewed tick/process fingerprints are static source premises;
 they grant no runtime permission or general task reliability claim.
@@ -2937,7 +2939,10 @@ budgets stay unchanged. Controlled RED/GREEN,51 affected Python and four native
 task-worker controls pass. The subsequent complete clean checkpoint on88a80d70
 passes all eight steps, including1,190 Python controls and the full PG/demo bank.
 This attributed case and that pass do not retroactively explain the four older
-traces; causal owners and publication restrictions remain open.
+traces. Their causal owners stay open/P1 before affected runtime production
+qualification. The November6 engineering disposition permits source publication
+only through fresh complete local and actual remote verification, with these
+limits stated; it grants no runtime activation or release qualification.
 
 The recorded trusted-worker monitored runner qualification covers Darwin 27.0/arm64,
 with an explicit caller-selected `monitored` strength and `trusted-direct-process`

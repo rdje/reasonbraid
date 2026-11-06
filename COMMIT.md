@@ -152,6 +152,16 @@ checks, not substitutes for the full pre-push run. Preserve full output and nati
 statuses; the checkpoint retains one log and actual receipt per command rather
 than relying on the status of a trailing echo or tail.
 
+**Engineering incident disposition — 2026-11-06.** Under the director's explicit
+delegation, four unreproduced historical causes remain open/P1 before affected
+experimental runtime production qualification. Their earlier blanket source-
+publication holds are superseded by
+`docs/decisions/2026-11-06_unreproduced-incidents-retain-scoped-qualification-gates.md`.
+Engineering owns evidence capture; the director need not reconstruct discarded
+diagnostics. Source publication still requires the complete clean local
+checkpoint, normal pre-push gates and actual remote CI consumption. No failing
+check, runtime activation, release signoff or unknown-cause closure is waived.
+
 **The one standing exception is turning remote CI green.** While a remote gate is
 red, each push IS the measurement — the runner is the only instrument that can
 observe a Linux-only or environment-dependent failure, so pushing one repair at a

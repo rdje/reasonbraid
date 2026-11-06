@@ -10,7 +10,7 @@ first Internet version will admit only the project's director and their own
 agents. An independent review and a penetration test must come before it opens
 to anyone else.
 
-## Current local verification blocker
+## Current verification and runtime qualification
 
 The complete clean local checkpoint passes on `88a80d70`: all eight commands,
 with no skipped or resumed step. Rust records1,961 passed,0 failed and113
@@ -18,8 +18,9 @@ explicit ignores; Python1,190 passed; PostgreSQL864 passed with none failed or
 ignored; all34 local demo acceptance checks pass. Full doctrines, dependency/
 advisory checks, secret history and the linked book/API build also pass.
 
-Publication remains blocked by four historical causes whose original evidence
-was lost. Their P1 owners remain responsible:
+Four historical causes remain open because their original evidence was lost.
+Their P1 owners hold production qualification of the affected experimental
+runtime paths:
 
 - Native task Worker completion: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2`
   lacks the original typed preparation/custody cause. Later exact controls pass.
@@ -30,12 +31,20 @@ was lost. Their P1 owners remain responsible:
 - The malformed-flags child timeout lacks an attributable stalled-child stack.
 - The original runtime cancellation ERROR lacks its original traceback.
 
-Resume causal work on retained recurrence or distinguishing evidence. Another
-unchanged passing bank cannot reconstruct those traces. The authorized full
-checkpoint/repair cycle objective is complete; it grants no cause closure or
-publication waiver. All command logs/actual receipts were consumed, native
+Engineering owns the diagnostic capture and disposition; no missing trace is
+requested from the director. A recurrence or distinguishing evidence immediately
+reactivates its causal owner. Another unchanged passing bank cannot reconstruct
+those traces. The earlier blanket source-publication hold is superseded by
+`docs/decisions/2026-11-06_unreproduced-incidents-retain-scoped-qualification-gates.md`:
+source publication requires a fresh complete clean local checkpoint, normal
+pre-push gates and actual remote CI consumption. It does not activate a runtime
+or close an unknown cause. The normal Python runner now persists unexpected
+tracebacks immediately, and a separately demonstrated runtime fixture readiness
+defect is repaired. Those focused repairs do not inherit the old full pass.
+
+For the completed88a80d70 run, all command logs/actual receipts were consumed, native
 handoff passes, browser children are reaped and the successful PG workspace is
-removed. This result qualifies exactly88a80d70 locally; remote CI, other hosts,
+removed. That result qualifies exactly88a80d70 locally; remote CI, other hosts,
 paid providers and two physical hosts remain separate.
 
 The earlier stopped attempts, actual causes, focused repairs and their limits

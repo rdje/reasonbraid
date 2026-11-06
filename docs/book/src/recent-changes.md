@@ -14,6 +14,21 @@ must already be accurate. Product qualification is reported separately in
 Twenty recent dated records and every pending documentation record are
 shown. Earlier records remain in their named task trees and Git history.
 
+## 2026-11-06 — Assign engineering ownership and scoped qualification gates to unreproduced incidents
+
+`REASONBRAID-REPAIR-1266` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.2` · source: `docs/tasks/PEER-COLLAB.md`
+
+adopt a per-incident engineering disposition under the director's explicit delegation. All four original causal owners stay open/P1 before affected experimental runtime production qualification. Source publication follows a fresh complete clean local checkpoint, normal pre-push gates and actual remote CI consumption. Engineering owns diagnostic capture; no lost process/exception reconstruction is requested from the director.
+
+**Limits:** no cause is invented or defect marked fixed by a pass. No product, isolation, cleanup, deadline, activation, release or external-security gate changes. Existing88a80d70 full-pass evidence stays revision-bound; R1264/R1265 have focused checks/normal hooks, with a new full checkpoint due under16.3.
+
+**Documentation:** current
+
+- [x] **REPRODUCE / ROOT CAUSE** — compare the four current frontier causal leaves and their actual original retained logs with current worker/task.rs, harness_owned_child.py, harness_monitored_worker.py and runtime/flag controls. Original timeout log retains TimeoutExpired but no native stack; partial output log retains grouped OSError/refusal without signal observations. Original runtime ERROR has no traceback and native task has no nested cause. Blanket source-publication holds made unrecoverable history the only next action despite repaired diagnostics and an explicitly unqualified runtime.
+- [x] **ADDRESSED / DISPOSITION** — the dated decision records each actual observation/missing evidence, current safeguards, remaining production gate, P1 causal owner and recurrence/closure rule. R1264 fixes ordinary evidence loss and R1265 fixes the separately demonstrated readiness precondition; neither is attributed to the old causes. The current failed-check rule and full-local/remote publication requirements remain binding. No claim of general safety, whole-tree containment or zero remaining defects is made.
+- [x] **NO REGRESSION / SCOPE** — source review confirms Worker completion still requires actual locally settled receipt and retains unknown result/ budget/journal custody; cleanup refusal still prevents success, all signals precede reaping and exact-census refusal remains. This slice edits only docs. Decision references are checked against real task IDs by a tool; all resolve. R1265 hook also ran command-cleanup/diagnostic-cleanup/runtime-dependency/ worker-runtime controls fresh and all four modules pass. No redundant bank or guessed historical repair is selected by this disposition.
+- [x] **LOCKSTEP** — decision/index, live causal priorities, current frontier/ index, MEMORY, COMMIT, LIVE_STATUS snapshot, blockers/building/adapter book and scheduled CI paragraph state the same source-publication and affected- runtime limits. Historical change records remain intact. Derive review/book checks and normal commit before16.3's memory preflight and full clean run.
+
 ## 2026-11-06 — Establish actual TERM-ignoring fixture readiness before cancellation
 
 `REASONBRAID-REPAIR-1265` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.4` · source: `docs/tasks/PEER-COLLAB.md`
@@ -310,17 +325,3 @@ launch the first renewed complete clean cycle on a44e21ee through the existing g
 - [x] **CLEANUP / RESOURCE BLOCKER** — native census exits0/handoff: OK, five inherited-cwd/zero-handle advisories only. Browser receipt at target/ci-browser/mac-arm64-3x73tf__/browser.json still says download-started with no terminal status; keep it and the partial archive, infer no reaped child status. After all owned jobs end, three native readings still rise 88.74867757161458→89.7198994954427→90.8254623413086%; raw post-stop-memory.json is retained. No own workload remains to reduce; other projects are untouched.
 - [x] **DIRECTOR RESOURCE HOLD / NO REGRESSION** — request an immediately after-confirmation quiet window up to90minutes,5GiB unused/stable≤80 under RAM§23. The director selects a later time and explicitly says they will let us know when to proceed. Wait for that go-ahead and verified headroom; no further checkpoint/tests. Cycle authority remains valid. No code, guard, profile, timeout or input changes occurred during/after this interrupted run. All native tool waits are consumed; only result-record handoff work remains.
 - [x] **LOCKSTEP** — task/frontier/index, MEMORY.md, blockers/building book, CI/artifact instructions preserve interrupted status, missing receipts and the explicit later-window hold. The single record derives the review view; normal commit/brief0/clean/native handoff precede waiting. No publication or original-cause closure is promoted by this interrupted observation.
-
-## 2026-11-06 — Record granted checkpoint and focused-repair cycles until a clean pass
-
-`REASONBRAID-REPAIR-1246` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.1` · source: `docs/tasks/PEER-COLLAB.md`
-
-consume the director's explicit Granted response to R1245's broader request. Activate complete clean checkpoint/repair cycles until a full pass, keeping all three older intermittent causes open. Own first renewed run3.2; retain unchanged native guard/entrypoint, one worker/thread and fresh custody.
-
-**Limits:** authorization/preparation only, no new checkpoint result, causal closure or publication waiver. Prior single-attempt6.2 remains consumed. Each newly exposed failure still needs its own narrow focused repair and normal commit before another full run. No repeated confirmation for cycles.
-
-**Documentation:** current
-
-- [x] **AUTHORITY / ISSUE** — the director answers Granted to the concrete proposal to rerun the complete checkpoint after each focused repair until it passes, with the three original failures open. Initial Git is clean3696de10/ main ahead46; no conflicting user change. Both prior fixture failures have committed20-test focused GREEN; a full clean run remains necessary.
-- [x] **PLAN / NO REGRESSION** — retain existing eight-step stop-on-failure driver, current above90_three_increasing_v1 memory guard and held-child cleanup. Each attempt starts from a new clean reviewed revision and owns fresh exclusive cycle-* custody. No --from, --allow-dirty, skipped assertion, timeout increase, source shim or original-cause inference. No code, test, dependency, guard, source pin or runtime profile changes in this unit.
-- [x] **LOCKSTEP** — tree/frontier/index, MEMORY.md, blockers book and CI/ artifact instructions now reflect the renewed grant and precise first-run command. This record derives review views; normal hooks/commit/brief0/clean precede launch. Actual guard receipts and full command logs remain required.

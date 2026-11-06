@@ -126,8 +126,12 @@ The complete clean checkpoint on88a80d70 passes all eight commands with no
 skips/resume/dirty allowance: Rust1961/0/113ignored, Python1190/OK, PG864/0/0,
 all34 local demo acceptance checks, full doctrines, deny, secret history and
 linked book/API build. Actual command receipts/full logs and native cleanup
-are consumed under task3.6.3.9. Four historical causal blockers remain open;
-local success does not waive them or qualify remote CI/publication. The stopped
+are consumed under task3.6.3.9. Four historical causal owners remain open/P1
+before affected experimental runtime production qualification. The November6
+engineering disposition separates that hold from source publication, which
+still requires a fresh complete clean checkpoint, normal pre-push gates and
+actual remote CI consumption. Subsequent diagnostics/fixture repairs have
+focused checks only until that new checkpoint runs. The stopped
 attempts described below retain historical scope; current resume is MEMORY.md.
 
 ### Required local and remote evidence

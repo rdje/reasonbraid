@@ -35746,8 +35746,9 @@ silently promoted.
                                   product cause/repair or qualification is claimed.
                               - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.2`
                                 Status: `blocked`
-                                Owner: repo-local engineering; P1 before a fresh
-                                  complete checkpoint/native rehearsal/push.
+                                Owner: repo-local engineering; P1 before affected
+                                  runtime production qualification. Current source
+                                  publication scheduling follows disposition16.2.
                                 Blocker: original attributable stalled child and
                                   its cause have not been captured.
                                 Goal: repair that measured cause, retaining the
@@ -35836,7 +35837,8 @@ silently promoted.
                                   - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2`
                                     Status: `blocked`
                                     Owner: repo-local engineering; P1 before
-                                      checkpoint/native rehearsal/publication.
+                                      affected runtime production qualification.
+                                      Source publication follows disposition16.2.
                                     Blocker: no retained original RuntimeDependency
                                       error traceback; isolated native method and
                                       three guarded full banks pass. Immediate
@@ -36547,8 +36549,10 @@ silently promoted.
                                   no further unchanged full cycles selected.
                                   Historical partial12.3 and three older causes
                                   remain blocked without attributable recurrence/
-                                  context. Publication still requires their
-                                  causal repair; no retroactive cause assigned.
+                                  context. Current16.2 disposition holds affected
+                                  runtime production qualification, permits source
+                                  publication through fresh complete local/remote
+                                  gates after1264/1265 changes. No old cause closed.
                               - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7`
                                 Status: `active`
                                 Priority: P1 immediately after R1240; November6
@@ -36635,8 +36639,9 @@ silently promoted.
                                       normal commit. Parent cause remains blocked.
                                   - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2`
                                     Status: `blocked`
-                                    Priority: P1 before publication; November6
-                                      director grants diagnostic3.6 cycles first.
+                                    Priority: P1 before affected task runtime
+                                      production qualification; source publication
+                                      follows current engineering disposition16.2.
                                     Owner: repo-local engineering; actual native
                                       failure cause remains required, not waived.
                                     Blocker: original typed failure context was not
@@ -36892,7 +36897,9 @@ silently promoted.
                                     Original cleanup cause12.3 stays pending.
                                 - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3`
                                   Status: `blocked`
-                                  Priority: P1 causal owner before publication.
+                                  Priority: P1 causal owner before affected runtime
+                                    production qualification; source publication
+                                    follows current engineering disposition16.2.
                                   Owner: repo-local engineering after12.2.
                                   Goal: capture an attributed recurrence of the
                                     original partial-output cleanup refusal,
@@ -37080,7 +37087,7 @@ silently promoted.
                                     selector-custody controls pass. No full gate
                                     or historical cause closure inferred.
                                 - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.2`
-                                  Status: `pending`
+                                  Status: `done`
                                   Owner: repo-local engineering after16.1.
                                   Goal: review four historical incidents against
                                     current failure/recovery contracts and actual
@@ -37092,6 +37099,12 @@ silently promoted.
                                     mitigation/next owner; distinguish fix from
                                     unreproduced observation. Correct live docs/book
                                     and normal commit; no pass-based defect closure.
+                                  Outcome: four original causal owners remain
+                                    open/P1 before affected runtime production
+                                    qualification. Engineering owns new evidence;
+                                    source publication follows fresh complete
+                                    clean local and actual remote gates. No old
+                                    cause, production activation or release waived.
                                 - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3`
                                   Status: `pending`
                                   Owner: repo-local engineering after16.2.
@@ -38192,7 +38205,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.2` | `pending` | Normal diagnostics and demonstrated fixture readiness defect repaired; finish engineering incident disposition without assigning a retrospective cause |
+| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3` | `pending` | Current source/fixture changes require fresh complete clean local checkpoint, then source publication and actual remote CI; affected production runtime qualification remains held |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -38203,6 +38216,12 @@ silently promoted.
 | 8 | `PEER-COLLAB.1` | `done` | ✅ REPAIR-0678 — the census: the channel carries the conversation inside one tenant; no real agent can use it yet |
 
 ## Decisions
+
+- `2026-11-06` R1266: director delegates engineering decisions. Current
+  incident disposition and source-publication/affected-production distinction:
+  docs/decisions/2026-11-06_unreproduced-incidents-retain-scoped-qualification-gates.md.
+  Four causes stay open/P1; engineering owns capture and no user diagnostic
+  reconstruction is required. Complete clean/remote gates remain mandatory.
 
 - `2026-10-28` R0940 serial finding/design (not DBIQNP scope): actual current
   source bridge/reply ends move once; source shutdown and strict reply EOF cannot
@@ -63819,3 +63838,48 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   unresolved historical ERROR. Derive review, commit through normal hooks and
   clear the brief before disposition16.2. No qualification fact changes.
 - Commit: REASONBRAID-REPAIR-1265 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.4).
+
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.2
+
+- Change record: 2026-11-06 | REASONBRAID-REPAIR-1266 | Assign engineering ownership and scoped qualification gates to unreproduced incidents
+- Behavior: adopt a per-incident engineering disposition under the director's
+  explicit delegation. All four original causal owners stay open/P1 before
+  affected experimental runtime production qualification. Source publication
+  follows a fresh complete clean local checkpoint, normal pre-push gates and
+  actual remote CI consumption. Engineering owns diagnostic capture; no lost
+  process/exception reconstruction is requested from the director.
+- Limits: no cause is invented or defect marked fixed by a pass. No product,
+  isolation, cleanup, deadline, activation, release or external-security gate
+  changes. Existing88a80d70 full-pass evidence stays revision-bound; R1264/R1265
+  have focused checks/normal hooks, with a new full checkpoint due under16.3.
+- Documentation: current
+- [x] **REPRODUCE / ROOT CAUSE** — compare the four current frontier causal
+  leaves and their actual original retained logs with current worker/task.rs,
+  harness_owned_child.py, harness_monitored_worker.py and runtime/flag controls.
+  Original timeout log retains TimeoutExpired but no native stack; partial
+  output log retains grouped OSError/refusal without signal observations.
+  Original runtime ERROR has no traceback and native task has no nested cause.
+  Blanket source-publication holds made unrecoverable history the only next
+  action despite repaired diagnostics and an explicitly unqualified runtime.
+- [x] **ADDRESSED / DISPOSITION** — the dated decision records each actual
+  observation/missing evidence, current safeguards, remaining production gate,
+  P1 causal owner and recurrence/closure rule. R1264 fixes ordinary evidence
+  loss and R1265 fixes the separately demonstrated readiness precondition;
+  neither is attributed to the old causes. The current failed-check rule and
+  full-local/remote publication requirements remain binding. No claim of
+  general safety, whole-tree containment or zero remaining defects is made.
+- [x] **NO REGRESSION / SCOPE** — source review confirms Worker completion
+  still requires actual locally settled receipt and retains unknown result/
+  budget/journal custody; cleanup refusal still prevents success, all signals
+  precede reaping and exact-census refusal remains. This slice edits only docs.
+  Decision references are checked against real task IDs by a tool; all resolve.
+  R1265 hook also ran command-cleanup/diagnostic-cleanup/runtime-dependency/
+  worker-runtime controls fresh and all four modules pass. No redundant bank
+  or guessed historical repair is selected by this disposition.
+- [x] **LOCKSTEP** — decision/index, live causal priorities, current frontier/
+  index, MEMORY, COMMIT, LIVE_STATUS snapshot, blockers/building/adapter book
+  and scheduled CI paragraph state the same source-publication and affected-
+  runtime limits. Historical change records remain intact. Derive review/book
+  checks and normal commit before16.3's memory preflight and full clean run.
+- Commit: REASONBRAID-REPAIR-1266 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.2).

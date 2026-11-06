@@ -2,8 +2,8 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-REPAIR-1265` (resolve exact with git log -1).
-- active_work_unit: `PEER-COLLAB` → frontier leaf: `.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.2` (`pending`).
-- next_action: Engineering incident disposition16.2, then qualified publication16.3. Normal Python diagnostics and the demonstrated runtime fixture readiness defect are repaired. The director delegates decisions; do not request unavailable historical diagnostics.
-- in_flight_uncommitted: None after1265; no background job.
-- blockers: Four historical causes remain unknown and owned;16.2 must distinguish current safety risk, root-unknown history and repository publication from experimental activation. No defect is fixed by passing repetitions. Complete checkpoint/remote CI remain required before publication qualification.
+- latest_commit: `REASONBRAID-REPAIR-1266` (resolve exact with git log -1).
+- active_work_unit: `PEER-COLLAB` → frontier leaf: `.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3` (`pending`).
+- next_action: Fresh native headroom, then complete clean eight-step checkpoint for current1264/1265 repairs, source publication and actual remote CI. Follow COMMIT.md and engineering disposition2026-11-06_unreproduced-incidents-retain-scoped-qualification-gates.md; no user diagnostic reconstruction request.
+- in_flight_uncommitted: None after1266; no background job.
+- blockers: Four historical causal owners stay open/P1 before affected experimental runtime production qualification. They do not close from passing repetitions. Source publication requires complete clean local CI/normal hooks; actual remote qualification follows. No runtime activation/release grant.

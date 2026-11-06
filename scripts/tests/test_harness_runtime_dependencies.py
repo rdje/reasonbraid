@@ -1,9 +1,10 @@
 """Native bounded public-command lifecycle and truthful runtime dependency checks."""
 
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 import json
 import os
 from pathlib import Path
+import select
 import signal
 import subprocess
 import sys
@@ -90,28 +91,87 @@ class RuntimeDependencyControls(unittest.TestCase):
         with fixture() as (path, work):
             real_launch = subprocess.Popen
             children = []
+            ready_action = lambda: None
 
             def launched(*args, **kwargs):
-                child = real_launch(*args, **kwargs); children.append(child); return child
+                child = real_launch(*args, **kwargs)
+                children.append(child)
+                try:
+                    # Test-only fixture handshake. Observing a launch is not
+                    # proof that the child's signal handler has run. Consume
+                    # its atomic marker before the product receives this child.
+                    self.assertTrue(select.select([child.stdout], [], [], 3)[0],
+                                    "TERM-ignoring fixture did not become ready")
+                    self.assertEqual(os.read(child.stdout.fileno(), 5), b"READY")
+                    ready_action()
+                    return child
+                except BaseException:
+                    # The launcher still owns a child it has not returned.
+                    # Preserve the same held-PID group cleanup contract.
+                    try:
+                        runtime.kill_and_reap(child)
+                    finally:
+                        child.stdout.close()
+                        child.stderr.close()
+                    raise
 
-            code = "import signal,time; signal.signal(signal.SIGTERM,signal.SIG_IGN); time.sleep(30)"
+            code = ("import os,signal,time; signal.signal(signal.SIGTERM,signal.SIG_IGN); "
+                    "os.write(1,b'READY'); time.sleep(30)")
             with mock.patch.object(runtime.subprocess, "Popen", side_effect=launched):
                 with self.assertRaisesRegex(store.Refused, "deadline"):
                     runtime.bounded_command(command(code), work,
                                             deadline=time.monotonic() + 0.15)
                 cancel = threading.Event()
-                timer = threading.Timer(0.1, cancel.set); timer.start()
+                timer = threading.Timer(0.1, cancel.set)
+                ready_action = timer.start
                 try:
                     with self.assertRaisesRegex(store.Refused, "cancelled"):
                         runtime.bounded_command(command(code), work,
                                                 deadline=time.monotonic() + 3, cancel=cancel)
                 finally:
-                    timer.join()
+                    timer.cancel()
+                    if timer.ident is not None:
+                        timer.join()
+            self.assertEqual(len(children), 2)
             for child in children:
                 self.assertEqual(child.returncode, -signal.SIGKILL)
                 with self.assertRaises(ProcessLookupError):
                     os.kill(child.pid, 0)
             self.assertEqual(list((path / "home").iterdir()), [])
+
+    def test_term_ignoring_control_waits_for_readiness_after_slow_start(self):
+        original = command
+
+        def delayed(code):
+            return original("import time; time.sleep(0.4); " + code)
+
+        with mock.patch(f"{__name__}.command", side_effect=delayed):
+            self.test_timeout_and_midflight_cancel_kill_and_reap_term_ignoring_child()
+
+    def test_term_ignoring_fixture_readiness_failure_reaps_unreturned_child(self):
+        original, real_cleanup, cleaned = command, runtime.kill_and_reap, []
+
+        def wrong_marker(_code):
+            return original("import time; print('WRONG',flush=True); time.sleep(30)")
+
+        def cleanup(child):
+            try:
+                return real_cleanup(child)
+            finally:
+                cleaned.append(child)
+
+        for mode in ("wrong_marker", "readiness_deadline"):
+            observation = (mock.patch.object(select, "select", return_value=([], [], []))
+                           if mode == "readiness_deadline" else nullcontext())
+            with self.subTest(mode=mode), observation, \
+                    mock.patch(f"{__name__}.command", side_effect=wrong_marker), \
+                    mock.patch.object(runtime, "kill_and_reap", side_effect=cleanup):
+                with self.assertRaises(AssertionError):
+                    self.test_timeout_and_midflight_cancel_kill_and_reap_term_ignoring_child()
+            self.assertEqual(len(cleaned), 1)
+            child = cleaned.pop()
+            self.assertIsNotNone(child.returncode)
+            self.assertTrue(child.stdout.closed and child.stderr.closed)
 
     def test_exited_leader_leaves_no_term_ignoring_child_holding_pipe(self):
         with fixture() as (path, work):

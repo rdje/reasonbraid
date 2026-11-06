@@ -37101,6 +37101,34 @@ silently promoted.
                                   Acceptance: all actual receipts/logs consumed;
                                     own any new failure before retry, normal commit
                                     and native handoff. No gate skip or activation.
+                                - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.4`
+                                  Status: `done`
+                                  Owner: REASONBRAID-REPAIR-1265 before test edits.
+                                  Priority: P1 fixture repair before disposition16.2.
+                                  Finding: runtime cancellation control assumes
+                                    TERM-ignoring handler is installed before
+                                    its0.15s deadline/0.1s timer. A tool wraps
+                                    the original command with0.4s startup delay;
+                                    the unchanged original test exits1/FAIL at
+                                    returncode assertion, actual-15 versus-9.
+                                  Impact: test can fail before exercising the
+                                    behavior it claims to qualify. Original old
+                                    runtime incident reported ERROR, not this
+                                    reproduced assertion FAIL; no causal link.
+                                  Goal: require the actual child's readiness
+                                    after installing SIGTERM ignore, before the
+                                    launcher returns and before cancel timer start.
+                                    Retain absolute runtime deadlines, original
+                                    SIGKILL/direct-reaping/workspace assertions.
+                                  Acceptance: controlled startup-delay RED/GREEN,
+                                    focused runtime controls with actual children,
+                                    bounded readiness failure cleanup, no product/
+                                    timeout/signal-rule changes, book/normal commit.
+                                  Outcome: delayed original control changes from
+                                    FAIL-15/-9 to GREEN. All11 runtime controls
+                                    pass, including wrong/missing readiness cleanup
+                                    of real unreturned children. Old ERROR stays
+                                    root-cause-unknown; disposition16.2 next.
         - ID: `PEER-COLLAB.4.4.13.5`
           Status: `pending`
           Owner: repo-local engineering; P2 after publication/browser repair.
@@ -38164,7 +38192,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.2` | `pending` | Normal-run diagnostic retention repaired; decide current risk and executable ownership for the four historical incidents, without requiring the director to supply lost traces |
+| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.2` | `pending` | Normal diagnostics and demonstrated fixture readiness defect repaired; finish engineering incident disposition without assigning a retrospective cause |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -63753,3 +63781,41 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   review; normal commit/hook and brief cleanup precede next work. Existing
   qualification facts and product contracts are unchanged.
 - Commit: REASONBRAID-REPAIR-1264 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.1).
+
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.4
+
+- Change record: 2026-11-06 | REASONBRAID-REPAIR-1265 | Establish actual TERM-ignoring fixture readiness before cancellation
+- Behavior: the runtime query control consumes a fixed marker from its actual
+  child after SIGTERM ignoring is installed. Only then does the launcher return
+  the child, and the midflight cancellation timer start. Wrong/missing readiness
+  cleans and reaps the still-unreturned child with the original held-PID helper.
+- Limits: fixture-only repair; unchanged product source, absolute runtime
+  deadlines, cleanup grace, signal order and SIGKILL/reaping assertions. The
+  original historical runtime incident was ERROR, while this reproduction is
+  an assertion FAIL; no retrospective causal attribution follows.
+- Documentation: current
+- [x] **REPRODUCE / ROOT CAUSE (WHY + WHERE)** — a tool patches only the
+  original test's command builder to prefix import time;time.sleep(0.4), then
+  invokes RuntimeDependencyControls.test_timeout_and_midflight_cancel_kill_and_
+  reap_term_ignoring_child. Actual exit1/Ran1/FAIL in0.335s, at the existing
+  assertion: -15 != -9. The parent starts its0.15s deadline/0.1s timer before
+  the child can establish the handler. A launched process is not child readiness.
+  No product behavior or original incident cause is inferred from the contrast.
+- [x] **FIX / ADDRESSED (verified)** — the tracked slow-start regression runs
+  that same original method with the0.4s prefix. With explicit child readiness
+  it passes while preserving both exact SIGKILL statuses, consumed direct PIDs
+  and empty private workspace. The ordinary test still exercises the original
+  absolute0.15s deadline and0.1s midflight cancellation; no cut is renewed.
+- [x] **NO REGRESSION / FOCUSED CHECK** — actual project_env.py
+  check_script_controls.py --run test_harness_runtime_dependencies.py exits0,
+  Ran11tests in2.695s/OK. Includes original output/environment/limit/refusal/
+  executable/version/descendant/uncertain-cleanup controls and two new fixture
+  regressions. Real children with wrong markers and controlled readiness
+  deadline refusal are reaped with both pipes closed before scope exits. All
+  timers/children are consumed; no VM, provider or memory-intensive job starts.
+- [x] **LOCKSTEP** — task record/frontier/index, MEMORY and adapter book record
+  current readiness proof and distinguish its verified fixture repair from the
+  unresolved historical ERROR. Derive review, commit through normal hooks and
+  clear the brief before disposition16.2. No qualification fact changes.
+- Commit: REASONBRAID-REPAIR-1265 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.4).

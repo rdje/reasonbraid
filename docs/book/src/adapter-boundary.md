@@ -4458,6 +4458,14 @@ terminal qualification remains before activation. Details:
 
 ### Pending public-command cleanup
 
+The runtime timeout/cancellation control now waits for its actual fixture child
+to report that SIGTERM ignoring is installed. The cancellation timer starts
+after that report. A controlled slow startup previously failed with SIGTERM
+exit before the handler ran; it now preserves the intended SIGKILL/reaping
+assertions. Invalid or absent readiness reaps the unreturned fixture child.
+Product deadlines and signal rules are unchanged. This corrects a test
+precondition and does not identify the old runtime ERROR's discarded cause.
+
 The bounded public-runtime query helper now distinguishes cleanup uncertainty
 before and after direct reaping. `PublicCommandCleanupPending` retains the
 original child, work scope and open pipes when the child remains unreaped.

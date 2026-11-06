@@ -14,6 +14,21 @@ must already be accurate. Product qualification is reported separately in
 Twenty recent dated records and every pending documentation record are
 shown. Earlier records remain in their named task trees and Git history.
 
+## 2026-11-06 — Establish actual TERM-ignoring fixture readiness before cancellation
+
+`REASONBRAID-REPAIR-1265` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.4` · source: `docs/tasks/PEER-COLLAB.md`
+
+the runtime query control consumes a fixed marker from its actual child after SIGTERM ignoring is installed. Only then does the launcher return the child, and the midflight cancellation timer start. Wrong/missing readiness cleans and reaps the still-unreturned child with the original held-PID helper.
+
+**Limits:** fixture-only repair; unchanged product source, absolute runtime deadlines, cleanup grace, signal order and SIGKILL/reaping assertions. The original historical runtime incident was ERROR, while this reproduction is an assertion FAIL; no retrospective causal attribution follows.
+
+**Documentation:** current
+
+- [x] **REPRODUCE / ROOT CAUSE (WHY + WHERE)** — a tool patches only the original test's command builder to prefix import time;time.sleep(0.4), then invokes RuntimeDependencyControls.test_timeout_and_midflight_cancel_kill_and_ reap_term_ignoring_child. Actual exit1/Ran1/FAIL in0.335s, at the existing assertion: -15 != -9. The parent starts its0.15s deadline/0.1s timer before the child can establish the handler. A launched process is not child readiness. No product behavior or original incident cause is inferred from the contrast.
+- [x] **FIX / ADDRESSED (verified)** — the tracked slow-start regression runs that same original method with the0.4s prefix. With explicit child readiness it passes while preserving both exact SIGKILL statuses, consumed direct PIDs and empty private workspace. The ordinary test still exercises the original absolute0.15s deadline and0.1s midflight cancellation; no cut is renewed.
+- [x] **NO REGRESSION / FOCUSED CHECK** — actual project_env.py check_script_controls.py --run test_harness_runtime_dependencies.py exits0, Ran11tests in2.695s/OK. Includes original output/environment/limit/refusal/ executable/version/descendant/uncertain-cleanup controls and two new fixture regressions. Real children with wrong markers and controlled readiness deadline refusal are reaped with both pipes closed before scope exits. All timers/children are consumed; no VM, provider or memory-intensive job starts.
+- [x] **LOCKSTEP** — task record/frontier/index, MEMORY and adapter book record current readiness proof and distinguish its verified fixture repair from the unresolved historical ERROR. Derive review, commit through normal hooks and clear the brief before disposition16.2. No qualification fact changes.
+
 ## 2026-11-06 — Preserve ordinary Python failure tracebacks before later interruption
 
 `REASONBRAID-REPAIR-1264` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.1` · source: `docs/tasks/PEER-COLLAB.md`
@@ -309,19 +324,3 @@ consume the director's explicit Granted response to R1245's broader request. Act
 - [x] **AUTHORITY / ISSUE** — the director answers Granted to the concrete proposal to rerun the complete checkpoint after each focused repair until it passes, with the three original failures open. Initial Git is clean3696de10/ main ahead46; no conflicting user change. Both prior fixture failures have committed20-test focused GREEN; a full clean run remains necessary.
 - [x] **PLAN / NO REGRESSION** — retain existing eight-step stop-on-failure driver, current above90_three_increasing_v1 memory guard and held-child cleanup. Each attempt starts from a new clean reviewed revision and owns fresh exclusive cycle-* custody. No --from, --allow-dirty, skipped assertion, timeout increase, source shim or original-cause inference. No code, test, dependency, guard, source pin or runtime profile changes in this unit.
 - [x] **LOCKSTEP** — tree/frontier/index, MEMORY.md, blockers book and CI/ artifact instructions now reflect the renewed grant and precise first-run command. This record derives review views; normal hooks/commit/brief0/clean precede launch. Actual guard receipts and full command logs remain required.
-
-## 2026-11-06 — Model fresh fixture admissions with new delivery cursors
-
-`REASONBRAID-REPAIR-1245` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.8` · source: `docs/tasks/PEER-COLLAB.md`
-
-cached-decision replay and frozen host-budget fixtures now accept an explicit delivery cursor; their changed admissions advance1→2 as the actual server does. Initial fixture deliveries retain1. Existing replay completion, epoch/TTL/refusal and frozen-binding/deadline/limit assertions are preserved. Correct node-channel's stale Worker-integration-pending paragraph.
-
-**Limits:** test/doc repair with focused package-graph controls, not production behavior changes, a new complete checkpoint, original-cause closure or publication authority. All three original failures remain open; the single full-run grant was consumed by6.2. Broader diagnostic-order decision is6.3.
-
-**Documentation:** current
-
-- [x] **REPRODUCE / ROOT CAUSE** — exact clean65419997 full02 log captures both CorruptState retry-admission/conflicting-authorization failures before their intended assertions. Fixture helpers hardcode cursor1 while changing decision/reservation. Journal retry_admission::record compares same-cursor Snapshot facts and refuses that conflict. Owned server authority/node_admin.rs independently calls next_cursor_in_tx when plain replay refreshes the decision. Thus the fixtures, not the journal's gate, disagree with the real producer. Original two retained fixtures and immutable failure log remain named in6.2.
-- [x] **FIX / ADDRESSED (verified)** — seed_command_at accepts server_cursor; replay alone uses2, initial/skew cases explicitly use1. Host command_at_cursor keeps ordinary helper1 and uses2 only for the fresh frozen-parent admission. Actual native guarded cargo test -p reasonbraid-node --locked --test worker_cached_decision --test host_budget -- --test-threads=1 exits0: host_budget6passed/0failed/0ignored and cached_decision14passed/0failed/0ignored, 11.48s compile then0.34/0.40s tests. Guard completed/child_exit0; full2099byte log/SHA256994e2b09c774292034b61abfe4b6863ed8a6524dbe9a2ce1ceb1cde0fbd0e0ff and receipt under target/fixture-cursor-repair_2026-11-06/focused-8ef6x78a/.
-- [x] **NO REGRESSION / FOCUSED CHECK** — both directly affected targets cover existing expiration/epoch/skew/budget/refusal/frozen/atomic/race/restart cases without assertion or timeout changes. git diff --name-only HEAD -- crates/ names exactly these two fixture files; production and journal controls stay byte-identical. The preceding complete Rust log already passes duplicate_stale_conflicting_and_incomplete_deliveries_grant_no_credit; its unchanged inputs need no extra regression bank. cargo fmt -p reasonbraid-node exits0. No full-workspace or ignored native-task runtime claim is inferred.
-- [x] **STATIC SOURCE REVIEW** — after GREEN, enumerate hashes across the reviewed407-input record: exactly these two test files moved,405 unchanged. Persist full diff and old/new hashes in source-premise-review.json beside the focused receipt; assert JSON changes only those two digest values. Actual check_guest_action_premises.py exits0/GUEST-ACTION-PREMISES: OK/407 inputs, static drift only/no runtime permit. Profile and qualification owners unchanged.
-- [x] **LOCKSTEP** — node-channel, blockers/building book, CI/artifact notes, task/frontier/index and MEMORY.md distinguish focused repairs from pending complete verification. Further diagnostic-order proposal is durable under6.3; no extra full run starts under the consumed grant. Derived book/render and normal commit/brief0/clean/native handoff finish this leaf before the decision.

@@ -36276,17 +36276,50 @@ silently promoted.
                                     review/book sync and normal per-slice commits.
                                     Decompose if journal changes need safe slices.
                               - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6`
-                                Status: `pending`
+                                Status: `active`
                                 Owner: repo-local engineering after3.3–3.5.
                                 Goal: one complete clean eight-step checkpoint
                                   after the owned repairs, with trend monitoring
                                   and one-worker/one-thread limits; consume all
                                   actual statuses and children, then commit result.
-                                Limits: original runtime ERROR/malformed-flags
-                                  causes and publication qualification stay open.
+                                Limits: all three original causes and publication
+                                  qualification stay open. Director November6
+                                  explicitly grants one checkpoint before native
+                                  cause7.2.2 is resolved; diagnostic order only.
+                                - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.1`
+                                  Status: `done`
+                                  Owner: REASONBRAID-REPAIR-1243 before edits.
+                                  Goal: durably record the director's Granted
+                                    response to CLEANUP0011's concrete proposal,
+                                    activate the single guarded checkpoint and
+                                    commit its exact clean-run plan before launch.
+                                  Acceptance: docs/frontier/pointer agree on the
+                                    granted diagnostic order, three causes remain
+                                    open, unchanged checkpoint/guard contracts,
+                                    one worker/thread, native RAM preflight and
+                                    normal hooks/commit/brief0/clean before launch.
+                                - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.2`
+                                  Status: `active`
+                                  Owner: repo-local engineering; November6 grant.
+                                  Goal: execute exactly one new complete clean
+                                    checkpoint using the existing RAM guard and
+                                    entrypoint; consume all actual statuses/full
+                                    logs and owned children, then commit results.
+                                  Safety: CARGO_BUILD_JOBS=1/RUST_TEST_THREADS=1,
+                                    above90_three_increasing_v1, native execution,
+                                    fresh target/checkpoint-retry_2026-11-06
+                                    custody. No resume/dirty/skip/timeout change,
+                                    source shim, causal closure or push waiver.
+                                  Acceptance: clean revision in all receipts,
+                                    actual eight-step pass or honestly stopped
+                                    result with newly exposed defects owned;
+                                    native process/fixture cleanup, truthful
+                                    book/pointer and normal commit. A later pass
+                                    does not establish any missing original cause.
                               - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7`
                                 Status: `active`
-                                Priority: P1 immediately after R1240, before full3.6.
+                                Priority: P1 immediately after R1240; November6
+                                  director permits one diagnostic3.6 first.
                                 Owner: repo-local engineering; new native failure.
                                 Finding: exact explicit-image native task Worker
                                   success once returns original task completion
@@ -36350,6 +36383,10 @@ silently promoted.
                                     original owner/cut/joins/unknown safety; no
                                     timeout increase, silent skip, untraced-pass
                                     promotion or source-pin waiver. Then full3.6.
+                                  Director November6 exception: one diagnostic
+                                    full3.6 is granted before causal closure;
+                                    all causes and publication obligations stay
+                                    open. This changes only diagnostic order.
                                   - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.1`
                                     Status: `done`
                                     Owner: REASONBRAID-REPAIR-1242; extracted from
@@ -36365,7 +36402,8 @@ silently promoted.
                                       normal commit. Parent cause remains blocked.
                                   - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2`
                                     Status: `blocked`
-                                    Priority: P1, before full3.6/publication.
+                                    Priority: P1 before publication; November6
+                                      director grants one diagnostic3.6 first.
                                     Owner: repo-local engineering; actual native
                                       failure cause remains required, not waived.
                                     Blocker: original typed failure context was not
@@ -37446,7 +37484,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Twenty exact native cases pass without reproducing the original failure; discarded original cause cannot be reconstructed. Await attributable recurrence/new relevant state or director diagnostic-order decision, then causal repair before publication; no waiver |
+| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.2` | `active` | Director grants one new guarded complete clean checkpoint with all three original causes open; commit preparation6.1 before launch, consume actual receipts and children |
+| 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Discarded native failure cause remains unreproduced; one diagnostic checkpoint is granted, while attributable causal repair still precedes publication |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; retry does not close it |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.2` | `blocked` | Original malformed-flags timeout still lacks a stalled-child stack; retry does not close it |
 | 4 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
@@ -62097,3 +62136,38 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   preserves all causes/publication obligations. Derived book, focused render,
   normal commit and final native handoff census follow before stopping.
 - Commit: REASONBRAID-CLEANUP-0011 (leaf PEER-COLLAB.4.4.11.7).
+
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.1
+
+- Change record: 2026-11-06 | REASONBRAID-REPAIR-1243 | Record the granted single clean checkpoint and preserve unresolved causes
+- Behavior: the director answers Granted to CLEANUP0011's concrete proposal.
+  Activate one native guarded complete clean checkpoint under6.2 before native
+  cause7.2.2 is resolved. Preserve all three original defects and publication
+  requirements; only diagnostic order changes. Save the exact fresh-custody
+  launch command with one Cargo worker and one test thread before execution.
+- Limits: preparation and authorization only; no checkpoint started or passed,
+  causal repair, defect closure or publication waiver. The existing guard's
+  outer diagnostic receipt cannot replace the checkpoint's eight receipts.
+- Documentation: current
+- [x] **REPRODUCE / AUTHORITY** — consume the director's explicit Granted
+  response to the proposed single guarded clean checkpoint with all three
+  failures open. Git initially reports cleanfcf42197/main ahead43; no conflicting
+  user changes. Record the permission before creating checkpoint evidence.
+- [x] **ROOT CAUSE / PLAN** — read existing run_checkpoint.py eight-step,
+  clean-revision/stop-on-first-failure contract and run_guarded native-memory/
+  held-child cleanup contract. Retain above90_three_increasing_v1 unchanged,
+  original command/flags/assertions and fresh exclusive same-volume custody.
+  Native native_memory preflight exits0 with valid byte counters/pressure1 and
+  sufficient headroom for the single-worker run; launch takes its own three
+  fresh observations and retains every sample. No other project's job changes.
+- [x] **ADDRESSED / NO REGRESSION** — changes are execution ownership and
+  documentation only. No production/test/dependency/guard input is modified.
+  The exact command has no --from, --allow-dirty, skip or source shim. An actual
+  stopped result remains a failed checkpoint, with new failures owned before
+  further work. Native Worker and both Python causes remain explicitly open.
+- [x] **LOCKSTEP** — owning tree/frontier/index, MEMORY.md, blockers book and
+  CI/artifact instructions now reflect the granted diagnostic order. This
+  record derives the book's review view. Normal hooks/commit and empty untracked
+  brief/clean tree precede execution; no repeated permission request is needed.
+- Commit: REASONBRAID-REPAIR-1243 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.1).

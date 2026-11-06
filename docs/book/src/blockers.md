@@ -17,12 +17,14 @@ required source-scope review, an exact native task Worker success control once
 returns unverified completion with an empty top-level error list. Later exact
 success and diagnostic repetitions do not establish its cause. P1 owner
 `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7` must preserve the retained original
-cause and resolve this failure before the complete clean checkpoint. Nested
+cause and resolve this failure before publication. The director's November6
+grant permits one guarded complete clean checkpoint as a diagnostic before
+causal closure; all three original defects remain open. Nested
 preparation cause formatting now has a deterministic refusal regression; that
 does not attribute the earlier native failure. Twenty exact original native
 cases on a clean frozen revision then pass without reproducing it. Its discarded
 original cause cannot be reconstructed from those passes; causal repair remains
-blocked pending attributable recurrence under task3.7.2.2, before full verification. The two
+blocked pending attributable recurrence under task3.7.2.2. The two
 earlier Python causes and publication obligations also remain open. No RAM
 cause, paid provider spending or full B3 qualification follows from this result.
 

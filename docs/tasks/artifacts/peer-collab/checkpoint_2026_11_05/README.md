@@ -956,7 +956,7 @@ P1 causal owner3.7.2.2 remains blocked pending attributable recurrence/new relev
 state. Both earlier Python causes also stay open. Capture the original retained
 cause before Drop on recurrence, then repair/verify before full3.6/publication.
 
-## November 6 diagnostic-order decision pending
+## November 6 diagnostic-order decision authorized
 
 Startup on8fbacd6a finds the same blocked causal owner and no changed production,
 test or dependency inputs. The due daily artifact review is completed separately
@@ -971,8 +971,41 @@ open causes. Retain current above90_three_increasing_v1 memory policy, native
 execution, every actual checkpoint receipt/full log and child cleanup. No
 --from, --allow-dirty, timeout increase, source shim or skipped assertion.
 
-This proposed order requires a director decision because current P1 native
-owner3.7.2.2 explicitly precedes full3.6. Until authorized, no checkpoint starts;
-an attributable recurrence/relevant state change remains the existing resume
-trigger. Even a later passing checkpoint would not repair the missing original
-causes or authorize publication; those obligations stay open and owned.
+The director explicitly answers Granted on November6. This grants the proposed
+single diagnostic checkpoint before native causal closure, superseding only
+that ordering constraint. Even a later passing checkpoint would not repair the
+missing original causes or authorize publication; those obligations stay open
+and owned. Preparation owner3.6.1 commits before execution owner3.6.2 starts.
+
+Exact authorized launch after the preparation commit and clean-tree check:
+
+```bash
+CARGO_BUILD_JOBS=1 RUST_TEST_THREADS=1 \
+python3 -B scripts/project_env.py python3 -B - <<'PY'
+import json
+from pathlib import Path
+import sys
+import tempfile
+sys.path.insert(0, 'scripts')
+from guard_startup_diagnostic import ROOT, git, run_guarded
+revision = git('rev-parse', 'HEAD', cwd=ROOT)
+assert not git('status', '--porcelain', cwd=ROOT), 'clean revision required'
+base = ROOT/'target/checkpoint-retry_2026-11-06'
+base.mkdir(parents=True, exist_ok=True)
+owned = Path(tempfile.mkdtemp(dir=base, prefix='retry-'))
+(owned/'scope.json').write_text(json.dumps({
+    'revision': revision, 'clean_tree': True,
+    'owner': 'PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.2',
+    'scope': 'one director-granted complete checkpoint; all three original causes open',
+    'open_causes': ['native Worker unverified success',
+                    'original Python runtime ERROR', 'malformed-flags child timeout'],
+    'publication_authority': False,
+    'cargo_build_jobs': 1, 'rust_test_threads': 1,
+}, indent=2)+'\n')
+print('Checkpoint guard evidence:', owned.relative_to(ROOT), flush=True)
+receipt = run_guarded([sys.executable, '-B', 'scripts/run_checkpoint.py'], owned)
+print(json.dumps(receipt), flush=True)
+raise SystemExit(0 if receipt['reason'] == 'completed'
+                 and receipt['child_exit'] == 0 else 1)
+PY
+```

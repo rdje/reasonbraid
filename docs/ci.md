@@ -573,12 +573,17 @@ The full contract and legacy/atomicity rules are in
 Full clean3.6 and the original Python causes remain open. Required scoped
 Worker review also exposes one untraced native task success failure with
 unverified completion and no top-level cause. Later exact original success
-passes, but that does not explain the failure. Immediate diagnosis3.7 now
+passes, but that does not explain the failure. Diagnosis3.7 initially
 precedes full3.6; no RAM cause or broader qualification is inferred. The subsequent
 bounded20-case exact native bank on clean b2e41e8a passes every case without
 reproducing the failure. Source/revision/clean tree stay unchanged and native
 census reports handoff: OK. This leaves cause7.2.2 blocked on attributable
 recurrence; no complete checkpoint or publication permission follows.
+On November6 the director explicitly grants one guarded complete clean
+checkpoint before causal closure, using one build worker/test thread and the
+current RAM trend guard. All three original causes remain open; the grant
+changes diagnostic order only. Exact command and ownership3.6.2 are in the
+artifact README above. Actual receipts, not this authorization, establish results.
 
 Measure it again with the tracked instrument, which times each phase separately
 and splits the doc/non-doc phases `cargo test --all` hides:

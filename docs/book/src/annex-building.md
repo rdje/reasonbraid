@@ -155,6 +155,13 @@ cleanup refusal. Its controlled RED/GREEN and38 directly affected controls pass,
 while12.3 retains the original causal repair obligation. The next authorized
 complete clean cycle3.6.3.7 still needs fresh headroom and all actual receipts.
 
+That clean6721d792 cycle passes Rust, Python1178 and PG864/0/0. The demo stops04
+on three acceptance failures: retired6 duplicate request, its absent duplicate
+receipt, and retired5 restart polling. The actual response says supported7–8.
+Repair3.13 aligns only manual demo frames/labels with current8, preserving every
+acceptance assertion. Native cleanup passes;05–08 remain unrun and all causal/
+publication limits remain open despite passing tests.
+
 A subsequent bounded capture stops at its first sandbox bank, with 1,155 tests,
 126 failures and 135 errors. The sandbox denies existing localhost, held-descriptor and
 Git operations; this does not establish a native product result. Selected

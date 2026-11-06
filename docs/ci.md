@@ -660,6 +660,14 @@ premise and negative checks pass, without runtime/profile qualification. Child
 12.3 retains causal recurrence ownership; next full3.6.3.7 follows fresh headroom.
 Do not repeat unchanged passing banks as a repair claim.
 
+Complete clean6721d792 then passes Rust1961/0/113, Python1178 and all PG tests:
+60 summaries864passed/0failed/0ignored across57 successful commands. The58th
+command is the demo, which returns1 after three acceptance failures. Its manual
+duplicate uses retired6 and gets explicit protocol_incompatible/min7/max8;
+restart probe_poll uses retired5 and times out. Repair3.13 owns current8 demo
+alignment and focused acceptance before the next full cycle. Native cleanup is
+OK;05–08 and full CI remain unqualified, cause12.3/three older causes still open.
+
 Measure it again with the tracked instrument, which times each phase separately
 and splits the doc/non-doc phases `cargo test --all` hides:
 

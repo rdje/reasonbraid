@@ -12,7 +12,17 @@ to anyone else.
 
 ## Current local verification blocker
 
-The latest clean97db26ce checkpoint passes Rust, then stops in Python with one
+The latest clean6721d792 checkpoint passes Rust, all1,178 Python tests and all
+PostgreSQL tests (864 passed, none failed or ignored). The two-host demo then
+fails three checks: its manual duplicate frame uses retired channel6, and its
+restart poll helper uses retired5. The captured server refusal explicitly says
+it supports7–8. Repair owner
+`PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.13` aligns the demo's current8 wire
+frames and evidence labels while retaining its acceptance assertions. Native
+cleanup passes; demo/cluster evidence stays retained. Full CI remains failed,
+05–08 unrun. Cleanup cause12.3 and the three older causes/publication remain open.
+
+The preceding clean97db26ce checkpoint passes Rust, then stops in Python with one
 error among1,177 tests. The monitored-file partial-output control retains its
 intentional write error together with a second cleanup failure: owned group
 signals are unconfirmed. Native cleanup afterward finds no owned job, but that

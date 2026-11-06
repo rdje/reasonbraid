@@ -36487,7 +36487,7 @@ silently promoted.
                                       Native cleanup OK, no04–08 launch. New
                                       diagnosis/repair3.12 owns this distinct cause.
                                   - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.7`
-                                    Status: `active`
+                                    Status: `done`
                                     Owner: repo-local engineering after12.2.
                                     Goal: next already-authorized complete clean
                                       cycle after diagnostic retention repair;
@@ -36501,12 +36501,18 @@ silently promoted.
                                       No pass-based closure of cleanup cause12.3
                                       or three older causes/publication. Prior
                                       quiet window released, no reservation active.
-                                Current state: per-signal diagnostic retention
-                                  repair12.2 passes controlled RED/GREEN and38
-                                  directly affected controls. Full3.6.3.7 next;
-                                  original cleanup cause12.3 and three older
-                                  causes/publication remain open. Prior quiet
-                                  window released; fresh headroom required.
+                                    Outcome: clean6721d792 passes Rust/Python and
+                                      all PG tests864/0/0 across60 summaries.
+                                      Demo fails three checks: duplicate manual
+                                      channel6 frame refused; restart poll uses5.
+                                      Current server serves7–8. Repair3.13 next;
+                                      no cleanup recurrence or causal closure.
+                                Current state: clean6721d792 passes Rust/Python
+                                  and PG864/0/0; demo stops04 on retired manual
+                                  protocol frames. Focused repair3.13 next.
+                                  Cleanup cause12.3 and three older causes/
+                                  publication remain open. Fresh headroom required;
+                                  prior quiet window remains released.
                               - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7`
                                 Status: `active`
                                 Priority: P1 immediately after R1240; November6
@@ -36858,6 +36864,31 @@ silently promoted.
                                     close from passing controls. Full cycle may
                                     provide original-prefix capture after12.2;
                                     keep this cause and three older causes open.
+                              - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.13`
+                                Status: `pending`
+                                Priority: P1 immediately after R1258 result.
+                                Owner: repo-local engineering before script edits.
+                                Finding: full clean6721d792 PG tests864/0/0 pass,
+                                  demo fails three acceptance checks. Duplicate
+                                  manual frame uses retired6; actual HTTP400
+                                  protocol_incompatible says server min7/max8.
+                                  Restart probe_poll separately hardcodes5 and
+                                  times out despite later successful CLI reads.
+                                  Demo env/header also labels old5/6 protocols.
+                                Evidence: target/demo/20261106-182703/evidence/
+                                  duplicate-delivery.json and timeline.txt;
+                                  stopped PG run-26io16ql/command-58.log.
+                                Goal: align manual duplicate/poll frames and
+                                  evidence labels with published current node
+                                  protocol8, retaining live lease/fencing reads,
+                                  exact duplicate semantics and real restart/
+                                  crash/unknown-outcome/budget/audit assertions.
+                                Acceptance: actual retained RED plus current
+                                  public protocol comparison; bash syntax and
+                                  focused owned node_channel plus demo GREEN,
+                                  no assertion/time-limit/server/permit weakening,
+                                  correct book/current results and normal commit
+                                  before next authorized full cycle3.6.3.8.
         - ID: `PEER-COLLAB.4.4.13.5`
           Status: `pending`
           Owner: repo-local engineering; P2 after publication/browser repair.
@@ -37921,7 +37952,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.7` | `active` | Diagnostic retention repair passes controlled RED/GREEN and38 focused controls; next authorized clean full-prefix capture with fresh headroom. Cleanup cause12.3 and older causes remain open |
+| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.13` | `pending` | Full Rust/Python/PG tests pass; demo manual duplicate6/restart poll5 use retired protocols. Align current8 frames/labels, focused live demo, then next authorized full cycle |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Discarded native failure cause remains unreproduced; diagnostic checkpoint/repair cycles are granted, while attributable causal repair still precedes publication |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; retry does not close it |
 | 4 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.2` | `blocked` | Original malformed-flags timeout still lacks a stalled-child stack; retry does not close it |
@@ -63199,3 +63230,41 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   clean precede next authorized full3.6.3.7 with fresh RAM headroom. Preserve
   full guard/one-worker limits and every open causal/publication obligation.
 - Commit: REASONBRAID-REPAIR-1257 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.2).
+
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.7
+
+- Change record: 2026-11-06 | REASONBRAID-REPAIR-1258 | Consume passing PostgreSQL tests and the demo's retired-protocol failures
+- Behavior: complete clean6721d792 checkpoint passes build, strict lint/Rust,
+  Python and all PG tests. Two-host demo fails three acceptance checks from
+  manual retired protocol frames; own current-wire/evidence-label alignment3.13.
+- Limits: stopped full checkpoint,05–08 unrun. Python partial-output control
+  passes without a causal recurrence; cause12.3 and three older causes stay open.
+  No publication waiver or runtime/protected-profile qualification inferred.
+- Documentation: current
+- [x] **ACTUAL RECEIPTS / REPRODUCE** — clean6721d792/skipped0;01 rc0/1.1s,
+ 02 rc0/546.4s,03 rc0/244.9s,04 rc1/982.5s. Rust131 summaries1961/0/113;
+  Python1178tests/244.249s/OK, including original partial-output case and new
+  evidence-retention case. PG60 summaries864passed/0failed/0ignored across57
+  successful commands;58th command is failed demo. All58 PG logs agree with
+  combined04 output. Full raw logs/actual receipts and length/SHA256 summaries:
+  target/checkpoint/20261106T165807Z-6721d792-6ek7k78e/ and
+  target/checkpoint-retry_2026-11-06/cycle-7rtr0wrh/consumed-review.json.
+- [x] **PINPOINT / OWNERSHIP** — demo duplicate capture HTTP400 has code
+  protocol_incompatible: channel6 unsupported, server min7/max8. Source
+  demo_two_host.sh manual duplicate frame hardcodes6; probe_poll hardcodes5,
+  matching30s restart-poll acceptance timeout. The three actual FAIL lines are
+  duplicate capture2xx, duplicate accepted:false and restart authenticated poll.
+  All other demo assertions pass. New3.13 owns script-only contract alignment;
+  no server compatibility weakening, retry/timeout increase or duplicate skip.
+- [x] **NO REGRESSION / CLEANUP** — frozen source/pins/guard; native1740 memory
+  observations46.451314290364586–84.27340189615886%, no RAM stop. Both browser
+  pins/version verified and all children reaped:02 mac-arm64-vj_wep8d command0/
+  payload retired,04 mac-arm64-4w7cf_tc command1/evidence retained. Stopped PG
+  run-26io16ql and demo20261106-182703 retained. Native census rc0/handoff: OK,
+  all waits consumed; no owned job left. No old cleanup cause reconstructed.
+- [x] **LOCKSTEP / NEXT** — tree/frontier/index, MEMORY.md, blockers/building
+  and CI/artifact notes state actual passing tests versus failed demo/missing
+  gates. Normal result commit/brief0/clean precede3.13 script changes; already-
+  authorized full cycles continue after focused demo repair and fresh headroom.
+- Commit: REASONBRAID-REPAIR-1258 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.7).

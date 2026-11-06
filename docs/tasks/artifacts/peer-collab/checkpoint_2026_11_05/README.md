@@ -1295,3 +1295,21 @@ All three full logs/receipts, raw memory and browser/cleanup evidence are
 consumed in target/checkpoint-retry_2026-11-06/cycle-z7fkg5tq/consumed-review.json.
 Native handoff is OK, every tool wait consumed, no PG or04–08 launches. The three
 original causes/publication stay open; checkpoint/repair-cycle authority persists.
+
+
+## All PostgreSQL tests pass; demo retired frames fail — R1258
+
+Run target/checkpoint/20261106T165807Z-6721d792-6ek7k78e/ passes Rust,
+Python1178 and all PG tests864/0/0. All58 nested PG command logs are retained
+and consumed;57 commands pass, then the demo has three acceptance failures.
+The actual duplicate capture under target/demo/20261106-182703/evidence/
+duplicate-delivery.json rejects retired channel6 and names supported7–8.
+The demo restart poll separately hardcodes5. Task3.13 owns current8 manual
+frame/evidence-label alignment with every acceptance assertion preserved.
+
+Combined output agrees with all60 nested test summaries. Actual receipts/full
+logs, lengths/hashes, both pinned browser receipts, raw memory and native cleanup
+are consumed in target/checkpoint-retry_2026-11-06/cycle-7rtr0wrh/
+consumed-review.json. Retain stopped run-26io16ql, failed demo and browser
+mac-arm64-4w7cf_tc. Native handoff is OK.05–08 remain unrun; passing the original
+partial-output test does not close cause12.3 or the three older causes/publication.

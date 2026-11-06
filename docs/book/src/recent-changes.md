@@ -14,6 +14,21 @@ must already be accurate. Product qualification is reported separately in
 Twenty recent dated records and every pending documentation record are
 shown. Earlier records remain in their named task trees and Git history.
 
+## 2026-11-06 — Consume passing PostgreSQL tests and the demo's retired-protocol failures
+
+`REASONBRAID-REPAIR-1258` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.7` · source: `docs/tasks/PEER-COLLAB.md`
+
+complete clean6721d792 checkpoint passes build, strict lint/Rust, Python and all PG tests. Two-host demo fails three acceptance checks from manual retired protocol frames; own current-wire/evidence-label alignment3.13.
+
+**Limits:** stopped full checkpoint,05–08 unrun. Python partial-output control passes without a causal recurrence; cause12.3 and three older causes stay open. No publication waiver or runtime/protected-profile qualification inferred.
+
+**Documentation:** current
+
+- [x] **ACTUAL RECEIPTS / REPRODUCE** — clean6721d792/skipped0;01 rc0/1.1s, 02 rc0/546.4s,03 rc0/244.9s,04 rc1/982.5s. Rust131 summaries1961/0/113; Python1178tests/244.249s/OK, including original partial-output case and new evidence-retention case. PG60 summaries864passed/0failed/0ignored across57 successful commands;58th command is failed demo. All58 PG logs agree with combined04 output. Full raw logs/actual receipts and length/SHA256 summaries: target/checkpoint/20261106T165807Z-6721d792-6ek7k78e/ and target/checkpoint-retry_2026-11-06/cycle-7rtr0wrh/consumed-review.json.
+- [x] **PINPOINT / OWNERSHIP** — demo duplicate capture HTTP400 has code protocol_incompatible: channel6 unsupported, server min7/max8. Source demo_two_host.sh manual duplicate frame hardcodes6; probe_poll hardcodes5, matching30s restart-poll acceptance timeout. The three actual FAIL lines are duplicate capture2xx, duplicate accepted:false and restart authenticated poll. All other demo assertions pass. New3.13 owns script-only contract alignment; no server compatibility weakening, retry/timeout increase or duplicate skip.
+- [x] **NO REGRESSION / CLEANUP** — frozen source/pins/guard; native1740 memory observations46.451314290364586–84.27340189615886%, no RAM stop. Both browser pins/version verified and all children reaped:02 mac-arm64-vj_wep8d command0/ payload retired,04 mac-arm64-4w7cf_tc command1/evidence retained. Stopped PG run-26io16ql and demo20261106-182703 retained. Native census rc0/handoff: OK, all waits consumed; no owned job left. No old cleanup cause reconstructed.
+- [x] **LOCKSTEP / NEXT** — tree/frontier/index, MEMORY.md, blockers/building and CI/artifact notes state actual passing tests versus failed demo/missing gates. Normal result commit/brief0/clean precede3.13 script changes; already- authorized full cycles continue after focused demo repair and fresh headroom.
+
 ## 2026-11-06 — Retain actual owned-signal and census evidence on cleanup failure
 
 `REASONBRAID-REPAIR-1257` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.2` · source: `docs/tasks/PEER-COLLAB.md`
@@ -308,19 +323,3 @@ additive schema16 preserves original history and detects cache writes by earlier
 - [x] **ADDRESSED (storage scope)** — actual native cargo test -p reasonbraid-node --lib journal::retry_admission::tests --locked -- --test-threads=1 exits0:6passed/0failed/172filtered,0.14s after4.79s compile. Controls cover new/same/stale/conflicting/partial delivery, preserved physical rows/history, unknown/prepared/completed states, legacy ACK/server floor, equal-value old-writer generations, immutable audit, write-fault whole rollback, malformed cursors/foreign operation, independent reader and reopen visibility. Receipt completed/0 under journal-schema-green/; earlier logs retained under journal-schema/ and journal-schema-final/, all in target/replay-repair_ 2026-11-05/clock-domain-u3msffm_/. No RAM interruption or full CI inferred.
 - [x] **NO REGRESSION / FOCUSED CHECK** — cargo fmt -p reasonbraid-node --check exits0. Explicit source-premise review covers10 changed/new inputs;396 others unchanged, fixed profile/scoped qualification owners retained. Actual checker exits0: GUEST-ACTION-PREMISES: OK —406 reviewed inputs, static drift only, no runtime permit. journal-source-premise-review.json records exact hashes and contracts. All native child statuses consumed; ordinary hooks remain active. Larger collections/full verification are deliberately deferred to3.6.
 - [x] **LOCKSTEP** — node-journal schema/API examples, node-channel pending integration, building/CI qualification limits, canonical replay/legacy design, MEMORY/frontier/index align. Schema expectations/witness labels now16. This single record derives review views; no broad success is invented.
-
-## 2026-11-06 — Prove both retry-window clock-estimation defects and select causal receipt repair
-
-`REASONBRAID-REPAIR-1238` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.5.2.1` · source: `docs/tasks/PEER-COLLAB.md`
-
-retain two independent dated-history regressions as an applicable patch and select additive schema/API then Worker delivery slices. Symmetric RTT controls distinguish the clock estimate from the histories. Restore runtime Rust source byte-exact after diagnostics; no production edit here.
-
-**Limits:** confirmed retry defect remains P1, not fixed by the controlled fixture or this plan. Fake-adapter attempt counting is not paid provider spending. No full CI, original Python cause, publication or action-profile permission follows. Schema16/API2.2 and Worker2.3 are pending before full clean3.6.
-
-**Documentation:** current
-
-- [x] **REPRODUCE / ISSUE** — selected native positive control exits101: a_fresh_replay_rearms_refusals_inside_clock_estimation_error gets3 rather than4 with a valid+4ms midpoint estimate. Selected negative control exits101: a_later_clock_estimate_cannot_renew_the_same_admissions_retry_bound gets4 rather than3 after a later valid-4ms sample. Each failed fixture is retained. Final combined source run completed/101,0passed/2failed/3filtered,0.17s; actual output under target/replay-repair_2026-11-05/clock-domain-u3msffm_/ independent-final-red/. All child/process statuses are consumed.
-- [x] **ROOT CAUSE (WHY + WHERE)** — Worker::process recomputes local retry membership from correction.local_time_at(cached.decided_at), then filters attempt.updated_at. Nine/one versus one/nine legs of a10ms same-clock RTT give+4/-4ms by the actual journal midpoint algorithm. Independently ordered receipts and attempts lie on opposite sides of that moving cutoff. Neither case derives its dates from ClockCorrection or changes the host clock.
-- [x] **ADDRESSED (diagnostic/design only)** — keep histories identical and replace only emission samples with their symmetric midpoint/expected0: actual final control completed/0,2passed/0failed/3filtered,0.14s after4.43s compile. This discriminates estimate coupling from invalid histories or a general Worker failure. symmetric-variant-review.json records exact four replacements and verified restoration. The accepted causal-receipt design separates retry membership from TTL/reservation clock evaluation.
-- [x] **NO REGRESSION / FOCUSED CHECK** — patch capture/hash and source restore tool exits0: runtime source exact HEAD, archived asymmetric patch unchanged, git apply --check passes. SHA256ef530e1835709ea97e30cbab183a68d83eed521d31d3af089c341ec2909e7ba4; regression-artifact-review.json retains the binding. No existing assertion is relaxed or new test ignored. No production Rust/source-premise input changes; existing source qualification is not promoted by the diagnostic. All waits consumed; normal book/hooks/final census follow. Future2.3 activates the regular regressions as part of its implementation.
-- [x] **LOCKSTEP** — new canonical accepted design/INDEX, checked-clock record, node-channel/building chapters, CI notes, artifact guide, task frontier/index and MEMORY state both defects, actual positive controls and pending repair. The parent is decomposed into safe journal/API and consumer slices, with full verification separately3.6. This single record derives book review views.

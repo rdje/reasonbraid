@@ -36452,7 +36452,7 @@ silently promoted.
                                       timeouts. No RAM stop; native cleanup OK.
                                       Readiness3.10 precedes another full cycle.
                                   - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.5`
-                                    Status: `active`
+                                    Status: `done`
                                     Owner: repo-local engineering after3.10.
                                     Goal: next authorized complete clean cycle
                                       after official acquisition readiness passes.
@@ -36464,12 +36464,16 @@ silently promoted.
                                       receipt/full log and native cleanup, own
                                       new failures and normal result/book/commit.
                                       Original causes/publication remain open.
-                                Current state: clean2647bb38 passes Rust/Python
-                                  and stops before04 PG launch on browser DNS/
-                                  connect timeouts. Existing official acquisition
-                                  then passes first-attempt readiness3.10.
-                                  Authorized full cycle3.6.3.5 follows fresh
-                                  headroom; prior quiet window is released.
+                                    Outcome: clean425b540b passes01–03 and23
+                                      PG targets, then profiles186/2/0 stops04.
+                                      Boundary29/0/0 passes inside full run.
+                                      Profile fixture repair3.11 next.
+                                Current state: clean425b540b passes Rust/Python
+                                  and23 PG targets, including repaired node_work.
+                                  Profiles186/2/0 stops04; focused fixture repair
+                                  3.11 next before another authorized full cycle.
+                                  Prior quiet window is released; fresh headroom
+                                  remains required for memory-intensive jobs.
                               - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7`
                                 Status: `active`
                                 Priority: P1 immediately after R1240; November6
@@ -36680,6 +36684,32 @@ silently promoted.
                                   first attempt with verified checksum/layout/
                                   version and reaped children. No network-cause
                                   repair claimed; next full cycle3.6.3.5.
+                              - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.11`
+                                Status: `pending`
+                                Priority: P1 immediately after R1253 result.
+                                Owner: repo-local engineering before source edits.
+                                Finding: clean425b540b profiles target186/2/0.
+                                  Origin-bound positive fold gets RowNotFound;
+                                  trace rejects obsolete work_kind first. Its
+                                  builder also lacks current attempt identity.
+                                  Nine-scope hidden-caller negative expects403,
+                                  actual404/not_found/no call. Published close
+                                  contract masks hidden existing/absent targets.
+                                Evidence: retained target/pg-tests/run-2m1o3o8f/
+                                  command-24.log, profiles.rs5452 and support/
+                                  recruitment_guards.rs1023 on frozen425b540b.
+                                Goal: compare current result-report and close
+                                  visibility contracts, align the two fixtures
+                                  while retaining semantic success/identity,
+                                  eight-scope success, nine-scope refusal and
+                                  hidden-caller non-disclosure assertions.
+                                  Never change production to satisfy stale tests.
+                                Acceptance: actual retained RED and independent
+                                  public contract/source comparison, focused
+                                  owned live profiles GREEN, correct book claims,
+                                  unchanged production and normal commit before
+                                  next authorized full cycle3.6.3.6. Split if
+                                  diagnosis exposes a production-boundary defect.
         - ID: `PEER-COLLAB.4.4.13.5`
           Status: `pending`
           Owner: repo-local engineering; P2 after publication/browser repair.
@@ -37743,7 +37773,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.5` | `active` | Current official pinned-browser acquisition passes unchanged; next authorized complete clean checkpoint after fresh native headroom. Historical network cause and three original causes remain open |
+| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.11` | `pending` | Clean425b540b passes Rust/Python and23 PG targets; profiles has two contract-mismatched fixtures. Repair current report and hidden-close expectations before next authorized full cycle |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Discarded native failure cause remains unreproduced; diagnostic checkpoint/repair cycles are granted, while attributable causal repair still precedes publication |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; retry does not close it |
 | 4 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.2` | `blocked` | Original malformed-flags timeout still lacks a stalled-child stack; retry does not close it |
@@ -62815,3 +62845,42 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   and unknown historical cause. Normal commit/brief0/clean precede3.6.3.5; fresh
   RAM headroom and unchanged guard/one-worker limits still apply at launch.
 - Commit: REASONBRAID-REPAIR-1252 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.10).
+
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.5
+
+- Change record: 2026-11-06 | REASONBRAID-REPAIR-1253 | Consume the checkpoint's two profile-control failures after live boundary acceptance passes
+- Behavior: clean425b540b checkpoint passes build, strict lint/Rust, Python and
+ 23 PG targets; profiles186/2/0 stops04. Preserve full logs and stopped cluster;
+  own current report/hidden-close fixture diagnosis and repair under3.11.
+- Limits: stopped full checkpoint, no demo/later PG or05–08 qualification.
+  Original native Worker and two Python causes stay open; no publication waiver.
+  Browser acquisition succeeds in both stages without pin/timeout/retry changes.
+- Documentation: current
+- [x] **ACTUAL RECEIPTS / REPRODUCE** —01 rc0/0.9s,02 rc0/516.4s,
+ 03 rc0/226.6s,04 rc101/399.6s. Clean425b540b/skipped0; Rust131 summaries
+ 1961pass/0fail/113ignored, Python1177tests/225.827s/OK, PG24summaries
+ 581passed/2failed/0ignored. node_work29/0/0, including the repaired full-output
+  boundary, passes in the full cycle. Profiles188 cases186pass/2fail/0ignored
+  in52.78s. Actual receipts/full logs under target/checkpoint/
+  20261106T154007Z-425b540b-8u9sbr8a/; per-log lengths/SHA256 and24 PG-log
+  agreement consumed in target/checkpoint-retry_2026-11-06/cycle-_j4td271/
+  consumed-review.json. Guard completed/child_exit1, no RAM interruption.
+- [x] **PINPOINT / NEW OWNERSHIP** — origin-bound identity control panics at
+  profiles.rs5452 with fold outcome RowNotFound after trace invalid_command/
+  unknown work_kind. Its report builder is stale and lacks current attempt_id.
+  Scope-bound control at recruitment_guards.rs1023 expects403, actual404 with
+  code not_found/no call. Current close source visibility branch and published
+  recruitment.md conceal hidden calls. Repair3.11 owns full contract comparison
+  and focused repair, without changing semantic/scope/visibility production gates.
+- [x] **NO REGRESSION / CLEANUP** — native guard1121 samples47.69719441731771–
+ 86.87674204508464%, no stop. Both pinned browser receipts complete/reap all
+  children: mac-arm64-xxstx1iu command0/payload retired; mac-arm64-51g7_d0_
+  command101/evidence retained. PG run-2m1o3o8f runner state stopped and all
+  tool waits consumed. Native census rc0/handoff: OK; retain its failure log,
+  cluster and browser payload, no manual cleanup or source changes during run.
+- [x] **LOCKSTEP / NEXT** — tree/frontier/index, MEMORY.md, blockers/building
+  and CI/artifact notes reflect the actual stopped scope, successful in-cycle
+  boundary proof and next fixture owner. Normal result commit/brief0/clean
+  precede3.11 source edits; existing authorized cycles continue afterward.
+- Commit: REASONBRAID-REPAIR-1253 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.5).

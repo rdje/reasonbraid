@@ -1248,3 +1248,19 @@ This is current acquisition readiness, not a repair attribution for historical
 DNS/connect failures or a rendering/PG/full-checkpoint pass. Task3.6.3.5 owns the
 next complete clean cycle after fresh headroom; all previous causal and
 publication limits remain unchanged.
+
+
+## Full cycle reaches two profile-control failures — R1253
+
+The run target/checkpoint/20261106T154007Z-425b540b-8u9sbr8a/ passes01–03
+and23 PostgreSQL targets, including node_work29/0/0. Profiles186/2/0 stops04;
+retain target/pg-tests/run-2m1o3o8f/command-24.log and its stopped cluster.
+Origin-bound work report has an obsolete field before a missing stored fold
+outcome; hidden nine-scope close expects403 but receives404/no call. Task3.11
+owns contract comparison and focused repair before another authorized cycle.
+
+All four full logs/receipts and24 PG logs are consumed with matching combined
+summaries in target/checkpoint-retry_2026-11-06/cycle-_j4td271/
+consumed-review.json. Both pinned browser acquisitions pass; their children are
+reaped and failed-test payload retained. Native handoff is OK. No demo/later PG
+or05–08 ran, and none of the three original causes/publication is closed.

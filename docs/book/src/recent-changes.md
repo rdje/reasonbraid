@@ -14,6 +14,21 @@ must already be accurate. Product qualification is reported separately in
 Twenty recent dated records and every pending documentation record are
 shown. Earlier records remain in their named task trees and Git history.
 
+## 2026-11-06 — Consume the checkpoint's two profile-control failures after live boundary acceptance passes
+
+`REASONBRAID-REPAIR-1253` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.5` · source: `docs/tasks/PEER-COLLAB.md`
+
+clean425b540b checkpoint passes build, strict lint/Rust, Python and 23 PG targets; profiles186/2/0 stops04. Preserve full logs and stopped cluster; own current report/hidden-close fixture diagnosis and repair under3.11.
+
+**Limits:** stopped full checkpoint, no demo/later PG or05–08 qualification. Original native Worker and two Python causes stay open; no publication waiver. Browser acquisition succeeds in both stages without pin/timeout/retry changes.
+
+**Documentation:** current
+
+- [x] **ACTUAL RECEIPTS / REPRODUCE** —01 rc0/0.9s,02 rc0/516.4s, 03 rc0/226.6s,04 rc101/399.6s. Clean425b540b/skipped0; Rust131 summaries 1961pass/0fail/113ignored, Python1177tests/225.827s/OK, PG24summaries 581passed/2failed/0ignored. node_work29/0/0, including the repaired full-output boundary, passes in the full cycle. Profiles188 cases186pass/2fail/0ignored in52.78s. Actual receipts/full logs under target/checkpoint/ 20261106T154007Z-425b540b-8u9sbr8a/; per-log lengths/SHA256 and24 PG-log agreement consumed in target/checkpoint-retry_2026-11-06/cycle-_j4td271/ consumed-review.json. Guard completed/child_exit1, no RAM interruption.
+- [x] **PINPOINT / NEW OWNERSHIP** — origin-bound identity control panics at profiles.rs5452 with fold outcome RowNotFound after trace invalid_command/ unknown work_kind. Its report builder is stale and lacks current attempt_id. Scope-bound control at recruitment_guards.rs1023 expects403, actual404 with code not_found/no call. Current close source visibility branch and published recruitment.md conceal hidden calls. Repair3.11 owns full contract comparison and focused repair, without changing semantic/scope/visibility production gates.
+- [x] **NO REGRESSION / CLEANUP** — native guard1121 samples47.69719441731771– 86.87674204508464%, no stop. Both pinned browser receipts complete/reap all children: mac-arm64-xxstx1iu command0/payload retired; mac-arm64-51g7_d0_ command101/evidence retained. PG run-2m1o3o8f runner state stopped and all tool waits consumed. Native census rc0/handoff: OK; retain its failure log, cluster and browser payload, no manual cleanup or source changes during run.
+- [x] **LOCKSTEP / NEXT** — tree/frontier/index, MEMORY.md, blockers/building and CI/artifact notes reflect the actual stopped scope, successful in-cycle boundary proof and next fixture owner. Normal result commit/brief0/clean precede3.11 source edits; existing authorized cycles continue afterward.
+
 ## 2026-11-06 — Confirm current pinned-browser acquisition readiness without changing its contract
 
 `REASONBRAID-REPAIR-1252` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.10` · source: `docs/tasks/PEER-COLLAB.md`
@@ -310,19 +325,3 @@ replace the fixed80% preflight/86% runtime/critical-flag stops with three consec
 - [x] **FIX / ADDRESSED** — native check_script_controls.py --run test_guard_startup_diagnostic.py exits0, Ran16tests in2.257s, OK, retained in trend-green.log. New cases cover rising91/92/93, strict90 boundary, fewer observations, spikes, flat/falling readings and all pressure flags; real tiny children continue or are killed/reaped according to that trend.
 - [x] **NO REGRESSION / FOCUSED CHECK** — the same16 controls retain exact cache/physical-compression/swap accounting, invalid observations/query errors, original nonzero child status, user interruption and interrupted cleanup. Tiny native run_guarded child exits0/completed with policy identity and raw pressure2 at81.725%,83.933%,85.272%,85.341%; no premature hold or stop. Original raw observations and receipt are retained under target/checkpoint-retry_2026-11-05/retry-kef4r_4f/native-trend/. No stress allocation, cache flush, pressure simulation or unrelated signal. All direct waits are consumed; normal hooks/final native census follow.
 - [x] **LOCKSTEP** — canonical decision, live building contract, CI notes and executable artifact guide now state the current three-sample rule and mark older threshold passages historical. Task frontier/index and MEMORY advance identity repair3.4, then replay3.5 and complete clean verification3.6. Generated review surfaces derive this single record; all four P1 causes remain owned and publication stays unqualified.
-
-## 2026-11-05 — Consume the uninterrupted checkpoint's two Rust failures and own their repairs
-
-`REASONBRAID-REPAIR-1234` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.2` · source: `docs/tasks/PEER-COLLAB.md`
-
-after normal R1233 hooks pass, the director authorizes immediate start. Run the unchanged complete checkpoint on clean72f7eed0 with one Cargo worker/thread. Consume the actual failing make check result, every full log and all children; own identity-publication and dead-letter-replay failures as immediate P1 repairs. Retain the later director RAM trend policy for3.3.
-
-**Limits:** full CI has not passed;03–08 do not run. The guard does not interrupt this run; no RAM cause, product/test attribution, original-cause repair or publication waiver is established. The above90-and-still-increasing policy supersedes earlier fixed thresholds but is pending implementation in3.3.
-
-**Documentation:** current
-
-- [x] **REPRODUCE / ISSUE** — native27422 exits1. Original checkpoint receipts build rc0/1.1s;check rc2/591.5s. Guard reason completed/child_exit1/no error; summary clean true/skipped[]/passed[01-build]/stopped_at02-check. Two actual failed targets: reasonbraid-node lib and worker_dead_letter integration. The identity method unwraps Err Timeout at identity.rs:696; replay receives three rather than four attempts at worker_dead_letter.rs:253 after stale decisions and a retry-budget dead letter. Retained fixtures named in3.4/3.5.
-- [x] **ROOT CAUSE (checkpoint result only)** — full original02-check.log decoding finds exactly two failure sections and final error101 for those targets; make translates this to2. Original guard receipt is completed, not ram_limit/memory_pressure. All583 samples are normal1; initial54.744/ 54.629%, maximum85.4273%, final82.9835%. No pressure or usage stop explains either test failure. Actual test causes stay unknown and explicitly owned.
-- [x] **ADDRESSED (result consumption)** — review validator exits0, REVIEW: OK, validates actual clean revision and both command statuses, decodes full logs and records byte/hash identities, exactly two failure sections and all observations in review.json. execution.json now completed_failed_consumed. Both original waits are consumed; native census1736 exits0 handoff: OK, no project-owned background job. No other project's job is changed.
-- [x] **NO REGRESSION / FOCUSED CHECK** — actual unchanged checkpoint is the verification, not a pass: Rust collection completes with two failures and steps03–08 absent. No redundant bank is added to this result-only slice. Source stays clean throughout native execution. Runtime inputs, all command receipts/full logs and review are retained under target/checkpoint-retry_ 2026-11-05/retry-kef4r_4f/ and target/checkpoint/ 20261105T221801Z-72f7eed0-e7z32d05/. Normal hooks/final census follow.
-- [x] **LOCKSTEP** — task frontier/index and MEMORY advance3.3;3.4/3.5 own attributable repairs before3.6 full verification. Book/CI/artifact guide state actual two-test failure, normal-pressure observations and superseding director RAM rule, without claiming the guard already implements it. Generated views derive this single record; original P1 causes remain open.

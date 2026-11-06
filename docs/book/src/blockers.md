@@ -12,7 +12,17 @@ to anyone else.
 
 ## Current local verification blocker
 
-The newest clean checkpoint on2647bb38 passes build, strict lint/Rust and all
+The latest clean checkpoint on425b540b passes Rust, all1,177 Python tests and
+23 PostgreSQL targets, including all29 repaired node_work controls. It stops in
+profiles with two failures: an origin-bound result fixture sends an obsolete
+report field and finds no stored fold outcome; a hidden-caller close fixture
+expects403 despite the current404 non-disclosure contract. Repair owner
+`PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.11` compares and aligns those controls
+before another authorized complete clean cycle. The stopped cluster is retained
+and native cleanup confirmed. No demo/later PG or05–08 ran; the three original
+causes and publication remain open.
+
+The preceding clean checkpoint on2647bb38 passes build, strict lint/Rust and all
 1,177 Python tests, then stops before PostgreSQL tests begin. The pinned browser
 acquisition exhausts three attempts with DNS/connection timeouts. Readiness owner
 `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.10` checks the existing official

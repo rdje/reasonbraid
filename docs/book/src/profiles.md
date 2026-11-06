@@ -478,6 +478,13 @@ lapsed, sent after, is refused and stored as the command's rejection:
 unauthorized — the node `rol_0192…` does not run role `rol_0193…`: its result is not the role's
 ```
 
+The current-wire origin-binding control passes in the focused live profiles
+collection (188 passed, none failed or ignored). It proves both the stored
+imported-author contribution while the agreement stands and the stored refusal
+after revocation. The fixture omits the obsolete `work_kind` report field and
+keeps the transport receipt in any missing-outcome diagnostic. This focused
+result leaves the complete checkpoint pending.
+
 **Ending the agreement stops the work already on its way** (`SIGNOFF-REPAIR.5.3.6`).
 Once either side revokes its recruitment direction, or the agreement expires,
 the origin node is no longer **offered** the importing tenant's queued work —

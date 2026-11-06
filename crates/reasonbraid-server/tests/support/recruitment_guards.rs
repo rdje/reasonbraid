@@ -1020,8 +1020,11 @@ async fn close_supports_eight_unique_scopes_and_refuses_nine_without_truncation(
         &json!({}),
     )
     .await;
-    assert_eq!(status, 403, "{refused}");
+    assert_eq!(status, 404, "{refused}");
+    assert_eq!(refused["code"], "not_found");
+    assert_eq!(refused["message"], format!("no call `{call}`"));
     assert!(!refused["message"].as_str().unwrap().contains("scopes"));
+    assert_eq!(call_effects(&pool, &call).await, ("open".into(), 0, 9));
     super::recruitment_close_role_retirement_coordination::scope_refusal_retains_principal_guard(
         &pool,
         &client,

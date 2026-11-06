@@ -136,8 +136,10 @@ That complete clean cycle on425b540b passes Rust, Python and23 PG targets,
 including node_work29/0/0. It stops in profiles186/2/0: the origin-bound fold
 fixture uses an obsolete report field, and a hidden-close fixture expects403
 where the published non-disclosure contract yields404. Repair3.11 owns focused
-contract alignment. The stopped cluster is retained, native cleanup passes,
-and no demo/later PG or05–08 result is implied.
+contract alignment. That repair now passes all188 live profiles controls;
+production is unchanged, the earlier stopped cluster retained, and native
+cleanup passes. Next complete clean cycle3.6.3.6 remains required; no demo,
+later PG or05–08 result is implied by the focused check.
 
 A subsequent bounded capture stops at its first sandbox bank, with 1,155 tests,
 126 failures and 135 errors. The sandbox denies existing localhost, held-descriptor and

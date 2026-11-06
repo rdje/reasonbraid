@@ -424,10 +424,13 @@ call-status effect. An authorized already-closed refusal commits no admission;
 its tentative admissions are rolled back with that refusal. An ordinary denied
 close can commit its denial regardless of call state. Close authority is
 evaluated once per request that reaches it.
-These are implementation semantics: fast syntax/format passes, while authored
-open/closed/absent and no-panel public assertions, plus native admission/lifetime
-controls, remain unexecuted in the later verification batch. Inspection's
-implementation is described above; its native qualification remains pending.
+The focused live profiles collection now passes all188 controls, including
+closing-principal retirement/guard ordering, storage rollback, eight-scope
+success and nine-scope refusal. Its hidden nine-scope close requires the exact
+404 absent-call response and proves no panel or call-status effect. The broader
+public open/closed/absent visibility matrix and inspection controls remain in
+the later verification batch; no timing-based nondisclosure claim follows from
+this focused result. The complete checkpoint remains pending.
 
 Closing **snapshots the selected panel**: the joiners, ranked, capped at
 `max_participants` — together with the **selection explanation**, which carries

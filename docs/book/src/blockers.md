@@ -18,9 +18,12 @@ profiles with two failures: an origin-bound result fixture sends an obsolete
 report field and finds no stored fold outcome; a hidden-caller close fixture
 expects403 despite the current404 non-disclosure contract. Repair owner
 `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.11` compares and aligns those controls
-before another authorized complete clean cycle. The stopped cluster is retained
-and native cleanup confirmed. No demo/later PG or05–08 ran; the three original
-causes and publication remain open.
+before another authorized complete clean cycle. Both fixtures are now aligned:
+all188 live profiles tests pass, retaining stored imported-author success,
+post-revocation refusal and exact hidden404/no-effects assertions. Production
+is unchanged. The stopped cluster is retained and native cleanup confirmed.
+Full3.6.3.6 is next after fresh headroom; the stopped checkpoint ran no demo,
+later PG or05–08. The three original causes and publication remain open.
 
 The preceding clean checkpoint on2647bb38 passes build, strict lint/Rust and all
 1,177 Python tests, then stops before PostgreSQL tests begin. The pinned browser

@@ -1264,3 +1264,19 @@ summaries in target/checkpoint-retry_2026-11-06/cycle-_j4td271/
 consumed-review.json. Both pinned browser acquisitions pass; their children are
 reaped and failed-test payload retained. Native handoff is OK. No demo/later PG
 or05–08 ran, and none of the three original causes/publication is closed.
+
+
+## Focused profile fixtures aligned — R1254
+
+Task3.11 removes the origin result's obsolete work_kind and preserves the
+receipt when a stored fold is missing. Existing imported-author success and
+post-revocation refusal remain required. The scope-bound hidden-close fixture
+now requires exact404/not_found/absent-call text and unchanged domain effects,
+as the existing production/public contract specifies. Optional attempt_id
+absence is not a demonstrated defect and is not changed.
+
+Native run_pg_tests.py profiles passes188/0/0. Full focused log, actual receipt,
+raw memory and consumed review: target/profile-fixture-repair_2026-11-06/focused-atmzyc6w/.
+Successful run-28moe1sm is stopped/removed by its runner; previous failed cluster
+run-2m1o3o8f stays retained. Native handoff is OK. Production and dependencies
+are unchanged; full cycle3.6.3.6 is next after commit and fresh headroom.

@@ -5428,18 +5428,19 @@ async fn an_origin_bound_identity_runs_on_the_origin_node_while_the_agreement_st
             .fetch_one(&pool)
             .await
             .expect("the work item");
-            let _ = channel
+            let receipt = channel
                 .send_event(
                     &format!("evt_{tag}"),
                     &format!("op_{tag}"),
                     &json!({
                         "kind": "work_result",
-                        "work_kind": "contribute",
                         "command_id": work_id,
                         "content": "the origin machine's answer",
                     }),
                 )
-                .await;
+                .await
+                .expect("the origin report is received");
+            assert!(receipt.accepted, "{receipt:?}");
             // The fold's row is keyed by the work item — the emitting node and
             // its command id (`SIGNOFF-REPAIR.4.3.3`); the origin node emitted it.
             let stored: Value = sqlx::query_scalar(
@@ -5449,7 +5450,9 @@ async fn an_origin_bound_identity_runs_on_the_origin_node_while_the_agreement_st
             .bind(format!("{origin_node}:{work_id}"))
             .fetch_one(&pool)
             .await
-            .expect("the fold's stored outcome");
+            .unwrap_or_else(|error| {
+                panic!("the fold's stored outcome: {error}; transport receipt: {receipt:?}")
+            });
             stored
         }
     };

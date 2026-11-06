@@ -638,7 +638,10 @@ Rust1961/0/113, Python1177 and23 PG targets. node_work29/0/0 passes. Profiles
 has186passes/2failures/0ignored: obsolete origin-result report/no fold outcome
 and hidden-close403 versus current404. Step04 returns101 with24 summaries
 581passed/2failed/0ignored; demo/later PG/05–08 stay unrun. Repair3.11 owns
-focused contract alignment before another full cycle. Native cleanup is OK.
+focused contract alignment before another full cycle. It now passes the
+complete focused profiles target188/0/0 with production unchanged. Native
+cleanup is OK. Next complete clean3.6.3.6 still needs fresh headroom and all
+eight stages; the focused pass cannot qualify the stopped run's missing stages.
 
 Measure it again with the tracked instrument, which times each phase separately
 and splits the doc/non-doc phases `cargo test --all` hides:

@@ -36742,7 +36742,7 @@ silently promoted.
                                   profiles controls pass. Production unchanged;
                                   attempt_id remains optional, not a defect.
                               - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12`
-                                Status: `pending`
+                                Status: `active`
                                 Priority: P1 immediately after R1255 result.
                                 Owner: repo-local engineering before probes/edits.
                                 Finding: clean97db26ce Python1177/errors1 in
@@ -36767,11 +36767,63 @@ silently promoted.
                                   on first attributed failure; verify public OS
                                   group-census contract if required. Deterministic
                                   controls must cover attributed race/refusals.
+                                Probe refinement: first20 exact controls pass;
+                                  all TERM calls succeed and final KILL EPERM
+                                  gets exact held-zombie census confirmation.
+                                  Per-call flushed logging can move the tiny
+                                  exit boundary. Before one further bounded20
+                                  bank, buffer native observations in memory and
+                                  flush after each case, retaining exact source
+                                  hashes and stop-on-first-failure. No production
+                                  or test change; no pass-based causal closure.
                                 Acceptance: actual causal before/after evidence,
                                   small relevant owned-child/monitored-file checks,
                                   native cleanup and source/premise review, book/
                                   normal commit before another full cycle. Split
                                   proof/repair if shared scope needs safer slices.
+                                Current cause status: both exact20-case native
+                                  banks pass; no causal fix or attribution. Stop
+                                  unchanged repetitions. Generic signal refusal
+                                  loses failed stage/errno/census facts, a separate
+                                  demonstrated diagnostic defect owned by12.2.
+                                - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.1`
+                                  Status: `done`
+                                  Owner: extracted from already-owned parent12
+                                    diagnostic plan after both banks consumed.
+                                  Goal: preserve frozen observer, all actual native
+                                    results and truthful unreproduced status.
+                                  Acceptance:40 exact original passes, unchanged
+                                    production/test hashes, signal/census records,
+                                    native cleanup/book and normal result commit.
+                                - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.2`
+                                  Status: `active`
+                                  Priority: P1 before further full cycles.
+                                  Owner: repo-local engineering before edits.
+                                  Defect: kill_and_reap reduces failed TERM/KILL
+                                    confirmation to a bool and generic Refused;
+                                    native errno/exit visibility/census facts are
+                                    discarded before the top-level traceback.
+                                  Goal: retain bounded actual per-signal and
+                                    census diagnostics on cleanup failures while
+                                    preserving every confirmation criterion,
+                                    refusal, grace/reap budget and signal-before-
+                                    reap rule. Public bool behavior stays intact.
+                                  Acceptance: deterministic original-cause
+                                    retention RED/GREEN and directly affected
+                                    owned-child/monitored-file controls, native
+                                    cleanup and source/premise review, book and
+                                    normal commit. No claim to resolve the still
+                                    unreproduced native partial-output failure.
+                                - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3`
+                                  Status: `pending`
+                                  Priority: P1 causal owner before publication.
+                                  Owner: repo-local engineering after12.2.
+                                  Goal: capture an attributed recurrence of the
+                                    original partial-output cleanup refusal,
+                                    repair and verify its actual cause. Do not
+                                    close from passing controls. Full cycle may
+                                    provide original-prefix capture after12.2;
+                                    keep this cause and three older causes open.
         - ID: `PEER-COLLAB.4.4.13.5`
           Status: `pending`
           Owner: repo-local engineering; P2 after publication/browser repair.
@@ -37835,7 +37887,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12` | `pending` | Clean97db26ce stops Python on captured partial-output/group-confirmation ExceptionGroup. Attribute actual owned cleanup signals/census and repair without weakening custody |
+| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.2` | `active` | Both20-case native banks pass; original cleanup cause remains open. Repair demonstrated loss of per-signal/errno/census facts before further full-cycle capture |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Discarded native failure cause remains unreproduced; diagnostic checkpoint/repair cycles are granted, while attributable causal repair still precedes publication |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; retry does not close it |
 | 4 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.2` | `blocked` | Original malformed-flags timeout still lacks a stalled-child stack; retry does not close it |
@@ -63026,3 +63078,42 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   diagnosis. Normal result commit/brief0/clean precede3.12 probes/source edits;
   existing complete checkpoint/repair-cycle authority remains valid.
 - Commit: REASONBRAID-REPAIR-1255 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.6).
+
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.1
+
+- Change record: 2026-11-06 | REASONBRAID-REPAIR-1256 | Preserve native cleanup observations without promoting unreproduced passes into a repair
+- Behavior: task-owned observer delegates actual killpg/waitid/libproc calls and
+  records results around at most20 exact original partial-output controls. The
+  final observer buffers disk writes until each case completes. Both banks pass;
+  preserve original cause and own discarded per-signal diagnostics under12.2.
+- Limits: diagnostic only; no native failure reproduced, product/fixture changed,
+  causal repair, full checkpoint or publication qualification. The initial bank
+  flushed each call; the final buffered observer changes observation overhead.
+  Passing EPERM/census cases cannot retrospectively explain the checkpoint failure.
+- Documentation: current
+- [x] **ROOT CAUSE / ACTUAL DIAGNOSTIC LIMIT** — original3.6.3.6 Python rc=1 traceback
+  has OSError plus generic owned group signals unconfirmed. Source review of
+  signal_group/only_exited_leader/kill_and_reap shows actual errno/census details
+  discarded and TERM/KILL booleans combined. New12.2 owns that concrete evidence
+  loss;12.3 retains the unknown original cleanup cause. No guessed race fix.
+- [x] **ADDRESSED / TOOL CHECK** — native observer rc=0 for both actual
+  20-case banks:40 tests/40passes/0failures, no unchanged source/test hash drift.
+  First bank original-c6hcrku4 has TERM20success, KILL20EPERM each confirmed by
+  exact held-zombie census. Buffered-makrcxl3 also passes; TERM EPERM occurs in
+  attempts16/17 and both are confirmed by exact census. Forty confirmations per
+  bank, all true. Final script snapshot/hash retained in buffered bank.
+- [x] **NO REGRESSION / CUSTODY** — both native banks rc=0; original production/test source stays
+  byte-identical. Native guard completes/child_exit0 for each bank; all original
+  cases run exactly once per attempt, stop-on-failure path retained. One first
+  buffered preflight refuses79.9959% used/4.801GiB available before starting any
+  test; a later fresh58.01%/10.076GiB preflight permits the single buffered bank.
+  All logs/native observation files and receipts fully consumed, length/SHA256
+  review in target/partial-output-diagnosis_2026-11-06/consumed-review.json.
+  Native census rc=0/handoff: OK, every tool wait consumed.
+- [x] **LOCKSTEP / NEXT** — parent12 remains active, child12.1 closes bounded
+  observation work, child12.2 owns diagnostic-loss repair and12.3 owns causal
+  recurrence. MEMORY/frontier/book/CI/artifact instructions retain these limits;
+  normal commit/brief0/clean precede shared-helper changes. No further unchanged
+  bank repetition, permission waiver or original-cause closure.
+- Commit: REASONBRAID-REPAIR-1256 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.1).

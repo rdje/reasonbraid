@@ -2909,6 +2909,13 @@ query/metric regressions pass. This retains group identity; it does not prove
 hostile descendants cannot escape or provide whole-tree resource accounting.
 The monitored runner remains next; no real node or new launch claim follows.
 
+A later clean checkpoint records a partial-output control's intentional write
+error together with unconfirmed group signals. Two bounded native diagnostic
+banks pass and do not explain that failure. The current generic refusal drops
+which TERM/KILL or census fact failed; diagnostic owner12.2 will retain those
+actual facts while preserving strict confirmation and reaping rules. Original
+cause12.3 remains open, and no cleanup guarantee is weakened by the diagnosis.
+
 The recorded trusted-worker monitored runner qualification covers Darwin 27.0/arm64,
 with an explicit caller-selected `monitored` strength and `trusted-direct-process`
 scope. On 2026-10-26 the current macOS27.0.1 host initially refused the

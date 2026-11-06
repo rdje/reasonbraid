@@ -14,6 +14,21 @@ must already be accurate. Product qualification is reported separately in
 Twenty recent dated records and every pending documentation record are
 shown. Earlier records remain in their named task trees and Git history.
 
+## 2026-11-06 — Preserve native cleanup observations without promoting unreproduced passes into a repair
+
+`REASONBRAID-REPAIR-1256` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.1` · source: `docs/tasks/PEER-COLLAB.md`
+
+task-owned observer delegates actual killpg/waitid/libproc calls and records results around at most20 exact original partial-output controls. The final observer buffers disk writes until each case completes. Both banks pass; preserve original cause and own discarded per-signal diagnostics under12.2.
+
+**Limits:** diagnostic only; no native failure reproduced, product/fixture changed, causal repair, full checkpoint or publication qualification. The initial bank flushed each call; the final buffered observer changes observation overhead. Passing EPERM/census cases cannot retrospectively explain the checkpoint failure.
+
+**Documentation:** current
+
+- [x] **ROOT CAUSE / ACTUAL DIAGNOSTIC LIMIT** — original3.6.3.6 Python rc=1 traceback has OSError plus generic owned group signals unconfirmed. Source review of signal_group/only_exited_leader/kill_and_reap shows actual errno/census details discarded and TERM/KILL booleans combined. New12.2 owns that concrete evidence loss;12.3 retains the unknown original cleanup cause. No guessed race fix.
+- [x] **ADDRESSED / TOOL CHECK** — native observer rc=0 for both actual 20-case banks:40 tests/40passes/0failures, no unchanged source/test hash drift. First bank original-c6hcrku4 has TERM20success, KILL20EPERM each confirmed by exact held-zombie census. Buffered-makrcxl3 also passes; TERM EPERM occurs in attempts16/17 and both are confirmed by exact census. Forty confirmations per bank, all true. Final script snapshot/hash retained in buffered bank.
+- [x] **NO REGRESSION / CUSTODY** — both native banks rc=0; original production/test source stays byte-identical. Native guard completes/child_exit0 for each bank; all original cases run exactly once per attempt, stop-on-failure path retained. One first buffered preflight refuses79.9959% used/4.801GiB available before starting any test; a later fresh58.01%/10.076GiB preflight permits the single buffered bank. All logs/native observation files and receipts fully consumed, length/SHA256 review in target/partial-output-diagnosis_2026-11-06/consumed-review.json. Native census rc=0/handoff: OK, every tool wait consumed.
+- [x] **LOCKSTEP / NEXT** — parent12 remains active, child12.1 closes bounded observation work, child12.2 owns diagnostic-loss repair and12.3 owns causal recurrence. MEMORY/frontier/book/CI/artifact instructions retain these limits; normal commit/brief0/clean precede shared-helper changes. No further unchanged bank repetition, permission waiver or original-cause closure.
+
 ## 2026-11-06 — Preserve the new partial-output cleanup traceback and own causal diagnosis
 
 `REASONBRAID-REPAIR-1255` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.6` · source: `docs/tasks/PEER-COLLAB.md`
@@ -308,19 +323,3 @@ construct synthetic replay/terminal decision timestamps in their configured serv
 - [x] **FIX / ADDRESSED (fixture scope)** — fixture_server_now explicitly models the configured clock through checked conversion and states that it is not an independent estimation oracle. It dates initial/renewed synthetic decisions consistently, including the terminal-refusal fixture. Actual final native cargo test -p reasonbraid-node --test worker_dead_letter --locked -- --test-threads=1 exits0:3passed/0failed/0filtered,0.07s,2.94s compilation. Selected RED and final GREEN receipts are completed/101 and completed/0, with actual logs under red/ and green-final/; no RAM interruption inferred.
 - [x] **NO REGRESSION / FOCUSED CHECK** — three directly affected controls verify controlled-clock replay, dedup-once and a behind-server retry bound. No production file changes. Explicit premise review updates only this owned integration-test hash after focused checks;401 other inputs/profile/scoped qualification owners are unchanged. Actual premise check exits0,402 reviewed inputs/static drift check only/no runtime permit. source-premise-review.json records limits. All native waits/children consumed; normal hooks/final census follow. Independent original-defect verification is explicitly still due.
 - [x] **LOCKSTEP** — MEMORY/index/frontier advance3.5.2, keeping parent3.5 and full verification3.6 open. Checked-clock canonical record, node-channel book, building chapter, CI notes and artifact guide distinguish configured-clock tests from the unresolved measured-clock boundary. This single record derives generated review surfaces; no successful fixture is promoted to causal repair.
-
-## 2026-11-06 — Complete the daily artifact review and retain protected evidence
-
-`REASONBRAID-CLEANUP-0011` · `PEER-COLLAB.4.4.11.7` · source: `docs/tasks/PEER-COLLAB.md`
-
-execute the published read-only PG/browser/console censuses and required bin/log listings, including current target/cargo-build and legacy compiler roots. Preserve all artifacts; overwrite the latest-only cleanup record. Startup policy-source checks require no adopted-policy changes.
-
-**Limits:** no deletion, storage-recovery claim, payload-integrity audit, causal repair, full checkpoint or publication qualification. All three original failure causes stay open. Existing native owner7.2.2 remains blocked; the concrete guarded diagnostic-order proposal needs a director decision.
-
-**Documentation:** current
-
-- [x] **REPRODUCE / ROOT CAUSE** — clock2026-11-06T05:28:01Z against the prior2026-11-05T01:45:10Z cleanup proves the daily review is due. Initial sandbox ps returns Operation not permitted; the owned native driver instead verifies its own exact process row before invoking public census tools. No unavailable process observation is promoted as absence evidence.
-- [x] **ADDRESSED / FOCUSED CHECK** — native review.py exits0; all four child receipts exit0 with empty stderr. Complete receipt/log/list byte lengths and SHA256 values agree. clusters-dry.log contains380 population rows and380 KEEP dispositions, retirable0; its printed depth2 main/worktree stray scope is clear. Browser22/console18 retain2199124bytes, payload0/reducible0. All999 cache bin/log paths are retained (legacy incremental30/current incremental969), as are2610 top-level paths. roots.json explicitly records the absent optional current release root. Raw custody: target/cleanup_2026-11-06/; tracked command producer: docs/tasks/artifacts/peer-collab/cleanup_2026_11_06/review.py.
-- [x] **NO REGRESSION / SCOPE** — read-only review has no retirement flags or removal operation; no original native/Python diagnostic evidence is modified. Claim policies are byte-identical; README neutral bodies agree after removing local adoption notes. Containment guide SHA256 remains8f77fa39c9bcb9cfc43166259a627a6ced64682030088400b727dccc5d674a53, matching the canonical adoption record. Other repositories remain read-only.
-- [x] **BOOK CHECK** — project_env.py build_book_pages.py exits0 with CHANGE-VIEWS: OK; project_env.py mdbook build docs/book exits0 and writes the HTML book. The renderer's large-search-index warning is retained; no full checkpoint or API-reference qualification is implied by this focused render.
-- [x] **LOCKSTEP** — latest-only cleanup record, building chapter, single task record, task index/frontier and MEMORY.md are synchronized. The checkpoint artifact's November6 proposal explains the current causal-order conflict and preserves all causes/publication obligations. Derived book, focused render, normal commit and final native handoff census follow before stopping.

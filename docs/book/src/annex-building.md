@@ -147,6 +147,11 @@ joined by an owned-group signal-confirmation refusal. The full traceback is
 retained; native cleanup afterward passes. Diagnosis3.12 must capture the
 original signal/census states before repair. No PG or04–08 ran, and this test
 does not identify the older untraced runtime error's cause.
+Two bounded20-case native observation banks then pass with production and the
+original control unchanged. Exact held-zombie census confirms the observed
+EPERM cases; no failing cause is reproduced. Stop unchanged repetitions. Child
+12.2 owns the demonstrated loss of signal/errno/census details from a generic
+cleanup refusal, while12.3 retains the original causal repair obligation.
 
 A subsequent bounded capture stops at its first sandbox bank, with 1,155 tests,
 126 failures and 135 errors. The sandbox denies existing localhost, held-descriptor and

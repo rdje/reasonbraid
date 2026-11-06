@@ -18,8 +18,12 @@ intentional write error together with a second cleanup failure: owned group
 signals are unconfirmed. Native cleanup afterward finds no owned job, but that
 does not replace confirmation at the original custody boundary. Diagnosis owner
 `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12` captures actual TERM/KILL,
-held-child and group-census states before selecting a causal repair. No PG or
-later stage ran. This is a different control from the older untraced runtime
+held-child and group-census states before selecting a causal repair. Both
+20-case native diagnostic banks pass, including confirmed TERM/KILL EPERM
+cases, so the original cause remains open under12.3. Source review exposes a
+separate diagnostic loss: generic refusal discards which signal/census failed.
+Child12.2 repairs that evidence retention with strict refusal criteria intact.
+No PG or later stage ran. This is a different control from the older untraced runtime
 error; all three original causes and publication remain open.
 
 The preceding clean checkpoint on425b540b passes Rust, all1,177 Python tests and

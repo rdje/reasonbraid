@@ -649,6 +649,12 @@ retains an ExceptionGroup containing intentional partial-write OSError and
 owned group signals unconfirmed. The actual traceback is available; native
 handoff passes and no04–08/PG launches. Diagnosis3.12 owns actual signal/census
 attribution and focused repair. The older runtime-method error is distinct.
+The flushed and buffered native diagnostic banks each pass20 original cases.
+All actual signal confirmations are true, including observed EPERM with exact
+held-zombie census. This is not a cause or repair. Frozen observer/evidence
+instructions: docs/tasks/artifacts/peer-collab/partial_output_2026_11_06/README.md.
+Child12.2 preserves discarded signal/census failure facts;12.3 retains causal
+recurrence ownership. Do not repeat unchanged passing banks as a repair claim.
 
 Measure it again with the tracked instrument, which times each phase separately
 and splits the doc/non-doc phases `cargo test --all` hides:

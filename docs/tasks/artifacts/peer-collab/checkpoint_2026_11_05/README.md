@@ -1313,3 +1313,20 @@ are consumed in target/checkpoint-retry_2026-11-06/cycle-7rtr0wrh/
 consumed-review.json. Retain stopped run-26io16ql, failed demo and browser
 mac-arm64-4w7cf_tc. Native handoff is OK.05–08 remain unrun; passing the original
 partial-output test does not close cause12.3 or the three older causes/publication.
+
+
+## Current-wire local demo passes; workspace custody owned next — R1259
+
+Focused run_pg_tests.py node_channel --demo passes62 tests/0failed/0ignored
+and all34 local-node demo acceptance points. Actual duplicate accepted:false,
+authenticated restart poll, current8 label and repository-relative local bin/
+node labels are consumed from target/demo/20261106-183942/evidence/.
+Full raw log/guard receipt and consumed review live under
+ target/demo-protocol-repair_2026-11-06/focused-ixaymjny/.
+Native handoff is OK; successful PG workspace removed by its runner.
+
+Task3.14 separately owns newly encountered unchecked --run-id traversal and
+mkdir-p collision reuse. A pure no-write path witness proves the escape;
+negative live probes must stay within project-owned storage. Fix that safe slice
+after this commit, then continue already-authorized full3.6.3.8 with fresh RAM
+headroom.05–08/full CI and every original causal/publication obligation stay open.

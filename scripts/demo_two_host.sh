@@ -11,8 +11,8 @@
 #   1b. issue one-time enrollment tokens and ENROLL the two nodes (`.1.2.1`);
 #       the `.1.2.2` authenticated handshake (a proof signed with the workload
 #       certificate the enrolment returned), the lease/fencing token and the
-#       heartbeats ride that certificate from here on; a channel-6 enrolment
-#       carries no secret (`PHASE-8.6.4.5`);
+#       heartbeats ride that certificate from here on; current enrolment
+#       carries no key_secret field (`PHASE-8.6.4.5`);
 #   2. invite agent A — a PENDING invitation (no work yet); A ACCEPTS
 #      (`.1.3.1` explicit participants) — the accept transaction lands the work
 #      item in A's inbox WITH a reservation;
@@ -65,6 +65,8 @@ REMOTE_WORKDIR=""       # required when NODE_HOST is set
 RUN_ID="$(date +%Y%m%d-%H%M%S)"
 KEEP="${RB_DEMO_KEEP:-0}"
 RELEASE="${RELEASE:-0}"
+# Manual probes use the published current protocol of the enrolled node binary.
+export DEMO_CHANNEL_VERSION=8
 
 while [ $# -gt 0 ]; do
     case "$1" in
@@ -106,12 +108,14 @@ while IFS= read -r assignment; do
     [ -n "$assignment" ] && export "$assignment"
 done <<< "$PG_ENV"
 
-WORK="$ROOT/target/demo/$RUN_ID"        # repo-root-relative, same volume (§13)
+WORK_REL="target/demo/$RUN_ID"
+WORK="$ROOT/$WORK_REL"                  # runtime path, same volume (§13)
 EVIDENCE="$WORK/evidence"
 mkdir -p "$WORK" "$EVIDENCE"
 
-BIN_ROOT="$ROOT/target/debug"
-if [ "$RELEASE" = "1" ]; then BIN_ROOT="$ROOT/target/release"; fi
+BIN_ROOT_REL="target/debug"
+if [ "$RELEASE" = "1" ]; then BIN_ROOT_REL="target/release"; fi
+BIN_ROOT="$ROOT/$BIN_ROOT_REL"
 BIN_SERVER="$BIN_ROOT/rb-server"
 BIN_NODE="$BIN_ROOT/rb-node"
 BIN_JOURNAL="$BIN_ROOT/rb-journal"
@@ -301,12 +305,12 @@ trap cleanup EXIT
     echo "run_id: $RUN_ID"
     echo "git_rev: $(git rev-parse HEAD)"
     echo "server: $SERVER_BASE"
-    echo "bin_root: $BIN_ROOT ($([ "$RELEASE" = "1" ] && echo release || echo debug))"
+    echo "bin_root: $BIN_ROOT_REL ($([ "$RELEASE" = "1" ] && echo release || echo debug))"
     echo "node_host: ${NODE_HOST:-<local>}"
-    echo "remote_workdir: ${REMOTE_WORKDIR:-<local: $WORK/nodes>}"
+    echo "remote_workdir: ${REMOTE_WORKDIR:-<local: $WORK_REL/nodes>}"
     echo "database_url: $(python3 -B "$RECEIPT" redact-env DATABASE_URL)"
     echo "date_utc: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-    echo "channel: .1.2.2 certificate-proof (channel_version 5) — workload-certificate"
+    echo "channel: .1.2.2 certificate-proof (channel_version $DEMO_CHANNEL_VERSION) — workload-certificate"
     echo "  handshake, lease/fencing token, heartbeats, observable presence"
     echo "limitation: fake adapter (deterministic) — the REAL-harness leg is the"
     echo "  RB_LIVE_CODEX=1 codex_live suite, out of scope for a no-token demo (WP6)"
@@ -372,7 +376,7 @@ NONCE_B="$(printf '%s' "$ISSUE_B" | jq -r .nonce)"
     echo "token_a: $TOKEN_A"
     echo "token_b: $TOKEN_B"
     echo "# each node proves itself with the workload certificate its enrolment"
-    echo "# returned (ADR-007); a channel-6 enrolment carries no secret (PHASE-8.6.4.5)"
+    echo "# returned (ADR-007); current enrolment has no key_secret field (PHASE-8.6.4.5)"
 } > "$EVIDENCE/channel-auth.txt"
 
 # The authenticated-channel probes (bash -c / wait_for) need these.
@@ -391,7 +395,7 @@ probe_poll() {
     # An AUTHENTICATED poll answers 200; any answer used to count, a 401 included
     # (SIGNOFF-REPAIR.11.3.7).
     [ "$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'content-type: application/json' \
-        -d "{\"channel_version\":5,\"node_id\":\"$ROLE_A\",\"after_cursor\":0,\"fencing_token\":\"$tok\",\"lease_epoch\":$epoch}" \
+        -d "{\"channel_version\":$DEMO_CHANNEL_VERSION,\"node_id\":\"$ROLE_A\",\"after_cursor\":0,\"fencing_token\":\"$tok\",\"lease_epoch\":$epoch}" \
         "$SERVER_BASE/v1/nodes/poll")" = "200" ]
 }
 export -f probe_poll
@@ -480,8 +484,8 @@ FENCE_A="$(lease_field fencing_token)"
 [ -n "$FENCE_A" ] || { fail "node A holds a live lease (fencing token present)"; exit 1; }
 EPOCH_A="$(lease_field lease_epoch)"
 EVENTS_JSON="$(node_journal "$NODE_A_DIR" events node.db --json)"
-DUP_BODY="$(printf '%s' "$EVENTS_JSON" | jq -c --arg n "$ROLE_A" --arg f "$FENCE_A" --argjson e "$EPOCH_A" '
-    { channel_version: 6,
+DUP_BODY="$(printf '%s' "$EVENTS_JSON" | jq -c --arg n "$ROLE_A" --arg f "$FENCE_A" --argjson e "$EPOCH_A" --argjson v "$DEMO_CHANNEL_VERSION" '
+    { channel_version: $v,
       node_id: $n,
       event_id: .events[0].event_id,
       operation_id: .events[0].operation_id,

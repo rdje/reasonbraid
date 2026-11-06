@@ -36507,12 +36507,24 @@ silently promoted.
                                       channel6 frame refused; restart poll uses5.
                                       Current server serves7–8. Repair3.13 next;
                                       no cleanup recurrence or causal closure.
-                                Current state: clean6721d792 passes Rust/Python
-                                  and PG864/0/0; demo stops04 on retired manual
-                                  protocol frames. Focused repair3.13 next.
-                                  Cleanup cause12.3 and three older causes/
-                                  publication remain open. Fresh headroom required;
-                                  prior quiet window remains released.
+                                  - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.8`
+                                    Status: `pending`
+                                    Owner: repo-local engineering after3.13/3.14.
+                                    Goal: next authorized complete clean cycle
+                                      after focused protocol and workspace-custody
+                                      repairs. Recheck fresh native RAM headroom.
+                                    Acceptance: same eight-step entrypoint/guard/
+                                      one-worker limits, no dirty/resume/skip/
+                                      timeout changes; actual full receipts/logs,
+                                      native cleanup and normal result commit.
+                                      Cleanup cause12.3 and three older causes/
+                                      publication remain open even after a pass.
+                                Current state: focused current8 demo protocol
+                                  repair3.13 passes62 node-channel tests and34
+                                  demo acceptance points. Workspace-custody3.14
+                                  next before full3.6.3.8. Cleanup cause12.3 and
+                                  three older causes/publication remain open;
+                                  fresh headroom required, prior window released.
                               - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7`
                                 Status: `active`
                                 Priority: P1 immediately after R1240; November6
@@ -36865,7 +36877,7 @@ silently promoted.
                                     provide original-prefix capture after12.2;
                                     keep this cause and three older causes open.
                               - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.13`
-                                Status: `pending`
+                                Status: `done`
                                 Priority: P1 immediately after R1258 result.
                                 Owner: repo-local engineering before script edits.
                                 Finding: full clean6721d792 PG tests864/0/0 pass,
@@ -36889,6 +36901,43 @@ silently promoted.
                                   no assertion/time-limit/server/permit weakening,
                                   correct book/current results and normal commit
                                   before next authorized full cycle3.6.3.8.
+                                Additional owned evidence defect: env.txt persists
+                                  checkout-specific absolute bin_root/local node
+                                  paths. Keep repository-relative display values
+                                  and derive absolute runtime paths from ROOT;
+                                  correct these adjacent labels in the same slice.
+                                Newly encountered separate locality defect3.14:
+                                  user --run-id is joined under target/demo without
+                                  validating traversal or reserving exclusive
+                                  custody. Source permits escaping the project or
+                                  mixing evidence with an existing run. Own next
+                                  safe slice before full3.6.3.8, after13 commit.
+                                Outcome: one explicit current8 constant binds
+                                  duplicate/poll/evidence labels; local env paths
+                                  are relative with absolute runtime derivation.
+                                  Focused62/0/0 plus all34 demo acceptance checks
+                                  pass. Separate3.14 next; production untouched.
+                              - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.14`
+                                Status: `pending`
+                                Priority: P1 after3.13, before next full checkpoint.
+                                Owner: repo-local engineering before reproduction/
+                                  tests/implementation; director locality rules.
+                                Finding: demo --run-id is accepted verbatim then
+                                  joined into ROOT/target/demo; mkdir -p reuses a
+                                  collision. Traversal can escape owned storage,
+                                  a reused id can mix or overwrite proof files.
+                                  Do not reproduce by writing outside this repo.
+                                Goal: validated portable run identity, repository-
+                                  local same-volume path custody and exclusive
+                                  run reservation before any generated data;
+                                  refuse unsafe links/Git boundaries/collisions.
+                                  Keep public default and explicit safe ids usable.
+                                Acceptance: pure no-write path witness plus
+                                  focused project-owned sandbox controls for
+                                  unsafe identities/path substitution/collisions,
+                                  valid local demo, documentation and normal
+                                  commit before full3.6.3.8. No other-repo or
+                                  off-volume write even in negative tests.
         - ID: `PEER-COLLAB.4.4.13.5`
           Status: `pending`
           Owner: repo-local engineering; P2 after publication/browser repair.
@@ -37952,7 +38001,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.13` | `pending` | Full Rust/Python/PG tests pass; demo manual duplicate6/restart poll5 use retired protocols. Align current8 frames/labels, focused live demo, then next authorized full cycle |
+| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.14` | `pending` | Current8 demo repair passes62 node-channel tests and34 acceptance points. Fix newly owned run-id traversal/collision custody before next authorized full cycle |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Discarded native failure cause remains unreproduced; diagnostic checkpoint/repair cycles are granted, while attributable causal repair still precedes publication |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; retry does not close it |
 | 4 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.2` | `blocked` | Original malformed-flags timeout still lacks a stalled-child stack; retry does not close it |
@@ -63268,3 +63317,50 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   gates. Normal result commit/brief0/clean precede3.13 script changes; already-
   authorized full cycles continue after focused demo repair and fresh headroom.
 - Commit: REASONBRAID-REPAIR-1258 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.7).
+
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.13
+
+- Change record: 2026-11-06 | REASONBRAID-REPAIR-1259 | Use current protocol8 in the demo's manual frames and portable evidence labels
+- Behavior: one explicit published current-channel constant binds the duplicate
+  event, authenticated restart poll and evidence label. Local bin/node evidence
+  paths stay repository-relative while runtime paths derive from ROOT. Enrollment
+  prose names absence of legacy key_secret precisely. Every acceptance predicate
+  and live lease/fencing read stays intact.
+- Limits: focused local-node fake-adapter demo, not two real hosts or paid/live
+  providers. Full clean3.6.3.8 pending after separately owned workspace-custody
+  repair3.14. Cleanup cause12.3/three older causes/publication remain open.
+  No server compatibility, authority, retry, timeout or assertion change.
+- Documentation: current
+- [x] **ROOT CAUSE (WHY + WHERE)** — full clean6721d792 demo rc=1/three
+  failed checks: duplicate HTTP400 protocol_incompatible/min7/max8 from manual6;
+  restart probe_poll source uses5. Published node-channel current8/serves7–8 and
+  owned current Node/Server constants8 independently agree. Existing demo env
+  label still5 and enrollment book6. New current8 fixture alignment is required,
+  not relaxing the supported range or accepting an arbitrary HTTP response.
+- [x] **FIX** — explicit DEMO_CHANNEL_VERSION8 shared by manual jq event frame,
+  poll JSON and env label. Local WORK_REL/BIN_ROOT_REL describe portable paths,
+  absolute runtime paths derived from ROOT. Current enrollment has no key_secret
+  field; certificate/private-key dev-boundary prose remains accurate.
+- [x] **ADDRESSED (verified)** — native run_pg_tests.py node_channel --demo
+  rc=0: test result: ok. 62 passed; 0 failed; 0 ignored; 0 filtered out,
+  33.43s; demo34PASS/0FAIL and ALL acceptance checks passed. Actual duplicate
+  receipt accepted:false and restart authenticated-poll check passes. Evidence
+  target/demo-protocol-repair_2026-11-06/focused-ixaymjny/consumed-review.json
+  and target/demo/20261106-183942/evidence/. Full log/actual guard receipt kept.
+- [x] **NO REGRESSION** — same live target preserves authenticated refusal,
+  crash-after-dispatch unknown outcome/no silent retry, budget denial, audit,
+  console read-only captures and suspended presence. bash -n rc=0. Actual env
+  labels current8, bin_root target/debug and local target/demo paths, with no
+  checkout path in those local fields. Runner stops/removes only run-zct3_vul;
+  native census rc=0/handoff: OK, all waits consumed. Failed prior demo retained.
+- [x] **NEW OWNED LOCALITY FINDING** — code review finds unchecked --run-id
+  joined under ROOT/target/demo and mkdir-p collision reuse. Pure Path.resolve
+  witness for ../../../../reasonbraid-demo-escape escapes ROOT with no external
+  write attempt. Priority1 task3.14 owns validated identity/exclusive path custody
+  next after this clean commit, before full3.6.3.8. No unsafe live reproduction.
+- [x] **LOCKSTEP** — tree/frontier/index, MEMORY.md, two-host/blockers/building
+  book and CI/artifact records distinguish focused demo success from pending
+  full gates and newly owned locality repair. Derive review pages; normal
+  commit/brief0/clean before switching to3.14. Existing full-cycle grant persists.
+- Commit: REASONBRAID-REPAIR-1259 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.13).

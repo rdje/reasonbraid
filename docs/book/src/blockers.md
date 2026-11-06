@@ -18,9 +18,12 @@ fails three checks: its manual duplicate frame uses retired channel6, and its
 restart poll helper uses retired5. The captured server refusal explicitly says
 it supports7–8. Repair owner
 `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.13` aligns the demo's current8 wire
-frames and evidence labels while retaining its acceptance assertions. Native
-cleanup passes; demo/cluster evidence stays retained. Full CI remains failed,
-05–08 unrun. Cleanup cause12.3 and the three older causes/publication remain open.
+frames and evidence labels while retaining its acceptance assertions. That
+repair passes62 node-channel tests and all34 local-demo acceptance points;
+current8 labels and repository-relative local paths are verified. Newly owned
+3.14 fixes unchecked run-id traversal/collision custody before full3.6.3.8.
+Native cleanup passes; prior demo/cluster evidence stays retained. Full CI
+remains unqualified,05–08 unrun. Cleanup cause12.3 and the three older causes/publication remain open.
 
 The preceding clean97db26ce checkpoint passes Rust, then stops in Python with one
 error among1,177 tests. The monitored-file partial-output control retains its

@@ -40,11 +40,23 @@ fetches (`audit-a.json`, `events-a.json`, `audit-b.json`, `budget-b.json`),
 node ids and enrollment tokens), and a `summary.md` mapping every acceptance point to
 its evidence.
 
+The manual duplicate and authenticated restart-poll requests use the same
+published current protocol8 as the enrolled node. The evidence labels name8;
+local binary and node-directory labels are relative to the repository root.
+Runtime paths are derived from the current checkout location.
+
+The current focused local-node run passes all62 node-channel tests and all34
+demo acceptance checks, including the duplicate receipt and authenticated poll
+after restart. The complete checkpoint remains pending. A separately owned
+workspace-custody repair validates explicit run identities and prevents directory
+reuse before the next full run; it does not change the scenario below.
+
 ## The scenario
 
 1. A human enrolls and creates a thread; two agent roles enroll.
 2. One-time enrollment tokens are issued for both nodes and the nodes **enroll**
-   with them (`.1.2.1`), at channel version 6, which carries no secret.
+   with them (`.1.2.1`), at current channel version8, with no legacy `key_secret`
+   field.
 3. `thread.invite` records a **pending invitation** (`.1.3.1` explicit
    participants) — no work yet; the role's **accept** (`rb thread accept`) is
    the transaction that dispatches the **work item with a reservation** into

@@ -667,6 +667,11 @@ duplicate uses retired6 and gets explicit protocol_incompatible/min7/max8;
 restart probe_poll uses retired5 and times out. Repair3.13 owns current8 demo
 alignment and focused acceptance before the next full cycle. Native cleanup is
 OK;05–08 and full CI remain unqualified, cause12.3/three older causes still open.
+The focused current8 script repair then passes node_channel62/0/0 and all34
+local demo acceptance points. Duplicate accepted:false and authenticated restart
+poll are actual successes; local evidence labels use current8/relative paths.
+Newly owned3.14 repairs unchecked run-id traversal/collision custody before the
+next authorized full3.6.3.8; no unsafe outside-repository probe is permitted.
 
 Measure it again with the tracked instrument, which times each phase separately
 and splits the doc/non-doc phases `cargo test --all` hides:

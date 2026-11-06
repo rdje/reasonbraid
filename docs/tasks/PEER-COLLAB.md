@@ -36083,7 +36083,7 @@ silently promoted.
                                   profile, qualification owners and runtime
                                   authority remain unchanged.
                               - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.5`
-                                Status: `active`
+                                Status: `done`
                                 Owner: REASONBRAID-REPAIR-1237 before changes;
                                   P1 before retry.
                                 Reproduce: same clean checkpoint fails
@@ -36121,7 +36121,7 @@ silently promoted.
                                     truthful book/limits and normal commit. This
                                     is not a causal fix of the original failure.
                                 - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.5.2`
-                                  Status: `active`
+                                  Status: `done`
                                   Owner: REASONBRAID-REPAIR-1238 before changes;
                                     P1 before3.6.
                                   Reproduce: same-host UTC stub yields measured
@@ -36200,8 +36200,48 @@ silently promoted.
                                       administrative replay is still a new event.
                                       Same-cursor retransmission never renews.
                                   - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.5.2.3`
-                                    Status: `pending`
-                                    Owner: repo-local engineering after2.2.
+                                    Status: `done`
+                                    Owner: REASONBRAID-REPAIR-1240 before edits;
+                                      activated after clean09702050.
+                                    Required gate scope extension: first normal
+                                      commit rejects two ACTION-BOUNDARY Worker
+                                      function fingerprints. Own explicit tick/
+                                      process contract review and four original
+                                      native task Worker controls (success, Drop,
+                                      local denial and canceled tick). Only after
+                                      passing, update those two reviewed hashes
+                                      and run the unchanged boundary check and
+                                      negative self-controls. No gate logic or
+                                      permit/profile scope change. Full3.6 pending.
+
+                                    Native finding before further changes:
+                                      task-worker-scope/ completed101 gives three
+                                      lifecycle passes and a setup failure from
+                                      omitted explicit artifact selector. Qualified
+                                      image5aff2e1d positive control then returns
+                                      unverified completion with empty top-level
+                                      errors. Actual fixture retains one dispatched
+                                      attempt/no event; no pin update or success
+                                      claim. Own attributable preparation/custody
+                                      diagnosis here before safe requalification.
+                                    Diagnostic plan: direct original owning-flow
+                                      native control passes, so do not classify
+                                      the Worker failure from an empty error list.
+                                      Temporarily log typed retained preparation
+                                      first_error/custody cause only after join;
+                                      preserve exact original source/restore flag,
+                                      stop bounded focused repetitions at first
+                                      failure, restore before any commit/pin work.
+                                      No grant, timeout or execution-path change.
+
+                                    Owned defect before correction: targeted
+                                      schema expectation search finds four old15
+                                      expectations in event_context, host_budget,
+                                      terminal_cases and journal_cli integrations.
+                                      Fresh journals now16; these assertions would
+                                      reject correct data. Align only the current
+                                      schema expectations here; whole collections
+                                      stay scheduled for full3.6.
                                     Goal: consume journal retry context in Worker,
                                       activate both archived regressions and
                                       remove cross-clock retry membership.
@@ -36225,6 +36265,53 @@ silently promoted.
                                   actual statuses and children, then commit result.
                                 Limits: original runtime ERROR/malformed-flags
                                   causes and publication qualification stay open.
+                              - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7`
+                                Status: `active`
+                                Priority: P1 immediately after R1240, before full3.6.
+                                Owner: repo-local engineering; new native failure.
+                                Finding: exact explicit-image native task Worker
+                                  success once returns original task completion
+                                  unverified with an empty top-level error list.
+                                  Fixture01a1ae53-4ab2-7621-a4e5-97e86592154c has
+                                  one dispatched attempt/no event. No runtime
+                                  attempt output or retrospective cause retained.
+                                  Earlier setup selector omission is distinct.
+                                Reproduce: task-worker-qualified/ logs/receipt under
+                                  target/replay-repair_2026-11-05/clock-domain-
+                                  u3msffm_/. Exact task image5aff2e1d. Direct owning
+                                  flow and three post-join diagnostic repetitions
+                                  pass; exact restored original control then passes.
+                                  These do not fix or explain the first failure.
+                                Impact: intermittent supported-profile task
+                                  completion and missing first-cause visibility;
+                                  no paid-spend or RAM cause established. Refusal
+                                  retains conservative original journal custody.
+                                Goal: expose the retained original preparation/
+                                  custody cause without changing grants/cuts,
+                                  then attribute and repair the actual failure.
+                                  Do not close from isolated passing repetitions.
+                                - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.1`
+                                  Status: `pending`
+                                  Owner: repo-local engineering after cleanR1240.
+                                  Goal: fix task Worker diagnostic loss for nested
+                                    unverified preparation custody. Review typed
+                                    first-error APIs; controlled original missing-
+                                    runtime refusal must preserve its known cause.
+                                  Acceptance: attributable RED/GREEN original
+                                    first-cause control, preserved unknown state/
+                                    charge/no terminal, static premise review,
+                                    book/normal commit. No retrospective cause
+                                    assigned to native failure; parent7 stays open.
+                                - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2`
+                                  Status: `pending`
+                                  Owner: repo-local engineering after7.1.
+                                  Goal: reproduce original exact native failure
+                                    with attributable retained preparation/child
+                                    cause, repair and verify its causal mechanism.
+                                  Acceptance: actual causal evidence and preserved
+                                    original owner/cut/joins/unknown safety; no
+                                    timeout increase, silent skip, untraced-pass
+                                    promotion or source-pin waiver. Then full3.6.
         - ID: `PEER-COLLAB.4.4.13.5`
           Status: `pending`
           Owner: repo-local engineering; P2 after publication/browser repair.
@@ -37288,7 +37375,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.5.2.3` | `pending` | Schema16/API controls pass; integrate Worker causal retry context and authenticated ingress legacy floors, activate both archived regressions, then full clean3.6; original Python causes stay open |
+| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.1` | `pending` | Causal replay integration passes focused checks; required scoped native review exposes an untraced task success failure. Preserve nested first cause, diagnose7.2 before full clean3.6; original Python causes/publication stay open |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; retry does not close it |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.2` | `blocked` | Original malformed-flags timeout still lacks a stalled-child stack; retry does not close it |
 | 4 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
@@ -61720,3 +61807,79 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   MEMORY/frontier/index align. Schema expectations/witness labels now16.
   This single record derives review views; no broad success is invented.
 - Commit: REASONBRAID-REPAIR-1239 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.5.2.2).
+
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.5.2.3
+
+- Change record: 2026-11-06 | REASONBRAID-REPAIR-1240 | Use causal admission observations for Worker retry membership
+- Behavior: Worker reads cached admission/count from Journal::retry_context and
+  no longer filters attempts against an estimated cross-clock date. Handshake
+  and poll establish conservative legacy/rollback high-water floors before
+  replay journaling, including commands absent from an empty response. Activate
+  both archived independent regressions; prior refusal history remains intact.
+- Limits: focused causal fix, not a full checkpoint pass. Checked clock conversion
+  remains for TTL/reservation/deadlines; retry verdict, epochs, schedulability,
+  reservation/local cap and unknown-outcome duplicate-risk gates are retained.
+  Fake adapters demonstrate counting, not paid spending. New P1 native task-cause diagnosis3.7 precedes complete clean3.6; both
+  original Python causes/publication obligations remain open. No SDK/action
+  profile selection, central budget, refund or inherited runtime permit follows.
+- Documentation: current
+- [x] **REPRODUCE / ROOT CAUSE (WHY + WHERE)** — R1238 actual
+  independent-final-red/ exits101:0pass/2fail/3filtered,0.17s. Worker formerly
+  classified local attempt.updated_at against correction.local_time_at(decided_at).
+  Valid ten-millisecond asymmetric RTT gives+4ms blocked fresh replay3versus4,
+  or later-4ms unchanged admission4versus3. Symmetric same-history controls pass.
+  Archived patch apply-check exits0 and the regular controls are now active;
+  no original assertion is relaxed, ignored or replaced with a derived clock.
+- [x] **ADDRESSED (verified)** — actual native cargo test -p reasonbraid-node
+  --test worker_dead_letter --locked -- --test-threads=1 exits0:6passed/0failed/
+  0filtered,0.28s after17.11s compile. Both independent clock-error regressions
+  now pass. A genuinely newer admission permits4 while offset change alone
+  leaves the original3-attempt bound exhausted. Three existing affected controls
+  and the new two-ingress legacy control pass. completed/0 receipt/full output
+  under target/replay-repair_2026-11-05/clock-domain-u3msffm_/worker-causal-green/.
+- [x] **NO REGRESSION / FOCUSED CHECK** — six controls retain terminal refusal
+  dedup, controlled replay and behind-server bound, add both independent
+  histories plus actual handshake/poll legacy floors without bootstrap credit.
+  Old attempts' states/dates remain unchanged. cargo fmt -p reasonbraid-node
+  --check exits0. Reviewed7 source inputs,399 unchanged; actual premise checker
+  exits0: GUEST-ACTION-PREMISES: OK —406 reviewed inputs/static drift only/no
+  runtime permit. worker-source-premise-review.json records exact hashes and
+  retained contracts. All native waits consumed; no RAM interruption inferred.
+  A targeted schema expectation search also found four integration assertions
+  still expecting15; only those current-schema labels are corrected to16.
+  Their whole collections remain unrun until3.6. Full feature verification
+  is deferred explicitly to3.6, not repeated here.
+- [x] **LOCKSTEP** — checked-clock and causal-receipt canonical records,
+  node-channel/node-journal/adapter-boundary/blockers book, LIVE_STATUS native
+  limitation, building/CI limits and diagnostic artifact guide
+  distinguish the historical RED/restored prototype from current integrated code.
+  Close parent3.5/3.5.2 by completed causal-retry child evidence; MEMORY/frontier/
+  index advance new native diagnosis3.7.1 before full clean3.6. This single record derives review views; no publication waiver.
+- [x] **REQUIRED SCOPED SOURCE REVIEW** — first normal commit rejects
+  ACTION-BOUNDARY process/tick fingerprints; the gate correctly detects moved
+  premises. action-worker-function-review.json verifies both original pins and
+  byte-identical process prefix/remaining gates; tick differs only by the legacy
+  floor observation. Original constructor/registry/custody/Drop stay unchanged.
+  Selected original native task controls: canceled tick, current-thread Drop and
+  local denial pass; first success setup fails because artifact selector was
+  omitted. With documented qualified task image5aff2e1d, success then fails101:
+  unverified completion/empty top-level errors,8.28s. Retained original fixture
+  and exact logs remain. This new defect is owned immediately under3.7; no RAM
+  cause or retrospective fix is inferred.
+- [x] **SCOPED CHECKS / LIMITS** — existing direct owning-flow control passes
+  1/0/163filtered,6.27s. A post-join typed diagnostic variant passes three bounded
+  success repetitions without reproducing the failure; original worker/task.rs
+  restored byte-exact, restore_required false, all statuses consumed. These are
+  diagnostic successes, not qualification. Exact restored-source native Worker
+  success then passes1/0/163filtered,6.61s after28.02s compile. Only two reviewed
+  function fingerprint strings update; guard logic/allowances/other pins equal.
+  Actual unchanged ACTION-BOUNDARY production check exits0 and --self-test exits0:
+  20audit/3real-file/2struct/5census/33scope negatives plus capability mutation.
+  Static review and four selected native lifecycle/success cases do not fix the
+  untraced failure, prove full B3, or permit publication. Evidence roots:
+  task-worker-scope/, task-worker-qualified/, task-owning-custody-diagnostic/,
+  task-retained-cause/ and task-worker-restored/ under the same replay root.
+  First native setup cleanup census reports handoff: OK; final native census
+  remains required after commit. No diagnostic source variant remains active.
+- Commit: REASONBRAID-REPAIR-1240 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.5.2.3).

@@ -1445,6 +1445,13 @@ facts keep their existing behavior. Offline identity recovery still validates
 only local identity and starts no worker or network, even when unused server or
 status-lookup arguments contain invalid data.
 
+A November6 scoped recheck finds one native task Worker success failure whose
+reported unverified completion omits the nested original cause. Later selected
+native controls pass, including exact restored source, but do not explain that
+failure. Diagnosis under PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7 precedes full
+verification. Reviewed tick/process fingerprints are static source premises;
+they grant no runtime permission or general task reliability claim.
+
 Fatal worker errors now return through owning Worker teardown. The process owns,
 aborts and awaits its heartbeat job before dropping the Worker; the task
 registry's existing Drop consumes actual owning joins. Unresolved native cleanup

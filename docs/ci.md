@@ -564,11 +564,17 @@ The selected repair records ordered admission observations and retires only
 prior completed pre-dispatch refusals in the same journal transaction. Original
 history stays intact; stale/duplicate delivery and clock changes cannot renew
 the retry bound. Clock correction remains for TTL/reservation checks. Schema16/
-API2.2 is now implemented with focused storage controls. Worker2.3 and
-ingress bootstrap are pending; the original Worker defect is not yet closed.
+API2.2 and Worker2.3 are now implemented. Six focused journal controls and six
+Worker controls pass, including both independent regressions and handshake/poll
+legacy bootstrap. The original retry defect has a focused causal fix; full clean
+verification remains3.6. No paid-spend or broader qualification is inferred.
 The full contract and legacy/atomicity rules are in
 `docs/decisions/2026-11-06_retry-window-uses-admission-receipts.md`.
-Full clean3.6 and the original Python causes remain open.
+Full clean3.6 and the original Python causes remain open. Required scoped
+Worker review also exposes one untraced native task success failure with
+unverified completion and no top-level cause. Later exact original success
+passes, but that does not explain the failure. Immediate diagnosis3.7 now
+precedes full3.6; no RAM cause or broader qualification is inferred.
 
 Measure it again with the tracked instrument, which times each phase separately
 and splits the doc/non-doc phases `cargo test --all` hides:

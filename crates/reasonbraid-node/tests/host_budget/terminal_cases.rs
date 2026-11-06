@@ -31,7 +31,7 @@ async fn host_terminal_v8_freezes_one_bound_receipt_or_retains_unresolved_work()
     let fixture = Fixture::create("host-budget-tests", "terminal-v8").unwrap();
     let path = fixture.join("node.db");
     let journal = Journal::open(&path).await.unwrap();
-    assert_eq!(journal.health().await.unwrap().user_version, 15);
+    assert_eq!(journal.health().await.unwrap().user_version, 16);
     let now = DateTime::from_timestamp(1_800_000_000, 0).unwrap();
     let outcome = HostTurnOutcome::Completed {
         content: "a\0é\u{FFFD}b".into(),

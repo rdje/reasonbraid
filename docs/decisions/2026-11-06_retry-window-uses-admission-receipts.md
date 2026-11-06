@@ -8,7 +8,7 @@ answers:
 # Retry-window membership uses admission receipts
 
 - **Date:** 2026-11-06
-- **Status:** schema/API implemented with focused controls; Worker integration and full qualification pending.
+- **Status:** schema/API and Worker integration implemented with focused controls; full qualification pending.
 - **Owner:** PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.5.2.
 - **Delivery:** journal schema/API2.2, Worker/regressions2.3, then full clean3.6.
 
@@ -125,11 +125,14 @@ or broader runtime qualification is inferred from a data migration.
 
 ## Verification owners
 
-Journal slice2.2 covers schema/legacy floors, fresh/same/stale/conflicting
+Completed journal slice2.2 covers schema/legacy floors, fresh/same/stale/conflicting
 receipts, bounded counting, unknown/foreign-operation preservation, immutable
 audit facts, reopen/independent-reader visibility and rollback under a write
 fault. It updates affected schema-version expectations without claiming their
-whole collections ran. Worker slice2.3 activates both archived independent
-controls and the directly affected retry/refusal controls. Complete CI and
+whole collections ran. Completed Worker slice2.3 activates both archived independent
+controls and the directly affected retry/refusal controls. Handshake and poll
+establish legacy floors before journaling their batches, including cached
+commands absent from an empty response. The six selected Worker controls pass;
+that focused result does not establish the deferred complete checkpoint. Complete CI and
 broader native qualification remain explicitly scheduled in3.6 after the
 feature is implemented. Both original Python causes remain open.

@@ -1480,8 +1480,9 @@ the cached decision against the declared rules:
 
   Worker and Supervisor share an immutable `ClockCorrection` read through
   `Journal::clock_correction()` (R0781). `server_time_at(local_now)` shifts an
-  evaluation into server time; `local_time_at(decided_at)` shifts a server
-  decision into the local retry-history domain. Both conversions check the date
+  evaluation into server time; `local_time_at(server_instant)` provides the
+  inverse checked conversion for local deadline calculations. Retry membership
+  now uses causal journal observations instead of this estimated conversion. Both conversions check the date
   range and return `JournalError::CorruptState` for `clock_offset_ms` on
   overflow. An extreme stored offset therefore refuses before dispatch rather
   than unwinding the worker. The raw `clock_offset_ms()` accessor remains
@@ -1494,14 +1495,15 @@ the cached decision against the declared rules:
   Checked date arithmetic does not prove their exact causal order. Separate
   controlled-clock fixtures now use an explicit simulated offset and pass three
   focused controls, but that does not repair this estimate-boundary defect.
-  It remains P1 under PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.5.2, before
-  complete clean verification. No increased spending or RAM cause is established.
+  Its causal repair now passes focused checks under
+  PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.5.2; complete clean verification
+  remains separately3.6. No increased spending or RAM cause is established.
 
   Independent same-clock controls now reproduce both directions: fresh replay
   is blocked by+4ms, and a later-4ms estimate permits a fourth attempt under
   unchanged admission. Symmetric zero-offset samples pass both histories.
   Schema16 now provides causal admission-observation/refusal-retirement
-  storage and a coherent retry-context API; Worker consumption is next. The
+  storage and a coherent retry-context API. The
   repair preserves original history and all
   dispatch/unknown-outcome gates. Worker and ingress integration remain pending
   under2.3; storage controls do not close the original Worker defect.

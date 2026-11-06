@@ -287,6 +287,12 @@ impl<A: Adapter> Worker<A> {
             .journal()
             .record_server_time(poll.server_time, sent, received)
             .await?;
+        // Establish unknown legacy/rollback history before observing deliveries.
+        // This authenticated high-water point is a floor, never a retry grant.
+        self.node
+            .journal()
+            .establish_legacy_retry_floor(poll.current_cursor, received)
+            .await?;
         for cmd in &poll.commands {
             let decided_at = cmd.decided_at.as_ref().map(|d| d.to_rfc3339());
             self.node
@@ -372,49 +378,17 @@ impl<A: Adapter> Worker<A> {
             .and_then(|v| v.as_bool())
             .unwrap_or(false);
 
-        // The cached ADMISSION decision (`.1.5.2`) — read FIRST: the retry
-        // count measures attempts made under the CURRENT decision (a `.2.4`
-        // replay refreshes it, so pre-replay refusals stop counting — the
-        // replayed admission starts a fresh bounded window).
-        let cached = self
+        // The admission and its retry count share one journal snapshot. Only
+        // observed newer admissions retire completed pre-dispatch refusals;
+        // changing a clock estimate cannot renew or consume this retry window.
+        let (cached, attempt_count) = self
             .node
             .journal()
-            .cached_decision(&item.command_id)
+            .retry_context(&item.command_id, item.operation_id.as_deref())
             .await?;
-        // How far the SERVER's clock is ahead of this one, measured on the poll
-        // that just ran (`SIGNOFF-REPAIR.3.4.3.1.2`). `0` before any handshake,
-        // which is the same answer this node gave before the offset existed.
+        // The checked estimate still evaluates server TTL/reservation instants.
+        // It does not classify persisted attempts into admission windows.
         let correction = self.node.journal().clock_correction().await?;
-        // ⚠️ The filter below compares `decided_at` — the SERVER's database clock
-        // — against `updated_at`, which this node wrote from its OWN clock. That
-        // is a third cross-clock comparison, and `.3.4.3.1`'s census did not
-        // find it because it looked for server instants compared against
-        // `Utc::now()`, not against stored local ones. Its failure direction is
-        // the dangerous one: with this node's clock BEHIND the server's, genuine
-        // post-decision attempts read as older than the decision, are filtered
-        // out, and the retry bound never trips. So the decision time is brought
-        // into LOCAL terms before it meets a local timestamp.
-        let decision_time = cached
-            .as_ref()
-            .map(|d| correction.local_time_at(d.decided_at))
-            .transpose()?;
-        let attempt_count = match &item.operation_id {
-            Some(op) => self
-                .node
-                .journal()
-                .attempts_for_operation(op)
-                .await?
-                .into_iter()
-                .filter(|a| {
-                    decision_time.is_none_or(|t| {
-                        chrono::DateTime::parse_from_rfc3339(&a.updated_at)
-                            .map(|u| u.with_timezone(&chrono::Utc) >= t)
-                            .unwrap_or(true)
-                    })
-                })
-                .count(),
-            None => 0,
-        };
 
         // THE retry gate (`.2.3`, §14.6): a pure decision over the previous
         // attempt's facts. No attempt / a prepared one (the boundary never

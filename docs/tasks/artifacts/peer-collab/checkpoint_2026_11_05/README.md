@@ -874,3 +874,46 @@ identical to committed60cf730d; Cargo will rebuild source when next needed.
 The selected design is accepted for implementation, not a repair receipt.
 Journal2.2 then Worker2.3 must complete before full clean3.6; both original
 Python causes and publication requirements remain open.
+
+
+## Causal retry repair — R1239/R1240
+
+Schema16/API and Worker integration are implemented. The archived regression
+patch above is activated as regular tests, formatted with the existing suite;
+it remains historical RED evidence, not a patch to apply again. Worker uses
+Journal::retry_context instead of cross-clock membership. Both ingress paths
+establish conservative legacy/rollback floors before replay; initialization
+never retires old refusals. Six journal controls and six Worker controls pass,
+including both independent estimate-error histories and empty-tail legacy
+handshake/poll. Full actual logs/receipts are under journal-schema-green/ and
+worker-causal-green/ in the existing replay evidence root. Source-premise
+reviews remain static review data, not inherited runtime qualification.
+The original retry cause has a focused fix; full clean3.6 and the two original
+Python cause obligations remain open. Original source restoration statements
+above describe R1238 only, not the now-integrated current revision.
+
+
+## Required Worker source review and new native cause owner
+
+R1240's first normal commit is rejected by the existing ACTION-BOUNDARY
+process/tick fingerprints. Exact source review proves changes limited to
+causal retry context and pre-replay legacy floors, retaining all other gates
+and original task ownership. Three original no-VM lifecycle controls pass;
+the first success setup omits the explicit artifact selector and fails before
+VM use. With the published task image5aff2e1d, the success control then returns
+unverified completion/empty top-level errors. The failed fixture is
+explicit-task-worker-01a1ae53-4ab2-7621-a4e5-97e86592154c under the existing
+worker-delivery fixture root, with one dispatched attempt/no event. No
+retrospective cause or RAM attribution follows.
+
+Direct owning flow and three bounded post-join diagnostic repetitions pass;
+original worker/task.rs is restored byte-exact, restore_required false. Exact
+restored-source Worker success passes afterward. These results permit only the
+explicit source review/selected-case scope, not a fix for the untraced failure.
+Only two reviewed function hashes change; the unchanged production boundary
+check and all negative self-controls pass. Four original lifecycle/success
+controls have actual passes, with the first untraced failure still owned.
+Immediate P1 task3.7 preserves nested cause diagnostics then attributes and
+repairs that failure before full3.6/publication. Evidence is in the existing
+replay root under task-worker-scope/, task-worker-qualified/,
+task-owning-custody-diagnostic/, task-retained-cause/ and task-worker-restored/.

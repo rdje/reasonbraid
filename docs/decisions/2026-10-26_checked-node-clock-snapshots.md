@@ -27,8 +27,9 @@ converted date also refuses as that typed error. The constructor is private to
 the crate; public snapshots come from the journal and expose the measured
 millisecond offset and checked conversions.
 
-Worker uses one snapshot for cached decision-to-local retry comparisons and
-local-to-server freshness evaluation. Supervisor uses the same implementation
+Worker uses one snapshot for local-to-server freshness evaluation. Its former
+cached-decision-to-local retry comparison is replaced by causal journal
+observations in R1240; an offset update cannot reset retry membership. Supervisor uses the same implementation
 for server-issued reservation expiry. Persisted attempt/history times remain
 local and elapsed provider measurements remain monotonic. No budget limits,
 charging, duplicate-risk permission, SDK1 types or channel7 fields change.
@@ -85,5 +86,5 @@ Independent same-clock histories now confirm both directions. A later-4ms
 estimate incorrectly renews the same admission's logical retry bound; a+4ms
 estimate blocks fresh replay. Both histories pass under symmetric zero-offset
 samples. No paid-spend claim follows from the fake adapter. The selected
-causal receipt design and pending delivery owners are in
+causal receipt design and focused implementation/verification owners are in
 `docs/decisions/2026-11-06_retry-window-uses-admission-receipts.md`.

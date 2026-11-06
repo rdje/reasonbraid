@@ -1221,9 +1221,11 @@ floor (including durable ACK/known cursors). Older binaries' cache writes,
 including equal-value updates, create a new unobserved generation that needs
 its own floor. Until attribution is coherent, counting is conservative.
 
-The storage API has focused journal controls. Worker consumption and ingress
-bootstrap are still pending in2.3; the existing Worker has not yet acquired
-this causal counting guarantee. Complete verification follows in3.6. The full
+The storage API has six focused journal controls. Worker now consumes the
+coherent retry context; handshake and poll establish legacy floors before
+journaling their batches. Six focused Worker controls pass, including both
+independent clock-estimation regressions and both legacy ingress paths.
+Complete verification follows in3.6. The full
 contract is in `docs/decisions/2026-11-06_retry-window-uses-admission-receipts.md`.
 Schema expansion preserves earlier readers' storage compatibility, not repaired
 counting behavior in earlier binaries.

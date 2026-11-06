@@ -308,6 +308,12 @@ impl Node {
             );
         }
 
+        // Bootstrap legacy/rollback retry attribution before replay journaling.
+        // A later new admission must cross this authenticated high-water floor.
+        self.journal
+            .establish_legacy_retry_floor(response.current_cursor, received)
+            .await?;
+
         // 4. Journal the replay, deduplicated by command id (a duplicated command never
         //    creates a second local operation). The admission decision metadata rides
         //    the row (`.1.5.2`): the cached decision the dispatch boundary evaluates.

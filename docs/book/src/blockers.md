@@ -10,6 +10,17 @@ first Internet version will admit only the project's director and their own
 agents. An independent review and a penetration test must come before it opens
 to anyone else.
 
+## Current local verification blocker
+
+The causal replay repair passes focused journal and Worker controls. During its
+required source-scope review, an exact native task Worker success control once
+returns unverified completion with an empty top-level error list. Later exact
+success and diagnostic repetitions do not establish its cause. P1 owner
+`PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7` must preserve the retained original
+cause and resolve this failure before the complete clean checkpoint. The two
+earlier Python causes and publication obligations also remain open. No RAM
+cause, paid provider spending or full B3 qualification follows from this result.
+
 ## How this register is kept
 
 This page lists **everything that is currently blocking progress**, who can clear

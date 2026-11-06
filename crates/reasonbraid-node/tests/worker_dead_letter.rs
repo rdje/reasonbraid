@@ -285,6 +285,341 @@ async fn a_replayed_delivery_refreshes_the_decision_and_redispatches() {
     );
 }
 
+async fn record_independent_at(
+    journal: &Journal,
+    payload: &Value,
+    command_id: &str,
+    decision: chrono::DateTime<Utc>,
+    received: chrono::DateTime<Utc>,
+    cursor: &str,
+) {
+    let decision = decision.to_rfc3339();
+    journal
+        .record_command(
+            &CommandInput {
+                command_id,
+                tenant_id: "ten_00000000-0000-7000-8000-000000000000",
+                thread_id: "thr_00000000-0000-7000-8000-000000000000",
+                payload,
+                authz_ref: Some("authz_00000000-0000-7000-8000-000000000001"),
+                policy_digest: Some("digest-a"),
+                decided_at: Some(&decision),
+                revocation_epoch: Some(7),
+                server_cursor: cursor,
+            },
+            received,
+        )
+        .await
+        .expect("record the independently dated delivery");
+}
+
+/// A plausible asymmetric RTT gives an imperfect offset even when both clocks
+/// are UTC. Decision and attempt dates below are independent of that estimate.
+#[tokio::test]
+async fn a_fresh_replay_rearms_refusals_inside_clock_estimation_error() {
+    let (_stub, _fixture, node) = schedulable_node("retry-estimate-error").await;
+    let base = Utc::now() - chrono::Duration::seconds(5);
+    let fresh = base + chrono::Duration::seconds(1);
+    let received = base + chrono::Duration::milliseconds(20);
+    let mut payload = reserved_payload();
+    payload["reservation"]["issued_at"] = json!((base - chrono::Duration::seconds(1)).to_rfc3339());
+    payload["reservation"]["expires_at"] =
+        json!((base + chrono::Duration::minutes(10)).to_rfc3339());
+
+    record_independent_at(
+        node.journal(),
+        &payload,
+        "cmd_estimate",
+        fresh - chrono::Duration::seconds(600),
+        received,
+        "1",
+    )
+    .await;
+    node.journal()
+        .set_revocation_epoch_for("ten_00000000-0000-7000-8000-000000000000", 7)
+        .await
+        .unwrap();
+    let operation = node
+        .journal()
+        .ensure_operation("cmd_estimate", received)
+        .await
+        .unwrap()
+        .operation_id;
+    for milliseconds in [3, 2, 1] {
+        let attempt = reasonbraid_core::ProviderAttemptId::new().to_string();
+        let at = fresh - chrono::Duration::milliseconds(milliseconds);
+        node.journal()
+            .prepare_attempt(&attempt, &operation, at)
+            .await
+            .unwrap();
+        node.journal()
+            .record_failed_before_dispatch(&attempt, Some("cached admission decision is stale"), at)
+            .await
+            .unwrap();
+    }
+    let before = node
+        .journal()
+        .attempts_for_operation(&operation)
+        .await
+        .unwrap();
+
+    // Same-clock server time lies inside the ten-millisecond request bracket.
+    // Nine milliseconds outbound, one inbound: the midpoint estimate is +4 ms.
+    let sent = base + chrono::Duration::seconds(2);
+    let received = sent + chrono::Duration::milliseconds(10);
+    node.journal()
+        .record_server_time(sent + chrono::Duration::milliseconds(9), sent, received)
+        .await
+        .unwrap();
+    assert_eq!(node.journal().clock_offset_ms().await.unwrap(), Some(4));
+    record_independent_at(
+        node.journal(),
+        &payload,
+        "cmd_estimate",
+        fresh,
+        received,
+        "2",
+    )
+    .await;
+    let item = node
+        .journal()
+        .work_items()
+        .await
+        .unwrap()
+        .into_iter()
+        .find(|item| item.command_id == "cmd_estimate")
+        .unwrap();
+    Worker::new(
+        node.clone(),
+        refusing_adapter(),
+        local(),
+        Duration::from_secs(1),
+    )
+    .process(&item)
+    .await
+    .unwrap();
+    let after = node
+        .journal()
+        .attempts_for_operation(&operation)
+        .await
+        .unwrap();
+    assert_eq!(
+        after.len(),
+        4,
+        "a fresh replay re-arms the three earlier refusals despite offset error"
+    );
+    for old in before {
+        let retained = after
+            .iter()
+            .find(|attempt| attempt.attempt_id == old.attempt_id)
+            .unwrap();
+        assert_eq!(
+            retained.updated_at, old.updated_at,
+            "history is not redated"
+        );
+        assert_eq!(
+            retained.status, old.status,
+            "old refusal facts remain intact"
+        );
+    }
+}
+
+/// A later poll can change the estimate after the admission was consumed.
+/// Its three completed refusals must not disappear from the retry bound.
+#[tokio::test]
+async fn a_later_clock_estimate_cannot_renew_the_same_admissions_retry_bound() {
+    let (_stub, _fixture, node) = schedulable_node("retry-estimate-bound").await;
+    let base = Utc::now() - chrono::Duration::seconds(5);
+    let decision = base + chrono::Duration::seconds(1);
+    let received = decision + chrono::Duration::microseconds(100);
+    let mut payload = reserved_payload();
+    payload["reservation"]["issued_at"] = json!((base - chrono::Duration::seconds(1)).to_rfc3339());
+    payload["reservation"]["expires_at"] =
+        json!((base + chrono::Duration::minutes(10)).to_rfc3339());
+    node.journal()
+        .record_server_time(base, base, base)
+        .await
+        .unwrap();
+    record_independent_at(
+        node.journal(),
+        &payload,
+        "cmd_estimate_bound",
+        decision,
+        received,
+        "1",
+    )
+    .await;
+    node.journal()
+        .set_revocation_epoch_for("ten_00000000-0000-7000-8000-000000000000", 7)
+        .await
+        .unwrap();
+    let operation = node
+        .journal()
+        .ensure_operation("cmd_estimate_bound", received)
+        .await
+        .unwrap()
+        .operation_id;
+    for milliseconds in [1, 2, 3] {
+        let attempt = reasonbraid_core::ProviderAttemptId::new().to_string();
+        let at = decision + chrono::Duration::milliseconds(milliseconds);
+        node.journal()
+            .prepare_attempt(&attempt, &operation, at)
+            .await
+            .unwrap();
+        node.journal()
+            .record_failed_before_dispatch(&attempt, Some("provider unavailable"), at)
+            .await
+            .unwrap();
+    }
+    // Another valid same-clock sample, now one millisecond outbound/nine inbound.
+    let sent = base + chrono::Duration::seconds(2);
+    node.journal()
+        .record_server_time(
+            sent + chrono::Duration::milliseconds(1),
+            sent,
+            sent + chrono::Duration::milliseconds(10),
+        )
+        .await
+        .unwrap();
+    assert_eq!(node.journal().clock_offset_ms().await.unwrap(), Some(-4));
+    let item = node
+        .journal()
+        .work_items()
+        .await
+        .unwrap()
+        .into_iter()
+        .find(|item| item.command_id == "cmd_estimate_bound")
+        .unwrap();
+    Worker::new(
+        node.clone(),
+        refusing_adapter(),
+        local(),
+        Duration::from_secs(1),
+    )
+    .process(&item)
+    .await
+    .unwrap();
+    assert_eq!(
+        node.journal()
+            .attempts_for_operation(&operation)
+            .await
+            .unwrap()
+            .len(),
+        3,
+        "changing a clock estimate cannot grant a fourth attempt under the same admission"
+    );
+}
+
+/// Both public ingress paths bootstrap cached legacy commands even when the
+/// response has an empty tail. Bootstrap itself cannot re-arm prior refusals.
+#[tokio::test]
+async fn handshake_and_poll_establish_legacy_floors_before_a_later_replay() {
+    for ingress in ["handshake", "poll"] {
+        let (_stub, fixture, node) = schedulable_node(ingress).await;
+        let payload = reserved_payload();
+        let before = Utc::now() - chrono::Duration::minutes(10);
+        let options = sqlx::sqlite::SqliteConnectOptions::new()
+            .filename(fixture.join("node.db"))
+            .foreign_keys(true);
+        let writer = sqlx::SqlitePool::connect_with(options).await.unwrap();
+        // These are precisely the old writer's columns, with no invented
+        // modern observation or alteration of the migration history.
+        sqlx::query(
+            "INSERT INTO commands(command_id,tenant_id,thread_id,payload,authz_ref,policy_digest,\
+             decided_at,revocation_epoch,server_cursor,received_at) VALUES(\
+             'cmd_legacy','ten_00000000-0000-7000-8000-000000000000',\
+             'thr_00000000-0000-7000-8000-000000000000',?,'admission','digest-a',?,7,'1',?)",
+        )
+        .bind(&payload)
+        .bind(before.to_rfc3339())
+        .bind(before.to_rfc3339())
+        .execute(&writer)
+        .await
+        .unwrap();
+        let operation = node
+            .journal()
+            .ensure_operation("cmd_legacy", before)
+            .await
+            .unwrap()
+            .operation_id;
+        for _ in 0..3 {
+            let attempt = reasonbraid_core::ProviderAttemptId::new().to_string();
+            node.journal()
+                .prepare_attempt(&attempt, &operation, before)
+                .await
+                .unwrap();
+            node.journal()
+                .record_failed_before_dispatch(&attempt, Some("legacy refusal"), before)
+                .await
+                .unwrap();
+        }
+        let worker = Worker::new(
+            node.clone(),
+            refusing_adapter(),
+            local(),
+            Duration::from_secs(1),
+        );
+        if ingress == "handshake" {
+            node.reconcile().await.unwrap();
+        } else {
+            worker.tick().await.unwrap();
+        }
+        let floor: (i64, Option<i64>, i64) = sqlx::query_as(
+            "SELECT cursor_floor,cursor,server_high_water FROM retry_admission_observations \
+             WHERE command_id='cmd_legacy' AND kind='legacy_floor'",
+        )
+        .fetch_one(&writer)
+        .await
+        .unwrap();
+        assert_eq!(
+            floor,
+            (1, None, 0),
+            "{ingress} must cover the durable source cursor"
+        );
+        assert_eq!(
+            node.journal()
+                .retry_context("cmd_legacy", Some(&operation))
+                .await
+                .unwrap()
+                .1,
+            3
+        );
+        node.journal()
+            .set_revocation_epoch_for("ten_00000000-0000-7000-8000-000000000000", 7)
+            .await
+            .unwrap();
+        // A genuinely later admitted cursor crosses the already established
+        // floor; it is not inferred from old attempt/decision timestamps.
+        record_independent_at(
+            node.journal(),
+            &payload,
+            "cmd_legacy",
+            Utc::now(),
+            Utc::now(),
+            "2",
+        )
+        .await;
+        let item = node
+            .journal()
+            .work_items()
+            .await
+            .unwrap()
+            .into_iter()
+            .find(|item| item.command_id == "cmd_legacy")
+            .unwrap();
+        worker.process(&item).await.unwrap();
+        assert_eq!(
+            node.journal()
+                .attempts_for_operation(&operation)
+                .await
+                .unwrap()
+                .len(),
+            4
+        );
+        writer.close().await;
+    }
+}
+
 /// `SIGNOFF-REPAIR.3.4.3.1.2` — the retry gate is a THIRD cross-clock
 /// comparison, and `.3.4.3.1`'s census did not find it.
 ///

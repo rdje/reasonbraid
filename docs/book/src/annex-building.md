@@ -99,6 +99,16 @@ No Python, database or later checkpoint stage runs. Actual receipts and a tracke
 consumer are in the checkpoint artifact README above; the native guard and
 post-run process census confirm cleanup without a memory interruption.
 
+The director then grants complete clean checkpoint/repair cycles until a pass.
+The first renewed run on a44e21ee is interrupted by the memory trend guard during
+browser setup. Build has a completed receipt;02 does not. No Rust test results
+are captured and no later stage starts. The partial browser receipt records a
+started download without a terminal status; it stays evidence with the raw logs.
+Native census finds no owned job, while subsequent host memory still rises.
+The director will arrange a later quiet window and explicitly say when to
+proceed. Preserve the existing grant, wait for that go-ahead, then verify stable
+headroom before restarting; no checkpoint or tests run during this hold.
+
 A subsequent bounded capture stops at its first sandbox bank, with 1,155 tests,
 126 failures and 135 errors. The sandbox denies existing localhost, held-descriptor and
 Git operations; this does not establish a native product result. Selected

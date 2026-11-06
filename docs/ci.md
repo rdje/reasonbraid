@@ -599,6 +599,14 @@ The director then explicitly grants complete clean checkpoint/repair cycles
 until the checkpoint passes, retaining all three earlier causes as open.
 Each failure gets its narrow focused repair and normal commit before another
 complete run. This changes diagnostic order, not publication requirements.
+The first renewed cycle on cleana44e21ee is RAM-interrupted during02 browser
+setup: build rc0/2.4s is the only completed receipt; strict lint and test
+compilation finish, but no Rust test result or02 completion receipt is captured.
+Guard reason is ram_rising_above_90/child_exit-15. The driver's still-null summary
+is retained, not rewritten into a pass. Native census finds no owned job.
+Afterward host usage still rises above90%; the director defers the quiet window
+and will explicitly say when to proceed. Await that go-ahead and fresh stable
+headroom before the next authorized cycle. No full pass or old-cause closure.
 
 Measure it again with the tracked instrument, which times each phase separately
 and splits the doc/non-doc phases `cargo test --all` hides:

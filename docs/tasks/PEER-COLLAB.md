@@ -36319,7 +36319,7 @@ silently promoted.
                                     book/pointer and normal commit. A later pass
                                     does not establish any missing original cause.
                                 - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3`
-                                  Status: `active`
+                                  Status: `blocked`
                                   Owner: repo-local engineering after3.8.
                                   Goal: execute the director-granted complete
                                     checkpoint/repair cycles until
@@ -36355,7 +36355,7 @@ silently promoted.
                                       unchanged guard/entrypoint, derived book
                                       and normal commit/brief0/clean before run.
                                   - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.2`
-                                    Status: `active`
+                                    Status: `done`
                                     Owner: repo-local engineering; renewed grant.
                                     Goal: first complete clean checkpoint after
                                       fixture repair3.8. Consume actual native
@@ -36371,9 +36371,36 @@ silently promoted.
                                       repair plan, native cleanup and normal
                                       book/result commit. Keep all three older
                                       intermittent causes separately open.
+                                  - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.3`
+                                    Status: `blocked`
+                                    Owner: repo-local engineering; renewed grant
+                                      remains valid after resource interruption.
+                                    Goal: obtain/verify a quiet host window, then
+                                      continue the authorized full clean cycles.
+                                    Blocker: cycle3.2 stops on three increasing
+                                      above90 RAM readings; after all owned jobs
+                                      end, native observations still rise88.75→
+                                      89.72→90.83%. No owned workload remains to
+                                      reduce. Do not alter other projects' jobs.
+                                    Request: immediate-after-confirmation window
+                                      up to90minutes, at least5GiB unused/stable
+                                      usage at or below80%, per director RAM§23.
+                                    Director response: I will arrange a later
+                                      time, followed by I will let you know when
+                                      you can proceed. No window is confirmed.
+                                      Wait for that go-ahead; elapsed time or
+                                      incidental free RAM is not authorization.
+                                    Acceptance: persist actual confirmation/start/
+                                      duration, verify fresh native headroom,
+                                      activate the next clean checkpoint with
+                                      unchanged guard/one-worker limits, and
+                                      release the window at completion or stop.
+                                      Existing cycle authority remains valid;
+                                      this resource step grants no publication.
                                 Current state: prior clean65419997 run stopped02;
                                   its two fixture conflicts are fixed by3.8 with
-                                  focused GREEN. Renewed cycle authority is active.
+                                  focused GREEN. Renewed cycle authority remains;
+                                  current host headroom/window blocks execution.
                               - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7`
                                 Status: `active`
                                 Priority: P1 immediately after R1240; November6
@@ -37573,7 +37600,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.2` | `active` | Renewed director grant authorizes complete checkpoint/repair cycles until a clean pass; commit preparation3.1 then run after fixture repair, preserving all older causes |
+| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.3` | `blocked` | First renewed cycle stopped by above90 rising RAM; no owned jobs remain and host use still rises. Await requested quiet window plus stable≤80 headroom; cycle authority and older causes remain |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Discarded native failure cause remains unreproduced; diagnostic checkpoint/repair cycles are granted, while attributable causal repair still precedes publication |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; retry does not close it |
 | 4 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.2` | `blocked` | Original malformed-flags timeout still lacks a stalled-child stack; retry does not close it |
@@ -62392,3 +62419,54 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   command. This record derives review views; normal hooks/commit/brief0/clean
   precede launch. Actual guard receipts and full command logs remain required.
 - Commit: REASONBRAID-REPAIR-1246 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.1).
+
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.2
+
+- Change record: 2026-11-06 | REASONBRAID-REPAIR-1247 | Consume the RAM-interrupted checkpoint and preserve the deferred quiet window
+- Behavior: launch the first renewed complete clean cycle on a44e21ee through
+  the existing guard/entrypoint with one worker/thread. The actual RAM trend
+  stops the held group during02 browser setup; consume the interrupted scope
+  and partial receipts without inventing terminal statuses. Own the resource
+  restart under3.3, retaining the broader checkpoint-cycle grant.
+- Limits: interrupted checkpoint, no full or Rust-test pass. Only01 has a
+  completed receipt;02 has no completion receipt/test result,03–08 are unrun.
+  All three original intermittent causes/publication obligations stay open.
+  No project/job/OS cause for global memory growth is inferred. The director
+  will arrange a later quiet window and explicitly say when to proceed.
+- Documentation: current
+- [x] **ACTUAL STATUS / ROOT CAUSE OF STOP** — guard exits1 with reason
+  ram_rising_above_90/child_exit-15 at06:27:04UTC. Its final three exact used
+  fractions are90.11497497558594%,90.28174082438152%,90.31575520833333%.
+  The independent Fraction comparison in consume_ram_cycle.py confirms all
+  three strictly above90 and increasing. These observations explain this guard
+  stop only, not an original test failure or unobserved instantaneous peak.
+- [x] **RECEIPTS / EVIDENCE CONSUMPTION** — tracked reader exits0, consumes
+  actual01-build rc0/2.4s and still-null driver result/stopped_at.02 log shows
+  strict lint17.05s, completed test compilation and browser launch; no captured
+  test-start/summary marker. All78 raw RAM samples are retained, observed range
+  80.71657816569011–90.31575520833333%. Raw custody:
+  target/checkpoint/20261106T062546Z-a44e21ee-jem7b9ew/ and
+  target/checkpoint-retry_2026-11-06/cycle-hxarlnwc/consumed-review.json.
+  Logs:01-build72bytes/SHA256be39fb1269045488715d9cc2224ac25f9e05f1c677aba9bc7c4eb0e81d150a50;
+  02-check13385bytes/SHA2567e797d90f76a72b95a8bd48537bcee4952bf40c9e4e26f03d09259f382ecb09d.
+- [x] **CLEANUP / RESOURCE BLOCKER** — native census exits0/handoff: OK,
+  five inherited-cwd/zero-handle advisories only. Browser receipt at
+  target/ci-browser/mac-arm64-3x73tf__/browser.json still says download-started
+  with no terminal status; keep it and the partial archive, infer no reaped
+  child status. After all owned jobs end, three native readings still rise
+  88.74867757161458→89.7198994954427→90.8254623413086%; raw post-stop-memory.json
+  is retained. No own workload remains to reduce; other projects are untouched.
+- [x] **DIRECTOR RESOURCE HOLD / NO REGRESSION** — request an immediately
+  after-confirmation quiet window up to90minutes,5GiB unused/stable≤80 under
+  RAM§23. The director selects a later time and explicitly says they will let
+  us know when to proceed. Wait for that go-ahead and verified headroom; no
+  further checkpoint/tests. Cycle authority remains valid. No code, guard,
+  profile, timeout or input changes occurred during/after this interrupted run.
+  All native tool waits are consumed; only result-record handoff work remains.
+- [x] **LOCKSTEP** — task/frontier/index, MEMORY.md, blockers/building book,
+  CI/artifact instructions preserve interrupted status, missing receipts and
+  the explicit later-window hold. The single record derives the review view;
+  normal commit/brief0/clean/native handoff precede waiting. No publication or
+  original-cause closure is promoted by this interrupted observation.
+- Commit: REASONBRAID-REPAIR-1247 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.2).

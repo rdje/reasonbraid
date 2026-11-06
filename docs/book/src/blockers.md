@@ -12,6 +12,17 @@ to anyone else.
 
 ## Current local verification blocker
 
+The next full run is waiting for a quiet host window. The first renewed cycle
+on clean a44e21ee is stopped by the RAM guard after three increasing readings
+above90%. The native census finds no project jobs, but host usage continues
+to rise. The director will arrange a later window and explicitly say when to
+proceed. Owner
+`PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.3` must verify stable usage
+at or below80% and at least5GiB unused before restarting. Cycle authority remains
+valid; no further checkpoint or tests start before that go-ahead. Only the build
+has a completed checkpoint receipt;02 has no completion receipt or captured
+Rust test result, and03–08 do not run. The three original causes stay open.
+
 The November6 authorized clean checkpoint stops in Rust tests on two fixture
 cursor conflicts. Repair3.8 now aligns cached-decision replay and frozen
 host-budget setup with the server's new administrative-replay cursor; all20

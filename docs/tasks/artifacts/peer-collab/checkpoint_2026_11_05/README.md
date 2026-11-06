@@ -1114,3 +1114,41 @@ PY
 
 Later attempts name their next pre-owned task leaf in scope.json and retain
 fresh custody; the guard and checkpoint entrypoint stay unchanged.
+
+## RAM-interrupted cycle — R1247
+
+The first renewed run is target/checkpoint/20261106T062546Z-a44e21ee-jem7b9ew/
+on cleana44e21ee, guarded under
+target/checkpoint-retry_2026-11-06/cycle-hxarlnwc/. The unchanged memory guard
+stops its held group at06:27:04UTC after three strictly increasing readings
+above90%. Actual guard receipt is ram_rising_above_90/child_exit-15.
+Only01-build has a completion receipt.02 strict lint/test compilation finish,
+then browser setup starts; no02 completion receipt or Rust test result is
+captured. The driver's result/stopped_at remain null because it was terminated;
+preserve that actual partial summary. Steps03–08 do not start.
+
+The browser receipt target/ci-browser/mac-arm64-3x73tf__/browser.json retains
+preflight/download-started without a terminal child status. It is not rewritten
+as reaped or successful. Native handoff census exits0 with no project-owned job.
+Post-stop native observations still rise88.75→89.72→90.83%; no owned workload
+remains to reduce. No original test cause is attributed to this resource stop.
+
+Read the frozen evidence without launching any test or checkpoint:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/checkpoint_2026_11_05/consume_ram_cycle.py
+```
+
+The reader validates actual partial receipts and log hashes, independently
+compares exact final RAM fractions, preserves absent status fields and consumes
+the browser/post-stop/census records into consumed-review.json in guard custody.
+
+Owner3.6.3.3 requests a quiet window starting after explicit confirmation, up to
+90minutes, with at least5GiB unused and stable use at or below80%, per director
+RAM§23. The director answers that they will arrange a later time, then says
+they will let us know when to proceed. No time/window is confirmed. Wait for
+that go-ahead; incidental free RAM or elapsed time is no authorization. The
+checkpoint-cycle grant remains valid, and all original causes/publication
+requirements stay open. When notified, verify fresh headroom before launch
+and release the window when the attempt finishes or stops. No checkpoint or
+test run starts during this resource hold.

@@ -1500,9 +1500,11 @@ the cached decision against the declared rules:
   Independent same-clock controls now reproduce both directions: fresh replay
   is blocked by+4ms, and a later-4ms estimate permits a fourth attempt under
   unchanged admission. Symmetric zero-offset samples pass both histories.
-  The repair is planned as causal admission-observation/refusal-retirement
-  storage, then Worker consumption; it preserves original history and all
-  dispatch/unknown-outcome gates. Implementation remains pending under2.2/2.3.
+  Schema16 now provides causal admission-observation/refusal-retirement
+  storage and a coherent retry-context API; Worker consumption is next. The
+  repair preserves original history and all
+  dispatch/unknown-outcome gates. Worker and ingress integration remain pending
+  under2.3; storage controls do not close the original Worker defect.
   The accepted design and exact legacy/atomicity rules are in
   `docs/decisions/2026-11-06_retry-window-uses-admission-receipts.md`.
 

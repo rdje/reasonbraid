@@ -36168,8 +36168,9 @@ silently promoted.
                                       apply-check, plan/book/resume and commit;
                                       no production fix or full pass implied.
                                   - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.5.2.2`
-                                    Status: `pending`
-                                    Owner: repo-local engineering before2.3.
+                                    Status: `done`
+                                    Owner: REASONBRAID-REPAIR-1239 before edits;
+                                      repo-local engineering before2.3.
                                     Goal: schema16 and atomic admission-observation/
                                       refusal-retirement journal API; preserve
                                       original history and partial/unknown states.
@@ -36179,6 +36180,25 @@ silently promoted.
                                       rollback controls, source-premise review,
                                       accurate schema/book and normal commit.
                                       Worker consumption remains pending2.3.
+                                    Legacy refinement: absence of observations
+                                      cannot establish the last admission used
+                                      by an older reader. Require an authenticated
+                                      server cursor high-water observation before
+                                      a later legacy delivery may retire history;
+                                      initialization/confirmation grants no credit.
+                                      Integration2.3 wires that bootstrap before
+                                      journal replay. Original timestamps remain
+                                      annotations, not membership proof.
+                                    Rollback refinement: schema expansion lets
+                                      earlier binaries write cache rows. Track
+                                      such writes, including identical updates,
+                                      with a new-writer serial/unknown generation;
+                                      a generation needs its own observed floor.
+                                      The published server's newer cursor for
+                                      this command is the renewal identity; an
+                                      unchanged descriptor at a genuinely new
+                                      administrative replay is still a new event.
+                                      Same-cursor retransmission never renews.
                                   - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.5.2.3`
                                     Status: `pending`
                                     Owner: repo-local engineering after2.2.
@@ -37268,7 +37288,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.5.2.2` | `pending` | Independent two-direction clock counterexamples and symmetric positive controls confirm root. Implement atomic schema16 admission-observation/refusal-retirement API, then Worker2.3 and full clean3.6; original P1 causes stay open |
+| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.5.2.3` | `pending` | Schema16/API controls pass; integrate Worker causal retry context and authenticated ingress legacy floors, activate both archived regressions, then full clean3.6; original Python causes stay open |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; retry does not close it |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.2` | `blocked` | Original malformed-flags timeout still lacks a stalled-child stack; retry does not close it |
 | 4 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
@@ -61647,3 +61667,56 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   The parent is decomposed into safe journal/API and consumer slices, with
   full verification separately3.6. This single record derives book review views.
 - Commit: REASONBRAID-REPAIR-1238 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.5.2.1).
+
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.5.2.2
+
+- Change record: 2026-11-06 | REASONBRAID-REPAIR-1239 | Persist causal retry observations and refusal retirements atomically
+- Behavior: additive schema16 preserves original history and detects cache writes
+  by earlier binaries. Atomic record_command stores ordered observations and
+  retires only completed pre-dispatch refusals on a newer admitted cursor.
+  Coherent retry_context reads cached admission and remaining count together.
+  Legacy high-water floors grant no initialization credit and are per unknown
+  writer generation; equal-value old updates are detected. Same/stale/conflicting
+  deliveries cannot silently renew the retry bound or roll back authorization.
+- Limits: storage/API implementation only. Worker still uses the old counting
+  path until2.3; original replay defect is not closed here. Known/unknown/paid
+  attempts receive no retirement credit; no runtime permit, budget refund or
+  inherited action qualification. Full clean3.6 and both original Python causes
+  remain open. Affected schema-version assertions are aligned, not claimed run
+  as whole collections. Earlier binaries remain unrepaired despite readability.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — R1238 independent-final-red/ retains actual
+  two-control completed/101, fresh3versus4 and unchanged4versus3; symmetric
+  histories pass. No measured offset is a causal membership oracle. The owned
+  server plain administrative replay source assigns a new cursor while keeping
+  authz_ref; descriptor/date inequality would miss an equal-date new event.
+- [x] **ROOT CAUSE (WHY + WHERE)** — original Worker compares attempt dates
+  with an estimated local cutoff. Journal previously retained no causal reset
+  evidence. Schema/API implements the accepted design without redating history.
+  First focused compile exits101 for a test temporary lifetime, corrected with
+  a held payload. First six-control run exits101:5pass/1fail because the test's
+  reader retained SQLite memory mode, no such table. Corrected to a genuinely
+  independent read-only file connection, not a production migration change.
+- [x] **ADDRESSED (storage scope)** — actual native cargo test -p
+  reasonbraid-node --lib journal::retry_admission::tests --locked --
+  --test-threads=1 exits0:6passed/0failed/172filtered,0.14s after4.79s compile.
+  Controls cover new/same/stale/conflicting/partial delivery, preserved physical
+  rows/history, unknown/prepared/completed states, legacy ACK/server floor,
+  equal-value old-writer generations, immutable audit, write-fault whole rollback,
+  malformed cursors/foreign operation, independent reader and reopen visibility.
+  Receipt completed/0 under journal-schema-green/; earlier logs retained under
+  journal-schema/ and journal-schema-final/, all in target/replay-repair_
+  2026-11-05/clock-domain-u3msffm_/. No RAM interruption or full CI inferred.
+- [x] **NO REGRESSION / FOCUSED CHECK** — cargo fmt -p reasonbraid-node --check
+  exits0. Explicit source-premise review covers10 changed/new inputs;396 others
+  unchanged, fixed profile/scoped qualification owners retained. Actual checker
+  exits0: GUEST-ACTION-PREMISES: OK —406 reviewed inputs, static drift only,
+  no runtime permit. journal-source-premise-review.json records exact hashes and
+  contracts. All native child statuses consumed; ordinary hooks remain active.
+  Larger collections/full verification are deliberately deferred to3.6.
+- [x] **LOCKSTEP** — node-journal schema/API examples, node-channel pending
+  integration, building/CI qualification limits, canonical replay/legacy design,
+  MEMORY/frontier/index align. Schema expectations/witness labels now16.
+  This single record derives review views; no broad success is invented.
+- Commit: REASONBRAID-REPAIR-1239 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.5.2.2).

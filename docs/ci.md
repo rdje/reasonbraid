@@ -564,7 +564,8 @@ The selected repair records ordered admission observations and retires only
 prior completed pre-dispatch refusals in the same journal transaction. Original
 history stays intact; stale/duplicate delivery and clock changes cannot renew
 the retry bound. Clock correction remains for TTL/reservation checks. Schema16/
-API2.2 precedes Worker2.3; neither is implemented by this diagnostic slice.
+API2.2 is now implemented with focused storage controls. Worker2.3 and
+ingress bootstrap are pending; the original Worker defect is not yet closed.
 The full contract and legacy/atomicity rules are in
 `docs/decisions/2026-11-06_retry-window-uses-admission-receipts.md`.
 Full clean3.6 and the original Python causes remain open.

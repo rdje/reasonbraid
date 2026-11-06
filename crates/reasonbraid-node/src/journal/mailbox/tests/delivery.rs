@@ -7,7 +7,7 @@ async fn mailbox_receipts_are_fixed_and_pending_pages_validate_before_omission()
         reasonbraid_core::fixture::Fixture::create("mailbox-node-delivery", "receipt").unwrap();
     let path = fixture.join("node.db");
     let journal = Journal::open(&path).await.unwrap();
-    assert_eq!(journal.health().await.unwrap().user_version, 15);
+    assert_eq!(journal.health().await.unwrap().user_version, 16);
     let baseline = journal.counts().await.unwrap();
     let at = DateTime::from_timestamp(1_800_000_000, 0).unwrap();
     let later = at + chrono::TimeDelta::seconds(1);
@@ -269,5 +269,5 @@ async fn mailbox_receipts_are_fixed_and_pending_pages_validate_before_omission()
     ));
     assert_eq!(journal.counts().await.unwrap(), baseline);
     journal.pool.close().await;
-    println!("mailbox delivery DATA witness: SQLite15 exact receipt epoch/version/state/server time distinct from local first record; invalid/conflicting/readonly/fault writes cannot drop pending intent, replay/reopen fixed; bounded marker scan with empty-page continuation validates acknowledged receipts and missing payload before omission; no network/provider/domain success/input ACK/refund/thread work or recreated owner");
+    println!("mailbox delivery DATA witness: SQLite16 exact receipt epoch/version/state/server time distinct from local first record; invalid/conflicting/readonly/fault writes cannot drop pending intent, replay/reopen fixed; bounded marker scan with empty-page continuation validates acknowledged receipts and missing payload before omission; no network/provider/domain success/input ACK/refund/thread work or recreated owner");
 }

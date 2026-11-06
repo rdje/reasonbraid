@@ -1198,6 +1198,36 @@ The only ways out of `outcome_unknown` are:
 
 ## Inspecting the journal
 
+Schema16 adds retry admission observations and pre-dispatch refusal
+retirements. Command receipt, cached authorization refresh, observation and any
+retirement commit together in an IMMEDIATE transaction. Original attempt rows,
+transition histories and dates stay intact. A newer ordered admission cursor
+can retire only already-completed `failed_before_dispatch` attempts; prepared,
+dispatched, unknown and known terminal attempts continue to count. Same-cursor
+retransmission grants no additional credit, stale cursors cannot roll back the
+cache, and conflicting facts at one actual cursor refuse atomically.
+
+For example, after three refused attempts under cursor7, replay at cursor9 can
+retire those three refusal facts. A fourth refusal then counts as one in the
+new window. Receiving cursor9 again leaves that count at one. An offset update
+does not alter the observations or count. This is retry accounting; TTL/epoch,
+reservation and unknown-outcome dispatch gates remain separate.
+
+`Journal::retry_context(command, operation)` returns the cached decision and
+remaining count from one read snapshot. `establish_legacy_retry_floor` records
+an authenticated channel high-water observation before replaying old journals;
+it grants no initial retry credit. A later admission must cross the conservative
+floor (including durable ACK/known cursors). Older binaries' cache writes,
+including equal-value updates, create a new unobserved generation that needs
+its own floor. Until attribution is coherent, counting is conservative.
+
+The storage API has focused journal controls. Worker consumption and ingress
+bootstrap are still pending in2.3; the existing Worker has not yet acquired
+this causal counting guarantee. Complete verification follows in3.6. The full
+contract is in `docs/decisions/2026-11-06_retry-window-uses-admission-receipts.md`.
+Schema expansion preserves earlier readers' storage compatibility, not repaired
+counting behavior in earlier binaries.
+
 The read-only `rb-journal` CLI inspects a journal without opening SQLite by
 hand (it opens the file with SQLite's read-only flag, so inspection can never
 mutate the journal, and WAL mode lets it run beside a live node):
@@ -1209,7 +1239,7 @@ journal_mode: wal (recorded profile)
 synchronous: FULL (recorded profile)
 foreign_keys: 1
 busy_timeout_ms: 5000
-schema user_version: 15
+schema user_version: 16
 quick_check: ok
 commands: 3 · operations: 3
 attempts: prepared=1 dispatched=0 completed=1 failed_before_dispatch=0 failed_known=0 outcome_unknown=1 reconciled=0

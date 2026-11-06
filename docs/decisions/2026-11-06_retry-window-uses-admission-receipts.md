@@ -8,7 +8,7 @@ answers:
 # Retry-window membership uses admission receipts
 
 - **Date:** 2026-11-06
-- **Status:** accepted repair design; implementation and qualification pending.
+- **Status:** schema/API implemented with focused controls; Worker integration and full qualification pending.
 - **Owner:** PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.5.2.
 - **Delivery:** journal schema/API2.2, Worker/regressions2.3, then full clean3.6.
 
@@ -32,10 +32,13 @@ leaf. The regression patch is stored with the checkpoint artifact README.
 
 ## Selected contract
 
-Retry membership follows locally observed authorization changes, rather than
+Retry membership follows locally observed ordered re-admission events, rather than
 an estimate of cross-clock temporal order. The existing authenticated channel
 already supplies ordered, nonnegative i64 inbox cursors. Plain administrative
-replay advances that cursor and refreshes decision date/epoch. The host still
+replay advances that cursor and refreshes decision date/epoch. Its new cursor
+identifies the new event even if decision dates happen to collide; the existing
+authorization reference may stay unchanged. Ordinary retransmission retains
+the original cursor (owned server authority/node_admin.rs replay contract). The host still
 trusts the same delivered admission metadata; a stored row is no new permit.
 
 An additive schema16 stores admission observations and refusal retirements.
@@ -49,9 +52,8 @@ claim that this command was delivered at that cursor.
 | Input | Cache/retirement result |
 | --- | --- |
 | First admitted delivery | Record its observation; grant no historical credit merely from initialization |
-| Higher cursor, distinct valid cached admission | Save the new observation, refresh allowed authorization fields, and retire prior completed failed_before_dispatch attempts in one write transaction |
+| Higher cursor for this command, valid cached admission | Save the new observation, refresh allowed authorization fields, and retire prior completed failed_before_dispatch attempts in one write transaction |
 | Same cursor, identical facts | Idempotent; no history retirement or renewed retry bound |
-| Higher cursor, same admission | Record transport progress without renewing retry rights |
 | Older cursor | Preserve the latest authorization and retry window |
 | Same actual cursor with conflicting facts | Refuse the inconsistent delivery; no partial authority change |
 | Incomplete or malformed admission | Never retire attempts as a newly valid allow; preserve fail-closed admission behavior |
@@ -82,17 +84,39 @@ central budget, refund, hold release, SDK profile or operator authority.
 A single IMMEDIATE SQLite transaction owns command insertion/authorization
 refresh, the observation, any refusal retirements and cursor progress. A failed
 write rolls back all of them. Read retry context observes cached admission and
-count from one database snapshot. Audit facts and original physical history
+count from one database snapshot. Existing retirement credits are used only
+when the latest actual observation matches the cached facts and unobserved
+generation; otherwise all attempts count conservatively. Audit facts and original physical history
 must survive reopening and remain visible to independent readers.
 
-For an existing command without observation history, initialize a conservative
-floor from its original numeric delivery cursor and the journal's durable ACK
-high-water mark. This is a local legacy observation, not manufactured delivery
-authority, and retires no attempt. A genuinely newer delivered admission must
-cross that floor and differ from the held admission before receiving credit.
-Already-held legacy facts and duplicate redelivery cannot invent a fresh grant.
-Malformed cursor/history refuses rather than guessing. Plain unadmitted
-journal traffic retains its existing non-dispatch behavior.
+Legacy refinement in the storage slice: older readers did not retain the last
+admission observed for each attempt, so local rows alone cannot establish
+which pre-upgrade grant was already used. The first authenticated modern
+handshake/poll high-water observation establishes a floor for legacy commands
+without modern initialization or a floor for their current unobserved-writer
+generation. Include the durable local
+ACK and known delivery cursor floors conservatively. It is a legacy floor,
+not manufactured delivery authority, and retires no attempt.
+
+Node integration records that high-water observation before journaling replay.
+It establishes floors even for legacy cached commands absent from that batch,
+so an operator's later fresh replay can cross the established floor. Repeated
+observations do not raise an already-established command floor. Old readers
+may add legacy rows or refresh existing caches during a rollback. Additive
+command serial columns and a trigger detect old-style cache updates, even
+byte-identical ones: modern writes advance a write serial; other updates
+advance the unobserved generation. Each such generation needs its own floor
+on the next modern observation. A stale observation cannot silently credit a
+cache updated by another writer. These are attribution facts, not permissions. No full-history attribution is invented.
+
+Before this bootstrap, generic journal writes may retain delivered facts but
+grant no legacy retry credit. A genuinely newer admission must cross the floor
+before retiring prior completed refusals. The newer cursor is the ordered
+re-admission identity; descriptor inequality is not an additional requirement.
+Initialization, already-held facts and duplicate redelivery cannot invent a
+fresh grant. Malformed active cursors/history refuse rather than guessing;
+plain unadmitted journal traffic retains its non-dispatch behavior. Record
+times are annotations; ordering follows the observed transaction and cursor.
 
 The migration is additive under ROADMAP17.6. It preserves old rows and records
 schema16. Earlier readers' expansion tolerance preserves storage readability;

@@ -61,6 +61,7 @@ mod attempt_prepare;
 mod cached_admission;
 mod host_budget;
 mod mailbox;
+mod retry_admission;
 pub use mailbox::{
     MailboxAttemptSnapshot, MailboxAttemptTransition, MailboxBudgetError, MailboxBudgetRefusal,
     MailboxClaimContext, MailboxClaimSnapshot, MailboxCommandSnapshot, MailboxJournalError,
@@ -606,62 +607,42 @@ impl Journal {
         cmd: &CommandInput<'_>,
         at: DateTime<Utc>,
     ) -> Result<CommandRecorded, JournalError> {
-        let res = sqlx::query(
-            "INSERT OR IGNORE INTO commands \
-             (command_id, tenant_id, thread_id, payload, authz_ref, policy_digest, \
-              decided_at, revocation_epoch, server_cursor, received_at) \
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-        )
-        .bind(cmd.command_id)
-        .bind(cmd.tenant_id)
-        .bind(cmd.thread_id)
-        .bind(cmd.payload)
-        .bind(cmd.authz_ref)
-        .bind(cmd.policy_digest)
-        .bind(cmd.decided_at)
-        .bind(cmd.revocation_epoch)
-        .bind(cmd.server_cursor)
-        .bind(at.to_rfc3339())
-        .execute(&self.pool)
-        .await?;
-        let already_known = res.rows_affected() == 0;
-        // A REPLAY re-delivery (`.2.4`) carries a FRESH admission decision over
-        // a command the journal already holds: refresh the decision facts so the
-        // dispatch gate evaluates the replayed admission, not the dead one. A
-        // plain redelivery (no decision) keeps the original row untouched.
-        //
-        // ⛔ `.3.4.3` also refreshed `received_at` here, guarded on the decision
-        // having changed, because the receipt anchored the freshness window.
-        // `.3.4.3.1.2` removed that anchor — freshness is evaluated in the
-        // SERVER's terms now — so re-anchoring the receipt would change
-        // `work_items` ordering for no stated reason, and unjustified behaviour
-        // is not kept by inertia. The receipt means first delivery again.
-        if already_known && cmd.decided_at.is_some() {
-            let held: String =
-                sqlx::query_scalar("SELECT payload FROM commands WHERE command_id = ?")
-                    .bind(cmd.command_id)
-                    .fetch_one(&self.pool)
-                    .await?;
-            let held: Value =
-                serde_json::from_str(&held).map_err(|e| JournalError::CorruptState {
-                    key: "command payload",
-                    value: e.to_string(),
-                })?;
-            let payload = with_refreshed_authorization(held, cmd.payload);
-            sqlx::query(
-                "UPDATE commands SET authz_ref = ?, policy_digest = ?, decided_at = ?, \
-                 revocation_epoch = ?, payload = ? WHERE command_id = ?",
-            )
-            .bind(cmd.authz_ref)
-            .bind(cmd.policy_digest)
-            .bind(cmd.decided_at)
-            .bind(cmd.revocation_epoch)
-            .bind(&payload)
-            .bind(cmd.command_id)
-            .execute(&self.pool)
-            .await?;
-        }
-        Ok(CommandRecorded { already_known })
+        let mut tx = self.pool.begin_with("BEGIN IMMEDIATE").await?;
+        let recorded = retry_admission::record(&mut tx, cmd, at).await?;
+        tx.commit().await?;
+        Ok(recorded)
+    }
+
+    /// Observe an authenticated channel high-water mark before journaling its
+    /// replay batch. This establishes conservative legacy floors, never credit.
+    pub async fn establish_legacy_retry_floor(
+        &self,
+        server_high_water: i64,
+        at: DateTime<Utc>,
+    ) -> Result<u64, JournalError> {
+        let mut tx = self.pool.begin_with("BEGIN IMMEDIATE").await?;
+        let recorded =
+            retry_admission::establish_legacy_floor(&mut tx, server_high_water, at).await?;
+        tx.commit().await?;
+        Ok(recorded)
+    }
+
+    /// Read cached admission and its remaining attempt count from one database
+    /// snapshot. Cursor observations, not estimated cross-clock dates, define
+    /// which completed pre-dispatch refusals a later admission retired.
+    pub async fn retry_context(
+        &self,
+        command_id: &str,
+        operation_id: Option<&str>,
+    ) -> Result<(Option<reasonbraid_core::CachedDecision>, usize), JournalError> {
+        let mut tx = self.pool.begin().await?;
+        let decision = cached_admission::read(&mut tx, command_id).await?;
+        let attempts = match operation_id {
+            Some(operation) => retry_admission::count(&mut tx, command_id, operation).await?,
+            None => 0,
+        };
+        tx.commit().await?;
+        Ok((decision, attempts))
     }
 
     /// The local operation for a command, created exactly once: `command_id` is UNIQUE
@@ -1991,7 +1972,7 @@ mod tests {
         assert_eq!(health.journal_mode, "wal");
         assert_eq!(health.synchronous, "FULL");
         assert_eq!(health.foreign_keys, 1);
-        assert_eq!(health.user_version, 15, "migrations set the schema version");
+        assert_eq!(health.user_version, 16, "migrations set the schema version");
         assert_eq!(health.quick_check, "ok");
         assert!(health.busy_timeout_ms > 0);
     }

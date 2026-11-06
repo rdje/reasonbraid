@@ -33,7 +33,7 @@ async fn mailbox_saved_report_and_terminal_are_atomic_fixed_and_uncertainty_pres
         reasonbraid_core::fixture::Fixture::create("mailbox-node-reports", "terminal").unwrap();
     let path = fixture.join("node.db");
     let journal = Journal::open(&path).await.unwrap();
-    assert_eq!(journal.health().await.unwrap().user_version, 15);
+    assert_eq!(journal.health().await.unwrap().user_version, 16);
     let schema: String =
         sqlx::query_scalar("SELECT sql FROM sqlite_master WHERE name='mailbox_outgoing_reports'")
             .fetch_one(&journal.pool)
@@ -421,5 +421,5 @@ async fn mailbox_saved_report_and_terminal_are_atomic_fixed_and_uncertainty_pres
     ));
     assert_eq!(journal.counts().await.unwrap(), baseline);
     journal.pool.close().await;
-    println!("mailbox report DATA witness: SQLite15 fixed event/full64KiB answer/independent u64max-zero-absent usage/version9/disposition, atomic terminal/history/marker/report rollback, second-reader/reopen/replay and conflicts; uncertain Answer remains unknown, prepared refusal has no execution claim, missing/corrupt report refuses repair; no provider/host proof/refund/input ACK/thread work or active transport");
+    println!("mailbox report DATA witness: SQLite16 fixed event/full64KiB answer/independent u64max-zero-absent usage/version9/disposition, atomic terminal/history/marker/report rollback, second-reader/reopen/replay and conflicts; uncertain Answer remains unknown, prepared refusal has no execution claim, missing/corrupt report refuses repair; no provider/host proof/refund/input ACK/thread work or active transport");
 }

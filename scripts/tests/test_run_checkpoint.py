@@ -209,8 +209,17 @@ class CheckpointCommands(unittest.TestCase):
         self.assertEqual([step.name for step in checkpoint.STEPS], list(before))
         for step in checkpoint.STEPS:
             self.assertEqual(list(step.unset), before[step.name]['unset'])
-            if step.name not in ('04-pg-demo', '08-book'):
+            if step.name not in ('03-python', '04-pg-demo', '08-book'):
                 self.assertEqual(list(step.argv), before[step.name]['argv'])
+        self.success = True
+
+    def test_python_uses_immediate_runner_with_the_original_discovery_scope(self):
+        argv = list(self.step('03-python').argv)
+        required = ci_command('scripts/run_python_tests.py', 'discover')
+        self.assertEqual(argv, ['python3', '-B', 'scripts/project_env.py', *required])
+        fixture = json.loads((ROOT / 'scripts/tests/fixtures/checkpoint_commands_before.json').read_text())
+        before = fixture['commands']['03-python']['argv']
+        self.assertEqual(argv[argv.index('discover'):], before[before.index('discover'):])
         self.success = True
 
 

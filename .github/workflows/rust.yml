@@ -71,7 +71,7 @@ jobs:
           python3 -B scripts/ci_env.py --rust -- bash -euo pipefail <<'CHECKS'
           export PG_BIN="$(pg_config --bindir)"
           python3 -B -c 'import os,sys; sys.path.insert(0,"scripts"); import run_pg_tests as r; r.pg_tools(dict(os.environ))'
-          python3 -B -m unittest discover -s scripts/tests -p 'test_*.py' -v
+          python3 -B scripts/run_python_tests.py discover -s scripts/tests -p 'test_*.py' -v
           # The console's browser controls (SIGNOFF-REPAIR.11.1.1) need a
           # database AND the pinned Chrome, and this is the job with the
           # database: without the browser they would skip in both jobs.

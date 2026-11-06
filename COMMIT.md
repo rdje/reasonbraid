@@ -180,6 +180,10 @@ Unknown dependencies do not justify skipping controls. Driver output reports mod
 work and elapsed seconds per check group. No elapsed-time limit skips a check.
 
 The hook still runs the Python control modules selected by staged script inputs.
+Focused controls, the full checkpoint and remote Python discovery use
+`scripts/run_python_tests.py` to flush unexpected tracebacks immediately;
+regular log files are synced before advancing to the next test. Its source is
+part of the exact-input receipt identity. Standard unittest verdicts remain.
 For an earlier focused run, use:
 
 ```bash

@@ -98,7 +98,7 @@ def retain_failure(module: str, command: list[str], output: bytes,
 
 
 def run_module(module: str, *, fresh: bool = False, staged: bool = False) -> tuple[bool, str]:
-    command = ["python3", "-B", "scripts/project_env.py", "python3", "-B", "-m", "unittest",
+    command = ["python3", "-B", "scripts/project_env.py", "python3", "-B", "scripts/run_python_tests.py",
                "discover", "-s", TESTS, "-p", module]
     started = time.monotonic()
     try:

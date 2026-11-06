@@ -35,7 +35,8 @@ CACHEABLE = {
         ".doctrine/acceptance_labels.txt", ".doctrine/evidence_tokens.txt",
     ),
 }
-RUNNER_INPUTS = ("scripts/control_receipts.py", "scripts/check_script_controls.py")
+RUNNER_INPUTS = ("scripts/control_receipts.py", "scripts/check_script_controls.py",
+                 "scripts/run_python_tests.py")
 MAX_RECEIPT = 4 * 1024 * 1024
 
 

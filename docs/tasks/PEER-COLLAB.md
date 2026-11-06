@@ -37033,6 +37033,74 @@ silently promoted.
                                   Worker controls. Only reviewed helper hash
                                   changes;407 premises and negatives pass. Keep
                                   historical causes open; full3.6.3.9 next.
+                              - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16`
+                                Status: `active`
+                                Owner: repo-local engineering; director November6
+                                  delegates engineering decisions and requires
+                                  signoff/production quality. No user-supplied
+                                  diagnostic history is a prerequisite.
+                                Goal: replace the historical-evidence dead end
+                                  with durable normal-run diagnostics, explicit
+                                  current safety obligations and an engineering
+                                  incident disposition. Never invent old causes
+                                  or describe unverified defects as fixed.
+                                Acceptance: diagnostic loss demonstrated/fixed;
+                                  each original incident retains an accountable
+                                  owner, evidence limits, risk and executable
+                                  recurrence trigger. Distinguish repository
+                                  publication from experimental-profile activation;
+                                  full clean local/actual remote gates remain.
+                                - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.1`
+                                  Status: `done`
+                                  Owner: REASONBRAID-REPAIR-1264 before source edits.
+                                  Finding: normal03-python and remote PG job still
+                                    invoke stock unittest. A two-test tool probe
+                                    errors with retained-cause-control then raises
+                                    KeyboardInterrupt; captured output has ERROR
+                                    but no original RuntimeError traceback.
+                                    The earlier durable recorder exists only in
+                                    a separately invoked diagnostic artifact.
+                                  Goal: emit and flush unexpected outcomes at
+                                    result time in the ordinary Python runner,
+                                    preserving stock discovery/verdicts/exit codes.
+                                    Sync checkpoint, remote and focused entrypoints;
+                                    include the runner in exact-input cache identity.
+                                  Acceptance: interrupted-bank RED/GREEN, every
+                                    unexpected outcome and stock verdict preserved,
+                                    write failure cannot become success, actual
+                                    subprocess exit/traceback tests, affected runner/
+                                    command/cache controls, book/normal commit.
+                                  Scope: no product/timeout/permit change or
+                                    retrospective attribution; source publication
+                                    remains held pending disposition16.2.
+                                  Outcome: interrupted-error control RED with
+                                    stock result, GREEN with immediate stock-
+                                    formatted tracebacks; five runner controls,
+                                    six checkpoint, eight receipt and seven
+                                    selector-custody controls pass. No full gate
+                                    or historical cause closure inferred.
+                                - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.2`
+                                  Status: `pending`
+                                  Owner: repo-local engineering after16.1.
+                                  Goal: review four historical incidents against
+                                    current failure/recovery contracts and actual
+                                    controls. Decide explicit risk disposition and
+                                    remaining work using delegated authority;
+                                    preserve root-cause-unknown history and prohibit
+                                    unqualified runtime activation/release claims.
+                                  Acceptance: per-incident evidence/impact/current
+                                    mitigation/next owner; distinguish fix from
+                                    unreproduced observation. Correct live docs/book
+                                    and normal commit; no pass-based defect closure.
+                                - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3`
+                                  Status: `pending`
+                                  Owner: repo-local engineering after16.2.
+                                  Goal: execute the resulting publication boundary
+                                    with fresh headroom, complete clean eight-step
+                                    checkpoint and actual remote CI if eligible.
+                                  Acceptance: all actual receipts/logs consumed;
+                                    own any new failure before retry, normal commit
+                                    and native handoff. No gate skip or activation.
         - ID: `PEER-COLLAB.4.4.13.5`
           Status: `pending`
           Owner: repo-local engineering; P2 after publication/browser repair.
@@ -38096,7 +38164,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Complete clean88a80d70 checkpoint now passes. Native Worker original cause was discarded and remains unreproduced; capture attributable recurrence/context before causal repair and publication |
+| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.2` | `pending` | Normal-run diagnostic retention repaired; decide current risk and executable ownership for the four historical incidents, without requiring the director to supply lost traces |
+| 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
 | 4 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.2` | `blocked` | Original malformed-flags timeout still lacks a stalled-child stack; full pass does not close it |
@@ -63639,3 +63708,48 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   review pages, normal result commit/brief0/clean/native handoff. Fresh session
   resumes from the committed causal blocker, with no job or hidden in-flight work.
 - Commit: REASONBRAID-REPAIR-1263 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.9).
+
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.1
+
+- Change record: 2026-11-06 | REASONBRAID-REPAIR-1264 | Preserve ordinary Python failure tracebacks before later interruption
+- Behavior: checkpoint, remote Python discovery and focused controls now use
+  the ordinary unittest CLI through run_python_tests.py. Unexpected outcomes
+  emit their stock-formatted original traceback/test identity immediately;
+  flush pipes and fsync regular logs before the next test. Final unittest
+  verdicts/summaries remain. Exact-input receipts fingerprint the new runner.
+- Limits: repairs current evidence loss, not an original historical runtime
+  cause. No product, timeout, cleanup rule, profile activation or qualification
+  change. Four historical incidents stay owned pending engineering disposition16.2.
+- Documentation: current
+- [x] **REPRODUCE / ROOT CAUSE (WHY + WHERE)** — run_checkpoint.STEPS03 and
+  rust.yml PG job invoke stock unittest; its TextTestResult buffers full
+  tracebacks until the final printErrors. A two-test tool probe errors then
+  interrupts and prints ERROR without RuntimeError: retained-cause-control.
+  The tracked completed_error control with the initial stock ImmediateRunner
+  exits1, Ran1/FAIL: original-before-interrupt is absent at the second test.
+  The prior RecordedResult artifact is not used by these ordinary entrypoints.
+- [x] **FIX / ADDRESSED (verified)** — project_env.py run_python_tests.py
+  discover -s scripts/tests -p test_run_python_tests.py -v exits0, Ran5/OK.
+  The previously RED control retains the original traceback before the actual
+  KeyboardInterrupt. Other controls compare stock counts/verdicts, all five
+  unexpected outcome forms, original exception notes, real regular-file sync
+  before the next test, write failure with original context, and actual CLI
+  discovery success0/failure1/interruption nonzero. No sleeps or deadline
+  enlargement, default test discovery scope unchanged.
+- [x] **NO REGRESSION / FOCUSED CHECK** — actual project_env.py
+  check_script_controls.py --run test_run_checkpoint.py exits0/Ran6/OK;
+  --run test_control_receipts.py exits0/Ran8/OK; --run
+  test_script_controls_failure.py exits0/Ran7/OK. Checkpoint controls compare
+  the Python argv with the actual remote workflow and frozen original discovery
+  suffix. The cache control proves changed reporter bytes invalidate a prior
+  success and mismatch with the index refuses reuse. All subprocesses consumed.
+  One attempted selector command named a nonexistent test_script_controls.py
+  and refused before execution; corrected to the real failure-custody module.
+- [x] **LOCKSTEP** — owning leaf/frontier/index, MEMORY, contributor book,
+  CI commands and COMMIT describe current ordinary-run diagnostics and exact
+  scope. The director delegates engineering decisions;16.2 owns the incident
+  disposition without a request for unavailable user diagnostics. Derive book
+  review; normal commit/hook and brief cleanup precede next work. Existing
+  qualification facts and product contracts are unchanged.
+- Commit: REASONBRAID-REPAIR-1264 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.1).

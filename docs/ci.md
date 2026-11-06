@@ -750,13 +750,22 @@ reported; an absent-browser early return is not browser qualification.
 ```bash
 python3 -B scripts/project_env.py cargo build --workspace --bins --locked
 env -u DATABASE_URL make check
-python3 -B scripts/project_env.py python3 -B -m unittest discover -s scripts/tests -p 'test_*.py' -v
+python3 -B scripts/project_env.py python3 -B scripts/run_python_tests.py discover -s scripts/tests -p 'test_*.py' -v
 python3 -B scripts/project_env.py python3 -B scripts/ci_browser.py --timeout 5400 -- bash scripts/run_pg_tests.sh --demo
 make gate
 make deny
 make secret-scan
 make docs
 ```
+
+The Python runner emits each unexpected error, failure, failed subtest and
+unexpected success immediately, before advancing to another test. It uses
+unittest's own formatted traceback and preserves its final summary/verdict.
+It flushes CI pipes and fsyncs regular checkpoint logs; write/sync failures
+propagate. A later interruption therefore cannot discard an already reported
+failure while waiting for the suite's final traceback section. The normal
+focused-control entrypoint and remote workflow use the same runner. This
+repairs ongoing evidence loss; it cannot recover a discarded historical trace.
 
 Drive them with a script that records a receipt per command and STOPS at the
 first failure, and read those receipts — never the driver's exit status. That

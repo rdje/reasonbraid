@@ -468,6 +468,22 @@ Run a focused Python control once with the evidence-aware entry point:
 python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_change_views.py
 ```
 
+The focused entrypoint, complete checkpoint and remote Python job use
+`scripts/run_python_tests.py`. It accepts the standard unittest arguments:
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/run_python_tests.py discover -s scripts/tests -p test_run_python_tests.py -v
+```
+
+Unexpected errors, failures, failed subtests and unexpected successes print
+immediately with their original test identity and unittest-formatted traceback.
+The runner flushes pipes and fsyncs regular log files before starting the next
+test. If a later test interrupts the collection, completed errors remain in
+that log. Final summaries, expected failures, skips and exit verdicts retain
+unittest's behavior; a failed diagnostic write or sync propagates. Exact-input
+control receipts include the runner's source. These diagnostics neither retry
+failed work nor identify the causes of previously discarded errors.
+
 Reviewed deterministic banks can reuse a successful receipt in the same work
 unit only when project inputs, command, HEAD, environment and runtime still
 match. Inputs are checked before/after execution and against the staged blobs

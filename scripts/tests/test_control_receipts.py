@@ -18,6 +18,7 @@ import project_env
 
 class ReceiptControls(unittest.TestCase):
     def setUp(self):
+        self.actual_runner_inputs = receipts.RUNNER_INPUTS
         parent = project_env.local_directory(ROOT, "target/doctrine_scratch/control-receipts")
         temporary = tempfile.TemporaryDirectory(dir=parent)
         self.addCleanup(temporary.cleanup)
@@ -55,6 +56,25 @@ class ReceiptControls(unittest.TestCase):
         self.assertNotEqual(before, self.fingerprint())
         with self.assertRaisesRegex(ValueError, "differs from the staged"):
             self.fingerprint(staged=True)
+
+    def test_immediate_runner_changes_invalidate_cached_success(self):
+        runner = "scripts/run_python_tests.py"
+        self.assertIn(runner, self.actual_runner_inputs)
+        for name in self.actual_runner_inputs:
+            path = self.root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("controlled runner input\n")
+        self.git("add", "scripts")
+        with patch.object(receipts, "RUNNER_INPUTS", self.actual_runner_inputs):
+            before = self.fingerprint()
+            receipts.save(self.root, before, self.command, b"actual earlier success", 0.01)
+            self.assertEqual(receipts.load(self.root, before, self.command), b"actual earlier success")
+            (self.root / runner).write_text("changed reporter behavior\n")
+            after = self.fingerprint()
+            self.assertNotEqual(before, after)
+            self.assertIsNone(receipts.load(self.root, after, self.command))
+            with self.assertRaisesRegex(ValueError, "differs from the staged"):
+                self.fingerprint(staged=True)
 
     def test_restored_bytes_new_head_and_context_changes_invalidate(self):
         original = self.fingerprint()

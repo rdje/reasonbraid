@@ -1218,3 +1218,18 @@ Production bounds and dependencies are unchanged. Full clean verification still
 belongs to3.6.3.4; this focused GREEN does not qualify an entire checkpoint.
 All three original causes/publication remain open. The existing cycle grant
 continues with fresh native headroom; the earlier quiet window remains released.
+
+
+## Clean cycle stopped before PostgreSQL on browser acquisition — R1251
+
+The run target/checkpoint/20261106T145342Z-2647bb38-lp5ea48u/ passes01–03,
+then stops04 with three native curl28 DNS/connect timeouts. No PG/demo command
+starts. Its actual four full logs/receipts, Rust/Python totals, memory samples
+and both browser receipts are consumed in target/checkpoint-retry_2026-11-06/
+cycle-df03rtl0/consumed-review.json. Native handoff is OK. Keep failed browser
+mac-arm64-hss8iutp evidence; successful02 payload is retired by its own runner.
+
+Task3.10 owns bounded acquisition readiness through the existing --verify-only
+interface before another complete clean cycle. No browser pin, timeout, retry,
+profile or source change is proposed from this network failure. All three old
+causes/publication stay open and the cycle grant remains valid.

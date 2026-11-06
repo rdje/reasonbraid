@@ -622,6 +622,13 @@ clean checkpoint remains pending under3.6.3.4 with fresh native headroom.
 No demo, later PG targets or05–08 runs; native cleanup is confirmed and the
 quiet window released. Existing checkpoint/repair-cycle authority continues.
 
+The next clean2647bb38 checkpoint passes01–03, including Rust1961/0/113 and
+Python1177. Step04 returns2 before PG/demo: the official browser download has
+three curl28 DNS/connect timeouts. No PG cluster or test-command child starts,
+and05–08 remain unrun. Actual logs/receipts and reaped browser children are
+consumed; native cleanup passes. Readiness3.10 precedes another full attempt.
+This external acquisition failure is not attributed to the three older causes.
+
 Measure it again with the tracked instrument, which times each phase separately
 and splits the doc/non-doc phases `cargo test --all` hides:
 

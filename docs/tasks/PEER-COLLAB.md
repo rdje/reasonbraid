@@ -36434,7 +36434,7 @@ silently promoted.
                                       Quiet window released after14:21:36UTC
                                       stop, announced14:22UTC. Native cleanup OK.
                                   - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.4`
-                                    Status: `active`
+                                    Status: `done`
                                     Owner: repo-local engineering after3.9 repair.
                                     Goal: next complete clean checkpoint in the
                                       already-authorized cycles. Verify fresh
@@ -36446,6 +36446,11 @@ silently promoted.
                                       receipts/full logs and native cleanup,
                                       new failures owned and normal result commit.
                                       Original causes/publication remain open.
+                                    Outcome: clean2647bb38 passes01–03, then
+                                      browser acquisition fails before PG/demo
+                                      after three native curl28 DNS/connect
+                                      timeouts. No RAM stop; native cleanup OK.
+                                      Readiness3.10 precedes another full cycle.
                                 Current state: prior clean65419997 run stopped02;
                                   its two fixture conflicts are fixed by3.8 with
                                   focused GREEN. Renewed cycle authority remains;
@@ -36632,6 +36637,31 @@ silently promoted.
                                   Intermediate helper EOF fixed by retaining
                                   write-half lifetime until response observed.
                                   Production unchanged; next full cycle3.6.3.4.
+                              - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.10`
+                                Status: `pending`
+                                Priority: P1 immediately after R1251.
+                                Owner: repo-local engineering before probes.
+                                Finding: full clean2647bb38 stops04 before any
+                                  PG launch, pinned browser download attempts3
+                                  each curl28: two DNS timeouts, one connection
+                                  timeout. Earlier02 acquisition succeeds.
+                                Evidence: target/ci-browser/mac-arm64-hss8iutp/
+                                  browser.json and full04 log under checkpoint
+                                  20261106T145342Z-2647bb38-lp5ea48u.
+                                Goal: establish current official acquisition
+                                  readiness with the existing pinned public
+                                  --verify-only interface after fresh headroom.
+                                  Retain exact checksums/timeouts/retries and
+                                  full actual receipts. No alternate browser,
+                                  cache bypass, host DNS/OS change or weakening.
+                                  A later success proves current readiness,
+                                  not historical network root-cause repair.
+                                Acceptance: consumed actual readiness result,
+                                  all children reaped and native cleanup,
+                                  normal result/book/commit. If successful,
+                                  own another complete clean cycle under3.6.3.5;
+                                  if still unavailable, own the specific external
+                                  access blocker and stop expensive full reruns.
         - ID: `PEER-COLLAB.4.4.13.5`
           Status: `pending`
           Owner: repo-local engineering; P2 after publication/browser repair.
@@ -37695,7 +37725,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.4` | `active` | Focused boundary repair29/0/0 committed; next authorized complete clean checkpoint with fresh headroom. Three original causes/publication stay open |
+| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.10` | `pending` | Clean2647bb38 passes Rust/Python; official browser download times out3 times before PG. Establish actual acquisition readiness before another authorized clean cycle |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Discarded native failure cause remains unreproduced; diagnostic checkpoint/repair cycles are granted, while attributable causal repair still precedes publication |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; retry does not close it |
 | 4 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.2` | `blocked` | Original malformed-flags timeout still lacks a stalled-child stack; retry does not close it |
@@ -62699,3 +62729,40 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   authorized full cycle3.6.3.4 after fresh headroom. Prior quiet window released;
   request another only if resource conditions require it. No old-cause closure.
 - Commit: REASONBRAID-REPAIR-1250 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.9).
+
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.4
+
+- Change record: 2026-11-06 | REASONBRAID-REPAIR-1251 | Preserve clean checkpoint stopped before PostgreSQL by browser acquisition timeouts
+- Behavior: complete clean2647bb38 checkpoint passes build, strict lint/Rust
+  and Python;04 browser acquisition exhausts three native DNS/connect timeout
+  attempts before launching PG/demo. Own bounded official readiness under3.10
+  before another expensive complete cycle.
+- Limits: full checkpoint failed; no PG/demo or05–08 result. The earlier focused
+  boundary29/0/0 remains focused only. No RAM cause, browser-code defect or root
+  cause of the external timeouts established. All three older causes/publication
+  stay open; existing checkpoint/repair-cycle grant remains valid.
+- Documentation: current
+- [x] **ACTUAL RECEIPTS / REPRODUCE** — clean revision2647bb38/skipped0,
+  01 rc0/1.1s;02 rc0/600.3s;03 rc0/303.1s;04 rc2/33.4s. Full log consumption:
+  Rust131 summaries1961passed/0failed/113ignored; Python1177tests/302.111s/OK.
+  Evidence target/checkpoint/20261106T145342Z-2647bb38-lp5ea48u/;
+  length/SHA256 summaries in target/checkpoint-retry_2026-11-06/cycle-df03rtl0/
+  consumed-review.json. Native guard completed/child_exit1, not a RAM stop.
+- [x] **PINPOINT / OWNERSHIP** — full04 log reports two Resolving timed out
+  after10003/10002ms and one Connection timed out after10002ms. Browser receipt
+  mac-arm64-hss8iutp records three completed/reaped download children, exit28,
+  offsets0, no version or test-command child. Small bounded readiness3.10 owns
+  current external availability evidence; no arbitrary timeout increase/retry
+  expansion or product assertion weakening is inferred from network refusal.
+- [x] **RESOURCE / NO REGRESSION** — source remains frozen during the entire
+  run; native memory912 samples39.84107971191406–88.02693684895833%, unchanged
+  trend guard. Initial three readings72.15/72.64/69.51% have6.56–7.32GiB available.
+  Successful02 browser mac-arm64-cdxd84cw verifies the pin/version, reaps every
+  child0 and retires its payload. Failed04 evidence retained; no PG cluster
+  launched. Native census rc0/handoff: OK, all tool waits consumed.
+- [x] **LOCKSTEP / NEXT** — frontier/index, MEMORY.md, blockers/building book
+  and CI/artifact notes record the newest stopped scope and readiness owner.
+  Normal result commit/brief0/clean precede3.10 probes. Existing cycle grant
+  remains; prior quiet window is released and future jobs need fresh headroom.
+- Commit: REASONBRAID-REPAIR-1251 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.4).

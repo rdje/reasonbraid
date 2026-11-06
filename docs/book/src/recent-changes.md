@@ -14,6 +14,21 @@ must already be accurate. Product qualification is reported separately in
 Twenty recent dated records and every pending documentation record are
 shown. Earlier records remain in their named task trees and Git history.
 
+## 2026-11-06 — Preserve clean checkpoint stopped before PostgreSQL by browser acquisition timeouts
+
+`REASONBRAID-REPAIR-1251` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.4` · source: `docs/tasks/PEER-COLLAB.md`
+
+complete clean2647bb38 checkpoint passes build, strict lint/Rust and Python;04 browser acquisition exhausts three native DNS/connect timeout attempts before launching PG/demo. Own bounded official readiness under3.10 before another expensive complete cycle.
+
+**Limits:** full checkpoint failed; no PG/demo or05–08 result. The earlier focused boundary29/0/0 remains focused only. No RAM cause, browser-code defect or root cause of the external timeouts established. All three older causes/publication stay open; existing checkpoint/repair-cycle grant remains valid.
+
+**Documentation:** current
+
+- [x] **ACTUAL RECEIPTS / REPRODUCE** — clean revision2647bb38/skipped0, 01 rc0/1.1s;02 rc0/600.3s;03 rc0/303.1s;04 rc2/33.4s. Full log consumption: Rust131 summaries1961passed/0failed/113ignored; Python1177tests/302.111s/OK. Evidence target/checkpoint/20261106T145342Z-2647bb38-lp5ea48u/; length/SHA256 summaries in target/checkpoint-retry_2026-11-06/cycle-df03rtl0/ consumed-review.json. Native guard completed/child_exit1, not a RAM stop.
+- [x] **PINPOINT / OWNERSHIP** — full04 log reports two Resolving timed out after10003/10002ms and one Connection timed out after10002ms. Browser receipt mac-arm64-hss8iutp records three completed/reaped download children, exit28, offsets0, no version or test-command child. Small bounded readiness3.10 owns current external availability evidence; no arbitrary timeout increase/retry expansion or product assertion weakening is inferred from network refusal.
+- [x] **RESOURCE / NO REGRESSION** — source remains frozen during the entire run; native memory912 samples39.84107971191406–88.02693684895833%, unchanged trend guard. Initial three readings72.15/72.64/69.51% have6.56–7.32GiB available. Successful02 browser mac-arm64-cdxd84cw verifies the pin/version, reaps every child0 and retires its payload. Failed04 evidence retained; no PG cluster launched. Native census rc0/handoff: OK, all tool waits consumed.
+- [x] **LOCKSTEP / NEXT** — frontier/index, MEMORY.md, blockers/building book and CI/artifact notes record the newest stopped scope and readiness owner. Normal result commit/brief0/clean precede3.10 probes. Existing cycle grant remains; prior quiet window is released and future jobs need fresh headroom.
+
 ## 2026-11-06 — Prove maximum-result domain acceptance and observe the actual oversized HTTP refusal
 
 `REASONBRAID-REPAIR-1250` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.9` · source: `docs/tasks/PEER-COLLAB.md`
@@ -313,19 +328,3 @@ verify installed macOS27.0.1/build26A434 and consume clean457d5c09's stopped att
 - [x] **FIX / ADDRESSED** — actual old-rule focused unittest exits1: test_warning_below_86_is_recorded_without_aborting_owned_work fails both one/three-warning subcases, ('memory_pressure',-2) versus ('completed',0). warning-red.log retains output. With the condition changed to critical4, native check_script_controls.py --run test_guard_startup_diagnostic.py exits0, Ran14tests in2.684s, OK, in warning-green.log. Warnings stay in events; no debounce, arbitrary percentage conversion or unobserved pressure claim.
 - [x] **NO REGRESSION / FOCUSED CHECK** — the same14 controls cover82% warning continuation,86/90 stops with normal and warning pressure, critical at75/90 without grace, normal-only preflight, exact cache-excluding bytes, malformed data/query failures, real statuses and interrupt/TERM-ignoring child reaping. Native five-sample read records63.728–68.980%/normal1/safe_to_start true in macos27-native.jsonl with platform.json. No stress allocation/simulation or unrelated job signal. All waits consumed, execution.json stopped_consumed; native census73094 exits0, handoff: OK. Normal hooks and final census follow.
 - [x] **LOCKSTEP** — canonical measurement decision, building chapter, CI notes, artifact command guide, MEMORY and task index/frontier describe the amended warning policy and actual incomplete run. This single record drives generated book views. Commit repair before the authorized fresh clean retry under child3.2; original P1 cause owners remain unchanged.
-
-## 2026-11-05 — Consume the clean checkpoint's corrected RAM stop and retain the resource blocker
-
-`REASONBRAID-REPAIR-1232` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.2` · source: `docs/tasks/PEER-COLLAB.md`
-
-on clean 965589a9 execute the unchanged complete checkpoint entrypoint under the corrected guard with one Cargo worker and one Rust test thread. Safe preflight permits launch. The guard interrupts at86.400%/normal pressure; consume every actual status, both full logs and native job census. Request a quiet window before another complete attempt, keeping both original test causes and publication requirements open.
-
-**Limits:** complete CI does not pass. Build passes; formatting/strict lint/test compilation finish, but Rust test execution is interrupted. Python/PG/demo/ doctrine/dependency/history/book steps 03–08 do not run. No product failure, original test cause, causal fix, rehearsal, push or publication waiver is established. RAM growth is not attributed to an individual job. No own background job remains; no other project's process is signalled.
-
-**Documentation:** current
-
-- [x] **REPRODUCE / ISSUE** — native execution 55090 exits 1. Guard receipt reason ram_limit/child_exit1, no cleanup error. Actual checkpoint receipts: 01-build rc=0/1.0s;02-check rc=-2/405.2s. Summary is clean_tree true, revision 965589a973c3b684214cc3bacd5bce53bf350e87, skipped[], passed[01-build], stopped_at 02-check/result stopped. Roots: target/checkpoint-retry_2026-11-05/ retry-ln5yz6nq and target/checkpoint/20261105T195730Z-965589a9-i_kf9vz7.
-- [x] **ROOT CAUSE (stop only)** — review.json joins all 401 original memory observations with actual command receipts and full-log identities. Initial corrected readings 70.2765%/67.6541% are safe; final 86.4000% at 20:04:16Z crosses the 86% stop line, pressure 1. This explains the driver's interruption, not a test defect or an unobserved instantaneous peak. A fresh post-stop read reports 89.85% with normal pressure and no own intensive job left to stop. The historical95.85% non-free claim remains withdrawn, not revived by this run.
-- [x] **ADDRESSED (consumption)** — receipt validator exits 0 after checking revision/clean/skipped/step statuses, first/final pressure and thresholds, all full log bytes, and absent 03–08 log files. Both original logs decode completely and their byte/hash identities are retained in review.json. Whole 02-check log classification leaves no unmatched lines: only command/ build/target headers, ordinary per-test outcomes, complete result summaries and the interrupted final identity-publication test. It is not a full Rust pass. All guard and command original waits are consumed; execution.json is overwritten stopped_consumed. Native census 69503 exits 0, handoff: OK.
-- [x] **NO REGRESSION / FOCUSED CHECK** — actual corrected native launch and stop preserve statuses rather than promoting interruption to success. The committed memory repair's 13 focused controls and full normal hook remain the source qualification; no test rerun is added to this result-only slice. Source tree stays clean throughout the actual checkpoint. Further heavy work is deferred under the RAM policy; quiet-window answer pending.
-- [x] **LOCKSTEP** — MEMORY.md, task index/frontier, CI notes, building chapter and artifact guide retain the actual incomplete run and confirmed cleanup. CI notes also qualify the old top-based 90% statement with R1231's correction. Generated book views derive this record. Normal commit/brief/clean and final native census precede stopping; original cause owners are unchanged.

@@ -12,7 +12,15 @@ to anyone else.
 
 ## Current local verification blocker
 
-The latest clean c092ae23 checkpoint passes Rust and Python, then stops in the
+The newest clean checkpoint on2647bb38 passes build, strict lint/Rust and all
+1,177 Python tests, then stops before PostgreSQL tests begin. The pinned browser
+acquisition exhausts three attempts with DNS/connection timeouts. Readiness owner
+`PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.10` checks the existing official
+acquisition path before another complete run. No PostgreSQL/demo or later gate
+ran; native cleanup is confirmed. The full checkpoint and all three older causal
+issues remain open. The existing cycle grant remains valid.
+
+The preceding clean c092ae23 checkpoint passes Rust and Python, then stops in the
 live node_work largest-result boundary control. Its oversized request reports
 client BrokenPipe instead of an observed HTTP413. The positive fixture also
 contains obsolete work_kind, which the server rejects semantically despite

@@ -121,6 +121,13 @@ still needs another complete clean run. Native cleanup is confirmed and the quie
 after the stop. The existing grant covers focused repair and a new complete
 clean cycle; all three original intermittent causes remain separately open.
 
+The next complete clean run on2647bb38 passes Rust (1,961/0/113) and all1,177
+Python tests. It stops before PG/demo when the official pinned-browser download
+exhausts three DNS/connect timeout attempts. No test-command child starts in04.
+All download children are reaped and native cleanup is confirmed. Readiness3.10
+checks the existing acquisition interface before another authorized full run;
+production, browser pins, timeouts and retry limits remain unchanged.
+
 A subsequent bounded capture stops at its first sandbox bank, with 1,155 tests,
 126 failures and 135 errors. The sandbox denies existing localhost, held-descriptor and
 Git operations; this does not establish a native product result. Selected

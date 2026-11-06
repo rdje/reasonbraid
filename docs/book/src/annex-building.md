@@ -170,8 +170,11 @@ publication limits stay open.
 That complete cleanfead0ded attempt passes Rust and stops03/Python1187/errors1.
 The mailbox execution trace retains TERM EPERM before exit visibility and final
 KILL's exact held-zombie census. A latched earlier TERM false still forces
-refusal; repair3.15 owns fresh strict final confirmation before PID release.
-No PG/04–08 starts. Native cleanup passes, and all historical causal/publication
+refusal. Repair3.15 now requires a fresh exact held-zombie census before PID
+release; controlled RED/GREEN,51 affected Python and four native task-worker
+controls pass. Only its reviewed helper pin changes;407 premises and negative
+controls pass. Complete clean3.6.3.9 is next after commit and fresh headroom.
+No PG/04–08 starts in the stopped checkpoint. Native cleanup passes, and all historical causal/publication
 limits remain open; the new attributed case is not their retrospective cause.
 
 

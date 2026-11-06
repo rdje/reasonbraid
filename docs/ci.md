@@ -681,9 +681,13 @@ after commit/fresh headroom, with every old causal/publication limit preserved.
 Complete cleanfead0ded passes01–02 (Rust1961/0/113), then03 returns1 after
 1,187 Python tests/one error. The mailbox execution failure preserves actual
 TERM EPERM/unseen exit and final KILL EPERM/confirmed exact held-zombie census.
-The earlier false flag stays latched. Repair3.15 requires fresh strict final
+The earlier false flag stays latched. Repair3.15 now requires fresh strict final
 census before releasing the PID, with no broad KILL-success or timeout waiver.
-No04–08 launches; native handoff is OK. Historical causes/publication stay open.
+Controlled RED/GREEN,51 affected Python and four explicit-image native task
+Worker controls pass. Only the reviewed helper fingerprint changes;407 premises
+and negative controls pass. Full clean3.6.3.9 is next after commit/fresh headroom.
+No04–08 launches in the stopped run; native handoff is OK. Historical causes/
+publication stay open.
 
 Measure it again with the tracked instrument, which times each phase separately
 and splits the doc/non-doc phases `cargo test --all` hides:

@@ -1365,3 +1365,15 @@ No PG/04–08 launches; native handoff is OK. Initial low-headroom preflight sta
 no child; one settle and three fresh65%/8.3GiB observations permit the attempt.
 No RAM stop occurs. Historical partial-output12.3 and three older causes remain
 open; this new control's witness is not a retrospective attribution or publication waiver.
+
+
+## Attributed visibility transition repaired — R1262
+
+Task3.15 is the authoritative change record. Controlled original-state RED,
+owned-child14 and affected Python51 controls pass after fresh strict final
+confirmation. Four existing explicit-image native task Worker cases pass.
+Actual full logs/receipts and reviewed source identity are consumed under
+ target/cleanup-visibility-repair_2026-11-06/consumed-review.json.
+Only the helper premise changes;406 others/labels/roots stay fixed and407
+premise/negative checks pass. Native handoff is OK. Full clean3.6.3.9 remains
+next after commit/fresh headroom; no historical-cause closure or profile permit.

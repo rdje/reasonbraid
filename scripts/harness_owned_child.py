@@ -116,8 +116,10 @@ def kill_and_reap(child, *, grace=0.2):
     exited_unreaped(child)
     failed, errors = False, []
     signal_evidence = {"term": {}, "kill": {}}
+    term_confirmed = kill_confirmed = None
     try:
-        failed = not signal_group(child, signal.SIGTERM, evidence=signal_evidence["term"])
+        term_confirmed = signal_group(child, signal.SIGTERM, evidence=signal_evidence["term"])
+        failed = not term_confirmed
         until = time.monotonic() + grace
         while time.monotonic() < until:
             if exited_unreaped(child):
@@ -134,11 +136,28 @@ def kill_and_reap(child, *, grace=0.2):
         failed = True
         errors.append(error)
     try:
-        failed = not signal_group(child, signal.SIGKILL, reap_deadline=reap_deadline,
-                                  evidence=signal_evidence["kill"]) or failed
+        kill_confirmed = signal_group(child, signal.SIGKILL, reap_deadline=reap_deadline,
+                                      evidence=signal_evidence["kill"])
+        failed = not kill_confirmed or failed
     except BaseException as error:
         failed = True
         errors.append(error)
+    term, final = signal_evidence["term"], signal_evidence["kill"]
+    if (failed and not errors and term_confirmed is False and kill_confirmed is True
+            and term.get("pid") == child.pid == final.get("pid")
+            and term.get("errno") == errno.EPERM
+            and term.get("census", {}).get("leader_exited") is False
+            and final.get("outcome") == "held_leader_census"):
+        # TERM can meet Darwin's exit transition before WNOWAIT exposes it.
+        # Final KILL's exact census narrows that case; require another exact
+        # census while the same PID is still held. Preserve the first evidence.
+        confirmation = term["final_confirmation"] = {"confirmed": None, "census": {}}
+        try:
+            confirmation["confirmed"] = only_exited_leader(child, evidence=confirmation["census"])
+            if confirmation["confirmed"]:
+                failed = False
+        except BaseException as error:
+            errors.append(error)
     # The only reaping operation follows the LAST group signal attempt, even
     # after TERM/grace interruption. Failed confirmation still refuses; there
     # is no signal after consuming the direct PID.

@@ -19,7 +19,11 @@ held exited leader with a successful bounded census. The earlier false TERM
 result remains latched, so cleanup still refuses. Causal owner
 `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.15` requires fresh strict group
 confirmation before releasing the PID, preserving initial observations and all
-unknown-group refusals. No PG or04–08 ran; native cleanup afterward passes.
+unknown-group refusals. That repair now passes controlled RED/GREEN,51 affected
+Python controls and four native task-worker cases. Only the reviewed helper
+fingerprint changes;407 premises and negative controls pass. Next complete clean
+3.6.3.9 follows commit and fresh headroom. No PG or04–08 ran in the stopped
+checkpoint; native cleanup afterward passes.
 This distinct mailbox control does not retrospectively identify historical
 partial-output cause12.3 or the three older causes; publication remains blocked.
 

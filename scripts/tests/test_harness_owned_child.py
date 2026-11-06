@@ -1,4 +1,5 @@
 import ctypes
+from contextlib import contextmanager
 import errno
 import os
 from pathlib import Path
@@ -24,6 +25,65 @@ def fake_child():
 
 
 class OwnedChildControls(unittest.TestCase):
+    @contextmanager
+    def exit_visibility_transition(self, fresh, *, term_errno=errno.EPERM):
+        child, signals, queries, phase = fake_child(), [], [], {"exited": False}
+        def sent(pid, number):
+            self.assertEqual(pid, child.pid)
+            self.assertIsNone(child.returncode, "no signal after reaping")
+            signals.append(number)
+            if number == signal.SIGKILL:
+                phase["exited"] = True
+            raise PermissionError(term_errno if number == signal.SIGTERM else errno.EPERM,
+                                  "controlled exit visibility transition")
+        def query(pid, values, _size):
+            self.assertEqual(pid, child.pid)
+            self.assertIsNone(child.returncode, "census must retain the original PID")
+            count, pids, error = (1, [child.pid, 0], 0) if not queries else fresh
+            queries.append((count, pids, error))
+            values[0], values[1] = pids
+            ctypes.set_errno(error)
+            return count
+        def wait(*, timeout):
+            self.assertLessEqual(timeout, 1, "the original reap budget stays bounded")
+            self.assertEqual(signals, [signal.SIGTERM, signal.SIGKILL])
+            child.returncode = 0
+        child.wait.side_effect = wait
+        library = mock.Mock(); library.proc_listpgrppids.side_effect = query
+        with mock.patch.object(owned.sys, "platform", "darwin"), \
+                mock.patch.object(owned, "exited_unreaped", side_effect=lambda _child: phase["exited"]), \
+                mock.patch.object(owned.os, "killpg", side_effect=sent), \
+                mock.patch.object(owned.ctypes, "CDLL", return_value=library):
+            yield child, signals, queries
+
+    def test_transitional_term_requires_fresh_confirmation_before_reaping(self):
+        with self.exit_visibility_transition((1, [987654, 0], 0)) as (child, signals, queries):
+            owned.kill_and_reap(child, grace=0)
+        self.assertEqual(queries, [(1, [child.pid, 0], 0), (1, [child.pid, 0], 0)])
+        self.assertEqual(signals, [signal.SIGTERM, signal.SIGKILL])
+        child.wait.assert_called_once()
+        self.assertEqual(child.returncode, 0)
+
+    def test_transitional_term_keeps_refusal_without_fresh_exact_census(self):
+        for fresh in ((2, [987654, 123], 0), (0, [0, 0], 0),
+                      (1, [123, 0], 0), (1, [987654, 0], errno.EPERM), (-1, [0, 0], 0)):
+            with self.subTest(fresh=fresh), self.exit_visibility_transition(fresh) as (child, _signals, queries):
+                with self.assertRaisesRegex(store.Refused, "signals unconfirmed") as failure:
+                    owned.kill_and_reap(child, grace=0)
+                self.assertEqual(len(queries), 2)
+                self.assertFalse(failure.exception.signal_evidence["term"]["confirmed"])
+                self.assertFalse(failure.exception.signal_evidence["term"]["final_confirmation"]["confirmed"])
+                child.wait.assert_called_once()
+                self.assertEqual(child.returncode, 0)
+
+    def test_real_term_permission_error_is_not_overridden_by_final_kill_proof(self):
+        with self.exit_visibility_transition((1, [987654, 0], 0), term_errno=errno.EACCES) as (child, _signals, queries):
+            with self.assertRaisesRegex(store.Refused, "signals unconfirmed") as failure:
+                owned.kill_and_reap(child, grace=0)
+        self.assertEqual(len(queries), 1, "a different TERM error is not this transition")
+        self.assertEqual(failure.exception.signal_evidence["term"]["errno"], errno.EACCES)
+        child.wait.assert_called_once()
+
     def test_signals_precede_the_only_reaping_and_reaped_input_never_signals(self):
         child, operations = fake_child(), []
         def wait(**_kwargs):

@@ -2927,10 +2927,15 @@ checkpoint still needs another clean run.
 
 That next run captures a distinct mailbox cleanup failure with actual evidence:
 TERM EPERM while the exit observation is false, followed by KILL EPERM and an
-exact sole-held-zombie census. The earlier TERM failure remains latched. Repair
-3.15 owns a fresh strict group confirmation after final KILL and before PID
-release; it must preserve the original observations and all unknown-group
-refusals. This attributed case does not retroactively explain the older traces.
+exact sole-held-zombie census. Repair3.15 now permits that precise transition
+only after another fresh strict census, while the same PID remains held and
+before the only wait. It requires count1, errno0 and exactly that held exited
+PID; unknown, extra, missing or wrong PIDs still refuse. The original TERM
+observation stays false, with the later proof in term.final_confirmation.
+Another signal error cannot use this path. Both signals and existing time
+budgets stay unchanged. Controlled RED/GREEN,51 affected Python and four native
+task-worker controls pass. Full clean3.6.3.9 remains pending; this attributed
+case does not retroactively explain the older traces.
 
 The recorded trusted-worker monitored runner qualification covers Darwin 27.0/arm64,
 with an explicit caller-selected `monitored` strength and `trusted-direct-process`

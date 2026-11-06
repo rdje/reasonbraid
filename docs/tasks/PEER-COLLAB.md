@@ -36525,12 +36525,24 @@ silently promoted.
                                       visibility, final KILL exact held-zombie
                                       confirmation, earlier false flag latched.
                                       Causal repair3.15 next; no04–08 launch.
-                                Current state: cleanfead0ded stops03 on an
-                                  attributed mailbox-execution owned cleanup
-                                  refusal. Actual signal/census facts retained;
-                                  causal repair3.15 next. Historical partial
-                                  cause12.3 and three older causes/publication
-                                  stay open; prior quiet window released.
+                                  - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.9`
+                                    Status: `active`
+                                    Owner: repo-local engineering after3.15.
+                                    Goal: next authorized complete clean cycle
+                                      after narrow fresh-census cleanup repair.
+                                    Acceptance: fresh native headroom, unchanged
+                                      eight-step entrypoint/guard/one-worker
+                                      limits; no dirty/resume/skip/timeout change.
+                                      Consume every actual receipt/full log,
+                                      native cleanup and normal result commit.
+                                      Historical partial12.3 and three older
+                                      causes/publication remain open even on pass.
+                                Current state: attributed cleanup transition
+                                  repaired with controlled RED/GREEN,51 affected
+                                  Python and four native task Worker passes.
+                                  Next complete clean3.6.3.9 after commit/fresh
+                                  headroom. Historical partial12.3 and three
+                                  older causes/publication remain open.
                               - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7`
                                 Status: `active`
                                 Priority: P1 immediately after R1240; November6
@@ -36962,7 +36974,7 @@ silently promoted.
                                   Workspace0700/same-volume and relative outputs
                                   verified; prior evidence untouched. Full3.6.3.8.
                               - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.15`
-                                Status: `pending`
+                                Status: `done`
                                 Priority: P1 immediately after R1261 result.
                                 Owner: repo-local engineering before code edits.
                                 Finding: original mailbox execution control
@@ -36991,7 +37003,23 @@ silently promoted.
                                   No retrospective attribution to cause12.3 or
                                   three older untraced failures from this distinct
                                   original test; keep their ownership open.
-        - ID: `PEER-COLLAB.4.4.13.5`        - ID: `PEER-COLLAB.4.4.13.5`
+                                Scoped native plan before execution: after51
+                                  directly affected Python controls pass, run
+                                  existing four ignored task_work::task_worker_
+                                  lifecycle/success controls serially with the
+                                  published explicit task image5aff2e1d. Shared
+                                  cleanup acceptance changed, so this is a new
+                                  source-scope check, not another unchanged20-
+                                  case bank or old-cause closure. Preserve source
+                                  identity, actual logs/exit/child cleanup; only
+                                  then review the one helper premise fingerprint.
+                                Outcome: controlled original-state RED errors;
+                                  fresh-census GREEN and all51 affected controls
+                                  pass, as do four explicit-image native task
+                                  Worker controls. Only reviewed helper hash
+                                  changes;407 premises and negatives pass. Keep
+                                  historical causes open; full3.6.3.9 next.
+        - ID: `PEER-COLLAB.4.4.13.5`
           Status: `pending`
           Owner: repo-local engineering; P2 after publication/browser repair.
           Finding: strict declared filename-encoding validation is not currently
@@ -38054,7 +38082,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.15` | `pending` | Retained native evidence attributes premature TERM refusal before exit visibility despite final exact held-zombie proof. Repair with fresh strict census before releasing PID; retain all historical causes |
+| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.9` | `active` | Next authorized complete clean checkpoint after fresh-census repair3.15; fresh native headroom and actual receipts required, all historical causes remain open |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Discarded native failure cause remains unreproduced; diagnostic checkpoint/repair cycles are granted, while attributable causal repair still precedes publication |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; retry does not close it |
 | 4 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.2` | `blocked` | Original malformed-flags timeout still lacks a stalled-child stack; retry does not close it |
@@ -63502,3 +63530,49 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   Normal result commit/brief0/clean precede3.15 edits. Existing complete-cycle
   grant persists; cause12.3 and three older causes/publication remain open.
 - Commit: REASONBRAID-REPAIR-1261 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.8).
+
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.15
+
+- Change record: 2026-11-06 | REASONBRAID-REPAIR-1262 | Confirm the attributed cleanup exit transition with a fresh held-PID census
+- Behavior: only initial TERM EPERM with unseen exit followed by final KILL's
+  exact held-zombie confirmation can request a fresh strict census before wait.
+  Success requires that new census to contain exactly the same held exited PID,
+  count1/errno0/PIDs[pid,0]. Original TERM evidence stays false; a nested
+  final_confirmation records the later observation. All other errors refuse.
+- Limits: trusted exclusive child/group custody on the supported Darwin host,
+  not hostile-descendant confinement or a hard OS deadline. Focused checks pass;
+  full clean3.6.3.9 pending. Historical partial-output12.3 and three older causes
+  remain open; this attributed different control does not reconstruct them.
+- Documentation: current
+- [x] **ROOT CAUSE / RED** — original native mailbox failure retains TERM
+  errno1/exitFalse, then final KILL errno1/exact sole-held-zombie proof. The
+  previous helper latches earlier false across final confirmation. Controlled
+  same-state test returns rc=1 on unchanged helper with identical boolean/census states;
+  target/cleanup-visibility-repair_2026-11-06/controlled-red.log retains traceback.
+- [x] **FIX** — require the precise transition, no intervening errors and a
+  fresh only_exited_leader query after final KILL/before the only wait. Keep
+  original PID held, TERM/KILL once each, original grace/reap budgets and first
+  observations. No general successful-KILL override. Failed/unknown/missing/
+  extra/wrong-PID/nonzero-errno census or another signal error still refuses.
+- [x] **ADDRESSED** — changed helper passes owned-child14 and the original
+  mailbox failing control; controlled original-state RED becomes GREEN, rc=0.
+- [x] **NO REGRESSION** — directly affected owned-child/file-monitor/worker/
+  mailbox51/5.088s pass, rc=0. Fresh-census five negative variants plus actual
+  extra-member, completed-child, interruption and error-retention cases pass.
+  Four existing native task_worker_ lifecycle/success controls pass0failed/
+  0ignored/5.39s with published explicit5aff2e1d image, serially. Source changed,
+  so this is the planned new scoped check, not another unchanged20-case bank.
+- [x] **SCOPED REVIEW / CLEANUP** — reviewed helper SHA256
+  ef073dfb79085b78a9bfb3ae04eaa7a6c9c5fe219517470050cedaad14b28afe replaces
+  only its previous98befb4f pin;406 other sources, roots and labels unchanged.
+  Static407 premise checker and its negative self-test pass, granting no profile
+  permit. Actual full focused logs/receipts and hashes consumed in
+  target/cleanup-visibility-repair_2026-11-06/consumed-review.json. Native census
+  rc0/handoff: OK; no owned job remains. Also remove the encountered duplicated
+  .4.4.13.5 node marker in this task document, restoring one readable ID line.
+- [x] **LOCKSTEP / NEXT** — tree/frontier/index, MEMORY, adapter/blockers/
+  building book and CI/artifact notes state fresh-proof behavior and limits.
+  Derive review pages; normal commit/brief0/clean precede already-authorized
+  full3.6.3.9 after fresh headroom. No old-cause closure or publication waiver.
+- Commit: REASONBRAID-REPAIR-1262 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.15).

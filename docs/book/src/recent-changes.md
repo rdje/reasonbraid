@@ -14,6 +14,23 @@ must already be accurate. Product qualification is reported separately in
 Twenty recent dated records and every pending documentation record are
 shown. Earlier records remain in their named task trees and Git history.
 
+## 2026-11-06 — Confirm the attributed cleanup exit transition with a fresh held-PID census
+
+`REASONBRAID-REPAIR-1262` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.15` · source: `docs/tasks/PEER-COLLAB.md`
+
+only initial TERM EPERM with unseen exit followed by final KILL's exact held-zombie confirmation can request a fresh strict census before wait. Success requires that new census to contain exactly the same held exited PID, count1/errno0/PIDs[pid,0]. Original TERM evidence stays false; a nested final_confirmation records the later observation. All other errors refuse.
+
+**Limits:** trusted exclusive child/group custody on the supported Darwin host, not hostile-descendant confinement or a hard OS deadline. Focused checks pass; full clean3.6.3.9 pending. Historical partial-output12.3 and three older causes remain open; this attributed different control does not reconstruct them.
+
+**Documentation:** current
+
+- [x] **ROOT CAUSE / RED** — original native mailbox failure retains TERM errno1/exitFalse, then final KILL errno1/exact sole-held-zombie proof. The previous helper latches earlier false across final confirmation. Controlled same-state test returns rc=1 on unchanged helper with identical boolean/census states; target/cleanup-visibility-repair_2026-11-06/controlled-red.log retains traceback.
+- [x] **FIX** — require the precise transition, no intervening errors and a fresh only_exited_leader query after final KILL/before the only wait. Keep original PID held, TERM/KILL once each, original grace/reap budgets and first observations. No general successful-KILL override. Failed/unknown/missing/ extra/wrong-PID/nonzero-errno census or another signal error still refuses.
+- [x] **ADDRESSED** — changed helper passes owned-child14 and the original mailbox failing control; controlled original-state RED becomes GREEN, rc=0.
+- [x] **NO REGRESSION** — directly affected owned-child/file-monitor/worker/ mailbox51/5.088s pass, rc=0. Fresh-census five negative variants plus actual extra-member, completed-child, interruption and error-retention cases pass. Four existing native task_worker_ lifecycle/success controls pass0failed/ 0ignored/5.39s with published explicit5aff2e1d image, serially. Source changed, so this is the planned new scoped check, not another unchanged20-case bank.
+- [x] **SCOPED REVIEW / CLEANUP** — reviewed helper SHA256 ef073dfb79085b78a9bfb3ae04eaa7a6c9c5fe219517470050cedaad14b28afe replaces only its previous98befb4f pin;406 other sources, roots and labels unchanged. Static407 premise checker and its negative self-test pass, granting no profile permit. Actual full focused logs/receipts and hashes consumed in target/cleanup-visibility-repair_2026-11-06/consumed-review.json. Native census rc0/handoff: OK; no owned job remains. Also remove the encountered duplicated .4.4.13.5 node marker in this task document, restoring one readable ID line.
+- [x] **LOCKSTEP / NEXT** — tree/frontier/index, MEMORY, adapter/blockers/ building book and CI/artifact notes state fresh-proof behavior and limits. Derive review pages; normal commit/brief0/clean precede already-authorized full3.6.3.9 after fresh headroom. No old-cause closure or publication waiver.
+
 ## 2026-11-06 — Capture the attributed TERM visibility transition behind a native cleanup refusal
 
 `REASONBRAID-REPAIR-1261` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.8` · source: `docs/tasks/PEER-COLLAB.md`
@@ -308,18 +325,3 @@ the director answers Granted to CLEANUP0011's concrete proposal. Activate one na
 - [x] **ROOT CAUSE / PLAN** — read existing run_checkpoint.py eight-step, clean-revision/stop-on-first-failure contract and run_guarded native-memory/ held-child cleanup contract. Retain above90_three_increasing_v1 unchanged, original command/flags/assertions and fresh exclusive same-volume custody. Native native_memory preflight exits0 with valid byte counters/pressure1 and sufficient headroom for the single-worker run; launch takes its own three fresh observations and retains every sample. No other project's job changes.
 - [x] **ADDRESSED / NO REGRESSION** — changes are execution ownership and documentation only. No production/test/dependency/guard input is modified. The exact command has no --from, --allow-dirty, skip or source shim. An actual stopped result remains a failed checkpoint, with new failures owned before further work. Native Worker and both Python causes remain explicitly open.
 - [x] **LOCKSTEP** — owning tree/frontier/index, MEMORY.md, blockers book and CI/artifact instructions now reflect the granted diagnostic order. This record derives the book's review view. Normal hooks/commit and empty untracked brief/clean tree precede execution; no repeated permission request is needed.
-
-## 2026-11-06 — Consume bounded native cause capture and preserve the unresolved blocker
-
-`REASONBRAID-REPAIR-1242` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.1` · source: `docs/tasks/PEER-COLLAB.md`
-
-execute the parent7.2's previously committed at-most20-case stop-on-first-failure plan on clean b2e41e8a. Each exact original native Worker success control runs sequentially with the qualified task image5aff2e1d, one build worker/test thread and the above90_three_increasing_v1 guard. All20 pass; the original failure remains unreproduced and unclassified.
-
-**Limits:** diagnostic observations, not a fix, statistical reliability claim, complete CI or publication permission. No source/cut/load changes during the run. A controlled policy refusal verifies the preceding diagnostic fix but is not retrospectively assigned to the native failure. Original native cause and both original Python causes remain P1; full3.6/publication are blocked.
-
-**Documentation:** current
-
-- [x] **REPRODUCE / ROOT CAUSE LIMIT** — exact native bank on committed b2e41e8a returns0/completed_unreproduced:20 actual attempts/20passes/0failures. Each full log identifies exactly the original task_worker_original_goal_has_one_attempt_terminal_and_delivery case, 1passed/0failed/0ignored/164filtered. The historical failing native fixture retains one dispatched attempt/no event but not its discarded original cause; successful repetitions cannot recover that lost custody or prove its root.
-- [x] **ADDRESSED (diagnostic ownership only)** — consume all20 actual guard receipts and complete UTF-8 logs, compare each command/receipt with execution.json, require the actual one-test positive result and retain each byte count/SHA256 in review.json. Result reader exits0: CONSUMED20 exact logs/receipts,20passes,0failures; source/revision/clean tree unchanged. Raw root: target/replay-repair_2026-11-05/clock-domain-u3msffm_/ task-cause-bank-5f1yzvip/. execution.json is now completed_unreproduced_consumed; no runtime cause or RAM attribution inferred.
-- [x] **NO REGRESSION / SOURCE AND CLEANUP** — driver confirms same_revision, same_source and clean_after all true; every child reason completed/exit0, no RAM guard interruption. Exact source/cuts/image choice remain unchanged. Independent native bash scripts/check_no_background_jobs.sh exits0: handoff: OK — no project-owned background job is running,6 inherited-cwd sessions with0 repo handles are advisory only. Native census log retained in the bank root. All native tool waits consumed; no source variant, native fixture job or checkpoint remains in flight. No production change in this unit.
-- [x] **LOCKSTEP** — split the already-owned parent plan into consumed diagnostic child7.2.1 and blocked causal-repair child7.2.2. MEMORY/frontier/ index, blockers/adapter book, CI/building/artifact notes preserve the actual missing evidence and exact resume trigger. No historical error is closed by a later pass; no qualification status or publication waiver is promoted. This single record derives review views; normal hooks/final census follow.

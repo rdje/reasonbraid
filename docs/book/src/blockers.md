@@ -12,7 +12,17 @@ to anyone else.
 
 ## Current local verification blocker
 
-The latest clean checkpoint on425b540b passes Rust, all1,177 Python tests and
+The latest clean97db26ce checkpoint passes Rust, then stops in Python with one
+error among1,177 tests. The monitored-file partial-output control retains its
+intentional write error together with a second cleanup failure: owned group
+signals are unconfirmed. Native cleanup afterward finds no owned job, but that
+does not replace confirmation at the original custody boundary. Diagnosis owner
+`PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12` captures actual TERM/KILL,
+held-child and group-census states before selecting a causal repair. No PG or
+later stage ran. This is a different control from the older untraced runtime
+error; all three original causes and publication remain open.
+
+The preceding clean checkpoint on425b540b passes Rust, all1,177 Python tests and
 23 PostgreSQL targets, including all29 repaired node_work controls. It stops in
 profiles with two failures: an origin-bound result fixture sends an obsolete
 report field and finds no stored fold outcome; a hidden-caller close fixture

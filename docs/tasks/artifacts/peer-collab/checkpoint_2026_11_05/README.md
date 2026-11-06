@@ -1280,3 +1280,18 @@ raw memory and consumed review: target/profile-fixture-repair_2026-11-06/focused
 Successful run-28moe1sm is stopped/removed by its runner; previous failed cluster
 run-2m1o3o8f stays retained. Native handoff is OK. Production and dependencies
 are unchanged; full cycle3.6.3.6 is next after commit and fresh headroom.
+
+
+## Captured partial-output cleanup error stops Python — R1255
+
+Run target/checkpoint/20261106T161346Z-97db26ce-ts0pkm99/ passes01–02 and
+stops03 with Python1177/errors1. The actual traceback retains intentional
+partial-write OSError plus kill_and_reap Refused(owned group signals
+unconfirmed). Diagnosis3.12 owns native TERM/KILL/held-child/group-census cause
+capture before repair; no cause is inferred from passing repetitions or the
+later no-jobs census. This method differs from the older untraced runtime error.
+
+All three full logs/receipts, raw memory and browser/cleanup evidence are
+consumed in target/checkpoint-retry_2026-11-06/cycle-z7fkg5tq/consumed-review.json.
+Native handoff is OK, every tool wait consumed, no PG or04–08 launches. The three
+original causes/publication stay open; checkpoint/repair-cycle authority persists.

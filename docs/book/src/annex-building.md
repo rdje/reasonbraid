@@ -141,6 +141,13 @@ production is unchanged, the earlier stopped cluster retained, and native
 cleanup passes. Next complete clean cycle3.6.3.6 remains required; no demo,
 later PG or05–08 result is implied by the focused check.
 
+The next complete clean97db26ce run passes Rust and stops03 with one Python
+error among1,177 tests. The partial-output control's intentional write error is
+joined by an owned-group signal-confirmation refusal. The full traceback is
+retained; native cleanup afterward passes. Diagnosis3.12 must capture the
+original signal/census states before repair. No PG or04–08 ran, and this test
+does not identify the older untraced runtime error's cause.
+
 A subsequent bounded capture stops at its first sandbox bank, with 1,155 tests,
 126 failures and 135 errors. The sandbox denies existing localhost, held-descriptor and
 Git operations; this does not establish a native product result. Selected

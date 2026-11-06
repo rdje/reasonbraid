@@ -643,6 +643,13 @@ complete focused profiles target188/0/0 with production unchanged. Native
 cleanup is OK. Next complete clean3.6.3.6 still needs fresh headroom and all
 eight stages; the focused pass cannot qualify the stopped run's missing stages.
 
+Clean97db26ce then passes01–02 (Rust1961/0/113), but03 returns1 after1,177
+Python tests with one error. test_real_partial_output_error_reports_known_os_bytes
+retains an ExceptionGroup containing intentional partial-write OSError and
+owned group signals unconfirmed. The actual traceback is available; native
+handoff passes and no04–08/PG launches. Diagnosis3.12 owns actual signal/census
+attribution and focused repair. The older runtime-method error is distinct.
+
 Measure it again with the tracked instrument, which times each phase separately
 and splits the doc/non-doc phases `cargo test --all` hides:
 

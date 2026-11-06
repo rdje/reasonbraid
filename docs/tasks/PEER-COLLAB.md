@@ -36469,7 +36469,7 @@ silently promoted.
                                       Boundary29/0/0 passes inside full run.
                                       Profile fixture repair3.11 next.
                                   - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.6`
-                                    Status: `active`
+                                    Status: `done`
                                     Owner: repo-local engineering after3.11.
                                     Goal: next already-authorized complete clean
                                       checkpoint after focused profiles188/0/0.
@@ -36481,11 +36481,16 @@ silently promoted.
                                       cleanup, own failures and normal result
                                       commit. Three original causes/publication
                                       stay open; no quiet window is reserved.
-                                Current state: focused profiles188/0/0 after
-                                  fixture alignment3.11; full3.6.3.6 next after
-                                  normal commit and fresh native headroom. Prior
-                                  quiet window released; original causes and
-                                  publication remain separately open.
+                                    Outcome: clean97db26ce passes01–02; Python
+                                      1177/errors1 stops03 with actual partial-
+                                      output plus group-confirmation traceback.
+                                      Native cleanup OK, no04–08 launch. New
+                                      diagnosis/repair3.12 owns this distinct cause.
+                                Current state: clean97db26ce stops03 on a new
+                                  monitored-file partial-output cleanup error.
+                                  Actual traceback retained; focused3.12 next.
+                                  Prior quiet window released; original causes
+                                  and publication remain separately open.
                               - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7`
                                 Status: `active`
                                 Priority: P1 immediately after R1240; November6
@@ -36736,6 +36741,37 @@ silently promoted.
                                   404/code/message plus no effects; all188 live
                                   profiles controls pass. Production unchanged;
                                   attempt_id remains optional, not a defect.
+                              - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12`
+                                Status: `pending`
+                                Priority: P1 immediately after R1255 result.
+                                Owner: repo-local engineering before probes/edits.
+                                Finding: clean97db26ce Python1177/errors1 in
+                                  test_harness_monitored_file.MonitoredFileControls.
+                                  test_real_partial_output_error_reports_known_os_bytes.
+                                  Actual ExceptionGroup retains synthetic OSError
+                                  after two real bytes plus kill_and_reap Refused
+                                  owned group signals unconfirmed. Native census
+                                  confirms no owned job remains after run.
+                                Evidence: full03 log/receipt in checkpoint
+                                  20261106T161346Z-97db26ce-ts0pkm99; monitor line323
+                                  and owned_child line128 on frozen97db26ce.
+                                Goal: capture actual TERM/KILL/held-child/group-
+                                  census observations, attribute the cleanup
+                                  refusal before selecting repair. Retain strict
+                                  owned PID reservation/final signal before wait,
+                                  unknown-group refusal and partial-byte custody.
+                                  No signal-after-reap, timeout enlargement,
+                                  pass-only causal closure or stale old-cause link.
+                                Diagnostic plan: bounded exact original control
+                                  with same-volume native observation logs, stop
+                                  on first attributed failure; verify public OS
+                                  group-census contract if required. Deterministic
+                                  controls must cover attributed race/refusals.
+                                Acceptance: actual causal before/after evidence,
+                                  small relevant owned-child/monitored-file checks,
+                                  native cleanup and source/premise review, book/
+                                  normal commit before another full cycle. Split
+                                  proof/repair if shared scope needs safer slices.
         - ID: `PEER-COLLAB.4.4.13.5`
           Status: `pending`
           Owner: repo-local engineering; P2 after publication/browser repair.
@@ -37799,7 +37835,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.6` | `active` | Profile fixture alignment passes focused188/0/0; next authorized complete clean checkpoint after commit and fresh headroom. Original causes/publication remain open |
+| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12` | `pending` | Clean97db26ce stops Python on captured partial-output/group-confirmation ExceptionGroup. Attribute actual owned cleanup signals/census and repair without weakening custody |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Discarded native failure cause remains unreproduced; diagnostic checkpoint/repair cycles are granted, while attributable causal repair still precedes publication |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; retry does not close it |
 | 4 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.2` | `blocked` | Original malformed-flags timeout still lacks a stalled-child stack; retry does not close it |
@@ -62953,3 +62989,40 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   review views; normal commit/brief0/clean precede already-authorized full
   cycle3.6.3.6 with fresh RAM headroom, unchanged guard and one-worker limits.
 - Commit: REASONBRAID-REPAIR-1254 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.11).
+
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.6
+
+- Change record: 2026-11-06 | REASONBRAID-REPAIR-1255 | Preserve the new partial-output cleanup traceback and own causal diagnosis
+- Behavior: complete clean97db26ce checkpoint passes build and strict lint/Rust;
+  Python1177/errors1 stops03. Its actual ExceptionGroup retains both intentional
+  partial-output OSError and owned group signals unconfirmed. Own native signal/
+  held-child/census diagnosis and repair under3.12 before another full cycle.
+- Limits: failed checkpoint,04–08 unrun. This monitored-file control differs from
+  the older untraced runtime test; no retrospective attribution or old-cause
+  closure. All three original causes/publication stay open. No RAM cause claimed.
+- Documentation: current
+- [x] **ACTUAL RECEIPTS / REPRODUCE** — clean97db26ce/skipped0;01 rc0/0.9s,
+ 02 rc0/548.8s,03 rc1/231.9s. Rust131 summaries1961passed/0failed/113ignored;
+  Python1177tests/231.275s/FAILED(errors=1). Native guard completed/child_exit1,
+  no interruption. Full three logs/receipts consumed with lengths/SHA256 under
+  target/checkpoint/20261106T161346Z-97db26ce-ts0pkm99/ and
+  target/checkpoint-retry_2026-11-06/cycle-z7fkg5tq/consumed-review.json.
+- [x] **PINPOINT / NEW OWNERSHIP** — original method at monitored_file.py78
+  writes two real bytes then injects OSError. harness_monitored_worker.py323
+  propagates ExceptionGroup with that cause and harness_owned_child.py128
+  Refused(owned group signals unconfirmed). Source retains failed signal state
+  across TERM/grace/final KILL then waits; this trace does not identify which
+  signal/error/census failed. Capture those actual states under3.12 rather than
+  guessing a Darwin race or accepting cleanup refusal as output-test success.
+- [x] **NO REGRESSION / CLEANUP** — frozen source/pins/guard unchanged. Browser
+  mac-arm64-eeigqqk7 version/hash verified, all children reaped0/payload retired.
+  No PG cluster starts. Native census rc0/handoff: OK, all tool waits consumed.
+  Original Worker success, malformed-flags timeout and runtime ERROR remain
+  separate blocked causes. Complete native memory observations retained in
+  events.jsonl; no trend-guard stop or invented instant-peak conclusion.
+- [x] **LOCKSTEP / NEXT** — tree/frontier/index, MEMORY.md, blockers/building
+  book and CI/artifact notes record actual stopped scope and owned cleanup
+  diagnosis. Normal result commit/brief0/clean precede3.12 probes/source edits;
+  existing complete checkpoint/repair-cycle authority remains valid.
+- Commit: REASONBRAID-REPAIR-1255 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.6).

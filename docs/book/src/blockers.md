@@ -17,9 +17,10 @@ cursor conflicts. Repair3.8 now aligns cached-decision replay and frozen
 host-budget setup with the server's new administrative-replay cursor; all20
 affected controls pass. The full checkpoint remains unqualified, and no Python,
 database or later stage ran. The single authorized attempt is consumed.
-The proposed next diagnostic order, owned by
-`PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3`, awaits a director decision
-for checkpoint/repair cycles with the original causes still open.
+The renewed diagnostic order, owned by
+`PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3`, is explicitly granted by
+the director: rerun the complete clean checkpoint after each focused repair
+until it passes, with the original causes still open.
 
 The causal replay repair passes focused journal and Worker controls. During its
 required source-scope review, an exact native task Worker success control once
@@ -27,7 +28,7 @@ returns unverified completion with an empty top-level error list. Later exact
 success and diagnostic repetitions do not establish its cause. P1 owner
 `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7` must preserve the retained original
 cause and resolve this failure before publication. The director's November6
-grant permits one guarded complete clean checkpoint as a diagnostic before
+renewed grant permits guarded complete clean checkpoint/repair cycles before
 causal closure; all three original defects remain open. Nested
 preparation cause formatting now has a deterministic refusal regression; that
 does not attribute the earlier native failure. Twenty exact original native

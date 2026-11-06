@@ -595,6 +595,10 @@ R1245 changes only those fixtures to use a new cursor when refreshing admission;
 both directly affected test targets pass20/0/0. Their two source fingerprints
 are explicitly reviewed afterward; production inputs and assertions are unchanged.
 This focused repair does not replace a new complete clean checkpoint.
+The director then explicitly grants complete clean checkpoint/repair cycles
+until the checkpoint passes, retaining all three earlier causes as open.
+Each failure gets its narrow focused repair and normal commit before another
+complete run. This changes diagnostic order, not publication requirements.
 
 Measure it again with the tracked instrument, which times each phase separately
 and splits the doc/non-doc phases `cargo test --all` hides:

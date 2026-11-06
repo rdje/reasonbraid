@@ -1062,15 +1062,55 @@ qualification. No additional full checkpoint or publication occurs.
 ## Further verification decision
 
 The original single November6 checkpoint grant is consumed. After the committed
-fixture repairs, the concrete proposed next scope is checkpoint/repair cycles
-until one complete clean checkpoint passes, keeping all three original causes
-open. Task3.6.3 is blocked pending the director's grant for that broader order.
+fixture repairs, the director explicitly answers Granted to the broader request:
+rerun the complete clean checkpoint after each focused repair until it passes,
+keeping all three original causes open. Task3.6.3 owns the authorized cycles.
 
-If granted, use the same eight-step entrypoint and native RAM guard shown above,
+Use the same eight-step entrypoint and native RAM guard shown above,
 one worker/thread, current trend policy and a fresh exclusive custody directory
 for every attempt. Consume each actual failure, own its narrow repair, run only
 focused checks and commit before starting another complete clean checkpoint.
 Do not repeat unchanged passing banks or bypass failures with resume/dirty/skip/
 timeout changes. A passing checkpoint still does not establish any discarded
-original cause or waive publication requirements. No new run starts while the
-decision is pending.
+original cause or waive publication requirements. The grant persists through
+these cycles; do not ask again after each repair. A real new blocker still
+requires its own evidence and disposition.
+
+First renewed cycle: preparation3.6.3.1 commits before execution3.6.3.2. Check
+existing cycle custody for any active attempt before launching. Exact command:
+
+```bash
+CARGO_BUILD_JOBS=1 RUST_TEST_THREADS=1 \
+python3 -B scripts/project_env.py python3 -B - <<'PY'
+import json
+from pathlib import Path
+import sys
+import tempfile
+sys.path.insert(0, 'scripts')
+from guard_startup_diagnostic import ROOT, git, run_guarded
+revision = git('rev-parse', 'HEAD', cwd=ROOT)
+assert not git('status', '--porcelain', cwd=ROOT), 'clean revision required'
+base = ROOT/'target/checkpoint-retry_2026-11-06'
+base.mkdir(parents=True, exist_ok=True)
+for previous in base.glob('cycle-*'):
+    assert (previous/'receipt.json').is_file(), 'consume existing attempt first'
+owned = Path(tempfile.mkdtemp(dir=base, prefix='cycle-'))
+(owned/'scope.json').write_text(json.dumps({
+    'revision': revision, 'clean_tree': True,
+    'owner': 'PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.2',
+    'authority': 'director-granted complete checkpoint/repair cycles until clean pass',
+    'open_causes': ['native Worker unverified success',
+                    'original Python runtime ERROR', 'malformed-flags child timeout'],
+    'publication_authority': False,
+    'cargo_build_jobs': 1, 'rust_test_threads': 1,
+}, indent=2)+'\n')
+print('Checkpoint cycle evidence:', owned.relative_to(ROOT), flush=True)
+receipt = run_guarded([sys.executable, '-B', 'scripts/run_checkpoint.py'], owned)
+print(json.dumps(receipt), flush=True)
+raise SystemExit(0 if receipt['reason'] == 'completed'
+                 and receipt['child_exit'] == 0 else 1)
+PY
+```
+
+Later attempts name their next pre-owned task leaf in scope.json and retain
+fresh custody; the guard and checkpoint entrypoint stay unchanged.

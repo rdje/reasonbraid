@@ -633,6 +633,7 @@ agent should be able to reach for the right tool without reading the source. -->
 | Tool | Answers | How to invoke |
 | --- | --- | --- |
 | `scripts/project_env.py` | selected repository-local stores; verified copying of locked Cargo cache data; literal-argument command execution | `python3 -B scripts/project_env.py --print` or append a command |
+| `scripts/demo_workspace.py` | reserves a fresh private demo run; refuses traversal, links, volume/Git markers and collisions before run data is written | called by `scripts/demo_two_host.sh`; standalone reservation: `python3 -B scripts/project_env.py python3 -B scripts/demo_workspace.py <fresh-run-id>` |
 | `scripts/measure_check_phases.py` | where `make check`'s wall time actually goes — each phase on its own clock, plus the doc/non-doc split `cargo test --all` hides; the receipt names `accounted_seconds` vs `unaccounted_seconds` | `python3 -B scripts/project_env.py python3 -B scripts/measure_check_phases.py [--only <phase>]` |
 | `scripts/ci_browser.py` | exact verified testing browser; local installation, version and consumed command receipts | `python3 -B scripts/project_env.py python3 -B scripts/ci_browser.py --verify-only` or `-- cargo test -p reasonbraid-browse --test browser_roundtrip --locked` |
 | `rb-journal` (`crates/reasonbraid-node`) | journal health (durability profile, `quick_check`, counts), pending attempts/events, ambiguous attempts with boundary history — without opening SQLite by hand | `rb-journal inspect\|pending\|ambiguous <node.db> [--json]` |

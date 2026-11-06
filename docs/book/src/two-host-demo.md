@@ -45,11 +45,20 @@ published current protocol8 as the enrolled node. The evidence labels name8;
 local binary and node-directory labels are relative to the repository root.
 Runtime paths are derived from the current checkout location.
 
-The current focused local-node run passes all62 node-channel tests and all34
-demo acceptance checks, including the duplicate receipt and authenticated poll
-after restart. The complete checkpoint remains pending. A separately owned
-workspace-custody repair validates explicit run identities and prevents directory
-reuse before the next full run; it does not change the scenario below.
+The protocol repair passes62 node-channel tests and every local demo acceptance
+check, including the duplicate receipt and authenticated poll after restart.
+The workspace repair also passes9 focused custody controls,7 live CLI tests and
+all local demo acceptance checks (34 explicit PASS records). The complete
+checkpoint remains pending.
+
+Each run reserves a fresh private directory on the repository volume. A supplied
+`--run-id` must start with an ASCII letter or digit and contain only ASCII
+letters, digits, `.`, `_` and `-`. For example, append `--run-id review-1` to the
+command above. Traversal, links, changed volumes, Git metadata markers and an
+existing run id are refused before run data is written. Choose a fresh id;
+existing evidence is never reused or removed. Printed result paths are relative
+to the repository root. This is directory custody on a trusted host, not
+confinement against a hostile filesystem owner.
 
 ## The scenario
 

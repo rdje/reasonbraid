@@ -21,7 +21,9 @@ it supports7–8. Repair owner
 frames and evidence labels while retaining its acceptance assertions. That
 repair passes62 node-channel tests and all34 local-demo acceptance points;
 current8 labels and repository-relative local paths are verified. Newly owned
-3.14 fixes unchecked run-id traversal/collision custody before full3.6.3.8.
+3.14 now fixes unchecked run-id traversal/collision custody:9 focused controls,
+7 live CLI tests and all demo acceptance checks pass, with private same-volume
+workspace and relative outputs verified. Full3.6.3.8 follows fresh headroom.
 Native cleanup passes; prior demo/cluster evidence stays retained. Full CI
 remains unqualified,05–08 unrun. Cleanup cause12.3 and the three older causes/publication remain open.
 

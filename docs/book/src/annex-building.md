@@ -161,8 +161,11 @@ receipt, and retired5 restart polling. The actual response says supported7–8.
 Repair3.13 aligns only manual demo frames/labels with current8, preserving every
 acceptance assertion. The focused live node_channel collection62/0/0 and all34
 local demo acceptance points now pass. Local env evidence paths are relative.
-New3.14 owns run-id traversal/collision custody before full3.6.3.8. Native
-cleanup passes;05–08 remain unrun and all causal/publication limits stay open.
+New3.14 repairs run-id traversal/collision custody with validated single names,
+checked directory handles and exclusive private reservation. Nine focused
+controls,7 live CLI tests and all demo acceptance pass; native cleanup passes.
+Full3.6.3.8 is next after fresh headroom.05–08 remain unrun and all causal/
+publication limits stay open.
 
 A subsequent bounded capture stops at its first sandbox bank, with 1,155 tests,
 126 failures and 135 errors. The sandbox denies existing localhost, held-descriptor and

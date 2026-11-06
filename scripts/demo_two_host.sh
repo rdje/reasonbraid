@@ -108,10 +108,10 @@ while IFS= read -r assignment; do
     [ -n "$assignment" ] && export "$assignment"
 done <<< "$PG_ENV"
 
-WORK_REL="target/demo/$RUN_ID"
+WORK_REL="$(python3 -B "$ROOT/scripts/demo_workspace.py" -- "$RUN_ID")"
 WORK="$ROOT/$WORK_REL"                  # runtime path, same volume (§13)
 EVIDENCE="$WORK/evidence"
-mkdir -p "$WORK" "$EVIDENCE"
+mkdir "$EVIDENCE"
 
 BIN_ROOT_REL="target/debug"
 if [ "$RELEASE" = "1" ]; then BIN_ROOT_REL="target/release"; fi
@@ -763,10 +763,10 @@ node_journal "$NODE_B_DIR" inspect node.db > "$EVIDENCE/journal-b-inspect.txt"
 
 if [ "$FAILURES" -gt 0 ]; then
     log "$FAILURES acceptance check(s) FAILED — see timeline.txt"
-    if [ "$KEEP" = "1" ]; then log "kept the run dir for inspection: $WORK"; fi
+    if [ "$KEEP" = "1" ]; then log "kept the run dir for inspection: $WORK_REL"; fi
     exit 1
 fi
 
-log "ALL acceptance checks passed — evidence bundle in $EVIDENCE"
-echo "$WORK"
+log "ALL acceptance checks passed — evidence bundle in $WORK_REL/evidence"
+echo "$WORK_REL"
 exit 0

@@ -672,6 +672,11 @@ local demo acceptance points. Duplicate accepted:false and authenticated restart
 poll are actual successes; local evidence labels use current8/relative paths.
 Newly owned3.14 repairs unchecked run-id traversal/collision custody before the
 next authorized full3.6.3.8; no unsafe outside-repository probe is permitted.
+That custody repair now passes9 focused controls, including real concurrent
+one-owner reservation and public shell traversal refusal. Live CLI7/0/0 plus
+all local demo acceptance pass; new workspaces are0700/same-volume and printed
+paths root-relative. All fixtures stay in this project. Full3.6.3.8 remains next
+after commit/fresh headroom, with every old causal/publication limit preserved.
 
 Measure it again with the tracked instrument, which times each phase separately
 and splits the doc/non-doc phases `cargo test --all` hides:

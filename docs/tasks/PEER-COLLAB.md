@@ -36508,7 +36508,7 @@ silently promoted.
                                       Current server serves7–8. Repair3.13 next;
                                       no cleanup recurrence or causal closure.
                                   - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.8`
-                                    Status: `pending`
+                                    Status: `active`
                                     Owner: repo-local engineering after3.13/3.14.
                                     Goal: next authorized complete clean cycle
                                       after focused protocol and workspace-custody
@@ -36519,12 +36519,12 @@ silently promoted.
                                       native cleanup and normal result commit.
                                       Cleanup cause12.3 and three older causes/
                                       publication remain open even after a pass.
-                                Current state: focused current8 demo protocol
-                                  repair3.13 passes62 node-channel tests and34
-                                  demo acceptance points. Workspace-custody3.14
-                                  next before full3.6.3.8. Cleanup cause12.3 and
-                                  three older causes/publication remain open;
-                                  fresh headroom required, prior window released.
+                                Current state: protocol/workspace-custody3.13/
+                                  3.14 pass focused controls and complete local
+                                  demo acceptance. Full3.6.3.8 next on a clean
+                                  commit after fresh RAM headroom. Cleanup cause
+                                  12.3 and three older causes/publication remain
+                                  open; prior quiet window remains released.
                               - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7`
                                 Status: `active`
                                 Priority: P1 immediately after R1240; November6
@@ -36918,7 +36918,7 @@ silently promoted.
                                   Focused62/0/0 plus all34 demo acceptance checks
                                   pass. Separate3.14 next; production untouched.
                               - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.14`
-                                Status: `pending`
+                                Status: `done`
                                 Priority: P1 after3.13, before next full checkpoint.
                                 Owner: repo-local engineering before reproduction/
                                   tests/implementation; director locality rules.
@@ -36938,6 +36938,23 @@ silently promoted.
                                   valid local demo, documentation and normal
                                   commit before full3.6.3.8. No other-repo or
                                   off-volume write even in negative tests.
+                                Scoped design before edits: public local_directory
+                                  checks symlinks/device but does not reject Git
+                                  markers before creating children. Dedicated
+                                  descriptor-relative reservation checks each
+                                  existing prefix before writing the next, refuses
+                                  links/volume/Git markers and atomically mkdirs
+                                  the unique final run. ASCII single-component
+                                  names; runtime absolute paths derive from root,
+                                  helper/evidence output stays repository-relative.
+                                  This is trusted-host directory custody, not
+                                  confinement against a hostile filesystem owner.
+                                Outcome:9 focused controls pass, including real
+                                  concurrent one-owner reservation and public
+                                  shell traversal refusal; live CLI7/0/0 and all
+                                  demo acceptance pass (34 explicit PASS records).
+                                  Workspace0700/same-volume and relative outputs
+                                  verified; prior evidence untouched. Full3.6.3.8.
         - ID: `PEER-COLLAB.4.4.13.5`
           Status: `pending`
           Owner: repo-local engineering; P2 after publication/browser repair.
@@ -38001,7 +38018,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.14` | `pending` | Current8 demo repair passes62 node-channel tests and34 acceptance points. Fix newly owned run-id traversal/collision custody before next authorized full cycle |
+| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.8` | `active` | Current8 demo/workspace repairs pass focused controls and complete local acceptance; next authorized complete clean checkpoint after fresh headroom. All causal/publication limits stay open |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Discarded native failure cause remains unreproduced; diagnostic checkpoint/repair cycles are granted, while attributable causal repair still precedes publication |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; retry does not close it |
 | 4 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.2` | `blocked` | Original malformed-flags timeout still lacks a stalled-child stack; retry does not close it |
@@ -63364,3 +63381,51 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   full gates and newly owned locality repair. Derive review pages; normal
   commit/brief0/clean before switching to3.14. Existing full-cycle grant persists.
 - Commit: REASONBRAID-REPAIR-1259 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.13).
+
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.14
+
+- Change record: 2026-11-06 | REASONBRAID-REPAIR-1260 | Reserve fresh validated demo workspaces without crossing storage or Git boundaries
+- Behavior: demo run ids are single ASCII components starting with a letter/digit,
+  followed by letters/digits/dot/underscore/hyphen. A dedicated directory-handle
+  helper checks each existing prefix before creating its next child and atomically
+  reserves a new private run. Links, volume changes, Git markers and reused ids
+  refuse; existing evidence is never reused/removed. Demo result paths are relative.
+- Limits: trusted-host directory custody, not confinement against a hostile
+  filesystem owner. Default/local-node demo qualifies; remote physical hosts and
+  paid providers remain outside this slice. Full3.6.3.8 pending after commit and
+  fresh headroom; cleanup cause12.3/three older causes/publication stay open.
+- Documentation: current
+- [x] **ROOT CAUSE (WHY + WHERE)** — source at e86e60f7 assigns unvalidated
+  RUN_ID to target/demo and mkdir-p reuses the final path. Pure no-write Path
+  witness rc=0: ../../../../reasonbraid-demo-escape resolves outside ROOT.
+  Old literal join/mkdir-p are confirmed from Git; no outside write is attempted.
+  Same actual input now raises explicit validation refusal. Evidence
+  target/demo-workspace-repair_2026-11-06/path-witness.json.
+- [x] **FIX** — demo_workspace.py validates before mutation, opens prefix
+  directories with no-follow/close-on-exec handles, checks device/Git markers
+  before child creation and reserves final directory with exclusive mkdir0700.
+  All handles close; failure leaves existing or ambiguous paths untouched.
+  Public shell calls the helper before generated run data and exclusively creates
+  evidence. Env/final result labels are root-relative; runtime paths derive ROOT.
+- [x] **ADDRESSED (verified)** — focused workspace unittest rc=0, Ran9/0.510s/OK.
+  Traversal/absolute/separator/control/non-ASCII ids refuse before directories;
+  final/parent links, Git directory/file/bare markers and synthetic device changes
+  refuse without modifying destinations. Prior evidence bytes survive collision;
+  two actual concurrent reservations yield exactly one owner. Private copied public
+  shell rejects traversal before target data, with no server/node/network launch.
+  All fixtures live inside this project; no other Git repo is created or amended.
+- [x] **NO REGRESSION** — native run_pg_tests.py cli_end_to_end --demo rc=0:
+  test result: ok. 7 passed; 0 failed; 0 ignored; 0 filtered out/22.75s; all demo
+  acceptance succeeds (34 explicit PASS/0FAIL). Actual workspace0700/same-volume
+  and printed evidence/result paths relative. Evidence target/demo-workspace-
+  repair_2026-11-06/focused-4m2k9o1c/consumed-review.json and
+  target/demo/20261106-185840/evidence/. Native guard completes0; successful
+  run-blfc3zou removed by runner. Native census rc=0/handoff: OK, waits consumed;
+  bash -n0. No server, assertion, timeout, allowance or protected-profile edit.
+- [x] **LOCKSTEP / NEXT** — task/frontier/index, MEMORY.md, TOOLBOX/Knowledge
+  Map, two-host/blockers/building book and CI/artifact records state fresh-run
+  custody and invocation examples. Derive review pages; normal commit/brief0/
+  clean precede next already-authorized complete clean3.6.3.8 after fresh native
+  headroom. Preserve guard/one-worker limits and all open causal obligations.
+- Commit: REASONBRAID-REPAIR-1260 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.14).

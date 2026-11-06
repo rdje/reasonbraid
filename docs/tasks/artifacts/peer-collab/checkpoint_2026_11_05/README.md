@@ -1330,3 +1330,21 @@ mkdir-p collision reuse. A pure no-write path witness proves the escape;
 negative live probes must stay within project-owned storage. Fix that safe slice
 after this commit, then continue already-authorized full3.6.3.8 with fresh RAM
 headroom.05–08/full CI and every original causal/publication obligation stay open.
+
+
+## Demo workspace custody repaired — R1260
+
+The old unvalidated join's pure no-write escape witness and new refusal are
+retained in target/demo-workspace-repair_2026-11-06/path-witness.json. Nine
+focused controls pass, including concurrent one-owner reservation, unchanged
+collision evidence, link/volume/Git-marker refusal and the real shell entrypoint
+rejecting traversal before target data. Every fixture stays inside this project;
+no other Git repo or outside-volume destination is written.
+
+Live run_pg_tests.py cli_end_to_end --demo passes7 tests and all demo acceptance
+checks (34 explicit PASS/0FAIL). Actual0700/same-volume reservation and root-
+relative outputs are verified. Full raw log, receipt and consumed review are in
+target/demo-workspace-repair_2026-11-06/focused-4m2k9o1c/; evidence bundle is
+target/demo/20261106-185840/evidence/. Native handoff is OK and the successful PG
+workspace is removed by its runner. Normal commit precedes the next authorized
+complete clean3.6.3.8 after fresh RAM headroom; all causal/publication limits stay open.

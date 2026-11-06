@@ -21,8 +21,12 @@ does not replace confirmation at the original custody boundary. Diagnosis owner
 held-child and group-census states before selecting a causal repair. Both
 20-case native diagnostic banks pass, including confirmed TERM/KILL EPERM
 cases, so the original cause remains open under12.3. Source review exposes a
-separate diagnostic loss: generic refusal discards which signal/census failed.
-Child12.2 repairs that evidence retention with strict refusal criteria intact.
+separate diagnostic loss: generic refusal discarded which signal/census failed.
+Child12.2 now preserves actual per-signal errno, exit and census facts in a
+structured exception attribute and printed note. Controlled RED/GREEN and38
+focused controls pass with strict refusal criteria intact. Next complete clean
+cycle3.6.3.7 may capture the original-prefix failure with those facts retained;
+a later pass alone cannot close cause12.3.
 No PG or later stage ran. This is a different control from the older untraced runtime
 error; all three original causes and publication remain open.
 

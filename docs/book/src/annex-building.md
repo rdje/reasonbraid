@@ -150,8 +150,10 @@ does not identify the older untraced runtime error's cause.
 Two bounded20-case native observation banks then pass with production and the
 original control unchanged. Exact held-zombie census confirms the observed
 EPERM cases; no failing cause is reproduced. Stop unchanged repetitions. Child
-12.2 owns the demonstrated loss of signal/errno/census details from a generic
-cleanup refusal, while12.3 retains the original causal repair obligation.
+12.2 repairs the demonstrated loss of signal/errno/census details from a generic
+cleanup refusal. Its controlled RED/GREEN and38 directly affected controls pass,
+while12.3 retains the original causal repair obligation. The next authorized
+complete clean cycle3.6.3.7 still needs fresh headroom and all actual receipts.
 
 A subsequent bounded capture stops at its first sandbox bank, with 1,155 tests,
 126 failures and 135 errors. The sandbox denies existing localhost, held-descriptor and

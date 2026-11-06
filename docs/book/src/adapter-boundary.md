@@ -2911,10 +2911,19 @@ The monitored runner remains next; no real node or new launch claim follows.
 
 A later clean checkpoint records a partial-output control's intentional write
 error together with unconfirmed group signals. Two bounded native diagnostic
-banks pass and do not explain that failure. The current generic refusal drops
-which TERM/KILL or census fact failed; diagnostic owner12.2 will retain those
-actual facts while preserving strict confirmation and reaping rules. Original
-cause12.3 remains open, and no cleanup guarantee is weakened by the diagnosis.
+banks pass and do not explain that failure. Diagnostic repair12.2 now retains
+actual TERM/KILL errno, confirmation outcome, observed exit and the bounded
+census result/errno/PIDs on cleanup exceptions. `error.signal_evidence` exposes
+the structured record; an exception note prints the same facts in tracebacks,
+including when the monitor groups output and cleanup errors together.
+
+For example, the controlled refusal test distinguishes TERM EACCES (`13`) from
+KILL EPERM (`1`) and retains a census with two PIDs. The helper still refuses
+that group; recording the facts grants no confirmation. The controlled test
+fails before repair and passes afterward, with all38 directly affected controls
+passing. Boolean success/refusal rules, grace/reap budgets and final signal
+before wait stay unchanged. Original native cause12.3 remains open; the complete
+checkpoint still needs another clean run.
 
 The recorded trusted-worker monitored runner qualification covers Darwin 27.0/arm64,
 with an explicit caller-selected `monitored` strength and `trusted-direct-process`

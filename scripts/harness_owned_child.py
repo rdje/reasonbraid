@@ -7,6 +7,7 @@ that hostile descendants cannot escape the group or claim a hard OS deadline.
 
 import ctypes
 import errno
+import json
 import math
 import os
 import signal
@@ -37,13 +38,18 @@ def exited_unreaped(child):
     return result is not None
 
 
-def only_exited_leader(child):
+def only_exited_leader(child, *, evidence=None):
     """Darwin EPERM is never ignored merely because the leader exited.
 
     The public bounded group census must contain exactly our held zombie PID.
     Anything else, including an unavailable census, remains unknown/refused.
     """
-    if sys.platform != "darwin" or not exited_unreaped(child):
+    evidence = {} if evidence is None else evidence
+    evidence["platform"] = sys.platform
+    if sys.platform != "darwin":
+        return False
+    evidence["leader_exited"] = exited_unreaped(child)
+    if not evidence["leader_exited"]:
         return False
     try:
         library = ctypes.CDLL("/usr/lib/libproc.dylib", use_errno=True)
@@ -53,18 +59,26 @@ def only_exited_leader(child):
         values = (ctypes.c_int * 2)()
         ctypes.set_errno(0)
         count = query(child.pid, values, ctypes.sizeof(values))
-        return count == 1 and ctypes.get_errno() == 0 and list(values) == [child.pid, 0]
-    except (OSError, AttributeError):
+        error, pids = ctypes.get_errno(), list(values)
+        evidence.update(count=count, errno=error, pids=pids)
+        return count == 1 and error == 0 and pids == [child.pid, 0]
+    except (OSError, AttributeError) as error:
+        evidence.update(error_type=type(error).__name__, errno=getattr(error, "errno", None))
         return False
 
 
-def signal_group(child, sig, *, reap_deadline=None):
+def signal_group(child, sig, *, reap_deadline=None, evidence=None):
+    evidence = {} if evidence is None else evidence
+    evidence.update(pid=child.pid, signal=int(sig), confirmed=None)
     try:
         os.killpg(child.pid, sig)
-    except ProcessLookupError:
+    except ProcessLookupError as error:
+        evidence.update(errno=error.errno, outcome="group_absent_pid_held", confirmed=True)
         return True  # nonexistent group, PID still held by our unreaped child
     except OSError as error:
+        evidence["errno"] = error.errno
         if error.errno != errno.EPERM:
+            evidence.update(outcome="signal_error", confirmed=False)
             return False
         # Darwin can remove signalability before WNOWAIT exposes the exit.
         # For the final KILL only, spend the existing reap wait while keeping
@@ -73,10 +87,25 @@ def signal_group(child, sig, *, reap_deadline=None):
             while not exited_unreaped(child):
                 remaining = reap_deadline-time.monotonic()
                 if remaining <= 0:
+                    evidence.update(outcome="exit_visibility_deadline", confirmed=False)
                     return False
                 time.sleep(min(0.01, remaining))
-        return only_exited_leader(child)
+        census = evidence["census"] = {}
+        confirmed = only_exited_leader(child, evidence=census)
+        evidence.update(outcome="held_leader_census", confirmed=confirmed)
+        return confirmed
+    except BaseException as error:
+        evidence["error_type"] = type(error).__name__
+        raise
+    evidence.update(errno=None, outcome="signal_sent", confirmed=True)
     return True
+
+
+def _with_signal_evidence(error, evidence):
+    """Retain bounded actual observations in both structured and printed errors."""
+    error.signal_evidence = evidence
+    error.add_note("owned signal evidence: " + json.dumps(evidence, sort_keys=True))
+    return error
 
 
 def kill_and_reap(child, *, grace=0.2):
@@ -86,8 +115,9 @@ def kill_and_reap(child, *, grace=0.2):
     # No poll/wait/signal handler or other thread may consume it before us.
     exited_unreaped(child)
     failed, errors = False, []
+    signal_evidence = {"term": {}, "kill": {}}
     try:
-        failed = not signal_group(child, signal.SIGTERM)
+        failed = not signal_group(child, signal.SIGTERM, evidence=signal_evidence["term"])
         until = time.monotonic() + grace
         while time.monotonic() < until:
             if exited_unreaped(child):
@@ -104,7 +134,8 @@ def kill_and_reap(child, *, grace=0.2):
         failed = True
         errors.append(error)
     try:
-        failed = not signal_group(child, signal.SIGKILL, reap_deadline=reap_deadline) or failed
+        failed = not signal_group(child, signal.SIGKILL, reap_deadline=reap_deadline,
+                                  evidence=signal_evidence["kill"]) or failed
     except BaseException as error:
         failed = True
         errors.append(error)
@@ -116,13 +147,15 @@ def kill_and_reap(child, *, grace=0.2):
                    max(0, reap_deadline-time.monotonic()))
     except subprocess.TimeoutExpired as error:
         if not errors:
-            raise Refused("owned child cleanup unconfirmed") from error
+            raise _with_signal_evidence(Refused("owned child cleanup unconfirmed"),
+                                        signal_evidence) from error
         errors.append(error)
     except BaseException as error:
         errors.append(error)
     if len(errors) == 1:
-        raise errors[0]
+        raise _with_signal_evidence(errors[0], signal_evidence)
     if errors:
-        raise BaseExceptionGroup("owned child cleanup failures", errors) from None
+        raise _with_signal_evidence(BaseExceptionGroup("owned child cleanup failures", errors),
+                                    signal_evidence) from None
     if failed:
-        raise Refused("owned group signals unconfirmed")
+        raise _with_signal_evidence(Refused("owned group signals unconfirmed"), signal_evidence)

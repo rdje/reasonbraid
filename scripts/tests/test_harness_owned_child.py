@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import traceback
 import unittest
 from unittest import mock
 
@@ -105,6 +106,39 @@ class OwnedChildControls(unittest.TestCase):
                 mock.patch.object(owned, "exited_unreaped", return_value=True), \
                 mock.patch.object(owned.ctypes, "CDLL", side_effect=OSError):
             self.assertFalse(owned.only_exited_leader(child))
+
+    def test_cleanup_refusal_keeps_each_actual_signal_and_census_cause(self):
+        child = fake_child()
+        def wait(**_kwargs):
+            child.returncode = 0
+        child.wait.side_effect = wait
+        def query(_pid, values, _size):
+            values[0], values[1] = child.pid, child.pid + 1
+            ctypes.set_errno(0)
+            return 2
+        library = mock.Mock(); library.proc_listpgrppids.side_effect = query
+        with mock.patch.object(owned.sys, "platform", "darwin"), \
+                mock.patch.object(owned, "exited_unreaped", return_value=True), \
+                mock.patch.object(owned.os, "killpg", side_effect=[
+                    PermissionError(errno.EACCES, "TERM refused"),
+                    PermissionError(errno.EPERM, "KILL needs census"),
+                ]), \
+                mock.patch.object(owned.ctypes, "CDLL", return_value=library):
+            with self.assertRaisesRegex(store.Refused, "signals unconfirmed") as failure:
+                owned.kill_and_reap(child, grace=0)
+        evidence = failure.exception.signal_evidence
+        self.assertEqual(evidence["term"]["errno"], errno.EACCES)
+        self.assertEqual(evidence["kill"]["errno"], errno.EPERM)
+        census = evidence["kill"]["census"]
+        self.assertTrue(census["leader_exited"])
+        self.assertEqual((census["count"], census["errno"], census["pids"]),
+                         (2, 0, [child.pid, child.pid + 1]))
+        self.assertFalse(evidence["term"]["confirmed"] or evidence["kill"]["confirmed"])
+        self.assertEqual(child.returncode, 0)
+        child.wait.assert_called_once()
+        rendered = "".join(traceback.format_exception(failure.exception))
+        self.assertIn('"errno": 13', rendered)
+        self.assertIn('"pids": [987654, 987655]', rendered)
 
     def test_final_eperm_waits_for_exit_visibility_then_exact_census_within_reap_budget(self):
         child, operations, clock = fake_child(), [], [100.0]

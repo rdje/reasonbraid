@@ -36486,11 +36486,27 @@ silently promoted.
                                       output plus group-confirmation traceback.
                                       Native cleanup OK, no04–08 launch. New
                                       diagnosis/repair3.12 owns this distinct cause.
-                                Current state: clean97db26ce stops03 on a new
-                                  monitored-file partial-output cleanup error.
-                                  Actual traceback retained; focused3.12 next.
-                                  Prior quiet window released; original causes
-                                  and publication remain separately open.
+                                  - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.7`
+                                    Status: `active`
+                                    Owner: repo-local engineering after12.2.
+                                    Goal: next already-authorized complete clean
+                                      cycle after diagnostic retention repair;
+                                      capture any original-prefix cleanup
+                                      recurrence with actual signal/census facts.
+                                      Recheck fresh RAM headroom at launch.
+                                    Acceptance: unchanged eight-step entrypoint,
+                                      guard/one-worker/thread limits, no resume/
+                                      dirty/skip/timeout change; actual receipts/
+                                      full logs, native cleanup and result commit.
+                                      No pass-based closure of cleanup cause12.3
+                                      or three older causes/publication. Prior
+                                      quiet window released, no reservation active.
+                                Current state: per-signal diagnostic retention
+                                  repair12.2 passes controlled RED/GREEN and38
+                                  directly affected controls. Full3.6.3.7 next;
+                                  original cleanup cause12.3 and three older
+                                  causes/publication remain open. Prior quiet
+                                  window released; fresh headroom required.
                               - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7`
                                 Status: `active`
                                 Priority: P1 immediately after R1240; November6
@@ -36796,7 +36812,7 @@ silently promoted.
                                     production/test hashes, signal/census records,
                                     native cleanup/book and normal result commit.
                                 - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.2`
-                                  Status: `active`
+                                  Status: `done`
                                   Priority: P1 before further full cycles.
                                   Owner: repo-local engineering before edits.
                                   Defect: kill_and_reap reduces failed TERM/KILL
@@ -36814,6 +36830,24 @@ silently promoted.
                                     cleanup and source/premise review, book and
                                     normal commit. No claim to resolve the still
                                     unreproduced native partial-output failure.
+                                  Scoped premise review before update: all changed
+                                    helper branches retain original bool tests,
+                                    unknown refusal, existing grace/reap cuts and
+                                    last signal before wait. New evidence contains
+                                    only actual fixed-size errno/census facts and
+                                    attaches after cleanup. Direct38 owned-child/
+                                    monitored-file/worker controls pass. Review
+                                    only harness_owned_child.py source pin, keep
+                                    other406 fingerprints/labels/roots fixed and
+                                    run unchanged premise check/negative controls;
+                                    no protected runtime qualification promoted.
+                                  Outcome: controlled retention RED misses
+                                    signal_evidence; GREEN preserves distinct
+                                    TERM EACCES/KILL EPERM and extra-member census
+                                    in structured error plus printed traceback.
+                                    Direct38 controls pass;407 premises/static
+                                    negative controls pass with one reviewed pin.
+                                    Original cleanup cause12.3 stays pending.
                                 - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3`
                                   Status: `pending`
                                   Priority: P1 causal owner before publication.
@@ -37887,7 +37921,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.2` | `active` | Both20-case native banks pass; original cleanup cause remains open. Repair demonstrated loss of per-signal/errno/census facts before further full-cycle capture |
+| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.7` | `active` | Diagnostic retention repair passes controlled RED/GREEN and38 focused controls; next authorized clean full-prefix capture with fresh headroom. Cleanup cause12.3 and older causes remain open |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Discarded native failure cause remains unreproduced; diagnostic checkpoint/repair cycles are granted, while attributable causal repair still precedes publication |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; retry does not close it |
 | 4 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.2` | `blocked` | Original malformed-flags timeout still lacks a stalled-child stack; retry does not close it |
@@ -63117,3 +63151,51 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   normal commit/brief0/clean precede shared-helper changes. No further unchanged
   bank repetition, permission waiver or original-cause closure.
 - Commit: REASONBRAID-REPAIR-1256 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.1).
+
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.2
+
+- Change record: 2026-11-06 | REASONBRAID-REPAIR-1257 | Retain actual owned-signal and census evidence on cleanup failure
+- Behavior: strict owned cleanup failures retain per-TERM/KILL signal, errno,
+  confirmation outcome, observed exit and actual bounded census result/errno/PIDs.
+  The structured signal_evidence attribute and printed exception note survive
+  single errors and combined errors. Successful bool/refusal criteria, original
+  exceptions, grace/reap budgets and last signal before wait stay intact.
+- Limits: repairs demonstrated diagnostic loss, not the unreproduced native
+  partial-output cleanup cause12.3. Three older causes/publication stay open.
+  Full3.6.3.7 is pending after commit/fresh headroom. Static source-premise checks
+  grant no protected-profile/runtime/action permit or full checkpoint result.
+- Documentation: current
+- [x] **ROOT CAUSE (WHY + WHERE)** — new controlled retention unittest rc=1
+  on original10538757 helper: AttributeError Refused has no signal_evidence,
+  Ran1/FAILED(errors=1). Existing source reduces failed TERM/KILL to one bool,
+  discarding distinct errno and failed group census before generic Refused.
+  Fixed inputs inject TERM EACCES13, KILL EPERM1 and an exact extra-member census;
+  the strict refusal is expected, while losing those actual causes is the defect.
+  Before log target/partial-output-diagnosis_2026-11-06/retention-red.log.
+- [x] **FIX** — optional evidence dictionaries observe existing signal/census
+  calls without new OS queries or confirmation rules. Failure attachment occurs
+  after the original cleanup path, including wait failure/interruption/groups;
+  same exception object/cause list stays retained. Printed JSON note and structured
+  attribute carry bounded actual facts. Unknown facts stay absent/unconfirmed.
+- [x] **ADDRESSED (verified)** — identical controlled unittest rc=0, Ran1/OK;
+  distinct13/1 errno, exited leader, census2/PIDs987654+987655 retained and visible
+  in rendered traceback; strict refusal remains, direct wait occurs once. Actual
+  after log retention-green.log. No original cleanup root attributed from this.
+- [x] **NO REGRESSION** — native owned-child/monitored-file/monitored-worker
+  focused bank rc=0, Ran38tests/1.709s/OK. Existing unknown/extra-member refusal,
+  grace/reap bounds, TERM interruption/final KILL before wait, original exceptions,
+  partial bytes and pending/reaped custody controls pass. Full log/actual receipt
+  consumed in retention-focused-bbcqq2pq/ under the same evidence root; native
+  census rc=0/handoff: OK and all waits consumed. No broad regression campaign.
+- [x] **SCOPED SOURCE REVIEW** — only harness_owned_child.py fingerprint changes
+  after complete changed-branch/caller review; other406 remain byte-identical.
+  Unchanged premise instrument rc=0/407 reviewed source inputs/static only;
+  negative self-controls rc=0, changed/added/removed/unsafe inputs still refuse.
+  No profile, variant, root, gate logic, runtime selector or qualification edit.
+- [x] **LOCKSTEP / NEXT** — tree/frontier/index, MEMORY.md, adapter/blockers/
+  building book and CI/diagnostic instructions distinguish repaired evidence
+  retention from unresolved cause12.3. Derive review pages; normal commit/brief0/
+  clean precede next authorized full3.6.3.7 with fresh RAM headroom. Preserve
+  full guard/one-worker limits and every open causal/publication obligation.
+- Commit: REASONBRAID-REPAIR-1257 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.2).

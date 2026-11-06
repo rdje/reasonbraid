@@ -1084,7 +1084,7 @@
       "sha256": "6aa2da284b4560b5fa268881b37b07158851b15afa02607c40946c146ebcc2b6"
     },
     "scripts/harness_owned_child.py": {
-      "sha256": "e19af94f85662b3ef5000239625920a75875488da0984b21235dac397121bce5"
+      "sha256": "98befb4f66c326fd10473e1ff8c967005faa5b9c9d863e3bcee78d341abe2b66"
     },
     "scripts/harness_prepared_provider.py": {
       "sha256": "4d457e1f76ee457eb15f66e666a7c3e1f6e0fa0899977091ed3f4e97925c8372"

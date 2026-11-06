@@ -653,8 +653,12 @@ The flushed and buffered native diagnostic banks each pass20 original cases.
 All actual signal confirmations are true, including observed EPERM with exact
 held-zombie census. This is not a cause or repair. Frozen observer/evidence
 instructions: docs/tasks/artifacts/peer-collab/partial_output_2026_11_06/README.md.
-Child12.2 preserves discarded signal/census failure facts;12.3 retains causal
-recurrence ownership. Do not repeat unchanged passing banks as a repair claim.
+Child12.2 now preserves actual per-signal errno/exit/census failure facts in
+signal_evidence and printed exception notes; controlled RED/GREEN and38 focused
+controls pass. One source fingerprint is explicitly reviewed;407-source static
+premise and negative checks pass, without runtime/profile qualification. Child
+12.3 retains causal recurrence ownership; next full3.6.3.7 follows fresh headroom.
+Do not repeat unchanged passing banks as a repair claim.
 
 Measure it again with the tracked instrument, which times each phase separately
 and splits the doc/non-doc phases `cargo test --all` hides:

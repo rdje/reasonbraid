@@ -15,4 +15,4 @@ Future censuses include the launcher-declared intermediate root `target/cargo-bu
 as well as preserved legacy paths; the dated procedure remains a frozen historical
 operation, not authority to delete a new population.
 
-Last cleanup: 2026-11-05T01:45:10.412968+00:00 — final guarded browser/console review:40 retained fixtures,2199124bytes, reproducible payload0/reducible0; removed0 additional paths. Compiler recovery and exact protection qualify separately in `PEER-COLLAB.4.4.11.5` (CLEANUP0009; observed95.614GiB allocation decrease); PG kept376/eligible0. All raw receipts: `target/cleanup_2026-11-05/`; final review owner: `PEER-COLLAB.4.4.11.6`.
+Last cleanup: 2026-11-06T05:33:08Z — daily review retained380 protected PG fixtures and40 browser/console fixtures with0 reducible payload; required legacy/current Rust and top-level bin/log listings reviewed, removed0 paths/0 bytes. Owner: `PEER-COLLAB.4.4.11.7`; commands/receipts: `docs/tasks/artifacts/peer-collab/cleanup_2026_11_06/README.md` and `target/cleanup_2026-11-06/`.

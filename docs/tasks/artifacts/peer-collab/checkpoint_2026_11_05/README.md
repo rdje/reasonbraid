@@ -955,3 +955,24 @@ cannot reconstruct the discarded state. Task3.7.2.1 closes only bank consumption
 P1 causal owner3.7.2.2 remains blocked pending attributable recurrence/new relevant
 state. Both earlier Python causes also stay open. Capture the original retained
 cause before Drop on recurrence, then repair/verify before full3.6/publication.
+
+## November 6 diagnostic-order decision pending
+
+Startup on8fbacd6a finds the same blocked causal owner and no changed production,
+test or dependency inputs. The due daily artifact review is completed separately
+under PEER-COLLAB.4.4.11.7; its passing censuses establish no native failure cause.
+
+Concrete proposal for the director: authorize one NEW complete clean checkpoint
+as a diagnostic opportunity while all three original failures remain open. Use
+the existing guarded command above with CARGO_BUILD_JOBS=1/RUST_TEST_THREADS=1,
+the unchanged scripts/run_checkpoint.py entrypoint and fresh exclusive custody
+under target/checkpoint-retry_2026-11-06/. The scope receipt must name all three
+open causes. Retain current above90_three_increasing_v1 memory policy, native
+execution, every actual checkpoint receipt/full log and child cleanup. No
+--from, --allow-dirty, timeout increase, source shim or skipped assertion.
+
+This proposed order requires a director decision because current P1 native
+owner3.7.2.2 explicitly precedes full3.6. Until authorized, no checkpoint starts;
+an attributable recurrence/relevant state change remains the existing resume
+trigger. Even a later passing checkpoint would not repair the missing original
+causes or authorize publication; those obligations stay open and owned.

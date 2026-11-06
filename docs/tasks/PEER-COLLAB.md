@@ -34215,7 +34215,7 @@ silently promoted.
           body-limit behavior preserved, relevant book and focused commit.
 
       - ID: `PEER-COLLAB.4.4.11`
-        Status: `done` — CLEANUP0009 recovery/CLEANUP0010 remaining fixture review qualified
+        Status: `done` — CLEANUP0009/0010 qualified; CLEANUP0011 daily review retained all evidence
         Goal: director-requested safe generated-artifact maintenance at clean
           feature boundaries, preserving current mailbox evidence and resuming
           the committed feature frontier after each maintenance commit.
@@ -34392,6 +34392,25 @@ silently promoted.
             qualified guarded reduction if eligible, or explicit kept verdict;
             update cleanup record/book/task/pointer and commit before CI repair.
             No manual deletion, process signaling or other-repository write.
+
+        - ID: `PEER-COLLAB.4.4.11.7`
+          Status: `done`
+          Owner: REASONBRAID-CLEANUP-0011 before any review output; clean8fbacd6a.
+          Trigger: November6 startup; last cleanup November5 01:45UTC is over24h old.
+          Goal: bounded daily read-only PG/browser fixture census, required Rust
+            bin/log listings including launcher-declared target/cargo-build,
+            and top-level stray review. Preserve all cited/current diagnostics,
+            pinned inputs, receipts, shared files and ambiguous artifacts.
+          Safety: no extension/age/count-based deletion, old operation replay,
+            manual PG retirement, blanket compiler clean or foreign repo write.
+            Any eligible payload requires a separately owned exact guarded plan;
+            this review does not authorize removal. Read-only native OS process
+            visibility and installed toolchain are necessary external inputs;
+            every generated output remains beneath target/cleanup_2026-11-06.
+          Acceptance: consume actual statuses/full census logs and NUL listings,
+            record disposition and policy-source comparisons, overwrite latest
+            cleanup entry, sync book/task/pointer, normal commit/brief0/clean.
+            Resume blocked native cause7.2.2; no qualification or push waiver.
 
       - ID: `PEER-COLLAB.4.4.12`
         Status: `pending`
@@ -37427,7 +37446,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Twenty exact native cases pass without reproducing the original failure; discarded original cause cannot be reconstructed. Await attributable recurrence/new relevant state, then causal repair before full clean3.6/publication; no waiver |
+| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Twenty exact native cases pass without reproducing the original failure; discarded original cause cannot be reconstructed. Await attributable recurrence/new relevant state or director diagnostic-order decision, then causal repair before publication; no waiver |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; retry does not close it |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.2` | `blocked` | Original malformed-flags timeout still lacks a stalled-child stack; retry does not close it |
 | 4 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
@@ -62035,3 +62054,46 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   by a later pass; no qualification status or publication waiver is promoted.
   This single record derives review views; normal hooks/final census follow.
 - Commit: REASONBRAID-REPAIR-1242 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.1).
+
+
+## Change record — PEER-COLLAB.4.4.11.7
+
+- Change record: 2026-11-06 | REASONBRAID-CLEANUP-0011 | Complete the daily artifact review and retain protected evidence
+- Behavior: execute the published read-only PG/browser/console censuses and
+  required bin/log listings, including current target/cargo-build and legacy
+  compiler roots. Preserve all artifacts; overwrite the latest-only cleanup
+  record. Startup policy-source checks require no adopted-policy changes.
+- Limits: no deletion, storage-recovery claim, payload-integrity audit, causal
+  repair, full checkpoint or publication qualification. All three original
+  failure causes stay open. Existing native owner7.2.2 remains blocked; the
+  concrete guarded diagnostic-order proposal needs a director decision.
+- Documentation: current
+- [x] **REPRODUCE / ROOT CAUSE** — clock2026-11-06T05:28:01Z against the
+  prior2026-11-05T01:45:10Z cleanup proves the daily review is due. Initial
+  sandbox ps returns Operation not permitted; the owned native driver instead
+  verifies its own exact process row before invoking public census tools.
+  No unavailable process observation is promoted as absence evidence.
+- [x] **ADDRESSED / FOCUSED CHECK** — native review.py exits0; all four child
+  receipts exit0 with empty stderr. Complete receipt/log/list byte lengths and
+  SHA256 values agree. clusters-dry.log contains380 population rows and380 KEEP
+  dispositions, retirable0; its printed depth2 main/worktree stray scope is
+  clear. Browser22/console18 retain2199124bytes, payload0/reducible0. All999
+  cache bin/log paths are retained (legacy incremental30/current incremental969),
+  as are2610 top-level paths. roots.json explicitly records the absent optional
+  current release root. Raw custody: target/cleanup_2026-11-06/; tracked command
+  producer: docs/tasks/artifacts/peer-collab/cleanup_2026_11_06/review.py.
+- [x] **NO REGRESSION / SCOPE** — read-only review has no retirement flags or
+  removal operation; no original native/Python diagnostic evidence is modified.
+  Claim policies are byte-identical; README neutral bodies agree after removing
+  local adoption notes. Containment guide SHA256 remains8f77fa39c9bcb9cfc43166259a627a6ced64682030088400b727dccc5d674a53,
+  matching the canonical adoption record. Other repositories remain read-only.
+- [x] **BOOK CHECK** — project_env.py build_book_pages.py exits0 with
+  CHANGE-VIEWS: OK; project_env.py mdbook build docs/book exits0 and writes the
+  HTML book. The renderer's large-search-index warning is retained; no full
+  checkpoint or API-reference qualification is implied by this focused render.
+- [x] **LOCKSTEP** — latest-only cleanup record, building chapter, single task
+  record, task index/frontier and MEMORY.md are synchronized. The checkpoint
+  artifact's November6 proposal explains the current causal-order conflict and
+  preserves all causes/publication obligations. Derived book, focused render,
+  normal commit and final native handoff census follow before stopping.
+- Commit: REASONBRAID-CLEANUP-0011 (leaf PEER-COLLAB.4.4.11.7).

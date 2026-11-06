@@ -14,6 +14,20 @@ must already be accurate. Product qualification is reported separately in
 Twenty recent dated records and every pending documentation record are
 shown. Earlier records remain in their named task trees and Git history.
 
+## 2026-11-07 — Accept the confirmed verification retry and lock the clean launch plan
+
+`REASONBRAID-REPAIR-1271` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.2.2.1` · source: `docs/tasks/PEER-COLLAB.md`
+
+director replies try again to the requested60-minute quiet window. Accept that as confirmation for23:20Z November6–00:20Z November7. Establish sufficient native headroom and clean handoff before the full clean checkpoint.
+
+**Limits:** preparation only; no new checkpoint started/passed, source publication, remote qualification, historical cause closure or runtime activation. Window expires at the recorded time; release it after the run or request extension before expiry if needed. No claim about which other jobs were paused.
+
+**Documentation:** current
+
+- [x] **ACTUAL PREFLIGHT** — initial Git clean d4030597/main ahead71; latest brief0/untracked. Five native guard.native_memory calls at23:20:22–23:20:26Z record48.790486653645836,50.000953674316406,50.907325744628906, 49.35677846272787,49.70251719156901% use and12.290283203125, 11.999771118164062,11.782241821289062,12.154373168945312, 12.071395874023438GiB available. Pressure1 throughout. Native census exits0, handoff: OK. No prior project job. Cleanup last05:33Z November6 is under24h at this startup, so no unrelated cleanup precedes the confirmed window.
+- [x] **PLAN / AUTHORITY** — use current run_checkpoint.STEPS, all eight commands, no --from/--allow-dirty/skip. Exact invocation through project_env: CARGO_BUILD_JOBS=1 RUST_TEST_THREADS=1 python3 -B scripts/project_env.py python3 -B -; reserve fresh target/checkpoint-publication_2026-11-07/cycle-* with local_directory/tempfile exclusive creation, save scope.json with current clean revision, owner16.3.2.2.2 and window. Recheck >=6GiB/<=80% immediately, then run_guarded([sys.executable,'-B','scripts/run_checkpoint.py'],owned). Retain actual receipt/events/logs and consume checkpoint's actual eight receipts/full logs. Repaired cooperative stop and rising90 trend stay fixed.
+- [x] **NO REGRESSION / LOCKSTEP** — docs-only preparation; executable source and all earlier evidence unchanged. Parent retry/window statuses, frontier/ index, MEMORY and blocker/building book agree. Generate review and commit normally before launch; clear brief and confirm clean revision. New failures are owned before retry. Engineering owns all technical diagnosis.
+
 ## 2026-11-06 — Preserve the restart headroom blocker and request a concrete quiet window
 
 `REASONBRAID-REPAIR-1270` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.2.1` · source: `docs/tasks/PEER-COLLAB.md`
@@ -307,18 +321,3 @@ existing ci_browser.py --verify-only acquires the official pinned archive on its
 - [x] **ACTUAL READINESS** — native project-env ci_browser.py --verify-only rc=0; guard completed/child_exit0. Evidence target/browser-readiness_2026-11-06/ probe-3v5ce9s1/consumed-review.json and full bank.log. Actual browser receipt target/ci-browser/mac-arm64-lgjvq86n/browser.json records download0/73539ms on attempt1/offset0 and version0/80ms; all children reaped. Archive191016009B, SHA2561f701ef60757c63c6ccf98afaf28291dd0c8d1457d3d738e81fd62201c230ad0; layout675entries/5links/375683518expandedB, exact153.0.8010.36 version verified.
 - [x] **NO REGRESSION / CLEANUP** — existing pins and bounded3-attempt/300s download/10s connect contract unchanged; no cache reuse or alternate runtime. Successful payload retirement recorded by runner. Native census rc0/handoff: OK; all waits consumed. This is fresh external availability evidence, not a product repair or substitute for the stopped checkpoint's missing stages.
 - [x] **LOCKSTEP / NEXT** — tree/frontier/index, MEMORY.md, blockers/building book and CI/artifact notes distinguish current readiness from full verification and unknown historical cause. Normal commit/brief0/clean precede3.6.3.5; fresh RAM headroom and unchanged guard/one-worker limits still apply at launch.
-
-## 2026-11-06 — Preserve clean checkpoint stopped before PostgreSQL by browser acquisition timeouts
-
-`REASONBRAID-REPAIR-1251` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.4` · source: `docs/tasks/PEER-COLLAB.md`
-
-complete clean2647bb38 checkpoint passes build, strict lint/Rust and Python;04 browser acquisition exhausts three native DNS/connect timeout attempts before launching PG/demo. Own bounded official readiness under3.10 before another expensive complete cycle.
-
-**Limits:** full checkpoint failed; no PG/demo or05–08 result. The earlier focused boundary29/0/0 remains focused only. No RAM cause, browser-code defect or root cause of the external timeouts established. All three older causes/publication stay open; existing checkpoint/repair-cycle grant remains valid.
-
-**Documentation:** current
-
-- [x] **ACTUAL RECEIPTS / REPRODUCE** — clean revision2647bb38/skipped0, 01 rc0/1.1s;02 rc0/600.3s;03 rc0/303.1s;04 rc2/33.4s. Full log consumption: Rust131 summaries1961passed/0failed/113ignored; Python1177tests/302.111s/OK. Evidence target/checkpoint/20261106T145342Z-2647bb38-lp5ea48u/; length/SHA256 summaries in target/checkpoint-retry_2026-11-06/cycle-df03rtl0/ consumed-review.json. Native guard completed/child_exit1, not a RAM stop.
-- [x] **PINPOINT / OWNERSHIP** — full04 log reports two Resolving timed out after10003/10002ms and one Connection timed out after10002ms. Browser receipt mac-arm64-hss8iutp records three completed/reaped download children, exit28, offsets0, no version or test-command child. Small bounded readiness3.10 owns current external availability evidence; no arbitrary timeout increase/retry expansion or product assertion weakening is inferred from network refusal.
-- [x] **RESOURCE / NO REGRESSION** — source remains frozen during the entire run; native memory912 samples39.84107971191406–88.02693684895833%, unchanged trend guard. Initial three readings72.15/72.64/69.51% have6.56–7.32GiB available. Successful02 browser mac-arm64-cdxd84cw verifies the pin/version, reaps every child0 and retires its payload. Failed04 evidence retained; no PG cluster launched. Native census rc0/handoff: OK, all tool waits consumed.
-- [x] **LOCKSTEP / NEXT** — frontier/index, MEMORY.md, blockers/building book and CI/artifact notes record the newest stopped scope and readiness owner. Normal result commit/brief0/clean precede3.10 probes. Existing cycle grant remains; prior quiet window is released and future jobs need fresh headroom.

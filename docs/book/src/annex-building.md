@@ -29,10 +29,12 @@ guard's cooperative shutdown path is repaired with focused controls; this attemp
 has no completed04 receipt or05–08 results. A complete fresh retry still needs
 stable host headroom. No other project's job is stopped.
 Fresh post-repair observations at22:00Z show4.39–5.10GiB available with use
-crossing80%, so the complete retry awaits a confirmed60-minute quiet window.
-Engineering will recheck a target of6GiB available before starting one worker
-and release the reservation when the run ends. The request concerns resources;
-engineering owns all diagnosis and technical choices.
+crossing80%, so the complete retry requested a60-minute quiet window.
+The subsequent "try again" confirms23:20Z November6–00:20Z November7. Fresh
+native observations show11.78–12.29GiB available with normal pressure.
+Engineering rechecks before starting one worker, runs the complete clean
+checkpoint and releases the window when it ends. The request concerns resources;
+engineering owns diagnosis and technical choices. No new full pass is claimed yet.
 The following earlier stopped-run descriptions are historical, with their
 causal owners retained. Current resume action is in `MEMORY.md`.
 

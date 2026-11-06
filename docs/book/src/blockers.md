@@ -63,10 +63,12 @@ After the repairs are committed, five fresh native samples show78.75–81.71%
 use and4.39–5.10GiB available. Restart headroom has not stabilized. Engineering
 requests a60-minute quiet window beginning on explicit confirmation, with a
 fresh target of at least6GiB available before one build/test worker starts.
-No window is reserved until confirmed. The director need only pause other
-memory-heavy work; engineering performs the measurements and verification
-and announces when the window is released. No diagnostic evidence is requested
-from the director.
+The director's subsequent "try again" confirms the requested window from
+23:20Z November6 to00:20Z November7. Five fresh native samples show11.78–12.29GiB
+available and48.79–50.91% use, with normal pressure. The clean retry is prepared;
+its actual result remains pending. Engineering rechecks before launch, performs
+verification and announces when the window is released. No diagnostic evidence
+is requested from the director.
 
 The earlier stopped attempts, actual causes, focused repairs and their limits
 remain in the owning task records and

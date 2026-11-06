@@ -607,6 +607,10 @@ is retained, not rewritten into a pass. Native census finds no owned job.
 Afterward host usage still rises above90%; the director defers the quiet window
 and will explicitly say when to proceed. Await that go-ahead and fresh stable
 headroom before the next authorized cycle. No full pass or old-cause closure.
+At13:55UTC the director says try now. Native headroom meets the restart
+requirements, reopening the requested window until15:25UTC or earlier stop/
+completion. A new complete clean cycle follows the readiness commit; the RAM
+guard, one-worker limits and all original-cause/publication limits are unchanged.
 
 Measure it again with the tracked instrument, which times each phase separately
 and splits the doc/non-doc phases `cargo test --all` hides:

@@ -1152,3 +1152,21 @@ checkpoint-cycle grant remains valid, and all original causes/publication
 requirements stay open. When notified, verify fresh headroom before launch
 and release the window when the attempt finishes or stops. No checkpoint or
 test run starts during this resource hold.
+
+## Quiet window reopened — R1248
+
+At13:55:08UTC on November6 the director says try now, confirming the requested
+up-to90minute quiet window. It ends15:25:08UTC or at earlier completion/stop.
+Three native observations at13:55:12–16UTC meet both requirements: total
+25769803776bytes, available9823387648/9446768640/9726377984bytes, used
+61.88–63.35%, pressure1. The current quiet window and renewed cycle grant
+authorize the next attempt; they establish no checkpoint result or old cause.
+
+Preparation owner3.6.3.3.1 commits before execution owner3.6.3.3.2. Use the exact
+cycle command in Further verification decision, changing only the scope owner
+to PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.3.2 and recording this window
+in scope.json. Preserve the unchanged guard/entrypoint, one worker/thread,
+fresh exclusive custody and complete clean-run requirement. Verify no active
+attempt and fresh headroom before launching. Release the window at completion/
+stop; do not continue past15:25:08UTC without a director extension. All three
+original causes and publication obligations remain separately open.

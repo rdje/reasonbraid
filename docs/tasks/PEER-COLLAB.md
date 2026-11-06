@@ -36319,7 +36319,7 @@ silently promoted.
                                     book/pointer and normal commit. A later pass
                                     does not establish any missing original cause.
                                 - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3`
-                                  Status: `blocked`
+                                  Status: `active`
                                   Owner: repo-local engineering after3.8.
                                   Goal: execute the director-granted complete
                                     checkpoint/repair cycles until
@@ -36372,7 +36372,7 @@ silently promoted.
                                       book/result commit. Keep all three older
                                       intermittent causes separately open.
                                   - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.3`
-                                    Status: `blocked`
+                                    Status: `active`
                                     Owner: repo-local engineering; renewed grant
                                       remains valid after resource interruption.
                                     Goal: obtain/verify a quiet host window, then
@@ -36387,9 +36387,11 @@ silently promoted.
                                       usage at or below80%, per director RAM§23.
                                     Director response: I will arrange a later
                                       time, followed by I will let you know when
-                                      you can proceed. No window is confirmed.
-                                      Wait for that go-ahead; elapsed time or
-                                      incidental free RAM is not authorization.
+                                      you can proceed. At13:55UTC the director
+                                      says try now, explicitly reopening the
+                                      requested up-to90minute window. Window
+                                      13:55:08–15:25:08UTC, or earlier completion/
+                                      stop. Native preflight meets both limits.
                                     Acceptance: persist actual confirmation/start/
                                       duration, verify fresh native headroom,
                                       activate the next clean checkpoint with
@@ -36397,10 +36399,41 @@ silently promoted.
                                       release the window at completion or stop.
                                       Existing cycle authority remains valid;
                                       this resource step grants no publication.
+                                    - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.3.1`
+                                      Status: `done`
+                                      Owner: REASONBRAID-REPAIR-1248 before edits.
+                                      Goal: record explicit try-now confirmation,
+                                        actual headroom/window timing and next
+                                        cycle ownership; commit clean before run.
+                                      Acceptance: native preflight passes both
+                                        headroom requirements, precise window
+                                        recorded, docs/pointer/normal commit and
+                                        brief0/clean before launch. No guard or
+                                        checkpoint policy change.
+                                    - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.3.2`
+                                      Status: `active`
+                                      Owner: repo-local engineering; renewed
+                                        cycles and13:55UTC quiet window granted.
+                                      Goal: next complete clean checkpoint after
+                                        RAM-interrupted3.2, without resume/dirty
+                                        flags. Consume actual logs/receipts and
+                                        children, release window at completion/
+                                        stop, commit outcome before next action.
+                                      Safety: current RAM trend guard, one build
+                                        worker/test thread, fresh cycle-* custody,
+                                        no changed assertions/timeouts/source shim.
+                                        Recheck headroom at launch and do not
+                                        exceed15:25:08UTC without an extension.
+                                      Acceptance: truthful full/stopped result,
+                                        focused ownership of new failures,
+                                        native cleanup/window release and normal
+                                        result/book/pointer commit. All three
+                                        original causes/publication stay open.
                                 Current state: prior clean65419997 run stopped02;
                                   its two fixture conflicts are fixed by3.8 with
                                   focused GREEN. Renewed cycle authority remains;
-                                  current host headroom/window blocks execution.
+                                  director try-now confirmation and fresh
+                                  headroom reopen execution in the named window.
                               - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7`
                                 Status: `active`
                                 Priority: P1 immediately after R1240; November6
@@ -37600,7 +37633,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.3` | `blocked` | First renewed cycle stopped by above90 rising RAM; no owned jobs remain and host use still rises. Await requested quiet window plus stable≤80 headroom; cycle authority and older causes remain |
+| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.3.2` | `active` | Director try-now confirmation opens13:55–15:25UTC window; native headroom passes. Commit readiness3.1 then launch a new complete clean guarded checkpoint, retaining original causes |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Discarded native failure cause remains unreproduced; diagnostic checkpoint/repair cycles are granted, while attributable causal repair still precedes publication |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; retry does not close it |
 | 4 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.2` | `blocked` | Original malformed-flags timeout still lacks a stalled-child stack; retry does not close it |
@@ -62470,3 +62503,37 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   normal commit/brief0/clean/native handoff precede waiting. No publication or
   original-cause closure is promoted by this interrupted observation.
 - Commit: REASONBRAID-REPAIR-1247 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.2).
+
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.3.1
+
+- Change record: 2026-11-06 | REASONBRAID-REPAIR-1248 | Reopen the confirmed quiet window with verified native headroom
+- Behavior: consume the director's try-now go-ahead at13:55UTC and verify
+  restart headroom. Activate the next complete clean cycle under3.3.2, retaining
+  unchanged native guard/entrypoint, one build worker/test thread, original
+  causes and publication limits. Record window13:55:08–15:25:08UTC, ending
+  earlier on completion/stop, before launching the clean committed attempt.
+- Limits: readiness only, no new checkpoint, causal fix or full qualification.
+  Three preflight readings establish observed current headroom, not a guarantee
+  about future load or unobserved peaks. Monitor the existing guard and release
+  the window on completion/stop; extension requires an explicit director answer.
+- Documentation: current
+- [x] **AUTHORITY / GIT STATE** — director says try now after the deferred
+  window hold. Initial Git is clean2bdd826a/main ahead48; no user changes or
+  unresolved owned job from the previous run. Current cleanup05:33UTC remains
+  less than24hours old. Existing checkpoint/repair cycle authority persists.
+- [x] **NATIVE PREFLIGHT** — project_env.py Python calls native_memory three
+  times two seconds apart; actual native command exits0/HEADROOM_READY True.
+  At13:55:12–16UTC total25769803776bytes, available9823387648/9446768640/
+  9726377984bytes, exact used61.88023885091146/63.341712951660156/
+  62.25668589274088%, pressure1 throughout. All meet≤80% and≥5GiB. Guard
+  takes fresh launch observations and retains its raw ongoing samples.
+- [x] **PLAN / NO REGRESSION** — no code, test, guard, profile or dependency
+  change. Use the existing eight-step checkpoint on a new clean revision,
+  without --from/--allow-dirty/source shim. Prior RAM-interrupted evidence is
+  untouched; no old cause or partial result is promoted by readiness.
+- [x] **LOCKSTEP** — resource/cycle owner, frontier/index, MEMORY.md, blockers
+  book and CI/artifact instructions reflect the explicit window and active
+  next attempt. This record derives review views; normal commit/brief0/clean
+  and fresh launch headroom precede the memory-intensive job.
+- Commit: REASONBRAID-REPAIR-1248 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.3.1).

@@ -12,16 +12,14 @@ to anyone else.
 
 ## Current local verification blocker
 
-The next full run is waiting for a quiet host window. The first renewed cycle
-on clean a44e21ee is stopped by the RAM guard after three increasing readings
-above90%. The native census finds no project jobs, but host usage continues
-to rise. The director will arrange a later window and explicitly say when to
-proceed. Owner
-`PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.3` must verify stable usage
-at or below80% and at least5GiB unused before restarting. Cycle authority remains
-valid; no further checkpoint or tests start before that go-ahead. Only the build
-has a completed checkpoint receipt;02 has no completion receipt or captured
-Rust test result, and03–08 do not run. The three original causes stay open.
+The director's13:55UTC try-now confirmation opens the requested quiet window
+until15:25UTC, or earlier completion/stop. Three native readings meet both
+restart requirements: stable usage below80% and at least5GiB available. Owner
+`PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.3.2` now owns a new complete
+clean checkpoint with the unchanged RAM guard and one worker/thread. The prior
+a44e21ee attempt remains RAM-interrupted, with only the build receipt complete;
+02 has no completion receipt/test result,03–08 unrun. Window readiness is no
+checkpoint result, and all three original causes stay open.
 
 The November6 authorized clean checkpoint stops in Rust tests on two fixture
 cursor conflicts. Repair3.8 now aligns cached-decision replay and frozen

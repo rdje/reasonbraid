@@ -14,6 +14,21 @@ must already be accurate. Product qualification is reported separately in
 Twenty recent dated records and every pending documentation record are
 shown. Earlier records remain in their named task trees and Git history.
 
+## 2026-11-06 — Reopen the confirmed quiet window with verified native headroom
+
+`REASONBRAID-REPAIR-1248` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.3.1` · source: `docs/tasks/PEER-COLLAB.md`
+
+consume the director's try-now go-ahead at13:55UTC and verify restart headroom. Activate the next complete clean cycle under3.3.2, retaining unchanged native guard/entrypoint, one build worker/test thread, original causes and publication limits. Record window13:55:08–15:25:08UTC, ending earlier on completion/stop, before launching the clean committed attempt.
+
+**Limits:** readiness only, no new checkpoint, causal fix or full qualification. Three preflight readings establish observed current headroom, not a guarantee about future load or unobserved peaks. Monitor the existing guard and release the window on completion/stop; extension requires an explicit director answer.
+
+**Documentation:** current
+
+- [x] **AUTHORITY / GIT STATE** — director says try now after the deferred window hold. Initial Git is clean2bdd826a/main ahead48; no user changes or unresolved owned job from the previous run. Current cleanup05:33UTC remains less than24hours old. Existing checkpoint/repair cycle authority persists.
+- [x] **NATIVE PREFLIGHT** — project_env.py Python calls native_memory three times two seconds apart; actual native command exits0/HEADROOM_READY True. At13:55:12–16UTC total25769803776bytes, available9823387648/9446768640/ 9726377984bytes, exact used61.88023885091146/63.341712951660156/ 62.25668589274088%, pressure1 throughout. All meet≤80% and≥5GiB. Guard takes fresh launch observations and retains its raw ongoing samples.
+- [x] **PLAN / NO REGRESSION** — no code, test, guard, profile or dependency change. Use the existing eight-step checkpoint on a new clean revision, without --from/--allow-dirty/source shim. Prior RAM-interrupted evidence is untouched; no old cause or partial result is promoted by readiness.
+- [x] **LOCKSTEP** — resource/cycle owner, frontier/index, MEMORY.md, blockers book and CI/artifact instructions reflect the explicit window and active next attempt. This record derives review views; normal commit/brief0/clean and fresh launch headroom precede the memory-intensive job.
+
 ## 2026-11-06 — Consume the RAM-interrupted checkpoint and preserve the deferred quiet window
 
 `REASONBRAID-REPAIR-1247` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.2` · source: `docs/tasks/PEER-COLLAB.md`
@@ -313,19 +328,3 @@ the director's "Try again" accepts R1229's one complete clean checkpoint with bo
 - [x] **ADDRESSED** — preserve authorization and the exact command with no --from/dirty override/probe shim. Do not launch into unsafe headroom or take elapsed time as quiet-window confirmation. Child execution/receipt review is owned by sibling2, blocked until confirmed window and fresh safe samples.
 - [x] **NO REGRESSION / FOCUSED CHECK** — bash -n and ast.parse over the actual new documented retry block exit0; its checkpoint argument list is unchanged and has no resume/dirty options. bash scripts/check_book_links.sh exits0. No executable source changes or broad runtime verification in this preparation slice; normal hooks and final handoff postconditions follow.
 - [x] **LOCKSTEP** — MEMORY.md, the task index/frontier, building chapter and artifact README record the authorized retry and actual RAM hold. The single leaf record drives generated book views; both original cause leaves remain blocked and the publication requirement is unchanged.
-
-## 2026-11-05 — Preserve the native evidence blocker and a concrete diagnostic-order decision
-
-`REASONBRAID-REPAIR-1229` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2.1` · source: `docs/tasks/PEER-COLLAB.md`
-
-recover clean 4b6ee78d/main, ahead28 of the local origin reference, with hooks enabled. Review the retained original errors, current cause owners and published checkpoint contract. Preserve a director request for one NEW complete clean eight-step checkpoint while both original P1 causes stay open. Existing ordering remains binding until that request is answered.
-
-**Limits:** no causal fix, defect closure, additional test bank, checkpoint, rehearsal, push or publication waiver. The request changes diagnostic order only, not the cause-before-publication requirement. No new failure is found. Other work remains; this is the existing failing-test blocker, not exhaustion.
-
-**Documentation:** current
-
-- [x] **REPRODUCE / ISSUE** — rg over the retained original d2074a87 03-python.log identifies the original malformed-flags TimeoutExpired and 1158-test failed summary. The native-bounded-banks-u_a1rhqo log retains the runtime method ERROR at line829, without its deferred traceback. Exact source and evidence paths are in the checkpoint artifact README. Later passing logs cannot recover either original missing observation; no root cause is inferred.
-- [x] **ROOT CAUSE (still blocked)** — compare the retained traceback at target/checkpoint/20261105T074401Z-d2074a87-t8cha4x9/03-python.log with the interrupted bank log: only the former contains the communication-timeout traceback, and neither contains the failed child's native stack. Read the original test methods and bounded_command/owned-child contracts; source hypotheses do not establish which exception occurred in the interrupted bank.
-- [x] **ADDRESSED (decision handoff only)** — retain the concrete proposal and limits in the existing artifact README, under the existing causal owner. The director may allow one full clean checkpoint with both defects open; absent that direction, the attributable-evidence triggers remain unchanged. No guessed timeout extension, disabled assertion or repeated bank is made.
-- [x] **NO REGRESSION / FOCUSED CHECK** — source comparisons report README neutral bodies equal and claim-policy copies equal; the containment guide SHA256 remains8f77fa39c9bcb9cfc43166259a627a6ced64682030088400b727dccc5d674a53, matching the canonical adoption record. UTC19:05 confirms cleanup is current. Native handoff census exits0 with handoff: OK and eight inherited-cwd/zero- handle advisories. python3 -B scripts/project_env.py python3 -B scripts/build_book_pages.py --check exits0 with BOOK-PAGES: OK; bash scripts/check_book_links.sh exits0. Derived views are refreshed after closing this review leaf; normal hooks check the staged final result. Final clean/native handoff postconditions precede stopping.
-- [x] **LOCKSTEP** — MEMORY.md and the task index retain the same blocked cause owner, with the concrete pending decision; the building chapter and artifact README state unchanged qualification and the proposal's limits. The leaf is the single change record and generated book views derive it.

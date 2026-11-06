@@ -1170,3 +1170,34 @@ fresh exclusive custody and complete clean-run requirement. Verify no active
 attempt and fresh headroom before launching. Release the window at completion/
 stop; do not continue past15:25:08UTC without a director extension. All three
 original causes and publication obligations remain separately open.
+
+## Quiet-window cycle stopped at live result boundary — R1249
+
+The run is target/checkpoint/20261106T140245Z-c092ae23-x6_wj66z/ on clean
+c092ae23, guarded under target/checkpoint-retry_2026-11-06/cycle-3pmmwfzy/.
+Build, strict lint/Rust and Python finish successfully;04 stops in node_work
+at the_largest_result_a_node_can_produce_is_accepted. The raw failure is
+target/pg-tests/run-eajwek0g/command-12.log; keep this stopped cluster and the
+largest-01a1b13c-81d0-7490-b727-646fb49abdec node fixture intact.
+
+The oversized negative gets client BodyWrite/BrokenPipe, not an observed413.
+The same trace proves a distinct positive-control gap: obsolete work_kind is
+semantically refused despite transport receipt acceptance. Repair3.9 owns a
+valid positive domain-effect proof and an actual independent HTTP413 oracle;
+arbitrary transport errors must not satisfy that negative assertion.
+
+Native browser/PG/held-command cleanup is confirmed. The quiet window is
+released after14:21:36UTC stop, announced14:22UTC. The existing cycle grant
+continues; verify fresh headroom for the next memory-intensive command and
+request a new quiet window only if needed. No demo, later PG target or05–08
+ran. None of the three original causes is attributed to this failure.
+
+Consume the frozen full logs and actual receipts without rerunning anything:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/checkpoint_2026_11_05/consume_pg_cycle.py
+```
+
+The reader validates all four completed step receipts,12 complete PG logs and
+their agreement with the combined output, browser/cluster/census status and
+all memory samples. Actual totals and limits live in task3.3.2's single record.

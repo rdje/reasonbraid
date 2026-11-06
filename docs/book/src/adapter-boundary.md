@@ -696,6 +696,13 @@ one byte of content (a `\u0000` escape), so 256 KiB fits even at the worst.
 A larger result could never be delivered, and the node would keep offering
 it.
 
+The current live boundary control needs repair under
+`PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.9`: its positive frame carries an
+obsolete field and checks only transport acknowledgment, while the server
+records a semantic refusal. Its oversized negative can lose the response to a
+body-write transport error. The production bounds are unchanged; current-wire
+domain acceptance and an independent HTTP413 oracle remain to be requalified.
+
 Before this repair the deadline was computed, documented as the caller's to
 enforce, and enforced by no one. A provider that never answered held the
 node's worker for ever, and the collected output had no limit.

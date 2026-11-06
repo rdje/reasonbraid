@@ -2,8 +2,8 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-REPAIR-1248` (resolve exact with git log -1).
-- active_work_unit: `PEER-COLLAB` → frontier leaf: `.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.3.2` (`active`).
-- next_action: Launch the next complete clean checkpoint after readiness commit, with one worker/thread and unchanged native RAM guard. Director try-now confirms the quiet window13:55:08–15:25:08UTC; initial native headroom passes. Inspect existing cycle-* custody first, retain actual receipts, release window at completion/stop and commit outcome. Exact scope: docs/tasks/artifacts/peer-collab/checkpoint_2026_11_05/README.md, Quiet window reopened. Do not exceed the window without extension.
-- in_flight_uncommitted: None after R1248 preparation commit; no new run launched at commit time. Current attempt will use fresh target/checkpoint-retry_2026-11-06/cycle-* custody. Check scope.json/receipt.json and bank.log before resuming; never duplicate an active job.
-- blockers: Full CI remains unqualified; prior RAM interruption and both repaired fixture failures are retained. All three original causes and publication obligations remain open; the granted checkpoint/repair cycles persist. Headroom must still pass fresh launch checks.
+- latest_commit: `REASONBRAID-REPAIR-1249` (resolve exact with git log -1).
+- active_work_unit: `PEER-COLLAB` → frontier leaf: `.4.4.13.4.2.2.2.2.2.2.2.2.2.3.9` (`pending`).
+- next_action: Repair the live node_work largest-result control: use a valid current report and prove the semantic contribution, then measure an actual oversized HTTP413 independently of body-write/early-close races. Do not count arbitrary transport errors as success. Own diagnosis/focused live checks/book/commit under3.9, then continue already-authorized clean cycles under6.3.4 with fresh headroom.
+- in_flight_uncommitted: None after R1249 result commit. Clean c092ae23 checkpoint stopped04/node_work; all native waits/children consumed, PG stopped, handoff OK. Evidence: target/checkpoint-retry_2026-11-06/cycle-3pmmwfzy/consumed-review.json and target/pg-tests/run-eajwek0g/. Quiet window released14:22UTC after stop.
+- blockers: Full CI unqualified: Rust1961/0/113 and Python1177 pass; PG243/1/0 stops at largest-result boundary,05–08/demo/later PG unrun. Positive fixture's obsolete work_kind makes receipt acceptance insufficient semantic proof. All three original causes/publication stay open; checkpoint-cycle authority persists.

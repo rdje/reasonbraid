@@ -611,6 +611,13 @@ At13:55UTC the director says try now. Native headroom meets the restart
 requirements, reopening the requested window until15:25UTC or earlier stop/
 completion. A new complete clean cycle follows the readiness commit; the RAM
 guard, one-worker limits and all original-cause/publication limits are unchanged.
+Clean c092ae23 then passes Rust1961/0/113 and Python1177.04 stops at
+node_work: the_largest_result_a_node_can_produce_is_accepted gets client
+BrokenPipe on its oversized request;12 target summaries total243passed/
+1failed/0ignored. The positive fixture also sends obsolete work_kind and does
+not prove a semantic contribution. Repair3.9 owns both boundary-control gaps.
+No demo, later PG targets or05–08 runs; native cleanup is confirmed and the
+quiet window released. Existing checkpoint/repair-cycle authority continues.
 
 Measure it again with the tracked instrument, which times each phase separately
 and splits the doc/non-doc phases `cargo test --all` hides:

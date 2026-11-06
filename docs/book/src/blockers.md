@@ -12,14 +12,16 @@ to anyone else.
 
 ## Current local verification blocker
 
-The director's13:55UTC try-now confirmation opens the requested quiet window
-until15:25UTC, or earlier completion/stop. Three native readings meet both
-restart requirements: stable usage below80% and at least5GiB available. Owner
-`PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.3.2` now owns a new complete
-clean checkpoint with the unchanged RAM guard and one worker/thread. The prior
-a44e21ee attempt remains RAM-interrupted, with only the build receipt complete;
-02 has no completion receipt/test result,03–08 unrun. Window readiness is no
-checkpoint result, and all three original causes stay open.
+The latest clean c092ae23 checkpoint passes Rust and Python, then stops in the
+live node_work largest-result boundary control. Its oversized request reports
+client BrokenPipe instead of an observed HTTP413. The positive fixture also
+contains obsolete work_kind, which the server rejects semantically despite
+transport receipt acceptance. Repair owner
+`PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.9` must prove valid maximum-output
+domain acceptance and actual oversized HTTP413 independently. The quiet window
+is released after the stop, native cleanup is confirmed, and the existing grant
+covers focused repair and another complete clean cycle. All three older causes
+remain open; no complete checkpoint or publication is qualified.
 
 The November6 authorized clean checkpoint stops in Rust tests on two fixture
 cursor conflicts. Repair3.8 now aligns cached-decision replay and frozen

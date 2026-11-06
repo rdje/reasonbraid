@@ -36372,7 +36372,7 @@ silently promoted.
                                       book/result commit. Keep all three older
                                       intermittent causes separately open.
                                   - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.3`
-                                    Status: `active`
+                                    Status: `done`
                                     Owner: repo-local engineering; renewed grant
                                       remains valid after resource interruption.
                                     Goal: obtain/verify a quiet host window, then
@@ -36411,7 +36411,7 @@ silently promoted.
                                         brief0/clean before launch. No guard or
                                         checkpoint policy change.
                                     - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.3.2`
-                                      Status: `active`
+                                      Status: `done`
                                       Owner: repo-local engineering; renewed
                                         cycles and13:55UTC quiet window granted.
                                       Goal: next complete clean checkpoint after
@@ -36429,6 +36429,23 @@ silently promoted.
                                         native cleanup/window release and normal
                                         result/book/pointer commit. All three
                                         original causes/publication stay open.
+                                    Outcome: next clean run stops04 on the live
+                                      node_work largest-result boundary control.
+                                      Quiet window released after14:21:36UTC
+                                      stop, announced14:22UTC. Native cleanup OK.
+                                  - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.4`
+                                    Status: `pending`
+                                    Owner: repo-local engineering after3.9 repair.
+                                    Goal: next complete clean checkpoint in the
+                                      already-authorized cycles. Verify fresh
+                                      headroom before launch; prior quiet window
+                                      is released, so request another only if
+                                      actual resource conditions require one.
+                                    Acceptance: unchanged guard/one-worker limits,
+                                      no resume/dirty/skip/timeout change, actual
+                                      receipts/full logs and native cleanup,
+                                      new failures owned and normal result commit.
+                                      Original causes/publication remain open.
                                 Current state: prior clean65419997 run stopped02;
                                   its two fixture conflicts are fixed by3.8 with
                                   focused GREEN. Renewed cycle authority remains;
@@ -36570,6 +36587,37 @@ silently promoted.
                                   static premise check and normal book/commit.
                                   No grant/timeout/duplicate-risk weakening, broad
                                   regression campaign, new full run or push waiver.
+                              - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.9`
+                                Status: `pending`
+                                Priority: P1 immediately after cycle3.3.2 result.
+                                Owner: repo-local engineering before test/code edits.
+                                Finding: clean c092ae23 stops04/node_work at
+                                  the_largest_result_a_node_can_produce_is_accepted.
+                                  Oversized negative gets client BodyWrite/
+                                  BrokenPipe instead of an observed HTTP413.
+                                  Cause of the transport symptom still needs a
+                                  measured independent response-level oracle.
+                                Additional observed defect: positive builder
+                                  contains obsolete work_kind; server trace
+                                  records invalid_command/unknown field, while
+                                  receipt.accepted still makes the test pass.
+                                  It does not prove a semantic contribution.
+                                Evidence: target/pg-tests/run-eajwek0g/command-12.log
+                                  and retained target/cached-decision-live/
+                                  largest-01a1b13c-81d0-7490-b727-646fb49abdec.
+                                Goal: diagnose/repair the boundary control using
+                                  a valid current report and actual domain-effect
+                                  evidence for the worst escaped allowed output;
+                                  prove actual oversized HTTP413 independently
+                                  of request-body-write/early-close races. Do not
+                                  accept arbitrary transport errors as a pass.
+                                Acceptance: retained actual RED, independent
+                                  response/body-size and positive-domain oracle,
+                                  focused owned live node_work check GREEN,
+                                  unchanged production auth/budget/body limits,
+                                  appropriate source review and normal book/
+                                  commit before the next full cycle. Split if a
+                                  genuine production-boundary defect is exposed.
         - ID: `PEER-COLLAB.4.4.13.5`
           Status: `pending`
           Owner: repo-local engineering; P2 after publication/browser repair.
@@ -37633,7 +37681,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.3.2` | `active` | Director try-now confirmation opens13:55–15:25UTC window; native headroom passes. Commit readiness3.1 then launch a new complete clean guarded checkpoint, retaining original causes |
+| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.9` | `pending` | Clean checkpoint passes Rust/Python, stops04 on node_work largest-result control. Repair valid positive/domain proof and independent oversized HTTP413 oracle before next authorized cycle |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Discarded native failure cause remains unreproduced; diagnostic checkpoint/repair cycles are granted, while attributable causal repair still precedes publication |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; retry does not close it |
 | 4 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.2` | `blocked` | Original malformed-flags timeout still lacks a stalled-child stack; retry does not close it |
@@ -62537,3 +62585,52 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   next attempt. This record derives review views; normal commit/brief0/clean
   and fresh launch headroom precede the memory-intensive job.
 - Commit: REASONBRAID-REPAIR-1248 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.3.1).
+
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.3.2
+
+- Change record: 2026-11-06 | REASONBRAID-REPAIR-1249 | Consume the live largest-result failure and own its invalid positive oracle
+- Behavior: execute the clean c092ae23 checkpoint in the confirmed quiet window.
+  Build, strict lint/Rust and Python pass;04 stops on the live node_work
+  largest-result control. Preserve its full trace, cluster and node fixture;
+  own independent HTTP413 and positive-domain evidence repair under3.9.
+- Limits: failed checkpoint, no demo, later PG or05–08 qualification. Standard
+  Rust ignores113 declared cases, including the unresolved native Worker case.
+  All three original causes stay open; passing Python does not establish their
+  discarded causes. No RAM/transport root cause or publication waiver inferred.
+  Quiet window released after stop; cycle/repair authority remains valid.
+- Documentation: current
+- [x] **ACTUAL RECEIPTS / REPRODUCE** — native guard completes/child_exit1;
+  checkpoint stops04 on clean c092ae23 with skipped0.01 rc0/1.7s;02 rc0/521.1s;
+  03 rc0/253.1s;04 rc101/353.9s. Rust131 summaries1961passed/0failed/113ignored;
+  Python1177tests/252.478s/OK. Twelve PG summaries243passed/1failed/0ignored;
+  node_work28/1/0 fails the_largest_result_a_node_can_produce_is_accepted.
+  Full actual failure: target/pg-tests/run-eajwek0g/command-12.log.
+- [x] **PINPOINT / NEW OWNED FINDING** — negative branch at node_work's
+  largest-result control expects ChannelError::Server413, but receives
+  ChannelError::Http/BodyWrite/OS32 BrokenPipe. That error alone establishes no
+  HTTP response. Separate positive trace records invalid_command/unknown
+  work_kind, yet receipt.accepted passes. Source builder still includes that
+  obsolete field; transport acknowledgment is not domain contribution proof.
+  Repair3.9 owns diagnosis and strong independent oracles, without accepting
+  arbitrary transport failures or weakening production body/auth/budget limits.
+- [x] **EVIDENCE CONSUMPTION** — tracked consume_pg_cycle.py exits0 after
+  reading all four complete logs/receipts and twelve PG logs. The per-command
+  summary sequence equals combined04 output; every raw log length/SHA256 is
+  saved in consumed-review.json. Native memory1105 samples range45.7763671875–
+  81.3608169555664%, no RAM interruption. Evidence roots:
+  target/checkpoint/20261106T140245Z-c092ae23-x6_wj66z/ and
+  target/checkpoint-retry_2026-11-06/cycle-3pmmwfzy/consumed-review.json.
+- [x] **NO REGRESSION / CLEANUP** — source remains fixed throughout the run.
+  Both browser receipts verify the pinned version/hash and reap every recorded
+  child;02 command0,04 command101. PG receipt says stopped; native census
+  exits0/handoff: OK, five inherited-cwd/zero-handle advisories only. All tool
+  waits consumed. Keep stopped run-eajwek0g and largest-01a1b13c-81d0-7490-b727-
+  646fb49abdec evidence. Window release announced14:22UTC after14:21:36 stop;
+  future memory-intensive commands need fresh headroom, no other jobs changed.
+- [x] **LOCKSTEP** — tree/frontier/index, MEMORY.md, blockers/building and
+  adapter-boundary book, CI/artifact notes expose the actual failed scope and
+  positive-control gap. The task's single record derives the review view.
+  Normal commit/brief0/clean precede3.9 source changes; authorized cycles
+  continue after focused repair without another diagnostic-order question.
+- Commit: REASONBRAID-REPAIR-1249 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.3.2).

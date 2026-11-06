@@ -14,6 +14,22 @@ must already be accurate. Product qualification is reported separately in
 Twenty recent dated records and every pending documentation record are
 shown. Earlier records remain in their named task trees and Git history.
 
+## 2026-11-06 — Consume the live largest-result failure and own its invalid positive oracle
+
+`REASONBRAID-REPAIR-1249` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.3.2` · source: `docs/tasks/PEER-COLLAB.md`
+
+execute the clean c092ae23 checkpoint in the confirmed quiet window. Build, strict lint/Rust and Python pass;04 stops on the live node_work largest-result control. Preserve its full trace, cluster and node fixture; own independent HTTP413 and positive-domain evidence repair under3.9.
+
+**Limits:** failed checkpoint, no demo, later PG or05–08 qualification. Standard Rust ignores113 declared cases, including the unresolved native Worker case. All three original causes stay open; passing Python does not establish their discarded causes. No RAM/transport root cause or publication waiver inferred. Quiet window released after stop; cycle/repair authority remains valid.
+
+**Documentation:** current
+
+- [x] **ACTUAL RECEIPTS / REPRODUCE** — native guard completes/child_exit1; checkpoint stops04 on clean c092ae23 with skipped0.01 rc0/1.7s;02 rc0/521.1s; 03 rc0/253.1s;04 rc101/353.9s. Rust131 summaries1961passed/0failed/113ignored; Python1177tests/252.478s/OK. Twelve PG summaries243passed/1failed/0ignored; node_work28/1/0 fails the_largest_result_a_node_can_produce_is_accepted. Full actual failure: target/pg-tests/run-eajwek0g/command-12.log.
+- [x] **PINPOINT / NEW OWNED FINDING** — negative branch at node_work's largest-result control expects ChannelError::Server413, but receives ChannelError::Http/BodyWrite/OS32 BrokenPipe. That error alone establishes no HTTP response. Separate positive trace records invalid_command/unknown work_kind, yet receipt.accepted passes. Source builder still includes that obsolete field; transport acknowledgment is not domain contribution proof. Repair3.9 owns diagnosis and strong independent oracles, without accepting arbitrary transport failures or weakening production body/auth/budget limits.
+- [x] **EVIDENCE CONSUMPTION** — tracked consume_pg_cycle.py exits0 after reading all four complete logs/receipts and twelve PG logs. The per-command summary sequence equals combined04 output; every raw log length/SHA256 is saved in consumed-review.json. Native memory1105 samples range45.7763671875– 81.3608169555664%, no RAM interruption. Evidence roots: target/checkpoint/20261106T140245Z-c092ae23-x6_wj66z/ and target/checkpoint-retry_2026-11-06/cycle-3pmmwfzy/consumed-review.json.
+- [x] **NO REGRESSION / CLEANUP** — source remains fixed throughout the run. Both browser receipts verify the pinned version/hash and reap every recorded child;02 command0,04 command101. PG receipt says stopped; native census exits0/handoff: OK, five inherited-cwd/zero-handle advisories only. All tool waits consumed. Keep stopped run-eajwek0g and largest-01a1b13c-81d0-7490-b727- 646fb49abdec evidence. Window release announced14:22UTC after14:21:36 stop; future memory-intensive commands need fresh headroom, no other jobs changed.
+- [x] **LOCKSTEP** — tree/frontier/index, MEMORY.md, blockers/building and adapter-boundary book, CI/artifact notes expose the actual failed scope and positive-control gap. The task's single record derives the review view. Normal commit/brief0/clean precede3.9 source changes; authorized cycles continue after focused repair without another diagnostic-order question.
+
 ## 2026-11-06 — Reopen the confirmed quiet window with verified native headroom
 
 `REASONBRAID-REPAIR-1248` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.3.1` · source: `docs/tasks/PEER-COLLAB.md`
@@ -312,19 +328,3 @@ use installed Apple meminfo CSV byte counters with physical capacity from sysctl
 - [x] **FIX / ADDRESSED** — replace the top parser with strict one-row meminfo CSV accounting and separately validated pressure levels 1/2/4. Event evidence names metric macos_cache_excluding_physical_v1 and available bytes. Warning stops the held group, critical skips grace; OS queries remain read-only and bounded. The old cache-control failure becomes a pass. Actual repaired native readings 41.489/41.745/42.786% report pressure 1 and safe_to_start true; nearby independent Activity Monitor 10.29 GB/24 GB is 42.875%. Sources/timestamps are in repaired-native.jsonl and ui-summaries.json; this is nearby cross-checking, not identical atomic sampling or retrospective proof of the earlier peak.
 - [x] **NO REGRESSION / FOCUSED CHECK** — native project-environment check_script_controls.py --run test_guard_startup_diagnostic.py exits0: Ran 13 tests in 2.364s, OK, in metric-controls-final.log. Controls cover exact thresholds, cache exclusion, inactive-anonymous/physical-compressor/reserved/ disk-swap distinctions, malformed/ambiguous/impossible data, query failures at all three stages, pressure holds/stops and original real child status, SIGINT/TERM-ignoring cleanup and interrupted cleanup. Only tiny owned children and read-only OS queries run; no stress allocation or cache flush. All direct waits are consumed. CUA observation session reset finishes before native handoff; normal hooks and clean commit precede checkpoint launch.
 - [x] **LOCKSTEP** — MEMORY.md, task index/frontier, building chapter and artifact guide state the corrected metric, withdrawn historical claim and fresh-preflight next action. The new canonical decision and its index keep the cross-cutting rule discoverable; generated book views derive this record.
-
-## 2026-11-05 — Prepare the authorized clean checkpoint retry and defer unsafe launch
-
-`REASONBRAID-REPAIR-1230` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.1` · source: `docs/tasks/PEER-COLLAB.md`
-
-the director's "Try again" accepts R1229's one complete clean checkpoint with both original P1 causes open. Record the unchanged checkpoint entrypoint under the existing RAM guard, one Cargo worker and one Rust test thread. Commit setup before execution; require quiet-window confirmation and fresh safe preflight. Current headroom refuses launch.
-
-**Limits:** no checkpoint/build/test starts; no new full-CI result, causal fix, defect closure, rehearsal, push or publication waiver. Guard cleanup owns its direct checkpoint group, not independent nested sessions; native census and any newly owned service cleanup remain required before handoff. No other project's process is signalled. Both original repairs stay open.
-
-**Documentation:** current
-
-- [x] **REPRODUCE / ISSUE** — native memory observations at 19:23:40Z/42Z report 82.97%/83.75% used. A retained fresh native observation at 19:27:55Z reports 95.85% conservative use, safe_to_start false, native 1020M unused. Producer: native_memory in scripts/guard_startup_diagnostic.py, via the repository environment. Raw source/bytes/time/result are retained in target/checkpoint-retry_2026-11-05/preparation-fpgod2ep/preflight.json.
-- [x] **ROOT CAUSE (launch refusal only)** — the existing guard subtracts the unused-display rounding step before its integer 80% start comparison. At total25769803776 bytes and 1019 MiB conservative unused, start is refused. This attributes the current resource precondition, not host memory growth or either original test failure. The quiet window is requested for up to 90 minutes from confirmation, at least 5 GiB unused and stable at or below 80%; answer pending.
-- [x] **ADDRESSED** — preserve authorization and the exact command with no --from/dirty override/probe shim. Do not launch into unsafe headroom or take elapsed time as quiet-window confirmation. Child execution/receipt review is owned by sibling2, blocked until confirmed window and fresh safe samples.
-- [x] **NO REGRESSION / FOCUSED CHECK** — bash -n and ast.parse over the actual new documented retry block exit0; its checkpoint argument list is unchanged and has no resume/dirty options. bash scripts/check_book_links.sh exits0. No executable source changes or broad runtime verification in this preparation slice; normal hooks and final handoff postconditions follow.
-- [x] **LOCKSTEP** — MEMORY.md, the task index/frontier, building chapter and artifact README record the authorized retry and actual RAM hold. The single leaf record drives generated book views; both original cause leaves remain blocked and the publication requirement is unchanged.

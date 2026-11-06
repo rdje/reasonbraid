@@ -109,6 +109,16 @@ The director will arrange a later quiet window and explicitly say when to
 proceed. Preserve the existing grant, wait for that go-ahead, then verify stable
 headroom before restarting; no checkpoint or tests run during this hold.
 
+The13:55UTC try-now confirmation reopens the quiet window with verified
+headroom. Clean c092ae23 then passes the Rust and Python stages and stops in
+live node_work at its largest-result control. The oversized request reports
+BrokenPipe before the client observes HTTP413. The positive fixture also uses
+an obsolete field, so its transport acknowledgment does not prove domain
+acceptance. Repair3.9 owns both checks; the supervisor's production output/body
+limits stay fixed. Native cleanup is confirmed and the quiet window released
+after the stop. The existing grant covers focused repair and a new complete
+clean cycle; all three original intermittent causes remain separately open.
+
 A subsequent bounded capture stops at its first sandbox bank, with 1,155 tests,
 126 failures and 135 errors. The sandbox denies existing localhost, held-descriptor and
 Git operations; this does not establish a native product result. Selected

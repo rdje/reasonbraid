@@ -122,26 +122,23 @@ refuses before fixture writes. See
 
 ## Scheduled pre-push checkpoint
 
-The complete clean checkpoint on88a80d70 passes all eight commands with no
-skips/resume/dirty allowance: Rust1961/0/113ignored, Python1190/OK, PG864/0/0,
-all34 local demo acceptance checks, full doctrines, deny, secret history and
-linked book/API build. Actual command receipts/full logs and native cleanup
-are consumed under task3.6.3.9. Four historical causal owners remain open/P1
-before affected experimental runtime production qualification. The November6
-engineering disposition separates that hold from source publication, which
-still requires a fresh complete clean checkpoint, normal pre-push gates and
-actual remote CI consumption. The latest attempt on clean9a3ac40a passes01–04:
-Rust1961/0/
-113ignored, Python1201OK, PG864/0/0 and all34 demo checks. One build/test worker
-starts after three fresh admission readings meet <=80%/>=6GiB. The shared host
-later rises above90%, interrupting05-gate after188.9s with actual rc-2;06–08
-never run. The repaired cooperative stop preserves an honest stopped summary.
-Both browser receipts show every child reaped0 and payload retired; the
-successful PG workspace is removed and native handoff passes. The confirmed
-window is released at2026-11-07T00:06:22Z. A new complete clean checkpoint remains
-required after stable headroom/new resource coordination. The earlier e3d83370
-stop and separate-session cleanup defect remain historical in their task records;
-no historical-cause/activation limit is closed. Current resume is MEMORY.md.
+The complete clean checkpoint on4d825676 passes all eight commands without
+skips, resume or dirty allowance: Rust1961/0/113ignored, Python1201/OK,
+PostgreSQL864/0/0 and all34 demo acceptance checks. Full doctrines, dependency/
+advisory checks, secret history and complete linked book/API build pass. Actual
+receipts/full logs and native custody are consumed under task16.3.2.2.2.2.2.
+Both browser runtimes retire their payloads after reaping all children; the
+successful PG workspace is removed and native handoff passes. The quiet window
+is released at2026-11-07T23:52:37Z. Earlier RAM-stopped attempts remain historical.
+
+This qualifies exactly4d825676 locally. Subsequent result/cleanup handoff changes
+are documentation only and must be distinguished at publication. Due safe
+artifact cleanup16.8 precedes the normal source push and actual remote CI16.3.3.
+Four historical causes remain open/P1 before affected experimental runtime
+production qualification under the November6 incident disposition. Current
+remote CI, other hosts, release and activation remain separate. The known mdBook
+search-size warning remains owned by PEER-COLLAB.4.3.2.2.2.3.38.6; no search
+latency or failure is inferred from the warning. Current resume is MEMORY.md.
 
 ### Required local and remote evidence
 

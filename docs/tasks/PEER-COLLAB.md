@@ -37131,7 +37131,7 @@ silently promoted.
                                       separately interrupted, cluster stopped/
                                       retained, native census handoffOK.
                                   - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.2`
-                                    Status: `active`
+                                    Status: `done`
                                     Owner: repo-local engineering after16.6.
                                     Goal: fresh complete clean local checkpoint
                                       after actual cooperative-stop repair, only
@@ -37142,17 +37142,13 @@ silently promoted.
                                     Acceptance: all eight actual receipts/logs,
                                       no resume/skip/dirty allowance; native
                                       child/PG/browser custody and result commit.
-                                    Current blocker: clean9a3ac40a passes build,
-                                      Rust/Python and full PG/demo, then actual
-                                      rising90% host RAM interrupts05-gate.
-                                      No06–08 results; complete checkpoint and
-                                      publication remain pending. Confirmed
-                                      window is released00:06Z November7.
-                                      Request a new60-minute quiet window only
-                                      for shared resources; engineering measures
-                                      stable <=80%/>=6GiB before one build/test
-                                      worker, unchanged rising90 trend policy.
-                                      Other projects' jobs remain untouched.
+                                    Outcome: clean4d825676 completes all eight
+                                      commands with no skipped/resumed/dirty
+                                      allowance; all exits0, native handoffOK.
+                                      Resource window released23:52:37Z November7.
+                                      Due safe cleanup16.8 precedes source
+                                      publication/actual remote16.3.3. Historical
+                                      causes and activation limits stay open.
                                     - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.2.1`
                                       Status: `done`
                                       Owner: R1270; extracted from already-owned
@@ -37166,7 +37162,7 @@ silently promoted.
                                         receipts unchanged, book/pointer and
                                         native no-background handoff verified.
                                     - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.2.2`
-                                      Status: `active`
+                                      Status: `done`
                                       Owner: repo-local engineering after confirmed
                                         quiet window and fresh sufficient headroom.
                                       Goal: complete the clean eight-step local
@@ -37189,7 +37185,7 @@ silently promoted.
                                           window/command/limits durable, normal
                                           docs/book/commit before clean execution.
                                       - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.2.2.2`
-                                        Status: `active`
+                                        Status: `done`
                                         Owner: repo-local engineering after1271.
                                         Goal: run the complete clean checkpoint
                                           with repaired guard and one build/test
@@ -37200,10 +37196,10 @@ silently promoted.
                                           native cleanup, release window, normal
                                           result commit. Own any actual failure;
                                           no historical-cause/activation waiver.
-                                        Outcome: confirmed-window attempt passes
-                                          01–04 then stops at05 on rising90+ RAM;
-                                          honest stopped summary/receipt and
-                                          native cleanupOK. Full pass still due.
+                                        Outcome: first9a3ac40a attempt stops at05
+                                          on rising90+ RAM, honestly retained.
+                                          Fresh child2 completes clean4d825676
+                                          all eight commands with native cleanup.
                                         - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.2.2.2.1`
                                           Status: `done`
                                           Owner: R1272; actual attempt consumption
@@ -37215,7 +37211,7 @@ silently promoted.
                                             native handoff, release window,
                                             book/live pointer and normal commit.
                                         - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.2.2.2.2`
-                                          Status: `active`
+                                          Status: `done`
                                           Owner: repo-local engineering after1272.
                                           Goal: fresh complete clean checkpoint
                                             after new60-minute quiet window and
@@ -37239,7 +37235,7 @@ silently promoted.
                                               jobs, durable window/limits and normal
                                               book/commit before clean execution.
                                           - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.2.2.2.2.2`
-                                            Status: `pending`
+                                            Status: `done`
                                             Owner: repo-local engineering after1274.
                                             Goal: complete all eight clean checkpoint
                                               commands in confirmed window, one worker;
@@ -38451,8 +38447,9 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.2.2.2.2.2` | `pending` | New try-again confirms23:17Z–00:17Z; initial native6.83–7.09GiB. Complete clean checkpoint with one worker and repaired RAM guard, then actual result/cleanup/publication |
-| 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
+| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.8` | `pending` | Complete clean4d825676 checkpoint passes all eight; perform due safe daily artifact cleanup before qualified source publication |
+| 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3` | `pending` | Full local evidence complete; after cleanup, normal qualified push and consume actual remote CI; later docs-only handoff delta distinguished |
+| 1b | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
 | 4 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.2` | `blocked` | Original malformed-flags timeout still lacks a stalled-child stack; full pass does not close it |
@@ -64472,3 +64469,51 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   building/blocker book carry the confirmed window, normal generated review and
   preparation commit. Engineering owns technical decisions and all diagnostics.
 - Commit: REASONBRAID-REPAIR-1274 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.2.2.2.2.1).
+
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.2.2.2.2.2
+
+- Change record: 2026-11-08 | REASONBRAID-REPAIR-1275 | Complete the clean local checkpoint and consume every actual result
+- Behavior: all eight unchanged checkpoint commands pass on clean4d825676,
+  with one Cargo worker/test thread, no skip/resume/dirty override. Consume
+  original receipts/full logs and actual native custody. Release the resource
+  window at23:52:37Z November7; due safe cleanup16.8 then publication16.3.3.
+- Limits: local evidence for exactly4d825676. Later handoff records change only
+  documentation; distinguish that delta at publication. No current remote pass,
+  release, activation or historical-cause closure. Four P1 causal owners retain
+  affected experimental runtime production gates. The existing P2 search-index
+  growth owner PEER-COLLAB.4.3.2.2.2.3.38.6 remains pending; renderer size warning
+  is not a measured latency/failure or a new issue class.
+- Documentation: current
+- [x] **ACTUAL CLEAN EXECUTION** — target/checkpoint/20261107T232459Z-4d825676-m7nbqqr3
+  records clean revision4d82567663dc45dbed3ed314ba7edc2fb71076d9, skipped=[],
+  result=passed, started23:24:59Z/ended23:52:37Z. Eight native receipts all rc0:
+  build0.9s;check496.1s;Python245.6s;PG/demo623.2s;gate247.5s;deny1.3s;
+  secret-scan8.1s;book34.8s. Full logs read/classified, not a trailing-shell
+  status or stitched/resumed substitute. Scope/admission/guard/process records
+  are retained at target/checkpoint-publication_2026-11-08/cycle-9eachj6g/.
+- [x] **TESTS / GATES** — Rust131 native summaries total1961passed/0failed/
+  113ignored; format and strict all-target/all-feature Clippy pass. Python
+  Ran1201 in244.951s/OK,133 structured native records parse, no unexpected
+  failure/error traceback. PG60 summaries total864passed/0failed/0ignored;
+  all four selected mailbox native controls qualified=True;39 structured native
+  PG witness records parse; all34 demo acceptance checks PASS. Full26 doctrines
+  green, instrument bank122s. Deny reports advisories/bans/licenses/sources OK;
+  gitleaks scans1887 commits and reports no leaks. Complete linked book/API
+  builds and reference-target checks pass; existing search warning12017982bytes
+  remains owned under38.6, with no latency or broader qualification inferred.
+- [x] **NATIVE CUSTODY / RESOURCES** — guard reason completed, child64896 exits0,
+  no cooperative stop needed. Both browser receipts mac-arm64-y__ye6uq and
+  mac-arm64-8mgqokjv complete; download/version/command children reaped0 and
+  payload_retired true. Successful PG workspace run-1av0qdvh is absent. Native
+  check_no_background_jobs.sh exits0/handoffOK. Guard1623 samples range
+  66.56080881754558–83.88220469156902% use. All327 executable-only process
+  observations succeed, sampled root64896 agrees with held child. RSS/parent
+  links do not establish physical-memory source attribution or hard tree
+  containment. consumed-review.json/native-handoff.txt retain actual review.
+- [x] **LOCKSTEP / NEXT** — completed retry ancestors close with the verified
+  actual child. MEMORY/frontier/index, current qualification/CI and book now
+  report this complete local pass and remaining remote/production limits.
+  Commit this verified unit before due cleanup or any longer publication job;
+  normal hooks, empty/untracked brief and clean state remain required.
+- Commit: REASONBRAID-REPAIR-1275 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.2.2.2.2.2).

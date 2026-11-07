@@ -10,43 +10,25 @@ ReasonBraid; it is for someone changing it. The operator's view is
 
 ## Repository-local development and verification
 
-The complete clean checkpoint on `88a80d70` passes all eight commands without
-skips: Rust1,961 passed/0failed/113ignored, Python1,190 passed, PostgreSQL864
-passed/0failed/0ignored, and all34 local demo acceptance checks. Full doctrines,
-dependency/advisory checks, secret history and linked book/API build pass.
-Actual receipts and full logs were consumed; native handoff passes. This is
-local evidence for exactly that revision. Four historical causes remain open/P1
-before affected experimental runtime production qualification. Engineering owns
-their diagnostic capture. The incident disposition permits source publication
-after a fresh complete clean checkpoint and normal pre-push gates, followed by
-actual remote CI consumption; it grants no runtime activation or causal closure.
-Normal-run traceback retention and a demonstrated runtime fixture readiness
-defect are now repaired with focused checks; a new full checkpoint remains due.
-The first new clean attempt on `e3d83370` passes build/Rust and1,199 Python tests,
-then the rising90% RAM guard interrupts PostgreSQL. An escaped separate-session
-PG driver needs a direct owned interruption before cleanup completes. The
-guard's cooperative shutdown path is repaired with focused controls; this attempt
-has no completed04 receipt or05–08 results. A complete fresh retry still needs
-stable host headroom. No other project's job is stopped.
-The confirmed retry on clean `9a3ac40a` passes build, Rust1,961/0failed/
-113ignored, Python1,201/OK, PostgreSQL864/0failed/0ignored and all34 demo checks.
-Three immediate admission readings meet <=80%/>=6GiB before one worker starts.
-The shared host later crosses90% and keeps rising, interrupting05-gate after
-188.9s. Its actual-2 receipt and honest stopped summary are preserved;06–08 do
-not run. The repaired cooperative shutdown completes; both browser receipts
-show reaped children/retired payloads, the PG workspace is removed, and native
-handoff passes. The window is released at00:06:22Z November7. A new complete
-clean checkpoint remains due after quiet-resource coordination and stable
-headroom. Engineering owns the diagnostics; other projects' jobs are untouched.
-The next "try again" confirms a new resource window from23:17Z November7
-through00:17Z November8. Three initial native readings meet the restart target
-with6.83–7.09GiB available. Engineering rechecks immediately before the complete
-clean retry, keeps one build/test worker and the existing RAM guard, and retains
-small native process-memory observations. Its actual result remains pending.
-Daily safe artifact cleanup is due and owned after the memory-intensive run.
+The complete clean checkpoint on `4d825676` passes all eight commands without
+skips, resume or dirty allowance: Rust1,961 passed/0failed/113ignored,
+Python1,201/OK, PostgreSQL864 passed/0failed/0ignored and all34 local demo
+acceptance checks. Full doctrines, dependency/advisory checks, secret history
+and the complete linked book/API reference pass. Actual receipts/full logs are
+consumed; browser children are reaped and payloads retired, the successful PG
+workspace is removed, and native handoff passes. The quiet resource window is
+released at23:52:37Z November7. Earlier RAM-stopped attempts retain their failed
+results; the new complete run includes the diagnostic/readiness/stop repairs.
 
-The following earlier stopped-run descriptions are historical, with their
-causal owners retained. Current resume action is in `MEMORY.md`.
+This is local evidence for exactly that revision. Subsequent result/cleanup
+handoff commits change documentation only. Due safe artifact cleanup precedes
+normal source publication and actual remote CI consumption. Four historical
+causes remain open/P1 before affected experimental runtime production
+qualification; this pass neither reconstructs them nor activates a runtime.
+Engineering owns diagnosis and technical decisions. The existing search-index
+size warning remains owned by task38.6, with latency/function still unmeasured.
+Earlier stopped-run descriptions below are historical; current qualification is
+above and the resume action is in `MEMORY.md`.
 
 The hosted workflows use checkout v5 and upload-artifact v6 on Node24, requiring
 Actions runner2.327.1+. Their version update preserves all existing workflow

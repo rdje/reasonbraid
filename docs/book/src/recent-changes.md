@@ -14,6 +14,21 @@ must already be accurate. Product qualification is reported separately in
 Twenty recent dated records and every pending documentation record are
 shown. Earlier records remain in their named task trees and Git history.
 
+## 2026-11-07 — Correct the remaining false CI-never-run source comments
+
+`REASONBRAID-REPAIR-1273` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.7` · source: `docs/tasks/PEER-COLLAB.md`
+
+remove two stale secret-scan commentary premises from the project doctrine script. Preserve the original local finding and scan rationale; successful remote executions qualify their own tested revisions, and current remote evidence remains required by COMMIT.md.
+
+**Limits:** comments only; no gate command/threshold, product/runtime, test or dependency change. No complete current checkpoint, source publication, remote pass, activation or historical-cause closure follows. Resource retry remains owned by16.3.2.2.2.2 after confirmed window/stable headroom.
+
+**Documentation:** current
+
+- [x] **ROOT CAUSE / PRIMARY EVIDENCE** — rg/source read still finds two never- run/C1 premises in check_doctrines.project.sh after the prose guide correction. Canonical book C1 withdrew that claim. Fresh unauthenticated first-party Actions API request for exact7e64a44f returns curl0: doctrines41937854363 and supply-chain41937854237 completed/success, Rust41937854391 completed/failure. Metadata is retained at target/checkpoint-publication_2026-11-07/ comment-claims-cx5hgzet/public-actions.json. Whole-remote-green is not inferred.
+- [x] **ADDRESSED / VERIFIED** — both false present-tense premises are removed; the source names actual successful-run evidence and retains revision scope plus current COMMIT.md requirement. The original local generic-api-key incident and both staged/history scan mechanisms are unchanged.
+- [x] **NO REGRESSION** — bash -n scripts/check_doctrines.project.sh exits0; git diff --check exits0. A direct comparison of old/new nonblank noncomment source lines reports identical executable lines. No behavior test is invented for a comment correction; mandatory normal hooks remain enabled at commit.
+- [x] **LOCKSTEP** — current C1 book prose already records real execution and revision limits. Derive recent review/index from this record, advance the task frontier/index/MEMORY to the owned complete retry and retain resource/ original-cause limits. Normal commit, brief0/untracked and clean native handoff precede the resource-coordination wait.
+
 ## 2026-11-07 — Consume the confirmed retry stopped at the doctrine gate by host RAM
 
 `REASONBRAID-REPAIR-1272` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.2.2.2.1` · source: `docs/tasks/PEER-COLLAB.md`
@@ -307,18 +322,3 @@ origin-bound result sends no obsolete work_kind, checks transport acknowledgment
 - [x] **ADDRESSED (verified)** — native run_pg_tests.py profiles rc=0: test result: ok. 188 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in51.38s. Both originally failing cases run and pass. Full log, actual guard receipt and consumed length/SHA256 review in target/profile- fixture-repair_2026-11-06/focused-atmzyc6w/. No skipped or ignored case.
 - [x] **NO REGRESSION** — same focused run_pg_tests.py profiles rc=0 includes existing origin revocation/receipts/backlog, recruitment ordering/rollback/ storage/retirement/scope controls;188passed/0failed/0ignored. Successful runner stops/removes only run-28moe1sm; prior failed run-2m1o3o8f retained. Native census rc0/handoff: OK, all waits consumed. cargo fmt -p reasonbraid-server0.
 - [x] **LOCKSTEP / NEXT** — owning tree/frontier/index, MEMORY.md, profiles/ recruitment/blockers/building book and CI/artifact notes describe focused acceptance and remaining full/inspection qualification accurately. Derive review views; normal commit/brief0/clean precede already-authorized full cycle3.6.3.6 with fresh RAM headroom, unchanged guard and one-worker limits.
-
-## 2026-11-06 — Consume the checkpoint's two profile-control failures after live boundary acceptance passes
-
-`REASONBRAID-REPAIR-1253` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.5` · source: `docs/tasks/PEER-COLLAB.md`
-
-clean425b540b checkpoint passes build, strict lint/Rust, Python and 23 PG targets; profiles186/2/0 stops04. Preserve full logs and stopped cluster; own current report/hidden-close fixture diagnosis and repair under3.11.
-
-**Limits:** stopped full checkpoint, no demo/later PG or05–08 qualification. Original native Worker and two Python causes stay open; no publication waiver. Browser acquisition succeeds in both stages without pin/timeout/retry changes.
-
-**Documentation:** current
-
-- [x] **ACTUAL RECEIPTS / REPRODUCE** —01 rc0/0.9s,02 rc0/516.4s, 03 rc0/226.6s,04 rc101/399.6s. Clean425b540b/skipped0; Rust131 summaries 1961pass/0fail/113ignored, Python1177tests/225.827s/OK, PG24summaries 581passed/2failed/0ignored. node_work29/0/0, including the repaired full-output boundary, passes in the full cycle. Profiles188 cases186pass/2fail/0ignored in52.78s. Actual receipts/full logs under target/checkpoint/ 20261106T154007Z-425b540b-8u9sbr8a/; per-log lengths/SHA256 and24 PG-log agreement consumed in target/checkpoint-retry_2026-11-06/cycle-_j4td271/ consumed-review.json. Guard completed/child_exit1, no RAM interruption.
-- [x] **PINPOINT / NEW OWNERSHIP** — origin-bound identity control panics at profiles.rs5452 with fold outcome RowNotFound after trace invalid_command/ unknown work_kind. Its report builder is stale and lacks current attempt_id. Scope-bound control at recruitment_guards.rs1023 expects403, actual404 with code not_found/no call. Current close source visibility branch and published recruitment.md conceal hidden calls. Repair3.11 owns full contract comparison and focused repair, without changing semantic/scope/visibility production gates.
-- [x] **NO REGRESSION / CLEANUP** — native guard1121 samples47.69719441731771– 86.87674204508464%, no stop. Both pinned browser receipts complete/reap all children: mac-arm64-xxstx1iu command0/payload retired; mac-arm64-51g7_d0_ command101/evidence retained. PG run-2m1o3o8f runner state stopped and all tool waits consumed. Native census rc0/handoff: OK; retain its failure log, cluster and browser payload, no manual cleanup or source changes during run.
-- [x] **LOCKSTEP / NEXT** — tree/frontier/index, MEMORY.md, blockers/building and CI/artifact notes reflect the actual stopped scope, successful in-cycle boundary proof and next fixture owner. Normal result commit/brief0/clean precede3.11 source edits; existing authorized cycles continue afterward.

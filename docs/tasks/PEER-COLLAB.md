@@ -37232,7 +37232,7 @@ silently promoted.
                                   - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3`
                                     Status: `pending`
                                     Owner: repo-local engineering after16.3.2
-                                      and doc correction16.5.
+                                      and doc corrections16.5/16.7.
                                     Goal: qualified source push and consume actual
                                       remote CI, repairing remote failures before
                                       returning to the engine frontier/cadence.
@@ -37326,7 +37326,7 @@ silently promoted.
                                     controls pass. Full retry/headroom remains
                                     separate; no hard-tree containment claimed.
                                 - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.7`
-                                  Status: `pending`
+                                  Status: `done`
                                   Owner: repo-local engineering after R1272.
                                   Priority: P2 before next clean checkpoint/push.
                                   Finding: check_doctrines.project.sh comments still
@@ -37343,6 +37343,13 @@ silently promoted.
                                   Acceptance: primary evidence, shell syntax and
                                     normal mandatory hooks, book/live resume and
                                     normal commit before resource retry.
+                                  Outcome: both stale never-run/C1 premises are
+                                    corrected. Public Actions confirms actual
+                                    supply-chain/doctrines successes at7e64a44f;
+                                    Rust remains failed there. Executable lines
+                                    identical, shell syntax passes. Current
+                                    local/remote qualification stays pending.
+
         - ID: `PEER-COLLAB.4.4.13.5`
           Status: `pending`
           Owner: repo-local engineering; P2 after publication/browser repair.
@@ -38406,9 +38413,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.7` | `pending` | Correct remaining source-comment CI/C1 never-run claims, then resume the owned complete checkpoint/resource retry |
-| 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.2.2.2.2` | `pending` | Clean9a3ac40a passes01–04; rising90+ RAM stops05. New60-minute resource window/stable headroom, then complete fresh checkpoint; publication remains pending |
-| 1b | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
+| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.2.2.2.2` | `pending` | Clean9a3ac40a passes01–04; rising90+ RAM stops05. New60-minute resource window/stable headroom, then complete fresh checkpoint; publication remains pending |
+| 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
 | 4 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.2` | `blocked` | Original malformed-flags timeout still lacks a stalled-child stack; full pass does not close it |
@@ -64355,3 +64361,38 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   MEMORY/frontier/index, qualification/CI and book agree; derive review and
   normal commit, clear brief and verify native clean handoff.
 - Commit: REASONBRAID-REPAIR-1272 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.2.2.2.1).
+
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.7
+
+- Change record: 2026-11-07 | REASONBRAID-REPAIR-1273 | Correct the remaining false CI-never-run source comments
+- Behavior: remove two stale secret-scan commentary premises from the project
+  doctrine script. Preserve the original local finding and scan rationale;
+  successful remote executions qualify their own tested revisions, and current
+  remote evidence remains required by COMMIT.md.
+- Limits: comments only; no gate command/threshold, product/runtime, test or
+  dependency change. No complete current checkpoint, source publication, remote
+  pass, activation or historical-cause closure follows. Resource retry remains
+  owned by16.3.2.2.2.2 after confirmed window/stable headroom.
+- Documentation: current
+- [x] **ROOT CAUSE / PRIMARY EVIDENCE** — rg/source read still finds two never-
+  run/C1 premises in check_doctrines.project.sh after the prose guide correction.
+  Canonical book C1 withdrew that claim. Fresh unauthenticated first-party
+  Actions API request for exact7e64a44f returns curl0: doctrines41937854363 and
+  supply-chain41937854237 completed/success, Rust41937854391 completed/failure.
+  Metadata is retained at target/checkpoint-publication_2026-11-07/
+  comment-claims-cx5hgzet/public-actions.json. Whole-remote-green is not inferred.
+- [x] **ADDRESSED / VERIFIED** — both false present-tense premises are removed;
+  the source names actual successful-run evidence and retains revision scope
+  plus current COMMIT.md requirement. The original local generic-api-key
+  incident and both staged/history scan mechanisms are unchanged.
+- [x] **NO REGRESSION** — bash -n scripts/check_doctrines.project.sh exits0;
+  git diff --check exits0. A direct comparison of old/new nonblank noncomment
+  source lines reports identical executable lines. No behavior test is invented
+  for a comment correction; mandatory normal hooks remain enabled at commit.
+- [x] **LOCKSTEP** — current C1 book prose already records real execution and
+  revision limits. Derive recent review/index from this record, advance the
+  task frontier/index/MEMORY to the owned complete retry and retain resource/
+  original-cause limits. Normal commit, brief0/untracked and clean native handoff
+  precede the resource-coordination wait.
+- Commit: REASONBRAID-REPAIR-1273 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.7).

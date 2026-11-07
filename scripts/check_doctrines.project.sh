@@ -135,7 +135,7 @@ if ! scripts/check_licence_grant.sh >/dev/null 2>&1; then
 fi
 
 # The secret scan runs at COMMIT time (`SIGNOFF-REPAIR.11.4.7.2.3`). It lived only
-# in `.github/workflows/supply-chain.yml` — remote CI, which has never run — so a
+# in `.github/workflows/supply-chain.yml` alone, so the local
 # `generic-api-key` finding sat red and invisible from 2026-09-13. ⭐ The reason it
 # belongs HERE and `cargo deny` does not is what each is TRIGGERED BY: a commit can
 # introduce a secret, so the secret scan is change-triggered; an advisory appears
@@ -148,7 +148,9 @@ fi
 # absent, because failing closed would block every contributor who has not installed
 # it. A skip is a weaker guarantee than a pass and must never read like one — hence
 # the notice on stderr. CI installs the pinned 8.30.1 and is the real backstop, which
-# is exactly the backstop blocker C1 says has never run.
+# has actual successful runs recorded in docs/book/src/blockers.md. Those runs
+# qualify their tested revisions; current remote evidence is still required
+# by COMMIT.md before publication is qualified.
 # ⛔ TWO ARMS, AND THE SECOND EXISTS BECAUSE THE FIRST ALONE SHIPPED A DEFECT.
 # `gitleaks git` scans HISTORY. In a pre-commit hook that means it validates the
 # PREVIOUS state and cannot see the commit being made — so REPAIR-0200 verified

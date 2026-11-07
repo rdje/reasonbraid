@@ -37142,24 +37142,17 @@ silently promoted.
                                     Acceptance: all eight actual receipts/logs,
                                       no resume/skip/dirty allowance; native
                                       child/PG/browser custody and result commit.
-                                    Prior blocker: after committed repairs,
-                                      five native samples22:00:12–22:00:20Z show
-                                      78.75–81.71% use/4.39–5.10GiB available;
-                                      stable <=80%/>=5GiB restart headroom is not
-                                      established. A60-minute quiet window is
-                                      requested under director RAM policy23.
-                                      Director November7 local "try again"
-                                      confirms the requested retry/window.
-                                      Current window23:20Z November6 through
-                                      00:20Z November7; release after the run.
-                                      Fresh five native samples48.79–50.91%
-                                      use/11.78–12.29GiB available, pressure1,
-                                      satisfy the conservative restart target.
-                                      Engineering verifies >=6GiB target before
-                                      starting, one worker/test thread, and
-                                      notifies the director when released. No
-                                      diagnostic logs or technical choice needed
-                                      from the director; other jobs are untouched.
+                                    Current blocker: clean9a3ac40a passes build,
+                                      Rust/Python and full PG/demo, then actual
+                                      rising90% host RAM interrupts05-gate.
+                                      No06–08 results; complete checkpoint and
+                                      publication remain pending. Confirmed
+                                      window is released00:06Z November7.
+                                      Request a new60-minute quiet window only
+                                      for shared resources; engineering measures
+                                      stable <=80%/>=6GiB before one build/test
+                                      worker, unchanged rising90 trend policy.
+                                      Other projects' jobs remain untouched.
                                     - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.2.1`
                                       Status: `done`
                                       Owner: R1270; extracted from already-owned
@@ -37196,17 +37189,46 @@ silently promoted.
                                           window/command/limits durable, normal
                                           docs/book/commit before clean execution.
                                       - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.2.2.2`
-                                        Status: `pending`
+                                        Status: `active`
                                         Owner: repo-local engineering after1271.
                                         Goal: run the complete clean checkpoint
                                           with repaired guard and one build/test
-                                          worker during confirmed window. Consume
+                                          worker during a confirmed window. Consume
                                           all original logs/receipts and custody.
                                         Acceptance: eight commands/no skip/resume/
                                           dirty override, actual result and
                                           native cleanup, release window, normal
                                           result commit. Own any actual failure;
                                           no historical-cause/activation waiver.
+                                        Outcome: confirmed-window attempt passes
+                                          01–04 then stops at05 on rising90+ RAM;
+                                          honest stopped summary/receipt and
+                                          native cleanupOK. Full pass still due.
+                                        - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.2.2.2.1`
+                                          Status: `done`
+                                          Owner: R1272; actual attempt consumption
+                                            extracted from pre-owned parent.
+                                          Goal: consume RAM-stopped clean9a3ac40a
+                                            attempt/custody and resource blocker.
+                                          Acceptance: all five actual receipts/
+                                            full logs, no invented06–08 pass,
+                                            native handoff, release window,
+                                            book/live pointer and normal commit.
+                                        - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.2.2.2.2`
+                                          Status: `pending`
+                                          Owner: repo-local engineering after1272.
+                                          Goal: fresh complete clean checkpoint
+                                            after new60-minute quiet window and
+                                            stable native <=80%/>=6GiB headroom;
+                                            one Cargo build worker/test thread.
+                                          Acceptance: all eight actual receipts/
+                                            full logs; no resume/skip/dirty option;
+                                            native child/cluster/browser cleanup,
+                                            result commit then publication16.3.3.
+                                          Blocker: shared host RAM interrupts the
+                                            admitted confirmed attempt. Director
+                                            only coordinates shared resources;
+                                            diagnosis/technical decisions owned.
                                   - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3`
                                     Status: `pending`
                                     Owner: repo-local engineering after16.3.2
@@ -37303,6 +37325,24 @@ silently promoted.
                                     Guard18 controls and native public-runner39
                                     controls pass. Full retry/headroom remains
                                     separate; no hard-tree containment claimed.
+                                - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.7`
+                                  Status: `pending`
+                                  Owner: repo-local engineering after R1272.
+                                  Priority: P2 before next clean checkpoint/push.
+                                  Finding: check_doctrines.project.sh comments still
+                                    claim remote CI has never run/C1 is unrun,
+                                    contradicting R1269's public Actions evidence
+                                    and canonical C1 adjudication.
+                                  Reproduce: read its secret-scan commentary;
+                                    compare R1269/public workflow41937854363.
+                                  Impact: maintained commentary misstates the
+                                    qualification boundary; no gate behavior issue.
+                                  Goal: correct stale historical comments, retain
+                                    original secret-scan failure context and
+                                    revision-bound remote qualification.
+                                  Acceptance: primary evidence, shell syntax and
+                                    normal mandatory hooks, book/live resume and
+                                    normal commit before resource retry.
         - ID: `PEER-COLLAB.4.4.13.5`
           Status: `pending`
           Owner: repo-local engineering; P2 after publication/browser repair.
@@ -38366,8 +38406,9 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.2.2.2` | `pending` | Director confirms retry/window; fresh native headroom11.78–12.29GiB. After preparation commit, full clean eight-step checkpoint with repaired guard and one worker |
-| 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
+| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.7` | `pending` | Correct remaining source-comment CI/C1 never-run claims, then resume the owned complete checkpoint/resource retry |
+| 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.2.2.2.2` | `pending` | Clean9a3ac40a passes01–04; rising90+ RAM stops05. New60-minute resource window/stable headroom, then complete fresh checkpoint; publication remains pending |
+| 1b | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
 | 4 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.2` | `blocked` | Original malformed-flags timeout still lacks a stalled-child stack; full pass does not close it |
@@ -64256,3 +64297,61 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   normally before launch; clear brief and confirm clean revision. New failures
   are owned before retry. Engineering owns all technical diagnosis.
 - Commit: REASONBRAID-REPAIR-1271 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.2.2.1).
+
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.2.2.2.1
+
+- Change record: 2026-11-07 | REASONBRAID-REPAIR-1272 | Consume the confirmed retry stopped at the doctrine gate by host RAM
+- Behavior: run the clean unchanged eight-command checkpoint on9a3ac40a with
+  one Cargo build worker/test thread and repaired RAM guard. Build/Rust/Python/
+  PG/demo pass; rising host memory interrupts05. Preserve actual stopped state,
+  consume native cleanup and release the quiet window at00:06:22Z November7.
+- Limits: no complete local pass or source push. Gate05 returns-2 after188.9s;
+  06-deny,07-secret-scan and08-book never run. Four historical causes stay open/P1
+  before affected runtime production qualification; no activation/causal closure.
+  Native cooperative shutdown here does not establish hostile tree containment.
+- Documentation: current
+- [x] **ACTUAL ADMISSION / EXECUTION** — preparation commit9a3ac40a is clean.
+  Immediate admission initially refuses before spawning; that sample's exact
+  counters were not retained. Later observations are retained under
+  target/checkpoint-publication_2026-11-07 in admission-jv_rs6jx/observations.jsonl
+  and cycle-l7jdtui5/admission.jsonl. At23:33:53,23:34:03,23:34:13Z the
+  actual admitted samples are52.420997619628906,54.33203379313151,
+  68.15147399902344% used and11.418960571289062,10.960311889648438,
+  7.643646240234375GiB available. All three satisfy <=80%/>=6GiB. Scope records
+  exact clean revision/owner/window and expected additional peak3GiB. No
+  other-repository job is signaled or altered.
+- [x] **ACTUAL RECEIPTS / FULL LOGS** — checkpoint
+  target/checkpoint/20261106T233416Z-9a3ac40a-f1ed37zo has no skipped/resumed/
+  dirty allowance. Actual receipts:01-build0/1.2s;02-check0/666.8s;
+  03-python0/281.2s;04-pg-demo0/788.7s;05-gate-2/188.9s. Full text is consumed
+  through test/verdict/stage classification and native diagnostic/witness review:
+  Rust131 summaries,1961passed/0failed/113ignored; Python Ran1201 in280.092s/OK;
+  PG60 summaries,864passed/0failed/0ignored; all four selected native mailbox
+  controls qualified=True; all34 demo PASS. Structured PG witness records parse
+  without error, no panic/failed-result/compiler-warning diagnostic. Full gate
+  log has25 successful rows then make Interrupt2; no final gate verdict or06–08
+  receipt is invented. Summary honestly says stopped at05.
+- [x] **STOP / CUSTODY** — guard retains1873 native samples, maximum use
+  92.04915364583333%. Stop trend at00:06:20,21,22Z is90.60109456380208,
+  90.77994028727214,91.59927368164062%. Receipt reason ram_rising_above_90,
+  cooperative_stop_attempted true, held root6247 exits1 and gate receipt-2 is
+  preserved. Root continuation and separate browser children are consumed;
+  both browser receipts mac-arm64-g7xi4ctg/goa5p3zt completed, every child
+  reaped0, payload_retired true. Successful PG workspace run-pktp6m55 is absent.
+  Native check_no_background_jobs.sh exits0/handoffOK. Original records plus
+  native-handoff.txt and consumed-review.json remain in cycle-l7jdtui5. Native
+  poststop-headroom.json at00:12:04Z observes50.173632303873696% use and
+  11.958328247070312GiB available. Total-memory readings do not attribute the
+  earlier growth to any particular process.
+- [x] **RESOURCE / LOCKSTEP** — current window is released when the owned run
+  stops; no background verification is pending. Complete checkpoint parent stays
+  active; new child2 owns a fresh all-eight attempt after resource coordination
+  and immediate native headroom. Request60 quiet minutes beginning on
+  confirmation, target6GiB/<=80%, one worker and unchanged90% trend guard. This
+  is director RAM policy23, not a request for technical choices or lost logs.
+  Remaining stale source-comment C1 claims are owned P2 under16.7 before
+  checkpoint/publication. No executable behavior is changed by this result.
+  MEMORY/frontier/index, qualification/CI and book agree; derive review and
+  normal commit, clear brief and verify native clean handoff.
+- Commit: REASONBRAID-REPAIR-1272 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.2.2.2.1).

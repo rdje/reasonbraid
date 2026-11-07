@@ -130,16 +130,18 @@ are consumed under task3.6.3.9. Four historical causal owners remain open/P1
 before affected experimental runtime production qualification. The November6
 engineering disposition separates that hold from source publication, which
 still requires a fresh complete clean checkpoint, normal pre-push gates and
-actual remote CI consumption. Subsequent diagnostics/fixture repairs have
-focused checks only until that new checkpoint runs. The stopped
-clean e3d83370 attempt passes build/Rust and all1,199 Python controls, then
-the rising90% RAM guard interrupts04. Its checkpoint summary is unfinished,
-with no04 exit receipt/05–08. The separate-session PG driver continues after
-the wrapper is killed; a direct owned SIGINT consumes its children and stops/
-retains the cluster. Guard cooperative-stop repair16.6 has focused checks
-passing; a new complete clean run still requires stable headroom. All original
-cause/activation limits remain. Earlier stopped attempts described below retain
-historical scope; current resume is MEMORY.md.
+actual remote CI consumption. The latest attempt on clean9a3ac40a passes01–04:
+Rust1961/0/
+113ignored, Python1201OK, PG864/0/0 and all34 demo checks. One build/test worker
+starts after three fresh admission readings meet <=80%/>=6GiB. The shared host
+later rises above90%, interrupting05-gate after188.9s with actual rc-2;06–08
+never run. The repaired cooperative stop preserves an honest stopped summary.
+Both browser receipts show every child reaped0 and payload retired; the
+successful PG workspace is removed and native handoff passes. The confirmed
+window is released at2026-11-07T00:06:22Z. A new complete clean checkpoint remains
+required after stable headroom/new resource coordination. The earlier e3d83370
+stop and separate-session cleanup defect remain historical in their task records;
+no historical-cause/activation limit is closed. Current resume is MEMORY.md.
 
 ### Required local and remote evidence
 

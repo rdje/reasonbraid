@@ -40,14 +40,15 @@ source publication requires a fresh complete clean local checkpoint, normal
 pre-push gates and actual remote CI consumption. It does not activate a runtime
 or close an unknown cause. The normal Python runner now persists unexpected
 tracebacks immediately, and a separately demonstrated runtime fixture readiness
-defect is repaired. Those focused repairs do not inherit the old full pass.
+defect is repaired. The latest retry verifies them in its Python bank; the
+remaining full gate and later stages are still unverified.
 
 For the completed88a80d70 run, all command logs/actual receipts were consumed, native
 handoff passes, browser children are reaped and the successful PG workspace is
 removed. That result qualifies exactly88a80d70 locally; remote CI, other hosts,
 paid providers and two physical hosts remain separate.
 
-The new clean checkpoint on `e3d83370` passes build, Rust1,961/0failed/113ignored
+The earlier clean checkpoint on `e3d83370` passes build, Rust1,961/0failed/113ignored
 and all1,199 Python controls, but the RAM guard interrupts the database stage
 after host usage rises across three observations above90%. The checkpoint has
 no completed04 receipt and no05–08 results; its summary remains unfinished.
@@ -59,16 +60,21 @@ before final group cleanup; separate-session cooperation and refusal/forced-
 reaping controls pass. A fresh full retry still requires stable host headroom; the director
 is only needed for a quiet window if shared host activity prevents that.
 
-After the repairs are committed, five fresh native samples show78.75–81.71%
-use and4.39–5.10GiB available. Restart headroom has not stabilized. Engineering
-requests a60-minute quiet window beginning on explicit confirmation, with a
-fresh target of at least6GiB available before one build/test worker starts.
-The director's subsequent "try again" confirms the requested window from
-23:20Z November6 to00:20Z November7. Five fresh native samples show11.78–12.29GiB
-available and48.79–50.91% use, with normal pressure. The clean retry is prepared;
-its actual result remains pending. Engineering rechecks before launch, performs
-verification and announces when the window is released. No diagnostic evidence
-is requested from the director.
+The confirmed retry on clean `9a3ac40a` passes build, Rust1,961/0failed/
+113ignored, all1,201 Python controls, PostgreSQL864/0failed/0ignored and all34
+demo acceptance checks. It admits one build/test worker after three fresh
+readings meet the6GiB/<=80% target, then runs from23:34Z November6 until00:06Z
+November7. Shared host RAM later rises across90.60%,90.78%,91.60%, so the guard
+interrupts05-gate. The repaired cooperative path preserves its actual-2 receipt
+and an honest stopped summary;06–08 never run. Browser children are reaped,
+payloads retired, the successful PG workspace is removed and native handoff
+passes. This is a successful four-stage prefix, not a complete checkpoint pass.
+
+The resource window is released at00:06:22Z. The next complete attempt remains
+owned under task16.3.2.2.2.2, after a new60-minute quiet resource window and
+fresh stable <=80%/>=6GiB headroom. Other projects' jobs remain untouched.
+Engineering owns all measurement, diagnosis and technical decisions; only
+shared-resource coordination is requested from the director.
 
 The earlier stopped attempts, actual causes, focused repairs and their limits
 remain in the owning task records and

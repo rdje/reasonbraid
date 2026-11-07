@@ -28,13 +28,16 @@ PG driver needs a direct owned interruption before cleanup completes. The
 guard's cooperative shutdown path is repaired with focused controls; this attempt
 has no completed04 receipt or05–08 results. A complete fresh retry still needs
 stable host headroom. No other project's job is stopped.
-Fresh post-repair observations at22:00Z show4.39–5.10GiB available with use
-crossing80%, so the complete retry requested a60-minute quiet window.
-The subsequent "try again" confirms23:20Z November6–00:20Z November7. Fresh
-native observations show11.78–12.29GiB available with normal pressure.
-Engineering rechecks before starting one worker, runs the complete clean
-checkpoint and releases the window when it ends. The request concerns resources;
-engineering owns diagnosis and technical choices. No new full pass is claimed yet.
+The confirmed retry on clean `9a3ac40a` passes build, Rust1,961/0failed/
+113ignored, Python1,201/OK, PostgreSQL864/0failed/0ignored and all34 demo checks.
+Three immediate admission readings meet <=80%/>=6GiB before one worker starts.
+The shared host later crosses90% and keeps rising, interrupting05-gate after
+188.9s. Its actual-2 receipt and honest stopped summary are preserved;06–08 do
+not run. The repaired cooperative shutdown completes; both browser receipts
+show reaped children/retired payloads, the PG workspace is removed, and native
+handoff passes. The window is released at00:06:22Z November7. A new complete
+clean checkpoint remains due after quiet-resource coordination and stable
+headroom. Engineering owns the diagnostics; other projects' jobs are untouched.
 The following earlier stopped-run descriptions are historical, with their
 causal owners retained. Current resume action is in `MEMORY.md`.
 

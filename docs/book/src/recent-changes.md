@@ -14,6 +14,20 @@ must already be accurate. Product qualification is reported separately in
 Twenty recent dated records and every pending documentation record are
 shown. Earlier records remain in their named task trees and Git history.
 
+## 2026-11-08 — Accept the new quiet window and prepare the owned complete retry
+
+`REASONBRAID-REPAIR-1274` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.2.2.2.2.1` · source: `docs/tasks/PEER-COLLAB.md`
+
+accept the director's try-again response as confirmation of the requested60-minute window,23:17Z November7–00:17Z November8. Recover clean main0bdafec2/ahead74 and current headroom; no prior owned job remains.
+
+**Limits:** preparation only, no current complete checkpoint or source push. Four historical causes retain P1 production-qualification owners. Release the window when the memory-intensive run ends; request extension before expiry if needed. No claim about which other sessions were paused.
+
+**Documentation:** current
+
+- [x] **ACTUAL STARTUP** — README read in full, committed pointer/leaf and checkpoint/guard/CI/book contracts reviewed. Native memory readings are 70.46985626220703,70.62123616536458,71.52392069498698% used, with 7.0872344970703125,7.0509033203125,6.834259033203125GiB available; pressure1 throughout. Native check_no_background_jobs.sh exits0/handoffOK, seven inherited-cwd/zero-handle session advisories only. Hooks path is.githooks; brief0/untracked and clean revision are rechecked after preparation commit.
+- [x] **POLICIES / PLAN** — authorized read-only donor comparison finds README normative bodies identical after removing local adoption notes; claim policy byte-identical (source SHA2569f99df25209c43afb74d77e348dd2d0cdb68ce96cf17a4f272ede8328f6046bd). Containment guide retains adopted SHA2568f77fa39c9bcb9cfc43166259a627a6ced64682030088400b727dccc5d674a53. No donor write or adoption change. Run all run_checkpoint.STEPS via project_env, CARGO_BUILD_JOBS=1/RUST_TEST_THREADS=1; fresh target/checkpoint-publication_2026-11-08/ cycle-* stores exact clean scope/authority/window/admission observations, RAM guard/events/receipts and bounded executable-only native memory snapshots. Immediately require three <=80%/>=6GiB readings; expected additional peak3GiB. Existing rising90 trend/cooperative stop stays unchanged; no skip/resume/dirty allowance or earlier-pass substitution. Own any actual failure before retry.
+- [x] **LOCKSTEP / DUE MAINTENANCE** — actual retry child2 owns all receipts/logs, native child/browser/PG custody and result commit. Last artifact cleanup is over24h;16.8 owns safe public cleanup after memory-intensive work and before publication/handoff. No deletion is prequalified. Pointer/frontier/index and building/blocker book carry the confirmed window, normal generated review and preparation commit. Engineering owns technical decisions and all diagnostics.
+
 ## 2026-11-07 — Correct the remaining false CI-never-run source comments
 
 `REASONBRAID-REPAIR-1273` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.7` · source: `docs/tasks/PEER-COLLAB.md`
@@ -306,19 +320,3 @@ complete clean97db26ce checkpoint passes build and strict lint/Rust; Python1177/
 - [x] **PINPOINT / NEW OWNERSHIP** — original method at monitored_file.py78 writes two real bytes then injects OSError. harness_monitored_worker.py323 propagates ExceptionGroup with that cause and harness_owned_child.py128 Refused(owned group signals unconfirmed). Source retains failed signal state across TERM/grace/final KILL then waits; this trace does not identify which signal/error/census failed. Capture those actual states under3.12 rather than guessing a Darwin race or accepting cleanup refusal as output-test success.
 - [x] **NO REGRESSION / CLEANUP** — frozen source/pins/guard unchanged. Browser mac-arm64-eeigqqk7 version/hash verified, all children reaped0/payload retired. No PG cluster starts. Native census rc0/handoff: OK, all tool waits consumed. Original Worker success, malformed-flags timeout and runtime ERROR remain separate blocked causes. Complete native memory observations retained in events.jsonl; no trend-guard stop or invented instant-peak conclusion.
 - [x] **LOCKSTEP / NEXT** — tree/frontier/index, MEMORY.md, blockers/building book and CI/artifact notes record actual stopped scope and owned cleanup diagnosis. Normal result commit/brief0/clean precede3.12 probes/source edits; existing complete checkpoint/repair-cycle authority remains valid.
-
-## 2026-11-06 — Align origin-result and hidden-close fixtures with current public contracts
-
-`REASONBRAID-REPAIR-1254` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.11` · source: `docs/tasks/PEER-COLLAB.md`
-
-origin-bound result sends no obsolete work_kind, checks transport acknowledgment and includes its receipt in any missing-fold failure diagnostic. Existing stored imported-author success and post-revocation refusal stay required. Nine-scope hidden close requires exact404/not_found/absent-call message, no scope disclosure and unchanged open call/no panel/nine joiners.
-
-**Limits:** focused live profiles acceptance only; full clean3.6.3.6 pending. No production/dependency/pin/profile/timeout change. Optional attempt_id is not required by current WorkResultV7/V8; its previously noted absence is not a cause or defect. All three original causes/publication remain open.
-
-**Documentation:** current
-
-- [x] **ROOT CAUSE (WHY + WHERE)** — original cargo test --locked -p reasonbraid-server --test profiles rc=101:186passed/2failed/0ignored, retained command-24.log under target/pg-tests/run-2m1o3o8f/. Trace refuses unknown work_kind before profiles.rs5452 RowNotFound. WorkResultV7/V8 public strict schemas omit that field and mark attempt_id optional. Separately, support/recruitment_guards.rs1023 expects403 but actual404/not_found/no call; close_call_core denies hidden callers using exactly that absent-call shape, independently documented in recruitment.md. Production satisfies its contract.
-- [x] **FIX** — remove stale field only, retain transport receipt and actual semantic/late-revocation outcome assertions. Require hidden404 exact code and message, retain no-scopes assertion and assert unchanged domain effects. Keep eight-scope success, nine-scope invalid_command and original caller guard proof.
-- [x] **ADDRESSED (verified)** — native run_pg_tests.py profiles rc=0: test result: ok. 188 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in51.38s. Both originally failing cases run and pass. Full log, actual guard receipt and consumed length/SHA256 review in target/profile- fixture-repair_2026-11-06/focused-atmzyc6w/. No skipped or ignored case.
-- [x] **NO REGRESSION** — same focused run_pg_tests.py profiles rc=0 includes existing origin revocation/receipts/backlog, recruitment ordering/rollback/ storage/retirement/scope controls;188passed/0failed/0ignored. Successful runner stops/removes only run-28moe1sm; prior failed run-2m1o3o8f retained. Native census rc0/handoff: OK, all waits consumed. cargo fmt -p reasonbraid-server0.
-- [x] **LOCKSTEP / NEXT** — owning tree/frontier/index, MEMORY.md, profiles/ recruitment/blockers/building book and CI/artifact notes describe focused acceptance and remaining full/inspection qualification accurately. Derive review views; normal commit/brief0/clean precede already-authorized full cycle3.6.3.6 with fresh RAM headroom, unchanged guard and one-worker limits.

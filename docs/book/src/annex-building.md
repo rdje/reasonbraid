@@ -38,6 +38,13 @@ show reaped children/retired payloads, the PG workspace is removed, and native
 handoff passes. The window is released at00:06:22Z November7. A new complete
 clean checkpoint remains due after quiet-resource coordination and stable
 headroom. Engineering owns the diagnostics; other projects' jobs are untouched.
+The next "try again" confirms a new resource window from23:17Z November7
+through00:17Z November8. Three initial native readings meet the restart target
+with6.83–7.09GiB available. Engineering rechecks immediately before the complete
+clean retry, keeps one build/test worker and the existing RAM guard, and retains
+small native process-memory observations. Its actual result remains pending.
+Daily safe artifact cleanup is due and owned after the memory-intensive run.
+
 The following earlier stopped-run descriptions are historical, with their
 causal owners retained. Current resume action is in `MEMORY.md`.
 

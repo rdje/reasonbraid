@@ -76,6 +76,13 @@ fresh stable <=80%/>=6GiB headroom. Other projects' jobs remain untouched.
 Engineering owns all measurement, diagnosis and technical decisions; only
 shared-resource coordination is requested from the director.
 
+The next "try again" confirms a new resource window from23:17Z November7
+through00:17Z November8. Three initial native readings meet the restart target
+with6.83–7.09GiB available. Engineering rechecks immediately before the complete
+clean retry, keeps one build/test worker and the existing RAM guard, and retains
+small native process-memory observations. Its actual result remains pending.
+Daily safe artifact cleanup is due and owned after the memory-intensive run.
+
 The earlier stopped attempts, actual causes, focused repairs and their limits
 remain in the owning task records and
 `docs/tasks/artifacts/peer-collab/checkpoint_2026_11_05/README.md`.

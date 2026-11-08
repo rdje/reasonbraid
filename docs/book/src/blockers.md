@@ -49,8 +49,8 @@ passes. The resource window is released at23:52:37Z November7. Earlier stopped
 e3d83370/9a3ac40a attempts retain their failed outcomes in the task records.
 
 This result qualifies exactly4d825676 locally. The due safe daily artifact
-review is complete with all material retained. Normal source publication and
-actual remote CI consumption remain next.
+review is complete with all material retained. Source8695f5b8 is published and
+remote HEAD agrees; exact new remote CI outcomes remain under consumption.
 Later handoff commits contain Markdown and leading pre-push commentary only;
 that hook’s executable lines, shebang and mode are unchanged. This delta is
 distinguished from the tested revision. Remote CI, other hosts, paid providers, physical hosts, release

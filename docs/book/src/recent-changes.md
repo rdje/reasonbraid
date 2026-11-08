@@ -14,6 +14,21 @@ must already be accurate. Product qualification is reported separately in
 Twenty recent dated records and every pending documentation record are
 shown. Earlier records remain in their named task trees and Git history.
 
+## 2026-11-08 — Publish the qualified source and preserve exact remote CI ownership
+
+`REASONBRAID-REPAIR-1277` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.2` · source: `docs/tasks/PEER-COLLAB.md`
+
+normal main-only push publishes8695f5b8 at00:36:01Z and actual remote HEAD agrees. Normal pre-push dependency gate passes. Preserve exact full-tested source4d825676 plus reviewed Markdown/leading-comment-only handoff delta, refreshed linked documentation, actual transport/auth outcomes and remote run IDs. Commit this completed publication before the longer CI consumption.
+
+**Limits:** new remote Rust/doctrine outcomes are not yet consumed; an initial supply-chain success is not a whole-CI pass. This receipt commit is a later local documentary handoff, not itself the pushed revision. No force, tags, submodule publication, local-CI waiver, runtime activation, release or original causal closure. Book search-size P2 owner38.6 remains open.
+
+**Documentation:** current
+
+- [x] **QUALIFIED SOURCE / FINAL ARTIFACT** — full clean4d825676 all eight actual exits0 is consumed under16.3.2.2.2.2.2. Final-scope.json enumerates the exact later paths: Markdown plus only the reviewed leading pre-push comments; executable command lines/shebang/mode identical. Final make docs refresh on clean8695f5b8 completes0 at00:26:37Z; linked book/API reference checks pass. Existing search-size warning remains scoped under38.6. Native main ancestry from7e64a44f is verified; normal hooks are.githooks, no bypass.
+- [x] **AUTHENTICATION / ATTRIBUTABLE REPAIR** — first push exits128 before upload with no username supplied; remote stays7e64a44f. Generic OS helper and isolated XDG config did not expose the existing GitHub-specific gh login. Native credential interface reports username/password present without printing them; native gh status0. Controlled project-default gh status1 changes to0 by restoring only the native GH_CONFIG_DIR as an existing read-only auth input. Cache/temp/Cargo/Git writable stores remain repository-local; get-only helper forwards no store/erase. No new credential or shared config write is requested. Auth-context-probe.json retains the separating observations; the reusable bounded exception is docs/decisions/2026-11-08_native-github-auth-is-read-only-input.md.
+- [x] **ACTUAL PUBLICATION** — push-retry-receipt.json records exit0, started00:35:50.556403Z/ended00:36:01.196912Z, normal pre-push advisories/bans/ licenses/sources all OK. remote-after-retry.txt confirms exact 8695f5b8f669e9654e69972eb559d91bb82875d8. Remote moves from7e64a44f; no force, automatic tags or submodule push. First failed transport/receipt remains unchanged. All custody is target/publication_2026-11-08/qualified-ofbcnht8/.
+- [x] **REMOTE OWNERSHIP / LOCKSTEP** — actual first Actions API capture for exact8695f5b8 finds supply-chain42430480659 completed/success, Rust42430480585 and doctrines42430480676 in_progress. These are initial observations, not a current overall verdict. Child3 owns all final workflow/job/artifact/rollback results and any actual repairs before feature work. Pointer/frontier/index, live qualification and book/CI distinguish local, pushed and later handoff revisions. Normal commit/brief0/clean before continuing remote monitoring.
+
 ## 2026-11-08 — Finish the remaining C1 hook commentary and historical correction links
 
 `REASONBRAID-REPAIR-1276` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.1` · source: `docs/tasks/PEER-COLLAB.md`
@@ -303,18 +318,3 @@ one explicit published current-channel constant binds the duplicate event, authe
 - [x] **NO REGRESSION** — same live target preserves authenticated refusal, crash-after-dispatch unknown outcome/no silent retry, budget denial, audit, console read-only captures and suspended presence. bash -n rc=0. Actual env labels current8, bin_root target/debug and local target/demo paths, with no checkout path in those local fields. Runner stops/removes only run-zct3_vul; native census rc=0/handoff: OK, all waits consumed. Failed prior demo retained.
 - [x] **NEW OWNED LOCALITY FINDING** — code review finds unchecked --run-id joined under ROOT/target/demo and mkdir-p collision reuse. Pure Path.resolve witness for ../../../../reasonbraid-demo-escape escapes ROOT with no external write attempt. Priority1 task3.14 owns validated identity/exclusive path custody next after this clean commit, before full3.6.3.8. No unsafe live reproduction.
 - [x] **LOCKSTEP** — tree/frontier/index, MEMORY.md, two-host/blockers/building book and CI/artifact records distinguish focused demo success from pending full gates and newly owned locality repair. Derive review pages; normal commit/brief0/clean before switching to3.14. Existing full-cycle grant persists.
-
-## 2026-11-06 — Consume passing PostgreSQL tests and the demo's retired-protocol failures
-
-`REASONBRAID-REPAIR-1258` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.7` · source: `docs/tasks/PEER-COLLAB.md`
-
-complete clean6721d792 checkpoint passes build, strict lint/Rust, Python and all PG tests. Two-host demo fails three acceptance checks from manual retired protocol frames; own current-wire/evidence-label alignment3.13.
-
-**Limits:** stopped full checkpoint,05–08 unrun. Python partial-output control passes without a causal recurrence; cause12.3 and three older causes stay open. No publication waiver or runtime/protected-profile qualification inferred.
-
-**Documentation:** current
-
-- [x] **ACTUAL RECEIPTS / REPRODUCE** — clean6721d792/skipped0;01 rc0/1.1s, 02 rc0/546.4s,03 rc0/244.9s,04 rc1/982.5s. Rust131 summaries1961/0/113; Python1178tests/244.249s/OK, including original partial-output case and new evidence-retention case. PG60 summaries864passed/0failed/0ignored across57 successful commands;58th command is failed demo. All58 PG logs agree with combined04 output. Full raw logs/actual receipts and length/SHA256 summaries: target/checkpoint/20261106T165807Z-6721d792-6ek7k78e/ and target/checkpoint-retry_2026-11-06/cycle-7rtr0wrh/consumed-review.json.
-- [x] **PINPOINT / OWNERSHIP** — demo duplicate capture HTTP400 has code protocol_incompatible: channel6 unsupported, server min7/max8. Source demo_two_host.sh manual duplicate frame hardcodes6; probe_poll hardcodes5, matching30s restart-poll acceptance timeout. The three actual FAIL lines are duplicate capture2xx, duplicate accepted:false and restart authenticated poll. All other demo assertions pass. New3.13 owns script-only contract alignment; no server compatibility weakening, retry/timeout increase or duplicate skip.
-- [x] **NO REGRESSION / CLEANUP** — frozen source/pins/guard; native1740 memory observations46.451314290364586–84.27340189615886%, no RAM stop. Both browser pins/version verified and all children reaped:02 mac-arm64-vj_wep8d command0/ payload retired,04 mac-arm64-4w7cf_tc command1/evidence retained. Stopped PG run-26io16ql and demo20261106-182703 retained. Native census rc0/handoff: OK, all waits consumed; no owned job left. No old cleanup cause reconstructed.
-- [x] **LOCKSTEP / NEXT** — tree/frontier/index, MEMORY.md, blockers/building and CI/artifact notes state actual passing tests versus failed demo/missing gates. Normal result commit/brief0/clean precede3.13 script changes; already- authorized full cycles continue after focused demo repair and fresh headroom.

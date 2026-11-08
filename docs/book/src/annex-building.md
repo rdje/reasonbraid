@@ -23,8 +23,9 @@ results; the new complete run includes the diagnostic/readiness/stop repairs.
 This is local evidence for exactly that revision. Subsequent handoff commits
 change Markdown and leading pre-push commentary only; the reviewed hook’s
 executable lines, shebang and mode are unchanged. The due safe artifact review is
-complete with all material retained. Normal source publication and actual
-remote CI consumption remain next. Four historical
+complete with all material retained. Normal main publication8695f5b8 is accepted
+and its exact remote HEAD is confirmed. Its remote CI outcomes remain under
+consumption; a local result is not substituted for them. Four historical
 causes remain open/P1 before affected experimental runtime production
 qualification; this pass neither reconstructs them nor activates a runtime.
 Engineering owns diagnosis and technical decisions. The existing search-index

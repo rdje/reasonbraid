@@ -37274,7 +37274,7 @@ silently promoted.
                                         identity proof, normal hooks/book/commit;
                                         distinguish comment-only handoff delta.
                                     - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.2`
-                                      Status: `pending`
+                                      Status: `done`
                                       Goal: normal qualified source push after
                                         final clean/ancestor/documentary-delta
                                         checks, preserve native pre-push status
@@ -37284,7 +37284,7 @@ silently promoted.
                                         commit publication receipt before long
                                         remote CI wait, then child3.
                                     - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3`
-                                      Status: `pending`
+                                      Status: `active`
                                       Goal: consume exact-push remote workflows,
                                         jobs/artifact/rollback outcomes and own
                                         actual failures before further features.
@@ -38480,7 +38480,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.2` | `pending` | Full4d825676 source evidence and final documentary/comment-only corrections complete; refresh book, normal qualified push and verify actual remote HEAD |
+| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3` | `active` | Normal push8695f5b8 accepted/remote confirmed; consume exact Actions42430480585/42430480676/42430480659, all actual job/artifact/rollback outcomes before further feature work |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -64635,3 +64635,50 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   advance accordingly. Generated book review, normal commit and brief0/clean
   state precede final artifact refresh and publication; no force or gate skip.
 - Commit: REASONBRAID-REPAIR-1276 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.1).
+
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.2
+
+- Change record: 2026-11-08 | REASONBRAID-REPAIR-1277 | Publish the qualified source and preserve exact remote CI ownership
+- Behavior: normal main-only push publishes8695f5b8 at00:36:01Z and actual remote
+  HEAD agrees. Normal pre-push dependency gate passes. Preserve exact full-tested
+  source4d825676 plus reviewed Markdown/leading-comment-only handoff delta,
+  refreshed linked documentation, actual transport/auth outcomes and remote run
+  IDs. Commit this completed publication before the longer CI consumption.
+- Limits: new remote Rust/doctrine outcomes are not yet consumed; an initial
+  supply-chain success is not a whole-CI pass. This receipt commit is a later
+  local documentary handoff, not itself the pushed revision. No force, tags,
+  submodule publication, local-CI waiver, runtime activation, release or original
+  causal closure. Book search-size P2 owner38.6 remains open.
+- Documentation: current
+- [x] **QUALIFIED SOURCE / FINAL ARTIFACT** — full clean4d825676 all eight
+  actual exits0 is consumed under16.3.2.2.2.2.2. Final-scope.json enumerates the
+  exact later paths: Markdown plus only the reviewed leading pre-push comments;
+  executable command lines/shebang/mode identical. Final make docs refresh on
+  clean8695f5b8 completes0 at00:26:37Z; linked book/API reference checks pass.
+  Existing search-size warning remains scoped under38.6. Native main ancestry
+  from7e64a44f is verified; normal hooks are.githooks, no bypass.
+- [x] **AUTHENTICATION / ATTRIBUTABLE REPAIR** — first push exits128 before
+  upload with no username supplied; remote stays7e64a44f. Generic OS helper and
+  isolated XDG config did not expose the existing GitHub-specific gh login.
+  Native credential interface reports username/password present without printing
+  them; native gh status0. Controlled project-default gh status1 changes to0
+  by restoring only the native GH_CONFIG_DIR as an existing read-only auth
+  input. Cache/temp/Cargo/Git writable stores remain repository-local; get-only
+  helper forwards no store/erase. No new credential or shared config write is
+  requested. Auth-context-probe.json retains the separating observations; the
+  reusable bounded exception is docs/decisions/2026-11-08_native-github-auth-is-read-only-input.md.
+- [x] **ACTUAL PUBLICATION** — push-retry-receipt.json records exit0,
+  started00:35:50.556403Z/ended00:36:01.196912Z, normal pre-push advisories/bans/
+  licenses/sources all OK. remote-after-retry.txt confirms exact
+  8695f5b8f669e9654e69972eb559d91bb82875d8. Remote moves from7e64a44f; no force,
+  automatic tags or submodule push. First failed transport/receipt remains
+  unchanged. All custody is target/publication_2026-11-08/qualified-ofbcnht8/.
+- [x] **REMOTE OWNERSHIP / LOCKSTEP** — actual first Actions API capture for
+  exact8695f5b8 finds supply-chain42430480659 completed/success, Rust42430480585
+  and doctrines42430480676 in_progress. These are initial observations, not a
+  current overall verdict. Child3 owns all final workflow/job/artifact/rollback
+  results and any actual repairs before feature work. Pointer/frontier/index,
+  live qualification and book/CI distinguish local, pushed and later handoff
+  revisions. Normal commit/brief0/clean before continuing remote monitoring.
+- Commit: REASONBRAID-REPAIR-1277 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.2).

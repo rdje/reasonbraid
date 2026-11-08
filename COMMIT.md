@@ -142,6 +142,13 @@ consuming this exception. The normal advisory hook passes and the remote hash is
 confirmed. Exact remote CI and browser repair remain owned; no complete local
 checkpoint pass is implied. This exception cannot authorize another push.
 
+For an authorized GitHub operation, project-local XDG isolation may hide an
+existing native gh login. The narrowly bounded read-only profile bridge and
+local writable-store rule are recorded in
+`docs/decisions/2026-11-08_native-github-auth-is-read-only-input.md`. Reuse only
+already-authorized authentication for this repository; never print or persist
+credentials or change shared account configuration to make a push work.
+
 **Remote CI must also be consumed after pushing.** Local success does not qualify
 Linux setup, remote artifact upload or the other remote-only behavior. The
 historical `docs/decisions/2026-09-12_checkpoint-gate-authority.md` explains why

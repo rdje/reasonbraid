@@ -6,6 +6,7 @@ record must be listed below (the MEMORY-ARCH doctrine check enforces it). New re
 
 | Record | Type | One-line hook |
 | --- | --- | --- |
+| [2026-11-08 Native GitHub authentication is read-only input](2026-11-08_native-github-auth-is-read-only-input.md) | fact and operational constraint | Project-local XDG isolation can hide an existing native gh login; reuse only that authorized profile read-only for the specific operation, keep writable stores local and forward credential get only. |
 | [2026-11-06 Unreproduced incidents retain scoped qualification gates](2026-11-06_unreproduced-incidents-retain-scoped-qualification-gates.md) | engineering incident disposition | Four causal owners remain open/P1 before affected runtime production qualification. Source publication requires fresh complete local and actual remote CI; engineering owns diagnostic capture, with no request for unavailable director evidence. |
 | [2026-11-06 Retry-window membership uses admission receipts](2026-11-06_retry-window-uses-admission-receipts.md) | accepted repair design; code pending | Independent same-clock controls show replay refusal and a renewed same-admission bound; schema/API then Worker slices will use ordered admission observations and preserve history. |
 | [2026-11-05 macOS memory usage excludes reclaimable cache](2026-11-05_macos-memory-usage-excludes-reclaimable-cache.md) | repaired diagnostic metric; original causes open | R1231 replaces non-free top accounting with byte-valued cache-excluding memory and separate pressure; withdraws the unproved 95.9% RAM claim. |

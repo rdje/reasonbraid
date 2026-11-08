@@ -135,8 +135,9 @@ This qualifies exactly4d825676 locally. Subsequent handoff changes are Markdown
 and a leading pre-push comment correction; that reviewed hook’s executable
 lines, shebang and mode are unchanged. Distinguish this documentary delta at
 publication. Due safe
-artifact cleanup16.8 is complete; the normal source push and actual remote
-CI16.3.3 remain next.
+artifact cleanup16.8 is complete. Normal main publication8695f5b8 is accepted
+at2026-11-08T00:36:01Z with actual remote HEAD confirmed; exact new remote
+CI16.3.3.3 remains under consumption.
 Four historical causes remain open/P1 before affected experimental runtime
 production qualification under the November6 incident disposition. Current
 remote CI, other hosts, release and activation remain separate. The known mdBook
@@ -171,6 +172,16 @@ The historical reasoning in
 venue distinction. Its older cheap-local-only procedure is superseded by the
 current full-local-CI requirement; cheap focused checks are not a substitute.
 Full local CI is a push/milestone instrument, not an every-commit requirement.
+
+### Existing GitHub authentication under project-local stores
+
+An authorized native gh login can be hidden by project_env's isolated XDG
+configuration. Reuse that profile only as a read-only input for the specific
+GitHub operation, with writable caches/temp/state kept local and transport
+credential get only. See
+`docs/decisions/2026-11-08_native-github-auth-is-read-only-input.md` and the owning
+publication leaf's actual separating probe/push receipts. This adds no build
+or runtime dependency on a user-home path and grants no new account authority.
 
 ### Director-requested push checkpoint and PNT continuation — 2026-11-02
 

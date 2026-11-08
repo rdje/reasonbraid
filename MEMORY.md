@@ -2,8 +2,8 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-REPAIR-1299` (resolve exact with git log -1).
-- active_work_unit: `PEER-COLLAB` → frontier `.4.4.6.3.2.2.3.2.2` (`active`).
-- next_action: Continue the quieter-host retry with serial one-worker Core ID, journal CLI, old-writer compatibility and retained-old-binary schema17-open controls; then ZIP13.5.2 and deferred linked docs under fresh native RAM admission. Local host/call lifecycle and delayed-state cut RED/restored GREEN now pass on c7c9c922; source/opaque-carrier/producer/full qualification remains separate.
-- in_flight_uncommitted: None after1299; all owned native children consumed/reaped. Evidence target/mailbox-lifecycle_2026-11-08/focus-_bepo248/. No push now.
-- blockers: Recheck native RAM before each heavy job; director authorized retry on quieter host. No question pending.
+- latest_commit: `REASONBRAID-REPAIR-1300` (resolve exact with git log -1).
+- active_work_unit: `PEER-COLLAB` → frontier `.4.4.13.5.2` (`active`).
+- next_action: Continue quieter-host retry: actual ZIP declared-encoding Rust controls, public refusal/legacy/valid UTF8 proof, complete linked book/API refresh. Recheck native RAM, one heavy job/worker at a time. Core ID/schema17 CLI/old-writer/retained-old-Node compatibility now pass; mailbox source/profile/opaque-carrier/producer and later full verification remain separate gates.
+- in_flight_uncommitted: None after1300; native children consumed/reaped. Exact compatibility evidence target/mailbox-compat_2026-11-08/focus-i3w5vml7/. No push now.
+- blockers: Native RAM admission before each heavy job; director authorizes quieter-host retry. No question pending.

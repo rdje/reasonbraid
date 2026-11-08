@@ -14,6 +14,22 @@ must already be accurate. Product qualification is reported separately in
 Twenty recent dated records and every pending documentation record are
 shown. Earlier records remain in their named task trees and Git history.
 
+## 2026-11-08 — Qualify Core ID and schema17 journal compatibility on the resumed host
+
+`REASONBRAID-REPAIR-1300` · `PEER-COLLAB.4.4.6.3.2.2.3.2.2` · source: `docs/tasks/PEER-COLLAB.md`
+
+new mcl identifier and current journal schema17/CLI now have actual focused native proof. Exact old-writer outgoing-event INSERT shape remains supported without inventing missing original context. Retained earlier Node opens the journal migrated by the current binary, recognizes one expansion 0017 mailbox host calls, then reaches the intentionally unavailable server.
+
+**Limits:** retained old binary revision remains unknown; no tag inferred from mtime. This is exact-binary journal-open and selected original DATA proof, not live enrollment, provider, server/restore compatibility matrix, producer, opaque-carrier, full CI or later-source remote qualification. No source change.
+
+**Documentation:** current
+
+- [x] **ISSUE / OWNERSHIP** — these native Core/CLI/old-writer/binary checks remained open after formatting and SQL-only schema controls. Leaf owned before resumed commands; source integration depends on completing them.
+- [x] **ROOT CAUSE / SCOPE** — compile the actual public Core root/import paths and selected current journal tests. Public rollback driver creates private local identity and one bound, non-listening loopback endpoint for both runs; actual old log explicitly permits the one new expansion before handshake. Copied old binary was size/hash verified before target rebuild; no new old build, worktree, dependency-source inspection or inferred source revision.
+- [x] **ADDRESSED** — actual focused cargo test commands above pass. Core controls cover distinct types, v7, prefixes, serde/parse kind refusal and display/debug. CLI reads schema17 plus actual WAL/FULL/integrity/counts. Event control retains exact original payload/version, competing-writer conflict, atomic terminal event behavior and old INSERT/missing-context replay.
+- [x] **NO REGRESSION** — real old Node can open newly migrated schema17 and current Node also reaches past journal. Strict current call/DATA/lifecycle proof remains R1295/R1299, no claim of full suite or terminal/producer proof. First6GiB combined admission refused before any child. Small Core then ran with1.5GiB expected peak/4GiB admission; serial Node3GiB expected peak/5.5GiB admission leaves expected2.5GiB host headroom. Fresh binary build admits above 6GiB. Native trend guards complete/reap every child without memory stop.
+- [x] **LOCKSTEP** — messages book replaces pending Core/CLI/old-writer scope with exact focused qualification and binary limits. Close completed DATA qualification parents; next ZIP runtime/linked-doc refresh remains13.5.2. Tree/index/MEMORY, derive pages, normal commit/hooks and brief0 before pivot.
+
 ## 2026-11-08 — Prove original lifecycle and final-state expiry regression on the quieter host
 
 `REASONBRAID-REPAIR-1299` · `PEER-COLLAB.4.4.6.3.2.3.3.2` · source: `docs/tasks/PEER-COLLAB.md`
@@ -326,17 +342,3 @@ preserve the refused pre-launch admission at7856071e and refine the temporary en
 - [x] **ROOT / CAPACITY EVIDENCE** — prior completed run's327 native process-memory snapshots have maximum sampled observed-descendant aggregate RSS2.030197GiB at23:44:24.616487Z (browser/PG control); source target/checkpoint-publication_2026-11-08/cycle-9eachj6g/process-memory.jsonl. The3.931GiB earlier whole-host rise was deliberately not attributed to the checkpoint; using all of it as the workload estimate overstates the job evidence. Expected3GiB adds about1GiB to sampled process RSS for planning; >=6GiB available leaves3GiB/12.5% host headroom at that estimated rise. This estimate is not a hard upper bound; native guard observes the actual total and cooperatively stops owned work on sustained rising-above90% usage.
 - [x] **PLAN / NO GATE WAIVER** — refine only the temporary resource target, not a source/product/doctrine threshold. One Cargo worker/test thread, no simultaneous heavy job, clean unchanged all8/no resume/skip/dirty exception, original10:43:33Z window end and guard/cleanup remain mandatory. Fresh launch admission must meet the updated plan before any heavy start.
 - [x] **LOCKSTEP** — pointer/tree/index/book state actual refused launch and refined estimate/limits before launch; normal hooks/commit/brief0 precede clean execution child2. Earlier R1280 admission is historical and retained.
-
-## 2026-11-08 — Admit the confirmed repair checkpoint retry
-
-`REASONBRAID-REPAIR-1280` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.1.2.1` · source: `docs/tasks/PEER-COLLAB.md`
-
-director Try again confirms a new quiet hour09:43:33Z–10:43:33Z November8 (10:43:33–11:43:33 Paris). Fresh native samples show9.839/9.840/ 9.802GiB free,59.00/59.00/59.16% host used, pressure1. Run the unchanged full eight-command checkpoint on the next clean committed revision, one Cargo worker/test thread, with native memory guard and five-second basename-only process snapshots. Release the window immediately after completion/stop.
-
-**Limits:** admission/preparation only, no full/remote pass. The repaired fixture has eight focused native controls and normal hooks passing in68aa9a0e. Published8695f5b8 remains red until new actual Linux/full PG/demo acceptance; earlier4d825676 full local success qualifies earlier source. Four historical causes and runtime/activation/release qualification limits remain unchanged.
-
-**Documentation:** current
-
-- [x] **ACTUAL ADMISSION / OWNERSHIP** — native meminfo/sysctl observations in target/checkpoint-repair_2026-11-08/cycle-fyk4b0gz/admission.jsonl exceed the current>=7GiB/<=80% conservative admission target. Native census exits0, handoff: OK, no owned background job; five inherited-cwd/no-handle sessions advisory only. main is clean at3da8d7f3, ahead3 of origin/main; brief0 remains untracked. Existing task execution2 owns launch/results before any work.
-- [x] **SCOPE / CHECKS** — read full README and current leaf/book/CI contracts; required checkpoint remains build/check/Python/PG-demo/full gate/deny/history secrets/complete linked docs. No --from/--allow-dirty, command waiver or submodule implementation access. Shared README/claim/containment policy source hashes remain unchanged from earlier adoption checks; cleanup00:03:51Z today is under24hours. No adoption or artifact deletion is due.
-- [x] **LOCKSTEP / RESUME** — tree/index/pointer and book replace the current resource hold with confirmed admissible retry, preserving historical hold. Derive review, normal hooks/commit/empty brief/clean check precede actual launch. Guard monitors total host memory and cooperatively stops owned work for a sustained rising-above90% trend; no hostile-tree or attribution proof.

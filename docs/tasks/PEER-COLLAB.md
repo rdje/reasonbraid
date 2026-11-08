@@ -34139,7 +34139,7 @@ silently promoted.
                 implementation-sized children; focused book links, no new runtime
                 or migration/API implementation claim. Record director deferral.
             - ID: `PEER-COLLAB.4.4.6.3.2.2`
-              Status: `active`
+              Status: `done`
               Goal: dedicated durable per-call budget data under the existing
                 mailbox local hold, never a fabricated generic attempts/commands
                 row or second root reservation. Re-read migration/rollback and
@@ -34189,7 +34189,7 @@ silently promoted.
                   During director-selected light work use formatting/source
                   checks only; actual Rust runtime remains mandatory child2.3.
               - ID: `PEER-COLLAB.4.4.6.3.2.2.3`
-                Status: `active`
+                Status: `done`
                 Goal: actual focused Node journal migration/open, new original-
                   bound mailbox call ledger test, core ID controls and older-writer
                   tolerance plus affected schema assertions when RAM allows.
@@ -34209,7 +34209,7 @@ silently promoted.
                   Acceptance: missing public interface corrected; no new tests
                     mirroring an export list, actual Rust controls remain child2.
                 - ID: `PEER-COLLAB.4.4.6.3.2.2.3.2`
-                  Status: `active`
+                  Status: `done`
                   Goal: original actual focused Rust/SQLx/core ID/migration/
                     open/CLI/older-writer checks in the later resource window.
                   Acceptance: native outcomes consumed, failures fixed and truthful
@@ -34229,7 +34229,14 @@ silently promoted.
                     Acceptance: native exits/verdicts and RAM guard cleanup read;
                       no broader qualification or provider/root authority claimed.
                   - ID: `PEER-COLLAB.4.4.6.3.2.2.3.2.2`
-                    Status: `active`
+                    Status: `done`
+                    Owner: REASONBRAID-REPAIR-1300 before resumed controls/repairs.
+                    Plan: serial native Core ID, selected journal CLI and old-
+                      writer event-context controls, then public retained-old-
+                      binary node rollback driver. Fresh native RAM admission
+                      before each build; verify retained binary size/hash before
+                      new targets overwrite ordinary outputs. No old revision
+                      inferred from timestamps, no live enrollment/provider proof.
                     Goal: remaining Core ID unit, current CLI, old-writer DATA
                       compatibility and retained old-binary schema17-open checks.
                     Acceptance: actual native outcomes under suitable headroom;
@@ -39103,8 +39110,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.3.2.2.3.2.2` | `active` | Quieter-host retry proves delayed-state cut RED/restored GREEN and actual host/call/DATA focused controls. Next Core ID/CLI/old-writer/retained-old-binary compatibility before source integration |
-| 1r | `PEER-COLLAB.4.4.13.5.2` | `active` | ZIP implementation/formatting saved; actual focused Rust tests await headroom and linked artifacts are deferred at director request; later full/remote owned separately |
+| 1 | `PEER-COLLAB.4.4.13.5.2` | `active` | Core ID/schema17 CLI/old-writer/retained-old-Node compatibility now pass; next actual ZIP declared-encoding controls and deferred complete linked book/API refresh under current RAM admission |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -66452,3 +66458,56 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   CLI/older-writer/binary compatibility. Derive pages, normal hooks/commit and
   clear brief before changing tasks. No push or full checkpoint in this slice.
 - Commit: REASONBRAID-REPAIR-1299 (leaf PEER-COLLAB.4.4.6.3.2.3.3.2).
+
+
+## Change record — PEER-COLLAB.4.4.6.3.2.2.3.2.2
+
+- Change record: 2026-11-08 | REASONBRAID-REPAIR-1300 | Qualify Core ID and schema17 journal compatibility on the resumed host
+- Behavior: new mcl identifier and current journal schema17/CLI now have actual
+  focused native proof. Exact old-writer outgoing-event INSERT shape remains
+  supported without inventing missing original context. Retained earlier Node
+  opens the journal migrated by the current binary, recognizes one expansion
+  0017 mailbox host calls, then reaches the intentionally unavailable server.
+- Checks: source f76ca903; cargo test --locked -p reasonbraid-core --lib
+  id::tests -- --nocapture native0 (6 passed/0 failed/0 ignored,118 filtered).
+  Node selected journal_cli inspect_reports_profile_and_counts native0
+  (1/0/0,5 filtered); event_context_preserves_original_emission_and_refuses_conflicting_replay
+  native0 (1/0/0,0 filtered). Current rb-node cargo build --locked native0.
+  Public scripts/rehearse_rollback.py --node driver native0; both child exits1
+  are expected handshake timeout after stage=past the journal. Report consumed,
+  not judged from child exit alone; driver removes its successful fixture.
+- Evidence: target/mailbox-compat_2026-11-08/focus-i3w5vml7/ retains commands,
+  full logs/native guard receipts, admissions, binary identities and consumed
+  report. New rb-node SHA25674c8ac2324680d41e158e5b9ecb4caef680024c2a42d45f0641661560c21b68f;
+  retained old SHA2569cb7d9522805e3327bb88d22d2e3f320b66d3e89f9a060e508712c774b40c047.
+- Limits: retained old binary revision remains unknown; no tag inferred from
+  mtime. This is exact-binary journal-open and selected original DATA proof,
+  not live enrollment, provider, server/restore compatibility matrix, producer,
+  opaque-carrier, full CI or later-source remote qualification. No source change.
+- Documentation: current
+- [x] **ISSUE / OWNERSHIP** — these native Core/CLI/old-writer/binary checks
+  remained open after formatting and SQL-only schema controls. Leaf owned
+  before resumed commands; source integration depends on completing them.
+- [x] **ROOT CAUSE / SCOPE** — compile the actual public Core root/import paths
+  and selected current journal tests. Public rollback driver creates private
+  local identity and one bound, non-listening loopback endpoint for both runs;
+  actual old log explicitly permits the one new expansion before handshake.
+  Copied old binary was size/hash verified before target rebuild; no new old
+  build, worktree, dependency-source inspection or inferred source revision.
+- [x] **ADDRESSED** — actual focused cargo test commands above pass. Core
+  controls cover distinct types, v7, prefixes, serde/parse kind refusal and
+  display/debug. CLI reads schema17 plus actual WAL/FULL/integrity/counts.
+  Event control retains exact original payload/version, competing-writer
+  conflict, atomic terminal event behavior and old INSERT/missing-context replay.
+- [x] **NO REGRESSION** — real old Node can open newly migrated schema17 and
+  current Node also reaches past journal. Strict current call/DATA/lifecycle
+  proof remains R1295/R1299, no claim of full suite or terminal/producer proof.
+  First6GiB combined admission refused before any child. Small Core then ran
+  with1.5GiB expected peak/4GiB admission; serial Node3GiB expected peak/5.5GiB
+  admission leaves expected2.5GiB host headroom. Fresh binary build admits above
+  6GiB. Native trend guards complete/reap every child without memory stop.
+- [x] **LOCKSTEP** — messages book replaces pending Core/CLI/old-writer scope
+  with exact focused qualification and binary limits. Close completed DATA
+  qualification parents; next ZIP runtime/linked-doc refresh remains13.5.2.
+  Tree/index/MEMORY, derive pages, normal commit/hooks and brief0 before pivot.
+- Commit: REASONBRAID-REPAIR-1300 (leaf PEER-COLLAB.4.4.6.3.2.2.3.2.2).

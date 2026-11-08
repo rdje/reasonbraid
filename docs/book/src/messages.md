@@ -1630,8 +1630,13 @@ The changed source compiles and its original lifecycle control passes:
 competing allocations produce one call, known oversized requests create no slot,
 and canceled allocation retains capacity despite zero DATA rows. The directly
 affected original DATA/maxima control also passes from that restored-source
-binary. Core/CLI/older-writer compatibility and actual source/opaque-carrier/
-producer proof remain separate requirements before integration or opt-in.
+binary. Focused compatibility now also passes the Core identifier controls,
+the actual schema17 journal inspection CLI and the exact older-writer event
+INSERT/replay shape. The retained earlier Node binary opens the current migrated
+journal and explicitly permits the one mailbox-call expansion before reaching
+an intentionally unavailable server. Its exact source revision is unknown;
+this proves that binary's journal-open compatibility, not enrollment. Actual
+source/opaque-carrier/producer and full qualification remain separate gates.
 
 ### Close an actual original before dispatch
 

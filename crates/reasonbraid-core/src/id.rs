@@ -273,6 +273,11 @@ id_family! {
     marker MailboxReservation, alias MailboxReservationId, prefix "mrv", label "MailboxReservation"
 }
 
+id_family! {
+    /// One locally held mailbox provider call; an identifier conveys no execution ownership.
+    marker MailboxCall, alias MailboxCallId, prefix "mcl", label "MailboxCall"
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -300,6 +305,7 @@ mod tests {
             std::any::TypeId::of::<ProviderAttemptId>(),
             std::any::TypeId::of::<MailboxCommandId>(),
             std::any::TypeId::of::<MailboxReservationId>(),
+            std::any::TypeId::of::<MailboxCallId>(),
         ];
         for i in 0..kinds.len() {
             for j in (i + 1)..kinds.len() {
@@ -342,6 +348,7 @@ mod tests {
             (ProviderAttemptId::new().to_string(), "patt"),
             (MailboxCommandId::new().to_string(), "mbc"),
             (MailboxReservationId::new().to_string(), "mrv"),
+            (MailboxCallId::new().to_string(), "mcl"),
         ];
         let mut seen = std::collections::HashSet::new();
         for (value, prefix) in cases {

@@ -1242,12 +1242,42 @@ the existing reservation.
 
 Focused in-memory SQLite controls check fresh/upgrade storage, original-pair
 foreign keys, exact maxima, immutable/replacement guards and transactional
-rollback. Atomic aggregate budget checks and current admission APIs are still
-owned by PEER-COLLAB.4.4.6.3.2.2.2. Actual Rust SQLx opening, CLI and older-binary
-qualification remain pending3.2.2.3 while heavy builds are deferred. The schema17
+rollback. The current source also implements the original-bound aggregate data
+operations below. They have formatting checks only; actual Rust type/runtime
+checks, SQLx opening, CLI and older-binary qualification remain pending
+PEER-COLLAB.4.4.6.3.2.2.3 while heavy builds are deferred. The schema17
 CLI example below is the expected output from rebuilt current source; it is not
 a fresh runtime observation of that source. No provider or default worker is
 enabled by the schema expansion.
+
+For a controlled ledger exercise, `reserve_mailbox_host_call` takes the exact
+original full hold, a prechosen `MailboxCallId` (`mcl_…`), the protected policy
+path and a finite `HostBudgetLimits` value. The separate original lifecycle must
+already have recorded its outer possible-dispatch intent. A call maximum covers
+exactly one call and positive wall time. Its token/time maxima must fit the
+original allowance; request and response bytes each have the dedicated2MiB
+ceiling. Aggregate byte ceilings derive with checked multiplication from the
+original call count. Zero token/byte amounts remain hard ceilings.
+
+```rust
+let call_key = reasonbraid_core::MailboxCallId::new();
+let call_data = journal
+    .reserve_mailbox_host_call(&original_hold, call_key, policy_file, maximum)
+    .await?;
+let intent_time = journal
+    .record_mailbox_host_call_dispatch(&original_hold, policy_file, &call_data)
+    .await?;
+```
+
+These are DATA operations, not a recipe for executing a provider. Both use an
+immediate transaction and repeat complete original/policy/time checks after
+waited bounded history reads. Every unresolved call retains its full maximum;
+intent does not supply usage or credit. Repeated or foreign intent refuses.
+Cancellation or an uncertain commit preserves conservative accounting rather
+than creating a new root or claiming unused work. A returned call snapshot or
+timestamp cannot create actual host/Call/source/Child custody or permit later
+I/O. Those live interfaces remain separate work. The prepared Rust control and
+ID checks have not run yet; the example is source-level API documentation.
 
 The read-only `rb-journal` CLI inspects a journal without opening SQLite by
 hand (it opens the file with SQLite's read-only flag, so inspection can never

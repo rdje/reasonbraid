@@ -10,7 +10,10 @@ use sqlx::{Sqlite, SqliteConnection, Transaction};
 
 mod attempt;
 mod budget;
-pub use budget::{MailboxBudgetError, MailboxBudgetRefusal, MailboxLocalHold, MailboxLocalRoot};
+pub use budget::{
+    MailboxBudgetError, MailboxBudgetRefusal, MailboxHostCallHold, MailboxLocalHold,
+    MailboxLocalRoot,
+};
 mod delivery;
 mod recovery;
 mod report;

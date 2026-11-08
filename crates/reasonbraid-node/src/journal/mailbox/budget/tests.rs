@@ -7,6 +7,8 @@ use serde_json::json;
 use std::fs;
 use std::os::unix::fs::PermissionsExt;
 
+mod calls;
+
 fn policy(tenant: TenantId, role: AgentRoleId, sender: AgentRoleId) -> serde_json::Value {
     let now = Utc::now();
     json!({"version":1,"enabled":true,"disclose_full_input":true,

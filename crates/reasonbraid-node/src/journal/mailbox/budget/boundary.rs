@@ -1,7 +1,7 @@
 //! Fresh local boundary DATA, separate from actual Node/producer ownership.
 use super::*;
 
-async fn checked(
+pub(super) async fn checked(
     conn: &mut SqliteConnection,
     expected: &MailboxLocalHold,
     policy_file: &str,

@@ -64,11 +64,11 @@ mod mailbox;
 mod retry_admission;
 pub use mailbox::{
     MailboxAttemptSnapshot, MailboxAttemptTransition, MailboxBudgetError, MailboxBudgetRefusal,
-    MailboxClaimContext, MailboxClaimSnapshot, MailboxCommandSnapshot, MailboxJournalError,
-    MailboxLocalHold, MailboxLocalRoot, MailboxPendingReports, MailboxRecorded,
-    MailboxReportAcceptance, MailboxReportAcceptanceState, MailboxReportDeliveryReceipt,
-    MailboxReportDisposition, MailboxSavedReport, MailboxTransportReceipt,
-    MAILBOX_JOURNAL_CHANNEL_VERSION,
+    MailboxClaimContext, MailboxClaimSnapshot, MailboxCommandSnapshot, MailboxHostCallHold,
+    MailboxJournalError, MailboxLocalHold, MailboxLocalRoot, MailboxPendingReports,
+    MailboxRecorded, MailboxReportAcceptance, MailboxReportAcceptanceState,
+    MailboxReportDeliveryReceipt, MailboxReportDisposition, MailboxSavedReport,
+    MailboxTransportReceipt, MAILBOX_JOURNAL_CHANNEL_VERSION,
 };
 mod transition;
 pub use host_budget::{

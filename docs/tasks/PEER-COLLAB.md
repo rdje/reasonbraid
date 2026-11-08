@@ -34169,15 +34169,29 @@ silently promoted.
                   no aggregate headroom, current gate, custody or Rust runtime
                   outcome. Low-memory in-memory fixtures only, no heavy builds.
               - ID: `PEER-COLLAB.4.4.6.3.2.2.2`
-                Status: `active`
+                Status: `done`
                 Goal: original-bound atomic per-call data reservation and strict
                   dispatch marker under fresh existing mailbox hold/policy checks.
                 Acceptance: checked aggregate finite maxima, original identity,
                   exhaustion/overflow/duplicate/partial-history/rollback controls;
                   unresolved calls stay fully charged. No source/owner permission.
+                Plan before R1293 source: add distinct id_family MailboxCallId
+                  (mcl), reuse only pure HostBudgetLimits finite value contract,
+                  and expose DATA reservation/marker operations on Journal.
+                  BEGIN IMMEDIATE plus existing complete original/policy/startup
+                  checks before/after bounded call history reads; aggregate all
+                  unresolved maxima with checked arithmetic. Each call's bytes
+                  obey dedicated2MiB request/response source caps; aggregate byte
+                  ceilings derive checked from original held call count, not a
+                  new root debit/public resource dimension. Exact stored call
+                  equality and strict insertion bind the once-only marker. No
+                  owner/producer, usage/refund or Node start selector is added.
+                  During director-selected light work use formatting/source
+                  checks only; actual Rust runtime remains mandatory child2.3.
               - ID: `PEER-COLLAB.4.4.6.3.2.2.3`
-                Status: `pending`
-                Goal: actual focused Node journal migration/open and older-writer
+                Status: `active`
+                Goal: actual focused Node journal migration/open, new original-
+                  bound mailbox call ledger test, core ID controls and older-writer
                   tolerance plus affected schema assertions when RAM allows.
                 Acceptance: consume actual Rust/native outcomes; do not count
                   Python SQLite/format checks as Rust SQLx/old-binary proof.
@@ -38967,7 +38981,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.3.2.2.2` | `active` | Schema17 structural SQLite controls pass; next original-bound atomic aggregate call/marker data API under existing hold, no generic second reservation or producer authority. Rust/native opening remains2.3/later window |
+| 1 | `PEER-COLLAB.4.4.6.3.2.2.3` | `active` | Original-bound aggregate call/marker DATA API and Rust control implemented with formatting only; actual Rust/SQLx/core ID/migration checks await later resource window. Nine structural SQLite controls pass, no execution/producer authority |
 | 1r | `PEER-COLLAB.4.4.13.5.2` | `active` | ZIP implementation/formatting saved; actual focused Rust tests await headroom and linked artifacts are deferred at director request; later full/remote owned separately |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -65921,3 +65935,68 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   immediate API, focused native follow-up and deferred ZIP/book/full scopes.
   Derive book, normal hooks/commit/brief0/clean before next child.
 - Commit: REASONBRAID-REPAIR-1292 (leaf PEER-COLLAB.4.4.6.3.2.2.1).
+
+
+## Change record — PEER-COLLAB.4.4.6.3.2.2.2
+
+- Change record: 2026-11-08 | REASONBRAID-REPAIR-1293 | Implement original-bound finite mailbox call ledger DATA API
+- Behavior: Journal reserves exact original-bound call maxima and records one
+  strict possible-dispatch intent under existing full mailbox hold. Distinct
+  MailboxCallId/mcl uses id_family; actual future owner chooses its typed key
+  before awaiting the data API. Frozen hold is not reserved again. Bounded16-row
+  history pages charge every unresolved maximum; checked aggregate arithmetic,
+  exact row/type/canonical ID/time checks and post-wait policy/original/time
+  checks precede insertion. Marker requires exact saved call equality.
+- Limits: implementation and formatting only; no Rust type/runtime result yet.
+  Prepared focused async ledger control and extended core ID cases are NOT run;
+  immediate2.3 owns actual execution/migration/open/compatibility when resources
+  permit. Nine earlier SQLite schema controls qualify only storage structure.
+  No live call/host owner, source selection, producer, measured usage/refund,
+  completion or second root debit. Native carrier/source/live/terminal/full
+  feature gates remain their original owners. No heavy build, VM or provider.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — schema47b3440c has immutable original-bound
+  call/intent tables with9 actual SQLite controls, but no coherent original-
+  bound aggregate data operations. Generic host scope remains thread-only;
+  concrete decomposition3.2.1/2.1 owns this API before source changes.
+- [x] **ROOT CAUSE (WHY + WHERE)** — own mailbox budget boundary already checks
+  complete original/full root/policy and post-lock clock for Dispatched state.
+  Its checked seam is made sibling-visible without changing its logic; new
+  calls module invokes it before/after waited history scanning. Only the pure
+  HostBudgetLimits finite six-dimension value contract is reused, not generic
+  persisted scopes, owners, marker facade or another reservation.
+- [x] **FIX** — reserve_mailbox_host_call accepts original hold, prechosen typed
+  call ID, protected policy name and finite maximum; BEGIN IMMEDIATE serializes
+  checked totals/insertion. record_mailbox_host_call_dispatch compares exact
+  stored call/original and writes once under renewed as-of checks. Unknown
+  cancellation/commit cannot count unused or refund a maximum. Row snapshots
+  remain cloneable DATA and cannot construct actual live execution ownership.
+  Fixed dedicated request/response caps are2MiB each, matching owned mailbox
+  provider contract; checked aggregate byte bounds derive from original calls.
+  Source/profile identity binding remains later4, not established by constants.
+- [x] **ADDRESSED (implementation only)** — cargo fmt -p reasonbraid-core
+  -p reasonbraid-node -- --check exits0. Formatting establishes no types or
+  runtime outcome. New Rust control prepares Prepared refusal, invalid call/
+  token/wall/byte maxima, concurrent original exhaustion, altered hold, current
+  disabled policy, strict duplicate intent, no credit and unchanged root/
+  ordinary ledger/generic scope checks. New ID joins existing brand/prefix
+  controls. Actual test execution is deliberately pending2.3, not implied passed.
+- [x] **NO REGRESSION (pending runtime)** — original boundary body and full
+  mailbox root storage/admission remain unchanged. New rows add no ordinary
+  attempt/scope or root debit. Finite source bytes do not widen generic/task
+  profiles. Structural schema9-control result is historical to this API change,
+  not evidence the new Rust algorithm runs. Actual focused Rust/SQLx/cancel/
+  fault coverage and later full qualification stay tracked; no broad suite now.
+- [x] **PREMISE REVIEW** — review six modified/eight total Node source paths:
+  data module/wiring, sibling visibility, exports and prepared control. Core ID
+  diff adds only new branded family and two existing test-matrix entries; this
+  explicit review exceeds the static checker's limited core-file inventory.
+  Update only changed/new Node source hashes, keep profile/program/eight
+  historical qualification owners and all other fingerprints unchanged.
+  Static drift acknowledgement supplies no renewed runtime/action permit.
+- [x] **LOCKSTEP** — node-journal book documents exact APIs, data-only example,
+  bounds and pending runtime; messages attachment contract remains future-only
+  for actual owner/source. Tree/index/pointer select mandatory2.3 and record
+  director's later quiet window/light work. Normal hooks/book/commit/brief0,
+  no source push or full/remote qualification inferred.
+- Commit: REASONBRAID-REPAIR-1293 (leaf PEER-COLLAB.4.4.6.3.2.2.2).

@@ -37372,8 +37372,35 @@ silently promoted.
                                               result commit, then repair publication.
                                             Window:09:43:33Z–10:43:33Z November8;
                                               release immediately on completion/
-                                              stop. Fresh stable admission before
-                                              launch; >=7GiB free/<=80% target.
+                                              stop. R1281 refines the temporary
+                                              capacity plan after actual process
+                                              evidence: expected3GiB workload,
+                                              >=6GiB free/<=80% stable admission,
+                                              unchanged rising-above90% guard.
+                                            - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.1.2.2.1`
+                                              Status: `done`
+                                              Owner: REASONBRAID-REPAIR-1281.
+                                              Goal: consume refused pre-launch
+                                                readings; refine conservative
+                                                resource plan using prior native
+                                                process observations, not host-
+                                                total rise as job allocation.
+                                              Acceptance: raw refused admission/
+                                                no heavy start, process evidence/
+                                                stated sampling limits, precise
+                                                next plan/book/normal commit.
+                                            - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.1.2.2.2`
+                                              Status: `active`
+                                              Owner: engineering after R1281.
+                                              Goal: full clean unchanged eight
+                                                commands with one Cargo/test
+                                                worker in confirmed window;
+                                                fresh >=6GiB free/<=80% native
+                                                admission and total-memory guard.
+                                              Acceptance: all actual receipts/
+                                                full logs/native cleanup/result
+                                                commit; no pass from sampling or
+                                                expected-memory estimate.
                                             Capture: native PID/PPID/RSS/name every
                                               five seconds, no argv/credentials;
                                               parent-link observation only, no
@@ -38591,7 +38618,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.1.2.2` | `active` | November8 retry confirms09:43:33Z–10:43:33Z quiet hour; stable9.8GiB free, clean main/no jobs. Full clean checkpoint on committed preparation, then qualified repair push/actual Linux PG/demo |
+| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.1.2.2.2` | `active` | Confirmed quiet hour09:43:33Z–10:43:33Z; prior7GiB planning admission refused before heavy start. R1281 uses expected3GiB workload and >=6GiB/<=80% fresh admission with unchanged guard; full clean checkpoint then actual Linux qualification |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -64939,3 +64966,44 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   launch. Guard monitors total host memory and cooperatively stops owned work
   for a sustained rising-above90% trend; no hostile-tree or attribution proof.
 - Commit: REASONBRAID-REPAIR-1280 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.1.2.1).
+
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.1.2.2.1
+
+- Change record: 2026-11-08 | REASONBRAID-REPAIR-1281 | Refine the one-worker checkpoint capacity plan from native observations
+- Behavior: preserve the refused pre-launch admission at7856071e and refine
+  the temporary engineering plan to expected3GiB workload, fresh stable>=6GiB
+  free/<=80% host use. Normal checkpoint commands/worker count and native
+  rising-above90% guard remain unchanged. Quiet-hour end stays10:43:33Z.
+- Limits: expected3GiB is a capacity estimate, not a measured physical peak,
+  allocation attribution, bound or qualification. Native five-second process
+  samples can miss short peaks, duplicate shared pages and omit kernel costs.
+  Actual host usage governs the unchanged guard. No heavy checkpoint has yet
+  started, and no local or repaired Linux pass is inferred from this planning.
+- Documentation: current
+- [x] **ISSUE / ACTUAL REFUSAL** — clean7856071e launch-admission readings
+  6.904/7.020/6.910GiB straddle the earlier conservative7GiB planning target;
+  orchestration exits1 before guard/checkpoint child creation. Native readings
+  and admission-refusal.json are retained in
+  target/checkpoint-repair_2026-11-08/cycle-fyk4b0gz/. No stopped checkpoint or
+  test failure is hidden; no test command ran. Subsequent watch samples are
+  mostly6.2–6.7GiB/72–74% used, pressure1.
+- [x] **ROOT / CAPACITY EVIDENCE** — prior completed run's327 native
+  process-memory snapshots have maximum sampled observed-descendant aggregate
+  RSS2.030197GiB at23:44:24.616487Z (browser/PG control); source
+  target/checkpoint-publication_2026-11-08/cycle-9eachj6g/process-memory.jsonl.
+  The3.931GiB earlier whole-host rise was deliberately not attributed to the
+  checkpoint; using all of it as the workload estimate overstates the job
+  evidence. Expected3GiB adds about1GiB to sampled process RSS for planning;
+  >=6GiB available leaves3GiB/12.5% host headroom at that estimated rise.
+  This estimate is not a hard upper bound; native guard observes the actual
+  total and cooperatively stops owned work on sustained rising-above90% usage.
+- [x] **PLAN / NO GATE WAIVER** — refine only the temporary resource target,
+  not a source/product/doctrine threshold. One Cargo worker/test thread, no
+  simultaneous heavy job, clean unchanged all8/no resume/skip/dirty exception,
+  original10:43:33Z window end and guard/cleanup remain mandatory. Fresh
+  launch admission must meet the updated plan before any heavy start.
+- [x] **LOCKSTEP** — pointer/tree/index/book state actual refused launch and
+  refined estimate/limits before launch; normal hooks/commit/brief0 precede
+  clean execution child2. Earlier R1280 admission is historical and retained.
+- Commit: REASONBRAID-REPAIR-1281 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.1.2.2.1).

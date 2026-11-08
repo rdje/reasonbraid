@@ -14,6 +14,21 @@ must already be accurate. Product qualification is reported separately in
 Twenty recent dated records and every pending documentation record are
 shown. Earlier records remain in their named task trees and Git history.
 
+## 2026-11-08 — Refine the one-worker checkpoint capacity plan from native observations
+
+`REASONBRAID-REPAIR-1281` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.1.2.2.1` · source: `docs/tasks/PEER-COLLAB.md`
+
+preserve the refused pre-launch admission at7856071e and refine the temporary engineering plan to expected3GiB workload, fresh stable>=6GiB free/<=80% host use. Normal checkpoint commands/worker count and native rising-above90% guard remain unchanged. Quiet-hour end stays10:43:33Z.
+
+**Limits:** expected3GiB is a capacity estimate, not a measured physical peak, allocation attribution, bound or qualification. Native five-second process samples can miss short peaks, duplicate shared pages and omit kernel costs. Actual host usage governs the unchanged guard. No heavy checkpoint has yet started, and no local or repaired Linux pass is inferred from this planning.
+
+**Documentation:** current
+
+- [x] **ISSUE / ACTUAL REFUSAL** — clean7856071e launch-admission readings 6.904/7.020/6.910GiB straddle the earlier conservative7GiB planning target; orchestration exits1 before guard/checkpoint child creation. Native readings and admission-refusal.json are retained in target/checkpoint-repair_2026-11-08/cycle-fyk4b0gz/. No stopped checkpoint or test failure is hidden; no test command ran. Subsequent watch samples are mostly6.2–6.7GiB/72–74% used, pressure1.
+- [x] **ROOT / CAPACITY EVIDENCE** — prior completed run's327 native process-memory snapshots have maximum sampled observed-descendant aggregate RSS2.030197GiB at23:44:24.616487Z (browser/PG control); source target/checkpoint-publication_2026-11-08/cycle-9eachj6g/process-memory.jsonl. The3.931GiB earlier whole-host rise was deliberately not attributed to the checkpoint; using all of it as the workload estimate overstates the job evidence. Expected3GiB adds about1GiB to sampled process RSS for planning; >=6GiB available leaves3GiB/12.5% host headroom at that estimated rise. This estimate is not a hard upper bound; native guard observes the actual total and cooperatively stops owned work on sustained rising-above90% usage.
+- [x] **PLAN / NO GATE WAIVER** — refine only the temporary resource target, not a source/product/doctrine threshold. One Cargo worker/test thread, no simultaneous heavy job, clean unchanged all8/no resume/skip/dirty exception, original10:43:33Z window end and guard/cleanup remain mandatory. Fresh launch admission must meet the updated plan before any heavy start.
+- [x] **LOCKSTEP** — pointer/tree/index/book state actual refused launch and refined estimate/limits before launch; normal hooks/commit/brief0 precede clean execution child2. Earlier R1280 admission is historical and retained.
+
 ## 2026-11-08 — Admit the confirmed repair checkpoint retry
 
 `REASONBRAID-REPAIR-1280` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.1.2.1` · source: `docs/tasks/PEER-COLLAB.md`
@@ -299,20 +314,3 @@ unchanged complete entrypoint on clean88a80d70 passes all eight commands with no
 - [x] **NO REGRESSION / CUSTODY** — same unchanged guard above90_three_ increasing_v1, one worker/test thread. Fresh preflight69.82/69.73/69.83% and 7.24–7.27GiB, immediate launch70.11%/7.17GiB. Native1794 guard samples span 53.699747721354164–77.81289418538411%; no RAM stop. Browser b2837d6n/a123j4bd each verifies exact archive/layout/version on first acquisition, all download/ version/command children reaped0 and payload retired. PG run-odqg8pf_ is stopped/removed by runner; demo20261106-203007 evidence remains. Native census rc0/handoff: OK, tool waits consumed and Git still clean before result edits.
 - [x] **HISTORICAL CAUSES / NEXT BLOCKER** — new3.15's attributable mailbox cleanup repair is verified; original partial-output12.3 still lacks its own failing signal/census witness and now records blocked status. Native Worker 7.2.2 lacks discarded typed cause; malformed-flags2 lacks stalled-child stack; runtime3.2.2 lacks original traceback. Retain all four P1 owners before publication. Current pass/new scoped native4 cannot attribute their originals. Resume on retained recurrence/distinguishing evidence; unchanged passing banks cannot recover lost history. No push, waiver or automatic next full run.
 - [x] **LOCKSTEP** — tree/frontier/index, MEMORY, LIVE_STATUS qualification facts, blocker/building/adapter book, CI and artifact notes distinguish the clean88a80d70 full local pass from causal/publication/remote limits. Derive review pages, normal result commit/brief0/clean/native handoff. Fresh session resumes from the committed causal blocker, with no job or hidden in-flight work.
-
-## 2026-11-06 — Confirm the attributed cleanup exit transition with a fresh held-PID census
-
-`REASONBRAID-REPAIR-1262` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.15` · source: `docs/tasks/PEER-COLLAB.md`
-
-only initial TERM EPERM with unseen exit followed by final KILL's exact held-zombie confirmation can request a fresh strict census before wait. Success requires that new census to contain exactly the same held exited PID, count1/errno0/PIDs[pid,0]. Original TERM evidence stays false; a nested final_confirmation records the later observation. All other errors refuse.
-
-**Limits:** trusted exclusive child/group custody on the supported Darwin host, not hostile-descendant confinement or a hard OS deadline. Focused checks pass; full clean3.6.3.9 pending. Historical partial-output12.3 and three older causes remain open; this attributed different control does not reconstruct them.
-
-**Documentation:** current
-
-- [x] **ROOT CAUSE / RED** — original native mailbox failure retains TERM errno1/exitFalse, then final KILL errno1/exact sole-held-zombie proof. The previous helper latches earlier false across final confirmation. Controlled same-state test returns rc=1 on unchanged helper with identical boolean/census states; target/cleanup-visibility-repair_2026-11-06/controlled-red.log retains traceback.
-- [x] **FIX** — require the precise transition, no intervening errors and a fresh only_exited_leader query after final KILL/before the only wait. Keep original PID held, TERM/KILL once each, original grace/reap budgets and first observations. No general successful-KILL override. Failed/unknown/missing/ extra/wrong-PID/nonzero-errno census or another signal error still refuses.
-- [x] **ADDRESSED** — changed helper passes owned-child14 and the original mailbox failing control; controlled original-state RED becomes GREEN, rc=0.
-- [x] **NO REGRESSION** — directly affected owned-child/file-monitor/worker/ mailbox51/5.088s pass, rc=0. Fresh-census five negative variants plus actual extra-member, completed-child, interruption and error-retention cases pass. Four existing native task_worker_ lifecycle/success controls pass0failed/ 0ignored/5.39s with published explicit5aff2e1d image, serially. Source changed, so this is the planned new scoped check, not another unchanged20-case bank.
-- [x] **SCOPED REVIEW / CLEANUP** — reviewed helper SHA256 ef073dfb79085b78a9bfb3ae04eaa7a6c9c5fe219517470050cedaad14b28afe replaces only its previous98befb4f pin;406 other sources, roots and labels unchanged. Static407 premise checker and its negative self-test pass, granting no profile permit. Actual full focused logs/receipts and hashes consumed in target/cleanup-visibility-repair_2026-11-06/consumed-review.json. Native census rc0/handoff: OK; no owned job remains. Also remove the encountered duplicated .4.4.13.5 node marker in this task document, restoring one readable ID line.
-- [x] **LOCKSTEP / NEXT** — tree/frontier/index, MEMORY, adapter/blockers/ building book and CI/artifact notes state fresh-proof behavior and limits. Derive review pages; normal commit/brief0/clean precede already-authorized full3.6.3.9 after fresh headroom. No old-cause closure or publication waiver.

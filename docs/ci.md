@@ -22,8 +22,9 @@ The first two are the discipline spine; `supply-chain` is what `.0.7` added.
 The workflows select checkout v5 and upload-artifact v6 on Node24. Their
 minimum runner is2.327.1; the first publication used2.338.2. Parsed contract
 checks preserve all commands, permissions, credential settings and artifact
-inputs. The next remote run must still establish actual execution/upload and
-removal of the old Node20 deprecation annotations.
+inputs. Exact521c9c30 establishes actual checkout/upload success and paginated
+annotation review finds no Node20 deprecation. Future workflow changes still
+need their own actual remote qualification.
 
 Release rehearsal reruns reserve exclusive output/worktree namespaces and write
 unique sibling receipts matching the existing `target/rehearse-release/*.json`
@@ -124,46 +125,47 @@ refuses before fixture writes. See
 
 ## Scheduled pre-push checkpoint
 
-The complete clean checkpoint on131d9f6f passes all eight unchanged commands
-without skips, resume or dirty allowance. Rust:1,961 passed/0failed/113ignored;
-Python:1,201/OK; PostgreSQL:864 passed/0failed/0ignored; all34 demo acceptance
-checks PASS. Full doctrines, dependency/advisory checks, secret history and the
-complete linked book/API reference pass. Original receipts/full logs and the
-four selected mailbox wrapper results are consumed. Both browser runtimes reap
-all children0 and retire payloads; owned PG workspace is removed and native
-no-background census passes. The quiet hour is released10:34:08Z November8.
+The complete clean local checkpoint on131d9f6f passes all8 unchanged commands:
+Rust1961passed/0failed/113ignored, Python1201/OK, PostgreSQL864passed/0failed/
+0ignored and all34 demo checks PASS. Original receipts/full logs/native cleanup
+are consumed. The quiet hour is released10:34:08Z November8.
 
-This qualifies exactly131d9f6f locally, including the readiness-before-EOF
-fixture repair. Publication521c9c30 has the reviewed Markdown-only result delta and complete
-linked-artifact refresh. A later local scanner receipt correction has the
-actual-child RED/GREEN and13 focused controls passing; full/remote verification
-of that changed scanner source is deferred to16.9.2 before the next source push.
-It does not inherit the earlier complete qualification. Historical
-published8695f5b8 passes doctrines/supply-chain and Rust check/book/rollback,
-but its Python bridge reset104 stops PG/demo. Normal repair publication521c9c30 is accepted and remote HEAD confirmed at
-10:43:18Z. Actual new runs are Rust42472615637, doctrines42472615619 and
-supply-chain42472615641. The first dependency setup fails with HTTP503 before scanning. Its original
-log/artifact is retained. One same-source failed-job rerun succeeds: pinned
-cargo-deny0.20.2 actually runs and passes advisories/bans/licenses/sources;
-original gitleaks8.30.1 success is retained. Successful and failed artifacts
-with the same name are matched by attempt/time and actual receipt, not flattened.
-Source, pins, integrity and scan policy remain unchanged. Remaining Rust/PG/Python outcomes and actual repaired Linux/full PG/demo remain
-under consumption. The mandatory doctrine gate passes; its explicitly
-nonblocking external-check step reports dated records and an unavailable MCP
-trigger census. That is no external freshness/split verdict. Follow-up16.10
-owns reliable input/venue validation. Scanner failure-receipt correction16.9.1 is now implemented locally with
-focused controls: known completed children record reaped/native exit before
-interpretation refusal. Actual full/remote for that later source stays16.9.2. Local success is not substituted
-for remote execution. The later receipt commit is a local documentary handoff,
-separate from published521c9c30. Four separate historical causes remain
-open/P1 before affected experimental runtime production qualification. No
-activation, release or unknown-cause closure follows from this pass.
+Normal publication521c9c30 contains the reviewed Markdown-only result delta and
+complete linked-artifact refresh. Its actual GitHub workflows are qualified:
+Rust42472615637, doctrines42472615619 and supply-chain42472615641/attempt2 all
+complete successfully. Linux has1952 Rust tests passing/14ignored, Python1201/OK
+with7skips (including the original repaired bridge control passing), PG864/0/0
+and all34 demo checks PASS. Python fixture clusters are excluded from the full
+PG bank's60 native summaries. The original8695f5b8 Linux fixture failure is
+resolved; no local-only result substitutes for this actual remote evidence.
 
-Earlier resource holds and refused pre-launch admissions are retained. During
-the successful run,1,844 native samples span66.25–81.37% host usage;374 process
-snapshots have no errors. These are observations, not allocation or containment
-bounds. The existing book search-index warning remains P2 owner38.6; no search
-failure or latency is inferred. Current resume action is in MEMORY.md.
+The first pinned scanner download returns HTTP503 before scanning. Original
+failed log/artifact stays retained; one same-source failed-job rerun executes
+cargo-deny0.20.2 and passes advisories/bans/licenses/sources. Original Gitleaks
+8.30.1 success is retained. Artifacts are matched to actual attempts/receipts.
+No source, pin, integrity or scan-policy exception makes the gate green.
+
+All four uploaded Rust artifact ZIPs pass CRC: complete linked book/API with
+2824entries and hidden api/.lock; required browser receipt with all children
+reaped0/payload retired; four mailbox native0/qualified results; and required
+restore/server/node rehearsals all0/heldtrue/worktree cleanup0, bound from
+previous8695f5b8 to521c9c30. These rehearse actual Linux public drivers, not a
+macOS-hosted public rehearsal or live node enrollment. Actual checkout5/upload6
+and paginated annotations show no Node20 deprecation. Mandatory doctrines pass;
+the explicitly nonblocking external-check step reports dated records and an
+unavailable MCP registry trigger. That is no freshness/split verdict;16.10 owns
+reliable public input/venue follow-up next.
+
+Later local scanner receipt correction54cfe453 has actual-child RED/GREEN,
+13 focused controls and normal hooks passing. Its changed source has full/
+remote verification deferred16.9.2 before the next source push, after coherent
+implementation; it does not inherit521c9c30 qualification. Normal approximately
+300-commit push cadence resumes after this green remote acceptance.
+
+Four historical unknown causes retain P1 affected-runtime production gates.
+No activation, release, hostile-tree guarantee or zero-defect claim follows.
+The existing search-index size warning stays P2 owner38.6 without an inferred
+search failure/latency. Current resume action is in MEMORY.md.
 
 ### Required local and remote evidence
 

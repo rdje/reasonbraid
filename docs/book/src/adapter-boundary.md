@@ -8500,17 +8500,16 @@ alone supplies no Node/peer origin. Details:
 `docs/decisions/2026-10-27_fixed-source-bridge-broker-bootstrap.md`.
 
 The synthetic preparation/cleanup control displays the isolated reader’s bounded
-status and ordered native error records if it fails, retaining the exception.
-Exact published8695f5b8 reports Linux ConnectionResetError104. Its test parent
-closed with the readiness reply unread: a native non-consuming queue observer
-measures74 bytes still queued. The fixture now receives the complete bounded
-protocol2 readiness frame and checks the original scope before deliberate EOF.
-Its same queue diagnostic reports no unread reply, and all eight directly
-affected native macOS controls pass. Bridge noninheritability, input cleanup,
-watcher join and caller-owned physical close assertions remain intact. Product
-readers still refuse and retain native resets; this is a fixture repair. Actual
-repaired Linux and full PG/demo qualification remain due after the next complete
-clean checkpoint and qualified push (task13.3.3.4.3.2.2).
+status and ordered native error records while retaining the original exception.
+Historical8695f5b8 reports Linux reset104 after its parent closes with74 unread
+readiness bytes. The fixture now receives and checks the complete bounded
+protocol2 readiness/original scope before deliberate EOF. The same native queue
+diagnostic changes74 unread bytes to0; all8 affected controls pass locally.
+Actual published521c9c30 then passes the original repaired control on Linux
+inside all1201 Python controls, plus full PG864/0/0 and all34 demo checks.
+Source-bridge noninheritability, input cleanup, watcher join and caller physical
+close assertions remain intact. Product readers still refuse native resets;
+readiness grants no VM/provider execution or general runtime qualification.
 
 ### Node-created source bridge and explicit launch family
 

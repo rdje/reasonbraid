@@ -35146,7 +35146,7 @@ silently promoted.
                 once, durable record/book/commit before remote-CI waits; then
                 browser reliability13.4 and exact remote monitoring13.3.3.
           - ID: `PEER-COLLAB.4.4.13.3.3`
-            Status: `pending`
+            Status: `done`
             Owner: repo-local engineering after accepted publication.
             Goal: consume the exact pushed revision's actual remote workflows;
               own every failure, retain evidence and distinguish local limits.
@@ -35175,7 +35175,7 @@ silently promoted.
                 occurs before any JSON receipt is written. Own that evidence
                 retention defect separately from the cache-order repair.
             - ID: `PEER-COLLAB.4.4.13.3.3.1`
-              Status: `active`
+              Status: `done`
               Owner: repo-local engineering; P1 before another publication.
               Issue: exact7e64a44f rollback-rehearsal fails exit2 on Linux;
                 public annotations establish failure, not its root mechanism.
@@ -35214,7 +35214,7 @@ silently promoted.
                 Acceptance: actual failed-setup entrypoint emits artifact-matched
                   evidence and fails honestly; existing custody controls pass.
               - ID: `PEER-COLLAB.4.4.13.3.3.1.3`
-                Status: `pending`
+                Status: `done`
                 Owner: repo-local engineering; after CI implementation repairs.
                 Goal: run actual public release rehearsal after clean checkpoint,
                   consume all required native rollback outcomes/worktree cleanup,
@@ -35234,7 +35234,7 @@ silently promoted.
               Acceptance: retained actual failure, demonstrated cause and focused
                 verified repair; complete local CI and remote rerun before green.
             - ID: `PEER-COLLAB.4.4.13.3.3.4`
-              Status: `pending`
+              Status: `done`
               Owner: repo-local engineering; P1 before another publication.
               Issue: actual7e64a44f PG job126950780130 fails1.
               Reproduce: rust run41937854391/pg-tests; public annotation reports
@@ -35273,7 +35273,7 @@ silently promoted.
                   docs: https://docs.python.org/3.12/library/sys.html#sys.settrace.
 
               - ID: `PEER-COLLAB.4.4.13.3.3.4.3`
-                Status: `active`
+                Status: `done`
                 Work unit: diagnostic child1 owns REASONBRAID-REPAIR-1209.
                 Children:13.3.3.4.3.1 diagnostic visibility;
                   13.3.3.4.3.2 actual Linux cause/repair.
@@ -35285,7 +35285,7 @@ silently promoted.
                   Acceptance: injected diagnostic failure remains red and retains
                     actual records; unchanged native original bridge suite passes.
                 - ID: `PEER-COLLAB.4.4.13.3.3.4.3.2`
-                  Status: `active`
+                  Status: `done`
                   Owner: repo-local engineering; P1 exact8695f5b8 remote failure.
                   Current evidence: Rust42430480585/pg-tests128578059826 records
                     actual ConnectionResetError104/status3/completeTrue during
@@ -35304,7 +35304,7 @@ silently promoted.
                       discriminating focused controls, book and normal commit;
                       actual Linux repair qualification remains child2.
                   - ID: `PEER-COLLAB.4.4.13.3.3.4.3.2.2`
-                    Status: `pending`
+                    Status: `done`
                     Owner: same engineering repair; before feature resumption.
                     Goal: actual Linux pass of original repaired bridge control
                       and complete remote PG/demo bank after full clean local CI.
@@ -35327,7 +35327,7 @@ silently promoted.
                 Acceptance: exact original cause retained and focused public
                   bridge/control custody passes; no failure suppressed or waived.
             - ID: `PEER-COLLAB.4.4.13.3.3.2`
-              Status: `active`
+              Status: `done`
               Owner: repo-local engineering; P3 workflow maintenance after P1.
               Finding: GitHub warns checkout@v4/upload-artifact@v4 target the
                 deprecated Node20 runtime and are forced onto Node24. The
@@ -35346,7 +35346,7 @@ silently promoted.
                 Acceptance: official runtime/runner contracts and observed runner
                   compatibility, parsed workflow version-only check; remote pending.
               - ID: `PEER-COLLAB.4.4.13.3.3.2.2`
-                Status: `pending`
+                Status: `done`
                 Owner: repo-local engineering; next actual remote run.
                 Goal: consume checkout/upload outcomes and deprecation annotations
                   after version update, including actual retained artifacts.
@@ -37129,7 +37129,7 @@ silently promoted.
                                     clean local and actual remote gates. No old
                                     cause, production activation or release waived.
                                 - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3`
-                                  Status: `active`
+                                  Status: `done`
                                   Owner: repo-local engineering after16.2.
                                   Goal: execute the resulting publication boundary
                                     with fresh headroom, complete clean eight-step
@@ -37271,7 +37271,7 @@ silently promoted.
                                               no arguments/credentials, no process
                                               attribution or containment from totals.
                                   - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3`
-                                    Status: `active`
+                                    Status: `done`
                                     Owner: repo-local engineering after16.3.2
                                       and doc corrections16.5/16.7; due cleanup16.8
                                       precedes publication.
@@ -37307,7 +37307,7 @@ silently promoted.
                                         commit publication receipt before long
                                         remote CI wait, then child3.
                                     - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3`
-                                      Status: `active`
+                                      Status: `done`
                                       Goal: consume exact-push remote workflows,
                                         jobs/artifact/rollback outcomes and own
                                         actual failures before further features.
@@ -37447,7 +37447,7 @@ silently promoted.
                                             skip/resume/dirty override; otherwise
                                             retain exact failure and owned cleanup.
                                       - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.2`
-                                        Status: `active`
+                                        Status: `done`
                                         Goal: normal qualified repair push; consume
                                           actual new Linux bridge/PG/demo and all
                                           workflows/artifact/rollback outcomes.
@@ -37466,7 +37466,7 @@ silently promoted.
                                             tags/submodule publication, receipt
                                             commit before long remote CI wait.
                                         - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.2.2`
-                                          Status: `active`
+                                          Status: `done`
                                           Goal: consume exact new remote all-job
                                             results/logs/artifacts/rollback and
                                             actual repaired Linux bridge/full
@@ -37502,7 +37502,7 @@ silently promoted.
                                               failure requires diagnosis, not an
                                               unbounded rerun-until-green loop.
                                           - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.2.2.2`
-                                            Status: `pending`
+                                            Status: `done`
                                             Goal: consume all remaining exact
                                               Rust/PG/Python/book/rollback jobs,
                                               actual artifacts; own failures.
@@ -37687,7 +37687,7 @@ silently promoted.
                                       controls/artifacts, no inheritance from
                                       earlier131d9f6f/521c9c30 qualification.
                                 - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.10`
-                                  Status: `pending`
+                                  Status: `active`
                                   Owner: engineering; P2 after16.9 focused fix,
                                     before next external-ledger revalidation/
                                     release qualification; current remote outcomes
@@ -38775,7 +38775,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.2.2` | `active` | Normal521c9c30 repair push accepted/remote confirmed; consume exact Actions42472615637/42472615619/42472615641, actual Linux bridge/full PG/demo and all job/artifact/rollback outcomes before features |
+| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.10` | `active` | Published521c9c30 actual mandatory CI/complete artifacts consumed; original Linux bridge and remote repair lanes close. Next diagnose nonblocking external-trigger input availability; later local scanner fix54cfe453 is focused-only/full deferred16.9.2; resume normal~300-commit cadence |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -65392,3 +65392,70 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   final full logs/artifacts remain next before overall acceptance/feature work.
   Derive book, normal mandatory hooks/commit, empty brief and clean check.
 - Commit: REASONBRAID-REPAIR-1286 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.9.1).
+
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.2.2.2
+
+- Change record: 2026-11-08 | REASONBRAID-REPAIR-1287 | Qualify the published Linux repair and close remote acceptance
+- Behavior: exact published521c9c30 has all three remote workflows completed/
+  success: Rust42472615637, doctrines42472615619 and recovered supply-chain
+  42472615641/attempt2. Consume original full logs, native per-phase verdicts,
+  uploaded artifacts/receipts and paginated annotations. Actual original Linux
+  bridge control passes; full PG/demo runs instead of stopping at Python.
+  Return to the normal approximately300-commit push cadence after this green
+  remote acceptance; no further per-repair source push is needed now.
+- Limits: published521c9c30 is qualified, not all later local source. Scanner
+  receipt fix54cfe453 has13 focused controls/normal hooks passing; its full/
+  remote owner16.9.2 remains pending before next source publication. Doctrine
+  stale-check step is intentionally nonblocking and MCP trigger unavailable;
+  no external freshness/split verdict. Four historical unknown causes remain
+  open/P1 before affected-runtime production qualification; no activation,
+  release, hostile-tree guarantee or zero-defect claim.
+- Documentation: current
+- [x] **ACTUAL RUNS / VENUES** — final API binds all3 completed/success runs to
+  exact521c9c304361e6f41244dfff5d8ac851a9cfba0b/eventpush. Successful source
+  publication rests on full clean local131d9f6f/all8 exits0 plus reviewed
+  Markdown-only result delta. Remote source is Linux/Ubuntu24.04/Python3.12.3,
+  distinct from local macOS3.14.7. Later local54cfe453 does not inherit this
+  source qualification. Full metadata/log hashes retained in
+  target/publication-repair_2026-11-08/qualified-cfufzdtq/
+  consumed-remote-final.json and rust-consumed-review.json.
+- [x] **NATIVE TESTS / ORIGINAL REPAIR** — Rust check job128706724735 has131
+  native summaries/1952passed/0failed/14ignored. PG job128706724540 has Python
+  Ran1201tests209.489s/OK(skipped7), original repaired bridge control ok, then
+  full owned PG60 summaries/864passed/0failed/0ignored and all34 demo checks
+  PASS. Initial parser correctly refuses a boundary at a Python fixture's
+  owned cluster; final review chooses the full PG bank after final Python
+  verdict, excluding5 fixture clusters. All4 native mailbox wrappers0/qualified.
+  These actual Linux results close13.3.3.4.3.2.2 and original repaired PG lane;
+  other runtime/native/live gates remain separate.
+- [x] **ACTUAL ARTIFACTS / ROLLBACK** — all4 Rust artifact ZIP CRCs pass:
+  documentation13614411308 has2824entries with book/API indexes and hidden
+  api/.lock; browser13614048847 has2entries, pinned linux64 Chrome153.0.8010.36,
+  download/version/test children reaped0 and payload retired. Mailbox13613869369
+  has8entries/all4 result receipts native0/qualified for send/reservation/
+  admission/private_release. Rollback13614400807 binds previous8695f5b8/current
+  521c9c30: restore/server/node all required exits0, heldtrue/worktree_cleanup0.
+  Earlier actual native Linux rehearsal8695f5b8 after full clean4d825676 plus
+  this subsequent post-publication521c9c30 rehearsal satisfy the public-driver
+  acceptance; no macOS-hosted public rehearsal is claimed. Both actual receipts/
+  logs replace spies as evidence and close13.3.3.1.3. Node's expected post-journal
+  connection-refused exit1 is scoped compatibility data, not live enrollment.
+- [x] **WORKFLOW RUNTIME / WARNINGS** — actual checkout5/upload6 steps and
+  artifact uploads succeed on runner2.338.2. Paginated annotations across all9
+  listed job/attempt records contain no Node20 deprecation, closing13.3.3.2.2;
+  original HTTP503 error annotation remains preserved, not rewritten. Mandatory
+  doctrine gate is green; its continue-on-error stale step exits2 on unavailable
+  registry trigger input. Five dated records are warnings, not freshness passes.
+  16.10 owns tools-first reliable public input/venue follow-up; do not suppress
+  unknown or change roadmap7.4's nonblocking/no invented horizon contract.
+- [x] **RECOVERY / LOCKSTEP** — bounded same-source HTTP503 recovery is already
+  committed e23101c7; original failure and distinct successful artifact IDs are
+  preserved. Book/live/CI now state actual published qualification, later local
+  focused-only correction and warning limits. Tree/index/pointer close completed
+  original remote repair/qualification ancestors and select16.10;16.9.2 remains
+  deferred to next source publication after coherent implementation. R1286
+  normal hooks pass, conservative instrument bank129s and fresh scanner
+  module2.03s; brief0/clean verified. Normal result commit/brief0/clean before
+  next unit. No completed work is held for an outstanding background result.
+- Commit: REASONBRAID-REPAIR-1287 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.2.2.2).

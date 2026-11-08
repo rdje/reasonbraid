@@ -139,11 +139,17 @@ review plus final linked-artifact refresh before normal publication. Historical
 published8695f5b8 passes doctrines/supply-chain and Rust check/book/rollback,
 but its Python bridge reset104 stops PG/demo. Normal repair publication521c9c30 is accepted and remote HEAD confirmed at
 10:43:18Z. Actual new runs are Rust42472615637, doctrines42472615619 and
-supply-chain42472615641. The remote dependency setup fails on a pinned scanner-archive download with
-HTTP503, before cargo-deny executes; gitleaks passes. The original full log and
-artifact are retained before one identical failed-job rerun. Source, pins,
-integrity and scan policy remain unchanged; a repeated failure needs diagnosis. Other job outcomes and actual repaired
-Linux/full PG/demo remain under consumption. Local success is not substituted
+supply-chain42472615641. The first dependency setup fails with HTTP503 before scanning. Its original
+log/artifact is retained. One same-source failed-job rerun succeeds: pinned
+cargo-deny0.20.2 actually runs and passes advisories/bans/licenses/sources;
+original gitleaks8.30.1 success is retained. Successful and failed artifacts
+with the same name are matched by attempt/time and actual receipt, not flattened.
+Source, pins, integrity and scan policy remain unchanged. Remaining Rust/PG/Python outcomes and actual repaired Linux/full PG/demo remain
+under consumption. The mandatory doctrine gate passes; its explicitly
+nonblocking external-check step reports dated records and an unavailable MCP
+trigger census. That is no external freshness/split verdict. Follow-up16.10
+owns reliable input/venue validation. Scanner failure-receipt correction16.9
+is owned next: a completed failed child is currently left labelled started. Local success is not substituted
 for remote execution. The later receipt commit is a local documentary handoff,
 separate from published521c9c30. Four separate historical causes remain
 open/P1 before affected experimental runtime production qualification. No

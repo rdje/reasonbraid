@@ -37479,7 +37479,7 @@ silently promoted.
                                             gitleaks succeeds. Other jobs still
                                             running at10:46:23Z observation.
                                           - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.2.2.1`
-                                            Status: `active`
+                                            Status: `done`
                                             Owner: engineering before any repair.
                                             Priority: P1 remote red gate.
                                             Goal: consume actual cargo-deny
@@ -37635,6 +37635,61 @@ silently promoted.
                                     no cargo clean, manual PG deletion or other
                                     repository writes. Overwrite latest cleanup
                                     date/summary, own record and normal commit.
+                                - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.9`
+                                  Status: `active`
+                                  Owner: engineering before scanner source/
+                                    test edits; next focused CI-repair unit.
+                                  Priority: P2 immediate after current remote
+                                    HTTP503 recovery, before more feature work.
+                                  Finding: original failed scanner artifact has
+                                    last_child download/state started after its
+                                    native command already returned nonzero;
+                                    native exit is absent. main marks reaped only
+                                    after install/version interpretation succeeds.
+                                  Reproduce: current real HTTP503 artifact plus
+                                    existing actual-child curl_exit7 fixture.
+                                  Impact: global failed refusal is correct, but
+                                    last-child diagnostics imply unfinished work
+                                    and lose the completed native exit status.
+                                  Goal: record actual completed child status
+                                    before nonzero/integrity/version refusal;
+                                    preserve uncertainty for exceptions before
+                                    run_command confirms owned cleanup.
+                                  Acceptance: actual-child RED/GREEN, nonzero/
+                                    integrity/version and successful gate checks,
+                                    no execution of unverified bytes, no generic
+                                    reaped label from exception class, focused
+                                    module/normal hooks/book/commit.
+                                  Verification: full/remote for the changed
+                                    scanner source deferred to next publication
+                                    boundary after coherent implementation batch;
+                                    do not inherit521c9c30 qualification.
+                                - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.10`
+                                  Status: `pending`
+                                  Owner: engineering; P2 after16.9 focused fix,
+                                    before next external-ledger revalidation/
+                                    release qualification; current remote outcomes
+                                    remain first qualification priority.
+                                  Finding: exact521c9c30 doctrine job's explicitly
+                                    nonblocking stale-check step exits2: MCP
+                                    trigger instrument cannot find expected
+                                    base64 requirement in absent/unhydrated
+                                    .project-data/cargo/registry/src. Overall
+                                    enforce succeeds by continue-on-error policy.
+                                  Evidence: doctrines42472615619 full log and
+                                    published workflow; five dated dependency
+                                    records warn, not freshness passes. Registry
+                                    premise availability needs tools-first proof;
+                                    do not infer a dependency-split verdict.
+                                  Goal: reliable public-input preparation or
+                                    explicit available/unavailable reporting for
+                                    the remote trigger census, preserving7.4's
+                                    nonblocking warning/no invented age horizon.
+                                  Acceptance: reproduce clean-job availability,
+                                    fix relevant public environment/input seam,
+                                    focused controls/book/normal commit; no
+                                    submodule implementation assumptions or
+                                    suppressing unknown as successful revalidation.
         - ID: `PEER-COLLAB.4.4.13.5`
           Status: `pending`
           Owner: repo-local engineering; P2 after publication/browser repair.
@@ -65221,3 +65276,49 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   and later documentary receipt revisions. Normal commit/brief0/clean before
   long CI wait; failures are owned before features.
 - Commit: REASONBRAID-REPAIR-1284 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.2.1).
+
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.2.2.1
+
+- Change record: 2026-11-08 | REASONBRAID-REPAIR-1285 | Recover the exact same-source supply-chain gate after HTTP503
+- Behavior: preserve original failed setup log/artifact, request one failed-job
+  rerun and consume successful attempt2 on unchanged published521c9c30. Pinned
+  cargo-deny0.20.2 actually executes and passes all four checks. Preserve the
+  earlier gitleaks8.30.1 success and all original failed evidence. No source,
+  pin, checksum, size/TLS or policy exception is changed to make CI green.
+- Limits: this closes the observed delivery failure, not a general network
+  availability guarantee. Remaining Rust/PG/Python/remote artifact outcomes stay
+  under child2. Doctrines pass with an explicitly nonblocking stale-check warning
+  and unavailable MCP trigger census; no external freshness/split verdict.
+  Local later receipt-code correction16.9 and census availability16.10 are
+  owned separately, with no claim they are already fixed or remotely qualified.
+- Documentation: current
+- [x] **ROOT / ORIGINAL EVIDENCE** — exact job128706725053 at521c9c30 returns
+  curl22/HTTP503 downloading pinned cargo-deny0.20.2 x86_64 Linux-musl archive;
+  scanner never executes, driver exits2. Original cargo-deny-job.log, artifact
+  13614450415 ZIP/scanner.json/hash/CRC in cargo-deny-attempt1-review.json stay
+  unchanged in target/publication-repair_2026-11-08/qualified-cfufzdtq/.
+- [x] **RECOVERY / ACTUAL SCAN** — after committed a906e770/brief0/clean,
+  gh run rerun42472615641 --failed --repo rdje/reasonbraid exits0 once. New
+  cargo-deny job128708995488/attempt2 succeeds; run_attempt2/conclusion success
+  binds exact521c9c30. Actual artifact13613894374 contains version0.20.2,
+  version_verifiedtrue/statecompleted/exit0 and check.log advisories/bans/
+  licenses/sources all OK. Gitleaks artifact13613214148 retains actual original
+  version8.30.1, native0/no leaks over1897 commits. Copied success in attempt2
+  is not claimed as a second fresh secret scan. supply-recovered-review.json
+  retains artifact IDs/times/hashes/native receipts/full check/version logs.
+- [x] **ARTIFACT GRANULARITY** — same run contains both failed and successful
+  cargo-deny artifacts with the same name. Initial review correctly refuses the
+  old failed receipt; final selection uses latest created_at per name, not ID
+  ordering or a blanket all-artifacts-success assumption. Original attempt1
+  remains locally preserved, and source/run attempt and actual receipt match.
+- [x] **FOLLOW-UPS / LOCKSTEP** — actual failed receipt leaves last download
+  state started despite completed nonzero helper; source only updates after
+  install/version interpretation succeeds. Track16.9 for immediate actual-child
+  RED/GREEN correction before features, without relabelling unknown cleanup.
+  Exact doctrine log's continue-on-error stale step exits2 for unavailable
+  registry input, not a split verdict;16.10 owns reliable input/venue follow-up
+  before external revalidation/release. Book/CI/pointer/tree distinguish green
+  mandatory gates from warning/unknown scopes. Normal commit/brief0/clean;
+  remaining exact remote outcomes precede feature resumption.
+- Commit: REASONBRAID-REPAIR-1285 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.2.2.1).

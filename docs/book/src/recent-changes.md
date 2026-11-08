@@ -14,6 +14,22 @@ must already be accurate. Product qualification is reported separately in
 Twenty recent dated records and every pending documentation record are
 shown. Earlier records remain in their named task trees and Git history.
 
+## 2026-11-08 — Calibrate native VM admission from retained observations without changing runtime guards
+
+`REASONBRAID-REPAIR-1304` · `PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.2.2.3.2` · source: `docs/tasks/PEER-COLLAB.md`
+
+refine whole-job expected memory from5GiB to3.5GiB using fixed2GiB guest configuration and retained comparable native VM observed footprints. Minimum host availability6GiB leaves expected2.5GiB headroom. This is an admission forecast, not a new runtime limit, hard cap or peak-memory claim. Actual full opaque probe goal/acceptance carries unchanged into child3.
+
+**Limits:** no actual full firmware-v2 execution, input/provider/answer comparison, cleanup qualification, Node/source/producer/terminal or full CI/remote result. Earlier extra reserved-window request is superseded by calibrated forecast; no project input is needed. Fresh host headroom still controls actual launch.
+
+**Documentation:** current
+
+- [x] **ISSUE / OWNERSHIP** — initial5GiB forecast unnecessarily required7.5GiB availability. Active native leaf owned resource review before updates. Actual headroom fell further during review; recalibration does not manufacture room or make an unlaunched probe successful. Parent physical proof stays open3.
+- [x] **ROOT CAUSE / FIX** — inspect own public fixed runtime arguments and retained actual native footprint observations before refining forecast. Allow 3.5GiB for the job, including substantial margin above about2GiB observed VM footprint, and require6GiB free/normal pressure/start below80% used. Original monitored3GiB footprint guard is not reclassified as a hard containment cap.
+- [x] **ADDRESSED (admission only)** — updated exact native admission reads current memory and refuses at4.7GiB before start. No guest/probe test ran. Save observations/basis, carry exact physical goal and acceptance to child3, commit completed calibration before final resource recheck.
+- [x] **NO REGRESSION** — no source/clock/root/VM/guard change, no old artifact relabeled. Earlier local lifecycle/Core/CLI/compatibility/ZIP and linked9-library docs remain committed/passing; full native/source gates remain. No own job is driving the unavailable headroom; interventions never target other projects.
+- [x] **LOCKSTEP** — tree/index/MEMORY use calibrated6GiB condition and active actual-repeat child3. Derive review, normal hooks/commit/brief0, recheck once more, native census if a resource handoff is necessary. No new confirmation question or publication, and no physical qualification from this record.
+
 ## 2026-11-08 — Preserve native mailbox readiness checkpoint at the actual RAM blocker
 
 `REASONBRAID-REPAIR-1303` · `PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.2.2.3.1` · source: `docs/tasks/PEER-COLLAB.md`
@@ -331,17 +347,3 @@ preserve original failed setup log/artifact, request one failed-job rerun and co
 - [x] **RECOVERY / ACTUAL SCAN** — after committed a906e770/brief0/clean, gh run rerun42472615641 --failed --repo rdje/reasonbraid exits0 once. New cargo-deny job128708995488/attempt2 succeeds; run_attempt2/conclusion success binds exact521c9c30. Actual artifact13613894374 contains version0.20.2, version_verifiedtrue/statecompleted/exit0 and check.log advisories/bans/ licenses/sources all OK. Gitleaks artifact13613214148 retains actual original version8.30.1, native0/no leaks over1897 commits. Copied success in attempt2 is not claimed as a second fresh secret scan. supply-recovered-review.json retains artifact IDs/times/hashes/native receipts/full check/version logs.
 - [x] **ARTIFACT GRANULARITY** — same run contains both failed and successful cargo-deny artifacts with the same name. Initial review correctly refuses the old failed receipt; final selection uses latest created_at per name, not ID ordering or a blanket all-artifacts-success assumption. Original attempt1 remains locally preserved, and source/run attempt and actual receipt match.
 - [x] **FOLLOW-UPS / LOCKSTEP** — actual failed receipt leaves last download state started despite completed nonzero helper; source only updates after install/version interpretation succeeds. Track16.9 for immediate actual-child RED/GREEN correction before features, without relabelling unknown cleanup. Exact doctrine log's continue-on-error stale step exits2 for unavailable registry input, not a split verdict;16.10 owns reliable input/venue follow-up before external revalidation/release. Book/CI/pointer/tree distinguish green mandatory gates from warning/unknown scopes. Normal commit/brief0/clean; remaining exact remote outcomes precede feature resumption.
-
-## 2026-11-08 — Publish the locally qualified readiness repair and own exact remote acceptance
-
-`REASONBRAID-REPAIR-1284` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.2.1` · source: `docs/tasks/PEER-COLLAB.md`
-
-normal main-only push publishes521c9c30 at10:43:18Z; remote HEAD agrees. Normal pre-push dependency gate passes. Full-tested clean131d9f6f plus reviewed eight-file Markdown-only result delta and final complete linked documentation refresh support this source publication. Commit the completed publication receipt before waiting for exact new remote CI.
-
-**Limits:** three workflows are initially in_progress, not qualified. This later documentary receipt commit is local and distinct from published521c9c30. No force/tags/submodule publication/CI waiver, runtime activation, release or four historical unknown-cause closure. New actual Linux/PG/demo remains due.
-
-**Documentation:** current
-
-- [x] **SOURCE / FINAL ARTIFACT** — scope.json verifies main/clean tree, .githooks, exact131d9f6f ancestor and all8 changed paths ending.md. Complete clean checkpoint all8 actual exits0/full logs consumed under preceding leaf. make docs on clean521c9c30 completes0 at10:42:46Z; linked book/API reference targets OK. Search warning12035198bytes retains P2 owner38.6, no new latency or failure claim. Quiet hour already released; fresh5.073GiB headroom admits this one-worker docs refresh, native guard completed/child reaped0.
-- [x] **ACTUAL PUSH / REMOTE** — original push-receipt.json records started10:43:14.712958Z/ended10:43:18.924801Z, exit0, ordinary pre-push advisories/bans/licenses/sources all OK. Remote moves8695f5b8 to exact 521c9c304361e6f41244dfff5d8ac851a9cfba0b; remote-after.txt agrees. Existing native gh account profile is read-only auth input, get-only helper; local writable stores stay under project_env, debug traces disabled. No new credentials/shared account write. Custody target/publication-repair_2026-11-08/qualified-cfufzdtq/.
-- [x] **REMOTE OWNERSHIP / LOCKSTEP** — initial API actions-observed.json for exact521c9c30 finds Rust42472615637, doctrines42472615619 and supply-chain 42472615641 all in_progress. Earlier actions-initial.json empty result is preserved as initial eventual observation, not success. Child2 owns all final workflows/jobs/full logs/artifacts/rollback and actual repaired Linux bridge/ complete PG-demo. Pointer/tree/index/live/book/CI distinguish tested, pushed and later documentary receipt revisions. Normal commit/brief0/clean before long CI wait; failures are owned before features.

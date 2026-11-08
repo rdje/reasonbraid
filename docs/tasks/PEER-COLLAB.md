@@ -34091,6 +34091,27 @@ silently promoted.
                                       Acceptance: actual readings/receipts, no
                                         fabricated VM/test result, clean commit.
                                     - ID: `PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.2.2.3.2`
+                                      Status: `done`
+                                      Owner: REASONBRAID-REPAIR-1304 before native
+                                        run or exposed repairs. Readiness forecast
+                                        refined from retained actual same-config
+                                        VM observations:2090469752/2038810880 bytes
+                                        observed footprint, fixed guest2GiB and
+                                        original3GiB observed-footprint guard.
+                                        Conservative whole-job expected3.5GiB,
+                                        minimum6GiB leaves2.5GiB host headroom.
+                                        This changes forecast only, no runtime
+                                        guard/clock/argv. Extra reserved-window
+                                        request withdrawn; fresh admission and
+                                        native host trend observations required.
+                                      Goal: calibrate whole-job resource forecast
+                                        from retained same-configuration observed
+                                        footprint and fixed profile; consume fresh
+                                        no-launch admission, preserve full proof3.
+                                      Acceptance: source/measurement provenance,
+                                        no hard-cap/peak guarantee or VM result,
+                                        original physical goal carried verbatim3.
+                                    - ID: `PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.2.2.3.3`
                                       Status: `active`
                                       Goal: actual fixed full opaque firmware-v2
                                         probe on qualified f7fa13e6 artifact when
@@ -39180,7 +39201,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.2.2.3.2` | `active` | All deferred Rust/ZIP/linked docs pass. Full VM admission remains pending a quiet resource window; latest6.1GiB available vs conservative7.5GiB target. No VM launched. Placement12 read-ahead only; then source integration |
+| 1 | `PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.2.2.3.3` | `active` | All deferred Rust/ZIP/linked docs pass. Full VM uses evidence-based expected3.5GiB/minimum6GiB host admission; latest4.7GiB fails before launch. Recheck after commit, then full original proof/placement12/source integration when ready |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -66732,3 +66753,51 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   no-background census before resource-wait handoff. Fresh session resumes from
   committed state alone; original guarded probe has not started.
 - Commit: REASONBRAID-REPAIR-1303 (leaf PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.2.2.3.1).
+
+
+## Change record — PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.2.2.3.2
+
+- Change record: 2026-11-08 | REASONBRAID-REPAIR-1304 | Calibrate native VM admission from retained observations without changing runtime guards
+- Behavior: refine whole-job expected memory from5GiB to3.5GiB using fixed2GiB
+  guest configuration and retained comparable native VM observed footprints.
+  Minimum host availability6GiB leaves expected2.5GiB headroom. This is an
+  admission forecast, not a new runtime limit, hard cap or peak-memory claim.
+  Actual full opaque probe goal/acceptance carries unchanged into child3.
+- Checks: own fixed argv uses -m2048/-smp1; original process observed-footprint
+  guard3GiB/CPU30/wall45/output524288 unchanged. Retained successful small-input/
+  full-answer native observation reports footprint_max_observed_bytes2090469752;
+  earlier full-input CPU-guard observation2038810880. Both are observations,
+  not complete process-tree/RSS maxima or proof of a future peak. New native
+  whole-host samples4.932/4.682/4.692GiB available, pressure normal, still below
+  revised6GiB admission; explicit assertion refuses before any VM child.
+- Evidence: target/mailbox-firmware-native_2026-11-08/run-jbsm7b_x/profile-based-admission.json;
+  retained original vm-observations.json in mailbox-native/f2d2a6af5f414e628c530eccad7e103e
+  and45795ec1642446af9e4602fe6c5a6895 under target/harness-gateway-probes/.
+  Source4f54ac66 before readiness metadata; no runtime source/argv/guard change.
+- Limits: no actual full firmware-v2 execution, input/provider/answer comparison,
+  cleanup qualification, Node/source/producer/terminal or full CI/remote result.
+  Earlier extra reserved-window request is superseded by calibrated forecast;
+  no project input is needed. Fresh host headroom still controls actual launch.
+- Documentation: current
+- [x] **ISSUE / OWNERSHIP** — initial5GiB forecast unnecessarily required7.5GiB
+  availability. Active native leaf owned resource review before updates. Actual
+  headroom fell further during review; recalibration does not manufacture room
+  or make an unlaunched probe successful. Parent physical proof stays open3.
+- [x] **ROOT CAUSE / FIX** — inspect own public fixed runtime arguments and
+  retained actual native footprint observations before refining forecast. Allow
+  3.5GiB for the job, including substantial margin above about2GiB observed VM
+  footprint, and require6GiB free/normal pressure/start below80% used. Original
+  monitored3GiB footprint guard is not reclassified as a hard containment cap.
+- [x] **ADDRESSED (admission only)** — updated exact native admission reads
+  current memory and refuses at4.7GiB before start. No guest/probe test ran.
+  Save observations/basis, carry exact physical goal and acceptance to child3,
+  commit completed calibration before final resource recheck.
+- [x] **NO REGRESSION** — no source/clock/root/VM/guard change, no old artifact
+  relabeled. Earlier local lifecycle/Core/CLI/compatibility/ZIP and linked9-library
+  docs remain committed/passing; full native/source gates remain. No own job is
+  driving the unavailable headroom; interventions never target other projects.
+- [x] **LOCKSTEP** — tree/index/MEMORY use calibrated6GiB condition and active
+  actual-repeat child3. Derive review, normal hooks/commit/brief0, recheck once
+  more, native census if a resource handoff is necessary. No new confirmation
+  question or publication, and no physical qualification from this record.
+- Commit: REASONBRAID-REPAIR-1304 (leaf PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.2.2.3.2).

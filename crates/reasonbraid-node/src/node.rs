@@ -124,9 +124,10 @@ pub use host_admission::{
 pub use mailbox::{
     ClosedMailboxOriginal, MailboxBeforeDispatchReason, MailboxClaimError, MailboxClaimProgress,
     MailboxCloseError, MailboxDeliveryError, MailboxDeliveryProgress, MailboxHostAttachError,
-    MailboxHostAttachment, MailboxHostError, MailboxHostLocalIntent, MailboxHostLocalPhase,
-    MailboxInspectionError, MailboxLiveStage, MailboxOriginalHistory, MailboxOriginalObservation,
-    MailboxPreparationError, MailboxRetainError, MailboxRetainRefusal, PreparedMailboxOriginal,
+    MailboxHostAttachment, MailboxHostCallLocalIntent, MailboxHostCallPhase, MailboxHostError,
+    MailboxHostLocalIntent, MailboxHostLocalPhase, MailboxInspectionError, MailboxLiveStage,
+    MailboxOriginalHistory, MailboxOriginalObservation, MailboxPreparationError,
+    MailboxRetainError, MailboxRetainRefusal, PendingMailboxHostCall, PreparedMailboxOriginal,
     RetainedMailboxOriginal,
 };
 

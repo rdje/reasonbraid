@@ -1,7 +1,8 @@
 use super::*;
 use crate::{
-    Journal, MailboxBeforeDispatchReason, MailboxClaimProgress, MailboxCloseError,
-    MailboxHostError, MailboxHostLocalPhase, MailboxLiveStage, MailboxWireRequest, NodeState,
+    HostBudgetLimits, Journal, MailboxBeforeDispatchReason, MailboxClaimProgress,
+    MailboxCloseError, MailboxHostCallPhase, MailboxHostError, MailboxHostLocalPhase,
+    MailboxLiveStage, MailboxWireRequest, NodeState,
 };
 use axum::{body::to_bytes, extract::Request, routing::post, Json, Router};
 use chrono::TimeDelta;
@@ -100,6 +101,14 @@ async fn preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reco
     frame3["result"]["command"]["root"]["root_message_id"] = json!("input3");
     frame3["result"]["command"]["reservation"]["reservation_id"] =
         json!(reasonbraid_core::MailboxReservationId::new());
+    let (key4, command4) = (RequestId::new(), MailboxCommandId::new());
+    let mut frame4 = frame3.clone();
+    frame4["result"]["request_id"] = json!(key4);
+    frame4["result"]["command"]["command_id"] = json!(command4);
+    frame4["result"]["command"]["input"]["message_id"] = json!("input4");
+    frame4["result"]["command"]["root"]["root_message_id"] = json!("input4");
+    frame4["result"]["command"]["reservation"]["reservation_id"] =
+        json!(reasonbraid_core::MailboxReservationId::new());
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let url = format!("http://{}", listener.local_addr().unwrap());
     let node = open(&path, &url, id).await;
@@ -128,6 +137,7 @@ async fn preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reco
             let frame = frame.clone();
             let frame2 = frame2.clone();
             let frame3 = frame3.clone();
+            let frame4 = frame4.clone();
             let config_path = config_path.clone();
             let config = config.clone();
             async move {
@@ -138,14 +148,20 @@ async fn preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reco
                 assert_eq!(request.as_parts().lease_epoch, 7);
                 let value = match request.as_parts().operation {
                     MailboxWireOperation::Claim { request_id } => {
-                        assert!(request_id == key || request_id == key2 || request_id == key3);
+                        assert!(request_id == key || request_id == key2 || request_id == key3 || request_id == key4);
                         assert!(controller.mailbox_claim(request_id).await.unwrap().is_some());
-                        if request_id == key { frame }
-                        else if request_id == key2 { frame2 }
-                        else { frame3 }
+                        if request_id == key {
+                            frame
+                        } else if request_id == key2 {
+                            frame2
+                        } else if request_id == key3 {
+                            frame3
+                        } else {
+                            frame4
+                        }
                     }
                     MailboxWireOperation::Receipt { command_id } => {
-                        assert!(command_id == command || command_id == command2 || command_id == command3);
+                        assert!(command_id == command || command_id == command2 || command_id == command3 || command_id == command4);
                         assert!(controller.mailbox_command(command_id).await.unwrap().is_some());
                         json!({"channel_version":9,"result":{
                             "kind":"received","command_id":command_id,"exposed_at":issued,
@@ -153,7 +169,7 @@ async fn preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reco
                         }})
                     }
                     MailboxWireOperation::CheckStart { command_id } => {
-                        assert!(command_id == command || command_id == command2 || command_id == command3);
+                        assert!(command_id == command || command_id == command2 || command_id == command3 || command_id == command4);
                         count.fetch_add(1, Ordering::SeqCst);
                         let attempt = controller.mailbox_attempt(command_id).await.unwrap().unwrap();
                         assert_eq!(attempt.status, ProviderAttemptState::Prepared);
@@ -415,6 +431,55 @@ async fn preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reco
             hold
         );
 
+        let maximum = HostBudgetLimits::new(
+            reasonbraid_core::BudgetDimensions {
+                calls: Some(1),
+                input_tokens: Some(2),
+                output_tokens: Some(2),
+                wall_clock_seconds: Some(1),
+            },
+            1024,
+            1024,
+        )
+        .unwrap();
+        let oversized = HostBudgetLimits::new(
+            reasonbraid_core::BudgetDimensions {
+                calls: Some(1),
+                input_tokens: Some(11),
+                output_tokens: Some(2),
+                wall_clock_seconds: Some(1),
+            },
+            1024,
+            1024,
+        )
+        .unwrap();
+        assert!(matches!(
+            intent.reserve_local_call(oversized).await,
+            Err(MailboxHostError::CallCapacity)
+        ));
+        assert_eq!(intent.retained_call_count().await, 0);
+        let (left, right) = tokio::join!(
+            intent.reserve_local_call(maximum),
+            intent.reserve_local_call(maximum)
+        );
+        assert_ne!(left.is_ok(), right.is_ok());
+        let pending_call = left.ok().or_else(|| right.ok()).unwrap();
+        assert_eq!(intent.retained_call_count().await, 1);
+        assert_eq!(pending_call.hold().command_id(), command);
+        assert_eq!(pending_call.hold().attempt_id(), hold.attempt_id);
+        assert_eq!(pending_call.local_phase().await, MailboxHostCallPhase::Held);
+        let call_intent = pending_call.record_local_intent().await.unwrap();
+        assert_eq!(
+            call_intent.local_phase().await,
+            MailboxHostCallPhase::IntentRecorded
+        );
+        assert!(call_intent.recorded_at() >= call_intent.hold().recorded_at());
+        call_intent.check_local().await.unwrap();
+        assert!(matches!(
+            intent.reserve_local_call(maximum).await,
+            Err(MailboxHostError::CallCapacity)
+        ));
+
         // A different actual host is canceled while its local preparation SQL
         // waits. The claimed lifecycle and original full hold survive abort.
         let MailboxClaimProgress::Original {
@@ -476,6 +541,72 @@ async fn preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reco
         assert_eq!(canceled.transitions.len(), 1);
         drop(cancel_original);
 
+        // Cancel an actual call allocation before its DATA write can acquire
+        // SQLite. The original slot remains counted even though no row exists.
+        let MailboxClaimProgress::Original {
+            original: allocation_original,
+            ..
+        } = node
+            .claim_mailbox_delivery(key4, &policy_name)
+            .await
+            .unwrap()
+        else {
+            panic!("expected fourth actual original");
+        };
+        let allocation_prepared = node
+            .prepare_mailbox_original(&allocation_original, &policy_name)
+            .await
+            .unwrap();
+        let allocation_hold = allocation_prepared.local_hold().clone();
+        let allocation_host = node
+            .attach_mailbox_host(allocation_prepared, &policy_name)
+            .await
+            .unwrap();
+        let allocation_intent =
+            Arc::new(allocation_host.record_local_start_intent().await.unwrap());
+        let block = writer.begin_with("BEGIN IMMEDIATE").await.unwrap();
+        let allocating = allocation_intent.clone();
+        let pending = tokio::spawn(async move { allocating.reserve_local_call(maximum).await });
+        tokio::time::timeout(Duration::from_secs(5), async {
+            loop {
+                if allocation_intent.retained_call_count().await == 1 {
+                    break;
+                }
+                tokio::task::yield_now().await;
+            }
+        })
+        .await
+        .unwrap();
+        pending.abort();
+        assert!(pending.await.unwrap_err().is_cancelled());
+        block.rollback().await.unwrap();
+        assert_eq!(allocation_intent.retained_call_count().await, 1);
+        assert!(matches!(
+            allocation_intent.reserve_local_call(maximum).await,
+            Err(MailboxHostError::CallCapacity)
+        ));
+        let absent: i64 =
+            sqlx::query_scalar("SELECT count(*) FROM mailbox_host_call_holds WHERE command_id=?")
+                .bind(command4.to_string())
+                .fetch_one(&writer)
+                .await
+                .unwrap();
+        assert_eq!(absent, 0);
+        assert_eq!(
+            reader.mailbox_local_hold(command4).await.unwrap().unwrap(),
+            allocation_hold
+        );
+        assert_eq!(
+            reader
+                .mailbox_attempt(command4)
+                .await
+                .unwrap()
+                .unwrap()
+                .status,
+            ProviderAttemptState::Dispatched
+        );
+        drop(allocation_original);
+
         // A second actual original's confirmed hold loss is refused, not repaired.
         let MailboxClaimProgress::Original {
             original: missing, ..
@@ -514,7 +645,7 @@ async fn preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reco
         assert!(reopened.pending_mailbox_original(command).is_none());
         assert!(reopened.pending_mailbox_host(command).await.is_none());
         assert_eq!(node.journal().counts().await.unwrap(), counts);
-        assert_eq!(checks.load(Ordering::SeqCst), 8);
+        assert_eq!(checks.load(Ordering::SeqCst), 9);
         assert!(!format!("{host:?}").contains(TOKEN));
         let weak = Arc::downgrade(&node.mailbox);
         drop(third);
@@ -533,6 +664,13 @@ async fn preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reco
             intent.check_local().await,
             Err(MailboxHostError::RuntimeGone)
         ));
+        assert!(matches!(
+            call_intent.check_local().await,
+            Err(MailboxHostError::RuntimeGone)
+        ));
+        drop(call_intent);
+        drop(allocation_intent);
+        drop(allocation_host);
         drop(intent);
         drop(cancel_host);
         drop(alias);

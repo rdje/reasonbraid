@@ -19,6 +19,22 @@ pub struct MailboxHostCallHold {
     recorded_at: DateTime<Utc>,
 }
 impl MailboxHostCallHold {
+    /// Pure immutable-root bounds only, without current policy or custody proof.
+    pub(crate) fn checked_root(hold: &MailboxLocalHold) -> Result<[u64; 6], MailboxBudgetError> {
+        root(hold)
+    }
+    /// Pure shared value check, not original admission or an execution owner.
+    pub(crate) fn checked_maximum(value: HostBudgetLimits) -> Result<[u64; 6], MailboxBudgetError> {
+        let requested = amounts(value)?;
+        if requested[0] != 1
+            || requested[3] == 0
+            || requested[4] > MAX_MAILBOX_SOURCE_REQUEST_BYTES as u64
+            || requested[5] > MAX_RESPONSE_BYTES
+        {
+            return Err(refused(MailboxBudgetRefusal::Headroom));
+        }
+        Ok(requested)
+    }
     pub fn call_id(&self) -> MailboxCallId {
         self.call_id
     }
@@ -169,14 +185,7 @@ impl Journal {
         policy_file: &str,
         maximum: HostBudgetLimits,
     ) -> Result<MailboxHostCallHold, MailboxBudgetError> {
-        let requested = amounts(maximum)?;
-        if requested[0] != 1
-            || requested[3] == 0
-            || requested[4] > MAX_MAILBOX_SOURCE_REQUEST_BYTES as u64
-            || requested[5] > MAX_RESPONSE_BYTES
-        {
-            return Err(refused(MailboxBudgetRefusal::Headroom));
-        }
+        let requested = MailboxHostCallHold::checked_maximum(maximum)?;
         let mut tx = self.pool.begin_with("BEGIN IMMEDIATE").await?;
         boundary::checked(&mut tx, hold, policy_file, ProviderAttemptState::Dispatched).await?;
         let (mut total, _) = history(&mut tx, hold, None).await?;

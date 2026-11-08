@@ -1590,6 +1590,45 @@ have formatting checks only; actual execution and the delayed final-state-lock
 cut regression remain PEER-COLLAB.4.4.6.3.2.3.3. These source checks establish
 no runtime or opt-in qualification.
 
+### Retain an original call before its data write
+
+The source adds `MailboxHostLocalIntent::reserve_local_call(maximum)`. The
+pure maximum check uses the same finite one-call, positive-wall and2MiB byte
+bounds as the Journal API. Before a local/SQL check can wait, the actual host
+chooses a typed key and retains its private call slot and maximum. All unresolved
+allocations count toward the original held call budget and an additional1,024
+retained-slot ceiling. Checked totals include every retained maximum in the
+original resource and byte envelope; known oversized requests refuse before
+registration. This is a practical object-count ceiling, not a measured
+physical RAM or throughput guarantee. No extra root reservation is made.
+
+```rust
+let pending_call = intent.reserve_local_call(maximum).await?;
+let call_intent = pending_call.record_local_intent().await?;
+call_intent.check_local().await?; // local as-of check, no source-start permit
+let held_data = call_intent.hold();
+```
+
+The pending handle is returned once after the exact original data write and
+post-wait checks. Its consuming intent method claims that slot before the next
+wait. Returned hold/marker data is retained in the actual slot before another
+await can lose the caller. A copied data snapshot, phase, count or row cannot
+construct either handle. Slots have no strong Host/Node backreference, so retained
+handles do not create a registry ownership cycle.
+
+Allocating, Held, IntentClaimed and IntentRecorded describe local call lifecycle
+only. `retained_call_count()` includes canceled or uncertain allocations even
+when no data row was written. No failed allocation, handle drop or marker receipt
+implicitly releases capacity, refunds a maximum or authorizes retry. Separate
+original known-unused/completion proof must resolve it. Actual source/profile/
+credential/current server checks, native producer/Child/join, usage and accounting
+remain separate gates before opt-in.
+
+This source and the expanded competing-allocation/canceled-SQL-wait controls
+have formatting checks only. Required actual lifecycle and delayed-state-lock
+cut verification remain PEER-COLLAB.4.4.6.3.2.3.3; the earlier compiled6bde89fd
+DATA/attachment results do not qualify these changed interfaces.
+
 ### Close an actual original before dispatch
 
 `Node::close_mailbox_original_before_dispatch` freezes a local named refusal on

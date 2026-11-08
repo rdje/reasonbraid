@@ -6,10 +6,14 @@ use crate::{
     NodeState,
 };
 use chrono::{DateTime, Utc};
-use reasonbraid_core::MailboxCommandId;
+use reasonbraid_core::{MailboxCallId, MailboxCommandId};
+use std::collections::HashMap;
 use std::sync::{Arc, Weak};
 use std::time::Instant;
 use tokio::sync::{Mutex, RwLock};
+
+mod calls;
+pub use calls::{MailboxHostCallLocalIntent, MailboxHostCallPhase, PendingMailboxHostCall};
 
 // The context deliberately owns no Node/Original-slot strong backreference.
 // A future retained join controller can own this context on its execution stack
@@ -28,6 +32,7 @@ struct Context {
 pub(super) struct Host {
     context: Context,
     phase: Mutex<MailboxHostLocalPhase>,
+    calls: Mutex<HashMap<MailboxCallId, Arc<calls::Call>>>,
 }
 
 /// Local intent observation only, never server admission or provider status.
@@ -202,6 +207,8 @@ pub enum MailboxHostError {
     ForeignOriginal,
     AlreadyAttached,
     LocalIntentClaimed,
+    CallCapacity,
+    CallConflict,
     Closing,
     History,
     NotSchedulable,
@@ -238,6 +245,8 @@ impl std::fmt::Display for MailboxHostError {
             Self::ForeignOriginal => "mailbox preparation belongs to another Node runtime",
             Self::AlreadyAttached => "mailbox original already has actual host custody",
             Self::LocalIntentClaimed => "mailbox host local intent is already claimed",
+            Self::CallCapacity => "mailbox host original call capacity is retained or exhausted",
+            Self::CallConflict => "mailbox host original call lifecycle conflicts",
             Self::Closing => "mailbox original is closing or closed",
             Self::History => "mailbox host original history is incomplete or conflicts",
             Self::NotSchedulable => "mailbox host Node is not schedulable",
@@ -376,6 +385,7 @@ impl Node {
             .ok_or(MailboxHostError::Expired)?;
         let host = Arc::new(Host {
             phase: Mutex::new(MailboxHostLocalPhase::Attached),
+            calls: Mutex::new(HashMap::new()),
             context: Context {
                 receive: original.original.receive.clone(),
                 runtime: Arc::downgrade(&self.mailbox),

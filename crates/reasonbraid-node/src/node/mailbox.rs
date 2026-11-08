@@ -16,8 +16,9 @@ pub use closure::{ClosedMailboxOriginal, MailboxBeforeDispatchReason, MailboxClo
 mod host;
 mod inspection;
 pub use host::{
-    MailboxHostAttachError, MailboxHostAttachment, MailboxHostError, MailboxHostLocalIntent,
-    MailboxHostLocalPhase,
+    MailboxHostAttachError, MailboxHostAttachment, MailboxHostCallLocalIntent,
+    MailboxHostCallPhase, MailboxHostError, MailboxHostLocalIntent, MailboxHostLocalPhase,
+    PendingMailboxHostCall,
 };
 pub use inspection::{
     MailboxInspectionError, MailboxLiveStage, MailboxOriginalHistory, MailboxOriginalObservation,

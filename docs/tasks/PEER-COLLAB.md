@@ -34263,14 +34263,26 @@ silently promoted.
                   controls; formatting only for changed source while heavy builds
                   deferred, honest immediate future runtime owner3.
               - ID: `PEER-COLLAB.4.4.6.3.2.3.2`
-                Status: `active`
+                Status: `done`
                 Goal: sealed original per-call allocation/intent ownership under
                   this host, privately chosen typed key before awaits; no owner
                   from copied ledger data, no renewal/new root or detached work.
                 Acceptance: live current/cancel/uncertainty/full-hold controls;
                   preserve actual original handles and source binding dependency4.
+                Plan before R1297 source: actual local-intent host retains a
+                  finite private typed-key call roster. Pure shared DATA maximum
+                  validation precedes registration; actual slot/key/maximum exists
+                  before local/SQL waits. Allocating/Held/IntentClaimed/Recorded
+                  phases and once-filled returned data/marker survive cancellation.
+                  No pending/intent factory from rows/phase/copies; no reset/refund.
+                  Root slot count includes unresolved allocations and is bounded
+                  by original held calls plus practical1024 retained-object cap;
+                  this is an operational ceiling, not a measured RAM bound.
+                  No Call->Host strong backreference.
+                  Prepared control extends actual alias/full-hold/SQL-cancel test;
+                  formatter only until heavy compilation is explicitly resumed.
               - ID: `PEER-COLLAB.4.4.6.3.2.3.3`
-                Status: `pending`
+                Status: `active`
                 Goal: actual focused new local-intent/attachment and later call-
                   owner Rust controls in the suitable resource window.
                 Acceptance: consume native concurrent alias, SQL wait/cancel,
@@ -39062,7 +39074,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.3.2.3.2` | `active` | Director selects continued light work. Local once-only intent source/control prepared with formatting only; next sealed per-call ownership, no source/producer integration |
+| 1 | `PEER-COLLAB.4.4.6.3.2.3.3` | `active` | Director-selected light local host/call ownership source and controls prepared with formatting only. Actual new lifecycle/cut/cancel/handle-loss checks require confirmed resource headroom before source/producer integration |
 | 1r | `PEER-COLLAB.4.4.6.3.2.2.3.2.2` | `active` | Exact6bde89fd mailbox Rust and schema17/durability controls pass; Core ID/CLI/old-writer/old-binary and changed local-intent runtime remain deferred to confirmed headroom |
 | 1r | `PEER-COLLAB.4.4.13.5.2` | `active` | ZIP implementation/formatting saved; actual focused Rust tests await headroom and linked artifacts are deferred at director request; later full/remote owned separately |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
@@ -66234,3 +66246,74 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   Core/CLI/ZIP/linked-artifact/full/native/terminal scopes. Normal hooks/book/
   commit/brief0 before next sealed call-owner light slice, no producer opt-in.
 - Commit: REASONBRAID-REPAIR-1296 (leaf PEER-COLLAB.4.4.6.3.2.3.1).
+
+
+## Change record — PEER-COLLAB.4.4.6.3.2.3.2
+
+- Change record: 2026-11-08 | REASONBRAID-REPAIR-1297 | Retain sealed original call slots before awaited allocation and intent
+- Behavior: actual local-intent host retains private typed-key call objects
+  before local/SQL waits. Allocating/Held/IntentClaimed/IntentRecorded phases,
+  once-filled original returned hold/marker data and maximum survive cancellation
+  or handle loss. Pending/intent handles have no public constructor, Clone,
+  serde or factory from data/phase/lookup. Dispatch intent consumes pending
+  handle; separate source/current-server/producer/completion proof remains.
+- Limits: formatting/source review only, new source/control NOT compiled/run.
+  Mandatory3 owns actual new host/call/cut/cancel proof before source integration;
+  Core/CLI/older-writer/old-binary2.2 remains deferred at director request.
+  No paid source start, resource refund, root/generic reservation or runtime
+  selection. Unknown/failed allocations stay counted; resolution remains3.3.
+  Practical1024 retained-slot ceiling is an explicit operational bound, not
+  measured per-host physical RAM or guaranteed throughput. No heavy job launched.
+- Documentation: current
+- [x] **ISSUE / OWNERSHIP** — local host intent has no actual private call
+  roster or sealed pending/call-intent owner; raw Journal returned data must
+  never substitute. Parent3.2.3.2 owns source before edits and records concrete
+  typed key/maximum/cancel/full-hold/no-cycle contract. Preserve existing gates.
+- [x] **ROOT CAUSE (WHY + WHERE)** — existing original-bound DATA API chooses
+  no actual Node call owner. New private roster on actual Host owns each slot
+  before first local/reservation await, bounds count by original held calls and
+  1024, and refuses allocation after cut/runtime loss. Slots have no strong
+  Host/Node backreference; handles can retain both without a registry cycle.
+- [x] **FIX** — reserve_local_call privately chooses mcl key/maximum and
+  registers Allocating before checks/SQL. Observed native returned data is kept
+  in OnceLock before any later awaited check. Pending handle is returned once
+  only after post-wait local checks/Held assignment. Its consuming
+  record_local_intent claims before waits, retains actual marker data before
+  post-write checks and returns sealed local intent with no final await.
+  Source/paid admission is absent. Root count includes all unresolved slots;
+  error/drop/cancel cannot clear, refund or retry them through this interface.
+- [x] **SHARED VALUE CONTRACT** — extract existing DATA maximum checks into
+  crate-only associated helper; Node uses exactly the same finite/one-call/
+  wall/2MiB request/response checks before registering a slot. Original DATA
+  API invokes it too; old predicates/limits unchanged. This is pure value
+  validation, not a new scope, permission, admission or public budget dimension.
+  Pure immutable-root bounds are shared too. Before registration, checked
+  totals include every retained slot's full six-dimension maximum, not just
+  successful data rows. A known oversized request refuses without creating a
+  slot; unsupported root byte multiplication also refuses before registration.
+- [x] **ADDRESSED (implementation only)** — cargo fmt -p reasonbraid-node
+  -- --check and git diff --check exit0; public export paths for all new
+  handles/phase checked. Expanded actual original HTTP/SQLite fixture prepares
+  competing call allocations, exact original data, consuming intent, retained
+  capacity/no credit, oversized pure request/no-slot, fourth original canceled
+  behind SQL writer with retained
+  slot/no data row, full outer hold/Dispatched history, runtime loss/no cycle.
+  These new controls have NOT executed. Existing6bde89fd actual DATA result and
+  pre-change attachment baseline remain historical, not changed-source proof.
+- [x] **NO REGRESSION (pending runtime)** — Root/ordinary/generic ledgers and
+  source/worker selection unchanged; no native source or payload parsing added.
+  Original missing-hold/reopen/foreign/Offline and new local-intent controls
+  remain. Shared value helper refactor is source-equivalent predicates only;
+  actual DATA and new lifecycle controls must rerun at next suitable window.
+  Final-state-wait cut regression is still explicit owner3; no claim it ran.
+- [x] **PREMISE REVIEW** — exact six changed Node inputs and one new private
+  call module reviewed: shared value helper, actual host roster/local slots,
+  three public export lists and existing control extension. Update only those
+  hashes; labels/profile/eight historical qualification owners unchanged.
+  Checker unmodified; static drift acknowledgement grants no runtime permit.
+- [x] **LOCKSTEP** — messages book documents exact consuming/data-only APIs,
+  unknown/full-held count, 1024 ceiling, no-reset/source/known-proof boundaries
+  and formatting-only scope. Tree/index/pointer select required lifecycle3,
+  queued Core/CLI/ZIP/linked/full/native/terminal remain owned. Normal hooks,
+  derive/book/commit/brief0 precede further work; no opt-in/push/paid I/O.
+- Commit: REASONBRAID-REPAIR-1297 (leaf PEER-COLLAB.4.4.6.3.2.3.2).

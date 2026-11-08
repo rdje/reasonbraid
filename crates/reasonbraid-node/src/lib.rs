@@ -102,8 +102,9 @@ pub use node::{
     RetainedMailboxOriginal,
 };
 pub use node::{
-    MailboxHostAttachError, MailboxHostAttachment, MailboxHostError, MailboxHostLocalIntent,
-    MailboxHostLocalPhase,
+    MailboxHostAttachError, MailboxHostAttachment, MailboxHostCallLocalIntent,
+    MailboxHostCallPhase, MailboxHostError, MailboxHostLocalIntent, MailboxHostLocalPhase,
+    PendingMailboxHostCall,
 };
 pub use node::{
     MailboxInspectionError, MailboxLiveStage, MailboxOriginalHistory, MailboxOriginalObservation,

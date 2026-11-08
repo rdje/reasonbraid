@@ -14,6 +14,20 @@ must already be accurate. Product qualification is reported separately in
 Twenty recent dated records and every pending documentation record are
 shown. Earlier records remain in their named task trees and Git history.
 
+## 2026-11-08 — Align remaining build-book qualification prose with consumed CI
+
+`REASONBRAID-REPAIR-1289` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.11` · source: `docs/tasks/PEER-COLLAB.md`
+
+identified API-artifact, compiler-setup, original failed-publication and workflow paragraphs now distinguish historical early probes/7e64a44f failures from actual later521c9c30 qualification. The canonical scanner CI paragraph retains its original installation-only limits while naming later mandatory-gate proof. Later local54cfe453/68d9f0ae receipt/census source stays focused-only pending16.9.2/16.10.2, not retroactively full-qualified.
+
+**Limits:** documentation alignment only; no runtime, workflow, dependency, version/profile or ledger freshness changes. Four historical runtime causes, search-size owner38.6 and other unqualified feature scopes retain owners. Current qualified published source remains521c9c30; no new source push now.
+
+**Documentation:** current
+
+- [x] **ISSUE / SOURCE** — bounded current annex paragraphs still said API job remote result, compiler installation, diagnosis/browser and full workflow outcomes pending after R1287 consumed exact actual source521c9c30. Original paragraphs have no separate current-revision scope; source/top current status disagreed. Compare retained full logs/artifact receipts/annotations under target/publication-repair_2026-11-08/qualified-cfufzdtq/.
+- [x] **CORRECTION** — use explicit original-probe/at-that-publication language, identify actual521c9c30 component outcomes, and retain changed-local-source deferred verification. No historical failure is rewritten as a pass, no installation-only control promoted to runtime/security proof, no broader source or release qualification implied. No whole-book/history audit.
+- [x] **CHECKS / LOCKSTEP** — source diff/fact comparison and derived book review checked; bash scripts/check_book_links.sh exits0. Normal mandatory docs/ownership/link hooks remain enabled. Complete linked book/API artifacts will be refreshed on the clean committed source before ZIP work; this is not a new full checkpoint or remote qualification. Tree/index/pointer select existing public ZIP encoding owner13.5; no submodule internals or pins may be inspected/changed. Normal commit/empty brief/clean before next unit.
+
 ## 2026-11-08 — Require selected declarations before reporting dependency convergence
 
 `REASONBRAID-REPAIR-1288` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.10.1` · source: `docs/tasks/PEER-COLLAB.md`
@@ -298,18 +312,3 @@ director replies try again to the requested60-minute quiet window. Accept that a
 - [x] **ACTUAL PREFLIGHT** — initial Git clean d4030597/main ahead71; latest brief0/untracked. Five native guard.native_memory calls at23:20:22–23:20:26Z record48.790486653645836,50.000953674316406,50.907325744628906, 49.35677846272787,49.70251719156901% use and12.290283203125, 11.999771118164062,11.782241821289062,12.154373168945312, 12.071395874023438GiB available. Pressure1 throughout. Native census exits0, handoff: OK. No prior project job. Cleanup last05:33Z November6 is under24h at this startup, so no unrelated cleanup precedes the confirmed window.
 - [x] **PLAN / AUTHORITY** — use current run_checkpoint.STEPS, all eight commands, no --from/--allow-dirty/skip. Exact invocation through project_env: CARGO_BUILD_JOBS=1 RUST_TEST_THREADS=1 python3 -B scripts/project_env.py python3 -B -; reserve fresh target/checkpoint-publication_2026-11-07/cycle-* with local_directory/tempfile exclusive creation, save scope.json with current clean revision, owner16.3.2.2.2 and window. Recheck >=6GiB/<=80% immediately, then run_guarded([sys.executable,'-B','scripts/run_checkpoint.py'],owned). Retain actual receipt/events/logs and consume checkpoint's actual eight receipts/full logs. Repaired cooperative stop and rising90 trend stay fixed.
 - [x] **NO REGRESSION / LOCKSTEP** — docs-only preparation; executable source and all earlier evidence unchanged. Parent retry/window statuses, frontier/ index, MEMORY and blocker/building book agree. Generate review and commit normally before launch; clear brief and confirm clean revision. New failures are owned before retry. Engineering owns all technical diagnosis.
-
-## 2026-11-06 — Preserve the restart headroom blocker and request a concrete quiet window
-
-`REASONBRAID-REPAIR-1270` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.2.1` · source: `docs/tasks/PEER-COLLAB.md`
-
-after committed repairs and clean Git state, consume five fresh native RAM observations. Restart headroom is not stable, so start no full checkpoint. Request only a60-minute resource window, beginning on explicit confirmation, with target >=6GiB available before one build/test worker starts. Engineering owns measurements/diagnosis and releases the window when done.
-
-**Limits:** no window is confirmed/reserved yet, no new full run, no source push, no completed current CI or production qualification. Other projects' work is untouched. This is a resource prerequisite under director policy23; no lost log, process stack or technical decision is requested from the director.
-
-**Documentation:** current
-
-- [x] **ACTUAL HEADROOM / REPRODUCE** — native project_env.py calls the tracked guard_startup_diagnostic.native_memory five times two seconds apart at 2026-11-06T22:00:12–22:00:20Z. Used percentages78.75041961669922, 81.71132405598958,81.34950002034505,80.7058334350586,80.91882069905598; available5.0998992919921875,4.3892822265625,4.4761199951171875, 4.6305999755859375,4.5794830322265625GiB. Raw pressure1 throughout. Original CSV/counter source and summary retained under target/checkpoint-publication_2026-11-06/headroom-paufggnh/.
-- [x] **ADDRESSED / RESOURCE DECISION** — actual summary records all_below_80_and_at_least_5gib false. The already-owned restart condition after a RAM stop is stable <=80% with conservative headroom. Request a60-minute quiet window, start on confirmation, and a6GiB target for additional margin; remeasure before launch. This changes no generic RAM trend threshold and makes no source attribution for the earlier host memory growth.
-- [x] **NO REGRESSION / SCOPE** — no executable, test, workflow or product contract changes in this leaf. All repair commits are complete with normal hooks passing, the brief was cleared and Git clean before observation. The observer starts no heavy workload, writes only its fresh repository-local directory and leaves no background child. Initial stopped-run and incomplete browser receipts remain unchanged; four old causal owners remain open.
-- [x] **LOCKSTEP** — split already-owned16.3.2 into consumed headroom/request1 and pending actual full-run2, with parent blocked on explicit window/fresh headroom. MEMORY, task frontier/index and blocker/building book preserve the concrete resource request and engineering ownership. Native handoff check, generated review, normal commit/brief0/clean complete before waiting. The pending question is capacity coordination, not a diagnostic handoff.

@@ -997,9 +997,12 @@ controls passing; its next full/remote boundary is separately tracked16.9.2.
 Thirteen focused controls and final affected configuration controls pass. All eight
 archives pass checksum/layout checks; actual version probes pass on aarch64 macOS.
 The first native Gitleaks check exposed a version-command format error, now fixed
-with its failed log and successful retry retained. This is installation evidence;
-no real security gate or remote workflow pass follows from it. Exact evidence and
-limits: docs/tasks/artifacts/signoff_review/ci-scanners.md.
+with its failed log and successful retry retained. Those original installation
+controls alone were not security-gate or remote proof. Exact521c9c30 later runs
+the pinned scanners and passes the mandatory workflow; current qualification is
+above. Later local receipt/census corrections remain focused-only pending
+16.9.2/16.10.2 before their next source publication. Original evidence/limits:
+docs/tasks/artifacts/signoff_review/ci-scanners.md.
 
 ## Complete workflow wiring
 

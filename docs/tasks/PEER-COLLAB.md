@@ -37752,7 +37752,7 @@ silently promoted.
                                       normal full/push/remote receipts; release
                                       freshness remains a separate profile gate.
                                 - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.11`
-                                  Status: `active`
+                                  Status: `done`
                                   Owner: engineering after R1288 source fix.
                                   Priority: P2 before further feature work;
                                     bounded affected-book qualification repair.
@@ -37771,7 +37771,7 @@ silently promoted.
                                     preserve historical limits/no new full pass,
                                     normal book/links/hooks/commit, then ZIP13.5.
         - ID: `PEER-COLLAB.4.4.13.5`
-          Status: `pending`
+          Status: `active`
           Owner: repo-local engineering; P2 after publication/browser repair.
           Finding: strict declared filename-encoding validation is not currently
             established. A retained public ZIP fixture declares UTF8 in both
@@ -38833,7 +38833,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.11` | `active` | R1288 selected-input census correction implemented/focused35 controls; next align bounded older build-book qualification prose with actual521c9c30 evidence and later local focused-only changes, then public ZIP13.5 |
+| 1 | `PEER-COLLAB.4.4.13.5` | `active` | Published521c9c30 CI qualified; later receipt/census fixes focused-only/full deferred. Bounded book qualification prose aligned; next reproduce strict ZIP declared filename encoding through public API/contracts, no submodule implementation/pin edits |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -65569,3 +65569,38 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   manifests/lock metadata, no submodule implementation. Normal hooks/book/commit
   precede the next task; original published521c9c30 qualification is not inherited.
 - Commit: REASONBRAID-REPAIR-1288 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.10.1).
+
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.11
+
+- Change record: 2026-11-08 | REASONBRAID-REPAIR-1289 | Align remaining build-book qualification prose with consumed CI
+- Behavior: identified API-artifact, compiler-setup, original failed-publication
+  and workflow paragraphs now distinguish historical early probes/7e64a44f
+  failures from actual later521c9c30 qualification. The canonical scanner CI
+  paragraph retains its original installation-only limits while naming later
+  mandatory-gate proof. Later local54cfe453/68d9f0ae receipt/census source stays
+  focused-only pending16.9.2/16.10.2, not retroactively full-qualified.
+- Limits: documentation alignment only; no runtime, workflow, dependency,
+  version/profile or ledger freshness changes. Four historical runtime causes,
+  search-size owner38.6 and other unqualified feature scopes retain owners.
+  Current qualified published source remains521c9c30; no new source push now.
+- Documentation: current
+- [x] **ISSUE / SOURCE** — bounded current annex paragraphs still said API job
+  remote result, compiler installation, diagnosis/browser and full workflow
+  outcomes pending after R1287 consumed exact actual source521c9c30. Original
+  paragraphs have no separate current-revision scope; source/top current status
+  disagreed. Compare retained full logs/artifact receipts/annotations under
+  target/publication-repair_2026-11-08/qualified-cfufzdtq/.
+- [x] **CORRECTION** — use explicit original-probe/at-that-publication language,
+  identify actual521c9c30 component outcomes, and retain changed-local-source
+  deferred verification. No historical failure is rewritten as a pass, no
+  installation-only control promoted to runtime/security proof, no broader
+  source or release qualification implied. No whole-book/history audit.
+- [x] **CHECKS / LOCKSTEP** — source diff/fact comparison and derived book
+  review checked; bash scripts/check_book_links.sh exits0. Normal mandatory
+  docs/ownership/link hooks remain enabled. Complete linked book/API artifacts
+  will be refreshed on the clean committed source before ZIP work; this is not
+  a new full checkpoint or remote qualification. Tree/index/pointer select
+  existing public ZIP encoding owner13.5; no submodule internals or pins may be
+  inspected/changed. Normal commit/empty brief/clean before next unit.
+- Commit: REASONBRAID-REPAIR-1289 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.11).

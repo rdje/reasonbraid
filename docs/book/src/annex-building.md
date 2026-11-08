@@ -598,8 +598,9 @@ and uploads the complete directory as `reasonbraid-documentation` after success.
 Download and extract the whole artifact, then open `index.html`; its API route
 remains `api/index.html`. The upload includes hidden generated files and fails
 when output is missing. It is a review artifact, not a site deployment. The new
-job's remote result remains pending until the next push is consumed. Local
-qualification and the retained failing baseline/repairs are described in
+job's exact521c9c30 run and complete upload pass; the downloaded artifact and
+reference targets are consumed. Later changes require their own qualification.
+The original local qualification and retained failing baseline/repairs are in
 `docs/decisions/2026-10-23_rustdoc-and-xtask-adoption.md`; CI details are in
 `docs/ci.md`.
 
@@ -1065,8 +1066,9 @@ timeout or terminal cancellation prevents dispatch and consumes child cleanup.
 CI clears inherited database/provider/scanner and selected compiler overrides;
 ordinary developer project_env behavior is unchanged. Explicit output paths still
 need their command's storage checks. Eight focused and eighteen adjacent controls
-pass, using an instrumented installer. Workflows now use the launcher; actual
-remote compiler installation and full GitHub execution remain pending. The exact contract and evidence are in
+pass, using an instrumented installer. Later exact521c9c30 workflows actually
+install the pinned1.98.0 Linux compiler through the launcher and pass their
+mandatory execution checks. The original controls alone were not that proof. The exact contract and evidence are in
 `docs/tasks/artifacts/signoff_review/ci-environment.md`.
 
 Scanner installation now has an explicit verified path:
@@ -1136,16 +1138,20 @@ obligation. It is consumed by the accepted ordinary main push of `7e64a44f` at
 2026-11-04T23:58:43Z (November 5 locally), with the dependency hook passing and
 the exact remote hash confirmed. All three workflows start for that revision;
 supply-chain/doctrines/book pass while Rust/PG/rollback fail. Diagnosis and
-browser-download native qualification remain pending. Subsequent
-pushes require complete local CI again. This publication establishes no full
-local checkpoint pass.
+browser-download native qualification were pending at that publication. Later
+full local131d9f6f and actual remote521c9c30 outcomes are qualified above.
+Subsequent pushes require complete local CI again; the one-time exception
+itself establishes no full local checkpoint pass.
 
 Three YAML workflows, six shell command blocks, five deliberate omission controls
 and fifty Python tests pass locally, including actual PostgreSQL ownership checks.
 GitHub's managed checkout/artifact transport and installed OS tools are explicit
 platform dependencies; project stores and artifact temporary paths derive from the
 checkout. Workflow, publisher/browser and compiler-artifact prerequisites are now
-complete; full Rust/security gates and actual remote outcomes remain pending. See
+complete. Those original local controls alone were not full/remote proof;
+exact521c9c30 later passes mandatory Rust/security/remote gates as recorded
+above. Later local receipt/census corrections remain focused-only pending
+16.9.2/16.10.2 before their next source publication. See
 `docs/tasks/artifacts/signoff_review/ci-workflows.md` for commands and exact evidence.
 
 ## External dependency revalidation

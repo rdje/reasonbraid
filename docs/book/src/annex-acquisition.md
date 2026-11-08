@@ -499,9 +499,19 @@ written. Each is now defined from what the code does:
   and 7z signatures are recognised, so one renamed `notes.bin` is refused, not
   skipped as binary (`SIGNOFF-REPAIR.11.54`; until then only the name counted).
   Reported ZIP entry-name read errors become `archive_unreadable` refusals.
-  Filename decoding uses the library's UTF-8/CP437 policy; strict validation of
-  the header's declared encoding is not established. ZIP entries are read through
-  bounded buffers, and their names do not authorize filesystem extraction.
+  Before decoding, the worker checks the public entry metadata's bit11: a
+  filename marked UTF-8 must have valid UTF-8 raw bytes, otherwise the whole
+  request receives `archive_unreadable`. Unflagged legacy filenames retain the
+  library's UTF-8/CP437 decoding. For example, raw `ff a9 2e 74 78 74` with bit11
+  set refuses; `c3 a9 2e 74 78 74` (é.txt) is valid UTF-8, and the original bytes
+  with bit11 clear remain eligible for legacy decoding. This follows
+  [PKWARE APPNOTE4.4.4 and Appendix D](https://pkware.cachefly.net/webdocs/casestudies/APPNOTE.TXT)
+  using the pinned library's [public entry API](https://docs.rs/zip/9.3.0/zip/read/struct.ZipFile.html).
+  This local source change has formatting checks only so far; its new runtime
+  controls are pending shared-host memory headroom under PEER-COLLAB.4.4.13.5.2.
+  It does not independently validate consistency between local and central ZIP
+  headers. ZIP entries are read through bounded buffers, and their names do not
+  authorize filesystem extraction.
   Both feed types it advertises are read: Atom through its own parser, and
   RSS 2.0 (the channel's title and description, then each item's) through a
   reader of its own. Until `.11.54` every RSS feed went to the Atom parser and

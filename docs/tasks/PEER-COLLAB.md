@@ -37792,6 +37792,47 @@ silently promoted.
             validation through public APIs, and verify UTF8/legacy name controls.
             Do not depend on an upstream private implementation or open external
             issues/messages without authorization. Own through verified closure.
+          Plan2026-11-08 before source changes: the exact retained fixture
+            succeeds through target/debug/reasonbraid-extract's public JSON
+            interface; actual response/digest retained under
+            target/zip-encoding_2026-11-08/public-6juu1fof/. Pinned published9.3
+            ZipFile flags().as_u16()/name_raw() APIs expose the required metadata.
+            Enforce APPNOTE4.4.4 bit11 on the filename metadata the reader exposes,
+            before decoded path/content handling; preserve unflagged legacy
+            names. Use the retained116-byte input plus valid UTF8/unflagged
+            controls. No dependency change, new ZIP parser or local-header
+            consistency claim. Host93–94% used prevents compilation/full linked
+            artifact refresh; a two-minute quiet window/4GiB headroom is requested.
+            Source/test preparation and formatting may proceed independently;
+            do not mark runtime verification complete until actual execution.
+          Children: `.4.4.13.5.1` implements the bounded public-metadata check;
+            `.4.4.13.5.2` owns actual focused runtime closure and linked-doc refresh;
+            `.4.4.13.5.3` owns full verification with the later coherent feature batch.
+          - ID: `PEER-COLLAB.4.4.13.5.1`
+            Status: `done`
+            Owner: REASONBRAID-REPAIR-1290, implementation with formatting only.
+            Goal: validate declared UTF8 filename metadata through public APIs,
+              preserve unflagged legacy decoding, add exact retained fixture and
+              positive variants; update book with actual pending runtime limits.
+            Acceptance: source preparation and cargo fmt pass; no claim of type,
+              runtime or full qualification. Mandatory actual focused follow-up13.5.2.
+          - ID: `PEER-COLLAB.4.4.13.5.2`
+            Status: `active`
+            Owner: engineering, immediately when shared-host headroom permits.
+            Goal: run cargo test --locked -p reasonbraid-extract the_zip with one
+              worker under native RAM guard; consume actual test/refusal results,
+              fix failures, then refresh complete linked book/API artifacts.
+            Acceptance: original116-byte input refused/archive_unreadable; both
+              unflagged legacy and valid UTF8 variants accepted; existing ZIP
+              traversal/nesting/ratio controls pass. No local-header consistency
+              or filesystem extraction claim. Recheck headroom before launch;
+              do not infer permission from elapsed time. Clean commit/brief0.
+          - ID: `PEER-COLLAB.4.4.13.5.3`
+            Status: `pending`
+            Owner: before next source publication after coherent feature work.
+            Goal: include changed ZIP metadata policy in full clean checkpoint
+              and actual future remote CI, alongside16.9.2/16.10.2. No inherited
+              published521c9c30 qualification for changed local source.
 
     - ID: `PEER-COLLAB.4.5`
       Status: `pending`
@@ -38833,7 +38874,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.5` | `active` | Published521c9c30 CI qualified; later receipt/census fixes focused-only/full deferred. Bounded book qualification prose aligned; next reproduce strict ZIP declared filename encoding through public API/contracts, no submodule implementation/pin edits |
+| 1 | `PEER-COLLAB.4.4.13.5.2` | `active` | ZIP public-metadata source/control preparation and formatting complete; actual focused runtime plus linked-doc refresh await shared-host headroom. Later full/remote deferred; no submodule implementation or pin changes |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -65604,3 +65645,54 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   existing public ZIP encoding owner13.5; no submodule internals or pins may be
   inspected/changed. Normal commit/empty brief/clean before next unit.
 - Commit: REASONBRAID-REPAIR-1289 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.11).
+
+
+## Change record — PEER-COLLAB.4.4.13.5.1
+
+- Change record: 2026-11-08 | REASONBRAID-REPAIR-1290 | Validate declared ZIP filename encoding through public metadata
+- Behavior: prepared worker check of public flags().as_u16() bit11 and
+  name_raw() before decoding/path/content handling; invalid declared UTF8
+  refuses archive_unreadable. Unflagged legacy names keep their prior decoder.
+  Add exact116-byte retained fixture/hash plus unflagged/valid UTF8 controls.
+- Limits: implemented with formatting only; type/runtime execution NOT verified.
+  Shared host remains93–94% used/pressure2, about1.5GiB available. No heavy
+  compilation/render started; two-minute quiet window with4GiB free requested.
+  Immediate13.5.2 owns focused execution and deferred clean-R1289 linked-artifact
+  refresh; source read/preparation proceeds independently of that refresh.
+  Full/remote13.5.3 is later with16.9.2/16.10.2 before source publication.
+  No ZIP local/central consistency validator, filesystem extraction, dependency
+  update, submodule implementation inspection or pin change.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — exact retained input re-materialized exclusively
+  below target/zip-encoding_2026-11-08/public-6juu1fof; bytes/hash match tracked
+  fixture. Existing target/debug/reasonbraid-extract public stdin JSON request
+  exits0 and returns derived text rather than refusal. baseline.json preserves
+  actual command/status/output/hash; binary predates this source change.
+- [x] **ROOT CAUSE (WHY + WHERE)** — own extract_zip previously consulted only
+  fallible decoded name(), which succeeds for this input. Published pinned9.3
+  public ZipFile/ZipFileFlags docs expose flags/as_u16 and raw filename bytes;
+  no implementation read is required. APPNOTE6.3.10 section4.4.4/AppendixD
+  requires UTF8 with bit11. Public decoder success alone does not establish it.
+  Public docs captured in the same evidence directory, source URLs in book.
+- [x] **FIX** — explicit raw-name UTF8 validity check for flagged entry metadata
+  before existing decoded-name safety and bounded-content logic. No new parser,
+  dependencies or error vocabulary. Invalid names do not enter error text.
+- [x] **ADDRESSED (implementation only)** — cargo fmt -p reasonbraid-extract
+  -- --check exits0 after applying the formatter's requested wrapping. Exact
+  retained fixture is a new regression control; actual execution remains13.5.2.
+  Formatting establishes no type/runtime outcome or verified behavior repair.
+  Independent Python zipfile public controls validate the test premises: original
+  declared-UTF8 filename raises UnicodeDecodeError; unflagged legacy and corrected
+  UTF8 variants both read exactly b'text', corrected name is é.txt. Actual
+  independent-fixture-controls.json is retained beside baseline.json; this is
+  not execution of the changed Rust implementation.
+- [x] **NO REGRESSION (pending runtime)** — existing positive Unicode, binary,
+  nesting/traversal/ratio controls unchanged; new same-input legacy/valid UTF8
+  positives prepared. No runtime pass inferred; focused run is first action
+  under13.5.2 after resource admission. No broad suite between these slices.
+- [x] **LOCKSTEP** — book states policy/examples and format-only qualification;
+  tree/index/pointer retain immediate execution owner/resource gate, deferred
+  linked artifacts and later full verification. Normal hooks, commit, empty
+  brief and clean state precede resource wait. Original R1289 book links pass;
+  full renderer is explicitly deferred, not silently counted as completed.
+- Commit: REASONBRAID-REPAIR-1290 (leaf PEER-COLLAB.4.4.13.5.1).

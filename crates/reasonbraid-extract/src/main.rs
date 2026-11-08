@@ -357,6 +357,16 @@ fn extract_zip(
         let entry = archive.by_index(index).map_err(|e| {
             Refusal::new("archive_unreadable", format!("the zip entry failed: {e}"))
         })?;
+        // APPNOTE 4.4.4 bit 11 declares UTF-8. The public decoder may fall
+        // back to CP437 even for malformed declared UTF-8, so validate the
+        // raw filename before decoding. Unflagged legacy names remain valid.
+        if entry.flags().as_u16() & (1 << 11) != 0 && std::str::from_utf8(entry.name_raw()).is_err()
+        {
+            return Err(Refusal::new(
+                "archive_unreadable",
+                "the zip entry declares UTF-8 but its filename is not valid UTF-8",
+            ));
+        }
         let name = entry
             .name()
             .map_err(|e| {
@@ -1054,6 +1064,49 @@ mod tests {
         assert!(texts.contains(&"unicode filename"));
         assert!(texts.contains(&"nested"));
         assert_eq!(response.excluded, vec!["data.bin".to_owned()]);
+    }
+
+    #[test]
+    fn the_zip_enforces_declared_filename_encoding() {
+        // Retained public reproduction from PEER-COLLAB.4.4.13.5. Both
+        // headers declare UTF-8; the raw filename is ff a9 2e 74 78 74.
+        let original: [u8; 116] = [
+            0x50, 0x4b, 0x03, 0x04, 0x14, 0x00, 0x00, 0x08, 0x08, 0x00, 0x00, 0x00, 0x21, 0x00,
+            0xc7, 0xa7, 0x8b, 0x3b, 0x06, 0x00, 0x00, 0x00, 0x04, 0x00, 0x00, 0x00, 0x06, 0x00,
+            0x00, 0x00, 0xff, 0xa9, 0x2e, 0x74, 0x78, 0x74, 0x2b, 0x49, 0xad, 0x28, 0x01, 0x00,
+            0x50, 0x4b, 0x01, 0x02, 0x14, 0x03, 0x14, 0x00, 0x00, 0x08, 0x08, 0x00, 0x00, 0x00,
+            0x21, 0x00, 0xc7, 0xa7, 0x8b, 0x3b, 0x06, 0x00, 0x00, 0x00, 0x04, 0x00, 0x00, 0x00,
+            0x06, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xa4, 0x81,
+            0x00, 0x00, 0x00, 0x00, 0xff, 0xa9, 0x2e, 0x74, 0x78, 0x74, 0x50, 0x4b, 0x05, 0x06,
+            0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x01, 0x00, 0x34, 0x00, 0x00, 0x00, 0x2a, 0x00,
+            0x00, 0x00, 0x00, 0x00,
+        ];
+        assert_eq!(
+            digest_sha256_hex(&original),
+            "sha256:73c105c1682be6a4e3046ddea67832c1c6222ce8644f8bd8c6bc26c8ce81e156"
+        );
+        let input = write_input(&original);
+        let refusal = extract(&request_for(input.path(), "application/zip"))
+            .expect_err("declared UTF-8 with invalid filename bytes must refuse");
+        assert_eq!(refusal.kind, "archive_unreadable");
+        assert!(refusal.message.contains("filename"));
+
+        // Independent format-level variants of the same archive. APPNOTE
+        // 4.3.7/4.3.12 put the flags at these offsets in this fixed fixture.
+        let mut legacy = original;
+        legacy[6..8].copy_from_slice(&0u16.to_le_bytes());
+        legacy[50..52].copy_from_slice(&0u16.to_le_bytes());
+        let mut unicode = original;
+        unicode[30] = 0xc3; // c3 a9 is the valid UTF-8 spelling of é.
+        unicode[88] = 0xc3;
+        for bytes in [legacy, unicode] {
+            let input = write_input(&bytes);
+            let response = extract(&request_for(input.path(), "application/zip"))
+                .expect("legacy and valid declared UTF-8 filenames remain accepted");
+            assert_eq!(response.chunks.len(), 1);
+            assert_eq!(response.chunks[0].text, "text");
+            assert!(response.excluded.is_empty());
+        }
     }
 
     #[test]

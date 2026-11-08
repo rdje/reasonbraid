@@ -14,6 +14,20 @@ must already be accurate. Product qualification is reported separately in
 Twenty recent dated records and every pending documentation record are
 shown. Earlier records remain in their named task trees and Git history.
 
+## 2026-11-08 — Publish the locally qualified readiness repair and own exact remote acceptance
+
+`REASONBRAID-REPAIR-1284` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.2.1` · source: `docs/tasks/PEER-COLLAB.md`
+
+normal main-only push publishes521c9c30 at10:43:18Z; remote HEAD agrees. Normal pre-push dependency gate passes. Full-tested clean131d9f6f plus reviewed eight-file Markdown-only result delta and final complete linked documentation refresh support this source publication. Commit the completed publication receipt before waiting for exact new remote CI.
+
+**Limits:** three workflows are initially in_progress, not qualified. This later documentary receipt commit is local and distinct from published521c9c30. No force/tags/submodule publication/CI waiver, runtime activation, release or four historical unknown-cause closure. New actual Linux/PG/demo remains due.
+
+**Documentation:** current
+
+- [x] **SOURCE / FINAL ARTIFACT** — scope.json verifies main/clean tree, .githooks, exact131d9f6f ancestor and all8 changed paths ending.md. Complete clean checkpoint all8 actual exits0/full logs consumed under preceding leaf. make docs on clean521c9c30 completes0 at10:42:46Z; linked book/API reference targets OK. Search warning12035198bytes retains P2 owner38.6, no new latency or failure claim. Quiet hour already released; fresh5.073GiB headroom admits this one-worker docs refresh, native guard completed/child reaped0.
+- [x] **ACTUAL PUSH / REMOTE** — original push-receipt.json records started10:43:14.712958Z/ended10:43:18.924801Z, exit0, ordinary pre-push advisories/bans/licenses/sources all OK. Remote moves8695f5b8 to exact 521c9c304361e6f41244dfff5d8ac851a9cfba0b; remote-after.txt agrees. Existing native gh account profile is read-only auth input, get-only helper; local writable stores stay under project_env, debug traces disabled. No new credentials/shared account write. Custody target/publication-repair_2026-11-08/qualified-cfufzdtq/.
+- [x] **REMOTE OWNERSHIP / LOCKSTEP** — initial API actions-observed.json for exact521c9c30 finds Rust42472615637, doctrines42472615619 and supply-chain 42472615641 all in_progress. Earlier actions-initial.json empty result is preserved as initial eventual observation, not success. Child2 owns all final workflows/jobs/full logs/artifacts/rollback and actual repaired Linux bridge/ complete PG-demo. Pointer/tree/index/live/book/CI distinguish tested, pushed and later documentary receipt revisions. Normal commit/brief0/clean before long CI wait; failures are owned before features.
+
 ## 2026-11-08 — Complete repaired-source clean qualification and release the quiet window
 
 `REASONBRAID-REPAIR-1283` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.1.2.2.2.2` · source: `docs/tasks/PEER-COLLAB.md`
@@ -299,18 +313,3 @@ adopt a per-incident engineering disposition under the director's explicit deleg
 - [x] **ADDRESSED / DISPOSITION** — the dated decision records each actual observation/missing evidence, current safeguards, remaining production gate, P1 causal owner and recurrence/closure rule. R1264 fixes ordinary evidence loss and R1265 fixes the separately demonstrated readiness precondition; neither is attributed to the old causes. The current failed-check rule and full-local/remote publication requirements remain binding. No claim of general safety, whole-tree containment or zero remaining defects is made.
 - [x] **NO REGRESSION / SCOPE** — source review confirms Worker completion still requires actual locally settled receipt and retains unknown result/ budget/journal custody; cleanup refusal still prevents success, all signals precede reaping and exact-census refusal remains. This slice edits only docs. Decision references are checked against real task IDs by a tool; all resolve. R1265 hook also ran command-cleanup/diagnostic-cleanup/runtime-dependency/ worker-runtime controls fresh and all four modules pass. No redundant bank or guessed historical repair is selected by this disposition.
 - [x] **LOCKSTEP** — decision/index, live causal priorities, current frontier/ index, MEMORY, COMMIT, LIVE_STATUS snapshot, blockers/building/adapter book and scheduled CI paragraph state the same source-publication and affected- runtime limits. Historical change records remain intact. Derive review/book checks and normal commit before16.3's memory preflight and full clean run.
-
-## 2026-11-06 — Establish actual TERM-ignoring fixture readiness before cancellation
-
-`REASONBRAID-REPAIR-1265` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.4` · source: `docs/tasks/PEER-COLLAB.md`
-
-the runtime query control consumes a fixed marker from its actual child after SIGTERM ignoring is installed. Only then does the launcher return the child, and the midflight cancellation timer start. Wrong/missing readiness cleans and reaps the still-unreturned child with the original held-PID helper.
-
-**Limits:** fixture-only repair; unchanged product source, absolute runtime deadlines, cleanup grace, signal order and SIGKILL/reaping assertions. The original historical runtime incident was ERROR, while this reproduction is an assertion FAIL; no retrospective causal attribution follows.
-
-**Documentation:** current
-
-- [x] **REPRODUCE / ROOT CAUSE (WHY + WHERE)** — a tool patches only the original test's command builder to prefix import time;time.sleep(0.4), then invokes RuntimeDependencyControls.test_timeout_and_midflight_cancel_kill_and_ reap_term_ignoring_child. Actual exit1/Ran1/FAIL in0.335s, at the existing assertion: -15 != -9. The parent starts its0.15s deadline/0.1s timer before the child can establish the handler. A launched process is not child readiness. No product behavior or original incident cause is inferred from the contrast.
-- [x] **FIX / ADDRESSED (verified)** — the tracked slow-start regression runs that same original method with the0.4s prefix. With explicit child readiness it passes while preserving both exact SIGKILL statuses, consumed direct PIDs and empty private workspace. The ordinary test still exercises the original absolute0.15s deadline and0.1s midflight cancellation; no cut is renewed.
-- [x] **NO REGRESSION / FOCUSED CHECK** — actual project_env.py check_script_controls.py --run test_harness_runtime_dependencies.py exits0, Ran11tests in2.695s/OK. Includes original output/environment/limit/refusal/ executable/version/descendant/uncertain-cleanup controls and two new fixture regressions. Real children with wrong markers and controlled readiness deadline refusal are reaped with both pipes closed before scope exits. All timers/children are consumed; no VM, provider or memory-intensive job starts.
-- [x] **LOCKSTEP** — task record/frontier/index, MEMORY and adapter book record current readiness proof and distinguish its verified fixture repair from the unresolved historical ERROR. Derive review, commit through normal hooks and clear the brief before disposition16.2. No qualification fact changes.

@@ -137,9 +137,15 @@ This qualifies exactly131d9f6f locally, including the readiness-before-EOF
 fixture repair. Subsequent result/handoff edits are Markdown only and require
 review plus final linked-artifact refresh before normal publication. Historical
 published8695f5b8 passes doctrines/supply-chain and Rust check/book/rollback,
-but its Python bridge reset104 stops PG/demo. Actual repaired Linux/full PG/demo
-and all new remote outcomes remain due after this qualified repair push; local
-success is not substituted for them. Four separate historical causes remain
+but its Python bridge reset104 stops PG/demo. Normal repair publication521c9c30 is accepted and remote HEAD confirmed at
+10:43:18Z. Actual new runs are Rust42472615637, doctrines42472615619 and
+supply-chain42472615641. The remote dependency setup fails on a pinned scanner-archive download with
+HTTP503, before cargo-deny executes; gitleaks passes. The original full log and
+artifact are retained before one identical failed-job rerun. Source, pins,
+integrity and scan policy remain unchanged; a repeated failure needs diagnosis. Other job outcomes and actual repaired
+Linux/full PG/demo remain under consumption. Local success is not substituted
+for remote execution. The later receipt commit is a local documentary handoff,
+separate from published521c9c30. Four separate historical causes remain
 open/P1 before affected experimental runtime production qualification. No
 activation, release or unknown-cause closure follows from this pass.
 

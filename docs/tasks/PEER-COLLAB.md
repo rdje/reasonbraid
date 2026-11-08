@@ -37455,7 +37455,7 @@ silently promoted.
                                           normal hooks/full-local qualification,
                                           no guessed Linux pass or feature pivot.
                                         - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.2.1`
-                                          Status: `active`
+                                          Status: `done`
                                           Owner: engineering after R1283 result.
                                           Goal: reviewed Markdown-only handoff
                                             from fully tested131d9f6f, final
@@ -37466,7 +37466,7 @@ silently promoted.
                                             tags/submodule publication, receipt
                                             commit before long remote CI wait.
                                         - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.2.2`
-                                          Status: `pending`
+                                          Status: `active`
                                           Goal: consume exact new remote all-job
                                             results/logs/artifacts/rollback and
                                             actual repaired Linux bridge/full
@@ -37474,6 +37474,41 @@ silently promoted.
                                           Acceptance: actual native evidence,
                                             own red failures before more work;
                                             no unknown-cause/runtime closure.
+                                          Current: exact521c9c30 supply-chain
+                                            cargo-deny job128706725053 fails;
+                                            gitleaks succeeds. Other jobs still
+                                            running at10:46:23Z observation.
+                                          - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.2.2.1`
+                                            Status: `active`
+                                            Owner: engineering before any repair.
+                                            Priority: P1 remote red gate.
+                                            Goal: consume actual cargo-deny
+                                              failure log, diagnose exact cause,
+                                              repair/qualify through appropriate
+                                              focused and publication checks.
+                                            Acceptance: original full log/root,
+                                              no guessed advisory waiver or
+                                              source bypass; actual new pass.
+                                            Reproduce: supply-chain42472615641,
+                                              cargo-deny128706725053 at521c9c30.
+                                            Actual root: pinned0.20.2 archive GET
+                                              returnsHTTP503/curl22; scanner
+                                              never executes, job exits2. No
+                                              dependency-policy refusal observed.
+                                            Recovery: preserve original full
+                                              log/artifact, then one identical
+                                              failed-job rerun; source/pin/hash/
+                                              size/TLS/policy unchanged. A second
+                                              failure requires diagnosis, not an
+                                              unbounded rerun-until-green loop.
+                                          - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.2.2.2`
+                                            Status: `pending`
+                                            Goal: consume all remaining exact
+                                              Rust/PG/Python/book/rollback jobs,
+                                              actual artifacts; own failures.
+                                            Acceptance: actual Linux fixture/
+                                              full PG/demo and remaining native
+                                              outcomes, not local substitution.
                                 - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.4`
                                   Status: `done`
                                   Owner: REASONBRAID-REPAIR-1265 before test edits.
@@ -38663,7 +38698,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.2.1` | `active` | Full clean131d9f6f all8 exits0 consumed; normal qualified repair push after Markdown-only handoff/final artifact refresh, then exact Linux/PG/demo and all remote outcomes |
+| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.2.2` | `active` | Normal521c9c30 repair push accepted/remote confirmed; consume exact Actions42472615637/42472615619/42472615641, actual Linux bridge/full PG/demo and all job/artifact/rollback outcomes before features |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -65147,3 +65182,42 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   only, complete final linked-doc refresh/normal pre-push/remote HEAD required.
   Normal result commit/brief0/clean precede push; receipt commit precedes wait.
 - Commit: REASONBRAID-REPAIR-1283 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.1.2.2.2.2).
+
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.2.1
+
+- Change record: 2026-11-08 | REASONBRAID-REPAIR-1284 | Publish the locally qualified readiness repair and own exact remote acceptance
+- Behavior: normal main-only push publishes521c9c30 at10:43:18Z; remote HEAD
+  agrees. Normal pre-push dependency gate passes. Full-tested clean131d9f6f
+  plus reviewed eight-file Markdown-only result delta and final complete linked
+  documentation refresh support this source publication. Commit the completed
+  publication receipt before waiting for exact new remote CI.
+- Limits: three workflows are initially in_progress, not qualified. This later
+  documentary receipt commit is local and distinct from published521c9c30.
+  No force/tags/submodule publication/CI waiver, runtime activation, release or
+  four historical unknown-cause closure. New actual Linux/PG/demo remains due.
+- Documentation: current
+- [x] **SOURCE / FINAL ARTIFACT** — scope.json verifies main/clean tree,
+  .githooks, exact131d9f6f ancestor and all8 changed paths ending.md. Complete
+  clean checkpoint all8 actual exits0/full logs consumed under preceding leaf.
+  make docs on clean521c9c30 completes0 at10:42:46Z; linked book/API reference
+  targets OK. Search warning12035198bytes retains P2 owner38.6, no new latency
+  or failure claim. Quiet hour already released; fresh5.073GiB headroom admits
+  this one-worker docs refresh, native guard completed/child reaped0.
+- [x] **ACTUAL PUSH / REMOTE** — original push-receipt.json records
+  started10:43:14.712958Z/ended10:43:18.924801Z, exit0, ordinary pre-push
+  advisories/bans/licenses/sources all OK. Remote moves8695f5b8 to exact
+  521c9c304361e6f41244dfff5d8ac851a9cfba0b; remote-after.txt agrees.
+  Existing native gh account profile is read-only auth input, get-only helper;
+  local writable stores stay under project_env, debug traces disabled. No new
+  credentials/shared account write. Custody
+  target/publication-repair_2026-11-08/qualified-cfufzdtq/.
+- [x] **REMOTE OWNERSHIP / LOCKSTEP** — initial API actions-observed.json for
+  exact521c9c30 finds Rust42472615637, doctrines42472615619 and supply-chain
+  42472615641 all in_progress. Earlier actions-initial.json empty result is
+  preserved as initial eventual observation, not success. Child2 owns all final
+  workflows/jobs/full logs/artifacts/rollback and actual repaired Linux bridge/
+  complete PG-demo. Pointer/tree/index/live/book/CI distinguish tested, pushed
+  and later documentary receipt revisions. Normal commit/brief0/clean before
+  long CI wait; failures are owned before features.
+- Commit: REASONBRAID-REPAIR-1284 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.2.1).

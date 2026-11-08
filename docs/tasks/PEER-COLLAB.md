@@ -34053,7 +34053,7 @@ silently promoted.
                                       and complete new archive/readback pin; no
                                       physical delivery claim until actual child3.
                                   - ID: `PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.2.2.3`
-                                    Status: `pending`
+                                    Status: `active`
                                     Goal: repeat fixed full opaque mailbox native
                                       measurement with repaired bounded firmware
                                       parts, full escaped answer and all actual
@@ -38054,7 +38054,7 @@ silently promoted.
             Acceptance: source preparation and cargo fmt pass; no claim of type,
               runtime or full qualification. Mandatory actual focused follow-up13.5.2.
           - ID: `PEER-COLLAB.4.4.13.5.2`
-            Status: `active`
+            Status: `done`
             Owner: engineering, immediately when shared-host headroom permits.
             Goal: run cargo test --locked -p reasonbraid-extract the_zip with one
               worker under native RAM guard; consume actual test/refusal results,
@@ -38076,7 +38076,20 @@ silently promoted.
               Acceptance: native receipts, all positive/refusal assertions, source
                 book current and normal clean commit before linked refresh.
             - ID: `PEER-COLLAB.4.4.13.5.2.2`
-              Status: `active`
+              Status: `done`
+              Owner: REASONBRAID-REPAIR-1302 before linked build or repairs.
+              Owned defect before repair: first linked build native0 warns of
+                unclosed host HTML tag in recent-changes. Reproduce cargo xtask
+                docs; case-insensitive rg pins unquoted Rust generic in R1296
+                record, git blame names a0465ab1. Renderer lowercases tag name.
+                Impact: type text is parsed as HTML in review surface. Fix the
+                canonical record with inline code quoting, derive pages, rerun
+                linked build and require absence of that warning. P2/fix now.
+              Build scope: current clean b9783588 code and feature book pages;
+                source ZIP/runtime results already committed. One public docs
+                command after fresh native RAM admission; consume complete native
+                log/reference checks, keep full CI/remote and mailbox physical
+                qualification separate. No standalone renderer deleting API tree.
               Goal: complete linked book/API refresh via public cargo xtask docs
                 after runtime result commit, under one-worker/native RAM guard.
               Acceptance: actual native result/log and complete linked reference
@@ -39129,7 +39142,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.5.2.2` | `active` | Actual ZIP3 controls/public invalid-refusal plus legacy/valid positives now pass. Refresh complete linked book/API artifact after clean ZIP result commit; actual original mailbox carrier/source/producer gates remain next |
+| 1 | `PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.2.2.3` | `active` | Quiet-host retry completes local lifecycle/compatibility/ZIP and linked docs. Next actual original full opaque firmware-v2 native input/answer/cleanup proof under unchanged guards, then owned placement12 and source integration |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -66261,7 +66274,7 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   native0,1passed/0failed/0ignored/178filtered. Full actual controller/SQLite/
   lease-offset witness retained at host-attachment-baseline.json under the
   R1295 custody directory. That is baseline, not execution of this new code.
-- [x] **ROOT CAUSE (WHY + WHERE)** — attachment aliases share Arc<Host> but
+- [x] **ROOT CAUSE (WHY + WHERE)** — attachment aliases share `Arc<Host>` but
   previously had only as-of Prepared checking. Shared Tokio phase mutex now
   chooses intent before checks/writes can suspend; drop/cancel cannot erase
   that transition. Context retains Weak runtime, not a Node/slot backreference.
@@ -66580,3 +66593,54 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   job. Tree/index/MEMORY select sibling2, derive pages, normal hooks/brief0.
   Published521c9c30 full/remote evidence does not qualify this changed source.
 - Commit: REASONBRAID-REPAIR-1301 (leaf PEER-COLLAB.4.4.13.5.2.1).
+
+
+## Change record — PEER-COLLAB.4.4.13.5.2.2
+
+- Change record: 2026-11-08 | REASONBRAID-REPAIR-1302 | Refresh complete linked book and API and repair the observed type-markup warning
+- Behavior: current feature book and all9 workspace library references regenerate
+  together through cargo xtask docs. Local lifecycle/call, compatibility and ZIP
+  feature descriptions are now rendered with the complete linked API tree.
+  The R1296 canonical record quotes its Rust generic type so the derived review
+  page shows code instead of interpreting an unclosed HTML element.
+- Checks: public cargo xtask docs, source b9783588 plus canonical markup fix,
+  native0; strict Rustdoc -D warnings for9 libraries, both reference-target
+  checks OK, complete docs/book/book/index.html and api/index.html published.
+  First build native0 exposed unclosed host-tag warning. After owned canonical
+  fix and derivation, repeated linked build native0 has no unclosed HTML tag
+  warning; actual rendered page contains escaped Arc generic inside code.
+- Evidence: target/linked-docs_2026-11-08/refresh-rj82erm0/ preserves first and
+  repaired full native logs, command/guard/admission receipts and consumed result.
+- Limits: this is linked artifact generation and focused documentation repair,
+  not full CI, remote evidence, mailbox opaque-carrier/source/producer/terminal
+  proof or overall feature qualification. Existing large search-index warning
+  remains separately owned P2 at PEER-COLLAB.4.3.2.2.2.3.38.6, no performance
+  claim or new failure. First warning retained, not rewritten as clean output.
+- Documentation: current
+- [x] **ISSUE / OWNERSHIP** — director deferred complete linked rebuild during
+  shared-host memory shortage. Resumed child2 owns actual docs generation and
+  exposed documentation repair before any edits. Runtime ZIP unit committed
+  first, avoiding holding completed work behind this larger job.
+- [x] **ROOT CAUSE (WHY + WHERE)** — first actual renderer names unclosed host
+  HTML tag in recent-changes. Case-insensitive rg pins raw `Arc<Host>` in the
+  R1296 canonical record; git blame identifies a0465ab1. Markdown interprets its
+  angle-bracket type parameter as HTML and lowercases the diagnostic tag name.
+  The generator preserves source markup; no generator defect/change is inferred.
+- [x] **FIX / ADDRESSED** — add inline code quoting at that one canonical record,
+  derive book pages, run public complete linked command again. Actual final
+  native0 and absence of unclosed-tag warning, plus rendered escaped code,
+  verify the repair. Do not patch the generated review page by hand.
+- [x] **NO REGRESSION** — all9 strict library docs and both API/book reference
+  checks pass; API tree remains linked after rendering. Complete code/current
+  feature pages render; no Rust/API contract, module selection, source hash,
+  dependency or qualification-owner change. Known search warning is retained
+  with its existing owner rather than masked by formatter suppression.
+- [x] **RESOURCE / CUSTODY** — fresh stable native admission above6GiB, normal
+  pressure and one build worker per job; no overlapping own heavy command.
+  Both native guard receipts complete0/no memory stop, every result consumed
+  and child reaped. Source/opaque-carrier native work has not started yet.
+- [x] **LOCKSTEP** — task/index/pointer advance to required original full opaque
+  native carrier proof, then placement12/source binding. Book record quote
+  and derived review current; full/remote ZIP13.5.3 and receipt/census16.9.2/
+  16.10.2 stay separate before next publication. Normal hooks/commit/brief0.
+- Commit: REASONBRAID-REPAIR-1302 (leaf PEER-COLLAB.4.4.13.5.2.2).

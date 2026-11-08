@@ -34290,13 +34290,35 @@ silently promoted.
                   no fabricated paid-start/source/terminal qualification.
                 Required cut regression: inherited preparation check sampled
                   cut/runtime before a final awaited state read. New helper also
-                  samples both after that last wait. Reproduce with original
-                  short-cut host, queue SQL preparation, hold final state writer,
-                  release SQL then release state after original cut; expect Expired,
-                  no returned intent/renewal/credit. Add/execute actual control
-                  during focused runtime closure; no dynamic repair proof yet.
+                  samples both after that last wait. Test-only checkpoint after
+                  budget/pre-cut checks holds the actual state writer. A retained
+                  original as-of context projection only tightens its local cut;
+                  release writer after that cut, expect Expired. No new Host or
+                  intent/producer owner, original first cut unchanged. Control
+                  source prepared in1; actual RED/GREEN proof still required in2.
                   Local as-of observation is not paid permission, so no provider
                   exposure is inferred from this source-local stale-check gap.
+                - ID: `PEER-COLLAB.4.4.6.3.2.3.3.1`
+                  Status: `done`
+                  Owner: REASONBRAID-REPAIR-1298 before control source changes.
+                  Goal: prepare deterministic final-state-wait cut regression:
+                    test-only synchronous checkpoint after budget/cut checks holds
+                    actual state writer, then release only after a conservative
+                    shortened context cut. Shared production check must refuse.
+                    No production callback field/branch, new Host, intent or permit.
+                  Acceptance: exact original retained context supplies receive/
+                    runtime/journal/state/hold; controlled as-of projection only
+                    tightens cut and returns no owner. Positive checkpoint proves
+                    final wait was reached. Format/source checks only now; actual
+                    RED/GREEN native control remains next child when RAM permits.
+                - ID: `PEER-COLLAB.4.4.6.3.2.3.3.2`
+                  Status: `active`
+                  Goal: actual changed host/call lifecycle/cancel/no-cycle and
+                    delayed-final-state cut regression Rust checks; first prove
+                    cut control RED against missing tail check, then restored
+                    source GREEN, fixing any native failure before integration.
+                  Acceptance: actual native receipts/results, no formatter or
+                    pre-change executable counted as changed-source proof.
             - ID: `PEER-COLLAB.4.4.6.3.2.4`
               Status: `pending`
               Dependency: `.4.4.6.3.2.3`, profile/source `.4.4.6.2.3.3` and full
@@ -39074,7 +39096,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.3.2.3.3` | `active` | Director-selected light local host/call ownership source and controls prepared with formatting only. Actual new lifecycle/cut/cancel/handle-loss checks require confirmed resource headroom before source/producer integration |
+| 1 | `PEER-COLLAB.4.4.6.3.2.3.3.2` | `active` | Light host/call source and deterministic delayed-state cut control prepared with formatting only. Native RED/GREEN and lifecycle/cancel/handle-loss checks await suitable headroom before source/producer integration |
 | 1r | `PEER-COLLAB.4.4.6.3.2.2.3.2.2` | `active` | Exact6bde89fd mailbox Rust and schema17/durability controls pass; Core ID/CLI/old-writer/old-binary and changed local-intent runtime remain deferred to confirmed headroom |
 | 1r | `PEER-COLLAB.4.4.13.5.2` | `active` | ZIP implementation/formatting saved; actual focused Rust tests await headroom and linked artifacts are deferred at director request; later full/remote owned separately |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
@@ -66317,3 +66339,54 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   queued Core/CLI/ZIP/linked/full/native/terminal remain owned. Normal hooks,
   derive/book/commit/brief0 precede further work; no opt-in/push/paid I/O.
 - Commit: REASONBRAID-REPAIR-1297 (leaf PEER-COLLAB.4.4.6.3.2.3.2).
+
+
+## Change record — PEER-COLLAB.4.4.6.3.2.3.3.1
+
+- Change record: 2026-11-08 | REASONBRAID-REPAIR-1298 | Prepare deterministic expiry control across the final state wait
+- Behavior: test-only checkpoint after the original budget and pre-wait cut/
+  runtime checks takes the actual state writer. The shared as-of checker must
+  remain blocked until release after a conservative earlier cut, then refuse
+  Expired. Original first cut is unchanged; no Host, intent or producer owner
+  is constructed by this control projection.
+- Limits: formatting/source checks only. This control has NOT compiled or run;
+  sibling2 owns actual missing-tail-check RED, restored GREEN and changed
+  host/call lifecycle qualification. No heavy build launched after director's
+  keep-waiting/continue-light-work reply; pre-change executable results cannot
+  establish the changed behavior. Source/producer integration remains gated.
+- Documentation: current
+- [x] **ISSUE / OWNERSHIP** — parent3 records the inherited as-of checker gap:
+  cut/runtime were sampled before the final awaited state read. R1296 adds
+  post-wait checks, but no actual delayed-state-wait control proves the repair
+  yet. This leaf owns test preparation before edits; sibling2 owns execution.
+- [x] **ROOT CAUSE (WHY + WHERE)** — Context::check_local can wait on its final
+  state read after earlier local/SQL checks have passed. A pre-wait timestamp
+  alone cannot establish expiry on return. The test-only synchronous checkpoint
+  is placed after the second pre-wait cut/runtime checks and directly before
+  that final awaited read, isolating this last wait from SQL scheduling.
+- [x] **FIX** — retain exact original receive/runtime/journal/state/hold/run/
+  policy/scope in a private as-of Context projection with only a tightened cut.
+  Checkpoint takes an owned writer on the same state lock and positively
+  notifies the caller. Prove the read stays pending; release after the cut;
+  require Expired and unchanged original deadline. Field/branch/helper are
+  cfg(test) only. Pinned local future has no detached task on timeout/panic.
+- [x] **ADDRESSED (preparation only)** — python3 -B scripts/project_env.py
+  cargo fmt -p reasonbraid-node -- --check and git diff --check both exit0.
+  Source review confirms checkpoint placement and retention of the actual state
+  writer, positive reached/pending assertions, post-cut release and original-cut
+  equality. The existing original HTTP/SQLite lifecycle control invokes it
+  before local intent. Native type/runtime RED/GREEN is explicitly unexecuted.
+- [x] **NO REGRESSION (pending runtime)** — no non-test field/branch/API or
+  production behavior changes in this slice. Actual local-intent/call controls,
+  policy/state/SQL-cancel/full-held/no-cycle and runtime-loss assertions remain.
+  Required native control owner2 stays active before source integration;
+  format checks and historical6bde89fd tests do not satisfy that dependency.
+- [x] **PREMISE REVIEW** — update only reviewed host.rs and preparation/tests.rs
+  source fingerprints. Program/profile/eight historical qualification owners
+  and all other inputs unchanged. Static acknowledgement grants no runtime or
+  source/action permission; the checker itself is unchanged.
+- [x] **LOCKSTEP** — messages book distinguishes prepared deterministic control
+  from pending native proof. Tree/index/MEMORY point to child2; Core/CLI/ZIP/
+  linked artifact/full/native/terminal verification remains separately owned.
+  Derive review pages, normal hooks/commit, brief0 before further work.
+- Commit: REASONBRAID-REPAIR-1298 (leaf PEER-COLLAB.4.4.6.3.2.3.3.1).

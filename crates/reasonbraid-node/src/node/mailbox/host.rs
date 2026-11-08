@@ -28,6 +28,8 @@ struct Context {
     run: GuestMailboxRun,
     cut: Instant,
     scope: String,
+    #[cfg(test)]
+    before_final_state: Option<Arc<dyn Fn() + Send + Sync>>,
 }
 pub(super) struct Host {
     context: Context,
@@ -76,6 +78,10 @@ impl Context {
         }
         if self.runtime.upgrade().is_none() {
             return Err(MailboxHostError::RuntimeGone);
+        }
+        #[cfg(test)]
+        if let Some(checkpoint) = &self.before_final_state {
+            checkpoint();
         }
         if *self.state.read().await != NodeState::Schedulable {
             return Err(MailboxHostError::NotSchedulable);
@@ -396,6 +402,8 @@ impl Node {
                 run,
                 cut,
                 scope: hold.attempt_id.to_string(),
+                #[cfg(test)]
+                before_final_state: None,
             },
         });
         state.host = Some(host.clone());
@@ -412,4 +420,70 @@ impl Node {
         let host = original.original.preparation.lock().await.host.clone()?;
         Some(MailboxHostAttachment { host })
     }
+}
+
+/// Controlled as-of checker only. No Host or sealed intent/producer owner is
+/// constructed. Every original part is retained; only its local cut tightens.
+#[cfg(test)]
+pub(super) async fn assert_cut_after_final_state_wait(host: &MailboxHostAttachment) {
+    let original = &host.host.context;
+    let cut = (Instant::now() + std::time::Duration::from_secs(2)).min(original.cut);
+    assert!(
+        cut < original.cut,
+        "control requires a conservative earlier cut"
+    );
+    let reached = Arc::new(tokio::sync::Notify::new());
+    let writer = Arc::new(std::sync::Mutex::new(None));
+    let checkpoint_state = original.state.clone();
+    let checkpoint_writer = writer.clone();
+    let checkpoint_reached = reached.clone();
+    let controlled = Context {
+        receive: original.receive.clone(),
+        runtime: original.runtime.clone(),
+        journal: original.journal.clone(),
+        state: original.state.clone(),
+        hold: original.hold.clone(),
+        policy_file: original.policy_file.clone(),
+        run: original.run.clone(),
+        cut,
+        scope: original.scope.clone(),
+        before_final_state: Some(Arc::new(move || {
+            let guard = checkpoint_state
+                .clone()
+                .try_write_owned()
+                .expect("initial state read must have released its guard");
+            let mut slot = checkpoint_writer.lock().unwrap();
+            assert!(slot.is_none(), "checkpoint executes exactly once");
+            *slot = Some(guard);
+            checkpoint_reached.notify_one();
+        })),
+    };
+    let mut checking = Box::pin(controlled.check_local(LocalStage::Prepared));
+    tokio::time::timeout(std::time::Duration::from_secs(5), async {
+        tokio::select! {
+            result = &mut checking => panic!("checker ended before final state wait: {result:?}"),
+            _ = reached.notified() => {}
+        }
+    })
+    .await
+    .expect("control must reach the final state wait");
+    assert!(writer.lock().unwrap().is_some());
+    assert!(
+        tokio::time::timeout(std::time::Duration::from_millis(1), &mut checking)
+            .await
+            .is_err(),
+        "actual final state read must remain blocked"
+    );
+    tokio::time::sleep_until(tokio::time::Instant::from_std(cut)).await;
+    assert!(
+        Instant::now() >= cut,
+        "release must follow the controlled cut"
+    );
+    drop(writer.lock().unwrap().take());
+    assert!(matches!(checking.await, Err(MailboxHostError::Expired)));
+    assert_eq!(
+        host.monotonic_deadline(),
+        original.cut,
+        "original first cut is unchanged"
+    );
 }

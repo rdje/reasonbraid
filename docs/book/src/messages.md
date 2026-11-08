@@ -1586,9 +1586,12 @@ resolution under PEER-COLLAB.4.4.6.3.3 must establish the relevant proof.
 
 The pre-change attachment control passes on compiled6bde89fd. The expanded
 concurrent-alias/canceled-SQL-wait control and this changed local-intent source
-have formatting checks only; actual execution and the delayed final-state-lock
-cut regression remain PEER-COLLAB.4.4.6.3.2.3.3. These source checks establish
-no runtime or opt-in qualification.
+have formatting checks only. A deterministic test-only checkpoint now holds
+that actual final state lock, releases it after a tightened as-of cut, and
+expects Expired without changing the original deadline or creating an owner.
+That prepared control has not executed: native missing-check RED, restored
+GREEN and lifecycle proof remain PEER-COLLAB.4.4.6.3.2.3.3.2. These source checks
+establish no runtime or opt-in qualification.
 
 ### Retain an original call before its data write
 

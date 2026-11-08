@@ -405,6 +405,7 @@ async fn preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reco
         // Actual aliases share one claim; the returned handle is local intent,
         // never a provider-start or completion permission.
         assert_eq!(host.local_phase().await, MailboxHostLocalPhase::Attached);
+        crate::node::mailbox::host::assert_cut_after_final_state_wait(&host).await;
         let (left, right) = tokio::join!(
             host.record_local_start_intent(),
             alias.record_local_start_intent()

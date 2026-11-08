@@ -14,6 +14,21 @@ must already be accurate. Product qualification is reported separately in
 Twenty recent dated records and every pending documentation record are
 shown. Earlier records remain in their named task trees and Git history.
 
+## 2026-11-08 — Preserve the repair and concrete shared-host resource hold
+
+`REASONBRAID-REPAIR-1282` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.1.2.2.2.1` · source: `docs/tasks/PEER-COLLAB.md`
+
+clean9131d60a launch admission refuses before any checkpoint child. Later native observations show84–85% total host usage. Keep the expected3GiB/ >=6GiB-free plan and unchanged native guard; request other heavy work be paused within the confirmed window before retrying. Completed source repair and normal commits remain preserved, with no heavy test running.
+
+**Limits:** no checkpoint command started, no new test failure or pass. Old local full evidence4d825676 and remote red8695f5b8 retain their exact scope. Source repair68aa9a0e remains focused8/native-hook passing only. No production, activation, release or four historical unknown-cause closure.
+
+**Documentation:** current
+
+- [x] **ACTUAL ADMISSION** — clean9131d60a/brief0 verified before launch. Native launch readings5.741/5.770/5.784GiB free,76.08/75.96/75.90% used: orchestration exits1 at admission before guard/checkpoint creation. Original target/checkpoint-repair_2026-11-08/cycle-fyk4b0gz/execution-_lousdhz/ launch-admission.jsonl and admission-refusal.json retain observations/status.
+- [x] **CURRENT BLOCKER** — later same native watch reports3.623/3.754/3.698/ 3.673/3.717GiB free,84.90/84.36/84.59/84.69/84.51% used, pressure1. Expected3GiB rise would exceed90%; no heavy job can safely start. No job attribution follows from totals/RSS, and no other project process is changed. headroom-watch.jsonl retains raw OS evidence and times. No further lowering of the recorded plan and no unconfirmed resource-window extension.
+- [x] **REQUEST / NEXT** — request other heavy builds/apps pause now through 10:43Z (11:43 Paris), then director reply ready; engineering checks actual stable>=6GiB/<=80% headroom and runs one Cargo/test worker. Existing hour expires10:43:33Z; a later start needs a new confirmed window, not elapsed time or an invented extension. No technical evidence/credential/design decision is requested. Child2 owns remaining full execution and cleanup; qualified repair push/actual repaired Linux/full PG/demo remain next.
+- [x] **LOCKSTEP** — tree/index/pointer/book reflect physical resource hold rather than a running/passing checkpoint. Preserve both refused admissions, source commits and prior successful/failed evidence. Normal hooks/commit, empty untracked brief, clean tree and consumed native no-background census before handoff. All work remains owned; no feature pivot.
+
 ## 2026-11-08 — Refine the one-worker checkpoint capacity plan from native observations
 
 `REASONBRAID-REPAIR-1281` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.1.2.2.1` · source: `docs/tasks/PEER-COLLAB.md`
@@ -298,19 +313,3 @@ checkpoint, remote Python discovery and focused controls now use the ordinary un
 - [x] **FIX / ADDRESSED (verified)** — project_env.py run_python_tests.py discover -s scripts/tests -p test_run_python_tests.py -v exits0, Ran5/OK. The previously RED control retains the original traceback before the actual KeyboardInterrupt. Other controls compare stock counts/verdicts, all five unexpected outcome forms, original exception notes, real regular-file sync before the next test, write failure with original context, and actual CLI discovery success0/failure1/interruption nonzero. No sleeps or deadline enlargement, default test discovery scope unchanged.
 - [x] **NO REGRESSION / FOCUSED CHECK** — actual project_env.py check_script_controls.py --run test_run_checkpoint.py exits0/Ran6/OK; --run test_control_receipts.py exits0/Ran8/OK; --run test_script_controls_failure.py exits0/Ran7/OK. Checkpoint controls compare the Python argv with the actual remote workflow and frozen original discovery suffix. The cache control proves changed reporter bytes invalidate a prior success and mismatch with the index refuses reuse. All subprocesses consumed. One attempted selector command named a nonexistent test_script_controls.py and refused before execution; corrected to the real failure-custody module.
 - [x] **LOCKSTEP** — owning leaf/frontier/index, MEMORY, contributor book, CI commands and COMMIT describe current ordinary-run diagnostics and exact scope. The director delegates engineering decisions;16.2 owns the incident disposition without a request for unavailable user diagnostics. Derive book review; normal commit/hook and brief cleanup precede next work. Existing qualification facts and product contracts are unchanged.
-
-## 2026-11-06 — Complete the clean eight-step local checkpoint while retaining historical causal blockers
-
-`REASONBRAID-REPAIR-1263` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.9` · source: `docs/tasks/PEER-COLLAB.md`
-
-unchanged complete entrypoint on clean88a80d70 passes all eight commands with no skips/resume/dirty allowance. Diagnostic cycle3.6/3.6.3 objective is complete. Full local pass is established for that revision; publication, remote CI and four historical causes remain unqualified/open.
-
-**Limits:** Darwin host and recorded local/synthetic scope,113 declared Rust ignores, local-node demo rather than two physical hosts or paid providers. No later documentation commit inherits an unrun full checkpoint. A later pass does not reconstruct discarded historical traces or grant publication.
-
-**Documentation:** current
-
-- [x] **ACTUAL RECEIPTS / REPRODUCE** — clean_treeTrue/skipped[]/resultpassed at88a80d70:01 rc0/1.0s;02 rc0/537.5s;03 rc0/263.2s;04 rc0/674.7s; 05 rc0/247.3s;06 rc0/1.1s;07 rc0/8.0s;08 rc0/103.1s. Full logs and actual per-command receipts consumed from target/checkpoint/20261106T190543Z- 88a80d70-0olou902/. Lengths/hashes/counts and native guard receipt retained in target/checkpoint-retry_2026-11-06/cycle-wy75v92l/consumed-review.json.
-- [x] **ADDRESSED** — run_checkpoint reports CHECKPOINT PASSED and actual eight receipts independently return rc=0. Rust131 summaries1961passed/ 0failed/113ignored; Python Ran1190tests/262.523s/OK; PostgreSQL60 summaries 864passed/0failed/0ignored across57 successful test/control commands; demo command58 returns0 with34 explicit PASS/0FAIL and ALL acceptance checks passed. Full26-doctrine gate green; deny advisories/bans/licenses/sources all OK; gitleaks1875commits/~68.38MB/no leaks; complete linked book/API artifact builds.
-- [x] **NO REGRESSION / CUSTODY** — same unchanged guard above90_three_ increasing_v1, one worker/test thread. Fresh preflight69.82/69.73/69.83% and 7.24–7.27GiB, immediate launch70.11%/7.17GiB. Native1794 guard samples span 53.699747721354164–77.81289418538411%; no RAM stop. Browser b2837d6n/a123j4bd each verifies exact archive/layout/version on first acquisition, all download/ version/command children reaped0 and payload retired. PG run-odqg8pf_ is stopped/removed by runner; demo20261106-203007 evidence remains. Native census rc0/handoff: OK, tool waits consumed and Git still clean before result edits.
-- [x] **HISTORICAL CAUSES / NEXT BLOCKER** — new3.15's attributable mailbox cleanup repair is verified; original partial-output12.3 still lacks its own failing signal/census witness and now records blocked status. Native Worker 7.2.2 lacks discarded typed cause; malformed-flags2 lacks stalled-child stack; runtime3.2.2 lacks original traceback. Retain all four P1 owners before publication. Current pass/new scoped native4 cannot attribute their originals. Resume on retained recurrence/distinguishing evidence; unchanged passing banks cannot recover lost history. No push, waiver or automatic next full run.
-- [x] **LOCKSTEP** — tree/frontier/index, MEMORY, LIVE_STATUS qualification facts, blocker/building/adapter book, CI and artifact notes distinguish the clean88a80d70 full local pass from causal/publication/remote limits. Derive review pages, normal result commit/brief0/clean/native handoff. Fresh session resumes from the committed causal blocker, with no job or hidden in-flight work.

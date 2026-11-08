@@ -47,7 +47,13 @@ is not a physical peak or allocation bound. The refined one-worker plan uses an
 expected3GiB workload and fresh stable>=6GiB free/<=80% host use, leaving3GiB
 headroom at that estimated rise. Native total-memory monitoring and cooperative
 stop for a sustained rising-above90% trend remain unchanged. Admission is not a
-pass; actual clean full-run and later Linux results remain required. The window is released immediately after completion or stop.
+pass; actual clean full-run and later Linux results remain required. The new launch also refuses before any heavy command:5.74–5.78GiB free is
+below the recorded6GiB planning minimum. Subsequent native observations show
+only3.62–3.75GiB free/84–85% host use, so full verification remains resource-held.
+Engineering has requested other heavy work pause within the current window;
+actual stable admission is required before starting. An expired quiet hour
+requires a new confirmation. No checkpoint command has run on the repaired
+source, and no new full pass is implied. Release the window on completion/stop.
 Earlier stopped-run descriptions below are historical; current qualification is
 above and the resume action is in `MEMORY.md`.
 

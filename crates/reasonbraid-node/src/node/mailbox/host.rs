@@ -9,7 +9,7 @@ use chrono::{DateTime, Utc};
 use reasonbraid_core::MailboxCommandId;
 use std::sync::{Arc, Weak};
 use std::time::Instant;
-use tokio::sync::RwLock;
+use tokio::sync::{Mutex, RwLock};
 
 // The context deliberately owns no Node/Original-slot strong backreference.
 // A future retained join controller can own this context on its execution stack
@@ -27,11 +27,69 @@ struct Context {
 }
 pub(super) struct Host {
     context: Context,
+    phase: Mutex<MailboxHostLocalPhase>,
+}
+
+/// Local intent observation only, never server admission or provider status.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum MailboxHostLocalPhase {
+    Attached,
+    IntentClaimed,
+    IntentRecorded,
+}
+
+enum LocalStage {
+    Prepared,
+    Dispatched,
+}
+
+impl Context {
+    async fn check_local(&self, stage: LocalStage) -> Result<(), MailboxHostError> {
+        if self.runtime.upgrade().is_none() {
+            return Err(MailboxHostError::RuntimeGone);
+        }
+        if *self.state.read().await != NodeState::Schedulable {
+            return Err(MailboxHostError::NotSchedulable);
+        }
+        if Instant::now() >= self.cut {
+            return Err(MailboxHostError::Expired);
+        }
+        match stage {
+            LocalStage::Prepared => {
+                self.journal
+                    .check_mailbox_budget_preparation(&self.hold, &self.policy_file)
+                    .await?
+            }
+            LocalStage::Dispatched => {
+                self.journal
+                    .check_mailbox_budget_startup(&self.hold, &self.policy_file)
+                    .await?
+            }
+        }
+        if Instant::now() >= self.cut {
+            return Err(MailboxHostError::Expired);
+        }
+        if self.runtime.upgrade().is_none() {
+            return Err(MailboxHostError::RuntimeGone);
+        }
+        if *self.state.read().await != NodeState::Schedulable {
+            return Err(MailboxHostError::NotSchedulable);
+        }
+        // The final state read can itself wait. Sample these after the last
+        // await as well; the original cut and weak runtime are never renewed.
+        if Instant::now() >= self.cut {
+            return Err(MailboxHostError::Expired);
+        }
+        if self.runtime.upgrade().is_none() {
+            return Err(MailboxHostError::RuntimeGone);
+        }
+        Ok(())
+    }
 }
 
 /// Live alias of the one actual attached host, not another physical owner.
-/// Private fields, no Clone/serde/public constructor. No start/dispatch/release
-/// is provided; current local checks are as-of observations, never permissions.
+/// Private fields, no Clone/serde/public constructor. Local intent recording and
+/// as-of checks supply no paid start, producer, release or continuing permission.
 #[must_use = "retain actual mailbox host custody until resolved or handed off"]
 pub struct MailboxHostAttachment {
     host: Arc<Host>,
@@ -76,35 +134,74 @@ impl MailboxHostAttachment {
     /// Local as-of observation only. No server CheckStart, source/profile or
     /// producer admission is performed. First cut is never rederived on retry.
     pub async fn check_preparation(&self) -> Result<(), MailboxHostError> {
+        self.host.context.check_local(LocalStage::Prepared).await
+    }
+
+    pub async fn local_phase(&self) -> MailboxHostLocalPhase {
+        *self.host.phase.lock().await
+    }
+
+    /// Claim this actual host's local intent once, before its first local check
+    /// or write. Cancellation/error preserves IntentClaimed and the full hold;
+    /// there is no reset, replacement owner or implicit retry. Resolution needs
+    /// the separate original known-unused/completion proof. No provider starts.
+    pub async fn record_local_start_intent(
+        &self,
+    ) -> Result<MailboxHostLocalIntent, MailboxHostError> {
+        {
+            let mut phase = self.host.phase.lock().await;
+            if *phase != MailboxHostLocalPhase::Attached {
+                return Err(MailboxHostError::LocalIntentClaimed);
+            }
+            *phase = MailboxHostLocalPhase::IntentClaimed;
+        }
         let c = &self.host.context;
-        if c.runtime.upgrade().is_none() {
-            return Err(MailboxHostError::RuntimeGone);
-        }
-        if *c.state.read().await != NodeState::Schedulable {
-            return Err(MailboxHostError::NotSchedulable);
-        }
-        if Instant::now() >= c.cut {
-            return Err(MailboxHostError::Expired);
-        }
+        c.check_local(LocalStage::Prepared).await?;
         c.journal
-            .check_mailbox_budget_preparation(&c.hold, &c.policy_file)
+            .record_mailbox_budget_dispatch(&c.hold, &c.policy_file)
             .await?;
-        if Instant::now() >= c.cut {
-            return Err(MailboxHostError::Expired);
+        let mut phase = self.host.phase.lock().await;
+        if *phase != MailboxHostLocalPhase::IntentClaimed {
+            return Err(MailboxHostError::LocalIntentClaimed);
         }
-        if c.runtime.upgrade().is_none() {
-            return Err(MailboxHostError::RuntimeGone);
+        // Recheck after every waited boundary, including the lifecycle lock.
+        // Hold it through the final check so assignment/return has no await.
+        c.check_local(LocalStage::Dispatched).await?;
+        *phase = MailboxHostLocalPhase::IntentRecorded;
+        Ok(MailboxHostLocalIntent {
+            host: self.host.clone(),
+        })
+    }
+}
+
+/// The one returned local-intent handle for this actual host. No Clone, serde,
+/// public constructor or lookup from a phase/row. It authenticates no provider,
+/// source, current server admission, native child or usage/completion receipt.
+#[must_use = "retain original local intent through its separate lifecycle resolution"]
+pub struct MailboxHostLocalIntent {
+    host: Arc<Host>,
+}
+impl MailboxHostLocalIntent {
+    /// Alias only this retained original host; never another intent handle.
+    pub fn attachment(&self) -> MailboxHostAttachment {
+        MailboxHostAttachment {
+            host: self.host.clone(),
         }
-        if *c.state.read().await != NodeState::Schedulable {
-            return Err(MailboxHostError::NotSchedulable);
-        }
-        Ok(())
+    }
+    pub async fn check_local(&self) -> Result<(), MailboxHostError> {
+        self.host.context.check_local(LocalStage::Dispatched).await
+    }
+}
+impl std::fmt::Debug for MailboxHostLocalIntent {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("MailboxHostLocalIntent { original local intent; no paid-start permit }")
     }
 }
 
 pub enum MailboxHostError {
     ForeignOriginal,
     AlreadyAttached,
+    LocalIntentClaimed,
     Closing,
     History,
     NotSchedulable,
@@ -140,6 +237,7 @@ impl std::fmt::Display for MailboxHostError {
         f.write_str(match self {
             Self::ForeignOriginal => "mailbox preparation belongs to another Node runtime",
             Self::AlreadyAttached => "mailbox original already has actual host custody",
+            Self::LocalIntentClaimed => "mailbox host local intent is already claimed",
             Self::Closing => "mailbox original is closing or closed",
             Self::History => "mailbox host original history is incomplete or conflicts",
             Self::NotSchedulable => "mailbox host Node is not schedulable",
@@ -277,6 +375,7 @@ impl Node {
             .checked_add(remaining)
             .ok_or(MailboxHostError::Expired)?;
         let host = Arc::new(Host {
+            phase: Mutex::new(MailboxHostLocalPhase::Attached),
             context: Context {
                 receive: original.original.receive.clone(),
                 runtime: Arc::downgrade(&self.mailbox),

@@ -124,9 +124,10 @@ pub use host_admission::{
 pub use mailbox::{
     ClosedMailboxOriginal, MailboxBeforeDispatchReason, MailboxClaimError, MailboxClaimProgress,
     MailboxCloseError, MailboxDeliveryError, MailboxDeliveryProgress, MailboxHostAttachError,
-    MailboxHostAttachment, MailboxHostError, MailboxInspectionError, MailboxLiveStage,
-    MailboxOriginalHistory, MailboxOriginalObservation, MailboxPreparationError,
-    MailboxRetainError, MailboxRetainRefusal, PreparedMailboxOriginal, RetainedMailboxOriginal,
+    MailboxHostAttachment, MailboxHostError, MailboxHostLocalIntent, MailboxHostLocalPhase,
+    MailboxInspectionError, MailboxLiveStage, MailboxOriginalHistory, MailboxOriginalObservation,
+    MailboxPreparationError, MailboxRetainError, MailboxRetainRefusal, PreparedMailboxOriginal,
+    RetainedMailboxOriginal,
 };
 
 /// What became of a journaled event handed to [`Node::deliver_journaled_event`].

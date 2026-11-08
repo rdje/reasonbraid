@@ -1554,6 +1554,42 @@ PEER-COLLAB.4.4.6.3.2.1, with durable call data, live lifecycle and source bindi
 owned by its following children. None of those next interfaces is implemented by
 this planning step. Actual known-unused/completion proof remains sibling3.3.
 
+### Record one local host intent
+
+The current source adds `MailboxHostLocalPhase` observations: Attached,
+IntentClaimed and IntentRecorded. `record_local_start_intent()` claims the one
+actual host before its first local validation or write can wait. It checks the
+original Prepared budget/policy, records the existing strict local possible-
+dispatch marker, then checks the original Dispatched budget/policy and immutable
+cut again. Final assignment and return have no intervening await. The final
+state-lock wait is followed by another cut/runtime check as well.
+
+```rust
+let intent = host.record_local_start_intent().await?;
+assert!(intent.attachment().is_same_host(&host));
+intent.check_local().await?; // as-of local observation only
+```
+
+Only one competing alias can obtain `MailboxHostLocalIntent`. It has private
+fields and no Clone, serde, public constructor or factory from a phase/row.
+Its attachment view aliases the same retained original; it cannot create
+another intent. No provider, credential/source startup, current server CheckStart
+or native child is created by this operation. Actual producer admission and
+known-unused/completion proof remain separate work.
+
+Any error or cancellation after the claim leaves IntentClaimed and the original
+full hold retained, including uncertainty about a marker commit. A repeated call
+returns LocalIntentClaimed; dropping a handle, rereading rows or reacquiring an
+attachment cannot reset it or renew the first cut. Even a known local refusal
+has no implicit retry/refund in this interface. Separate original lifecycle
+resolution under PEER-COLLAB.4.4.6.3.3 must establish the relevant proof.
+
+The pre-change attachment control passes on compiled6bde89fd. The expanded
+concurrent-alias/canceled-SQL-wait control and this changed local-intent source
+have formatting checks only; actual execution and the delayed final-state-lock
+cut regression remain PEER-COLLAB.4.4.6.3.2.3.3. These source checks establish
+no runtime or opt-in qualification.
+
 ### Close an actual original before dispatch
 
 `Node::close_mailbox_original_before_dispatch` freezes a local named refusal on

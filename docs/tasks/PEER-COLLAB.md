@@ -34236,7 +34236,7 @@ silently promoted.
                       fresh stable identity evidence for old binary, no revision
                       inferred from mtime, no live enrollment/provider claim.
             - ID: `PEER-COLLAB.4.4.6.3.2.3`
-              Status: `pending`
+              Status: `active`
               Goal: sealed live once-start/per-call owners retained by the one
                 actual mailbox host; record irreversible intent before awaits,
                 preserve first cut and uncertainty on cancellation/unknown commit.
@@ -34244,6 +34244,47 @@ silently promoted.
                 boundary checks current original state/policy/cut after waits;
                 failure/handle loss preserves actual owner/full hold. No owner
                 reconstructed from rows/labels, no receipt as producer permission.
+              Scope before R1296 source: director says keep waiting/continue
+                light work. New call API/current schema have actual focused proof;
+                Core ID/CLI/compatibility remain deferred before producer work.
+                Child1 adds only original live host's local intent lifecycle, not
+                paid start or current server/source permission. Existing private
+                attachment/full hold/cuts remain; intent claim precedes awaited
+                local checks/write. Error/cancel leaves claim/full hold retained,
+                no reset/replacement or credit. Native proof remains child3.
+              - ID: `PEER-COLLAB.4.4.6.3.2.3.1`
+                Status: `done`
+                Owner: REASONBRAID-REPAIR-1296 before source changes.
+                Goal: shared actual-host local phase, sealed once-returned local
+                  intent handle, original local Prepared/Dispatched checks around
+                  one marker and all waits. No provider/start/current server permit.
+                Acceptance: before-source retained prebuilt attachment baseline;
+                  prepare concurrent-alias and canceled SQL-wait/full-hold/no-reset
+                  controls; formatting only for changed source while heavy builds
+                  deferred, honest immediate future runtime owner3.
+              - ID: `PEER-COLLAB.4.4.6.3.2.3.2`
+                Status: `active`
+                Goal: sealed original per-call allocation/intent ownership under
+                  this host, privately chosen typed key before awaits; no owner
+                  from copied ledger data, no renewal/new root or detached work.
+                Acceptance: live current/cancel/uncertainty/full-hold controls;
+                  preserve actual original handles and source binding dependency4.
+              - ID: `PEER-COLLAB.4.4.6.3.2.3.3`
+                Status: `pending`
+                Goal: actual focused new local-intent/attachment and later call-
+                  owner Rust controls in the suitable resource window.
+                Acceptance: consume native concurrent alias, SQL wait/cancel,
+                  current-policy/state/cut, handle-loss/no-cycle/full-held proof;
+                  no fabricated paid-start/source/terminal qualification.
+                Required cut regression: inherited preparation check sampled
+                  cut/runtime before a final awaited state read. New helper also
+                  samples both after that last wait. Reproduce with original
+                  short-cut host, queue SQL preparation, hold final state writer,
+                  release SQL then release state after original cut; expect Expired,
+                  no returned intent/renewal/credit. Add/execute actual control
+                  during focused runtime closure; no dynamic repair proof yet.
+                  Local as-of observation is not paid permission, so no provider
+                  exposure is inferred from this source-local stale-check gap.
             - ID: `PEER-COLLAB.4.4.6.3.2.4`
               Status: `pending`
               Dependency: `.4.4.6.3.2.3`, profile/source `.4.4.6.2.3.3` and full
@@ -39021,7 +39062,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.3.2.2.3.2.2` | `active` | Source6bde89fd actual mailbox Rust control and current schema17/durability check pass; Core ID/CLI/old-writer/old-binary remain. Next compile held after host free RAM10.9→3GiB; no live/source/producer authority |
+| 1 | `PEER-COLLAB.4.4.6.3.2.3.2` | `active` | Director selects continued light work. Local once-only intent source/control prepared with formatting only; next sealed per-call ownership, no source/producer integration |
+| 1r | `PEER-COLLAB.4.4.6.3.2.2.3.2.2` | `active` | Exact6bde89fd mailbox Rust and schema17/durability controls pass; Core ID/CLI/old-writer/old-binary and changed local-intent runtime remain deferred to confirmed headroom |
 | 1r | `PEER-COLLAB.4.4.13.5.2` | `active` | ZIP implementation/formatting saved; actual focused Rust tests await headroom and linked artifacts are deferred at director request; later full/remote owned separately |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -66129,3 +66171,66 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   MEMORY select remaining2.2, distinguish complete job from admission hold,
   normal hooks/book/commit/brief0 before any wait. No source/activation/push.
 - Commit: REASONBRAID-REPAIR-1295 (leaf PEER-COLLAB.4.4.6.3.2.2.3.2.1).
+
+
+## Change record — PEER-COLLAB.4.4.6.3.2.3.1
+
+- Change record: 2026-11-08 | REASONBRAID-REPAIR-1296 | Retain one actual host local-intent claim through waits and cancellation
+- Behavior: source adds actual Host shared local phase Attached/IntentClaimed/
+  IntentRecorded and sealed MailboxHostLocalIntent returned once. Claim precedes
+  local validation/marker awaits; aliases cannot repeat it. Original context/
+  hold/cuts stay retained. As-of Prepared then Dispatched checks bracket the
+  existing strict local marker; final phase assignment/return has no await.
+  Handle aliases expose the actual original attachment, never another intent.
+- Limits: formatting/source checks only for changed implementation/control;
+  actual runtime3 remains mandatory. No paid start/current server CheckStart,
+  source/credential/native Child/provider/join/usage/credit permit. Even an
+  explicit local-check failure retains the claimed state/full hold; no reset
+  or implicit retry is provided. Separate original known-unused/completion3.3
+  must resolve it. Current worker/channel/profile/source selection unchanged.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — actual attachment has one context and immutable
+  first cuts but no shared local intent phase or once-returned sealed handle.
+  Before source changes, retained current6bde89fd prebuilt Node executes exact
+  preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reconstructing_rows:
+  native0,1passed/0failed/0ignored/178filtered. Full actual controller/SQLite/
+  lease-offset witness retained at host-attachment-baseline.json under the
+  R1295 custody directory. That is baseline, not execution of this new code.
+- [x] **ROOT CAUSE (WHY + WHERE)** — attachment aliases share Arc<Host> but
+  previously had only as-of Prepared checking. Shared Tokio phase mutex now
+  chooses intent before checks/writes can suspend; drop/cancel cannot erase
+  that transition. Context retains Weak runtime, not a Node/slot backreference.
+  Returned handle is private/no Clone/serde/public constructor or row/phase
+  lookup factory. Data phase observations never mint physical/source owners.
+- [x] **FIX** — record_local_start_intent serializes first claim; failed or
+  canceled work leaves IntentClaimed, original hold and first clock cuts intact.
+  Final lifecycle lock precedes as-of Dispatched checking; no await between
+  successful final check/phase assignment/return. Preparation uses the same
+  factored existing checks, with fresh cut/runtime samples after the final
+  awaited state read as well. Earlier helper's last cut sample preceded that
+  wait; source-local gap/repro/actual follow-up is explicitly owned under3.
+- [x] **ADDRESSED (implementation only)** — cargo fmt -p reasonbraid-node
+  -- --check and git diff --check exit0. Root/module public exports verified
+  for both new types. Formatting proves no type/runtime outcome. Existing
+  HTTP/SQLite control is extended with competing actual aliases, one original
+  marker, a third actual original canceled behind SQL writer, retained claimed
+  phase/full hold/Prepared history/no reset, fixed cut and dropped-runtime
+  refusal. Original missing-hold/reopen/foreign/Offline/no-cycle controls remain.
+  Touched controller closure expanded for readable named copies/branches.
+- [x] **NO REGRESSION (pending execution)** — before-change baseline passes;
+  changed source/control has not run. No new root reserve, deadline renewal,
+  ordinary host scope, source producer or accounting release. Parent/current
+  Call data code is unchanged; exact6bde89fd focused result is not promoted to
+  this changed host implementation. Required new concurrent/cancel/late-state-
+  wait/runtime controls remain3 in the later confirmed resource window.
+- [x] **PREMISE REVIEW** — exact five Node source inputs reviewed: host local
+  lifecycle, three public re-export lists and existing control extension.
+  Update only their static source hashes. Program/profile/eight historical
+  qualification owners/all other hashes remain unchanged. Checker unchanged;
+  static drift acknowledgement grants no runtime/source/action permission.
+- [x] **LOCKSTEP** — messages book documents local phase/claim/no-reset example,
+  conservative failure/cancel and unrun changed-control scope. Tree/index/
+  MEMORY preserve director keep-waiting/light-work instruction and deferred
+  Core/CLI/ZIP/linked-artifact/full/native/terminal scopes. Normal hooks/book/
+  commit/brief0 before next sealed call-owner light slice, no producer opt-in.
+- Commit: REASONBRAID-REPAIR-1296 (leaf PEER-COLLAB.4.4.6.3.2.3.1).

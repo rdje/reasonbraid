@@ -2,8 +2,8 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-REPAIR-1304` (resolve exact with git log -1).
-- active_work_unit: `PEER-COLLAB` → frontier `.4.4.6.2.3.2.2.2.2.2.2.2.2.2.2.2.3.3` (`active`).
-- next_action: Recheck host headroom, then actual full opaque mailbox firmware-v2 native probe on qualified f7fa13e6ec564b42b6b6b700e6268427 archive when admitted. Evidence-based expected3.5GiB whole-job/minimum6GiB free, normal pressure/start below80% used; last4.7GiB refused before any launch. Preserve original guards/cleanup. Then scheduled placement12/source binding.
-- in_flight_uncommitted: None after1304; no VM launched or native job pending. All earlier deferred focused Rust/ZIP and linked9-library docs pass/committed. Resource basis target/mailbox-firmware-native_2026-11-08/run-jbsm7b_x/profile-based-admission.json. No push now.
-- blockers: Shared-host headroom. Earlier extra reserved-window question superseded; no new project input needed. Resume committed state alone and verify native RAM before launch; no physical/source/producer/terminal/full qualification inferred.
+- latest_commit: `REASONBRAID-REPAIR-1305` (resolve exact with git log -1).
+- active_work_unit: `PEER-COLLAB` → frontier `.4.4.12` (`active`).
+- next_action: Audit exact affected maintenance34–42 introduction/extension history and physical block boundaries, then move intact under expected .4.3.2.2.2.3 parent; preserve IDs/status/evidence. Native firmware-v2 full413136 input/65536 answer/cleanup now passes, source f84286fb. Then original Node/source binding; no production/terminal/accounting authority from diagnostic DATA.
+- in_flight_uncommitted: None after1305; actual VM consumed/reaped/native census OK. Evidence target/mailbox-firmware-native_2026-11-08/run-jbsm7b_x/ and actual work8194da136f4b48e393d8a98cd662be69. All earlier deferred Rust/ZIP/linked9-library docs pass. No push now.
+- blockers: None for scoped placement repair. Extra quiet-window question withdrawn; fresh RAM admission before next heavy job. Rebuild linked book with updated native/publication prose as part of placement's required render check.

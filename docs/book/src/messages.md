@@ -2214,9 +2214,9 @@ public shell syntax, exact assembly failures and the existing program contracts.
 The focused composite control constructs a small controlled artifact fixture,
 checks complete generated readbacks, and rejects variant relabeling/body drift.
 It establishes no actual public-asset image or native firmware/CLI execution.
-The actual archive build/readback and pin follow below. Protected held
-source/input/image preparation, full capture enforcement and startup/producer
-integration under the original mailbox host remain next. All existing image
+The actual archive build/readback, protected input/image preparation, full
+capture and physical diagnostic follow below. Startup/source/producer binding
+under the original mailbox host remains separate. All existing image
 generic/task/action variant bytes, current selected workers and public8/7 remain unchanged.
 
 ### Verified dedicated mailbox archive
@@ -2589,11 +2589,12 @@ full413136 input and1,181,558-byte escaped-answer response. Exact request/respon
 auth, one-call and host positive controls agree, with actual thread/socket cleanup
 consumed. Thirteen program, six carrier, four boot-source and one directly affected
 archive-binding controls pass. A new actual archive/full readback and boot-source
-preparation pass as described above. No mailbox VM or physical firmware/CLI path
-has run yet. That measurement is next, before original Node/source/accounting
-integration and later feature qualification.
+preparation pass as described above. Those controls alone establish no mailbox
+VM delivery. The actual complete firmware-v2 measurement now passes as described
+below; original Node/source/accounting integration and later feature
+qualification remain separate.
 
-### Actual full mailbox diagnostic and owned delivery defect
+### Actual full mailbox diagnostic and repaired delivery carrier
 
 The fixed diagnostic uses actual original boot/preparation/execution and the
 synthetic full-response fixture. It keeps one first55-second preparation cut,
@@ -2641,37 +2642,53 @@ above. CPU/wall/output guards and logical input capacity are unchanged.
 The displayed R1189 command and failure refer to the historical single-file
 archive. Current preparation requires the firmware-v2 archive above; the native
 probe now checks all20 preparation descriptors and guest manifest/part count.
-Repeating the actual full413136 input/full escaped answer path on that archive
-remains the next task, and full physical acceptance remains open. Evidence and the original guarded failure are retained under
-`target/mailbox_native_2026-11-02/`; two fixed-data/path controls pass. Original
-Node/source/Call/accounting integration and later full feature verification stay
-separate.
+The actual full repeat now passes on source f84286fb:
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/probe_harness_mailbox_input.py \
+  target/harness-gateway-probes/guest-composite/f7fa13e6ec564b42b6b6b700e6268427
+```
+
+All13 retained parts reconstruct the original413136 bytes exactly. The guest
+reports that same length/hash, and the actual retained provider request's final
+user text independently matches the complete original bytes. The full65536-byte
+answer (all0x01) matches independently. One synthetic call returns1,181,558 response
+bytes; complete VM capture is397868 stdout bytes/stderr0, within the unchanged
+524288-byte cap. Observed direct-process CPU10.9742s/elapsed11.1035s remain inside
+CPU30/wall45; these run observations are not a portable timing benchmark.
+
+Actual direct child exit0/reap, group signals, complete output/final CPU,
+20 preparation/four boot/three directory closes and all source/fixture thread/
+socket cleanup pass. Private causes are0 and native no-background census passes.
+`diagnostic_qualified` is true; production/launch qualification stays false and
+live provider calls are0. Neither these observations nor a complete answer
+creates original Node/source/Call, terminal or usage/accounting authority.
+
+Exact command/native report and independent checks are retained under
+`target/mailbox-firmware-native_2026-11-08/run-jbsm7b_x/`; complete input/parts,
+provider request, raw capture and answer are in
+`target/harness-gateway-probes/mailbox-native/8194da136f4b48e393d8a98cd662be69/`.
+The original guarded failure remains under `target/mailbox_native_2026-11-02/`.
+Original Node/source/Call/accounting integration and later full feature
+verification stay separate.
 
 ### Current verification and publication boundary
 
-R1190's bounded carrier implementation and actual archive/boot readbacks pass
-their focused checks and normal commit hooks. The director requests full pre-push
-CI, publication and remote CI monitoring. The latest instruction revokes the
-earlier pause: continue PNT after that checkpoint, stopping only for a real
-blocker or a needed clean session exit. `PEER-COLLAB.4.4.13` owns that boundary.
-The director repeats immediate push priority before further feature work.
-Size review generated and independently validated the entire pending main pack:
-16.49MiB for the pinned756-commit range, with no omitted objects. The roughly
-2.2GB uncompressed object sum is a different quantity. Ordinary main-only push
-is accepted for `7e64a44f` at 2026-11-04T23:58:43Z (November 5 locally), after
-refreshing the complete pack and passing the normal dependency hook. The exact
-remote main hash matches. This consumes the director's one-time local-CI
-exception; complete local CI is required for subsequent pushes. The three
-exact-revision remote workflows have finished: supply-chain, doctrines and book
-pass; Rust checks, PostgreSQL tests and rollback rehearsal fail. Each failure
-has a repair owner; public annotations alone do not expose its cause. Browser
-downloads now have bounded resume recovery with focused controls passing;
-official mac-arm64 setup now passes on the first attempt; complete local
-verification and remote failure repairs remain pending.
-Full mailbox firmware-v2/native/Node/accounting qualification remains pending;
-ordinary CI cannot establish those unrun behaviors. The next feature work is the
-actual full native repeat, then the owned task-tree placement repair before Node
-integration continues.
+The most recent consumed full local checkpoint passes all eight steps on
+clean131d9f6f. Published521c9c30 then has successful actual Rust, doctrines and
+supply-chain workflows, with full logs, native PG/demo/mailbox/rollback results
+and uploaded artifacts consumed. The earlier7e64a44f publication and its remote
+failures remain historical; its one-time local-CI exception is consumed.
+[The build annex](annex-building.md) gives the exact qualification limits and
+original repair evidence. Normal approximately300-commit push cadence resumes;
+future pushes require full clean local CI and actual remote consumption.
+
+Later local call/lifecycle/ZIP changes have focused checks and complete linked
+docs, and the full firmware-v2 physical diagnostic above now passes. They do not
+inherit published521c9c30 full/remote qualification. Four historical causes retain
+their scoped P1 affected-runtime production gates; no release or activation is
+implied. Next is the owned task-tree placement repair, then original Node/source/
+Call binding and accounting work before complete feature qualification.
 
 ### Parked operator-workflow comparison
 

@@ -33952,7 +33952,7 @@ silently promoted.
                                     focused controls, before actual native launch.
                                   Priority: next before native measurement2.
                                 - ID: `PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.2.2`
-                                  Status: `active`
+                                  Status: `done`
                                   Owner: REASONBRAID-REPAIR-1189 before source;
                                     evidence target/mailbox_native_2026-11-02.
                                   Plan: fixed diagnostic uses original boot/prep/
@@ -34053,7 +34053,7 @@ silently promoted.
                                       and complete new archive/readback pin; no
                                       physical delivery claim until actual child3.
                                   - ID: `PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.2.2.3`
-                                    Status: `active`
+                                    Status: `done`
                                     Owner: REASONBRAID-REPAIR-1303 before native
                                       repetition or any exposed repair.
                                     Admission2026-11-08: native6.494/6.523/6.494GiB
@@ -34112,7 +34112,22 @@ silently promoted.
                                         no hard-cap/peak guarantee or VM result,
                                         original physical goal carried verbatim3.
                                     - ID: `PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.2.2.3.3`
-                                      Status: `active`
+                                      Status: `done`
+                                      Owner: REASONBRAID-REPAIR-1305 before native
+                                        launch or any exposed repair.
+                                      Documentation defect before edit: messages
+                                        Current verification/publication section
+                                        still presents earlier7e64a44f failures
+                                        as pending and says full-v2 unrun. Current
+                                        canonical131d9f6f local/521c9c30 consumed
+                                        remote qualification and this native0
+                                        contradict those current claims. Own
+                                        correction here; preserve old failures as
+                                        historical, no later-source CI inheritance.
+ Fresh final
+                                        stable readings admit at least6GiB free
+                                        for expected3.5GiB; actual public probe,
+                                        original guards and full cleanup retained.
                                       Goal: actual fixed full opaque firmware-v2
                                         probe on qualified f7fa13e6 artifact when
                                         host headroom permits, all original
@@ -34708,7 +34723,7 @@ silently promoted.
             Resume blocked native cause7.2.2; no qualification or push waiver.
 
       - ID: `PEER-COLLAB.4.4.12`
-        Status: `pending`
+        Status: `active`
         Priority: P1 after bounded firmware repair/native repeat completes,
           before original Node/source integration resumes; no dirty pivot.
         Owner: repo-local engineering; discovered during R1190 explicit
@@ -39201,7 +39216,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.2.2.3.3` | `active` | All deferred Rust/ZIP/linked docs pass. Full VM uses evidence-based expected3.5GiB/minimum6GiB host admission; latest4.7GiB fails before launch. Recheck after commit, then full original proof/placement12/source integration when ready |
+| 1 | `PEER-COLLAB.4.4.12` | `active` | Actual full firmware-v2 opaque input/answer/cleanup diagnostic now passes under original guards. Repair physical placement of appended maintenance34–42 after exact relevant history/block audit; preserve IDs/status/evidence before Node/source integration |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -66801,3 +66816,69 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   more, native census if a resource handoff is necessary. No new confirmation
   question or publication, and no physical qualification from this record.
 - Commit: REASONBRAID-REPAIR-1304 (leaf PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.2.2.3.2).
+
+
+## Change record — PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.2.2.3.3
+
+- Change record: 2026-11-08 | REASONBRAID-REPAIR-1305 | Verify complete original opaque mailbox carrier and joined cleanup under unchanged guards
+- Behavior: repaired firmware-v2 carrier now passes the required actual full
+  diagnostic: original413136 input/13parts, exact guest hash/provider final user,
+  full escaped65536-byte answer and all actual Child/thread/socket/FD cleanup.
+  This closes the physical carrier repeat, not original Node/source/Call binding,
+  production mailbox launch, private completion, accounting or full feature9.
+- Checks: source f84286fb actual public probe command on qualified f7fa13e6
+  archive native0, complete5236-byte JSON report consumed. Diagnostic judge true,
+  production/launch qualification false, live provider calls0, private causes0.
+  Direct process observed CPU10.974193791s/elapsed11.103486916981637s, within
+  unchanged CPU30/wall45/3GiB observed-footprint/output524288 and55s first cut.
+  Footprint maximum observed2095548792 bytes, not peak RSS or a hard bound.
+  Capture397868 stdout/stderr0, full output/final CPU/direct reap/group signals
+  true. These are this run's observations, not a timing benchmark or speed ratio.
+- Evidence: target/mailbox-firmware-native_2026-11-08/run-jbsm7b_x/ retains
+  exact source/command, admissions, native.log, consumed.json and native census.
+  Actual work target/harness-gateway-probes/mailbox-native/8194da136f4b48e393d8a98cd662be69/
+  retains original input/manifest/13parts, full raw capture/provider JSON and
+  answer.raw. Input SHA2563cf84c6eb973499b8c1f44d725dbea251810f9f21fff90c47ba51aaffa401e3b;
+  answer SHA256916b144867c340614f515c7b0e5415c74832d899c05264ded2a277a6e81d81ff.
+- Limits: synthetic local source/TLS fixture, one call/model/auth and original
+  diagnostic owners. Provider response1181558 bytes is within dedicated2MiB
+  bridge, not generic256KiB permission. No real provider, host confinement,
+  private kernel/QEMU cause, current Node permission, terminal/usage proof or
+  full CI/remote/complete feature qualification. Earlier single-file failure
+  stays historical; no causal performance comparison across these runs claimed.
+- Documentation: current
+- [x] **ISSUE / OWNERSHIP** — R1189 full single-file case hits CPU guard while
+  smaller input carries the full answer; R1190 bounded manifest/parts repair and
+  actual new archive remain physically unverified. Active child3 owns public
+  full repeat and exposed repairs before launch. Fresh three samples6.1038GiB
+  admit calibrated3.5GiB forecast; earlier refused admissions remain retained.
+- [x] **ROOT CAUSE / ADDRESSED** — actual current fixed full probe reaches
+  firmware-v2 manifest and all13 parts, guest exact length/hash, CLI completion
+  and source request. All native full-case acceptance predicates true under
+  original runtime guards. Required carrier correctness is now observed rather
+  than inferred from file/source controls, a smaller sample or archive labels.
+- [x] **INDEPENDENT DATA CHECKS** — independently concatenate all13 retained
+  parts and compare byte-for-byte to413136-byte input/pinned hash. Parse actual
+  retained provider JSON, take final user input_text, compare complete UTF8
+  bytes to original. Independently read answer.raw: exactly65536 bytes all0x01,
+  expected digest. Raw stdout/stderr extents match report. Final artifact/input
+  names/pins reverified by original owner; returned report remains DATA only.
+- [x] **NO REGRESSION / CUSTODY** — original input unchanged,20 preparation
+  FDs/4boot/3directory handles close,3inheritedFD scope retained; all source/
+  fixture threads and sockets consumed. Actual direct Child0/reap/group/output/
+  finalCPU and private causes0 consumed. Native no-background census exits0,
+  handoff: OK. Host observations do not claim continuous whole-job peak RAM;
+  actual native resource monitor retains its514 samples and old finite guards.
+- [x] **EXPOSED DOCUMENTATION DEFECT** — affected messages section still calls
+  firmware-v2 unrun and presents earlier7e64a44f remote failures as current.
+  Source-read and R1283/R1287 canonical records establish exact clean131d9f6f
+  local and published521c9c30 remote qualification. Correct current narrative
+  while keeping original failures/one-time exception/P1 causes historical and
+  later-source full/remote limits. No new CI claim or remote run is invented.
+- [x] **LOCKSTEP** — book documents actual full diagnostic evidence/limitations;
+  current publication paragraph reconciled to canonical receipts. Live status
+  adds scoped local physical result without changing Mostly Done or production
+  gates. Tree/index/MEMORY advance to scheduled placement12 (read-ahead34–42,
+  complete relevant history still required), then original source binding.
+  Derive pages, normal commit/hooks/brief0 before task switch; no push now.
+- Commit: REASONBRAID-REPAIR-1305 (leaf PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.2.2.3.3).

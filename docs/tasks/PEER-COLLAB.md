@@ -34054,6 +34054,22 @@ silently promoted.
                                       physical delivery claim until actual child3.
                                   - ID: `PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.2.2.3`
                                     Status: `active`
+                                    Owner: REASONBRAID-REPAIR-1303 before native
+                                      repetition or any exposed repair.
+                                    Admission2026-11-08: native6.494/6.523/6.494GiB
+                                      free, pressure normal,12 CPUs/load6.60; below
+                                      expected5GiB peak plus host headroom (minimum
+                                      7.5GiB). No VM launched. Two-minute quiet
+                                      window requested per director RAM policy;
+                                      scoped read-only placement12 review meanwhile.
+ Use actual
+                                      public fixed probe and qualified f7fa13e6
+                                      artifact under original55s/CPU30/wall45/
+                                      3GiB/524288 and complete cleanup. Fresh host
+                                      RAM/CPU admission; one own VM. Observe RAM
+                                      while it runs; interrupt cooperatively via
+                                      foreground terminal if90% keeps rising,
+                                      retaining probe stack cleanup and results.
                                     Goal: repeat fixed full opaque mailbox native
                                       measurement with repaired bounded firmware
                                       parts, full escaped answer and all actual
@@ -34062,6 +34078,28 @@ silently promoted.
                                       provider final-user association, independent
                                       full answer/capture and original guards pass;
                                       no Node/current permission/accounting/full9.
+                                    Split at the concrete RAM blocker: child1
+                                      records completed admission/readiness work;
+                                      actual physical acceptance remains child2.
+                                    - ID: `PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.2.2.3.1`
+                                      Status: `done`
+                                      Owner: REASONBRAID-REPAIR-1303, original
+                                        parent ownership preserved before reads.
+                                      Goal: consume native resource admission,
+                                        retain exact no-launch scope and quiet
+                                        request; close only readiness checkpoint.
+                                      Acceptance: actual readings/receipts, no
+                                        fabricated VM/test result, clean commit.
+                                    - ID: `PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.2.2.3.2`
+                                      Status: `active`
+                                      Goal: actual fixed full opaque firmware-v2
+                                        probe on qualified f7fa13e6 artifact when
+                                        host headroom permits, all original
+                                        guards/cleanup and exact full judge.
+                                      Acceptance: actual original native results,
+                                        independent input/provider/answer match,
+                                        all Child/thread/socket/FD cleanup; no
+                                        Node/accounting/production9 permission.
             - ID: `PEER-COLLAB.4.4.6.2.3.3`
               Status: `pending`
               Goal: actual mailbox request-file/Call binding and fixed startup/
@@ -39142,7 +39180,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.2.2.3` | `active` | Quiet-host retry completes local lifecycle/compatibility/ZIP and linked docs. Next actual original full opaque firmware-v2 native input/answer/cleanup proof under unchanged guards, then owned placement12 and source integration |
+| 1 | `PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.2.2.3.2` | `active` | All deferred Rust/ZIP/linked docs pass. Full VM admission remains pending a quiet resource window; latest6.1GiB available vs conservative7.5GiB target. No VM launched. Placement12 read-ahead only; then source integration |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -66644,3 +66682,53 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   and derived review current; full/remote ZIP13.5.3 and receipt/census16.9.2/
   16.10.2 stay separate before next publication. Normal hooks/commit/brief0.
 - Commit: REASONBRAID-REPAIR-1302 (leaf PEER-COLLAB.4.4.13.5.2.2).
+
+
+## Change record — PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.2.2.3.1
+
+- Change record: 2026-11-08 | REASONBRAID-REPAIR-1303 | Preserve native mailbox readiness checkpoint at the actual RAM blocker
+- Behavior: all previously deferred local lifecycle/Core/CLI/old-writer/old-Node/
+  ZIP/linked-doc work is committed and verified in R1299–1302. Next full mailbox
+  physical check remains unexecuted: native admission refuses before launching
+  any VM. Actual full proof stays active in child2, not closed by readiness.
+- Checks: clean45bb32ff source before readiness metadata; native RAM initial
+  6.494/6.523/6.494GiB available, normal pressure,12 CPUs/load6.60. Configured
+  conservative expected peak5GiB/minimum7.5GiB admission refuses; native outer
+  command exits1 at its explicit admission assertion, not at a product test.
+  Later readings6.050/6.100/6.065GiB confirm insufficient headroom. No probe or
+  VM child launched and no guest/provider/answer/cleanup outcome manufactured.
+- Evidence: target/mailbox-firmware-native_2026-11-08/run-jbsm7b_x/ records
+  admission/recheck/read-ahead JSON. Requested two-minute quiet window with
+  at least7.5GiB available, start after confirmation/fresh recheck; reply pending.
+  Static profile read shows fixed2GiB guest RAM, original observed3GiB footprint
+  guard (not hard cap), CPU30/wall45/output524288 and55s preparation cut.
+  Expected5GiB is a conservative whole-job forecast, not measured process RSS.
+- Limits: no new physical qualification, runtime failure, benchmark, source/
+  Node/producer/terminal permission or complete feature/full CI pass. All old
+  required native gates stay. Completed source/tests are not held uncommitted.
+  Placement12 preparatory review only; actual move and complete history audit
+  remain after native repeat as already scheduled.
+- Documentation: current
+- [x] **ISSUE / OWNERSHIP** — original active native-repeat leaf owned before
+  admission or source changes. Concrete host headroom prevents safe launch at
+  the planned peak. Split completed readiness into child1 while preserving
+  original ownership; mandatory physical acceptance remains active child2.
+- [x] **ROOT CAUSE / SCOPE** — native meminfo/sysctl observations, not a guessed
+  test outcome. Current actual headroom is below conservative whole-job
+  admission. Existing public probe/qualified f7fa13e6 archive and original
+  limits are read; no native command, root, clock, argv or artifact changed.
+- [x] **ADDRESSED (readiness only)** — completed reading/admission evidence is
+  retained and exact no-child status recorded. Quiet window requested under
+  director RAM policy. Elapsed time is not confirmation. Actual fixed public
+  command and all original full-input/answer/cleanup criteria remain child2.
+- [x] **NO REGRESSION** — all R1299–1302 focused/linked results remain committed;
+  no source/runtime or public contract edit. No first cut or reservation is
+  renewed. Read-only placement12 preparation identifies appended top siblings
+  34–42; exact34 introduction traced to5ee04ff3 and partial34–38 history retained.
+  No move/status/scope change or complete historical audit claimed there.
+- [x] **LOCKSTEP** — frontier/pointer name actual pending child2 and resource
+  question. Derived review records truthful deferred scope; full/native/source
+  and later CI/remote ownership remains. Normal hooks/commit/brief0 and native
+  no-background census before resource-wait handoff. Fresh session resumes from
+  committed state alone; original guarded probe has not started.
+- Commit: REASONBRAID-REPAIR-1303 (leaf PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.2.2.3.1).

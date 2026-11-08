@@ -134,8 +134,11 @@ all children0 and retire payloads; owned PG workspace is removed and native
 no-background census passes. The quiet hour is released10:34:08Z November8.
 
 This qualifies exactly131d9f6f locally, including the readiness-before-EOF
-fixture repair. Subsequent result/handoff edits are Markdown only and require
-review plus final linked-artifact refresh before normal publication. Historical
+fixture repair. Publication521c9c30 has the reviewed Markdown-only result delta and complete
+linked-artifact refresh. A later local scanner receipt correction has the
+actual-child RED/GREEN and13 focused controls passing; full/remote verification
+of that changed scanner source is deferred to16.9.2 before the next source push.
+It does not inherit the earlier complete qualification. Historical
 published8695f5b8 passes doctrines/supply-chain and Rust check/book/rollback,
 but its Python bridge reset104 stops PG/demo. Normal repair publication521c9c30 is accepted and remote HEAD confirmed at
 10:43:18Z. Actual new runs are Rust42472615637, doctrines42472615619 and
@@ -148,8 +151,9 @@ Source, pins, integrity and scan policy remain unchanged. Remaining Rust/PG/Pyth
 under consumption. The mandatory doctrine gate passes; its explicitly
 nonblocking external-check step reports dated records and an unavailable MCP
 trigger census. That is no external freshness/split verdict. Follow-up16.10
-owns reliable input/venue validation. Scanner failure-receipt correction16.9
-is owned next: a completed failed child is currently left labelled started. Local success is not substituted
+owns reliable input/venue validation. Scanner failure-receipt correction16.9.1 is now implemented locally with
+focused controls: known completed children record reaped/native exit before
+interpretation refusal. Actual full/remote for that later source stays16.9.2. Local success is not substituted
 for remote execution. The later receipt commit is a local documentary handoff,
 separate from published521c9c30. Four separate historical causes remain
 open/P1 before affected experimental runtime production qualification. No
@@ -943,6 +947,17 @@ normal consumed execution retires only its archive and executable. Failed setup
 retains diagnostics and the last child identity; inspect actual process state
 before cleanup. The driver uses the established project stores and explicit
 selected compiler; installed OS tools remain read-only dependencies.
+
+The last_child fields record the most recent observed phase. Once the supervised
+command returns from its wait and owned group cleanup, record state reaped and
+its native exit_code before interpreting exit, archive integrity or version.
+For example, a curl exit7 leaves global state failed/driver exit2, while
+last_child says phase download/state reaped/exit_code7. A successful download
+followed by checksum refusal remains globally failed with native exit0.
+Exceptions or interruption before confirmed command return leave started
+without an invented native exit. That is not proof a process is still alive;
+inspect actual custody before cleanup. This local correction has13 focused
+controls passing; its next full/remote boundary is separately tracked16.9.2.
 
 Thirteen focused controls and final affected configuration controls pass. All eight
 archives pass checksum/layout checks; actual version probes pass on aarch64 macOS.

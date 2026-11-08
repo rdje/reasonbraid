@@ -20,8 +20,11 @@ all children0 and retire payloads; owned PG workspace is removed and native
 no-background census passes. The quiet hour is released10:34:08Z November8.
 
 This qualifies exactly131d9f6f locally, including the readiness-before-EOF
-fixture repair. Subsequent result/handoff edits are Markdown only and require
-review plus final linked-artifact refresh before normal publication. Historical
+fixture repair. Publication521c9c30 has the reviewed Markdown-only result delta and complete
+linked-artifact refresh. A later local scanner receipt correction has the
+actual-child RED/GREEN and13 focused controls passing; full/remote verification
+of that changed scanner source is deferred to16.9.2 before the next source push.
+It does not inherit the earlier complete qualification. Historical
 published8695f5b8 passes doctrines/supply-chain and Rust check/book/rollback,
 but its Python bridge reset104 stops PG/demo. Normal repair publication521c9c30 is accepted and remote HEAD confirmed at
 10:43:18Z. Actual new runs are Rust42472615637, doctrines42472615619 and
@@ -34,8 +37,9 @@ Source, pins, integrity and scan policy remain unchanged. Remaining Rust/PG/Pyth
 under consumption. The mandatory doctrine gate passes; its explicitly
 nonblocking external-check step reports dated records and an unavailable MCP
 trigger census. That is no external freshness/split verdict. Follow-up16.10
-owns reliable input/venue validation. Scanner failure-receipt correction16.9
-is owned next: a completed failed child is currently left labelled started. Local success is not substituted
+owns reliable input/venue validation. Scanner failure-receipt correction16.9.1 is now implemented locally with
+focused controls: known completed children record reaped/native exit before
+interpretation refusal. Actual full/remote for that later source stays16.9.2. Local success is not substituted
 for remote execution. The later receipt commit is a local documentary handoff,
 separate from published521c9c30. Four separate historical causes remain
 open/P1 before affected experimental runtime production qualification. No
@@ -1073,7 +1077,14 @@ These commands verify pinned release bytes, bounded executable extraction and th
 actual version; they do not run security gates. Omit --verify-only when the full
 checkpoint reaches actual dependency/history scanning. Each invocation owns a
 directory under target/ci-scanners. It retains logs, redacted reports and a
-scanner.json receipt; read both scope and exit_code. A completed operation can
+scanner.json receipt; read both scope and exit_code. The later local receipt
+correction records last_child.state=reaped and native exit_code after supervised
+wait/group cleanup, before exit/archive/version interpretation. For example,
+curl7 still gives global failed/driver2, while the child records reaped/7;
+checksum refusal after curl0 retains native0. Exceptions or interruption before
+confirmed command return retain started without a native exit, not fabricated
+completion or proof a process remains alive. Thirteen focused controls pass;
+full/remote of this changed scanner source remains owned by16.9.2. A completed operation can
 still have a nonzero scanner result. Successful consumed setup/execution retires
 only its archive and executable; failed setup retains diagnostic files and its
 last recorded child identity for inspection.

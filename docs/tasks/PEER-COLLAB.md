@@ -37664,6 +37664,28 @@ silently promoted.
                                     scanner source deferred to next publication
                                     boundary after coherent implementation batch;
                                     do not inherit521c9c30 qualification.
+                                  Children: original parent owns edits before
+                                    implementation; child1 closes focused fix,
+                                    child2 owns separate deferred verification.
+                                  - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.9.1`
+                                    Status: `done`
+                                    Owner: REASONBRAID-REPAIR-1286, original16.9
+                                      ownership before edits is preserved.
+                                    Goal: actual-child completion receipt before
+                                      nonzero/integrity/version interpretation.
+                                    Acceptance: RED/GREEN native fixture and
+                                      focused13 scanner controls, unchanged
+                                      refusal/uncertainty, book/normal commit.
+                                  - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.9.2`
+                                    Status: `pending`
+                                    Owner: engineering before next source push,
+                                      after coherent implementation batch.
+                                    Goal: full clean local checkpoint and actual
+                                      next Linux CI for changed scanner source.
+                                    Acceptance: complete original8/no skips/
+                                      dirty/resume; actual future remote native
+                                      controls/artifacts, no inheritance from
+                                      earlier131d9f6f/521c9c30 qualification.
                                 - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.10`
                                   Status: `pending`
                                   Owner: engineering; P2 after16.9 focused fix,
@@ -65322,3 +65344,51 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   mandatory gates from warning/unknown scopes. Normal commit/brief0/clean;
   remaining exact remote outcomes precede feature resumption.
 - Commit: REASONBRAID-REPAIR-1285 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.2.2.1).
+
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.9.1
+
+- Change record: 2026-11-08 | REASONBRAID-REPAIR-1286 | Record completed scanner children before interpretation failures
+- Behavior: optional finished callback records reaped and actual native exit
+  immediately after run_command returns from wait/owned group cleanup, before
+  exit/archive integrity/version interpretation may refuse. Forward it through
+  installation and version checking, and record gate completion at the same
+  native boundary. Download7, invalid archive0, wrong-version0 and policy-gate1
+  retain their distinct native statuses while overall refusal behavior remains.
+- Limits: focused native macOS checks only for this later local scanner source;
+  full/remote deferred to16.9.2 before next source publication after coherent
+  implementation. Earlier full131d9f6f and published521c9c30 do not qualify this
+  code change. Exceptions/interruption before confirmed run_command return
+  retain started/unconfirmed state, not a fabricated reaped/native-exit fact.
+  No archive/pin/HTTPS/size/timeout/version/policy changes or hostile-tree proof.
+- Documentation: current
+- [x] **REPRODUCE / ROOT CAUSE (WHY + WHERE)** — actual failed HTTP503 artifact
+  leaves last_child download/state started after completed curl22. Native
+  existing test_download_nonzero_prevents_execution_even_with_correct_bytes
+  with an added diagnostic assertion exits1/FAIL: driver2, last_child.started,
+  no native exit, although run_child already proves actual group absence.
+  ci_scanners main sets reaped only after install/version returns; download's
+  check_returncode and archive/version validation can throw earlier. Public
+  run_command returns CompletedProcess only after wait and finally stop_group.
+  Original red log/fixture retained in
+  target/publication-repair_2026-11-08/qualified-cfufzdtq/scanner-receipt/.
+- [x] **FIX / ADDRESSED (verified)** — finished callback executes only on actual
+  returned result, persists reaped/native returncode before interpretations,
+  and never guesses from a caught exception. Same actual-child diagnostic
+  changes exit1/started/no-code to exit0/reaped/exit_code7; driver still2 and
+  no scanner/version executable runs. Native green.log: Ran1test0.102s/OK.
+- [x] **NO REGRESSION** — PYTHONPATH=scripts/tests through project_env,
+  scripts/run_python_tests.py test_ci_scanners -v exits0: Ran13tests1.870s/OK.
+  Native bounds/checksum/length/nonzero/version/policy/cancel/timeout controls
+  preserve no unverified execution, local/redacted diagnostics, same exact
+  child/group cleanup and interrupted no-exit/started uncertainty. Successful
+  verify-only records native0; policy refusal records native1. Final normal
+  hooks run the affected module afresh after the readability/assertion edits.
+- [x] **LOCKSTEP** — CI/book explain actual completion versus interpretation
+  refusal and unconfirmed exception paths. Live qualification/pointer explicitly
+  separate published521c9c30 from this later focused local correction. Separate
+  verification child2 owns full/remote before later push; no manual broad suite
+  repeated between slices. Current remote jobs all report success, but their
+  final full logs/artifacts remain next before overall acceptance/feature work.
+  Derive book, normal mandatory hooks/commit, empty brief and clean check.
+- Commit: REASONBRAID-REPAIR-1286 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.9.1).

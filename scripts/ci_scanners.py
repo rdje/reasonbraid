@@ -105,7 +105,7 @@ def release_for(tool: str, system: str, machine: str) -> Release:
 
 
 def download(
-    release: Release, destination: Path, env: dict[str, str], *, started=None,
+    release: Release, destination: Path, env: dict[str, str], *, started=None, finished=None,
 ) -> None:
     """Use supervised curl so DNS/TLS/native waits share a bounded lifetime."""
     if not 0 < release.size <= MAX_ARCHIVE_BYTES:
@@ -120,6 +120,8 @@ def download(
         "--connect-timeout", "10", "--max-time", str(DOWNLOAD_SECONDS),
         "--max-filesize", str(release.size), "--output", str(destination), release.url,
     ], env, timeout=DOWNLOAD_SECONDS + 5, started=started)
+    if finished is not None:
+        finished(result.returncode)
     result.check_returncode()
     metadata = destination.lstat()
     if not stat.S_ISREG(metadata.st_mode) or metadata.st_size != release.size:
@@ -169,10 +171,10 @@ def executable_bytes(release: Release, archive: Path) -> bytes:
 
 
 def install(
-    release: Release, workspace: Path, env: dict[str, str], *, started=None,
+    release: Release, workspace: Path, env: dict[str, str], *, started=None, finished=None,
 ) -> Path:
     archive = workspace / "download.tar.gz"
-    download(release, archive, env, started=started)
+    download(release, archive, env, started=started, finished=finished)
     data = executable_bytes(release, archive)
     binary = workspace / release.tool
     with binary.open("xb") as output:
@@ -184,7 +186,8 @@ def install(
 
 
 def version_check(
-    release: Release, binary: Path, workspace: Path, env: dict[str, str], *, started=None,
+    release: Release, binary: Path, workspace: Path, env: dict[str, str], *,
+    started=None, finished=None,
 ) -> None:
     log = workspace / "version.log"
     with log.open("x") as output:
@@ -192,6 +195,8 @@ def version_check(
             [str(binary), "--version"], env, output=output,
             timeout=VERSION_SECONDS, started=started,
         )
+        if finished is not None:
+            finished(result.returncode)
     result.check_returncode()
     if log.stat().st_size > 4096 or log.read_text().strip() != release.version_output:
         raise ValueError("scanner executable returned an unexpected version")
@@ -256,11 +261,20 @@ def main() -> int:
                 save_receipt(workspace, receipt)
             return record
 
+        def finished(code):
+            # run_command returns only after its wait and owned group cleanup.
+            # Record that fact before exit/version/archive interpretation can
+            # refuse. Exceptions before return provide no completion evidence.
+            receipt["last_child"].update(state="reaped", exit_code=code)
+            save_receipt(workspace, receipt)
+
         save_receipt(workspace, receipt)
-        binary = install(release, workspace, environment, started=started("download"))
-        receipt["last_child"]["state"] = "reaped"
-        version_check(release, binary, workspace, environment, started=started("version"))
-        receipt["last_child"]["state"] = "reaped"
+        binary = install(
+            release, workspace, environment, started=started("download"), finished=finished,
+        )
+        version_check(
+            release, binary, workspace, environment, started=started("version"), finished=finished,
+        )
         receipt["version_verified"] = True
         code = 0
         if not args.verify_only:
@@ -270,7 +284,7 @@ def main() -> int:
                     command, environment, output=output, timeout=CHECK_SECONDS,
                     started=started("gate"),
                 )
-            receipt["last_child"]["state"] = "reaped"
+                finished(result.returncode)
             code = result.returncode
         receipt.update({"state": "completed", "exit_code": code})
         # Only these two exclusively created files are disposable. Keep logs,

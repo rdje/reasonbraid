@@ -34148,6 +34148,39 @@ silently promoted.
                 atomic finite call/token/time and private byte bounds, no overflow,
                 duplicate or partial history accepted. Every unresolved call
                 retains maximum charge; no completion/refund authority here.
+              Split before schema source changes: `.4.4.6.3.2.2.1` owns additive
+                immutable per-call hold/dispatch DATA tables and focused actual
+                SQLite constraint/upgrade controls; `.4.4.6.3.2.2.2` owns bound
+                atomic aggregate reservation/marker API with fresh post-wait
+                original/policy checks; `.4.4.6.3.2.2.3` owns focused actual Node
+                migration/open/older-writer qualification when headroom permits.
+              - ID: `PEER-COLLAB.4.4.6.3.2.2.1`
+                Status: `done`
+                Owner: REASONBRAID-REPAIR-1292 before SQL/test source edits.
+                Goal: new additive mailbox-only per-call hold and once-only
+                  possible-dispatch DATA tables. Bind existing original command,
+                  attempt and full local hold; finite exact SQLite integer maxima,
+                  immutable rows, no mutation/contraction of old tables. Advance
+                  embedded schema/test expectations consistently; current source
+                  starts no provider and adds no reservation/actuator API.
+                Acceptance: focused real SQLite fresh/upgrade/pair-FK/integer/
+                  mutation/replay/transaction controls, original tables unchanged,
+                  formatter and normal hooks. These structural checks establish
+                  no aggregate headroom, current gate, custody or Rust runtime
+                  outcome. Low-memory in-memory fixtures only, no heavy builds.
+              - ID: `PEER-COLLAB.4.4.6.3.2.2.2`
+                Status: `active`
+                Goal: original-bound atomic per-call data reservation and strict
+                  dispatch marker under fresh existing mailbox hold/policy checks.
+                Acceptance: checked aggregate finite maxima, original identity,
+                  exhaustion/overflow/duplicate/partial-history/rollback controls;
+                  unresolved calls stay fully charged. No source/owner permission.
+              - ID: `PEER-COLLAB.4.4.6.3.2.2.3`
+                Status: `pending`
+                Goal: actual focused Node journal migration/open and older-writer
+                  tolerance plus affected schema assertions when RAM allows.
+                Acceptance: consume actual Rust/native outcomes; do not count
+                  Python SQLite/format checks as Rust SQLx/old-binary proof.
             - ID: `PEER-COLLAB.4.4.6.3.2.3`
               Status: `pending`
               Goal: sealed live once-start/per-call owners retained by the one
@@ -38934,7 +38967,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.3.2.2` | `active` | Director selects continued light work and later quiet window. Prepare original mailbox per-call data under existing hold; no generic second reservation or producer activation; focused low-memory checks only |
+| 1 | `PEER-COLLAB.4.4.6.3.2.2.2` | `active` | Schema17 structural SQLite controls pass; next original-bound atomic aggregate call/marker data API under existing hold, no generic second reservation or producer authority. Rust/native opening remains2.3/later window |
 | 1r | `PEER-COLLAB.4.4.13.5.2` | `active` | ZIP implementation/formatting saved; actual focused Rust tests await headroom and linked artifacts are deferred at director request; later full/remote owned separately |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -65820,3 +65853,71 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   gates and submodule implementation/pin boundaries are unchanged. Normal
   commit/brief0/clean before next source slice.
 - Commit: REASONBRAID-REPAIR-1291 (leaf PEER-COLLAB.4.4.6.3.2.1).
+
+
+## Change record — PEER-COLLAB.4.4.6.3.2.2.1
+
+- Change record: 2026-11-08 | REASONBRAID-REPAIR-1292 | Add immutable mailbox call-hold and dispatch-intent storage
+- Behavior: additive journal schema17 creates mailbox_host_call_holds bound to
+  the existing local hold and exact mailbox command/attempt pair, plus once-only
+  mailbox_host_call_dispatches DATA. Six exact finite integer maxima, one call,
+  positive wall allowance, zero token/byte hard ceilings and immutable retained
+  rows. No old table/schema definition is changed. New tables start empty.
+- Limits: structural SQLite checks only; no aggregate admission API, paid-launch
+  or live producer/custody authority, known usage/refund or root reservation.
+  Actual Rust SQLx/open/CLI/older-writer checks remain2.3 when headroom permits;
+  updated Rust schema assertions are formatted, not run. API2.2/live3/source4/
+  terminal3.3/full5 remain owned; full/remote publication requires its own gate.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — current embedded schema16 has mailbox root/attempt
+  full holds but no mailbox per-call maximum or dispatch-intent relation.
+  Ordinary host scopes reference ordinary attempts and cannot bind a mailbox
+  original. Parent3.2.1 maps concrete interfaces and original goal mechanisms;
+  child2.1 owns this new dedicated storage before source changes.
+- [x] **ROOT CAUSE (WHY + WHERE)** — migration0006 host scopes require ordinary
+  attempts; mailbox attempts/local holds are distinct0012/0015 relations.
+  Add0017 rather than changing historical checksummed migrations or fabricating
+  ordinary thread rows. Composite mailbox_operations FK checks the exact pair;
+  both local-hold references plus same-row insertion guard require the exact full hold. SQL rows are DATA,
+  never a live original owner or proof that a provider ran.
+- [x] **FIX** — finite integer/type CHECKs, immutable update/delete guards and
+  fresh-key insertion guards on both new tables; one original-key index.
+  New hold maxima do not debit/release the mailbox root. The next API must
+  enforce atomic aggregate/policy/current-original gates; schema alone cannot.
+  Advance11 current Rust version expectations and illustrative CLI output to17;
+  retain all historical migration contents and channel8/7/profile selections.
+- [x] **ADDRESSED (verified)** — project_env check_script_controls.py --run
+  test_mailbox_host_schema.py exits0;9 focused controls pass against real
+  in-memory SQLite. Fresh0-to17 and seeded16-to17, existing table definitions/
+  local-hold row preservation, exact original pair/missing full hold, finite
+  integer/negative/NULL/fraction/overflow maxima, immutable/replay and dispatch
+  binding, replacement and transaction rollback are exercised. Minimal parent
+  fixtures are SQL-valid DATA, not authenticated/runtime-valid command proof.
+- [x] **NEGATIVE CONTROL / CORRECTION** — added REPLACE control initially fails
+  both table subcases (IntegrityError not raised): SQLite only runs replacement
+  delete triggers with recursive_triggers enabled. Official source:
+  https://www.sqlite.org/lang_conflict.html. Fresh-key BEFORE INSERT guards now
+  reject replacement before conflict handling under unchanged connection policy;
+  same control and complete focused bank pass. Earlier fixture placeholder-count
+  errors were corrected to explicit named-column construction before final run.
+  A second independent control exposed that separate local-hold references plus
+  the operation-pair FK alone permit crossed SQL-only local-hold parents. New
+  same-row original-bound insertion guard rejects them; distinct call IDs keep
+  the controls independent. No older table constraint is altered.
+- [x] **NO REGRESSION** — focused upgrade compares all old non-internal
+  sqlite_master definitions byte-for-byte and original local-hold contents;
+  foreign_key_check is empty. Failed call/marker transaction leaves neither row.
+  cargo fmt -p reasonbraid-node -- --check exits0. This does not exercise SQLx,
+  native WAL/FULL profile, binary rollback, provider execution or runtime source.
+- [x] **PREMISE REVIEW** — review exact new migration and11 Rust diffs: every
+  Rust edit changes only existing current schema16 expectations to17. Update
+  only those source hashes plus new migration in guest_action_premises.json;
+  profile/program/eight historical qualification owners and all other source
+  hashes stay unchanged. Checker remains unmodified; review is static drift
+  acknowledgement, not renewed runtime/action/native qualification.
+- [x] **LOCKSTEP** — node-journal book describes data-only rows/limits and
+  explicitly labels schema17 CLI output expected after rebuilding, not observed
+  through current old binary. Tree/index/pointer retain light-work instruction,
+  immediate API, focused native follow-up and deferred ZIP/book/full scopes.
+  Derive book, normal hooks/commit/brief0/clean before next child.
+- Commit: REASONBRAID-REPAIR-1292 (leaf PEER-COLLAB.4.4.6.3.2.2.1).

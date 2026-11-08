@@ -30,7 +30,7 @@ async fn mailbox_attempt_boundary_and_recovery_are_atomic_sticky_data() {
         reasonbraid_core::fixture::Fixture::create("mailbox-node-attempts", "boundary").unwrap();
     let path = fixture.join("node.db");
     let journal = Journal::open(&path).await.unwrap();
-    assert_eq!(journal.health().await.unwrap().user_version, 16);
+    assert_eq!(journal.health().await.unwrap().user_version, 17);
     let baseline = journal.counts().await.unwrap();
     let at = DateTime::from_timestamp(1_800_000_000, 0).unwrap();
     let later = at + chrono::TimeDelta::seconds(1);

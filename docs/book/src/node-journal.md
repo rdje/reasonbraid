@@ -1230,6 +1230,25 @@ contract is in `docs/decisions/2026-11-06_retry-window-uses-admission-receipts.m
 Schema expansion preserves earlier readers' storage compatibility, not repaired
 counting behavior in earlier binaries.
 
+The current source adds schema17 for mailbox-only per-call hold and
+possible-dispatch DATA. Each call is bound to an existing mailbox command,
+attempt and full local hold. Its calls, input/output tokens, wall time and
+request/response bytes use exact finite SQLite integers; one hold covers exactly
+one call. Input/output token and byte zeroes remain hard ceilings. Hold rows and
+dispatch intent rows cannot be updated, deleted or replaced, and dispatch intent
+is recorded at most once for a held call. Neither row proves provider execution,
+joined cleanup, measured usage or current permission. The mailbox root remains
+the existing reservation.
+
+Focused in-memory SQLite controls check fresh/upgrade storage, original-pair
+foreign keys, exact maxima, immutable/replacement guards and transactional
+rollback. Atomic aggregate budget checks and current admission APIs are still
+owned by PEER-COLLAB.4.4.6.3.2.2.2. Actual Rust SQLx opening, CLI and older-binary
+qualification remain pending3.2.2.3 while heavy builds are deferred. The schema17
+CLI example below is the expected output from rebuilt current source; it is not
+a fresh runtime observation of that source. No provider or default worker is
+enabled by the schema expansion.
+
 The read-only `rb-journal` CLI inspects a journal without opening SQLite by
 hand (it opens the file with SQLite's read-only flag, so inspection can never
 mutate the journal, and WAL mode lets it run beside a live node):
@@ -1241,7 +1260,7 @@ journal_mode: wal (recorded profile)
 synchronous: FULL (recorded profile)
 foreign_keys: 1
 busy_timeout_ms: 5000
-schema user_version: 16
+schema user_version: 17
 quick_check: ok
 commands: 3 · operations: 3
 attempts: prepared=1 dispatched=0 completed=1 failed_before_dispatch=0 failed_known=0 outcome_unknown=1 reconciled=0

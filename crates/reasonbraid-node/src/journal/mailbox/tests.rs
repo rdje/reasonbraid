@@ -41,7 +41,7 @@ async fn mailbox_data_is_durable_immutable_scoped_and_never_thread_work() {
     let path = fixture.join("node.db");
     let journal = Journal::open(&path).await.unwrap();
     let health = journal.health().await.unwrap();
-    assert_eq!(health.user_version, 16);
+    assert_eq!(health.user_version, 17);
     assert_eq!(health.journal_mode, "wal");
     assert_eq!(health.synchronous, "FULL");
     assert_eq!(health.foreign_keys, 1);

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Census the ROADMAP §7.4 external dependency ledger.
 
-`SIGNOFF-REPAIR.6.8.2`. §7.4 says the ledger records fourteen named fields for
+`SIGNOFF-REPAIR.6.8.2`. §7.4 says the ledger records the named fields for
 every protocol, SDK, CLI, provider and harness, that *CI warns on expired
 checks*, and that *release gates require fresh records for exposed compatibility
 profiles*.
@@ -48,8 +48,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 LEDGER = Path("docs/dependencies/external-ledger.yaml")
 VENDOR = Path(".project-data/cargo/registry/src")
+CRATES_IO = "registry+https://github.com/rust-lang/crates.io-index"
 
-# ⛔ The fourteen §7.4 names, plus the two the ledger's own header documents as
+# ⛔ The §7.4 field names, plus the two the ledger's own header documents as
 # additions (`kind`, `baseline`). Quoted from the roadmap, not paraphrased.
 REQUIRED = [
     "name", "owner", "source_url", "checked_at",
@@ -196,35 +197,67 @@ def crate_requirement(manifest_text: str, crate: str) -> str | None:
         dep = data.get(table, {}).get(crate)
         if dep is None:
             continue
-        req = dep if isinstance(dep, str) else dep.get("version")
-        if req:
-            return str(req)
+        req = dep if isinstance(dep, str) else dep.get("version") if isinstance(dep, dict) else None
+        if isinstance(req, str) and req:
+            return req
     return None
 
 
-def base64_split(root: Path) -> dict[str, list[str]]:
-    """The MCP row's MECHANICAL trigger: is the base64 requirement still split?
+class TriggerUnavailable(ValueError):
+    """Selected declarations are missing or cannot support this observation."""
 
-    Read from the VENDORED manifests rather than from `cargo metadata`, because
-    the answer is a property of what the crates DECLARE and not of what the
-    resolver picked — and because a gate must not resolve a dependency graph.
+
+def selected_requirement(path: Path, label: str, name: str, version: str | None) -> str:
+    """Read one public manifest; absence is never a convergence observation."""
+    try:
+        text = path.read_text(encoding="utf-8")
+        data = tomllib.loads(text)
+        package = data.get("package", {})
+        if package.get("name") != name or (version is not None and package.get("version") != version):
+            raise TriggerUnavailable(f"selected manifest identity mismatch: {label}")
+        requirement = crate_requirement(text, "base64")
+    except (OSError, UnicodeError, tomllib.TOMLDecodeError, AttributeError, TypeError) as error:
+        raise TriggerUnavailable(f"selected manifest unavailable or invalid: {label}") from error
+    # This trigger observes the known zero-major declaration lines. More general
+    # ranges or a changed declaration need revalidation, not an invented solver.
+    match = re.fullmatch(r"[\^~=]?\s*(0\.\d+)(?:\.\d+)?", requirement or "")
+    if match is None:
+        raise TriggerUnavailable(f"missing or unsupported base64 declaration: {label}")
+    return match.group(1)
+
+
+def base64_split(root: Path) -> dict[str, list[str]]:
+    """Observe the known direct SDK/server declaration pair, not a feature graph.
+
+    Cargo.lock selects the SDK. Other cache contents cannot establish either
+    presence or convergence. No dependency graph is resolved or fetched here.
     """
-    reqs: dict[str, list[str]] = {}
-    src = root / VENDOR
-    if not src.is_dir():
-        return reqs
-    for registry in src.iterdir():
-        if not registry.is_dir():
-            continue
-        for manifest in registry.glob("*/Cargo.toml"):
-            try:
-                req = crate_requirement(manifest.read_text(encoding="utf-8"), "base64")
-            except OSError:
-                continue
-            if req:
-                major = ".".join(req.lstrip("^~=").split(".")[:2])
-                reqs.setdefault(major, []).append(manifest.parent.name)
-    return reqs
+    try:
+        packages = tomllib.loads((root / "Cargo.lock").read_text(encoding="utf-8")).get("package", [])
+        locked = [package for package in packages if package.get("name") == "rmcp"]
+    except (OSError, UnicodeError, tomllib.TOMLDecodeError, AttributeError, TypeError) as error:
+        raise TriggerUnavailable("Cargo.lock unavailable or invalid") from error
+    if (len(locked) != 1 or not isinstance(locked[0].get("version"), str)
+            or locked[0].get("source") != CRATES_IO):
+        raise TriggerUnavailable("one crates.io-pinned rmcp package is required in Cargo.lock")
+    version = locked[0]["version"]
+    # A lock version is data, never a glob/path selector supplied by a manifest.
+    if re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:[-+][A-Za-z0-9.+-]+)?", version) is None:
+        raise TriggerUnavailable("unsupported locked rmcp version")
+    try:
+        manifests = list((root / VENDOR).glob(f"index.crates.io-*/rmcp-{version}/Cargo.toml"))
+    except OSError as error:
+        raise TriggerUnavailable("cached registry unavailable") from error
+    if len(manifests) != 1:
+        raise TriggerUnavailable(f"one canonical cached manifest for locked rmcp {version} is required")
+    inputs = [(manifests[0], f"rmcp {version}", "rmcp", version),
+              (root / "crates/reasonbraid-server/Cargo.toml", "reasonbraid-server",
+               "reasonbraid-server", None)]
+    requirements: dict[str, list[str]] = {}
+    for path, label, name, expected in inputs:
+        line = selected_requirement(path, label, name, expected)
+        requirements.setdefault(line, []).append(label)
+    return requirements
 
 
 def report(rows, today) -> int:
@@ -253,30 +286,31 @@ def report(rows, today) -> int:
 
 def triggers(root: Path) -> int:
     """Evaluate the triggers a machine CAN evaluate."""
-    split = base64_split(root)
     print("mechanical revalidation triggers")
     print()
     print("  MCP / rmcp — the Streamable-HTTP block (SIGNOFF-REPAIR.6.6):")
+    try:
+        split = base64_split(root)
+    except TriggerUnavailable as error:
+        print(f"      UNKNOWN: {error}")
+        print("      No declaration-split verdict; prepare locked sources and revalidate.")
+        return 2
     for major in sorted(split):
         who = sorted(set(split[major]))
-        print(f"      base64 ^{major}: {len(who)} vendored crate(s) — {who[:6]}{' …' if len(who) > 6 else ''}")
-    # ⛔ THE POSITIVE CONTROL, and it is the whole guard. An empty result means
-    # the instrument saw nothing — a vendored tree that is absent, or a parser
-    # that has stopped matching — and "saw nothing" is NOT "the split closed".
-    # The first version of this function had exactly that branch and announced
-    # that the block had LIFTED while finding zero requirements.
+        print(f"      base64 declaration line {major}: {who}")
+    # Retain a defensive empty-result guard in addition to selected-input
+    # coverage. Neither missing declarations nor cache-wide counts establish
+    # convergence, and convergence itself is only a revalidation candidate.
     if not split:
         print("      🔴 INSTRUMENT FAILURE: no base64 requirement found at all.")
         print(f"         Expected the vendored registry under {VENDOR}. This is not a")
         print("         verdict about the split — it is this check unable to answer.")
         return 2
     if len(split) == 1:
-        print("      ⭐ FIRED: exactly one base64 requirement remains. The split has closed")
-        print("         and both rmcp Streamable-HTTP transports become an ordinary feature")
-        print("         decision again — re-open SIGNOFF-REPAIR.6.6's ruling.")
+        print("      FIRED: selected direct declaration lines converge; revalidate the SDK/profile.")
     else:
-        print("      not fired: the requirement is still split, so enabling any rmcp HTTP")
-        print("      transport would put two base64 majors in the tree, which deny.toml forbids.")
+        print("      not fired: the selected direct declaration lines still differ.")
+    print("      This is no feature-graph/compatibility verdict or permission to enable HTTP.")
     return 0
 
 
@@ -342,25 +376,84 @@ def self_test() -> int:
     #    so arm 9 is not passing against a function that returns something always.
     arms.append(("a manifest without the crate returns None",
                  crate_requirement('[dependencies]\nserde = "1"\n', "base64") is None))
-    # 11 ⛔ the LIVE trigger still sees the split — if this ever flips, the block
-    #    has genuinely lifted, and that is the trigger doing its job rather than
-    #    the instrument going blind.
-    # ⛔ `SIGNOFF-REPAIR.11.4.3.1.2.30`: only where the vendored tree EXISTS. A fresh
-    # runner fetches no crates, and there `base64_split` finds nothing, which is
-    # UNKNOWN, never "not split": the first remote run failed this arm, 21/22, for
-    # a directory the `doctrines` job never creates. So it is graded where it can
-    # be answered and named aloud where it cannot.
-    if (ROOT / VENDOR).is_dir():
-        arms.append(("the live base64 requirement is still split", len(base64_split(ROOT)) > 1))
-    else:
-        print(f"self-test NOTE: no vendored sources under {VENDOR} (a fresh checkout), so the "
-              "live base64 trigger is unknown here and not graded")
-    # ... and an absent tree is an instrument failure for `--triggers`, never a verdict.
+    arms.append(("a numeric version is not a Cargo requirement",
+                 crate_requirement('[dependencies.base64]\nversion = 0.22\n', "base64") is None))
+    # Controlled complete and incomplete inputs grade the instrument. A live
+    # cache's state is an observation, never a requirement that convergence fail.
     scratch_parent = ROOT / "target"
     scratch_parent.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=scratch_parent) as empty, contextlib.redirect_stdout(io.StringIO()):
         absent = triggers(Path(empty))
     arms.append(("an absent vendored tree is an instrument failure, not a verdict", absent == 2))
+    with tempfile.TemporaryDirectory(dir=scratch_parent) as scratch:
+        root = Path(scratch)
+        (root / "Cargo.lock").write_text(
+            f'[[package]]\nname="rmcp"\nversion="3.2.0"\nsource="{CRATES_IO}"\n',
+        )
+
+        def manifest(path, name, version, requirement):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(f'[package]\nname="{name}"\nversion="{version}"\n'
+                            f'[dependencies.base64]\nversion="{requirement}"\n')
+
+        def observation():
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                status = triggers(root)
+            return status, output.getvalue()
+
+        sdk = root / VENDOR / "index.crates.io-fixture" / "rmcp-3.2.0" / "Cargo.toml"
+        server = root / "crates/reasonbraid-server/Cargo.toml"
+        manifest(sdk, "rmcp", "3.2.0", "0.23")
+        manifest(server, "reasonbraid-server", "0.1.0", "0.22")
+        status, text = observation()
+        arms.append(("complete selected declarations report their differing lines",
+                     status == 0 and set(base64_split(root)) == {"0.22", "0.23"}
+                     and "not fired" in text))
+        manifest(root / VENDOR / "index.crates.io-fixture/unrelated-1.0.0/Cargo.toml", "unrelated", "1.0.0", "0.24")
+        manifest(root / VENDOR / "index.crates.io-fixture/rmcp-0.1.0/Cargo.toml", "rmcp", "0.1.0", "0.24")
+        arms.append(("unrelated and old SDK cache entries do not enter the selected inventory",
+                     set(base64_split(root)) == {"0.22", "0.23"}))
+        sdk.unlink()
+        status, text = observation()
+        arms.append(("a partial cache without the locked SDK cannot announce convergence",
+                     status == 2 and "FIRED" not in text))
+        manifest(sdk, "rmcp", "3.2.0", "0.22")
+        status, text = observation()
+        arms.append(("matching selected lines request revalidation despite unrelated cache",
+                     status == 0 and "FIRED" in text and len(base64_split(root)) == 1
+                     and "no feature-graph/compatibility verdict" in text
+                     and "ordinary feature" not in text))
+        second = root / VENDOR / "index.crates.io-other/rmcp-3.2.0/Cargo.toml"
+        manifest(second, "rmcp", "3.2.0", "0.22")
+        arms.append(("ambiguous cached SDK identities are unknown", observation()[0] == 2))
+        second.unlink()
+        manifest(sdk, "rmcp", "0.1.0", "0.22")
+        arms.append(("a selected directory with the wrong package identity is unknown",
+                     observation()[0] == 2))
+        manifest(sdk, "rmcp", "3.2.0", ">=0.22")
+        arms.append(("unsupported requirement ranges are unknown", observation()[0] == 2))
+        manifest(sdk, "rmcp", "3.2.0", "0.22")
+        server.unlink()
+        arms.append(("a missing owned server declaration is unknown", observation()[0] == 2))
+        manifest(server, "reasonbraid-server", "0.1.0", "0.22")
+        sdk.unlink()
+        manifest(root / VENDOR / "foreign/rmcp-3.2.0/Cargo.toml", "rmcp", "3.2.0", "0.22")
+        arms.append(("a foreign registry cache cannot supply the selected SDK", observation()[0] == 2))
+        manifest(sdk, "rmcp", "3.2.0", "0.22")
+        lock = (root / "Cargo.lock").read_text()
+        (root / "Cargo.lock").write_text(lock.replace(CRATES_IO, "registry+fixture"))
+        arms.append(("an unsupported locked registry is unknown", observation()[0] == 2))
+        (root / "Cargo.lock").write_text(lock.replace('version="3.2.0"', 'version="../outside"'))
+        arms.append(("a locked version cannot select a path or glob", observation()[0] == 2))
+        (root / "Cargo.lock").write_text(lock)
+        sdk.write_text("not valid TOML")
+        arms.append(("a malformed selected manifest is unknown", observation()[0] == 2))
+    try:
+        observed = sorted(base64_split(ROOT))
+        print(f"self-test NOTE: live selected declaration lines {observed}; not a feature verdict")
+    except TriggerUnavailable as error:
+        print(f"self-test NOTE: live selected declarations unavailable: {error}; not graded")
     # 12 ⛔ THE LOCK-DRIFT ARM, from a defect found by hand: a row cited
     #    `rustls 0.23.43 (Cargo.lock)` while the lock resolved 0.23.45.
     lock = {"rustls": ["0.23.45"]}

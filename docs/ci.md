@@ -51,6 +51,38 @@ That observed revision does not qualify later changes; consume the next actual
 remote result as well. Local command controls and a complete local checkpoint
 remain separate evidence.
 
+## External dependency revalidation
+
+Roadmap7.4's ledger lives in docs/dependencies/external-ledger.yaml. Shape and
+lock agreement are gated; ages are reported without an invented expiry horizon.
+Fresh primary-source/profile checks remain required at exposed release gates.
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/census_external_ledger.py --check
+python3 -B scripts/project_env.py python3 -B scripts/census_external_ledger.py --stale
+# Optional preparation of locked public sources, outside the census:
+python3 -B scripts/project_env.py cargo fetch --locked
+python3 -B scripts/project_env.py python3 -B scripts/census_external_ledger.py --triggers
+```
+
+The MCP trigger selects the crates.io SDK version in Cargo.lock, one matching
+canonical cached public Cargo.toml and the owned server's declaration. It reads
+the known direct zero-major base64 declaration lines, without fetching or
+resolving a graph. Old/unrelated/foreign cached packages do not enter that pair.
+Missing, ambiguous, malformed or unsupported inputs report UNKNOWN/exit2,
+including an unprepared clean CI checkout. Alternative cache layouts or version
+ranges need explicit revalidation; absence cannot announce convergence.
+
+For example, the copied current lock plus one unrelated cached0.22 requirement
+previously printed that both transports were unblocked despite missing SDK
+input. It now reports UNKNOWN. Prepared current inputs report server0.22 and
+rmcp3.2.0's0.23. Matching selected lines only request fresh SDK/profile build and
+supply-chain revalidation; they prove no complete feature-graph compatibility
+and authorize no transport. Ledger dates are not refreshed by this observation.
+This local correction has35 focused controls passing. Full/remote is separately
+owned by16.10.2 before the next source publication; published521c9c30 does not
+qualify the later code.
+
 ## Commands
 
 - `make check` — format, strict all-target/all-feature lint, then `make test`.
@@ -153,8 +185,9 @@ previous8695f5b8 to521c9c30. These rehearse actual Linux public drivers, not a
 macOS-hosted public rehearsal or live node enrollment. Actual checkout5/upload6
 and paginated annotations show no Node20 deprecation. Mandatory doctrines pass;
 the explicitly nonblocking external-check step reports dated records and an
-unavailable MCP registry trigger. That is no freshness/split verdict;16.10 owns
-reliable public input/venue follow-up next.
+unavailable MCP registry trigger. That is no freshness/split verdict. The later local16.10.1 correction requires
+selected SDK/server inputs and reports only a revalidation candidate;35 focused
+controls pass, with full/remote deferred16.10.2 before next source publication.
 
 Later local scanner receipt correction54cfe453 has actual-child RED/GREEN,
 13 focused controls and normal hooks passing. Its changed source has full/

@@ -37712,6 +37712,64 @@ silently promoted.
                                     focused controls/book/normal commit; no
                                     submodule implementation assumptions or
                                     suppressing unknown as successful revalidation.
+                                  Root confirmed: clean-run missing cache is
+                                    intentionally unknown, but a partial cache
+                                    with only unrelated1.0.0/base64.22 and no
+                                    pinned SDK/server input exits0/FIRED and
+                                    announces both transports unblocked. The
+                                    helper scans all cache manifests, not the
+                                    selected declarations needed for that claim.
+                                  Evidence: target/external-trigger_2026-11-08/
+                                    diagnosis-iwgh884x/partial-input.log and scope.
+                                  - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.10.1`
+                                    Status: `done`
+                                    Owner: REASONBRAID-REPAIR-1288 before source/
+                                      ledger/book edits; original parent owns
+                                      initial diagnosis before decomposition.
+                                    Priority: P1 false measurement conclusion.
+                                    Goal: select locked rmcp plus owned server
+                                      declarations, refuse missing/ambiguous/
+                                      unsupported inputs, ignore stale/unrelated
+                                      cache; report a revalidation candidate,
+                                      never infer feature feasibility/permission.
+                                    Acceptance: partial-cache RED/GREEN, pinned/
+                                      unrelated/ambiguous/complete controls,
+                                      focused instrument self-test, no network
+                                      in census or graph/policy change, current
+                                      ledger wording/book/normal commit.
+                                    Scope: missing clean CI inputs remain an
+                                      honest nonblocking unknown. Document public
+                                      locked fetch as preparation; no automatic
+                                      dependency fetch/freshness claim is added.
+                                  - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.10.2`
+                                    Status: `pending`
+                                    Owner: before next source publication after
+                                      coherent implementation batch.
+                                    Goal: full clean local plus actual future
+                                      remote input/fixture qualification for
+                                      changed census, alongside16.9.2.
+                                    Acceptance: no inherited521c9c30 pass, actual
+                                      normal full/push/remote receipts; release
+                                      freshness remains a separate profile gate.
+                                - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.11`
+                                  Status: `active`
+                                  Owner: engineering after R1288 source fix.
+                                  Priority: P2 before further feature work;
+                                    bounded affected-book qualification repair.
+                                  Finding: older undated build-book paragraphs
+                                    still say linked-doc job/compiler setup/
+                                    browser/full remote qualification pending,
+                                    despite exact521c9c30 actual outcomes above.
+                                  Goal: label original probes/failed7e64a44f
+                                    publication historically and state actual
+                                    later521c9c30 component qualification, with
+                                    local54cfe453/census changes focused-only.
+                                  Scope: identified annex-building API/setup/
+                                    workflow paragraphs and canonical CI mirrors;
+                                    no whole-repository/history audit.
+                                  Acceptance: compare consumed native evidence,
+                                    preserve historical limits/no new full pass,
+                                    normal book/links/hooks/commit, then ZIP13.5.
         - ID: `PEER-COLLAB.4.4.13.5`
           Status: `pending`
           Owner: repo-local engineering; P2 after publication/browser repair.
@@ -38775,7 +38833,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.10` | `active` | Published521c9c30 actual mandatory CI/complete artifacts consumed; original Linux bridge and remote repair lanes close. Next diagnose nonblocking external-trigger input availability; later local scanner fix54cfe453 is focused-only/full deferred16.9.2; resume normal~300-commit cadence |
+| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.11` | `active` | R1288 selected-input census correction implemented/focused35 controls; next align bounded older build-book qualification prose with actual521c9c30 evidence and later local focused-only changes, then public ZIP13.5 |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -65459,3 +65517,55 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   module2.03s; brief0/clean verified. Normal result commit/brief0/clean before
   next unit. No completed work is held for an outstanding background result.
 - Commit: REASONBRAID-REPAIR-1287 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.2.2.2).
+
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.10.1
+
+- Change record: 2026-11-08 | REASONBRAID-REPAIR-1288 | Require selected declarations before reporting dependency convergence
+- Behavior: the MCP trigger reads the single crates.io rmcp version selected by
+  Cargo.lock, its matching canonical cached public manifest, and the owned
+  server's base64 declaration. Missing, ambiguous, foreign, malformed or
+  unsupported input remains UNKNOWN/exit2. Old/unrelated cache entries cannot
+  supply or contaminate the observation. Matching selected zero-major lines
+  request fresh SDK/profile revalidation; they never assert HTTP feature-graph
+  compatibility or grant permission to enable a transport.
+- Limits: focused instrument controls only; full/remote before next source push
+  remains16.10.2 after coherent implementation, alongside16.9.2. Clean CI's
+  unavailable registry is an intentional nonblocking unknown, not a failed
+  compatibility test. Census performs no fetch or resolver action. Nondefault
+  cache layouts/registries and unsupported declarations require explicit
+  revalidation. Ledger checked_at/version/profile facts are not refreshed by
+  this instrument correction; release freshness still follows roadmap7.4.
+- Documentation: current
+- [x] **REPRODUCE / ROOT CAUSE (WHY + WHERE)** — clean3d3c1874 probe copies
+  the real Cargo.lock, supplies only unrelated1.0.0/base64.22, and omits pinned
+  SDK/server inputs. Native triggers exits0/FIRED and announces both HTTP
+  transports become ordinary decisions. base64_split scans every cache manifest
+  without selecting the locked SDK or requiring its declaration; nonempty
+  cache contents evade its empty-result guard. Actual source/pub manifests show
+  locked rmcp3.2.0 declares0.23 and owned server0.22. Original input/log/scope:
+  target/external-trigger_2026-11-08/diagnosis-iwgh884x/.
+- [x] **FIX / ADDRESSED (verified)** — same unchanged partial input now exits2,
+  UNKNOWN/one selected SDK manifest required, with no FIRED or transport grant.
+  Native partial-input-green.log retains output. Selected package identity and
+  locked version/registry are checked before reading the known pair; no glob/
+  path selector comes from an unvalidated lock version. No cached-container
+  count is promoted to a selected declaration or active feature-graph verdict.
+- [x] **NO REGRESSION** — project_env census_external_ledger.py --self-test
+  native exit0:35/35 controls pass. Complete/split and converged candidate
+  controls pass; partial/missing/ambiguous/wrong-pin/foreign/unsupported/malformed
+  inputs stay unknown; unrelated/old cache does not count. Parser forms,
+  numeric rejection, actual ledger shape and lock-drift controls remain green.
+  Prepared live --triggers exits0 and reports selected server0.22/rmcp3.2.0
+  0.23, explicitly no feature-graph/compatibility verdict. Native logs retained.
+  Environment-dependent live grading is replaced by deterministic fixture
+  controls; live state is reported as an observation, including missing inputs.
+- [x] **LOCKSTEP** — replace the ledger's cached-count/automatic unblock
+  wording with selected-input/revalidation-candidate contract; do not bump its
+  checked_at or claim primary SDK revalidation. Book/CI explain public locked
+  fetch preparation outside the census, intentionally unknown clean CI, and
+  deferred full/remote. Remove stale restated schema count in touched source
+  comments; required fields themselves are unchanged. Source uses only public
+  manifests/lock metadata, no submodule implementation. Normal hooks/book/commit
+  precede the next task; original published521c9c30 qualification is not inherited.
+- Commit: REASONBRAID-REPAIR-1288 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.10.1).

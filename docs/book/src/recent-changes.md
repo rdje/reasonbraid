@@ -14,6 +14,21 @@ must already be accurate. Product qualification is reported separately in
 Twenty recent dated records and every pending documentation record are
 shown. Earlier records remain in their named task trees and Git history.
 
+## 2026-11-08 — Require selected declarations before reporting dependency convergence
+
+`REASONBRAID-REPAIR-1288` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.10.1` · source: `docs/tasks/PEER-COLLAB.md`
+
+the MCP trigger reads the single crates.io rmcp version selected by Cargo.lock, its matching canonical cached public manifest, and the owned server's base64 declaration. Missing, ambiguous, foreign, malformed or unsupported input remains UNKNOWN/exit2. Old/unrelated cache entries cannot supply or contaminate the observation. Matching selected zero-major lines request fresh SDK/profile revalidation; they never assert HTTP feature-graph compatibility or grant permission to enable a transport.
+
+**Limits:** focused instrument controls only; full/remote before next source push remains16.10.2 after coherent implementation, alongside16.9.2. Clean CI's unavailable registry is an intentional nonblocking unknown, not a failed compatibility test. Census performs no fetch or resolver action. Nondefault cache layouts/registries and unsupported declarations require explicit revalidation. Ledger checked_at/version/profile facts are not refreshed by this instrument correction; release freshness still follows roadmap7.4.
+
+**Documentation:** current
+
+- [x] **REPRODUCE / ROOT CAUSE (WHY + WHERE)** — clean3d3c1874 probe copies the real Cargo.lock, supplies only unrelated1.0.0/base64.22, and omits pinned SDK/server inputs. Native triggers exits0/FIRED and announces both HTTP transports become ordinary decisions. base64_split scans every cache manifest without selecting the locked SDK or requiring its declaration; nonempty cache contents evade its empty-result guard. Actual source/pub manifests show locked rmcp3.2.0 declares0.23 and owned server0.22. Original input/log/scope: target/external-trigger_2026-11-08/diagnosis-iwgh884x/.
+- [x] **FIX / ADDRESSED (verified)** — same unchanged partial input now exits2, UNKNOWN/one selected SDK manifest required, with no FIRED or transport grant. Native partial-input-green.log retains output. Selected package identity and locked version/registry are checked before reading the known pair; no glob/ path selector comes from an unvalidated lock version. No cached-container count is promoted to a selected declaration or active feature-graph verdict.
+- [x] **NO REGRESSION** — project_env census_external_ledger.py --self-test native exit0:35/35 controls pass. Complete/split and converged candidate controls pass; partial/missing/ambiguous/wrong-pin/foreign/unsupported/malformed inputs stay unknown; unrelated/old cache does not count. Parser forms, numeric rejection, actual ledger shape and lock-drift controls remain green. Prepared live --triggers exits0 and reports selected server0.22/rmcp3.2.0 0.23, explicitly no feature-graph/compatibility verdict. Native logs retained. Environment-dependent live grading is replaced by deterministic fixture controls; live state is reported as an observation, including missing inputs.
+- [x] **LOCKSTEP** — replace the ledger's cached-count/automatic unblock wording with selected-input/revalidation-candidate contract; do not bump its checked_at or claim primary SDK revalidation. Book/CI explain public locked fetch preparation outside the census, intentionally unknown clean CI, and deferred full/remote. Remove stale restated schema count in touched source comments; required fields themselves are unchanged. Source uses only public manifests/lock metadata, no submodule implementation. Normal hooks/book/commit precede the next task; original published521c9c30 qualification is not inherited.
+
 ## 2026-11-08 — Qualify the published Linux repair and close remote acceptance
 
 `REASONBRAID-REPAIR-1287` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.2.2.2` · source: `docs/tasks/PEER-COLLAB.md`
@@ -298,18 +313,3 @@ after committed repairs and clean Git state, consume five fresh native RAM obser
 - [x] **ADDRESSED / RESOURCE DECISION** — actual summary records all_below_80_and_at_least_5gib false. The already-owned restart condition after a RAM stop is stable <=80% with conservative headroom. Request a60-minute quiet window, start on confirmation, and a6GiB target for additional margin; remeasure before launch. This changes no generic RAM trend threshold and makes no source attribution for the earlier host memory growth.
 - [x] **NO REGRESSION / SCOPE** — no executable, test, workflow or product contract changes in this leaf. All repair commits are complete with normal hooks passing, the brief was cleared and Git clean before observation. The observer starts no heavy workload, writes only its fresh repository-local directory and leaves no background child. Initial stopped-run and incomplete browser receipts remain unchanged; four old causal owners remain open.
 - [x] **LOCKSTEP** — split already-owned16.3.2 into consumed headroom/request1 and pending actual full-run2, with parent blocked on explicit window/fresh headroom. MEMORY, task frontier/index and blocker/building book preserve the concrete resource request and engineering ownership. Native handoff check, generated review, normal commit/brief0/clean complete before waiting. The pending question is capacity coordination, not a diagnostic handoff.
-
-## 2026-11-06 — Withdraw the enforcement guide's surviving false C1 premise
-
-`REASONBRAID-REPAIR-1269` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.5` · source: `docs/tasks/PEER-COLLAB.md`
-
-the enforcement guide retains the actual historical local dependency/secret findings, withdraws its surviving never-run remote-CI premise and links the canonical C1 adjudication. Current remote evidence remains bound to the actual pushed revision and workflows under COMMIT.
-
-**Limits:** documentation-only correction. No gate, runtime, qualification result, historical task record or source-publication requirement changes. Initial complete attempt is still interrupted; fresh full verification remains due.
-
-**Documentation:** current
-
-- [x] **REPRODUCE / ROOT CAUSE** — rg for never run/blocker C1 in DOCTRINE_ENFORCEMENT.md locates its live E4 assertion. Canonical blockers.md section C1 was wrong records the earlier 2026-09-17 adjudication with actual remote evidence. Current public Actions metadata independently returns doctrines run41937854363 completed/success on7e64a44f. The old mirror missed the already-adjudicated correction; local failing scans prove no universal absence of CI. No new historical remote census is invented.
-- [x] **ADDRESSED / FOCUSED REVIEW** — replace that unsupported universal assertion with explicit withdrawal and the canonical C1 link. Retain the original local inspection's named findings as historical observations. The book's adjudication makes the corrected mirror visible to the director.
-- [x] **NO REGRESSION / SCOPE** — executable scripts, workflows, hooks, isolation and cleanup are byte-unchanged in this leaf. Gate scheduling and complete-local/actual-remote requirements remain. Earlier C1 historical task records are preserved. Derive the book/review and run normal doc integrity hooks, without a redundant product regression campaign.
-- [x] **LOCKSTEP** — owning leaf/frontier/index, MEMORY, enforcement guide and book correction agree. Current frontier is fresh native headroom followed by a full clean checkpoint under16.3.2; no new heavy run is started here. Guard repair1268 normal hooks passed, including fresh18-control guard module. Commit this completed correction and clear the brief before that next action.

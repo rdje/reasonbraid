@@ -70,12 +70,13 @@ entries:
     revalidation_trigger: >-
       MCP specification or Rust SDK major/minor release; before the interop spike and
       again at each release gate that claims MCP compatibility. ALSO, and mechanically:
-      when the base64 requirement split closes. Every rmcp Streamable-HTTP feature —
-      client, client-reqwest and server — requires base64 ^0.23 while 11 vendored crates
-      and reasonbraid-server itself require ^0.22, so neither transport can be enabled
-      without weakening a supply-chain doctrine (SIGNOFF-REPAIR.6.6). Check with:
-      `python3 -B scripts/census_external_ledger.py --triggers`; one base64 version means
-      the block has lifted and both transports become an ordinary feature decision again.
+      when the selected direct base64 declaration lines converge. Check with
+      `python3 -B scripts/census_external_ledger.py --triggers`: Cargo.lock selects
+      the rmcp manifest and the owned server supplies its declaration. Both inputs
+      are required; missing, ambiguous or unsupported inputs remain unknown, and
+      unrelated or old cached crates do not count. Matching lines request fresh
+      SDK/profile build and supply-chain revalidation; they neither prove a complete
+      feature graph compatible nor authorize enabling either HTTP transport.
     baseline: >-
       2026-09-04: the official Rust SDK documents a stable 3.x line supporting the MCP
       2026-07-28 specification (https://modelcontextprotocol.io/specification/2026-07-28).

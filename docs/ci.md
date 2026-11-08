@@ -131,8 +131,10 @@ Both browser runtimes retire their payloads after reaping all children; the
 successful PG workspace is removed and native handoff passes. The quiet window
 is released at2026-11-07T23:52:37Z. Earlier RAM-stopped attempts remain historical.
 
-This qualifies exactly4d825676 locally. Subsequent result/cleanup handoff changes
-are documentation only and must be distinguished at publication. Due safe
+This qualifies exactly4d825676 locally. Subsequent handoff changes are Markdown
+and a leading pre-push comment correction; that reviewed hook’s executable
+lines, shebang and mode are unchanged. Distinguish this documentary delta at
+publication. Due safe
 artifact cleanup16.8 is complete; the normal source push and actual remote
 CI16.3.3 remain next.
 Four historical causes remain open/P1 before affected experimental runtime

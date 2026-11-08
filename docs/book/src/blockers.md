@@ -51,8 +51,9 @@ e3d83370/9a3ac40a attempts retain their failed outcomes in the task records.
 This result qualifies exactly4d825676 locally. The due safe daily artifact
 review is complete with all material retained. Normal source publication and
 actual remote CI consumption remain next.
-Later handoff commits contain documentation only and are distinguished from the
-tested revision. Remote CI, other hosts, paid providers, physical hosts, release
+Later handoff commits contain Markdown and leading pre-push commentary only;
+that hook’s executable lines, shebang and mode are unchanged. This delta is
+distinguished from the tested revision. Remote CI, other hosts, paid providers, physical hosts, release
 and activation remain separate. The known search-index size warning remains
 owned by task38.6; no measured search latency or functional failure is inferred.
 

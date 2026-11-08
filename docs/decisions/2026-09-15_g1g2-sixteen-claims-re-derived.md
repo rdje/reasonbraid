@@ -92,6 +92,12 @@ wrong answer rather than a repeated one.
 
 ## Three things are red right now, and that is the bigger finding
 
+**Correction cross-reference added 2026-11-08:** the CI-never-run premise and
+C1 causal conclusion below were withdrawn by the
+[2026-09-17 correction](2026-09-17_remote-ci-has-run-and-is-green.md). The original
+review wording is retained as history. Its local gate findings remain; the
+unpushed revision gap separated them from the observed remote results.
+
 ⚠️ **`make deny`, `make secret-scan` AND the workspace test suite all fail today.** The
 first two have not been run by anything since Phase 1; the third aborts the run at its
 11th test binary, so four crates never execute.

@@ -7,10 +7,9 @@
 # `cargo deny`'s advisories check is TIME-triggered, not change-triggered. A commit
 # that edits a markdown file cannot introduce an advisory; an advisory published
 # overnight applies to a tree nobody has touched. Gating it on commits is therefore
-# both too often and too rarely — and it is the shape that let RUSTSEC-2026-0285 sit
-# unreported, because the only thing running it was a CI workflow that has never run
-# (blocker C1). A push is the moment the claim leaves this machine, so it is the
-# moment the dependency graph has to be re-asked.
+# both too often and too rarely. The local RUSTSEC-2026-0285 finding in the
+# then-unpushed range illustrated the missing local trigger. A push is when the
+# claim leaves this machine, so the dependency graph has to be re-asked.
 #
 # ⚠️ Priced before wiring: 1.15 s with the advisory database cached under the
 # repository-local CARGO_HOME (.project-data/cargo/advisory-dbs).

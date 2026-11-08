@@ -2,8 +2,8 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-CLEANUP-0012` (resolve exact with git log -1).
-- active_work_unit: `PEER-COLLAB` → frontier leaf: `.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3` (`pending`).
-- next_action: Verify clean current HEAD differs from full-tested4d825676 only by documentation/result/cleanup records, confirm remote main/fast-forward and run normal qualified push. Consume exact pushed revision/remote CI; own actual failures before further feature work, then resume PNT/cadence. No full-local waiver, force or hook skip.
-- in_flight_uncommitted: None afterCLEANUP0012; full checkpoint/results/native cleanup and due daily review consumed, no job remains. All eight clean4d825676 native exits0; later handoff delta documentation only. Quiet window released2026-11-07T23:52:37Z. Daily record now2026-11-08T00:03:51Z; all artifacts retained,0 removed.
-- blockers: Current remote qualification remains due. Four historical causes stay open/P1 before affected runtime production qualification; book search-size P2 owner38.6 remains. No activation/release or causal closure. Engineering owns diagnosis; no missing user evidence needed.
+- latest_commit: `REASONBRAID-REPAIR-1276` (resolve exact with git log -1).
+- active_work_unit: `PEER-COLLAB` → frontier leaf: `.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.2` (`pending`).
+- next_action: Refresh linked book/API for final handoff, verify clean HEAD's Markdown plus leading pre-push-comment-only delta from full-tested4d825676 (executable lines identical), recheck remote main/fast-forward, then normal qualified push. Preserve existing OS credential as read-only get; no force/hook skip. Commit exact actual publication receipt before consuming remote CI child3; repair real failures before PNT/cadence.
+- in_flight_uncommitted: None after1276. Full clean4d825676 all8 exits0 and native cleanup consumed; due daily artifact review committed,0 removed. Final C1 hook/historical links corrected with syntax/executable-identity proof. First handoff docs refresh on4532e4ed passed; refresh final head next. Publication custody: target/publication_2026-11-08/qualified-ofbcnht8/; nothing pushed yet.
+- blockers: Actual new remote qualification remains due. Four historical causes stay open/P1 before affected runtime production qualification; book search-size P2 owner38.6 remains. No activation/release or causal closure. Engineering owns diagnosis.

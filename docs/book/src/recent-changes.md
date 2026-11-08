@@ -14,6 +14,21 @@ must already be accurate. Product qualification is reported separately in
 Twenty recent dated records and every pending documentation record are
 shown. Earlier records remain in their named task trees and Git history.
 
+## 2026-11-08 — Finish the remaining C1 hook commentary and historical correction links
+
+`REASONBRAID-REPAIR-1276` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.1` · source: `docs/tasks/PEER-COLLAB.md`
+
+final pre-push review finds a surviving CI-never-run/C1 premise in the hook and an unqualified historical index summary. Remove the live false premise; annotate the preserved September15 review with the existing September17 correction and link that withdrawal in its index row.
+
+**Limits:** only hook commentary and Markdown change. This reviewed hook's executable lines/shebang/mode stay unchanged; no supply-chain rule, command, threshold, test or dependency changes. Complete local qualification remains exactly4d825676, with the later documentary/comment-only delta distinguished. Current remote evidence, historical causal owners and activation limits stay separate. No network-dependent doctrine guard is added against the earlier adjudication; current qualification remains canonical in COMMIT/book records.
+
+**Documentation:** current
+
+- [x] **ROOT CAUSE / SCOPED CENSUS** — git grep over authored hooks/scripts/root/ book/decision prose finds the pre-push affirmative copy. The canonical 2026-09-17_remote-ci-has-run-and-is-green decision already proves C1 was false and attributes the local findings to the unpushed gap. September15's primary wording/index had no correction cross-reference. Remaining corpus matches are withdrawn quotations, dated other findings, generated review or unrelated never-execute policies; historical task/knowledge/generated-map populations are explicitly outside this live-source pattern census. Exact scoped output is target/publication_2026-11-08/qualified-ofbcnht8/c1-review/scoped-census.txt.
+- [x] **ADDRESSED / VERIFIED** — no live hook claim of absent remote execution remains. The original local advisory rationale stays, now tied to its then-unpushed range. Existing historical review wording is not rewritten; a2026-11-08 correction cross-reference and index link identify the withdrawn premise/causal conclusion and retain actual local findings. No new remote count or whole-remote-green claim is inferred.
+- [x] **NO REGRESSION** — bash -n .githooks/pre-push exits0, git diff --check exits0. Direct comparison against full-tested4d825676 reports identical nonblank noncomment command lines, digest 003b24562bc130cb460eaa5d8c92d70dae09ea2bb673e5b680b912639aa83311. The diff is confined to the leading comment block; shebang and mode remain unchanged. identity.json retains actual proof; normal mandatory hooks stay on.
+- [x] **LOCKSTEP / NEXT** — book/CI qualification explicitly distinguishes the final hook-commentary delta from tested4d825676; no executable change is hidden behind a filename-only documentation check. Child2 owns the actual normal push/remote-head receipt, child3 exact remote CI. Pointer/frontier/index advance accordingly. Generated book review, normal commit and brief0/clean state precede final artifact refresh and publication; no force or gate skip.
+
 ## 2026-11-08 — Complete the clean local checkpoint and consume every actual result
 
 `REASONBRAID-REPAIR-1275` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.2.2.2.2.2` · source: `docs/tasks/PEER-COLLAB.md`
@@ -303,20 +318,3 @@ complete clean6721d792 checkpoint passes build, strict lint/Rust, Python and all
 - [x] **PINPOINT / OWNERSHIP** — demo duplicate capture HTTP400 has code protocol_incompatible: channel6 unsupported, server min7/max8. Source demo_two_host.sh manual duplicate frame hardcodes6; probe_poll hardcodes5, matching30s restart-poll acceptance timeout. The three actual FAIL lines are duplicate capture2xx, duplicate accepted:false and restart authenticated poll. All other demo assertions pass. New3.13 owns script-only contract alignment; no server compatibility weakening, retry/timeout increase or duplicate skip.
 - [x] **NO REGRESSION / CLEANUP** — frozen source/pins/guard; native1740 memory observations46.451314290364586–84.27340189615886%, no RAM stop. Both browser pins/version verified and all children reaped:02 mac-arm64-vj_wep8d command0/ payload retired,04 mac-arm64-4w7cf_tc command1/evidence retained. Stopped PG run-26io16ql and demo20261106-182703 retained. Native census rc0/handoff: OK, all waits consumed; no owned job left. No old cleanup cause reconstructed.
 - [x] **LOCKSTEP / NEXT** — tree/frontier/index, MEMORY.md, blockers/building and CI/artifact notes state actual passing tests versus failed demo/missing gates. Normal result commit/brief0/clean precede3.13 script changes; already- authorized full cycles continue after focused demo repair and fresh headroom.
-
-## 2026-11-06 — Retain actual owned-signal and census evidence on cleanup failure
-
-`REASONBRAID-REPAIR-1257` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.2` · source: `docs/tasks/PEER-COLLAB.md`
-
-strict owned cleanup failures retain per-TERM/KILL signal, errno, confirmation outcome, observed exit and actual bounded census result/errno/PIDs. The structured signal_evidence attribute and printed exception note survive single errors and combined errors. Successful bool/refusal criteria, original exceptions, grace/reap budgets and last signal before wait stay intact.
-
-**Limits:** repairs demonstrated diagnostic loss, not the unreproduced native partial-output cleanup cause12.3. Three older causes/publication stay open. Full3.6.3.7 is pending after commit/fresh headroom. Static source-premise checks grant no protected-profile/runtime/action permit or full checkpoint result.
-
-**Documentation:** current
-
-- [x] **ROOT CAUSE (WHY + WHERE)** — new controlled retention unittest rc=1 on original10538757 helper: AttributeError Refused has no signal_evidence, Ran1/FAILED(errors=1). Existing source reduces failed TERM/KILL to one bool, discarding distinct errno and failed group census before generic Refused. Fixed inputs inject TERM EACCES13, KILL EPERM1 and an exact extra-member census; the strict refusal is expected, while losing those actual causes is the defect. Before log target/partial-output-diagnosis_2026-11-06/retention-red.log.
-- [x] **FIX** — optional evidence dictionaries observe existing signal/census calls without new OS queries or confirmation rules. Failure attachment occurs after the original cleanup path, including wait failure/interruption/groups; same exception object/cause list stays retained. Printed JSON note and structured attribute carry bounded actual facts. Unknown facts stay absent/unconfirmed.
-- [x] **ADDRESSED (verified)** — identical controlled unittest rc=0, Ran1/OK; distinct13/1 errno, exited leader, census2/PIDs987654+987655 retained and visible in rendered traceback; strict refusal remains, direct wait occurs once. Actual after log retention-green.log. No original cleanup root attributed from this.
-- [x] **NO REGRESSION** — native owned-child/monitored-file/monitored-worker focused bank rc=0, Ran38tests/1.709s/OK. Existing unknown/extra-member refusal, grace/reap bounds, TERM interruption/final KILL before wait, original exceptions, partial bytes and pending/reaped custody controls pass. Full log/actual receipt consumed in retention-focused-bbcqq2pq/ under the same evidence root; native census rc=0/handoff: OK and all waits consumed. No broad regression campaign.
-- [x] **SCOPED SOURCE REVIEW** — only harness_owned_child.py fingerprint changes after complete changed-branch/caller review; other406 remain byte-identical. Unchanged premise instrument rc=0/407 reviewed source inputs/static only; negative self-controls rc=0, changed/added/removed/unsafe inputs still refuse. No profile, variant, root, gate logic, runtime selector or qualification edit.
-- [x] **LOCKSTEP / NEXT** — tree/frontier/index, MEMORY.md, adapter/blockers/ building book and CI/diagnostic instructions distinguish repaired evidence retention from unresolved cause12.3. Derive review pages; normal commit/brief0/ clean precede next authorized full3.6.3.7 with fresh RAM headroom. Preserve full guard/one-worker limits and every open causal/publication obligation.

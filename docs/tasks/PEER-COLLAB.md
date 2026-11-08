@@ -37248,7 +37248,7 @@ silently promoted.
                                               no arguments/credentials, no process
                                               attribution or containment from totals.
                                   - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3`
-                                    Status: `pending`
+                                    Status: `active`
                                     Owner: repo-local engineering after16.3.2
                                       and doc corrections16.5/16.7; due cleanup16.8
                                       precedes publication.
@@ -37258,6 +37258,39 @@ silently promoted.
                                     Acceptance: full local/pre-push evidence,
                                       actual pushed revision and remote results,
                                       no runtime activation/unknown-cause closure.
+                                    - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.1`
+                                      Status: `done`
+                                      Owner: REASONBRAID-REPAIR-1276 before edits.
+                                      Priority: P2 before actual publication.
+                                      Finding: pre-push commentary still says CI
+                                        has never run; September15 decision/index
+                                        retains an unqualified copy, although the
+                                        September17 correction withdrew it.
+                                      Goal: remove remaining live false premise;
+                                        annotate preserved historical wording and
+                                        index, keep hook commands identical.
+                                      Acceptance: scoped live-source census and
+                                        canonical correction, syntax/executable
+                                        identity proof, normal hooks/book/commit;
+                                        distinguish comment-only handoff delta.
+                                    - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.2`
+                                      Status: `pending`
+                                      Goal: normal qualified source push after
+                                        final clean/ancestor/documentary-delta
+                                        checks, preserve native pre-push status
+                                        and verify actual remote HEAD.
+                                      Acceptance: no force/skip/CI waiver, exact
+                                        published hash and qualified source base;
+                                        commit publication receipt before long
+                                        remote CI wait, then child3.
+                                    - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3`
+                                      Status: `pending`
+                                      Goal: consume exact-push remote workflows,
+                                        jobs/artifact/rollback outcomes and own
+                                        actual failures before further features.
+                                      Acceptance: actual remote evidence, scoped
+                                        repair if needed, normal result commit;
+                                        no runtime/unknown-cause closure.
                                 - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.4`
                                   Status: `done`
                                   Owner: REASONBRAID-REPAIR-1265 before test edits.
@@ -38447,7 +38480,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3` | `pending` | Complete clean4d825676 local evidence and due safe cleanup done; verify documentation-only handoff delta, normal source push and consume actual remote CI |
+| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.2` | `pending` | Full4d825676 source evidence and final documentary/comment-only corrections complete; refresh book, normal qualified push and verify actual remote HEAD |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -64557,3 +64590,48 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   qualification advance to publication. Derive review and normal commit, clear
   brief/untracked and verify clean state before normal push/actual remote CI.
 - Commit: REASONBRAID-CLEANUP-0012 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.8).
+
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.1
+
+- Change record: 2026-11-08 | REASONBRAID-REPAIR-1276 | Finish the remaining C1 hook commentary and historical correction links
+- Behavior: final pre-push review finds a surviving CI-never-run/C1 premise in
+  the hook and an unqualified historical index summary. Remove the live false
+  premise; annotate the preserved September15 review with the existing
+  September17 correction and link that withdrawal in its index row.
+- Limits: only hook commentary and Markdown change. This reviewed hook's
+  executable lines/shebang/mode stay unchanged; no supply-chain rule, command,
+  threshold, test or dependency changes. Complete local qualification remains
+  exactly4d825676, with the later documentary/comment-only delta distinguished.
+  Current remote evidence, historical causal owners and activation limits stay
+  separate. No network-dependent doctrine guard is added against the earlier
+  adjudication; current qualification remains canonical in COMMIT/book records.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPED CENSUS** — git grep over authored hooks/scripts/root/
+  book/decision prose finds the pre-push affirmative copy. The canonical
+  2026-09-17_remote-ci-has-run-and-is-green decision already proves C1 was false
+  and attributes the local findings to the unpushed gap. September15's primary
+  wording/index had no correction cross-reference. Remaining corpus matches are
+  withdrawn quotations, dated other findings, generated review or unrelated
+  never-execute policies; historical task/knowledge/generated-map populations
+  are explicitly outside this live-source pattern census. Exact scoped output
+  is target/publication_2026-11-08/qualified-ofbcnht8/c1-review/scoped-census.txt.
+- [x] **ADDRESSED / VERIFIED** — no live hook claim of absent remote execution
+  remains. The original local advisory rationale stays, now tied to its
+  then-unpushed range. Existing historical review wording is not rewritten;
+  a2026-11-08 correction cross-reference and index link identify the withdrawn
+  premise/causal conclusion and retain actual local findings. No new remote
+  count or whole-remote-green claim is inferred.
+- [x] **NO REGRESSION** — bash -n .githooks/pre-push exits0, git diff --check
+  exits0. Direct comparison against full-tested4d825676 reports identical
+  nonblank noncomment command lines, digest
+  003b24562bc130cb460eaa5d8c92d70dae09ea2bb673e5b680b912639aa83311.
+  The diff is confined to the leading comment block; shebang and mode remain
+  unchanged. identity.json retains actual proof; normal mandatory hooks stay on.
+- [x] **LOCKSTEP / NEXT** — book/CI qualification explicitly distinguishes the
+  final hook-commentary delta from tested4d825676; no executable change is
+  hidden behind a filename-only documentation check. Child2 owns the actual
+  normal push/remote-head receipt, child3 exact remote CI. Pointer/frontier/index
+  advance accordingly. Generated book review, normal commit and brief0/clean
+  state precede final artifact refresh and publication; no force or gate skip.
+- Commit: REASONBRAID-REPAIR-1276 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.1).

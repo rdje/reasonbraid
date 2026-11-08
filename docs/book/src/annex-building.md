@@ -20,8 +20,9 @@ workspace is removed, and native handoff passes. The quiet resource window is
 released at23:52:37Z November7. Earlier RAM-stopped attempts retain their failed
 results; the new complete run includes the diagnostic/readiness/stop repairs.
 
-This is local evidence for exactly that revision. Subsequent result/cleanup
-handoff commits change documentation only. The due safe artifact review is
+This is local evidence for exactly that revision. Subsequent handoff commits
+change Markdown and leading pre-push commentary only; the reviewed hook’s
+executable lines, shebang and mode are unchanged. The due safe artifact review is
 complete with all material retained. Normal source publication and actual
 remote CI consumption remain next. Four historical
 causes remain open/P1 before affected experimental runtime production

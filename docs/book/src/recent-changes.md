@@ -14,6 +14,23 @@ must already be accurate. Product qualification is reported separately in
 Twenty recent dated records and every pending documentation record are
 shown. Earlier records remain in their named task trees and Git history.
 
+## 2026-11-08 — Export the new mailbox call identifier through Core
+
+`REASONBRAID-REPAIR-1294` · `PEER-COLLAB.4.4.6.3.2.2.3.1` · source: `docs/tasks/PEER-COLLAB.md`
+
+explicit Core root public re-export includes MailboxCall and MailboxCallId, making the documented root path available to Node imports.
+
+**Limits:** bounded source interface correction only. No Rust compiler or runtime success inferred from rg/format/hooks. Actual new ledger, ID, Node/SQLx/open/ older-writer controls remain immediate2.3.2; no heavy build, VM or provider.
+
+**Documentation:** current
+
+- [x] **REPRODUCE / ISSUE** — on clean5c5c1d49, rg for MailboxCall/Id in core/lib.rs exits1/no matches, while identical declaration/import comparison in core/id.rs and Node calls.rs exits0. The new public family exists inside private mod id, but Node imports reasonbraid_core::MailboxCallId.
+- [x] **ROOT CAUSE (WHY + WHERE)** — Core uses an explicit pub use id list, not a wildcard. R1293 updated id.rs declarations/test matrices but omitted that actual public facade. This is source-backed unresolved-interface diagnosis; formatting and the passed mandatory hooks never checked it.
+- [x] **FIX** — add both family marker and alias to the existing Core pub-use list, then apply formatter wrapping. No constructor/capability, generic scope, data bound, body, Node workflow, schema or runtime selector changes.
+- [x] **ADDRESSED (source verified)** — same rg now exits0 and shows the actual public-use line with both names; cargo fmt -p reasonbraid-core -- --check and git diff --check exit0. Existing ID and prepared Node controls will exercise the import under2.3.2. No redundant export-list test is added.
+- [x] **NO REGRESSION (scoped)** — diff is the explicit root re-export plus formatter wrapping only. Core ID behavior and Node ledger logic untouched; actual type/runtime outcome remains pending, not promoted by source review.
+- [x] **LOCKSTEP** — book states the concrete root path and pending runtime; tree/index/MEMORY preserve actual required resource-window checks. Core facade source is explicitly reviewed; the static guest premise checker's limited core-file inventory is not called a full dependency proof. No fingerprint/qualification label is renewed for this re-export. Normal hooks/book/commit, brief0 and native handoff census before stopping.
+
 ## 2026-11-08 — Implement original-bound finite mailbox call ledger DATA API
 
 `REASONBRAID-REPAIR-1293` · `PEER-COLLAB.4.4.6.3.2.2.2` · source: `docs/tasks/PEER-COLLAB.md`
@@ -311,17 +328,3 @@ all eight unchanged checkpoint commands pass on clean4d825676, with one Cargo wo
 - [x] **TESTS / GATES** — Rust131 native summaries total1961passed/0failed/ 113ignored; format and strict all-target/all-feature Clippy pass. Python Ran1201 in244.951s/OK,133 structured native records parse, no unexpected failure/error traceback. PG60 summaries total864passed/0failed/0ignored; all four selected mailbox native controls qualified=True;39 structured native PG witness records parse; all34 demo acceptance checks PASS. Full26 doctrines green, instrument bank122s. Deny reports advisories/bans/licenses/sources OK; gitleaks scans1887 commits and reports no leaks. Complete linked book/API builds and reference-target checks pass; existing search warning12017982bytes remains owned under38.6, with no latency or broader qualification inferred.
 - [x] **NATIVE CUSTODY / RESOURCES** — guard reason completed, child64896 exits0, no cooperative stop needed. Both browser receipts mac-arm64-y__ye6uq and mac-arm64-8mgqokjv complete; download/version/command children reaped0 and payload_retired true. Successful PG workspace run-1av0qdvh is absent. Native check_no_background_jobs.sh exits0/handoffOK. Guard1623 samples range 66.56080881754558–83.88220469156902% use. All327 executable-only process observations succeed, sampled root64896 agrees with held child. RSS/parent links do not establish physical-memory source attribution or hard tree containment. consumed-review.json/native-handoff.txt retain actual review.
 - [x] **LOCKSTEP / NEXT** — completed retry ancestors close with the verified actual child. MEMORY/frontier/index, current qualification/CI and book now report this complete local pass and remaining remote/production limits. Commit this verified unit before due cleanup or any longer publication job; normal hooks, empty/untracked brief and clean state remain required.
-
-## 2026-11-08 — Accept the new quiet window and prepare the owned complete retry
-
-`REASONBRAID-REPAIR-1274` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.2.2.2.2.1` · source: `docs/tasks/PEER-COLLAB.md`
-
-accept the director's try-again response as confirmation of the requested60-minute window,23:17Z November7–00:17Z November8. Recover clean main0bdafec2/ahead74 and current headroom; no prior owned job remains.
-
-**Limits:** preparation only, no current complete checkpoint or source push. Four historical causes retain P1 production-qualification owners. Release the window when the memory-intensive run ends; request extension before expiry if needed. No claim about which other sessions were paused.
-
-**Documentation:** current
-
-- [x] **ACTUAL STARTUP** — README read in full, committed pointer/leaf and checkpoint/guard/CI/book contracts reviewed. Native memory readings are 70.46985626220703,70.62123616536458,71.52392069498698% used, with 7.0872344970703125,7.0509033203125,6.834259033203125GiB available; pressure1 throughout. Native check_no_background_jobs.sh exits0/handoffOK, seven inherited-cwd/zero-handle session advisories only. Hooks path is.githooks; brief0/untracked and clean revision are rechecked after preparation commit.
-- [x] **POLICIES / PLAN** — authorized read-only donor comparison finds README normative bodies identical after removing local adoption notes; claim policy byte-identical (source SHA2569f99df25209c43afb74d77e348dd2d0cdb68ce96cf17a4f272ede8328f6046bd). Containment guide retains adopted SHA2568f77fa39c9bcb9cfc43166259a627a6ced64682030088400b727dccc5d674a53. No donor write or adoption change. Run all run_checkpoint.STEPS via project_env, CARGO_BUILD_JOBS=1/RUST_TEST_THREADS=1; fresh target/checkpoint-publication_2026-11-08/ cycle-* stores exact clean scope/authority/window/admission observations, RAM guard/events/receipts and bounded executable-only native memory snapshots. Immediately require three <=80%/>=6GiB readings; expected additional peak3GiB. Existing rising90 trend/cooperative stop stays unchanged; no skip/resume/dirty allowance or earlier-pass substitution. Own any actual failure before retry.
-- [x] **LOCKSTEP / DUE MAINTENANCE** — actual retry child2 owns all receipts/logs, native child/browser/PG custody and result commit. Last artifact cleanup is over24h;16.8 owns safe public cleanup after memory-intensive work and before publication/handoff. No deletion is prequalified. Pointer/frontier/index and building/blocker book carry the confirmed window, normal generated review and preparation commit. Engineering owns technical decisions and all diagnostics.

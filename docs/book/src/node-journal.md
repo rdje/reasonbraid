@@ -1251,7 +1251,7 @@ a fresh runtime observation of that source. No provider or default worker is
 enabled by the schema expansion.
 
 For a controlled ledger exercise, `reserve_mailbox_host_call` takes the exact
-original full hold, a prechosen `MailboxCallId` (`mcl_…`), the protected policy
+original full hold, a prechosen `reasonbraid_core::MailboxCallId` (`mcl_…`), the protected policy
 path and a finite `HostBudgetLimits` value. The separate original lifecycle must
 already have recorded its outer possible-dispatch intent. A call maximum covers
 exactly one call and positive wall time. Its token/time maxima must fit the

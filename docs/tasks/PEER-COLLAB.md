@@ -34195,6 +34195,25 @@ silently promoted.
                   tolerance plus affected schema assertions when RAM allows.
                 Acceptance: consume actual Rust/native outcomes; do not count
                   Python SQLite/format checks as Rust SQLx/old-binary proof.
+                Finding during R1293 source review: core/id.rs declares the new
+                  MailboxCallId, but core/lib.rs explicitly exports each family
+                  and omits this one; Node imports the root name. This is a
+                  concrete source interface defect, not a compiler result.
+                  Correct before handoff; do not infer type success from hooks.
+                - ID: `PEER-COLLAB.4.4.6.3.2.2.3.1`
+                  Status: `done`
+                  Owner: REASONBRAID-REPAIR-1294, immediate expert-owned repair.
+                  Goal: export new MailboxCall/ID through Core's actual public
+                    root list; positive declaration/import plus negative-export
+                    rg comparison before, same export check after, formatting.
+                  Acceptance: missing public interface corrected; no new tests
+                    mirroring an export list, actual Rust controls remain child2.
+                - ID: `PEER-COLLAB.4.4.6.3.2.2.3.2`
+                  Status: `active`
+                  Goal: original actual focused Rust/SQLx/core ID/migration/
+                    open/CLI/older-writer checks in the later resource window.
+                  Acceptance: native outcomes consumed, failures fixed and truthful
+                    runtime status/book committed before actual producer work.
             - ID: `PEER-COLLAB.4.4.6.3.2.3`
               Status: `pending`
               Goal: sealed live once-start/per-call owners retained by the one
@@ -38981,7 +39000,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.3.2.2.3` | `active` | Original-bound aggregate call/marker DATA API and Rust control implemented with formatting only; actual Rust/SQLx/core ID/migration checks await later resource window. Nine structural SQLite controls pass, no execution/producer authority |
+| 1 | `PEER-COLLAB.4.4.6.3.2.2.3.2` | `active` | Missing Core call-ID export corrected by source checks; actual Rust/SQLx/core ID/migration controls remain the next required dependency in a later resource window. Nine structural SQLite controls pass; no live/source/producer authority |
 | 1r | `PEER-COLLAB.4.4.13.5.2` | `active` | ZIP implementation/formatting saved; actual focused Rust tests await headroom and linked artifacts are deferred at director request; later full/remote owned separately |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -66000,3 +66019,39 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   director's later quiet window/light work. Normal hooks/book/commit/brief0,
   no source push or full/remote qualification inferred.
 - Commit: REASONBRAID-REPAIR-1293 (leaf PEER-COLLAB.4.4.6.3.2.2.2).
+
+
+## Change record — PEER-COLLAB.4.4.6.3.2.2.3.1
+
+- Change record: 2026-11-08 | REASONBRAID-REPAIR-1294 | Export the new mailbox call identifier through Core
+- Behavior: explicit Core root public re-export includes MailboxCall and
+  MailboxCallId, making the documented root path available to Node imports.
+- Limits: bounded source interface correction only. No Rust compiler or runtime
+  success inferred from rg/format/hooks. Actual new ledger, ID, Node/SQLx/open/
+  older-writer controls remain immediate2.3.2; no heavy build, VM or provider.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — on clean5c5c1d49, rg for MailboxCall/Id in
+  core/lib.rs exits1/no matches, while identical declaration/import comparison
+  in core/id.rs and Node calls.rs exits0. The new public family exists inside
+  private mod id, but Node imports reasonbraid_core::MailboxCallId.
+- [x] **ROOT CAUSE (WHY + WHERE)** — Core uses an explicit pub use id list,
+  not a wildcard. R1293 updated id.rs declarations/test matrices but omitted
+  that actual public facade. This is source-backed unresolved-interface
+  diagnosis; formatting and the passed mandatory hooks never checked it.
+- [x] **FIX** — add both family marker and alias to the existing Core pub-use
+  list, then apply formatter wrapping. No constructor/capability, generic scope,
+  data bound, body, Node workflow, schema or runtime selector changes.
+- [x] **ADDRESSED (source verified)** — same rg now exits0 and shows the actual
+  public-use line with both names; cargo fmt -p reasonbraid-core -- --check
+  and git diff --check exit0. Existing ID and prepared Node controls will
+  exercise the import under2.3.2. No redundant export-list test is added.
+- [x] **NO REGRESSION (scoped)** — diff is the explicit root re-export plus
+  formatter wrapping only. Core ID behavior and Node ledger logic untouched;
+  actual type/runtime outcome remains pending, not promoted by source review.
+- [x] **LOCKSTEP** — book states the concrete root path and pending runtime;
+  tree/index/MEMORY preserve actual required resource-window checks. Core
+  facade source is explicitly reviewed; the static guest premise checker's
+  limited core-file inventory is not called a full dependency proof. No
+  fingerprint/qualification label is renewed for this re-export. Normal
+  hooks/book/commit, brief0 and native handoff census before stopping.
+- Commit: REASONBRAID-REPAIR-1294 (leaf PEER-COLLAB.4.4.6.3.2.2.3.1).

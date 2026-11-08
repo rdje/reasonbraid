@@ -14,6 +14,22 @@ must already be accurate. Product qualification is reported separately in
 Twenty recent dated records and every pending documentation record are
 shown. Earlier records remain in their named task trees and Git history.
 
+## 2026-11-08 — Verify declared ZIP filename encoding through Rust and public worker controls
+
+`REASONBRAID-REPAIR-1301` · `PEER-COLLAB.4.4.13.5.2.1` · source: `docs/tasks/PEER-COLLAB.md`
+
+original malformed declared-UTF8 filename now returns the named archive_unreadable refusal before decoding/path/content handling. Unflagged legacy and corrected UTF8 variants remain accepted with exact text/digest.
+
+**Limits:** validates bit11/name_raw metadata exposed by pinned public ZIP API; no independent local/central-header consistency validator or filesystem extraction. Full CI/remote remains13.5.3; complete linked artifact refresh is immediate sibling2 after this clean commit. No dependency/pin/parser change.
+
+**Documentation:** current
+
+- [x] **ISSUE / OWNERSHIP** — R1290 source/controls were formatting-only. Parent tracked exact116-byte invalid declared filename and observed CP437 fallback acceptance. Child1 owned native proof before any command/repair.
+- [x] **ROOT CAUSE (WHY + WHERE)** — retained actual old public worker accepts original flags2048/raw ffa92e747874. Current source checks public flags bit11 and name_raw UTF8 validity before name decoding; same exact public request now names filename refusal. Test hash fixes input identity; no dependency implementation or private ZIP procedure was inspected.
+- [x] **FIX / ADDRESSED** — actual three selected Rust controls pass: invalid declared-name refusal, unflagged/corrected UTF8 positives and existing text/ binary exclusion plus traversal/nesting/ratio refusals. Fresh current worker public output independently confirms invalid/legacy/valid cases and the same content digest. All input paths/fixtures/stores remain repository relative.
+- [x] **NO REGRESSION** — unchanged legacy decoding and valid Unicode text remain accepted; existing named safety refusals pass. No new filesystem extraction or generic ZIP parser added. Native guarded build/test complete0 and reap, one worker at a time, fresh RAM admission; no memory stop. Baseline source revision stays unknown rather than inferred from its timestamp.
+- [x] **LOCKSTEP** — acquisition book replaces formatting-only wording with actual focused results and retained policy limits. Split runtime result from linked refresh before work; commit this verified unit before longer docs job. Tree/index/MEMORY select sibling2, derive pages, normal hooks/brief0. Published521c9c30 full/remote evidence does not qualify this changed source.
+
 ## 2026-11-08 — Qualify Core ID and schema17 journal compatibility on the resumed host
 
 `REASONBRAID-REPAIR-1300` · `PEER-COLLAB.4.4.6.3.2.2.3.2.2` · source: `docs/tasks/PEER-COLLAB.md`
@@ -327,18 +343,3 @@ clean9131d60a launch admission refuses before any checkpoint child. Later native
 - [x] **CURRENT BLOCKER** — later same native watch reports3.623/3.754/3.698/ 3.673/3.717GiB free,84.90/84.36/84.59/84.69/84.51% used, pressure1. Expected3GiB rise would exceed90%; no heavy job can safely start. No job attribution follows from totals/RSS, and no other project process is changed. headroom-watch.jsonl retains raw OS evidence and times. No further lowering of the recorded plan and no unconfirmed resource-window extension.
 - [x] **REQUEST / NEXT** — request other heavy builds/apps pause now through 10:43Z (11:43 Paris), then director reply ready; engineering checks actual stable>=6GiB/<=80% headroom and runs one Cargo/test worker. Existing hour expires10:43:33Z; a later start needs a new confirmed window, not elapsed time or an invented extension. No technical evidence/credential/design decision is requested. Child2 owns remaining full execution and cleanup; qualified repair push/actual repaired Linux/full PG/demo remain next.
 - [x] **LOCKSTEP** — tree/index/pointer/book reflect physical resource hold rather than a running/passing checkpoint. Preserve both refused admissions, source commits and prior successful/failed evidence. Normal hooks/commit, empty untracked brief, clean tree and consumed native no-background census before handoff. All work remains owned; no feature pivot.
-
-## 2026-11-08 — Refine the one-worker checkpoint capacity plan from native observations
-
-`REASONBRAID-REPAIR-1281` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.1.2.2.1` · source: `docs/tasks/PEER-COLLAB.md`
-
-preserve the refused pre-launch admission at7856071e and refine the temporary engineering plan to expected3GiB workload, fresh stable>=6GiB free/<=80% host use. Normal checkpoint commands/worker count and native rising-above90% guard remain unchanged. Quiet-hour end stays10:43:33Z.
-
-**Limits:** expected3GiB is a capacity estimate, not a measured physical peak, allocation attribution, bound or qualification. Native five-second process samples can miss short peaks, duplicate shared pages and omit kernel costs. Actual host usage governs the unchanged guard. No heavy checkpoint has yet started, and no local or repaired Linux pass is inferred from this planning.
-
-**Documentation:** current
-
-- [x] **ISSUE / ACTUAL REFUSAL** — clean7856071e launch-admission readings 6.904/7.020/6.910GiB straddle the earlier conservative7GiB planning target; orchestration exits1 before guard/checkpoint child creation. Native readings and admission-refusal.json are retained in target/checkpoint-repair_2026-11-08/cycle-fyk4b0gz/. No stopped checkpoint or test failure is hidden; no test command ran. Subsequent watch samples are mostly6.2–6.7GiB/72–74% used, pressure1.
-- [x] **ROOT / CAPACITY EVIDENCE** — prior completed run's327 native process-memory snapshots have maximum sampled observed-descendant aggregate RSS2.030197GiB at23:44:24.616487Z (browser/PG control); source target/checkpoint-publication_2026-11-08/cycle-9eachj6g/process-memory.jsonl. The3.931GiB earlier whole-host rise was deliberately not attributed to the checkpoint; using all of it as the workload estimate overstates the job evidence. Expected3GiB adds about1GiB to sampled process RSS for planning; >=6GiB available leaves3GiB/12.5% host headroom at that estimated rise. This estimate is not a hard upper bound; native guard observes the actual total and cooperatively stops owned work on sustained rising-above90% usage.
-- [x] **PLAN / NO GATE WAIVER** — refine only the temporary resource target, not a source/product/doctrine threshold. One Cargo worker/test thread, no simultaneous heavy job, clean unchanged all8/no resume/skip/dirty exception, original10:43:33Z window end and guard/cleanup remain mandatory. Fresh launch admission must meet the updated plan before any heavy start.
-- [x] **LOCKSTEP** — pointer/tree/index/book state actual refused launch and refined estimate/limits before launch; normal hooks/commit/brief0 precede clean execution child2. Earlier R1280 admission is historical and retained.

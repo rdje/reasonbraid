@@ -38009,8 +38009,9 @@ silently promoted.
         - ID: `PEER-COLLAB.4.4.13.5`
           Status: `active`
           Owner: repo-local engineering; P2 after publication/browser repair.
-          Finding: strict declared filename-encoding validation is not currently
-            established. A retained public ZIP fixture declares UTF8 in both
+          Original finding, repaired with focused proof in R1290/R1301: strict
+            declared filename-encoding validation was not established. A retained
+            public ZIP fixture declares UTF8 in both
             headers but contains invalid name bytes; ZIP9.3's public name API
             accepts them using CP437 fallback. R2 validates decoded paths and
             reads bounded entry data without filesystem extraction, so this is
@@ -38063,6 +38064,24 @@ silently promoted.
               traversal/nesting/ratio controls pass. No local-header consistency
               or filesystem extraction claim. Recheck headroom before launch;
               do not infer permission from elapsed time. Clean commit/brief0.
+            Split before resumed native work: child1 owns actual ZIP unit/public
+              runtime proof, commits immediately; child2 owns complete linked
+              artifact refresh after that clean commit, not a full CI campaign.
+            - ID: `PEER-COLLAB.4.4.13.5.2.1`
+              Status: `done`
+              Owner: REASONBRAID-REPAIR-1301 before native controls or repairs.
+              Goal: actual focused the_zip controls and current public worker
+                invalid-declared/legacy/valid-UTF8 variants; exact retained
+                baseline/hash before vs current named refusal, no parser changes.
+              Acceptance: native receipts, all positive/refusal assertions, source
+                book current and normal clean commit before linked refresh.
+            - ID: `PEER-COLLAB.4.4.13.5.2.2`
+              Status: `active`
+              Goal: complete linked book/API refresh via public cargo xtask docs
+                after runtime result commit, under one-worker/native RAM guard.
+              Acceptance: actual native result/log and complete linked reference
+                checks, no standalone mdbook build erasing API tree. Full CI and
+                source/opaque-carrier/producer gates remain separate owners.
           - ID: `PEER-COLLAB.4.4.13.5.3`
             Status: `pending`
             Owner: before next source publication after coherent feature work.
@@ -39110,7 +39129,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.5.2` | `active` | Core ID/schema17 CLI/old-writer/retained-old-Node compatibility now pass; next actual ZIP declared-encoding controls and deferred complete linked book/API refresh under current RAM admission |
+| 1 | `PEER-COLLAB.4.4.13.5.2.2` | `active` | Actual ZIP3 controls/public invalid-refusal plus legacy/valid positives now pass. Refresh complete linked book/API artifact after clean ZIP result commit; actual original mailbox carrier/source/producer gates remain next |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -66511,3 +66530,53 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   qualification parents; next ZIP runtime/linked-doc refresh remains13.5.2.
   Tree/index/MEMORY, derive pages, normal commit/hooks and brief0 before pivot.
 - Commit: REASONBRAID-REPAIR-1300 (leaf PEER-COLLAB.4.4.6.3.2.2.3.2.2).
+
+
+## Change record — PEER-COLLAB.4.4.13.5.2.1
+
+- Change record: 2026-11-08 | REASONBRAID-REPAIR-1301 | Verify declared ZIP filename encoding through Rust and public worker controls
+- Behavior: original malformed declared-UTF8 filename now returns the named
+  archive_unreadable refusal before decoding/path/content handling. Unflagged
+  legacy and corrected UTF8 variants remain accepted with exact text/digest.
+- Checks: b117a49c cargo test --locked -p reasonbraid-extract the_zip --
+  --nocapture native0: 3 passed/0 failed/0 ignored,12 filtered unit tests.
+  Worker integration target runs0 tests/2 filtered; it is not counted as a
+  passed integration control. Current worker cargo build --locked native0.
+  Public stdio before-case: retained old binary accepts exact malformed input.
+  After-case: current binary returns error.kind=archive_unreadable; both legacy
+  and valid UTF8 positives return one text chunk, correct parent digest, no
+  excluded entry. All public process exits0 per wire protocol, judged by body.
+- Evidence: target/zip-encoding_2026-11-08/runtime-szgcgqq2/ retains exact
+  requests,116-byte original/variants, before binary/hash/source-unknown label,
+  before/after full stdout/stderr/native outcomes, current binary hash,
+  commands/logs/guard receipts. Original fixture/hash/base64 is durable in parent
+  and the committed Rust regression. No diagnostic result inferred from mtime.
+- Limits: validates bit11/name_raw metadata exposed by pinned public ZIP API;
+  no independent local/central-header consistency validator or filesystem
+  extraction. Full CI/remote remains13.5.3; complete linked artifact refresh is
+  immediate sibling2 after this clean commit. No dependency/pin/parser change.
+- Documentation: current
+- [x] **ISSUE / OWNERSHIP** — R1290 source/controls were formatting-only.
+  Parent tracked exact116-byte invalid declared filename and observed CP437
+  fallback acceptance. Child1 owned native proof before any command/repair.
+- [x] **ROOT CAUSE (WHY + WHERE)** — retained actual old public worker accepts
+  original flags2048/raw ffa92e747874. Current source checks public flags bit11
+  and name_raw UTF8 validity before name decoding; same exact public request
+  now names filename refusal. Test hash fixes input identity; no dependency
+  implementation or private ZIP procedure was inspected.
+- [x] **FIX / ADDRESSED** — actual three selected Rust controls pass: invalid
+  declared-name refusal, unflagged/corrected UTF8 positives and existing text/
+  binary exclusion plus traversal/nesting/ratio refusals. Fresh current worker
+  public output independently confirms invalid/legacy/valid cases and the same
+  content digest. All input paths/fixtures/stores remain repository relative.
+- [x] **NO REGRESSION** — unchanged legacy decoding and valid Unicode text
+  remain accepted; existing named safety refusals pass. No new filesystem
+  extraction or generic ZIP parser added. Native guarded build/test complete0
+  and reap, one worker at a time, fresh RAM admission; no memory stop. Baseline
+  source revision stays unknown rather than inferred from its timestamp.
+- [x] **LOCKSTEP** — acquisition book replaces formatting-only wording with
+  actual focused results and retained policy limits. Split runtime result from
+  linked refresh before work; commit this verified unit before longer docs
+  job. Tree/index/MEMORY select sibling2, derive pages, normal hooks/brief0.
+  Published521c9c30 full/remote evidence does not qualify this changed source.
+- Commit: REASONBRAID-REPAIR-1301 (leaf PEER-COLLAB.4.4.13.5.2.1).

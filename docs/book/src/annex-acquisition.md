@@ -507,8 +507,12 @@ written. Each is now defined from what the code does:
   with bit11 clear remain eligible for legacy decoding. This follows
   [PKWARE APPNOTE4.4.4 and Appendix D](https://pkware.cachefly.net/webdocs/casestudies/APPNOTE.TXT)
   using the pinned library's [public entry API](https://docs.rs/zip/9.3.0/zip/read/struct.ZipFile.html).
-  This local source change has formatting checks only so far; its new runtime
-  controls are pending shared-host memory headroom under PEER-COLLAB.4.4.13.5.2.
+  Three focused Rust controls now pass, including the existing text/binary,
+  traversal, nesting and decompression-ratio cases. Through the public worker,
+  the original malformed input changes from accepted text on the retained
+  earlier binary to `archive_unreadable` on the rebuilt current binary; both
+  legacy and corrected UTF-8 variants still return the exact text. Complete
+  checkpoint/remote qualification remains separate from these focused results.
   It does not independently validate consistency between local and central ZIP
   headers. ZIP entries are read through bounded buffers, and their names do not
   authorize filesystem extraction.
